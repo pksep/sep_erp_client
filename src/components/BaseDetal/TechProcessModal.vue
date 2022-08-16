@@ -1,6 +1,6 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="deleteStorage()"></div>
+    <div :class='destroyModalLeft' @click="deleteStorage(true)"></div>
     <div :class='destroyModalRight'>
       <div :style="hiddens">
         <h3>Технологический процесс</h3>
@@ -160,8 +160,8 @@
         </div>
 
         <div class="btn-control out-btn-control wh_60p">
-          <button class="btn-status" @click='deleteStorage()'>Отменить</button>
-          <button class="btn-status" @click='deleteStorage()'>Печать технологического процесса</button>
+          <button class="btn-status" @click='deleteStorage(true)'>Отменить</button>
+          <button class="btn-status" @click='deleteStorage(true)'>Печать технологического процесса</button>
           <button class="btn-status btn-black" 
           style="height: 0px;" @click='saveTechProcess'>Сохранить</button>
         </div>
@@ -233,7 +233,7 @@ export default {
     addDock(val) {
       val.target.files.forEach(f => {
         this.docFiles.push(f);
-      })
+      });
       this.keyWhenModalGenerate = random(10, 999);
       this.isChangeFolderFile = true;
     },
@@ -300,14 +300,18 @@ export default {
         this.formData.append("izd_id", this.$props.izd.id);
       }
 
+      this.deleteStorage();
       const res = await this.createTechProcess(this.formData);
       if (!res) return showMessage('', 'Не удалось обновить Технологический процесс', 'e');
+      console.log(res);
       this.$emit('unmount', { id: res.id, opers: this.allOperationNewList});
-      this.deleteStorage();
+      showMessage('', 'Удалось обновить Технологический процесс', 's');
+      return this.destroyModalF();
     },
-    deleteStorage() {
+    deleteStorage(close = false) {
       localStorage.removeItem("tpID");
       this.removeOperationStorage();
+      if (close) return this.destroyModalF('unmount');
     },
     setDocs(dc) {
       this.itemFiles = dc;
@@ -331,23 +335,23 @@ export default {
     }
   },
   async mounted() {
-    this.getAllTypeOperations()
+    this.getAllTypeOperations();
 
     if (this.$props.izd && this.$props.documents && this.$props.documents.length) {
       for (const doc of this.$props.documents) {
         photoPreloadUrl({name: doc.path}, respons => {
-          if(respons.type == 'img') this.documentsData.push(doc)
+          if (respons.type == 'img') this.documentsData.push(doc)
         }, true)
       }
       this.documentsData.forEach(d => {
-        this.dataMedia.push({...d, path: PATH_TO_SERVER+d.path})
-      })
+        this.dataMedia.push({...d, path: PATH_TO_SERVER+d.path});
+      });
     }
 
     if (this.$props.techProcessID) {
       this.fetchTechProcess(this.$props.techProcessID).then((res) => {
         if (!res) return 0;
-        if (res.operations) 
+        if (res.operations)
           this.allOperationMutations(res.operations);
         this.description = res.description;
 

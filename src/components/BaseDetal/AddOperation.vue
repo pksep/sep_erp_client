@@ -215,9 +215,9 @@
 </div> 
 </template>
 <script>
-import MixModal from '@/mixins/mixmodal'
 import PATH_TO_SERVER from '@/js/path';
 import { random, isEmpty } from 'lodash';
+import MixModal from '@/mixins/mixmodal';
 import { mapActions, mapGetters } from 'vuex';
 import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';

@@ -75,6 +75,7 @@
 </template>
 <script>
 import {isEmpty, random} from 'lodash';
+import MixModal from '@/mixins/mixmodal';
 import TechProcess from './TechProcessModal';
 import NodeParent from '@/components/MathZag/TableNode';
 import {mapGetters, mapMutations, mapActions } from 'vuex';
@@ -86,9 +87,6 @@ export default {
   props: ['id'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'display: none;',
       inputs: '',
       itemFiles: null,
       showProviders: false,
@@ -113,6 +111,7 @@ export default {
     }
   },
   computed: mapGetters(['getOneSelectDetal']),
+  mixins: [MixModal],
   components: {
     TableDocument, 
     MediaSlider, 
@@ -123,11 +122,6 @@ export default {
   methods: { 
     ...mapActions(['getOneDetal']),
     ...mapMutations(['addOneSelectDetal']),
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden';
-      this.destroyModalRight = 'content-modal-right-menu-hidden';
-      this.hiddens = 'display: none;';
-    },
     createTechProcess() {
       this.techProcessIsShow = true;
       this.techProcessKey = random(1, 999);
@@ -145,15 +139,16 @@ export default {
       return isEmpty(obj);
     },
     async unmount_tech_process(tp) {
+      if (!tp) return false;
       await this.setDetal(this.$props.id);
       this.type_open_techprocess = null;
-      if(tp && tp.id) {
+      if (tp && tp.id) {
         this.techProcessID = tp.id;
         this.getOneSelectDetal.techProcesses = tp;
         this.getOneSelectDetal.techProcesses.operations = tp.opers;
       }
 
-      if(!tp.id || !tp.opers.length) return false;
+      if (!tp.id || !tp.opers.length) return false;
       tp.opers.forEach(op => {
         this.generateTime =  Number(op.preTime) + Number(op.helperTime)+ Number(op.mainTime)
       });
@@ -164,7 +159,7 @@ export default {
     },
     async setDetal(_id) {
       const getDetal = await this.getOneDetal(_id);
-      if(isEmpty(getDetal)) return this.destroyModalF();
+      if (isEmpty(getDetal)) return this.destroyModalF();
       this.addOneSelectDetal(getDetal);
 
       this.loader = false;
@@ -174,11 +169,11 @@ export default {
     this.destroyModalLeft = 'left-block-modal';
     this.destroyModalRight = 'content-modal-right-menu';
     this.hiddens = 'opacity: 1;';
-    if(!this.$props.id) return this.destroyModalF();
+    if (!this.$props.id) return this.destroyModalF();
     await this.setDetal(this.$props.id);
     
     this.getOneSelectDetal.materials.forEach(element => {
-      if(element.id == this.getOneSelectDetal.mat_zag)
+      if (element.id == this.getOneSelectDetal.mat_zag)
         this.mat_zag = element;
     });
     const prs = JSON.parse(this.getOneSelectDetal.parametrs);
@@ -186,7 +181,7 @@ export default {
       Number(prs.helperTime.znach) + 
       Number(prs.mainTime.znach);
 
-    if(this.getOneSelectDetal.techProcesses)
+    if (this.getOneSelectDetal.techProcesses)
       this.techProcessID = this.getOneSelectDetal.techProcesses.id;
   },
 }

@@ -4,15 +4,14 @@ export default {
   actions: {
     async createTechProcess(ctx, data) {
       if (!ctx.getters.getAuth) return 0;
-      data.append('responsibleActionId', ctx.getters.getAuth.id)
       const res = await Req(`api/detal/techprocess`, {
         method  :   'post',
         body    :   data
       });
 
-      if(!res.ok) return false;
+      if (!res.ok) return false;
       const result = await res.json();
-      return result 
+      return result;
     },
     async fetchTechProcess(ctx, id) {
       const res = await Req(`api/detal/techprocess/${id}`);
