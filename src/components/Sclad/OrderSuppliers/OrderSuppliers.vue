@@ -38,7 +38,7 @@
               class='td-row' 
               v-if='show_dev'
               @click='e => selectOrder(order, e.target.parentElement)'>
-              <td class='center'>{{ order.name }}</td>
+              <td class='center'>П{{ order.name }}</td>
               <td>{{ order.date_create }}</td>
               <td>{{ order.provider ? order.provider.name : 'Нет поставщика' }}</td>
               <td>{{ order.number_check }}</td>
@@ -83,13 +83,58 @@
             </tr>
           </tbody>
 
+          <!-- Workers-->
+          <tbody v-for='work of getWorkings' :key='work'>
+            <tr 
+              class='td-row' 
+              v-if='show_all'
+              @click='openWorkers(work)'>
+              <td class='center'>{{ work.type == 'ass' ? 'C' : 'M' }}{{ work.number_order }}</td> <!-- Номер заказа -->
+              <td class='center'>{{ work.date_order }}</td> <!-- Дата заказа -->
+              <td class='center'>{{ work.type == 'ass' ? 'Сборка' : 'Металлообработка' }}</td> <!-- Поставщик -->
+              <td class='center'>{{ work.date_order }}</td> <!-- Номер счета и дата -->
+              <td class='center'>-</td> <!-- Сумма -->
+              <td class='center'>-</td> <!-- Дата прихода -->
+              <td> В работе </td> <!-- Статус -->
+              <td class='center tooltip'> <!-- Подробнее -->
+                <div class="tooltiptext">
+                  <table>
+                    <tr>
+                      <th>Артикул</th>
+                      <th>Наименование</th>
+                      <th>Кол-во</th>
+                      <th>Примечание</th>
+                    </tr>
+                    <tbody v-if='work.type == "ass"'>
+                      <tr v-for='assm of work.assemble' :key='assm'>
+                        <td>{{ assm.cbed?.articl }}</td>
+                        <td>{{ assm.cbed?.name }}</td>
+                        <td>{{ assm.kolvo_shipments }}</td>
+                        <td>{{ assm.description }}</td>
+                      </tr>
+                    </tbody>
+                    <tbody v-for='metall of work.metall' :key='metall'>
+                      <tr>
+                        <td>{{ metall.detal?.articl }}</td>
+                        <td>{{ metall.detal?.name }}</td>
+                        <td>{{ metall.kolvo_shipments }}</td>
+                        <td>{{ metall.description }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
+              </td>
+            </tr>
+          </tbody>
+
           <!-- Assemblye-->
           <tbody v-for='ass of assembles' :key='ass'>
             <tr 
               class='td-row' 
               v-if='show_ass'
               @click='openWorkers(ass)'>
-              <td class='center'>{{ ass.number_order }}</td> <!-- Номер заказа -->
+              <td class='center'>C{{ ass.number_order }}</td> <!-- Номер заказа -->
               <td class='center'>{{ ass.date_order }}</td> <!-- Дата заказа -->
               <td class='center'>Сборка</td> <!-- Поставщик -->
               <td class='center'>{{ ass.date_order }}</td> <!-- Номер счета и дата -->
@@ -125,9 +170,9 @@
               class='td-row' 
               v-if='show_metall'
               @click='openWorkers(metal)'>
-              <td class='center'>{{ metal.number_order }}</td> <!-- Номер заказа -->
+              <td class='center'>М{{ metal.number_order }}</td> <!-- Номер заказа -->
               <td class='center'>{{ metal.date_order }}</td> <!-- Дата заказа -->
-              <td class='center'>Металлообработка </td> <!-- Поставщик -->
+              <td class='center'>Металлообработка</td> <!-- Поставщик -->
               <td class='center'>{{ metal.date_order }}</td> <!-- Номер счета и дата -->
               <td class='center'>-</td> <!-- Сумма -->
               <td class='center'>-</td> <!-- Дата прихода -->
@@ -214,6 +259,7 @@ export default {
 
       show_dev: true,
       show_ass: true,
+      show_all: true,
       show_metall: true,
 
       select_worker: null,
@@ -256,7 +302,7 @@ export default {
       this.sortWorkers();
     },
     returnShipmentsDateModal(shipments) {
-      if(!shipments || shipments.length == 0) return showMessage('', 'Нет заказов', 'i');
+      if (!shipments || shipments.length == 0) return showMessage('', 'Нет заказов', 'i');
       this.shipmentKey = random(1, 999);
       this.shipments = shipments;
     },
@@ -293,25 +339,23 @@ export default {
       return end_date
     },
     filterType(number) {
+      this.show_all = false;
+      this.show_ass = false;
+      this.show_metall = false;
+      this.show_dev = false;
+
       switch(number) {
         case 1:
           this.show_dev = true;
-          this.show_ass = true;
-          this.show_metall = true;
+          this.show_all = true;
           break;
         case 2: 
           this.show_dev = true;
-          this.show_ass = false;
-          this.show_metall = false;
           break;
         case 3:
-          this.show_dev = false;
           this.show_ass = true;
-          this.show_metall = false;
           break;
-        case 4: 
-          this.show_dev = false;
-          this.show_ass = false;
+        case 4:
           this.show_metall = true;
           break;
         case 5: // Получаем архив и заменяем все на Архив
@@ -333,8 +377,8 @@ export default {
       this.key_worker = random(1, 999);
     },
     sortWorkers() {
-      this.assembles = this.getWorkings.filter(el => el.type == 'ass' && el.ban == this.arhives);
-      this.metalloworkings = this.getWorkings.filter(el => el.type == 'metall' && el.ban == this.arhives);
+      this.assembles = this.getWorkings.filter(el => el?.type && el.type == 'ass' && el.ban == this.arhives);
+      this.metalloworkings = this.getWorkings.filter(el => el?.type && el.type == 'metall' && el.ban == this.arhives);
     }
 	},
 	async mounted() {

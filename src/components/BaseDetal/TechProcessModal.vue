@@ -16,7 +16,7 @@
             <th>Оснастка</th>
             <th>Меритеьный инструмент</th>
           </tr>
-          <tr v-for='(operation, inx) in allOperationNewList' 
+          <tr v-for='(operation, inx) in allOperationNewList'
             :key='operation'
             class='td-row'
             draggable="true"
@@ -26,11 +26,11 @@
             >
             <td>{{ inx + 1 }}</td>
             <td>
-              <select class="select-small operation_select" 
+              <select class="select-small operation_select"
                 v-model="operation.name"
                 style='font-weight:bold;'
                 >
-                <option v-for='op in getTypeOperations' 
+                <option v-for='op in getTypeOperations'
                   :key='op' :value='op.id'>{{ op.name }}</option>
               </select>
             </td>
@@ -38,32 +38,32 @@
             <td>{{ operation.helperTime }}</td>
             <td>{{ operation.mainTime }}</td>
             <td>
-              <select 
-                v-if='operation.eqList' 
+              <select
+                v-if='operation.eqList'
                 class="select-small operation_select"
                 v-model='operation.eqID'
                 @change='e=> changeOperation(e.target.value, operation, "eq")'
               >
-                <option v-for='eq in JSON.parse(operation.eqList)' 
+                <option v-for='eq in JSON.parse(operation.eqList)'
                   :key='eq' :value='eq.id'>{{ eq.name }}</option>
               </select>
               <span v-else>-</span>
             </td>
             <td>
-              <select 
-                v-if='operation.instrumentList' 
+              <select
+                v-if='operation.instrumentList'
                 class="select-small operation_select"
                 v-model='operation.instrumentID'
                 @change='e=> changeOperation(e.target.value, operation, "inst")'
               >
-                <option v-for='inst in JSON.parse(operation.instrumentList)' 
+                <option v-for='inst in JSON.parse(operation.instrumentList)'
                   :key='inst' :value='inst.id'>{{ inst.name }}</option>
               </select>
               <span v-else>-</span>
             </td>
             <td>
-              <select 
-                v-if='operation.instrumentOsnList' 
+              <select
+                v-if='operation.instrumentOsnList'
                 class="select-small operation_select"
                 v-model='operation.instrumentOsnID'
                 @change='e=> changeOperation(e.target.value, operation, "osn")'
@@ -73,8 +73,8 @@
               <span v-else>-</span>
             </td>
             <td>
-              <select 
-                v-if='operation.instrumentMerList'  
+              <select
+                v-if='operation.instrumentMerList'
                 class="select-small operation_select"
                 v-model='operation.instrumentMerID'
                 @change='e=> changeOperation(e.target.value, operation, "mer")'
@@ -93,14 +93,14 @@
         <div class="file_container">
           <div class="slider">
             <h3>Фото и видео</h3>
-            <MediaSlider 
-              v-if='dataMedia' 
-              :static='true' 
-              :data='dataMedia' 
+            <MediaSlider
+              v-if='dataMedia'
+              :static='true'
+              :data='dataMedia'
               :key='randomDataMedia'
               :width='"width: 47%;"'
               :width_main='"width: 97%;"'
-                />
+            />
           </div>
           <div class="docs">
             <h3>Документы</h3>
@@ -108,15 +108,15 @@
               <tr>
                 <th>Файл</th>
               </tr>
-              <tr 
-                v-for='doc in formData ? formData.getAll("document") : []' 
+              <tr
+                v-for='doc in formData ? formData.getAll("document") : []'
                 :key='doc'
                 class='td-row'
                 >
                 <td>{{ doc.name }}</td>
               </tr>
-              <tr 
-                v-for='doc in  documentsData' 
+              <tr
+                v-for='doc in  documentsData'
                 :key='doc'
                 class='td-row'
                 @click='setDocs(doc)'
@@ -134,9 +134,9 @@
               <input id="docsFileSelected" @change="e => addDock(e)" type="file" style="display:none;" required multiple>
             </div>
             <AddFile 
-              :parametrs='docFiles' 
+              :parametrs='docFiles'
               :typeGetFile='"getfile"'
-              v-if="isChangeFolderFile" 
+              v-if="isChangeFolderFile"
               @unmount='file_unmount'
               :key='keyWhenModalGenerate'
             />
@@ -168,22 +168,22 @@
       </div>
     </div>
     <AddOperation 
-      v-if='operationPanelShow' 
+      v-if='operationPanelShow'
       :key='operationKey'
-      @unmount='unmount_operation'
       :operation='operationSelect'
-      />
-    <OpensFile 
-      :parametrs='itemFiles' 
-      v-if="showFile" 
+    />
+    <OpensFile
+      :parametrs='itemFiles'
+      v-if="showFile"
       :key='keyWhenModalGenerateFileOpen'
     />
   </div> 
 </template>
 <script>
-import {random, isEmpty} from 'lodash';
+import { showMessage } from '@/js/';
 import PATH_TO_SERVER from '@/js/path';
 import { photoPreloadUrl } from '@/js/';
+import { random, isEmpty } from 'lodash';
 import MixModal from '@/mixins/mixmodal';
 import { eSelectSpan } from '@/js/methods';
 import AddFile from '@/components/FileBase/AddFile';
@@ -230,9 +230,6 @@ export default {
       'removeOperationStorage', 
       'movingOperation'
     ]),
-    unmount_operation() {
-      
-    },
     addDock(val) {
       val.target.files.forEach(f => {
         this.docFiles.push(f);
@@ -284,7 +281,7 @@ export default {
 
       this.banOperation(this.operationSelect.id);
     },
-    saveTechProcess() {
+    async saveTechProcess() {
       if (!this.formData) this.formData = new FormData();
       if (isEmpty(this.allOperationNewList)) return 0;
 
@@ -295,18 +292,18 @@ export default {
       this.formData.append("operationList", JSON.stringify(operationList));
       this.formData.append("description", this.description);
 
-      if(this.$props.techProcessID)
+      if (this.$props.techProcessID)
         this.formData.append("id", this.$props.techProcessID);
 
-      if(this.$props.izd && this.$props.izd_type) {
+      if (this.$props.izd && this.$props.izd_type) {
         this.formData.append("izd_type", this.$props.izd_type);
         this.formData.append("izd_id", this.$props.izd.id);
       }
 
-      this.createTechProcess(this.formData).then((res) => {
-        this.$emit('unmount', { id: res.id, opers: this.allOperationNewList});
-        this.deleteStorage();
-      })
+      const res = await this.createTechProcess(this.formData);
+      if (!res) return showMessage('', 'Не удалось обновить Технологический процесс', 'e');
+      this.$emit('unmount', { id: res.id, opers: this.allOperationNewList});
+      this.deleteStorage();
     },
     deleteStorage() {
       localStorage.removeItem("tpID");
@@ -349,9 +346,9 @@ export default {
 
     if (this.$props.techProcessID) {
       this.fetchTechProcess(this.$props.techProcessID).then((res) => {
-        if (!res) return 0
+        if (!res) return 0;
         if (res.operations) 
-          this.allOperationMutations(res.operations)
+          this.allOperationMutations(res.operations);
         this.description = res.description;
 
         let document_izd = [];

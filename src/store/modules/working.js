@@ -1,4 +1,5 @@
 import Req from '../../js/req';
+import { differencesShipments } from '@/js/';
 /**
  * Working
  * Модель в БД
@@ -63,7 +64,7 @@ export default {
   },
   mutations: { 
    addAllWorkings(state, workings) {
-      state.workings = workings;
+      state.workings = differencesShipments(workings, 'date_order', false);
    },
    addOneWorking(state, working) {
      state.workings.push(working);

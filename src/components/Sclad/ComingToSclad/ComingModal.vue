@@ -24,7 +24,7 @@
         </div>
 
         <div>
-          <h3>Потенциальные приходы от {{ typeComing }} </h3>
+          <h3>Потенциальные   от {{ typeComing }} </h3>
           <div v-if="typeComing === 'Постащики'">
             <div class="table-scroll">
             <table>
@@ -129,7 +129,9 @@
             </div>
             <div class="btn-control" v-if="typeComing === 'Сборка'">
               <button 
-                class="btn-small" @click='openCbedModal'>Добавить Сборку </button>
+                class="btn-small" @click='openIzdModal'>Добавить Изделие</button>
+              <button 
+                class="btn-small" @click='openCbedModal'>Добавить Сборку</button>
             </div>
             <div class="btn-control" v-else-if="typeComing === 'Металлообработка'">
               <button 
@@ -251,6 +253,12 @@
       :getListCbed='scladArr'
       @responsCbed='unmount_product'
     />
+    <BaseProductModal
+      :key='izdModalKey'
+      v-if='izdModalIs'
+      :getListCbed='scladArr'
+      @unmount='prod => unmount_product([prod], "prod")'
+    />
     <Loader v-if='loader' />
   </div>
 </template>
@@ -267,6 +275,7 @@ import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
 import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
 import { returnTypePosition, posToDeliveries } from '@/js/methods';
 import ProviderList from '@/components/BaseProvider/AllFieldsProvider';
+import BaseProductModal from '@/components/BaseProduct/AllProductModal';
 
 export default {
   props: ['parametrs'],
@@ -303,6 +312,9 @@ export default {
       cbedModalKey: random(1, 999),
       cbedModalIs: false,
       middleware_sclad: [],
+
+      izdModalKey: random(1, 999),
+      izdModalIs: false,
     }
   },
   computed: {
@@ -318,7 +330,8 @@ export default {
     ProviderList,
     AddPosition,
     BaseDetalModal,
-    BaseCbedModal
+    BaseCbedModal,
+    BaseProductModal
   },
   watch: {
     typeComing: function(news) {
@@ -379,22 +392,24 @@ export default {
         this.product.push(result);
       }
     },
-    unmount_product(arr) {
+    unmount_product(arr, typeProd = '') {
       if (!arr || !arr.length) return false;
       for (const item of arr) {
         const obj = this.typeComing == 'Металлообработка' ? item.det : item.cb;
         const type = this.typeComing == 'Металлообработка' ? 'met' : 'cbed';
+
+        console.log(item);
         this.scladArr.push({
-          art: item.art,
-          name: obj.name,
-          id: obj.id,
-          kol: item.kol,
+          art: item?.art || item.articl,
+          name: obj?.name || item.name,
+          id: obj?.id || item.id,
+          kol: item?.kol || 1,
           ez: item.ez,
           description: '',
           sum: 0,
           date: '-',
           number_order: '-',
-          type
+          type: typeProd || type
         });  
       }
     },
@@ -457,6 +472,12 @@ export default {
       this.middleware_sclad = [];
       this.cbedModalKey = random(1, 999);
       this.cbedModalIs = true;
+    },
+    openIzdModal() {
+      this.scladArr = [];
+      this.middleware_sclad = [];
+      this.izdModalKey = random(1, 999);
+      this.izdModalIs = true;
     },
     returnEzName (ez) {
       return returnEzName(ez);

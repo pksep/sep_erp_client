@@ -193,13 +193,13 @@ const sortState = (arr, operation) => {
   return operation == '<' ? '>' : '<';
 }
 
-const differencesShipments = (noSortArr, field = 'date_shipments') => {
+const differencesShipments = (noSortArr, field = 'date_shipments', firstIs = true) => {
   for (const ship of noSortArr) {
     if (ship[field])
       ship.difference = dateDifference(undefined, ship[field]);
     else ship.difference = 0;
   }
-  const arr = noSortArr.sort((a, b) => a.difference - b.difference);
+  const arr = noSortArr.sort((a, b) => firstIs ? a.difference - b.difference : b.difference - a.difference);
   return arr;
 }
 

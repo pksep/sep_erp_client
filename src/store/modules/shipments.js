@@ -313,8 +313,9 @@ export default {
 			
 			state.shipments = state.str_sort_shipments;
 			state.shipments = state.shipments.filter(el => 
-        el.number_order.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
-        ((el.number_order.toLowerCase()).indexOf(str.toLowerCase(), 0) != -1)
+        ((el.number_order.toLowerCase()).indexOf(str.toLowerCase(), 0) != -1) ||
+        ((((el?.product?.name?.toLowerCase())?.indexOf(str.toLowerCase(), 0) != -1) ||
+        ((el?.product?.articl?.toLowerCase())?.indexOf(str.toLowerCase(), 0) != -1)) && el?.product)
       );
 		},
 		searchComplitSh(state, str) {

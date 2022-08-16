@@ -180,34 +180,34 @@
       </div>
     </div>
   </div>
-  <BaseTools 
+  <BaseTools
     :key='instrumentKey'
     v-if='instrumentIsShow'
     @unmount_instrument='unmount_instrument'
     :listInstrument='instrumentList'
     :typeInstrument='1'
   />
-  <BaseTools 
+  <BaseTools
     :key='metInstrumentKey'
     v-if='instrumentMerIsShow'
     @unmount_instrument='unmount_instrument_mer'
     :listInstrument='instrumentMerList'
     :typeInstrument='3'
   />
-  <BaseTools 
+  <BaseTools
     :key='osnInstrumentKey'
     v-if='instrumentOsnIsShow'
     @unmount_instrument='unmount_instrument_osn'
     :listInstrument='instrumentOsnList'
     :typeInstrument='2'
   />
-  <BaseEquipment 
+  <BaseEquipment
     :key='eqKey'
     v-if='eqIsShow'
     @unmount_eq='unmount_eq'
     :listEquipment='eqList'
   />
-  <OpensFile 
+  <OpensFile
     :parametrs='itemFiles' 
     v-if="showFile" 
     :key='keyWhenModalGenerateFileOpen'
@@ -215,6 +215,7 @@
 </div> 
 </template>
 <script>
+import MixModal from '@/mixins/mixmodal'
 import PATH_TO_SERVER from '@/js/path';
 import { random, isEmpty } from 'lodash';
 import { mapActions, mapGetters } from 'vuex';
@@ -228,9 +229,6 @@ export default {
   props: ['operation'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'opacity: 1;',
       docFiles: [],
       keyWhenModalGenerate: random(10, 999),
       isChangeFolderFile: false,
@@ -266,16 +264,12 @@ export default {
     }
   },
   computed: mapGetters(['getTypeOperations']),
+  mixins: [MixModal],
   components: {AddFile, MediaSlider, BaseTools, BaseEquipment, OpensFile},
   methods: {
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden';
-      this.destroyModalRight = 'content-modal-right-menu-hidden';
-      this.hiddens = 'display: none;';
-    },
     ...mapActions(['createOperation', 'updateOperation', 'fetchOneOperationById', 'getAllTypeOperations']),
     saveOperation() {
-      if(!this.formData)
+      if (!this.formData)
         this.formData = new FormData();
 
       this.formData.append('name', this.name);
@@ -288,19 +282,19 @@ export default {
         Number(this.mainTime));
       this.formData.append('description', this.description);
       this.formData.append('instrumentList',
-        this.instrumentList.length ? 
+        this.instrumentList.length ?
           JSON.stringify(this.instrumentList) : null);
       this.formData.append('instrumentMerList',
         this.instrumentMerList.length ?
           JSON.stringify(this.instrumentMerList) : null);
       this.formData.append('instrumentOsnList',
-        this.instrumentOsnList.length ? 
+        this.instrumentOsnList.length ?
           JSON.stringify(this.instrumentOsnList) : null);
       this.formData.append('eqList',
-        this.eqList.length ? 
+        this.eqList.length ?
           JSON.stringify(this.eqList) : null);
 
-      if(this.$props.operation && this.id) {
+      if (this.$props.operation && this.id) {
         this.formData.append('id', this.id);
         this.updateOperation(this.formData);
         this.destroyModalF();
@@ -321,27 +315,27 @@ export default {
       this.isChangeFolderFile = true;
     },
     file_unmount(e) { 
-      if(!e) return 0;
+      if (!e) return 0;
       this.formData = e.formData;
-      let all = this.formData.getAll("document");
-      if(all) 
+      const all = this.formData.getAll("document");
+      if (all) 
         all.forEach(f => {
           this.dataMedia.push({...f, path: f.url});
           this.randomDataMedia = random(10, 999);
-        })
+        });
     },
     addInstrument(t = 'ins') {
-      if(t == 'mer') {
+      if (t == 'mer') {
         this.metInstrumentKey = random(1, 999);
         this.instrumentMerIsShow = true;
       }
         
-      if(t == 'ins') {
+      if (t == 'ins') {
         this.instrumentKey = random(10, 999);
         this.instrumentIsShow = true;
       }
 
-      if(t == 'osn') {
+      if (t == 'osn') {
         this.osnInstrumentKey = random(10, 999);
         this.instrumentOsnIsShow = true;
       }
@@ -378,19 +372,15 @@ export default {
       this.itemFiles = dc;
     },
     openDock() {
-      if(isEmpty(this.itemFiles)) return 0;
+      if (isEmpty(this.itemFiles)) return 0;
       this.showFile = true;
       this.keyWhenModalGenerateFileOpen = random(10, 999);
     },
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;'
-
     this.getAllTypeOperations()
     
-    if(this.$props.operation) {
+    if (this.$props.operation) {
       const op = this.$props.operation;
       this.id = op.id;
       this.name = op.name;
@@ -403,14 +393,14 @@ export default {
         Number(this.mainTime))
       this.description = op.description;
 
-      if(op.instrumentList)
+      if (op.instrumentList)
         this.instrumentList = JSON.parse(op.instrumentList);
-      if(op.instrumentMerList)
+      if (op.instrumentMerList)
         this.instrumentMerList = JSON.parse(op.instrumentMerList);
 
-      if(op.instrumentOsnList)
+      if (op.instrumentOsnList)
         this.instrumentOsnList = JSON.parse(op.instrumentOsnList);
-      if(op.eqList) this.eqList = JSON.parse(op.eqList);
+      if (op.eqList) this.eqList = JSON.parse(op.eqList);
 
       // получать полностью всю операцию для отрисовки документов  
       const res = await this.fetchOneOperationById(op.id);
