@@ -168,6 +168,7 @@
 <script>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
+import { moreMinusNum } from '@/js/methods';
 import {mapGetters, mapActions, mapMutations} from 'vuex';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import DescriptionModal from '@/components/DescriptionModal';
@@ -270,8 +271,7 @@ export default {
       return 'нет';
     },
     returnDificit(izd, kol) {
-      return kol - izd.min_remaining - izd.shipments_kolvo > 0 ? 
-        0 : kol - izd.min_remaining - izd.shipments_kolvo;
+      return moreMinusNum(kol - izd.min_remaining - izd.shipments_kolvo);
     },
     toSetOrders(shipments) {
       this.reverseMidlevareDetal();

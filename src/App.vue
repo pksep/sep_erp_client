@@ -69,6 +69,8 @@ export default {
     exit() {
       this.unAuth();
       this.$router.push('/');
+      const user = this.this.getUserObject()
+      if (user) return this.$socket.emit('exit', user.session_id);
     },
     alwas() {
       if (this.id_inaction_interval)
@@ -78,18 +80,22 @@ export default {
         console.log('INACTION EXIT');
         return showMessage('', 'Время ожидания истекло!', 'i');
       }, 60000 * this.inaction);
+    },
+    getUserObject() {
+      if (localStorage.getItem('auth'))
+        return JSON.parse(localStorage.getItem('auth'));
+      return false;
     }
   },
   async mounted() {
     const inaction = await this.fetchInactionHors();
-    if (inaction && inaction.inaction) 
+    if (inaction && inaction.inaction)
       this.inaction = inaction.inaction;
     
-    if (localStorage.getItem('auth')) {
-      const auth = JSON.parse(localStorage.getItem('auth'));
-      if (!auth?.token) return this.exit();
-      console.log(auth);
-      this.$socket.on(auth.session_id, (data) => {
+    const user = this.getUserObject();
+    if (user) {
+      if (!user?.token) return this.exit();
+      this.$socket.on(user.session_id, (data) => {
         console.log(data);
         return this.exit();
       });

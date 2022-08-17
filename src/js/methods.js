@@ -95,6 +95,10 @@ function getBuyerFilter(_id) {
   if (buyer && buyer.length) return buyer[0].name;
   return 'На Склад';
 }
+function moreMinusNum(num) {
+	const result = num < 0 ? 0: num;
+  return Number(result);
+}
 
 export {
   eSelectSpan,
@@ -102,5 +106,6 @@ export {
   returnTypePosition,
   parseSpetification,
   sliceName,
-  getBuyerFilter
+  getBuyerFilter,
+  moreMinusNum
 }
