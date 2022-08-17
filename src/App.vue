@@ -69,10 +69,10 @@ export default {
     exit() {
       this.unAuth();
       this.$router.push('/');
-      const user = this.this.getUserObject()
+      const user = this.getUserObject()
       if (user) return this.$socket.emit('exit', user.session_id);
     },
-    alwas() {
+    alwas() { 
       if (this.id_inaction_interval)
         clearInterval(this.id_inaction_interval);
 
