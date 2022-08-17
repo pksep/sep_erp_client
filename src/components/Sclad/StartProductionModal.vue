@@ -58,12 +58,13 @@
           Отмена
         </button>
         <button class="btn-status btn-black"
-          @click='start'>
+          @click='start' :disabled="loading">
             В производство
         </button>
       </div>
     </div>
   </div>
+  <Loader v-if="loading" />
 </div>
 </template>
 <script>
@@ -81,7 +82,8 @@ export default {
       description: '',
       date_shipments: new Date().toLocaleDateString("ru-RU"),
 
-      komplect: []
+      komplect: [],
+      loading: false,
     }
   },
   components: {
@@ -101,6 +103,7 @@ export default {
       this.komplect[idx].my_kolvo = value;
     },
     start() {
+      this.loading = true;
       if (!this.$props.parametrs || !this.$props.parametrs.izd)
         return showMessage('', 'Сначала выберите изделие', 'w');
 
@@ -136,8 +139,10 @@ export default {
 
       this.fetchCreateWorking({ workers_complect: working, workers_data})
         .then(res => this.endResult(res));
+        
     },
     endResult(res) {
+      this.loading = false;
       if (!res) return showMessage('', 'Произошла ошибка...', 'e');
       this.destroyModalF('unmount', true);
       return showMessage('', `Заказа №${this.number_order} отправлен в производство`, 's');

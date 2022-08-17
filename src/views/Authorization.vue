@@ -103,41 +103,40 @@ export default {
       })
     },
     tabelStrSplit(num) {
-      if (this.flagsBlocingInput)
-        return
+      if (this.flagsBlocingInput) return false;
 
       if (num === 'del') {
         if (this.strTabels.length)
           this.strTabels = this.strTabels.substr(0, this.strTabels.length - 1)
-        return 
+        return false;
       }
 
-      this.strTabels += num
+      this.strTabels += num;
       if (this.password_flags)
         this.$refs.input_password.value = this.strTabels;
     },
     tabelSearch() {
       let check = false
       if (this.password_flags) {
-        this.login()
-        this.$refs.input_password.value = ''
-        this.strTabels = ''
+        this.login();
+        this.$refs.input_password.value = '';
+        this.strTabels = '';
       }
-      this.getUsers.forEach((user) => {   
+      this.getUsers.forEach((user) => {
         if (user.tabel == this.strTabels) {
-          this.selectTabel = user.tabel
-          this.selectLogin = user.login
-          this.$refs.input_password.focus()
-          check = true
-          this.password_flags = true
-          this.strTabels = ""
+          this.selectTabel = user.tabel;
+          this.selectLogin = user.login;
+          this.$refs.input_password.focus();
+          check = true;
+          this.password_flags = true;
+          this.strTabels = "";
         } 
       })
       if (!check) {
-        this.flagsBlocingInput = true
+        this.flagsBlocingInput = true;
         setTimeout(() => {
           this.strTabels = "";
-          this.flagsBlocingInput = false
+          this.flagsBlocingInput = false;
         }, 1500)
       }
     },
@@ -158,8 +157,8 @@ export default {
       }
 
       setTimeout(() => { 
-        this.$router.push('/')
-      }, 1000)
+        this.$router.push('/');
+      }, 1000);
 
       return showMessage('', res.message, res.type);
     }

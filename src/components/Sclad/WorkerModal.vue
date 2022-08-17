@@ -69,6 +69,7 @@
     :key='treatment_key'
     @unmount_treatment='unmount_treatment'
   />
+  <Loader v-if='loader' />
 </div>
 </template>
 <script>
@@ -99,6 +100,7 @@ export default {
       type_treatment: null,
       treatment: null,
       treatment_key: random(1, 999),
+      loader: false,
     }
   },
   mixins: [MixModal],
@@ -146,12 +148,14 @@ export default {
       else this.komplect = this.worker.assemble;
     },
     async archeves() {
+      this.loader = true;
       if (!this.worker.id) return false;
 
       const res = await this.fetchBannedWorkers(this.worker.id);
       if (!res) return showMessage('', 'Произошла ошибка...', 'e'); 
       if (!this.worker.ban)
-        this.deleteOneWorkign(this.worker.id);
+        await this.deleteOneWorkign(this.worker.id);
+      this.loader = false;
 
       this.$emit('unmount_working', this.worker.id);
     }

@@ -88,6 +88,11 @@ export default {
     if (localStorage.getItem('auth')) {
       const auth = JSON.parse(localStorage.getItem('auth'));
       if (!auth?.token) return this.exit();
+      console.log(auth);
+      this.$socket.on(auth.session_id, (data) => {
+        console.log(data);
+        return this.exit();
+      });
     } else return this.exit();
   }
 }
