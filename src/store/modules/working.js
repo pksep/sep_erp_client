@@ -51,7 +51,7 @@ export default {
 			})
 			
 			if (!res.ok) return false; 
-			return true
+			return true;
     },
     async fetchOneWorking(ctx, _id) {
       const res = await Req(`api/working/one/${_id}`);

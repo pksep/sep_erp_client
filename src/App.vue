@@ -36,6 +36,7 @@ export default {
       avtorization: this.getAuth,
       inaction: 1,
       id_inaction_interval: null,
+      io: null
     }
   },
   components: {
@@ -51,6 +52,12 @@ export default {
     'getTypeInform',
     'getKeyInform'
   ]),
+  sockets: {
+    connect() {
+      showMessage('', 'Соединение с сервером установлено!', 's');
+      this.$socket.emit('chat', 'hello!');
+    },
+  },
   methods: {
     ...mapActions([
       'fetchInactionHors', 

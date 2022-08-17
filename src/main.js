@@ -3,9 +3,11 @@ import store from './store';
 import router from './router';
 import workers from './workers';
 import { createApp } from 'vue';
-import Unicon from 'vue-unicons';
+import Unicon from 'vue-unicons'
+import SocketIO from 'socket.io-client'
 import Loader from '@/components/Loader';
 import Search from '@/components/Search';
+import VueSocketIO from 'vue-3-socket.io';
 import MiniLoader from '@/components/MiniLoader';
 import FileLoader from '@/components/DragDropFile';
 import QuickFilter from '@/components/QuickFilter';
@@ -56,9 +58,16 @@ Unicon.add([
     uniBooks
 ])
 
+const socket = new VueSocketIO({
+    debug: false,
+    connection: SocketIO('http://localhost:5000'),
+})
+
+
 createApp(App)
     .use(store)
     .use(router)
+    .use(socket)
     .use(workers)
     .use(SetupCalendar, {})
     .component('Loader', Loader)
