@@ -59,11 +59,11 @@ Unicon.add([
     uniBooks
 ])
 
+const isWSS = PATH_TO_SERVER == 'http://localhost:5000' ? false : true;
 const socket = new VueSocketIO({
     debug: false,
-    connection: SocketIO(PATH_TO_SERVER),
+    connection: SocketIO(PATH_TO_SERVER, {secure: isWSS}),
 })
-
 
 createApp(App)
     .use(store)

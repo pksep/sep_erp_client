@@ -39,7 +39,7 @@
 					<p>
 						<span style='font-weight: bold;'>Исполнитель:</span>
 						<select 
-              class="select-small sle"  
+              class="sle"  
               v-model='user_id'>
               <option 
                 v-for='user in getUsers' 

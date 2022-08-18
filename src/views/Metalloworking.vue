@@ -66,7 +66,7 @@
               {{ returnFirstDate(metalowork?.detal?.shipments) == '-' ? returnFirstDate(metalowork?.workings) : returnFirstDate(metalowork?.detal?.shipments) }}
             </td> <!-- Дата план отгрузки -->
             <td class="center">
-              <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(metalowork?.detal, metalowork)' class='link_img' atl='Показать' />
+              <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(metalowork?.detal)' class='link_img' atl='Показать' />
             </td> <!-- Заказы -->
             <td class='params_td' v-if='showZagParam'>
               <TbodyZag :detal='metalowork.detal' />
@@ -199,7 +199,6 @@ export default {
       selectMetalloworking: null,
       isArchive: false,
       izdForSchipment: null,
-      scladWorking: null,
 
       detalModalKey: random(1, 999),
 			parametrs_detal: false,
@@ -324,11 +323,10 @@ export default {
       this.key_operation_m = random(1, 999);
       this.show_operaiton_m = true;
     },
-    returnShipmentsDateModal(izd, metal) {
+    returnShipmentsDateModal(izd) {
       const shipments = izd.shipments;
       this.shipmentKey = random(1, 999);
       this.izdForSchipment = { izd, type: 'detal' };
-      this.scladWorking = metal;
       this.shipments = shipments;
     },
     filterOperation() {

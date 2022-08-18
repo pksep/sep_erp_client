@@ -13,7 +13,10 @@
 			<div class='shipments_block'>
 				<ShipmentList
 				@unmount_set='toSetOrders'
-				:getShipments='getShipments'/>
+				@unmount_set_work='toSetOrdersMetal'
+				:getShipments='getShipments'
+				:workings='metalloworkingsWorkings'
+				/>
 			</div>
 
 			<div v-if='getMetaloworkings.length'>
@@ -79,9 +82,9 @@
 						<td class='center'>{{ metal.kolvo_shipments }}</td>
 						<td class='center link_img'>
 							{{ returnDateShipments(metal?.detal?.shipments) }}
-						</td> <!-- Дата готовности -->
+						</td> <!-- Актуальная дата -->
 						<td class='center'>
-							<img src="@/assets/img/link.jpg" v-if='metal.detal' @click='returnShipmentsKolvo(metal.detal)' class='link_img' atl='Показать' />
+							<img src="@/assets/img/link.jpg" v-if='metal.detal' @click='returnShipmentsDateModal(metal)' class='link_img' atl='Показать' />
 						</td>
 						<td class='center' id='parent'>
 							<img src="@/assets/img/link.jpg"  v-if='metal.detal' @click='showParents(metal.detal)' class='link_img' atl='Показать' />
@@ -160,6 +163,7 @@
       v-if='shipments.length'
       :key='shipmentKey'
 			:izd='izdForSchipment'
+			:scladWorking='metalloworkingsWorkings'
     />
 		<ProductListModal
       v-if='productListForIzd'
@@ -226,7 +230,8 @@ export default {
 			statusOperation: [
 				'Все', 'В работе', 'Выполняется', 'Готово'
 			],
-			selectStatusOperation: 'Все'
+			selectStatusOperation: 'Все',
+			metalloworkingsWorkings: [],
 		}
 	},
 	computed: {
@@ -234,6 +239,7 @@ export default {
 			'getMetaloworkings',
 			'getUsers',
 			'getShipments',
+			'getWorkings'
 		])
 	},
 	components: {
@@ -259,7 +265,8 @@ export default {
 			'getAllUsers',
 			'fetchMetalloworkShapeBid',
 			'fetchMarksByOperation',
-			'fetchAllShipmentsMetaloworking'
+			'fetchAllShipmentsMetaloworking',
+			'fetchAllWorkings'
 		]),
 		...mapMutations([
 			'sortMaterialStatus',
@@ -272,8 +279,16 @@ export default {
 				this.fetchAllMetalloworkingTypeOperation(this.type_operation_id)
 				showMessage('', 'Отметка о выполнении успешно создана', 's');
 			}	else 
-					showMessage('', 'Произошла ошибка при обработки запроса', 'e');
+				showMessage('', 'Произошла ошибка при обработки запроса', 'e');
 		},
+		toSetOrdersMetal(work) {
+      if (!work.metall || !work.metall.length) return false;
+      const arr = [];
+      for (const item of work.metall) {
+        if (item.detal) arr.push(item.detal);
+      }
+      this.filterMetaloworkingByShipments(arr);
+    },
 		keySearch(str) {
       this.sortMetallZag(str);
     },
@@ -300,7 +315,7 @@ export default {
 			if (!res || !res.pathZip) return showMessage('', 'Не удалось сформировать заявку', 'w');
 			showMessage('', 'Заявка сформирована. Дождитесь загрузки.', 's');
 			window.open(`${PATH_TO_SERVER}/${res.pathZip}`, '_blank');
-		},
+		}, 
 		printPage() {
 			this.showZagParam = true;
 			this.showNormTime = true;
@@ -379,13 +394,10 @@ export default {
 		returnFloor(number) {
 			return number < 0 ? 0 : number;
 		},
-		returnShipmentsKolvo(izd) {
-			const shipments = izd.shipments;
-			if (!shipments || shipments.length == 0) 
-				return showMessage('', 'Нет заказов', 'w');
-				
+		returnShipmentsDateModal(metal) {
+			const shipments = metal?.detal?.shipments;
       this.shipmentKey = random(1, 999);
-			this.izdForSchipment = {izd, type: 'detal'};
+			this.izdForSchipment = { izd: metal.detal, type: 'detal'};
       this.shipments = shipments;
     },
 		responsible(metal) {
@@ -395,8 +407,7 @@ export default {
 
 			const user_id = mark.user_id
 			for (const user of this.getUsers) {
-				if (user.id == user_id)
-					return user.login;
+				if (user.id == user_id) return user.login;
 			}
 			return '-';
 		},
@@ -442,6 +453,7 @@ export default {
 		this.loader = true;
     await this.fetchAllMetalloworkingTypeOperation(this.$props.type_operation_id);
 		await this.getAllUsers(true);
+		await this.fetchAllWorkings();
 		await this.fetchAllShipmentsMetaloworking({sort: undefined, light: true})
 
 		for (const item of this.getMetaloworkings) {
@@ -461,6 +473,8 @@ export default {
 
 			this.beforesOperations.push(newItem);
 		}
+
+		this.metalloworkingsWorkings = this.getWorkings.filter(el => el.type == 'metall');
 		this.loader = false;
 	}
 }
