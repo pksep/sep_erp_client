@@ -107,7 +107,7 @@ export default {
 
       if (num === 'del') {
         if (this.strTabels.length)
-          this.strTabels = this.strTabels.substr(0, this.strTabels.length - 1)
+          this.strTabels = this.strTabels.substring(0, this.strTabels.length - 1)
         return false;
       }
 
@@ -156,7 +156,7 @@ export default {
         return this.$router.push('/');
       }
 
-      setTimeout(() => { 
+      setTimeout(() => {
         this.$router.push('/');
       }, 1000);
 
