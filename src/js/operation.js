@@ -144,7 +144,7 @@ export function returnKolvoCreate(oper) {
 }
 
 /**
- * Возвращаем дату готовности
+ * Возвращаем дату готовности или номер заказа
  * @param [{Shipments}] shipments 
  * @param 1 znach_return - 
  * @returns '12.13.2013'
@@ -156,7 +156,8 @@ export function returnKolvoCreate(oper) {
 
   for (const ship1 of shipments) {
     for (const ship2 of shipments) {
-      if (comparison(ship1.date_shipments, ship2.date_shipments, comparis)) end_date = znach_return == 1 ? ship1.date_shipments : ship1.number_order
+      if (comparison(ship1.date_shipments, ship2.date_shipments, comparis)) 
+				end_date = znach_return == 1 ? ship1.date_shipments : ship1.number_order;
     }
   }
   return end_date;

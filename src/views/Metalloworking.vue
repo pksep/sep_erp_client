@@ -64,7 +64,7 @@
             <td @dblclick="showInformIzdel(metalowork?.detal.id)">{{ metalowork?.detal?.name || "Нет детали" }}</td> <!-- Наименование Детали -->
             <td class='center'>{{ metalowork?.kolvo_shipments }}</td>  <!-- Кол-во ВСЕГО по заказу склада, шт. -->
             <td class='center link_img'>
-              {{ returnFirstDate(metalowork?.detal?.shipments) == '-' ? returnFirstDate(metalowork?.workings) : returnFirstDate(metalowork?.detal?.shipments) }}
+              {{ returnFirstDate(metalowork) }}
             </td> <!-- Дата план отгрузки -->
             <td class="center">
               <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(metalowork?.detal, metalowork)' class='link_img' atl='Показать' />
@@ -262,8 +262,11 @@ export default {
     precentWorks(metal) {
       return precentWorksAsOperation(metal);
     },
-    returnFirstDate(shipments, znach_return = 1) {
-      return returnShipmentsDate(shipments, znach_return);
+    returnFirstDate(metall, znach_return = 1) {
+      const shipments = metall?.detal?.shipments;
+      const date = shipments ? returnShipmentsDate(shipments, znach_return) : '-';
+      if (date == '-') return returnShipmentsDate(metall.working, 1);
+      return date;
     },
     combackArchive() {
       if (!this.selectMetalloworking) return showMessage('', 'Выберите объект для изменения', 'w');

@@ -82,7 +82,7 @@
 							@click='openDetal(metal.detal)'>{{  metal.detal ? metal.detal.name : 'Нет детали' }}</td>
 						<td class='center'>{{ metal.kolvo_shipments }}</td>
 						<td class='center link_img'>
-							{{ returnDateShipments(metal?.detal?.shipments) }}
+							{{ returnDateShipments(metal) }}
 						</td> <!-- Актуальная дата -->
 						<td class='center'>
 							<img src="@/assets/img/link.jpg" v-if='metal.detal' @click='returnShipmentsDateModal(metal)' class='link_img' atl='Показать' />
@@ -298,8 +298,11 @@ export default {
 		keySearch(str) {
       this.sortMetallZag(str);
     },
-		returnDateShipments (shipments, znach_return = 1) {
-			return returnShipmentsDate(shipments, znach_return);
+		returnDateShipments (metall, znach_return = 1) {
+			const shipments = metall?.detal?.shipments;
+      const date = shipments ? returnShipmentsDate(shipments, znach_return) : '-';
+      if (date == '-') return returnShipmentsDate(metall.working, 1);
+      return date;
     },
 		toSetOrders(shipments) {
       if (shipments.detals && shipments.detals.length)
