@@ -65,8 +65,7 @@ const photoPreloadUrl = (input, cb, checkTypes = false) => {
 
 const addNull = (str) => str.length <= 1 ? "0" + str : str
 
-const dataFormat = () => {
-  const dat =  new Date();
+const dataFormat = (dat = new Date()) => {
   const Day = addNull(String(dat.getUTCDate()));
   const Month = addNull((String(dat.getMonth() + 1)));
   const Yeard = dat.getFullYear();
@@ -75,8 +74,7 @@ const dataFormat = () => {
   return splitData;
 }
 
-const timeFormat = () => {
-  let dat =  new Date();
+const timeFormat = (dat = new Date()) => {
   let Hours = addNull(String(dat.getHours()));
   let Minute = addNull(String(dat.getMinutes()));
   let splitTime= `${Hours}:${Minute}`;

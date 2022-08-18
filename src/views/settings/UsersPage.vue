@@ -20,7 +20,7 @@
             >
             <td class="tabel-td">{{ user.tabel }}</td>
             <td>{{ user.role ? user.role.description : '' }}</td>
-            <td class='center_align'> 
+            <td class='center_align'>
               {{ user.initial }}
               <span 
                 v-if='user.session_id'
@@ -55,7 +55,12 @@
       </div>
     </div>
     <div class="inform-content" v-if='getRoleAssets && getRoleAssets.assets.usersListAssets.hideUserData'>
-      <h3 class="initial-user">{{ initial }}</h3>
+      <h3 class="initial-user">
+        {{ initial }}
+        <div>
+          <span class='last_online'>Заходил в последний раз: {{ last_online }}</span>
+        </div>
+      </h3>
       <div class="inform-block">
         <div class="contact-inform">
           <div class="data-user-form">
@@ -165,10 +170,10 @@
   </div>
 </template>
 <script>
-import { showMessage } from '@/js/';
 import PATH_TO_SERVER from '@/js/path';
 import { eSelectSpan } from '@/js/methods';
 import DatePicterRange from '@/components/DatePicterRange';
+import { showMessage, dataFormat, timeFormat } from '@/js/';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 
 export default {
@@ -235,7 +240,13 @@ export default {
       this.birthday = user.birthday;
       this.id = user.id;
       this.documents = user.documents;
+      this.last_online = this.getLastDate(user.last_online);
       this.selectedUser(user);
+    },
+    getLastDate(date) {
+      const nd = Number(date);
+      if (!nd) return 'Очень давно';
+      return `${timeFormat(new Date(nd)) + ' ' + dataFormat(new Date(nd))}`;
     },
     async userBan() {
       if (!this.id)
@@ -299,6 +310,9 @@ table td:first-child {
 }
 .initial-user{
   color: #057dff;
+}
+.initial-user>div {
+  display: flex;
 }
 .p-1 input{
   width: 70px;
@@ -401,5 +415,9 @@ table {
 .h3-title {
   float: left;
   user-select: none;
+}
+.last_online {
+  color: #3e3e3e;
+  font-size: 11px;
 }
 </style>
