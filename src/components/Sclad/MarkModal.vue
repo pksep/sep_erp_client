@@ -222,4 +222,7 @@ input {
 	font-weight: small;
 	font-size: 13px;
 }
+input[type='number'] {
+	width: 100px;
+}
 </style>
