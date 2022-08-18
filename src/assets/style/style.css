@@ -860,3 +860,26 @@ textarea {
 .pb_100 {
   padding-bottom: 100px;
 }
+
+.status_online {
+  background-color: #04ff96;
+  padding: 2px;
+  border-radius: 2px;
+  font-size: 9px;
+  font-weight: bold;
+  margin: 1px;  
+}
+
+.center_align {
+  display: flex;
+  align-items: center;
+}
+
+.status_online_circle {
+  background-color: #04ff96;
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  position: absolute;
+  font-size: 9px;
+}

@@ -25,6 +25,9 @@
         <p style='padding-right: 15px;padding-left: 10px;'>
           <span class="initial">
             {{ getAuth ? getAuth.login : '' }}
+            <span class='status_online_circle tooltip'>
+              <span class="tooltiptext">Сотрудник в системе</span>
+            </span>
           </span>
           <span class="role"> 
             {{ 

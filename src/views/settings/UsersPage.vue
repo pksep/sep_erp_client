@@ -20,7 +20,15 @@
             >
             <td class="tabel-td">{{ user.tabel }}</td>
             <td>{{ user.role ? user.role.description : '' }}</td>
-            <td> {{ user.initial }}</td>
+            <td class='center_align'> 
+              {{ user.initial }}
+              <span 
+                v-if='user.session_id'
+                class='status_online tooltip'>
+                  online
+                  <span class='tooltiptext'>Сотрудник в системе</span>
+                </span>
+            </td>
           </tr>
           <tr class="td-row"  v-for="iten in 70" :key="iten">
             <td style='height: 10px;'></td> 
@@ -203,13 +211,13 @@ export default {
     ...mapActions(['getAllUsers', 'banUserById', 'getUserById']),
     ...mapMutations(['selectedUser']),
     async getUsersAllFolder(user, e = null) {
-      this.span = eSelectSpan(this.span, e)
+      this.span = eSelectSpan(this.span, e);
 
       const res = await this.getUserById(user.id);
-      if(res) this.userShow(res);
+      if (res) this.userShow(res);
     },
     userShow(user) {
-      if(!user) return false;
+      if (!user) return false;
       this.roles = user.role ? user.role.description : '' ;
       this.initial = user.initial;
       this.tabel = user.tabel;
@@ -230,31 +238,31 @@ export default {
       this.selectedUser(user);
     },
     async userBan() {
-      if(!this.id)
+      if (!this.id)
         return showMessage('Ошибка', 'Пользователь не выбран', 'w');
-      if(this.getRoleAssets && !this.getRoleAssets.assets.usersListAssets.writeSomeone) 
+      if (this.getRoleAssets && !this.getRoleAssets.assets.usersListAssets.writeSomeone) 
         return showMessage('', 'Недостаточно прав', 'w');
 
       const mes = await this.banUserById(this.id);
       showMessage('', mes.message, mes.type);
-      if(mes.type == 's') this.getAllUsers(true);
+      if (mes.type == 's') this.getAllUsers(true);
     },
     openNewWindow(url) {
       window.open(PATH_TO_SERVER + url, '_blank');
     },
     editUser() {
-      if(!this.getSelectedUser) return 0;
+      if (!this.getSelectedUser) return 0;
       
-      if(this.getRoleAssets && this.getRoleAssets.assets.usersListAssets.writeSomeone)
-        this.$router.push({path: `/employee/edit/edit`})
-      else if(this.getRoleAssets && !this.getRoleAssets.assets.usersListAssets.writeSomeone && this.getRoleAssets.assets.usersListAssets.writeYour) 
-        if(this.getAuth && this.getAuth.id == this.getSelectedUser.id)
-          this.$router.push({path: `/employee/edit/edit`})
+      if (this.getRoleAssets && this.getRoleAssets.assets.usersListAssets.writeSomeone)
+        this.$router.push({path: `/employee/edit/edit`});
+      else if (this.getRoleAssets && !this.getRoleAssets.assets.usersListAssets.writeSomeone && this.getRoleAssets.assets.usersListAssets.writeYour) 
+        if (this.getAuth && this.getAuth.id == this.getSelectedUser.id)
+          this.$router.push({path: `/employee/edit/edit`});
       else
         return showMessage('', 'Недостаточно прав', 'w');
     },
     addUser() {
-      if(this.getRoleAssets && this.getRoleAssets.assets.usersListAssets.writeSomeone)
+      if (this.getRoleAssets && this.getRoleAssets.assets.usersListAssets.writeSomeone)
         this.$router.push({path: `/employee/edit/add`});
     }
   },
@@ -262,10 +270,11 @@ export default {
     this.loader = true;
 
     await this.getAllUsers(true);
-    if(this.getUsers.length) {
+    if (this.getUsers.length) {
       const user = await this.getUserById(this.getUsers[0].id);
       this.userShow(user);
     }
+    console.log(this.getUsers)
 
     this.loader = false;
   }
