@@ -34,6 +34,7 @@
 						<DatePicterCustom 
 							@unmount='change_date_picter' 
 							:dateStart='date'
+							:classs="'select_big'"
 						/>
 					</p>
 					<p>
@@ -208,6 +209,10 @@ select {
 }
 .flex_p {
 	display: flex;
+	align-items: center;
+}
+input {
+	font-size: 23px;
 }
 .picter {
 	margin-left: 10px;

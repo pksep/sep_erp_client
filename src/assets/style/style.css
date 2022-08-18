@@ -883,3 +883,14 @@ textarea {
   position: absolute;
   font-size: 9px;
 }
+
+.select_big {
+  height: 40px;
+  margin: 6px;
+  margin-top: 0;
+  border-radius: 5px;
+  border: none;
+  width: 300px;
+  font-size: 22px;
+  padding-left: 8px;
+}

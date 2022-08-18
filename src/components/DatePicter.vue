@@ -48,7 +48,8 @@ export default {
 
 <style scoped>
 input {
-	width: 80px;
+	width: 100px;
+	font-size: 20px;
 }
 .picter {
 	widows: fit-content;
