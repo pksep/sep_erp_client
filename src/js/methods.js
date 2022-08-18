@@ -100,6 +100,11 @@ function moreMinusNum(num) {
   return Number(result);
 }
 
+function morePlusNum(num) {
+	const result = num > 0 ? 0: num;
+  return Number(result);
+}
+
 export {
   eSelectSpan,
   posToDeliveries,
@@ -107,5 +112,6 @@ export {
   parseSpetification,
   sliceName,
   getBuyerFilter,
-  moreMinusNum
+  moreMinusNum,
+  morePlusNum
 }

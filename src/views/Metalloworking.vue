@@ -372,11 +372,11 @@ export default {
 	async mounted() {
     this.loader = true;
     await this.fetchAllShipmentsMetaloworking({sort: undefined, light: true});
-    await this.getAllTypeOperations();
-    await this.fetchMetaloworking();
-    this.filterOperation();
+    // await this.getAllTypeOperations();
+    // await this.fetchMetaloworking();
+    // this.filterOperation();
 
-    await this.fetchAllWorkings();
+    // await this.fetchAllWorkings();
     this.metalloworkingsWorkings = this.getWorkings.filter(el => el.type == 'metall');
     this.loader = false;
 	}

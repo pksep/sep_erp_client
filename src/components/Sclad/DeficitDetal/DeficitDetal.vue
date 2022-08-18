@@ -98,7 +98,7 @@
 
               <td class='center' style='color: red;'>{{ returnDificit(detal, detal.detal_kolvo) }}</td> <!-- Дефицит -->
               <td class='center min_width-100' style='color: red;'>{{ detal.detal_kolvo - detal.shipments_kolvo }}</td> <!-- Дефицит По заказам покупателя -->
-              <td class='center min_width-100' style='color: red;'>{{ -detal.shipments_kolvo }}</td> <!-- Потребность по Заказам покупателя -->
+              <td class='center min_width-100'>{{ detal.shipments_kolvo }}</td> <!-- Потребность по Заказам покупателя -->
               <td class='center'>{{ detal.detal_kolvo }}</td> <!-- Количество деталей -->
               <td class='center min_width-100'>{{ detal.deficit - detal.min_remaining }}</td> <!-- С учетом прихода Сб. и Изд. -->
               <td class='center'>{{ detal.min_remaining }}</td> <!-- Минимальный остаток -->
@@ -168,7 +168,7 @@
 <script>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import { moreMinusNum } from '@/js/methods';
+import { morePlusNum } from '@/js/methods';
 import {mapGetters, mapActions, mapMutations} from 'vuex';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import DescriptionModal from '@/components/DescriptionModal';
@@ -271,7 +271,7 @@ export default {
       return 'нет';
     },
     returnDificit(izd, kol) {
-      return moreMinusNum(kol - izd.min_remaining - izd.shipments_kolvo);
+      return morePlusNum(kol - izd.min_remaining - izd.shipments_kolvo);
     },
     toSetOrders(shipments) {
       this.reverseMidlevareDetal();
