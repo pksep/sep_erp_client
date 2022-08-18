@@ -111,6 +111,7 @@ export default {
 			'searchShipments'
     ]),
 		unmount_shpment() {
+			this.$emit('unmount_get_all');
 			this.pusshAddShipments(this.varShipment);
 		},
 		mouseLeave() {

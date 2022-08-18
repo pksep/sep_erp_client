@@ -14,6 +14,7 @@
 				<ShipmentList
 				@unmount_set='toSetOrders'
 				@unmount_set_work='toSetOrdersMetal'
+				@unmount_get_all='unmount_get_all'
 				:getShipments='getShipments'
 				:workings='metalloworkingsWorkings'
 				/>
@@ -281,6 +282,11 @@ export default {
 			}	else 
 				showMessage('', 'Произошла ошибка при обработки запроса', 'e');
 		},
+		async unmount_get_all() {
+      this.loader = true;
+      await this.fetchAllShipmentsMetaloworking({sort: undefined, light: true});
+      this.loader = false;
+    },
 		toSetOrdersMetal(work) {
       if (!work.metall || !work.metall.length) return false;
       const arr = [];
