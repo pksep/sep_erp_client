@@ -47,7 +47,7 @@
             <tr>
               <th colspan="4">
                 <Search 
-                  :placeholder="'Поиск по Заготовки'"
+                  :placeholder="'Поиск по Артиклу, Наименованию и Заготовки'"
                   @unmount='keySearch'
                 />
               </th>

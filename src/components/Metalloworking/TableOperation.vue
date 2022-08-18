@@ -63,7 +63,7 @@
 						<tr id='search'>
               <th colspan="7">
                 <Search
-                  :placeholder="'Поиск по Заготовки'"
+                  :placeholder="'Поиск по Артиклу, Наименованию и Заготовки'"
                   @unmount='keySearch'
                 />
               </th>
@@ -77,7 +77,7 @@
 						<td class='center'>{{ inx + 1 }}</td>
 						<td>{{ metal.detal ? metal.detal.articl : 'Нет детали'}}</td>
 						<td
-							class='td-row' 
+							class='td-row'
 							@click='openDetal(metal.detal)'>{{  metal.detal ? metal.detal.name : 'Нет детали' }}</td>
 						<td class='center'>{{ metal.kolvo_shipments }}</td>
 						<td class='center link_img'>
@@ -88,7 +88,7 @@
 						</td>
 						<td class='center' id='parent'>
 							<img src="@/assets/img/link.jpg"  v-if='metal.detal' @click='showParents(metal.detal)' class='link_img' atl='Показать' />
-						</td> <!-- Принадлежность --> 
+						</td> <!-- Принадлежность -->
 						<td class='params_td' v-if='showZagParam'>
 							<TbodyZag :detal='metal.detal' />
 						</td>
@@ -100,21 +100,21 @@
 								<span v-if='showOperation(metal,  "before") != "Нет"'>Готово: {{ beforeOperationCount(metal) || 0 }}</span>
 							</p>
 						</td> <!-- Пред. операция --> 
-						<td v-if='metal.kolvo_shipments - returnKolvoCreate(metal) == 0' class='success_operation center'>{{ 
+						<td v-if='metal.kolvo_shipments - returnKolvoCreate(metal) == 0' class='success_operation center'>{{
 							returnStatus(metal.kolvo_shipments, returnKolvoCreate(metal))}}</td>
-						<td v-else-if='returnKolvoCreate(metal) > 0' class='process_operation center'>{{ 
-							returnStatus(metal.kolvo_shipments, returnKolvoCreate(metal))}}</td><!-- Статус --> 
-						<td v-else class='work_operation center'>{{ 
+						<td v-else-if='returnKolvoCreate(metal) > 0' class='process_operation center'>{{
+							returnStatus(metal.kolvo_shipments, returnKolvoCreate(metal))}}</td><!-- Статус -->
+						<td v-else class='work_operation center'>{{
 							returnStatus(metal.kolvo_shipments, returnKolvoCreate(metal))}}</td>
-						<td class='center'>{{ returnKolvoCreate(metal) }}</td> <!-- Сделано шт. --> 
+						<td class='center'>{{ returnKolvoCreate(metal) }}</td> <!-- Сделано шт. -->
 						<td class='center'>{{ returnFloor(metal.kolvo_shipments - returnKolvoCreate(metal)) }}</td> <!-- Осталось шт. -->
 						<td v-if='!showNormTime'></td>
 						<td class='center' v-if='showNormTime'>{{ getTime(metal).pt }}</td>
 						<td class='center' v-if='showNormTime'>{{ getTime(metal).ht }}</td>
 						<td class='center' v-if='showNormTime'>{{ getTime(metal).mt }}</td>
 						<td class='center'>{{ manyIzdTime(metal, metal.kolvo_shipments)	}}</td>
-						<td class='center'>{{ returnDateExist(metal) }}</td> <!-- Дата исполнения --> 
-						<td class='center'>{{ responsible(metal) }}</td> <!-- Исполнитель --> 
+						<td class='center'>{{ returnDateExist(metal) }}</td> <!-- Дата исполнения -->
+						<td class='center'>{{ responsible(metal) }}</td> <!-- Исполнитель -->
 						<td class='center'> {{ workingForMarks(metal, metal.marks) }} </td>
 						<td class='center hover success_operation'
 							@click='openOperation(metal,  "after")'>{{ showOperation(metal,  "after") }}</td>
@@ -274,9 +274,9 @@ export default {
 			'sortMetallZag',
 		]),
 		unmount_marks(res) {
-			if (res == 'closed') return false
+			if (res == 'closed') return false;
 			if (res) {
-				this.fetchAllMetalloworkingTypeOperation(this.type_operation_id)
+				this.fetchAllMetalloworkingTypeOperation(this.type_operation_id);
 				showMessage('', 'Отметка о выполнении успешно создана', 's');
 			}	else 
 				showMessage('', 'Произошла ошибка при обработки запроса', 'e');
@@ -297,7 +297,7 @@ export default {
     },
 		toSetOrders(shipments) {
       if (shipments.detals && shipments.detals.length)
-        this.filterMetaloworkingByShipments(shipments.detals)
+        this.filterMetaloworkingByShipments(shipments.detals);
     },
 		// Формируем заявку в архиве
 		async shapeBid() {
