@@ -305,8 +305,7 @@ export default {
       return date;
     },
 		toSetOrders(shipments) {
-      if (shipments.detals && shipments.detals.length)
-        this.filterMetaloworkingByShipments(shipments.detals);
+			this.filterMetaloworkingByShipments(shipments.detals);
     },
 		// Формируем заявку в архиве
 		async shapeBid() {

@@ -188,7 +188,7 @@ export default {
       loader: false,
       showZagParam: false,
 
-      enumStatus: [				
+      enumStatus: [
 				'В процессе',
         'Готово',
         'В архиве',
@@ -204,7 +204,7 @@ export default {
 
       detalModalKey: random(1, 999),
 			parametrs_detal: false,
-      metalloworkingsWorkings: []
+      metalloworkingsWorkings: [],
 		}
 	},
 	computed: {
@@ -302,8 +302,7 @@ export default {
       });
     },   
     toSetOrders(shipments) {
-      if (shipments.detals && shipments.detals.length)
-        this.filterMetaloworkingByShipments(shipments.detals);
+      this.filterMetaloworkingByShipments(shipments.detals);
     },
     toSetOrdersMetal(work) {
       if (!work.metall || !work.metall.length) return false;
