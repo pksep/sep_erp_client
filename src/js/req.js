@@ -11,6 +11,5 @@ export default async function Req(path, options = {}) {
     }) : new Headers({'Authorization': `Bearer ${auth?.token}`});
     
   const result = await fetch(`${PATH_TO_SERVER}${path}`, options);
-  console.log(result);
   return result;
 }
