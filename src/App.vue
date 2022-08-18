@@ -76,9 +76,11 @@ export default {
       if (this.id_inaction_interval)
         clearInterval(this.id_inaction_interval);
 
-      this.id_inaction_interval = setInterval(() => {
-        console.log('INACTION EXIT');
-        return showMessage('', 'Время ожидания истекло!', 'i');
+      this.id_inaction_interval = setInterval((id) => {
+        if (this.id_inaction_interval && this.id_inaction_interval == id) {
+          showMessage('', 'Время ожидания истекло!', 'i');
+          return this.exit();
+        }
       }, 60000 * this.inaction);
     },
     getUserObject() {
