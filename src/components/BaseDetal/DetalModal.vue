@@ -55,6 +55,7 @@
           :key='key_node_modal'
           :no_show_det='"true"'
           :css='"full"'
+          :type_izd='"detal"'
           :title='" "'
           />
       </div>
@@ -74,7 +75,7 @@
   />
 </template>
 <script>
-import {isEmpty, random} from 'lodash';
+import { isEmpty, random } from 'lodash';
 import MixModal from '@/mixins/mixmodal';
 import TechProcess from './TechProcessModal';
 import NodeParent from '@/components/MathZag/TableNode';
@@ -166,9 +167,6 @@ export default {
     }
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal';
-    this.destroyModalRight = 'content-modal-right-menu';
-    this.hiddens = 'opacity: 1;';
     if (!this.$props.id) return this.destroyModalF();
     await this.setDetal(this.$props.id);
     

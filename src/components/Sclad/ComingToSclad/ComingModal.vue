@@ -363,7 +363,7 @@ export default {
     ...mapActions([
       'fetchGetProviders', 
       'fetchPushWaybillCreate', 
-      'fetchGetDeliveriesCaming',
+      'fetchGetDeliveriesComing',
       'fetchAssNoComing',
       'fetchMetalNoConduct'
     ]),
@@ -580,7 +580,7 @@ export default {
   },
   async mounted() {
     this.loader = true;
-    await this.fetchGetDeliveriesCaming();
+    await this.fetchGetDeliveriesComing();
     this.editVariable();
     this.loader = false;
       

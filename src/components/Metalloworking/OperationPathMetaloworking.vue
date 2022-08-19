@@ -3,7 +3,7 @@
     <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
     <div :class='destroyModalRight'>
       <div :style="hiddens">
-        <h3>Производственый путь детали</h3>
+        <h3>Производственный путь детали</h3>
         <div class="block"> 
 					<table v-if='metaloworking && shipments'>
 						<tr>
@@ -63,15 +63,13 @@
 </template>
 <script>
 import { mapActions } from 'vuex';
+import MixModal from '@/mixins/mixmodal';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
 
 export default { 
   props: ['metaloworking'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'opacity: 1;',
       props_tp: null, 
       props_izdeles: null,
 
@@ -80,39 +78,33 @@ export default {
       mass_detal: 0
     }
   },
-  components: {OperationTable},
+  mixins: [MixModal],
+  components: {
+    OperationTable,
+  },
   methods: {
     ...mapActions(['fetchAllShipmentsById']),
-		destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden'
-      this.destroyModalRight = 'content-modal-right-menu-hidden'
-      this.hiddens = 'display: none;'
-    },
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;'
+    const metal = this.$props.metaloworking;
 
-    let metal = this.$props.metaloworking
-
-    if(metal) {
-      this.props_tp = metal.tech_process
-      this.props_izdeles = metal
+    if (metal) {
+      this.props_tp = metal.tech_process;
+      this.props_izdeles = metal;
 
       try {
-        if(metal.detal) 
-          this.mass_detal = JSON.parse(metal.detal.haracteriatic)[0].znach
+        if (metal.detal) 
+          this.mass_detal = JSON.parse(metal.detal.haracteriatic)[0].znach;
       } catch (e) {
-        console.error(e)
+        console.error(e);
       }
     }
 
-		if(metal && metal.detal) {
-				let izd = metal.detal
-				if(izd.materialList) {
-					let mat = JSON.parse(izd.materialList)
-					for(let m of mat) {
+		if (metal && metal.detal) {
+				const izd = metal.detal;
+				if (izd.materialList) {
+					const mat = JSON.parse(izd.materialList);
+					for (const m of mat) {
 						this.komplect.push({
 							type: 'РМ',
 							art: m.art,
@@ -124,8 +116,6 @@ export default {
 			}
 
 		}
-		
-
   },
 }
 </script>

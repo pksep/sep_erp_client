@@ -143,6 +143,24 @@ export default {
       if (res.ok) return true;
       return false;
     },
+    async fetchOneMark(_, id) {
+      const res = await Req(`api/sclad/mark/${id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
+    async fetchUpdateMarks(ctx, data) {
+      const res = await Req(`api/sclad/mark`, {
+        method: "put",
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({...data})
+      });
+      if (res.ok) return await res.json();
+      return false;
+    },
   },
   mutations: {
     setDeficit(state, result) { 

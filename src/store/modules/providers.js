@@ -107,7 +107,7 @@ export default {
       if (!res.ok) return false;
       return true;
     },
-    async fetchGetDeliveriesCaming(ctx) {
+    async fetchGetDeliveriesComing(ctx) {
       const res =  await Req(`api/provider/deliveriedcoming`);
       if (!res.ok) return false;
       
@@ -124,6 +124,23 @@ export default {
 
       const result = await res.json();
       return result;
+    },
+    async fetchPushWaybillUpdate(ctx, data) {
+      const res =  await Req(`api/provider/waylbil/update`, {
+        method: 'POST',
+        body:   data
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
+    },
+    async deleteComplitById(ctx, coming_id) {
+      const res = await Req(`api/provider/waybil/${coming_id}`, {
+        method: 'delete'
+      });
+      if (!res.ok) return false;
+      return coming_id;
     },
     async fetchWaybill(ctx) {
       const res =  await Req(`api/provider/waylbil`);

@@ -499,6 +499,15 @@ textarea {
 .btn-del {
   background:#ee09428f;
 }
+.btn-status-del {
+  background:#ee09428f;
+  padding-bottom: 26px;
+  padding-left: 20px;
+  padding-right: 20px;
+  padding-top: 5px;
+  margin: 5px;
+  border-radius: 0px;
+}
 .select-small { 
   width: max-content;
   max-width: 200px;

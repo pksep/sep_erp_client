@@ -4,7 +4,7 @@
     <div :class='destroyModalRight'>
       <div :style="hiddens" >
 				<h3>Отметка о выполнении</h3>
-				<div class='head_block'>
+				<div class='head_block' v-if='!update'>
 					<div class='first_b'>
 						<p>
 							<span>{{ type_izd == 'cb' ? 'СБ:' : 'Д' }} </span>
@@ -60,8 +60,16 @@
 				<div class="btn-control out-btn-control">
 					<button 
 						class="btn-status btn-black"
-						@click='save'>
+						@click='save'
+						v-if="!update">
 						Сохранить Отметку
+					</button>
+					<button
+						class="btn-status btn-black"
+						@click='fethUpdate'
+						v-else
+					>
+						Обновить Отметку
 					</button>
 				</div>
       </div>
@@ -77,7 +85,7 @@ import DatePicterCustom from '@/components/DatePicter';
 import { afterAndBeforeOperation, returnKolvoCreate } from '@/js/operation';
 
 export default {
-  props: ['parametrs', 'type_izd'],
+  props: ['parametrs', 'type_izd', 'mark_id', 'update'],
   data() {
     return {
 			loader: false,
@@ -107,7 +115,9 @@ export default {
 		...mapActions([
 			'getAllUsers',
 			'getAllTypeOperations',
-			'fetchCreateMarks'
+			'fetchCreateMarks',
+			'fetchOneMark',
+			'fetchUpdateMarks'
 		]),
 		change_date_picter(date) {
 			this.date = date;
@@ -128,6 +138,22 @@ export default {
 			this.destroyModalF();
 			this.$emit('unmount', res);
 		},
+		async fethUpdate() {
+			if (!this.$props.mark_id) return showMessage('', 'Произошла ошибка', 'e');
+			this.loader = true;
+			const res = await this.fetchUpdateMarks({
+				id: this.$props.mark_id,
+				kol: this.kol,
+				date_build: this.date,
+				description: this.description,
+				user_id: this.user_id,
+			});
+			this.loader = false;
+			if (!res) return showMessage('', 'Не получилось обновить отметку', 'e');
+			showMessage('', 'Отметка успешно обновлена', 's');
+			this.$emit('unmount', res);
+			return this.destroyModalF();
+		},
 		showOperationStep(obj) {
 			this.obj_curent = `${obj.name}. ${obj.full_name}`;
 			const res = afterAndBeforeOperation(obj.tech_process, obj.operation_id);
@@ -135,15 +161,30 @@ export default {
 				if (res.before)
 					if (res.before.id != obj.name)
 						this.obj_before =  `${res.before.name}. ${res.before.full_name}`;
-				if (res.after) 
+				if (res.after)
 					if (res.after.id != obj.operation_id)
 						this.obj_after = `${res.after.name}. ${res.after.full_name}`;
 			}
+		},
+		updateVarilables(mark) {
+			this.date = mark.date_build;
+			this.kol = mark.kol;
+			this.description = mark.description;
+			this.user_id = mark.user_id;
+			this.obj_max_det = 999999999;
 		}
   },
   async mounted() {
 		this.loader = true;
 		await this.getAllUsers(true);
+
+		if (this.$props.update) {
+			if (!this.$props.mark_id) return this.destroyModalF();
+			const mark = await this.fetchOneMark(this.$props.mark_id);
+			this.loader = false;
+			return this.updateVarilables(mark);
+		}
+
 		await this.getAllTypeOperations();
 
 		if (this.$props.parametrs) {

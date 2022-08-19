@@ -9,16 +9,16 @@
           <tr>
             <th>Артикул </th>
             <th>Наименование</th>
+            <th v-if="type_izd">Кол-во на 1 x Мин. Потребность</th>
           </tr>
            <tr v-for="product in izd.products" :key="product"
             :class='product.ban ? "del_background td-row" : "td-row"'
             @click='e => setProduct(product, e.target.parentElement)'>
             <td>{{ product.articl }}</td>
             <td>{{ product.name }}</td>
-          </tr>
-          <tr class="td-row">
-            <td>...</td>
-            <td>...</td>
+            <td
+              class='center' 
+              v-if="type_izd">{{ kolvoForOne(product) }}</td>
           </tr>
         </table>
       </div>
@@ -29,16 +29,16 @@
           <tr class="td-row">
             <th>Артикул </th>
             <th>Наименование</th>
+            <th
+              class='center' 
+              v-if="type_izd">Кол-во на 1 x Мин. Потребность</th>
           </tr>
           <tr v-for="cbed in izd.cbeds || izd.cbed" :key="cbed" 
             @click='e => setCbed(cbed, e.target.parentElement)'
             :class='cbed.ban ? "del_background td-row" : "td-row"'>
             <td>{{ cbed.articl }}</td>
             <td>{{ cbed.name }}</td>
-          </tr>
-          <tr class="td-row"> 
-            <td>...</td>
-            <td>...</td>
+            <td v-if="type_izd">{{ kolvoForOne(cbed) }}</td>
           </tr>
         </table>
       </div>
@@ -57,10 +57,6 @@
           >
             <td>{{ detal.articl }}</td>
             <td>{{ detal.name }}</td>
-          </tr>
-          <tr class="td-row">
-            <td>...</td>
-            <td>...</td>
           </tr>
         </table>
       </div>
@@ -92,7 +88,16 @@ import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 
 export default {
-  props: ['izd', 'border_show', 'css', 'no_show_izd', 'no_show_cb', 'no_show_det', 'title'],
+  props: [
+    'izd',
+    'border_show',
+    'css',
+    'no_show_izd',
+    'no_show_cb',
+    'no_show_det',
+    'title',
+    'type_izd'
+  ],
   data() {
     return {
       showIzd: false,
@@ -133,6 +138,23 @@ export default {
     setTr(e) {
       this.tr = eSelectSpan(this.tr, e);
     },
+    kolvoForOne(izd) {
+      try {
+        let pars;
+        let col;
+        if (this.$props.type_izd == 'detal')
+          pars = JSON.parse(izd.listDetal);
+
+        if (!pars) return '-';
+
+        for (const item of pars) {
+          if (item.det.id == this.$props.izd.id)
+            col = Number(item.kol);
+        }
+
+        return `${col}x${izd.min_remaining}=${col*izd.min_remaining}`;
+      } catch(err) {console.error('Error pars JSON TableNode.vue')}
+    }
   }
 }
 </script>
