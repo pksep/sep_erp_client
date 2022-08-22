@@ -133,7 +133,7 @@ export default {
       keyWhenModalGenerate: random(1, 999),
       isChangeFolderFile: false,
       document: '',
-      formData: new FormData,
+      fd: null,
 
       key_provider_modal: random(1, 999),
       allProvider: [],
@@ -164,9 +164,9 @@ export default {
     ]),
     unmount(e) {
       if (!e) return 0;
-      this.formData = e.formData;
-      if (this.formData.get('document'))
-        this.document = this.formData.get('document').name;
+      this.fd = e.formData;
+      if (this.fd.get('document'))
+        this.document = this.fd.get('document').name;
     },
     unmount_provider(provider) {
       if (provider && provider.product) {
@@ -199,21 +199,23 @@ export default {
         return showMessage('', 'Произошла ошибка - перезагрузите страницу', 'w');
       this.loader = true;
 
-      this.formData.append('order_id', this.order.id);
-      this.formData.append('description', this.description);
-      this.formData.append('product_list', 
-        this.sclad ? JSON.stringify(this.scladArrSelected) :  
-          JSON.stringify(this.selected_products)
-      );
+      const fd = {
+        order_id: this.order.id,
+        description: this.description,
+        product_list: this.sclad ? this.scladArrSelected : this.selected_products,
+        type_сoming: this.typeComing
+      }
 
-      await this.fetchPushWaybillUpdate(this.formData);
+      await this.fetchPushWaybillUpdate(fd);
       this.loader = false;
-      this.destroyModalF();
       this.$emit('unmount', null);
+      this.destroyModalF();
     },
     async delitComing() {
       if (!this.order.id) return showMessage('', 'Произошла ошибка при удалении Отгрузки', 'e');
+      this.loader = true;
       const res = await this.deleteComplitById(this.order.id);
+      this.loader = false;
       if (res) {
         showMessage('', 'Приход удален', 's');
         this.$emit('unmount', null);
@@ -239,8 +241,8 @@ export default {
   created() {
     this.loader = true;
     if (!this.order) return this.destroyModalF();
+    showMessage('', 'Обновление кол-ва при обновлении или удалении Накладной работает только с деталями.')
     this.editVariable();
-    console.log(this.order);
     this.loader = false;
   }
 }

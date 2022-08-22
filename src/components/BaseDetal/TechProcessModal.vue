@@ -284,6 +284,7 @@ export default {
     async saveTechProcess() {
       if (!this.formData) this.formData = new FormData();
       if (isEmpty(this.allOperationNewList)) return 0;
+      const operListBeforeDestroy = this.allOperationNewList;
 
       const operationList = [];
       for (let tp = 0; tp < this.allOperationNewList.length; tp++) {
@@ -304,7 +305,7 @@ export default {
       const res = await this.createTechProcess(this.formData);
       if (!res) return showMessage('', 'Не удалось обновить Технологический процесс', 'e');
       console.log(res);
-      this.$emit('unmount', { id: res.id, opers: this.allOperationNewList});
+      this.$emit('unmount', { id: res.id, opers: operListBeforeDestroy});
       showMessage('', 'Удалось обновить Технологический процесс', 's');
       return this.destroyModalF();
     },

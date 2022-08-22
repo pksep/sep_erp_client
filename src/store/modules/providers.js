@@ -126,9 +126,13 @@ export default {
       return result;
     },
     async fetchPushWaybillUpdate(ctx, data) {
-      const res =  await Req(`api/provider/waylbil/update`, {
-        method: 'POST',
-        body:   data
+      const res = await Req(`api/provider/waylbil/update`, {
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'PUT',
+        body: JSON.stringify(data)
       });
       if (!res.ok) return false;
 

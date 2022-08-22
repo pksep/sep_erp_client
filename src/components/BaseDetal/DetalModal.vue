@@ -108,7 +108,6 @@ export default {
       listPokDet: [],
       listDetal: [],
       listCbed: [],
- 
     }
   },
   computed: mapGetters(['getOneSelectDetal']),
