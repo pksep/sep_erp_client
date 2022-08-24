@@ -316,5 +316,9 @@ export default {
 					return el;
 			});
 		},
+    removeWaybillById(state, id) {
+      state.waybills = state.waybills.filter(el => el.id != id);
+      state.middleware_date_waylbill = state.middleware_date_waylbill.filter(el => el.id != id);
+    }
   }
 }

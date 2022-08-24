@@ -1,5 +1,5 @@
 
-export const assetsFunction = (path, assets) => {
+export default function assetsFunction (path, assets) {
 	if (!assets)	return false;
 	
 	switch (path) {

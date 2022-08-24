@@ -22,9 +22,6 @@
           <div class="table-scroll">
             <table v-if="typeComing === 'Постащики'" >
               <tr>
-                <th style='cursor: pointer;'>
-                  <unicon name="glass-tea" fill="#ee0942d0" width='20' />
-                </th> 
                 <th>Артикул</th>
                 <th>Тип</th>
                 <th>Наименование</th>
@@ -36,9 +33,6 @@
               <tr 
                 v-for='prod of selected_products' :key='prod'
                 class='td-row'>
-                <td class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
-                  <p class="checkbox_block_del" @click='delProd(prod, product, selected_products)'></p>
-                </td>
                 <td>{{ prod.art }}</td>
                 <td>{{ returnTypePosition(prod.type) }}</td>
                 <td>{{ prod.name }}</td>
@@ -53,9 +47,6 @@
 
             <table v-else>
               <tr>
-                <th style='cursor: pointer;'>
-                  <unicon name="glass-tea" fill="#ee0942d0" width='20' />
-                </th> 
                 <th>Артикул {{ scladArrSelected.length }}</th>
                 <th>Наименование</th>
                 <th>ЕИ</th>
@@ -65,9 +56,6 @@
               <tr 
                 v-for='(prod, inx) of scladArrSelected' :key='prod'
                 class='td-row'>
-                <td class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
-                  <p class="checkbox_block_del" @click='delProd(prod, scladArr, scladArrSelected)'></p>
-                </td>
                 <td>{{ prod.art }}</td>
                 <td>{{ prod.name }}</td>
                 <td class='center'>шт</td>
@@ -218,21 +206,13 @@ export default {
       this.loader = false;
       if (res) {
         showMessage('', 'Приход удален', 's');
-        this.$emit('unmount', null);
+        this.$emit('unmount', { action_type: 'del', id: this.order.id });
         return this.destroyModalF();
       }
       return showMessage('', 'Произошла ошибка при удалении Отгрузки', 'e');
     },
-    delProd(prod, arr, select_arr) {
-      if (select_arr.length == 1) return showMessage('', 'Нельзя удалить все позиции\n Если хотите удалить Накладную - удалите через кнопку ниже.')
-      arr.push(prod);
-      for (let inx in select_arr) {
-        if (select_arr[inx].id == prod.id && select_arr[inx].art == prod.art)
-          select_arr.splice(inx, 1);
-      }
-    },
     editKol(inx, val, arr) {
-      let check = toNumber(val);
+      const check = toNumber(val);
       if (!check) return arr[inx].kol = 1;
 
       arr[inx].kol = toNumber(val);

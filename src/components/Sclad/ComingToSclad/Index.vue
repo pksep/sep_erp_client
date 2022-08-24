@@ -156,9 +156,14 @@ export default {
   },
 	methods: {
     ...mapActions(['fetchWaybill']),
-    ...mapMutations(['filterComingData']),
-    async unmount_waybill() {
+    ...mapMutations([
+      'filterComingData',
+      'removeWaybillById',
+    ]),
+    async unmount_waybill(res) {
       this.loader = true;
+      if (res && res?.action_type && res.action_type == 'del')
+        this.removeWaybillById(res.id);
       await this.fetchWaybill();
       this.loader = false;
     },
@@ -194,6 +199,7 @@ export default {
       }
     },
     selectOrder(order, span) {
+      console.log(order);
       this.order = order;
       this.key_up_coming = random(1, 999);
       this.span = eSelectSpan(this.span, span);

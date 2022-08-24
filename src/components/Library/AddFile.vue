@@ -95,7 +95,8 @@ export default {
       this.appendFormData();
       if (!this.id) return false;
       this.formData.append('id', this.id);
-      this.updateFileLink(this.formData).then(() => this.destroyModalF());
+      this.updateFileLink(this.formData)
+        .then(() => this.destroyModalF());
     },
     appendFormData() {
       if (!this.getAuth.id) return false;
@@ -124,8 +125,8 @@ export default {
     },
   },
   async mounted() {
-    if (this.$props.type_open == "edit" && this.$props.links) this.updateVariable()
-    
+    if (this.$props.type_open == "edit" && this.$props.links)
+      this.updateVariable();
   }
 }
 </script>

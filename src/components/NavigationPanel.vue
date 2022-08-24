@@ -21,8 +21,8 @@
 </template>
 <script>
 import { showMessage } from '@/js/';
+import assetsFunction from '@/js/assets';
 import { mapGetters, mapMutations } from 'vuex';
-import assetsFunction from '@/js/assets.js';
 export default {
   data() {
     return {
@@ -76,7 +76,7 @@ export default {
   async mounted() {
     this.$router.beforeEach(async(to, from, next) => {
       if (this.getRoleAssets) {
-        const assets = await assetsFunction(to.path, this.getRoleAssets.assets);
+        let assets = await assetsFunction(to.path, this.getRoleAssets.assets);
         if (!assets) {
           next(false);
           return showMessage('', 'Недостаточно Прав!', 'w');
