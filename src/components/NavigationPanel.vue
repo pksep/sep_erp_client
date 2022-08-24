@@ -22,7 +22,7 @@
 <script>
 import { showMessage } from '@/js/';
 import { mapGetters, mapMutations } from 'vuex';
-import { assetsFunction } from '@/js/assets.js';
+import assetsFunction from '@/js/assets.js';
 export default {
   data() {
     return {
@@ -36,10 +36,10 @@ export default {
   methods: {
     ...mapMutations(['delitPathNavigate', 'pushPathNavigate', 'deleteAllNav']),
     pushNavigate(span, path){
-      if(this.span) 
+      if (this.span) 
         this.span.classList.remove('active-span')
       
-      if(this.span && this.span.parentElement)
+      if (this.span && this.span.parentElement)
         this.span.parentElement.classList.remove('link_gradient')
           
       this.span = span;
@@ -51,45 +51,43 @@ export default {
       this.$router.push(path)
     },
     clearAllNav() {
-      this.deleteAllNav()
+      this.deleteAllNav();
     },
     unactiveClass() {
-      if(this.span) 
-        this.span.classList.remove('active-span')
+      if (this.span) 
+        this.span.classList.remove('active-span');
 
-      if(this.span && this.span.parentElement)
-        this.span.parentElement.classList.remove('link_gradient')
+      if (this.span && this.span.parentElement)
+        this.span.parentElement.classList.remove('link_gradient');
 
-      if(this.$refs.firstSpan)
-        this.$refs.firstSpan.parentElement.classList.add('link_gradient')
+      if (this.$refs.firstSpan)
+        this.$refs.firstSpan.parentElement.classList.add('link_gradient');
     },
     delPuth(nav) {
-      if(this.getNav.length < 2) 
-        this.$router.push('/')
+      if (this.getNav.length < 2) this.$router.push('/');
 
-      this.delitPathNavigate(nav.path)
-      if(this.getNav.length > 0) 
-        this.$router.push(this.getNav[0].path)
-      else 
-        this.$router.push('/')
+      this.delitPathNavigate(nav.path);
+      if (this.getNav.length > 0) 
+        this.$router.push(this.getNav[0].path);
+      else  this.$router.push('/');
         
     },
   },
   async mounted() {
     this.$router.beforeEach(async(to, from, next) => {
-      if(this.getRoleAssets) {
-        let assets = await assetsFunction(to.path, this.getRoleAssets.assets)
-        if(!assets) {
-          next(false)
-          return showMessage('', 'Недостаточно Прав!', 'w')
-        } else next()
-      }  else next()
+      if (this.getRoleAssets) {
+        const assets = await assetsFunction(to.path, this.getRoleAssets.assets);
+        if (!assets) {
+          next(false);
+          return showMessage('', 'Недостаточно Прав!', 'w');
+        } else next();
+      }  else next();
 
-      if(!this.toClick) {
-        this.pushPathNavigate(to)
-        this.unactiveClass()    
+      if (!this.toClick) {
+        this.pushPathNavigate(to);
+        this.unactiveClass();
       }
-      this.toClick = false
+      this.toClick = false;
     })
 
   }

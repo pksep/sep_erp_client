@@ -27,53 +27,35 @@
 
 <script>
 import { mapActions } from 'vuex';
+import MixModal from '../../mixins/mixmodal';
+
 export default {
   props: ['chapter', 'type'],
-  data() {
-    return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'display: none;',
-
-      name: '',
-
-    }
-  },
+  mixins: [MixModal],
   methods: {
     ...mapActions(['createChapter', 'updateChapter']),
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden'
-      this.destroyModalRight = 'content-modal-right-menu-hidden'
-      this.hiddens = 'display: none;'
-      this.$emit('unmount') 
-    },
     create() {
-      if(this.name.length < 2)
-        return 0
-      this.createChapter(this.name)
-      this.destroyModalF()
+      if (this.name.length < 2) return 0;
+      this.createChapter(this.name);
+      this.destroyModalF();
     },
     update() {
-      if(this.name.length < 2 || !this.$props.chapter)
-        return 0
+      if (this.name.length < 2 || !this.$props.chapter)
+        return 0;
 
-      let data = {
+      const data = {
         id: this.chapter.id,
-        name: this.name
+        name: this.name,
       }
-      this.updateChapter(data)
-      this.destroyModalF()
+      this.updateChapter(data);
+      this.destroyModalF();
     }
   },
   mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;'
-
-    if(this.$props.type != 'create' && !this.$props.chapter)
-      this.destroyModalF()
-    if(this.$props.type != 'create' )
-      this.name = this.$props.chapter.name
+    if (this.$props.type != 'create' && !this.$props.chapter)
+      this.destroyModalF();
+    if (this.$props.type != 'create' )
+      this.name = this.$props.chapter.name;
   },
 }
 </script>

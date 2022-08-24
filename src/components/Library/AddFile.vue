@@ -55,6 +55,7 @@
 </template>
 <script>
 import { random } from 'lodash';
+import MixModal from '../../mixins/mixmodal';
 import { mapGetters, mapActions } from 'vuex';
 import OpensFile from '@/components/FileBase/OpenFile';
 
@@ -62,10 +63,6 @@ export default {
   props: ['select_chapter', 'type_open', 'links'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'opacity: 1;',
-
       formData: new FormData(),
       is_link: false,
       name: '',
@@ -77,64 +74,57 @@ export default {
       keyWhenModalGenerateFileOpen: random(10, 999),
     }
   },
+  mixins: [MixModal],
   computed: {
     ...mapGetters(['getAuth']),
   },
-  components: {OpensFile},
+  components: { OpensFile },
   methods: {
     ...mapActions(['saveNewLink', 'updateFileLink']),
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden'
-      this.destroyModalRight = 'content-modal-right-menu-hidden'
-      this.hiddens = 'display: none;'
-    },
     loadToServer() {
-      this.appendFormData()
-      this.formData.append('chapter_id', this.$props.select_chapter.id)
-      this.formData.append('user_id', this.getAuth.id)
-      this.saveNewLink(this.formData).then(() => this.destroyModalF())
+      this.appendFormData();
+      this.formData.append('chapter_id', this.$props.select_chapter.id);
+      this.formData.append('user_id', this.getAuth.id);
+      this.saveNewLink(this.formData).then(() => this.destroyModalF());
     },
     openDocuments() {
-      this.isShowFileModal = true
-      this.keyWhenModalGenerateFileOpen = random(1, 999)
+      this.isShowFileModal = true;
+      this.keyWhenModalGenerateFileOpen = random(1, 999);
     },
     editFileLink() {
-      this.appendFormData()
-      if(!this.id) return false
-      this.formData.append('id', this.id)
-      this.updateFileLink(this.formData).then(() => this.destroyModalF())
+      this.appendFormData();
+      if (!this.id) return false;
+      this.formData.append('id', this.id);
+      this.updateFileLink(this.formData).then(() => this.destroyModalF());
     },
     appendFormData() {
-      if(!this.getAuth.id) return false
-      if(!this.name) return false
-      if(!this.link && this.is_link) return false
-      this.formData.append('is_link', this.is_link)
-      this.formData.append('name', this.name)
-      this.formData.append('link', this.link)
-      this.formData.append('description', this.description)
+      if (!this.getAuth.id) return false;
+      if (!this.name) return false;
+      if (!this.link && this.is_link) return false;
+      this.formData.append('is_link', this.is_link);
+      this.formData.append('name', this.name);
+      this.formData.append('link', this.link);
+      this.formData.append('description', this.description);
     },
     updateVariable() {
-      if(!this.$props.links) return this.destroyModalF()
-      const lin = this.$props.links
-      this.is_link = lin.is_link
-      this.name = lin.name
-      this.id = lin.id
-      this.link = lin.link
-      this.description = lin.description
-      if(lin.documents && lin.documents.length)
-        this.document = lin.documents[0]
+      if (!this.$props.links) return this.destroyModalF();
+
+      const lin = this.$props.links;
+      this.is_link = lin.is_link;
+      this.name = lin.name;
+      this.id = lin.id;
+      this.link = lin.link;
+      this.description = lin.description;
+      if (lin.documents && lin.documents.length)
+        this.document = lin.documents[0];
     },
     file_unmount(e) { 
-      if(!e) return 0
-      this.formData = e.formData
+      if (!e) return 0;
+      this.formData = e.formData;
     },
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;'
-
-    if(this.$props.type_open == "edit" && this.$props.links) this.updateVariable()
+    if (this.$props.type_open == "edit" && this.$props.links) this.updateVariable()
     
   }
 }

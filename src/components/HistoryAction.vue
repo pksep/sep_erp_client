@@ -30,30 +30,21 @@
 </div>
 </template>
 <script>
+import MixModal from '../mixins/mixmodal';
 import { mapGetters, mapActions } from 'vuex';
 
 export default {
   props: ['type', 'name', 'actions'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'display: none;',
     }
   },
+  mixins: [MixModal],
   computed: mapGetters(['getUsers']),
   methods: {
     ...mapActions(['getAllUsers']),
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden'
-      this.destroyModalRight = 'content-modal-right-menu-hidden'
-      this.hiddens = 'display: none;'
-    },
   },
   mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;'
     this.getAllUsers(true)
   },
 }

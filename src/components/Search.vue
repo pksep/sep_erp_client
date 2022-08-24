@@ -30,7 +30,7 @@ export default {
     }
   },
   async mounted() {
-    if(this.$props.search_data)
+    if (this.$props.search_data)
       this.input = this.$props.search_data;
   }
 }

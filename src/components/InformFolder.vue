@@ -32,13 +32,13 @@ export default {
   methods: {
     destroyInformFolder(inx) {
     const new_arr = [];
-    for(let index in this.messages) 
-      if(index != inx) new_arr.push(this.messages[index]);
+    for (let index in this.messages) 
+      if (index != inx) new_arr.push(this.messages[index]);
     this.messages = new_arr;
     },
   },
   mounted() {
-    if(!this.typeMessage || !this.message) return false;
+    if (!this.typeMessage || !this.message) return false;
     this.type == 'w' ?
       this.typeMessage = 'warning-message' :
       this.type == 'e' ?

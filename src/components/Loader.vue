@@ -98,30 +98,30 @@ export default {
   },
   watch: {
     time: function(val) {
-      if(val > 15) {
+      if (val > 15) {
         showMessage('', `
           Загрузка данных превысило: <strong>${this.time} сек</strong>.
           Вы можете подождать либо уйти со страницы
-        `, 'w')
+        `, 'w');
       }
     }
   },
   methods: {
     reload() {
-      document.location.reload()
+      document.location.reload();
     },
     reloadToHome() {
-      document.location.href = '/'
+      document.location.href = '/';
     },
     appendDesctiption() {
-      if(this.description_append.length == 1) this.description_append = '..';
-      else if(this.description_append.length == 2) this.description_append = '...';
+      if (this.description_append.length == 1) this.description_append = '..';
+      else if (this.description_append.length == 2) this.description_append = '...';
       else this.description_append = '.';
     }
   },
   beforeUnmount() {
-    if(this.id_interval)
-      clearInterval(this.id_interval)
+    if (this.id_interval)
+      clearInterval(this.id_interval);
   },
   async mounted() {
     this.id_interval = setInterval(() => {

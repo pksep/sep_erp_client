@@ -37,14 +37,14 @@ export default {
   components: {AddFile},
   methods: {
     unmount(res) {
-      this.$emit('unmount', res)
+      this.$emit('unmount', res);
     },
     onChange() {
       this.docFiles = [...this.$refs.file.files]
     },
     dragover(event) {
       event.preventDefault();
-      let label = event.currentTarget.children[0]
+      const label = event.currentTarget.children[0]
       if (!label.classList.contains('hover_files')) 
         label.classList.add('hover_files');
     },
@@ -59,7 +59,7 @@ export default {
     },
     addDock() {
       this.onChange()
-      this.keyWhenModalGenerate = random(10, 1111)
+      this.keyWhenModalGenerate = random(10, 999)
       this.isChangeFolderFile = true
     },
   }
