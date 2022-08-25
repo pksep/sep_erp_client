@@ -74,6 +74,7 @@
 					<tr 
 						v-for='(metal, inx) of getMetaloworkings'
 						:key='metal'
+						@click="setMetalloworking(metal)"
 						>
 						<td class='center'>{{ inx + 1 }}</td>
 						<td>{{ metal.detal ? metal.detal.articl : 'Нет детали'}}</td>
@@ -233,6 +234,7 @@ export default {
 			],
 			selectStatusOperation: 'Все',
 			metalloworkingsWorkings: [],
+			metallowokingSet: null,
 		}
 	},
 	computed: {
@@ -277,7 +279,10 @@ export default {
 		unmount_marks(res) {
 			if (res == 'closed') return false;
 			if (res) {
-				this.fetchAllMetalloworkingTypeOperation(this.type_operation_id);
+				console.log(res);
+				if (this.metallowokingSet) {
+					this.metallowokingSet.marks.push(res);
+				}
 				showMessage('', 'Отметка о выполнении успешно создана', 's');
 			}	else 
 				showMessage('', 'Произошла ошибка при обработки запроса', 'e');
@@ -287,6 +292,9 @@ export default {
       await this.fetchAllShipmentsMetaloworking({sort: undefined, light: true});
       this.loader = false;
     },
+		setMetalloworking(metall) {
+			this.metallowokingSet = metall;
+		},
 		toSetOrdersMetal(work) {
       if (!work.metall || !work.metall.length) return false;
       const arr = [];

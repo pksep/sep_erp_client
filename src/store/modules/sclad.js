@@ -140,7 +140,7 @@ export default {
         },
         body: JSON.stringify({...data})
       });
-      if (res.ok) return true;
+      if (res.ok) return await res.json();
       return false;
     },
     async fetchOneMark(_, id) {

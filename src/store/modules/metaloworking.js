@@ -219,9 +219,12 @@ export default {
       state.metaloworkings = state
       .middleware_zag
       .filter(metal =>
-        (((metal?.detal?.mat_za_obj?.name.toLowerCase())?.indexOf(str.toLowerCase(), 0) != -1) || 
-        ((metal?.detal?.name.toLowerCase())?.indexOf(str.toLowerCase(), 0) != -1) ||
-        ((metal?.detal?.articl.toLowerCase())?.indexOf(str.toLowerCase(), 0) != -1))
+        (
+          (metal?.detal?.mat_za_obj && ((metal?.detal?.mat_za_obj?.name.toLowerCase())
+          ?.indexOf(str.toLowerCase(), 0) != -1)) || 
+          ((metal?.detal?.name.toLowerCase())?.indexOf(str.toLowerCase(), 0) != -1) ||
+          ((metal?.detal?.articl.toLowerCase())?.indexOf(str.toLowerCase(), 0) != -1)
+        )
       );
     },
     // Сортировка результат работ по дате 

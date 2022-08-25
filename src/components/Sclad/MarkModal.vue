@@ -135,8 +135,8 @@ export default {
 			}
 
 			const res = await this.fetchCreateMarks(data);
-			this.destroyModalF();
 			this.$emit('unmount', res);
+			this.destroyModalF();
 		},
 		async fethUpdate() {
 			if (!this.$props.mark_id) return showMessage('', 'Произошла ошибка', 'e');
