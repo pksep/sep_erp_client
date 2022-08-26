@@ -398,7 +398,6 @@ export default {
         const obj = this.typeComing == 'Металлообработка' ? item.det : item.cb;
         const type = this.typeComing == 'Металлообработка' ? 'met' : 'cbed';
 
-        console.log(item);
         this.scladArr.push({
           art: item?.art || item.articl,
           name: obj?.name || item.name,
@@ -423,7 +422,7 @@ export default {
           art: item?.detal?.articl,
           name: item?.detal?.name,
           id: item?.detal?.id,
-          kol: item.kolvo_shipments,
+          kol: (item.kolvo_shipments - item.kolvo_create) || 1,
           ez: 1,
           description: '',
           sum: 0,
@@ -440,7 +439,7 @@ export default {
           art: item?.cbed.articl,
           name: item?.cbed?.name,
           id: item?.cbed.id,
-          kol: item.kolvo_shipments,
+          kol: (item.kolvo_shipments - item.kolvo_create) || 1,
           ez: 1,
           description: '',
           sum: 0,

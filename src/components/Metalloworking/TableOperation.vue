@@ -12,15 +12,15 @@
 		<div class='body_container'>
 			<div class='shipments_block'>
 				<ShipmentList
-				@unmount_set='toSetOrders'
-				@unmount_set_work='toSetOrdersMetal'
-				@unmount_get_all='unmount_get_all'
-				:getShipments='getShipments'
-				:workings='metalloworkingsWorkings'
+					@unmount_set='toSetOrders'
+					@unmount_set_work='toSetOrdersMetal'
+					@unmount_get_all='unmount_get_all'
+					:getShipments='getShipments'
+					:workings='metalloworkingsWorkings'
 				/>
 			</div>
 
-			<div v-if='getMetaloworkings.length'>
+			<div>
 				<table id='tablebody'>
 					<tbody class='fixed_table_85'>
 						<tr>
@@ -71,65 +71,68 @@
               <th colspan="20"></th>
             </tr>
 					</tbody>
-					<tr 
-						v-for='(metal, inx) of getMetaloworkings'
-						:key='metal'
-						@click="setMetalloworking(metal)"
-						>
-						<td class='center'>{{ inx + 1 }}</td>
-						<td>{{ metal.detal ? metal.detal.articl : 'Нет детали'}}</td>
-						<td
-							class='td-row'
-							@click='openDetal(metal.detal)'>{{  metal.detal ? metal.detal.name : 'Нет детали' }}</td>
-						<td class='center'>{{ metal.kolvo_shipments }}</td>
-						<td class='center link_img'>
-							{{ returnDateShipments(metal) }}
-						</td> <!-- Актуальная дата -->
-						<td class='center'>
-							<img src="@/assets/img/link.jpg" v-if='metal.detal' @click='returnShipmentsDateModal(metal)' class='link_img' atl='Показать' />
-						</td>
-						<td class='center' id='parent'>
-							<img src="@/assets/img/link.jpg"  v-if='metal.detal' @click='showParents(metal.detal)' class='link_img' atl='Показать' />
-						</td> <!-- Принадлежность -->
-						<td class='params_td' v-if='showZagParam'>
-							<TbodyZag :detal='metal.detal' />
-						</td>
-						<td v-else></td>
-						<td>{{ metal?.detal?.mat_za_obj?.name || 'Нет заготовки' }}</td> <!-- Материал --> 
-						<td :class='statusBeforeOperation(metal, showOperation(metal,  "before")) ? "center hover success_operation" : "center hover work_operation"'>
-							<p class='last_column'>
-								<span @click='openOperation(metal,  "before")'>{{ showOperation(metal,  "before") }}</span>
-								<span v-if='showOperation(metal,  "before") != "Нет"'>Готово: {{ beforeOperationCount(metal) || 0 }}</span>
-							</p>
-						</td> <!-- Пред. операция --> 
-						<td v-if='metal.kolvo_shipments - returnKolvoCreate(metal) == 0' class='success_operation center'>{{
-							returnStatus(metal.kolvo_shipments, returnKolvoCreate(metal))}}</td>
-						<td v-else-if='returnKolvoCreate(metal) > 0' class='process_operation center'>{{
-							returnStatus(metal.kolvo_shipments, returnKolvoCreate(metal))}}</td><!-- Статус -->
-						<td v-else class='work_operation center'>{{
-							returnStatus(metal.kolvo_shipments, returnKolvoCreate(metal))}}</td>
-						<td class='center'>{{ returnKolvoCreate(metal) }}</td> <!-- Сделано шт. -->
-						<td class='center'>{{ returnFloor(metal.kolvo_shipments - returnKolvoCreate(metal)) }}</td> <!-- Осталось шт. -->
-						<td v-if='!showNormTime'></td>
-						<td class='center' v-if='showNormTime'>{{ getTime(metal).pt }}</td>
-						<td class='center' v-if='showNormTime'>{{ getTime(metal).ht }}</td>
-						<td class='center' v-if='showNormTime'>{{ getTime(metal).mt }}</td>
-						<td class='center'>{{ manyIzdTime(metal, metal.kolvo_shipments)	}}</td>
-						<td class='center'>{{ returnDateExist(metal) }}</td> <!-- Дата исполнения -->
-						<td class='center'>{{ responsible(metal) }}</td> <!-- Исполнитель -->
-						<td class='center'> {{ workingForMarks(metal, metal.marks) }} </td>
-						<td class='center hover success_operation'
-							@click='openOperation(metal,  "after")'>{{ showOperation(metal,  "after") }}</td>
-						<td class='center' id='doc'>
-							<img src="@/assets/img/link.jpg" @click='openDocuments(metal.operation_id)' class='link_img' atl='Показать' />
-						</td>
-						<td class='center' id='discription'>
-							<img src="@/assets/img/link.jpg" @click='openDescription(metal.description)' class='link_img' atl='Показать' />
-						</td>
-						<td class='center hover' @click='addMark(metal)' id='mark'>
-							<unicon name="pen" fill="black" width='20' />
-						</td>
-					</tr>
+					<tbody 
+						v-if='getMetaloworkings.length'>
+						<tr 
+							v-for='(metal, inx) of getMetaloworkings'
+							:key='metal'
+							@click="setMetalloworking(metal)"
+							>
+							<td class='center'>{{ inx + 1 }}</td>
+							<td>{{ metal.detal ? metal.detal.articl : 'Нет детали'}}</td>
+							<td
+								class='td-row'
+								@click='openDetal(metal.detal)'>{{  metal.detal ? metal.detal.name : 'Нет детали' }}</td>
+							<td class='center'>{{ metal.kolvo_shipments }}</td>
+							<td class='center link_img'>
+								{{ returnDateShipments(metal) }}
+							</td> <!-- Актуальная дата -->
+							<td class='center'>
+								<img src="@/assets/img/link.jpg" v-if='metal.detal' @click='returnShipmentsDateModal(metal)' class='link_img' atl='Показать' />
+							</td>
+							<td class='center' id='parent'>
+								<img src="@/assets/img/link.jpg"  v-if='metal.detal' @click='showParents(metal.detal)' class='link_img' atl='Показать' />
+							</td> <!-- Принадлежность -->
+							<td class='params_td' v-if='showZagParam'>
+								<TbodyZag :detal='metal.detal' />
+							</td>
+							<td v-else></td>
+							<td>{{ metal?.detal?.mat_za_obj?.name || 'Нет заготовки' }}</td> <!-- Материал --> 
+							<td :class='statusBeforeOperation(metal, showOperation(metal,  "before")) ? "center hover success_operation" : "center hover work_operation"'>
+								<p class='last_column'>
+									<span @click='openOperation(metal,  "before")'>{{ showOperation(metal,  "before") }}</span>
+									<span v-if='showOperation(metal,  "before") != "Нет"'>Готово: {{ beforeOperationCount(metal) || 0 }}</span>
+								</p>
+							</td> <!-- Пред. операция --> 
+							<td v-if='metal.kolvo_shipments - returnKolvoCreate(metal) == 0' class='success_operation center'>{{
+								returnStatus(metal.kolvo_shipments, returnKolvoCreate(metal))}}</td>
+							<td v-else-if='returnKolvoCreate(metal) > 0' class='process_operation center'>{{
+								returnStatus(metal.kolvo_shipments, returnKolvoCreate(metal))}}</td><!-- Статус -->
+							<td v-else class='work_operation center'>{{
+								returnStatus(metal.kolvo_shipments, returnKolvoCreate(metal))}}</td>
+							<td class='center'>{{ returnKolvoCreate(metal) }}</td> <!-- Сделано шт. -->
+							<td class='center'>{{ returnFloor(metal.kolvo_shipments - returnKolvoCreate(metal)) }}</td> <!-- Осталось шт. -->
+							<td v-if='!showNormTime'></td>
+							<td class='center' v-if='showNormTime'>{{ getTime(metal).pt }}</td>
+							<td class='center' v-if='showNormTime'>{{ getTime(metal).ht }}</td>
+							<td class='center' v-if='showNormTime'>{{ getTime(metal).mt }}</td>
+							<td class='center'>{{ manyIzdTime(metal, metal.kolvo_shipments)	}}</td>
+							<td class='center'>{{ returnDateExist(metal) }}</td> <!-- Дата исполнения -->
+							<td class='center'>{{ responsible(metal) }}</td> <!-- Исполнитель -->
+							<td class='center'> {{ workingForMarks(metal, metal.marks) }} </td>
+							<td class='center hover success_operation'
+								@click='openOperation(metal,  "after")'>{{ showOperation(metal,  "after") }}</td>
+							<td class='center' id='doc'>
+								<img src="@/assets/img/link.jpg" @click='openDocuments(metal.operation_id)' class='link_img' atl='Показать' />
+							</td>
+							<td class='center' id='discription'>
+								<img src="@/assets/img/link.jpg" @click='openDescription(metal.description)' class='link_img' atl='Показать' />
+							</td>
+							<td class='center hover' @click='addMark(metal)' id='mark'>
+								<unicon name="pen" fill="black" width='20' />
+							</td>
+						</tr>
+					</tbody>
 				</table>
 
 				<div class="btn-control">
@@ -275,12 +278,12 @@ export default {
 			'sortMaterialStatus',
 			'filterMetaloworkingByShipments',
 			'sortMetallZag',
+			'allMetaloworking',
 		]),
 		unmount_marks(res) {
 			if (res == 'closed') return false;
 			if (res) {
-				console.log(res);
-				if (this.metallowokingSet) {
+				if (this.metallowokingSet && this.metallowokingSet.marks) {
 					this.metallowokingSet.marks.push(res);
 				}
 				showMessage('', 'Отметка о выполнении успешно создана', 's');
@@ -293,6 +296,7 @@ export default {
       this.loader = false;
     },
 		setMetalloworking(metall) {
+			console.log(metall);
 			this.metallowokingSet = metall;
 		},
 		toSetOrdersMetal(work) {
@@ -403,9 +407,9 @@ export default {
 			this.productListForIzd = { products: res.products, type, id: izd.id };
 			this.keyParentsModal = random(1, 999);
     },
-		returnKolvoCreate(operation) {
+		returnKolvoCreate(operation, brak = false) {
 			if (!operation) return showMessage('', 'Нет операций', 'w');
-			return returnKolvoCreate(operation);
+			return returnKolvoCreate(operation, brak);
 		},
 		returnFloor(number) {
 			return number < 0 ? 0 : number;

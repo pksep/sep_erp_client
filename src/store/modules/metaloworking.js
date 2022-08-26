@@ -116,6 +116,12 @@ export default {
   mutations: {
     allMetaloworking(state, result) { 
       state.metaloworkings = [];
+      state.filter_metal = [];
+      state.middleware = [];
+      state.middleware_status = [];
+      state.middleware_zag = [];
+      state.middleware_date = [];
+
       const arr = [];
       for (const met of result) {
         if (met.number_order.split('_').length > 1) 
@@ -212,9 +218,9 @@ export default {
         state.metaloworkings = state.middleware_status.filter(m => (m.kolvo_shipments - returnKolvoCreate(m)) < 1);
     },
     sortMetallZag(state, str) {
-      if (!str) state.metaloworkings = state.middleware_zag;
-      if (state.middleware_zag.length == 0)
+      if (!state.middleware_zag.length)
         state.middleware_zag = state.metaloworkings;
+      if (!str) state.metaloworkings = state.middleware_zag;
       
       state.metaloworkings = state
       .middleware_zag

@@ -352,6 +352,7 @@ export default {
     if (this.$props.techProcessID) {
       this.fetchTechProcess(this.$props.techProcessID).then((res) => {
         if (!res) return 0;
+        console.log(res.operations);
         if (res.operations)
           this.allOperationMutations(res.operations);
         this.description = res.description;

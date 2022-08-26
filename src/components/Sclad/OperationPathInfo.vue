@@ -40,14 +40,14 @@
 						>В процессе</td>
 					<td 
 						:rowspan='operation.marks ? operation.marks.length + 1 : 1'
-						class='center'>{{ returnKolvoCreate(operation) }}</td>
+						class='center'>{{ returnKolvoCreateMark(operation, false) }}</td>
 					<td 
 						:rowspan='operation.marks ? operation.marks.length + 1 : 1'
 						class='center'>{{ returnKolvoBefore(operation) }}</td>
 				</tr>
 				<tr v-for='mark of operation.marks ? operation.marks : []'
 					:key='mark'
-					class='td-row'
+					:class='returnStatusMarks(mark)'
 					@click='openMark(mark.id)'>
 					<td class='center'>
 						{{ mark.date_build }}
@@ -86,6 +86,7 @@
 <script>
 import { random } from 'lodash';
 import { mapActions, mapGetters } from 'vuex';
+import { returnKolvoCreate } from '@/js/operation';
 import UpdateMark from '@/components/Sclad/MarkModal';
 import DescriptionModal from '@/components/DescriptionModal';
 import { worksHors, workingForMarks }  from '@/js/operation';
@@ -125,10 +126,13 @@ export default {
 			}
 		},
 		returnStatus(oper) {
-      const creater = this.returnKolvoCreate(oper);
-			if (creater >= this.$props.izdeles.kolvo_shipments) return 1
+      const creater = this.returnKolvoCreateMark(oper, false);
+			if (creater >= this.$props.izdeles.kolvo_shipments) return 1;
       else return 0;
     },
+		returnStatusMarks(mark) {
+			if (mark.brak) return "delete_operation";
+		},
 		openMark(mark_id) {
 			this.mark_id = mark_id;
 			this.mark_key = random(1, 999);
@@ -145,19 +149,14 @@ export default {
      return workingForMarks(operation, marks);
     },
     returnKolvoBefore(oper) {
-      const create = this.returnKolvoCreate(oper);
+      const create = this.returnKolvoCreateMark(oper, false);
       return this.$props.izdeles.kolvo_shipments - create < 0 ? 0 : this.$props.izdeles.kolvo_shipments - create;
     },
-    returnKolvoCreate(oper) {
-      if (!oper.marks || !oper.marks.length) return 0;
-      let kol = 0;
-      for (const mark of oper.marks) {
-        kol = kol + mark.kol;
-      }
-      return kol;
+    returnKolvoCreateMark(oper, brak = true) {
+      return returnKolvoCreate(oper, brak);
     },
     returnUser(user_id) {
-      for (const user of  this.getUsers) {
+      for (const user of this.getUsers) {
         if (user.id == user_id) return user.login;
       }
     }

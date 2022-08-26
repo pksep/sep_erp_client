@@ -52,6 +52,12 @@
 						<span style='font-weight: bold;'>Количество выполненных {{ type_izd == "det" ? "деталей" :"сборочных едениц" }}:</span>
 						<input type="number" :min='min_det' :max='obj_max_det' v-model='kol'>
 					</p>
+					<p>
+						<span style='font-weight: bold;'>Брак: </span>
+						<span style='font-weight: bold;'>
+							<input type="checkbox" v-model='brak'>
+						</span>
+					</p>
 				</div>
 
         <h3>Примечание</h3>
@@ -104,6 +110,7 @@ export default {
 			description: '',
 			user_id: 1,
 			kol: 1,
+			brak: false,
 			date: new Date().toLocaleDateString("ru-RU"),
 			operation_id: null
     }
@@ -125,12 +132,13 @@ export default {
 		async save() {
 			if (!this.min_det) return showMessage('', 'Вы выполнили все', 'w');
 			const data = {
-				date_build: this.date,
 				kol: this.kol,
-				description: this.description,
+				brak: this.brak,
+				date_build: this.date,
 				user_id: this.user_id,
 				oper_id: this.operation_id,
 				assemble_id: this.assemble_id,
+				description: this.description,
 				metaloworking_id: this.metaloworking_id
 			}
 
@@ -172,6 +180,7 @@ export default {
 			this.description = mark.description;
 			this.user_id = mark.user_id;
 			this.obj_max_det = 999999999;
+			this.brak = mark.brak;
 		}
   },
   async mounted() {
@@ -189,6 +198,9 @@ export default {
 
 		if (this.$props.parametrs) {
 			const izd = this.$props.parametrs;
+			this.kolvo_create = izd.kolvo_create;
+			this.kolvo_shipments = izd.kolvo_shipments;
+
 			if (this.$props.type_izd == 'cb') {
 				this.obj_name = izd.cbed.name;
 				this.assemble_id = izd.id;
@@ -197,8 +209,13 @@ export default {
 				this.metaloworking_id = izd.id;
 			}
 
-			this.obj_max_det = izd.kolvo_shipments - returnKolvoCreate(izd);
-			this.obj_kolvo_create_in_operation = returnKolvoCreate(izd);
+			if (izd.kolvo_create > returnKolvoCreate(izd)) {
+				this.obj_max_det = izd.kolvo_shipments - izd.kolvo_create;
+				this.obj_kolvo_create_in_operation = izd.kolvo_create;
+			} else {
+				this.obj_max_det = izd.kolvo_shipments - returnKolvoCreate(izd);
+				this.obj_kolvo_create_in_operation = returnKolvoCreate(izd);
+			}
 			this.obj_kolvo_all = izd.kolvo_shipments;
 			this.operation_id = izd.operation_id;
 			this.showOperationStep(izd);

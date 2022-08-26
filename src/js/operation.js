@@ -14,29 +14,31 @@ import { comparison } from './index';
  */
 
 export function afterAndBeforeOperation(tp, operation_id, type = 'all') {
-	if (!tp.operations || !tp.operations.length) return false
+	if (!tp.operations || !tp.operations.length) return false;
+
+	tp.operations = tp.operations.sort((a, b) => a.idx - b.idx);
 	
 	let beforeOperation = null;
 	let afterOperation = null;
 	let currentOperation = null;
-	let last = true;
-	for (const operation of tp.operations) {
-		if (operation.id != operation_id && last)
-			beforeOperation = operation;
-		if (operation.id == operation_id && last) {
-			currentOperation = operation;
-			last = false;
-		}
-		if (operation.id != operation_id && !last) {
-			afterOperation = operation;
+	
+	for (let ix in tp.operations) {
+		ix = Number(ix);
+		if (tp.operations[ix].id == operation_id) {
+			// current
+			currentOperation = tp.operations[ix];
+			// before
+			if (tp.operations[ix - 1])
+				beforeOperation = tp.operations[ix - 1];
+			else beforeOperation = {name: '', full_name: 'Нет'};
+			// after
+			if (tp.operations[ix + 1])
+				afterOperation = tp.operations[ix + 1];
+			else afterOperation = {name: '', full_name: 'Нет'}
+			
 			break;
 		}
 	}
-
-	if (!beforeOperation)
-		beforeOperation = {name: '', full_name: 'Нет'}
-	if (!afterOperation)
-		afterOperation = {name: '', full_name: 'Нет'}
 
 	if (type == 'before')
 		return beforeOperation;
@@ -134,11 +136,12 @@ export function returnKolvoBefore(oper) {
  * @param {*} oper 
  * @returns number
  */
-export function returnKolvoCreate(oper) {
+export function returnKolvoCreate(oper, brak = true) {
 	if (!oper.marks || !oper.marks.length) return 0;
 	let kol = 0;
-	for (const mark of oper.marks) {
-		kol = kol + mark.kol;
+	const sortMarks = oper.marks.filter(el => el.brak == brak);
+	for (const mark of sortMarks) {
+		kol += mark.kol;
 	}
 	return kol;
 }
@@ -168,15 +171,13 @@ export function returnKolvoCreate(oper) {
  * @param {*} work - metall || ass  
  * @returns 
  */
-export function precentWorksAsOperation(work) {
+export function precentWorksAsOperation(work, brak = true) {
 	const tp = work.tech_process;
 	if (!tp || !tp.operations || !tp.operations.length) return '0%';
 	let kolDetalComplit = 0;
 	for (const item of tp.operations) {
 		if (!item?.marks.length) continue;
-		for (const mark of item.marks) {
-			kolDetalComplit += mark.kol;
-		}
+		kolDetalComplit += returnKolvoCreate(item, brak);
 	}
 	const kolDetalForOpetaion = tp.operations.length * work.kolvo_shipments;
 	const precent = kolDetalComplit * 100 / kolDetalForOpetaion;

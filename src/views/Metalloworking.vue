@@ -28,7 +28,7 @@
               <th>№</th> 
               <th>Артикул Детали</th>
               <th>Нимаенование Деталь</th>
-              <th>Кол-во ВСЕГО по заказу склада, шт.</th>
+              <th>Заказано / Сделано / Осталось</th>
               <th>Дата план. отгрузки</th>
               <th>Заказы</th>
               <th class='th_showZagParam' @click='showZagParam = !showZagParam'>
@@ -62,7 +62,11 @@
             <th>{{ inx + 1 }}</th>
             <td>{{ metalowork?.detal?.articl || "Нет детали" }}</td> <!-- Артикл Детали -->
             <td @dblclick="showInformIzdel(metalowork?.detal.id)">{{ metalowork?.detal?.name || "Нет детали" }}</td> <!-- Наименование Детали -->
-            <td class='center'>{{ metalowork?.kolvo_shipments }}</td>  <!-- Кол-во ВСЕГО по заказу склада, шт. -->
+            <td class='center'>
+              {{ metalowork.kolvo_shipments}} |
+              {{ metalowork.kolvo_create }} |
+              {{ metalowork.kolvo_shipments - metalowork?.kolvo_create}}
+            </td>  <!-- Заказано / Сделано / Осталось -->
             <td class='center link_img'>
               {{ returnFirstDate(metalowork) }}
             </td> <!-- Дата план отгрузки -->
@@ -260,7 +264,7 @@ export default {
       return 'delete_operation';
     },
     precentWorks(metal) {
-      return precentWorksAsOperation(metal);
+      return precentWorksAsOperation(metal, false);
     },
     returnFirstDate(metall, znach_return = 1) {
       const shipments = metall?.detal?.shipments;
