@@ -17,7 +17,7 @@
             <th>С ЧПУ</th>
             <th>Резка круга / профиля</th>
             <th>Листовая резка</th>
-            <th>Ответственные лица</th>
+            <th width='400px'>Ответственные лица</th>
           </tr> 
           <tr class="td-row"  
             v-for="(operation, inx) in operations" 
@@ -204,7 +204,7 @@ export default {
     }
 
     this.getUsers.forEach(element => {
-      this.optionsUsers.push({value: element.id, label: element.login})
+      this.optionsUsers.push({value: element.id, label: `${element.tabel + ' ' +element.login + ' ' + element.role.description}`})
     });
 
     this.loader = false;
