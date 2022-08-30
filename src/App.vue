@@ -106,6 +106,7 @@ export default {
 }
 </script>
 
+<style src="@vueform/multiselect/themes/default.css"></style>
 <style>
 #app {
   font-family: Avenir, Helvetica, Arial, sans-serif;

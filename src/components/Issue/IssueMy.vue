@@ -68,6 +68,7 @@
 <script>
 import { random } from 'lodash';
 import { dateIncrementHors } from '@/js/';
+import { eSelectSpan } from '../../js/methods';
 import { mapGetters, mapMutations } from 'vuex'; 
 import AddIssue from '@/components/Issue/AddIssue';
 
@@ -92,35 +93,32 @@ export default {
 	methods: {
 		...mapMutations(['filterIssueToMe']),
 		unmount_issue() {
-      this.selectedIssue = null
+      this.selectedIssue = null;
     },
 		addIssue() {
-      this.showAddIssue = true
-      this.keyAddIssue = random(1, 999)
-      this.selectedIssue = null
+      this.showAddIssue = true;
+      this.keyAddIssue = random(1, 999);
+      this.selectedIssue = null;
     },
 		showIssue(issue) {
-      this.addIssue()
-      this.selectedIssue = issue
+      this.addIssue();
+      this.selectedIssue = issue;
     },
 		dateIncrementHors(date, hors) {
-      let dat = dateIncrementHors(date, hors)
-      return `${dat.day}.${dat.mount}.${dat.year}`
+      let dat = dateIncrementHors(date, hors);
+      return `${dat.day}.${dat.mount}.${dat.year}`;
     },
     incrementDay(date, hors) {
-      let dat = dateIncrementHors(date, hors)
-      return `${dat.iterationHors}`
+      let dat = dateIncrementHors(date, hors);
+      return `${dat.iterationHors}`;
     },
 		issueMy(instans = 0, e = null) {
-      this.filterIssueToMe(instans)
-      if(this.span_to_me) this.span_to_me.classList.remove('active')
-      if(!e) return false
-      this.span_to_me = e;
-      this.span_to_me.classList.add('active')
+      this.filterIssueToMe(instans);
+      this.span_controler_me = eSelectSpan(this.span_to_me, e, 'active');
     },
 	},
 	async mounted() {
-		this.issueMy(1)
+		this.issueMy(1);
 	}
 }
 </script>

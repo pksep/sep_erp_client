@@ -3,12 +3,12 @@
     <h3>6. Операции технологического процесса</h3>
     <div class="cont">
       <div class="cont scroll-table scrolls-type-490">
-        <table class="type-table">
+        <table class="type-table" v-if='!loader'>
           <tr>
             <th rowspan="2" scope="rowgroup">№</th>
             <th rowspan="2" scope="rowgroup">Наименование операции </th>
             <th colspan="3" scope="colgroup">Учет выработки сотрудником в нормо-часах</th>
-            <th colspan="3" scope="colgroup">Прочие параметры</th>
+            <th colspan="4" scope="colgroup">Прочие параметры</th>
           </tr>
           <tr>
             <th>Подготовительное</th> 
@@ -17,13 +17,14 @@
             <th>С ЧПУ</th>
             <th>Резка круга / профиля</th>
             <th>Листовая резка</th>
-          </tr>
+            <th>Ответственные лица</th>
+          </tr> 
           <tr class="td-row"  
             v-for="(operation, inx) in operations" 
             :key="operation"
             @click='e => selectedF(operation, e.target.parentElement)'
             >
-            <td>{{ inx }}</td>
+            <td>{{ inx + 1}}</td>
             <td>
               <input 
                 type="text" 
@@ -74,6 +75,18 @@
                 :checked='operation.list'
                 @change='operations[inx].list = !operations[inx].list'>
             </td>
+            <td class='tooltip'>
+              <multiselect
+                :key='operation.id'
+                v-model="operation.users"
+                :options="optionsUsers"
+                mode="multiple"
+                :close-on-select="false"
+              ></multiselect>
+              <p class='tooltiptext'>
+                {{ returnUsersLogin(operation.users) }}
+              </p>
+            </td>
           </tr>
         </table>
       </div>
@@ -91,9 +104,12 @@
       </div>
     </div>
   </div>
+  <Loader v-if='loader' />
 </template>
 <script>
+import { eSelectSpan } from '@/js/methods';
 import { mapActions, mapGetters } from 'vuex';
+
 export default {
   data() {
     return {
@@ -101,16 +117,29 @@ export default {
       isCreate: false,
 
       selected: null,
-      span: null
+      span: null,
+      loader: false,
+      
+      optionsUsers: [],
     }
   },
-  computed: mapGetters(['getTypeOperations', 'getRoleAssets']),
+  computed: mapGetters([
+    'getTypeOperations',
+    'getRoleAssets',
+    'getUsers'
+  ]),
+  watch: {
+    value(newVal) {
+      console.log(newVal);
+    }
+  },  
   methods: {
     ...mapActions([
       'createTypeOperation', 
       'getAllTypeOperations',
       'deleteTypeOperation',
-      'updateTypeOperation'
+      'updateTypeOperation',
+      'getAllUsers'
       ]),
     addOperation() {
       this.operations.push({
@@ -125,43 +154,60 @@ export default {
       this.isCreate = true
     },
     saveOperation() {
-      if(this.operations[this.operations.length - 1].name.length < 2)
-        return 0
-      this.createTypeOperation(this.operations[this.operations.length - 1])
-      this.operations.splice(this.operations.length - 1, 1)
-      this.isCreate = false
+      if (this.operations[this.operations.length - 1].name.length < 2) return 0;
+      this.createTypeOperation(this.operations[this.operations.length - 1]);
+      this.operations.splice(this.operations.length - 1, 1);
+      this.isCreate = false;
     },
     selectedF(to, e) {
-      this.selected = to
+      console.log(to);
+      this.selected = to;
 
-      if(this.span)
-        this.span.classList.remove('td-row-all')
-      this.span = e
-      this.span.classList.add('td-row-all')
-      if(this.selected.id) {
-        this.$refs.edit.classList.add('btn-add')
-        this.$refs.edit.innerText = ' Редактировать операцию ' + this.selected.name 
+      this.span = eSelectSpan(this.span, e);
+      if (this.selected.id) {
+        this.$refs.edit.classList.add('btn-add');
+        this.$refs.edit.innerText = ' Редактировать операцию ' + this.selected.name;
       }
         
     },
+    returnUsersLogin(users) {
+      let str = '\n';
+      users.forEach(el => {
+        for (const item of this.optionsUsers) {
+          if (el == item.value) str += `\n\t${item.label}, `;
+        }
+      });
+      return str;
+    },
     deleteTO() {
-      if(!this.selected) return 0
+      if (!this.selected) return 0;
 
-      this.deleteTypeOperation(this.selected.id)
-      this.operations = this.operations.filter(op => op.id != this.selected.id)
+      this.deleteTypeOperation(this.selected.id);
+      this.operations = this.operations.filter(op => op.id != this.selected.id);
     },
     editTO() {
-      if(!this.selected && !this.selected.id) return 0
+      if (!this.selected && !this.selected.id) return 0;
 
-      this.updateTypeOperation(this.selected)
-      this.$refs.edit.classList.remove('btn-add')
-      this.$refs.edit.innerText = ' Редактировать'
+      this.updateTypeOperation(this.selected);
+      this.$refs.edit.classList.remove('btn-add');
+      this.$refs.edit.innerText = ' Редактировать';
     }
   },
   async mounted() {
-    await this.getAllTypeOperations()
-    if(this.getTypeOperations) 
-      this.operations = this.getTypeOperations
+    this.loader = true;
+    await this.getAllTypeOperations();
+    await this.getAllUsers(true);
+    if (this.getTypeOperations) this.operations = this.getTypeOperations;
+    
+    for (const el of this.operations) {
+      el.users = el.users.map((user) => user.id);
+    }
+
+    this.getUsers.forEach(element => {
+      this.optionsUsers.push({value: element.id, label: element.login})
+    });
+
+    this.loader = false;
   }
 }
 </script>
@@ -176,5 +222,21 @@ input {
 }
 .name_input {
   width: 96%;
+}
+
+:root {
+  --ms-tag-bg: #059669;
+  --ms-tag-color: #D1FAE5;
+  --ms-tag-radius: 9999px;
+  --ms-tag-font-weight: 400;
+}
+.multiselect-green {
+  --ms-tag-bg: #D1FAE5;
+  --ms-tag-color: #059669;
+}
+
+.multiselect-blue {
+  --ms-tag-bg: #DBEAFE;
+  --ms-tag-color: #2563EB;
 }
 </style>

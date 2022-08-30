@@ -15,7 +15,7 @@ export default {
     },
   }, 
   actions: {
-    async createTypeOperation(ctx, data) {   // +
+    async createTypeOperation(ctx, data) {
       const res = await Req(`api/operation/typeoperation`, {
         headers: { 
           'Accept': 'application/json',
@@ -27,7 +27,7 @@ export default {
       const result = await res.json();
       ctx.commit('addNewTypeOperation', result);
     },
-    async updateTypeOperation(ctx, data) {   // +
+    async updateTypeOperation(ctx, data) {
       await Req(`api/operation/typeoperation/update`, {
         headers: {
           'Accept': 'application/json',
@@ -38,7 +38,7 @@ export default {
       });
       ctx.dispatch('getAllTypeOperations');
     },
-    async getAllTypeOperations({ commit }) { // +
+    async getAllTypeOperations({ commit }) {
       const res = await Req(`api/operation/typeoperation`)
       if (res.ok) {
         const result = await res.json()
@@ -46,7 +46,7 @@ export default {
         return result
       }
     },
-    async deleteTypeOperation({ commit }, id) {  // +
+    async deleteTypeOperation({ commit }, id) {
       const res = await Req(`api/operation/typeoperation/${id}`, {
         method: 'delete'
       });
@@ -54,14 +54,14 @@ export default {
       commit('deleteTypeOperationMutation', id);
       return result;
     },
-    async fetchOneOperationById(ctx, id) { // +
+    async fetchOneOperationById(ctx, id) {
       const res = await Req(`api/operation/operation/get/${id}`);
 
       if (!res.ok) return false;
       const result = await res.json();
       return result;
     },
-    async updateOperationTech({ commit }, data) { // +
+    async updateOperationTech({ commit }, data) {
       const res = await Req(`api/operation/operation/up/tech`, {
         headers: {
           'Accept': 'application/json',
@@ -77,7 +77,7 @@ export default {
       const result = await res.json();
       commit('updateOperationToList', result);
     },
-    async banOperation({ commit }, id) { // +
+    async banOperation({ commit }, id) {
       const res = await Req(`api/operation/operation/${id}`, {
         method  : 'delete'
       });
@@ -85,7 +85,7 @@ export default {
       if (!res.ok) return false;
       commit('banOperationMuttation', id);
     },
-    async createOperation({ commit }, data) {// +
+    async createOperation({ commit }, data) {
       const res = await Req(`api/operation/operation`, {
         method :  'post',
         body   :  data
@@ -95,7 +95,7 @@ export default {
       const result = await res.json();
       commit('addNewOperationToList', result);
     },
-    async updateOperation({ commit }, data) {// +
+    async updateOperation({ commit }, data) {
       const res = await Req(`api/operation/operation/update`, {
         method  :   'post',
         body    :   data

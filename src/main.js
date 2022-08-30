@@ -9,6 +9,7 @@ import SocketIO from 'socket.io-client';
 import Loader from '@/components/Loader';
 import Search from '@/components/Search';
 import VueSocketIO from 'vue-3-socket.io';
+import Multiselect from '@vueform/multiselect';
 import MiniLoader from '@/components/MiniLoader';
 import FileLoader from '@/components/DragDropFile';
 import QuickFilter from '@/components/QuickFilter';
@@ -80,6 +81,7 @@ createApp(App)
     .component('QuickFilter', QuickFilter)
     .component('InformFolder', InformFolder)
     .component('MiniNavigation', MiniNavigation)
+    .component('Multiselect', Multiselect)
     .use(Unicon, {
         height: 32,
         width: 32

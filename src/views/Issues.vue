@@ -92,39 +92,39 @@ export default {
 	methods: {
     ...mapActions(['fetchIssueList']),
     addIssue() {
-      this.showAddIssue = true
-      this.keyAddIssue = random(1, 999)
-      this.selectedIssue = null
+      this.showAddIssue = true;
+      this.keyAddIssue = random(1, 999);
+      this.selectedIssue = null;
     },
     unmount_issue() {
-      this.selectedIssue = null
+      this.selectedIssue = null;
     },
     dateIncrementHors(date, hors) {
-      let dat = dateIncrementHors(date, hors)
-      return `${dat.day}.${dat.mount}.${dat.year}`
+      let dat = dateIncrementHors(date, hors);
+      return `${dat.day}.${dat.mount}.${dat.year}`;
     },
     incrementDay(date, hors) {
-      let dat = dateIncrementHors(date, hors)
-      return `${dat.iterationHors}`
+      let dat = dateIncrementHors(date, hors);
+      return `${dat.iterationHors}`;
     },
     showIssue(issue) {
-      this.addIssue()
-      this.selectedIssue = issue
+      this.addIssue();
+      this.selectedIssue = issue;
     },
     showIssueMe(issue) {
-      this.showIssue(issue)
-      this.is_me = 'me'
+      this.showIssue(issue);
+      this.is_me = 'me';
     },
     changeDatePicterRange(val) {
-      console.log(val)
+      console.log(val);
     },
 	}, 
 	async mounted() {
-    this.loader = true
-    if(this.getAuth && this.getAuth.id) 
-      await this.fetchIssueList(this.getAuth.id)
+    this.loader = true;
+    if (this.getAuth && this.getAuth.id)
+      await this.fetchIssueList(this.getAuth.id);
 
-    this.loader = false
+    this.loader = false;
 	}
 }
 </script>

@@ -3,7 +3,8 @@ import store from '../store/';
 
 // Удаляет выделенный класс у переданного объекта и возвращает для нового
 function eSelectSpan(e_last, e_now, classs = 'td-row-all') {
-  if (e_last) e_last.classList.remove(classs);
+  if (e_last && e_last?.classList)
+    e_last.classList.remove(classs);
   e_last = e_now;
   e_last.classList.add(classs);
 
