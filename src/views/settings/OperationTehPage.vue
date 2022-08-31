@@ -224,19 +224,7 @@ input {
   width: 96%;
 }
 
-:root {
-  --ms-tag-bg: #059669;
-  --ms-tag-color: #D1FAE5;
-  --ms-tag-radius: 9999px;
-  --ms-tag-font-weight: 400;
-}
-.multiselect-green {
-  --ms-tag-bg: #D1FAE5;
-  --ms-tag-color: #059669;
-}
-
-.multiselect-blue {
-  --ms-tag-bg: #DBEAFE;
-  --ms-tag-color: #2563EB;
+.tooltiptext {
+  top: 60px;
 }
 </style>

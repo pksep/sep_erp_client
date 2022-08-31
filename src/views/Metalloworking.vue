@@ -65,7 +65,7 @@
             <td class='center'>
               {{ metalowork.kolvo_shipments}} |
               {{ metalowork.kolvo_create }} |
-              {{ metalowork.kolvo_shipments - metalowork?.kolvo_create}}
+              {{ moreMinNull(metalowork.kolvo_shipments - metalowork?.kolvo_create) }}
             </td>  <!-- Заказано / Сделано / Осталось -->
             <td class='center link_img'>
               {{ returnFirstDate(metalowork) }}
@@ -167,6 +167,7 @@ import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
 import OperationModal from '@/components/Sclad/WorkingsOperations';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
+import { moreMinusNum } from '../js/methods';
 
 export default {
 	data() {
@@ -250,6 +251,9 @@ export default {
       await this.fetchAllShipmentsMetaloworking({sort: undefined, light: true});
       this.loader = false;
     },
+    moreMinNull(num) {
+      return moreMinusNum(num);
+    },  
     keySearch(str) {
       this.sortMetallZag(str);
     },

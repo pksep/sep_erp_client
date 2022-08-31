@@ -903,3 +903,7 @@ textarea {
   font-size: 22px;
   padding-left: 8px;
 }
+
+.select_user {
+  background-color: #00fb91;
+}

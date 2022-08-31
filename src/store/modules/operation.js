@@ -39,11 +39,11 @@ export default {
       ctx.dispatch('getAllTypeOperations');
     },
     async getAllTypeOperations({ commit }) {
-      const res = await Req(`api/operation/typeoperation`)
+      const res = await Req(`api/operation/typeoperation`);
       if (res.ok) {
-        const result = await res.json()
-        commit('addListTypeOperations', result)
-        return result
+        const result = await res.json();
+        commit('addListTypeOperations', result);
+        return result;
       }
     },
     async deleteTypeOperation({ commit }, id) {

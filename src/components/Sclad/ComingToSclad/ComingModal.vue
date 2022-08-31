@@ -231,7 +231,7 @@
       :key='keyWhenModalGenerate' />
     <ProviderList 
       :key='key_provider_modal'
-      v-if='allProvider.length'
+      v-if='key_provider_modal'
       :allProvider='allProvider'
       :getProvider='true'
       @unmount='unmount_provider'
@@ -291,7 +291,7 @@ export default {
       key_position: random(1, 999),
       show_position: false, 
 
-      key_provider_modal: random(1, 999),
+      key_provider_modal: null,
       allProvider: [],
       provider: null,
       sclad: false,

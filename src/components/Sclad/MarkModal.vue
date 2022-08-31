@@ -42,8 +42,9 @@
 						<select 
               class="sle"  
               v-model='user_id'>
-              <option 
-                v-for='user in getUsers' 
+              <option
+								v-for='user in user_optaions' 
+								:class='user?.used ? "select_user" : ""'
                 :key='user' 
                 :value='user.id'>{{ user.login }}</option>
             </select> 
@@ -112,7 +113,8 @@ export default {
 			kol: 1,
 			brak: false,
 			date: new Date().toLocaleDateString("ru-RU"),
-			operation_id: null
+			operation_id: null,
+			user_optaions: [],
     }
   },
 	computed: mapGetters(['getUsers', 'getTypeOperations']),
@@ -196,13 +198,37 @@ export default {
 
 		await this.getAllTypeOperations();
 
+		
 		if (this.$props.parametrs) {
 			const izd = this.$props.parametrs;
+			
+			for (const item of this.getTypeOperations) {
+				if (item.id == izd.tOperationId) {
+					console.log(item);
+					const responsibleUsers = [];
+					const otherUsers = [];
+					for (const user of item.users) {
+						responsibleUsers.push({ used: true, ...user });
+					}
+					for (const user of this.getUsers) {
+						let find = false;
+						for (const userRes of responsibleUsers) {
+							if (userRes.id == user.id) find = true;
+						}
+						if (!find) otherUsers.push(user);
+					}
+
+					this.user_optaions = responsibleUsers.concat(otherUsers);
+					console.log(this.user_optaions);
+					break;
+				}
+			}
+
 			this.kolvo_create = izd.kolvo_create;
 			this.kolvo_shipments = izd.kolvo_shipments;
 
 			if (this.$props.type_izd == 'cb') {
-				this.obj_name = izd.cbed.name;
+				this.obj_name = izd.cbed.name; 
 				this.assemble_id = izd.id;
 			} else {
 				this.obj_name = izd.detal.name;
