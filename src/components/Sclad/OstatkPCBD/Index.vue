@@ -39,11 +39,6 @@
                 <td class="center">{{ product.product_kolvo }}</td>
                 <td class="center">{{ product.assemble_kolvo }}</td>
               </tr>
-              <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-              </tr>
             </table>
           </div>
         </div>
@@ -79,11 +74,6 @@
                 <td class="center">{{ cb.cbed_kolvo  }}</td>
                 <td class="center">{{ cb.assemble_kolvo }}</td>
               </tr>
-              <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-              </tr>
             </table>
           </div>
         </div>
@@ -112,7 +102,7 @@
               <tr 
                 v-for='detal in allDetal' 
                 :key='detal'
-                class='td-row'
+                :class='"td-row" + metal.detal.ban === true ? "delete_operation" : ""'
                 @click='e => setDetals(detal, e.target.parentElement)'
                 @dblclick="infoDetal"
                 >
@@ -121,11 +111,6 @@
                   <span class='exclamation_item' v-if='detal.attention'>!</span></td>
                 <td class="center">{{ detal.detal_kolvo }}</td>
                 <td class="center">{{ detal.metalloworking_kolvo }}</td>
-              </tr>
-              <tr>
-                <td></td>
-                <td></td>
-                <td></td>
               </tr>
             </table>
           </div>

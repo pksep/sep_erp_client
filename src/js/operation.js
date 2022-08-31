@@ -117,14 +117,13 @@ export function worksHorsOperations(operations, kolvo_all = 1) {
 }
 
 export function workingForMarks(operation, marks) {
-	if (!marks || marks.length == 0) return 0
+	if (!marks || marks.length == 0) return 0;
 	let count = 0;
-	// let ot = new OperationTime(operation)
 	for (const mark of marks) {
-		count = count + worksHors(operation, mark.kol)
+		count = count + worksHors(operation, mark.kol);
 	}
 
-	return count //> worksHors(operation) ? count - ot.pt : count
+	return count;
 }
 
 export function returnKolvoBefore(oper) {
@@ -174,12 +173,32 @@ export function returnKolvoCreate(oper, brak = true) {
 export function precentWorksAsOperation(work, brak = true) {
 	const tp = work.tech_process;
 	if (!tp || !tp.operations || !tp.operations.length) return '0%';
-	let kolDetalComplit = 0;
+	let kolComplit = 0;
 	for (const item of tp.operations) {
 		if (!item?.marks.length) continue;
-		kolDetalComplit += returnKolvoCreate(item, brak);
+		kolComplit += returnKolvoCreate(item, brak);
 	}
 	const kolDetalForOpetaion = tp.operations.length * work.kolvo_shipments;
-	const precent = kolDetalComplit * 100 / kolDetalForOpetaion;
+	const precent = kolComplit * 100 / kolDetalForOpetaion;
 	return precent.toFixed(0) + '%';
+}
+
+export function createOperationFromMarks(work, brak = true) {
+	const tp = work.tech_process;
+	if (!tp || !tp.operations || !tp.operations.length) return 0;
+	let kolComplit = 0;
+	let notFound = false;
+	for (const item of tp.operations) {
+		if (!item?.marks.length) {
+			if (!item?.marks.length) notFound = true;
+			continue;
+		}
+		item.createKol = returnKolvoCreate(item, brak);
+		if (kolComplit < item.createKol) kolComplit = item.createKol;
+	}
+
+	work.kolComplitOperation = 0;
+	if (notFound) return 0;
+	work.kolComplitOperation = kolComplit;
+	return kolComplit;
 }

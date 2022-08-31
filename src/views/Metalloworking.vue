@@ -28,7 +28,7 @@
               <th>№</th> 
               <th>Артикул Детали</th>
               <th>Нимаенование Деталь</th>
-              <th>Заказано / Сделано / Осталось</th>
+              <th>Заказано / Сделано / Осталось / Отгружено/ Осталось </th>
               <th>Дата план. отгрузки</th>
               <th>Заказы</th>
               <th class='th_showZagParam' @click='showZagParam = !showZagParam'>
@@ -62,10 +62,20 @@
             <th>{{ inx + 1 }}</th>
             <td>{{ metalowork?.detal?.articl || "Нет детали" }}</td> <!-- Артикл Детали -->
             <td @dblclick="showInformIzdel(metalowork?.detal.id)">{{ metalowork?.detal?.name || "Нет детали" }}</td> <!-- Наименование Детали -->
-            <td class='center'>
-              {{ metalowork.kolvo_shipments}} |
-              {{ metalowork.kolvo_create }} |
+            <td class='center tooltip'>
+              {{ metalowork.kolvo_shipments }} |
+              {{ returnOperationFromMarks(metalowork) }} |
+              {{ moreMinNull(metalowork.kolvo_shipments - (metalowork?.kolComplitOperation || 0)) }}
+              <br />
+              {{ metalowork.kolvo_create }} | 
               {{ moreMinNull(metalowork.kolvo_shipments - metalowork?.kolvo_create) }}
+              <span class='tooltiptext'>
+                Заказано: {{ metalowork.kolvo_shipments }} <bt />
+                Сделано: {{ metalowork?.kolComplitOperation || 0 }}
+                Осталось обработать: {{ moreMinNull(metalowork.kolvo_shipments - (metalowork?.kolComplitOperation || 0)) }}
+                Отгружено: {{ metalowork.kolvo_create }}
+                Осталось отгрузить: {{ moreMinNull(metalowork.kolvo_shipments - metalowork?.kolvo_create) }}
+              </span>
             </td>  <!-- Заказано / Сделано / Осталось -->
             <td class='center link_img'>
               {{ returnFirstDate(metalowork) }}
@@ -155,10 +165,12 @@ import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
+import { moreMinusNum } from '../js/methods';
 import { worksHorsOperations } from '@/js/operation';
 import { returnShipmentsDate } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { precentWorksAsOperation } from '@/js/operation';
+import { createOperationFromMarks } from '@/js/operation';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import TbodyZag from '@/components/Metalloworking/TableZag';
@@ -167,7 +179,6 @@ import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
 import OperationModal from '@/components/Sclad/WorkingsOperations';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
-import { moreMinusNum } from '../js/methods';
 
 export default {
 	data() {
@@ -250,6 +261,11 @@ export default {
       this.loader = true;
       await this.fetchAllShipmentsMetaloworking({sort: undefined, light: true});
       this.loader = false;
+    },
+    returnOperationFromMarks(metall) {
+      if (metall.id == 2325)
+        return createOperationFromMarks(metall, false);
+      return 0;
     },
     moreMinNull(num) {
       return moreMinusNum(num);

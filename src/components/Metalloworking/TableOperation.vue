@@ -76,7 +76,7 @@
 						<tr 
 							v-for='(metal, inx) of getMetaloworkings'
 							:key='metal'
-							:class=' + metal.detal.ban === true ? "delete_operation" : ""'
+							:class='metal.detal.ban === true ? "delete_operation" : ""'
 							@click="setMetalloworking(metal)"
 							>
 							<td class='center'>{{ inx + 1 }}</td>
