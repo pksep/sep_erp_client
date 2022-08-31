@@ -198,13 +198,11 @@ export default {
 
 		await this.getAllTypeOperations();
 
-		
 		if (this.$props.parametrs) {
 			const izd = this.$props.parametrs;
 			
 			for (const item of this.getTypeOperations) {
 				if (item.id == izd.tOperationId) {
-					console.log(item);
 					const responsibleUsers = [];
 					const otherUsers = [];
 					for (const user of item.users) {
@@ -219,7 +217,6 @@ export default {
 					}
 
 					this.user_optaions = responsibleUsers.concat(otherUsers);
-					console.log(this.user_optaions);
 					break;
 				}
 			}

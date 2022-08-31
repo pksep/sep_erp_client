@@ -107,7 +107,7 @@
               </tbody>
               <tr 
                 v-for='(prod, inx) of scladArr' :key='prod'
-                class='td-row'
+                :class='"td-row"  + prod.ban === true ? "delete_operation" : ""'
                 @click='showProd(prod)'>
                 <td class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
                   <p class="checkbox_block" @click='delProd(prod, scladArrSelected, scladArr)'></p>
@@ -408,7 +408,8 @@ export default {
           sum: 0,
           date: '-',
           number_order: '-',
-          type: typeProd || type
+          type: typeProd || type,
+          ban: obj.ban
         });  
       }
     },
@@ -430,6 +431,7 @@ export default {
           number_order: item.number_order || '-',
           worker_id: item.id,
           type: 'met',
+          ban: item.detal.ban
         });
       }
     },
@@ -446,7 +448,8 @@ export default {
           date: returnShipmentsDate(item?.cbed?.shipments, 1),
           number_order: item.number_order ||  '-',
           worker_id: item.id,
-          type: item.type_izd == 'cbed' ? 'cbed' : 'prod'
+          type: item.type_izd == 'cbed' ? 'cbed' : 'prod',
+          ban: item?.cbed?.ban
         });
       }
     },

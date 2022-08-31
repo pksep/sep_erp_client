@@ -58,7 +58,7 @@
           <tr 
             v-for='(metalowork, inx) of getMetaloworkings' :key='metalowork'
             @click='e => setObject(metalowork, e.target.parentElement)'
-            class='td-row'>
+            :class='"td-row " + metalowork.detal.ban === true ? "delete_operation" : ""'>
             <th>{{ inx + 1 }}</th>
             <td>{{ metalowork?.detal?.articl || "Нет детали" }}</td> <!-- Артикл Детали -->
             <td @dblclick="showInformIzdel(metalowork?.detal.id)">{{ metalowork?.detal?.name || "Нет детали" }}</td> <!-- Наименование Детали -->
