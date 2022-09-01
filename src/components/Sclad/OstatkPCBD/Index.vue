@@ -102,7 +102,7 @@
               <tr 
                 v-for='detal in allDetal' 
                 :key='detal'
-                :class='"td-row" + metal.detal.ban === true ? "delete_operation" : ""'
+                :class='"td-row" + detal.ban === true ? "delete_operation" : ""'
                 @click='e => setDetals(detal, e.target.parentElement)'
                 @dblclick="infoDetal"
                 >
