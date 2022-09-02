@@ -127,7 +127,7 @@ export function workingForMarks(operation, marks) {
 }
 
 export function returnKolvoBefore(oper) {
-	let create = this.returnKolvoCreate(oper)
+	const create = this.returnKolvoCreate(oper)
 	return this.$props.izdeles.kolvo_shipments - create < 0 ? 0 : this.$props.izdeles.kolvo_shipments - create
 }
 /**
@@ -179,8 +179,20 @@ export function precentWorksAsOperation(work, brak = true) {
 		kolComplit += returnKolvoCreate(item, brak);
 	}
 	const kolDetalForOpetaion = tp.operations.length * work.kolvo_shipments;
-	const precent = kolComplit * 100 / kolDetalForOpetaion;
-	return precent.toFixed(0) + '%';
+	const precent = (kolComplit * 100 / kolDetalForOpetaion).toFixed(0);
+	const workPrecent = getPrecentNumber(work);
+	return workPrecent > precent ? workPrecent + '%' : precent;
+}
+
+/**
+ * 
+ * @param {*} work - metall || ass  
+ * @returns 
+ */
+ export function getPrecentNumber(work, folder = 'kolvo_create', full_folder ='kolvo_shipments') {
+	if (!work[folder] || !work[full_folder]) return 0;
+	const precent = Number(work[folder]) * 100 / work[full_folder];
+	return precent.toFixed(0);
 }
 
 export function createOperationFromMarks(work, brak = true) {
@@ -201,4 +213,19 @@ export function createOperationFromMarks(work, brak = true) {
 	if (notFound) return 0;
 	work.kolComplitOperation = kolComplit;
 	return kolComplit;
+}
+
+export const enumStatus = [
+	'В процессе',
+	'Готово',
+	'В архиве',
+	'Просрочено',
+	'Проведено',
+];
+
+export function returnStatus(status, precent = 0) {
+	if (!status) return 'work_operation';
+	if (status == enumStatus[1] || status == enumStatus[4] || precent == '100%') return 'success_operation';
+	if (status == enumStatus[0]) return 'work_operation';
+	return 'delete_operation';
 }

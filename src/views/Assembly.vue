@@ -125,6 +125,7 @@ import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
+import { enumStatus } from '../js/operation';
 import { worksHorsOperations } from '@/js/operation';
 import { returnShipmentsDate } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
@@ -160,13 +161,7 @@ export default {
 
       loader: false,
 
-      enumStatus: [				
-				'В процессе',
-        'Готово',
-        'В архиве',
-        'Просрочено',
-        'Проведено',
-			],
+      enumStatus: enumStatus,
 
       span: null,
       selectAssembly: null,

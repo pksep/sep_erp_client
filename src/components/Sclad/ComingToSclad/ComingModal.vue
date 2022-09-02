@@ -94,10 +94,11 @@
                   <th>ЕИ</th>
                   <th>Кол-во/План приход</th>
                   <th>Номер Заказа</th>
+                  <th>Процент готовности</th>
                   <th>План. дата прихода</th>
                 </tr>
                 <tr id='search'>
-                  <th colspan="7">
+                  <th colspan="8">
                     <Search 
                       :placeholder="'Поиск по Артиклу и Наименованию'"
                       @unmount='keySearch'
@@ -123,6 +124,9 @@
                     min='0' :value='prod.kol'>
                 </td>
                 <td class='center'>{{ typeComing === 'Металлообработка' ? 'М' : 'С' }} {{ prod.number_order }}</td>
+                <td :class='returnStatus(prod?.status, prod?.precentCreated ) + " tooltip center"'>
+                  {{ prod?.precent || 0 }} %
+                </td>
                 <td class='center'>{{ prod.date }}</td>
               </tr>
             </table>
@@ -268,9 +272,10 @@ import AddPosition from './NewPosition';
 import MixModal from '@/mixins/mixmodal';
 import { random, toNumber } from 'lodash';
 import { returnEzName } from '@/js/edizm';
-import { mapActions, mapGetters } from 'vuex';
 import AddFile from '@/components/FileBase/AddFile';
+import { returnStatus } from '../../../js/operation';
 import { returnShipmentsDate } from '@/js/operation';
+import { mapActions, mapGetters, mapMutations } from 'vuex';
 import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
 import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
 import { returnTypePosition, posToDeliveries } from '@/js/methods';
@@ -367,6 +372,9 @@ export default {
       'fetchAssNoComing',
       'fetchMetalNoConduct'
     ]),
+    ...mapMutations([
+      'sortMetalloworkignByPrecent'
+    ]),
     unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
@@ -417,6 +425,7 @@ export default {
       console.log(prod)
     },
     formingMetatall() {
+      this.sortMetalloworkignByPrecent()
       for (const item of this.getMetaloworkings) {
         if (!item?.detal?.articl || !item?.detal?.name || !item?.detal?.id) continue;
         this.scladArr.push({
@@ -431,7 +440,9 @@ export default {
           number_order: item.number_order || '-',
           worker_id: item.id,
           type: 'met',
-          ban: item.detal.ban
+          ban: item.detal.ban,
+          precent: item.precentCreated,
+          status: item.status
         });
       }
     },
@@ -449,9 +460,14 @@ export default {
           number_order: item.number_order ||  '-',
           worker_id: item.id,
           type: item.type_izd == 'cbed' ? 'cbed' : 'prod',
-          ban: item?.cbed?.ban
+          ban: item?.cbed?.ban,
+          precent: 0,
+          status: item.status
         });
       }
+    },
+    returnStatus(status, precent) {
+      return returnStatus(status, precent);
     },
     keySearch(str) {
       if (!this.middleware_sclad.length)

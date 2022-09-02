@@ -169,8 +169,8 @@ import { moreMinusNum } from '../js/methods';
 import { worksHorsOperations } from '@/js/operation';
 import { returnShipmentsDate } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { precentWorksAsOperation } from '@/js/operation';
 import { createOperationFromMarks } from '@/js/operation';
+import { enumStatus, returnStatus } from '../js/operation';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import TbodyZag from '@/components/Metalloworking/TableZag';
@@ -204,13 +204,7 @@ export default {
       loader: false,
       showZagParam: false,
 
-      enumStatus: [
-				'В процессе',
-        'Готово',
-        'В архиве',
-        'Просрочено',
-        'Проведено',
-			],
+      enumStatus: enumStatus,
 
       span: null,
       selectMetalloworking: null,
@@ -278,13 +272,11 @@ export default {
       this.parametrs_detal = id;
       this.detalModalKey = random(1, 999);
 		},
-    returnStatus(status, precent = null) {
-      if (status == this.enumStatus[1] || status == this.enumStatus[4] || precent == '100%') return 'success_operation';
-      if (status == this.enumStatus[0]) return 'work_operation';
-      return 'delete_operation';
+    returnStatus(status, precent = 0) {
+      return returnStatus(status, precent);
     },
     precentWorks(metal) {
-      return precentWorksAsOperation(metal, false);
+      return metal.precentCreated + '%';
     },
     returnFirstDate(metall, znach_return = 1) {
       const shipments = metall?.detal?.shipments;

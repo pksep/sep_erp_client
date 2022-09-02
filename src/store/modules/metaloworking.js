@@ -153,6 +153,9 @@ export default {
         }
       }
     },
+    sortMetalloworkignByPrecent(state) {
+      state.metaloworkings = state.metaloworkings.sort((a, b) => b.precentCreated - a.precentCreated);
+    },
     deleteMetalloworking(state, id) {
       state.metaloworkings = state.metaloworkings.filter(metal => metal.id != id);
     },
