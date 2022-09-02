@@ -1,5 +1,6 @@
 import PATH_TO_SERVER from '@/js/path';
 
+window.REQUEST_STATE = [];
 export default async function Req(path, options = {}) {
   let auth = null;
   if (localStorage.getItem('auth')) auth = JSON.parse(localStorage.getItem('auth'));
@@ -9,7 +10,23 @@ export default async function Req(path, options = {}) {
       ...options.headers,
       'Authorization': `Bearer ${auth?.token}`,
     }) : new Headers({'Authorization': `Bearer ${auth?.token}`});
-    
-  const result = await fetch(`${PATH_TO_SERVER}${path}`, options);
+  
+  let new_request = fetch(`${PATH_TO_SERVER}${path}`, options);
+  window.REQUEST_STATE.push(new_request);
+  const result = await new_request;
+  setTimeout(() => window.watchRequest(new_request), 1000);
+
   return result;
+}
+
+window.watchRequest = (request) => {
+  request.then(() => {
+    window.REQUEST_STATE.shift();
+    if (window.REQUEST_STATE.length == 0) {
+      // all request load!
+      console.log('All data is loaded!');
+      const elem = new Event('watchRequest', {bubbles: true});
+      document.dispatchEvent(elem);
+    }
+  });
 }

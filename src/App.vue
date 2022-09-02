@@ -57,7 +57,7 @@ export default {
       showMessage('', 'Соединение с сервером установлено!', 's');
       this.$socket.emit('chat', 'hello!');
     },
-  },
+  }, 
   methods: {
     ...mapActions([
       'fetchInactionHors',

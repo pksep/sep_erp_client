@@ -96,8 +96,8 @@
                 <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
               </td>
 
-              <td class='center' style='color: red;'>{{ returnDificit(detal, detal.detal_kolvo) }}</td> <!-- Дефицит -->
-              <td class='center min_width-100' style='color: red;'>{{ detal.detal_kolvo - detal.shipments_kolvo }}</td> <!-- Дефицит По заказам покупателя -->
+              <td class='center'>{{ returnDificit(detal, detal.detal_kolvo) }}</td> <!-- Дефицит -->
+              <td class='center min_width-100'>{{ detal.detal_kolvo - detal.shipments_kolvo }}</td> <!-- Дефицит По заказам покупателя -->
               <td class='center min_width-100'>{{ detal.shipments_kolvo }}</td> <!-- Потребность по Заказам покупателя -->
               <td class='center'>{{ detal.detal_kolvo }}</td> <!-- Количество деталей -->
               <td class='center min_width-100'>{{ detal.deficit - detal.min_remaining }}</td> <!-- С учетом прихода Сб. и Изд. -->

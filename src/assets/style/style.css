@@ -907,3 +907,7 @@ textarea {
 .select_user {
   background-color: #00fb91;
 }
+
+.color_red {
+  color: red;
+}

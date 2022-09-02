@@ -58,10 +58,10 @@
 
         <tr v-for='ez of getKolvoMaterial(material)' :key='ez'>
           <td class='center' v-if='type_view == "def" || type_view == "mini"'>{{ez.ez}}</td>
-          <td class='center min_width' style='color: red;' v-if='type_view == "def" || type_view == "mini"'>
+          <td class='center min_width' v-if='type_view == "def" || type_view == "mini"'>
             {{ ez.material_kolvo - (ez.min_remaining + ez.shipments_kolvo) }}
           </td> <!-- Дефицит -->
-          <td class='center min_width' style='color: red;' v-if='type_view == "def" || type_view == "plan"'>
+          <td class='center min_width' v-if='type_view == "def" || type_view == "plan"'>
             {{ returnDefPlan(ez, material) }}
           </td> <!-- Дефицит на план -->
           <td class='center min_width ' v-if='type_view == "def"'>
@@ -70,7 +70,7 @@
           <td class='center min_width' v-if='type_view == "def"'>
             {{ ez.price * (ez.material_kolvo - (ez.min_remaining+ez.shipments_kolvo)) }}
           </td> <!-- Стоимость дефицита -->
-          <td class='center min_width' style='color: red;' v-if='type_view == "def"'>
+          <td class='center min_width' v-if='type_view == "def"'>
             {{ ez.material_kolvo - ez.shipments_kolvo  }} 
           </td>	<!-- Дефицит по заказ покупателя -->
           <td class='center min_width' v-if='type_view == "def"'>
@@ -97,7 +97,7 @@
               <span v-for='dev of material.deliveries' :key='dev'>{{ dev.date_shipments }}</span>
             </div>
           </td>
-          <td class='center min_width' style='color: red;' v-if='type_view == "def"'>
+          <td class='center min_width' v-if='type_view == "def"'>
             {{ ez.material_kolvo + ez.deliveries_kolvo - ez.shipments_kolvo }}
           </td>
           <td v-if='ez.deliveries_kolvo > 0 && type_view == "def"' class='center min_width-100 success_operation'>Заказано</td>
@@ -177,7 +177,7 @@ export default {
 			return getKolvoMaterial(mat);
 		},
     setMaterial(material, span) {
-			if(this.material && this.material.id == material.id && this.span_material) {
+			if (this.material && this.material.id == material.id && this.span_material) {
 				this.material = null;
 				return this.span_material = null;
 			}
@@ -188,7 +188,7 @@ export default {
 		},
     openShipmentsModal(material) {
 			this.getShipmentsForOneMaterial(material.id).then(res => {
-				if(!res || !res.length) return showMessage('', 'Нет Заказов или произошла ощибка.', 'i');
+				if (!res || !res.length) return showMessage('', 'Нет Заказов или произошла ошибка.', 'i');
 				this.material = material;
 				this.showModalShipments = true;
 				this.shipments = res;
@@ -196,12 +196,12 @@ export default {
 			})
     },
     showRemaningParent(id) {
-			if(!id) return false;
+			if (!id) return false;
 			this.mat_id = id;
 			this.materialParentKey = random(1, 999);
 		},
     returnDefPlan(ez, material) {
-      if(!material.plan || !ez.poz) return 0;
+      if (!material.plan || !ez.poz) return 0;
       switch (ez.ez) {
         case 'шт':
           return ez.material_kolvo - Object.values(material.plan.ez_kolvo)[0].min_remaining;
