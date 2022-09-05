@@ -85,12 +85,13 @@
               <tbody class='fixed_table_10'>
                 <tr>
                   <th
-                    style='cursor: pointer;' 
+                    style='cursor: pointer;'
                     @click='allItemsAdd("sclad", scladArr)'>
                     <unicon name="check" fill="royalblue" width='20' />
                   </th> 
                   <th>Артикул</th>
                   <th>Наименование</th>
+                  <th>Заказано/Сделано/Осталось</th>
                   <th>ЕИ</th>
                   <th>Кол-во/План приход</th>
                   <th>Номер Заказа</th>
@@ -98,7 +99,7 @@
                   <th>План. дата прихода</th>
                 </tr>
                 <tr id='search'>
-                  <th colspan="8">
+                  <th colspan="9">
                     <Search 
                       :placeholder="'Поиск по Артиклу и Наименованию'"
                       @unmount='keySearch'
@@ -117,6 +118,11 @@
                   {{ prod.art }}
                 </td>
                 <td>{{ prod.name }}</td>
+                <td class='center'>
+                  {{ prod.kolvo_shipments }} |
+                  {{ prod.kolvo_create }} |
+                  {{ moreMinNull(prod.kolvo_shipments - prod.kolvo_create || 0) }}
+                </td>
                 <td class='center'>шт</td>
                 <td>
                   <input type="number" 
@@ -272,6 +278,7 @@ import AddPosition from './NewPosition';
 import MixModal from '@/mixins/mixmodal';
 import { random, toNumber } from 'lodash';
 import { returnEzName } from '@/js/edizm';
+import { moreMinusNum } from '../../../js/methods';
 import AddFile from '@/components/FileBase/AddFile';
 import { returnStatus } from '../../../js/operation';
 import { returnShipmentsDate } from '@/js/operation';
@@ -442,7 +449,9 @@ export default {
           type: 'met',
           ban: item.detal.ban,
           precent: item.precentCreated,
-          status: item.status
+          status: item.status,
+          kolvo_shipments: item.kolvo_shipments,
+          kolvo_create: item.kolvo_create
         });
       }
     },
@@ -462,9 +471,14 @@ export default {
           type: item.type_izd == 'cbed' ? 'cbed' : 'prod',
           ban: item?.cbed?.ban,
           precent: 0,
-          status: item.status
+          status: item.status,
+          kolvo_shipments: item.kolvo_shipments,
+          kolvo_create: item.kolvo_create
         });
       }
+    },
+    moreMinNull(num) {
+      return moreMinusNum(num);
     },
     returnStatus(status, precent) {
       return returnStatus(status, precent);

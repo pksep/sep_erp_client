@@ -14,6 +14,7 @@ export default {
 
     deliveries: [],
     waybills: [],
+    waybills_sort: [],
 
     material: [],
     materialT: [],
@@ -319,6 +320,23 @@ export default {
     removeWaybillById(state, id) {
       state.waybills = state.waybills.filter(el => el.id != id);
       state.middleware_date_waylbill = state.middleware_date_waylbill.filter(el => el.id != id);
+    },
+    findArticlNamesWaybils(state, str) {
+      if (!state.waybills_sort.length)
+        state.waybills_sort = state.waybills;
+      
+      state.waybills = state.waybills_sort;
+
+      state.waybills = state.waybills.filter(way => {
+        const el = JSON.parse(way.product);
+          let find = false;
+          for (let inx in el) {
+            find = el[inx]?.art.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
+              ((el[inx].name?.toLowerCase())?.indexOf(str.toLowerCase(), 0) != -1);
+            if (inx == el.length -1 || find) return find;
+          }
+        }
+      );
     }
   }
 }

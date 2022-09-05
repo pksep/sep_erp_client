@@ -24,6 +24,15 @@
               <th>Примечание</th>
               <th>Подробнее</th>
             </tr>
+            <tr>
+              <td colspan='1'>Поиск: </td>
+              <td colspan="8">
+                <Search
+                  :placeholder="'Поиск по Артиклу и Наименованию'"
+                  @unmount='keySearch'
+                />
+              </td>
+            </tr>
           </tbody>
           <tr 
             class='td-row' 
@@ -159,6 +168,7 @@ export default {
     ...mapMutations([
       'filterComingData',
       'removeWaybillById',
+      'findArticlNamesWaybils'
     ]),
     async unmount_waybill(res) {
       this.loader = true;
@@ -169,6 +179,9 @@ export default {
     },
     unmount_description() {
       this.description = '';
+    },
+    keySearch(str) {
+      this.findArticlNamesWaybils(str);
     },
     addOrder() {
       this.showAddOrder = true;
