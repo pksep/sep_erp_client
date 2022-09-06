@@ -35,7 +35,7 @@
             :getShipments='getShipments'
             :workings='metalloworkingsWorkings' />
         </div>
-        <div style='width: 99%;'> 
+        <div style='width: 99%;'>
           <table>
             <tbody class='fixed_table_85'>
               <tr>
@@ -255,6 +255,7 @@ export default {
     async unmount_clear() {
       this.loader = true;
       this.reverseMidlevareDetal();
+      await this.setchDeficitDeficit();
       await this.fetchAllShipmentsNoStatus();
       this.loader = false;
     },

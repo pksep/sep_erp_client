@@ -127,7 +127,7 @@ export default {
       state.middleware_detals = [];
     },
     detalToShipmentsSort(state, detal) {
-      if (state.middleware_detals.length == 0) {
+      if (!state.middleware_detals.length) {
         state.middleware_detals = state.detal;
         state.detal = [];
       }
@@ -144,6 +144,7 @@ export default {
         }
         else check = false;
       }
+      state.middleware_detals = state.detal;
     },
     addNewDetalToArr(state, detal) {
       state.detal.push(detal);
@@ -247,7 +248,7 @@ export default {
       }
     },
     changeStatusDeficitDetal(state, status) {
-      if (state.middleware_detals.length < 1)
+      if (!state.middleware_detals.length)
         state.middleware_detals = state.detal;
 
       state.detal = state.middleware_detals;
@@ -258,7 +259,7 @@ export default {
       })
     },
     changeDeficitDetal(state, props) {
-      if (state.middleware_detals.length < 1)
+      if (!state.middleware_detals.length)
         state.middleware_detals = state.detal;
 
       state.detal = state.middleware_detals;
