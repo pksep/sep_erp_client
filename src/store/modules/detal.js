@@ -186,28 +186,32 @@ export default {
       state.detal = state.middleware_detals;
 
       const newDetals = [];
-      for (const det of state.detal) {
-        for (const prod of product.detals) {
-          let pars = null;
-          try {
-            if (product.listDetal) 
-              pars = JSON.parse(product.listDetal);
-          } catch (e) {console.error(e)}
-          if (prod.id == det.id) {
-            const detal_new = det;
-            if (pars && !product.fabricNumber) {
-              for (const uu of pars) {
-                if (uu.det.id == det.id)
-                  detal_new['kolvo_for_detal'] = uu.kol;
+      console.log(product);
+      try {
+        for (const det of state.detal) {
+          for (const prod of product.detals) {
+            let pars = null;
+            try {
+              if (product.listDetal) 
+                pars = JSON.parse(product.listDetal);
+            } catch (e) {console.error(e)}
+            if (prod.id == det.id) {
+              const detal_new = det;
+              if (pars && !product.fabricNumber) {
+                for (const uu of pars) {
+                  if (uu.det.id == det.id)
+                    detal_new['kolvo_for_detal'] = uu.kol;
+                }
               }
+              newDetals.push(detal_new);
             }
-            newDetals.push(detal_new);
           }
         }
-      }
+      } catch (err) {console.error(err)}
       state.detal = newDetals;
     },
     clearFilterDetalByProduct(state) {
+      if (!state.middleware_detals) return false;
       state.detal = state.middleware_detals.map(e => {
         if (e.kolvo_for_detal) e.kolvo_for_detal = 0;
         return e;

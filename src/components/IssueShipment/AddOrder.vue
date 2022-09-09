@@ -37,7 +37,6 @@
 				<input id='bran' type="checkbox" v-model='bron'>
 
 				<label for='file_folder' class='hover' v-if='!to_sklad'>Основание:</label>
-				<input id='file_folder' type="file" hidden @change="e => addDock(e.target, true)">
 				<span class='active' style='margin-left: 20px; margin-right: 20px;'>{{ base }}</span>
 				
 				<span
@@ -106,7 +105,7 @@
 							<th>Файл</th>
 						</tr>
 						<tr v-for='fil of documents' :key='fil' class='td-row' @click='setDocs(fil)'>
-							<td>{{ fil.name }}</td>
+							<td :style='fil.ava ? "background: orange;" : ""'>{{ fil.name }}</td>
 						</tr>
 					</table>
 				</div>
@@ -115,7 +114,6 @@
 						:typeGetFile='"getfile"'
 						@unmount='file_unmount'/>
 					<div class="btn-control" style='margin-top: 20px;'>
-						<button class="btn-small" @click='addFileModalBase' >Добавить основание из базы</button>
 						<button class="btn-small" @click='addFileModal' >Добавить из базы</button>
 					</div>
 				</div>
@@ -179,12 +177,6 @@
 		:key='productModalKey'
 		v-if='parametrs_product'
 	/>
-	<AddFile 
-		:parametrs='docFiles' 
-		v-if="isChangeFolderFile" 
-		@unmount='unmount_base'
-		:typeGetFile='"getfile"'
-		:key='keyWhenModalGenerate' />
 	<OpensFile 
 		:parametrs='itemFiles' 
 		v-if="itemFiles" 
@@ -204,12 +196,12 @@
 		:key='keyGenerateBuyer'
 		v-if='showBuyer'
 		@unmount='unmount_buyer'/>
-		<BaseFileModal 
-      v-if='showModalFile'
-      :key='fileModalKey'
-      :fileArrModal='documentsData'
-      @unmount='unmount_filemodal'
-    />
+	<BaseFileModal 
+		v-if='showModalFile'
+		:key='fileModalKey'
+		:fileArrModal='documentsData'
+		@unmount='unmount_filemodal'
+	/>
 	<Loader v-if='loader' />
 	</div>
 </template>
@@ -218,7 +210,6 @@
 import { showMessage } from '@/js/';
 import { random, isEmpty } from 'lodash';
 import PrintComplect from './PrintComplect';
-import AddFile from '@/components/FileBase/AddFile';
 import { sliceName, eSelectSpan } from '@/js/methods';
 import DatePicterCustom from '@/components/DatePicter';
 import OpensFile from '@/components/FileBase/OpenFile';
@@ -249,8 +240,6 @@ export default {
 			select_tr_inx: null,
 			tr: null,
 			formData: new FormData,
-			baseFormData: new FormData,
-			docFiles: [],
 			documents: [],
 			itemFiles: null,
 
@@ -281,7 +270,6 @@ export default {
 
 			showModalFile: false,
       fileModalKey: random(1, 999),
-			selectedBaseProvesses: false,
 
 			tablebody: false,
 			childrens: []
@@ -306,8 +294,7 @@ export default {
 	components: {
 			DatePicterCustom, 
 			ProductList, 
-			BaseProductModal, 
-			AddFile,
+			BaseProductModal,
 			OpensFile,
 			DetalModal,
 			CbedModalInfo,
@@ -339,36 +326,19 @@ export default {
 			'filterToParentShipments',
 		]),
 		unmount_buyer(buyer) {
-			if(buyer) this.buyer = buyer.id;
-		},
-		unmount_base(e) {
-			if (!e) return false;
-			const document = e.formData.getAll('document')[0];
-			this.baseFormData = new FormData;
-			this.baseFormData.append('document', document);
-			this.base = document.name;
-			try {	
-				const docs = JSON.parse(e.formData.get('docs'));
-				this.baseFormData.append('docs', JSON.stringify(docs[0]));
-			} catch(e) {console.error(e)}
+			if (buyer) this.buyer = buyer.id;
 		},
 		file_unmount(e) {
+			console.log('file loader');
 			if (!e) return 0;
 			this.formData = e.formData;
 
 			for (const doc of e.formData.getAll('document')) {
-				this.docFiles.push(doc);
 				this.documents.push(doc); 
 			}
 		},
 		unmount_filemodal(res) {
-      if (res && !this.selectedBaseProvesses) {
-				res.forEach((doc) => this.documents.push(doc));
-			} else if(this.selectedBaseProvesses) {
-				this.documents.push(res[0]);
-				this.base = res[0].name;
-				this.selectedBaseProvesses = false;
-			}
+      if (res) res.forEach((doc) => this.documents.push(doc));
     },
 		unmount_print() {
 			this.tablebody = false;
@@ -386,10 +356,6 @@ export default {
       this.fileModalKey = random(1, 999);
       this.showModalFile = true;
     },
-		addFileModalBase() {
-			this.addFileModal();
-			this.selectedBaseProvesses = true;
-		},
 		selectBuyer() {
 			this.showBuyer = true;
 			this.keyGenerateBuyer = random(1, 999);
@@ -401,19 +367,6 @@ export default {
 				this.filterToParentShipments(this.getOneShipments.id);
 			} else return showMessage('', 'Выберите заказ к которому хотите присвоить изделие', 'w');
 		},
-		addDock(val, base = false) {
-			if (base && this.base) {
-				this.docFiles = this.docFiles.filter(doc => doc.name != this.base.name);
-				this.documents = this.documents.filter(doc => doc.name != this.base.name);
-			}
-
-      val.files.forEach(f => {
-        this.docFiles.push(f);
-				this.documents.push(f);
-      });
-      this.keyWhenModalGenerate = random(10, 999);
-      this.isChangeFolderFile = true;
-    },
 		addCbEdDetal() {
 			this.showModalDetalCb = true;
 			this.keyModalDetalCb = random(1, 999);
@@ -443,9 +396,9 @@ export default {
     },
 		async checkedJsonList(izd, recursive = false) {
 			if (izd.listCbed) {
-				const list_cbed = JSON.parse(izd.listCbed)
-				if (!izd.cbeds) izd.cbeds = list_cbed.map(el => el.cb)
-				this.pushElement(izd.cbeds, list_cbed, 'cbed', recursive)
+				const list_cbed = JSON.parse(izd.listCbed);
+				if (!izd.cbeds) izd.cbeds = list_cbed.map(el => el.cb);
+				this.pushElement(izd.cbeds, list_cbed, 'cbed', recursive);
 				for (const cb of list_cbed) {
 					const res = await this.getOneCbEdById(cb.cb.id);
 					if (res) this.parserListIzd(res, cb.kol);
@@ -580,8 +533,9 @@ export default {
 			this.select_tr_inx = inx;
 		},
 		save_order() {
+			console.log('document', this.formData.getAll('docs'));
 			if (!this.is_not_product && !this.select_product)
-					return showMessage('', 'Выберите Изделие', 'w');
+				return showMessage('', 'Выберите Изделие', 'w');
 			
 			if (!this.buyer && !this.to_sklad) return showMessage('', 'Выберите Покупателя или склад', 'w')
 			this.loader = true
@@ -607,29 +561,21 @@ export default {
 				data['documentsData'] = JSON.stringify(new_arr);
 			}
 
-			if(this.select_product) {
+			if (this.select_product) {
 				data['product'] = {
 					id: this.select_product.id,
 					name: this.select_product.name
 				}
 			}
-			if (this.baseFormData.get('document') && this.baseFormData.get('docs') ) {
-				this.formData.append('document', this.baseFormData.get('document'));
-				try {
-					let pars = JSON.parse(this.baseFormData.get('docs')) ;
-					this.formData.append('docs', JSON.stringify([pars]));
-					
-				} catch(e) {console.error(e)}
-			}
 			
 			if (this.$route.params.edit && this.$route.params.edit == 'true') {
 				data['id'] = this.getOneShipments.id
-				this.formData.append('data', JSON.stringify(data))
-				this.fetchUpdateShipments(this.formData).then( res => {
-					this.loader = false
-					setTimeout(() => this.$router.push('/issueshipment'), 3000)
-					if(res) return showMessage('', 'Заказ успешно обновлен!, Перенаправление на страницу заказов.', 's')
-					else return showMessage('', 'Произошла ошибка при создании заказа', 'e')
+				this.formData.append('data', JSON.stringify(data));
+				this.fetchUpdateShipments(this.formData).then(res => {
+					this.loader = false;
+					setTimeout(() => this.$router.push('/issueshipment'), 3000);
+					if (res) return showMessage('', 'Заказ успешно обновлен!, Перенаправление на страницу заказов.', 's');
+					else return showMessage('', 'Произошла ошибка при создании заказа', 'e');
 				})
 			} else {
 				if (Number(this.$route.params.parent)) data['parent_id'] = Number(this.$route.params.parent);
@@ -637,7 +583,7 @@ export default {
 				this.fetchCreateShipments(this.formData).then(res => {
 					this.loader = false;
 					setTimeout(() => this.$router.push('/issueshipment'), 3000);
-					if(res) return showMessage('', 'Заказ успешно создан!, Перенаправление на страницу заказов.', 's');
+					if (res) return showMessage('', 'Заказ успешно создан!, Перенаправление на страницу заказов.', 's');
 					else return showMessage('', 'Произошла ошибка при создании заказа', 'e');
 				})
 			}

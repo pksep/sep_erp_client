@@ -14,6 +14,11 @@ export default async function Req(path, options = {}) {
   let new_request = fetch(`${PATH_TO_SERVER}${path}`, options);
   window.REQUEST_STATE.push(new_request);
   const result = await new_request;
+  if (!result.ok && result.statusText == 'Unauthorized') {
+    localStorage.removeItem('auth');
+    localStorage.removeItem('roleAssets');
+  }
+
   setTimeout(() => window.watchRequest(new_request), 1000);
 
   return result;

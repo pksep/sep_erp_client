@@ -9,40 +9,35 @@
 						<div>
 							<div class="scroll-table" >
 								<table class="table-base-detal">
-								<tr>
-									<th colspan="3" scope="col">Изделие</th>
-								</tr>
-								<tr>
-									<th>Заводской номер</th>
-									<th>Артикул</th>
-									<th>Наименование</th>
-								</tr>
-								<tr >
-									<td class="tb-title" colspan="3" scope="col"> Без назначенного изделия </td>
-								</tr> 
-								<tr>
-									<td colspan="3">
-										<Search 
-											:placeholder="'Поиск по Артиклу'"
-											@unmount='keySearchProduct' 
-										/>
-									</td>
-								</tr>
-								<tr v-for='product in allProduct' 
-									:key='product'
-									class='td-row'
-									@click='e => setProduct(product, e.target.parentElement)'
-									@dblclick="infoModalProduct(product)"
-									>
-									<td>{{ product.fabricNumber }}</td>
-									<td>{{ product.articl }}</td>
-									<td>{{ product.name }}</td>
-								</tr>
-								<tr>
-									<td></td>
-									<td></td>
-									<td></td>
-								</tr>
+									<tr>
+										<th colspan="3" scope="col">Изделие</th>
+									</tr>
+									<tr>
+										<th>Заводской номер</th>
+										<th>Артикул</th>
+										<th>Наименование</th>
+									</tr>
+									<tr >
+										<td class="tb-title" colspan="3" scope="col"> Без назначенного изделия </td>
+									</tr> 
+									<tr>
+										<td colspan="3">
+											<Search 
+												:placeholder="'Поиск по Артиклу'"
+												@unmount='keySearchProduct' 
+											/>
+										</td>
+									</tr>
+									<tr v-for='product in allProduct' 
+										:key='product'
+										class='td-row'
+										@click='e => setProduct(product, e.target.parentElement)'
+										@dblclick="infoModalProduct(product)"
+										>
+										<td>{{ product.fabricNumber }}</td>
+										<td>{{ product.articl }}</td>
+										<td>{{ product.name }}</td>
+									</tr>
 								</table>
 							</div>
 							<p class='btn_align_p'  v-if='$props.enum && $props.enum == "three"'>
@@ -56,18 +51,17 @@
 							<div class="scroll-table" >
 								<table class="table-base-detal">
 									<tr>
-										<th colspan="3" scope="col">Сборочная единица (Тип СБ)</th>
+										<th colspan="2" scope="col">Сборочная единица (Тип СБ)</th>
 									</tr>
 									<tr>
 										<th>Артикул</th>
 										<th>Наименование</th>
-										<th style='width: 50px;'>Кол-во СБ на Изделие</th>
 									</tr>
 									<tr>
-										<td class="tb-title" colspan="3" scope="col">Баз назначенного СБ</td>
+										<td class="tb-title" colspan="2" scope="col">Баз назначенного СБ</td>
 									</tr>
 									<tr>
-										<td colspan="3">
+										<td colspan="2">
 											<Search 
 												:placeholder="'Поиск по Артиклу'"
 												@unmount='keySearchCb' 
@@ -81,12 +75,6 @@
 										@dblclick="infoModalCbed(cb)">
 										<td>{{ cb.articl }}</td>
 										<td>{{ cb.name }}</td>
-										<td class='center'>{{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}</td>
-									</tr>
-									<tr>
-										<td></td>
-										<td></td>
-										<td></td>
 									</tr>
 								</table>
 							</div>
@@ -101,17 +89,16 @@
 							<div class="scroll-table" >
 								<table class="table-base-detal">
 									<tr>
-										<th colspan="3" scope="col">Деталь (Тип Д)</th>
+										<th colspan="2" scope="col">Деталь (Тип Д)</th>
 									</tr>
 									<tr>
 										<th>Артикул</th>
 										<th>Наименование</th>
-										<th style='width: 50px;'> Кол-во Д на СБ</th>
 									</tr>   
 									<tr>
-										<td colspan="3">
+										<td colspan="2">
 											<Search 
-													@unmount='keySearch' 
+												@unmount='keySearch' 
 											/>
 										</td>
 									</tr>
@@ -124,12 +111,6 @@
 										>
 										<td>{{ detal.articl }}</td>
 										<td>{{ detal.name }}</td>
-										<td class='center'>{{ detal.kolvo_for_detal ? detal.kolvo_for_detal : '' }}</td>
-									</tr>
-									<tr>
-										<td></td>
-										<td></td>
-										<td></td>
 									</tr>
 								</table>
 							</div>
@@ -275,13 +256,13 @@ export default {
 			this.tr = eSelectSpan(this.tr, e);
     },
 		infoDetal() {
-      if(!this.selectedDetal) return false
+      if (!this.selectedDetal) return false;
 
-      this.detalModalKey = random(1, 999)
-      this.parametrs_detal = this.selectedDetal.id
+      this.detalModalKey = random(1, 999);
+      this.parametrs_detal = this.selectedDetal.id;
     },
     async setCbed(cbed, e) {
-			if(this.selectedCbEd && this.selectedCbEd.id == cbed.id) {
+			if (this.selectedCbEd && this.selectedCbEd.id == cbed.id) {
 				this.clearFilterDetalByProduct();
 				e.classList.remove('td-row-all');
 				return this.selectedCbEd = null;
@@ -289,7 +270,7 @@ export default {
 			this.selectedCbEd = cbed;
 
 		const res = await this.getOneCbEdById(cbed.id);
-			if(!res) return false;
+			if (!res) return false;
 			this.selectedCbEd = res;
 			this.getAllDetalByProduct(res);
 	
@@ -417,10 +398,6 @@ export default {
 }
 .out-btn-control {
 	margin-top: 20px;
-}
-.table-base-detal {
-	float: left;
-	width: 100%;
 }
 td{
 	height: 10px;
