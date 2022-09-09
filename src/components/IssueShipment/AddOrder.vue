@@ -662,11 +662,12 @@ export default {
 	width: fit-content;
 }
 .file_content {
-	width: 500px;
+	max-width: 500px;
 	padding: 40px;
 }
-table {
-	width: 100%;
+.file_content td {
+	max-width: 500px !important;
+	overflow: hidden;
 }
 select {
 	width: 100px;

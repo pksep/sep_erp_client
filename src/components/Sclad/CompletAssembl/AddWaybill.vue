@@ -9,22 +9,20 @@
           <h3>Информация по сборочной единице</h3>
             <table>
               <tr>
-                <th class='th_black'>№ Заказа </th>
-                <th class='th_black'>Срок отгрузки</th>
-                <th class='th_black'>Заказчик</th>
-                <th class='th_black'>Артикул</th>
-                <th class='th_black'>Наименование</th>
-                <th class='th_black'>Кол-во</th>
-                <th class='th_black'>% Комплектации</th>
+                <th class='th_black'>Обозначение сборки</th>
+                <th class='th_black'>Наименование сборки</th>
+                <th class='th_black'>Дата отгрузки</th>
+                <th class='th_black'>Необходимое кол-во по заказу склада</th>
               </tr>
               <tr v-if='ass'>
-                <td class="center">{{ ass.number_order }}</td>
-                <td class="center">{{ ass.date_shipments }}</td>
-                <td class="center">{{ 'склад' }}</td>
                 <td class="center">{{ ass?.cbed?.articl }}</td>
                 <td class="center">{{ ass?.cbed?.name }}</td>
-                <td class="center">{{ ass.kolvo_shipments }}</td>
-                <td class="center">{{ 0 }}</td>
+                <td class="center">
+                  {{ returnFirstDate(ass?.cbed?.shipments) == '-' ? returnFirstDate(ass?.workings) : returnFirstDate(ass?.cbed?.shipments) }}
+                </td>
+                <td class="center">
+                  <input type="number" v-model='ass.kolvo_shipments' />
+                </td>
               </tr>
             </table>
         </div>
@@ -177,6 +175,7 @@ import { dataFormat } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
 import { returnEzName } from '@/js/edizm';
 import { parseSpetification } from '@/js/methods';
+import { returnShipmentsDate } from '@/js/operation';
 
 export default { 
   props: {
@@ -199,6 +198,11 @@ export default {
     }
   },
   mixins: [MixModal],
+  watch: {
+    'ass.kolvo_shipments': function(val) {
+      console.log(val);
+    }
+  },
   methods: {
     ...mapActions([
       'getOneCbEdById',
@@ -211,7 +215,10 @@ export default {
     },
     returnEzName(ez) {
       return returnEzName(ez);
-    }
+    },
+    returnFirstDate(shipments, znach_return = 1) {
+      return returnShipmentsDate(shipments, znach_return);
+    },
   },
   async mounted() {
     if (!this.type_open || !this.cbed) return this.destroyModalF();

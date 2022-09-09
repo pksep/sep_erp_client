@@ -70,7 +70,7 @@ export default {
     change_complect: {},
     is_change_komplit: {},
     shipments: {}
-  },
+  }, 
   data() {
     return {
       komplect: [],

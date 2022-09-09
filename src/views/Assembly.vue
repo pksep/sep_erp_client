@@ -48,7 +48,7 @@
               {{ returnFirstDate(assemble?.cbed?.shipments) == '-' ? returnFirstDate(assemble?.workings) : returnFirstDate(assemble?.cbed?.shipments) }}
             </td>
             <td class="center">
-              <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(assemble)' class='link_img' atl='Показать' />
+              <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(assemble?.cbed)' class='link_img' atl='Показать' />
             </td> <!-- Заказы -->
             <td class='center' id='operation'>
               <img src="@/assets/img/link.jpg" @click='openOperationPath(assemble)' class='link_img' atl='Показать' />
@@ -308,9 +308,9 @@ export default {
       }
       this.filterAssemblByShipments(arr);
     },
-    returnShipmentsDateModal(ass) {
-      this.shipments = ass?.cbed?.shipments || [];
-      this.izdForSchipment = {izd: ass?.cbed, type: ass.type_izd};
+    returnShipmentsDateModal(izd) {
+      this.shipments = izd.shipments;
+      this.izdForSchipment = { izd, type: izd.type_izd };
       this.shipmentKey = random(1, 999);
     },
 	},

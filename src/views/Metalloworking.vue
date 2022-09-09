@@ -90,7 +90,7 @@
             <td>{{metalowork.detal && metalowork.detal.mat_za_obj ?  metalowork.detal.mat_za_obj.name : 'Нет заготовки' }}</td>
             <td class='center' id='operation'>
               <img src="@/assets/img/link.jpg" @click='openOperationPath(metalowork)' class='link_img' atl='Показать' />
-            </td>
+            </td> <!-- Операции -->
             <td 
               v-if="metalowork.status !== 'Проведено'"
               :class='returnStatus(metalowork.status, precentWorks(metalowork)) + " tooltip center"'>
@@ -100,11 +100,11 @@
             <td v-else :class='returnStatus(metalowork.status) + " tooltip center"'>
               <span class="tooltiptext">{{ metalowork.status }}</span>
               <unicon name="check" fill="black" />
-            </td>
+            </td> <!-- Статус -->
             <td class='center' id='doc'>
               <img src="@/assets/img/link.jpg" v-if='metalowork.detal' @click='openDocuments(metalowork.detal)' class='link_img' atl='Показать' />
-            </td>
-            <td class='hover center'>{{ showAllTimers(metalowork) }}</td>
+            </td> <!-- Документы -->
+            <td class='hover center'>{{ showAllTimers(metalowork) }}</td> <!-- Время на изготовление -->
             <td class='center'>{{metalowork.detal?.trash ? Number(metalowork.detal.trash)?.toFixed(3) : 'Нет детали'}}</td>
             <td class='center' id='discription'>
               <img src="@/assets/img/link.jpg" @click='openDescription(metalowork.description)' class='link_img' atl='Показать' />

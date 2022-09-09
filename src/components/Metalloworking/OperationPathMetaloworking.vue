@@ -3,7 +3,7 @@
     <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
     <div :class='destroyModalRight'>
       <div :style="hiddens">
-        <h3>Производственный путь детали</h3>
+        <h3>Производственный путь {{ ass ? 'Изделия' : 'детали' }}</h3>
         <div class="block"> 
 					<table v-if='metaloworking && shipments'>
 						<tr>
@@ -67,7 +67,7 @@ import MixModal from '@/mixins/mixmodal';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
 
 export default { 
-  props: ['metaloworking'],
+  props: ['metaloworking', 'ass'],
   data() {
     return {
       props_tp: null, 
@@ -86,22 +86,22 @@ export default {
     ...mapActions(['fetchAllShipmentsById']),
   },
   async mounted() {
-    const metal = this.$props.metaloworking;
+    const work = this.$props.metaloworking || this.$props.ass;
 
-    if (metal) {
-      this.props_tp = metal.tech_process;
-      this.props_izdeles = metal;
+    if (work) {
+      this.props_tp = work.tech_process;
+      this.props_izdeles = work;
 
       try {
-        if (metal.detal) 
-          this.mass_detal = JSON.parse(metal.detal.haracteriatic)[0].znach;
+        if (work?.detal) 
+          this.mass_detal = JSON.parse(work.detal.haracteriatic)[0].znach;
       } catch (e) {
         console.error(e);
       }
     }
 
-		if (metal && metal.detal) {
-				const izd = metal.detal;
+		if (work && work?.detal) {
+				const izd = work.detal;
 				if (izd.materialList) {
 					const mat = JSON.parse(izd.materialList);
 					for (const m of mat) {
@@ -111,10 +111,9 @@ export default {
 							name: m.mat.name,
 							kol: m.kol,
 							ez: m.ez,
-						})
+						});
 					}
 			}
-
 		}
   },
 }
