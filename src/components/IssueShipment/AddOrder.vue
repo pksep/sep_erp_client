@@ -329,8 +329,8 @@ export default {
 			if (buyer) this.buyer = buyer.id;
 		},
 		file_unmount(e) {
-			console.log('file loader');
 			if (!e) return 0;
+
 			this.formData = e.formData;
 
 			for (const doc of e.formData.getAll('document')) {
@@ -533,7 +533,6 @@ export default {
 			this.select_tr_inx = inx;
 		},
 		save_order() {
-			console.log('document', this.formData.getAll('docs'));
 			if (!this.is_not_product && !this.select_product)
 				return showMessage('', 'Выберите Изделие', 'w');
 			
