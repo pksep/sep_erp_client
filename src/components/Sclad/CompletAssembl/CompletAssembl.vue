@@ -90,7 +90,7 @@
       v-if='showAddWaybill'
       :key='keyAddWaybill'
       :type_open='type_open'
-      :cbed='selectedAss'
+      :assembly='selectedAss'
     />
     <OpensFile 
       :parametrs='itemFiles' 

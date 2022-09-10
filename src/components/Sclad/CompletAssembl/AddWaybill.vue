@@ -21,7 +21,7 @@
                   {{ returnFirstDate(ass?.cbed?.shipments) == '-' ? returnFirstDate(ass?.workings) : returnFirstDate(ass?.cbed?.shipments) }}
                 </td>
                 <td class="center">
-                  <input type="number" v-model='ass.kolvo_shipments' />
+                  <input type="number" v-model='ass.kolvo_shipments' min='1' />
                 </td>
               </tr>
             </table>
@@ -68,6 +68,8 @@
                 </tr>
               </table>
 
+              <h3>Детали</h3>
+
               <table>
                 <tr>
                   <th colspan="7" class='th_black'>Детали(Д)</th>
@@ -106,6 +108,8 @@
                   <td class='center'></td>
                 </tr>
               </table>
+
+              <h3>Покупные детали</h3>
 
               <table>
                 <tr>
@@ -157,6 +161,62 @@
                   <td class='center'></td>
                 </tr>
               </table>
+
+              <h3>Материалы</h3>
+
+              <h3>Покупные детали</h3>
+
+              <table>
+                <tr>
+                  <th colspan="7" class='th_black'>Покупные детали и расзодные материалы(ПД и РМ)</th>
+                  <th colspan="3" class='th_black'>Склад</th>
+                  <th class='th_black'></th>
+                  <th colspan="8" class='th_black'>К выдаче</th>
+                </tr>
+                <tr>
+                  <th>Артикул</th>
+                  <th>Наименование</th>
+                  <th>ЕИ</th>
+                  <th>Потребность на 1 сборку</th>
+                  <th>Потребность итого</th>
+                  <th>Выдано</th>
+                  <th>Осталось выдать</th>
+                  <th>Осталось на складе</th>
+                  <th>Место на складе</th>
+                  <th>Дефицит на выдачу</th>
+                  <th>% комп лектации</th>
+                  <th>Кол-во</th>
+                  <th>Аналог</th>
+                  <th>Артикул аналога</th>
+                  <th>Наименование аналога</th>
+                  <th>Кол-во</th>
+                  <th>Место на складе</th>
+                  <th></th>
+                  <th></th>
+                </tr>
+                <tr v-for='mat of materialList' :key='mat'>
+                  <td class='center'>{{ mat.art }}</td>
+                  <td class='center'>{{ mat.mat.name }}</td>
+                  <td class='center'>{{ returnEzName(mat.ez) }}</td>
+                  <td class='center'>{{ mat.kol }}</td>
+                  <td class='center'>{{ mat.kol }}</td> <!-- Потребность итого -->
+                  <td class='center'>{{ 0 }}</td> <!-- Выдано -->
+                  <td class='center'>{{ mat.kol }}</td> <!-- Осталось выдать -->
+                  <td class='center'>{{ mat.material_kolvo }}</td> <!-- Осталось на складе -->
+                  <td class='center'>{{ '-' }}</td> <!-- Место на складе -->
+                  <td class='center'>{{ mat.kol }}</td> <!-- Дефицит на выдачу -->
+                  <td class='center'>{{ 0 }}</td> <!-- % комп лектации -->
+                  <td class='center'>{{ mat.kol }}</td> <!-- Кол-во -->
+                  <td class='center'>{{ '-' }}</td> <!-- Аналог -->
+                  <td class='center'>{{ '-' }}</td> <!-- Артикул аналога -->
+                  <td class='center'>{{ '-' }}</td> <!-- Наименование аналога -->
+                  <td class='center'>{{ 0 }}</td> <!-- Кол-во -->
+                  <td class='center'>{{ '-' }}</td> <!-- Место на складе -->
+                  <td class='center'></td>
+                  <td class='center'></td>
+                </tr>
+              </table>
+
             </div>
         </div>
 
@@ -166,7 +226,8 @@
         </div>
       </div>
     </div>
-  </div>
+    <Loader v-if='loader'/>
+    </div>
 </template>
 
 <script>
@@ -174,12 +235,12 @@ import { mapActions } from 'vuex';
 import { dataFormat } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
 import { returnEzName } from '@/js/edizm';
-import { parseSpetification } from '@/js/methods';
+// import { parseSpetification } from '@/js/methods';
 import { returnShipmentsDate } from '@/js/operation';
 
 export default { 
   props: {
-    cbed: {
+    assembly: {
       type: Object
     },
     type_open: {
@@ -195,6 +256,7 @@ export default {
       materialList: [],
       listDetal: [],
       listCbed: [],
+      loader: true
     }
   },
   mixins: [MixModal],
@@ -208,7 +270,8 @@ export default {
       'getOneCbEdById',
       'getAllProductById',
       'getOneDetal',
-      'fetchGetOnePPM'
+      'fetchGetOnePPM',
+      'fetchComplitAssembly'
     ]),
     dataReturn() {
       return dataFormat();
@@ -221,35 +284,45 @@ export default {
     },
   },
   async mounted() {
-    if (!this.type_open || !this.cbed) return this.destroyModalF();
-    this.ass = this.cbed;
+    if (!this.type_open || !this.assembly || !this?.assembly?.cbed?.id)
+      return this.destroyModalF();
+    this.ass = this.assembly;
+    const ass = await this.fetchComplitAssembly({
+      id: this.ass.cbed.id,
+      type_izd: this.ass.type_izd
+    });
 
-    if (!this.ass.type_izd || this.ass.type_izd == 'cbed')
-      this.izdels = await this.getOneCbEdById(this.ass.cbed.id);
-    else
-      this.izdels = await this.getAllProductById(this.ass.cbed.id);
+    console.log(ass);
 
-    if (!this.izdels) return this.destroyModalF();
+    // if (!this.ass.type_izd || this.ass.type_izd == 'cbed')
+    //   this.izdels = await this.getOneCbEdById(this.ass.cbed.id);
+    // else
+    //   this.izdels = await this.getAllProductById(this.ass.cbed.id);
 
-    const res = parseSpetification(this.izdels);
-    this.materialList = res.materialList.concat(res.listPokDet);
-    this.listDetal = res.listDetal;
-    this.listCbed = res.listCbed;
+    // if (!this.izdels) return this.destroyModalF();
 
-    for (let item of this.materialList) {
-      const data = await this.fetchGetOnePPM(item.mat.id);
-      if (data) item = {...data, ...item};
-    }
+    // const res = parseSpetification(this.izdels);
+    // this.materialList = res.materialList.concat(res.listPokDet);
+    // this.listDetal = res.listDetal;
+    // this.listCbed = res.listCbed;
 
-    for (let item of this.listDetal) {
-      const data = await this.getOneDetal(item.det.id);
-      if (data) item = {...data, ...item};
-    }
+    // for (const item of this.materialList) {
+    //   const data = await this.fetchGetOnePPM(item.mat.id);
+    //   if (data) item = {...data, ...item};
+    // }
 
-    for (let item of this.listCbed) {
-      const data = await this.getOneCbEdById(item.cb.id);
-      if (data) item = {...data, ...item};
-    }
+    // for (const item of this.listDetal) {
+    //   const data = await this.getOneDetal(item.det.id);
+    //   if (data) item = {...data, ...item};
+    // }
+
+    // for (const item of this.listCbed) {
+    //   const data = await this.getOneCbEdById(item.cb.id);
+    //   if (data) item = {...data, ...item};
+    // }
+
+
+    this.loader = false;
   }
 }
 </script>

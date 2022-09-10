@@ -161,6 +161,12 @@ export default {
       if (res.ok) return await res.json();
       return false;
     },
+    async fetchComplitAssembly(ctx, data) {
+      const res = await Req(`api/sclad/complitass/${data.id}/${data.type_izd}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    }
   },
   mutations: {
     setDeficit(state, result) { 
