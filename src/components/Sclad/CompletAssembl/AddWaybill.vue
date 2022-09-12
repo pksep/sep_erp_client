@@ -233,11 +233,11 @@
             </div>
         </div>
 
-       </div>
-       <div class="btn-control out-btn-control" v-if='type_open != "see"'>
+        <div id='btnelement' class="btn-control out-btn-control" v-if='type_open != "see"'>
           <button class="btn-status" @click='destroyModalF'>Отменить</button>
           <button class="btn-status btn-black" @click='printInit()'>Сформировать накладную</button>
         </div>
+       </div>
     </div>
     <Loader v-if='loader'/>
     <OperationPathModal
@@ -413,6 +413,7 @@ export default {
         documentTitle: 'Комплектация сборки',
         font_size: '10pt',
         maxWidth: '100%',
+        ignoreElements: ['btnelement'],
       });
     }
   },
