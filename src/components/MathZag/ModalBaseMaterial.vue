@@ -75,7 +75,7 @@
                 <input 
                 class='inputs-small' 
                   @change='e => changeKolvo(e.target, mat)' 
-                  type='text' 
+                  type='number' 
                   :value='mat.kol'>
               </td>
               <td class='delete_span' @click='delMat(mat.mat.id)'>удалить</td>
