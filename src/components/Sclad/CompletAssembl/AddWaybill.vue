@@ -2,7 +2,7 @@
   <div class="right-menu-modal">
     <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
     <div :class='destroyModalRight'>
-      <div :style="hiddens">
+      <div :style="hiddens" id="tablebody">
         <h3>Накладная на комплектацию сборки № от {{ dataReturn() }}</h3>
         
         <div>
@@ -31,212 +31,255 @@
           <h3>Комплектация сборочной единицы</h3>
             <div class="table-scroll">
               <table>
-                <tr>
-                  <th colspan="7" class='th_black'>Сборки(СБ)</th>
-                  <th colspan="3" class='th_black'>Склад</th>
-                  <th class='th_black'></th>
-                  <th colspan="2" class='th_black'>К выдаче</th>
+                <tr class='th_black'>
+                  <th rowspan="2"> № </th>
+                  <th rowspan="2">Обозначение</th>
+                  <th rowspan="2" style='width: 200px'>Наименование</th>
+                  <th rowspan="2">Кол-во на единицу</th>
+                  <th rowspan="2">Всего</th>
+                  <th colspan="2">На складе</th>
+                  <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
+                  <th colspan="4">Сборка</th>
+                  <th rowspan="2">Документы</th>
+                  <th rowspan="2">Примечание</th>
                 </tr>
                 <tr>
-                  <th>Артикул</th>
-                  <th>Наименование</th>
-                  <th>ЕИ</th>
-                  <th>Потребность на 1 сборку</th>
-                  <th>Потребность итого</th>
-                  <th>Выдано</th>
-                  <th>Осталось выдать</th>
-                  <th>Осталось на складе</th>
-                  <th>Место на складе</th>
-                  <th>Дефицит на выдачу</th>
-                  <th>% комп лектации</th>
                   <th>Кол-во</th>
-                  <th></th>
+                  <th>Место</th>
+                  <th>Заказано/<br />Сделано/<br />Осталось/<br />Отгружено/<br />Осталось</th>
+                  <th>Операции</th>
+                  <th>Готовность в %</th>
+                  <th>Заказы</th>
                 </tr>
-                <tr v-for='cbed of listCbed' :key='cbed'>
-                  <td class='center'>{{ cbed.art }}</td> <!-- Артикул -->
-                  <td class='center'>{{ cbed.cb.name }}</td> <!-- Наименование -->
-                  <td class='center'>{{ returnEzName(cbed.ez) }}</td> <!-- ЕИ -->
-                  <td class='center'>{{ cbed.kol }}</td> <!-- Потребность на 1 сборку -->
-                  <td class='center'>{{ cbed.kol }}</td> <!-- Потребность итого -->
-                  <td class='center'>{{ 0 }}</td> <!-- Выдано -->
-                  <td class='center'>{{ cbed.kol }}</td> <!-- Осталось выдать -->
-                  <td class='center'>{{ cbed.cbed_kolvo }}</td> <!-- Осталось на складе -->
-                  <td class='center'>{{ '-' }}</td> <!-- Место на складе -->
-                  <td class='center'>{{ cbed.kol }}</td> <!-- Дефицит на выдачу -->
-                  <td class='center'>{{ 0 }}</td> <!-- % комп лектации -->
-                  <td class='center'>{{ 0 }}</td> <!-- Кол-во -->
+                <tr v-for='(cbed, inx) of cbed' :key='cbed'>
+                  <td class="center">{{ inx + 1 }}</td>
+                  <td class="center">{{ cbed.articl }}</td>
+                  <td class="center">{{ cbed.name }}</td>
+                  <td class="center">{{ cbed.kolForIzd }}</td>
+                  <td class="center">{{ cbed.cbed_kolvo }}</td>
+                  <td class="center">{{ cbed.cbed_kolvo }}</td>
+                  <td class="center">{{ '-' }}</td>
+                  <td :class="cbed.assemble_kolvo ? 'success_operation center' : 'work_operation center' ">
+                    {{ cbed.assemble_kolvo ? 'Заказано' : 'Не заказано'  }}</td>
+                  <td class="center">{{ returnCreaterWork(cbed.assemble) }}</td>
+                  <td class='center' id='operation'>
+                    <img src="@/assets/img/link.jpg" @click='openOperationPathAss(cbed)' class='link_img' atl='Показать' />
+                  </td> <!-- Операции -->
+                  <td 
+                    v-if="getOneWorks(cbed.assemble)?.status !== 'Проведено'"
+                    :class='returnStatus(getOneWorks(cbed.assemble)?.status, precentWorks(getOneWorks(cbed.assemble))) + " tooltip center"'>
+                    <span>{{ precentWorks(getOneWorks(cbed.assemble)) }}</span>
+                    <span class="tooltiptext">{{ getOneWorks(cbed.assemble)?.status }}</span>
+                  </td>
+                  <td v-else :class='returnStatus(getOneWorks(cbed.assemble)?.status) + " tooltip center"'>
+                    <span class="tooltiptext">{{ getOneWorks(cbed.assemble)?.status }}</span>
+                    <unicon name="check" fill="black" />
+                  </td> <!-- Готовность -->
+                  <td class="center">
+                    <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(cbed)' class='link_img' atl='Показать' />
+                  </td> <!-- Заказы -->
+                  <td class='center' id='doc'>
+                    <img src="@/assets/img/link.jpg" @click='openDocuments(cbed)' class='link_img' atl='Показать' />
+                  </td> <!-- Документы -->
+                  <td class='center'>
+                    <img src="@/assets/img/link.jpg" @click='openDescription(cbed.description)' class='link_img' atl='Показать' />
+                  </td> <!-- Примечание -->
                 </tr>
               </table>
 
               <h3>Детали</h3>
 
               <table>
-                <tr>
-                  <th colspan="7" class='th_black'>Детали(Д)</th>
-                  <th colspan="3" class='th_black'>Склад</th>
-                  <th class='th_black'></th>
-                  <th colspan="2" class='th_black'>К выдаче</th>
+                <tr class='th_black'>
+                  <th rowspan="2"> № </th>
+                  <th rowspan="2">Обозначение</th>
+                  <th rowspan="2" style='width: 200px'>Наименование</th>
+                  <th rowspan="2">Кол-во на единицу</th>
+                  <th rowspan="2">Всего</th>
+                  <th colspan="2">На складе</th>
+                  <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
+                  <th colspan="4">Металлообработка</th>
+                  <th rowspan="2">Документы</th>
+                  <th rowspan="2">Примечание</th>
                 </tr>
                 <tr>
-                  <th>Артикул</th>
-                  <th>Наименование</th>
-                  <th>ЕИ</th>
-                  <th>Потребность на 1 сборку</th>
-                  <th>Потребность итого</th>
-                  <th>Выдано</th>
-                  <th>Осталось выдать</th>
-                  <th>Осталось на складе</th>
-                  <th>Место на складе</th>
-                  <th>Дефицит на выдачу</th>
-                  <th>% комп лектации</th>
                   <th>Кол-во</th>
-                  <th></th>
+                  <th>Место</th>
+                  <th>Заказано/<br />Сделано/<br />Осталось/<br />Отгружено/<br />Осталось</th>
+                  <th>Операции</th>
+                  <th>Готовность в %</th>
+                  <th>Заказы</th>
                 </tr>
-                <tr v-for='det of listDetal' :key='det'>
-                  <td class='center'>{{ det.art }}</td> <!-- Артикул -->
-                  <td class='center'>{{ det.det.name }}</td> <!-- Наименование -->
-                  <td class='center'>{{ returnEzName(det.ez) }}</td> <!-- ЕИ -->
-                  <td class='center'>{{ det.kol }}</td> <!-- Потребность на 1 сборку -->
-                  <td class='center'>{{ det.kol }}</td> <!-- Потребность итого -->
-                  <td class='center'>{{ 0 }}</td> <!-- Выдано -->
-                  <td class='center'>{{ det.kol }}</td> <!-- Осталось выдать -->
-                  <td class='center'>{{ det.detal_kolvo }}</td> <!-- Осталось на складе -->
-                  <td class='center'>{{ '-' }}</td> <!-- Место на складе -->
-                  <td class='center'>{{ det.kol }}</td> <!-- Дефицит на выдачу -->
-                  <td class='center'>{{ 0 }}</td> <!-- % комп лектации -->
-                  <td class='center'>{{ 0 }}</td> <!-- Кол-во -->
-                  <td class='center'></td>
+                <tr v-for='(det, inx) of detal' :key='det'>
+                  <td class="center">{{ inx + 1 }}</td>
+                  <td class="center">{{ det.articl }}</td>
+                  <td class="center">{{ det.name }}</td>
+                  <td class="center">{{ det.kolForIzd }}</td>
+                  <td class="center">{{ det.detal_kolvo }}</td>
+                  <td class="center">{{ det.detal_kolvo }}</td>
+                  <td class="center">{{ '-' }}</td>
+                  <td :class="det.detal_kolvo ? 'success_operation center' : 'work_operation center' ">
+                    {{ det.detal_kolvo ? 'Заказано' : 'Не заказано'  }}</td>
+                  <td class="center">{{ returnCreaterWork(det.metalloworking) }}</td>
+                  <td class='center' id='operation'>
+                    <img src="@/assets/img/link.jpg" @click='openOperationPathMetal(det)' class='link_img' atl='Показать' />
+                  </td> <!-- Операции -->
+                  <td 
+                    v-if="getOneWorks(det.metalloworking)?.status !== 'Проведено'"
+                    :class='returnStatus(getOneWorks(det.metalloworking)?.status, precentWorks(getOneWorks(det.metalloworking))) + " tooltip center"'>
+                    <span>{{ precentWorks(getOneWorks(det.metalloworking)) }}</span>
+                    <span class="tooltiptext">{{ getOneWorks(det.assemetalloworkingmble)?.status }}</span>
+                  </td>
+                  <td v-else :class='returnStatus(getOneWorks(det.metalloworking)?.status) + " tooltip center"'>
+                    <span class="tooltiptext">{{ getOneWorks(det.metalloworking)?.status }}</span>
+                    <unicon name="check" fill="black" />
+                  </td> <!-- Готовность -->
+                  <td class="center">
+                    <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(det)' class='link_img' atl='Показать' />
+                  </td> <!-- Заказы -->
+                  <td class='center' id='doc'>
+                    <img src="@/assets/img/link.jpg" @click='openDocuments(det)' class='link_img' atl='Показать' />
+                  </td> <!-- Документы -->
+                  <td class='center'>
+                    <img src="@/assets/img/link.jpg" @click='openDescription(det.description)' class='link_img' atl='Показать' />
+                  </td> <!-- Примечание -->
                 </tr>
               </table>
 
               <h3>Покупные детали</h3>
 
               <table>
-                <tr>
-                  <th colspan="7" class='th_black'>Покупные детали и расзодные материалы(ПД и РМ)</th>
-                  <th colspan="3" class='th_black'>Склад</th>
-                  <th class='th_black'></th>
-                  <th colspan="8" class='th_black'>К выдаче</th>
+                <tr class='th_black'>
+                  <th rowspan="2"> № </th>
+                  <th rowspan="2" style='width: 200px'>Наименование</th>
+                  <th rowspan="2">Кол-во на единицу</th>
+                  <th rowspan="2">Всего</th>
+                  <th colspan="2">На складе</th>
+                  <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
+                  <th colspan="3">Заказано у поставщиков</th>
+                  <th rowspan="2">Документы</th>
+                  <th rowspan="2">Примечание</th>
                 </tr>
                 <tr>
-                  <th>Артикул</th>
-                  <th>Наименование</th>
-                  <th>ЕИ</th>
-                  <th>Потребность на 1 сборку</th>
-                  <th>Потребность итого</th>
-                  <th>Выдано</th>
-                  <th>Осталось выдать</th>
-                  <th>Осталось на складе</th>
-                  <th>Место на складе</th>
-                  <th>Дефицит на выдачу</th>
-                  <th>% комп лектации</th>
                   <th>Кол-во</th>
-                  <th>Аналог</th>
-                  <th>Артикул аналога</th>
-                  <th>Наименование аналога</th>
-                  <th>Кол-во</th>
-                  <th>Место на складе</th>
-                  <th></th>
-                  <th></th>
+                  <th>Место</th>
+                  <th>Заказано кол-во</th>
+                  <th>Дата планируемого прихода</th>
+                  <th>Заказы поставщика</th>
                 </tr>
-                <tr v-for='mat of materialList' :key='mat'>
-                  <td class='center'>{{ mat.art }}</td>
-                  <td class='center'>{{ mat.mat.name }}</td>
-                  <td class='center'>{{ returnEzName(mat.ez) }}</td>
-                  <td class='center'>{{ mat.kol }}</td>
-                  <td class='center'>{{ mat.kol }}</td> <!-- Потребность итого -->
-                  <td class='center'>{{ 0 }}</td> <!-- Выдано -->
-                  <td class='center'>{{ mat.kol }}</td> <!-- Осталось выдать -->
-                  <td class='center'>{{ mat.material_kolvo }}</td> <!-- Осталось на складе -->
-                  <td class='center'>{{ '-' }}</td> <!-- Место на складе -->
-                  <td class='center'>{{ mat.kol }}</td> <!-- Дефицит на выдачу -->
-                  <td class='center'>{{ 0 }}</td> <!-- % комп лектации -->
-                  <td class='center'>{{ mat.kol }}</td> <!-- Кол-во -->
-                  <td class='center'>{{ '-' }}</td> <!-- Аналог -->
-                  <td class='center'>{{ '-' }}</td> <!-- Артикул аналога -->
-                  <td class='center'>{{ '-' }}</td> <!-- Наименование аналога -->
-                  <td class='center'>{{ 0 }}</td> <!-- Кол-во -->
-                  <td class='center'>{{ '-' }}</td> <!-- Место на складе -->
-                  <td class='center'></td>
-                  <td class='center'></td>
+                <tr v-for='(mat, inx) of materialPok' :key='mat'>
+                  <td class="center">{{ inx + 1 }}</td>
+                  <td class="center">{{ mat.name }}</td>
+                  <td class="center">{{ mat.kolForIzd }}</td>
+                  <td class="center">{{ mat.material_kolvo }}</td>
+                  <td class="center">{{ mat.material_kolvo }}</td>
+                  <td class="center">{{ '-' }}</td>
+                  <td :class="mat.deliveries_kolvo ? 'success_operation center' : 'work_operation center' ">
+                    {{ mat.deliveries_kolvo ? 'Заказано' : 'Не заказано'  }}</td>
+                  <td class="center">{{ mat.deliveries_kolvo }}</td>
+                  <td class="center">{{ '-' }}</td>
+                  <td class="center">{{ '' }}</td>
+                  <td class='center' id='doc'>
+                    <img src="@/assets/img/link.jpg" @click='openDocuments(mat)' class='link_img' atl='Показать' />
+                  </td> <!-- Документы -->
+                  <td class='center'>
+                    <img src="@/assets/img/link.jpg" @click='openDescription(mat?.description)' class='link_img' atl='Показать' />
+                  </td> <!-- Примечание -->
                 </tr>
               </table>
 
               <h3>Материалы</h3>
-
-              <h3>Покупные детали</h3>
-
               <table>
-                <tr>
-                  <th colspan="7" class='th_black'>Покупные детали и расзодные материалы(ПД и РМ)</th>
-                  <th colspan="3" class='th_black'>Склад</th>
-                  <th class='th_black'></th>
-                  <th colspan="8" class='th_black'>К выдаче</th>
+                <tr class='th_black'>
+                  <th rowspan="2"> № </th>
+                  <th rowspan="2" style='width: 200px'>Наименование</th>
+                  <th rowspan="2">Кол-во на единицу</th>
+                  <th rowspan="2">Всего</th>
+                  <th colspan="2">На складе</th>
+                  <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
+                  <th colspan="3">Заказано у поставщиков</th>
+                  <th rowspan="2">Документы</th>
+                  <th rowspan="2">Примечание</th>
                 </tr>
                 <tr>
-                  <th>Артикул</th>
-                  <th>Наименование</th>
-                  <th>ЕИ</th>
-                  <th>Потребность на 1 сборку</th>
-                  <th>Потребность итого</th>
-                  <th>Выдано</th>
-                  <th>Осталось выдать</th>
-                  <th>Осталось на складе</th>
-                  <th>Место на складе</th>
-                  <th>Дефицит на выдачу</th>
-                  <th>% комп лектации</th>
                   <th>Кол-во</th>
-                  <th>Аналог</th>
-                  <th>Артикул аналога</th>
-                  <th>Наименование аналога</th>
-                  <th>Кол-во</th>
-                  <th>Место на складе</th>
-                  <th></th>
-                  <th></th>
+                  <th>Место</th>
+                  <th>Заказано кол-во</th>
+                  <th>Дата планируемого прихода</th>
+                  <th>Заказы поставщика</th>
                 </tr>
-                <tr v-for='mat of materialList' :key='mat'>
-                  <td class='center'>{{ mat.art }}</td>
-                  <td class='center'>{{ mat.mat.name }}</td>
-                  <td class='center'>{{ returnEzName(mat.ez) }}</td>
-                  <td class='center'>{{ mat.kol }}</td>
-                  <td class='center'>{{ mat.kol }}</td> <!-- Потребность итого -->
-                  <td class='center'>{{ 0 }}</td> <!-- Выдано -->
-                  <td class='center'>{{ mat.kol }}</td> <!-- Осталось выдать -->
-                  <td class='center'>{{ mat.material_kolvo }}</td> <!-- Осталось на складе -->
-                  <td class='center'>{{ '-' }}</td> <!-- Место на складе -->
-                  <td class='center'>{{ mat.kol }}</td> <!-- Дефицит на выдачу -->
-                  <td class='center'>{{ 0 }}</td> <!-- % комп лектации -->
-                  <td class='center'>{{ mat.kol }}</td> <!-- Кол-во -->
-                  <td class='center'>{{ '-' }}</td> <!-- Аналог -->
-                  <td class='center'>{{ '-' }}</td> <!-- Артикул аналога -->
-                  <td class='center'>{{ '-' }}</td> <!-- Наименование аналога -->
-                  <td class='center'>{{ 0 }}</td> <!-- Кол-во -->
-                  <td class='center'>{{ '-' }}</td> <!-- Место на складе -->
-                  <td class='center'></td>
-                  <td class='center'></td>
+                <tr v-for='(mat, inx) of material' :key='mat'>
+                  <td class="center">{{ inx + 1 }}</td>
+                  <td class="center">{{ mat.name }}</td>
+                  <td class="center">{{ mat.kolForIzd }}</td>
+                  <td class="center">{{ mat.material_kolvo }}</td>
+                  <td class="center">{{ mat.material_kolvo }}</td>
+                  <td class="center">{{ '-' }}</td>
+                  <td :class="mat.deliveries_kolvo ? 'success_operation center' : 'work_operation center' ">
+                    {{ mat.deliveries_kolvo ? 'Заказано' : 'Не заказано'  }}</td>
+                  <td class="center">{{ mat.deliveries_kolvo }}</td>
+                  <td class="center">{{ '-' }}</td>
+                  <td class="center">{{ '' }}</td>
+                  <td class='center' id='doc'>
+                    <img src="@/assets/img/link.jpg" @click='openDocuments(mat)' class='link_img' atl='Показать' />
+                  </td> <!-- Документы -->
+                  <td class='center'>
+                    <img src="@/assets/img/link.jpg" @click='openDescription(mat?.description)' class='link_img' atl='Показать' />
+                  </td> <!-- Примечание -->
                 </tr>
+                
               </table>
 
             </div>
         </div>
 
-        <div class="btn-control out-btn-control" v-if='type_open != "see"'>
+       </div>
+       <div class="btn-control out-btn-control" v-if='type_open != "see"'>
           <button class="btn-status" @click='destroyModalF'>Отменить</button>
-          <button class="btn-status btn-black">Сформировать накладную</button>
+          <button class="btn-status btn-black" @click='printInit()'>Сформировать накладную</button>
         </div>
-      </div>
     </div>
     <Loader v-if='loader'/>
+    <OperationPathModal
+      :ass='ass_props'
+      :metaloworking='metal_props'
+      v-if="ass_props || metal_props"
+      :key='keyOperationPathModal'
+    />
+    <ShipmentsModal 
+      :shipments='shipments'
+      v-if='izdForSchipment'
+      :key='shipmentKey'
+      :izd='izdForSchipment'
+      :scladWorking='getWorkings'
+    />
+    <OpensFile 
+      :parametrs='itemFiles' 
+      v-if="itemFiles.length" 
+      :key='keyWhenModalGenerateFileOpen'
+    />
+    <DescriptionModal 
+      v-if='description'
+      :key='descriptionKey'
+      :parametrs='description'
+    />
     </div>
 </template>
 
 <script>
-import { mapActions } from 'vuex';
+import print from 'print-js';
+import { random } from 'lodash';
 import { dataFormat } from '@/js/';
+import { showMessage } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
 import { returnEzName } from '@/js/edizm';
-// import { parseSpetification } from '@/js/methods';
-import { returnShipmentsDate } from '@/js/operation';
+import { moreMinusNum } from '@/js/methods';
+import { mapActions, mapGetters } from 'vuex';
+import OpensFile from '@/components/FileBase/OpenFile';
+import DescriptionModal from '@/components/DescriptionModal';
+import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
+import { returnShipmentsDate, returnStatus } from '@/js/operation';
+import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
 
 export default { 
   props: {
@@ -253,10 +296,25 @@ export default {
       ass: null,
       izdels: null,
 
-      materialList: [],
-      listDetal: [],
-      listCbed: [],
-      loader: true
+      detal: [],
+      cbed: [],
+      materialPok: [],
+      material: [],
+      loader: true,
+      
+      metal_props: null,
+      ass_props: null,
+      keyOperationPathModal: random(1, 999),
+
+      shipments: [],
+      izdForSchipment: null,
+      shipmentKey: random(1, 999),
+
+      keyWhenModalGenerateFileOpen: random(1, 999),
+      itemFiles: [],
+
+      description: null,
+      descriptionKey: random(1, 999),
     }
   },
   mixins: [MixModal],
@@ -265,13 +323,21 @@ export default {
       console.log(val);
     }
   },
+  components: {
+    OperationPathModal,
+    ShipmentsModal,
+    OpensFile,
+    DescriptionModal
+  },
+  computed: mapGetters(['getWorkings']),
   methods: {
     ...mapActions([
       'getOneCbEdById',
       'getAllProductById',
       'getOneDetal',
       'fetchGetOnePPM',
-      'fetchComplitAssembly'
+      'fetchComplitAssembly',
+      'fetchAllWorkings'
     ]),
     dataReturn() {
       return dataFormat();
@@ -282,6 +348,73 @@ export default {
     returnFirstDate(shipments, znach_return = 1) {
       return returnShipmentsDate(shipments, znach_return);
     },
+    getOneWorks(working) {
+      const work = working && working.length ? working[0] : null;
+      return work;
+    },
+    openOperationPathAss(cbed) {
+      const ass = this.getOneWorks(cbed.assemble);
+      if (!ass) return showMessage('', 'СБ не отправлена на сборку', 'i');
+      return this.openOperationPath(ass.cbed, 'ass');
+    },  
+    openOperationPathMetal(detal) {
+      const metal = this.getOneWorks(detal.metaloworking);
+      if (!metal) return showMessage('', 'СБ не отправлена на сборку', 'i');
+      return this.openOperationPath(metal, 'metal');
+    },  
+    openOperationPath(work, type = 'ass') { // ass | metal
+      if (!work.tech_process || !work.tech_process.operations)
+        return showMessage('', 'Нет Технологической операции!', 'w');
+
+      if (type == 'ass') this.ass_props = work;
+      else this.metal_props = work
+      this.keyOperationPathModal = random(1, 999);
+    },
+    returnCreaterWork(working) {
+      const work = this.getOneWorks(working);
+      if (!work) return '0 | 0 | 0 | 0 | 0';
+      return `${work.kolvo_shipments} |
+      ${work.kolComplitOperation} |
+      ${moreMinusNum(work.kolvo_shipments - (work.kolComplitOperation || 0))} |
+        ${work.kolvo_create}  | 
+      ${moreMinusNum(work.kolvo_shipments - work?.kolvo_create)}
+      `;
+    },
+    precentWorks(work) {
+      if (!work) return 0 + '%'; 
+      return work.precentCreated + '%';
+    },
+    returnStatus(status, precent = 0) {
+      return returnStatus(status, precent);
+    },
+    returnShipmentsDateModal(izd, type = 'cbed') {
+      this.shipments = izd.shipments;
+      this.izdForSchipment = { izd, type };
+      this.shipmentKey = random(1, 999);
+    },
+    openDocuments(work) {
+      if (!work) return showMessage('', 'Документов нет', 'w');
+
+      if (work.documents && work.documents.length) {
+        this.keyWhenModalGenerateFileOpen = random(1, 999);
+        this.itemFiles = work.documents;
+      } else showMessage('', 'Документов нет', 'w');
+    },
+    openDescription(desc = 'нет описания') {
+      this.description = desc ? desc : 'Нет описания';
+      this.descriptionKey = random(1, 999);
+    },
+    printInit() {
+      print({
+        printable: 'tablebody',
+        style: 'td { color: red; }',
+        type: 'html',
+        targetStyles: ['*'],
+        documentTitle: 'Комплектация сборки',
+        font_size: '10pt',
+        maxWidth: '100%',
+      });
+    }
   },
   async mounted() {
     if (!this.type_open || !this.assembly || !this?.assembly?.cbed?.id)
@@ -291,36 +424,14 @@ export default {
       id: this.ass.cbed.id,
       type_izd: this.ass.type_izd
     });
+    
+    if (!ass) return this.destroyModalF();
+    this.cbed = ass.cbed;
+    this.detal = ass.detal;
+    this.materialPok = ass.materialPok;
+    this.material = ass.material;
 
-    console.log(ass);
-
-    // if (!this.ass.type_izd || this.ass.type_izd == 'cbed')
-    //   this.izdels = await this.getOneCbEdById(this.ass.cbed.id);
-    // else
-    //   this.izdels = await this.getAllProductById(this.ass.cbed.id);
-
-    // if (!this.izdels) return this.destroyModalF();
-
-    // const res = parseSpetification(this.izdels);
-    // this.materialList = res.materialList.concat(res.listPokDet);
-    // this.listDetal = res.listDetal;
-    // this.listCbed = res.listCbed;
-
-    // for (const item of this.materialList) {
-    //   const data = await this.fetchGetOnePPM(item.mat.id);
-    //   if (data) item = {...data, ...item};
-    // }
-
-    // for (const item of this.listDetal) {
-    //   const data = await this.getOneDetal(item.det.id);
-    //   if (data) item = {...data, ...item};
-    // }
-
-    // for (const item of this.listCbed) {
-    //   const data = await this.getOneCbEdById(item.cb.id);
-    //   if (data) item = {...data, ...item};
-    // }
-
+    await this.fetchAllWorkings();
 
     this.loader = false;
   }

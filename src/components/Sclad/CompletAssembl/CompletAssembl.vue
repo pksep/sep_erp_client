@@ -71,7 +71,7 @@
             <td v-else :class='returnStatus(ass.status) + " tooltip center"'>
               <span class="tooltiptext">{{ ass.status }}</span>
               <unicon name="check" fill="black" />
-            </td> <!-- Статус -->
+            </td> <!-- Готовность -->
             <td class='center' id='doc'>
               <img src="@/assets/img/link.jpg" @click='openDocuments(ass)' class='link_img' atl='Показать' />
             </td> <!-- Документы -->
@@ -199,10 +199,6 @@ export default {
     },
     toSetOrders() {
       this.unmount_clear();
-    },
-    percent(ass) {
-      const res = ass.kolvo_shipments * (1 / ass.kolvo_create);
-      return Number.isFinite(res) ? res : 0;
     },
     precentWorks(ass) {
       return ass.precentCreated + '%';

@@ -10,6 +10,8 @@
   </div>
 </template>
 <script>
+import MixModal from '@/mixins/mixmodal';
+
 export default {
   props: ['parametrs'],
   data() {
@@ -17,9 +19,11 @@ export default {
 			description: ''
     }
   },
+  mixins: [MixModal],
   mounted() {
-		if(this.$props.parametrs)
+		if (this.$props.parametrs)
 			this.description = this.$props.parametrs;
+    else this.description = 'Нет Примечания';
   },
 }
 </script>
