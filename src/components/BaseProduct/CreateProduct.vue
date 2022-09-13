@@ -288,165 +288,158 @@ export default {
     ...mapActions(['createNewProduct', 'getAllUsers', 'getAllArticlProduct']),
     ...mapMutations(['delitPathNavigate']),
     unmount_tech_process(tp) {
-      if(tp.id) {
-        this.techProcessID = tp.id
-        localStorage.setItem('tpID', this.techProcessID)
-        if(tp.opers.length) {
-          this.obj.parametrs[0].znach = 0
+      if (tp.id) {
+        this.techProcessID = tp.id;
+        localStorage.setItem('tpID', this.techProcessID);
+        if (tp.opers.length) {
+          this.obj.parametrs[0].znach = 0;
           tp.opers.forEach(op => {
             this.obj.parametrs[0].znach = 
               Number(this.obj.parametrs[0].znach) + (Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime)) 
           })
-          this.obj.parametrs[0].znach = (this.obj.parametrs[0].znach / 60).toFixed(2)
+          this.obj.parametrs[0].znach = (this.obj.parametrs[0].znach / 60).toFixed(2);
         }
       }
     },
     file_unmount(e) { 
-      if(!e) 
-        return 0
-      this.formData = e.formData
+      if (!e) return 0;
+      this.formData = e.formData;
     },
     unmount_filemodal(res) {
-      if(res) 
-        this.documentsData = res
+      if (res) this.documentsData = res;
     },
     unmount_material(mat) {
-      if(this.instanMaterial == 2) {
-        this.listPokDet = mat.materialList
-      }
-      if(this.instanMaterial == 3) {
-        this.materialList = mat.materialList
-      }
+      if (this.instanMaterial == 2)
+        this.listPokDet = mat.materialList;
+      if (this.instanMaterial == 3)
+        this.materialList = mat.materialList;
     },
     saveProduct() {
-      if(this.obj.name.length < 3) 
+      if (this.obj.name.length < 3) 
         return showMessage('', 'Наименование должно быть длинее или равно 2-м символам', 'w')
 
-      if(!this.formData)
-        this.formData = new FormData()
+      if (!this.formData)
+        this.formData = new FormData();
 
-      this.formData.append('techProcessID', this.techProcessID || null)
-      this.formData.append('name', this.obj.name)
-      this.formData.append('articl', this.obj.articl)
-      this.formData.append('responsible', this.obj.responsible)
-      this.formData.append('description', this.obj.description)
-      this.formData.append('parametrs', JSON.stringify(this.obj.parametrs))
-      this.formData.append('haracteriatic', JSON.stringify(this.obj.haracteriatic))
-      this.formData.append('fabricNumber', this.obj.fabricNumber)
-      this.formData.append('attention', this.attention)
+      this.formData.append('techProcessID', this.techProcessID || null);
+      this.formData.append('name', this.obj.name);
+      this.formData.append('articl', this.obj.articl);
+      this.formData.append('responsible', this.obj.responsible);
+      this.formData.append('description', this.obj.description);
+      this.formData.append('parametrs', JSON.stringify(this.obj.parametrs));
+      this.formData.append('haracteriatic', JSON.stringify(this.obj.haracteriatic));
+      this.formData.append('fabricNumber', this.obj.fabricNumber);
+      this.formData.append('attention', this.attention);
 
-      if(this.listDetal.length)
-        this.formData.append('listDetal', JSON.stringify(this.listDetal))
-      if(this.listCbed.length)
-        this.formData.append('listCbed', JSON.stringify(this.listCbed))
+      if (this.listDetal.length)
+        this.formData.append('listDetal', JSON.stringify(this.listDetal));
+      if (this.listCbed.length)
+        this.formData.append('listCbed', JSON.stringify(this.listCbed));
 
-      for(let mat = 0; mat < this.listPokDet.length; mat++) {
+      for (let mat = 0; mat < this.listPokDet.length; mat++) {
         this.listPokDet[mat].mat = {
           id: this.listPokDet[mat].mat.id,
           name: this.listPokDet[mat].mat.name,
           kol: this.listPokDet[mat].mat.kolvo
         }
-        if(mat == this.listPokDet.length - 1) {
-          this.formData.append('listPokDet', JSON.stringify(this.listPokDet))
-        }
+        if (mat == this.listPokDet.length - 1)
+          this.formData.append('listPokDet', JSON.stringify(this.listPokDet));
       }
 
-      for(let mat = 0; mat < this.materialList.length; mat++) {
+      for (let mat = 0; mat < this.materialList.length; mat++) {
         this.materialList[mat].mat = {
           id: this.materialList[mat].mat.id,
           name: this.materialList[mat].mat.name,
           kol: this.materialList[mat].mat.kolvo
         }
-        if(mat == this.materialList.length - 1) {
-          this.formData.append('materialList', JSON.stringify(this.materialList))
-        }
+        if (mat == this.materialList.length - 1)
+          this.formData.append('materialList', JSON.stringify(this.materialList));
       }
 
-      if(this.documentsData.length) {
-        let new_array = []
-        for(let inx in this.documentsData) {
-          new_array.push(this.documentsData[inx].id)
+      if (this.documentsData.length) {
+        const new_array = [];
+        for (let inx in this.documentsData) {
+          new_array.push(this.documentsData[inx].id);
         }
-        this.formData.append('file_base', JSON.stringify(new_array))
+        this.formData.append('file_base', JSON.stringify(new_array));
       }
 
       showMessage('', 'Сборочная единица усешно создана. Перенаправление на главную страницу...', 's')
 
-      this.createNewProduct(this.formData)
+      this.createNewProduct(this.formData);
 
       setTimeout(() =>  {
-        this.$router.back()
-        this.delitPathNavigate(this.$route.path)
-      }, 3000)
+        this.$router.back();
+        this.delitPathNavigate(this.$route.path);
+      }, 3000);
     },
     changeSelected() {
       switch (this.select_model) {
         case '2':
           this.showCbed = true;
-          this.generateKeyCbed = random(1, 999)
+          this.generateKeyCbed = random(1, 999);
           break;
         case '3':
-          this.showBFM = true
-          this.generateKeyBFM = random(1, 11999)
+          this.showBFM = true;
+          this.generateKeyBFM = random(1, 11999);
           break;
         case '4':
-          this.instanMaterial = 2
-          this.listMaterials = this.listPokDet
-          this.modalMaterialKey = random(10, 999)
-          this.modalMaterialIsShow = true
+          this.instanMaterial = 2;
+          this.listMaterials = this.listPokDet;
+          this.modalMaterialKey = random(10, 999);
+          this.modalMaterialIsShow = true;
           break;
         case '5':
-          this.instanMaterial = 3
-          this.listMaterials = this.materialList
-          this.modalMaterialKey = random(10, 999)
-          this.modalMaterialIsShow = true
+          this.instanMaterial = 3;
+          this.listMaterials = this.materialList;
+          this.modalMaterialKey = random(10, 999);
+          this.modalMaterialIsShow = true;
           break;
       }
       this.select_model = 1;
     },
     responsDetal(detal) {
-      this.listDetal = detal
+      this.listDetal = detal;
     },
     addHaracteristic() {
-      this.obj.haracteriatic.push({name: '', ez: '', znach: ''})
+      this.obj.haracteriatic.push({name: '', ez: '', znach: ''});
     },
     addParametrs() {
-      this.obj.parametrs.push({name: '', ez: '', znach: ''})
+      this.obj.parametrs.push({name: '', ez: '', znach: ''});
     },
     removeHaracteristic() {
-      if(this.selectHaracteristic.inx < 2) return false;
-      if(this.selectHaracteristic) {
-        this.obj.haracteriatic.splice(this.selectHaracteristic.inx, 1)
-        this.selectHaracteristic = null
+      if (this.selectHaracteristic.inx < 2) return false;
+      if (this.selectHaracteristic) {
+        this.obj.haracteriatic.splice(this.selectHaracteristic.inx, 1);
+        this.selectHaracteristic = null;
       }
     },
     removeParametrs() {
-      if(this.selectParametrs) {
-        this.obj.parametrs.splice(this.selectParametrs.inx, 1)
-        this.selectParametrs = null
+      if (this.selectParametrs) {
+        this.obj.parametrs.splice(this.selectParametrs.inx, 1);
+        this.selectParametrs = null;
       }
     },
     changeHaracteristic(val, inst, inx) {
-      if(inst == 'name')  
-        this.obj.haracteriatic[inx].name = val
-      if(inst == 'ez')  
-        this.obj.haracteriatic[inx].ez = val
-      if(inst == 'znach')  {
-        this.obj.haracteriatic[inx].znach = val
+      if (inst == 'name')  
+        this.obj.haracteriatic[inx].name = val;
+      if (inst == 'ez')  
+        this.obj.haracteriatic[inx].ez = val;
+      if (inst == 'znach')  {
+        this.obj.haracteriatic[inx].znach = val;
       }
     },
     changeParametrs(val, inst, inx) {
-      if(inst == 'name')  
-        this.obj.parametrs[inx].name = val
-      if(inst == 'ez')  
-        this.obj.parametrs[inx].ez = val
-      if(inst == 'znach')  {
-        this.obj.parametrs[inx].znach = val
-      }
+      if (inst == 'name')  
+        this.obj.parametrs[inx].name = val;
+      if (inst == 'ez')  
+        this.obj.parametrs[inx].ez = val;
+      if (inst == 'znach')
+        this.obj.parametrs[inx].znach = val;
     },
     showTechProcess() {
-      this.techProcessIsShow = true
-      this.techProcessKey = random(1, 999)
+      this.techProcessIsShow = true;
+      this.techProcessKey = random(1, 999);
     },
 
     exit(){
@@ -462,10 +455,10 @@ export default {
     }
   },
   async mounted() {
-    this.loader = true
-    await this.getAllUsers(true)
-    this.data_arr = await this.getAllArticlProduct()
-    this.loader = false
+    this.loader = true;
+    await this.getAllUsers(true);
+    this.data_arr = await this.getAllArticlProduct();
+    this.loader = false;
   }
 }
 </script>

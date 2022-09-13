@@ -371,10 +371,10 @@ export default {
       }
     },
     saveProduct() {
-      if(this.obj.name.length < 3) 
+      if (this.obj.name.length < 3) 
         return showMessage('', 'Наименование должно быть длинее или равно 2-м символам', 'w')
 
-      if(!this.formData)
+      if (!this.formData)
         this.formData = new FormData();
 
       this.formData.append('techProcessID', this.techProcessID || null);
@@ -387,31 +387,30 @@ export default {
       this.formData.append('fabricNumber', this.obj.fabricNumber);
       this.formData.append('attention', this.attention);
 
-      if(this.listDetal.length)
+      if (this.listDetal.length)
         this.formData.append('listDetal', JSON.stringify(this.listDetal));
-      if(this.listCbed.length)
+      if (this.listCbed.length)
         this.formData.append('listCbed', JSON.stringify(this.listCbed));
 
-      for(let mat = 0; mat < this.listPokDet.length; mat++) {
+      for (let mat = 0; mat < this.listPokDet.length; mat++) {
         this.listPokDet[mat].mat = {
           id: this.listPokDet[mat].mat.id,
           name: this.listPokDet[mat].mat.name,
           kol: this.listPokDet[mat].mat.kolvo
         }
-        if(mat == this.listPokDet.length - 1) {
+        if (mat == this.listPokDet.length - 1) {
           this.formData.append('listPokDet', JSON.stringify(this.listPokDet));
         }
       }
       
-      for(let mat = 0; mat < this.materialList.length; mat++) {
+      for (let mat = 0; mat < this.materialList.length; mat++) {
         this.materialList[mat].mat = {
           id: this.materialList[mat].mat.id,
           name: this.materialList[mat].mat.name,
           kol: this.materialList[mat].mat.kolvo
         }
-        if(mat == this.materialList.length - 1) {
+        if (mat == this.materialList.length - 1)
           this.formData.append('materialList', JSON.stringify(this.materialList));
-        }
       }
 
       if(this.documentsData.length) {
@@ -432,8 +431,8 @@ export default {
       }
 
       setTimeout(() =>  {
-        this.$router.back()
-        this.delitPathNavigate(this.$route.path)
+        this.$router.back();
+        this.delitPathNavigate(this.$route.path);
       }, 3000);
       
     },
@@ -472,14 +471,14 @@ export default {
       this.obj.parametrs.push({name: '', ez: '', znach: ''});
     },
     removeHaracteristic() {
-      if(this.selectHaracteristic.inx < 2) return false;
-      if(this.selectHaracteristic) {
+      if (this.selectHaracteristic.inx < 2) return false;
+      if (this.selectHaracteristic) {
         this.obj.haracteriatic.splice(this.selectHaracteristic.inx, 1);
         this.selectHaracteristic = null;
       }
     },
     removeParametrs() {
-      if(this.selectParametrs) {
+      if (this.selectParametrs) {
         this.obj.parametrs.splice(this.selectParametrs.inx, 1);
         this.selectParametrs = null;
       }
@@ -494,11 +493,11 @@ export default {
       }
     },
     changeParametrs(val, inst, inx) {
-      if(inst == 'name')  
+      if (inst == 'name')  
         this.obj.parametrs[inx].name = val;
-      if(inst == 'ez')  
+      if (inst == 'ez')  
         this.obj.parametrs[inx].ez = val;
-      if(inst == 'znach')  {
+      if (inst == 'znach')  {
         this.obj.parametrs[inx].znach = val;
       }
     },
@@ -548,7 +547,7 @@ export default {
     }
   },
   async mounted() {
-    if(isEmpty(this.getOneSelectProduct))
+    if (isEmpty(this.getOneSelectProduct))
       return this.$router.back();
 
     this.loader = true;

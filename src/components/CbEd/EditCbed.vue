@@ -403,9 +403,8 @@ export default {
           name: this.listPokDet[mat].mat.name,
           kol: this.listPokDet[mat].mat.kol
         }
-        if(mat == this.listPokDet.length - 1) {
+        if (mat == this.listPokDet.length - 1)
           this.formData.append('listPokDet', JSON.stringify(this.listPokDet));
-        }
       }
 
       for (let mat = 0; mat < this.materialList.length; mat++) {
@@ -420,7 +419,7 @@ export default {
 
       if (this.documentsData.length) {
         const new_array = [];
-        for(let inx in this.documentsData) {
+        for (let inx in this.documentsData) {
           new_array.push(this.documentsData[inx].id);
         }
         this.formData.append('file_base', JSON.stringify(new_array));

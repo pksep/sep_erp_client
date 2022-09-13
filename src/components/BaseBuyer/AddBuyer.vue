@@ -134,82 +134,77 @@ export default {
       'delitPathNavigate'
     ]),
     unmount(data) {
-      if(!data)
-        return 0;
-      if(this.contact) return this.obj.contact[this.contact.index] = {...data}
-      this.obj.contact.push({...data})
+      if (!data) return 0;
+      if (this.contact) return this.obj.contact[this.contact.index] = {...data};
+      this.obj.contact.push({...data});
     },
     addContact() { 
-      this.contact = null
-      this.keyModal = random(1, 999)
-      this.isShow = true
+      this.contact = null;
+      this.keyModal = random(1, 999);
+      this.isShow = true;
     },
     getContact(cont, index) {
       this.contact = { cont, index }
     },
     delContact() {
-      if(!this.contact) return 0;
-      this.obj.contact = this.obj.contact.filter((a, index) => index != this.contact.index)
+      if (!this.contact) return 0;
+      this.obj.contact = this.obj.contact.filter((a, index) => index != this.contact.index);
     },
     editContact() {
-      if(!this.contact) return 0;
-      this.keyModal = random(1, 999)
-      this.isShow = true
+      if (!this.contact) return 0;
+      this.keyModal = random(1, 999);
+      this.isShow = true;
     },
     changeRek(e, inx) {
       this.obj.rekvisit.forEach((rek, index) => {
-        if(index == inx) {
-          this.obj.rekvisit[index].description = e.trim()
-        }
-      })
+        if (index == inx)
+          this.obj.rekvisit[index].description = e.trim();
+      });
     },
     addbuyer() {
-      if(this.obj.name.length < 5)
-        return 0
+      if (this.obj.name.length < 5) return 0;
       
-      if(!this.formData)
-        this.formData = new FormData()
+      if (!this.formData)
+        this.formData = new FormData();
 
-      this.formData.append('name', this.obj.name)
-      let rekvisit = JSON.stringify(this.obj.rekvisit)
-      this.formData.append('rekvisit', rekvisit)
-      let contact = JSON.stringify(this.obj.contact)
-      this.formData.append('contacts', contact)
-      this.formData.append('inn', this.obj.inn)
-      this.formData.append('cpp', this.obj.cpp)
-      this.formData.append('description', this.obj.description)
-      this.formData.append('attention', this.attention)
+      this.formData.append('name', this.obj.name);
+      const rekvisit = JSON.stringify(this.obj.rekvisit);
+      this.formData.append('rekvisit', rekvisit);
+      const contact = JSON.stringify(this.obj.contact);
+      this.formData.append('contacts', contact);
+      this.formData.append('inn', this.obj.inn);
+      this.formData.append('cpp', this.obj.cpp);
+      this.formData.append('description', this.obj.description);
+      this.formData.append('attention', this.attention);
 
       this.addOneBuyer(this.formData).then(() => 
         showMessage('', 'Покупатель успешно создан. Перенаправление на главную страницу...', 's')
-      )
+      );
       setTimeout(() => {
-        this.$router.push('/basebuyer')
-        this.delitPathNavigate(this.$route.path)
-      }, 3000)
+        this.$router.push('/basebuyer');
+        this.delitPathNavigate(this.$route.path);
+      }, 3000);
     },
     file_unmount(e) { 
-      if(!e) return 0
-      if(e.formData.getAll('document') && e.formData.getAll('document').length) {
-        for(let doc of e.formData.getAll('document')) {
-          this.obj.documents.push(doc)
+      if (!e) return 0;
+      if (e.formData.getAll('document') && e.formData.getAll('document').length) {
+        for (const doc of e.formData.getAll('document')) {
+          this.obj.documents.push(doc);
         }
       }
-      this.formData = e.formData
+      this.formData = e.formData;
     },
     clickDoc(files) {
-      if(files) { 
-        this.itemFiles = files
-        this.keyWhenModalGenerateFileOpen = random(10, 999)
+      if (files) { 
+        this.itemFiles = files;
+        this.keyWhenModalGenerateFileOpen = random(10, 999);
       }
     },
     exit() {
-      this.$router.push('/basebuyer')
-      this.delitPathNavigate(this.$route.path)
+      this.$router.push('/basebuyer');
+      this.delitPathNavigate(this.$route.path);
     }
   },
-  async mounted() {
-  }
 }
 </script>
 <style scoped>

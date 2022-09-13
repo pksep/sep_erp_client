@@ -48,6 +48,7 @@
 </template>
 <script>
 import MixModal from '@/mixins/mixmodal';
+
 export default {
   props: ['parametrs'],
   data() {
@@ -56,11 +57,13 @@ export default {
   methods: {
     parseIzd(cb) {
       let izdelie;
+
       if (this.$props.parametrs.type == 'cb' && cb.listCbed) 
         izdelie = JSON.parse(cb.listCbed)
       else if (this.$props.parametrs.type == 'det' && cb.listDetal) 
         izdelie = JSON.parse(cb.listDetal)
       else return 0;
+
       for (const izd of izdelie) {
         if (this.$props.parametrs.type == 'cb') {
           if (izd.cb.id == this.$props.parametrs.id) return izd.kol;

@@ -56,6 +56,7 @@
 </template>
 <script>
 import { random } from 'lodash';
+import MixModal from '../../mixins/mixmodal';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 
@@ -63,10 +64,6 @@ export default {
   props: ['parametrs'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'display: none;',
-
 			parametrs_product: null,
       productModalKey: random(1, 999),
 			
@@ -74,6 +71,7 @@ export default {
 			tr: null,
     }
   },
+	mixins: [MixModal],
   components: {ProductModalInfo},
   computed: mapGetters(['allProduct']),
 	methods: {
@@ -82,12 +80,6 @@ export default {
 			'getAllProductById'
 		]),
 		...mapMutations(['searchProduct']),
-		destroyModalF() {
-			this.destroyModalLeft = 'left-block-modal-hidden'
-			this.destroyModalRight = 'content-modal-right-menu-hidden'
-			this.hiddens = 'display: none;'
-    },
-
 		setProduct(product, e) {	
       this.selecteProduct = product;
       if (this.tr) 
@@ -116,10 +108,6 @@ export default {
 		}
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal';
-    this.destroyModalRight = 'content-modal-right-menu';
-    this.hiddens = 'opacity: 1;';
-
 		this.getAllProduct(true);
 
   },

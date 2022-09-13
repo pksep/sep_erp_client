@@ -140,12 +140,12 @@ export default {
       this.key_complect_modal = random(1, 999);
     },
 		openCbed(id) {
-			if(!id) return false;
+			if (!id) return false;
       this.cbedModalKey = random(1, 999);
 			this.parametrs_cbed = id;
 		}, 
 		openDetal(id) {
-			if(!id) return false;
+			if (!id) return false;
 			this.parametrs_detal = id;
       this.detalModalKey = random(1, 999);
 		},

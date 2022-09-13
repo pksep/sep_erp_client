@@ -53,7 +53,7 @@ export default {
 			this.$emit('unmount', false);
 		},
     changes(type) {
-      this.$emit('unmount_change_har', type)
+      this.$emit('unmount_change_har', type);
     }
 	}
 }

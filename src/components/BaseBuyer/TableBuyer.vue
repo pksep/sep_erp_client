@@ -36,6 +36,7 @@
 </template>
 <script>
 import {mapMutations} from 'vuex';
+import { eSelectSpan } from '../../js/methods';
 
 export default {
 	props: ['allBuyer', 'attention', 'hide_filter_responsibil'],
@@ -47,14 +48,12 @@ export default {
 	methods: {
 		...mapMutations(['searchBuyerMutations']),
 		setBuyer(buyer, e) {
-			if(this.span_buyer) this.span_buyer.classList.remove('td-row-all')
-			this.span_buyer = e
-			this.span_buyer.classList.add('td-row-all')
+			this.span_buyer = eSelectSpan(this.span_buyer, e);
 
-			this.$emit('unmount', buyer)
+			this.$emit('unmount', buyer);
 		},
 		keySearch(key) {
-			this.searchBuyerMutations(String(key))
+			this.searchBuyerMutations(String(key));
     }
 	}
 }
