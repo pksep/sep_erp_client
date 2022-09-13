@@ -1,7 +1,7 @@
 <template>
   <table class="table-base-detal">
     <tr>
-      <th colspan="2" style='font-size: 12px'>Кол-во: {{ allDetal.length }}</th>
+      <th colspan="2" style='font-size: 12px'>Кол-во: {{ allDetal().length }}</th>
     </tr>
     <tbody class='fixed_table_10'>
       <tr>
@@ -21,7 +21,7 @@
       </tr>
     </tbody>
     <tr 
-      v-for='detal in allDetal' 
+      v-for='detal in allDetal()' 
       :key='detal'
       class='td-row'
       @click='e => setObject(detal, e.target.parentElement)'

@@ -90,8 +90,9 @@
   />
 </template>
 <script>
+import { mapActions } from 'vuex';
 import { random, isEmpty } from 'lodash';
-import {mapGetters, mapActions } from 'vuex';
+import MixModal from '../../mixins/mixmodal';
 import NodeParent from '@/components/MathZag/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
@@ -102,9 +103,6 @@ export default {
   props: ['id'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'display: none;',
       inputs: '',
       showProviders: false,
       keyProvidersModal: random(1, 999),
@@ -123,9 +121,6 @@ export default {
       type_open_techprocess: 'edit',
     }
   },
-  computed: mapGetters([ 
-    'getOneSelectDetal'
-  ]),
   components: {
     MediaSlider, 
     TechProcess, 
@@ -133,13 +128,9 @@ export default {
     TableDocument,
     NodeParent
   },
+  mixins: [MixModal],
   methods: {
     ...mapActions(['getAllProductById']),
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden';
-      this.destroyModalRight = 'content-modal-right-menu-hidden';
-      this.hiddens = 'display: none;';
-    },
     unmount_tech_process(tp) {
       this.type_open_techprocess = null;
       if(tp && tp.id) {
@@ -154,42 +145,38 @@ export default {
       this.type_open_techprocess = 'create';
     },
     showModalNode() {
-      this.show_node_modal = !this.show_node_modal
-      this.key_node_modal = random(1, 999)
+      this.show_node_modal = !this.show_node_modal;
+      this.key_node_modal = random(1, 999);
     },
     setDocs(dc) {
-      this.itemFiles = dc
-      this.keyWhenModalGenerateFileOpen = random(10, 999)
+      this.itemFiles = dc;
+      this.keyWhenModalGenerateFileOpen = random(10, 999);
     },
     isEmptyF(obj) {
-      return isEmpty(obj)
+      return isEmpty(obj);
     },
     showTechProcess() {
-      this.techProcessIsShow = true
-      this.techProcessKey = random(1, 999)
+      this.techProcessIsShow = true;
+      this.techProcessKey = random(1, 999);
     },
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;'
-
-    if(!this.$props.id) return this.destroyModalF()
-    this.selecteProduct = await this.getAllProductById(this.$props.id)
-    if(isEmpty(this.selecteProduct)) return this.destroyModalF()
+    if (!this.$props.id) return this.destroyModalF();
+    this.selecteProduct = await this.getAllProductById(this.$props.id);
+    if (isEmpty(this.selecteProduct)) return this.destroyModalF();
     
-    if(this.selecteProduct.techProcesses)
-      this.techProcessID = this.selecteProduct.techProcesses.id
+    if (this.selecteProduct.techProcesses)
+      this.techProcessID = this.selecteProduct.techProcesses.id;
 
 		try {
-			if(this.selecteProduct.materialList)
-				this.materialList = JSON.parse(this.selecteProduct.materialList)
-			if(this.selecteProduct.listPokDet)
-				this.listPokDet = JSON.parse(this.selecteProduct.listPokDet)
-			if(this.selecteProduct.listDetal)
-				this.listDetal = JSON.parse(this.selecteProduct.listDetal)
-			if(this.selecteProduct.listCbed)
-				this.listCbed = JSON.parse(this.selecteProduct.listCbed)
+			if (this.selecteProduct.materialList)
+				this.materialList = JSON.parse(this.selecteProduct.materialList);
+			if (this.selecteProduct.listPokDet)
+				this.listPokDet = JSON.parse(this.selecteProduct.listPokDet);
+			if (this.selecteProduct.listDetal)
+				this.listDetal = JSON.parse(this.selecteProduct.listDetal);
+			if (this.selecteProduct.listCbed)
+				this.listCbed = JSON.parse(this.selecteProduct.listCbed);
 		} catch(e) {console.error(e)}
 
   },

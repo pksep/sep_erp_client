@@ -41,11 +41,6 @@
                 <td>{{ product.articl }}</td>
                 <td>{{ product.name }}</td>
               </tr>
-              <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-              </tr>
             </table>
           </div>
           <div class="btn-control">
@@ -92,11 +87,6 @@
                 <td>{{ cb.name }}</td>
                 <td class='center'>{{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}</td>
               </tr>
-              <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-              </tr>
             </table>
           </div>
           <div class="btn-control">
@@ -116,10 +106,10 @@
             />
             <table class="table-base-detal">
               <tr>
-                <th style='font-size: 12px'>Кол-во: {{allDetal.length}}</th>
-                <th style='font-size: 12px'>Без операций: {{сolNotOperation(allDetal, detalOperation)}}</th>
+                <th style='font-size: 12px'>Кол-во: {{allDetal().length}}</th>
+                <th style='font-size: 12px'>Без операций: {{сolNotOperation(allDetal(), detalOperation)}}</th>
                 <th style='font-size: 12px'><span class='hover tooltip' @click='sortOperationDetal'>Сортировать 
-                  <span class='tooltiptext'>Показать {{  allDetal.length == detalOperation.length ? "все" : 'без операций' }}</span></span></th>
+                  <span class='tooltiptext'>Показать {{  allDetal().length == detalOperation.length ? "все" : 'без операций' }}</span></span></th>
               </tr>
               <tbody class='fixed_table_10'>
                 <tr>
@@ -140,7 +130,7 @@
                 </tr>
               </tbody>
               <tr 
-                v-for='detal in allDetal' 
+                v-for='detal in allDetal()' 
                 :key='detal'
                 class='td-row'
                 @click='e => setDetals(detal, e.target.parentElement)'
@@ -150,11 +140,6 @@
                 <td>{{ detal.name }}
                   <span class='exclamation_item' v-if='detal.attention'>!</span></td>
                 <td class='center'>{{ detal.kolvo_for_detal ? detal.kolvo_for_detal : '' }}</td>
-              </tr>
-              <tr>
-                <td></td>
-                <td></td>
-                <td></td>
               </tr>
             </table>
           </div>
@@ -256,12 +241,12 @@ export default {
       'filterDetalToMyObject'
     ]),
     infoModalCbed(cb) {
-      if(!cb) return false
+      if (!cb) return false
       this.parametrs_cbed = cb.id
       this.cbedModalKey = random(1, 999)
     },
     infoModalProduct(product) {
-      if(!product) return false 
+      if (!product) return false 
       this.parametrs_product = product.id
       this.productModalKey = random(1, 999)
     },
@@ -282,20 +267,20 @@ export default {
       this.filterDetalToMyObject(this.getAuth.id);
     },
     infoDetal() {
-      if(!this.selectedDetal) return false;
+      if (!this.selectedDetal) return false;
 
       this.detalModalKey = random(1, 999);
       this.parametrs_detal = this.selectedDetal.id;
     },
     async setCbed(cbed, e) {
-      if(this.selectedCbEd && this.selectedCbEd.id == cbed.id) {
+      if (this.selectedCbEd && this.selectedCbEd.id == cbed.id) {
         this.clearFilterDetalByProduct();
         e.classList.remove('td-row-all');
         return this.selectedCbEd = null;
       }
 
       const res = await this.getOneCbEdById(cbed.id);
-      if(!res) return false;
+      if (!res) return false;
 
       const result = await this.getOneCbEdBelongs(res.id);
       if (!result) return false;
@@ -309,7 +294,7 @@ export default {
       this.tr_cb = eSelectSpan(this.tr_cb, e);
     },
     async setProduct(product, e) {
-      if(this.selecteProduct && this.selecteProduct.id == product.id) {
+      if (this.selecteProduct && this.selecteProduct.id == product.id) {
         this.clearFilterCbedByProduct();
         this.clearFilterDetalByProduct();
         e.classList.remove('td-row-all');
@@ -318,7 +303,7 @@ export default {
       }
 
       const res = await this.getAllProductById(product.id);
-      if(!res) return false;
+      if (!res) return false;
       this.selecteProduct = res;
       this.setOneProduct(res);
       this.getAllCbEdByProduct(res);
@@ -327,33 +312,33 @@ export default {
       this.tr_product = eSelectSpan(this.tr_product, e);
     }, 
     editDetal() {
-      if(!this.selectedDetal) return 0;
+      if (!this.selectedDetal) return 0;
       this.$router.push({path: '/detal/edit/false'});
     },
     createCopy() {
-      if(!this.selectedDetal) return 0;
+      if (!this.selectedDetal) return 0;
       this.$router.push({path: '/detal/edit/true'});
     },
     createProduct() {
       this.$router.push('/createproduct');
     },
     createCopyProduct() {
-      if(!this.selecteProduct) return 0;
+      if (!this.selecteProduct) return 0;
       this.$router.push({path: '/product/edit/true'});
     },
     editProduct() {
-      if(!this.selecteProduct) return 0;
+      if (!this.selecteProduct) return 0;
       this.$router.push({path: '/product/edit/false'});
     }, 
     createCbed() {
       this.$router.push({path: '/cbed/create'});
     },
     createCopyCbed() {
-      if(!this.selectedCbEd) return 0;
+      if (!this.selectedCbEd) return 0;
       this.$router.push({path: '/cbed/edit/true'});
     },
     editCbEd() {
-      if(!this.selectedCbEd) return 0;
+      if (!this.selectedCbEd) return 0;
       this.$router.push({path: '/cbed/edit/false'});
     },
     keySearch(v) {
@@ -366,14 +351,14 @@ export default {
       this.searchProduct(String(v));
     },
     deleteDetal() {
-      if(!this.selectedDetal) return 0;
+      if (!this.selectedDetal) return 0;
       this.deleteDetelyId(this.selectedDetal.id);
     },
     сolNotOperation(arr_one, arr_two) {
       let counter = 0;
-      for(const item of arr_one) {
-        for(const id of arr_two) {
-          if(item.id == id) counter++;
+      for (const item of arr_one) {
+        for (const id of arr_two) {
+          if (item.id == id) counter++;
         } 
       }
       return counter;

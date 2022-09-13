@@ -80,7 +80,7 @@
                 </td>
               </tr>
             </tbody>
-            <tr v-for='(detal, inx) of allDetal' :key='detal'
+            <tr v-for='(detal, inx) of allDetal()' :key='detal'
               class='td-row'
               @click='setIzdels(detal)'>
               <td class='center'>{{ inx+1 }}</td>
@@ -327,8 +327,8 @@ export default {
       this.select_izd = izd;
     },
     selectAllItem() {
-      if (this.toProductionArr.length < this.allDetal.length) {
-        this.toProductionArr = this.allDetal;
+      if (this.toProductionArr.length < this.allDetal().length) {
+        this.toProductionArr = this.allDetal();
         document.getElementsByClassName('checkbox_block').forEach(el => el.classList.add('checkbox_block_select'));
       } else {
         this.toProductionArr = [];

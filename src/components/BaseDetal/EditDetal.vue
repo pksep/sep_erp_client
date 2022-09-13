@@ -97,8 +97,8 @@
             </div>
 
             <h3 class="link_h3" @click='showTechProcess'>Технологический процес <span style='font-size:12px;'>
-              ({{ getOneSelectDetal && getOneSelectDetal.techProcesses && getOneSelectDetal.techProcesses.operations ? 
-                getOneSelectDetal.techProcesses.operations.length : '0' }} операции)</span></h3>
+              ({{ getOneSelectDetal() && getOneSelectDetal().techProcesses && getOneSelectDetal().techProcesses.operations ? 
+                getOneSelectDetal().techProcesses.operations.length : '0' }} операции)</span></h3>
             <TechProcess 
               v-if='techProcessIsShow'
               :key='techProcessKey'
@@ -109,8 +109,8 @@
             <h3 class="link_h3" @click='historyAction'>История изменений</h3>
             <h3 class="link_h3" @click='showModalNode'>Принадлежность</h3>
             <NodeParent
-              v-if='getOneSelectDetal && show_node_modal'
-              :izd='getOneSelectDetal'
+              v-if='getOneSelectDetal() && show_node_modal'
+              :izd='getOneSelectDetal()'
               :key='key_node_modal'
               :no_show_det='"true"'
               :css='"full"'
@@ -433,53 +433,53 @@ export default {
     }
   },
   async mounted() {
-    if(isEmpty(this.getOneSelectDetal))
+    if(isEmpty(this.getOneSelectDetal()))
       return this.$router.push('/basedetals');
       
-    if(this.getOneSelectDetal.actions)
-      this.actions = this.getOneSelectDetal.actions;
+    if(this.getOneSelectDetal().actions)
+      this.actions = this.getOneSelectDetal().actions;
 
     this.loader = true;
     await this.getAllUsers(true);
         
-    this.obj.articl = this.getOneSelectDetal.articl;
-    this.obj.name = this.getOneSelectDetal.name;
-    this.obj.description = this.getOneSelectDetal.description;
-    this.obj.parametrs = JSON.parse(this.getOneSelectDetal.parametrs);
-    this.obj.DxL = this.getOneSelectDetal.DxL;
+    this.obj.articl = this.getOneSelectDetal().articl;
+    this.obj.name = this.getOneSelectDetal().name;
+    this.obj.description = this.getOneSelectDetal().description;
+    this.obj.parametrs = JSON.parse(this.getOneSelectDetal().parametrs);
+    this.obj.DxL = this.getOneSelectDetal().DxL;
 
-    this.obj.diametr = this.getOneSelectDetal.diametr;
-    this.obj.lengt = this.getOneSelectDetal.lengt;
-    this.obj.height = this.getOneSelectDetal.height;
-    this.obj.thickness = this.getOneSelectDetal.thickness;
-    this.obj.wallThickness = this.getOneSelectDetal.wallThickness;
-    this.obj.width = this.getOneSelectDetal.width;
-    this.obj.areaCS = this.getOneSelectDetal.areaCS;
+    this.obj.diametr = this.getOneSelectDetal().diametr;
+    this.obj.lengt = this.getOneSelectDetal().lengt;
+    this.obj.height = this.getOneSelectDetal().height;
+    this.obj.thickness = this.getOneSelectDetal().thickness;
+    this.obj.wallThickness = this.getOneSelectDetal().wallThickness;
+    this.obj.width = this.getOneSelectDetal().width;
+    this.obj.areaCS = this.getOneSelectDetal().areaCS;
 
-    this.obj.massZag = this.getOneSelectDetal.massZag;
-    this.obj.trash = this.getOneSelectDetal.trash;
-    this.attention = this.getOneSelectDetal.attention;
-    this.obj.haracteriatic = JSON.parse(this.getOneSelectDetal.haracteriatic);
-    this.obj.responsible = this.getOneSelectDetal.user ? 
-      this.getOneSelectDetal.user.id : null;
-    if(this.getOneSelectDetal.materials.length) {
-      this.getOneSelectDetal.materials.forEach(e => {
-        if(this.getOneSelectDetal.mat_zag && this.getOneSelectDetal.mat_zag == e.id)
+    this.obj.massZag = this.getOneSelectDetal().massZag;
+    this.obj.trash = this.getOneSelectDetal().trash;
+    this.attention = this.getOneSelectDetal().attention;
+    this.obj.haracteriatic = JSON.parse(this.getOneSelectDetal().haracteriatic);
+    this.obj.responsible = this.getOneSelectDetal().user ? 
+      this.getOneSelectDetal().user.id : null;
+    if(this.getOneSelectDetal().materials.length) {
+      this.getOneSelectDetal().materials.forEach(e => {
+        if(this.getOneSelectDetal().mat_zag && this.getOneSelectDetal().mat_zag == e.id)
           this.mat_zag = e;
-        if(this.getOneSelectDetal.mat_zag_zam && this.getOneSelectDetal.mat_zag_zam == e.id)
+        if(this.getOneSelectDetal().mat_zag_zam && this.getOneSelectDetal().mat_zag_zam == e.id)
           this.mat_zag_zam = e;
       })
     }
-    if(this.getOneSelectDetal.techProcesses && this.$props.editAndCopt == 'false')
-      this.techProcessID = this.getOneSelectDetal.techProcesses.id;
+    if(this.getOneSelectDetal().techProcesses && this.$props.editAndCopt == 'false')
+      this.techProcessID = this.getOneSelectDetal().techProcesses.id;
 
-    if(this.getOneSelectDetal.materialList && this.getOneSelectDetal.materialList.length)
-      this.materialList = JSON.parse(this.getOneSelectDetal.materialList);
+    if(this.getOneSelectDetal().materialList && this.getOneSelectDetal().materialList.length)
+      this.materialList = JSON.parse(this.getOneSelectDetal().materialList);
 
-    this.id = this.getOneSelectDetal.id;
+    this.id = this.getOneSelectDetal().id;
 
-    this.documentsData = this.getOneSelectDetal.documents;
-    this.getOneSelectDetal.documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_SERVER+d.path}));
+    this.documentsData = this.getOneSelectDetal().documents;
+    this.getOneSelectDetal().documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_SERVER+d.path}));
     this.randomDataMedia = random(10, 999);
     this.show_harater_zag = true;
 

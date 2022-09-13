@@ -103,7 +103,7 @@
 										</td>
 									</tr>
 									<tr 
-										v-for='detal in allDetal' 
+										v-for='detal in allDetal()' 
 										:key='detal'
 										class='td-row'
 										@click='e => setDetals(detal, e.target.parentElement)'
@@ -187,6 +187,7 @@
 </template>
 <script>
 import { random } from 'lodash';
+import MixModal from '../../mixins/mixmodal';
 import { eSelectSpan } from '@/js/methods';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
@@ -197,10 +198,6 @@ export default {
   props: ['getListDetal', 'listDetal', 'enum'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'opacity: 1;',
-
 			selectedCbEd: null,
 			selecteProduct: null,
 			tr_cb: null,
@@ -225,12 +222,8 @@ export default {
 		CbedModalInfo,
 		ProductModalInfo
 	},
+	mixins: [MixModal],
   methods: {
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden';
-      this.destroyModalRight = 'content-modal-right-menu-hidden';
-      this.hiddens = 'display: none;';
-    },
     ...mapActions([
 			'getAllDetals', 
 			'deleteDetelyId',
@@ -371,10 +364,6 @@ export default {
     },
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal';
-    this.destroyModalRight = 'content-modal-right-menu';
-    this.hiddens = 'opacity: 1;';
-    
     this.getAllProduct(true);
     this.getAllCbed(true);
     this.getAllDetals(true);

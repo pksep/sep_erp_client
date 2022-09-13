@@ -15,10 +15,10 @@ export default {
     date_is: '<'
   },
   getters: {
-    allDetal(state) { 
+    allDetal: state => () => { 
       return state.detal;
     },
-    getOneSelectDetal(state) {
+    getOneSelectDetal: state => () => {
       return state.select_detal;
     }
   },
