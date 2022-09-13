@@ -24,7 +24,7 @@
 				<span v-if="cb.ez == 4"> м </span>
 				<span v-if="cb.ez == 5"> м.куб</span>
 			</td>
-			<td>{{ cb.kol }}</td>
+			<td class='center'>{{ cb.kol }}</td>
 		</tr>
 		<tr>
 			<th colspan="4">Детали (Тип Д)</th>
@@ -43,7 +43,7 @@
 				<span v-if="detal.ez == 4"> м </span>
 				<span v-if="detal.ez == 5"> м.куб</span>
 			</td>
-			<td>{{ detal.kol }}</td>
+			<td class='center'>{{ detal.kol }}</td>
 		</tr>
 		<tr>
 			<th colspan="4">Стандартные или покупные детали (Тип ПД)</th>
@@ -61,7 +61,7 @@
 				<span v-if="material.ez == 4"> м </span>
 				<span v-if="material.ez == 5"> м.куб</span>
 			</td>
-			<td>{{ material.kol }}</td>
+			<td class='center'>{{ material.kol }}</td>
 		</tr>
 		<tr>
 			<th colspan="4">Расходные материалы (Тип РМ)</th>
