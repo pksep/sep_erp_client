@@ -201,9 +201,9 @@ export default {
   watch: {
     'obj.articl': function (val, last_val) {
       if (!last_val) return false;
-      for(const art of this.data_arr) {
+      for (const art of this.data_arr) {
 				if (art.articl?.toLowerCase() == val?.trim()?.toLowerCase()) 
-					return showMessage('', 'Объект с такими характеристиками уже существует', 'w')
+					return showMessage('', 'Объект с такими характеристиками уже существует', 'w');
 			}
     }
   },

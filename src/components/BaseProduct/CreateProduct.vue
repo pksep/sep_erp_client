@@ -269,8 +269,8 @@ export default {
   watch: {
     'obj.articl': function (val, last_val) {
       if(!last_val) return false;
-      for(let art of this.data_arr) {
-				if(art.articl.toLowerCase() == val.trim().toLowerCase()) 
+      for (const art of this.data_arr) {
+				if (art?.articl?.toLowerCase() == val?.trim()?.toLowerCase()) 
 					return showMessage('', 'Объект с такими характеристиками уже существует', 'w')
 			}
     }
@@ -450,8 +450,8 @@ export default {
       this.listCbed = res;
     },
     addFileModal() {
-      this.fileModalKey = random(1, 999)
-      this.showModalFile = true
+      this.fileModalKey = random(1, 999);
+      this.showModalFile = true;
     }
   },
   async mounted() {

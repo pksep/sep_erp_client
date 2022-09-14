@@ -311,9 +311,9 @@ export default {
   },
   watch: {
     'obj.articl': function (val, last_val) {
-      if(!last_val) return false;
-      for(let art of this.data_arr) {
-				if(art.articl.toLowerCase() == val.trim().toLowerCase()) 
+      if (!last_val) return false;
+      for (const art of this.data_arr) {
+				if(art?.articl?.toLowerCase() == val?.trim()?.toLowerCase()) 
 					return showMessage('', 'Объект с такими характеристиками уже существует', 'w');
 			}
     },
@@ -342,10 +342,10 @@ export default {
     ]),
     ...mapMutations(['delitPathNavigate']),
      unmount_tech_process(tp) {
-      if(tp.id) {
+      if (tp.id) {
         this.techProcessID = tp.id;
         localStorage.setItem('tpID', this.techProcessID);
-        if(tp.opers.length) {
+        if (tp.opers.length) {
           this.obj.parametrs[0].znach = 0
           tp.opers.forEach(op => {
             this.obj.parametrs[0].znach = 
@@ -356,14 +356,14 @@ export default {
       }
     },
     unmount_filemodal(res) {
-      if(res) this.documentsData = res;
+      if (res) this.documentsData = res;
     },
     file_unmount(e) { 
-      if(!e) return 0;
+      if (!e) return 0;
       this.formData = e.formData;
     },
     unmount_material(mat) {
-      if(this.instanMaterial == 2) {
+      if (this.instanMaterial == 2) {
         this.listPokDet = mat.materialList
       }
       if(this.instanMaterial == 3) {
@@ -413,15 +413,15 @@ export default {
           this.formData.append('materialList', JSON.stringify(this.materialList));
       }
 
-      if(this.documentsData.length) {
-        let new_array = [];
+      if (this.documentsData.length) {
+        const new_array = [];
         for(let inx in this.documentsData) {
           new_array.push(this.documentsData[inx].id);
         }
         this.formData.append('file_base', JSON.stringify(new_array));
       }
 
-      if(this.$route.params.copy == 'false')  { 
+      if (this.$route.params.copy == 'false')  { 
         this.formData.append('id', this.id);
         showMessage('', 'Изделие усешно обновлена. Перенаправление на главную страницу...', 's');
         this.updateProduct(this.formData);
@@ -527,7 +527,7 @@ export default {
       this.listCbed = this.getOneSelectProduct.listCbed ? JSON.parse(this.getOneSelectProduct.listCbed) : [];
       this.obj.fabricNumber = this.getOneSelectProduct.fabricNumber
 
-      if(this.$route.params.copy == 'false')  {
+      if (this.$route.params.copy == 'false')  {
         this.documentsData = this.getOneSelectProduct.documents;
         this.getOneSelectProduct.documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_SERVER+d.path}));
         this.randomDataMedia = random(10, 999);
