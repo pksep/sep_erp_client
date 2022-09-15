@@ -43,7 +43,7 @@
               v-for='(db, inx) of getDB' 
               :key="db"
               class='td-row'
-              @click='setDB(db)'>
+              @click='e => setDB(db, e.target.parentElement)'>
               <td class='center'>{{ inx + 1 }}</td>
               <td>{{ db.date }}</td>
               <td>{{ db.name }}</td>
@@ -68,6 +68,7 @@
 <script>
 import { showMessage } from '@/js/';
 import PATH_TO_SERVER from '@/js/path.js';
+import { eSelectSpan } from '@/js/methods';
 import { mapGetters, mapActions } from 'vuex';
 
 export default {
@@ -76,7 +77,9 @@ export default {
       select_db: null,
       loader: false,
 
-      inaction: 0
+      inaction: 0,
+
+      tr: null
     }
   },
   computed: mapGetters(['getRoleAssets', 'getDB']),
@@ -89,7 +92,7 @@ export default {
       'fetchChangeInaction'
     ]),
     downloadDB() {
-      if(!this.select_db) return showMessage('', 'Резервная копия не выбрана', 's');
+      if (!this.select_db) return showMessage('', 'Резервная копия не выбрана', 's');
       window.open(`${PATH_TO_SERVER}db/${this.select_db.name}`);
     },
     fetchAllDump() {
@@ -103,26 +106,27 @@ export default {
 
       this.fetchAllDump();
     },
-    setDB(db) {
+    setDB(db, e) {
       this.select_db = db;
+      this.tr = eSelectSpan(this.tr, e);
     },
     async dropDB() {
-      if(!this.select_db) return false; 
+      if (!this.select_db) return false; 
       
       const res = await this.fetchDropDB(this.select_db.name)
-      if(res) showMessage('', 'Резервная копия успешно удалена', 's');
+      if (res) showMessage('', 'Резервная копия успешно удалена', 's');
       this.select_db = null;
     },
     async saveInaction() {
       const res = await this.fetchChangeInaction(this.inaction);
-      if(res) showMessage('', 'Часы бездействия успешно обновлены', 's');
+      if (res) showMessage('', 'Часы бездействия успешно обновлены', 's');
       else showMessage('', 'Произошла ошибка при обновлении часов', 'e');
     }
   },
   async mounted() {
     this.loader = true;
     const res = await this.fetchInactionHors();
-    if(res) this.inaction = res.inaction;
+    if (res) this.inaction = res.inaction;
     this.fetchAllDump();
   }
 }

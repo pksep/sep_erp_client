@@ -20,14 +20,22 @@
                 <td class="center">
                   {{ returnFirstDate(ass?.cbed?.shipments) == '-' ? returnFirstDate(ass?.workings) : returnFirstDate(ass?.cbed?.shipments) }}
                 </td>
-                <td class="center">
-                  <input type="number" v-model='ass.kolvo_shipments' min='1' />
+                <td class="center">{{ ass.kolvo_shipments }}</td>
+              </tr>
+            </table>
+            <table>
+              <tr class='th_black'>
+                <th>Свое кол-во</th>
+              </tr>
+              <tr>
+                <td class='counter'>
+                  <input type="number" v-model='me_kolvo' class='center' :min='1' />
                 </td>
               </tr>
             </table>
         </div>
 
-        <div>
+        <div v-if='!miniLoader'>
           <h3>Комплектация сборочной единицы</h3>
             <div class="table-scroll">
               <table>
@@ -36,7 +44,7 @@
                   <th rowspan="2">Обозначение</th>
                   <th rowspan="2" style='width: 200px'>Наименование</th>
                   <th rowspan="2">Кол-во на единицу</th>
-                  <th rowspan="2">Всего</th>
+                  <th rowspan="2">Потребность</th>
                   <th colspan="2">На складе</th>
                   <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                   <th colspan="4">Сборка</th>
@@ -56,7 +64,7 @@
                   <td class="center">{{ cbed.articl }}</td>
                   <td class="center">{{ cbed.name }}</td>
                   <td class="center">{{ cbed.kolForIzd }}</td>
-                  <td class="center">{{ cbed.cbed_kolvo }}</td>
+                  <td class="center">{{ me_kolvo - cbed.cbed_kolvo }}</td>
                   <td class="center">{{ cbed.cbed_kolvo }}</td>
                   <td class="center">{{ '-' }}</td>
                   <td :class="cbed.assemble_kolvo ? 'success_operation center' : 'work_operation center' ">
@@ -95,7 +103,7 @@
                   <th rowspan="2">Обозначение</th>
                   <th rowspan="2" style='width: 200px'>Наименование</th>
                   <th rowspan="2">Кол-во на единицу</th>
-                  <th rowspan="2">Всего</th>
+                  <th rowspan="2">Потребность</th>
                   <th colspan="2">На складе</th>
                   <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                   <th colspan="4">Металлообработка</th>
@@ -114,7 +122,7 @@
                   <td class="center">{{ inx + 1 }}</td>
                   <td class="center">{{ det.articl }}</td>
                   <td class="center">{{ det.name }}</td>
-                  <td class="center">{{ det.kolForIzd }}</td>
+                  <td class="center">{{ det.kolForIzd * me_kolvo }}</td>
                   <td class="center">{{ det.detal_kolvo }}</td>
                   <td class="center">{{ det.detal_kolvo }}</td>
                   <td class="center">{{ '-' }}</td>
@@ -153,7 +161,7 @@
                   <th rowspan="2"> № </th>
                   <th rowspan="2" style='width: 200px'>Наименование</th>
                   <th rowspan="2">Кол-во на единицу</th>
-                  <th rowspan="2">Всего</th>
+                  <th rowspan="2">Потребность</th>
                   <th colspan="2">На складе</th>
                   <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                   <th colspan="3">Заказано у поставщиков</th>
@@ -170,7 +178,7 @@
                 <tr v-for='(mat, inx) of materialPok' :key='mat'>
                   <td class="center">{{ inx + 1 }}</td>
                   <td class="center">{{ mat.name }}</td>
-                  <td class="center">{{ mat.kolForIzd }}</td>
+                  <td class="center">{{ mat.kolForIzd * me_kolvo }}</td>
                   <td class="center">{{ mat.material_kolvo }}</td>
                   <td class="center">{{ mat.material_kolvo }}</td>
                   <td class="center">{{ '-' }}</td>
@@ -194,7 +202,7 @@
                   <th rowspan="2"> № </th>
                   <th rowspan="2" style='width: 200px'>Наименование</th>
                   <th rowspan="2">Кол-во на единицу</th>
-                  <th rowspan="2">Всего</th>
+                  <th rowspan="2">Потребность</th>
                   <th colspan="2">На складе</th>
                   <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                   <th colspan="3">Заказано у поставщиков</th>
@@ -211,7 +219,7 @@
                 <tr v-for='(mat, inx) of material' :key='mat'>
                   <td class="center">{{ inx + 1 }}</td>
                   <td class="center">{{ mat.name }}</td>
-                  <td class="center">{{ mat.kolForIzd }}</td>
+                  <td class="center">{{ mat.kolForIzd * me_kolvo }}</td>
                   <td class="center">{{ mat.material_kolvo }}</td>
                   <td class="center">{{ mat.material_kolvo }}</td>
                   <td class="center">{{ '-' }}</td>
@@ -232,6 +240,8 @@
 
             </div>
         </div>
+
+        <MiniLoader v-else />
 
         <div id='btnelement' class="btn-control out-btn-control" v-if='type_open != "see"'>
           <button class="btn-status" @click='destroyModalF'>Отменить</button>
@@ -315,12 +325,18 @@ export default {
 
       description: null,
       descriptionKey: random(1, 999),
+
+      me_kolvo: this.assembly.kolvo_shipments,
+
+      miniLoader: false
     }
   },
   mixins: [MixModal],
   watch: {
-    'ass.kolvo_shipments': function(val) {
-      console.log(val);
+    'me_kolvo': function() {
+      this.miniLoader = true;
+
+      setTimeout(() => this.miniLoader = false, 1000);
     }
   },
   components: {
@@ -372,6 +388,7 @@ export default {
     },
     returnCreaterWork(working) {
       const work = this.getOneWorks(working);
+      console.log(work);
       if (!work) return '0 | 0 | 0 | 0 | 0';
       return `${work.kolvo_shipments} |
       ${work.kolComplitOperation} |
@@ -421,6 +438,7 @@ export default {
     if (!this.type_open || !this.assembly || !this?.assembly?.cbed?.id)
       return this.destroyModalF();
     this.ass = this.assembly;
+
     const ass = await this.fetchComplitAssembly({
       id: this.ass.cbed.id,
       type_izd: this.ass.type_izd
@@ -440,6 +458,7 @@ export default {
 </script>
 
 <style scoped>
+
 th {
   font-size: 14px;
 }

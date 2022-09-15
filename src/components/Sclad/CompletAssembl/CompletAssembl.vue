@@ -29,6 +29,7 @@
             v-for='(ass, inx) of getAssembles'
             :key='ass'
             @click="e => setTr(ass, e.target.parentElement)"
+            @dblclick="addWaybill()"
             class='td-row'>
             <td class="center">{{ inx + 1 }}</td>
             <td class='center'>
@@ -81,9 +82,6 @@
             </td> <!-- Примечание -->
           </tr>
         </table>
-      <div class="btn-control" v-if='span'>
-        <button class="btn-small btn-add" @click='addWaybill()'>Создать накладную комплектации сборочного участка</button>
-      </div>
       </div> 
     </div>
     <AddWaybill 
@@ -259,7 +257,6 @@ export default {
       console.log(ass);
       this.span = eSelectSpan(this.span, span);
       this.selectedAss = ass;
-      console.log(ass.type_izd);
     }
 	},
 	async mounted() {
