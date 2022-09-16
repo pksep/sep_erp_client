@@ -49,7 +49,10 @@ export default {
   },
   methods: {
     clearDate() {
-      this.range = null;
+      this.range = {
+        end: new Date(),
+        start: new Date()
+      }
     }
   },
   mounted() {

@@ -85,7 +85,7 @@
 								class='td-row'
 								@click='openDetal(metal.detal)'>{{  metal.detal ? metal.detal.name : 'Нет детали' }}</td>
 							<td class='center'>{{ metal.kolvo_shipments }}</td>
-							<td class='center link_img'>
+							<td class='center'>
 								{{ returnDateShipments(metal) }}
 							</td> <!-- Актуальная дата -->
 							<td class='center'>

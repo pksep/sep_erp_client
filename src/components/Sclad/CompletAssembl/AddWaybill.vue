@@ -26,10 +26,16 @@
             <table>
               <tr class='th_black'>
                 <th>Свое кол-во</th>
+                <th>Уровень комплектации</th>
               </tr>
               <tr>
                 <td class='counter'>
                   <input type="number" v-model='me_kolvo' class='center' :min='1' />
+                </td>
+              </tr>
+              <tr>
+                <td class='counter'>
+                  0%
                 </td>
               </tr>
             </table>
@@ -45,8 +51,7 @@
                   <th rowspan="2" style='width: 200px'>Наименование</th>
                   <th rowspan="2">Кол-во на ед.</th>
                   <th rowspan="2">Потребность</th>
-                  <th rowspan="2">Дефицит</th>
-                  <th colspan="2">На складе</th>
+                  <th colspan="3">На складе</th>
                   <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                   <th colspan="4">Сборка</th>
                   <th rowspan="2">Документы</th>
@@ -54,6 +59,7 @@
                 </tr>
                 <tr>
                   <th>Кол-во</th>
+                  <th>Дефицит</th>
                   <th>Место</th>
                   <th>Заказано/<br />Сделано/<br />Осталось/<br />Отгружено/<br />Осталось</th>
                   <th>Операции</th>
@@ -66,17 +72,20 @@
                   <td class="center">{{ cbed.name }}</td>
                   <td class="center">{{ cbed.kolForIzd }}</td>
                   <td class="center">{{ cbed.kolForIzd * me_kolvo }}</td>
-                  <td class="center">{{ morePlusNums(cbed.cbed_kolvo - (cbed.kolForIzd * me_kolvo)) }}</td>
                   <td class="center">{{ cbed.cbed_kolvo }}</td>
+                  <td class="center">{{ morePlusNums(cbed.cbed_kolvo - (cbed.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
                   <td class="center">{{ '-' }}</td>
-                  <td :class="cbed.assemble_kolvo ? 'success_operation center' : 'work_operation center' ">
-                    {{ cbed.assemble_kolvo ? 'Заказано' : 'Не заказано'  }}</td>
+                  <td :class="cbed.assemble_kolvo && 
+                    (cbed.assemble_kolvo - cbed.shipments_kolvo + cbed.cbed_kolvo) > -1? 'success_operation center' : 'work_operation center' ">
+                    {{ cbed.assemble_kolvo && (cbed.assemble_kolvo - cbed.shipments_kolvo + cbed.cbed_kolvo) > -1? 'Заказано' : 'Не заказано'  }}</td>
                   <td class="center">{{ returnCreaterWork(cbed.assemble) }}</td>
                   <td class='center' id='operation'>
                     <img src="@/assets/img/link.jpg" @click='openOperationPathAss(cbed)' class='link_img' atl='Показать' />
                   </td> <!-- Операции -->
                   <td 
-                    v-if="getOneWorks(cbed.assemble)?.status !== 'Проведено'"
+                    v-if="getOneWorks(cbed.assemble)?.status !== 'Проведено' &&
+                      getOneWorks(cbed.assemble)?.kolvo_shipments - me_kolvo < -1"
+
                     :class='returnStatus(getOneWorks(cbed.assemble)?.status, precentWorks(getOneWorks(cbed.assemble))) + " tooltip center"'>
                     <span>{{ precentWorks(getOneWorks(cbed.assemble)) }}</span>
                     <span class="tooltiptext">{{ getOneWorks(cbed.assemble)?.status }}</span>
@@ -106,8 +115,7 @@
                   <th rowspan="2" style='width: 200px'>Наименование</th>
                   <th rowspan="2">Кол-во на ед.</th>
                   <th rowspan="2">Потребность</th>
-                  <th rowspan="2">Дефицит</th>
-                  <th colspan="2">На складе</th>
+                  <th colspan="3">На складе</th>
                   <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                   <th colspan="4">Металлообработка</th>
                   <th rowspan="2">Документы</th>
@@ -115,6 +123,7 @@
                 </tr>
                 <tr>
                   <th>Кол-во</th>
+                  <th>Дефицит</th>
                   <th>Место</th>
                   <th>Заказано/<br />Сделано/<br />Осталось/<br />Отгружено/<br />Осталось</th>
                   <th>Операции</th>
@@ -125,19 +134,20 @@
                   <td class="center">{{ inx + 1 }}</td>
                   <td class="center">{{ det.articl }}</td>
                   <td class="center">{{ det.name }}</td>
-                  <td class="center">{{ det.kolForIzd }}</td>
-                  <td class="center">{{ det.kolForIzd * me_kolvo }}</td>
-                  <td class="center">{{ morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) }}</td>
+                  <td class="center">{{ det.kolForIzd }}</td> <!-- Кол-во на ед. -->
+                  <td class="center">{{ det.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
                   <td class="center">{{ det.detal_kolvo }}</td>
+                  <td class="center">{{ morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
                   <td class="center">{{ '-' }}</td>
-                  <td :class="det.detal_kolvo ? 'success_operation center' : 'work_operation center' ">
-                    {{ det.detal_kolvo ? 'Заказано' : 'Не заказано'  }}</td>
+                  <td :class="det.metalloworking_kolvo && (det.metalloworking_kolvo - det.shipments_kolvo + det.detal_kolvo) > -1? 'success_operation center' : 'work_operation center' ">
+                    {{ det.metalloworking_kolvo && (det.metalloworking_kolvo - det.shipments_kolvo + det.detal_kolvo) > -1 ? 'Заказано' : 'Не заказано'  }}</td>
                   <td class="center">{{ returnCreaterWork(det.metalloworking) }}</td>
                   <td class='center' id='operation'>
                     <img src="@/assets/img/link.jpg" @click='openOperationPathMetal(det)' class='link_img' atl='Показать' />
                   </td> <!-- Операции -->
                   <td 
-                    v-if="getOneWorks(det.metalloworking)?.status !== 'Проведено'"
+                    v-if="getOneWorks(det.metalloworking)?.status !== 'Проведено' &&
+                      getOneWorks(det.metalloworking)?.kolvo_shipments - me_kolvo < - 1"
                     :class='returnStatus(getOneWorks(det.metalloworking)?.status, precentWorks(getOneWorks(det.metalloworking))) + " tooltip center"'>
                     <span>{{ precentWorks(getOneWorks(det.metalloworking)) }}</span>
                     <span class="tooltiptext">{{ getOneWorks(det.assemetalloworkingmble)?.status }}</span>
@@ -166,8 +176,7 @@
                   <th rowspan="2" style='width: 200px'>Наименование</th>
                   <th rowspan="2">Кол-во на ед.</th>
                   <th rowspan="2">Потребность</th>
-                  <th rowspan="2">Дефицит</th>
-                  <th colspan="2">На складе</th>
+                  <th colspan="3">На складе</th>
                   <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                   <th colspan="3">Заказано у поставщиков</th>
                   <th rowspan="2">Документы</th>
@@ -175,6 +184,7 @@
                 </tr>
                 <tr>
                   <th>Кол-во</th>
+                  <th>Дефицит</th>
                   <th>Место</th>
                   <th>Заказано кол-во</th>
                   <th>Дата планируемого прихода</th>
@@ -185,11 +195,11 @@
                   <td class="center">{{ mat.name }}</td>
                   <td class="center">{{ mat.kolForIzd }}</td>
                   <td class="center">{{ mat.kolForIzd * me_kolvo }}</td>
-                  <td class="center">{{ morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) }}</td>
                   <td class="center">{{ mat.material_kolvo }}</td>
+                  <td class="center">{{ morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
                   <td class="center">{{ '-' }}</td>
-                  <td :class="mat.deliveries_kolvo ? 'success_operation center' : 'work_operation center' ">
-                    {{ mat.deliveries_kolvo ? 'Заказано' : 'Не заказано'  }}</td>
+                  <td :class="mat.deliveries_kolvo && (mat.deliveries_kolvo - mat.shipments_kolvo + mat.material_kolvo) > -1? 'success_operation center' : 'work_operation center' ">
+                    {{ mat.deliveries_kolvo && (mat.deliveries_kolvo - mat.shipments_kolvo + mat.material_kolvo) > -1? 'Заказано' : 'Не заказано'  }}</td>
                   <td class="center">{{ mat.deliveries_kolvo }}</td>
                   <td class="center">{{ '-' }}</td>
                   <td class="center">{{ '' }}</td>
@@ -209,8 +219,7 @@
                   <th rowspan="2" style='width: 200px'>Наименование</th>
                   <th rowspan="2">Кол-во на ед.</th>
                   <th rowspan="2">Потребность</th>
-                  <th rowspan="2">Дефицит</th>
-                  <th colspan="2">На складе</th>
+                  <th colspan="3">На складе</th>
                   <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                   <th colspan="3">Заказано у поставщиков</th>
                   <th rowspan="2">Документы</th>
@@ -218,6 +227,7 @@
                 </tr>
                 <tr>
                   <th>Кол-во</th>
+                  <th>Дефицит</th>
                   <th>Место</th>
                   <th>Заказано кол-во</th>
                   <th>Дата планируемого прихода</th>
@@ -228,11 +238,11 @@
                   <td class="center">{{ mat.name }}</td>
                   <td class="center">{{ mat.kolForIzd }}</td>
                   <td class="center">{{ mat.kolForIzd * me_kolvo }}</td>
-                  <td class="center">{{ morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) }}</td>
                   <td class="center">{{ mat.material_kolvo }}</td>
+                  <td class="center">{{ morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
                   <td class="center">{{ '-' }}</td>
-                  <td :class="mat.deliveries_kolvo ? 'success_operation center' : 'work_operation center' ">
-                    {{ mat.deliveries_kolvo ? 'Заказано' : 'Не заказано'  }}</td>
+                  <td :class="mat.deliveries_kolvo && (mat.deliveries_kolvo - mat.shipments_kolvo + mat.material_kolvo) > -1? 'success_operation center' : 'work_operation center' ">
+                    {{ mat.deliveries_kolvo && (mat.deliveries_kolvo - mat.shipments_kolvo + mat.material_kolvo) > -1? 'Заказано' : 'Не заказано'  }}</td>
                   <td class="center">{{ mat.deliveries_kolvo }}</td>
                   <td class="center">{{ '-' }}</td>
                   <td class="center">{{ '' }}</td>
@@ -399,7 +409,6 @@ export default {
     },
     returnCreaterWork(working) {
       const work = this.getOneWorks(working);
-      console.log(work);
       if (!work) return '0 | 0 | 0 | 0 | 0';
       return `${work.kolvo_shipments} |
       ${work.kolComplitOperation} |
@@ -416,6 +425,7 @@ export default {
       return work.precentCreated + '%';
     },
     returnStatus(status, precent = 0) {
+      
       return returnStatus(status, precent);
     },
     returnShipmentsDateModal(izd, type = 'cbed') {

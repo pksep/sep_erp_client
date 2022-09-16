@@ -134,24 +134,7 @@ export default {
       }
 
       // Сортировака по дате
-      const sort = sortDateShipments(arr);
-
-      for (const item of sort) {
-        let find = false;
-        for (const met of state.metaloworkings) {
-          if (met.detal?.id == item.detal?.id) {
-            met.childrens.push(item);
-            met.kolvo_shipments += item.kolvo_shipments;
-            find = true;
-          }
-        }
-        
-        if (!find) {
-          item.childrens = [];
-          item.kolvo_for_parent = item.kolvo_shipments;
-          state.metaloworkings.push(item);
-        }
-      }
+      state.metaloworkings = sortDateShipments(arr);
     },
     sortMetalloworkignByPrecent(state) {
       state.metaloworkings = state.metaloworkings.sort((a, b) => b.precentCreated - a.precentCreated);

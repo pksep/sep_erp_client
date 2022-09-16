@@ -44,7 +44,7 @@
             <td>{{ assemble?.cbed?.articl || 'Нет артикла' }}</td>
             <td>{{ assemble?.cbed?.name || 'Нет наименования' }}</td>
             <td class='center'>{{ assemble.kolvo_shipments }}</td> <!-- Кол-во ВСЕГО по заказу склада, шт. -->
-            <td class='center link_img'> <!-- Дата готовности --> 
+            <td class='center'> <!-- Дата готовности --> 
               {{ returnFirstDate(assemble?.cbed?.shipments) == '-' ? returnFirstDate(assemble?.workings) : returnFirstDate(assemble?.cbed?.shipments) }}
             </td>
             <td class="center">

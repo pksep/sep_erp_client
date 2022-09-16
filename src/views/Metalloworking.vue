@@ -77,7 +77,7 @@
                 Осталось отгрузить: {{ moreMinNull(metalowork.kolvo_shipments - metalowork?.kolvo_create) }}
               </span>
             </td>  <!-- Заказано / Сделано / Осталось -->
-            <td class='center link_img'>
+            <td class='center'>
               {{ returnFirstDate(metalowork) }}
             </td> <!-- Дата план отгрузки -->
             <td class="center">

@@ -105,9 +105,9 @@
               <td class='center min_width-100'>
               </td> <!-- Общая норма времени -->
               <td class='center min_width-100'>{{ product.assemble_kolvo }}</td>  <!-- Заказано на производстве -->
-              <td class='center min_width-100'>{{ product.product_kolvo + product.assemble_kolvo - product.shipments_kolvo }}</td>  <!-- Реальный остаток с уч. отгрузок -->
+              <td class='center min_width-100'>{{ product.assemble_kolvo - product.shipments_kolvo + product.product_kolvo }}</td>  <!-- Реальный остаток с уч. отгрузок -->
               <td class='center min_width-100'>{{  }}</td>  <!-- Ур. комплектации -->
-              <td v-if='product.assemble_kolvo > 0' class='center min_width-100 success_operation'>Заказано</td>
+              <td v-if='product.assemble_kolvo > 0 && (product.assemble_kolvo - product.shipments_kolvo + product.product_kolvo) > -1' class='center min_width-100 success_operation'>Заказано</td>
               <td v-else class='center min_width-100 work_operation'>Не заказано</td>
               <td class='center min_width-100'>
                 <img src="@/assets/img/link.jpg" @click='openDescription(product.description)' class='link_img' atl='Показать' />
