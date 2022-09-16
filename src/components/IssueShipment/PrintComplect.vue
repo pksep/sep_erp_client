@@ -140,7 +140,7 @@ export default {
   async mounted() {
     if (this.shipments && this.shipments.id) await this.childrenSord(this.shipments.id);
 
-    if(this.getOneShipments.productId) {
+    if (this.getOneShipments.productId) {
       const res = await this.getAllProductByIdLight(this.getOneShipments.productId);
       if (res) this.select_product = res;
     } else this.is_not_product = true;

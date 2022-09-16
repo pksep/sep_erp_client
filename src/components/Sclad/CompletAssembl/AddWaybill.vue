@@ -43,8 +43,9 @@
                   <th rowspan="2"> № </th>
                   <th rowspan="2">Обозначение</th>
                   <th rowspan="2" style='width: 200px'>Наименование</th>
-                  <th rowspan="2">Кол-во на единицу</th>
+                  <th rowspan="2">Кол-во на ед.</th>
                   <th rowspan="2">Потребность</th>
+                  <th rowspan="2">Дефицит</th>
                   <th colspan="2">На складе</th>
                   <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                   <th colspan="4">Сборка</th>
@@ -64,7 +65,8 @@
                   <td class="center">{{ cbed.articl }}</td>
                   <td class="center">{{ cbed.name }}</td>
                   <td class="center">{{ cbed.kolForIzd }}</td>
-                  <td class="center">{{ me_kolvo - cbed.cbed_kolvo }}</td>
+                  <td class="center">{{ cbed.kolForIzd * me_kolvo }}</td>
+                  <td class="center">{{ morePlusNums(cbed.cbed_kolvo - (cbed.kolForIzd * me_kolvo)) }}</td>
                   <td class="center">{{ cbed.cbed_kolvo }}</td>
                   <td class="center">{{ '-' }}</td>
                   <td :class="cbed.assemble_kolvo ? 'success_operation center' : 'work_operation center' ">
@@ -102,8 +104,9 @@
                   <th rowspan="2"> № </th>
                   <th rowspan="2">Обозначение</th>
                   <th rowspan="2" style='width: 200px'>Наименование</th>
-                  <th rowspan="2">Кол-во на единицу</th>
+                  <th rowspan="2">Кол-во на ед.</th>
                   <th rowspan="2">Потребность</th>
+                  <th rowspan="2">Дефицит</th>
                   <th colspan="2">На складе</th>
                   <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                   <th colspan="4">Металлообработка</th>
@@ -122,8 +125,9 @@
                   <td class="center">{{ inx + 1 }}</td>
                   <td class="center">{{ det.articl }}</td>
                   <td class="center">{{ det.name }}</td>
+                  <td class="center">{{ det.kolForIzd }}</td>
                   <td class="center">{{ det.kolForIzd * me_kolvo }}</td>
-                  <td class="center">{{ det.detal_kolvo }}</td>
+                  <td class="center">{{ morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) }}</td>
                   <td class="center">{{ det.detal_kolvo }}</td>
                   <td class="center">{{ '-' }}</td>
                   <td :class="det.detal_kolvo ? 'success_operation center' : 'work_operation center' ">
@@ -160,8 +164,9 @@
                 <tr class='th_black'>
                   <th rowspan="2"> № </th>
                   <th rowspan="2" style='width: 200px'>Наименование</th>
-                  <th rowspan="2">Кол-во на единицу</th>
+                  <th rowspan="2">Кол-во на ед.</th>
                   <th rowspan="2">Потребность</th>
+                  <th rowspan="2">Дефицит</th>
                   <th colspan="2">На складе</th>
                   <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                   <th colspan="3">Заказано у поставщиков</th>
@@ -178,8 +183,9 @@
                 <tr v-for='(mat, inx) of materialPok' :key='mat'>
                   <td class="center">{{ inx + 1 }}</td>
                   <td class="center">{{ mat.name }}</td>
+                  <td class="center">{{ mat.kolForIzd }}</td>
                   <td class="center">{{ mat.kolForIzd * me_kolvo }}</td>
-                  <td class="center">{{ mat.material_kolvo }}</td>
+                  <td class="center">{{ morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) }}</td>
                   <td class="center">{{ mat.material_kolvo }}</td>
                   <td class="center">{{ '-' }}</td>
                   <td :class="mat.deliveries_kolvo ? 'success_operation center' : 'work_operation center' ">
@@ -201,8 +207,9 @@
                 <tr class='th_black'>
                   <th rowspan="2"> № </th>
                   <th rowspan="2" style='width: 200px'>Наименование</th>
-                  <th rowspan="2">Кол-во на единицу</th>
+                  <th rowspan="2">Кол-во на ед.</th>
                   <th rowspan="2">Потребность</th>
+                  <th rowspan="2">Дефицит</th>
                   <th colspan="2">На складе</th>
                   <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                   <th colspan="3">Заказано у поставщиков</th>
@@ -219,8 +226,9 @@
                 <tr v-for='(mat, inx) of material' :key='mat'>
                   <td class="center">{{ inx + 1 }}</td>
                   <td class="center">{{ mat.name }}</td>
+                  <td class="center">{{ mat.kolForIzd }}</td>
                   <td class="center">{{ mat.kolForIzd * me_kolvo }}</td>
-                  <td class="center">{{ mat.material_kolvo }}</td>
+                  <td class="center">{{ morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) }}</td>
                   <td class="center">{{ mat.material_kolvo }}</td>
                   <td class="center">{{ '-' }}</td>
                   <td :class="mat.deliveries_kolvo ? 'success_operation center' : 'work_operation center' ">
@@ -285,6 +293,7 @@ import MixModal from '@/mixins/mixmodal';
 import { returnEzName } from '@/js/edizm';
 import { moreMinusNum } from '@/js/methods';
 import { mapActions, mapGetters } from 'vuex';
+import { morePlusNum } from '../../../js/methods';
 import OpensFile from '@/components/FileBase/OpenFile';
 import DescriptionModal from '@/components/DescriptionModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
@@ -334,9 +343,11 @@ export default {
   mixins: [MixModal],
   watch: {
     'me_kolvo': function() {
-      this.miniLoader = true;
+      setTimeout(() => {
+        this.miniLoader = true;
 
-      setTimeout(() => this.miniLoader = false, 1000);
+        setTimeout(() => this.miniLoader = false, 1000);
+      }, 1000);
     }
   },
   components: {
@@ -396,6 +407,9 @@ export default {
         ${work.kolvo_create}  | 
       ${moreMinusNum(work.kolvo_shipments - work?.kolvo_create)}
       `;
+    },
+    morePlusNums(nums) {
+      return morePlusNum(nums);
     },
     precentWorks(work) {
       if (!work) return 0 + '%'; 

@@ -80,6 +80,7 @@
 
 <script>
 import { showMessage } from '@/js/';
+import { checlMinusTd } from '../workers/';
 
 export default {
   props: {
@@ -122,6 +123,8 @@ export default {
   beforeUnmount() {
     if (this.id_interval)
       clearInterval(this.id_interval);
+
+    checlMinusTd();
   },
   async mounted() {
     this.id_interval = setInterval(() => {

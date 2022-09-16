@@ -76,6 +76,7 @@
 
 <script>
 import { showMessage } from '@/js/';
+import { checlMinusTd } from '../workers/';
 
 export default {
   data() {
@@ -105,6 +106,9 @@ export default {
   beforeUnmount() {
     if (this.id_interval)
       clearInterval(this.id_interval);
+  },
+  unmounted() {
+    setTimeout(() => checlMinusTd(), 1000);
   },
   async mounted() {
     this.id_interval = setInterval(() => this.time++, 1000);

@@ -12,3 +12,5 @@ function forEachTd() {
     if (find != -1) item.classList.add('color_red');
   }
 }
+
+export const checlMinusTd = () => forEachTd();

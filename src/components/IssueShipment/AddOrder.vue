@@ -601,7 +601,7 @@ export default {
 				const res = await this.getAllProductByIdLight(this.getOneShipments.productId);
 				if (res) this.select_product = res;
 			} else this.is_not_product = true;
-			if(this.getOneShipments.documents) this.documents = this.getOneShipments.documents;
+			if (this.getOneShipments.documents) this.documents = this.getOneShipments.documents;
 			try {
 				if (this.getOneShipments.list_cbed_detal)
 					this.list_cbed_detal = JSON.parse(this.getOneShipments.list_cbed_detal);
@@ -654,6 +654,8 @@ export default {
 			this.childrens.push(shipments);
 
 		} else if (Number(this.$route.params.parent)) this.filterToParentShipments(Number(this.$route.params.parent));
+		
+		console.log(this.getOneShipments);
 	}
 }
 </script>

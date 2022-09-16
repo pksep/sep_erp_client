@@ -193,7 +193,7 @@ export default {
       this.searchShipments(String(str));
     },
 		shipmentsModal() {
-			if(this.selectShipments) {
+			if (this.selectShipments) {
 				this.arrShipmentsState = this.getShipments;
 				this.key_modal_shipments = random(1, 999);
 				this.show_modal_shipments = true;
@@ -242,8 +242,8 @@ export default {
 			const ships = await this.fetchDocumentsShipments(shipments.id);
 
 			if(ships.documents && ships.documents.length) {
-				for(let doc of ships.documents) {
-					if(doc.name == shipments.base) {
+				for (const doc of ships.documents) {
+					if (doc.name == shipments.base) {
 						this.keyWhenModalGenerateFileOpen = random(1, 999);
 						this.itemFiles = [doc];
 					}

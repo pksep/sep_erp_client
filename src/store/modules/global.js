@@ -5,7 +5,8 @@ export default {
     type_inform: '',
     key_inform: 999,
 
-    historySearch: []
+    historySearch: localStorage.getItem('historySearch') ? 
+      JSON.parse(localStorage.getItem('historySearch')) : []
   },
   getters: {
     getTitleInform(state) {
@@ -45,6 +46,8 @@ export default {
 
       if (state.historySearch.length > 20)
         state.historySearch.pop();
+
+      localStorage.setItem('historySearch', JSON.stringify(state.historySearch));
     }
   }
 }
