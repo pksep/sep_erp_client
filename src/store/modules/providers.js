@@ -14,6 +14,7 @@ export default {
 
     deliveries: [],
     waybills: [],
+    waybills_sort: [],
 
     material: [],
     materialT: [],
@@ -107,7 +108,7 @@ export default {
       if (!res.ok) return false;
       return true;
     },
-    async fetchGetDeliveriesCaming(ctx) {
+    async fetchGetDeliveriesComing(ctx) {
       const res =  await Req(`api/provider/deliveriedcoming`);
       if (!res.ok) return false;
       
@@ -124,6 +125,27 @@ export default {
 
       const result = await res.json();
       return result;
+    },
+    async fetchPushWaybillUpdate(ctx, data) {
+      const res = await Req(`api/provider/waylbil/update`, {
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'PUT',
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
+    },
+    async deleteComplitById(ctx, coming_id) {
+      const res = await Req(`api/provider/waybil/${coming_id}`, {
+        method: 'delete'
+      });
+      if (!res.ok) return false;
+      return coming_id;
     },
     async fetchWaybill(ctx) {
       const res =  await Req(`api/provider/waylbil`);
@@ -295,5 +317,26 @@ export default {
 					return el;
 			});
 		},
+    removeWaybillById(state, id) {
+      state.waybills = state.waybills.filter(el => el.id != id);
+      state.middleware_date_waylbill = state.middleware_date_waylbill.filter(el => el.id != id);
+    },
+    findArticlNamesWaybils(state, str) {
+      if (!state.waybills_sort.length)
+        state.waybills_sort = state.waybills;
+      
+      state.waybills = state.waybills_sort;
+
+      state.waybills = state.waybills.filter(way => {
+        const el = JSON.parse(way.product);
+          let find = false;
+          for (let inx in el) {
+            find = el[inx]?.art.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
+              ((el[inx].name?.toLowerCase())?.indexOf(str.toLowerCase(), 0) != -1);
+            if (inx == el.length -1 || find) return find;
+          }
+        }
+      );
+    }
   }
 }

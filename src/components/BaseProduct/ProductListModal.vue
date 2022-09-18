@@ -17,7 +17,7 @@
               <td>{{ product.articl }}</td>
               <td>{{ product.name }}</td>
               <td>шт</td>
-              <td>
+              <td class='center'>
                 {{ parseIzd(product) }}
               </td>
             </tr>
@@ -35,7 +35,7 @@
                 <td>{{ cbed.articl }}</td>
                 <td>{{ cbed.name }}</td>
                 <td>шт</td>
-                <td>
+                <td class='center'>
                   {{  parseIzd(cbed) }}
                 </td>
               </tr>
@@ -47,44 +47,32 @@
   </div>
 </template>
 <script>
+import MixModal from '@/mixins/mixmodal';
+
 export default {
   props: ['parametrs'],
   data() {
-    return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'display: none;'
-    }
   },
+  mixins: [MixModal],
   methods: {
-    destroyModalF() {
-			this.destroyModalLeft = 'left-block-modal-hidden'
-			this.destroyModalRight = 'content-modal-right-menu-hidden'
-			this.hiddens = 'display: none;'
-    },
     parseIzd(cb) {
       let izdelie;
-      if(this.$props.parametrs.type == 'cb' && cb.listCbed) 
+
+      if (this.$props.parametrs.type == 'cb' && cb.listCbed) 
         izdelie = JSON.parse(cb.listCbed)
-      else if(this.$props.parametrs.type == 'det' && cb.listDetal) 
+      else if (this.$props.parametrs.type == 'det' && cb.listDetal) 
         izdelie = JSON.parse(cb.listDetal)
-      else return 0
-      for(let izd of izdelie) {
-        if(this.$props.parametrs.type == 'cb') {
-          if(izd.cb.id == this.$props.parametrs.id) 
-            return izd.kol
+      else return 0;
+
+      for (const izd of izdelie) {
+        if (this.$props.parametrs.type == 'cb') {
+          if (izd.cb.id == this.$props.parametrs.id) return izd.kol;
         }
-        if(this.$props.parametrs.type == 'det') {
-          if(izd.det.id == this.$props.parametrs.id) 
-            return izd.kol
+        if (this.$props.parametrs.type == 'det') {
+          if (izd.det.id == this.$props.parametrs.id) return izd.kol;
         }
       }
     }
-  },
-  mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;' 
   },
 }
 </script>

@@ -24,11 +24,20 @@
               <th>Примечание</th>
               <th>Подробнее</th>
             </tr>
+            <tr>
+              <td colspan='1'>Поиск: </td>
+              <td colspan="8">
+                <Search
+                  :placeholder="'Поиск по Артиклу и Наименованию'"
+                  @unmount='keySearch'
+                />
+              </td>
+            </tr>
           </tbody>
           <tr 
             class='td-row' 
             v-for='(waybill, inx) of getAllWaybills' 
-            @click='e => selectOrder(waybill, e.target.parentElement)'
+            @dblclick='e => selectOrder(waybill, e.target.parentElement)'
             :key="waybill">
             <td class="center">{{ inx + 1 }}</td>
             <td>{{ waybill.name }}</td>
@@ -101,6 +110,12 @@
       :parametrs='parametrs'
       @unmount='unmount_waybill'
     />
+    <UpdateComingModal
+      :key='key_up_coming'
+      v-if='key_up_coming'
+      :order='order'
+      @unmount="unmount_waybill"
+    />
 
     <Loader v-if='loader' />
   </div>
@@ -109,9 +124,10 @@
 import { random } from 'lodash';
 import ComingModal from './ComingModal';
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
+import UpdateComingModal from './UpComingModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import DatePicterRange from '@/components/DatePicterRange';
+import { mapGetters, mapActions, mapMutations } from 'vuex';
 import DescriptionModal from '@/components/DescriptionModal';
 
 export default {
@@ -134,22 +150,38 @@ export default {
       show_coming: false,
 
       loader: false,
-      parametrs: 0
+      parametrs: 0,
+      key_up_coming: null,
 
 		}
 	},
   computed: mapGetters(['getAllWaybills']),
-	components: { DatePicterRange, OpensFile, DescriptionModal, ComingModal },
+	components: {
+    DatePicterRange,
+    OpensFile,
+    DescriptionModal,
+    ComingModal,
+    UpdateComingModal
+  },
 	methods: {
     ...mapActions(['fetchWaybill']),
-    ...mapMutations(['filterComingData']),
-    async unmount_waybill() {
+    ...mapMutations([
+      'filterComingData',
+      'removeWaybillById',
+      'findArticlNamesWaybils'
+    ]),
+    async unmount_waybill(res) {
       this.loader = true;
+      if (res && res?.action_type && res.action_type == 'del')
+        this.removeWaybillById(res.id);
       await this.fetchWaybill();
       this.loader = false;
     },
     unmount_description() {
       this.description = '';
+    },
+    keySearch(str) {
+      this.findArticlNamesWaybils(str);
     },
     addOrder() {
       this.showAddOrder = true;
@@ -180,7 +212,9 @@ export default {
       }
     },
     selectOrder(order, span) {
+      console.log(order);
       this.order = order;
+      this.key_up_coming = random(1, 999);
       this.span = eSelectSpan(this.span, span);
     },
     editOrder() {

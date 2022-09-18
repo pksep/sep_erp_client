@@ -86,8 +86,9 @@
   />
 </template>
 <script>
+import { mapActions } from 'vuex';
 import { isEmpty, random } from 'lodash';
-import { mapGetters, mapActions } from 'vuex';
+import MixModal from '../../mixins/mixmodal';
 import TableSpetification from './TableSptification';
 import NodeParent from '@/components/MathZag/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
@@ -98,9 +99,6 @@ export default {
   props: ['id'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'display: none;',
       inputs: '',
       showProviders: false,
       keyProvidersModal: random(1, 999),
@@ -119,7 +117,6 @@ export default {
       type_open_techprocess: 'edit',
     }
   },
-  computed: mapGetters(['getOneSelectDetal']),
   components: {
     MediaSlider, 
     TechProcess, 
@@ -127,18 +124,12 @@ export default {
     TableDocument,
     NodeParent
   },
+  mixins: [MixModal],
   methods: {
-    ...mapActions([
-      'getOneCbEdById'
-    ]),
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden';
-      this.destroyModalRight = 'content-modal-right-menu-hidden';
-      this.hiddens = 'display: none;';
-    },
+    ...mapActions(['getOneCbEdById']),
     unmount_tech_process(tp) {
       this.type_open_techprocess = null;
-      if(tp && tp.id) {
+      if (tp && tp.id) {
         this.techProcessID = tp.id;
         this.selectedCbEd.techProcesses = tp;
         this.selectedCbEd.techProcesses.operations = tp.opers;
@@ -150,38 +141,35 @@ export default {
       this.type_open_techprocess = 'create';
     },
     showTechProcess() {
-      this.techProcessIsShow = true
-      this.techProcessKey = random(1, 999)
+      this.techProcessIsShow = true;
+      this.techProcessKey = random(1, 999);
     },
     showModalNode() {
-      if(!this.selectedCbEd) return false
-      if(typeof this.selectedCbEd.cbed == 'string') 
-        this.selectedCbEd.cbed = JSON.parse(this.selectedCbEd.cbed)
-      this.show_node_modal = !this.show_node_modal
-      this.key_node_modal = random(1, 999)
+      if (!this.selectedCbEd) return false;
+      if (typeof this.selectedCbEd.cbed == 'string') ;
+        this.selectedCbEd.cbed = JSON.parse(this.selectedCbEd.cbed);
+      this.show_node_modal = !this.show_node_modal;
+      this.key_node_modal = random(1, 999);
     }
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;'
-    if(!this.$props.id) 
-      return this.destroyModalF()
-    this.selectedCbEd = await this.getOneCbEdById(this.$props.id)
-    if(isEmpty(this.selectedCbEd)) return this.destroyModalF()
+    if (!this.$props.id) 
+      return this.destroyModalF();
+    this.selectedCbEd = await this.getOneCbEdById(this.$props.id);
+    if (isEmpty(this.selectedCbEd)) return this.destroyModalF();
     
-    if(this.selectedCbEd.techProcesses)
-      this.techProcessID = this.selectedCbEd.techProcesses.id
+    if (this.selectedCbEd.techProcesses)
+      this.techProcessID = this.selectedCbEd.techProcesses.id;
 
 		try {
-			if(this.selectedCbEd.materialList)
-				this.materialList = JSON.parse(this.selectedCbEd.materialList)
-			if(this.selectedCbEd.listPokDet)
-				this.listPokDet = JSON.parse(this.selectedCbEd.listPokDet)
-			if(this.selectedCbEd.listDetal)
-				this.listDetal = JSON.parse(this.selectedCbEd.listDetal)
-			if(this.selectedCbEd.listCbed)
-				this.listCbed = JSON.parse(this.selectedCbEd.listCbed)
+			if (this.selectedCbEd.materialList)
+				this.materialList = JSON.parse(this.selectedCbEd.materialList);
+			if (this.selectedCbEd.listPokDet)
+				this.listPokDet = JSON.parse(this.selectedCbEd.listPokDet);
+			if (this.selectedCbEd.listDetal)
+				this.listDetal = JSON.parse(this.selectedCbEd.listDetal);
+			if (this.selectedCbEd.listCbed)
+				this.listCbed = JSON.parse(this.selectedCbEd.listCbed);
 		} catch(e) {console.error(e)}
   },
 }

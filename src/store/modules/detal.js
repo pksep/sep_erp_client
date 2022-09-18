@@ -15,10 +15,10 @@ export default {
     date_is: '<'
   },
   getters: {
-    allDetal(state) { 
+    allDetal: state => () => { 
       return state.detal;
     },
-    getOneSelectDetal(state) {
+    getOneSelectDetal: state => () => {
       return state.select_detal;
     }
   },
@@ -41,13 +41,10 @@ export default {
       if (!ctx.getters.getAuth) return 0;
 
       const res = await Req(`api/detal`, {
-        headers: new Headers({
-          'Authorization': ctx.getters.getAuth.id
-        }),
         method :  'post',
         body   :  data
       });
-      if(!res.ok) return false;
+      if (!res.ok) return false;
 
       const result = await res.json();
       return result;
@@ -56,9 +53,6 @@ export default {
       if (!ctx.getters.getAuth) return 0;
 
       const res = await Req(`api/detal/${id}`, {
-        headers: new Headers({
-          'Authorization': ctx.getters.getAuth.id
-        }),
         method :  'delete'
       });
       if (!res.ok) return false;
@@ -68,9 +62,6 @@ export default {
       if (!ctx.getters.getAuth) return 0;
 
       const res = await Req(`api/detal/update`, {
-        headers: new Headers({
-          'Authorization': ctx.getters.getAuth.id
-        }), 
         method :  'post',
         body   :  data
       });
@@ -136,7 +127,7 @@ export default {
       state.middleware_detals = [];
     },
     detalToShipmentsSort(state, detal) {
-      if (state.middleware_detals.length == 0) {
+      if (!state.middleware_detals.length) {
         state.middleware_detals = state.detal;
         state.detal = [];
       }
@@ -144,7 +135,7 @@ export default {
       for (const det of detal) {
         let check = true;
         for (const det_two of state.detal) {
-          if(det_two.id == det.id) check = false;
+          if (det_two.id == det.id) check = false;
         }
         if (check) {
           for (const item of state.middleware_detals) {
@@ -153,6 +144,7 @@ export default {
         }
         else check = false;
       }
+      state.middleware_detals = state.detal;
     },
     addNewDetalToArr(state, detal) {
       state.detal.push(detal);
@@ -194,28 +186,32 @@ export default {
       state.detal = state.middleware_detals;
 
       const newDetals = [];
-      for (const det of state.detal) {
-        for (const prod of product.detals) {
-          let pars = null;
-          try {
-            if(product.listDetal) 
-              pars = JSON.parse(product.listDetal);
-          } catch (e) {console.error(e)}
-          if (prod.id == det.id) {
-            const detal_new = det;
-            if (pars && !product.fabricNumber) {
-              for (const uu of pars) {
-                if (uu.det.id == det.id)
-                  detal_new['kolvo_for_detal'] = uu.kol;
+      console.log(product);
+      try {
+        for (const det of state.detal) {
+          for (const prod of product.detals) {
+            let pars = null;
+            try {
+              if (product.listDetal) 
+                pars = JSON.parse(product.listDetal);
+            } catch (e) {console.error(e)}
+            if (prod.id == det.id) {
+              const detal_new = det;
+              if (pars && !product.fabricNumber) {
+                for (const uu of pars) {
+                  if (uu.det.id == det.id)
+                    detal_new['kolvo_for_detal'] = uu.kol;
+                }
               }
+              newDetals.push(detal_new);
             }
-            newDetals.push(detal_new);
           }
         }
-      }
+      } catch (err) {console.error(err)}
       state.detal = newDetals;
     },
     clearFilterDetalByProduct(state) {
+      if (!state.middleware_detals) return false;
       state.detal = state.middleware_detals.map(e => {
         if (e.kolvo_for_detal) e.kolvo_for_detal = 0;
         return e;
@@ -256,25 +252,25 @@ export default {
       }
     },
     changeStatusDeficitDetal(state, status) {
-      if(state.middleware_detals.length < 1)
+      if (!state.middleware_detals.length)
         state.middleware_detals = state.detal;
 
       state.detal = state.middleware_detals;
-      if(status == 'Все') return false;
+      if (status == 'Все') return false;
       state.detal = state.detal.filter(el => {
-        if(status == "Не заказано" && el.metalloworking_kolvo < 1) return el;
-        if(status == "Заказано" && el.metalloworking_kolvo > 0) return el;
+        if (status == "Не заказано" && el.metalloworking_kolvo < 1) return el;
+        if (status == "Заказано" && el.metalloworking_kolvo > 0) return el;
       })
     },
     changeDeficitDetal(state, props) {
-      if(state.middleware_detals.length < 1)
+      if (!state.middleware_detals.length)
         state.middleware_detals = state.detal;
 
       state.detal = state.middleware_detals;
-      if(props.status == 'Все') return false; 
+      if (props.status == 'Все') return false; 
       state.detal = state.detal.filter(el => {
-        if(props.status == "Общий" && props.deficit(el, el.detal_kolvo) < 0) return el;
-        if(props.status == "По заказам покупателя" && el.shipments_kolvo > 0) return el;
+        if (props.status == "Общий" && props.deficit(el, el.detal_kolvo) < 0) return el;
+        if (props.status == "По заказам покупателя" && el.shipments_kolvo > 0) return el;
       });
 
       state.detal = state.detal.sort((a, b) => a - b);

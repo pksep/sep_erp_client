@@ -337,6 +337,29 @@ export default {
 					else return (el.number_order.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
 					((el.number_order.toLowerCase()).indexOf(str.toLowerCase(), 0) != -1));
 			});
+		},
+		shComplitSearch(state, str) {
+			if (!state.str_sort_complit.length)
+        state.str_sort_complit = state.sh_complits;
+      
+      state.sh_complits = state.str_sort_complit;
+
+      state.sh_complits = state.sh_complits.filter(complit => {
+				for (const way of complit.shipments) {
+					const arr_one = JSON.parse(way.list_cbed_detal);
+					const arr_two = JSON.parse(way.list_hidden_cbed_detal);
+					const arr = arr_one.concat(arr_two);
+
+					let find = false;
+					for (let inx in arr) {
+						const item = arr[inx].obj;
+						find = item?.articl.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
+							((item.name?.toLowerCase())?.indexOf(str.toLowerCase(), 0) != -1);
+
+						if (inx == arr[inx].length -1 || find) return find;
+					}
+				}
+      });
 		}
 	}
 }

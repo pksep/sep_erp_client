@@ -35,7 +35,7 @@
             :getShipments='getShipments'
             :workings='metalloworkingsWorkings' />
         </div>
-        <div style='width: 99%;'> 
+        <div style='width: 99%;'>
           <table>
             <tbody class='fixed_table_85'>
               <tr>
@@ -80,7 +80,7 @@
                 </td>
               </tr>
             </tbody>
-            <tr v-for='(detal, inx) of allDetal' :key='detal'
+            <tr v-for='(detal, inx) of allDetal()' :key='detal'
               class='td-row'
               @click='setIzdels(detal)'>
               <td class='center'>{{ inx+1 }}</td>
@@ -96,9 +96,9 @@
                 <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
               </td>
 
-              <td class='center' style='color: red;'>{{ returnDificit(detal, detal.detal_kolvo) }}</td> <!-- Дефицит -->
-              <td class='center min_width-100' style='color: red;'>{{ detal.detal_kolvo - detal.shipments_kolvo }}</td> <!-- Дефицит По заказам покупателя -->
-              <td class='center min_width-100' style='color: red;'>{{ -detal.shipments_kolvo }}</td> <!-- Потребность по Заказам покупателя -->
+              <td class='center'>{{ returnDificit(detal, detal.detal_kolvo) }}</td> <!-- Дефицит -->
+              <td class='center min_width-100'>{{ detal.detal_kolvo - detal.shipments_kolvo }}</td> <!-- Дефицит По заказам покупателя -->
+              <td class='center min_width-100'>{{ detal.shipments_kolvo }}</td> <!-- Потребность по Заказам покупателя -->
               <td class='center'>{{ detal.detal_kolvo }}</td> <!-- Количество деталей -->
               <td class='center min_width-100'>{{ detal.deficit - detal.min_remaining }}</td> <!-- С учетом прихода Сб. и Изд. -->
               <td class='center'>{{ detal.min_remaining }}</td> <!-- Минимальный остаток -->
@@ -112,8 +112,8 @@
                 {{ detal?.my_kolvo || detal.min_remaining * 3  }}
               </td> <!-- СВОЕ кол-во -->
               <td class='center'>{{ detal.metalloworking_kolvo }}</td><!-- Заказано на производстве -->
-              <td class='center' style='color: red;'>{{ detal.metalloworking_kolvo + returnDificit(detal, detal.detal_kolvo) }}</td> <!-- Реальный остаток с учетом -->
-              <td v-if='detal.metalloworking_kolvo > 0' class='center min_width-100 success_operation'>Заказано</td>
+              <td class='center'>{{ detal.metalloworking_kolvo - detal.shipments_kolvo + detal.detal_kolvo }}</td> <!-- Реальный остаток с учетом -->
+              <td v-if='detal.metalloworking_kolvo > 0 && (detal.metalloworking_kolvo - detal.shipments_kolvo + detal.detal_kolvo) > -1' class='center min_width-100 success_operation'>Заказано</td>
               <td v-else class='center min_width-100 work_operation'>Не заказано</td> <!-- Статус -->
               <td class='center min_width-100 work_operation'>0 %</td> <!-- Готовность -->
               <td class='center'>
@@ -168,7 +168,7 @@
 <script>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import { moreMinusNum } from '@/js/methods';
+import { morePlusNum } from '@/js/methods';
 import {mapGetters, mapActions, mapMutations} from 'vuex';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import DescriptionModal from '@/components/DescriptionModal';
@@ -255,6 +255,7 @@ export default {
     async unmount_clear() {
       this.loader = true;
       this.reverseMidlevareDetal();
+      await this.setchDeficitDeficit();
       await this.fetchAllShipmentsNoStatus();
       this.loader = false;
     },
@@ -271,7 +272,7 @@ export default {
       return 'нет';
     },
     returnDificit(izd, kol) {
-      return moreMinusNum(kol - izd.min_remaining - izd.shipments_kolvo);
+      return morePlusNum(kol - izd.min_remaining - izd.shipments_kolvo);
     },
     toSetOrders(shipments) {
       this.reverseMidlevareDetal();
@@ -326,8 +327,8 @@ export default {
       this.select_izd = izd;
     },
     selectAllItem() {
-      if (this.toProductionArr.length < this.allDetal.length) {
-        this.toProductionArr = this.allDetal;
+      if (this.toProductionArr.length < this.allDetal().length) {
+        this.toProductionArr = this.allDetal();
         document.getElementsByClassName('checkbox_block').forEach(el => el.classList.add('checkbox_block_select'));
       } else {
         this.toProductionArr = [];

@@ -16,40 +16,31 @@
 </template>
 <script>
 import TableBuyer from './TableBuyer';
-import { mapGetters, mapActions} from 'vuex';
+import MixModal from '../../mixins/mixmodal';
+import { mapGetters, mapActions } from 'vuex';
+
 export default {
   props: ['parametrs'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'opacity: 1;',
       buyer: null,
     }
   },
+  mixins: [MixModal],
   computed: mapGetters(['allBuyer']),
   components: { TableBuyer },
   methods: {
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden'
-      this.destroyModalRight = 'content-modal-right-menu-hidden'
-      this.hiddens = 'display: none;'
-    },
     ...mapActions(['fetchAllBuyers']),
     setBuyer(buyer) {
-      this.buyer = buyer
+      this.buyer = buyer;
     },
     responseBuyer() {
-      this.$emit('unmount', this.buyer)
-      return this.destroyModalF()
+      this.$emit('unmount', this.buyer);
+      return this.destroyModalF();
     }
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;'
-    
-    this.fetchAllBuyers(true)
+    this.fetchAllBuyers(true);
   },
 }
 </script>

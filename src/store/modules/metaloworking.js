@@ -18,21 +18,21 @@ export default {
     },
   }, 
   actions: {
-    async fetchMetaloworking(ctx, isBan = false) { 
+    async fetchMetaloworking({ commit }, isBan = false) { 
       const res = await Req(`api/metaloworking/all/${isBan}`);
 			if (!res.ok) return false;
       const result = await res.json();
-      ctx.commit('allMetaloworking', result);
+      commit('allMetaloworking', result);
       return result;
     },
-    async fetchMetalNoConduct(ctx, isBan = false) { 
+    async fetchMetalNoConduct({ commit }, isBan = false) { 
       const res = await Req(`api/metaloworking/allnocomducted/${isBan}`);
 			if (!res.ok) return false;
       const result = await res.json();
-      ctx.commit('allMetaloworking', result);
+      commit('allMetaloworking', result);
       return result;
     },
-		async fetchCreateMetaloworking(ctx, data) { 
+		async fetchCreateMetaloworking(_, data) { 
       const res = await Req(`api/metaloworking`, {
 				headers: {
           'Accept': 'application/json',
@@ -45,7 +45,7 @@ export default {
 			if (!res.ok) return false;
 			return true;
     },
-    async fetchUpdateMetaloworking(ctx, data) { 
+    async fetchUpdateMetaloworking(_, data) { 
       const res = await Req(`api/metaloworking`, {
 				headers: {
           'Accept': 'application/json',
@@ -58,7 +58,7 @@ export default {
 			if (!res.ok) return false;
 			return true;
     },
-    async fetchMetalloworkShapeBid(ctx, data) {
+    async fetchMetalloworkShapeBid(_, data) {
       const res = await Req(`api/metaloworking/shapebid`, {
         headers: {
           'Accept': 'application/json',
@@ -73,35 +73,35 @@ export default {
 
       return result;
     },
-    async fetchMetaloworkingById(ctx, id) {
+    async fetchMetaloworkingById(_, id) {
       const res = await Req(`api/metaloworking/${id}`);
 			if (!res.ok) return false;
       const result = await res.json();
       return result;
     },
-    async fetchMetalloworkingDelete(ctx, id) {
+    async fetchMetalloworkingDelete({ commit }, id) {
       const res = await Req(`api/metaloworking/${id}`, {
         method: 'delete'
       });
 			if (!res.ok) return false;
       const result = await res.json();
-      ctx.commit('deleteMetalloworking', id);
+      commit('deleteMetalloworking', id);
       return result;
     }, 
-    async fetchCombackMetallowork(ctx, id) {
+    async fetchCombackMetallowork({ commit }, id) {
       const res = await Req(`api/metaloworking/comback/${id}`, {
         method: 'put'
       });
 			if (!res.ok) return false;
       const result = await res.json();
-      ctx.commit('deleteMetalloworking', id);
+      commit('deleteMetalloworking', id);
       return result;
     },
-    async fetchAllMetalloworkingTypeOperation(ctx, op_id) { 
+    async fetchAllMetalloworkingTypeOperation({ commit }, op_id) { 
       const res = await Req(`api/metaloworking/typeoperation/${op_id}`);
       if (!res.ok) return false;
       const result = await res.json();
-      ctx.commit('allMetaloworkingOperation', result);
+      commit('allMetaloworkingOperation', result);
       return result;
     },
     async fetchResultWorkMetall({ commit }) { 
@@ -116,6 +116,12 @@ export default {
   mutations: {
     allMetaloworking(state, result) { 
       state.metaloworkings = [];
+      state.filter_metal = [];
+      state.middleware = [];
+      state.middleware_status = [];
+      state.middleware_zag = [];
+      state.middleware_date = [];
+
       const arr = [];
       for (const met of result) {
         if (met.number_order.split('_').length > 1) 
@@ -128,39 +134,17 @@ export default {
       }
 
       // Сортировака по дате
-      const noShipmentsData = arr.filter(el => returnShipmentsDate(el.detal?.shipments) == '-');
-      const shipmentsData = arr.filter(el => returnShipmentsDate(el.detal?.shipments) != '-');
-
-      let sort = shipmentsData.sort((a, b) => {
-        const aa = returnShipmentsDate(a.detal?.shipments);
-        const bb = returnShipmentsDate(b.detal?.shipments);
-          return new Date(toFormatString(aa)).getTime() - new Date(toFormatString(bb)).getTime();
-      });
-
-      sort = sort.concat(noShipmentsData);
-
-      for (const item of sort) {
-        let find = false;
-        for (const met of state.metaloworkings) {
-          if (met.detal?.id == item.detal?.id) {
-            met.childrens.push(item);
-            met.kolvo_shipments += item.kolvo_shipments;
-            find = true;
-          }
-        }
-        
-        if (!find) {
-          item.childrens = [];
-          item.kolvo_for_parent = item.kolvo_shipments;
-          state.metaloworkings.push(item);
-        }
-      }
+      state.metaloworkings = sortDateShipments(arr);
+    },
+    sortMetalloworkignByPrecent(state) {
+      state.metaloworkings = state.metaloworkings.sort((a, b) => b.precentCreated - a.precentCreated);
     },
     deleteMetalloworking(state, id) {
       state.metaloworkings = state.metaloworkings.filter(metal => metal.id != id);
     },
     allMetaloworkingOperation(state, result) {
       state.metaloworkings = [];
+      const arr = [];
       for (const r of result) {
         if (r.metal.number_order.split('_').length > 1) 
           r.metal.number_order = r.metal.number_order.split('_')[0];
@@ -170,8 +154,10 @@ export default {
           r.metal.tech_process = r.metal.detal.techProcesses;
 
         const { description, id, ...operation } = r.operation;
-        state.metaloworkings.push({...operation, ...r.metal, description, operation_id: id, mark: r.mark});
+        arr.push({...operation, ...r.metal, description, operation_id: id, mark: r.mark});
       }
+
+      state.metaloworkings = sortDateShipments(arr);
     },
     filterMetaloworkingByShipments(state, detals) {
       let new_arr = [];
@@ -218,14 +204,19 @@ export default {
         state.metaloworkings = state.middleware_status.filter(m => (m.kolvo_shipments - returnKolvoCreate(m)) < 1);
     },
     sortMetallZag(state, str) {
-      if (!str) state.metaloworkings = state.middleware_zag;
-      if (state.middleware_zag.length == 0)
+      if (!state.middleware_zag.length)
         state.middleware_zag = state.metaloworkings;
+      if (!str) state.metaloworkings = state.middleware_zag;
       
       state.metaloworkings = state
       .middleware_zag
       .filter(metal =>
-        ((metal?.detal?.mat_za_obj?.name.toLowerCase()).indexOf(str.toLowerCase(), 0) != -1)
+        (
+          (metal?.detal?.mat_za_obj && ((metal?.detal?.mat_za_obj?.name.toLowerCase())
+          ?.indexOf(str.toLowerCase(), 0) != -1)) || 
+          ((metal?.detal?.name.toLowerCase())?.indexOf(str.toLowerCase(), 0) != -1) ||
+          ((metal?.detal?.articl.toLowerCase())?.indexOf(str.toLowerCase(), 0) != -1)
+        )
       );
     },
     // Сортировка результат работ по дате 
@@ -246,4 +237,18 @@ export default {
       });
     }
   }
+}
+
+function sortDateShipments(arr) {
+  const noShipmentsData = arr.filter(el => returnShipmentsDate(el.detal?.shipments) == '-');
+  const shipmentsData = arr.filter(el => returnShipmentsDate(el.detal?.shipments) != '-');
+  let sort = shipmentsData.sort((a, b) => {
+    const aa = returnShipmentsDate(a.detal?.shipments);
+    const bb = returnShipmentsDate(b.detal?.shipments);
+      return new Date(toFormatString(aa)).getTime() - new Date(toFormatString(bb)).getTime();
+  });
+
+  sort = sort.concat(noShipmentsData);
+
+  return sort;
 }

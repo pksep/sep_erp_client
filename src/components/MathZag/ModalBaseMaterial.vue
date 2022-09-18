@@ -75,7 +75,7 @@
                 <input 
                 class='inputs-small' 
                   @change='e => changeKolvo(e.target, mat)' 
-                  type='text' 
+                  type='number' 
                   :value='mat.kol'>
               </td>
               <td class='delete_span' @click='delMat(mat.mat.id)'>удалить</td>
@@ -106,6 +106,7 @@
 <script>
 import {random} from 'lodash';
 import { eSelectSpan } from '@/js/methods';
+import MixModal from '../../mixins/mixmodal';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import TableMaterial from '@/components/MathZag/TableMaterial';
 import MaterialInformation from '@/components/MathZag/MaterialInformation';
@@ -124,11 +125,6 @@ export default {
       podPodMaterial: null,
       itemFiles: null,
       keyWhenModalGenerateFileOpen: random(10, 999),
-
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'opacity: 1;',
-
       materialList: [],
       materialListId: [],
 
@@ -136,8 +132,9 @@ export default {
 			material_id: null,
     }
   },
+  mixins: [MixModal],
   computed: mapGetters(['alltypeM', 'allPodTypeM', 'getOnePodMaterial']),
-  components: {TableMaterial, MaterialInformation},
+  components: { TableMaterial, MaterialInformation },
   methods: {
     ...mapActions([
       'getAllTypeMaterial', 
@@ -157,22 +154,17 @@ export default {
       'searchPTypeMutation', 
       'searchMaterialMutation',
       'setOneTypeMMytation'
-    ]), 
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden';
-      this.destroyModalRight = 'content-modal-right-menu-hidden';
-      this.hiddens = 'display: none;';
-    },
+    ]),
     async clickMat(mat, type) {
-      if(type == 'type') {
+      if (type == 'type') {
         this.material = mat;
         this.setOneTypeMMytation(mat);
-        if(this.$props.instanMaterial == 2 || this.$props.instanMaterial == 3)
+        if (this.$props.instanMaterial == 2 || this.$props.instanMaterial == 3)
           this.filterMatByPodType(mat.podMaterials);
       }
 
-      if(type == 'podM') this.getOnePodType(mat.id);
-      if(type == 'podPM') {
+      if (type == 'podM') this.getOnePodType(mat.id);
+      if (type == 'podPM') {
         this.podPodMaterial = mat;
         const material = await this.fetchGetOnePPM(mat.id);
         this.podPodMaterial = material;
@@ -189,22 +181,21 @@ export default {
 
     },
     addMaterialToList() {
-      if(!this.podPodMaterial) return 0;
+      if (!this.podPodMaterial) return 0;
       
       let add = true;
-      if(this.materialList.length > 0) {
-        for(const mat of this.materialList) {
-          if(mat.mat.id == this.podPodMaterial.id)
-            add = false;
+      if (this.materialList.length > 0) {
+        for (const mat of this.materialList) {
+          if (mat.mat.id == this.podPodMaterial.id) add = false;
         }
       }
       let kolvo = [];
       let check = 0 ;
       let inx_end_ez;
-      if(this.podPodMaterial.kolvo) {
+      if (this.podPodMaterial.kolvo) {
         try {
           const pars = JSON.parse(this.podPodMaterial.kolvo)
-          if(kolvo) {
+          if (kolvo) {
             kolvo = {
               c1: pars.c1,
               c2: pars.c2,
@@ -221,7 +212,7 @@ export default {
           }
         } catch(e) {console.error(e)}
       }
-      if(add) {
+      if (add) {
         this.materialListId.push(this.podPodMaterial.id);
         this.materialList.push({ 
           art: '',
@@ -236,11 +227,11 @@ export default {
       this.materialListId = this.materialListId.filter(mat => mat != id);
     },
     addMaterials() {
-      for(let mat in this.materialList) {
-        if(!Number(this.materialList[mat].ez)) {
+      for (let mat in this.materialList) {
+        if (!Number(this.materialList[mat].ez)) {
           let count = 1;
-          for(let obj in this.materialList[mat].ez) {
-            if(this.materialList[mat].ez[obj]) {
+          for (let obj in this.materialList[mat].ez) {
+            if (this.materialList[mat].ez[obj]) {
               this.materialList[mat].ez = count;
               break;
             }
@@ -291,9 +282,6 @@ export default {
 		}
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal';
-    this.destroyModalRight = 'content-modal-right-menu';
-    this.hiddens = 'opacity: 1;';
     this.toEmptyPPT();
 
     await this.getAllTypeMaterial();

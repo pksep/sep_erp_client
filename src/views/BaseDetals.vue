@@ -41,11 +41,6 @@
                 <td>{{ product.articl }}</td>
                 <td>{{ product.name }}</td>
               </tr>
-              <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-              </tr>
             </table>
           </div>
           <div class="btn-control">
@@ -92,11 +87,6 @@
                 <td>{{ cb.name }}</td>
                 <td class='center'>{{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}</td>
               </tr>
-              <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-              </tr>
             </table>
           </div>
           <div class="btn-control">
@@ -116,10 +106,10 @@
             />
             <table class="table-base-detal">
               <tr>
-                <th style='font-size: 12px'>Кол-во: {{allDetal.length}}</th>
-                <th style='font-size: 12px'>Без операций: {{сolNotOperation(allDetal, detalOperation)}}</th>
+                <th style='font-size: 12px'>Кол-во: {{allDetal().length}}</th>
+                <th style='font-size: 12px'>Без операций: {{сolNotOperation(allDetal(), detalOperation)}}</th>
                 <th style='font-size: 12px'><span class='hover tooltip' @click='sortOperationDetal'>Сортировать 
-                  <span class='tooltiptext'>Показать {{  allDetal.length == detalOperation.length ? "все" : 'без операций' }}</span></span></th>
+                  <span class='tooltiptext'>Показать {{  allDetal().length == detalOperation.length ? "все" : 'без операций' }}</span></span></th>
               </tr>
               <tbody class='fixed_table_10'>
                 <tr>
@@ -140,7 +130,7 @@
                 </tr>
               </tbody>
               <tr 
-                v-for='detal in allDetal' 
+                v-for='detal in allDetal()' 
                 :key='detal'
                 class='td-row'
                 @click='e => setDetals(detal, e.target.parentElement)'
@@ -150,11 +140,6 @@
                 <td>{{ detal.name }}
                   <span class='exclamation_item' v-if='detal.attention'>!</span></td>
                 <td class='center'>{{ detal.kolvo_for_detal ? detal.kolvo_for_detal : '' }}</td>
-              </tr>
-              <tr>
-                <td></td>
-                <td></td>
-                <td></td>
               </tr>
             </table>
           </div>
@@ -256,12 +241,12 @@ export default {
       'filterDetalToMyObject'
     ]),
     infoModalCbed(cb) {
-      if(!cb) return false
+      if (!cb) return false
       this.parametrs_cbed = cb.id
       this.cbedModalKey = random(1, 999)
     },
     infoModalProduct(product) {
-      if(!product) return false 
+      if (!product) return false 
       this.parametrs_product = product.id
       this.productModalKey = random(1, 999)
     },
@@ -288,7 +273,7 @@ export default {
       this.parametrs_detal = this.selectedDetal.id;
     },
     async setCbed(cbed, e) {
-      if(this.selectedCbEd && this.selectedCbEd.id == cbed.id) {
+      if (this.selectedCbEd && this.selectedCbEd.id == cbed.id) {
         this.clearFilterDetalByProduct();
         e.classList.remove('td-row-all');
         return this.selectedCbEd = null;

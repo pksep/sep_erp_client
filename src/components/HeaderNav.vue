@@ -25,6 +25,9 @@
         <p style='padding-right: 15px;padding-left: 10px;'>
           <span class="initial">
             {{ getAuth ? getAuth.login : '' }}
+            <span class='status_online_circle tooltip'>
+              <span class="tooltiptext">Сотрудник в системе</span>
+            </span>
           </span>
           <span class="role"> 
             {{ 
@@ -50,37 +53,33 @@ import { dataFormat, timeFormat } from '@/js/';
 import { mapGetters, mapMutations } from 'vuex';
 export default {
   data() {
-    let date = new Date();
     return {
       clocks: "",
       idInterval: Number,
-      date
+      date: new Date(),
     }
   },
   computed: mapGetters(['getAuth']),
   created() {
-    this.clocks = this.getClock()
+    this.clocks = this.getClock();
     
     this.idInterval = setInterval(() => {
       this.clocks = this.getClock()
     }, 1000);
   },
   beforeUnmount() {
-    clearInterval(this.idInterval)
+    clearInterval(this.idInterval);
   },
   methods: {
     ...mapMutations(['unAuth']),
     getClock() {
-      let strDat = dataFormat() + ' ' + timeFormat()
-      
-      return strDat
+      const strDat = dataFormat() + ' ' + timeFormat();
+      return strDat;
     },
     exit() {
       this.$emit('exit')
     }
-  }, 
-  async mounted() {
-  }
+  },
 }
 </script>
 

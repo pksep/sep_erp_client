@@ -312,9 +312,9 @@ export default {
   watch: {
     'obj.articl': function (val, last_val) {
       if (!last_val) return false;
-      for(const art of this.data_arr) {
-				if (art.articl.toLowerCase() == val.trim().toLowerCase()) 
-					return showMessage('', 'Объект с такими характеристиками уже существует', 'w')
+      for (const art of this.data_arr) {
+				if (art.articl?.toLowerCase() == val?.trim()?.toLowerCase()) 
+					return showMessage('', 'Объект с такими характеристиками уже существует', 'w');
 			}
     },
     'documentsData.length': function () {
@@ -346,7 +346,10 @@ export default {
       'getAllCbedArticl',
       'getOneCbEdField'
     ]),
-    ...mapMutations(['removeOperationStorage', 'delitPathNavigate']),
+    ...mapMutations([
+      'removeOperationStorage',
+      'delitPathNavigate'
+    ]),
     unmount_filemodal(res) {
       if (res) this.documentsData = res;
     },
@@ -367,7 +370,7 @@ export default {
     file_unmount(e) { 
       if (!e) return 0;
       this.formData = e.formData;
-      for(const fd of this.formData.getAll('document')) {
+      for (const fd of this.formData.getAll('document')) {
         this.documentsData.push(fd);
       }
     },
@@ -403,9 +406,8 @@ export default {
           name: this.listPokDet[mat].mat.name,
           kol: this.listPokDet[mat].mat.kol
         }
-        if(mat == this.listPokDet.length - 1) {
+        if (mat == this.listPokDet.length - 1)
           this.formData.append('listPokDet', JSON.stringify(this.listPokDet));
-        }
       }
 
       for (let mat = 0; mat < this.materialList.length; mat++) {
@@ -420,7 +422,7 @@ export default {
 
       if (this.documentsData.length) {
         const new_array = [];
-        for(let inx in this.documentsData) {
+        for (let inx in this.documentsData) {
           new_array.push(this.documentsData[inx].id);
         }
         this.formData.append('file_base', JSON.stringify(new_array));
@@ -438,7 +440,7 @@ export default {
       setTimeout(() =>  {
         this.$router.back();
         this.delitPathNavigate(this.$route.path);
-      }, 3000)
+      }, 3000);
     },
     changeSelected() {
       switch (this.select_model) {
@@ -552,6 +554,8 @@ export default {
     !izd_products ? izd_products = [] : izd_products = izd_products.products;
     this.getOneSelectCbEd.products = izd_products;
     this.loader = false;
+
+    console.log(this.getOneSelectCbEd);
     
     this.updateForEdit();
   }

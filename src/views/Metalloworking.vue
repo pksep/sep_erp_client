@@ -18,6 +18,7 @@
       <ShipmentList
         @unmount_set='toSetOrders'
         @unmount_set_work='toSetOrdersMetal'
+        @unmount_get_all='unmount_get_all'
         :getShipments='getShipments'
         :workings='metalloworkingsWorkings' />
       <div class="table-scroll" style='margin-left: 5px;'>
@@ -27,7 +28,7 @@
               <th>№</th> 
               <th>Артикул Детали</th>
               <th>Нимаенование Деталь</th>
-              <th>Кол-во ВСЕГО по заказу склада, шт.</th>
+              <th>Заказано / Сделано / Осталось / Отгружено/ Осталось </th>
               <th>Дата план. отгрузки</th>
               <th>Заказы</th>
               <th class='th_showZagParam' @click='showZagParam = !showZagParam'>
@@ -47,7 +48,7 @@
             <tr>
               <th colspan="4">
                 <Search 
-                  :placeholder="'Поиск по Заготовки'"
+                  :placeholder="'Поиск по Артиклу, Наименованию и Заготовки'"
                   @unmount='keySearch'
                 />
               </th>
@@ -57,13 +58,27 @@
           <tr 
             v-for='(metalowork, inx) of getMetaloworkings' :key='metalowork'
             @click='e => setObject(metalowork, e.target.parentElement)'
-            class='td-row'>
+            :class='metalowork?.detal.ban === true ? "delete_operation td-row" : "td-row"'>
             <th>{{ inx + 1 }}</th>
             <td>{{ metalowork?.detal?.articl || "Нет детали" }}</td> <!-- Артикл Детали -->
             <td @dblclick="showInformIzdel(metalowork?.detal.id)">{{ metalowork?.detal?.name || "Нет детали" }}</td> <!-- Наименование Детали -->
-            <td class='center'>{{ metalowork?.kolvo_shipments }}</td>  <!-- Кол-во ВСЕГО по заказу склада, шт. -->
-            <td class='center link_img'>
-              {{ returnFirstDate(metalowork?.detal?.shipments) == '-' ? returnFirstDate(metalowork?.workings) : returnFirstDate(metalowork?.detal?.shipments) }}
+            <td class='center tooltip'>
+              {{ metalowork.kolvo_shipments }} |
+              {{ metalowork.kolComplitOperation }} |
+              {{ moreMinNull(metalowork.kolvo_shipments - (metalowork.kolComplitOperation || 0)) }}
+              <br />
+              {{ metalowork.kolvo_create }} | 
+              {{ moreMinNull(metalowork.kolvo_shipments - metalowork?.kolvo_create) }}
+              <span class='tooltiptext'>
+                Заказано: {{ metalowork.kolvo_shipments }} <bt />
+                Сделано: {{ metalowork.kolComplitOperation }}
+                Осталось обработать: {{ moreMinNull(metalowork.kolvo_shipments - (metalowork.kolComplitOperation || 0)) }}
+                Отгружено: {{ metalowork.kolvo_create }}
+                Осталось отгрузить: {{ moreMinNull(metalowork.kolvo_shipments - metalowork?.kolvo_create) }}
+              </span>
+            </td>  <!-- Заказано / Сделано / Осталось -->
+            <td class='center'>
+              {{ returnFirstDate(metalowork) }}
             </td> <!-- Дата план отгрузки -->
             <td class="center">
               <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(metalowork?.detal, metalowork)' class='link_img' atl='Показать' />
@@ -75,7 +90,7 @@
             <td>{{metalowork.detal && metalowork.detal.mat_za_obj ?  metalowork.detal.mat_za_obj.name : 'Нет заготовки' }}</td>
             <td class='center' id='operation'>
               <img src="@/assets/img/link.jpg" @click='openOperationPath(metalowork)' class='link_img' atl='Показать' />
-            </td>
+            </td> <!-- Операции -->
             <td 
               v-if="metalowork.status !== 'Проведено'"
               :class='returnStatus(metalowork.status, precentWorks(metalowork)) + " tooltip center"'>
@@ -85,11 +100,11 @@
             <td v-else :class='returnStatus(metalowork.status) + " tooltip center"'>
               <span class="tooltiptext">{{ metalowork.status }}</span>
               <unicon name="check" fill="black" />
-            </td>
+            </td> <!-- Статус -->
             <td class='center' id='doc'>
               <img src="@/assets/img/link.jpg" v-if='metalowork.detal' @click='openDocuments(metalowork.detal)' class='link_img' atl='Показать' />
-            </td>
-            <td class='hover center'>{{ showAllTimers(metalowork) }}</td>
+            </td> <!-- Документы -->
+            <td class='hover center'>{{ showAllTimers(metalowork) }}</td> <!-- Время на изготовление -->
             <td class='center'>{{metalowork.detal?.trash ? Number(metalowork.detal.trash)?.toFixed(3) : 'Нет детали'}}</td>
             <td class='center' id='discription'>
               <img src="@/assets/img/link.jpg" @click='openDescription(metalowork.description)' class='link_img' atl='Показать' />
@@ -150,10 +165,12 @@ import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
+import { moreMinusNum } from '../js/methods';
 import { worksHorsOperations } from '@/js/operation';
 import { returnShipmentsDate } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { precentWorksAsOperation } from '@/js/operation';
+import { createOperationFromMarks } from '@/js/operation';
+import { enumStatus, returnStatus } from '../js/operation';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import TbodyZag from '@/components/Metalloworking/TableZag';
@@ -187,13 +204,7 @@ export default {
       loader: false,
       showZagParam: false,
 
-      enumStatus: [				
-				'В процессе',
-        'Готово',
-        'В архиве',
-        'Просрочено',
-        'Проведено',
-			],
+      enumStatus: enumStatus,
 
       span: null,
       selectMetalloworking: null,
@@ -203,7 +214,7 @@ export default {
 
       detalModalKey: random(1, 999),
 			parametrs_detal: false,
-      metalloworkingsWorkings: []
+      metalloworkingsWorkings: [],
 		}
 	},
 	computed: {
@@ -240,6 +251,19 @@ export default {
       'sortMatallZag',
       'sortMetallZag'
     ]),
+    async unmount_get_all() {
+      this.loader = true;
+      await this.fetchAllShipmentsMetaloworking({sort: undefined, light: true});
+      this.loader = false;
+    },
+    returnOperationFromMarks(metall) {
+      if (metall.id == 2325)
+        return createOperationFromMarks(metall, false);
+      return 0;
+    },
+    moreMinNull(num) {
+      return moreMinusNum(num);
+    },  
     keySearch(str) {
       this.sortMetallZag(str);
     },
@@ -248,16 +272,17 @@ export default {
       this.parametrs_detal = id;
       this.detalModalKey = random(1, 999);
 		},
-    returnStatus(status, precent = null) {
-      if (status == this.enumStatus[1] || status == this.enumStatus[4] || precent == '100%') return 'success_operation';
-      if (status == this.enumStatus[0]) return 'work_operation';
-      return 'delete_operation';
+    returnStatus(status, precent = 0) {
+      return returnStatus(status, precent);
     },
     precentWorks(metal) {
-      return precentWorksAsOperation(metal);
+      return metal.precentCreated + '%';
     },
-    returnFirstDate(shipments, znach_return = 1) {
-      return returnShipmentsDate(shipments, znach_return);
+    returnFirstDate(metall, znach_return = 1) {
+      const shipments = metall?.detal?.shipments;
+      const date = shipments ? returnShipmentsDate(shipments, znach_return) : '-';
+      if (date == '-') return returnShipmentsDate(metall.working, 1);
+      return date;
     },
     combackArchive() {
       if (!this.selectMetalloworking) return showMessage('', 'Выберите объект для изменения', 'w');
@@ -293,8 +318,7 @@ export default {
       });
     },   
     toSetOrders(shipments) {
-      if (shipments.detals && shipments.detals.length)
-        this.filterMetaloworkingByShipments(shipments.detals);
+      this.filterMetaloworkingByShipments(shipments.detals);
     },
     toSetOrdersMetal(work) {
       if (!work.metall || !work.metall.length) return false;
@@ -367,7 +391,7 @@ export default {
       if (!operations || operations.length == 0) return 0;
 
       return worksHorsOperations(operations, work.kolvo_shipments);
-    }
+    },
   },
 	async mounted() {
     this.loader = true;

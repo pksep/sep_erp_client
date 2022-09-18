@@ -36,6 +36,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
+import MixModal from '../../mixins/mixmodal';
 import { mapGetters, mapActions } from 'vuex';
 import ShipmentsModal from './ShipmentsModal';
 
@@ -43,10 +44,6 @@ export default {
   props: ['parametrs'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'display: none;',
-
       selectedShip: null,
       tr: null,
 
@@ -57,15 +54,10 @@ export default {
   components: {
     ShipmentsModal
   },
+  mixins: [MixModal],
   computed: mapGetters(['getShipmentsSclad']),
   methods: {
     ...mapActions(['fetchAllShipmentsSclad', 'fetchChangeToSclad']),
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden';
-      this.destroyModalRight = 'content-modal-right-menu-hidden';
-      this.hiddens = 'display: none;';
-      this.$emit('unmount', true);
-    },
     openShipments() {
       if(this.selectedShip) {
 				this.key_modal_shipments = random(1, 999);
@@ -87,10 +79,6 @@ export default {
     }
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal';
-    this.destroyModalRight = 'content-modal-right-menu';
-    this.hiddens = 'opacity: 1;';
-    
     await this.fetchAllShipmentsSclad(false);
   },
 }

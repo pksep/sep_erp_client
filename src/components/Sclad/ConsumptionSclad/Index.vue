@@ -30,6 +30,15 @@
 								<th>Изделие</th>
 								<th>Заказчик</th>
 							</tr>
+							<tr>
+								<td colspan='1'>Поиск: </td>
+								<td colspan="8">
+									<Search
+										:placeholder="'Поиск по Артиклу и Наименованию'"
+										@unmount='keySearch'
+									/>
+								</td>
+							</tr>
 						</tbody>
 						<tbody v-for='(complit, idx) of getShComplits' :key='complit.id'>
 							<tr class='td-row' @click='e => selectComplit(complit, e.target.parentElement)'>
@@ -120,7 +129,10 @@ export default {
   },
 	methods: {
 		...mapActions(['fetchShComplit']),
-		...mapMutations(['filterShComplitData']),
+		...mapMutations([
+			'filterShComplitData',
+			'shComplitSearch',
+		]),
 		async unmount_complit_modal() {
       this.loader = true;
       await this.fetchShComplit();
@@ -129,6 +141,9 @@ export default {
 		changeDatePicterRange(val) {
       this.filterShComplitData(val);
     },
+		keySearch(src) {
+			this.shComplitSearch(src);
+		},
 		selectComplit(complit, e) {
 			this.selected_complit = complit;
 			this.shipment_key = random(1, 999);

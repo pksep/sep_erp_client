@@ -92,8 +92,8 @@
             <td class='center' @click='returnShipmentsDateModal(cbed)'>
               <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
             </td>
-            <td class='center min_width-100' style='color: red;'>{{ returnDificit(cbed, cbed.cbed_kolvo) }}</td> <!-- Дефицит -->
-            <td class='center min_width-100' style='color: red;'>{{ (-cbed.shipments_kolvo - cbed.cbed_kolvo) > 0 ? 0 : (-cbed.shipments_kolvo - cbed.cbed_kolvo) }}</td> <!-- Дефицит По заказам покупателя -->
+            <td class='center min_width-100'>{{ returnDificit(cbed, cbed.cbed_kolvo) }}</td> <!-- Дефицит -->
+            <td class='center min_width-100'>{{ (-cbed.shipments_kolvo - cbed.cbed_kolvo) > 0 ? 0 : (-cbed.shipments_kolvo - cbed.cbed_kolvo) }}</td> <!-- Дефицит По заказам покупателя -->
             <td class='center min_width-100'>{{ cbed.shipments_kolvo }}</td> <!-- Потребность по Заказам покупателя -->
             <td class='center min_width-100'>{{ cbed.cbed_kolvo }}</td> <!-- Остаток -->
             <td class='center min_width-100'>{{ cbed.deficit - cbed.min_remaining }}</td> <!-- С учетом прихода Сб. и Изд. -->
@@ -105,9 +105,9 @@
               Number(JSON.parse(cbed.parametrs)[0].znach) * cbed.shipments_kolvo
               : '' }}</td> <!-- Общее время выполения на сборку  -->
             <td class='center min_width-100'>{{ cbed.assemble_kolvo }}</td> <!-- Заказано на производстве --> 
-            <td class='center min_width-100'>{{ cbed.cbed_kolvo + cbed.assemble_kolvo - cbed.shipments_kolvo }}</td> <!-- Реальный остаток с учетом -->
+            <td class='center min_width-100'>{{ cbed.assemble_kolvo - cbed.shipments_kolvo + cbed.cbed_kolvo }}</td> <!-- Реальный остаток с учетом -->
             <td class='center min_width-100'>{{  }}</td> <!-- Уровень компленктации -->
-            <td v-if='cbed.assemble_kolvo > 0' class='center min_width-100 success_operation'>Заказано</td>
+            <td v-if='cbed.assemble_kolvo > 0 && (cbed.assemble_kolvo - cbed.shipments_kolvo + cbed.cbed_kolvo) > -1' class='center min_width-100 success_operation'>Заказано</td>
             <td v-else class='center min_width-100 work_operation'>Не заказано</td>
             <td class='center min_width-100'>
               <img src="@/assets/img/link.jpg" @click='openDescription(cbed.description)' class='link_img' atl='Показать' />

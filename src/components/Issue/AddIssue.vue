@@ -143,6 +143,7 @@
 <script>
 import {random, isEmpty} from 'lodash';
 import PATH_TO_SERVER from '@/js/path';
+import MixModal from '../../mixins/mixmodal';
 import {mapGetters, mapActions} from 'vuex';
 import { dataFormat, photoPreloadUrl } from '@/js/';
 import DatePicterCustom from '@/components/DatePicter';
@@ -155,10 +156,6 @@ export default {
   props: ['parametrs', 'editIssue', 'is_me'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'display: none;',
-
       showModalUser: false,
       keyModalUser: random(1, 999),
 
@@ -210,14 +207,9 @@ export default {
     DatePicterCustom
   },
   computed: mapGetters(['getAuth']),
+  mixins: [MixModal],
   methods: {
     ...mapActions(['createIssue', 'updateIssue']),
-    destroyModalF() {
-			this.destroyModalLeft = 'left-block-modal-hidden'
-			this.destroyModalRight = 'content-modal-right-menu-hidden'
-			this.hiddens = 'display: none;'
-      this.$emit('unmount', null)
-    },
     dataReturn() {
       return dataFormat()
     },
@@ -225,48 +217,48 @@ export default {
       this.destroyModalF()
       this.$emit('unmount', 'test')
 
-      this.formData.append('description', this.description)
-      this.formData.append('dateUse', this.dateUse)
-      this.formData.append('normTime', this.normTime)
-      this.formData.append('sourse', JSON.stringify(this.sourse))
-      this.formData.append('srok', this.srok)
-      this.formData.append('status', this.status)
-      this.formData.append('controllerList', JSON.stringify(this.controllerList))
-      this.formData.append('executorList', JSON.stringify(this.executorList))
-      this.formData.append('izdList', JSON.stringify(this.izdList))
-      this.formData.append('shopNeeds', this.shopNeeds)
-      this.formData.append('fileArrModal', JSON.stringify(this.fileArrModal))
-      this.formData.append('srok_control', this.srok_control)
+      this.formData.append('description', this.description);
+      this.formData.append('dateUse', this.dateUse);
+      this.formData.append('normTime', this.normTime);
+      this.formData.append('sourse', JSON.stringify(this.sourse));
+      this.formData.append('srok', this.srok);
+      this.formData.append('status', this.status);
+      this.formData.append('controllerList', JSON.stringify(this.controllerList));
+      this.formData.append('executorList', JSON.stringify(this.executorList));
+      this.formData.append('izdList', JSON.stringify(this.izdList));
+      this.formData.append('shopNeeds', this.shopNeeds);
+      this.formData.append('fileArrModal', JSON.stringify(this.fileArrModal));
+      this.formData.append('srok_control', this.srok_control);
 
-      if(this.$props.editIssue) {
-        this.formData.append('id', this.id)
-        this.formData.append('name', this.name)
-        if(this.getAuth && this.getAuth.id)
-          this.updateIssue({data: this.formData, user_id: this.getAuth.id})
+      if (this.$props.editIssue) {
+        this.formData.append('id', this.id);
+        this.formData.append('name', this.name);
+        if (this.getAuth && this.getAuth.id)
+          this.updateIssue({data: this.formData, user_id: this.getAuth.id});
       } else {
-        if(this.getAuth && this.getAuth.id)
-          this.createIssue({data: this.formData, user_id: this.getAuth.id})
+        if (this.getAuth && this.getAuth.id)
+          this.createIssue({data: this.formData, user_id: this.getAuth.id});
       }
     },  
 
     selectUser(type) {
-      this.typeUserList = type
-      if(type == 'executor') 
-        this.usersList = this.executorList
-      if(type == 'controller') 
-        this.usersList = this.controllerList
+      this.typeUserList = type;
+      if (type == 'executor') 
+        this.usersList = this.executorList;
+      if (type == 'controller') 
+        this.usersList = this.controllerList;
 
-      this.showModalUser = true
-      this.keyModalUser = random(1, 999)
+      this.showModalUser = true;
+      this.keyModalUser = random(1, 999);
     },
     responseUserList(addUser) {
-      if(this.typeUserList == 'executor')
-        this.executorList = addUser
-      if(this.typeUserList == 'controller')
-        this.controllerList = addUser
+      if (this.typeUserList == 'executor')
+        this.executorList = addUser;
+      if (this.typeUserList == 'controller')
+        this.controllerList = addUser;
     },
     responsDetal(res) {
-      if(res) {
+      if (res) {
         this.izdList.push({
           id: res.obj.id,
           name: res.obj.name,
@@ -275,72 +267,66 @@ export default {
       }
     },
     addProduct() {
-      this.showModalProduct = true
-      this.keyModalProduct = random(1, 999)
+      this.showModalProduct = true;
+      this.keyModalProduct = random(1, 999);
     },
     openFileModal() {
-      this.fileModalKey = random(10, 999)
-      this.showModalFile = true
+      this.fileModalKey = random(10, 999);
+      this.showModalFile = true;
     },
     deleteIzd(izd) {
-      this.izdList = this.izdList.filter(z => z.name != izd.name)
+      this.izdList = this.izdList.filter(z => z.name != izd.name);
     },
     setDocs(dc) {
-      this.itemFiles = dc
-      if(isEmpty(this.itemFiles))
-        return 0
-      this.showFile = true
-      this.keyWhenModalGenerateFileOpen = random(10, 999)
+      this.itemFiles = dc;
+      if (isEmpty(this.itemFiles)) return 0;
+      this.showFile = true;
+      this.keyWhenModalGenerateFileOpen = random(10, 999);
     },
     addDock(val) {
       val.target.files.forEach(f => {
         photoPreloadUrl(f, (res) => {
-          this.docFilesPreload.push(res)
+          this.docFilesPreload.push(res);
         })
-        this.docFiles.push(f)
-        this.formData.append('document', f)
+        this.docFiles.push(f);
+        this.formData.append('document', f);
       })
     },
     changeDatePicter(val) {
-      this.dateUse = val
+      this.dateUse = val;
     },
     updateVarilable(issue) {
-      this.description = issue.description
-      this.controllerList = JSON.parse(issue.controllerList)
-      this.izdList = JSON.parse(issue.izdList)
-      this.dateUse = issue.dateUse
-      this.executorList = JSON.parse(issue.executorList)
-      this.name = issue.name
-      this.id = issue.id
-      this.normTime = issue.normTime
-      this.shopNeeds = issue.shopNeeds
-      this.srok = issue.srok
-      this.sourse = JSON.parse(issue.sourse)
-      this.status = issue.status
-      this.srok_control = issue.srok_control
+      this.description = issue.description;
+      this.controllerList = JSON.parse(issue.controllerList);
+      this.izdList = JSON.parse(issue.izdList);
+      this.dateUse = issue.dateUse;
+      this.executorList = JSON.parse(issue.executorList);
+      this.name = issue.name;
+      this.id = issue.id;
+      this.normTime = issue.normTime;
+      this.shopNeeds = issue.shopNeeds;
+      this.srok = issue.srok;
+      this.sourse = JSON.parse(issue.sourse);
+      this.status = issue.status;
+      this.srok_control = issue.srok_control;
 
-      if(issue.documents) {
+      if (issue.documents) {
         issue.documents.forEach(file => {
           this.secontDocuments.push(file)
           photoPreloadUrl(file, (res) => {
-            if(res.type == 'img')
+            if (res.type == 'img')
               this.docFilesPreload.push({ url: PATH_TO_SERVER + file.path, type: res.type})
             }, true)
         })
       }
-
     }
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;' 
-
-    if(this.getAuth && !this.$props.editIssue) {  
-      this.dateUse = new Date().toLocaleDateString("ru-RU"),
-      this.sourse = {login: this.getAuth.login, id: this.getAuth.id}
+    if (this.getAuth && !this.$props.editIssue) {  
+      this.dateUse = new Date().toLocaleDateString("ru-RU");
+      this.sourse = {login: this.getAuth.login, id: this.getAuth.id};
     }
-    if(this.$props.editIssue) this.updateVarilable(this.$props.editIssue)
+    if (this.$props.editIssue) this.updateVarilable(this.$props.editIssue);
   },
 
 }

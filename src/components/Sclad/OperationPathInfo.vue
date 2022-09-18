@@ -40,12 +40,15 @@
 						>В процессе</td>
 					<td 
 						:rowspan='operation.marks ? operation.marks.length + 1 : 1'
-						class='center'>{{ returnKolvoCreate(operation) }}</td>
+						class='center'>{{ returnKolvoCreateMark(operation, false) }}</td>
 					<td 
 						:rowspan='operation.marks ? operation.marks.length + 1 : 1'
 						class='center'>{{ returnKolvoBefore(operation) }}</td>
 				</tr>
-				<tr v-for='mark of operation.marks ? operation.marks : []' :key='mark'>
+				<tr v-for='mark of operation.marks ? operation.marks : []'
+					:key='mark'
+					:class='returnStatusMarks(mark)'
+					@click='openMark(mark.id)'>
 					<td class='center'>
 						{{ mark.date_build }}
 					</td>
@@ -70,11 +73,21 @@
       :key='descriptionKey'
       :parametrs='description'
     />
+
+		<UpdateMark
+			v-if='mark_key && mark_id'
+			:key='mark_key'
+			:update="true"
+			:mark_id='mark_id'
+			@unmount='unmount_marks'
+		/>
 	</div>
 </template>
 <script>
 import { random } from 'lodash';
 import { mapActions, mapGetters } from 'vuex';
+import { returnKolvoCreate } from '@/js/operation';
+import UpdateMark from '@/components/Sclad/MarkModal';
 import DescriptionModal from '@/components/DescriptionModal';
 import { worksHors, workingForMarks }  from '@/js/operation';
 
@@ -87,17 +100,43 @@ export default {
       show_des: false,
 
 			operation_list: [],
+
+			mark_key: null,
+			mark_id: null
 		}
 	},
-	components: {DescriptionModal},
+	components: {
+		DescriptionModal,
+		UpdateMark,
+	},
 	computed: mapGetters(['getUsers']),
 	methods: {
 		...mapActions(['getAllUsers']),
+		unmount_marks(res) {
+			if (!res || res == 'closed') return false;
+			for (const oper of this.operation_list) {
+				for (const mark of oper.marks) {
+					if (mark.id == res.id) {
+						mark.date_build = res.date_build;
+						mark.kol = res.kol;
+						mark.user_id = res.user_id;
+						mark.description = res.description;
+					}
+				}
+			}
+		},
 		returnStatus(oper) {
-      const creater = this.returnKolvoCreate(oper);
-			if (creater >= this.$props.izdeles.kolvo_shipments) return 1
+      const creater = this.returnKolvoCreateMark(oper, false);
+			if (creater >= this.$props.izdeles.kolvo_shipments) return 1;
       else return 0;
     },
+		returnStatusMarks(mark) {
+			if (mark.brak) return "delete_operation";
+		},
+		openMark(mark_id) {
+			this.mark_id = mark_id;
+			this.mark_key = random(1, 999);
+		},
     openDescription(des) {
       this.descriptionKey = random(1, 999);
       this.show_des = true;
@@ -110,26 +149,20 @@ export default {
      return workingForMarks(operation, marks);
     },
     returnKolvoBefore(oper) {
-      const create = this.returnKolvoCreate(oper);
+      const create = this.returnKolvoCreateMark(oper, false);
       return this.$props.izdeles.kolvo_shipments - create < 0 ? 0 : this.$props.izdeles.kolvo_shipments - create;
     },
-    returnKolvoCreate(oper) {
-      if (!oper.marks || !oper.marks.length) return 0
-      let kol = 0
-      for (const mark of oper.marks) {
-        kol = kol + mark.kol
-      }
-      return kol;
+    returnKolvoCreateMark(oper, brak = true) {
+      return returnKolvoCreate(oper, brak);
     },
     returnUser(user_id) {
-      for (const user of  this.getUsers) {
-        if (user.id == user_id) 
-          return user.login
+      for (const user of this.getUsers) {
+        if (user.id == user_id) return user.login;
       }
     }
 	},
 	async mounted() {
-		if (!this.$props.tp) return 0
+		if (!this.$props.tp) return 0;
 
     this.operation_list = this.$props.tp.operations;
 		await this.getAllUsers(true);

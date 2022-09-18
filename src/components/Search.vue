@@ -1,7 +1,11 @@
 <template>
-  <div id="cover">
+  <div id="cover"
+    @mousemove="showhistory"
+    @mouseleave="hidehistory">
     <div class="tb">
-      <div class="td">
+      <!-- finds -->
+      <div class="finds">
+        <div class="td">
         <input 
           type="text" 
           :placeholder="placeholder" 
@@ -9,37 +13,100 @@
           v-model='input'
           @keyup.enter="e => key(e.target.value)"
           >
+        </div>
+        <div class="icon"  @click='key(input)'>
+          <unicon name="search-alt" fill='gray'/>
+        </div>
       </div>
-      <div class="icon"  @click='key(input)'>
-        <unicon name="search-alt"  fill='gray'/>
+      <!-- END finds -->
+      <div class="search_history" v-if="show_history_bar">
+        <p v-for="item of getHistorySearch" :key="item"
+          @click='showHistoryPanel(item)'>
+          {{ item }}
+        </p>
       </div>
+      <div v-else-if='mousehover && getHistorySearch.length'
+        class='show_history'
+        @click='showHistoryPanel()'>
+        <p>Отобразить историю запросов</p>
+      </div>
+
     </div>
   </div>
 </template>
 <script>
+import { mapGetters, mapMutations } from 'vuex';
+
 export default {
   props: ['placeholder', 'search_data'],
   data() {
     return {
       input: '',
+      show_history_bar: false,
+      mousehover: false
     }
   },
+  computed: mapGetters(['getHistorySearch']),
   methods: {
+    ...mapMutations(['addHistorySearch']),
     key(val) {
       this.$emit('unmount', val);
-    }
+      this.addHistorySearch(val);
+    },
+    showhistory() {
+      this.mousehover = true;
+    },
+    hidehistory() {
+      this.mousehover = false;
+      this.show_history_bar = false;
+    },
+    showHistoryPanel(val = null) {
+      this.show_history_bar = !this.show_history_bar;
+      if (val) this.key(val);
+    },
   },
   async mounted() {
-    if(this.$props.search_data)
+    if (this.$props.search_data)
       this.input = this.$props.search_data;
   }
 }
 </script>
 
 <style scoped>
-  *
+.show_history {
+  font-size: 12px;
+  font-weight: bold;
+  padding: 0px;
+  margin: 0px;
+  text-align: center;
+  cursor: pointer;
+  padding: 1px;
+}
+.show_history:hover {
+  background: #cecece;
+  border-radius: 0 0 6px 6px;
+}
+.search_history {
+  background: white;
+  width: 100%;
+  border-radius: 0 0 6px 6px;
+  max-height: 120px;
+  overflow: auto;
+}
+.search_history>p {
+  cursor: pointer;
+  padding: 5px 1px 5px 5px;
+}
+.search_history>p:last-child {
+  border-radius: 0 0 6px 6px;
+}
+.search_history>p:hover {
+  background: #cecece;
+}
+*
 {
   outline: none;
+  scrollbar-width: none;
 }
 .icon:hover {
   border-radius: 5px;
@@ -51,6 +118,7 @@ input, button
 {
   color: rgb(61, 61, 61);
   padding: 0;
+  padding-left: 4px;
   margin: 0;
   border: 0;
   background-color: transparent;
@@ -59,7 +127,6 @@ input, button
 #cover
 {
   width: 90%;
-  padding-left: 2px;
   background-color: #f8f8f8;
   border-radius: 6px;
 }
@@ -84,7 +151,7 @@ input[type="text"]:hover::placeholder
   color: #03030352;
     
 }
-.tb {
+.tb>.finds {
   display: flex;
   justify-content: space-between;
   align-items: center;

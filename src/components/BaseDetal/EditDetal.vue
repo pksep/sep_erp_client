@@ -97,8 +97,8 @@
             </div>
 
             <h3 class="link_h3" @click='showTechProcess'>Технологический процес <span style='font-size:12px;'>
-              ({{ getOneSelectDetal && getOneSelectDetal.techProcesses && getOneSelectDetal.techProcesses.operations ? 
-                getOneSelectDetal.techProcesses.operations.length : '0' }} операции)</span></h3>
+              ({{ getOneSelectDetal() && getOneSelectDetal().techProcesses && getOneSelectDetal().techProcesses.operations ? 
+                getOneSelectDetal().techProcesses.operations.length : '0' }} операции)</span></h3>
             <TechProcess 
               v-if='techProcessIsShow'
               :key='techProcessKey'
@@ -109,8 +109,8 @@
             <h3 class="link_h3" @click='historyAction'>История изменений</h3>
             <h3 class="link_h3" @click='showModalNode'>Принадлежность</h3>
             <NodeParent
-              v-if='getOneSelectDetal && show_node_modal'
-              :izd='getOneSelectDetal'
+              v-if='getOneSelectDetal() && show_node_modal'
+              :izd='getOneSelectDetal()'
               :key='key_node_modal'
               :no_show_det='"true"'
               :css='"full"'
@@ -248,14 +248,14 @@ export default {
   },
   watch: {
     'obj.articl': function (val, last_val) {
-      if(!last_val) return false;
-      for(let art of this.data_arr) {
-				if(art.articl.toLowerCase() == val.trim().toLowerCase()) 
-					return showMessage('', 'Объект с такими характеристиками уже существует', 'w')
+      if (!last_val) return false;
+      for (const art of this.data_arr) {
+				if (art.articl?.toLowerCase() == val?.trim()?.toLowerCase()) 
+					return showMessage('', 'Объект с такими характеристиками уже существует', 'w');
 			}
     },
     'documentsData.length': function () {
-      this.table_document_key = random(1, 999)
+      this.table_document_key = random(1, 999);
     }
   },
   computed: mapGetters(['getOneSelectDetal', 'getUsers', 'getRoleAssets']),
@@ -279,8 +279,7 @@ export default {
       'getAllDetalsArticl']),
     ...mapMutations(['delitPathNavigate']),
     unmount_filemodal(res) {
-      if(res) 
-        this.documentsData = res;
+      if (res) this.documentsData = res;
     },
     unmount_har_zam(obj) {
       this.obj.DxL = obj.DxL;
@@ -299,17 +298,17 @@ export default {
       this.mat_zag_zam = obj.mat_zag_zam;
     },
     file_unmount(e) { 
-      if(!e) return 0;
+      if (!e) return 0;
       this.formData = e.formData;
     },
     unmount_material(mat) {
-      if(mat) this.materialList = mat.materialList;
+      if (mat) this.materialList = mat.materialList;
     },
     unmount_tech_process(tp) {
-      if(tp.id) {
+      if (tp.id) {
         this.techProcessID = tp.id;
         localStorage.setItem('tpID', this.techProcessID);
-        if(tp.opers.length) {
+        if (tp.opers.length) {
           this.obj.parametrs.preTime.znach = 0;
           this.obj.parametrs.helperTime.znach = 0;
           this.obj.parametrs.mainTime.znach = 0;
@@ -353,7 +352,7 @@ export default {
       this.formData.append('attention', this.attention);
       this.formData.append('id', this.id);
 
-      if(this.documentsData.length) {
+      if (this.documentsData.length) {
         const new_array = [];
         for(let inx in this.documentsData) {
           new_array.push(this.documentsData[inx].id);
@@ -366,24 +365,24 @@ export default {
       this.formData.append('mat_zag_zam', this.mat_zag_zam != 'Задать' ?
          this.mat_zag_zam.id : '');
 
-      if(this.materialList.length > 0) {
-        for(let mat = 0; mat < this.materialList.length; mat++) {
+      if (this.materialList.length > 0) {
+        for (let mat = 0; mat < this.materialList.length; mat++) {
           this.materialList[mat].mat = {
             id: this.materialList[mat].mat.id,
             name: this.materialList[mat].mat.name,
             kol: this.materialList[mat].mat.kolvo
           }
-          if(mat == this.materialList.length - 1) {
+          if (mat == this.materialList.length - 1) {
             this.formData.append('materialList', JSON.stringify(this.materialList));
-            if(this.$props.editAndCopt == 'true') {
+            if (this.$props.editAndCopt == 'true') {
               this.clearData();
               const res = await this.createNewDetal(this.formData);
-              if(res)
+              if (res)
                 showMessage('', 'Деталь усешно создана. Перенаправление на главную страницу...', 's');
               return
             }
             const res = await this.fetchUpdateDetal(this.formData);
-            if(res) 
+            if (res) 
               showMessage('', 'Деталь усешно обновлена. Перенаправление на главную страницу...', 's');
           }
         }
@@ -433,53 +432,53 @@ export default {
     }
   },
   async mounted() {
-    if(isEmpty(this.getOneSelectDetal))
+    if (isEmpty(this.getOneSelectDetal()))
       return this.$router.push('/basedetals');
       
-    if(this.getOneSelectDetal.actions)
-      this.actions = this.getOneSelectDetal.actions;
+    if (this.getOneSelectDetal().actions)
+      this.actions = this.getOneSelectDetal().actions;
 
     this.loader = true;
     await this.getAllUsers(true);
         
-    this.obj.articl = this.getOneSelectDetal.articl;
-    this.obj.name = this.getOneSelectDetal.name;
-    this.obj.description = this.getOneSelectDetal.description;
-    this.obj.parametrs = JSON.parse(this.getOneSelectDetal.parametrs);
-    this.obj.DxL = this.getOneSelectDetal.DxL;
+    this.obj.articl = this.getOneSelectDetal().articl;
+    this.obj.name = this.getOneSelectDetal().name;
+    this.obj.description = this.getOneSelectDetal().description;
+    this.obj.parametrs = JSON.parse(this.getOneSelectDetal().parametrs);
+    this.obj.DxL = this.getOneSelectDetal().DxL;
 
-    this.obj.diametr = this.getOneSelectDetal.diametr;
-    this.obj.lengt = this.getOneSelectDetal.lengt;
-    this.obj.height = this.getOneSelectDetal.height;
-    this.obj.thickness = this.getOneSelectDetal.thickness;
-    this.obj.wallThickness = this.getOneSelectDetal.wallThickness;
-    this.obj.width = this.getOneSelectDetal.width;
-    this.obj.areaCS = this.getOneSelectDetal.areaCS;
+    this.obj.diametr = this.getOneSelectDetal().diametr;
+    this.obj.lengt = this.getOneSelectDetal().lengt;
+    this.obj.height = this.getOneSelectDetal().height;
+    this.obj.thickness = this.getOneSelectDetal().thickness;
+    this.obj.wallThickness = this.getOneSelectDetal().wallThickness;
+    this.obj.width = this.getOneSelectDetal().width;
+    this.obj.areaCS = this.getOneSelectDetal().areaCS;
 
-    this.obj.massZag = this.getOneSelectDetal.massZag;
-    this.obj.trash = this.getOneSelectDetal.trash;
-    this.attention = this.getOneSelectDetal.attention;
-    this.obj.haracteriatic = JSON.parse(this.getOneSelectDetal.haracteriatic);
-    this.obj.responsible = this.getOneSelectDetal.user ? 
-      this.getOneSelectDetal.user.id : null;
-    if(this.getOneSelectDetal.materials.length) {
-      this.getOneSelectDetal.materials.forEach(e => {
-        if(this.getOneSelectDetal.mat_zag && this.getOneSelectDetal.mat_zag == e.id)
+    this.obj.massZag = this.getOneSelectDetal().massZag;
+    this.obj.trash = this.getOneSelectDetal().trash;
+    this.attention = this.getOneSelectDetal().attention;
+    this.obj.haracteriatic = JSON.parse(this.getOneSelectDetal().haracteriatic);
+    this.obj.responsible = this.getOneSelectDetal().user ? 
+      this.getOneSelectDetal().user.id : null;
+    if (this.getOneSelectDetal().materials.length) {
+      this.getOneSelectDetal().materials.forEach(e => {
+        if (this.getOneSelectDetal().mat_zag && this.getOneSelectDetal().mat_zag == e.id)
           this.mat_zag = e;
-        if(this.getOneSelectDetal.mat_zag_zam && this.getOneSelectDetal.mat_zag_zam == e.id)
+        if (this.getOneSelectDetal().mat_zag_zam && this.getOneSelectDetal().mat_zag_zam == e.id)
           this.mat_zag_zam = e;
       })
     }
-    if(this.getOneSelectDetal.techProcesses && this.$props.editAndCopt == 'false')
-      this.techProcessID = this.getOneSelectDetal.techProcesses.id;
+    if (this.getOneSelectDetal().techProcesses && this.$props.editAndCopt == 'false')
+      this.techProcessID = this.getOneSelectDetal().techProcesses.id;
 
-    if(this.getOneSelectDetal.materialList && this.getOneSelectDetal.materialList.length)
-      this.materialList = JSON.parse(this.getOneSelectDetal.materialList);
+    if (this.getOneSelectDetal().materialList && this.getOneSelectDetal().materialList.length)
+      this.materialList = JSON.parse(this.getOneSelectDetal().materialList);
 
-    this.id = this.getOneSelectDetal.id;
+    this.id = this.getOneSelectDetal().id;
 
-    this.documentsData = this.getOneSelectDetal.documents;
-    this.getOneSelectDetal.documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_SERVER+d.path}));
+    this.documentsData = this.getOneSelectDetal().documents;
+    this.getOneSelectDetal().documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_SERVER+d.path}));
     this.randomDataMedia = random(10, 999);
     this.show_harater_zag = true;
 

@@ -57,9 +57,9 @@
                 <p>
                   <span>Версия: </span><input type="text" disabled placeholder="1" @change='e=>fileRead(e.target.value, "VersionDocument", index)'>
                   <span>
-                    <label class='label'>Главный: </label>
+                    <label class='label' for="base">Главный: </label>
                     <span>
-                      <input type="checkbox" @change='e => fileRead(!file.ava, "ava", index)'>
+                      <input id='base' type="checkbox" @change='e => fileRead(!file.ava, "ava", index)'>
                     </span>
                   </span>
                 </p>
@@ -120,7 +120,7 @@ export default {
           name: doc.NameDocument,
           nameInstans: '',
           newVersion: doc.newVersion,
-          ava: false
+          ava: doc.ava
         });
       }
       formData.append('docs', JSON.stringify(dataArr));

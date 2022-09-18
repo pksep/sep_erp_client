@@ -116,12 +116,12 @@ export default {
       this.is_me = 'me';
     },
     changeDatePicterRange(val) {
-      console.log(val)
+      console.log(val);
     },
 	}, 
 	async mounted() {
     this.loader = true;
-    if (this.getAuth && this.getAuth.id) 
+    if (this.getAuth && this.getAuth.id)
       await this.fetchIssueList(this.getAuth.id);
 
     this.loader = false;

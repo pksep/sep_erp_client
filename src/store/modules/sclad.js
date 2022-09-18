@@ -140,9 +140,33 @@ export default {
         },
         body: JSON.stringify({...data})
       });
-      if (res.ok) return true;
+      if (res.ok) return await res.json();
       return false;
     },
+    async fetchOneMark(_, id) {
+      const res = await Req(`api/sclad/mark/${id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
+    async fetchUpdateMarks(ctx, data) {
+      const res = await Req(`api/sclad/mark`, {
+        method: "put",
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({...data})
+      });
+      if (res.ok) return await res.json();
+      return false;
+    },
+    async fetchComplitAssembly(ctx, data) {
+      const res = await Req(`api/sclad/complitass/${data.id}/${data.type_izd}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    }
   },
   mutations: {
     setDeficit(state, result) { 

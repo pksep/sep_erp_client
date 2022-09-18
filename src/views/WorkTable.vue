@@ -8,8 +8,12 @@
     <div class="block-two">
       <h3>План по операциям</h3>
       <div class="operation-block">
-        <div class="type-operation" v-for='(operation, inx) of getTypeOperations' :key='operation'>
-          <span>{{ inx }}.</span>
+        <div
+          class="type-operation"
+          v-for='(operation, inx) of getTypeOperations'
+          :key='operation'
+          @click='openMetalloworkingByOperation(operation)'>
+          <span>{{ inx + 1}}.</span>
           <span>{{ operation.name }}</span>
         </div>
       </div>
@@ -66,6 +70,10 @@ export default {
       const dat = dateIncrementHors(date, hors);
       return `${dat.iterationHors}`;
     },
+    openMetalloworkingByOperation(oper) {
+      this.$router
+        .push({path: `/metalloworking/operation-metall/${oper.id}/${oper.name}`});
+    }
   },
   async mounted() {
     this.loader = true;

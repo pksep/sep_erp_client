@@ -1,6 +1,6 @@
 
-const assetsFunction = (path, assets) => {
-	if(!assets)	return false
+export default function assetsFunction (path, assets) {
+	if (!assets)	return false;
 	
 	switch (path) {
 		case '/': 
@@ -139,8 +139,4 @@ const assetsFunction = (path, assets) => {
 		default: 
 			return true;
 	}
-}
-
-export {
-	assetsFunction
 }

@@ -4,7 +4,7 @@
     <div>
       <div class="block header_block">
        <DatePicterRange 
-          @unmount='changeDatePicterRange'  
+          @unmount='changeDatePicterRange'
         />
         <div>
           <span>Фильтры:</span>
@@ -82,7 +82,7 @@ export default {
       this.select_shipments = sh;
     },
     openShipment() {
-      if(!this.select_shipments || !this.select_shipments.id)
+      if (!this.select_shipments || !this.select_shipments.id)
         return showMessage('', 'Для начала выберите задачу', 'w');
       
       this.showShipmentModal = true;

@@ -85,19 +85,21 @@
               <tbody class='fixed_table_10'>
                 <tr>
                   <th
-                    style='cursor: pointer;' 
+                    style='cursor: pointer;'
                     @click='allItemsAdd("sclad", scladArr)'>
                     <unicon name="check" fill="royalblue" width='20' />
                   </th> 
                   <th>Артикул</th>
                   <th>Наименование</th>
+                  <th>Заказано/Сделано/Осталось</th>
                   <th>ЕИ</th>
                   <th>Кол-во/План приход</th>
                   <th>Номер Заказа</th>
+                  <th>Процент готовности</th>
                   <th>План. дата прихода</th>
                 </tr>
                 <tr id='search'>
-                  <th colspan="7">
+                  <th colspan="9">
                     <Search 
                       :placeholder="'Поиск по Артиклу и Наименованию'"
                       @unmount='keySearch'
@@ -107,7 +109,7 @@
               </tbody>
               <tr 
                 v-for='(prod, inx) of scladArr' :key='prod'
-                class='td-row'
+                :class='"td-row"  + prod.ban === true ? "delete_operation" : ""'
                 @click='showProd(prod)'>
                 <td class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
                   <p class="checkbox_block" @click='delProd(prod, scladArrSelected, scladArr)'></p>
@@ -116,6 +118,11 @@
                   {{ prod.art }}
                 </td>
                 <td>{{ prod.name }}</td>
+                <td class='center'>
+                  {{ prod.kolvo_shipments }} |
+                  {{ prod.kolvo_create }} |
+                  {{ moreMinNull(prod.kolvo_shipments - prod.kolvo_create || 0) }}
+                </td>
                 <td class='center'>шт</td>
                 <td>
                   <input type="number" 
@@ -123,6 +130,9 @@
                     min='0' :value='prod.kol'>
                 </td>
                 <td class='center'>{{ typeComing === 'Металлообработка' ? 'М' : 'С' }} {{ prod.number_order }}</td>
+                <td :class='returnStatus(prod?.status, prod?.precentCreated ) + " tooltip center"'>
+                  {{ prod?.precent || 0 }} %
+                </td>
                 <td class='center'>{{ prod.date }}</td>
               </tr>
             </table>
@@ -231,7 +241,7 @@
       :key='keyWhenModalGenerate' />
     <ProviderList 
       :key='key_provider_modal'
-      v-if='allProvider.length'
+      v-if='key_provider_modal'
       :allProvider='allProvider'
       :getProvider='true'
       @unmount='unmount_provider'
@@ -268,9 +278,11 @@ import AddPosition from './NewPosition';
 import MixModal from '@/mixins/mixmodal';
 import { random, toNumber } from 'lodash';
 import { returnEzName } from '@/js/edizm';
-import { mapActions, mapGetters } from 'vuex';
+import { moreMinusNum } from '../../../js/methods';
 import AddFile from '@/components/FileBase/AddFile';
+import { returnStatus } from '../../../js/operation';
 import { returnShipmentsDate } from '@/js/operation';
+import { mapActions, mapGetters, mapMutations } from 'vuex';
 import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
 import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
 import { returnTypePosition, posToDeliveries } from '@/js/methods';
@@ -291,7 +303,7 @@ export default {
       key_position: random(1, 999),
       show_position: false, 
 
-      key_provider_modal: random(1, 999),
+      key_provider_modal: null,
       allProvider: [],
       provider: null,
       sclad: false,
@@ -363,9 +375,12 @@ export default {
     ...mapActions([
       'fetchGetProviders', 
       'fetchPushWaybillCreate', 
-      'fetchGetDeliveriesCaming',
+      'fetchGetDeliveriesComing',
       'fetchAssNoComing',
       'fetchMetalNoConduct'
+    ]),
+    ...mapMutations([
+      'sortMetalloworkignByPrecent'
     ]),
     unmount(e) {
       if (!e) return 0;
@@ -398,7 +413,6 @@ export default {
         const obj = this.typeComing == 'Металлообработка' ? item.det : item.cb;
         const type = this.typeComing == 'Металлообработка' ? 'met' : 'cbed';
 
-        console.log(item);
         this.scladArr.push({
           art: item?.art || item.articl,
           name: obj?.name || item.name,
@@ -409,7 +423,8 @@ export default {
           sum: 0,
           date: '-',
           number_order: '-',
-          type: typeProd || type
+          type: typeProd || type,
+          ban: obj.ban
         });  
       }
     },
@@ -417,13 +432,14 @@ export default {
       console.log(prod)
     },
     formingMetatall() {
+      this.sortMetalloworkignByPrecent()
       for (const item of this.getMetaloworkings) {
         if (!item?.detal?.articl || !item?.detal?.name || !item?.detal?.id) continue;
         this.scladArr.push({
           art: item?.detal?.articl,
           name: item?.detal?.name,
           id: item?.detal?.id,
-          kol: item.kolvo_shipments,
+          kol: (item.kolvo_shipments - item.kolvo_create) || 1,
           ez: 1,
           description: '',
           sum: 0,
@@ -431,6 +447,11 @@ export default {
           number_order: item.number_order || '-',
           worker_id: item.id,
           type: 'met',
+          ban: item.detal.ban,
+          precent: item.precentCreated,
+          status: item.status,
+          kolvo_shipments: item.kolvo_shipments,
+          kolvo_create: item.kolvo_create
         });
       }
     },
@@ -440,16 +461,27 @@ export default {
           art: item?.cbed.articl,
           name: item?.cbed?.name,
           id: item?.cbed.id,
-          kol: item.kolvo_shipments,
+          kol: (item.kolvo_shipments - item.kolvo_create) || 1,
           ez: 1,
           description: '',
           sum: 0,
           date: returnShipmentsDate(item?.cbed?.shipments, 1),
           number_order: item.number_order ||  '-',
           worker_id: item.id,
-          type: item.type_izd == 'cbed' ? 'cbed' : 'prod'
+          type: item.type_izd == 'cbed' ? 'cbed' : 'prod',
+          ban: item?.cbed?.ban,
+          precent: 0,
+          status: item.status,
+          kolvo_shipments: item.kolvo_shipments,
+          kolvo_create: item.kolvo_create
         });
       }
+    },
+    moreMinNull(num) {
+      return moreMinusNum(num);
+    },
+    returnStatus(status, precent) {
+      return returnStatus(status, precent);
     },
     keySearch(str) {
       if (!this.middleware_sclad.length)
@@ -580,7 +612,7 @@ export default {
   },
   async mounted() {
     this.loader = true;
-    await this.fetchGetDeliveriesCaming();
+    await this.fetchGetDeliveriesComing();
     this.editVariable();
     this.loader = false;
       

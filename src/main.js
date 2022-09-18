@@ -3,11 +3,13 @@ import store from './store';
 import router from './router';
 import workers from './workers';
 import { createApp } from 'vue';
-import Unicon from 'vue-unicons'
-import SocketIO from 'socket.io-client'
+import Unicon from 'vue-unicons';
+import PATH_TO_SERVER from '@/js/path';
+import SocketIO from 'socket.io-client';
 import Loader from '@/components/Loader';
 import Search from '@/components/Search';
 import VueSocketIO from 'vue-3-socket.io';
+import Multiselect from '@vueform/multiselect';
 import MiniLoader from '@/components/MiniLoader';
 import FileLoader from '@/components/DragDropFile';
 import QuickFilter from '@/components/QuickFilter';
@@ -58,11 +60,11 @@ Unicon.add([
     uniBooks
 ])
 
+const isWSS = PATH_TO_SERVER == 'http://localhost:5000' ? false : true;
 const socket = new VueSocketIO({
     debug: false,
-    connection: SocketIO('http://localhost:5000'),
+    connection: SocketIO(PATH_TO_SERVER, {secure: isWSS}),
 })
-
 
 createApp(App)
     .use(store)
@@ -79,6 +81,7 @@ createApp(App)
     .component('QuickFilter', QuickFilter)
     .component('InformFolder', InformFolder)
     .component('MiniNavigation', MiniNavigation)
+    .component('Multiselect', Multiselect)
     .use(Unicon, {
         height: 32,
         width: 32

@@ -40,15 +40,16 @@ export default {
 		}
 	},
 	async mounted() {
-		if(this.$props.dateStart) this.date = this.$props.dateStart;
-		if(this.$props.dats == 'false') this.date = null;
+		if (this.$props.dateStart) this.date = this.$props.dateStart;
+		if (this.$props.dats == 'false') this.date = null;
 	}
 }
 </script>
 
 <style scoped>
 input {
-	width: 80px;
+	width: 100px;
+	font-size: 20px;
 }
 .picter {
 	widows: fit-content;

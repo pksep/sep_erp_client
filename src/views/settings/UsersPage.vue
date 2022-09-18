@@ -20,7 +20,15 @@
             >
             <td class="tabel-td">{{ user.tabel }}</td>
             <td>{{ user.role ? user.role.description : '' }}</td>
-            <td> {{ user.initial }}</td>
+            <td class='center_align'>
+              {{ user.initial }}
+              <span 
+                v-if='user.session_id'
+                class='status_online tooltip'>
+                  online
+                  <span class='tooltiptext'>Сотрудник в системе</span>
+                </span>
+            </td>
           </tr>
           <tr class="td-row"  v-for="iten in 70" :key="iten">
             <td style='height: 10px;'></td> 
@@ -47,7 +55,12 @@
       </div>
     </div>
     <div class="inform-content" v-if='getRoleAssets && getRoleAssets.assets.usersListAssets.hideUserData'>
-      <h3 class="initial-user">{{ initial }}</h3>
+      <h3 class="initial-user">
+        {{ initial }}
+        <div>
+          <span class='last_online'>Заходил в последний раз: {{ last_online }}</span>
+        </div>
+      </h3>
       <div class="inform-block">
         <div class="contact-inform">
           <div class="data-user-form">
@@ -157,10 +170,10 @@
   </div>
 </template>
 <script>
-import { showMessage } from '@/js/';
 import PATH_TO_SERVER from '@/js/path';
 import { eSelectSpan } from '@/js/methods';
 import DatePicterRange from '@/components/DatePicterRange';
+import { showMessage, dataFormat, timeFormat } from '@/js/';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 
 export default {
@@ -203,13 +216,13 @@ export default {
     ...mapActions(['getAllUsers', 'banUserById', 'getUserById']),
     ...mapMutations(['selectedUser']),
     async getUsersAllFolder(user, e = null) {
-      this.span = eSelectSpan(this.span, e)
+      this.span = eSelectSpan(this.span, e);
 
       const res = await this.getUserById(user.id);
-      if(res) this.userShow(res);
+      if (res) this.userShow(res);
     },
     userShow(user) {
-      if(!user) return false;
+      if (!user) return false;
       this.roles = user.role ? user.role.description : '' ;
       this.initial = user.initial;
       this.tabel = user.tabel;
@@ -227,34 +240,40 @@ export default {
       this.birthday = user.birthday;
       this.id = user.id;
       this.documents = user.documents;
+      this.last_online = this.getLastDate(user.last_online);
       this.selectedUser(user);
     },
+    getLastDate(date) {
+      const nd = Number(date);
+      if (!nd) return 'Очень давно';
+      return `${timeFormat(new Date(nd)) + ' ' + dataFormat(new Date(nd))}`;
+    },
     async userBan() {
-      if(!this.id)
+      if (!this.id)
         return showMessage('Ошибка', 'Пользователь не выбран', 'w');
-      if(this.getRoleAssets && !this.getRoleAssets.assets.usersListAssets.writeSomeone) 
+      if (this.getRoleAssets && !this.getRoleAssets.assets.usersListAssets.writeSomeone) 
         return showMessage('', 'Недостаточно прав', 'w');
 
       const mes = await this.banUserById(this.id);
       showMessage('', mes.message, mes.type);
-      if(mes.type == 's') this.getAllUsers(true);
+      if (mes.type == 's') this.getAllUsers(true);
     },
     openNewWindow(url) {
       window.open(PATH_TO_SERVER + url, '_blank');
     },
     editUser() {
-      if(!this.getSelectedUser) return 0;
+      if (!this.getSelectedUser) return 0;
       
-      if(this.getRoleAssets && this.getRoleAssets.assets.usersListAssets.writeSomeone)
-        this.$router.push({path: `/employee/edit/edit`})
-      else if(this.getRoleAssets && !this.getRoleAssets.assets.usersListAssets.writeSomeone && this.getRoleAssets.assets.usersListAssets.writeYour) 
-        if(this.getAuth && this.getAuth.id == this.getSelectedUser.id)
-          this.$router.push({path: `/employee/edit/edit`})
+      if (this.getRoleAssets && this.getRoleAssets.assets.usersListAssets.writeSomeone)
+        this.$router.push({path: `/employee/edit/edit`});
+      else if (this.getRoleAssets && !this.getRoleAssets.assets.usersListAssets.writeSomeone && this.getRoleAssets.assets.usersListAssets.writeYour) 
+        if (this.getAuth && this.getAuth.id == this.getSelectedUser.id)
+          this.$router.push({path: `/employee/edit/edit`});
       else
         return showMessage('', 'Недостаточно прав', 'w');
     },
     addUser() {
-      if(this.getRoleAssets && this.getRoleAssets.assets.usersListAssets.writeSomeone)
+      if (this.getRoleAssets && this.getRoleAssets.assets.usersListAssets.writeSomeone)
         this.$router.push({path: `/employee/edit/add`});
     }
   },
@@ -262,10 +281,11 @@ export default {
     this.loader = true;
 
     await this.getAllUsers(true);
-    if(this.getUsers.length) {
+    if (this.getUsers.length) {
       const user = await this.getUserById(this.getUsers[0].id);
       this.userShow(user);
     }
+    console.log(this.getUsers)
 
     this.loader = false;
   }
@@ -290,6 +310,9 @@ table td:first-child {
 }
 .initial-user{
   color: #057dff;
+}
+.initial-user>div {
+  display: flex;
 }
 .p-1 input{
   width: 70px;
@@ -392,5 +415,9 @@ table {
 .h3-title {
   float: left;
   user-select: none;
+}
+.last_online {
+  color: #3e3e3e;
+  font-size: 11px;
 }
 </style>

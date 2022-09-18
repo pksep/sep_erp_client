@@ -4,6 +4,9 @@ export default {
     message_inform: '',
     type_inform: '',
     key_inform: 999,
+
+    historySearch: localStorage.getItem('historySearch') ? 
+      JSON.parse(localStorage.getItem('historySearch')) : []
   },
   getters: {
     getTitleInform(state) {
@@ -17,6 +20,9 @@ export default {
     },
     getKeyInform(state) {
       return state.key_inform;
+    },
+    getHistorySearch(state) {
+      return state.historySearch;
     }
   },
   mutations: {
@@ -31,6 +37,17 @@ export default {
     },
     setKeyInform(state, val) {
       state.key_inform = val;
+    },
+    addHistorySearch(state, search_item) {
+      if (search_item) {
+        if (state.historySearch.length && state.historySearch[0] == search_item) return;
+        state.historySearch.unshift(search_item);
+      }
+
+      if (state.historySearch.length > 20)
+        state.historySearch.pop();
+
+      localStorage.setItem('historySearch', JSON.stringify(state.historySearch));
     }
   }
 }

@@ -17,20 +17,15 @@
 <script>
 export default {
 	props: ['hide_filter_responsibil'],
-	data() {
-		return {
-
-		}
-	},
 	methods: {
 		sortToAttention() {
-			this.$emit('attention')
+			this.$emit('attention');
 		},
 		sortToDate() {
-			this.$emit('date_first')
+			this.$emit('date_first');
 		},
 		sortToMyObject() {
-			this.$emit('my_object')
+			this.$emit('my_object');
 		}
 	}
 }

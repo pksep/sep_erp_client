@@ -57,28 +57,30 @@ export default {
       showMessage('', 'Соединение с сервером установлено!', 's');
       this.$socket.emit('chat', 'hello!');
     },
-  },
+  }, 
   methods: {
     ...mapActions([
-      'fetchInactionHors', 
+      'fetchInactionHors',
     ]),
     ...mapMutations([
-      'setRoleAssets', 
+      'setRoleAssets',
       'unAuth'
     ]),
     exit() {
+      const user = this.getUserObject();
+      if (user) this.$socket.emit('exit', user.session_id);
       this.unAuth();
       this.$router.push('/');
-      const user = this.getUserObject()
-      if (user) return this.$socket.emit('exit', user.session_id);
     },
-    alwas() { 
+    alwas() {
       if (this.id_inaction_interval)
         clearInterval(this.id_inaction_interval);
 
-      this.id_inaction_interval = setInterval(() => {
-        console.log('INACTION EXIT');
-        return showMessage('', 'Время ожидания истекло!', 'i');
+      this.id_inaction_interval = setInterval((id) => {
+        if (this.id_inaction_interval && this.id_inaction_interval == id) {
+          showMessage('', 'Время ожидания истекло!', 'i');
+          return this.exit();
+        }
       }, 60000 * this.inaction);
     },
     getUserObject() {
@@ -104,6 +106,7 @@ export default {
 }
 </script>
 
+<style src="@vueform/multiselect/themes/default.css"></style>
 <style>
 #app {
   font-family: Avenir, Helvetica, Arial, sans-serif;

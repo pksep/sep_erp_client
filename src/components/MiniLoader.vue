@@ -76,6 +76,7 @@
 
 <script>
 import { showMessage } from '@/js/';
+import { checlMinusTd } from '../workers/';
 
 export default {
   data() {
@@ -86,11 +87,11 @@ export default {
   },
   watch: {
     time: function(val) {
-      if(val > 15) {
+      if (val > 15) {
         showMessage('', `
           Загрузка данных превысило: <strong>${this.time} сек</strong>.
           Вы можете подождать либо уйти со страницы
-        `, 'w')
+        `, 'w');
       }
     }
   },
@@ -103,8 +104,11 @@ export default {
     }
   },
   beforeUnmount() {
-    if(this.id_interval)
+    if (this.id_interval)
       clearInterval(this.id_interval);
+  },
+  unmounted() {
+    setTimeout(() => checlMinusTd(), 1000);
   },
   async mounted() {
     this.id_interval = setInterval(() => this.time++, 1000);

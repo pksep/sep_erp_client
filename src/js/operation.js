@@ -14,29 +14,31 @@ import { comparison } from './index';
  */
 
 export function afterAndBeforeOperation(tp, operation_id, type = 'all') {
-	if (!tp.operations || !tp.operations.length) return false
+	if (!tp.operations || !tp.operations.length) return false;
+
+	tp.operations = tp.operations.sort((a, b) => a.idx - b.idx);
 	
 	let beforeOperation = null;
 	let afterOperation = null;
 	let currentOperation = null;
-	let last = true;
-	for (const operation of tp.operations) {
-		if (operation.id != operation_id && last)
-			beforeOperation = operation;
-		if (operation.id == operation_id && last) {
-			currentOperation = operation;
-			last = false;
-		}
-		if (operation.id != operation_id && !last) {
-			afterOperation = operation;
+	
+	for (let ix in tp.operations) {
+		ix = Number(ix);
+		if (tp.operations[ix].id == operation_id) {
+			// current
+			currentOperation = tp.operations[ix];
+			// before
+			if (tp.operations[ix - 1])
+				beforeOperation = tp.operations[ix - 1];
+			else beforeOperation = {name: '', full_name: 'Нет'};
+			// after
+			if (tp.operations[ix + 1])
+				afterOperation = tp.operations[ix + 1];
+			else afterOperation = {name: '', full_name: 'Нет'}
+			
 			break;
 		}
 	}
-
-	if (!beforeOperation)
-		beforeOperation = {name: '', full_name: 'Нет'}
-	if (!afterOperation)
-		afterOperation = {name: '', full_name: 'Нет'}
 
 	if (type == 'before')
 		return beforeOperation;
@@ -115,18 +117,17 @@ export function worksHorsOperations(operations, kolvo_all = 1) {
 }
 
 export function workingForMarks(operation, marks) {
-	if (!marks || marks.length == 0) return 0
+	if (!marks || marks.length == 0) return 0;
 	let count = 0;
-	// let ot = new OperationTime(operation)
 	for (const mark of marks) {
-		count = count + worksHors(operation, mark.kol)
+		count = count + worksHors(operation, mark.kol);
 	}
 
-	return count //> worksHors(operation) ? count - ot.pt : count
+	return count;
 }
 
 export function returnKolvoBefore(oper) {
-	let create = this.returnKolvoCreate(oper)
+	const create = this.returnKolvoCreate(oper)
 	return this.$props.izdeles.kolvo_shipments - create < 0 ? 0 : this.$props.izdeles.kolvo_shipments - create
 }
 /**
@@ -134,17 +135,18 @@ export function returnKolvoBefore(oper) {
  * @param {*} oper 
  * @returns number
  */
-export function returnKolvoCreate(oper) {
+export function returnKolvoCreate(oper, brak = true) {
 	if (!oper.marks || !oper.marks.length) return 0;
 	let kol = 0;
-	for (const mark of oper.marks) {
-		kol = kol + mark.kol;
+	const sortMarks = oper.marks.filter(el => el.brak == brak);
+	for (const mark of sortMarks) {
+		kol += mark.kol;
 	}
 	return kol;
 }
 
 /**
- * Возвращаем дату готовности
+ * Возвращаем дату готовности или номер заказа
  * @param [{Shipments}] shipments 
  * @param 1 znach_return - 
  * @returns '12.13.2013'
@@ -156,7 +158,8 @@ export function returnKolvoCreate(oper) {
 
   for (const ship1 of shipments) {
     for (const ship2 of shipments) {
-      if (comparison(ship1.date_shipments, ship2.date_shipments, comparis)) end_date = znach_return == 1 ? ship1.date_shipments : ship1.number_order
+      if (comparison(ship1.date_shipments, ship2.date_shipments, comparis)) 
+				end_date = znach_return == 1 ? ship1.date_shipments : ship1.number_order;
     }
   }
   return end_date;
@@ -167,17 +170,62 @@ export function returnKolvoCreate(oper) {
  * @param {*} work - metall || ass  
  * @returns 
  */
-export function precentWorksAsOperation(work) {
+export function precentWorksAsOperation(work, brak = true) {
 	const tp = work.tech_process;
 	if (!tp || !tp.operations || !tp.operations.length) return '0%';
-	let kolDetalComplit = 0;
+	let kolComplit = 0;
 	for (const item of tp.operations) {
 		if (!item?.marks.length) continue;
-		for (const mark of item.marks) {
-			kolDetalComplit += mark.kol;
-		}
+		kolComplit += returnKolvoCreate(item, brak);
 	}
 	const kolDetalForOpetaion = tp.operations.length * work.kolvo_shipments;
-	const precent = kolDetalComplit * 100 / kolDetalForOpetaion;
-	return precent.toFixed(0) + '%';
+	const precent = (kolComplit * 100 / kolDetalForOpetaion).toFixed(0);
+	const workPrecent = getPrecentNumber(work);
+	return workPrecent > precent ? workPrecent + '%' : precent;
+}
+
+/**
+ * 
+ * @param {*} work - metall || ass  
+ * @returns 
+ */
+ export function getPrecentNumber(work, folder = 'kolvo_create', full_folder ='kolvo_shipments') {
+	if (!work[folder] || !work[full_folder]) return 0;
+	const precent = Number(work[folder]) * 100 / work[full_folder];
+	return precent.toFixed(0);
+}
+
+export function createOperationFromMarks(work, brak = true) {
+	const tp = work.tech_process;
+	if (!tp || !tp.operations || !tp.operations.length) return 0;
+	let kolComplit = 0;
+	let notFound = false;
+	for (const item of tp.operations) {
+		if (!item?.marks.length) {
+			if (!item?.marks.length) notFound = true;
+			continue;
+		}
+		item.createKol = returnKolvoCreate(item, brak);
+		if (kolComplit < item.createKol) kolComplit = item.createKol;
+	}
+
+	work.kolComplitOperation = 0;
+	if (notFound) return 0;
+	work.kolComplitOperation = kolComplit;
+	return kolComplit;
+}
+
+export const enumStatus = [
+	'В процессе',
+	'Готово',
+	'В архиве',
+	'Просрочено',
+	'Проведено',
+];
+
+export function returnStatus(status, precent = 0) {
+	if (!status) return 'work_operation';
+	if (status == enumStatus[1] || status == enumStatus[4] || precent == '100%') return 'success_operation';
+	if (status == enumStatus[0]) return 'work_operation';
+	return 'delete_operation';
 }

@@ -124,10 +124,42 @@
   justify-content: center;
   text-align: center;
 }
-.link_img{
+.link_img {
   width: 15px;
   cursor: pointer;
+
+  border-radius: 4px;
+  padding-bottom: 20px;
+
+  outline: none;
+	cursor: pointer;
+  padding: 5px;
+
+  box-shadow:
+    0 2px #B2B1B1,
+    0 3px #A5A5A5,
+    0 4px 4px rgba(0,0,0,0.4);
 }
+
+.link_img:hover {
+  border-top: 1px solid #C2C2C2;
+	box-shadow:
+		0 2px #B2B1B1,
+		0 3px #A5A5A5,
+		0 4px 2px rgba(0,0,0,0.4);
+	background-color: #E8E8E8;
+}
+
+.link_img:active {
+  top: 3px;
+	border: 1px solid #B9B9B9;
+	border-top: 1px solid #959595;
+	border-bottom: 1px solid #CACACA;
+	background: #E3E3E3;
+	box-shadow: inset 0 1px 2px #B9B9B9;
+}
+
+
 .checkbox_block, .checkbox_block_del {
   cursor: pointer;
   background: #e4e4e4ce;
@@ -480,24 +512,112 @@ textarea {
   justify-content: flex-end;
 }
 .btn-small {
-  border: none;
+  /* border: none; */
   border-radius: 4px;
   padding-bottom: 20px;
+
+  outline: none;
+	position: relative;
+	cursor: pointer;
+	color: black;
+
+  box-shadow:
+    0 2px #B2B1B1,
+    0 3px #A5A5A5,
+    0 4px 2px rgba(0,0,0,0.4);
+
 }
 .btn-small:hover {
-  opacity: 0.8;
-  box-shadow: 0px 1px 4px 1px #d8d8d8;
+  border-top: 1px solid #C2C2C2;
+	box-shadow:
+		0 2px #B2B1B1,
+		0 3px #A5A5A5,
+		0 4px 2px rgba(0,0,0,0.4);
+	background-color: #E8E8E8;
 }
+
+.btn-small:active {
+  top: 3px;
+	border: 1px solid #B9B9B9;
+	border-top: 1px solid #959595;
+	border-bottom: 1px solid #CACACA;
+	background: #E3E3E3;
+	box-shadow: inset 0 1px 2px #B9B9B9;
+}
+
+
 .btn:hover {
   box-shadow: 0px 1px 4px 1px #d8d8d8;
 }
 
 .btn-add {
   background:#00fb91;
+  border: 1px solid #4da956;
+	border-top: 1px solid #63d090;
+	border-bottom: 1px solid #3b884d;
+
+  box-shadow:
+		0 2px #459554,
+		0 3px #3b8852,
+		0 4px 2px rgba(0,0,0,0.4);
+}
+
+.btn-add:hover {
+  border-top: 1px solid #98B85B;
+	box-shadow:
+		0 2px #799545,
+		0 3px #6D883B,
+		0 4px 2px rgba(0,0,0,0.4);
+  background-color: rgba(3, 181, 107, 0.989);
+}
+
+.btn-add:active {
+  top: 3px;
+	border: 1px solid #88A84E;
+	border-top: 1px solid #6E883F;
+	border-bottom: 1px solid #95B855;
+	background: rgba(0, 205, 119, 0.989);
+	box-shadow: rgba(3, 181, 107, 0.989);
 }
 
 .btn-del {
   background:#ee09428f;
+
+  box-shadow:
+    0 2px #CB5462,
+    0 3px #B84D5A,
+    0 4px 2px rgba(0,0,0,0.4);
+}
+
+.btn-del:hover {
+  border-top: 1px solid #E26272;
+	box-shadow:
+		0 2px #CB5462,
+		0 3px #B84D5A,
+		0 4px 2px rgba(0,0,0,0.4)
+	;
+	background-color: #F77E94;
+}
+
+.btn-del:active {
+  top: 3px;
+	border: 1px solid #C75866;
+	border-top: 1px solid #A14753;
+	border-bottom: 1px solid #DA6070;
+	background: #F56C7E;
+	box-shadow: inset 0 1px 2px #C13345;
+}
+/* btn styles */
+/* https://studio-gost.ru/krasivye-3d-knopki-s-pomoshhyu-css3/ */
+
+.btn-status-del {
+  background:#ee09428f;
+  padding-bottom: 26px;
+  padding-left: 20px;
+  padding-right: 20px;
+  padding-top: 5px;
+  margin: 5px;
+  border-radius: 0px;
 }
 .select-small { 
   width: max-content;
@@ -859,4 +979,46 @@ textarea {
 
 .pb_100 {
   padding-bottom: 100px;
+}
+
+.status_online {
+  background-color: #04ff96;
+  padding: 2px;
+  border-radius: 2px;
+  font-size: 9px;
+  font-weight: bold;
+  margin: 1px;  
+}
+
+.center_align {
+  display: flex;
+  align-items: center;
+}
+
+.status_online_circle {
+  background-color: #04ff96;
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  position: absolute;
+  font-size: 9px;
+}
+
+.select_big {
+  height: 40px;
+  margin: 6px;
+  margin-top: 0;
+  border-radius: 5px;
+  border: none;
+  width: 300px;
+  font-size: 22px;
+  padding-left: 8px;
+}
+
+.select_user {
+  background-color: #00fb91;
+}
+
+.color_red {
+  color: red;
 }

@@ -4,7 +4,7 @@
     <div :class='destroyModalRight'>
       <div :style="hiddens" >
 				<h3>Отметка о выполнении</h3>
-				<div class='head_block'>
+				<div class='head_block' v-if='!update'>
 					<div class='first_b'>
 						<p>
 							<span>{{ type_izd == 'cb' ? 'СБ:' : 'Д' }} </span>
@@ -34,15 +34,17 @@
 						<DatePicterCustom 
 							@unmount='change_date_picter' 
 							:dateStart='date'
+							:classs="'select_big'"
 						/>
 					</p>
 					<p>
 						<span style='font-weight: bold;'>Исполнитель:</span>
 						<select 
-              class="select-small sle"  
+              class="sle"  
               v-model='user_id'>
-              <option 
-                v-for='user in getUsers' 
+              <option
+								v-for='user in user_optaions' 
+								:class='user?.used ? "select_user" : ""'
                 :key='user' 
                 :value='user.id'>{{ user.login }}</option>
             </select> 
@@ -50,6 +52,12 @@
 					<p>
 						<span style='font-weight: bold;'>Количество выполненных {{ type_izd == "det" ? "деталей" :"сборочных едениц" }}:</span>
 						<input type="number" :min='min_det' :max='obj_max_det' v-model='kol'>
+					</p>
+					<p>
+						<span style='font-weight: bold;'>Брак: </span>
+						<span style='font-weight: bold;'>
+							<input type="checkbox" v-model='brak'>
+						</span>
 					</p>
 				</div>
 
@@ -59,8 +67,16 @@
 				<div class="btn-control out-btn-control">
 					<button 
 						class="btn-status btn-black"
-						@click='save'>
+						@click='save'
+						v-if="!update">
 						Сохранить Отметку
+					</button>
+					<button
+						class="btn-status btn-black"
+						@click='fethUpdate'
+						v-else
+					>
+						Обновить Отметку
 					</button>
 				</div>
       </div>
@@ -76,7 +92,7 @@ import DatePicterCustom from '@/components/DatePicter';
 import { afterAndBeforeOperation, returnKolvoCreate } from '@/js/operation';
 
 export default {
-  props: ['parametrs', 'type_izd'],
+  props: ['parametrs', 'type_izd', 'mark_id', 'update'],
   data() {
     return {
 			loader: false,
@@ -95,8 +111,10 @@ export default {
 			description: '',
 			user_id: 1,
 			kol: 1,
+			brak: false,
 			date: new Date().toLocaleDateString("ru-RU"),
-			operation_id: null
+			operation_id: null,
+			user_optaions: [],
     }
   },
 	computed: mapGetters(['getUsers', 'getTypeOperations']),
@@ -106,7 +124,9 @@ export default {
 		...mapActions([
 			'getAllUsers',
 			'getAllTypeOperations',
-			'fetchCreateMarks'
+			'fetchCreateMarks',
+			'fetchOneMark',
+			'fetchUpdateMarks'
 		]),
 		change_date_picter(date) {
 			this.date = date;
@@ -114,18 +134,35 @@ export default {
 		async save() {
 			if (!this.min_det) return showMessage('', 'Вы выполнили все', 'w');
 			const data = {
-				date_build: this.date,
 				kol: this.kol,
-				description: this.description,
+				brak: this.brak,
+				date_build: this.date,
 				user_id: this.user_id,
 				oper_id: this.operation_id,
 				assemble_id: this.assemble_id,
+				description: this.description,
 				metaloworking_id: this.metaloworking_id
 			}
 
 			const res = await this.fetchCreateMarks(data);
-			this.destroyModalF();
 			this.$emit('unmount', res);
+			this.destroyModalF();
+		},
+		async fethUpdate() {
+			if (!this.$props.mark_id) return showMessage('', 'Произошла ошибка', 'e');
+			this.loader = true;
+			const res = await this.fetchUpdateMarks({
+				id: this.$props.mark_id,
+				kol: this.kol,
+				date_build: this.date,
+				description: this.description,
+				user_id: this.user_id,
+			});
+			this.loader = false;
+			if (!res) return showMessage('', 'Не получилось обновить отметку', 'e');
+			showMessage('', 'Отметка успешно обновлена', 's');
+			this.$emit('unmount', res);
+			return this.destroyModalF();
 		},
 		showOperationStep(obj) {
 			this.obj_curent = `${obj.name}. ${obj.full_name}`;
@@ -134,29 +171,74 @@ export default {
 				if (res.before)
 					if (res.before.id != obj.name)
 						this.obj_before =  `${res.before.name}. ${res.before.full_name}`;
-				if (res.after) 
+				if (res.after)
 					if (res.after.id != obj.operation_id)
 						this.obj_after = `${res.after.name}. ${res.after.full_name}`;
 			}
+		},
+		updateVarilables(mark) {
+			this.date = mark.date_build;
+			this.kol = mark.kol;
+			this.description = mark.description;
+			this.user_id = mark.user_id;
+			this.obj_max_det = 999999999;
+			this.brak = mark.brak;
 		}
   },
   async mounted() {
 		this.loader = true;
 		await this.getAllUsers(true);
+
+		if (this.$props.update) {
+			if (!this.$props.mark_id) return this.destroyModalF();
+			const mark = await this.fetchOneMark(this.$props.mark_id);
+			this.loader = false;
+			return this.updateVarilables(mark);
+		}
+
 		await this.getAllTypeOperations();
 
 		if (this.$props.parametrs) {
 			const izd = this.$props.parametrs;
+			
+			for (const item of this.getTypeOperations) {
+				if (item.id == izd.tOperationId) {
+					const responsibleUsers = [];
+					const otherUsers = [];
+					for (const user of item.users) {
+						responsibleUsers.push({ used: true, ...user });
+					}
+					for (const user of this.getUsers) {
+						let find = false;
+						for (const userRes of responsibleUsers) {
+							if (userRes.id == user.id) find = true;
+						}
+						if (!find) otherUsers.push(user);
+					}
+
+					this.user_optaions = responsibleUsers.concat(otherUsers);
+					break;
+				}
+			}
+
+			this.kolvo_create = izd.kolvo_create;
+			this.kolvo_shipments = izd.kolvo_shipments;
+
 			if (this.$props.type_izd == 'cb') {
-				this.obj_name = izd.cbed.name;
+				this.obj_name = izd.cbed.name; 
 				this.assemble_id = izd.id;
 			} else {
 				this.obj_name = izd.detal.name;
 				this.metaloworking_id = izd.id;
 			}
 
-			this.obj_max_det = izd.kolvo_shipments - returnKolvoCreate(izd);
-			this.obj_kolvo_create_in_operation = returnKolvoCreate(izd);
+			if (izd.kolvo_create > returnKolvoCreate(izd)) {
+				this.obj_max_det = izd.kolvo_shipments - izd.kolvo_create;
+				this.obj_kolvo_create_in_operation = izd.kolvo_create;
+			} else {
+				this.obj_max_det = izd.kolvo_shipments - returnKolvoCreate(izd);
+				this.obj_kolvo_create_in_operation = returnKolvoCreate(izd);
+			}
 			this.obj_kolvo_all = izd.kolvo_shipments;
 			this.operation_id = izd.operation_id;
 			this.showOperationStep(izd);
@@ -208,6 +290,10 @@ select {
 }
 .flex_p {
 	display: flex;
+	align-items: center;
+}
+input {
+	font-size: 23px;
 }
 .picter {
 	margin-left: 10px;
@@ -216,5 +302,8 @@ select {
 	opacity: 0.6;
 	font-weight: small;
 	font-size: 13px;
+}
+input[type='number'] {
+	width: 100px;
 }
 </style>

@@ -96,7 +96,7 @@
                     </td>
                   </tr>
                   <tr 
-                    v-for='detal in allDetal' 
+                    v-for='detal in allDetal()' 
                     :key='detal'
                     class='td-row'
                     @click='e => setDetals(detal, e.target.parentElement)'
