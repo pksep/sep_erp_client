@@ -27,14 +27,11 @@
       >
       <td>{{ inv.name }}</td>
     </tr>
-    <tr>
-      <td></td>
-    </tr>
   </table>
 </template>
 <script>
 import { eSelectSpan } from '@/js/methods';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
+import { mapGetters, mapMutations } from 'vuex';
 
 export default {
   data() {
@@ -45,7 +42,6 @@ export default {
   },
   computed: mapGetters(['getInventary']),
   methods: {
-    ...mapActions(['']),
     ...mapMutations(['searchInventary']),
     async setObject(inv, e) {
       this.selected = inv;
@@ -57,5 +53,9 @@ export default {
     }
   }
 }
-
 </script>
+<style>
+  .table_content {
+    width: fit-content !important;
+  }
+  </style>

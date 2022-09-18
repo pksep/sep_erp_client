@@ -38,6 +38,7 @@
           <tr 
             v-for='(assemble, inx) of getAssembles' :key='assemble'
             @click='e => setObject(assemble, e.target.parentElement)'
+            @dblclick='e => openIzd(assemble)'
             class='td-row'>
             <td class="center">{{ inx + 1}}</td>
             <td class="center"><strong>{{ assemble.type_izd == 'prod' ? 'Изд.' : 'СБ' }}</strong></td>
@@ -116,6 +117,17 @@
       :scladWorking='assemblyWorkings'
     />
 
+    <CbedModalInfo
+      :id='open_cbed'
+      :key='cbedModalKey'
+      v-if='open_cbed'
+    />
+    <ProductModalInfo
+      :id='parametrs_product'
+      :key='productModalKey'
+      v-if='parametrs_product'
+    />
+
     <Loader v-if='loader' />
 	</div>
 </template>
@@ -128,11 +140,13 @@ import { eSelectSpan } from '@/js/methods';
 import { worksHorsOperations } from '@/js/operation';
 import { returnShipmentsDate } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
+import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { precentWorksAsOperation } from '@/js/operation';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import DescriptionModal from '@/components/DescriptionModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import OperationModal from '@/components/Sclad/WorkingsOperations';
+import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Assembly/OperationPathModal';
 
@@ -170,7 +184,14 @@ export default {
 
       span: null,
       selectAssembly: null,
-      isArchive: false
+      isArchive: false,
+
+      open_cbed: null,
+      cbedModalKey: null,
+
+      parametrs_product: null,
+      productModalKey: null,
+
 		}
 	},
   computed: mapGetters([
@@ -185,7 +206,9 @@ export default {
     OpensFile,
     OperationPathModal,
     ShipmentsModal,
-    ShipmentList
+    ShipmentList,
+    CbedModalInfo,
+    ProductModalInfo
   },
 	methods: {
     ...mapActions([
@@ -243,6 +266,17 @@ export default {
     toSetOrders(shipments) {
       if (shipments.cbeds && shipments.cbeds.length)
         this.filterAssemblByShipments(shipments.cbeds);
+    },
+    openIzd(ass) {
+      const id = ass.cbed.id;
+      if (!id) return false;
+      if (ass.type_izd == 'cbed') {
+        this.open_cbed = id;
+        this.cbedModalKey = random(1, 999);
+      } else {
+        this.parametrs_product = id;
+        this.productModalKey = random(1, 999);
+      }
     },
     openDescription(description) {
       this.descriptionKey = random(1, 999);

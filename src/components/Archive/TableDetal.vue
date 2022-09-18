@@ -31,31 +31,43 @@
         <span class='exclamation_item' v-if='detal.attention'>!</span>
       </td>
     </tr>
-    <tr>
-      <td></td>
-      <td></td>
-    </tr>
   </table>
+
+  <DetalModal
+    :key='detalModalKey'
+    v-if='parametrs_detal'
+    :id='parametrs_detal'
+  />
 </template>
 <script>
+import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
+import { mapGetters, mapMutations } from 'vuex';
+import DetalModal from '@/components/BaseDetal/DetalModal';
 
 export default {
   data() {
     return {
       selected: null,
       tr: null,
+
+      detalModalKey: null,
+			parametrs_detal: null,
     }
+  },
+  components: {
+    DetalModal
   },
   computed: mapGetters(['allDetal']),
   methods: {
-    ...mapActions(['']),
     ...mapMutations(['filterDetalToArticle']),
     async setObject(detal, e) {
       this.selected = detal;
-
       this.tr = eSelectSpan(this.tr, e);
+
+      if (!detal.id) return false;
+      this.parametrs_detal = detal.id;
+      this.detalModalKey = random(1, 999);
     },
     keySearch(str) {
       this.filterDetalToArticle(String(str));
@@ -64,3 +76,9 @@ export default {
 }
 
 </script>
+
+<style>
+.table_content {
+  width: fit-content !important;
+}
+</style>

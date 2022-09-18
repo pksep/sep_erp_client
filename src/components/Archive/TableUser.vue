@@ -31,16 +31,11 @@
       <td style='width: 20%;'>{{ user.role ? user.role.description : '' }}</td>
       <td>{{ user.initial }}</td>
     </tr>
-    <tr>
-      <td></td>
-      <td></td>
-      <td></td>
-    </tr>
   </table>
 </template>
 <script>
 import { eSelectSpan } from '@/js/methods';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
+import { mapGetters, mapMutations } from 'vuex';
 
 export default {
   data() {
@@ -51,7 +46,6 @@ export default {
   },
   computed: mapGetters(['getUsers']),
   methods: {
-    ...mapActions(['']),
     ...mapMutations(['searchUser']),
     async setObject(user, e) {
       this.selected = user;
@@ -63,5 +57,9 @@ export default {
     }
   }
 }
-
 </script>
+<style>
+  .table_content {
+    width: fit-content !important;
+  }
+  </style>

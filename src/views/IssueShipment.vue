@@ -69,7 +69,7 @@ export default {
 		...mapActions(['fetchAllShipmentsTo']),
 		...mapMutations(['clearFilters', 'filterShipmentsData']),
 		unmount_table_shipments(select_shipemnts) {
-			if(!select_shipemnts) return false;
+			if (!select_shipemnts) return false;
 			this.selectShipments = select_shipemnts;
 		},
 		async clearFiltersF() {
@@ -90,7 +90,7 @@ export default {
       this.filterShipmentsData(val);
     },
 		edit() {
-			if(!this.selectShipments) return showMessage('', 'Выберите задачу', 'w');
+			if (!this.selectShipments) return showMessage('', 'Выберите задачу', 'w');
 			this.$router.push({ path: "/addorder/true/false" });
 		},
 	},

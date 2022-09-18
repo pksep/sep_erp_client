@@ -35,19 +35,12 @@
         : '...' }}</td>
       <td class="width-350">{{ file.description }}</td>
     </tr>
-    
-    <tr class="td-row">
-      <td>...</td>
-      <td width="400px">...</td>
-      <td>...</td>
-      <td class="width-350">...</td>
-    </tr>
   </table>
 </template>
 <script>
 import { getReversDate } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
+import { mapGetters, mapMutations } from 'vuex';
 
 export default {
   data() {
@@ -58,7 +51,6 @@ export default {
   },
   computed: mapGetters(['banFiles']),
   methods: {
-    ...mapActions(['']),
     ...mapMutations(['searchToBanFiles']),
     getDateRevers(date) {
       return getReversDate(date).date;
@@ -75,3 +67,8 @@ export default {
 }
 
 </script>
+<style>
+  .table_content {
+    width: fit-content !important;
+  }
+  </style>

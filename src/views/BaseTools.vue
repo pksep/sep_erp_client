@@ -99,7 +99,12 @@ export default {
       span: null
     }
   },
-  computed: mapGetters(['allTInstrument', 'allPTInstrument', 'allPPTInstrument', 'getOneNameInstrument']),
+  computed: mapGetters([
+    'allTInstrument',
+    'allPTInstrument',
+    'allPPTInstrument',
+    'getOneNameInstrument'
+]),
   components: {TableMaterial, OpensFile, ShowProvider, MediaSlider},
   methods: {
     ...mapActions([
@@ -120,75 +125,69 @@ export default {
       'filterToAttentionTools'
     ]),
     unmount_attention() {
-      this.filterToAttentionTools()
+      this.filterToAttentionTools();
     },
     clickTInstrument(instrument) {
-      this.TInstrument = instrument
-      this.filterAllpInstrument(instrument)
+      this.TInstrument = instrument;
+      this.filterAllpInstrument(instrument);
     },
     clickPTInstrument(PTInstrument) {
-      this.PTInstrument = PTInstrument
-      this.getAllPTInstances(PTInstrument.id)
+      this.PTInstrument = PTInstrument;
+      this.getAllPTInstances(PTInstrument.id);
     },
     clickPPTInstrument(PPTInstrument) {
-      this.PPTInstrument = PPTInstrument
-      this.fetchOneNameInstrument(PPTInstrument.id)
+      this.PPTInstrument = PPTInstrument;
+      this.fetchOneNameInstrument(PPTInstrument.id);
     },
     edit() {
-      if(!this.getOneNameInstrument)
-        return 0 
-      this.$router.push({path: `/instrument/edit/false/${this.getOneNameInstrument.id}`})
+      if (!this.getOneNameInstrument) return 0;
+      this.$router.push({path: `/instrument/edit/false/${this.getOneNameInstrument.id}`});
     },
     addCopy() {
-      if(!this.getOneNameInstrument)
-        return 0 
-      this.$router.push({path: `/instrument/edit/true/${this.getOneNameInstrument.id}`})
+      if (!this.getOneNameInstrument) return 0;
+      this.$router.push({path: `/instrument/edit/true/${this.getOneNameInstrument.id}`});
     },
     banned() {
-      if(!this.getOneNameInstrument)
-        return 0 
-      this.banNameInstrument(this.getOneNameInstrument.id)
+      if (!this.getOneNameInstrument) return 0;
+      this.banNameInstrument(this.getOneNameInstrument.id);
     },
     setDocs(dc) {
-      this.itemFiles = dc
+      this.itemFiles = dc;
     },
     openDock() {
-      if(isEmpty(this.itemFiles))
-        return 0
-      this.showFile = true
-      this.keyWhenModalGenerateFileOpen = random(10, 999)
+      if (isEmpty(this.itemFiles)) return 0;
+      this.showFile = true;
+      this.keyWhenModalGenerateFileOpen = random(10, 999);
     },
     providershow() {
-      if(this.getOneNameInstrument.providers.length > 0) {
-        this.keyProvidersModal = random(1, 999)
-        this.showProviders = true
+      if (this.getOneNameInstrument.providers.length > 0) {
+        this.keyProvidersModal = random(1, 999);
+        this.showProviders = true;
       }
     },
     instansTools(tools, span) {
-      if(!this.span)
-        this.span = (this.$refs.all)
-      if(span.classList.contains('active'))
-        return 0  
-      this.span.classList.remove('active')
-      span.classList.add('active')
-      this.span = span
-      this.getInstansTools(tools)
+      if (!this.span) this.span = (this.$refs.all);
+      if (span.classList.contains('active')) return 0;
+      this.span.classList.remove('active');
+      span.classList.add('active');
+      this.span = span;
+      this.getInstansTools(tools);
     },
     serhType(inst) {
-      this.searchTypeInst(inst)
+      this.searchTypeInst(inst);
     },
     serhPType(inst) {
-      this.searchPTInst(inst)
+      this.searchPTInst(inst);
     },
     serhName(inst) {
-      this.searchNameInst(inst)
+      this.searchNameInst(inst);
     }
   },
   async mounted() {
-    this.throwInstansInstruments()
-    this.fetchAllInstruments()
-    this.getPTInstrumentList()
-    this.getAllNameInstrument()
+    this.throwInstansInstruments();
+    this.fetchAllInstruments();
+    this.getPTInstrumentList();
+    this.getAllNameInstrument();
   }
 }
 </script>

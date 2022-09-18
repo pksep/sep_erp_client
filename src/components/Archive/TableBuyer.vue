@@ -29,15 +29,11 @@
       <td style='width: 10%;'>{{ buyer.inn }}</td>
       <td>{{ buyer.name }}</td>
     </tr>
-    <tr>
-      <td></td>
-      <td></td>
-    </tr>
   </table>
 </template>
 <script>
 import { eSelectSpan } from '@/js/methods';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
+import { mapGetters, mapMutations } from 'vuex';
 
 export default {
   data() {
@@ -48,7 +44,6 @@ export default {
   },
   computed: mapGetters(['allBuyer']),
   methods: {
-    ...mapActions(['']),
     ...mapMutations(['searchBuyerMutations']),
     async setObject(buyer, e) {
       this.selected = buyer;
@@ -60,5 +55,9 @@ export default {
     }
   }
 }
-
 </script>
+<style>
+  .table_content {
+    width: fit-content !important;
+  }
+  </style>

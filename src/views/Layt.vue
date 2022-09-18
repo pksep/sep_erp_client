@@ -34,14 +34,14 @@ export default {
   },
   methods: {
     increment() {
-      this.count++
-      this.counter_click++
-      this.click_plus++
+      this.count++;
+      this.counter_click++;
+      this.click_plus++;
     },
     decriment() {
-      this.count--
-      this.counter_click++
-      this.click_min++
+      this.count--;
+      this.counter_click++;
+      this.click_min++;
     }
   }
 }

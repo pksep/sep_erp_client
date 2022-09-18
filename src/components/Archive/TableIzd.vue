@@ -31,32 +31,44 @@
       <td>{{ prod.articl }}</td>
       <td>{{ prod.name }}</td>
     </tr>
-    <tr>
-      <td></td>
-      <td></td>
-      <td></td>
-    </tr>
   </table>
+
+  <ProductModalInfo
+    :id='parametrs_product'
+    :key='productModalKey'
+    v-if='parametrs_product'
+  />
 </template>
 <script>
+import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
+import { mapGetters, mapMutations } from 'vuex';
+import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 
 export default {
   data() {
     return {
       selected: null,
       tr: null,
+
+      parametrs_product: null,
+      productModalKey: null,
     }
+  },
+  components: {
+    ProductModalInfo
   },
   computed: mapGetters(['allProduct']),
   methods: {
-    ...mapActions(['']),
     ...mapMutations(['searchProduct']),
     async setObject(prod, e) {
       this.selected = prod;
-
       this.tr = eSelectSpan(this.tr, e);
+
+      if (!prod.id) return false;
+
+      this.parametrs_product = prod.id;
+      this.productModalKey = random(1, 999);
     },
     keySearch(str) {
       this.searchProduct(String(str));
@@ -65,3 +77,8 @@ export default {
 }
 
 </script>
+<style>
+  .table_content {
+    width: fit-content !important;
+  }
+  </style>

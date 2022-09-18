@@ -32,15 +32,11 @@
       <td v-else>-</td>
       <td>{{ mat.name }}</td>
     </tr>
-    <tr>
-      <td></td>
-      <td></td>
-    </tr>
   </table>
 </template>
 <script>
 import { eSelectSpan } from '@/js/methods';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
+import { mapGetters, mapMutations } from 'vuex';
 
 export default {
   data() {
@@ -51,7 +47,6 @@ export default {
   },
   computed: mapGetters(['getOnePodMaterial']),
   methods: {
-    ...mapActions(['']),
     ...mapMutations(['searchMaterialMutation']),
     async setObject(mat, e) {
       this.selected = mat;
@@ -63,5 +58,9 @@ export default {
     }
   }
 }
-
 </script>
+<style>
+  .table_content {
+    width: fit-content !important;
+  }
+  </style>

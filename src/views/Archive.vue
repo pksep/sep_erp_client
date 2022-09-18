@@ -92,7 +92,7 @@ export default {
       this.selectItem = number - 1;
       
       this.loader = true;
-      switch(this.selectItem) {
+      switch (this.selectItem) {
         case 1:
           await this.getAllProductArchive();
           break;
@@ -129,11 +129,6 @@ export default {
       }
       this.loader = false;
     }
-  },
-  async mounted() {
-    this.loader = true;
-
-    this.loader = false;
   }
 }
 </script>

@@ -121,69 +121,65 @@ export default {
       'filterEquipmentToMyObject'
     ]),
     unmount_attention() {
-      this.filterToAttentionEq()
+      this.filterToAttentionEq();
     },
     sortToDate() {
-      this.filterEquipmentToDate()
+      this.filterEquipmentToDate();
     },
     sortToMyObject() {
-      this.filterEquipmentToMyObject(this.getAuth.id)
+      this.filterEquipmentToMyObject(this.getAuth.id);
     },
     clickEquipmentType(equipment) {
-      this.equipmentT = equipment
-      this.filterAllPTEquipment(this.equipmentT)
+      this.equipmentT = equipment;
+      this.filterAllPTEquipment(this.equipmentT);
     },
     clickEquipmentPType(equipmentPT) {
-      this.equipmentPT = equipmentPT
-      this.getOneEquipmentPType(equipmentPT.id)
+      this.equipmentPT = equipmentPT;
+      this.getOneEquipmentPType(equipmentPT.id);
     },
     clickEquipment(eq) {
       this.fetchOneEquipment(eq.id)
     },
     edit() {
-      if(isEmpty(this.equipment))
-        return 0 
-      this.$router.push({path: `/equipment/edit/false/${this.equipment.id}`})
+      if (isEmpty(this.equipment)) return 0;
+      this.$router.push({path: `/equipment/edit/false/${this.equipment.id}`});
     },
     copyEquipment() {
-      if(isEmpty(this.equipment))
-        return 0 
-      this.$router.push({path: `/equipment/edit/true/${this.equipment.id}`})
+      if (isEmpty(this.equipment)) return 0;
+      this.$router.push({path: `/equipment/edit/true/${this.equipment.id}`});
     },
     banned() {
-      if(isEmpty(this.equipment))
-        return 0 
-      this.banEquipment(this.equipment.id)
+      if (isEmpty(this.equipment)) return 0; 
+      this.banEquipment(this.equipment.id);
     }, 
     setDocs(dc) {
       this.itemFiles = dc
     },
     openDock() {
-      if(isEmpty(this.itemFiles))
-        return 0
-      this.showFile = true
-      this.keyWhenModalGenerateFileOpen = random(10, 999)
+      if (isEmpty(this.itemFiles)) return 0;
+      this.showFile = true;
+      this.keyWhenModalGenerateFileOpen = random(10, 999);
     },
     providershow() {
-      if(this.equipment.providers.length > 0) {
-        this.keyProvidersModal = random(1, 999)
-        this.showProviders = true
+      if (this.equipment.providers.length > 0) {
+        this.keyProvidersModal = random(1, 999);
+        this.showProviders = true;
       }
     },
     serhType(eq) {
-      this.searchTypeEq(eq)
+      this.searchTypeEq(eq);
     },
     serhPType(eq) {
-      this.searchPTypeEq(eq)
+      this.searchPTypeEq(eq);
     },
     serhEq(eq) {
-      this.searchEq(eq)
+      this.searchEq(eq);
     }
   },
   async mounted() {
-    this.fetchAllEquipmentType()
-    this.getAllEquipmentPType()
-    this.fetchAllEquipment(true)
+    this.fetchAllEquipmentType();
+    this.getAllEquipmentPType();
+    this.fetchAllEquipment(true);
   }
 }
 </script>

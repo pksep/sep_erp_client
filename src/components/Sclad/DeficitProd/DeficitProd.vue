@@ -88,7 +88,7 @@
             </td>
             <td class='center'>СБ</td>
             <td class='center'>{{ cbed.articl }}</td>
-            <td class='center' @dblclick="showInformIzdel(cbed.id, 'cbed')">{{ cbed.name }}</td>
+            <td class='center' @dblclick="showInformIzdel(cbed.id)">{{ cbed.name }}</td>
             <td class='center' @click='returnShipmentsDateModal(cbed)'>
               <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
             </td>
@@ -334,13 +334,10 @@ export default {
         document.getElementsByClassName('checkbox_block').forEach(el => el.classList.remove('checkbox_block_select'));
       }
     },
-    showInformIzdel(id, type) {
-			if (type == 'cbed') {
-				if (id) {
-					this.parametrs_cbed = id;
-					this.cbedModalKey = random(1, 999);
-				}
-			}
+    showInformIzdel(id) {
+      if (!id) return false;
+      this.parametrs_cbed = id;
+      this.cbedModalKey = random(1, 999);
 		},
     toSetOrdersAss(work) {
       if (!work.assemble || !work.assemble.length) return false;
