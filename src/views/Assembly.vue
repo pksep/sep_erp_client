@@ -24,8 +24,8 @@
             <th>№</th>
             <th>Тип</th>
             <th>Артикул</th>
+            <th>Заказано / Сделано / Осталось / Отгружено/ Осталось </th>
             <th>Наименование</th>
-            <th>Кол-во ВСЕГО по заказу склада, шт.</th>
             <th>Дата план. отгрузки</th>
             <th>Заказы</th>
             <th id='operation'>Операции</th>
@@ -44,8 +44,21 @@
             <td class="center"><strong>{{ assemble.type_izd == 'prod' ? 'Изд.' : 'СБ' }}</strong></td>
             <td>{{ assemble?.cbed?.articl || 'Нет артикла' }}</td>
             <td>{{ assemble?.cbed?.name || 'Нет наименования' }}</td>
-            <td class='center'>{{ assemble.kolvo_shipments }}</td> <!-- Кол-во ВСЕГО по заказу склада, шт. -->
-            <td class='center'> <!-- Дата готовности --> 
+            <td class='center tooltip'>
+              {{ assemble.kolvo_shipments }} |
+              {{ assemble.kolComplitOperation }} |
+              {{ moreMinNull(assemble.kolvo_shipments - (assemble.kolComplitOperation || 0)) }}
+              <br />
+              {{ assemble.kolvo_create }} | 
+              {{ moreMinNull(assemble.kolvo_shipments - assemble?.kolvo_create) }}
+              <span class='tooltiptext'>
+                Заказано: {{ assemble.kolvo_shipments }} <bt />
+                Сделано: {{ assemble.kolComplitOperation }}
+                Осталось обработать: {{ moreMinNull(assemble.kolvo_shipments - (assemble.kolComplitOperation || 0)) }}
+                Отгружено: {{ assemble.kolvo_create }}
+                Осталось отгрузить: {{ moreMinNull(assemble.kolvo_shipments - assemble?.kolvo_create) }}
+              </span>
+            </td>  <!-- Заказано / Сделано / Осталось / Отгружено/ Осталось  -->            <td class='center'> <!-- Дата готовности --> 
               {{ returnFirstDate(assemble?.cbed?.shipments) == '-' ? returnFirstDate(assemble?.workings) : returnFirstDate(assemble?.cbed?.shipments) }}
             </td>
             <td class="center">
@@ -137,6 +150,7 @@ import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
+import { moreMinusNum } from '../js/methods';
 import { enumStatus } from '../js/operation';
 import { worksHorsOperations } from '@/js/operation';
 import { returnShipmentsDate } from '@/js/operation';
@@ -183,7 +197,7 @@ export default {
 
       open_cbed: null,
       cbedModalKey: null,
-
+ 
       parametrs_product: null,
       productModalKey: null,
 
@@ -250,6 +264,9 @@ export default {
         font_size: '10pt'
       });
     },
+    moreMinNull(num) {
+      return moreMinusNum(num);
+    },  
     precentWorks(metal) {
       return precentWorksAsOperation(metal);
     },
