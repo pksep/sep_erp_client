@@ -5,6 +5,11 @@
 			<DatePicterRange
 				@unmount='changeDatePicterRange'  
 			/>
+			<div>
+				<span>Фильтры:</span>
+				<label for='z'>Не учитывать "На склад"</label>
+				<input id='z' type="checkbox">
+			</div>
 			<SortStatus :key='status_sort_key'/>
 			<SortBuyer :key="sort_buyer_key" />
 		</div>

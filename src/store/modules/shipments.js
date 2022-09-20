@@ -256,9 +256,15 @@ export default {
 		filterShipmentsToBuyer(state, buyerId) {
 			if (!state.buyer_sort_shipments.length)
 				state.buyer_sort_shipments = state.shipments;
+
+			if (!buyerId) {
+				state.shipments = state.buyer_sort_shipments;
+				return state.buyer_sort_shipments = [];
+			}
 			
 			state.shipments = state.buyer_sort_shipments.filter(el => el.buyerId == buyerId);
 		},
+
 		setStatusShipments(state, sh_id) {
 			for (const item of state.shipments) {
 				if (item.id === sh_id) item.status = 'Отгружено';

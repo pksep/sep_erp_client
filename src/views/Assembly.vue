@@ -10,12 +10,19 @@
 		<div class="block">
       <button class="btn" @click='openOperation'>Сборочные единицы по операциям</button>
       <span style='margin-left: 10px;'>Всего операций: {{ operation_stack.length }}</span>
+      <strong style='margin-left: 20px'>Сортировка по типу:</strong>
+      <select class='btn-small select-small' v-model='sort_type'>
+        <option value="all">Все</option>
+        <option value="cbed">Сборки</option>
+        <option value="prod">Изделия</option>
+      </select>
     </div>
     <div class='table_block'> 
       <ShipmentList
         @unmount_set='toSetOrders' 
-        :getShipments='getShipments'
+        @unmount_get_all="unmount_get_all"
         @unmount_set_work='toSetOrdersAss'
+        :getShipments='getShipments'
         :workings='assemblyWorkings'
       /> 
       <div class="table-scroll" style='margin-left: 5px;'>
@@ -35,6 +42,15 @@
             <th>Время на сборку, ч</th>
             <th id='discription'>Примечание</th>
           </tr> 
+          <tr>
+            <th colspan="5">
+                <Search 
+                  :placeholder="'Поиск по Артиклу и Наименованию'"
+                  @unmount='keySearch'
+                />
+              </th>
+              <th colspan="13"></th>
+          </tr>
           <tr 
             v-for='(assemble, inx) of getAssembles' :key='assemble'
             @click='e => setObject(assemble, e.target.parentElement)'
@@ -62,7 +78,7 @@
               {{ returnFirstDate(assemble?.cbed?.shipments) == '-' ? returnFirstDate(assemble?.workings) : returnFirstDate(assemble?.cbed?.shipments) }}
             </td>
             <td class="center">
-              <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(assemble?.cbed)' class='link_img' atl='Показать' />
+              <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(assemble?.cbed, assemble.type_izd)' class='link_img' atl='Показать' />
             </td> <!-- Заказы -->
             <td class='center' id='operation'>
               <img src="@/assets/img/link.jpg" @click='openOperationPath(assemble)' class='link_img' atl='Показать' />
@@ -201,6 +217,8 @@ export default {
       parametrs_product: null,
       productModalKey: null,
 
+      sort_type: 'all'
+
 		}
 	},
   computed: mapGetters([
@@ -219,6 +237,11 @@ export default {
     CbedModalInfo,
     ProductModalInfo
   },
+  watch: {
+    sort_type: function(val) {
+      this.sortAssemblyType(val);
+    }
+  },
 	methods: {
     ...mapActions([
       'fetchAllShipmentsAssemble',
@@ -232,14 +255,24 @@ export default {
     ]),
     ...mapMutations([
       'filterAssemblByShipments',
-      'breackFIlterAssembl'
+      'breackFIlterAssembl',
+      'sortAssemply',
+      'sortAssemblyType'
     ]),
     async combackArchive() {
       if (!this.selectAssembly) return showMessage('', 'Выберите объект для изменения', 'w');
       const res = await this.fetchCombackAssemble(this.selectAssembly.id);
       if (res) return showMessage('', 'Сборка возвращена из архива', 's');
       else return showMessage('', 'Сборку не удалось вернуть из архива', 's');
-    }, 
+    },
+    keySearch(str) {
+      this.sortAssemply(str);
+    },
+    async unmount_get_all() {
+      this.loader = true;
+      await this.fetchAllShipmentsAssemble({sort: undefined, light: true});
+      this.loader = false;
+    },
     showArchive() {
       this.isArchive = !this.isArchive;
       this.fetchAssemble(this.isArchive);
@@ -359,9 +392,9 @@ export default {
       }
       this.filterAssemblByShipments(arr);
     },
-    returnShipmentsDateModal(izd) {
+    returnShipmentsDateModal(izd, type) {
       this.shipments = izd.shipments;
-      this.izdForSchipment = { izd, type: izd.type_izd };
+      this.izdForSchipment = { izd, type: type };
       this.shipmentKey = random(1, 999);
     },
 	},

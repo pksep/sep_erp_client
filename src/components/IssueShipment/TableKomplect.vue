@@ -29,7 +29,7 @@
 			<tr v-if="is_search">
 				<th colspan="4">
 					<Search 
-						:placeholder="'Поиск по Номеру заказа'"
+						:placeholder="'Поиск по Номеру заказа, артиклу или наименованию'"
 						@unmount='keySearch'
 					/>
 				</th>
@@ -257,7 +257,7 @@ export default {
 			const ships = await this.fetchDocumentsShipments(shipments.id);
 
 			if (ships.documents && ships.documents.length) {
-				for (let doc of ships.documents) {
+				for (const doc of ships.documents) {
 					if (doc.name == shipments.base) {
 						this.keyWhenModalGenerateFileOpen = random(1, 999);
 						this.itemFiles = [doc];

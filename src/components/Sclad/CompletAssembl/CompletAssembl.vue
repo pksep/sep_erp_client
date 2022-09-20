@@ -6,12 +6,13 @@
         @unmount_set='toSetOrders'
         :getShipments='getShipments'
         @unmount_set_work='toSetOrdersAss'
+        @unmount_get_all="unmount_get_all"
         :workings='assemblyWorkings'
       />
 
        <div class="table-scroll" style='margin-left: 5px;'>
         <table>
-          <tr>
+          <tr class='fixed_table_85'>
             <th>№</th>
             <th>Обозначение сборки</th>
             <th>Наименование сборки</th>
@@ -24,6 +25,15 @@
             <th>Док-ты</th>
             <th>Время на изготовление</th>
             <th>Примечание</th>
+          </tr>
+          <tr>
+            <th colspan="4">
+                <Search 
+                  :placeholder="'Поиск по Артиклу и Наименованию'"
+                  @unmount='keySearch'
+                />
+              </th>
+              <th colspan="13"></th>
           </tr>
           <tr 
             v-for='(ass, inx) of getAssembles'
@@ -185,18 +195,26 @@ export default {
       'getAllProductById',
       'fetchAllWorkings'
     ]),
-    ...mapMutations(['filterAssemblByShipments']),
+    ...mapMutations([
+      'filterAssemblByShipments',
+      'sortAssemply',
+    ]),
     moreMinNull(num) {
       return moreMinusNum(num);
     },  
     addWaybill(to = 'add') {
       this.showAddWaybill = true;
       this.keyAddWaybill = random(1, 999);
-      console.log(to)
       this.type_open = to;
     },
-    toSetOrders() {
-      this.unmount_clear();
+    async unmount_get_all() {
+      this.loader = true;
+      await this.fetchAllShipmentsAssemble({sort: undefined, light: true});
+      this.loader = false;
+    },
+    toSetOrders(shipments) {
+      if (shipments.cbeds && shipments.cbeds.length)
+        this.filterAssemblByShipments(shipments.cbeds);
     },
     precentWorks(ass) {
       return ass.precentCreated + '%';
@@ -214,7 +232,7 @@ export default {
     },
     returnShipmentsDateModal(izd) {
       this.shipments = izd.shipments;
-      this.izdForSchipment = { izd, type: izd.type_izd };
+      this.izdForSchipment = { izd, type: 'cbed' };
       this.shipmentKey = random(1, 999);
     },
     openOperationPath(ass) {
@@ -257,7 +275,10 @@ export default {
       console.log(ass);
       this.span = eSelectSpan(this.span, span);
       this.selectedAss = ass;
-    }
+    },
+    keySearch(str) {
+      this.sortAssemply(str);
+    },
 	},
 	async mounted() {
     this.loader = true;

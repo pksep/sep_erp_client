@@ -32,11 +32,7 @@
                 <td class='counter'>
                   <input type="number" v-model='me_kolvo' class='center' :min='1' />
                 </td>
-              </tr>
-              <tr>
-                <td class='counter'>
-                  0%
-                </td>
+                <td class='center'> 0% </td>
               </tr>
             </table>
         </div>

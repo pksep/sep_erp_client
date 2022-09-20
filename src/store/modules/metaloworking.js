@@ -1,5 +1,6 @@
 import Req from '../../js/req';
 import { comparison, toFormatString } from '../../js/';
+import { sortDateShipmentsWorkings } from '../../js/methods';
 import { returnKolvoCreate, returnShipmentsDate } from '../../js/operation';
 
 export default {
@@ -134,7 +135,7 @@ export default {
       }
 
       // Сортировака по дате
-      state.metaloworkings = sortDateShipments(arr);
+      state.metaloworkings = sortDateShipmentsWorkings(arr);
     },
     sortMetalloworkignByPrecent(state) {
       state.metaloworkings = state.metaloworkings.sort((a, b) => b.precentCreated - a.precentCreated);
@@ -157,7 +158,7 @@ export default {
         arr.push({...operation, ...r.metal, description, operation_id: id, mark: r.mark});
       }
 
-      state.metaloworkings = sortDateShipments(arr);
+      state.metaloworkings = sortDateShipmentsWorkings(arr);
     },
     filterMetaloworkingByShipments(state, detals) {
       let new_arr = [];
@@ -237,18 +238,4 @@ export default {
       });
     }
   }
-}
-
-function sortDateShipments(arr) {
-  const noShipmentsData = arr.filter(el => returnShipmentsDate(el.detal?.shipments) == '-');
-  const shipmentsData = arr.filter(el => returnShipmentsDate(el.detal?.shipments) != '-');
-  let sort = shipmentsData.sort((a, b) => {
-    const aa = returnShipmentsDate(a.detal?.shipments);
-    const bb = returnShipmentsDate(b.detal?.shipments);
-      return new Date(toFormatString(aa)).getTime() - new Date(toFormatString(bb)).getTime();
-  });
-
-  sort = sort.concat(noShipmentsData);
-
-  return sort;
 }

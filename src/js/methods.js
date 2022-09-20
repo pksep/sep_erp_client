@@ -1,5 +1,7 @@
-import { returnSpanEz } from './edizm';
 import store from '../store/';
+import { toFormatString } from '.';
+import { returnSpanEz } from './edizm';
+import { returnShipmentsDate } from './operation';
 
 // Удаляет выделенный класс у переданного объекта и возвращает для нового
 function eSelectSpan(e_last, e_now, classs = 'td-row-all') {
@@ -105,6 +107,20 @@ function morePlusNum(num) {
   return Number(result);
 }
 
+function sortDateShipmentsWorkings(arr, type = 'detal') {
+  const noShipmentsData = arr.filter(el => returnShipmentsDate(el[type]?.shipments) == '-');
+  const shipmentsData = arr.filter(el => returnShipmentsDate(el[type]?.shipments) != '-');
+  let sort = shipmentsData.sort((a, b) => {
+    const aa = returnShipmentsDate(a[type]?.shipments);
+    const bb = returnShipmentsDate(b[type]?.shipments);
+      return new Date(toFormatString(aa)).getTime() - new Date(toFormatString(bb)).getTime();
+  });
+
+  sort = sort.concat(noShipmentsData);
+
+  return sort;
+}
+
 export {
   eSelectSpan,
   posToDeliveries,
@@ -113,5 +129,6 @@ export {
   sliceName,
   getBuyerFilter,
   moreMinusNum,
-  morePlusNum
+  morePlusNum,
+  sortDateShipmentsWorkings
 }

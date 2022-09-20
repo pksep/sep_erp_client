@@ -24,13 +24,17 @@
 								/>
 							</th>
 						</tr>
-						<tr v-for='order of getShipments' :key='order.number_order' class='tooltip' @mouseover="tooltipInfo(order)" @mouseleave="mouseLeave">
+						<tr
+							v-for='order of getShipments'
+							:key='order.number_order'
+							class='tooltip'
+							@mouseleave="mouseLeave">
 							<td>
 								<div class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
 									<p class="checkbox_block" @click='e => toSetOrders(order, e.target)'></p>
 								</div>
 							</td>
-							<td @click="openShipments(order.id)" class='td-row'>{{ order.number_order }}</td>
+							<td @mouseover="tooltipInfo(order)" @click="openShipments(order.id)" class='td-row'>{{ order.number_order }}</td>
 							<td @click="openShipments(order.id)" class='td-row'>{{ order.date_shipments }}</td>
 						</tr>
 						<tr v-if='metalloworing && metalloworing.length'>
@@ -123,11 +127,14 @@ export default {
 		async tooltipInfo(order) {
 			this.miniData = true;
 			this.shipments_info = null;
-			const res = await this.fetchIncludesFolderSh({
-				id: order.id,
-				includes: ['product', 'buyer']
-			});
-			if (res) this.shipments_info = res;
+			setTimeout(async () => {
+				if (!this.miniData) return false;
+				const res = await this.fetchIncludesFolderSh({
+					id: order.id,
+					includes: ['product', 'buyer']
+				});
+				if (res) this.shipments_info = res;
+			}, 1000);
 		},
 		openShipments(id) {
 			this.ship_id = id;

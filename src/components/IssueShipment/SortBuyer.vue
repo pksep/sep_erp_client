@@ -34,9 +34,8 @@ export default {
   methods: {
     ...mapMutations(['filterShipmentsToBuyer']),
     unmount_buyer(buyer) {
-      if (!buyer || !buyer.id) return false;
       this.set_buyer = buyer;
-      this.filterShipmentsToBuyer(buyer.id);
+      this.filterShipmentsToBuyer(buyer?.id);
     },
     sliceName(str) {
       return sliceName(str);

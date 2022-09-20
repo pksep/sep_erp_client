@@ -1,4 +1,5 @@
 import Req from '../../js/req';
+import { sortDateShipmentsWorkings } from '../../js/methods';
 
 export default {
   state: {
@@ -7,7 +8,7 @@ export default {
   }, 
   getters: { 
     getAssembles(state) {
-      return state.assembles
+      return state.assembles;
     },
   }, 
   actions: {
@@ -97,13 +98,16 @@ export default {
   mutations: {
     allAssemble(state, result) { 
       state.assembles = [];
+      const arr = [];
       for (const ass of result) {
         ass.tech_process = [];
         if (ass.cbed && ass.cbed?.techProcesses || []) {
           ass.tech_process = ass.cbed?.techProcesses || [];
         }
-        state.assembles.push(ass);
+        arr.push(ass);
       }
+
+      state.assembles = sortDateShipmentsWorkings(arr, 'cbed');
     },
     deleteAssemble(state, id) {
       state.assembles = state.assembles.filter(ass => ass.id != id);
@@ -134,6 +138,31 @@ export default {
     breackFIlterAssembl(state) {
       if (state.filter_assembl.length)
         state.assembles = state.filter_assembl;
+    },
+    sortAssemply(state, str) {
+      if (!state.filter_assembl.length)
+        state.filter_assembl = state.assembles;
+      if (!str) return state.assembles = state.filter_assembl;
+      
+      state.assembles = state
+      .filter_assembl
+      .filter(ass =>
+        (
+          ((ass?.cbed?.name.toLowerCase())?.indexOf(str.toLowerCase(), 0) != -1) ||
+          ((ass?.cbed?.articl.toLowerCase())?.indexOf(str.toLowerCase(), 0) != -1)
+        )
+      );
+    },
+    sortAssemblyType(state, type) {
+      if (!state.filter_assembl.length)
+        state.filter_assembl = state.assembles;
+      if (type === 'all') return state.assembles = state.filter_assembl;
+
+      console.log(state.filter_assembl);
+
+      state.assembles = state
+        .filter_assembl
+        .filter(ass => ass.type_izd === type);
     }
   }
 }
