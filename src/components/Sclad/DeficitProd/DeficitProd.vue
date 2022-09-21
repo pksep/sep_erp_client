@@ -40,7 +40,7 @@
         <table>
           <tbody class='fixed_table_85'>
             <tr>
-              <th colspan="6" class='min_width-120'>Комплектация сборки</th>
+              <th colspan="7" class='min_width-120'>Комплектация сборки</th>
               <th rowspan="3" class='min_width-120'>Дефицит</th>
               <th rowspan="3" class='min_width-120'>Дефицит по заказам покупателя </th>
               <th rowspan="3" class='min_width-120'>Потребность по Заказам покупателя</th>
@@ -65,11 +65,12 @@
               <th>Тип</th>
               <th>Артикул</th>
               <th>Наименование</th>
+              <th>Дата план. отгрузки</th>
               <th>Заказы</th>
             </tr>
             <tr>
               <td colspan='2'>Поиск: </td>
-              <td colspan="4">
+              <td colspan="5">
                 <Search 
                   :placeholder="'Поиск СБ по Артиклу и Наименованию'"
                   @unmount='keySearchCb' 
@@ -89,6 +90,9 @@
             <td class='center'>СБ</td>
             <td class='center'>{{ cbed.articl }}</td>
             <td class='center' @dblclick="showInformIzdel(cbed.id)">{{ cbed.name }}</td>
+            <td class='center'>
+              {{ returnFirstDate(cbed?.shipments) == '-' ? returnFirstDate(cbed?.workings) : returnFirstDate(cbed?.shipments) }}
+            </td> <!-- Дата план. отгрузки -->
             <td class='center' @click='returnShipmentsDateModal(cbed)'>
               <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
             </td>
@@ -156,6 +160,7 @@
 import { random } from 'lodash';
 import { showMessage, comparison } from '@/js/';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
+import { returnShipmentsDate } from '../../../js/operation';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import DescriptionModal from '@/components/DescriptionModal';
 import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
@@ -246,6 +251,9 @@ export default {
     returnDificit(izd, kol) {
       return kol - izd.min_remaining - izd.shipments_kolvo > 0 ? 
         0 : kol - izd.min_remaining - izd.shipments_kolvo;
+    },
+    returnFirstDate(shipments, znach_return = 1) {
+      return returnShipmentsDate(shipments, znach_return);
     },
     keySearchCb(v) {
       this.searchCbed(String(v));

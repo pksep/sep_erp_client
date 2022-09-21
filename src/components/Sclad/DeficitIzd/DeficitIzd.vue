@@ -42,7 +42,7 @@
         <table>
           <tbody class='fixed_table_85'>
             <tr>
-              <th colspan="6" class='min_width-120'>Изделие</th>
+              <th colspan="7" class='min_width-120'>Изделие</th>
               <th rowspan="3" class='min_width-120'>Дефицит</th>
               <th rowspan="3" class='min_width-120'>Дефицит по заказам покупателя </th>
               <th rowspan="3" class='min_width-120'>Потребность по Заказам покупателя</th>
@@ -66,11 +66,12 @@
               <th>Заводской номер</th>
               <th>Артикул</th>
               <th>Наименование</th>
+              <th>Дата план. отгрузки</th>
               <th>Заказы</th>
             </tr>
             <tr>
               <td colspan='2'>Поиск: </td>
-              <td colspan="4">
+              <td colspan="5">
                 <Search 
                   :placeholder="'Поиск по Изделия'"
                   @unmount='keySearch' 
@@ -91,9 +92,12 @@
               <td class='center'>{{ product.fabricNumber }}</td>
               <td class='center'>{{ product.articl }}</td>
               <td class='center' @dblclick="showInformIzdel(product.id)">{{ product.name }}</td>
+              <td class='center'>
+                {{ returnFirstDate(product?.shipments) == '-' ? returnFirstDate(product?.workings) : returnFirstDate(product?.shipments) }}
+              </td> <!-- Дата план. отгрузки -->
               <td class='center' @click='returnShipmentsDateModal(product)'>
                 <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
-              </td>
+              </td><!-- Заказы -->
               <td class='center min_width-100'>{{ returnDificit(product, product.product_kolvo) }}</td> <!-- Дефицит -->
               <td class='center min_width-100'>{{ -product.shipments_kolvo }}</td> <!-- Дефицит по Заказам покупател  -->
               <td class='center min_width-100'>{{ (product.shipments_kolvo - product.product_kolvo) > 0 ? 0 : product.shipments_kolvo - product.product_kolvo }}</td> <!-- Потребность по Заказам покупателя -->
@@ -158,6 +162,7 @@
 import { random } from 'lodash';
 import { showMessage, comparison } from '@/js/';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
+import { returnShipmentsDate } from '../../../js/operation';
 import DescriptionModal from '@/components/DescriptionModal';
 import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
@@ -284,6 +289,9 @@ export default {
       this.showNormTimeOperation = true;
       this.normTimeOperationKey = random(1, 999);
     },
+    returnFirstDate(shipments, znach_return = 1) {
+      return returnShipmentsDate(shipments, znach_return);
+    },
     returnShipmentsKolvo(shipments) {
       if (!shipments || shipments.length == 0) return '-';
       let end_date = shipments[0]?.number_order.split('от')[0] || '-';
@@ -376,5 +384,8 @@ export default {
 }
 th {
   font-size: 11px;
+}
+td {
+  padding: 0px;
 }
 </style>

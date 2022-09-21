@@ -31,8 +31,8 @@
             <th>№</th>
             <th>Тип</th>
             <th>Артикул</th>
-            <th>Заказано / Сделано / Осталось / Отгружено/ Осталось </th>
             <th>Наименование</th>
+            <th>Заказано / Сделано / Осталось / Отгружено/ Осталось </th>
             <th>Дата план. отгрузки</th>
             <th>Заказы</th>
             <th id='operation'>Операции</th>
@@ -74,9 +74,10 @@
                 Отгружено: {{ assemble.kolvo_create }}
                 Осталось отгрузить: {{ moreMinNull(assemble.kolvo_shipments - assemble?.kolvo_create) }}
               </span>
-            </td>  <!-- Заказано / Сделано / Осталось / Отгружено/ Осталось  -->            <td class='center'> <!-- Дата готовности --> 
+            </td>  <!-- Заказано / Сделано / Осталось / Отгружено/ Осталось  -->            
+            <td class='center'>
               {{ returnFirstDate(assemble?.cbed?.shipments) == '-' ? returnFirstDate(assemble?.workings) : returnFirstDate(assemble?.cbed?.shipments) }}
-            </td>
+            </td> <!-- Дата план. отгрузки -->
             <td class="center">
               <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(assemble?.cbed, assemble.type_izd)' class='link_img' atl='Показать' />
             </td> <!-- Заказы -->
