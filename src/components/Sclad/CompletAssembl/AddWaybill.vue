@@ -70,10 +70,10 @@
                   <td class="center">{{ cbed.kolForIzd * me_kolvo }}</td>
                   <td class="center">{{ cbed.cbed_kolvo }}</td>
                   <td class="center">{{ morePlusNums(cbed.cbed_kolvo - (cbed.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
-                  <td class="center">{{ '-' }}</td>
-                  <td :class="cbed.assemble_kolvo && 
-                    (cbed.assemble_kolvo - cbed.shipments_kolvo + cbed.cbed_kolvo) > -1? 'success_operation center' : 'work_operation center' ">
-                    {{ cbed.assemble_kolvo && (cbed.assemble_kolvo - cbed.shipments_kolvo + cbed.cbed_kolvo) > -1? 'Заказано' : 'Не заказано'  }}</td>
+                  <td class="center">-</td>
+                  <td :class="cbed.assemble_kolvo && notNullWork(cbed.assemble) && 
+                    morePlusNums(cbed.cbed_kolvo - (cbed.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
+                    {{ cbed.assemble_kolvo && notNullWork(cbed.assemble) && morePlusNums(cbed.cbed_kolvo - (cbed.kolForIzd * me_kolvo)) > 0 ? 'Заказано' : 'Не заказано'  }}</td>
                   <td class="center">{{ returnCreaterWork(cbed.assemble) }}</td>
                   <td class='center' id='operation'>
                     <img src="@/assets/img/link.jpg" @click='openOperationPathAss(cbed)' class='link_img' atl='Показать' />
@@ -81,7 +81,6 @@
                   <td 
                     v-if="getOneWorks(cbed.assemble)?.status !== 'Проведено' &&
                       getOneWorks(cbed.assemble)?.kolvo_shipments - me_kolvo < -1"
-
                     :class='returnStatus(getOneWorks(cbed.assemble)?.status, precentWorks(getOneWorks(cbed.assemble))) + " tooltip center"'>
                     <span>{{ precentWorks(getOneWorks(cbed.assemble)) }}</span>
                     <span class="tooltiptext">{{ getOneWorks(cbed.assemble)?.status }}</span>
@@ -135,8 +134,8 @@
                   <td class="center">{{ det.detal_kolvo }}</td>
                   <td class="center">{{ morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
                   <td class="center">{{ '-' }}</td>
-                  <td :class="det.metalloworking_kolvo && (det.metalloworking_kolvo - det.shipments_kolvo + det.detal_kolvo) > -1? 'success_operation center' : 'work_operation center' ">
-                    {{ det.metalloworking_kolvo && (det.metalloworking_kolvo - det.shipments_kolvo + det.detal_kolvo) > -1 ? 'Заказано' : 'Не заказано'  }}</td>
+                  <td :class="det.metalloworking_kolvo && notNullWork(det.metalloworking) && morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
+                    {{ det.metalloworking_kolvo && notNullWork(det.metalloworking) && morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) > 0 ? 'Заказано' : 'Не заказано'  }}</td>
                   <td class="center">{{ returnCreaterWork(det.metalloworking) }}</td>
                   <td class='center' id='operation'>
                     <img src="@/assets/img/link.jpg" @click='openOperationPathMetal(det)' class='link_img' atl='Показать' />
@@ -194,8 +193,8 @@
                   <td class="center">{{ mat.material_kolvo }}</td>
                   <td class="center">{{ morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
                   <td class="center">{{ '-' }}</td>
-                  <td :class="mat.deliveries_kolvo && (mat.deliveries_kolvo - mat.shipments_kolvo + mat.material_kolvo) > -1? 'success_operation center' : 'work_operation center' ">
-                    {{ mat.deliveries_kolvo && (mat.deliveries_kolvo - mat.shipments_kolvo + mat.material_kolvo) > -1? 'Заказано' : 'Не заказано'  }}</td>
+                  <td :class="mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
+                    {{ mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? 'Заказано' : 'Не заказано'  }}</td>
                   <td class="center">{{ mat.deliveries_kolvo }}</td>
                   <td class="center">{{ '-' }}</td>
                   <td class="center">{{ '' }}</td>
@@ -237,8 +236,8 @@
                   <td class="center">{{ mat.material_kolvo }}</td>
                   <td class="center">{{ morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
                   <td class="center">{{ '-' }}</td>
-                  <td :class="mat.deliveries_kolvo && (mat.deliveries_kolvo - mat.shipments_kolvo + mat.material_kolvo) > -1? 'success_operation center' : 'work_operation center' ">
-                    {{ mat.deliveries_kolvo && (mat.deliveries_kolvo - mat.shipments_kolvo + mat.material_kolvo) > -1? 'Заказано' : 'Не заказано'  }}</td>
+                  <td :class="mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
+                    {{ mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? 'Заказано' : 'Не заказано'  }}</td>
                   <td class="center">{{ mat.deliveries_kolvo }}</td>
                   <td class="center">{{ '-' }}</td>
                   <td class="center">{{ '' }}</td>
@@ -402,6 +401,11 @@ export default {
       if (type == 'ass') this.ass_props = work;
       else this.metal_props = work
       this.keyOperationPathModal = random(1, 999);
+    },
+    notNullWork(working) {
+      const work = this.getOneWorks(working);
+      if (!work) return false;
+      return true;
     },
     returnCreaterWork(working) {
       const work = this.getOneWorks(working);

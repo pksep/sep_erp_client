@@ -34,20 +34,14 @@
         v-if='!obj.areaCS'
         @click='changes("areaCS")'>   Добавить Площадь Сечения (ПС)</button>
     </div>
-	</div>
+	</div> 
 </template>
-<script>
+<script>  
 
 export default {
 	props: {
     obj: {}
   },
-	data() {
-		return {
-		}
-	},
-	components: {
-	},
 	methods: {
 		exitModal() {
 			this.$emit('unmount', false);
