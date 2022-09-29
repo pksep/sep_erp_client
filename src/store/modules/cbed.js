@@ -268,9 +268,9 @@ export default {
       state.cbed = state.middleware_state;
       if (status == 'Все') return false;
       state.cbed = state.cbed.filter(el => {
-        if (status == "Не заказано" && el.assemble_kolvo < 1) return el;
-        if (status == "Заказано" && el.assemble_kolvo > 0) return el;
-      })
+        if (status == "Заказано" && (el.assemble_kolvo - el.shipments_kolvo + el.cbed_kolvo) > -1) return el;
+        else if (status == "Не заказано" && (el.assemble_kolvo - el.shipments_kolvo + el.cbed_kolvo) <= -1) return el;
+      });
     },
     changeDeficitCbed(state, props) {
       if (state.middleware_state.length < 1)

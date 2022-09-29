@@ -169,7 +169,7 @@
                 <th>Стоимость за ед., руб</th>
                 <th>Сумма, руб</th>
               </tr>
-              <tr 
+              <tr
                 v-for='prod of selected_products' :key='prod'
                 class='td-row'>
                 <td class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
