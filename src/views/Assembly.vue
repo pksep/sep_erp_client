@@ -219,7 +219,6 @@ export default {
       productModalKey: null,
 
       sort_type: 'all'
-
 		}
 	},
   computed: mapGetters([
@@ -279,6 +278,7 @@ export default {
       this.fetchAssemble(this.isArchive);
     }, 
     setObject(obj, e) {
+      console.log(obj);
       this.span = eSelectSpan(this.span, e);
       this.selectAssembly = obj;
     },

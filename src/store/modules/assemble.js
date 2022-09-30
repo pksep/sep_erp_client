@@ -100,6 +100,7 @@ export default {
       state.assembles = [];
       const arr = [];
       for (const ass of result) {
+        if (ass.id == '26') console.log('find ass: ', ass);
         ass.tech_process = [];
         if (ass.cbed && ass.cbed?.techProcesses || []) {
           ass.tech_process = ass.cbed?.techProcesses || [];
