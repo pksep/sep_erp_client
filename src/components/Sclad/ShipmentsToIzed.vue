@@ -156,6 +156,7 @@ export default {
           else if (izd.type != 'detal' && work.cbed?.id == izd.izd?.id) find = true;
 
           if (find) {
+            if (work.status == 'Проведено' || work.status == 'В архиве') continue; 
             item.kolvo_shipments = work.kolvo_shipments;
             this.sclad_arr.push(item);
             this.allKolvoSclad += work.kolvo_shipments;
