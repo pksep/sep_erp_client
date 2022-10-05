@@ -346,7 +346,7 @@ export default {
         this.techProcessID = tp.id;
         localStorage.setItem('tpID', this.techProcessID);
         if (tp.opers.length) {
-          this.obj.parametrs[0].znach = 0
+          this.obj.parametrs[0].znach = 0;
           tp.opers.forEach(op => {
             this.obj.parametrs[0].znach = 
               Number(this.obj.parametrs[0].znach) + (Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime)); 
@@ -505,7 +505,6 @@ export default {
       this.techProcessIsShow = true;
       this.techProcessKey = random(1, 999);
     },
-
     exit(){
       this.$router.back();
       this.delitPathNavigate(this.$route.path);

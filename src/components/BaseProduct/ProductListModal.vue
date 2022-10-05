@@ -59,18 +59,14 @@ export default {
       let izdelie;
 
       if (this.$props.parametrs.type == 'cb' && cb.listCbed) 
-        izdelie = JSON.parse(cb.listCbed)
+        izdelie = JSON.parse(cb.listCbed);
       else if (this.$props.parametrs.type == 'det' && cb.listDetal) 
-        izdelie = JSON.parse(cb.listDetal)
+        izdelie = JSON.parse(cb.listDetal);
       else return 0;
 
       for (const izd of izdelie) {
-        if (this.$props.parametrs.type == 'cb') {
-          if (izd.cb.id == this.$props.parametrs.id) return izd.kol;
-        }
-        if (this.$props.parametrs.type == 'det') {
-          if (izd.det.id == this.$props.parametrs.id) return izd.kol;
-        }
+        if (izd[this.$props.parametrs.type]?.id == this.$props.parametrs.id)
+          return izd.kol;
       }
     }
   },

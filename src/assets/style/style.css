@@ -75,7 +75,7 @@
 .succsess_border {
   box-shadow: 1px 1px 8px 1px #64eb64;
 }
-.type-operation {
+.type-operation, .card {
   width: 210px;
   height: 70px;
   border: 1px solid #9b9b9b0a;
@@ -89,15 +89,17 @@
   user-select: none;
   box-shadow: 3px 1px 3px 1px #bfbfbf;
 }
-.type-operation>span:first-child{
+
+
+.type-operation>span:first-child, .card>span:first-child{
   width: 10%;
   text-align: center;
 }
-.type-operation>span:last-child {
+.type-operation>span:last-child, .card>span:first-child {
   width: 85%;
   text-align: center;
 }
-.type-operation:hover {
+.type-operation:hover, .card:hover {
   cursor: pointer;
   background: #6b6b6b;
   border: 1px solid #9b9b9b0a;

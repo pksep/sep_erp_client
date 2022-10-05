@@ -90,8 +90,8 @@ export default {
         this.selecteProduct = res;
       })
 
-      this.tr = e
-      this.tr.classList.add('td-row-all')
+      this.tr = e;
+      this.tr.classList.add('td-row-all');
     },
 		infoModalProduct(product) {
       if(!product) return false;

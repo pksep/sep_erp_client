@@ -75,22 +75,55 @@
 					<tr 
 						v-for='(obj, inx) of list_cbed_detal' 
 						:key='obj'
-						class='td-row' @click='e => selectTr(inx, e.target.parentElement)'>
+						class='td-row' @click='e => {
+							selectTr(inx, e.target.parentElement);
+						}'>
 						<td>{{ inx + 1 }}</td>
 						<td>{{ obj.obj.articl }}</td>
-						<td @click='showInformIzdel(obj.obj.id, obj.type)'>{{ obj.obj.name }}</td>
+						<td @dbclick='showInformIzdel(obj.obj.id, obj.type)'>{{ obj.obj.name }}</td>
 						<td class='center'>
 							<input 
-								type="text" 
+								type="number" 
 								:value='obj.kol'
 								class='input_kol center' 
-								@change="e => editKolVo(inx, e.target.value)">
+								min="1"
+								@change="e => editKolVo(inx, e.target.value, list_cbed_detal)">
 						</td>
 					</tr>
 				</table>
 				<div class="btn-control">
+					<button class="btn-small btn-add" v-if='tr' @click='updateKolvo'>Обновить спетификацию</button>
 					<button class="btn-small" @click='deleteCbEdDetal'>Удалить</button>
 					<button class="btn-small" @click='addCbEdDetal'>Добавить СБ/деталь</button>
+				</div>
+
+				<!-- Комплектация -->
+				<div class="scroll-table">
+					<div class='card' @click='showAllComplect = !showAllComplect'>{{ showAllComplect ? 'Закрыть' : 'Открыть' }} спетификацию Задачи на отгрузку</div>
+					<table v-if='showAllComplect'>
+						<tr>
+							<th>№</th>
+							<th>Артикул</th>
+							<th>Наименование СБ или детали</th>
+							<th>Кол-во</th>
+						</tr>
+						<tr 
+							v-for='(obj, inx) of list_hidden_cbed_detal' 
+							:key='obj'
+							class='td-row'>
+							<td>{{ inx + 1 }}</td>
+							<td>{{ obj.obj.articl }}</td>
+							<td @click='showInformIzdel(obj.obj.id, obj.type)'>{{ obj.obj.name }}</td>
+							<td class='center'>
+								<input 
+									type="number" 
+									:value='obj.kol'
+									class='input_kol center' 
+									min="1"
+									@change="e => editKolVo(inx, e.target.value, list_hidden_cbed_detal)">
+							</td>
+						</tr>
+					</table>
 				</div>
 			</div>
 			<div>
@@ -217,8 +250,8 @@ import CbedModalInfo from '@/components/CbEd/CbedModal';
 import BaseBuyer from '@/components/BaseBuyer/ListBuyer';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
-import ProductList from '@/components/BaseProduct/AllProductModal';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import ProductList from '@/components/BaseProduct/AllProductModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
 import BaseProductModal from '@/components/BaseProduct/BaseProductAllModal';
@@ -272,16 +305,19 @@ export default {
       fileModalKey: random(1, 999),
 
 			tablebody: false,
-			childrens: []
+			childrens: [],
+
+			showAllComplect: false,
+			global_kol: 0
 		}
 	},
 	watch: {
-		kol: function(znach) {
-			if(!this.select_product) return 0;
+		kol: async function (znach) {
+			if (!this.select_product) return 0;
 			this.list_cbed_detal = [];
 			this.list_hidden_cbed_detal = [];
-			for(let inx = 0; inx < znach; inx++) {
-				this.checkedJsonList(this.select_product);
+			for (let inx = 0; inx < znach; inx++) {
+				await this.checkedJsonList(this.select_product);
 			}
 		},	
 	},
@@ -382,13 +418,13 @@ export default {
 			this.showProduct = true;
 			this.keyProductModal = random(1, 999);
 		},
-		unmount_product(product) {
+		async unmount_product(product) {
 			if (!product) return 0;
 			this.list_cbed_detal = [];
 			this.list_hidden_cbed_detal = [];
 			
 			this.select_product = product;
-			this.checkedJsonList(product);
+			await this.checkedJsonList(product);
 		},
 		setDocs(dc) {
       this.itemFiles = dc;
@@ -401,21 +437,21 @@ export default {
 				this.pushElement(izd.cbeds, list_cbed, 'cbed', recursive);
 				for (const cb of list_cbed) {
 					const res = await this.getOneCbEdById(cb.cb.id);
-					if (res) this.parserListIzd(res, cb.kol);
+					if (res) await this.parserListIzd(res, cb.kol);
 				}
 			}
 			if (izd.detals && izd.detals.length && izd.listDetal) {
 				const list_detals = JSON.parse(izd.listDetal);
 				this.pushElement(izd.detals, list_detals, 'detal', recursive);
-				for (let det of list_detals ) {
+				for (const det of list_detals ) {
 					const res = await this.getOneDetal(det.det.id);
-					if (res) this.checkedJsonList(res);
+					if (res) await this.checkedJsonList(res);
 				}
 			}
 		},
 		pushElement(elements, list_pars, type, recursive = false) {
 			for (const element of elements) {
-				let kol = 1;
+				let kol = this.global_kol ? this.global_kol : 1;
 				for (const item of list_pars) {
 					let id;
 					switch(type) {
@@ -427,34 +463,34 @@ export default {
 							break;
 					}
 					if (id == element.id)
-						kol = Number(item.kol)
+						kol = this.global_kol ? Number(item.kol)  * this.global_kol : Number(item.kol);
 				}
-				if (type != 'mat')  {
+				if (type != 'mat')  {	
 					let check = true
 					for (let iz = 0; iz < this.list_cbed_detal.length; iz++) {
 						if (element.id == this.list_cbed_detal[iz].obj.id && element.name == this.list_cbed_detal[iz].obj.name) {
-							this.list_cbed_detal[iz].kol = Number(this.list_cbed_detal[iz].kol) + Number(kol)
+							this.list_cbed_detal[iz].kol = Number(this.list_cbed_detal[iz].kol) + kol
 							check = false
 						}	
 					}
 					if (check) {
-						if(!recursive)
+						if (!recursive)
 							this.list_cbed_detal.push({
 								type,
 								obj: {id: element.id, name: element.name,  articl: element.articl},
-								kol: Number(kol)
+								kol: kol
 							})
 						else {
 							element.obj = {id: element.id}
 							element.type = type
 							const check_dublecate = this.checkDublecate(this.list_hidden_cbed_detal, element)
 							if (check_dublecate != null) 
-								this.list_hidden_cbed_detal[check_dublecate].kol = Number(this.list_hidden_cbed_detal[check_dublecate].kol) + Number(kol)
+								this.list_hidden_cbed_detal[check_dublecate].kol = Number(this.list_hidden_cbed_detal[check_dublecate].kol) + kol
 							else 
 								this.list_hidden_cbed_detal.push({
 									type,
 									obj: {id: element.id, name: element.name,  articl: element.articl},
-									kol: Number(kol)
+									kol: kol
 								})
 						}
 					} else check = true;
@@ -464,7 +500,7 @@ export default {
 		/**
 		 * Парсит комплектацию СБ или Д
 		 */
-		parserListIzd(res, kol) {
+		async parserListIzd(res, kol) {
 			try {
 				const cbeds = res.listCbed ? JSON.parse(res.listCbed) : [];
 				const detals = res.listDetal ? JSON.parse(res.listDetal) : [];
@@ -481,26 +517,26 @@ export default {
 					}
 				}
 				for (let i = 0; i < kol; i++) 
-					this.checkedJsonList({...res, cbeds, detals}, true);
+					await this.checkedJsonList({...res, cbeds, detals}, true);
 			} catch(e) {console.error(e)}
 		},
 		/**
 		 * Добавляем СБ или Д
 		 */
-		responseDetalCb(res) {
+		async responseDetalCb(res, kolvo = 1) {
 			if (res && res.type == 'cbed') 
-				this.parserListIzd(res.obj, 1)
+				await this.parserListIzd(res.obj, kolvo);
 		
 			const check_dublecate = this.checkDublecate(this.list_cbed_detal, res)
 			if (check_dublecate != null) {
 				this.list_cbed_detal[check_dublecate].kol = Number(this.list_cbed_detal[check_dublecate].kol)
-				this.list_cbed_detal[check_dublecate].kol++
+				this.list_cbed_detal[check_dublecate].kol += kolvo;
 			}
 			this.list_cbed_detal.push({
 				...res, 
 				obj: {id: res.obj.id, name: res.obj.name, articl: res.obj.articl},
-				kol: 1
-			})
+				kol: kolvo
+			});
 		},
 		/**
 		 * Осуществляем проверку на дублирование
@@ -512,8 +548,28 @@ export default {
 			return null;
 		},	
 		// ТО DO: Изменение работает только для определенного элемента на детей оно не распростроняется!!!
-		editKolVo(inx, val) {
-			this.list_cbed_detal[inx].kol = Number(val);
+		editKolVo(inx, val, arr) {
+			if (!arr[inx].kol) return false;
+			arr[inx].kol = Number(val);
+		},
+		async updateKolvo() {
+			const kol = this.list_cbed_detal[this.select_tr_inx]?.kol;
+			const item = this.list_cbed_detal[this.select_tr_inx];
+			if (!item?.type) return showMessage('', 'Выберите объект из списка', 'w');
+			if (kol == null) this.global_kol = 1;
+			else this.global_kol = kol;
+			let res = null;
+			if (item.type == 'cbed')
+				res = await this.getOneCbEdById(item.obj.id);
+			else if (item.type == 'detal')
+				res = await this.getOneDetal(item.obj.id);
+			
+			if (!res) return showMessage('', 'Произошла ошибка при обращении к серверу', 'e');
+
+			this.list_hidden_cbed_detal = [];
+
+			await this.checkedJsonList(res, true);
+			this.global_kol = 0;
 		},
 		deleteCbEdDetal() {
 			if (this.select_tr_inx == null) return 0;
@@ -654,12 +710,14 @@ export default {
 			this.childrens.push(shipments);
 
 		} else if (Number(this.$route.params.parent)) this.filterToParentShipments(Number(this.$route.params.parent));
-		
-		console.log(this.getOneShipments);
 	}
 }
 </script>
 <style scoped>
+.card {
+  width: 90%;
+	height: 40px;
+}
 .buyer_select {
 	width: fit-content;
 }
@@ -685,7 +743,7 @@ label {
 	user-select: none;
 }
 .input_kol {
-	width: 20px;
+	width: 50px;
 }
 .block p * {
 	margin-left: 5px;

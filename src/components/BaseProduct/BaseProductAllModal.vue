@@ -314,12 +314,11 @@ export default {
     responsDetal() {
 			if (!this.selectedDetal) return 0;
 			
-			if(this.$props.getListDetal) {
+			if (this.$props.getListDetal) {
 				let add = true;
 				if (this.detalList.length > 0) {
 					for (const det of this.detalList) {
-						if (det.det.id == this.selectedDetal.id)
-							add = false;
+						if (det.det.id == this.selectedDetal.id) add = false;
 					}
 				}
 				if (add) {
