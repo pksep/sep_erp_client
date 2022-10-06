@@ -172,6 +172,7 @@
 import print from 'print-js';
 import { mapActions } from 'vuex';
 import PATH_TO_SERVER from '@/js/path';
+import { showMessage } from '../../js';
 import { isEmpty, random } from 'lodash';
 import MixModal from '@/mixins/mixmodal';
 import TableZag from '@/components/Metalloworking/TableZag';
@@ -200,6 +201,15 @@ export default {
         free: [],
       },
       izd_cbed_arr: [],
+      /**
+       * this.izd_detal_arr = [{
+       *  kol: Number,
+       *  obj: {name: String, articl: String, type: String, id: Number, obj: {...}},
+       *  type: String,
+       *  ava_path: String,
+       *  CB: {ava_path: String, articl: String}
+       * }]
+       */
       izd_detal_arr: [],
       detals: [],
       loader_key: random(1, 999),
@@ -302,6 +312,14 @@ export default {
           const pars = item.obj?.listDetal ? JSON.parse(item.obj.listDetal) : [];
 
           for (const det of this.izd_detal_arr) {
+            /**
+             * pars = [{
+             *  kol: Number,
+             *  det: {name: String, id: Number},
+             *  articl: String,
+             *  ez: Number,
+             * }]
+            */
             for (const parsDetal of pars) {
               if (parsDetal.det.id == det.obj.id) {
                 det.CB = {
@@ -311,23 +329,23 @@ export default {
                 det.kol = Number(parsDetal.kol) * Number(item.kol);
               }
             }
+
+            this.detals.push(det);
           }
         }
       } catch (err) { console.error(err);}
 
-      for (const item of this.izd_detal_arr) {
-        const find = this.detals.find(el => el.obj.id == item.obj.id);
-        if (this.parametrs.obj.documents) {
-          for (const doc of this.parametrs.obj.documents) {
-            if (doc.ava) this.ava_path = PATH_TO_SERVER+doc.path;
+      // Ищем детали для открытого Продукта/Сборки
+      const pars = this.parametrs.obj?.listDetal ? JSON.parse(this.parametrs.obj.listDetal) : [];
+      for (const item of this.detals) {
+        const find = pars.find(el => el.det.id == item.obj.id);
+      
+        if (find) {
+          item.CB = {
+            ava_path: this.ava_path,
+            articl: this.parametrs.obj.articl
           }
         }
-        
-        item.CB = {
-          ava_path: this.ava_path,
-          articl: this.parametrs.obj.articl
-        }
-        if (!find) this.detals.push(item);
       }
     }
   },
@@ -356,8 +374,12 @@ export default {
       else await checkedJsonList(obj, this);
     }
 
-    this.loader = false;
-    this.sortDdetals();
+    showMessage('', 'Загрузка фотографий...', 'i');
+    setTimeout(() => {
+      this.sortDdetals();
+      this.loader = false;
+    }, 5000);
+    
     this.loader_key = random(1, 999);
   },
 }

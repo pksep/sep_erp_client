@@ -124,11 +124,11 @@ async function pushElement(elements, list_pars, type, ctx) {
 		let check = true;
 		const cDubl = checkDublecate(ctx.list_cbed_detal, element);
 		
-		if(cDubl !== null) {
+		if (cDubl !== null) {
 			ctx.list_cbed_detal[cDubl].kol += Number(kol);
-			if(type == 'material') {
-				if(element.LEN)	ctx.list_cbed_detal[cDubl].obj.LEN = (Number(ctx.list_cbed_detal[cDubl].obj.LEN) + Number(element.LEN));
-				if(element.MASS) ctx.list_cbed_detal[cDubl].obj.MASS = (Number(ctx.list_cbed_detal[cDubl].obj.MASS) + Number(element.MASS));
+			if (type == 'material') {
+				if (element.LEN)	ctx.list_cbed_detal[cDubl].obj.LEN = (Number(ctx.list_cbed_detal[cDubl].obj.LEN) + Number(element.LEN));
+				if (element.MASS) ctx.list_cbed_detal[cDubl].obj.MASS = (Number(ctx.list_cbed_detal[cDubl].obj.MASS) + Number(element.MASS));
 			}
 			check = false;
 		}
@@ -163,7 +163,7 @@ async function pushElement(elements, list_pars, type, ctx) {
 				element['podMaterial'] = res?.podMaterial || null;
 				element['material'] = res?.material || null;
 				const check_dublecate = checkDublecate(arr, element);
-				if(!check_dublecate) {
+				if (!check_dublecate) {
 					arr.push({
 						type,
 						obj: {...element},
