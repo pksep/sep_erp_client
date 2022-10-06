@@ -64,7 +64,7 @@
                 class='td-row'
                 @click='showInformIzdel(obj.obj.id, obj.type)'>
                 <td class='center'>{{ inx + 1 }}</td>
-                <td>
+                <td class='center'>
                   <img class='img_preload' v-if="obj?.CB?.ava_path" :src="obj.CB.ava_path">
                   <img class='img_preload' v-else src="@/assets/img/not_fount_img.jpg">
                 </td>
@@ -222,7 +222,11 @@ export default {
     },
   },
   methods: {
-    ...mapActions(['fetchGetOnePPM', 'getOneCbEdField']),
+    ...mapActions([
+      'fetchGetOnePPM',
+      'getOneCbEdField',
+      'fetchProductAva'
+    ]),
     printPage() {
       print({
         printable: 'spec_table',
@@ -331,11 +335,10 @@ export default {
 		if (isEmpty(this.parametrs)) return this.destroyModalF('unmount');
     const obj = this.parametrs.obj;
 
-    if (obj.documents) {
-      for (const doc of obj.documents) {
-        if (doc.ava) this.ava_path = PATH_TO_SERVER+doc.path;
-      }
-    }
+    const ava = await this.fetchProductAva(obj.id);
+    if (ava?.path) this.ava_path = PATH_TO_SERVER+ava.path;
+
+    console.log('this.ava_path:', this.ava_path);
 
     this.loader = true;
 
@@ -370,6 +373,8 @@ table, .table_block {
 .img_preload {
   max-width: 100px;
   max-height: 100px;
+  border-radius: 2px;
+  margin-right: 10px;
 }
 .content-modal-right-menu {
   animation: width 1s 1 ease;

@@ -46,6 +46,13 @@ export default {
       return result;
     },
 
+    async fetchProductAva(ctx, id) {
+      const res = await Req(`api/product/ava/${id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
+
     async getAllProductArchive(ctx) {
       const res = await Req(`api/product/archive/`);
       if (!res.ok) return false;
