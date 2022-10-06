@@ -89,6 +89,7 @@
             <td v-else></td>
             <td>{{metalowork.detal && metalowork.detal.mat_za_obj ?  metalowork.detal.mat_za_obj.name : 'Нет заготовки' }}</td>
             <td class='center' id='operation'>
+              <p>{{ showOperationLength(metalowork) }}</p>  
               <img src="@/assets/img/link.jpg" @click='openOperationPath(metalowork)' class='link_img' atl='Показать' />
             </td> <!-- Операции -->
             <td 
@@ -267,6 +268,9 @@ export default {
     keySearch(str) {
       this.sortMetallZag(str);
     },
+    showOperationLength(obj) {
+      return obj?.tech_process?.operations?.length || 0;
+    },
     showInformIzdel(id) {
       if (!id) return false;
       this.parametrs_detal = id;
@@ -409,6 +413,11 @@ export default {
 <style scoped>
 .table_block{
   display: flex;
+}
+#operation>p {
+  font-size: small;
+  font-weight: bold;
+  margin: 0;
 }
 .block {
   padding: 5px;

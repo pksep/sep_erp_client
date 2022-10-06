@@ -54,7 +54,7 @@
           <tr 
             v-for='(assemble, inx) of getAssembles' :key='assemble'
             @click='e => setObject(assemble, e.target.parentElement)'
-            @dblclick='e => openIzd(assemble)'
+            @dblclick='openIzd(assemble)'
             class='td-row'>
             <td class="center">{{ inx + 1}}</td>
             <td class="center"><strong>{{ assemble.type_izd == 'prod' ? 'Изд.' : 'СБ' }}</strong></td>
@@ -82,8 +82,9 @@
               <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(assemble?.cbed, assemble.type_izd)' class='link_img' atl='Показать' />
             </td> <!-- Заказы -->
             <td class='center' id='operation'>
+              <p>{{ showOperationLength(assemble) }}</p>  
               <img src="@/assets/img/link.jpg" @click='openOperationPath(assemble)' class='link_img' atl='Показать' />
-            </td>
+            </td> <!-- Операции -->
             <td 
               v-if="assemble.status !== 'Проведено'"
               :class='returnStatus(assemble.status, precentWorks(assemble)) + " tooltip center"'>
@@ -268,6 +269,10 @@ export default {
     keySearch(str) {
       this.sortAssemply(str);
     },
+    showOperationLength(obj) {
+      console.log(obj.tech_process)
+      return obj?.tech_process?.operations?.length || 0;
+    },
     async unmount_get_all() {
       this.loader = true;
       await this.fetchAllShipmentsAssemble({sort: undefined, light: true});
@@ -413,6 +418,11 @@ export default {
 }
 </script>
 <style scoped>
+#operation>p {
+  font-size: small;
+  font-weight: bold;
+  margin: 0;
+}
 .table_block{
   display: flex;
 } 

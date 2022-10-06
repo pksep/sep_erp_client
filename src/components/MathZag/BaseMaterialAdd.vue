@@ -157,7 +157,7 @@
           </div>
           <div>
             <MiniTableDocuments :arrFileGet='arrFileGet' @unmount='setDocs' style='margin-top: 50px;' />
-            <div class="btn-control" style='width: 83%; margin-top: 50px;'>
+            <div class="btn-control" style='margin-top: 50px;'>
               <button class="btn-small" @click='addFileModal'>Добавить из базы</button>
             </div>
           </div>

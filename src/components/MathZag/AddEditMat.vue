@@ -163,13 +163,12 @@
 </div>
 </template>
 <script>
+import MixModal from '@/mixins/mixmodal';
+
 export default {
   props: ['parametrs'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'display: none;',
       inputs: '',
       inputs_short: '',
       titleapp: 'Добавление',
@@ -189,16 +188,11 @@ export default {
       }
     }
   },
+  mixins: [MixModal],
   methods: {
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden'
-      this.destroyModalRight = 'content-modal-right-menu-hidden'
-      this.hiddens = 'display: none;'
-      this.$emit('unmount', 0) 
-    },
     addEditPodMaterial() {
-      if(this.obj_podType.inputs.length < 2) return 0;
-      if(this.parametrs.type == 'create') {
+      if (this.obj_podType.inputs.length < 2) return 0;
+      if (this.parametrs.type == 'create') {
         this.$emit('unmount', {
           type: 'createPodMaterial',
           data: {
@@ -227,8 +221,8 @@ export default {
       this.destroyModalF()
     },
     addEditMaterial() {
-      if(this.obj.inputs.length > 2) {
-        let dat = this.obj
+      if (this.obj.inputs.length > 2) {
+        let dat = this.obj;
         let data = {
           name: dat.inputs,
           length: dat.length_permanent != '' ? {
@@ -260,86 +254,82 @@ export default {
             znach: dat.areaCrossSectional_permanent
           } : {}
         }
-        if(this.parametrs.type == 'create') {
-            this.$emit('unmount', {
-                type: 'create',
-                data
-            })
+        if (this.parametrs.type == 'create') {
+          this.$emit('unmount', {
+            type: 'create',
+            data
+          });
         } else if (this.parametrs.type == 'edit'){
-            if(this.parametrs.mat == "TYPE") {
+            if (this.parametrs.mat == "TYPE") {
               data.id = this.parametrs.element.id
               this.$emit('unmount', {
-                  type: 'edit',
-                  data
+                type: 'edit',
+                data
               })
             }
         }
         this.destroyModalF()
       } else {
-        this.$emit('unmount', {
+        return this.$emit('unmount', {
           type: 'error',
           message: 'Слишком короткое наименование'
-        })
-        return 0
+        });
       }
     }
   },
   mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;'
-    if(this.parametrs.type != 'create') {
-        this.titleapp = 'Редактирование'
-      if(this.parametrs.mat == "TYPE") {
-        let el = this.parametrs.element
-        this.obj.inputs = el.name
-        if(el.length && typeof el.length == 'string') 
-          this.obj.length_permanent = JSON.parse(el.length).znach 
-        if(el.length && typeof el.length == 'object') 
-          this.obj.length_permanent = el.length.znach 
-        
-        if(el.width && typeof el.width == 'string') 
-          this.obj.width_permanent = JSON.parse(el.width).znach 
-        if(el.width && typeof el.width == 'object') 
-          this.obj.width_permanent = el.width.znach 
-        
-        if(el.height && typeof el.height == 'string')
-          this.obj.height_permanent = JSON.parse(el.height).znach 
-        if(el.height && typeof el.height == 'object')
-          this.obj.height_permanent = el.height.znach 
-  
-        if(el.wallThickness && typeof el.wallThickness == 'string')
-          this.obj.wallThickness_permanent = JSON.parse(el.wallThickness).znach 
-        if(el.wallThickness && typeof el.wallThickness == 'object')
-          this.obj.wallThickness_permanent = el.wallThickness[0].znach 
-        
-        if(el.outsideDiametr && typeof el.outsideDiametr == 'string')
-          this.obj.outsideDiametr_permanent = JSON.parse(el.outsideDiametr).znach 
-        if(el.outsideDiametr && typeof el.outsideDiametr == 'object')
-          this.obj.outsideDiametr_permanent = el.outsideDiametr.znach 
+    if (this.parametrs.type == 'create') return false;
 
-        if(el.thickness && typeof el.thickness == 'string')
-          this.obj.thickness_permanent = JSON.parse(el.thickness).znach 
-        if(el.thickness && typeof el.thickness == 'object')
-          this.obj.thickness_permanent = el.thickness.znach 
-        
-        if(el.areaCrossSectional && typeof el.areaCrossSectional == 'string')
-          this.obj.areaCrossSectional_permanent = JSON.parse(el.areaCrossSectional).znach 
-        if(el.areaCrossSectional && typeof el.areaCrossSectional == 'object')
-          this.obj.areaCrossSectional_permanent = el.areaCrossSectional.znach 
-      }
+    this.titleapp = 'Редактирование';
+    if (this.parametrs.mat == "TYPE") {
+      let el = this.parametrs.element;
+      this.obj.inputs = el.name;
+      if (el.length && typeof el.length == 'string') 
+        this.obj.length_permanent = JSON.parse(el.length).znach;
+      if (el.length && typeof el.length == 'object') 
+        this.obj.length_permanent = el.length.znach;
+      
+      if (el.width && typeof el.width == 'string') 
+        this.obj.width_permanent = JSON.parse(el.width).znach;
+      if (el.width && typeof el.width == 'object') 
+        this.obj.width_permanent = el.width.znach;
+      
+      if (el.height && typeof el.height == 'string')
+        this.obj.height_permanent = JSON.parse(el.height).znach;
+      if (el.height && typeof el.height == 'object')
+        this.obj.height_permanent = el.height.znach;
 
-      if(this.parametrs.mat == "PODTYPE") {
-        let mat = this.parametrs.material
-        this.obj_podType.inputs = mat.name
-        if(mat.density) {
-          if(typeof mat.density == 'string') 
-            this.obj_podType.density_permanent = JSON.parse(mat.density).znach
-          if(typeof mat.density == 'object')
-            this.obj_podType.density_permanent = mat.density[0].znach
-        }
+      if (el.wallThickness && typeof el.wallThickness == 'string')
+        this.obj.wallThickness_permanent = JSON.parse(el.wallThickness).znach;
+      if (el.wallThickness && typeof el.wallThickness == 'object')
+        this.obj.wallThickness_permanent = el.wallThickness[0].znach;
+      
+      if (el.outsideDiametr && typeof el.outsideDiametr == 'string')
+        this.obj.outsideDiametr_permanent = JSON.parse(el.outsideDiametr).znach;
+      if (el.outsideDiametr && typeof el.outsideDiametr == 'object')
+        this.obj.outsideDiametr_permanent = el.outsideDiametr.znach;
+
+      if (el.thickness && typeof el.thickness == 'string')
+        this.obj.thickness_permanent = JSON.parse(el.thickness).znach;
+      if (el.thickness && typeof el.thickness == 'object')
+        this.obj.thickness_permanent = el.thickness.znach;
+      
+      if (el.areaCrossSectional && typeof el.areaCrossSectional == 'string')
+        this.obj.areaCrossSectional_permanent = JSON.parse(el.areaCrossSectional).znach;
+      if (el.areaCrossSectional && typeof el.areaCrossSectional == 'object')
+        this.obj.areaCrossSectional_permanent = el.areaCrossSectional.znach;
+    }
+
+    if (this.parametrs.mat == "PODTYPE") {
+      let mat = this.parametrs.material;
+      this.obj_podType.inputs = mat.name;
+      if (mat.density) {
+        if (typeof mat.density == 'string') 
+          this.obj_podType.density_permanent = JSON.parse(mat.density).znach;
+        if (typeof mat.density == 'object')
+          this.obj_podType.density_permanent = mat.density[0].znach;
       }
-    } 
+    }
   },
 }
 </script>

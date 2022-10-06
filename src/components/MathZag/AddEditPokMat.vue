@@ -32,69 +32,59 @@
 </div>
 </template>
 <script>
+import MixModal from '@/mixins/mixmodal';
+
 export default {
   props: ['parametrs'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'display: none;',
       titleapp: 'Добавление',
       nameInputs: ''
     }
   },
+  mixins: [MixModal],
   mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;'
-    if(this.parametrs.type != 'create') {
+    if (this.parametrs.type != 'create') {
       this.titleapp = 'Редактирование'
       this.nameInputs = this.parametrs.data.name
     } 
   },
   methods: {
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden'
-      this.destroyModalRight = 'content-modal-right-menu-hidden'
-      this.hiddens = 'display: none;'
-    },
     addMaterial() {
-      if(this.nameInputs.length < 2)
-        return 0
-      if(this.parametrs.type == 'create' && this.parametrs.mat == 'TYPE') {
+      if (this.nameInputs.length < 2) return 0;
+      if (this.parametrs.type == 'create' && this.parametrs.mat == 'TYPE') {
         this.$emit('unmountAdd', {
           type: this.parametrs.mat, 
           name: this.nameInputs
-        })
+        });
       }
-      if(this.parametrs.type == 'create' && this.parametrs.mat == 'PODTYPE') {
+      if (this.parametrs.type == 'create' && this.parametrs.mat == 'PODTYPE') {
         this.$emit('unmountAdd', {
           type: this.parametrs.mat,
           name: this.nameInputs
-        })
+        });
       }
 
-      this.destroyModalF()
+      this.destroyModalF();
     },
     updeteMaterial() {
-      if(this.nameInputs.length < 2)
-        return 0
+      if (this.nameInputs.length < 2) return 0;
 
-      if(this.parametrs.type == 'edit' && this.parametrs.mat == 'TYPE') {
+      if (this.parametrs.type == 'edit' && this.parametrs.mat == 'TYPE') {
         this.$emit('unmountUpdate', {
           type: this.parametrs.mat, 
           name: this.nameInputs,
           id: this.parametrs.data.id
-        })
+        });
       }
-      if(this.parametrs.type == 'edit' && this.parametrs.mat == 'PODTYPE') {
+      if (this.parametrs.type == 'edit' && this.parametrs.mat == 'PODTYPE') {
         this.$emit('unmountUpdate', {
           type: this.parametrs.mat,
           name: this.nameInputs,
           id: this.parametrs.data.id
-        })
+        });
       }
-      this.destroyModalF()
+      this.destroyModalF();
     }
   }
 }
