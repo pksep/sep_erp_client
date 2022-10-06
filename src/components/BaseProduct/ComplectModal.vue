@@ -323,7 +323,7 @@ export default {
             for (const parsDetal of pars) {
               if (parsDetal.det.id == det.obj.id) {
                 det.CB = {
-                  ava_path: PATH_TO_SERVER+item.ava_path,
+                  ava_path: item.ava_path,
                   articl: item.obj.articl
                 }
                 det.kol = Number(parsDetal.kol) * Number(item.kol);
