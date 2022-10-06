@@ -136,8 +136,8 @@ import { isEmpty, random }  from 'lodash';
 import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/MathZag/TableMaterial';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
+import TableMaterial from '@/components/MathZag/TableMaterial';
 import ListProvider from '@/components/BaseProvider/ListProvider';
 
 export default {
@@ -177,7 +177,7 @@ export default {
   },
   updated() {
     if (isEmpty(this.equipment))
-      this.$router.push('/baseequipment')
+      this.$router.push('/baseequipment');
   },
   computed: mapGetters([
     'allEquipmentType', 
@@ -204,7 +204,7 @@ export default {
     ]),
     saveEquipment() {
       if (this.$route.params.copy == 'false' && !this.obj.id)
-        return 0
+        return 0;
       if (this.$route.params.copy != 'false' &&  !this.equipmentPT)
         return showMessage('', 'Выберите Подтип', 'w');
       if (this.$route.params.copy != 'false' && !this.equipmentT)
@@ -213,24 +213,24 @@ export default {
         return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
       
       if (!this.formData) 
-        this.formData = new FormData()
+        this.formData = new FormData();
       
       if (this.providersId)
-        this.providersId = JSON.stringify(this.providersId)
+        this.providersId = JSON.stringify(this.providersId);
 
-      this.formData.append('name', this.obj.name)
-      this.formData.append('deliveryTime', this.obj.deliveryTime)
-      this.formData.append('responsible', this.obj.responsible)
-      this.formData.append('invNymber', this.obj.invNymber)
-      this.formData.append('description', this.obj.description)
-      this.formData.append('providers', this.providersId)
-      this.formData.append('instrumentIdList', JSON.stringify(this.obj.instrumentIdList))
-      this.formData.append('attention', this.attention)
-      if(this.$route.params.copy == 'false') {
-        this.formData.append('id', this.obj.id)
-        this.updateEquipment(this.formData) 
+      this.formData.append('name', this.obj.name);
+      this.formData.append('deliveryTime', this.obj.deliveryTime);
+      this.formData.append('responsible', this.obj.responsible);
+      this.formData.append('invNymber', this.obj.invNymber);
+      this.formData.append('description', this.obj.description);
+      this.formData.append('providers', this.providersId);
+      this.formData.append('instrumentIdList', JSON.stringify(this.obj.instrumentIdList));
+      this.formData.append('attention', this.attention);
+      if (this.$route.params.copy == 'false') {
+        this.formData.append('id', this.obj.id);
+        this.updateEquipment(this.formData);
       } else {
-        if(!this.equipmentPT && !this.equipmentT) return 0;
+        if (!this.equipmentPT && !this.equipmentT) return 0;
         this.formData.append('parentId', this.equipmentPT.id);
         this.formData.append('rootParentId', this.equipmentT.id);
 
@@ -318,7 +318,7 @@ export default {
     }
   },
   async mounted() {
-    if(!this.$route.params.id) 
+    if (!this.$route.params.id) 
         return this.$router.push('/baseequipment');
 
     this.loader = true;

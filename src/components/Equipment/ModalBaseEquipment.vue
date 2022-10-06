@@ -51,6 +51,7 @@
 import { random } from 'lodash';
 import ModalInformation from './ModalInformation';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
+import MixModal from '../../mixins/mixmodal';
 import TableMaterial from '@/components/MathZag/TableMaterial';
 
 export default {
@@ -63,14 +64,11 @@ export default {
       eq_modal_id: null,
       keyModalInformation: random(1, 999),
 
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'opacity: 1;',
-
       equipmentList: [],
       equipmentListId: []
     }
   },
+  mixins: [MixModal],
   computed: mapGetters(['allEquipmentType', 'allEquipmentPType', 'allEquipment', 'equipment']),
   components: {TableMaterial, ModalInformation},
   methods: {
@@ -88,79 +86,67 @@ export default {
       'searchPTypeEq',
       'searchEq',]),
     clickEquipmentType(equipment) { 
-      this.equipmentT = equipment
-      this.filterAllPTEquipment(this.equipmentT)
+      this.equipmentT = equipment;
+      this.filterAllPTEquipment(this.equipmentT);
     },
     clickEquipmentPType(equipmentPT) {
-      this.equipmentPT = equipmentPT
-      this.getOneEquipmentPType(equipmentPT.id)
+      this.equipmentPT = equipmentPT;
+      this.getOneEquipmentPType(equipmentPT.id);
     },
     clickEquipment(eq) {
-      this.fetchOneEquipment(eq.id)
+      this.fetchOneEquipment(eq.id);
     },
     dbClickEquipment(eq) {
       this.eq_modal_id = eq.id;
-      this.keyModalInformation = random(10, 999)
-    },
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden'
-      this.destroyModalRight = 'content-modal-right-menu-hidden'
-      this.hiddens = 'display: none;'
+      this.keyModalInformation = random(10, 999);
     },
     addEuipmentToList() {
-      if(!this.equipment)
-        return 0;
+      if (!this.equipment) return 0;
       
-      let add = true
-      if(this.equipmentList.length > 0) {
-        for(let eq of this.equipmentList) {
-          if(eq.id == this.equipment.id)
-            add=false
+      let add = true;
+      if (this.equipmentList.length > 0) {
+        for (const eq of this.equipmentList) {
+          if (eq.id == this.equipment.id) add = false;
         }
       }
-      if(add) {
-        this.equipmentListId.push(this.equipment.id)
+      if (add) {
+        this.equipmentListId.push(this.equipment.id);
         this.equipmentList.push(this.equipment);
       }
     },
     returnOneEquipment() {
-      if(!this.equipment) return 0;
-      this.$emit('unmount_eq', this.equipment)
-      return this.destroyModalF()
+      if (!this.equipment) return 0;
+      this.$emit('unmount_eq', this.equipment);
+      return this.destroyModalF();
     },
     delEQ(id) {
-      this.equipmentList = this.equipmentList.filter(eq => eq.id != id)
-      this.equipmentListId = this.equipmentListId.filter(eq => eq != id)
+      this.equipmentList = this.equipmentList.filter(eq => eq.id != id);
+      this.equipmentListId = this.equipmentListId.filter(eq => eq != id);
     },
     addEquipment() {
-      this.destroyModalF()
+      this.destroyModalF();
       this.$emit('unmount_eq', {
         equipmentListId: this.equipmentListId,
         equipmentList: this.equipmentList,
-      })
+      });
     },
     serhType(eq) {
-      this.searchTypeEq(eq)
+      this.searchTypeEq(eq);
     },
     serhPType(eq) {
-      this.searchPTypeEq(eq)
+      this.searchPTypeEq(eq);
     },
     serhEq(eq) {
-      this.searchEq(eq)
+      this.searchEq(eq);
     }
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;'
-    this.fetchAllEquipmentType()
-    this.getAllEquipmentPType()
-    this.fetchAllEquipment(true)
-    if(this.$props.listEquipment) {
-      this.equipmentList = this.$props.listEquipment
-      this.$props.listEquipment.forEach((el) => {
-        this.equipmentListId.push(el.id)
-      })
+    this.fetchAllEquipmentType();
+    this.getAllEquipmentPType();
+    this.fetchAllEquipment(true);
+    if (this.$props.listEquipment) {
+      this.equipmentList = this.$props.listEquipment;
+      this.$props.listEquipment.forEach(el => this.equipmentListId.push(el.id));
     }
   }
 }

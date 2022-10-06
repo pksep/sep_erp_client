@@ -174,86 +174,84 @@ export default {
       'delitPathNavigate'
       ]),
     addProvider() {
-      this.showProvider = true
-      this.keyWhenModalListProvider = random(10, 999)
+      this.showProvider = true;
+      this.keyWhenModalListProvider = random(10, 999);
     },
     pushProvider(provider) { 
-      if(!provider)
-        return 0
-      this.providers.push(provider)
-      this.providersId.push({id: provider.id})
+      if (!provider) return 0;
+      this.providers.push(provider);
+      this.providersId.push({id: provider.id});
     },
     addInstrument() {
-      this.instrumentKey = random(10, 999)
-      this.instrumentIsShow = true
+      this.instrumentKey = random(10, 999);
+      this.instrumentIsShow = true;
     },
     addEquipment() {
-      if(!this.equipmentPT)
+      if (!this.equipmentPT)
         return showMessage('', 'Выберите Подтип', 'w');
-      if(!this.equipmentT)
+      if (!this.equipmentT)
         return showMessage('', 'Выберите тип', 'w');
-      if(this.obj.name.length < 3)
+      if (this.obj.name.length < 3)
         return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
       
-      if(!this.formData) 
-        this.formData = new FormData()
-      this.obj.parentId = this.equipmentPT.id 
+      if (!this.formData) this.formData = new FormData();
+      this.obj.parentId = this.equipmentPT.id;
 
-      if(this.providersId)
-        this.providersId = JSON.stringify(this.providersId)
-      this.formData.append('name', this.obj.name)
-      this.formData.append('deliveryTime', this.obj.deliveryTime)
-      this.formData.append('invNymber', this.obj.invNymber)
-      this.formData.append('description', this.obj.description)
-      this.formData.append('parentId', this.obj.parentId)
-      this.formData.append('providers', this.providersId)
-      this.formData.append('responsible', this.obj.responsible)
-      this.formData.append('instrumentIdList', JSON.stringify(this.obj.instrumentIdList))
-      this.formData.append('rootParentId', this.equipmentT.id)
-      this.formData.append('attention', this.attention)
-      this.createEquipment(this.formData)
-      this.exit()
+      if (this.providersId)
+        this.providersId = JSON.stringify(this.providersId);
+      this.formData.append('name', this.obj.name);
+      this.formData.append('deliveryTime', this.obj.deliveryTime);
+      this.formData.append('invNymber', this.obj.invNymber);
+      this.formData.append('description', this.obj.description);
+      this.formData.append('parentId', this.obj.parentId);
+      this.formData.append('providers', this.providersId);
+      this.formData.append('responsible', this.obj.responsible);
+      this.formData.append('instrumentIdList', JSON.stringify(this.obj.instrumentIdList));
+      this.formData.append('rootParentId', this.equipmentT.id);
+      this.formData.append('attention', this.attention);
+      this.createEquipment(this.formData);
+      this.exit();
     },
     clickEquipment(eq) {
-      this.equipmentT = eq
-      this.filterAllPTEquipment(eq) 
+      this.equipmentT = eq;
+      this.filterAllPTEquipment(eq);
     },
     clickEquipmentPT(eq) {
-      this.equipmentPT = eq
+      this.equipmentPT = eq;
     },
     addDock(val) {
       val.target.files.forEach(f => {
-          this.docFiles.push(f)
-      })
-      this.keyWhenModalGenerate = random(10, 999)
-      this.isChangeFolderFile = true
+        this.docFiles.push(f)
+      });
+      this.keyWhenModalGenerate = random(10, 999);
+      this.isChangeFolderFile = true;
     },
     file_unmount(e) { 
-      if(!e) return 0
-      this.formData = e.formData
+      if (!e) return 0;
+      this.formData = e.formData;
     },
     unmount_instrument(instruement) {
-      this.obj.instrumentIdList = instruement.instrumentListId
-      this.listInstrument = instruement.instrumentList
+      this.obj.instrumentIdList = instruement.instrumentListId;
+      this.listInstrument = instruement.instrumentList;
     },
     serhType(eq) {
-      this.searchTypeEq(eq)
+      this.searchTypeEq(eq);
     },
     serhPType(eq) {
-      this.searchPTypeEq(eq)
+      this.searchPTypeEq(eq);
     },
     exit() {
-      this.$router.push('/baseequipment')
-      this.delitPathNavigate(this.$route.path)
+      this.$router.push('/baseequipment');
+      this.delitPathNavigate(this.$route.path);
     }
   },
   async mounted() {
-    this.loader = true
-    await this.fetchAllEquipmentType()
-    await this.getAllEdizm()
-    await this.getAllUsers(true)
-    await this.getAllEquipmentPType()
-    this.loader = false
+    this.loader = true;
+    await this.fetchAllEquipmentType();
+    await this.getAllEdizm();
+    await this.getAllUsers(true);
+    await this.getAllEquipmentPType();
+    this.loader = false;
   }
 }
 </script>

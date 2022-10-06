@@ -23,41 +23,32 @@
   </div>
 </template>
 <script>
+import MixModal from '../../mixins/mixmodal';
+
 export default {
   props: ['parametrs'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'display: none;',
       inputs: '',
       inputs_short: '',
       titleapp: 'Добавление',
       selecter: 'Выберите тип ЕИ'
     }
   },
+  mixins: [MixModal],
   mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;'
-    if(this.parametrs.type != 'create') {
+    if (this.parametrs.type != 'create') {
       this.titleapp = 'Редактирование'
       this.inputs_short = this.parametrs.obj.short_name
       this.inputs = this.parametrs.obj.name
     } 
   },
   methods: {
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden'
-      this.destroyModalRight = 'content-modal-right-menu-hidden'
-      this.hiddens = 'display: none;'
-      this.$emit('unmount', 0)
-    },
     addEditEdizm() {
-      if(typeof this.selecter != 'number' && this.parametrs.type == 'create')
-        return 0
-      if(this.inputs.length > 1 && this.inputs_short.length != '') {
-        if(this.parametrs.type == 'create') {
+      if (typeof this.selecter != 'number' && this.parametrs.type == 'create') return 0;
+
+      if (this.inputs.length > 1 && this.inputs_short.length != '') {
+        if (this.parametrs.type == 'create') {
           this.$emit('unmount', {
             type: 'create',
             name: this.inputs,
@@ -72,13 +63,12 @@ export default {
             short_name: this.inputs_short
           })
         }
-        this.destroyModalF()
+        this.destroyModalF();
       } else {
         this.$emit('unmount', {
           type: 'error',
           message: 'Слишком короткое наименование'
-        })
-        return 0
+        });
       }
     }
   }

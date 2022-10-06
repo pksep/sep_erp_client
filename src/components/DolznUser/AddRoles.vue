@@ -19,62 +19,50 @@
   </div>
 </template>
 <script>
+import MixModal from '../../mixins/mixmodal';
+
 export default {
   props: ['parametrs'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'opacity: 1;',
       inputs: '',
       inputs_short: '',
       titleapp: 'Добавление',
     }
   },
+  mixins: [MixModal],
   methods: {
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden'
-      this.destroyModalRight = 'content-modal-right-menu-hidden'
-      this.hiddens = 'opacity: 0;'
-      this.$emit('unmount', 0)
-    },
     addEditRole() {
-      if(this.inputs.length > 3 && this.inputs_short.length > 1) {
-        if(this.parametrs.type == 'create') {
+      if (this.inputs.length > 3 && this.inputs_short.length > 1) {
+        if (this.parametrs.type == 'create') {
           this.$emit('unmount', {
             type: 'create',
             dolzn: this.inputs,
             short_dolzn: this.inputs_short.toUpperCase()
-          })
+          });
         } else if (this.parametrs.type == 'edit'){
           this.$emit('unmount', {
             type: 'edit',
             id: this.parametrs.id,
             dolzn: this.inputs,
             short_dolzn: this.inputs_short.toUpperCase()
-          })
+          });
         }
         this.destroyModalF()
       } else {
         this.$emit('unmount', {
           type: 'error',
           message: 'Слишком короткое наименование'
-        })
-        return 0
+        });
       }
     }
   },
   mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;'
-    if(this.parametrs.type == 'create') {
-      return 0;
-    } else  {
-      this.titleapp = 'Редактирование'
-      this.inputs = this.parametrs.description
-      this.inputs_short = this.parametrs.value
-    }
+    if (this.parametrs.type == 'create') return 0;
+
+    this.titleapp = 'Редактирование';
+    this.inputs = this.parametrs.description;
+    this.inputs_short = this.parametrs.value;
   },
 }
 </script>
