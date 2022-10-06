@@ -5,18 +5,22 @@
       <div :style="hiddens" >
 
         <div class='table_block'>
-          <h3>Полная Спецификация
-            <button class='btn-small' @click='printPage'>На печать</button>
-          </h3>
           <div id='spec_table'>
-            <div class='flex'>
-              <div>
-                <img class='img_preload' v-if="ava_path" :src="ava_path">
-                <img class='img_preload' v-else src="@/assets/img/not_fount_img.jpg">
+            <div class='head_block'>
+              <div class='img_main_bloc'>
+                <img class='img_main' v-if="ava_path" :src="ava_path">
+                <img class='img_main' v-else src="@/assets/img/not_fount_img.jpg">
               </div>
-              <div>
-                <h3>Наименование: <strong>{{ parametrs.obj.name }}</strong></h3>
-                <h3>Артикул: <strong>{{ parametrs.obj.articl }}</strong></h3>
+              <div class='description_main_bloc'>
+                <div>
+                  <h3>Наименование: <strong>{{ parametrs.obj.name }}</strong></h3>
+                  <h3>Артикул: <strong>{{ parametrs.obj.articl }}</strong></h3>
+                </div>
+                <button
+                  style='width: 100%'
+                  class='btn'
+                  id='button'
+                  @click='printPage'>На печать</button>
               </div>
             </div>
             <hr />
@@ -242,6 +246,7 @@ export default {
         printable: 'spec_table',
         type: 'html',
         targetStyles: ['*'],
+        ignoreElements: ['button'],
         documentTitle: 'Комплектация для "' + this.parametrs?.obj?.name + '"' || '-',
         font_size: '10pt',
       });
@@ -386,6 +391,36 @@ export default {
 </script>
 
 <style scoped>
+.head_block {
+  height: 300px;
+  display: flex;
+  width: 100%;
+  flex-direction: row;
+}
+.img_main_bloc {
+  width: 50%;
+}
+.description_main_bloc {
+  width: 45%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  z-index: 1;
+  margin-left: 50px;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.description_main_bloc h3 {
+  font-size: 18px;
+  background: white;
+  padding: 1px;
+}
+.img_main {
+  height: 300px;
+  position: absolute;
+  top: 0;
+  left:0;
+}
 table, .table_block {
   width: 99%;
 }
