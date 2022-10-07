@@ -105,11 +105,11 @@ export default {
       this.selectedIssue = issue;
     },
 		dateIncrementHors(date, hors) {
-      let dat = dateIncrementHors(date, hors);
+      const dat = dateIncrementHors(date, hors);
       return `${dat.day}.${dat.mount}.${dat.year}`;
     },
     incrementDay(date, hors) {
-      let dat = dateIncrementHors(date, hors);
+      const dat = dateIncrementHors(date, hors);
       return `${dat.iterationHors}`;
     },
 		issueMy(instans = 0, e = null) {

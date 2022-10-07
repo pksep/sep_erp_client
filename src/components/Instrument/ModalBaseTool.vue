@@ -61,6 +61,7 @@
 </template>
 <script>
 import {random} from 'lodash';
+import MixModal from '../../mixins/mixmodal';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import TableMaterial from '@/components/MathZag/TableMaterial';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInformation';
@@ -74,10 +75,6 @@ export default {
       PPTInstrument: null,
       showModalInformation: false,
       keyModalInformation: random(1, 999),
-
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'opacity: 1;',
       span: null,
 
       instrumentList: [],
@@ -91,6 +88,7 @@ export default {
     'getOneNameInstrument'
   ]),
   components: {TableMaterial, ModalInstrumentInformation},
+  mixins: [MixModal],
   methods: {
     ...mapActions([
       'fetchAllInstruments', 
@@ -107,98 +105,90 @@ export default {
       'searchNameInst'
     ]),
     destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden'
-      this.destroyModalRight = 'content-modal-right-menu-hidden'
-      this.hiddens = 'display: none;'
-      this.showModalInformation = false
+      this.showModalInformation = false;
     },
     clickTInstrument(instrument) {
-      this.TInstrument = instrument
-      this.filterAllpInstrument(instrument)
+      this.TInstrument = instrument;
+      this.filterAllpInstrument(instrument);
     },
     clickPTInstrument(PTInstrument) {
-      this.PTInstrument = PTInstrument
-      this.getAllPTInstances(PTInstrument.id)
+      this.PTInstrument = PTInstrument;
+      this.getAllPTInstances(PTInstrument.id);
     },
     clickPPTInstrument(PPTInstrument) {
-      this.PPTInstrument = PPTInstrument
+      this.PPTInstrument = PPTInstrument;
     },
     dbClickPPTInstrument() {
       this.showModalInformation = true;
-      this.keyModalInformation = random(10, 999)
+      this.keyModalInformation = random(10, 999);
     },
     addInstrumentToList() {
-      if(!this.PPTInstrument)
-        return 0;
+      if (!this.PPTInstrument) return 0;
       
       let add = true
-      if(this.instrumentList.length > 0) {
-        for(let inst of this.instrumentList) {
-          if(inst.id == this.PPTInstrument.id)
-            add=false
+      if (this.instrumentList.length > 0) {
+        for (const inst of this.instrumentList) {
+          if (inst.id == this.PPTInstrument.id) add=false;
         }
       }
-      if(add) {
-        this.instrumentListId.push(this.PPTInstrument.id)
+      if (add) {
+        this.instrumentListId.push(this.PPTInstrument.id);
         this.instrumentList.push(this.PPTInstrument);
       }
     },
     returnOneInstrument() {
-      if(!this.PPTInstrument) return 0;
-      this.$emit('unmount_instrument', this.PPTInstrument)
-      return this.destroyModalF()
+      if (!this.PPTInstrument) return 0;
+      this.$emit('unmount_instrument', this.PPTInstrument);
+      return this.destroyModalF();
     },
     delInstr(id) {
-      this.instrumentList = this.instrumentList.filter(inst => inst.id != id)
-      this.instrumentListId = this.instrumentListId.filter(inst => inst != id)
+      this.instrumentList = this.instrumentList.filter(inst => inst.id != id);
+      this.instrumentListId = this.instrumentListId.filter(inst => inst != id);
     },
     addInstruement() {
-      this.destroyModalF()
+      this.destroyModalF();
       this.$emit('unmount_instrument', {
         instrumentListId: this.instrumentListId,
         instrumentList: this.instrumentList,
       })
     },
     instansTools(tools, span) {
-      this.getInstansTools(tools)
+      this.getInstansTools(tools);
 
-      if(!this.span)
-        this.span = (this.$refs.all)
-      this.span.classList.remove('active')
-      span.classList.add('active')
-      this.span = span
+      if (!this.span)
+        this.span = (this.$refs.all);
+      this.span.classList.remove('active');
+      span.classList.add('active');
+      this.span = span;
     },
     serhType(inst) {
-      this.searchTypeInst(inst)
+      this.searchTypeInst(inst);
     },
     serhPType(inst) {
-      this.searchPTInst(inst)
+      this.searchPTInst(inst);
     },
     serhName(inst) {
-      this.searchNameInst(inst)
+      this.searchNameInst(inst);
     }
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;'
-    await this.fetchAllInstruments()
-    await this.getPTInstrumentList()
-    await this.getAllNameInstrument()
-    if(this.$props.typeInstrument) {
-      if(this.$props.typeInstrument == 1)
-        this.instansTools(this.$props.typeInstrument, this.$refs.ins)
-      if(this.$props.typeInstrument == 2)
-        this.instansTools(this.$props.typeInstrument, this.$refs.osn)
-      if(this.$props.typeInstrument == 3)
-        this.instansTools(this.$props.typeInstrument, this.$refs.mer)
+    await this.fetchAllInstruments();
+    await this.getPTInstrumentList();
+    await this.getAllNameInstrument();
+    if (this.$props.typeInstrument) {
+      if (this.$props.typeInstrument == 1)
+        this.instansTools(this.$props.typeInstrument, this.$refs.ins);
+      if (this.$props.typeInstrument == 2)
+        this.instansTools(this.$props.typeInstrument, this.$refs.osn);
+      if (this.$props.typeInstrument == 3)
+        this.instansTools(this.$props.typeInstrument, this.$refs.mer);
 
-      this.getInstansTools(this.$props.typeInstrument)
+      this.getInstansTools(this.$props.typeInstrument);
     }
-    if(this.$props.listInstrument) {
-      this.instrumentList = this.$props.listInstrument
+    if (this.$props.listInstrument) {
+      this.instrumentList = this.$props.listInstrument;
       this.$props.listInstrument.forEach((el) => {
-        this.instrumentListId.push(el.id)
+        this.instrumentListId.push(el.id);
       })
     }
   }

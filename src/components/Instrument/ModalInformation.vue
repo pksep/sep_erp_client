@@ -54,6 +54,7 @@
 </template>
 <script>
 import { isEmpty, random } from 'lodash';
+import MixModal from '../../mixins/mixmodal';
 import { mapGetters, mapActions } from 'vuex';
 import OpensFile from '@/components/FileBase/OpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
@@ -63,9 +64,6 @@ export default {
   props: ['id'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'display: none;',
       inputs: '',
       itemFiles: null,
       showFile: false,
@@ -81,38 +79,29 @@ export default {
     'getOneNameInstrument'
   ]),
   components: {OpensFile, ShowProvider, MediaSlider},
+  mixins: [MixModal],
   methods: {
     ...mapActions([
       'fetchOneNameInstrument'
     ]),
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden'
-      this.destroyModalRight = 'content-modal-right-menu-hidden'
-      this.hiddens = 'display: none;'
-    },
     setDocs(dc) {
-      this.itemFiles = dc
+      this.itemFiles = dc;
     },
     openDock() {
-      if(isEmpty(this.itemFiles)) return 0
-      this.showFile = true
-      this.keyWhenModalGenerateFileOpen = random(10, 999)
+      if (isEmpty(this.itemFiles)) return 0;
+      this.showFile = true;
+      this.keyWhenModalGenerateFileOpen = random(10, 999);
     },
     providershow() {
-      if(this.getOneNameInstrument.providers.length > 0) {
-        this.keyProvidersModal = random(1, 999)
-        this.showProviders = true
+      if (this.getOneNameInstrument.providers.length > 0) {
+        this.keyProvidersModal = random(1, 999);
+        this.showProviders = true;
       }
     }
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;'
-
-    if(!this.$props.id) return this.destroyModalF()
-
-    await this.fetchOneNameInstrument(this.$props.id)
+    if (!this.$props.id) return this.destroyModalF();
+    await this.fetchOneNameInstrument(this.$props.id);
   },
 }
 </script>

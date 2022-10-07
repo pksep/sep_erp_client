@@ -65,7 +65,7 @@
 				<td class='center'>{{ dateDifference(shipments.date_order, shipments.date_shipments) }}</td> <!-- Кол-во Дней -->
 				<td class='center'>{{ shipments.difference }}</td> <!-- Осталось дней -->
 				<td style='width:50px; word-break: break-all;' class='center active'  
-					@click='openDocuments(shipments)' >
+					@click='openDocuments(shipments)' > 	
 					{{ shipments.base }}
 				</td> <!-- Основание/Счет -->
 				<td class='center'>{{ shipments.to_sklad ? 'Склад' : shipments.buyer ? shipments.buyer.name : 'нет'}}</td> <!-- Покупатель -->

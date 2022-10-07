@@ -108,7 +108,7 @@ export default {
       return `${dat.day}.${dat.mount}.${dat.year}`;
     },
     incrementDay(date, hors) {
-      let dat = dateIncrementHors(date, hors);
+      const dat = dateIncrementHors(date, hors);
       return `${dat.iterationHors}`;
     },
 		issueControler(instans = 0, e = null) {

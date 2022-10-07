@@ -59,20 +59,20 @@ export default {
   methods: {
     ...mapActions(['fetchAllShipmentsSclad', 'fetchChangeToSclad']),
     openShipments() {
-      if(this.selectedShip) {
+      if (this.selectedShip) {
 				this.key_modal_shipments = random(1, 999);
 				this.show_modal_shipments = true;
 			}
     },
     setShipment(shipment, e) {
-      if(this.selectedShip.id == shipment.id) 
+      if (this.selectedShip.id == shipment.id) 
         return this.selectedShip = null;
       
       this.tr = eSelectSpan(this.tr, e);
       this.selectedShip = shipment;
     },
     async changeToSclad() {
-      if(!this.selectedShip) return false;
+      if (!this.selectedShip) return false;
 
       await this.fetchChangeToSclad(this.selectedShip.id);
       return showMessage('', 'Заказ пернесен на склад.', 's');

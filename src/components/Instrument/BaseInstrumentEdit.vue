@@ -148,7 +148,7 @@ export default {
     }
   }, 
   updated() {
-    if(isEmpty(this.getOneNameInstrument))
+    if (isEmpty(this.getOneNameInstrument))
       this.$router.push('/basetools')
   },
   computed: mapGetters([
@@ -179,21 +179,21 @@ export default {
       'delitPathNavigate'
     ]),
     unmount_filemodal(res) {
-      if(res) this.arrFileGet = res;
+      if (res) this.arrFileGet = res;
     },
     addInstrument() {
-      if(this.$route.params.copy == 'false' && !this.obj.id)
+      if (this.$route.params.copy == 'false' && !this.obj.id)
         return 0;
-      if(this.$route.params.copy != 'false' && !this.PTInstrument)
+      if (this.$route.params.copy != 'false' && !this.PTInstrument)
         return showMessage('', 'Выберите Подтип', 'w');
-      if(this.$route.params.copy != 'false' && !this.TInstrument)
+      if (this.$route.params.copy != 'false' && !this.TInstrument)
         return showMessage('', 'Выберите тип', 'w');
-      if(this.obj.name.length < 3)
+      if (this.obj.name.length < 3)
         return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
       
-      if(!this.formData) this.formData = new FormData();
+      if (!this.formData) this.formData = new FormData();
       
-      if(this.providersId)
+      if (this.providersId)
         this.providersId = JSON.stringify(this.providersId);
 
       this.formData.append('name', this.obj.name);
@@ -204,12 +204,12 @@ export default {
       this.formData.append('providers', this.providersId);
       this.formData.append('attention', this.attention);
       
-      if(this.arrFileGet.length) {
+      if (this.arrFileGet.length) {
         const file_arr = this.arrFileGet.map(el => el.id);
         this.formData.append('documents_base', JSON.stringify(file_arr));
       }
 
-      if(this.$route.params.copy == 'false') {
+      if (this.$route.params.copy == 'false') {
         this.formData.append('id', this.obj.id);
         this.updateNameInstrument(this.formData);
       } else {
@@ -219,19 +219,19 @@ export default {
         this.formData.append('parentId', this.PTInstrument.id);
         this.addNameInstrument(this.formData);
       }
-      this.exit()
+      this.exit();
     },
     addFileModal() {
       this.fileModalKey = random(1, 999);
       this.showModalFile = true;
     },
     removeFile() {
-      if(isEmpty(this.itemFiles)) return 0;
+      if (isEmpty(this.itemFiles)) return 0;
       this.removeFileInstrument(this.itemFiles.id);
       this.documents = this.document.filter(dc => dc.id != this.itemFiles.id);
     },
     pushProvider(provider) { 
-      if(!provider) return 0;
+      if (!provider) return 0;
       this.providers.push(provider);
       this.providersId.push({id: provider.id});
     },
@@ -243,10 +243,10 @@ export default {
       this.itemFiles = dc;
     },
     checkedUpdate() {
-      if(isEmpty(this.getOneNameInstrument)) 
+      if (isEmpty(this.getOneNameInstrument)) 
         return this.$router.push('/basetools');
           
-      if(this.$route.params.copy == 'false') {
+      if (this.$route.params.copy == 'false') {
         this.filterAllInstrumentNyId({
           type: this.getOneNameInstrument.rootParentId, 
           pType: this.getOneNameInstrument.parent.id
@@ -280,9 +280,9 @@ export default {
       this.PPTInstrument = PPTInstrument;
     },
     file_unmount(e) { 
-      if(!e) return 0
+      if (!e) return 0;
       this.formData = e.formData;
-      for(const fd of this.formData.getAll('document')) {
+      for (const fd of this.formData.getAll('document')) {
         this.documents.push(fd);
       }
     },

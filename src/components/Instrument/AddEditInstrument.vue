@@ -64,58 +64,45 @@
 </template>
 
 <script>
+import MixModal from '../../mixins/mixmodal';
+
 export default {
   props: ['parametrs'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'display: none;',
       titleapp: 'Добавление',
       inputs: '',
       instans: 1
     }
   },
+  mixins: [MixModal],
   mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;'
-    if(this.parametrs.type != 'create') {
-        this.titleapp = 'Редактирование'
-    } 
-    if(this.parametrs.type == 'edit')  {
-      this.inputs = this.parametrs.data.name
-      this.instans = this.parametrs.data.instans
+    if (this.parametrs.type != 'create') this.titleapp = 'Редактирование';
+    if (this.parametrs.type == 'edit')  {
+      this.inputs = this.parametrs.data.name;
+      this.instans = this.parametrs.data.instans;
     } 
   },
   methods: {
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden'
-      this.destroyModalRight = 'content-modal-right-menu-hidden'
-      this.hiddens = 'display: none;'
-      this.$emit('unmount', 0) 
-    },
     create() {
-      if(this.inputs.length < 3)
-        return 0
+      if (this.inputs.length < 3) return 0;
       this.$emit('unmount', {
         type: this.parametrs.instrument,
         action: 'create',
         name: this.inputs,
         instans: this.instans
-      })
-      this.destroyModalF()
+      });
+      this.destroyModalF();
     },
     update() {
-      if(this.inputs.length < 3)
-        return 0
+      if (this.inputs.length < 3) return 0;
       this.$emit('unmount', {
         type: this.parametrs.instrument,
         action: 'edit',
         name: this.inputs,
         instans: this.instans
-      })
-      this.destroyModalF()
+      });
+      this.destroyModalF();
     }
   }
 }

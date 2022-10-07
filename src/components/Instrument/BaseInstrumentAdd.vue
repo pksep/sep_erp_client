@@ -174,14 +174,14 @@ export default {
       'delitPathNavigate',
     ]),
     unmount_filemodal(res) {
-      if(res) this.arrFileGet = res;
+      if (res) this.arrFileGet = res;
     },
     addProvider() {
       this.showProvider = true;
       this.keyWhenModalListProvider = random(10, 999);
     },
     pushProvider(provider) { 
-      if(!provider) return 0;
+      if (!provider) return 0;
       this.providers.push(provider);
       this.providersId.push({id: provider.id})
     },
@@ -190,16 +190,16 @@ export default {
       this.showModalFile = true;
     },
     addInstrument() {
-      if(!this.PTInstrument)
+      if (!this.PTInstrument)
         return showMessage('', 'Выберите Подтип', 'w');
-      if(!this.TInstrument)
+      if (!this.TInstrument)
         return showMessage('', 'Выберите тип', 'w');
-      if(this.obj.name.length < 3)
+      if (this.obj.name.length < 3)
         return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
 
-      if(!this.formData) this.formData = new FormData();
+      if (!this.formData) this.formData = new FormData();
 
-      if(this.providersId)
+      if (this.providersId)
         this.providersId = JSON.stringify(this.providersId);
 
       this.formData.append('rootParentId', this.TInstrument.id);
@@ -212,7 +212,7 @@ export default {
       this.formData.append('providers', this.providersId);
       this.formData.append('attention', this.attention);
 
-      if(this.arrFileGet.length) {
+      if (this.arrFileGet.length) {
         const file_arr = this.arrFileGet.map(el => el.id);
         this.formData.append('documents_base', JSON.stringify(file_arr));
       }
@@ -254,7 +254,7 @@ export default {
     await this.fetchAllInstruments();
     await this.getAllEdizm();
     this.getInstansTools(this.getLinkIdInstrument || 0);
-    if(!this.getLinkIdInstrument) {
+    if (!this.getLinkIdInstrument) {
       await this.fetchAllInstruments();
       await this.getPTInstrumentList();
     }

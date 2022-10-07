@@ -98,14 +98,14 @@ export default {
       this.destroyModalRight = 'content-modal-right-menu_90';
     },
     openModal(id, type) {
-			if(type == 'cbed') {
-				if(id) {
+			if (type == 'cbed') {
+				if (id) {
 					this.parametrs_cbed = id;
 					this.cbedModalKey = random(1, 999);
 				}
 			}
-			if(type == 'detal') {
-				if(id) {
+			if (type == 'detal') {
+				if (id) {
 					this.parametrs_detal = id;
 					this.detalModalKey = random(1, 999);
 				}
