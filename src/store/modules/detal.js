@@ -1,6 +1,7 @@
 
-import Req from '../../js/req';
+import Req from '@/js/req';
 import { sortState } from '@/js/index';
+import { returnDificit } from '@/js/methods';
 
 export default { 
   state: {
@@ -186,7 +187,6 @@ export default {
       state.detal = state.middleware_detals;
 
       const newDetals = [];
-      console.log(product);
       try {
         for (const det of state.detal) {
           for (const prod of product.detals) {
@@ -258,8 +258,8 @@ export default {
       state.detal = state.middleware_detals;
       if (status == 'Все') return false;
       state.detal = state.detal.filter(el => {
-        if (status == "Заказано" && (el.metalloworking_kolvo - el.shipments_kolvo + el.detal_kolvo) > -1) return el;
-        else if (status == "Не заказано" && (el.metalloworking_kolvo - el.shipments_kolvo + el.detal_kolvo) <= -1) return el;
+        if (status == "Заказано" && (returnDificit(el, el.detal_kolvo) + el.metalloworking_kolvo) >= 0) return el;
+        else if (status == "Не заказано" && (returnDificit(el, el.detal_kolvo) + el.metalloworking_kolvo) < 0) return el;
       })
     },
     changeDeficitDetal(state, props) {

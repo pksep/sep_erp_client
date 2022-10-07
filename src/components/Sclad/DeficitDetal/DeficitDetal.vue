@@ -54,6 +54,7 @@
                 <th rowspan="3" class='min_width-100'>Норма времени (общее на парт.), ч</th>
                 <th rowspan="3" class='min_width-100'>СВОЕ кол-во (по ум. = рекомендуемому. кол-ву)</th>
                 <th rowspan="3" class='min_width-120'>Заказано на производстве</th>
+                <th rowspan="3" class='min_width-120'>Дефицит с учетом пр-ва</th>
                 <th rowspan="3" class='min_width-120'>Реальный остаток с учетом планируемых отгрузок и планируемого производства</th> <!-- остаток с учетом -->
                 <th rowspan="3" class='min_width-100'>Статус</th>
                 <th rowspan="3" class='min_width-100'>Готовность</th>
@@ -112,8 +113,9 @@
                 {{ detal?.my_kolvo || detal.min_remaining * 3  }}
               </td> <!-- СВОЕ кол-во -->
               <td class='center'>{{ detal.metalloworking_kolvo }}</td><!-- Заказано на производстве -->
-              <td class='center'>{{ detal.metalloworking_kolvo - detal.shipments_kolvo + detal.detal_kolvo }}</td> <!-- Реальный остаток с учетом -->
-              <td v-if='detal.metalloworking_kolvo > 0 && (detal.metalloworking_kolvo - detal.shipments_kolvo + detal.detal_kolvo) > -1' class='center min_width-100 success_operation'>Заказано</td>
+              <td class="center">{{ returnMinPlus(returnDificit(detal, detal.detal_kolvo) + detal.metalloworking_kolvo) }}</td> <!-- Дефицит с учетом пр-ва -->
+              <td class='center'>{{ ( detal.metalloworking_kolvo + detal.detal_kolvo) - detal.shipments_kolvo }}</td> <!-- Реальный остаток с учетом -->
+              <td v-if='detal.metalloworking_kolvo > 0 && (returnDificit(detal, detal.detal_kolvo) + detal.metalloworking_kolvo) > 0' class='center min_width-100 success_operation'>Заказано</td>
               <td v-else class='center min_width-100 work_operation'>Не заказано</td> <!-- Статус -->
               <td class='center min_width-100 work_operation'>0 %</td> <!-- Готовность -->
               <td class='center'>
@@ -169,6 +171,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { morePlusNum } from '@/js/methods';
+import { returnDificit } from '@/js/methods';
 import {mapGetters, mapActions, mapMutations} from 'vuex';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import DescriptionModal from '@/components/DescriptionModal';
@@ -272,7 +275,10 @@ export default {
       return 'нет';
     },
     returnDificit(izd, kol) {
-      return morePlusNum(kol - izd.min_remaining - izd.shipments_kolvo);
+      return returnDificit(izd, kol);
+    },
+    returnMinPlus(num) {
+      return morePlusNum(num);
     },
     toSetOrders(shipments) {
       this.reverseMidlevareDetal();

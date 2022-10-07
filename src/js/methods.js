@@ -121,6 +121,9 @@ function sortDateShipmentsWorkings(arr, type = 'detal') {
   return sort;
 }
 
+function returnDificit(izd, kol) {
+  return morePlusNum(kol - izd.min_remaining - izd.shipments_kolvo);
+}
 export {
   eSelectSpan,
   posToDeliveries,
@@ -130,5 +133,6 @@ export {
   getBuyerFilter,
   moreMinusNum,
   morePlusNum,
-  sortDateShipmentsWorkings
+  sortDateShipmentsWorkings,
+  returnDificit
 }
