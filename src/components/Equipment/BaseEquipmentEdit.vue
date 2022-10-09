@@ -298,7 +298,8 @@ export default {
       this.equipmentPT = eq;
     },
     addDock(val) { 
-      val.target.files.forEach(f => {
+      if (!val?.target?.files) return null;
+      [...val.target.files].forEach(f => {
         this.docFiles.push(f);
       });
       this.keyWhenModalGenerate = random(10, 999);

@@ -515,9 +515,10 @@ export default {
       return returnEzName(ez);
     },
     addDock(val) {
-      val.target.files.forEach(f => {
-        this.docFiles.push(f);
-      })
+      if (!val?.target?.files)
+        return this.docFiles = [];
+
+      [...val.target.files].forEach(el => this.docFiles = []);
       this.keyWhenModalGenerate = random(10, 999);
       this.isChangeFolderFile = true;
     },

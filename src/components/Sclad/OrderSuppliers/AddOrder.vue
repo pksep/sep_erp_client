@@ -283,7 +283,8 @@ export default {
       return returnTypePosition(type)[0];
     },
     addDock(val) {
-      val.target.files.forEach(f => {
+      if (!val?.target?.files) return null;
+      [...val.target.files].forEach(f => {
         this.docFiles.push(f);
       });
 

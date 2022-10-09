@@ -284,7 +284,9 @@ export default {
       this.keyWhenModalGenerateFileOpen = random(10, 999);
     },
     addDock(val) {
-      val.target.files.forEach(f => {
+      if (!val?.target?.files) return null;
+      
+      [...val.target.files].forEach(f => {
         photoPreloadUrl(f, (res) => {
           this.docFilesPreload.push(res);
         })
