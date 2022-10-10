@@ -97,7 +97,7 @@
             </td> <!-- Готовность -->
             <td class='center'>{{ "нет" }}</td>
             <td class='center' id='doc'>
-              <img src="@/assets/img/link.jpg" v-if='assemble.cbed' @click='openDocuments(assemble.cbed.id)' class='link_img' atl='Показать' />
+              <img src="@/assets/img/link.jpg" v-if='assemble.cbed' @click='openDocuments(assemble.cbed.id, assemble.type_izd)' class='link_img' atl='Показать' />
             </td>
             <td class='hover center'>{{ showAllTimers(assemble) }}</td>
             <td class='center' id='discription'>
@@ -253,6 +253,8 @@ export default {
       'fetchAssemblyDelete',
       'fetchCombackAssemble',
       'fetchAllWorkings',
+      'fetchIncludesCbed',
+      'fetchIncludesProduct'
     ]),
     ...mapMutations([
       'filterAssemblByShipments',
@@ -333,12 +335,17 @@ export default {
       this.descriptionKey = random(1, 999);
       this.description = description;
     },
-    async openDocuments(id) {
-      const cb = await this.getOneCbEdField({fields: 'documents', id});
-      if (cb.documents && cb.documents.length) {
-        this.keyWhenModalGenerateFileOpen = random(1, 999);
-        this.itemFiles = cb.documents;
-      } else showMessage('', 'Документов нет', 'w', this);
+    async openDocuments(id, type_izd) {
+      this.loader = true;
+      let obj = type_izd == 'cbed' ? await this.getOneCbEdField({fields: 'documents', id}) :
+        await this.fetchIncludesProduct({include: ['documents'], id});
+      this.loader = false;
+
+      if (!obj?.documents && !obj?.documents?.length)
+        return showMessage('', 'Документов нет', 'w', this);
+
+      this.keyWhenModalGenerateFileOpen = random(1, 999);
+      this.itemFiles = obj.documents;
     },
     openOperationPath(assemble) {
       if (!assemble.tech_process || !assemble.tech_process.operations) return showMessage('', 'Нет Технологической операции! ', 'w');

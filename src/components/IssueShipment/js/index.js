@@ -158,7 +158,7 @@ async function pushElement(elements, list_pars, type, ctx) {
 			}
 			if (ava_path) ava_path = `${ava_path?.path ? PATH_TO_SERVER+ava_path.path : ''}`;
 
-			if(type == 'material') {
+			if (type == 'material') {
 				const res = await ctx.$store.dispatch("fetchGetOnePPM", element.id);
 				element['podMaterial'] = res?.podMaterial || null;
 				element['material'] = res?.material || null;

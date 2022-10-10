@@ -37,6 +37,28 @@ export default {
       return result;
     },
 
+    /**
+     * 
+     * @param {*} ctx 
+     * @param {*} data 
+     * @example {include: ['documents'], id}
+     * @returns 
+     */
+     async fetchIncludesProduct(ctx, data) { 
+			const res = await Req(`api/product/getinclude/${data.id}/`, {
+				method: 'post',
+				headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+				body: JSON.stringify(data)
+			});
+			if (!res.ok) return false;
+
+			const result = res.json();
+			return result;
+		}, 
+
     async getAllProduct(ctx, light=false) {
       const res = await Req(`api/product/${light}`);
       if (!res.ok) return false;

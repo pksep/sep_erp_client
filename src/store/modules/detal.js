@@ -24,6 +24,13 @@ export default {
     }
   },
   actions: {
+    /**
+     * 
+     * @param {*} ctx 
+     * @param {*} data 
+     * @example {attributes: ['documents'], id}
+     * @returns 
+     */
     async fetchIncludesAttributesDetal(ctx, data) { 
 			const res = await Req(`api/detal/getattribute/${data.id}/`, {
 				method: 'post',
@@ -38,6 +45,13 @@ export default {
 			const result = res.json();
 			return result;
 		},
+    /**
+     * 
+     * @param {*} ctx 
+     * @param {*} data 
+     * @example {include: ['documents'], id}
+     * @returns 
+     */
     async fetchIncludesDetal(ctx, data) { 
 			const res = await Req(`api/detal/getinclude/${data.id}/`, {
 				method: 'post',

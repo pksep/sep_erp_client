@@ -239,7 +239,8 @@ export default {
     ...mapActions([
       'fetchGetOnePPM',
       'getOneCbEdField',
-      'fetchProductAva'
+      'fetchProductAva',
+      'fetchCbedAva'
     ]),
     printPage() {
       print({
@@ -312,6 +313,10 @@ export default {
     sortDdetals() {
       this.detals = [];
 
+      console.log('this.izd_cbed_arr: ', this.izd_cbed_arr);
+      console.log('list_cbed_detal: ', this.list_cbed_detal);
+      console.log('izd_detal_arr: ', this.izd_detal_arr);
+
       try {
         for (const item of this.izd_cbed_arr) {
           const pars = item.obj?.listDetal ? JSON.parse(item.obj.listDetal) : [];
@@ -338,27 +343,33 @@ export default {
             this.detals.push(det);
           }
         }
-      } catch (err) { console.error(err);}
 
-      // Ищем детали для открытого Продукта/Сборки
-      const pars = this.parametrs.obj?.listDetal ? JSON.parse(this.parametrs.obj.listDetal) : [];
-      for (const item of this.detals) {
-        const find = pars.find(el => el.det.id == item.obj.id);
-      
-        if (find) {
-          item.CB = {
-            ava_path: this.ava_path,
-            articl: this.parametrs.obj.articl
+        if (!this.izd_cbed_arr.length) this.detals = this.izd_detal_arr;
+
+        // Ищем детали для открытого Продукта/Сборки
+        const pars = this.parametrs.obj?.listDetal ? JSON.parse(this.parametrs.obj.listDetal) : [];
+        for (const item of this.detals) {
+          const find = pars.find(el => el.det.id == item.obj.id);
+        
+          if (find) {
+            item.CB = {
+              ava_path: this.ava_path,
+              articl: this.parametrs.obj.articl
+            }
           }
         }
-      }
+
+      } catch (err) { console.error(err);}
     }
   },
   async mounted() {
 		if (isEmpty(this.parametrs)) return this.destroyModalF('unmount');
     const obj = this.parametrs.obj;
 
-    const ava = await this.fetchProductAva(obj.id);
+    const ava = this.parametrs.type == 'cbed' ? await this.fetchCbedAva(obj.id):
+      await this.fetchProductAva(obj.id);
+
+    console.log('ava: ', ava)
     if (ava?.path) this.ava_path = PATH_TO_SERVER+ava.path;
 
     console.log('this.ava_path:', this.ava_path);
@@ -380,10 +391,10 @@ export default {
     }
 
     showMessage('', 'Загрузка фотографий...', 'i');
-    setTimeout(() => {
+    // setTimeout(() => {
       this.sortDdetals();
       this.loader = false;
-    }, 5000);
+    // }, 5000);
     
     this.loader_key = random(1, 999);
   },
