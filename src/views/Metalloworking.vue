@@ -170,7 +170,6 @@ import { moreMinusNum } from '../js/methods';
 import { worksHorsOperations } from '@/js/operation';
 import { returnShipmentsDate } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { createOperationFromMarks } from '@/js/operation';
 import { enumStatus, returnStatus } from '../js/operation';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
@@ -258,11 +257,6 @@ export default {
       await this.fetchAllShipmentsMetaloworking({sort: undefined, light: true});
       this.loader = false;
     },
-    returnOperationFromMarks(metall) {
-      if (metall.id == 2325)
-        return createOperationFromMarks(metall, false);
-      return 0;
-    },
     moreMinNull(num) {
       return moreMinusNum(num);
     },  
@@ -270,6 +264,7 @@ export default {
       this.sortMetallZag(str);
     },
     showOperationLength(obj) {
+      console.log(obj);
       return obj?.tech_process?.operations?.length || 0;
     },
     showInformIzdel(id) {
