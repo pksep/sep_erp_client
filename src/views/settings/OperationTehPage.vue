@@ -172,6 +172,7 @@ export default {
     },
     returnUsersLogin(users) {
       let str = '\n';
+      if (!users?.length) return str;
       users.forEach(el => {
         for (const item of this.optionsUsers) {
           if (el == item.value) str += `\n\t${item.label}, `;
