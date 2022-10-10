@@ -38,6 +38,20 @@ export default {
 			const result = res.json();
 			return result;
 		},
+    async fetchIncludesDetal(ctx, data) { 
+			const res = await Req(`api/detal/getinclude/${data.id}/`, {
+				method: 'post',
+				headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+				body: JSON.stringify(data)
+			});
+			if (!res.ok) return false;
+
+			const result = res.json();
+			return result;
+		},  
     async createNewDetal(ctx, data) {
       if (!ctx.getters.getAuth) return 0;
 

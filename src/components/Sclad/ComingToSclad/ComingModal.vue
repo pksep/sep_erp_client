@@ -518,7 +518,7 @@ export default {
       if (!val?.target?.files)
         return this.docFiles = [];
 
-      [...val.target.files].forEach(el => this.docFiles = []);
+      [...val.target.files].forEach(el => this.docFiles = [el]);
       this.keyWhenModalGenerate = random(10, 999);
       this.isChangeFolderFile = true;
     },

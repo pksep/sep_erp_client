@@ -244,7 +244,8 @@ export default {
       'getAllTypeOperations',
       'fetchMetalloworkingDelete',
       'fetchCombackMetallowork',
-      'fetchAllWorkings'
+      'fetchAllWorkings',
+      'fetchIncludesDetal'
     ]),
     ...mapMutations([
       'filterMetaloworkingByShipments', 
@@ -338,11 +339,18 @@ export default {
       this.keyOperationPathModal = random(1, 999);
       this.showOperationPathModal = true;
     },
-    openDocuments(detal) {
-      if (detal.documents && detal.documents.length) {
-        this.keyWhenModalGenerateFileOpen = random(1, 999);
-        this.itemFiles = detal.documents;
-      } else showMessage('', 'Документов нет', 'w');
+    async openDocuments(detal) {
+      // Получить документы
+      this.loader = true;
+      const res = await this.fetchIncludesDetal({
+        id: detal.id,
+        include: ['documents']
+      });
+      if (!res || !res.documents) return showMessage('', 'Нет документов', 'w');
+      this.loader = false;
+
+      this.keyWhenModalGenerateFileOpen = random(1, 999);
+      this.itemFiles = res.documents;
     },
     openDescription(description) {
       this.descriptionKey = random(1, 999);
