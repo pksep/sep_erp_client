@@ -1,7 +1,7 @@
 
 import Req from '@/js/req';
 import { sortState } from '@/js/index';
-import { returnDificit } from '@/js/methods';
+import { checlMinusTd } from '../../workers';
 
 export default { 
   state: {
@@ -286,9 +286,12 @@ export default {
       state.detal = state.middleware_detals;
       if (status == 'Все') return false;
       state.detal = state.detal.filter(el => {
-        if (status == "Заказано" && (returnDificit(el, el.detal_kolvo) + el.metalloworking_kolvo) >= 0) return el;
-        else if (status == "Не заказано" && (returnDificit(el, el.detal_kolvo) + el.metalloworking_kolvo) < 0) return el;
-      })
+        const deficit = ((el.metalloworking_kolvo + el.detal_kolvo) - el.shipments_kolvo) >= el.min_remaining
+        if (status == "Заказано" && deficit) return el;
+        else if (status == "Не заказано" && !deficit) return el;
+      });
+
+      checlMinusTd();
     },
     changeDeficitDetal(state, props) {
       if (!state.middleware_detals.length)

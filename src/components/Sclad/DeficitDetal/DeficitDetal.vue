@@ -27,7 +27,7 @@
         </div>
       </div>
       <div class='table_block'> 
-        <div style='width: 400px;'>
+        <div style="width: 400px;">
           <ShipmentList
             @unmount_set='toSetOrders'
             @unmount_clear='unmount_clear'
@@ -63,13 +63,13 @@
               </tr>
               <tr>
                 <th class='center'>№</th>
-                <th @click='selectAllItem' style='cursor: pointer;'>
+                <th @click='selectAllItem' style="cursor: pointer;">
                   <unicon name="check" fill="royalblue" />
                 </th>
                 <th>Артикул</th>
                 <th>Наименование</th>
                 <th>Дата планируемой отгрузки</th>
-                <th style='word-break: break-all;'>Заказы</th>
+                <th style="word-break: break-all;">Заказы</th>
               </tr>
               <tr>
                 <td colspan='1'>Поиск: </td>
@@ -114,8 +114,8 @@
               </td> <!-- СВОЕ кол-во -->
               <td class='center'>{{ detal.metalloworking_kolvo }}</td><!-- Заказано на производстве -->
               <td class="center">{{ returnMinPlus(returnDificit(detal, detal.detal_kolvo) + detal.metalloworking_kolvo) }}</td> <!-- Дефицит с учетом пр-ва -->
-              <td class='center'>{{ ( detal.metalloworking_kolvo + detal.detal_kolvo) - detal.shipments_kolvo }}</td> <!-- Реальный остаток с учетом -->
-              <td v-if='detal.metalloworking_kolvo > 0 && (returnDificit(detal, detal.detal_kolvo) + detal.metalloworking_kolvo) > 0' class='center min_width-100 success_operation'>Заказано</td>
+              <td class='center'>{{ (detal.metalloworking_kolvo + detal.detal_kolvo) - detal.shipments_kolvo }}</td> <!-- Реальный остаток с учетом -->
+              <td v-if='((detal.metalloworking_kolvo + detal.detal_kolvo) - detal.shipments_kolvo) >= detal.min_remaining' class='center min_width-100 success_operation'>Заказано</td>
               <td v-else class='center min_width-100 work_operation'>Не заказано</td> <!-- Статус -->
               <td class='center min_width-100 work_operation'>0 %</td> <!-- Готовность -->
               <td class='center'>
