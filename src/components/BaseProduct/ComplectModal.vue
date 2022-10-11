@@ -313,14 +313,13 @@ export default {
     sortDdetals() {
       this.detals = [];
 
-      console.log('this.izd_cbed_arr: ', this.izd_cbed_arr);
-      console.log('list_cbed_detal: ', this.list_cbed_detal);
-      console.log('izd_detal_arr: ', this.izd_detal_arr);
+      alert('sortDdetals');
 
       try {
+        // Пробегаемся по всем сборкам
         for (const item of this.izd_cbed_arr) {
+        // Парсим список деталей у борок чтобы добавить к неайденым фото сборки
           const pars = item.obj?.listDetal ? JSON.parse(item.obj.listDetal) : [];
-
           for (const det of this.izd_detal_arr) {
             /**
              * pars = [{
@@ -340,7 +339,8 @@ export default {
               }
             }
 
-            this.detals.push(det);
+            const find = this.detals.find(el => el.obj.id === det.obj.id);
+            if (!find) this.detals.push(det);
           }
         }
 
