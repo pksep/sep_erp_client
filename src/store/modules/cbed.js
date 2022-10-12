@@ -79,7 +79,7 @@ export default {
     },
 
     /**
-     * 
+     * using
      * @param {*} ctx 
      * @param {*} data 
      * @example {fields: 'documents', id}

@@ -85,7 +85,7 @@
               <tbody class='fixed_table_10'>
                 <tr>
                   <th
-                    style='cursor: pointer;'
+                    style="cursor: pointer;"
                     @click='allItemsAdd("sclad", scladArr)'>
                     <unicon name="check" fill="royalblue" width='20' />
                   </th> 
@@ -93,13 +93,14 @@
                   <th>Наименование</th>
                   <th>Заказано/Сделано/Осталось</th>
                   <th>ЕИ</th>
+                  <th>Тип</th>
                   <th>Кол-во/План приход</th>
-                  <th>Номер Заказа</th>
+                  <th>Заказы</th>
                   <th>Процент готовности</th>
                   <th>План. дата прихода</th>
                 </tr>
                 <tr id='search'>
-                  <th colspan="9">
+                  <th colspan="10">
                     <Search 
                       :placeholder="'Поиск по Артиклу и Наименованию'"
                       @unmount='keySearch'
@@ -111,25 +112,30 @@
                 v-for='(prod, inx) of scladArr' :key='prod'
                 :class='"td-row"  + prod.ban === true ? "delete_operation" : ""'
                 @click='showProd(prod)'>
-                <td class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
+                <td class='center_block checkbox_parent' style="border: none; border-bottom: 1px solid #e4e4e4ce">
                   <p class="checkbox_block" @click='delProd(prod, scladArrSelected, scladArr)'></p>
                 </td>
                 <td contenteditable="true" @keyup="e => editArt(inx, e.target.innerText, scladArr)">
                   {{ prod.art }}
                 </td>
-                <td>{{ prod.name }}</td>
+                <td class='td-row' @click='showInformIzdel(prod.id, prod.type)'>{{ prod.name }}</td>
                 <td class='center'>
                   {{ prod.kolvo_shipments }} |
                   {{ prod.kolvo_create }} |
                   {{ moreMinNull(prod.kolvo_shipments - prod.kolvo_create || 0) }}
                 </td>
-                <td class='center'>шт</td>
+                <td class='center'>шт</td> <!-- ЕИ -->
+                <td class="center">{{
+                  prod.type == 'cbed' ? 'СБ' : prod.type == 'prod' ? 'Изд.' : prod.type == 'met' || prod.type == 'detal' ? 'Д' : '-'   
+                }}</td>
                 <td>
                   <input type="number" 
                     @change="e => editKol(inx, e.target.value, scladArr)"
                     min='0' :value='prod.kol'>
-                </td>
-                <td class='center'>{{ typeComing === 'Металлообработка' ? 'М' : 'С' }} {{ prod.number_order }}</td>
+                </td> <!-- Кол-во/План приход -->
+                <td class="center">
+                  <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(prod)' class='link_img' atl='Показать' />
+                </td> <!-- Заказы -->
                 <td :class='returnStatus(prod?.status, prod?.precentCreated ) + " tooltip center"'>
                   {{ prod?.precent || 0 }} %
                 </td>
@@ -157,7 +163,7 @@
             <table v-if="typeComing === 'Постащики'" >
               <tr>
                 <th 
-                  style='cursor: pointer;'
+                  style="cursor: pointer;"
                   @click="allItemsDel('provider', selected_products)">
                   <unicon name="glass-tea" fill="#ee0942d0" width='20' />
                 </th> 
@@ -190,7 +196,7 @@
             <table v-else>
               <tr>
                 <th 
-                  style='cursor: pointer;'
+                  style="cursor: pointer;"
                   @click="allItemsDel('sclad', scladArrSelected)">
                   <unicon name="glass-tea" fill="#ee0942d0" width='20' />
                 </th> 
@@ -219,7 +225,7 @@
         </div>
 
         <div class="block" style='padding: 5px;'>
-          <p style='margin: 5px;'>
+          <p style="margin: 5px;">
             <label for="docsFileSelected" class='btn-small btn-file'>Прикрепить документ</label>
             <input id="docsFileSelected" @change="e => addDock(e)" type="file" style="display:none;" required multiple>
             <span class='active' style='margin-left: 5px;'> {{ document }}</span>
@@ -269,6 +275,30 @@
       :getListCbed='scladArr'
       @unmount='prod => unmount_product([prod], "prod")'
     />
+
+    <DetalModal
+      :key='detalModalKey'
+      v-if='parametrs_detal'
+      :id='parametrs_detal'
+    />
+    <CbedModalInfo
+      :id='parametrs_cbed'
+      :key='cbedModalKey'
+      v-if='parametrs_cbed'
+    />
+    <ProductModalInfo
+      :id='parametrs_product'
+      :key='productModalKey'
+      v-if='parametrs_product'
+    />
+
+    <ShipmentsModal 
+      :shipments='shipments'
+      v-if='izdForSchipment'
+      :key='shipmentKey'
+      :izd='izdForSchipment'
+      :scladWorking='getWorkings'
+    />
     <Loader v-if='loader' />
   </div>
 </template>
@@ -282,10 +312,14 @@ import { moreMinusNum } from '../../../js/methods';
 import AddFile from '@/components/FileBase/AddFile';
 import { returnStatus } from '../../../js/operation';
 import { returnShipmentsDate } from '@/js/operation';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
+import CbedModalInfo from '@/components/CbEd/CbedModal';
+import DetalModal from '@/components/BaseDetal/DetalModal';
 import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
+import { mapActions, mapGetters, mapMutations } from 'vuex';
+import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
 import { returnTypePosition, posToDeliveries } from '@/js/methods';
+import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import ProviderList from '@/components/BaseProvider/AllFieldsProvider';
 import BaseProductModal from '@/components/BaseProduct/AllProductModal';
 
@@ -327,13 +361,23 @@ export default {
 
       izdModalKey: random(1, 999),
       izdModalIs: false,
+
+      parametrs_product: null,
+      parametrs_cbed: null,
+      parametrs_detal: null,
+      productModalKey: random(1, 999),
+
+      shipments: [],
+      izdForSchipment: null,
+      shipmentKey: random(1, 999),
     }
   },
   computed: {
     ...mapGetters([
       'getAllDeliveries',
       'getMetaloworkings',
-      'getAssembles'
+      'getAssembles',
+      'getWorkings'
     ]),
   },
   mixins: [MixModal],
@@ -343,7 +387,14 @@ export default {
     AddPosition,
     BaseDetalModal,
     BaseCbedModal,
-    BaseProductModal
+    BaseProductModal,
+
+    CbedModalInfo,
+    DetalModal,
+    ProductModalInfo,
+
+    ShipmentsModal
+
   },
   watch: {
     typeComing: function(news) {
@@ -377,7 +428,12 @@ export default {
       'fetchPushWaybillCreate', 
       'fetchGetDeliveriesComing',
       'fetchAssNoComing',
-      'fetchMetalNoConduct'
+      'fetchMetalNoConduct',
+      'fetchAllWorkings',
+
+      'getOneCbEdField',
+      'fetchIncludesDetal',
+      'fetchIncludesProduct'
     ]),
     ...mapMutations([
       'sortMetalloworkignByPrecent'
@@ -610,11 +666,57 @@ export default {
     editSum(inx, val) {
       this.product[inx].sum = val;
     },
+    showInformIzdel(id, type) {
+			if (type == 'cbed') {
+				if (id) {
+					this.parametrs_cbed = id;
+					this.cbedModalKey = random(1, 999);
+				}
+			}
+      if (type == 'prod') {
+				if (id) {
+					this.parametrs_product = id;
+					this.productModalKey = random(1, 999);
+				}
+			}
+			if (type == 'met' || type == 'detal') {
+				if (id) {
+					this.parametrs_detal = id;
+					this.detalModalKey = random(1, 999);
+				}
+			}
+		},
+    async returnShipmentsDateModal(prod) {
+      this.loader = true;
+      let { type, id } = prod;
+      let res = null;
+      if (!id || !type) return showMessage('', 'Не удалось получить заказы #1', 'i'); 
+
+      if (type == 'cbed')
+        res = await this.getOneCbEdField({ fields: 'shipments', id});
+      if (type == 'prod')
+        res = await this.fetchIncludesProduct({ include: 'shipments', id });
+			if (type == 'met' || type == 'detal') {
+        res = await this.fetchIncludesDetal({ include: 'shipments', id });
+        if (type == 'met') type = 'detal';
+      }
+      
+      if (!res) return showMessage('', 'Не удалось получить заказы #2', 'e');
+      else this.shipments = res.shipments;
+
+      const izd = { izd: prod, ...res};
+      console.log('izd: ', izd);
+      this.izdForSchipment = { izd, type: type };
+      this.shipmentKey = random(1, 999);
+
+      this.loader = false;
+    }
   },
   async mounted() {
     this.loader = true;
     await this.fetchGetDeliveriesComing();
     this.editVariable();
+    await this.fetchAllWorkings();
     this.loader = false;
       
   },

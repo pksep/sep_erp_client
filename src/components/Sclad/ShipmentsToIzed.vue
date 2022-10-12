@@ -115,7 +115,6 @@ export default {
   },
   async mounted() {
     const izd = this.$props.izd;
-
     if (this.$props.shipments) {
       this.shipments_arr = this.$props.shipments;
       if (izd && izd.izd) {
@@ -126,6 +125,7 @@ export default {
       }
     }
 
+    // sorted by date 
     let variables;
     for (let ship1 in this.shipments_arr) {
       for (let ship2 in this.shipments_arr) {
@@ -147,20 +147,21 @@ export default {
       this.shipments_arr = this.shipments_arr.filter(el => el?.status && el.status !== 'Отгружено');
     }
 
-    if (this.$props.scladWorking) {
-      for (const item of this.$props.scladWorking) {
-        const types = izd.type == 'detal' ? item.metall : item.assemble;
-        for (const work of types) {
-          let find = false;
-          if (izd.type === 'detal' && work.detal?.id == izd.izd?.id) find = true;
-          else if (izd.type != 'detal' && work.cbed?.id == izd.izd?.id) find = true;
+    if (!this.$props.scladWorking) return null;
+    console.log(izd)
 
-          if (find) {
-            if (work.status == 'Проведено' || work.status == 'В архиве') continue; 
-            item.kolvo_shipments = work.kolvo_shipments;
-            this.sclad_arr.push(item);
-            this.allKolvoSclad += work.kolvo_shipments;
-          }
+    for (const item of this.$props.scladWorking) {
+      const types = izd.type == 'detal' ? item.metall : item.assemble;
+      for (const work of types) {
+        let find = false;
+        if (izd.type === 'detal' && work.detal_id == izd.izd?.id) find = true;
+        else if (izd.type === 'prod' && work.product_id == izd.izd?.id) find = true;
+        else if (izd.type === 'cbed' && work.cbed_id == izd.izd?.id) find = true
+        if (find) {
+          if (work.status == 'Проведено' || work.status == 'В архиве') continue; 
+          item.kolvo_shipments = work.kolvo_shipments;
+          this.sclad_arr.push(item);
+          this.allKolvoSclad += work.kolvo_shipments;
         }
       }
     }

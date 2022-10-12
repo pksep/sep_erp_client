@@ -313,8 +313,6 @@ export default {
     sortDdetals() {
       this.detals = [];
 
-      alert('sortDdetals');
-
       try {
         // Пробегаемся по всем сборкам
         for (const item of this.izd_cbed_arr) {
@@ -363,17 +361,14 @@ export default {
     }
   },
   async mounted() {
+
 		if (isEmpty(this.parametrs)) return this.destroyModalF('unmount');
     const obj = this.parametrs.obj;
 
     const ava = this.parametrs.type == 'cbed' ? await this.fetchCbedAva(obj.id):
       await this.fetchProductAva(obj.id);
 
-    console.log('ava: ', ava)
     if (ava?.path) this.ava_path = PATH_TO_SERVER+ava.path;
-
-    console.log('this.ava_path:', this.ava_path);
-
     this.loader = true;
 
 		if (obj && this.parametrs.type == 'izd' || this.parametrs.type == 'cbed') {
@@ -391,10 +386,10 @@ export default {
     }
 
     showMessage('', 'Загрузка фотографий...', 'i');
-    // setTimeout(() => {
+    setTimeout(() => {
       this.sortDdetals();
       this.loader = false;
-    // }, 5000);
+    }, 3000);
     
     this.loader_key = random(1, 999);
   },
