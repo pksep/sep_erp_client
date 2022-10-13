@@ -13,7 +13,10 @@ async function checkedJsonList(izd, ctx) {
 		if (!izd.cbeds) izd.cbeds = list_cbed.map(el => el.cb);
 		await pushElement(izd.cbeds, list_cbed, 'cbed', ctx);
 		for (const cb of list_cbed) {
-			const res = await ctx.$store.dispatch('getOneCbEdById', cb.cb.id);
+			const res = await ctx.$store.dispatch('getOneCbEdSpetification', {
+				id: cb.cb.id,
+				is_full: true
+			});
 			const materials = await ctx.$store.dispatch('getOneCbEdField', {fields: 'materials', id: cb.cb.id});
 			if (!res) continue;
 			res.materials = materials.materials;
@@ -25,7 +28,10 @@ async function checkedJsonList(izd, ctx) {
 	if (izd.detals && izd.detals.length && izd.listDetal) {
 		const list_detals = JSON.parse(izd.listDetal);
 			for (const det in list_detals) {
-				const res = await ctx.$store.dispatch('getOneDetal', list_detals[det].det.id);
+				const res = await ctx.$store.dispatch('getOneDetalSpetification', {
+					id: list_detals[det].det.id,
+					is_full: true
+				});
 				
 				for (const item of izd.detals) {
 					if (item.id == res.id) item.articl = res.articl;
@@ -204,7 +210,10 @@ async function parserListIzd(res, kol, ctx) {
 		const detals = res.listDetal ? JSON.parse(res.listDetal) : [];
 		if (cbeds.length) {
 			for (let inx in cbeds) {
-				const ress = await ctx.$store.dispatch('getOneCbEdById', cbeds[inx].cb.id);
+				const ress = await ctx.$store.dispatch('getOneCbEdSpetification', {
+					id: cbeds[inx].cb.id,
+					is_full: false
+				});
 				if (ress) cbeds[inx] = ress;
 			}
 		}

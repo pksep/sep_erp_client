@@ -139,6 +139,14 @@ export default {
       return result;
     },
 
+    async getOneCbEdSpetification(ctx, data) {
+      const res = await Req(`api/cbed/one/spetification/${data.id}/${data.is_full}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
+    },
+
     async fetchAllCbedOperation() {
       const res = await Req(`api/cbed/operation`);
       if (!res.ok) return [];

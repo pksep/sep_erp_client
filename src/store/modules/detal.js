@@ -135,6 +135,12 @@ export default {
       ctx.commit('addOneSelectDetal', result);
       return result;
     },
+    async getOneDetalSpetification(ctx, data)  {
+      const res = await Req(`api/detal/one/spetification/${data.id}/${data.is_full}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
     async fetchAddFilesForDetal(ctx, data) {
       const res = await Req(`api/detal/file`, {
         headers: {
