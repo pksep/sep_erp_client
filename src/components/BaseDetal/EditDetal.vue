@@ -96,9 +96,8 @@
               <HaracteristicZag @unmount_har_zam='unmount_har_zam' :parametrs='{obj, mat_zag, mat_zag_zam}' v-if='show_harater_zag'/>
             </div>
 
-            <h3 class="link_h3" @click='showTechProcess'>Технологический процес <span style='font-size:12px;'>
-              ({{ getOneSelectDetal() && getOneSelectDetal().techProcesses && getOneSelectDetal().techProcesses.operations ? 
-                getOneSelectDetal().techProcesses.operations.length : '0' }} операции)</span></h3>
+            <h3 class="link_h3" @click='showTechProcess'>Технологический процес <span style="font-size: 12px;">
+              ({{ techProcesses && techProcesses?.operations ? techProcesses.operations.length : '0' }} операции)</span></h3>
             <TechProcess 
               v-if='techProcessIsShow'
               :key='techProcessKey'
@@ -229,6 +228,7 @@ export default {
       techProcessKey: random(10, 999),
       inputMassZag: 0,
       techProcessID: localStorage.getItem('tpID') || null,
+      techProcesses: null,
       id: null,
       documentsData: [],
       dataMedia: [],
@@ -276,7 +276,9 @@ export default {
       'getAllUsers', 
       'createNewDetal',
       'fetchAddFilesForDetal',
-      'getAllDetalsArticl']),
+      'getAllDetalsArticl',
+      'getOneDetalTechProcess'
+    ]),
     ...mapMutations(['delitPathNavigate']),
     unmount_filemodal(res) {
       if (res) this.documentsData = res;
@@ -469,8 +471,12 @@ export default {
           this.mat_zag_zam = e;
       })
     }
-    if (this.getOneSelectDetal().techProcesses && this.$props.editAndCopt == 'false')
-      this.techProcessID = this.getOneSelectDetal().techProcesses.id;
+
+    const { techProcesses } = await this.getOneDetalTechProcess(this.getOneSelectDetal().id);
+    if (techProcesses && this.$props.editAndCopt == 'false') {
+      this.techProcessID = techProcesses.id;
+      this.techProcesses = techProcesses;
+    }
 
     if (this.getOneSelectDetal().materialList && this.getOneSelectDetal().materialList.length)
       this.materialList = JSON.parse(this.getOneSelectDetal().materialList);

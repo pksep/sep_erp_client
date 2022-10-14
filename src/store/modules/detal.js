@@ -135,6 +135,12 @@ export default {
       ctx.commit('addOneSelectDetal', result);
       return result;
     },
+    async getOneDetalTechProcess(ctx, id) {
+      const res = await Req(`api/detal/tech_by_id_detal/${id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
     async getOneDetalSpetification(ctx, data)  {
       const res = await Req(`api/detal/one/spetification/${data.id}/${data.is_full}`);
       if (!res.ok) return false;

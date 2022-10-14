@@ -30,7 +30,7 @@
 </template>
 
 <script>
-import {mapActions} from 'vuex';
+import { mapActions } from 'vuex';
 
 export default {
 	props: ['izdel'],
@@ -66,12 +66,13 @@ export default {
 				console.error(e)
 			}
 		}
-		if(izd.listDetal) {
+		if (izd.listDetal) {
 			try {
-				const det = JSON.parse(izd.listDetal)
-				for(let iz of det) {
-					const detal = await this.getOneDetal(iz.det.id)
-					if(!detal) continue;
+				const det = JSON.parse(izd.listDetal);
+				for (const iz of det) {
+					const detal = await this.getOneDetal(iz.det.id);
+					if (!detal) continue;
+
 					this.komplect.push({
 						type: 'Д',
 						art: iz.art,
@@ -80,16 +81,16 @@ export default {
 						ez: iz.ez,
 						kol_all: detal.detal_kolvo,
 						dificit: detal.detal_kolvo - detal.shipments_kolvo
-					})
+					});
 				}
 			} catch(e) {
-				console.error(e)
+				console.error(e);
 			}
 		}
-		if(izd.listPokDet) {
+		if (izd.listPokDet) {
 			try {
 				const pd = JSON.parse(izd.listPokDet)
-				for(let iz of pd) {
+				for (const iz of pd) {
 					const mat = await this.fetchGetOnePPM(iz.mat.id)
 					if(!mat) continue;
 					this.komplect.push({
@@ -100,16 +101,18 @@ export default {
 						ez: iz.ez,
 						kol_all: mat.material_kolvo,
 						dificit: mat.material_kolvo - mat.shipments_kolvo
-					})
+					});
 				}
 			} catch(e) { console.error(e)}
 		}
-		if(izd.materialList) {
+		if (izd.materialList) {
 			try {
-				const ml = JSON.parse(izd.materialList)
-				for(let iz of ml) {
+				const ml = JSON.parse(izd.materialList);
+
+				for (const iz of ml) {
 					const mat = await this.fetchGetOnePPM(iz.mat.id)
-					if(!mat) continue;
+					if (!mat) continue;
+
 					this.komplect.push({
 						type: 'РМ',
 						art: iz.art,

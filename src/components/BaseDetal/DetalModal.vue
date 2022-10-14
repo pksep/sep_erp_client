@@ -14,24 +14,24 @@
           <span class="title_span">Артикул: </span><span>{{ getOneSelectDetal().articl }}</span>
         </p>
         <MediaSlider :width='"width: 93%;"' v-if='getOneSelectDetal().documents && getOneSelectDetal().documents.length' :data='getOneSelectDetal().documents' :key='getOneSelectDetal().documents' />
-        <button 
-          style='width: 98%;'
+        <button
+          style="width: 98%"
           v-if='getOneSelectDetal()'
           @click='$router.push({path: "/detal/edit/false"})' 
-          class="btn">Полная информация</button>
+          class="btn bold">Полная информация</button>
         <div>
           <h3>Характеристики</h3>
           <p>
             <span>Масса(кг):</span>
-            <span style='font-weight: bold;'>{{ JSON.parse(getOneSelectDetal().haracteriatic)[0].znach }}</span>
+            <span class="bold">{{ JSON.parse(getOneSelectDetal().haracteriatic)[0].znach }}</span>
           </p>
           <p>
             <span>Материал:</span>
-            <span style='font-weight: bold;'>{{ mat_zag ? mat_zag.name : '' }}</span>
+            <span class="bold">{{ mat_zag ? mat_zag.name : '' }}</span>
           </p>
           <p>
             <span>Масса заготовки(кг):</span>
-            <span style='font-weight: bold;'>{{ getOneSelectDetal().massZag }}</span>
+            <span class="bold">{{ getOneSelectDetal().massZag }}</span>
           </p>
           <p>
             <span>Характеристики заготовки:</span>
@@ -39,14 +39,13 @@
           </p>
           <p>
             <span>Норма времени изготовления общая(н.ч.):</span>
-            <span style='font-weight: bold;'>{{ generateTime }}</span>
+            <span class="bold">{{ generateTime }}</span>
           </p>
         </div> 
         <TableDocument :title='"Документы"' :documents='getOneSelectDetal().documents' :key='getOneSelectDetal().id'/>
-        <h3 class="link_h3" @click='showTechProcess' v-if='techProcessID'>Технологический процес 
-          <span style='font-size:12px;'>
-            ({{ getOneSelectDetal() && getOneSelectDetal().techProcesses && getOneSelectDetal().techProcesses.operations ? 
-              getOneSelectDetal().techProcesses.operations.length : '0' }} операции)</span></h3>
+        <h3 class="link_h3" @click='showTechProcess' v-if='techProcess'>Технологический процес 
+          <span style="font-size: 12px;">
+            ({{ techProcess && techProcess?.operations ? techProcess.operations.length : '0' }} операции)</span></h3>
         <h3 v-else class="link_h3" @click="createTechProcess">Добавить технологический процесс</h3>
         <h3 class="link_h3" @click='showModalNode'>Принадлежность</h3>
         <NodeParent
@@ -71,8 +70,9 @@
     :izd_type='"detal"'
     :documents="getOneSelectDetal().documents"
     @unmount='unmount_tech_process'
-    :techProcessID='techProcessID'
+    :techProcessID='techProcess?.id'
   />
+  <Loader v-if="loader"/>
 </template>
 <script>
 import { isEmpty, random } from 'lodash';
@@ -101,8 +101,9 @@ export default {
 
       techProcessIsShow: false,
       techProcessKey: random(10, 999),
-      techProcessID: null,
+      techProcess: null,
       type_open_techprocess: 'edit',
+      loader: false,
 
       materialList: [],
       listPokDet: [],
@@ -120,7 +121,7 @@ export default {
     TableZag
   },
   methods: { 
-    ...mapActions(['getOneDetal']),
+    ...mapActions(['getOneDetal', 'getOneDetalTechProcess']),
     ...mapMutations(['addOneSelectDetal']),
     createTechProcess() {
       this.techProcessIsShow = true;
@@ -178,8 +179,12 @@ export default {
       Number(prs.helperTime.znach) + 
       Number(prs.mainTime.znach);
 
-    if (this.getOneSelectDetal().techProcesses)
-      this.techProcessID = this.getOneSelectDetal().techProcesses.id;
+    this.loader = true;
+
+    const { techProcesses } = await this.getOneDetalTechProcess(this.$props.id);
+    if (techProcesses) this.techProcess = techProcesses;
+
+    this.loader = false;
   },
 }
 </script>

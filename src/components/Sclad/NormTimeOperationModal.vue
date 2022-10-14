@@ -22,46 +22,36 @@
 </div>
 </template>
 <script>
-import { mapGetters, mapActions } from 'vuex';
+import { mapActions } from 'vuex';
+import MixModal from '@/mixins/mixmodal';
 import { OperationTime } from '@/js/operation';
 export default {
   props: ['type', 'izdelie'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'display: none;',
-
       operations: []
     }
   },
-  computed: mapGetters([]),
+  mixins: [MixModal],
   methods: {
-    ...mapActions(['fetchTechProcess', 'getOneCbEdById', 'getOneDetal']),
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden'
-      this.destroyModalRight = 'content-modal-right-menu-hidden'
-      this.hiddens = 'display: none;'
-    },
+    ...mapActions(['fetchTechProcess', 'getOneCbEdById', 'getOneDetalTechProcess']),
     oneIzdTime(operation) {
-			let ot = new OperationTime(operation)
-			return ot.count
+			const ot = new OperationTime(operation);
+			return ot.count;
 		},
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;' 
-
     let izd;
-    if(this.$props.type == 'cb') 
-      izd = await this.getOneCbEdById(this.$props.izdelie.id)
-    if(this.$props.type == 'det') 
-      izd = await this.getOneDetal(this.$props.izdelie.id)
+    if (this.$props.type == 'cb')
+      izd = await this.getOneCbEdById(this.$props.izdelie.id);
+    if (this.$props.type == 'det') {
+      const { techProcesses } = await this.getOneDetalTechProcess(this.$props.izdelie.id);
+      if (techProcesses) izd.techProcesses = techProcesses;
+    }
 
-    if(izd.techProcesses && izd.techProcesses.id) {
-      const tp = await this.fetchTechProcess(izd.techProcesses.id)
-      if(tp) this.operations = tp.operations
+    if (izd.techProcesses && izd.techProcesses.id) {
+      const tp = await this.fetchTechProcess(izd.techProcesses.id);
+      if(tp) this.operations = tp.operations;
     } 
   },
 }
