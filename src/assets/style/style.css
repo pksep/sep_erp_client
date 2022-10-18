@@ -513,6 +513,7 @@ textarea {
 .btn-control {
   display: flex;
   justify-content: flex-end;
+  z-index: 5;
 }
 .btn-small {
   /* border: none; */

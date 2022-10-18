@@ -1,23 +1,29 @@
 import PATH_TO_SERVER from '@/js/path';
 
+let recursive = false;
+
 /* main 
 * Сюда попадает очередное ИЗДЕЛИЕ
 * Рекурсивно подсчитывает количество СБ и Д в изделии или СБ
 */
-async function checkedJsonList(izd, ctx) {
+async function checkedJsonList(izd, ctx, firstCalled = false) {
 	if (!ctx) return false;
-
+	recursive = checkPath(ctx);
 	// Проходим по списку сборок
 	if (izd.listCbed) {
 		const list_cbed = JSON.parse(izd.listCbed);
 		if (!izd.cbeds) izd.cbeds = list_cbed.map(el => el.cb);
-		await pushElement(izd.cbeds, list_cbed, 'cbed', ctx);
+		await pushElement(izd.cbeds, list_cbed, 'cbed', ctx, firstCalled);
 		for (const cb of list_cbed) {
 			const res = await ctx.$store.dispatch('getOneCbEdSpetification', {
 				id: cb.cb.id,
 				is_full: true
 			});
-			const materials = await ctx.$store.dispatch('getOneCbEdField', {fields: 'materials', id: cb.cb.id});
+
+			const materials = recursive ?
+				{materials: []} :
+					await ctx.$store.dispatch('getOneCbEdField', {fields: 'materials', id: cb.cb.id});
+
 			if (!res) continue;
 			res.materials = materials.materials;
 			await parserListIzd(res, cb.kol, ctx);
@@ -38,6 +44,8 @@ async function checkedJsonList(izd, ctx) {
 				}
 
 				for (let i = 0; i < list_detals[det].kol; i++) {
+					if (recursive) break;
+
 					let mat_true = false;
 					let material_find;
 					let LEN = 0;
@@ -66,15 +74,15 @@ async function checkedJsonList(izd, ctx) {
 					else await checkedJsonList(res, ctx);
 				}
 				if (det == list_detals.length -1)
-					await pushElement(izd.detals, list_detals, 'detal', ctx);
+					await pushElement(izd.detals, list_detals, 'detal', ctx, firstCalled);
 			}
 	}
 
 	// Проходим по материалам
-	if (izd.materials && izd.materials.length && izd.materialList)
+	if (izd.materials && izd.materials.length && izd.materialList && !recursive)
 		await parseMaterialList(izd, izd.materialList, ctx);
 	
-	if (izd.materials && izd.materials.length && izd.listPokDet)
+	if (izd.materials && izd.materials.length && izd.listPokDet && !recursive)
 		await parseMaterialList(izd, izd.listPokDet, ctx);
 }
 
@@ -92,7 +100,7 @@ async function parseMaterialList(izd, materialJson, ctx) {
  * @param {*} ctx
  * @returns 
  */
-async function pushElement(elements, list_pars, type, ctx) {
+async function pushElement(elements, list_pars, type, ctx, firstCalled = false) {
 	if (!ctx) return false;
 	// Проходим по массиву полных объектов
 	for (const element of elements) {
@@ -112,6 +120,7 @@ async function pushElement(elements, list_pars, type, ctx) {
 					id = item.det.id;
 					break;
 				case 'material':
+					if (recursive) continue;
 					element.LEN = item.mat.LEN;
 					element.MASS = item.mat.MASS;
 					id = item.mat.id;
@@ -126,21 +135,23 @@ async function pushElement(elements, list_pars, type, ctx) {
 		}
 		if (!find) continue;
 
+		const arr = recursive && !firstCalled ? ctx.list_hidden_cbed_detal : ctx.list_cbed_detal;
+
 		// Проверяем на повторение в основном массиве
 		let check = true;
-		const cDubl = checkDublecate(ctx.list_cbed_detal, element);
+		const cDubl = checkDublecate(arr, element);
 		
 		if (cDubl !== null) {
-			ctx.list_cbed_detal[cDubl].kol += Number(kol);
+			arr[cDubl].kol += Number(kol);
 			if (type == 'material') {
-				if (element.LEN)	ctx.list_cbed_detal[cDubl].obj.LEN = (Number(ctx.list_cbed_detal[cDubl].obj.LEN) + Number(element.LEN));
-				if (element.MASS) ctx.list_cbed_detal[cDubl].obj.MASS = (Number(ctx.list_cbed_detal[cDubl].obj.MASS) + Number(element.MASS));
+				if (element.LEN)	arr[cDubl].obj.LEN = (Number(arr[cDubl].obj.LEN) + Number(element.LEN));
+				if (element.MASS) arr[cDubl].obj.MASS = (Number(arr[cDubl].obj.MASS) + Number(element.MASS));
 			}
 			check = false;
 		}
 
-		if(check)
-			await chechAndAddElement(ctx.list_cbed_detal, element, kol, type, ctx);
+		if (check)
+			await chechAndAddElement(arr, element, kol, type, ctx);
 	}
 
 	// Проверка и добавление элемента
@@ -226,6 +237,14 @@ async function parserListIzd(res, kol, ctx) {
 		for (let i = 0; i < kol; i++) 
 			await checkedJsonList({...res, cbeds, detals}, ctx);
 	} catch(e) {console.error(e)}
+}
+
+function checkPath(ctx) {
+	const path = ctx.$route.path.split('/');
+	if (path.length && path.length > 1)
+		if (path[1] == 'addorder') return true;
+
+	return false;
 }
 
 export {

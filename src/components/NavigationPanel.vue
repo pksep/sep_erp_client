@@ -108,7 +108,7 @@ export default {
   position: fixed;
   width: 100%;
   background: #515151;
-  z-index: 4;
+  z-index: 5;
 }
 .rout-nav>span:hover {
   cursor: pointer;

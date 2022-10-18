@@ -26,6 +26,7 @@
 				<input id='is_not_product' type="checkbox" v-model='is_not_product'>
 				<span>Количество:</span>
 				<input type="number" min='1' v-model='kol' :disabled='is_not_product'>
+				<button class='btn-add' v-if='changeKol' @click='changeKolStart'>Применить изменения</button>
 			</p>
 			<p class='p_flex'>
 				<span>Дата План. отгрузки:</span>
@@ -37,7 +38,7 @@
 				<input id='bran' type="checkbox" v-model='bron'>
 
 				<label for='file_folder' class='hover' v-if='!to_sklad'>Основание:</label>
-				<span class='active' style='margin-left: 20px; margin-right: 20px;'>{{ base }}</span>
+				<span class='active' style="margin-left: 20px; margin-right: 20px;">{{ base }}</span>
 				
 				<span
 					class='hover'
@@ -68,6 +69,7 @@
 				<table>
 					<tr>
 						<th>№</th>
+						<th>Тип</th>
 						<th>Артикул</th>
 						<th>Наименование СБ или детали</th>
 						<th>Кол-во</th>
@@ -79,6 +81,7 @@
 							selectTr(inx, e.target.parentElement);
 						}'>
 						<td>{{ inx + 1 }}</td>
+						<td class='center'>{{ obj.type == 'cbed' ? 'СБ' : 'Д' }}</td>
 						<td>{{ obj.obj.articl }}</td>
 						<td @dbclick='showInformIzdel(obj.obj.id, obj.type)'>{{ obj.obj.name }}</td>
 						<td class='center'>
@@ -103,6 +106,7 @@
 					<table v-if='showAllComplect'>
 						<tr>
 							<th>№</th>
+							<th>Тип</th>
 							<th>Артикул</th>
 							<th>Наименование СБ или детали</th>
 							<th>Кол-во</th>
@@ -112,6 +116,7 @@
 							:key='obj'
 							class='td-row'>
 							<td>{{ inx + 1 }}</td>
+							<td class='center'>{{ obj.type == 'cbed' ? 'СБ' : 'Д' }}</td>
 							<td>{{ obj.obj.articl }}</td>
 							<td @click='showInformIzdel(obj.obj.id, obj.type)'>{{ obj.obj.name }}</td>
 							<td class='center'>
@@ -146,7 +151,7 @@
 					<FileLoader 
 						:typeGetFile='"getfile"'
 						@unmount='file_unmount'/>
-					<div class="btn-control" style='margin-top: 20px;'>
+					<div class="btn-control" style="margin-top: 20px;">
 						<button class="btn-small" @click='addFileModal' >Добавить из базы</button>
 					</div>
 				</div>
@@ -241,6 +246,7 @@
 
 <script>
 import { showMessage } from '@/js/';
+import { checkedJsonList } from './js/';
 import { random, isEmpty } from 'lodash';
 import PrintComplect from './PrintComplect';
 import { sliceName, eSelectSpan } from '@/js/methods';
@@ -308,17 +314,14 @@ export default {
 			childrens: [],
 
 			showAllComplect: false,
-			global_kol: 0
+			global_kol: 0,
+
+			changeKol: false
 		}
 	},
 	watch: {
-		kol: async function (znach) {
-			if (!this.select_product) return 0;
-			this.list_cbed_detal = [];
-			this.list_hidden_cbed_detal = [];
-			for (let inx = 0; inx < znach; inx++) {
-				await this.checkedJsonList(this.select_product);
-			}
+		kol: async function () {
+			this.changeKol = true;
 		},	
 	},
 	computed: mapGetters([	
@@ -350,6 +353,7 @@ export default {
 			'getOneCbEdById', 
 			'getOneDetal',
 			'getAllProductByIdLight',
+			'getAllProductById',
 			'fetchUpdateShipments',
 			'getOneCbEdById',
 			'fetchAllShipmentsTo',
@@ -366,7 +370,6 @@ export default {
 		},
 		file_unmount(e) {
 			if (!e) return 0;
-
 			this.formData = e.formData;
 
 			for (const doc of e.formData.getAll('document')) {
@@ -378,6 +381,19 @@ export default {
     },
 		unmount_print() {
 			this.tablebody = false;
+		},
+		async changeKolStart() {
+			this.changeKol = false;
+
+			if (!this.select_product) return 0;
+			this.loader = true;
+			await checkedJsonList(this.select_product, this, true);
+			this.loader = false;
+			
+			const arr = this.list_cbed_detal.concat(this.list_hidden_cbed_detal);
+			for (const item of arr) {
+				item.kol = item.kol * Number(this.kol);
+			}
 		},
 		returnObj() {
 			if (!this.buyer) return 'нет';
@@ -422,104 +438,108 @@ export default {
 			if (!product) return 0;
 			this.list_cbed_detal = [];
 			this.list_hidden_cbed_detal = [];
+			this.kol = 1;
 			
-			this.select_product = product;
-			await this.checkedJsonList(product);
+			this.loader = true;
+			this.select_product = await this.getAllProductById(product.id);
+
+			await checkedJsonList(this.select_product, this, true);
+			this.loader = false;
 		},
 		setDocs(dc) {
       this.itemFiles = dc;
       this.keyWhenModalGenerateFileOpen = random(10, 999);
     },
-		async checkedJsonList(izd, recursive = false) {
-			if (izd.listCbed) {
-				const list_cbed = JSON.parse(izd.listCbed);
-				if (!izd.cbeds) izd.cbeds = list_cbed.map(el => el.cb);
-				this.pushElement(izd.cbeds, list_cbed, 'cbed', recursive);
-				for (const cb of list_cbed) {
-					const res = await this.getOneCbEdById(cb.cb.id);
-					if (res) await this.parserListIzd(res, cb.kol);
-				}
-			}
-			if (izd.detals && izd.detals.length && izd.listDetal) {
-				const list_detals = JSON.parse(izd.listDetal);
-				this.pushElement(izd.detals, list_detals, 'detal', recursive);
-				for (const det of list_detals ) {
-					const res = await this.getOneDetal(det.det.id);
-					if (res) await this.checkedJsonList(res);
-				}
-			}
-		},
-		pushElement(elements, list_pars, type, recursive = false) {
-			for (const element of elements) {
-				let kol = this.global_kol ? this.global_kol : 1;
-				for (const item of list_pars) {
-					let id;
-					switch(type) {
-						case 'cbed':
-							id = item.cb.id;
-							break;
-						case 'detal':
-							id = item.det.id
-							break;
-					}
-					if (id == element.id)
-						kol = this.global_kol ? Number(item.kol)  * this.global_kol : Number(item.kol);
-				}
-				if (type != 'mat')  {	
-					let check = true
-					for (let iz = 0; iz < this.list_cbed_detal.length; iz++) {
-						if (element.id == this.list_cbed_detal[iz].obj.id && element.name == this.list_cbed_detal[iz].obj.name) {
-							this.list_cbed_detal[iz].kol = Number(this.list_cbed_detal[iz].kol) + kol
-							check = false
-						}	
-					}
-					if (check) {
-						if (!recursive)
-							this.list_cbed_detal.push({
-								type,
-								obj: {id: element.id, name: element.name,  articl: element.articl},
-								kol: kol
-							})
-						else {
-							element.obj = {id: element.id}
-							element.type = type
-							const check_dublecate = this.checkDublecate(this.list_hidden_cbed_detal, element)
-							if (check_dublecate != null) 
-								this.list_hidden_cbed_detal[check_dublecate].kol = Number(this.list_hidden_cbed_detal[check_dublecate].kol) + kol
-							else 
-								this.list_hidden_cbed_detal.push({
-									type,
-									obj: {id: element.id, name: element.name,  articl: element.articl},
-									kol: kol
-								})
-						}
-					} else check = true;
-				}
-			}
-		},
+		// async checkedJsonList(izd, recursive = false) {
+		// 	if (izd.listCbed) {
+		// 		const list_cbed = JSON.parse(izd.listCbed);
+		// 		if (!izd.cbeds) izd.cbeds = list_cbed.map(el => el.cb);
+		// 		this.pushElement(izd.cbeds, list_cbed, 'cbed', recursive);
+		// 		for (const cb of list_cbed) {
+		// 			const res = await this.getOneCbEdById(cb.cb.id);
+		// 			if (res) await this.parserListIzd(res, cb.kol);
+		// 		}
+		// 	}
+		// 	if (izd.detals && izd.detals.length && izd.listDetal) {
+		// 		const list_detals = JSON.parse(izd.listDetal);
+		// 		this.pushElement(izd.detals, list_detals, 'detal', recursive);
+		// 		for (const det of list_detals ) {
+		// 			const res = await this.getOneDetal(det.det.id);
+		// 			if (res) await this.checkedJsonList(res);
+		// 		}
+		// 	}
+		// },
+		// pushElement(elements, list_pars, type, recursive = false) {
+		// 	for (const element of elements) {
+		// 		let kol = this.global_kol ? this.global_kol : 1;
+		// 		for (const item of list_pars) {
+		// 			let id;
+		// 			switch(type) {
+		// 				case 'cbed':
+		// 					id = item.cb.id;
+		// 					break;
+		// 				case 'detal':
+		// 					id = item.det.id
+		// 					break;
+		// 			}
+		// 			if (id == element.id)
+		// 				kol = this.global_kol ? Number(item.kol)  * this.global_kol : Number(item.kol);
+		// 		}
+		// 		if (type != 'mat')  {	
+		// 			let check = true
+		// 			for (let iz = 0; iz < this.list_cbed_detal.length; iz++) {
+		// 				if (element.id == this.list_cbed_detal[iz].obj.id && element.name == this.list_cbed_detal[iz].obj.name) {
+		// 					this.list_cbed_detal[iz].kol = Number(this.list_cbed_detal[iz].kol) + kol
+		// 					check = false
+		// 				}	
+		// 			}
+		// 			if (check) {
+		// 				if (!recursive)
+		// 					this.list_cbed_detal.push({
+		// 						type,
+		// 						obj: {id: element.id, name: element.name,  articl: element.articl},
+		// 						kol: kol
+		// 					})
+		// 				else {
+		// 					element.obj = {id: element.id}
+		// 					element.type = type
+		// 					const check_dublecate = this.checkDublecate(this.list_hidden_cbed_detal, element)
+		// 					if (check_dublecate != null) 
+		// 						this.list_hidden_cbed_detal[check_dublecate].kol = Number(this.list_hidden_cbed_detal[check_dublecate].kol) + kol
+		// 					else 
+		// 						this.list_hidden_cbed_detal.push({
+		// 							type,
+		// 							obj: {id: element.id, name: element.name,  articl: element.articl},
+		// 							kol: kol
+		// 						})
+		// 				}
+		// 			} else check = true;
+		// 		}
+		// 	}
+		// },
 		/**
 		 * Парсит комплектацию СБ или Д
 		 */
-		async parserListIzd(res, kol) {
-			try {
-				const cbeds = res.listCbed ? JSON.parse(res.listCbed) : [];
-				const detals = res.listDetal ? JSON.parse(res.listDetal) : [];
-				if (cbeds.length) {
-					for (let inx in cbeds) {
-						cbeds[inx] = cbeds[inx].cb;
-						if (res.articl) cbeds[inx].articl = res.articl;
-					}
-				}
-				if (detals.length) {
-					for (let inx in detals) {
-						detals[inx] = detals[inx].det;
-						if(res.articl) detals[inx].articl = res.articl;
-					}
-				}
-				for (let i = 0; i < kol; i++) 
-					await this.checkedJsonList({...res, cbeds, detals}, true);
-			} catch(e) {console.error(e)}
-		},
+		// async parserListIzd(res, kol) {
+		// 	try {
+		// 		const cbeds = res.listCbed ? JSON.parse(res.listCbed) : [];
+		// 		const detals = res.listDetal ? JSON.parse(res.listDetal) : [];
+		// 		if (cbeds.length) {
+		// 			for (let inx in cbeds) {
+		// 				cbeds[inx] = cbeds[inx].cb;
+		// 				if (res.articl) cbeds[inx].articl = res.articl;
+		// 			}
+		// 		}
+		// 		if (detals.length) {
+		// 			for (let inx in detals) {
+		// 				detals[inx] = detals[inx].det;
+		// 				if(res.articl) detals[inx].articl = res.articl;
+		// 			}
+		// 		}
+		// 		for (let i = 0; i < kol; i++) 
+		// 			await this.checkedJsonList({...res, cbeds, detals}, true);
+		// 	} catch(e) {console.error(e)}
+		// },
 		/**
 		 * Добавляем СБ или Д
 		 */
