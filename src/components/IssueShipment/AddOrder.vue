@@ -71,7 +71,7 @@
 						<th>№</th>
 						<th>Тип</th>
 						<th>Артикул</th>
-						<th>Наименование СБ или детали</th>
+						<th style="width: 400px;">Наименование СБ или детали</th>
 						<th>Кол-во</th>
 					</tr>
 					<tr 
@@ -108,7 +108,7 @@
 							<th>№</th>
 							<th>Тип</th>
 							<th>Артикул</th>
-							<th>Наименование СБ или детали</th>
+							<th style="width: 400px;">Наименование СБ или детали</th>
 							<th>Кол-во</th>
 						</tr>
 						<tr 
@@ -390,10 +390,13 @@ export default {
 			await checkedJsonList(this.select_product, this, true);
 			this.loader = false;
 			
-			const arr = this.list_cbed_detal.concat(this.list_hidden_cbed_detal);
-			for (const item of arr) {
-				item.kol = item.kol * Number(this.kol);
-			}
+			setTimeout(() => {
+				const arr = this.list_cbed_detal.concat(this.list_hidden_cbed_detal);
+				for (const item of arr) {
+					const kol = (Number(item.kol) * Number(this.kol));
+					item.kol = kol;
+				}
+			}, 1000);
 		},
 		returnObj() {
 			if (!this.buyer) return 'нет';
@@ -450,96 +453,6 @@ export default {
       this.itemFiles = dc;
       this.keyWhenModalGenerateFileOpen = random(10, 999);
     },
-		// async checkedJsonList(izd, recursive = false) {
-		// 	if (izd.listCbed) {
-		// 		const list_cbed = JSON.parse(izd.listCbed);
-		// 		if (!izd.cbeds) izd.cbeds = list_cbed.map(el => el.cb);
-		// 		this.pushElement(izd.cbeds, list_cbed, 'cbed', recursive);
-		// 		for (const cb of list_cbed) {
-		// 			const res = await this.getOneCbEdById(cb.cb.id);
-		// 			if (res) await this.parserListIzd(res, cb.kol);
-		// 		}
-		// 	}
-		// 	if (izd.detals && izd.detals.length && izd.listDetal) {
-		// 		const list_detals = JSON.parse(izd.listDetal);
-		// 		this.pushElement(izd.detals, list_detals, 'detal', recursive);
-		// 		for (const det of list_detals ) {
-		// 			const res = await this.getOneDetal(det.det.id);
-		// 			if (res) await this.checkedJsonList(res);
-		// 		}
-		// 	}
-		// },
-		// pushElement(elements, list_pars, type, recursive = false) {
-		// 	for (const element of elements) {
-		// 		let kol = this.global_kol ? this.global_kol : 1;
-		// 		for (const item of list_pars) {
-		// 			let id;
-		// 			switch(type) {
-		// 				case 'cbed':
-		// 					id = item.cb.id;
-		// 					break;
-		// 				case 'detal':
-		// 					id = item.det.id
-		// 					break;
-		// 			}
-		// 			if (id == element.id)
-		// 				kol = this.global_kol ? Number(item.kol)  * this.global_kol : Number(item.kol);
-		// 		}
-		// 		if (type != 'mat')  {	
-		// 			let check = true
-		// 			for (let iz = 0; iz < this.list_cbed_detal.length; iz++) {
-		// 				if (element.id == this.list_cbed_detal[iz].obj.id && element.name == this.list_cbed_detal[iz].obj.name) {
-		// 					this.list_cbed_detal[iz].kol = Number(this.list_cbed_detal[iz].kol) + kol
-		// 					check = false
-		// 				}	
-		// 			}
-		// 			if (check) {
-		// 				if (!recursive)
-		// 					this.list_cbed_detal.push({
-		// 						type,
-		// 						obj: {id: element.id, name: element.name,  articl: element.articl},
-		// 						kol: kol
-		// 					})
-		// 				else {
-		// 					element.obj = {id: element.id}
-		// 					element.type = type
-		// 					const check_dublecate = this.checkDublecate(this.list_hidden_cbed_detal, element)
-		// 					if (check_dublecate != null) 
-		// 						this.list_hidden_cbed_detal[check_dublecate].kol = Number(this.list_hidden_cbed_detal[check_dublecate].kol) + kol
-		// 					else 
-		// 						this.list_hidden_cbed_detal.push({
-		// 							type,
-		// 							obj: {id: element.id, name: element.name,  articl: element.articl},
-		// 							kol: kol
-		// 						})
-		// 				}
-		// 			} else check = true;
-		// 		}
-		// 	}
-		// },
-		/**
-		 * Парсит комплектацию СБ или Д
-		 */
-		// async parserListIzd(res, kol) {
-		// 	try {
-		// 		const cbeds = res.listCbed ? JSON.parse(res.listCbed) : [];
-		// 		const detals = res.listDetal ? JSON.parse(res.listDetal) : [];
-		// 		if (cbeds.length) {
-		// 			for (let inx in cbeds) {
-		// 				cbeds[inx] = cbeds[inx].cb;
-		// 				if (res.articl) cbeds[inx].articl = res.articl;
-		// 			}
-		// 		}
-		// 		if (detals.length) {
-		// 			for (let inx in detals) {
-		// 				detals[inx] = detals[inx].det;
-		// 				if(res.articl) detals[inx].articl = res.articl;
-		// 			}
-		// 		}
-		// 		for (let i = 0; i < kol; i++) 
-		// 			await this.checkedJsonList({...res, cbeds, detals}, true);
-		// 	} catch(e) {console.error(e)}
-		// },
 		/**
 		 * Добавляем СБ или Д
 		 */
