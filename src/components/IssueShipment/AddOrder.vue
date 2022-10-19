@@ -320,7 +320,7 @@ export default {
 		}
 	},
 	watch: {
-		kol: async function () {
+		kol: function () {
 			this.changeKol = true;
 		},	
 	},
@@ -389,14 +389,6 @@ export default {
 			this.loader = true;
 			await checkedJsonList(this.select_product, this, true);
 			this.loader = false;
-			
-			setTimeout(() => {
-				const arr = this.list_cbed_detal.concat(this.list_hidden_cbed_detal);
-				for (const item of arr) {
-					const kol = (Number(item.kol) * Number(this.kol));
-					item.kol = kol;
-				}
-			}, 1000);
 		},
 		returnObj() {
 			if (!this.buyer) return 'нет';
