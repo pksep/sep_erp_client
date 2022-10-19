@@ -320,7 +320,7 @@ export default {
 		}
 	},
 	watch: {
-		kol: function () {
+		kol: async function () {
 			this.changeKol = true;
 		},	
 	},
@@ -387,8 +387,17 @@ export default {
 
 			if (!this.select_product) return 0;
 			this.loader = true;
+			this.list_cbed_detal = [];
+			this.list_hidden_cbed_detal = [];
 			await checkedJsonList(this.select_product, this, true);
 			this.loader = false;
+			
+
+			const arr = this.list_cbed_detal.concat(this.list_hidden_cbed_detal);
+			for (const item of arr) {
+				const kol = (Number(item.kol) * Number(this.kol));
+				item.kol = kol;
+			}
 		},
 		returnObj() {
 			if (!this.buyer) return 'нет';
