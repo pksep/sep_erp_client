@@ -135,6 +135,12 @@ export default {
       ctx.commit('addOneSelectDetal', result);
       return result;
     },
+    /**
+     *  Получаем тех процесс и отсортированные операции
+     * @param {*} ctx 
+     * @param {*} id 
+     * @returns { id: Number, techProcesses: { ..., operations: []} }
+     */
     async getOneDetalTechProcess(ctx, id) {
       const res = await Req(`api/detal/tech_by_id_detal/${id}`);
       if (!res.ok) return false;

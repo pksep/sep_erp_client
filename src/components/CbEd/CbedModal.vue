@@ -54,7 +54,7 @@
             
             <TableDocument :title='"Документы"' :documents='selectedCbEd.documents' :key='selectedCbEd.id' />
 
-            <h3 class="link_h3" @click='showTechProcess' v-if='techProcessID'>Технологический процес
+            <h3 class="link_h3" @click='showTechProcess' v-if='this.selectedCbEd.techProcesses'>Технологический процес
               <span style='font-size:12px;'>
                 ({{ selectedCbEd && selectedCbEd.techProcesses && selectedCbEd.techProcesses.operations ? 
                   selectedCbEd.techProcesses.operations.length : '0' }} операции)</span>
@@ -77,7 +77,7 @@
  <TechProcess 
     v-if='techProcessIsShow'
     :key='techProcessKey'
-    :techProcessID='techProcessID'
+    :techProcessID='this.selectedCbEd?.techProcesses?.id'
     :type_open='type_open_techprocess'
     :izd='selectedCbEd'
     :izd_type='"cbed"'
@@ -113,7 +113,6 @@ export default {
 
       techProcessIsShow: false,
       techProcessKey: random(10, 999),
-      techProcessID: null,
       type_open_techprocess: 'edit',
     }
   },
@@ -126,11 +125,10 @@ export default {
   },
   mixins: [MixModal],
   methods: {
-    ...mapActions(['getOneCbEdById']),
+    ...mapActions(['getOneCbEdById', 'getOneCbedTechProcess']),
     unmount_tech_process(tp) {
       this.type_open_techprocess = null;
       if (tp && tp.id) {
-        this.techProcessID = tp.id;
         this.selectedCbEd.techProcesses = tp;
         this.selectedCbEd.techProcesses.operations = tp.opers;
       }
@@ -155,11 +153,15 @@ export default {
   async mounted() {
     if (!this.$props.id) 
       return this.destroyModalF();
+
+    this.loader = true;
     this.selectedCbEd = await this.getOneCbEdById(this.$props.id);
-    if (isEmpty(this.selectedCbEd)) return this.destroyModalF();
     
-    if (this.selectedCbEd.techProcesses)
-      this.techProcessID = this.selectedCbEd.techProcesses.id;
+    const { techProcesses } = await this.getOneCbedTechProcess(this.$props.id);
+    if (techProcesses) this.selectedCbEd.techProcesses = techProcesses;
+
+    this.loader = false;
+    if (isEmpty(this.selectedCbEd)) return this.destroyModalF();
 
 		try {
 			if (this.selectedCbEd.materialList)

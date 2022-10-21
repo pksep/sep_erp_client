@@ -114,6 +114,19 @@ export default {
       return result;
     },
 
+    /**
+     *  Получаем тех процесс и отсортированные операции
+     * @param {*} ctx 
+     * @param {*} id 
+     * @returns { id: Number, techProcesses: { ..., operations: []} }
+     */
+     async getOneProductTechProcess(ctx, id) {
+      const res = await Req(`api/product/tech_by_id_product/${id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
+
     async getAllProductShipmentsById(ctx, id) {
       const res = await Req(`api/product/shipments/${id}`);
       if (!res.ok) return false;

@@ -246,6 +246,7 @@
 
 <script>
 import { showMessage } from '@/js/';
+import { parserListIzd } from './js/';
 import { checkedJsonList } from './js/';
 import { random, isEmpty } from 'lodash';
 import PrintComplect from './PrintComplect';
@@ -458,8 +459,11 @@ export default {
 		 * Добавляем СБ или Д
 		 */
 		async responseDetalCb(res, kolvo = 1) {
-			if (res && res.type == 'cbed') 
-				await this.parserListIzd(res.obj, kolvo);
+			if (res && res.type == 'cbed') {
+				this.loader = true;
+				await parserListIzd(res.obj, null, this);
+				return this.loader = false;
+			}
 		
 			const check_dublecate = this.checkDublecate(this.list_cbed_detal, res)
 			if (check_dublecate != null) {

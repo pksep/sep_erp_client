@@ -8,6 +8,7 @@ let recursive = false;
 */
 async function checkedJsonList(izd, ctx, firstCalled = false) {
 	if (!ctx) return false;
+	console.log('checkedJsonList')
 	recursive = checkPath(ctx);
 	// Проходим по списку сборок
 	if (izd.listCbed) {
@@ -215,8 +216,9 @@ function checkDublecate(arr, res) {
  * Сюда попадает изделие с сборками и деталями
  * Парсит комплектацию СБ или Д
 */
-async function parserListIzd(res, kol, ctx) {
+async function parserListIzd(res, kol = 1, ctx) {
 	try {
+		console.log(res);
 		const cbeds = res.listCbed ? JSON.parse(res.listCbed) : [];
 		const detals = res.listDetal ? JSON.parse(res.listDetal) : [];
 		if (cbeds.length) {
@@ -236,6 +238,7 @@ async function parserListIzd(res, kol, ctx) {
 		}
 		for (let i = 0; i < kol; i++) 
 			await checkedJsonList({...res, cbeds, detals}, ctx);
+			
 	} catch(e) {console.error(e)}
 }
 
@@ -248,5 +251,6 @@ function checkPath(ctx) {
 }
 
 export {
-	checkedJsonList
+	checkedJsonList,
+	parserListIzd
 }

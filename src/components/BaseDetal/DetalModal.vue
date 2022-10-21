@@ -9,7 +9,7 @@
       <div class="block">
         <p class='name_parg'>
           <span class="title_span">Наименование: </span><span>{{ getOneSelectDetal().name }}</span>
-        </p>
+        </p> 
         <p class='name_parg'>
           <span class="title_span">Артикул: </span><span>{{ getOneSelectDetal().articl }}</span>
         </p>
@@ -145,8 +145,8 @@ export default {
       this.type_open_techprocess = null;
       if (tp && tp.id) {
         this.techProcessID = tp.id;
-        this.getOneSelectDetal().techProcesses = tp;
-        this.getOneSelectDetal().techProcesses.operations = tp.opers;
+        this.techProcess = tp;
+        this.techProcess.operations = tp.opers;
       }
 
       if (!tp.id || !tp.opers.length) return false;

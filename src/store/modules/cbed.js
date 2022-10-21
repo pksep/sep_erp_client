@@ -131,6 +131,19 @@ export default {
       ctx.commit('deleteCbedByIdMutation', id);
     }, 
 
+    /**
+     *  Получаем тех процесс и отсортированные операции
+     * @param {*} ctx 
+     * @param {*} id 
+     * @returns { id: Number, techProcesses: { ..., operations: []} }
+     */
+     async getOneCbedTechProcess(ctx, id) {
+      const res = await Req(`api/cbed/tech_by_id_cbed/${id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
+
     async getOneCbEdById(ctx, id) {
       const res = await Req(`api/cbed/one/${id}`);
       if (!res.ok) return false;

@@ -57,9 +57,9 @@
           
 					<TableDocument :title='"Документы"' :documents='selecteProduct.documents' :key='selecteProduct.id' />
 
-					<h3 class="link_h3" @click='showTechProcess' v-if='techProcessID'>Технологический процес
-            <span style='font-size:12px;'>
-              ({{ selecteProduct && selecteProduct.techProcesses && selecteProduct.techProcesses.operations ? 
+					<h3 class="link_h3" @click='showTechProcess' v-if='selecteProduct?.techProcesses'>Технологический процес
+            <span style="font-size:12px;">
+              ({{ selecteProduct.techProcesses && selecteProduct.techProcesses.operations ? 
                 selecteProduct.techProcesses.operations.length : '0' }} операции)</span>
           </h3>
           <h3 v-else class="link_h3" @click="createTechProcess">Добавить технологический процесс</h3>
@@ -86,7 +86,7 @@
     :izd_type='"product"'
     :documents="selecteProduct.documents"
     @unmount='unmount_tech_process'
-    :techProcessID='techProcessID'
+    :techProcessID='this.selecteProduct?.techProcesses?.id'
   />
 </template>
 <script>
@@ -130,11 +130,10 @@ export default {
   },
   mixins: [MixModal],
   methods: {
-    ...mapActions(['getAllProductById']),
+    ...mapActions(['getAllProductById', 'getOneProductTechProcess']),
     unmount_tech_process(tp) {
       this.type_open_techprocess = null;
-      if(tp && tp.id) {
-        this.techProcessID = tp.id;
+      if (tp && tp.id) {
         this.selecteProduct.techProcesses = tp;
         this.selecteProduct.techProcesses.operations = tp.opers;
       }
@@ -162,11 +161,15 @@ export default {
   },
   async mounted() {
     if (!this.$props.id) return this.destroyModalF();
+
+    this.loader = true;
     this.selecteProduct = await this.getAllProductById(this.$props.id);
-    if (isEmpty(this.selecteProduct)) return this.destroyModalF();
     
-    if (this.selecteProduct.techProcesses)
-      this.techProcessID = this.selecteProduct.techProcesses.id;
+    const { techProcesses } = await this.getOneProductTechProcess(this.$props.id);
+    if (techProcesses) this.selecteProduct.techProcesses = techProcesses;
+    this.loader = false;
+
+    if (isEmpty(this.selecteProduct)) return this.destroyModalF();
 
 		try {
 			if (this.selecteProduct.materialList)
