@@ -461,7 +461,7 @@ export default {
 		async responseDetalCb(res, kolvo = 1) {
 			if (res && res.type == 'cbed') {
 				this.loader = true;
-				await parserListIzd(res.obj, null, this);
+				await parserListIzd(res.obj, 1, this, true);
 				return this.loader = false;
 			}
 		
