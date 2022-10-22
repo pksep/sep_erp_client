@@ -6,16 +6,15 @@ let recursive = false;
 * Сюда попадает очередное ИЗДЕЛИЕ
 * Рекурсивно подсчитывает количество СБ и Д в изделии или СБ
 */
-async function checkedJsonList(izd, ctx, firstCalled = false, addedComplect = false) {
+async function checkedJsonList(izd, ctx, firstCalled = false) {
 	if (!ctx) return false;
 	recursive = checkPath(ctx);
 	// Проходим по списку сборок
 	if (izd.listCbed) {
 		const list_cbed = JSON.parse(izd.listCbed);
 		if (!izd.cbeds) izd.cbeds = list_cbed.map(el => el.cb);
-		if (addedComplect)
-			await pushElement(izd.cbeds, list_cbed, 'cbed', ctx, true);
-		else await pushElement(izd.cbeds, list_cbed, 'cbed', ctx, firstCalled);
+		
+		await pushElement(izd.cbeds, list_cbed, 'cbed', ctx, firstCalled);
 
 		for (const cb of list_cbed) {
 			const res = await ctx.$store.dispatch('getOneCbEdSpetification', {
@@ -76,11 +75,8 @@ async function checkedJsonList(izd, ctx, firstCalled = false, addedComplect = fa
 					}
 					else await checkedJsonList(res, ctx);
 				}
-				if (det == list_detals.length -1) {
-					if (addedComplect)
-						await pushElement(izd.detals, list_detals, 'detal', ctx, false);
-					else await pushElement(izd.detals, list_detals, 'detal', ctx, firstCalled);
-				}
+				if (det == list_detals.length -1)
+					await pushElement(izd.detals, list_detals, 'detal', ctx, firstCalled);
 			}
 	}
 
@@ -221,7 +217,7 @@ function checkDublecate(arr, res) {
  * Сюда попадает изделие с сборками и деталями
  * Парсит комплектацию СБ или Д
 */
-async function parserListIzd(res, kol = 1, ctx, addedComplect = false) {
+async function parserListIzd(res, kol = 1, ctx) {
 	try {
 		const cbeds = res.listCbed ? JSON.parse(res.listCbed) : [];
 		const detals = res.listDetal ? JSON.parse(res.listDetal) : [];
@@ -241,7 +237,7 @@ async function parserListIzd(res, kol = 1, ctx, addedComplect = false) {
 			}
 		}
 		for (let i = 0; i < kol; i++)
-			await checkedJsonList({...res, cbeds, detals}, ctx, false, addedComplect);
+			await checkedJsonList({...res, cbeds, detals}, ctx, false);
 			
 	} catch(e) {console.error(e)}
 }
@@ -256,5 +252,6 @@ function checkPath(ctx) {
 
 export {
 	checkedJsonList,
-	parserListIzd
+	parserListIzd,
+	pushElement
 }

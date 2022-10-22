@@ -246,7 +246,8 @@ export default {
     ...mapActions([
       'setchDeficitDeficit',
       'fetchAllShipmentsNoStatus',
-      'fetchAllWorkings'
+      'fetchAllWorkings',
+      'fetchIncludesDetal'
     ]),
     ...mapMutations([
       'filterDetalToArticle',
@@ -302,9 +303,15 @@ export default {
     unmount_tech_process() {
       this.techProcessID = null;
     },
-    returnShipmentsDateModal(izd) {
-      const shipments = izd.shipments;
-      if (!shipments || shipments.length == 0) return showMessage('', 'Нет Заказов', 'i');
+    async returnShipmentsDateModal(izd) {
+      this.loader = true;
+      const { shipments } = await this.fetchIncludesDetal({
+        include: 'shipments', id: izd.id
+      });
+      this.loader = false;
+
+      if (!shipments) return showMessage('', 'Нет Заказов', 'i');
+
       this.shipments = shipments;
       this.izdForSchipment = {izd, type: 'detal'};
       this.shipmentKey = random(1, 999);

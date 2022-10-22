@@ -103,7 +103,7 @@
             <td class='center min_width-100'>{{ cbed.deficit - cbed.min_remaining }}</td> <!-- С учетом прихода Сб. и Изд. -->
             <td class='center min_width-100'>{{ cbed.min_remaining }}</td> <!-- Минимальный остаток -->
             <td class='center min_width-100'>{{ cbed?.min_remaining * 3 }}</td> <!-- Рекомендуемый остаток -->
-            <td class='center min_width-100'>{{ cbed.parametrs ? JSON.parse(cbed.parametrs)[0].znach : '' }}</td>
+            <td class='center min_width-100'>{{ cbed.parametrs ? JSON.parse(cbed.parametrs)[0].znach : '' }}</td> <!-- Норма времени на одну единицу (сборка+изготовл.) -->
             <td class='center min_width-100' contenteditable="true" @keyup='e => alt(e.target)'>{{ cbed?.my_kolvo || cbed.min_remaining * 3  }}</td> 
             <td class='center min_width-100'>{{ cbed.parametrs ? 
               Number(JSON.parse(cbed.parametrs)[0].znach) * cbed.shipments_kolvo
@@ -139,7 +139,7 @@
       v-if='showNormTimeOperation'
       :key='normTimeOperationKey'
       :izdelie='select_izd'
-      :type='type_norm_time'
+      :type='"cbed"'
     />
     <CbedModalInfo
       :id='parametrs_cbed'
@@ -192,7 +192,6 @@ export default {
       select_izd: null,
 
       loader: false,
-      type_norm_time: 'cb',
 
       izdForSchipment: null,
 
@@ -235,7 +234,8 @@ export default {
     ...mapActions([
       'setchDeficitCbed',
       'fetchAllShipmentsNoStatus',
-      'fetchAllWorkings'
+      'fetchAllWorkings',
+      'getOneCbEdField',
     ]),
     ...mapMutations([
       'searchCbed',
@@ -283,14 +283,16 @@ export default {
       this.description = description;
     },
     normTimeOperation() {
-      if (!this.select_izd)
+      if (!this.select_izd || !this.select_izd?.id)
         return showMessage('', 'Для начала выберите СБ', 'w');
+      
       this.showNormTimeOperation = true;
       this.normTimeOperationKey = random(1, 999);
     },
     returnShipmentsKolvo(shipments) {
-      if (!shipments || shipments.length == 0) return '-'
-      let end_date = shipments[0]?.number_order.split('от')[0] || '-'
+      if (!shipments || shipments.length == 0) return '-';
+      let end_date = shipments[0]?.number_order.split('от')[0] || '-';
+
       for (const ship1 of shipments) {
         for (const ship2 of shipments) {
           if (!ship1.number_order) continue;
@@ -299,9 +301,16 @@ export default {
       }
       return end_date;
     },
-    returnShipmentsDateModal(izd) {
-      const shipments = izd.shipments;
-      if (!shipments || shipments.length == 0) return showMessage('', 'Нет Заказов', 'i')
+    async returnShipmentsDateModal(izd) {
+      if (!izd.id) return false;
+      this.loader = true;
+      const { shipments } = await this.getOneCbEdField({
+        fields: 'shipments', id: izd.id
+      });
+      this.loader = false;
+
+      if (!shipments) return showMessage('', 'Нет Заказов', 'i');
+      
       this.shipments = shipments;
       this.izdForSchipment = {izd, type: 'cbed'};
       this.shipmentKey = random(1, 999);

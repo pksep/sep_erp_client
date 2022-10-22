@@ -25,33 +25,46 @@
 import { mapActions } from 'vuex';
 import MixModal from '@/mixins/mixmodal';
 import { OperationTime } from '@/js/operation';
+
 export default {
   props: ['type', 'izdelie'],
   data() {
     return {
+      tp: null,
       operations: []
     }
   },
   mixins: [MixModal],
   methods: {
-    ...mapActions(['fetchTechProcess', 'getOneCbEdById', 'getOneDetalTechProcess']),
+    ...mapActions([
+      'fetchTechProcess',
+      'getOneCbedTechProcess',
+      'getOneDetalTechProcess',
+      'getOneProductTechProcess'
+    ]),
     oneIzdTime(operation) {
 			const ot = new OperationTime(operation);
 			return ot.count;
 		},
   },
   async mounted() {
-    let izd;
-    if (this.$props.type == 'cb')
-      izd = await this.getOneCbEdById(this.$props.izdelie.id);
-    if (this.$props.type == 'det') {
-      const { techProcesses } = await this.getOneDetalTechProcess(this.$props.izdelie.id);
-      if (techProcesses) izd.techProcesses = techProcesses;
-    }
+    const { type } = this.$props;
 
-    if (izd.techProcesses && izd.techProcesses.id) {
-      const tp = await this.fetchTechProcess(izd.techProcesses.id);
-      if(tp) this.operations = tp.operations;
+    if (type == 'cbed') {
+      const { techProcesses } = await this.getOneCbedTechProcess(this.$props.izdelie.id);
+      this.tp = techProcesses;
+    } else if (type == 'det') {
+      const { techProcesses } = await this.getOneDetalTechProcess(this.$props.izdelie.id);
+      this.tp = techProcesses;
+    } else if (type == 'prod') {
+      const { techProcesses } = await this.getOneProductTechProcess(this.$props.izdelie.id);
+      console.log(techProcesses)
+      this.tp = techProcesses;
+    } else return this.destroyModalF();
+
+    if (this.tp && this.tp?.id) {
+      this.tp = await this.fetchTechProcess(this.tp.id);
+      if (this.tp) this.operations = this.tp.operations;
     } 
   },
 }

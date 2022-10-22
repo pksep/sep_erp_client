@@ -246,6 +246,7 @@
 
 <script>
 import { showMessage } from '@/js/';
+import { pushElement } from './js/';
 import { parserListIzd } from './js/';
 import { checkedJsonList } from './js/';
 import { random, isEmpty } from 'lodash';
@@ -461,7 +462,17 @@ export default {
 		async responseDetalCb(res, kolvo = 1) {
 			if (res && res.type == 'cbed') {
 				this.loader = true;
-				await parserListIzd(res.obj, 1, this, true);
+				await parserListIzd(res.obj, 1, this);
+				console.log(res.obj);
+				pushElement([
+					res.obj
+				], [{
+					id: res.obj?.id,
+					name: res.obj?.name,
+					cb: res.obj,
+					kol: 1,
+					ez: 1
+				}], 'cbed', this, true);
 				return this.loader = false;
 			}
 		

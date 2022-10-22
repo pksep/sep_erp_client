@@ -135,7 +135,7 @@
       v-if='showNormTimeOperation'
       :key='normTimeOperationKey'
       :izdelie='select_izd'
-      :type='type_norm_time'
+      :type='"prod"'
     />
     <ShipmentsModal 
       :shipments='shipments'
@@ -190,7 +190,6 @@ export default {
       select_izd: null,
 
       loader: false,
-      type_norm_time: 'cb',
 
       izdForSchipment: null,
       toProductionArr: [],
@@ -238,7 +237,8 @@ export default {
       'setchDeficitProducts', 
       'fetchAllShipmentsNoStatus',
       'getAllProductShipmentsById',
-      'fetchAllWorkings'
+      'fetchAllWorkings',
+      'getAllProductShipmentsById',
     ]),
     ...mapMutations([
       'searchProduct',
@@ -286,6 +286,7 @@ export default {
     normTimeOperation() {
       if (!this.select_izd)
         return showMessage('', 'Для начала выберите Изделие', 'w');
+
       this.showNormTimeOperation = true;
       this.normTimeOperationKey = random(1, 999);
     },
@@ -303,10 +304,14 @@ export default {
       }
       return end_date;
     },
-    returnShipmentsDateModal(izd) {
-      const shipments = izd.shipments;
-      if (shipments && shipments.length == 0) return showMessage('', 'Нет Заказов', 'i');
-      if (!shipments) return;
+    async returnShipmentsDateModal(izd) {
+      if (!izd?.id) return false;
+      this.loader = true;
+      const { shipments } = await this.getAllProductShipmentsById(izd.id);
+      this.loader = false;
+
+      if (!shipments) return showMessage('', 'Нет Заказов', 'i');
+
       this.shipments = shipments;
       this.izdForSchipment = {izd, type: 'prod'};
       this.shipmentKey = random(1, 999);

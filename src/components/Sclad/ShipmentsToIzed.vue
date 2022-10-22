@@ -101,6 +101,7 @@ export default {
     returnCountIzd(item, izd, type) {
       if (type == 'prod') return item.kol || 0;
       if (type == 'material') return item.shipments_material || 0;
+
       try {
         let count = 0;
         const list = JSON.parse(item.list_cbed_detal);
