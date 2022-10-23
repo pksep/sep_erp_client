@@ -463,7 +463,6 @@ export default {
 			if (res && res.type == 'cbed') {
 				this.loader = true;
 				await parserListIzd(res.obj, 1, this);
-				console.log(res.obj);
 				pushElement([
 					res.obj
 				], [{
