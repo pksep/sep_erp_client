@@ -232,7 +232,7 @@ export default {
       this.mat_zag_zam = obj.mat_zag_zam;
     },
     unmount_tech_process(tp) {
-      if (tp.id) {
+      if (tp?.id) {
         this.techProcessID = tp.id;
         localStorage.setItem('tpID', this.techProcessID);
         if (tp.opers.length) {

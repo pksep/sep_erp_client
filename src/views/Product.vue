@@ -134,7 +134,6 @@
     <TechProcess 
       v-if='techProcessIsShow'
       :key='techProcessKey'
-      @unmount='unmount_tech_process'
       :techProcessID='techProcessID'
     />
   </div>

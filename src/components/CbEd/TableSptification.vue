@@ -2,6 +2,7 @@
 	<div>
 		<table class="tables_bf" >
 		<tr>
+			<th>№</th>
 			<th>Артикул</th>
 			<th>Наименование</th>
 			<th>Ед.</th> 
@@ -11,10 +12,11 @@
 			<th colspan="4">Сборочные Единицы (Тип СБ)</th>
 		</tr>
 		<tr 
-			v-for='cb in listCbed' 
+			v-for='(cb, inx) in listCbed' 
 			class='td-row'
 			:key='cb.cb' 
 			@click='openCbed(cb.cb.id)'>
+			<td>{{ inx + 1 }}</td>
 			<td>{{ cb.art }} </td>
 			<td>{{ cb.cb.name }}</td>
 			<td> 
@@ -30,10 +32,11 @@
 			<th colspan="4">Детали (Тип Д)</th>
 		</tr>
 		<tr 
-			v-for='detal in listDetal' 
+			v-for='(detal, inx) in listDetal' 
 			:key='detal.det' 
 			@click='openDetal(detal.det.id)'
 			class='td-row'>
+			<td>{{ inx + 1 }}</td>
 			<td>{{ detal.art }} </td>
 			<td>{{ detal.det.name }}</td>
 			<td> 
@@ -48,10 +51,11 @@
 		<tr>
 			<th colspan="4">Стандартные или покупные детали (Тип ПД)</th>
 		</tr>
-		<tr v-for='material in listPokDet' 
+		<tr v-for='(material, inx) in listPokDet' 
 			class='td-row'
 			@click='openMaterial(material.mat.id)'
 			:key='material.mat'>
+			<td>{{ inx + 1 }}</td>
 			<td>{{ material.art }} </td>
 			<td>{{ material.mat.name }}</td>
 			<td> 
@@ -66,10 +70,11 @@
 		<tr>
 			<th colspan="4">Расходные материалы (Тип РМ)</th>
 		</tr>
-		<tr v-for='material in materialList' 
+		<tr v-for="(material, inx) in materialList" 
 			class='td-row'
 			@click='openMaterial(material.mat.id)'
 			:key='material.mat'>
+			<td>{{ inx + 1 }}</td>
 			<td>{{ material.art }} </td>
 			<td>{{ material.mat.name }}</td>
 			<td> 

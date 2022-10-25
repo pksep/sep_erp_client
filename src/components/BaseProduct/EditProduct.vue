@@ -126,16 +126,15 @@
                 <button class="btn-small" @click='addFileModal' >Добавить из базы</button>
               </div>
             </div>
-            <h3 class="link_h3" @click='showTechProcess' style='margin-top: 50px;'>Технологический процес
-              <span style='font-size:12px;'>
-              ({{ getOneSelectProduct && getOneSelectProduct.techProcesses && getOneSelectProduct.techProcesses.operations ? 
-                getOneSelectProduct.techProcesses.operations.length : '0' }} операции)</span>
+            <h3 class="link_h3" @click='showTechProcess' style="margin-top: 50px;">Технологический процес
+              <span style="font-size:12px;">
+              ({{ techProcesses && techProcesses?.operations ? techProcesses.operations.length : '0' }} операции)</span>
             </h3>
             <TechProcess 
               v-if='techProcessIsShow'
               :key='techProcessKey'
               @unmount='unmount_tech_process'
-              :techProcessID='techProcessID'
+              :techProcessID='techProcesses.id'
             />
             <h3 class="link_h3">Себестоимость</h3>
             <h3 class="link_h3">История изменений</h3>
@@ -282,7 +281,7 @@ export default {
       techProcessKey: random(10, 999),
       inputMassZag: 0,
       variableDensity: 0,
-      techProcessID: localStorage.getItem('tpID') || null,
+      techProcesses: null,
 
       attention: false,
 
@@ -338,21 +337,21 @@ export default {
       'createNewProduct', 
       'getAllUsers', 
       'updateProduct', 
-      'getAllArticlProduct'
+      'getAllArticlProduct',
+      'getOneProductTechProcess'
     ]),
     ...mapMutations(['delitPathNavigate']),
      unmount_tech_process(tp) {
-      if (tp.id) {
-        this.techProcessID = tp.id;
-        localStorage.setItem('tpID', this.techProcessID);
-        if (tp.opers.length) {
-          this.obj.parametrs[0].znach = 0;
-          tp.opers.forEach(op => {
-            this.obj.parametrs[0].znach = 
-              Number(this.obj.parametrs[0].znach) + (Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime)); 
-          });
-          this.obj.parametrs[0].znach = (this.obj.parametrs[0].znach / 60).toFixed(2);
-        }
+      if (!tp?.id) return false;
+      this.techProcesses = tp;
+      localStorage.setItem('tpID', tp.id);
+      if (tp.opers.length) {
+        this.obj.parametrs[0].znach = 0;
+        tp.opers.forEach(op => {
+          this.obj.parametrs[0].znach = 
+            Number(this.obj.parametrs[0].znach) + (Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime)); 
+        });
+        this.obj.parametrs[0].znach = (this.obj.parametrs[0].znach / 60).toFixed(2);
       }
     },
     unmount_filemodal(res) {
@@ -377,7 +376,7 @@ export default {
       if (!this.formData)
         this.formData = new FormData();
 
-      this.formData.append('techProcessID', this.techProcessID || null);
+      this.formData.append('techProcessID', this.techProcesses?.id || null);
       this.formData.append('name', this.obj.name);
       this.formData.append('articl', this.obj.articl);
       this.formData.append('responsible', this.obj.responsible);
@@ -512,7 +511,7 @@ export default {
     responsCbed(res) {
       this.listCbed = res;
     },
-    updateForEdit() {
+    async updateForEdit() {
       this.attention = this.getOneSelectProduct.attention;
       this.obj.name = this.getOneSelectProduct.name;
       this.obj.articl = this.getOneSelectProduct.articl;
@@ -531,7 +530,8 @@ export default {
         this.getOneSelectProduct.documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_SERVER+d.path}));
         this.randomDataMedia = random(10, 999);
 
-        this.techProcessID = !isEmpty(this.getOneSelectProduct.techProcesses) ? this.getOneSelectProduct.techProcesses.id : null;
+        const { techProcesses } = await this.getOneProductTechProcess(this.getOneSelectProduct.id);
+        if (techProcesses) this.techProcesses = techProcesses;
 
         this.id = this.getOneSelectProduct.id;
       }
@@ -552,9 +552,9 @@ export default {
     this.loader = true;
     await this.getAllUsers(true);
     this.data_arr = await this.getAllArticlProduct();
+    
+    await this.updateForEdit();
     this.loader = false;
-
-    this.updateForEdit();
   }
 }
 </script>

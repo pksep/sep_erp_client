@@ -140,7 +140,7 @@ export default {
       return isEmpty(obj);
     },
     async unmount_tech_process(tp) {
-      if (!tp) return false;
+      if (!tp?.id) return false;
       await this.setDetal(this.$props.id);
       this.type_open_techprocess = null;
       if (tp && tp.id) {
