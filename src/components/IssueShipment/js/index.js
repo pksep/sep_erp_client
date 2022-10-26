@@ -178,7 +178,7 @@ async function pushElement(elements, list_pars, type, ctx, firstCalled = false) 
 			if (ava_path) ava_path = `${ava_path?.path ? PATH_TO_SERVER+ava_path.path : ''}`;
 
 			if (type == 'material') {
-				const res = await ctx.$store.dispatch("fetchGetOnePPM", element.id);
+				const res = await ctx.$store.dispatch("fetchGetOnePPM", {id: element.id, light: true});
 				element['podMaterial'] = res?.podMaterial || null;
 				element['material'] = res?.material || null;
 				const check_dublecate = checkDublecate(arr, element);

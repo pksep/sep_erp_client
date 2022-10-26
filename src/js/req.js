@@ -11,7 +11,7 @@ export default async function Req(path, options = {}) {
       'Authorization': `Bearer ${auth?.token}`,
     }) : new Headers({'Authorization': `Bearer ${auth?.token}`});
   
-  let new_request = fetch(`${PATH_TO_SERVER}${path}`, options);
+  const new_request = fetch(`${PATH_TO_SERVER}${path}`, options);
   window.REQUEST_STATE.push(new_request);
   const result = await new_request;
   if (!result.ok && result.statusText == 'Unauthorized') {
@@ -21,6 +21,13 @@ export default async function Req(path, options = {}) {
 
   setTimeout(() => window.watchRequest(new_request), 1000);
 
+  return result;
+}
+
+export async function Reqi(path, options = {}) {
+  const res = await Req(path, options);
+  if (!res.ok) return false;
+  const result = await res.json();
   return result;
 }
 

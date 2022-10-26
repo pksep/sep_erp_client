@@ -42,7 +42,12 @@ export default {
       podType: null
     }
   },
-  computed: mapGetters(['allEdizm', 'alltypeM', 'allPodTypeM', 'getRoleAssets']), 
+  computed: mapGetters([
+    'allEdizm',
+    'alltypeM',
+    'allPodTypeM',
+    'getRoleAssets'
+  ]), 
   components: {addEditMat, TableMaterial},
   methods: {
     ...mapActions(['getAllEdizm', 
@@ -57,35 +62,30 @@ export default {
     ]),
     ...mapMutations(['getInstansMaterial', 'throwInstans']),
     unmount(res) {
-      if(!res)
-        return 0;
-      if(res.type == 'create') {
-        this.createTypeM(res.data)
-      }
-      if(res.type == 'edit') {
-        this.updateTypeM(res.data)
-      }
-      if(res.type == 'createPodMaterial') {
+      if (!res) return 0;
+      if (res.type == 'create')
+        this.createTypeM(res.data);
+      if (res.type == 'edit')
+        this.updateTypeM(res.data);
+      if (res.type == 'createPodMaterial') {
         this.createPodType({
           density: res.data.density,
           materialId: res.data.parentId,
           name: res.data.name
         })
       }
-      if(res.type == 'editPodMaterial') {
-        this.updatePodMaterial(res.data)
-      }
+      if(res.type == 'editPodMaterial')
+        this.updatePodMaterial(res.data);
     },
     createEditMat(typeMat, type = 'create') {
-      if(typeMat == 'TYPE' && type == 'create') {
+      if (typeMat == 'TYPE' && type == 'create') {
         this.parametrs = {
           type,
           mat: typeMat,
           edizm: this.allEdizm
         }
-      } else if(typeMat == 'TYPE' && type == 'edit') {
-        if(!this.material)
-          return 0;
+      } else if (typeMat == 'TYPE' && type == 'edit') {
+        if (!this.material) return 0;
 
         this.parametrs = { 
           type,
@@ -95,7 +95,7 @@ export default {
         }
       }
 
-      if(typeMat == 'PODTYPE' && type == 'create') {
+      if (typeMat == 'PODTYPE' && type == 'create') {
         this.parametrs = {
           type,
           mat: typeMat,
@@ -103,8 +103,8 @@ export default {
         }
       }
 
-      if(typeMat == 'PODTYPE' && type == 'edit') {
-        if(!this.podType) return 0;
+      if (typeMat == 'PODTYPE' && type == 'edit') {
+        if (!this.podType) return 0;
         this.parametrs = {
           type,
           material: this.podType,
@@ -112,35 +112,31 @@ export default {
           edizm: this.allEdizm 
         }
       }
-      this.keyModals = random(20, 999)
-      this.showIs = true
+      this.keyModals = random(20, 999);
+      this.showIs = true;
     },
     clickMat(mat, type) {
-      if(type == 'type') {
-        this.material = mat
-      }
-      if(type == 'podT') {
-        this.podType = mat
-      }
+      if (type == 'type') this.material = mat;
+      if (type == 'podT') this.podType = mat;
     },
     removePodType() {
-      if(!this.podType) return null
-      this.deletePodType(this.podType.id)
+      if (!this.podType) return null;
+      this.deletePodType(this.podType.id);
     },
     removeItem(type = 'TYPE') {
-      if(!this.material) return 0;
-      if(type == 'TYPE') {
-        this.removeMaterial(this.material.id)
-        this.material = null
+      if (!this.material) return 0;
+      if (type == 'TYPE') {
+        this.removeMaterial(this.material.id);
+        this.material = null;
       }
     }
   },
   async mounted() {
-    this.getAllEdizm()
-    this.throwInstans()
-    await this.getAllTypeMaterial()
-    await this.getAllPodTypeMaterial()
-    this.getInstansMaterial(1)
+    this.getAllEdizm();
+    this.throwInstans();
+    await this.getAllTypeMaterial();
+    await this.getAllPodTypeMaterial();
+    this.getInstansMaterial(1);
   }
 }
 </script>

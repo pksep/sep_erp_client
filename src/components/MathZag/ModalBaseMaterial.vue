@@ -133,7 +133,11 @@ export default {
     }
   },
   mixins: [MixModal],
-  computed: mapGetters(['alltypeM', 'allPodTypeM', 'getOnePodMaterial']),
+  computed: mapGetters([
+    'alltypeM',
+    'allPodTypeM',
+    'getOnePodMaterial'
+  ]),
   components: { TableMaterial, MaterialInformation },
   methods: {
     ...mapActions([
@@ -166,7 +170,7 @@ export default {
       if (type == 'podM') this.getOnePodType(mat.id);
       if (type == 'podPM') {
         this.podPodMaterial = mat;
-        const material = await this.fetchGetOnePPM(mat.id);
+        const material = await this.fetchGetOnePPM({id: mat.id, light: true});
         this.podPodMaterial = material;
       }
     },
@@ -286,9 +290,9 @@ export default {
 
     await this.getAllTypeMaterial();
     await this.getAllPodTypeMaterial();
-    if(this.$props.instanMaterial) 
+    if (this.$props.instanMaterial) 
       this.getInstansMaterial(this.$props.instanMaterial);
-    if(this.$props.allMaterial) {
+    if (this.$props.allMaterial) {
       this.materialList = this.$props.allMaterial;
       this.materialList.forEach((el) => {
         this.materialListId.push(el.mat.id)

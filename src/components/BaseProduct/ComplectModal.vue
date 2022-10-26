@@ -237,7 +237,6 @@ export default {
   },
   methods: {
     ...mapActions([
-      'fetchGetOnePPM',
       'getOneCbEdField',
       'fetchProductAva',
       'fetchCbedAva'

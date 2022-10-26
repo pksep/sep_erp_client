@@ -91,7 +91,7 @@ export default {
 			try {
 				const pd = JSON.parse(izd.listPokDet)
 				for (const iz of pd) {
-					const mat = await this.fetchGetOnePPM(iz.mat.id)
+					const mat = await this.fetchGetOnePPM({id: iz.mat.id, light: true});
 					if(!mat) continue;
 					this.komplect.push({
 						type: 'ПД',
@@ -110,7 +110,7 @@ export default {
 				const ml = JSON.parse(izd.materialList);
 
 				for (const iz of ml) {
-					const mat = await this.fetchGetOnePPM(iz.mat.id)
+					const mat = await this.fetchGetOnePPM({id: iz.mat.id, light: true});
 					if (!mat) continue;
 
 					this.komplect.push({

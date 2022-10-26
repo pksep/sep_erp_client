@@ -41,7 +41,7 @@
 		</table>
 		<div class="btn-control">
 			<button class="btn-add btn-small" @click='addHaracteristic'>Добавить</button>
-			<button class="btn-sma" @click='removeHaracteristic'>Удалить</button>
+			<button class="btn-small btn-del" @click='removeHaracteristic'>Удалить</button>
 		</div>
 	</div>
 		<h3>Характеристики заготовки</h3>

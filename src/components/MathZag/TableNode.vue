@@ -110,7 +110,8 @@ export default {
       cbedModalKey: random(1, 999),
       parametrs_cbed: null,
       parametrs_product: null,
-      product_modal_key: random(1, 999)
+      product_modal_key: random(1, 999),
+      
     }
   },
   components: {},

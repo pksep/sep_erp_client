@@ -79,14 +79,21 @@ export default {
     }
   },
   components:{TableMaterial, OpensFile, TableNode},
-  computed: mapGetters(['alltypeM', 'allPodTypeM', 'getOnePodMaterial']),
+  computed: mapGetters([
+    'alltypeM',
+    'allPodTypeM',
+    'getOnePodMaterial'
+  ]),
   methods: {
-    ...mapActions(['getAllTypeMaterial', 
+    ...mapActions([
+      'getAllTypeMaterial', 
       'getOnePodType', 
       'bannedPPM', 
       'fetchGetOnePPM', 
       'getAllPodTypeMaterial',
-      'fetchGetAllPPM']),
+      'fetchGetAllPPM',
+      'getIncludeForMaterial'
+    ]),
     ...mapMutations([
       'filterByNameMaterial', 
       'filterMatByPodType',
@@ -118,7 +125,9 @@ export default {
     sortToDate() {
       this.filterMaterialToDate();
     },
-    clickMat(mat, type) {
+    async clickMat(mat, type) {
+      this.loader = true;
+      
       if (type == 'type') {
         this.material = mat;
         this.setOneTypeMMytation(mat);
@@ -126,21 +135,36 @@ export default {
         if (mat.podMaterials && mat.podMaterials.length && this.instansLet != 1) 
           this.filterMatByPodType(mat.podMaterials);
         else 
-          this.getAllPodTypeMaterial(1);
+          await this.getAllPodTypeMaterial(1);
       }
 
       if (type == 'podM') 
-        this.getOnePodType(mat.id);
+        await this.getOnePodType(mat.id);
       if (type == 'podPM') {
         this.podPodMaterial = mat;
-        this.fetchGetOnePPM(mat.id).then((material) => {
-          this.podPodMaterial = material;
-          if (this.podPodMaterial.documents && this.podPodMaterial.documents.length > 0) { 
-            this.itemFiles = this.podPodMaterial.documents;
-            this.keyWhenModalGenerateFileOpen = random(10, 999);
-          }
-        })
+        const material = await this.fetchGetOnePPM({ id: mat.id, light: true });
+
+        const includes = await this.getIncludeForMaterial({
+          id: material.id,
+          includes: ['documents', 'detals', 'cbeds', 'products', 'providers']
+        });
+        this.podPodMaterial = material;
+
+        if (includes) {
+          this.podPodMaterial.documents = includes.documents;
+          this.podPodMaterial.detals = includes.detals;
+          this.podPodMaterial.cbeds = includes.cbeds;
+          this.podPodMaterial.products = includes.products;          
+          this.podPodMaterial.providers = includes.providers;          
+        }
+
+        if (this.podPodMaterial.documents && this.podPodMaterial.documents.length > 0) { 
+          this.itemFiles = this.podPodMaterial.documents;
+          this.keyWhenModalGenerateFileOpen = random(10, 999);
+        }
       }
+
+      this.loader = false;
     },
     editMaterial() {
       if (!this.podPodMaterial) return 0;

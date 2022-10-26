@@ -525,7 +525,7 @@ export default {
     if(this.$route.params.type == 'edit' || this.$route.params.type == 'copy') {
       if(!this.$route.params.id) return this.exit();
 
-      const material = await this.fetchGetOnePPM(this.$route.params.id);
+      const material = await this.fetchGetOnePPM({ id: this.$route.params.id, light: true });
       this.addOnePPTyep(material);
       this.editGetDataPPT();
     }

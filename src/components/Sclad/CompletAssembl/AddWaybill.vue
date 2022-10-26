@@ -364,10 +364,6 @@ export default {
   computed: mapGetters(['getWorkings']),
   methods: {
     ...mapActions([
-      'getOneCbEdById',
-      'getAllProductById',
-      'getOneDetal',
-      'fetchGetOnePPM',
       'fetchComplitAssembly',
       'fetchAllWorkings'
     ]),

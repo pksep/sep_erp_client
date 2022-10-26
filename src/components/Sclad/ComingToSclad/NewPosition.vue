@@ -155,6 +155,7 @@
 <script scoped>
 import { returnSpanEz } from '@/js/edizm';
 import { eSelectSpan } from '@/js/methods';
+import MixModal from '../../../mixins/mixmodal';
 import { returnTypePosition } from '@/js/methods';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 
@@ -162,10 +163,6 @@ export default {
   props: ['parametrs'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'opacity: 1;',   
-
       span: null,
       instansLet: 0,
       span_material: null,
@@ -188,20 +185,12 @@ export default {
 		'getPTInventary',
 		'getInventary'
   ]),
-  components: {},
+  mixins: [MixModal],
   methods: {
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden';
-      this.destroyModalRight = 'content-modal-right-menu-hidden';
-      this.hiddens = 'display: none;';
-    },
     ...mapActions([
       'getAllTypeMaterial',
-      'bannedPPM', 
-      'fetchGetOnePPM', 
       'getAllPodTypeMaterial',
       'fetchPPMNoLight',
-			'fetchGetAllDeficitInsrument',
 			'getAllNameInstrument',
 			'fetchAllEquipment',
 			'fetchAllNameInventary',
@@ -215,14 +204,7 @@ export default {
 			'fetchAllPInventary'
     ]),
 		...mapMutations([
-      'filterByNameMaterialById', 
-			'filterMatByPodType',
       'filterByNameMaterial',
-      'addOnePPTyep', 
-      'throwInstans',
-      'searchTypeMutation', 
-      'searchPTypeMutation', 
-      'searchMaterialMutation', 
       'clearCascheMaterial',
 			'clearCascheInstrument',
 			'clearCascheEquipment',
@@ -245,7 +227,7 @@ export default {
         if(mat.obj.id == obj.id && mat.type == type) check = false;
       }
       
-      if(check) 
+      if (check) 
         this.position_list.push({
           kol: 1,
           ez: returnSpanEz(obj.kolvo) || '<span> шт </span>',
@@ -253,25 +235,24 @@ export default {
           obj: obj, 
           type: type
         })
-      else
-        check = true;
+      else check = true;
     },
     clickEq(eq, type) {
-			if(type == 'type') 
+			if (type == 'type') 
 				this.filterAllPTEquipment(eq);
-      if(type == 'podT') 
+      if (type == 'podT') 
 				this.getOneEquipmentPType(eq.id);
 		},
 		clickTools(tools, type) {
-			if(type == 'type') 
+			if (type == 'type') 
 				this.filterAllpInstrument(tools);
-      if(type == 'podT') 
+      if (type == 'podT') 
 				this.getAllPTInstances(tools.id);
 		},
 		clickInventary(inventary, type) {
-			if(type == 'type') 
+			if (type == 'type') 
 				this.filterNameInventaryByPT(inventary.inventary);
-      if(type == 'podT') 
+      if (type == 'podT') 
 				this.filterNameInventaryByPT(inventary.inventary);
 		},
     getAllDeficit() {
@@ -312,9 +293,9 @@ export default {
 			this.clearCascheInventary();
 		},
     delProd(mat) {
-      const arr = []
-      for(let item of this.position_list) {
-        if((item.obj.id == mat.obj.id) && (item.obj.type == mat.obj.type)) continue;
+      const arr = [];
+      for (const item of this.position_list) {
+        if ((item.obj.id == mat.obj.id) && (item.obj.type == mat.obj.type)) continue;
         arr.push(item);
       }
       this.position_list = arr;
@@ -328,10 +309,6 @@ export default {
     }
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal';
-    this.destroyModalRight = 'content-modal-right-menu';
-    this.hiddens = 'opacity: 1;';
-
     this.loader = true;
 
     this.clearCascheMaterial();

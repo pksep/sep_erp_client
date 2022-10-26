@@ -27,34 +27,20 @@
 </div>
 </template>
 <script>
+import MixModal from '../../mixins/mixmodal';
 
 export default {
   props: ['parametrs'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'display: none;',
-
       komplect: [],
       material: null
     }
   },
-  methods: {
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden'
-      this.destroyModalRight = 'content-modal-right-menu-hidden'
-      this.hiddens = 'display: none;'
-    },
-  },
+  mixins: [MixModal],
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;' 
-
-    if(this.$props.parametrs) 
-      this.material = this.$props.parametrs
-
+    if (this.$props.parametrs) 
+      this.material = this.$props.parametrs;
   },
 }
 </script>
