@@ -6,7 +6,7 @@
             <h3>Склад продукции</h3>
             <div class="block">
               <div class="type-operation" @click="$router.push('/deficitizd')">Дефицит Продукции</div>
-              <div class="type-operation" @click="$router.push('/deficitprod')">Дефицит Сборочных Едениц</div>
+              <div class="type-operation" @click="$router.push('/deficitcbed')">Дефицит Сборочных Едениц</div>
               <div class="type-operation" @click="$router.push('/deficitdetal')">Дефицит Деталей</div>
               <div class="type-operation" @click="$router.push('/ostatokprod')">Остатки продукции, сборок и деталей на складе</div>
             </div>
@@ -41,7 +41,7 @@
         <div class="small-width-div type-operation" @click="$router.push('/cuttingcircle')">Резка круга / профиля</div>
         <div class="small-width-div type-operation" @click="$router.push('/cuttinglist')">Резка листа</div>
         <div class="direction_flex">
-          <div class="type-operation" @click="$router.push('/completassembl')">Комплектация сборок на план</div>
+          <div class="type-operation" @click="$router.push('/completcbed')">Комплектация сборок на план</div>
           <div class="type-operation" @click="$router.push('/complectizd')">Комплектация Изделей на план</div>
         </div>
       </div>

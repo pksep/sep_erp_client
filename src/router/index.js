@@ -64,10 +64,10 @@ import BaseInventaryEdit from '@/components/Inventary/AddEdit';
 // Sclad
 import DefcitDetal from '@/components/Sclad/DeficitDetal/DeficitDetal';
 import DeficitMaterial from '@/components/Sclad/DeficitMaterial/DeficitMaterial';
-import DeficitProd from '@/components/Sclad/DeficitProd/DeficitProd';
+import DeficitCbed from '@/components/Sclad/DeficitCbed/DeficitCbed';
 import DeficitIzd from '@/components/Sclad/DeficitIzd/DeficitIzd';
 import OrderSuppliers from '@/components/Sclad/OrderSuppliers/OrderSuppliers';
-import CompletAssembl from '@/components/Sclad/CompletAssembl/CompletAssembl';
+import CompletCbed from '@/components/Sclad/CompletCbed/CompletCbed';
 import CompletIzd from '@/components/Sclad/ComplectIzd/ComplectIzd';
 import IssueToPull from '@/components/Sclad/IssueToPull/IssueToPull';
 import OrderToWay from '@/components/Sclad/OrderToWay/IndexWay';
@@ -189,9 +189,9 @@ const routes = [
     component: IssueToPull
   },
   {
-    path: '/completassembl',
+    path: '/completcbed',
     name: 'Комплектация сборок ',
-    component: CompletAssembl
+    component: CompletCbed
   },
   {
     path: '/complectizd',
@@ -240,9 +240,9 @@ const routes = [
     component: IssueShipment
   },
   {
-    path: '/deficitprod',
+    path: '/deficitcbed',
     name: 'Дефицит сборок',
-    component: DeficitProd
+    component: DeficitCbed
   },
   {
     path: '/deficitizd',

@@ -272,7 +272,6 @@ export default {
       this.sortAssemply(str);
     },
     showOperationLength(obj) {
-      console.log(obj.tech_process)
       return obj?.tech_process?.operations?.length || 0;
     },
     async unmount_get_all() {

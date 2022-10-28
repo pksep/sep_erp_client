@@ -3,10 +3,10 @@
     <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
     <div :class='destroyModalRight'>
       <div :style="hiddens" id="tablebody">
-        <h3>Накладная на комплектацию сборки № от {{ dataReturn() }}</h3>
+        <h3>Накладная на комплектацию {{ type_izd === "cbed" ? "Сборки" : "Изделия" }} № от {{ dataReturn() }}</h3>
         
         <div>
-          <h3>Информация по сборочной единице</h3>
+          <h3>Информация по {{ type_izd === "cbed" ? "Сборочной единице" : "Изделию" }}</h3>
             <table>
               <tr>
                 <th class='th_black'>Обозначение сборки</th>
@@ -38,13 +38,13 @@
         </div>
 
         <div v-if='!miniLoader'>
-          <h3>Комплектация сборочной единицы</h3>
+          <h3>Комплектация {{ type_izd === "cbed" ? "Сборочной единицы" : "Изделия" }}</h3>
             <div class="table-scroll">
               <table>
                 <tr class='th_black'>
                   <th rowspan="2"> № </th>
                   <th rowspan="2">Обозначение</th>
-                  <th rowspan="2" style='width: 200px'>Наименование</th>
+                  <th rowspan="2" style="width: 200px">Наименование</th>
                   <th rowspan="2">Кол-во на ед.</th>
                   <th rowspan="2">Потребность</th>
                   <th colspan="3">На складе</th>
@@ -107,7 +107,7 @@
                 <tr class='th_black'>
                   <th rowspan="2"> № </th>
                   <th rowspan="2">Обозначение</th>
-                  <th rowspan="2" style='width: 200px'>Наименование</th>
+                  <th rowspan="2" style="width: 200px">Наименование</th>
                   <th rowspan="2">Кол-во на ед.</th>
                   <th rowspan="2">Потребность</th>
                   <th colspan="3">На складе</th>
@@ -313,6 +313,10 @@ export default {
     type_open: {
       type: String,
       default: "see" // "see", "add"
+    },
+    type_izd: {
+      type: String,
+      default: "cbed"
     }
   },
   data() {

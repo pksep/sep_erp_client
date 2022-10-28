@@ -70,6 +70,7 @@
             </td> <!-- Заказы -->
             <td class='center'>{{ 0 }}</td> <!-- Уровень комплектации -->
             <td class='center' id='operation'>
+              <p>{{ showOperationLength(ass) }}</p>
               <img src="@/assets/img/link.jpg" @click='openOperationPath(ass)' class='link_img' atl='Показать' />
             </td> <!-- Операции -->
 
@@ -230,7 +231,19 @@ export default {
     returnFirstDate(shipments, znach_return = 1) {
       return returnShipmentsDate(shipments, znach_return);
     },
-    returnShipmentsDateModal(izd) {
+    showOperationLength(obj) {
+      return obj?.tech_process?.operations?.length || 0;
+    },
+    async returnShipmentsDateModal(izd) {
+      if (!izd.id) return false;
+      this.loader = true;
+      const { shipments } = await this.getOneCbEdField({
+        fields: 'shipments', id: izd.id
+      });
+      this.loader = false;
+
+      if (!shipments) return showMessage('', 'Нет Заказов', 'i');
+
       this.shipments = izd.shipments;
       this.izdForSchipment = { izd, type: 'cbed' };
       this.shipmentKey = random(1, 999);
@@ -297,5 +310,10 @@ export default {
 }
 .block .btn {
   margin: 0px;
+}
+#operation>p {
+  font-size: small;
+  font-weight: bold;
+  margin: 0;
 }
 </style>
