@@ -467,6 +467,9 @@ export default {
       id: this.ass.cbed.id,
       type_izd: this.ass.type_izd
     });
+
+    console.log(this.ass.type_izd);
+    
     
     if (!ass) return this.destroyModalF();
     this.cbed = ass.cbed;
