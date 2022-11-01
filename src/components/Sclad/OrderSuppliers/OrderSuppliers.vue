@@ -220,8 +220,8 @@
       :key='shipmentKey'
     />
     <WorkerModal
-      :worker='select_worker'
-      v-if='show_worker && select_worker'
+      :select_worker_id='select_worker_id'
+      v-if='show_worker && select_worker_id'
       :key='key_worker'
       @unmount_working='unmount_working'
     />
@@ -262,7 +262,7 @@ export default {
       show_all: true,
       show_metall: true,
 
-      select_worker: null,
+      select_worker_id: null,
       show_worker: false,
       key_worker: random(1, 999),
       arhives: false,
@@ -372,7 +372,7 @@ export default {
       this.loader = false;
     },
     openWorkers(obj) {
-      this.select_worker = obj;
+      this.select_worker_id = obj.id;
       this.show_worker = true;
       this.key_worker = random(1, 999);
     },

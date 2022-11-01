@@ -45,6 +45,7 @@
           <th>Кол-во Изделий на Заказ</th>
         </tr>
         <tr v-for='shipment of sclad_arr' :key="shipment" 
+          @click="openScladShipments(shipment)"
           class='td-row'>
           <td>{{ shipment.number_order }}</td>
           <td class='center'>{{ shipment.date_order }}</td>
@@ -66,10 +67,16 @@
     v-if='shipments_id'
     :id_shipments='shipments_id'
   />
+  <WorkerModal
+    :select_worker_id='select_worker_id'
+    v-if='select_worker_id'
+    :key='key_worker'
+  />
 </template>
 <script>
 import { random } from 'lodash';
 import { comparison } from '@/js/';
+import WorkerModal from './WorkerModal';
 import MixModal from '@/mixins/mixmodal';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
 
@@ -84,9 +91,13 @@ export default {
       shipments_id: null,
       allKolvo: 0,
       allKolvoSclad: 0,
+
+      select_worker_id: null,
+      key_worker: random(1, 999),
+
     }
   },
-  components: { ShipmentsModal },
+  components: { ShipmentsModal, WorkerModal },
   mixins: [MixModal],
   methods: {
     openShipments(id) {
@@ -112,6 +123,11 @@ export default {
         }
         return count;
       } catch (err) {console.error(err)}
+    },
+    openScladShipments(work) {
+      if (!work?.id) return false;
+      this.select_worker_id = work.id;
+      this.key_worker = random(1, 999);
     }
   },
   async mounted() {
@@ -149,7 +165,6 @@ export default {
     }
 
     if (!this.$props.scladWorking) return null;
-    console.log(izd)
 
     for (const item of this.$props.scladWorking) {
       const types = izd.type == 'detal' ? item.metall : item.assemble;

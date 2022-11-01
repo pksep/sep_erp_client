@@ -21,15 +21,25 @@
         <textarea  maxlength='250' v-model='description'></textarea>
       </div>
       <div>
-        <h3>Комплектация ({{ worker.type == "metall" ? "Металлообработки" : "Сборки" }})</h3>
+        <h3>Комплектация ({{ worker?.type == "metall" ? "Металлообработки" : "Сборки" }})</h3>
         <table>
+          <tbody class="fixed_table_85">
+            <tr>
+              <th>№ Заказа</th>
+              <th>Артикул</th>
+              <th>Наименование</th>
+              <th>Кол-во в задании</th>
+              <th>Кол-во сделанных</th>
+              <th>Перенести в архив</th>
+            </tr>
+          </tbody>
           <tr>
-            <th>№ Заказа</th>
-            <th>Артикул</th>
-            <th>Наименование</th>
-            <th>Кол-во в задании</th>
-            <th>Кол-во сделанных</th>
-            <th>Перенести в архив</th>
+            <th colspan="6">
+              <Search
+                :placeholder="'Поиск по Артиклу и Наименованию'"
+                @unmount='keySearch'
+              />
+            </th>
           </tr>
           <tr 
             v-for='izd of komplect' 
@@ -37,13 +47,13 @@
             class='td-row'
             @dblclick='editWorksType(izd)'>
             <td class='center'>{{ izd.number_order }}</td>
-            <td v-if='worker.type == "metall"'>{{ izd.detal?.articl }}</td>
+            <td v-if='worker?.type == "metall"'>{{ izd.detal?.articl }}</td>
             <td v-else>{{ izd.cbed?.articl }}</td>
-            <td v-if='worker.type == "metall"'>{{ izd.detal?.name }}</td>
+            <td v-if='worker?.type == "metall"'>{{ izd.detal?.name }}</td>
             <td v-else>{{ izd.cbed?.name }}</td>
             <td class='center'>{{ izd.kolvo_shipments }}</td>
             <td class='center'>{{ izd.kolvo_create }}</td>
-            <td class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
+            <td class='center_block checkbox_parent' style="border: none; border-bottom: 1px solid #e4e4e4ce">
               <p class="checkbox_block_del" @click='delPos(izd, "metall")'></p>
             </td>
           </tr>
@@ -57,7 +67,7 @@
         </button>
         <button class="btn-status btn-black"
           @click='archeves'>
-            {{ worker.ban ? "Вернуть из Архива" : "В Архив" }}
+            {{ worker?.ban ? "Вернуть из Архива" : "В Архив" }}
         </button>
       </div>
     </div>
@@ -75,14 +85,14 @@
 <script>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import { mapActions, mapMutations} from 'vuex';
 import MixModal from '../../mixins/mixmodal';
+import { mapActions, mapMutations} from 'vuex';
 import TreatmentEdit from '@/components/Sclad/EditTreatment';
 
 export default {
   props: {
-    worker: {
-      type: Object
+    select_worker_id: {
+      type: Number,
     },
     type_open: {
       type: String
@@ -96,6 +106,8 @@ export default {
       date_shipments: '',
 
       komplect: [],
+      middeware_komplect: [],
+      worker: null,
 
       type_treatment: null,
       treatment: null,
@@ -108,13 +120,14 @@ export default {
   methods: {
     ...mapActions([
       'fetchBannedWorkers',
-      'fetchMetalloworkingDelete'
+      'fetchMetalloworkingDelete',
+      'fetchOneWorking'
     ]),
     ...mapMutations([
       'deleteOneWorkign',
     ]),
     unmount_treatment() {
-      this.$emit('unmount_working', this.worker.id);
+      this.$emit('unmount_working', this.select_worker_id);
       this.treatment = null;
       this.type_treatment = null;
     },
@@ -158,11 +171,36 @@ export default {
       this.loader = false;
 
       this.$emit('unmount_working', this.worker.id);
-    }
+    },
+    keySearch(str) {
+      if (!str) this.komplect = this.middeware_komplect;
+      if (this.middeware_komplect.length == 0)
+        this.middeware_komplect = this.komplect;
+      
+      this.komplect = this
+      .middeware_komplect
+      .filter(work => {
+        const izd = this.worker.type == "metall" ? work.detal : work.cbed;
+        if (izd) {
+          return String(izd.articl)
+                .slice(0, String(str).length) == String(str) || 
+                ((izd.name.toLowerCase()).indexOf(str.toLowerCase(), 0) != -1)
+        }
+      });
+    },
   },
   async mounted() {
-    if (!this.worker) return this.destroyModalF();
+    if (!this.select_worker_id) return this.destroyModalF();
+
+    this.loader = true;
+    const res = await this.fetchOneWorking(this.select_worker_id);
+    this.loader = false;
+
+    if (!res) return this.destroyModalF();
+    this.worker = res;
+    console.log('open worker');
     this.init();
+
   },
 }
 </script>

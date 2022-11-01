@@ -40,10 +40,12 @@
 						<tr v-if='metalloworing && metalloworing.length'>
 							<td colspan="3" class='center'><strong> Заказ склада Металообработка </strong></td>
 						</tr>
-						<tr v-for="work of workings || []" :key="work.id">
+						<tr v-for="work of workings || []"
+							:key="work.id"
+							@click="openScladShipments(work)">
 							<td>
 								<div class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
-									<p class="checkbox_block" @click='e => toSetWorks(work, e.target)'></p>
+									<p class="checkbox_block" @click="e => toSetWorks(work, e.target)"></p>
 								</div>
 							</td>
 							<td class='td-row'>{{ work.number_order }}</td>
@@ -74,9 +76,15 @@
 		:id_shipments='ship_id'
 		@unmount_shpment='unmount_shpment'
 	/>
+	<WorkerModal
+    :select_worker_id='select_worker_id'
+    v-if='select_worker_id'
+    :key='key_worker'
+  />
 </template>
 <script>
 import { random } from 'lodash';
+import WorkerModal from '@/components/Sclad/WorkerModal';
 import { eSelectSpan } from '@/js/methods';
 import ShipmentsModal from './ShipmentsModal';
 import { mapMutations, mapActions } from 'vuex';
@@ -98,9 +106,12 @@ export default {
 			show_is: true,
 			shipments_info: null,
 			miniData: false,
+
+			select_worker_id: null,
+			key_worker: random(1, 999),
 		}
 	},
-	components: { ShipmentsModal },
+	components: { ShipmentsModal, WorkerModal },
 	methods: {
 		...mapActions([
 			'fetchAllShipmentsById',
@@ -178,6 +189,11 @@ export default {
 
 			this.$emit('unmount_clear');
     },
+		openScladShipments(work) {
+      if (!work?.id) return false;
+      this.select_worker_id = work.id;
+      this.key_worker = random(1, 999);
+    }
 	},
 	async mounted() {
 		this.varShipment = this.$props.getShipments;
