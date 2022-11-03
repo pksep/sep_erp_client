@@ -5,7 +5,7 @@
       <div :style="hiddens">
         <h3>Производственный путь {{ ass ? 'Изделия' : 'детали' }}</h3>
         <div class="block"> 
-					<table v-if='metaloworking && shipments'>
+					<table v-if='metaloworking && shipments && props_izdeles'>
 						<tr>
 							<th>№ Заказа</th>
 							<th>Срок отгрузки</th>
@@ -16,12 +16,12 @@
 							<th>Готовность %</th> 
 						</tr>
 						<tr>
-							<td>{{ metaloworking.shipments ? metaloworking.shipments.number_order : '' }}</td>
-							<td>{{ metaloworking.shipments ? metaloworking.shipments.date_shipments : '' }}</td>
-							<td>{{ metaloworking.product ? metaloworking.product.name : '' }}</td>
-							<td>{{ metaloworking.detal ? metaloworking.detal.name : ''}}</td>
-							<td>{{ metaloworking.detal ? metaloworking.detal.articl : ''}}</td>
-							<td>{{ metaloworking.kolvo_all }}</td>
+							<td>{{ props_izdeles.shipments?.number_order || '' }}</td>
+							<td>{{ props_izdeles.shipments?.date_shipments || '' }}</td>
+							<td>{{ props_izdeles.product?.name || '' }}</td>
+							<td>{{ props_izdeles.detal?.name || ''}}</td>
+							<td>{{ props_izdeles.detal?.articl || ''}}</td>
+							<td>{{ props_izdeles.kolvo_all }}</td>
 							<td class='center'>{{ 0 }}</td>
 						</tr>
 					</table>
@@ -38,10 +38,10 @@
 							<th>Кол-во отходов, кг</th>
 						</tr>
 						<tr>
-							<td>{{ metaloworking.detal && metaloworking.detal.mat_za_obj ? metaloworking.detal.mat_za_obj.name : '' }}</td>
-							<td>{{ metaloworking.detal && metaloworking.detal.mat_za_obj ? metaloworking.detal.mat_za_obj.material.name : '' }}</td>
-							<td class='center'>{{ metaloworking.detal ? metaloworking.detal.DxL : '' }}</td>
-              <td class='center'>{{ metaloworking.detal ? metaloworking.detal.massZag : '' }}</td> 
+							<td>{{ metaloworking.detal?.mat_za_obj?.name || '' }}</td>
+							<td>{{ metaloworking.detal?.mat_za_obj?.material?.name || '' }}</td>
+							<td class='center'>{{ metaloworking.detal.DxL || '' }}</td>
+              <td class='center'>{{ metaloworking.detal.massZag || '' }}</td> 
 							<td class='center'>{{ mass_detal }}</td>
 							<td class='center'>{{ metaloworking.detal ? (Number(metaloworking.detal.trash) * metaloworking.kolvo_shipments)?.toFixed(3) : ''}}</td>
 							<td class='center'>{{ metaloworking.detal ? (Number(metaloworking.detal.trash) * metaloworking.kolvo_shipments)?.toFixed(3) : '' }}</td>
@@ -49,11 +49,11 @@
 					</table>
         </div>
         <OperationTable
-          :tp='props_tp'   
-          :izdeles='props_izdeles'
-          v-if='props_tp && props_izdeles'
+          :tp="props_tp"   
+          :izdeles="props_izdeles"
+          v-if="props_tp && props_izdeles"
         />
-				<div class="btn-control out-btn-control" style='position:fixed; bottom: 10px; width: 58%;'>
+				<div class="btn-control out-btn-control">
 					<button class="btn-status btn-black" 
 						style="height: 0px;">Печать</button>
 				</div>
@@ -87,35 +87,36 @@ export default {
   },
   async mounted() {
     const work = this.$props.metaloworking || this.$props.ass;
+    if (!work) return this.destroyModalF();
 
-    if (work) {
-      this.props_tp = work.tech_process;
-      this.props_izdeles = work;
+    
+    
+    this.props_tp = work.tech_process;
+    this.props_izdeles = work;
+    console.log(this.props_izdeles);
 
-      try {
-        if (work?.detal) 
-          this.mass_detal = JSON.parse(work.detal.haracteriatic)[0].znach;
-      } catch (e) {
-        console.error(e);
+    try {
+      if (work?.detal)  {
+        const izd = work.detal;
+        this.mass_detal = JSON.parse(izd.haracteriatic)[0].znach;
+        
+        if (izd.materialList) {
+          const mat = JSON.parse(izd.materialList);
+          for (const m of mat) {
+            this.komplect.push({
+              type: 'РМ',
+              art: m.art,
+              name: m.mat.name,
+              kol: m.kol,
+              ez: m.ez,
+            });
+          }
       }
+      }
+    } catch (e) {
+      console.error(e);
     }
-
-		if (work && work?.detal) {
-				const izd = work.detal;
-				if (izd.materialList) {
-					const mat = JSON.parse(izd.materialList);
-					for (const m of mat) {
-						this.komplect.push({
-							type: 'РМ',
-							art: m.art,
-							name: m.mat.name,
-							kol: m.kol,
-							ez: m.ez,
-						});
-					}
-			}
-		}
-  },
+  }
 }
 </script>
 
@@ -202,6 +203,9 @@ h4 {
 }
 .out-btn-control {
   margin-top: 10px;
+  position:fixed;
+  bottom: 10px;
+  width: 58%;
 }
 table{
   width: 100%;

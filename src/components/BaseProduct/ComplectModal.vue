@@ -262,9 +262,7 @@ export default {
       this.material_arr.free = [];
       
       for (const item of this.list_cbed_detal) {
-        if (item.type != 'material') continue; //Шарик Ø6,3мм
-        // if (item.name == 'Шарик Ø3,95мм') console.log(item)
-        // if (item.obj.name == 'Шарик Ø3,95мм') console.log(item)
+        if (item.type != 'material') continue; 
         switch(item?.obj?.material?.instansMaterial || 3) {
           case '1':
             this.pushAndCheck(this.material_arr.one, item);

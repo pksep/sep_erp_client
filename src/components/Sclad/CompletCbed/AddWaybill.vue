@@ -5,36 +5,42 @@
       <div :style="hiddens" id="tablebody">
         <h3>Накладная на комплектацию {{ type_izd === "cbed" ? "Сборки" : "Изделия" }} № от {{ dataReturn() }}</h3>
         
-        <div>
-          <h3>Информация по {{ type_izd === "cbed" ? "Сборочной единице" : "Изделию" }}</h3>
-            <table>
-              <tr>
-                <th class='th_black'>Обозначение сборки</th>
-                <th class='th_black'>Наименование сборки</th>
-                <th class='th_black'>Дата отгрузки</th>
-                <th class='th_black'>Необходимое кол-во по заказу склада</th>
-              </tr>
-              <tr v-if='ass'>
-                <td class="center">{{ ass?.cbed?.articl }}</td>
-                <td class="center">{{ ass?.cbed?.name }}</td>
-                <td class="center">
-                  {{ returnFirstDate(ass?.cbed?.shipments) == '-' ? returnFirstDate(ass?.workings) : returnFirstDate(ass?.cbed?.shipments) }}
-                </td>
-                <td class="center">{{ ass.kolvo_shipments }}</td>
-              </tr>
-            </table>
-            <table>
-              <tr class='th_black'>
-                <th>Свое кол-во</th>
-                <th>Уровень комплектации</th>
-              </tr>
-              <tr>
-                <td class='counter'>
-                  <input type="number" v-model='me_kolvo' class='center' :min='1' />
-                </td>
-                <td class='center'> 0% </td>
-              </tr>
-            </table>
+        <div class="header_block">
+          <div>
+            <h3>Информация по {{ type_izd === "cbed" ? "Сборочной единице" : "Изделию" }}</h3>
+              <table>
+                <tr>
+                  <th class='th_black'>Обозначение сборки</th>
+                  <th class='th_black'>Наименование сборки</th>
+                  <th class='th_black'>Дата отгрузки</th>
+                  <th class='th_black'>Необходимое кол-во по заказу склада</th>
+                </tr>
+                <tr v-if='ass'>
+                  <td class="center">{{ ass?.cbed?.articl }}</td>
+                  <td class="center">{{ ass?.cbed?.name }}</td>
+                  <td class="center">
+                    {{ returnFirstDate(ass?.cbed?.shipments) == '-' ? returnFirstDate(ass?.workings) : returnFirstDate(ass?.cbed?.shipments) }}
+                  </td>
+                  <td class="center">{{ ass.kolvo_shipments }}</td>
+                </tr>
+              </table>
+              <table>
+                <tr class='th_black'>
+                  <th>Свое кол-во</th>
+                  <th>Уровень комплектации</th>
+                </tr>
+                <tr>
+                  <td class='counter'>
+                    <input type="number" v-model='me_kolvo' class='center' :min='1' />
+                  </td>
+                  <td class='center'> 0% </td>
+                </tr>
+              </table>
+          </div>
+          <div>
+            <img v-if="this.ava_path" :src="this.ava_path" alt="Изображение">
+            <img v-else src="@/assets/img/not_fount_img.jpg" alt="Изображение отсутствует">
+          </div>
         </div>
 
         <div v-if='!miniLoader'>
@@ -43,6 +49,7 @@
               <table>
                 <tr class='th_black'>
                   <th rowspan="2"> № </th>
+                  <th rowspan="2">Изображение</th>
                   <th rowspan="2">Обозначение</th>
                   <th rowspan="2" style="width: 200px">Наименование</th>
                   <th rowspan="2">Кол-во на ед.</th>
@@ -62,10 +69,14 @@
                   <th>Готовность в %</th>
                   <th>Заказы</th>
                 </tr>
-                <tr v-for='(cbed, inx) of cbed' :key='cbed'>
+                <tr v-for='(cbed, inx) of cbed' :key='cbed' class="td-row">
                   <td class="center">{{ inx + 1 }}</td>
-                  <td class="center">{{ cbed.articl }}</td>
-                  <td class="center">{{ cbed.name }}</td>
+                  <td class="center img_preload">
+                    <img v-if="cbed.ava_path" :src="cbed.ava_path" alt="Изображение">
+                    <img v-else src="@/assets/img/not_fount_img.jpg" alt="Изображение отсутствует">
+                  </td>
+                  <td class="center" @click="openCbed(cbed)">{{ cbed.articl }}</td>
+                  <td class="center" @click="openCbed(cbed)">{{ cbed.name }}</td>
                   <td class="center">{{ cbed.kolForIzd }}</td>
                   <td class="center">{{ cbed.kolForIzd * me_kolvo }}</td>
                   <td class="center">{{ cbed.cbed_kolvo }}</td>
@@ -106,6 +117,7 @@
               <table>
                 <tr class='th_black'>
                   <th rowspan="2"> № </th>
+                  <th rowspan="2">Изображение</th>
                   <th rowspan="2">Обозначение</th>
                   <th rowspan="2" style="width: 200px">Наименование</th>
                   <th rowspan="2">Кол-во на ед.</th>
@@ -125,10 +137,14 @@
                   <th>Готовность в %</th>
                   <th>Заказы</th>
                 </tr>
-                <tr v-for='(det, inx) of detal' :key='det'>
+                <tr v-for='(det, inx) of detal' :key='det' class="td-row">
                   <td class="center">{{ inx + 1 }}</td>
-                  <td class="center">{{ det.articl }}</td>
-                  <td class="center">{{ det.name }}</td>
+                  <td class="center img_preload">
+                    <img v-if="det.ava_path" :src="det.ava_path" alt="Изображение">
+                    <img v-else src="@/assets/img/not_fount_img.jpg" alt="Изображение отсутствует">
+                  </td>
+                  <td class="center" @click="openDetal(det)">{{ det.articl }}</td>
+                  <td class="center" @click="openDetal(det)">{{ det.name }}</td>
                   <td class="center">{{ det.kolForIzd }}</td> <!-- Кол-во на ед. -->
                   <td class="center">{{ det.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
                   <td class="center">{{ det.detal_kolvo }}</td>
@@ -136,7 +152,7 @@
                   <td class="center">{{ '-' }}</td>
                   <td :class="det.metalloworking_kolvo && notNullWork(det.metalloworking) && morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
                     {{ det.metalloworking_kolvo && notNullWork(det.metalloworking) && morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) > 0 ? 'Заказано' : 'Не заказано'  }}</td>
-                  <td class="center">{{ returnCreaterWork(det.metalloworking) }}</td>
+                  <td class="center">{{ returnCreaterWork(det.metaloworking) }}</td>
                   <td class='center' id='operation'>
                     <img src="@/assets/img/link.jpg" @click='openOperationPathMetal(det)' class='link_img' atl='Показать' />
                   </td> <!-- Операции -->
@@ -145,14 +161,14 @@
                       getOneWorks(det.metalloworking)?.kolvo_shipments - me_kolvo < - 1"
                     :class='returnStatus(getOneWorks(det.metalloworking)?.status, precentWorks(getOneWorks(det.metalloworking))) + " tooltip center"'>
                     <span>{{ precentWorks(getOneWorks(det.metalloworking)) }}</span>
-                    <span class="tooltiptext">{{ getOneWorks(det.assemetalloworkingmble)?.status }}</span>
+                    <span class="tooltiptext">{{ getOneWorks(det.metalloworking)?.status }}</span>
                   </td>
                   <td v-else :class='returnStatus(getOneWorks(det.metalloworking)?.status) + " tooltip center"'>
                     <span class="tooltiptext">{{ getOneWorks(det.metalloworking)?.status }}</span>
                     <unicon name="check" fill="black" />
                   </td> <!-- Готовность -->
                   <td class="center">
-                    <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(det)' class='link_img' atl='Показать' />
+                    <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(det, "detal")' class='link_img' atl='Показать' />
                   </td> <!-- Заказы -->
                   <td class='center' id='doc'>
                     <img src="@/assets/img/link.jpg" @click='openDocuments(det)' class='link_img' atl='Показать' />
@@ -211,7 +227,7 @@
               <table>
                 <tr class='th_black'>
                   <th rowspan="2"> № </th>
-                  <th rowspan="2" style='width: 200px'>Наименование</th>
+                  <th rowspan="2" style="width: 200px">Наименование</th>
                   <th rowspan="2">Кол-во на ед.</th>
                   <th rowspan="2">Потребность</th>
                   <th colspan="3">На складе</th>
@@ -286,6 +302,17 @@
       :key='descriptionKey'
       :parametrs='description'
     />
+
+    <DetalModal
+      v-if='parametrs_detal'
+      :key='detalModalKey'
+      :id='parametrs_detal'
+		/>
+		<CbedModalInfo
+			v-if='parametrs_cbed'
+			:id='parametrs_cbed'
+			:key='cbedModalKey'
+		/>
     </div>
 </template>
 
@@ -294,12 +321,15 @@ import print from 'print-js';
 import { random } from 'lodash';
 import { dataFormat } from '@/js/';
 import { showMessage } from '@/js/';
+import PATH_TO_SERVER from '@/js/path';
 import MixModal from '@/mixins/mixmodal';
 import { returnEzName } from '@/js/edizm';
 import { moreMinusNum } from '@/js/methods';
 import { mapActions, mapGetters } from 'vuex';
 import { morePlusNum } from '../../../js/methods';
 import OpensFile from '@/components/FileBase/OpenFile';
+import CbedModalInfo from '@/components/CbEd/CbedModal';
+import DetalModal from '@/components/BaseDetal/DetalModal';
 import DescriptionModal from '@/components/DescriptionModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import { returnShipmentsDate, returnStatus } from '@/js/operation';
@@ -346,7 +376,14 @@ export default {
 
       me_kolvo: this.assembly.kolvo_shipments,
 
-      miniLoader: false
+      miniLoader: false,
+
+      parametrs_cbed: null,
+			cbedModalKey: random(1, 999),
+			parametrs_detal: null,
+			detalModalKey: random(1, 999),
+
+      ava: null
     }
   },
   mixins: [MixModal],
@@ -363,13 +400,18 @@ export default {
     OperationPathModal,
     ShipmentsModal,
     OpensFile,
-    DescriptionModal
+    DescriptionModal,
+    CbedModalInfo,
+    DetalModal
   },
   computed: mapGetters(['getWorkings']),
   methods: {
     ...mapActions([
       'fetchComplitAssembly',
-      'fetchAllWorkings'
+      'fetchAllWorkings',
+      'fetchProductAva',
+      'fetchCbedAva',
+      'fetchDetalAva'
     ]),
     dataReturn() {
       return dataFormat();
@@ -387,19 +429,22 @@ export default {
     openOperationPathAss(cbed) {
       const ass = this.getOneWorks(cbed.assemble);
       if (!ass) return showMessage('', 'СБ не отправлена на сборку', 'i');
-      return this.openOperationPath(ass.cbed, 'ass');
+      if (ass?.cbed?.techProcesses) ass.tech_process = ass.cbed.techProcesses;
+      return this.openOperationPath(ass, 'ass');
     },  
     openOperationPathMetal(detal) {
       const metal = this.getOneWorks(detal.metaloworking);
-      if (!metal) return showMessage('', 'СБ не отправлена на сборку', 'i');
+      console.log('metal:', metal)
+      if (!metal) return showMessage('', 'Деталь не отправлена на сборку', 'i');
+      if (metal?.detal?.techProcesses) metal.tech_process = metal.detal.techProcesses;
       return this.openOperationPath(metal, 'metal');
     },  
     openOperationPath(work, type = 'ass') { // ass | metal
-      if (!work.tech_process || !work.tech_process.operations)
+      if (!work?.tech_process || !work?.tech_process?.operations)
         return showMessage('', 'Нет Технологической операции!', 'w');
 
       if (type == 'ass') this.ass_props = work;
-      else this.metal_props = work
+      else this.metal_props = work;
       this.keyOperationPathModal = random(1, 999);
     },
     notNullWork(working) {
@@ -429,6 +474,9 @@ export default {
       return returnStatus(status, precent);
     },
     returnShipmentsDateModal(izd, type = 'cbed') {
+      const work = type == 'cbed' ? this.getOneWorks(izd.assemble) : this.getOneWorks(izd.metaloworking);
+      if (work) izd.working = work.working;
+
       this.shipments = izd.shipments;
       this.izdForSchipment = { izd, type };
       this.shipmentKey = random(1, 999);
@@ -456,6 +504,22 @@ export default {
         maxWidth: '100%',
         ignoreElements: ['btnelement'],
       });
+    },
+    openDetal(det) {
+      if (!det?.id) return false;
+
+      this.parametrs_detal = det.id;
+      this.detalModalKey = random(1, 999);
+    },
+    openCbed(cbed) {
+      if (!cbed?.id) return false;
+
+      this.parametrs_cbed = cbed.id;
+      this.cbedModalKey = random(1, 999);
+    },
+    slicePathName(str) {
+      if (!str) return '';
+      return PATH_TO_SERVER+str;
     }
   },
   async mounted() {
@@ -467,17 +531,32 @@ export default {
       id: this.ass.cbed.id,
       type_izd: this.ass.type_izd
     });
-
-    console.log(this.ass.type_izd);
-    
     
     if (!ass) return this.destroyModalF();
-    this.cbed = ass.cbed;
-    this.detal = ass.detal;
+
+    this.cbed = [];
+    this.detal = [];
+    for (const item of ass.cbed) {
+      const ava = await this.fetchCbedAva(item.id);
+      if (ava) item.ava_path = this.slicePathName(ava?.path);
+      this.cbed.push(item);
+    }
+    for (const item of ass.detal) {
+      const ava = await this.fetchDetalAva(item.id);
+      if (ava) item.ava_path = this.slicePathName(ava?.path);
+      this.detal.push(item);
+    }
+
     this.materialPok = ass.materialPok;
     this.material = ass.material;
 
     await this.fetchAllWorkings();
+
+
+    const ava = this.ass.type_izd == 'cbed' ? await this.fetchCbedAva(this.ass.cbed.id):
+      await this.fetchProductAva(this.ass.cbed.id);
+
+    if (ava) this.ava_path = this.slicePathName(ava?.path);
 
     this.loader = false;
   }
@@ -485,7 +564,25 @@ export default {
 </script>
 
 <style scoped>
-
+.header_block {
+  display: flex;
+  max-height: 280px;
+}
+.header_block>div {
+  height: 280px;
+}
+.header_block img {
+  height: 100%;
+}
+.header_block>div:last-child {
+  width: 50%;
+  display: flex;
+  justify-content: center;
+}
+.img_preload {
+  width: 100px;
+  height: 100px;
+}
 th {
   font-size: 14px;
 }
