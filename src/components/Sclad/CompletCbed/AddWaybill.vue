@@ -72,8 +72,8 @@
                 <tr v-for='(cbed, inx) of cbed' :key='cbed' class="td-row">
                   <td class="center">{{ inx + 1 }}</td>
                   <td class="center img_preload">
-                    <img v-if="cbed.ava_path" :src="cbed.ava_path" alt="Изображение">
-                    <img v-else src="@/assets/img/not_fount_img.jpg" alt="Изображение отсутствует">
+                    <img class="img_preload" v-if="cbed.ava_path" :src="cbed.ava_path" alt="Изображение">
+                    <img class="img_preload" v-else src="@/assets/img/not_fount_img.jpg" alt="Изображение отсутствует">
                   </td>
                   <td class="center" @click="openCbed(cbed)">{{ cbed.articl }}</td>
                   <td class="center" @click="openCbed(cbed)">{{ cbed.name }}</td>
@@ -140,8 +140,8 @@
                 <tr v-for='(det, inx) of detal' :key='det' class="td-row">
                   <td class="center">{{ inx + 1 }}</td>
                   <td class="center img_preload">
-                    <img v-if="det.ava_path" :src="det.ava_path" alt="Изображение">
-                    <img v-else src="@/assets/img/not_fount_img.jpg" alt="Изображение отсутствует">
+                    <img class="img_preload" v-if="det.ava_path" :src="det.ava_path" alt="Изображение">
+                    <img class="img_preload" v-else src="@/assets/img/not_fount_img.jpg" alt="Изображение отсутствует">
                   </td>
                   <td class="center" @click="openDetal(det)">{{ det.articl }}</td>
                   <td class="center" @click="openDetal(det)">{{ det.name }}</td>
@@ -580,8 +580,8 @@ export default {
   justify-content: center;
 }
 .img_preload {
-  width: 100px;
-  height: 100px;
+  width: 120px;
+  height: 120px;
 }
 th {
   font-size: 14px;
