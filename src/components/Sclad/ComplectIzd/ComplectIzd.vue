@@ -217,8 +217,9 @@ export default {
       this.loader = false;
     },
     toSetOrders(shipments) {
-      if (shipments.cbeds && shipments.cbeds.length)
-        this.filterAssemblByShipments(shipments.cbeds);
+      const product = shipments?.product;
+      if (!product) return showMessage('', 'Нет Изделия у заказа', 'i');
+      this.filterAssemblByShipments([product]);
     },
     precentWorks(ass) {
       return ass.precentCreated + '%';
