@@ -8,22 +8,49 @@
         <div class="header_block">
           <div>
             <h3>Информация по {{ type_izd === "cbed" ? "Сборочной единице" : "Изделию" }}</h3>
-              <table>
-                <tr>
-                  <th class='th_black'>Обозначение сборки</th>
-                  <th class='th_black'>Наименование сборки</th>
-                  <th class='th_black'>Дата отгрузки</th>
-                  <th class='th_black'>Необходимое кол-во по заказу склада</th>
-                </tr>
-                <tr v-if='ass'>
-                  <td class="center">{{ ass?.cbed?.articl }}</td>
-                  <td class="center">{{ ass?.cbed?.name }}</td>
-                  <td class="center">
-                    {{ returnFirstDate(ass?.cbed?.shipments) == '-' ? returnFirstDate(ass?.workings) : returnFirstDate(ass?.cbed?.shipments) }}
-                  </td>
-                  <td class="center">{{ ass.kolvo_shipments }}</td>
-                </tr>
-              </table>
+              <div class="flex">
+                <table class="fix_height">
+                  <tr>
+                    <th class='th_black'>Обозначение сборки</th>
+                    <th class='th_black'>Наименование сборки</th>
+                    <th class='th_black'>Дата отгрузки</th>
+                    <th class='th_black'>Необходимое кол-во по заказу склада</th>
+                  </tr>
+                  <tr v-if='ass'>
+                    <td class="center">{{ ass?.cbed?.articl }}</td>
+                    <td class="center">{{ ass?.cbed?.name }}</td>
+                    <td class="center">
+                      {{ returnFirstDate(ass?.cbed?.shipments) == '-' ? returnFirstDate(ass?.workings) : returnFirstDate(ass?.cbed?.shipments) }}
+                    </td>
+                  </tr>
+                </table>
+
+                <table>
+                  <tr>
+                    <th class='th_black'>№ Заказа</th>
+                    <th class='th_black'>Дата</th>
+                    <th class='th_black' style="width: 200px;">Заказчик</th>
+                  </tr>
+                  <tr
+                    v-for="item of shipments_izd"
+                    :key="item.id"
+                    class="td-row"
+                    @click="openShipments(item.id)">
+                    <td class="center">{{ item.number_order }}</td>
+                    <td class="center">{{ item.date_order }}</td>
+                    <td class="center">{{ getBuyer(item?.buyerId) }}</td>
+                  </tr>
+                  <tr>
+                    <th colspan="3">Заказы склада</th>
+                  </tr>
+                  <tr v-for="item of working_izd" :key="item.id" class="td-row">
+                    <td class="center">{{ item?.WorkingAssemble?.work_id }}</td>
+                    <td class="center">{{ item.date_shipments }}</td>
+                    <td class="center">{{ "Склад" }}</td>
+                  </tr>
+                </table>
+
+              </div>
               <table>
                 <tr class='th_black'>
                   <th>Свое кол-во</th>
@@ -184,7 +211,7 @@
               <table>
                 <tr class='th_black'>
                   <th rowspan="2"> № </th>
-                  <th rowspan="2" style='width: 200px'>Наименование</th>
+                  <th rowspan="2" style="width: 200px">Наименование</th>
                   <th rowspan="2">Кол-во на ед.</th>
                   <th rowspan="2">Потребность</th>
                   <th colspan="3">На складе</th>
@@ -313,6 +340,11 @@
 			:id='parametrs_cbed'
 			:key='cbedModalKey'
 		/>
+    <ShipmentsOpen
+      :key='key_modal_shipments'
+      v-if='shipments_id'
+      :id_shipments='shipments_id'
+    />
     </div>
 </template>
 
@@ -333,6 +365,7 @@ import DetalModal from '@/components/BaseDetal/DetalModal';
 import DescriptionModal from '@/components/DescriptionModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import { returnShipmentsDate, returnStatus } from '@/js/operation';
+import ShipmentsOpen from '@/components/IssueShipment/ShipmentsModal';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
 
 export default { 
@@ -383,7 +416,13 @@ export default {
 			parametrs_detal: null,
 			detalModalKey: random(1, 999),
 
-      ava: null
+      ava: null,
+
+      shipments_izd: [],
+      working_izd: [],
+
+      key_modal_shipments: random(1, 999),
+      shipments_id: null
     }
   },
   mixins: [MixModal],
@@ -402,16 +441,18 @@ export default {
     OpensFile,
     DescriptionModal,
     CbedModalInfo,
-    DetalModal
+    DetalModal,
+    ShipmentsOpen
   },
-  computed: mapGetters(['getWorkings']),
+  computed: mapGetters(['getWorkings', 'allBuyer']),
   methods: {
     ...mapActions([
       'fetchComplitAssembly',
       'fetchAllWorkings',
       'fetchProductAva',
       'fetchCbedAva',
-      'fetchDetalAva'
+      'fetchDetalAva',
+      'fetchAllBuyers'
     ]),
     dataReturn() {
       return dataFormat();
@@ -520,6 +561,15 @@ export default {
     slicePathName(str) {
       if (!str) return '';
       return PATH_TO_SERVER+str;
+    },
+    getBuyer(buyerId) {
+      for (const item of this.allBuyer) {
+        if (item.id === buyerId) return item?.name;
+      }
+    },
+    openShipments(_id) {
+      this.key_modal_shipments = random(1, 999);
+      this.shipments_id = _id;
     }
   },
   async mounted() {
@@ -558,12 +608,20 @@ export default {
 
     if (ava) this.ava_path = this.slicePathName(ava?.path);
 
+    if (this.ass?.cbed?.shipments) this.shipments_izd = this.ass?.cbed?.shipments;
+    if (this.ass?.workings) this.working_izd = this.ass?.workings;
+    console.log(this.ass)
+    await this.fetchAllBuyers(true);
+
     this.loader = false;
   }
 }
 </script>
 
 <style scoped>
+.fix_height {
+  height: fit-content;
+}
 .header_block {
   display: flex;
   max-height: 280px;
