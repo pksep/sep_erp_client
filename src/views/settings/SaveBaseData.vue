@@ -2,38 +2,11 @@
   <div>
     <h3>16. Сохранение баз данных, настроек, истории действий</h3>
     <div class='main_db'>
-      <div class="block block_db">
-        <br>
-        <button class="btn blues" @click='pushNewDB'>Генерировать новую копию сейчас</button>
-
-        <div class="card g4" v-if='select_db'>
-          <div>
-            <img class="img-to-card" src="@/assets/img/db_photo.webp" alt="db">
-            <span class="date-span-db">
-              {{ select_db.date }}
-            </span>
-          </div>
-          <div  v-if="getRoleAssets && getRoleAssets.assets.settingsAssets.edit">
-            <div>
-              Запустить 
-            </div>
-            <div class='delete' @click='dropDB'>
-              Уничтожить 
-            </div>
-          </div>
-          <unicon 
-            class='icons_import' 
-            name="import" 
-            fill="black" 
-            width='25'
-            @click='downloadDB()' />
-        </div>
-      </div>
-      <div class="db-date-block">
+      <div class="db_date_block">
         <span class="span_db">Список резервных копий: {{ getDB.length }} копий.</span>
         <div class="scroll-table">
-          <table>
-            <tr>
+          <table class="">
+            <tr class="fixed_table_10">
               <th>№</th>
               <th>Дата и Время</th>
               <th>Полное название</th>
@@ -52,9 +25,40 @@
           </table>
         </div>
       </div>
+
+      <div class="block_db">
+        <span class="span_db">Действия:</span>
+        <div class="block block_db">
+          <br>
+          <button class="btn blues" @click='pushNewDB'>Генерировать новую копию сейчас</button>
+
+          <div class="card g4" v-if='select_db'>
+            <div>
+              <img class="img-to-card" src="@/assets/img/db_photo.webp" alt="db">
+              <span class="date-span-db">
+                {{ select_db.date }}
+              </span>
+            </div>
+            <div  v-if="getRoleAssets && getRoleAssets.assets.settingsAssets.edit">
+              <div>
+                Запустить 
+              </div>
+              <div class='delete' @click='dropDB'>
+                Уничтожить 
+              </div>
+            </div>
+            <unicon 
+              class='icons_import' 
+              name="import" 
+              fill="black" 
+              width='25'
+              @click='downloadDB()' />
+          </div>
+        </div>
+      </div>
     </div>
     <div class='main_db'>
-      <div class="block">
+      <div class="block timing">
         <span class="span_db">Бездействие пользователя макс.мин: </span>
         <input type="number" min='1' v-model='inaction'>
         <br>
@@ -143,7 +147,8 @@ input[type=number] {
   width: 60px;;
 }
 .scroll-table {
-  width: 660px;
+  width: fit-content;
+  height: 500px;
 }
 table {
   width: 100%;
@@ -151,10 +156,7 @@ table {
 tr {
   height: 20px;
 }
-.main_db div {
-  margin: 10px;
-  height: fit-content;
-}
+
 #db_save {
   margin-top: 20px; 
   border: 1px solid #d3d3d3;
@@ -166,15 +168,19 @@ tr {
 }
 .block, .block_db {
   width: 400px;
-  padding: 20px;
-  margin-top: 20px;
 }
 .block_db {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  height: fit-content;
+  margin-top: 25px;
 }
+.block_db>.span_db {
+  margin-bottom: 5px;
+}
+
 .img-to-card {
   height: 90px;
   width: 70px;
@@ -185,7 +191,7 @@ tr {
   flex-wrap: nowrap;
   width: max-content;
   border-radius: 10px;
-  padding: 20px;
+  padding: 40px;
   margin: 20px;
   cursor: pointer;
   user-select: none;
@@ -214,12 +220,10 @@ tr {
   justify-content: center;
   align-items: center;
 }
-.db-date-block {
+.db_date_block {
   margin-top: 25px;
-  height: 400px;
   padding-right: 25px;
-  overflow: hidden;
-  overflow-y: auto;
+  height: fit-content;
 }
 .g1>div div{
   box-shadow: 5px -1px 5px -2px #00C9FF;
@@ -228,7 +232,9 @@ tr {
   box-shadow: 5px -1px 15px -2px #00C9FF;
 }
 .g4 {
-  background: linear-gradient(90deg, #efd5ff 0%, #515ada 100%);
+  /* background: linear-gradient(90deg, #efd5ff 0%, #515ada 100%); */
+  background: linear-gradient(159deg, #efd5ff -30%, #515ada 66%);
+
 }
 .g4>div div{
   box-shadow: 5px -1px 5px -2px #515ada;
@@ -244,5 +250,8 @@ tr {
 }
 .g4>.unicon:hover {
   box-shadow: 5px -1px 15px -2px #2b34ad;
+}
+.timing {
+  margin-top: 20px;
 }
 </style>

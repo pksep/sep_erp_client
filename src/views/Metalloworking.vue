@@ -101,7 +101,7 @@
             <td v-else :class='returnStatus(metalowork.status) + " tooltip center"'>
               <span class="tooltiptext">{{ metalowork.status }}</span>
               <unicon name="check" fill="black" />
-            </td> <!-- Статус -->
+            </td> <!-- Готовность -->
             <td class='center' id='doc'>
               <img src="@/assets/img/link.jpg" v-if='metalowork.detal' @click='openDocuments(metalowork.detal)' class='link_img' atl='Показать' />
             </td> <!-- Документы -->

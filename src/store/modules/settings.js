@@ -1,4 +1,4 @@
-import Req from '../../js/req';
+import Req, { Reqi } from '../../js/req';
 
 export default {
   state: {
@@ -19,10 +19,7 @@ export default {
       }
     },
     async fetchAddDB() {
-      const res =  await Req(`api/settings/db/new/`);
-      if (res.ok) return true;
-
-      return false;
+      return await Reqi(`api/settings/db/new/`);
     },
     async fetchDropDB(ctx, name_dump) {
       const res = await Req(`api/settings/db/${name_dump}`, {
