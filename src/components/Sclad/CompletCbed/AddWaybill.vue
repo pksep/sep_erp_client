@@ -9,60 +9,76 @@
           <div>
             <h3>Информация по {{ type_izd === "cbed" ? "Сборочной единице" : "Изделию" }}</h3>
               <div class="flex">
-                <table class="fix_height">
-                  <tr>
-                    <th class='th_black'>Обозначение сборки</th>
-                    <th class='th_black'>Наименование сборки</th>
-                    <th class='th_black'>Дата отгрузки</th>
-                    <th class='th_black'>Необходимое кол-во по заказу склада</th>
-                  </tr>
-                  <tr v-if='ass'>
-                    <td class="center">{{ ass?.cbed?.articl }}</td>
-                    <td class="center">{{ ass?.cbed?.name }}</td>
-                    <td class="center">
-                      {{ returnFirstDate(ass?.cbed?.shipments) == '-' ? returnFirstDate(ass?.workings) : returnFirstDate(ass?.cbed?.shipments) }}
-                    </td>
-                  </tr>
-                </table>
+                <div>
+                  <table class="fix_height">
+                    <tr>
+                      <th class='th_black'>Обозначение сборки</th>
+                      <th class='th_black'>Наименование сборки</th>
+                      <th class='th_black'>Дата отгрузки</th>
+                      <th class='th_black'>Необходимое кол-во по заказу склада</th>
+                    </tr>
+                    <tr v-if='ass'>
+                      <td class="center">{{ ass?.cbed?.articl }}</td>
+                      <td class="center">{{ ass?.cbed?.name }}</td>
+                      <td class="center">
+                        {{ returnFirstDate(ass?.cbed?.shipments) == '-' ? returnFirstDate(ass?.workings) : returnFirstDate(ass?.cbed?.shipments) }}
+                      </td>
+                    </tr>
+                  </table>
+
+                  <table>
+                    <tr class='th_black'>
+                      <th>Свое кол-во</th>
+                      <th>Уровень комплектации</th>
+                    </tr>
+                    <tr>
+                      <td class='counter'>
+                        <input type="number" v-model='me_kolvo' class='center' :min='1' />
+                      </td>
+                      <td class='center'> 0% </td>
+                    </tr>
+                  </table>
+                </div>
 
                 <table>
                   <tr>
                     <th class='th_black'>№ Заказа</th>
                     <th class='th_black'>Дата</th>
                     <th class='th_black' style="width: 200px;">Заказчик</th>
+                    <th class="th_black">Вол-во</th>
                   </tr>
                   <tr
-                    v-for="item of shipments_izd"
+                    v-for="item of shipments_arr"
                     :key="item.id"
                     class="td-row"
                     @click="openShipments(item.id)">
                     <td class="center">{{ item.number_order }}</td>
                     <td class="center">{{ item.date_order }}</td>
                     <td class="center">{{ getBuyer(item?.buyerId) }}</td>
+                    <td class="center">{{ item.kolvoIzd }}</td>
                   </tr>
                   <tr>
-                    <th colspan="3">Заказы склада</th>
+                    <th colspan="4">Всего: {{ allKolvo }}</th>
                   </tr>
-                  <tr v-for="item of working_izd" :key="item.id" class="td-row">
+                  <tr>
+                    <th colspan="4">Заказы склада</th>
+                  </tr>
+                  <tr
+                    v-for="item of sclad_arr"
+                    :key="item.id"
+                    class="td-row"
+                    @click="openScladShipments(item)">
                     <td class="center">{{ item?.WorkingAssemble?.work_id }}</td>
                     <td class="center">{{ item.date_shipments }}</td>
                     <td class="center">{{ "Склад" }}</td>
+                    <td class="center"></td>
+                  </tr>
+                  <tr>
+                    <th colspan="4">Всего: {{ this.allKolvoSclad }}</th>
                   </tr>
                 </table>
 
               </div>
-              <table>
-                <tr class='th_black'>
-                  <th>Свое кол-во</th>
-                  <th>Уровень комплектации</th>
-                </tr>
-                <tr>
-                  <td class='counter'>
-                    <input type="number" v-model='me_kolvo' class='center' :min='1' />
-                  </td>
-                  <td class='center'> 0% </td>
-                </tr>
-              </table>
           </div>
           <div>
             <img v-if="this.ava_path" :src="this.ava_path" alt="Изображение">
@@ -345,6 +361,11 @@
       v-if='shipments_id'
       :id_shipments='shipments_id'
     />
+    <WorkerModal
+      :select_worker_id='select_worker_id'
+      v-if='select_worker_id'
+      :key='key_worker'
+    />
     </div>
 </template>
 
@@ -361,6 +382,8 @@ import { mapActions, mapGetters } from 'vuex';
 import { morePlusNum } from '../../../js/methods';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
+import WorkerModal from '@/components/Sclad/WorkerModal';
+import MixShimentsForIzd from '@/mixins/shipments_for_izd';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import DescriptionModal from '@/components/DescriptionModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
@@ -418,14 +441,14 @@ export default {
 
       ava: null,
 
-      shipments_izd: [],
-      working_izd: [],
-
       key_modal_shipments: random(1, 999),
-      shipments_id: null
+      shipments_id: null,
+
+      select_worker_id: null,
+      key_worker: random(1, 999),
     }
   },
-  mixins: [MixModal],
+  mixins: [MixModal, MixShimentsForIzd],
   watch: {
     'me_kolvo': function() {
       setTimeout(() => {
@@ -442,7 +465,8 @@ export default {
     DescriptionModal,
     CbedModalInfo,
     DetalModal,
-    ShipmentsOpen
+    ShipmentsOpen,
+    WorkerModal
   },
   computed: mapGetters(['getWorkings', 'allBuyer']),
   methods: {
@@ -570,7 +594,13 @@ export default {
     openShipments(_id) {
       this.key_modal_shipments = random(1, 999);
       this.shipments_id = _id;
-    }
+    },
+    openScladShipments(work) {
+      const _id = work?.WorkingAssemble?.work_id;
+      if (!_id) return false;
+      this.select_worker_id = _id;
+      this.key_worker = random(1, 999);
+    },
   },
   async mounted() {
     if (!this.type_open || !this.assembly || !this?.assembly?.cbed?.id)
@@ -608,9 +638,13 @@ export default {
 
     if (ava) this.ava_path = this.slicePathName(ava?.path);
 
-    if (this.ass?.cbed?.shipments) this.shipments_izd = this.ass?.cbed?.shipments;
-    if (this.ass?.workings) this.working_izd = this.ass?.workings;
-    console.log(this.ass)
+    if (this.ass?.cbed?.shipments) this.shipments_arr = this.ass?.cbed?.shipments;
+    if (this.ass?.workings) this.sclad_arr = this.ass?.workings;
+
+    const izd = { izd: this.ass.cbed, type: this.ass.type_izd };
+    this.counAllKolvoIzd(izd);
+    this.sortedShipmentsAndWorkings(izd, []);
+
     await this.fetchAllBuyers(true);
 
     this.loader = false;
