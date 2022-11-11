@@ -49,6 +49,7 @@
 <script>
 import { mapActions } from 'vuex';
 import { showMessage } from '@/js/';
+import MixModal from '@/mixins/mixmodal';
 
 export default {
   props: {
@@ -61,31 +62,23 @@ export default {
   },
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'opacity: 1;',   
-
       kolvo_shipments: 0,
       description: '',
     }
   },
+  mixins: [MixModal],
   methods: {
     ...mapActions([
       'fetchUpdateMetaloworking',
       'fetchUpdateAssemble'
     ]),
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden'
-      this.destroyModalRight = 'content-modal-right-menu-hidden'
-      this.hiddens = 'display: none;'
-    },
     save() {
       const data = {
         kolvo_shipments : this.kolvo_shipments,
         description : this.description
       }
 
-      if(this.type_treatment == 'ass') {
+      if (this.type_treatment == 'ass') {
         data['cbed_id'] = this.treatment.cbed?.id;
         data['ass_id'] = this.treatment.id;
         data['ass_type'] = this.treatment.type_izd;
@@ -96,7 +89,7 @@ export default {
           return this.destroyModalF();
         })
       }
-      if(this.type_treatment == 'metall') {
+      if (this.type_treatment == 'metall') {
         data['detal_id'] = this.treatment.detal?.id;
         data['metal_id'] = this.treatment.id;
         this.fetchUpdateMetaloworking(data).then(res => {
@@ -109,12 +102,8 @@ export default {
     }
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal';
-    this.destroyModalRight = 'content-modal-right-menu';
-    this.hiddens = 'opacity: 1;';
-
-    if(!this.treatment) return this.destroyModalF();
-    if(!this.type_treatment) return this.destroyModalF();
+    if (!this.treatment) return this.destroyModalF();
+    if (!this.type_treatment) return this.destroyModalF();
 
     this.kolvo_shipments = this.treatment.kolvo_shipments;
     this.description = this.treatment.description;

@@ -115,7 +115,7 @@ export default {
     if (this.$props.shipments.length)
       this.shipments_arr = this.$props.shipments;
     
-    this.counKolvoIzd(izd);
+    this.counAllKolvoIzd(izd);
     this.sortedShipmentsAndWorkings(izd, this.$props.scladWorking);
   },
 }

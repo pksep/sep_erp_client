@@ -84,6 +84,7 @@ import ComingSclad from '@/components/Sclad/ComingToSclad/Index';
 import ScladTrash from '@/components/Sclad/ScladTrash/Index';
 import OrderComplite from '@/components/Sclad/OrderComplit/Index';
 import MetalloworkingSclad from '@/components/Sclad/MetalloworkingSclad/Index';
+import AssemblySclad from '@/components/Sclad/AssemblySclad/Index';
 
 //metalloworkingsclad
 const routes = [ 
@@ -498,6 +499,11 @@ const routes = [
     path: '/metalloworkingsclad',
     name: 'Металлообработка склад',
     component: MetalloworkingSclad
+  },
+  {
+    path: '/assemblysclad',
+    name: 'Сборка склад',
+    component: AssemblySclad
   },
   {
     path: "/:catchAll(.*)", 

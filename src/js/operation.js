@@ -171,15 +171,21 @@ export function returnKolvoCreate(oper, brak = true) {
  * @returns 
  */
 export function precentWorksAsOperation(work, brak = true) {
+	
 	const tp = work.tech_process;
 	if (!tp || !tp.operations || !tp.operations.length) return '0%';
+	
 	let kolComplit = 0;
 	for (const item of tp.operations) {
 		if (!item?.marks.length) continue;
 		kolComplit += returnKolvoCreate(item, brak);
 	}
+
 	const kolDetalForOpetaion = tp.operations.length * work.kolvo_shipments;
-	const precent = (kolComplit * 100 / kolDetalForOpetaion).toFixed(0);
+	const precent = kolDetalForOpetaion == 0 ? 
+		(kolComplit * 100).toFixed(0) : 
+			(kolComplit * 100 / kolDetalForOpetaion).toFixed(0);
+
 	const workPrecent = getPrecentNumber(work);
 	return workPrecent > precent ? workPrecent + '%' : precent;
 }

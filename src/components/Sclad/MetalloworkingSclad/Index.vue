@@ -22,8 +22,7 @@
               <th>Дефицит с уч. мин. остатка</th>
               <th>Кол-во на складе</th>
               <th>Готовность в %</th>
-              <th>Изменить кол-во</th>
-              <th>Удалить из заказа</th>
+              <th>Редактировать</th>
               <th style="cursor: pointer;">
                 <unicon name="check" fill="royalblue" />
               </th>
@@ -81,10 +80,7 @@
             </td> <!-- Готовность -->
             <td class="center">
               <!-- Здесь открывается модальное окно со всеми металлообработками -->
-              <img src="@/assets/img/link.jpg" @click='openModalWorkings(metalowork?.detal)' class='link_img' atl='Показать' />
-            </td>
-            <td class="center">
-              <button class="btn-small btn-del" style="width: 30px; font-weight: bold;">X</button>
+              <img src="@/assets/img/link.jpg" @click='OpenWorkersForIzd(metalowork)' class='link_img' atl='Показать' />
             </td>
             <td class="center">
               <div class='center_block checkbox_parent' style="border: none; border-bottom: 1px solid #e4e4e4ce">
@@ -127,6 +123,12 @@
       v-if='parametrs_detal'
       :id='parametrs_detal'
     />
+    <WorkersForIzd
+      v-if="WorkersForIzdKey && WorkersForIzdIzd"
+      :metall="WorkersForIzdArr"
+      :key="WorkersForIzdKey"
+      :izd="WorkersForIzdIzd"
+    />
 
     <Loader v-if='loader' />
 	</div>
@@ -137,10 +139,11 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { moreMinusNum } from '@/js/methods';
-import { enumStatus, returnStatus } from '@/js/operation';
 import { returnDificit } from '@/js/methods';
+import WorkersForIzd from '../WorkersForIzd.vue';
 import { returnShipmentsDate } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
+import { enumStatus, returnStatus } from '@/js/operation';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import DescriptionModal from '@/components/DescriptionModal';
@@ -179,6 +182,10 @@ export default {
       detalModalKey: random(1, 999),
 			parametrs_detal: false,
       metalloworkingsWorkings: [],
+
+      WorkersForIzdKey: 0,
+      WorkersForIzdArr: [],
+      WorkersForIzdIzd: null
 		}
 	},
 	computed: {
@@ -196,7 +203,8 @@ export default {
     OperationModal, 
     ShipmentsModal,
     ShipmentList,
-    DetalModal
+    DetalModal,
+    WorkersForIzd
   },
 	methods: {
     ...mapActions([
@@ -221,9 +229,6 @@ export default {
     },
     precentWorks(metal) {
       return metal.precentCreated + '%';
-    },
-    openModalWorkings(detal) {
-      if (!detal) return 0;
     },
     returnDificit(detal) {
       if (!detal) return 0;
@@ -297,6 +302,11 @@ export default {
       this.scladWorking = metal;
       this.shipments = shipments;
     },
+    OpenWorkersForIzd(metal) {
+      this.WorkersForIzdArr = metal;
+      this.WorkersForIzdKey = random(1, 999);
+      this.WorkersForIzdIzd = metal?.detal;
+    }
   },
 	async mounted() {
     this.loader = true;

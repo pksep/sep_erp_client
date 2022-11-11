@@ -145,12 +145,6 @@ export default {
       this.type_treatment = this.worker.type;
       this.treatment_key = random(1, 999);
     },
-    endResult(res) {
-      if (!res) return showMessage('', 'Произошла ошибка...', 'e');
-
-      this.destroyModalF();
-      return showMessage('', `Заказа №${this.number_order} отправлен в производство`, 's');
-    },
     init() {
       this.date_order = this.worker.date_order;
       this.number_order = this.worker.number_order;
