@@ -3,13 +3,13 @@
 		<h3>Металлообработка</h3>
     <p 
       class='hover active' 
-      style='text-align: end;'
+      style="text-align: end;"
       @click='showArchive'>
       {{ isArchive ? "все металлообработки" : "металлообработки в архиве" }}
     </p>
 		<div class="block"> 
       <button class="btn" @click='openOperation'>Детали по операциям</button>
-      <span style='margin-left: 10px;'>Всего операций: {{ operation_stack.length }}</span>
+      <span style="margin-left: 10px;">Всего операций: {{ operation_stack.length }}</span>
       
       <span class='sort_span'>
       </span>
@@ -87,7 +87,7 @@
               <TbodyZag :detal='metalowork.detal' />
             </td>
             <td v-else></td>
-            <td>{{metalowork.detal && metalowork.detal.mat_za_obj ?  metalowork.detal.mat_za_obj.name : 'Нет заготовки' }}</td>
+            <td>{{ metalowork.detal && metalowork.detal.mat_za_obj ?  metalowork.detal.mat_za_obj.name : 'Нет заготовки' }}</td>
             <td class='center' id='operation'>
               <p>{{ showOperationLength(metalowork) }}</p>  
               <img src="@/assets/img/link.jpg" @click='openOperationPath(metalowork)' class='link_img' atl='Показать' />

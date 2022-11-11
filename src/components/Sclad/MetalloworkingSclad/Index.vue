@@ -1,0 +1,347 @@
+<template>
+	<div>
+		<h3>Металлообработка склад</h3>
+    <div class='table_block'>
+      <ShipmentList
+        @unmount_set='toSetOrders'
+        @unmount_set_work='toSetOrdersMetal'
+        @unmount_get_all='unmount_get_all'
+        :getShipments='getShipments'
+        :workings='metalloworkingsWorkings' />
+      <div class="table-scroll" style="margin-left: 5px;">
+        <table id='tablebody'>
+          <tbody class='fixed_table_85'>
+            <tr>
+              <th>№</th> 
+              <th>Артикул Детали</th>
+              <th>Нимаенование Деталь</th>
+              <th>Заказано / Сделано / Осталось / Отгружено/ Осталось </th>
+              <th>Дата план. отгрузки</th>
+              <th>Заказы</th>
+              <th>Потребность по заказам покупателя</th>
+              <th>Дефицит с уч. мин. остатка</th>
+              <th>Кол-во на складе</th>
+              <th>Готовность в %</th>
+              <th>Изменить кол-во</th>
+              <th>Удалить из заказа</th>
+              <th style="cursor: pointer;">
+                <unicon name="check" fill="royalblue" />
+              </th>
+            </tr> 
+            <tr>
+              <th colspan="4">
+                <Search 
+                  :placeholder="'Поиск по Артиклу, Наименованию и Заготовки'"
+                  @unmount='keySearch'
+                />
+              </th>
+              <th colspan="13"></th>
+            </tr>
+          </tbody>
+          <tr 
+            v-for='(metalowork, inx) of getMetaloworkings' :key='metalowork'
+            @click='e => setObject(metalowork, e.target.parentElement)'
+            :class='metalowork?.detal.ban === true ? "delete_operation td-row" : "td-row"'>
+            <th>{{ inx + 1 }}</th>
+            <td>{{ metalowork?.detal?.articl || "Нет детали" }}</td> <!-- Артикл Детали -->
+            <td @dblclick="showInformIzdel(metalowork?.detal.id)">{{ metalowork?.detal?.name || "Нет детали" }}</td> <!-- Наименование Детали -->
+            <td class='center tooltip'>
+              {{ metalowork.kolvo_shipments }} |
+              {{ metalowork.kolComplitOperation }} |
+              {{ moreMinNull(metalowork.kolvo_shipments - (metalowork.kolComplitOperation || 0)) }}
+              <br />
+              {{ metalowork.kolvo_create }} | 
+              {{ moreMinNull(metalowork.kolvo_shipments - metalowork?.kolvo_create) }}
+              <span class='tooltiptext'>
+                Заказано: {{ metalowork.kolvo_shipments }} <bt />
+                Сделано: {{ metalowork.kolComplitOperation }}
+                Осталось обработать: {{ moreMinNull(metalowork.kolvo_shipments - (metalowork.kolComplitOperation || 0)) }}
+                Отгружено: {{ metalowork.kolvo_create }}
+                Осталось отгрузить: {{ moreMinNull(metalowork.kolvo_shipments - metalowork?.kolvo_create) }}
+              </span>
+            </td>  <!-- Заказано / Сделано / Осталось / Отгружено/ Осталось  -->
+            <td class='center'>
+              {{ returnFirstDate(metalowork) }}
+            </td> <!-- Дата план отгрузки -->
+            <td class="center">
+              <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(metalowork?.detal, metalowork)' class='link_img' atl='Показать' />
+            </td> <!-- Заказы -->
+            <td class="center">{{ metalowork?.detal?.shipments_kolvo }}</td> <!-- Потребность по заказам покупателя -->
+            <td class="center">{{ returnDificit(metalowork?.detal) }}</td> <!-- Дефицит с уч. мин. остатка -->
+            <td class="center">{{ metalowork?.detal?.detal_kolvo }}</td> <!-- Кол-во на складе -->
+            <td 
+              v-if="metalowork.status !== 'Проведено'"
+              :class='returnStatus(metalowork.status, precentWorks(metalowork)) + " tooltip center"'>
+              <span>{{ precentWorks(metalowork) }}</span>
+              <span class="tooltiptext">{{ metalowork.status }}</span>
+            </td>
+            <td v-else :class='returnStatus(metalowork.status) + " tooltip center"'>
+              <span class="tooltiptext">{{ metalowork.status }}</span>
+              <unicon name="check" fill="black" />
+            </td> <!-- Готовность -->
+            <td class="center">
+              <!-- Здесь открывается модальное окно со всеми металлообработками -->
+              <img src="@/assets/img/link.jpg" @click='openModalWorkings(metalowork?.detal)' class='link_img' atl='Показать' />
+            </td>
+            <td class="center">
+              <button class="btn-small btn-del" style="width: 30px; font-weight: bold;">X</button>
+            </td>
+            <td class="center">
+              <div class='center_block checkbox_parent' style="border: none; border-bottom: 1px solid #e4e4e4ce">
+                <p class="checkbox_block" @click='e => setMetalloworking(e.target)'></p>
+              </div>
+            </td>
+            
+          </tr>
+        </table>
+      </div> 
+    </div>
+    <div class="btn-control">
+      <button class="btn-small" @click='printPage'>Печать</button>
+    </div>
+    <DescriptionModal 
+      v-if='description'
+      :key='descriptionKey'
+      :parametrs='description'
+    />
+    <OpensFile 
+      :parametrs='itemFiles' 
+      v-if="itemFiles.length" 
+      :key='keyWhenModalGenerateFileOpen'
+    />
+    <OperationModal 
+      :key='key_operation_m'
+      v-if='show_operaiton_m && operation_stack.length'
+      :parametrs='operation_stack'
+      :is_type='"det"'
+    />
+    <ShipmentsModal 
+      :shipments='shipments'
+      v-if='izdForSchipment'
+      :key='shipmentKey'
+      :izd='izdForSchipment'
+      :scladWorking='metalloworkingsWorkings'
+    />
+    <DetalModal
+      :key='detalModalKey'
+      v-if='parametrs_detal'
+      :id='parametrs_detal'
+    />
+
+    <Loader v-if='loader' />
+	</div>
+</template>
+<script>
+import print from 'print-js';
+import { random } from 'lodash';
+import { showMessage } from '@/js/';
+import { eSelectSpan } from '@/js/methods';
+import { moreMinusNum } from '@/js/methods';
+import { enumStatus, returnStatus } from '@/js/operation';
+import { returnDificit } from '@/js/methods';
+import { returnShipmentsDate } from '@/js/operation';
+import OpensFile from '@/components/FileBase/OpenFile';
+import DetalModal from '@/components/BaseDetal/DetalModal';
+import { mapActions, mapGetters, mapMutations } from 'vuex';
+import DescriptionModal from '@/components/DescriptionModal';
+import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
+import OperationModal from '@/components/Sclad/WorkingsOperations';
+import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
+
+export default {
+	data() {
+		return{
+      metaloworking: [],
+
+      descriptionKey: random(1, 999),
+      description: '',
+      itemFiles: [],
+      keyWhenModalGenerateFileOpen: random(1, 999),
+      key_operation_m: random(1, 999),
+      show_operaiton_m: false, 
+      operation_stack: [],
+
+      shipments: [],
+      shipmentKey: random(1, 999),
+
+      metaloworking_props: null,
+
+      loader: false,
+      showZagParam: false,
+
+      enumStatus: enumStatus,
+
+      span: null,
+      selectMetalloworking: null,
+      izdForSchipment: null,
+      scladWorking: null,
+
+      detalModalKey: random(1, 999),
+			parametrs_detal: false,
+      metalloworkingsWorkings: [],
+		}
+	},
+	computed: {
+    ...mapGetters([
+      'getShipments',
+      'getTypeOperations',
+      'getMetaloworkings',
+      'ShipmentList',
+      'getWorkings'
+    ])
+  },
+	components: {
+    DescriptionModal, 
+    OpensFile,
+    OperationModal, 
+    ShipmentsModal,
+    ShipmentList,
+    DetalModal
+  },
+	methods: {
+    ...mapActions([
+      'fetchAllShipmentsMetaloworking', 
+      'fetchMetaloworking',
+      'getAllTypeOperations',
+      'fetchMetalloworkingDelete',
+      'fetchCombackMetallowork',
+      'fetchAllWorkings',
+    ]),
+    ...mapMutations([
+      'filterMetaloworkingByShipments',
+      'sortMetallZag'
+    ]),
+    async unmount_get_all() {
+      this.loader = true;
+      await this.fetchAllShipmentsMetaloworking({sort: undefined, light: true});
+      this.loader = false;
+    },
+    returnStatus(status, precent = 0) {
+      return returnStatus(status, precent);
+    },
+    precentWorks(metal) {
+      return metal.precentCreated + '%';
+    },
+    openModalWorkings(detal) {
+      if (!detal) return 0;
+    },
+    returnDificit(detal) {
+      if (!detal) return 0;
+      const kol = detal?.detal_kolvo;
+      return returnDificit(detal, kol);
+    },
+    moreMinNull(num) {
+      return moreMinusNum(num);
+    },  
+    keySearch(str) {
+      this.sortMetallZag(str);
+    },
+    showInformIzdel(id) {
+      if (!id) return false;
+      this.parametrs_detal = id;
+      this.detalModalKey = random(1, 999);
+		},
+    returnFirstDate(metall, znach_return = 1) {
+      const shipments = metall?.detal?.shipments;
+      const date = shipments ? returnShipmentsDate(shipments, znach_return) : '-';
+      if (date == '-') return returnShipmentsDate(metall.working, 1);
+      return date;
+    },
+    combackArchive() {
+      if (!this.selectMetalloworking) return showMessage('', 'Выберите объект для изменения', 'w');
+      this.fetchCombackMetallowork(this.selectMetalloworking.id).then(() => {
+        return showMessage('', 'Металлообработка возвращена из архива', 's');
+      }).catch(() => {
+        return showMessage('', 'Металлообработку не удалось вернуть из архива', 's');
+      })
+    },
+    setObject(obj, e) {
+      console.log(obj);
+      this.span = eSelectSpan(this.span, e);
+      this.selectMetalloworking = obj;
+    },
+    setMetalloworking(e) {
+      e.classList.toggle('checkbox_block_select');
+    },
+    async removeObject() {
+      if (!this.selectMetalloworking) return showMessage('', 'Выберите объект для удаления', 'w');
+      await this.fetchMetalloworkingDelete(this.selectMetalloworking.id);
+      return showMessage('', 'Статус Металлообработки изменен', 's');
+    },
+    printPage() {
+      this.showZagParam = true;
+      print({
+        printable: 'tablebody', 
+        type: 'html',
+        targetStyles: ['*'], 
+        documentTitle: 'Металлообработка',
+        ignoreElements: ['operation', 'doc', 'discription'],
+        font_size: '10pt'
+      });
+    },   
+    toSetOrders(shipments) {
+      this.filterMetaloworkingByShipments(shipments.detals);
+    },
+    toSetOrdersMetal(work) {
+      if (!work.metall || !work.metall.length) return false;
+      const arr = [];
+      for (const item of work.metall) {
+        if (item.detal) arr.push(item.detal);
+      }
+      this.filterMetaloworkingByShipments(arr);
+    },
+    returnShipmentsDateModal(izd, metal) {
+      const shipments = izd.shipments;
+      this.shipmentKey = random(1, 999);
+      this.izdForSchipment = { izd, type: 'detal' };
+      this.scladWorking = metal;
+      this.shipments = shipments;
+    },
+  },
+	async mounted() {
+    this.loader = true;
+    await this.fetchAllShipmentsMetaloworking({sort: undefined, light: true});
+    await this.fetchMetaloworking();
+
+    await this.fetchAllWorkings();
+    this.metalloworkingsWorkings = this.getWorkings.filter(el => el.type == 'metall');
+    this.loader = false;
+	}
+}
+</script>
+<style scoped>
+.table_block{
+  display: flex;
+}
+#operation>p {
+  font-size: small;
+  font-weight: bold;
+  margin: 0;
+}
+.block {
+  padding: 5px;
+  display: flex;
+  align-items: center;
+}
+.block .btn {
+  margin: 0px;
+}
+td {
+  width: 100px;
+  word-break: break-all;
+}
+.sort_span {
+  margin-left: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+}
+.sort_span>label {
+  color: black;
+  margin: 0px;
+}
+.params_td {
+	padding: 0px;
+}
+</style>

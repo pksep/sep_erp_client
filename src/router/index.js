@@ -83,7 +83,9 @@ import ConsumptionSclad from '@/components/Sclad/ConsumptionSclad/Index';
 import ComingSclad from '@/components/Sclad/ComingToSclad/Index';
 import ScladTrash from '@/components/Sclad/ScladTrash/Index';
 import OrderComplite from '@/components/Sclad/OrderComplit/Index';
+import MetalloworkingSclad from '@/components/Sclad/MetalloworkingSclad/Index';
 
+//metalloworkingsclad
 const routes = [ 
   {
     path: '/inventary/:edit/',
@@ -491,6 +493,11 @@ const routes = [
     path: '/ordercomplit',
     name: 'Отгруженные заказы',
     component: OrderComplite
+  },
+  {
+    path: '/metalloworkingsclad',
+    name: 'Металлообработка склад',
+    component: MetalloworkingSclad
   },
   {
     path: "/:catchAll(.*)", 

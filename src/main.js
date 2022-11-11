@@ -60,7 +60,7 @@ Unicon.add([
     uniBooks
 ])
 
-const isWSS = PATH_TO_SERVER == 'http://localhost:5000' ? false : true;
+const isWSS = PATH_TO_SERVER == 'http://localhost:5000' ? false : false;
 const socket = new VueSocketIO({
     debug: false,
     connection: SocketIO(PATH_TO_SERVER, {secure: isWSS}),
