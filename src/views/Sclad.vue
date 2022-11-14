@@ -19,8 +19,8 @@
             <div class="type-operation" @click="$router.push('/ordersuppliers')">Заказаны у поставщиков</div>
             <div class="type-operation" @click="$router.push('/ordertoway')">Заказано / в пути</div>
             <div class="type-operation" @click="$router.push('/ordercomplit')">Отгруженные заказы</div>
-            <div class="type-operation" @click="$router.push('/metalloworkingsclad')">Металлообработка</div>
-            <div class="type-operation" @click="$router.push('/assemblysclad')">Сборка</div>
+            <div class="type-operation" @click="$router.push('/metalloworkingsclad')">Заказ на Металлообработке</div>
+            <div class="type-operation" @click="$router.push('/assemblysclad')">Заказ на Сборке</div>
           </div>
         </div>
        </div> 
