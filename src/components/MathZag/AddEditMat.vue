@@ -283,6 +283,7 @@ export default {
     this.titleapp = 'Редактирование';
     if (this.parametrs.mat == "TYPE") {
       let el = this.parametrs.element;
+
       this.obj.inputs = el.name;
       if (el.length && typeof el.length == 'string') 
         this.obj.length_permanent = JSON.parse(el.length).znach;

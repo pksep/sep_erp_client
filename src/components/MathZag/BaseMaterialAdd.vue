@@ -150,7 +150,7 @@
             <button class="btn-small btn-add" @click="addProvider">Добавить из базы</button>
           </div>
           <h3>Документы</h3>
-         <div style='height: 50px; width:85%;'>
+         <div style="height: 50px; width:85%;">
             <FileLoader 
               :typeGetFile='"getfile"'
               @unmount='file_unmount'/>
@@ -198,8 +198,8 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import TableMaterial from '@/components/MathZag/TableMaterial';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
-import ListProvider from '@/components/BaseProvider/ListProvider';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import ListProvider from '@/components/BaseProvider/ListProvider';
 
 export default {
   data() {
@@ -277,7 +277,8 @@ export default {
       'podMaterial',
       'createNewPodPodMaterial',
       'fetchGetOnePPM',
-      'getAllPodTypeMaterial'
+      'getAllPodTypeMaterial',
+      'getIncludeForMaterial'
     ]),
     ...mapMutations([
       'filterMatByPodType',
@@ -525,7 +526,23 @@ export default {
     if(this.$route.params.type == 'edit' || this.$route.params.type == 'copy') {
       if(!this.$route.params.id) return this.exit();
 
+      this.loader = true;
       const material = await this.fetchGetOnePPM({ id: this.$route.params.id, light: true });
+      this.loader = false;
+      
+      if (!material) return this.exit();
+
+      this.loader = true;
+      const includes = await this.getIncludeForMaterial({
+        id: material.id,
+        includes: "documents"
+      });
+      this.loader = false;
+
+      if (includes?.documents) material.documents = includes.documents;
+
+
+      console.log(material);
       this.addOnePPTyep(material);
       this.editGetDataPPT();
     }

@@ -45,8 +45,8 @@ export default {
   mixins: [MixModal],
   mounted() {
     if (this.parametrs.type != 'create') {
-      this.titleapp = 'Редактирование'
-      this.nameInputs = this.parametrs.data.name
+      this.titleapp = 'Редактирование';
+      this.nameInputs = this.parametrs.data.name;
     } 
   },
   methods: {

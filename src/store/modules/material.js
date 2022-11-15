@@ -251,7 +251,10 @@ export default {
      *  id: Number
      *  includes: Array<['documents', 'cbed']>
      * }
-     * @returns 
+     * @returns {
+     *  Array<['...']>, 
+     *  id: Number,
+     * }
      */
     async getIncludeForMaterial(ctx, data) {
       return await Reqi(`api/settings/material/include`,{
