@@ -1,6 +1,10 @@
 <template>
+	<div class="mini_modal_background">
+			
+	</div>
 	<div class='mini-modal'>
 		<div class='cross' @click='exitModal'>
+			<span>Присвоить</span>
 			<unicon name="times" fill="gray"  />
 		</div>
 		<button class='btn-small' @click="addingFileToDetal">			Присвоить к детали</button>
@@ -235,30 +239,3 @@ export default {
 	}
 }
 </script>
-
-<style scoped>
-.mini-modal {
-  background-color: #464646;
-  color: #fff;
-  text-align: center;
-  border-radius: 3px;
-  padding: 15px 15px;
-  border-left: 3px solid rgba(61, 150, 34, 0.788);
-  position: fixed;
-	display: flex;
-	flex-direction: column;
-	left: 0px;
-	right: 0px;
-	width: 300px;
-	bottom: 200px;
-	height: max-content;
-	margin: 0 auto;
-}
-.mini-modal * {
-	margin: 5px;
-}
-.cross{
-	cursor: pointer;
-	text-align: end;
-}
-</style>>

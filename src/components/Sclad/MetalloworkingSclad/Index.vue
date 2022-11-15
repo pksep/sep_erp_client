@@ -37,7 +37,7 @@
               <th colspan="13"></th>
             </tr>
           </tbody>
-          <tr 
+          <tr
             v-for='(metalowork, inx) of getMetaloworkings' :key='metalowork'
             @click='e => setObject(metalowork, e.target.parentElement)'
             :class='metalowork?.detal.ban === true ? "delete_operation td-row" : "td-row"'>
@@ -83,8 +83,9 @@
               <img src="@/assets/img/link.jpg" @click='OpenWorkersForIzd(metalowork)' class='link_img' atl='Показать' />
             </td>
             <td class="center">
-              <div class='center_block checkbox_parent' style="border: none; border-bottom: 1px solid #e4e4e4ce">
-                <p class="checkbox_block" @click='e => setMetalloworking(e.target)'></p>
+              <div class='center_block checkbox_parent'
+                style="border: none; border-bottom: 1px solid #e4e4e4ce">
+                <p class="checkbox_block" @click="e => selectItem(e.currentTarget, metalowork)"></p>
               </div>
             </td>
             
@@ -92,8 +93,9 @@
         </table>
       </div> 
     </div>
-    <div class="btn-control">
+    <div class="btn-control out-btn-control wh_70p">
       <button class="btn-small" @click='printPage'>Печать</button>
+      <button class="btn-small btn-del" @click='toArchive'>Переместить в архив</button>
     </div>
     <DescriptionModal 
       v-if='description'
@@ -130,6 +132,13 @@
       :izd="WorkersForIzdIzd"
     />
 
+    <PromptMiniModal 
+      v-if="promtKeys"
+      :text="'Перенести ' + seleciton_tr.length + ' в архив?'"
+      :key="promtKeys"
+      @unmount="unmount_promt"
+    />
+
     <Loader v-if='loader' />
 	</div>
 </template>
@@ -144,6 +153,7 @@ import WorkersForIzd from '../WorkersForIzd.vue';
 import { returnShipmentsDate } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { enumStatus, returnStatus } from '@/js/operation';
+import PromptMiniModal from '@/components/PromptMiniModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import DescriptionModal from '@/components/DescriptionModal';
@@ -185,7 +195,10 @@ export default {
 
       WorkersForIzdKey: 0,
       WorkersForIzdArr: [],
-      WorkersForIzdIzd: null
+      WorkersForIzdIzd: null,
+
+      seleciton_tr: [],
+      promtKeys: 0
 		}
 	},
 	computed: {
@@ -204,7 +217,8 @@ export default {
     ShipmentsModal,
     ShipmentList,
     DetalModal,
-    WorkersForIzd
+    WorkersForIzd,
+    PromptMiniModal
   },
 	methods: {
     ...mapActions([
@@ -223,6 +237,10 @@ export default {
       this.loader = true;
       await this.fetchAllShipmentsMetaloworking({sort: undefined, light: true});
       this.loader = false;
+    },
+    unmount_promt(isOk) {
+      this.promtKeys = 0;
+      console.log('unmount:', isOk);
     },
     returnStatus(status, precent = 0) {
       return returnStatus(status, precent);
@@ -261,7 +279,6 @@ export default {
       })
     },
     setObject(obj, e) {
-      console.log(obj);
       this.span = eSelectSpan(this.span, e);
       this.selectMetalloworking = obj;
     },
@@ -306,6 +323,23 @@ export default {
       this.WorkersForIzdArr = metal;
       this.WorkersForIzdKey = random(1, 999);
       this.WorkersForIzdIzd = metal?.detal;
+    },
+    selectItem(el, obj) {
+      el.classList.toggle("checkbox_block_select");
+
+      this.seleciton_tr = this.seleciton_tr.filter(el => el.id !== obj);
+
+      let find = false;
+      for (const item of this.seleciton_tr) {
+        if (item.id === obj.id) find = true;
+      }
+
+      if (find) this.seleciton_tr = this.seleciton_tr.filter(el => el.id !== obj);
+      else if (!find || !this.seleciton_tr.length)
+        this.seleciton_tr.push(obj);
+    },
+    toArchive() {
+      this.promtKeys = random(1, 999);
     }
   },
 	async mounted() {

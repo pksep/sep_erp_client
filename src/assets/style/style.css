@@ -197,6 +197,9 @@
 .checkbox_block:hover {
   background: #4d7ce2ce;
 }
+.checkbox_block_select {
+  background: #4d7ce2ce;
+}
 .checkbox_block_del:hover {
   background: #ee09428f;
 }
@@ -1025,4 +1028,44 @@ textarea {
 
 .color_red {
   color: red;
+}
+
+.mini-modal {
+  background-color: #464646;
+  color: #fff;
+  text-align: center;
+  border-radius: 3px;
+  padding: 15px 15px;
+  border-left: 3px solid rgba(61, 150, 34, 0.788);
+  position: fixed;
+	display: flex;
+	flex-direction: column;
+	left: 0px;
+	right: 0px;
+	width: 300px;
+	bottom: 200px;
+	height: max-content;
+	margin: 0 auto;
+  z-index: 6;
+}
+.mini-modal * {
+	margin: 5px;
+}
+.cross {
+	cursor: pointer;
+	text-align: end;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mini_modal_background {
+  position: absolute;
+  background: #dddddd73;
+  width: 100%;
+  height: 100000px;
+  z-index: 5;
+  top: 0;
+  left: 0;
 }

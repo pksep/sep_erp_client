@@ -87,15 +87,16 @@
             </td>
             <td class="center">
               <div class='center_block checkbox_parent' style="border: none; border-bottom: 1px solid #e4e4e4ce">
-                <p class="checkbox_block" @click='e => setMetalloworking(e.target)'></p>
+                <p class="checkbox_block" @click="e => selectItem(e.currentTarget, assemble)"></p>
               </div>
             </td>
           </tr>
         </table> 
       </div>
     </div> 
-    <div class="btn-control">
+    <div class="btn-control out-btn-control wh_70p">
       <button class="btn-small" @click='printPage'>Печать</button>
+      <button class="btn-small btn-del" @click='toArchive'>Переместить в архив</button>
     </div>
     <DescriptionModal 
       v-if='descriptionKey'
@@ -131,6 +132,12 @@
       :key="WorkersForIzdKey"
       :izd="WorkersForIzdIzd"
     />
+    <PromptMiniModal 
+      v-if="promtKeys"
+      :text="'Перенести ' + seleciton_tr.length + ' в архив?'"
+      :key="promtKeys"
+      @unmount="unmount_promt"
+    />
 
     <Loader v-if='loader' />
 	</div>
@@ -148,6 +155,7 @@ import { worksHorsOperations } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { precentWorksAsOperation } from '@/js/operation';
+import PromptMiniModal from '@/components/PromptMiniModal';
 import { moreMinusNum, returnDificit } from '@/js/methods';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import DescriptionModal from '@/components/DescriptionModal';
@@ -189,6 +197,9 @@ export default {
 			WorkersForIzdArr: [],
 			WorkersForIzdKey: 0,
 			WorkersForIzdIzd: null,
+
+      seleciton_tr: [],
+      promtKeys: 0
 		}
 	},
   computed: mapGetters([
@@ -204,7 +215,8 @@ export default {
     ShipmentList,
     CbedModalInfo,
     ProductModalInfo,
-		WorkersForIzd
+		WorkersForIzd,
+    PromptMiniModal
   },
   watch: {
     sort_type: function(val) {
@@ -236,6 +248,10 @@ export default {
       this.loader = true;
       await this.fetchAllShipmentsAssemble({sort: undefined, light: true});
       this.loader = false;
+    },
+    unmount_promt(isOk) {
+      this.promtKeys = 0;
+      console.log('unmount:', isOk);
     },
 		OpenWorkersForIzd(ass) {
       this.WorkersForIzdArr = ass;
@@ -341,6 +357,23 @@ export default {
       this.izdForSchipment = { izd, type: type };
       this.shipmentKey = random(1, 999);
     },
+    selectItem(el, obj) {
+      el.classList.toggle("checkbox_block_select");
+
+      this.seleciton_tr = this.seleciton_tr.filter(el => el.id !== obj);
+
+      let find = false;
+      for (const item of this.seleciton_tr) {
+        if (item.id === obj.id) find = true;
+      }
+
+      if (find) this.seleciton_tr = this.seleciton_tr.filter(el => el.id !== obj);
+      else if (!find || !this.seleciton_tr.length)
+        this.seleciton_tr.push(obj);
+    },
+    toArchive() {
+      this.promtKeys = random(1, 999);
+    }
 	},
 	async mounted() {
     this.loader = true;
