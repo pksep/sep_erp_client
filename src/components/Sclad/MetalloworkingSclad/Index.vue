@@ -242,17 +242,20 @@ export default {
     async unmount_promt(isOk) {
       this.promtKeys = 0;
 
-      this.loader = true;
+      if (isOk) {
+        this.loader = true;
 
-      if (!isOk) return this.seleciton_tr = [];
-      for (const item of this.seleciton_tr) {
-        await this.fetchMetalloworkingDelete(item.id);
-        if (item?.childrens?.length) {
-          for (const child of item.childrens) {
-            await this.fetchMetalloworkingDelete(child.id);
+        for (const item of this.seleciton_tr) {
+          await this.fetchMetalloworkingDelete(item.id);
+          if (item?.childrens?.length) {
+            for (const child of item.childrens) {
+              await this.fetchMetalloworkingDelete(child.id);
+            }
           }
         }
       }
+
+      this.seleciton_tr = [];
       this.setAllItemTr();
       this.loader = false;
     },

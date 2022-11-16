@@ -325,6 +325,9 @@ export default {
 		kol: async function () {
 			this.changeKol = true;
 		},	
+		is_not_product: function (val) {
+			if (val) this.select_product = null;
+		}
 	},
 	computed: mapGetters([	
 		'allBuyer', 	
