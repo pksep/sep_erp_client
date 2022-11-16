@@ -10,7 +10,7 @@
 				<p><span>Всего заказано: </span><strong>{{ shipments_kolvo }}</strong></p>
 				<p><span>Всего Сделано: </span><strong>{{ create_kolvo }}</strong></p>
 			</div>
-			<h3>{{ worker?.type == "metall" ? "Металлообработки" : "Сборки" }}</h3>
+			<h3 v-if="type">{{ worker?.type == "metall" ? "Металлообработки" : "Сборки" }}</h3>
 			<table>
 				<tbody class="fixed_table_85">
 					<tr>
@@ -63,7 +63,7 @@ export default {
 			loader: false,
 			shipments_kolvo: 0,
 			create_kolvo: 0,
-			type: 'ass', // ass || metall
+			type: '', // ass || metall
 			work: null,
 		}
 	},
@@ -142,6 +142,8 @@ export default {
 			this.shipments_kolvo += item.kolvo_shipments;
 			this.create_kolvo += item.kolvo_create;
 		}
+
+		console.log(this.type)
 	},
 }
 </script>

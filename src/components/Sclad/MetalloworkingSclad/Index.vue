@@ -228,6 +228,7 @@ export default {
       'fetchMetalloworkingDelete',
       'fetchCombackMetallowork',
       'fetchAllWorkings',
+      'fetchMetalloworkingDelete',
     ]),
     ...mapMutations([
       'filterMetaloworkingByShipments',
@@ -238,9 +239,29 @@ export default {
       await this.fetchAllShipmentsMetaloworking({sort: undefined, light: true});
       this.loader = false;
     },
-    unmount_promt(isOk) {
+    async unmount_promt(isOk) {
       this.promtKeys = 0;
-      console.log('unmount:', isOk);
+
+      this.loader = true;
+
+      if (!isOk) return this.seleciton_tr = [];
+      for (const item of this.seleciton_tr) {
+        await this.fetchMetalloworkingDelete(item.id);
+        if (item?.childrens?.length) {
+          for (const child of item.childrens) {
+            await this.fetchMetalloworkingDelete(child.id);
+          }
+        }
+      }
+      this.setAllItemTr();
+      this.loader = false;
+    },
+    setAllItemTr() {
+      const items = document.getElementsByClassName('checkbox_block_select');
+      for (const item of items) {
+        console.log(item);
+        item?.classList?.remove('checkbox_block_select');
+      }
     },
     returnStatus(status, precent = 0) {
       return returnStatus(status, precent);
