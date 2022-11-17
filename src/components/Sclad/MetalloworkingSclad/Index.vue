@@ -21,6 +21,7 @@
               <th>Потребность по заказам покупателя</th>
               <th>Дефицит с уч. мин. остатка</th>
               <th>Кол-во на складе</th>
+              <th id='operation'>Операции</th>
               <th>Готовность в %</th>
               <th>Редактировать</th>
               <th style="cursor: pointer;">
@@ -68,6 +69,10 @@
             <td class="center">{{ metalowork?.detal?.shipments_kolvo }}</td> <!-- Потребность по заказам покупателя -->
             <td class="center">{{ returnDificit(metalowork?.detal) }}</td> <!-- Дефицит с уч. мин. остатка -->
             <td class="center">{{ metalowork?.detal?.detal_kolvo }}</td> <!-- Кол-во на складе -->
+            <td class='center' id='operation'>
+              <p>{{ showOperationLength(metalowork) }}</p>  
+              <img src="@/assets/img/link.jpg" @click='openOperationPath(metalowork)' class='link_img' atl='Показать' />
+            </td> <!-- Операции -->
             <td 
               v-if="metalowork.status !== 'Проведено'"
               :class='returnStatus(metalowork.status, precentWorks(metalowork)) + " tooltip center"'>
@@ -139,6 +144,12 @@
       @unmount="unmount_promt"
     />
 
+    <OperationPathModal
+      :metaloworking='metaloworking_props'
+      v-if="showOperationPathModal" 
+      :key='keyOperationPathModal'
+    />
+
     <Loader v-if='loader' />
 	</div>
 </template>
@@ -160,6 +171,7 @@ import DescriptionModal from '@/components/DescriptionModal';
 import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
 import OperationModal from '@/components/Sclad/WorkingsOperations';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
+import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
 
 export default {
 	data() {
@@ -198,7 +210,10 @@ export default {
       WorkersForIzdIzd: null,
 
       seleciton_tr: [],
-      promtKeys: 0
+      promtKeys: 0,
+
+      keyOperationPathModal: random(1, 999),
+      showOperationPathModal: false,
 		}
 	},
 	computed: {
@@ -218,7 +233,8 @@ export default {
     ShipmentList,
     DetalModal,
     WorkersForIzd,
-    PromptMiniModal
+    PromptMiniModal,
+    OperationPathModal
   },
 	methods: {
     ...mapActions([
@@ -364,7 +380,16 @@ export default {
     },
     toArchive() {
       this.promtKeys = random(1, 999);
-    }
+    },
+    showOperationLength(obj) {
+      return obj?.tech_process?.operations?.length || 0;
+    },
+    openOperationPath(metalowork) {
+      if (!metalowork.tech_process || !metalowork.tech_process.operations) return showMessage('', 'Нет Технологической операции!', 'w');
+      this.metaloworking_props = metalowork;
+      this.keyOperationPathModal = random(1, 999);
+      this.showOperationPathModal = true;
+    },
   },
 	async mounted() {
     this.loader = true;

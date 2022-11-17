@@ -23,6 +23,7 @@
             <th>Потребность по заказам покупателя</th>
 						<th>Дефицит с уч. мин. остатка</th>
 						<th>Кол-во на складе</th>
+            <th id='operation'>Операции</th>
 						<th>Готовность в %</th>
 						<th>Редактировать</th>
 						<th style="cursor: pointer;">
@@ -71,6 +72,10 @@
 						<td class="center">{{ assemble?.cbed?.shipments_kolvo }}</td> <!-- Потребность по заказам покупателя -->
             <td class="center">{{ returnDificit(assemble?.cbed, assemble.type_izd) }}</td> <!-- Дефицит с уч. мин. остатка -->
             <td class="center">{{ assemble?.type_izd === 'cbed' ? assemble.cbed?.cbed_kolvo : assemble.cbed?.product_kolvo }}</td> <!-- Кол-во на складе -->
+            <td class='center' id='operation'>
+              <p>{{ showOperationLength(assemble) }}</p>  
+              <img src="@/assets/img/link.jpg" @click='openOperationPath(assemble)' class='link_img' atl='Показать' />
+            </td> <!-- Операции -->
             <td 
               v-if="assemble.status !== 'Проведено'"
               :class='returnStatus(assemble.status, precentWorks(assemble)) + " tooltip center"'>
@@ -138,6 +143,11 @@
       :key="promtKeys"
       @unmount="unmount_promt"
     />
+    <OperationPathModal
+      :assemble='assemble_props'
+      v-if="showOperationPathModal" 
+      :key='keyOperationPathModal'
+    />
 
     <Loader v-if='loader' />
 	</div>
@@ -162,6 +172,7 @@ import DescriptionModal from '@/components/DescriptionModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
+import OperationPathModal from '@/components/Assembly/OperationPathModal';
 
 export default {
 	data() {
@@ -199,7 +210,11 @@ export default {
 			WorkersForIzdIzd: null,
 
       seleciton_tr: [],
-      promtKeys: 0
+      promtKeys: 0,
+
+      keyOperationPathModal: random(1, 999),
+      showOperationPathModal: false,
+      assemble_props: null,
 		}
 	},
   computed: mapGetters([
@@ -216,7 +231,8 @@ export default {
     CbedModalInfo,
     ProductModalInfo,
 		WorkersForIzd,
-    PromptMiniModal
+    PromptMiniModal,
+    OperationPathModal
   },
   watch: {
     sort_type: function(val) {
@@ -397,7 +413,13 @@ export default {
     },
     toArchive() {
       this.promtKeys = random(1, 999);
-    }
+    },
+    openOperationPath(assemble) {
+      if (!assemble.tech_process || !assemble.tech_process.operations) return showMessage('', 'Нет Технологической операции! ', 'w');
+      this.assemble_props = assemble;
+      this.keyOperationPathModal = random(1, 999);
+      this.showOperationPathModal = true;
+    },
 	},
 	async mounted() {
     this.loader = true;
