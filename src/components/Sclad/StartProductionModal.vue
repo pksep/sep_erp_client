@@ -99,7 +99,7 @@ export default {
       this.date_shipments = date;
     },
     changeKolvo(idx, value) {
-      const val = Number(val) > 0 || 1;
+      if (Number(value) > 0) return showMessage('', '', 'Указанное количество неверно, для запуска в производство', 'w');
       this.komplect[idx].my_kolvo = value;
     },
     start() {

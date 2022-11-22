@@ -269,14 +269,14 @@ export default {
     async unmount_promt(isOk) {
       this.promtKeys = 0;
 
-      if (isOk) {
+      if (isOk) { 
         this.loader = true;
 
         for (const item of this.seleciton_tr) {
-          await this.fetchMetalloworkingDelete(item.id);
+          await this.fetchAssemblyDelete(item.id);
           if (item?.childrens?.length) {
             for (const child of item.childrens) {
-              await this.fetchMetalloworkingDelete(child.id);
+              await this.fetchAssemblyDelete(child.id);
             }
           }
         }

@@ -45,19 +45,19 @@ export default {
 	},
 	async mounted() {
 		// Получить все операции найти тип с отметкой и тогда показать 
-		this.loader = true
-		await this.getAllTypeOperations()
+		this.loader = true;
+		await this.getAllTypeOperations();
 		
 
-		for(let item of this.getTypeOperations) {
-			if(item.list) {
-				this.type_operation_id = item.id
-				this.name_operation = item.name
-				this.showTableOperation = true
+		for (const item of this.getTypeOperations) {
+			if (item.list) {
+				this.type_operation_id = item.id;
+				this.name_operation = item.name;
+				this.showTableOperation = true;
 				break;
 			}
 		}
-		this.loader = false
+		this.loader = false;
 	}
 }
 </script>

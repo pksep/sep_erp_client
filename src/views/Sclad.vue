@@ -19,8 +19,8 @@
             <div class="type-operation" @click="$router.push('/ordersuppliers')">Заказаны у поставщиков</div>
             <div class="type-operation" @click="$router.push('/ordertoway')">Заказано / в пути</div>
             <div class="type-operation" @click="$router.push('/ordercomplit')">Отгруженные заказы</div>
-            <div class="type-operation" @click="$router.push('/metalloworkingsclad')">Заказ на Металлообработке</div>
-            <div class="type-operation" @click="$router.push('/assemblysclad')">Заказ на Сборке</div>
+            <div class="type-operation" @click="$router.push('/metalloworkingsclad')">Заказ склада на Металлообработку</div>
+            <div class="type-operation" @click="$router.push('/assemblysclad')">Заказ склада на Сборку</div>
           </div>
         </div>
        </div> 
@@ -39,9 +39,11 @@
         <div class="type-operation" @click="$router.push('/defmatplan')">Дефицит материалов на план (металлообработка)</div>
         <div class="type-operation" @click="$router.push('/defmatplanass')">Дефицит материалов на план (сборка)</div>
 
-        <h3>Комплектация производства (зачистные и заготовительные операции</h3>
+        <h3>Комплектация Металлообработки</h3>
         <div class="small-width-div type-operation" @click="$router.push('/cuttingcircle')">Резка круга / профиля</div>
         <div class="small-width-div type-operation" @click="$router.push('/cuttinglist')">Резка листа</div>
+        <div class="small-width-div type-operation" @click="$router.push('/complectmetall')">Комплектация Металлообработки</div>
+        <h3>Комплектация Сборок и Изделий</h3>
         <div class="direction_flex">
           <div class="type-operation" @click="$router.push('/completcbed')">Комплектация сборок на план</div>
           <div class="type-operation" @click="$router.push('/complectizd')">Комплектация Изделей на план</div>

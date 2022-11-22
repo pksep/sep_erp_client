@@ -2,11 +2,13 @@
 	<div>
 		<p :class='pos == "x" ? "pos_x menu_span" : "pos_y menu_span"'>
 			<span class='td-row'
-				ref="one"
-				@click='e => clcikSpan(1, e.target)' v-if='default_item'>Все</span>
+				@click='e => clcikSpan(1, e.target)'
+				v-if='default_item'
+				ref="one">Все</span>
 			<span class='td-row'
 				v-for='(dat, inx) of arrData'
 				:key='dat'
+				:class="!default_item && inx === 0 ? 'td-row td-row-all' : ''"
 				@click='e => clcikSpan(inx + 2, e.target)'>{{ dat }}</span>
 		</p>
 	</div>
@@ -22,10 +24,14 @@ export default {
 			type: String,
 			default: 'x' // 'x', 'y'
 		},
+		isAll: {
+			type: String,
+			default: 'all'
+		},
 		default_item: {
 			type: Boolean,
 			default: true
-		}
+		},
 	},
 	data() {
 		return {
@@ -33,13 +39,20 @@ export default {
 		}
 	},
 	methods: {
-		clcikSpan(number, e) {
+		clcikSpan(number, e, init = false) {
+			if (!init) {
+				const all_tr = document.getElementsByClassName('td-row-all');
+				for (const item of all_tr) {
+					item.classList.remove('td-row-all')
+				}
+			}
+
 			this.span = eSelectSpan(this.span, e);
 			this.$emit('unmount', number);
 		}
 	},
 	mounted() {
-		if (this.$refs.one) this.clcikSpan(1, this.$refs.one);
+		if (this.$refs.one) this.clcikSpan(1, this.$refs.one, true);
 	}
 }
 </script>

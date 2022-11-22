@@ -7,12 +7,19 @@
     </div>
     <div class="block-two">
       <h3>План по операциям</h3>
+      <MiniNavigation
+        @unmount='filterTypeWorkers'
+        :default_item="false"
+        :arrData='[
+        "Металлообработка",
+        "Сборка",
+      ]' />
       <div class="operation-block">
         <div
           class="type-operation"
           v-for='(operation, inx) of getTypeOperations'
           :key='operation'
-          @click='openMetalloworkingByOperation(operation)'>
+          @click='openWorkerByOperation(operation)'>
           <span>{{ inx + 1}}.</span>
           <span>{{ operation.name }}</span>
         </div>
@@ -43,7 +50,9 @@ export default {
         'Отложено',
         'На контроль'
       ],
-      loader: true
+      loader: true,
+
+      isWorker: 1 // 1 - metall, 2 - ass
     }
   },
   components: { 
@@ -70,9 +79,14 @@ export default {
       const dat = dateIncrementHors(date, hors);
       return `${dat.iterationHors}`;
     },
-    openMetalloworkingByOperation(oper) {
+    openWorkerByOperation(oper) {
+      const str = this.isWorker === 1 ?  '/metalloworking/operation-metall/' : '/assembly/operation-assemble/';
       this.$router
-        .push({path: `/metalloworking/operation-metall/${oper.id}/${oper.name}`});
+        .push({path: `${str}${oper.id}/${oper.name}`});
+    },
+    filterTypeWorkers(unmount) {
+     if (unmount === 2) this.isWorker = 1;
+     else if (unmount === 3) this.isWorker = 2;
     }
   },
   async mounted() {
