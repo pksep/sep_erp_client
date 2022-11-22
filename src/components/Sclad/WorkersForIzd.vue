@@ -89,12 +89,12 @@ export default {
 				res = await this.fetchMetalloworkingDelete(pos.id);
 			else res = await this.fetchAssemblyDelete(pos.id);
 
+			this.loader = false;
 			if (res) {
 				this.komplect = this.komplect.filter(el => el.id !== pos.id);
-				return showMessage('', 'Металлообработка перенесана в архив', 's');
+				return showMessage('', 'Заказ склада перенесен в архив', 's');
 			} else showMessage('', 'Произошла ошибка', 'e');
 
-			this.loader = false;
 		},
 		async changeKolShipments(val, inx) {
 			setTimeout(async() => {

@@ -153,6 +153,8 @@ export default {
 
       if (this.worker.type == "metall") this.komplect = this.worker.metall;
       else this.komplect = this.worker.assemble;
+
+      console.log("this.komplect: ", this.komplect);
     },
     async archeves() {
       this.loader = true;
