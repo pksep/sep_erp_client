@@ -102,23 +102,23 @@
       <button class="btn-small" @click='printPage'>Печать</button>
       <button class="btn-small btn-del" @click='toArchive'>Переместить в архив</button>
     </div>
-    <DescriptionModal 
+    <DescriptionModal
       v-if='description'
       :key='descriptionKey'
       :parametrs='description'
     />
-    <OpensFile 
-      :parametrs='itemFiles' 
-      v-if="itemFiles.length" 
+    <OpensFile
+      :parametrs='itemFiles'
+      v-if="itemFiles.length"
       :key='keyWhenModalGenerateFileOpen'
     />
-    <OperationModal 
+    <OperationModal
       :key='key_operation_m'
       v-if='show_operaiton_m && operation_stack.length'
       :parametrs='operation_stack'
       :is_type='"det"'
     />
-    <ShipmentsModal 
+    <ShipmentsModal
       :shipments='shipments'
       v-if='izdForSchipment'
       :key='shipmentKey'
@@ -137,7 +137,7 @@
       :izd="WorkersForIzdIzd"
     />
 
-    <PromptMiniModal 
+    <PromptMiniModal
       v-if="promtKeys"
       :text="'Перенести ' + seleciton_tr.length + ' в архив?'"
       :key="promtKeys"

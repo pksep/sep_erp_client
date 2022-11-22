@@ -134,7 +134,7 @@ export default {
 		}
 
 		if (this.work.childrens) {
-			this.komplect = this.work.childrens;
+			this.komplect = JSON.parse(JSON.stringify(this.work.childrens));
 			this.komplect.push(this.work);
 		}
 
