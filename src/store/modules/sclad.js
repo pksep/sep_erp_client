@@ -1,5 +1,6 @@
 import Req from '../../js/req';
 import { differencesShipments } from '@/js/';
+import { moreMinusNum } from '../../js/methods';
 
 export default {
   state: {
@@ -37,7 +38,7 @@ export default {
       const cbeds = []
       if (result.length) {
         for (let inx in result) {
-          result[inx]['my_kolvo'] = (result[inx]['min_remaining'] * 3) + result[inx]['shipments_kolvo'] - result[inx]['cbed_kolvo'];
+          result[inx]['my_kolvo'] = moreMinusNum((result[inx]['min_remaining'] * 3) + result[inx]['shipments_kolvo'] - ( result[inx]['cbed_kolvo'] + result[inx]['assemble_kolvo'] ));
           if (result[inx]['min_remaining'] > 0 || result[inx]['shipments_kolvo'] > 0)
             cbeds.push(result[inx]);
         }
@@ -53,7 +54,7 @@ export default {
       const detals = [];
       if (result.length) {
         for (let inx in result) {
-          result[inx]['my_kolvo'] = (result[inx]['min_remaining'] * 3) + result[inx]['shipments_kolvo'] - result[inx]['detal_kolvo']
+          result[inx]['my_kolvo'] = moreMinusNum((result[inx]['min_remaining'] * 3) + result[inx]['shipments_kolvo'] - (result[inx]['detal_kolvo'] + result[inx]['metalloworking_kolvo'] ));
           if (result[inx]['min_remaining'] > 0 || result[inx]['shipments_kolvo'] > 0)
             detals.push(result[inx]);
           if (!result[inx].shipments || !result[inx].shipments.length) result[inx].date_shipments = undefined;
@@ -78,7 +79,7 @@ export default {
       const products = [];
       if (result.length) {
         for (let inx in result) {
-          result[inx]['my_kolvo'] = (result[inx]['min_remaining'] * 3) + result[inx]['shipments_kolvo'] - result[inx]['product_kolvo']
+          result[inx]['my_kolvo'] = moreMinusNum((result[inx]['min_remaining'] * 3) + result[inx]['shipments_kolvo'] - ( result[inx]['product_kolvo'] + result[inx]['assemble_kolvo']));
           if (result[inx]['min_remaining'] > 0 || result[inx]['shipments_kolvo'] > 0) 
             products.push(result[inx]);
         }
