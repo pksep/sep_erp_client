@@ -512,10 +512,11 @@ export default {
       this.listCbed = res;
     },
     async updateForEdit() {
+      console.log(this.getOneSelectProduct)
       this.attention = this.getOneSelectProduct.attention;
       this.obj.name = this.getOneSelectProduct.name;
       this.obj.articl = this.getOneSelectProduct.articl;
-      this.obj.responsible = this.getOneSelectProduct.user ? this.getOneSelectProduct.user.id :  null;
+      this.obj.responsible = this.getOneSelectProduct.responsibleId || null;
       this.obj.description = this.getOneSelectProduct.description;
       this.obj.parametrs = JSON.parse(this.getOneSelectProduct.parametrs);
       this.obj.haracteriatic = JSON.parse(this.getOneSelectProduct.haracteriatic);
