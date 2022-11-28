@@ -10,6 +10,6 @@ copy:
 	git reset --hard HEAD 
 	git pull
 	git status
-	npm i
+	npm i --legacy-peer-deps
 	npm run build
 	cp -r dist/* /var/www/html

@@ -32,7 +32,7 @@
 						<input
 							type="number"
 							min="1"
-							v-model="work.kolvo_shipments"
+							v-model="work.kolvo"
 							@change="e => changeKolShipments(e?.target?.value, inx)">
 					</td>
 					<td class='center_block checkbox_parent' style="border: none; border-bottom: 1px solid #e4e4e4ce">
@@ -99,7 +99,7 @@ export default {
 		async changeKolShipments(val, inx) {
 			setTimeout(async() => {
 				this.loader = true;
-				this.komplect[inx].shipments_kolvo = val;
+				this.komplect[inx].kolvo = val;
 
 				const data = {
 					kolvo_shipments : val
@@ -139,11 +139,12 @@ export default {
 		}
 
 		for (const item of this.komplect) {
-			this.shipments_kolvo += item.kolvo_shipments;
+			this.shipments_kolvo += item?.kolvo_for_parent ? Number(item.kolvo_for_parent) : item.kolvo_shipments;
 			this.create_kolvo += item.kolvo_create;
+			item.kolvo = item?.kolvo_for_parent ? Number(item.kolvo_for_parent) : item.kolvo_shipments;
 		}
 
-		console.log(this.type)
+		console.log(this.komplect)
 	},
 }
 </script>
