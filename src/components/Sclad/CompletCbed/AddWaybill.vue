@@ -127,7 +127,7 @@
                   <td class="center">-</td>
                   <td :class="cbed.assemble_kolvo && notNullWork(cbed.assemble) && 
                     morePlusNums(cbed.cbed_kolvo - (cbed.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
-                    {{ cbed.assemble_kolvo && notNullWork(cbed.assemble) && morePlusNums(cbed.cbed_kolvo - (cbed.kolForIzd * me_kolvo)) > 0 ? 'Заказано' : 'Не заказано'  }}</td>
+                    {{ cbed.assemble_kolvo && notNullWork(cbed.assemble) && morePlusNums(cbed.cbed_kolvo - (cbed.kolForIzd * me_kolvo)) > 0 ? trueStatus() : falseStatus()  }}</td>
                   <td class="center">{{ returnCreaterWork(cbed.assemble) }}</td>
                   <td class='center' id='operation'>
                     <img src="@/assets/img/link.jpg" @click='openOperationPathAss(cbed)' class='link_img' atl='Показать' />
@@ -194,7 +194,7 @@
                   <td class="center">{{ morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
                   <td class="center">{{ '-' }}</td>
                   <td :class="det.metalloworking_kolvo && notNullWork(det.metalloworking) && morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
-                    {{ det.metalloworking_kolvo && notNullWork(det.metalloworking) && morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) > 0 ? 'Заказано' : 'Не заказано'  }}</td>
+                    {{ det.metalloworking_kolvo && notNullWork(det.metalloworking) && morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) > 0 ? trueStatus() : falseStatus()  }}</td>
                   <td class="center">{{ returnCreaterWork(det.metaloworking) }}</td>
                   <td class='center' id='operation'>
                     <img src="@/assets/img/link.jpg" @click='openOperationPathMetal(det)' class='link_img' atl='Показать' />
@@ -253,7 +253,7 @@
                   <td class="center">{{ morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
                   <td class="center">{{ '-' }}</td>
                   <td :class="mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
-                    {{ mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? 'Заказано' : 'Не заказано'  }}</td>
+                    {{ mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? trueStatus() : falseStatus() }}</td>
                   <td class="center">{{ mat.deliveries_kolvo }}</td>
                   <td class="center">{{ '-' }}</td>
                   <td class="center">{{ '' }}</td>
@@ -296,7 +296,7 @@
                   <td class="center">{{ morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
                   <td class="center">{{ '-' }}</td>
                   <td :class="mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
-                    {{ mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? 'Заказано' : 'Не заказано'  }}</td>
+                    {{ mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? trueStatus() : falseStatus()  }}</td>
                   <td class="center">{{ mat.deliveries_kolvo }}</td>
                   <td class="center">{{ '-' }}</td>
                   <td class="center">{{ '' }}</td>
@@ -317,7 +317,11 @@
 
         <div id='btnelement' class="btn-control out-btn-control" v-if='type_open != "see"'>
           <button class="btn-status" @click='destroyModalF'>Отменить</button>
-          <button class="btn-status btn-black" @click='printInit()'>Сформировать накладную</button>
+          <button class="btn-status btn-black" @click='printInit()'>Вывести на печать</button>
+          <button
+            class="btn-status btn-black"
+            @click='createComplectKit()'
+            >Скомплектовать в набор</button>
         </div>
        </div>
     </div>
@@ -446,14 +450,18 @@ export default {
 
       select_worker_id: null,
       key_worker: random(1, 999),
+
+
+      is_all_kompillet: false
     }
   },
   mixins: [MixModal, MixShimentsForIzd],
   watch: {
     'me_kolvo': function() {
+      this.is_all_kompillet = true;
+
       setTimeout(() => {
         this.miniLoader = true;
-
         setTimeout(() => this.miniLoader = false, 1000);
       }, 1000);
     }
@@ -476,7 +484,8 @@ export default {
       'fetchProductAva',
       'fetchCbedAva',
       'fetchDetalAva',
-      'fetchAllBuyers'
+      'fetchAllBuyers',
+      'fetchCreateAssembleKit'
     ]),
     dataReturn() {
       return dataFormat();
@@ -490,6 +499,13 @@ export default {
     getOneWorks(working) {
       const work = working && working.length ? working[0] : null;
       return work;
+    },
+    falseStatus() {
+      this.is_all_kompillet = false;
+      return 'Не заказано';
+    },
+    trueStatus() {
+      return 'Заказано';
     },
     openOperationPathAss(cbed) {
       const ass = this.getOneWorks(cbed.assemble);
@@ -569,6 +585,18 @@ export default {
         maxWidth: '100%',
         ignoreElements: ['btnelement'],
       });
+    },
+    async createComplectKit() {
+      this.loader = true;
+      const res = await this.fetchCreateAssembleKit({
+        kolvo_collected: this.me_kolvo,
+        assemble_id: this.ass.id,
+      });
+      this.loader = false;
+      console.log(res)
+
+      if (res) showMessage('', 'Собрано!', 's');
+      else showMessage('', 'Произошла ошибка', 'e');
     },
     openDetal(det) {
       if (!det?.id) return false;

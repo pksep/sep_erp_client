@@ -86,6 +86,7 @@ import OrderComplite from '@/components/Sclad/OrderComplit/Index';
 import MetalloworkingSclad from '@/components/Sclad/MetalloworkingSclad/Index';
 import AssemblySclad from '@/components/Sclad/AssemblySclad/Index';
 import ComplectMetall from "@/components/Sclad/ComplectMetall/Index";
+import Complectkit from "@/components/Sclad/ComplectKit/Index";
 
 //metalloworkingsclad
 const routes = [ 
@@ -151,6 +152,11 @@ const routes = [
     path: '/complectmetall',
     name: 'Комплектация Металлообработки',
     component: ComplectMetall
+  },
+  {
+    path: '/comlectkit',
+    name: 'Скомплектованные наборы',
+    component: Complectkit
   },
   {
     path: '/cuttingcircle',

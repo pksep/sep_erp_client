@@ -48,6 +48,7 @@
           <div class="type-operation" @click="$router.push('/completcbed')">Комплектация сборок на план</div>
           <div class="type-operation" @click="$router.push('/complectizd')">Комплектация Изделей на план</div>
         </div>
+        <div class="small-width-div type-operation" @click="$router.push('/comlectkit')">Скомплектованные наборы</div>
       </div>
     </div>
   </div>

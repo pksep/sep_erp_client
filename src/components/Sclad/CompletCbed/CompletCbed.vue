@@ -87,7 +87,7 @@
             <td class='center' id='doc'>
               <img src="@/assets/img/link.jpg" @click='openDocuments(ass)' class='link_img' atl='Показать' />
             </td> <!-- Документы -->
-            <td class='hover center'>{{ showAllTimers(фыы) }}</td> <!-- Время на изготовление -->
+            <td class='hover center'>{{ showAllTimers(ass) }}</td> <!-- Время на изготовление -->
             <td class='center'>
               <img src="@/assets/img/link.jpg" @click='openDescription(ass.description)' class='link_img' atl='Показать' />
             </td> <!-- Примечание -->

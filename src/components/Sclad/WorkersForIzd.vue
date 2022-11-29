@@ -100,6 +100,10 @@ export default {
 			setTimeout(async() => {
 				this.loader = true;
 				this.komplect[inx].kolvo = val;
+				const _id = this.komplect[inx].id;
+
+
+				console.log(this.komplect[inx])
 
 				const data = {
 					kolvo_shipments : val
@@ -107,14 +111,14 @@ export default {
 
 				let res;
 				if (this.type == 'ass') {
-					data['cbed_id'] = this.work.cbed?.id;
-					data['ass_id'] = this.work.id;
+					data['cbed_id'] = this.komplect[inx]?.cbed_id;
+					data['ass_id'] = _id;
 					data['ass_type'] = this.work.type_izd;
 					res = await this.fetchUpdateAssemble(data);
 				}
 				if (this.type == 'metall') {
-					data['detal_id'] = this.work.detal?.id;
-					data['metal_id'] = this.work.id;
+					data['detal_id'] = this.komplect[inx]?.detal_id;
+					data['metal_id'] = _id;
 					res = await this.fetchUpdateMetaloworking(data);
 				}
 

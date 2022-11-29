@@ -1,4 +1,4 @@
-import Req from '../../js/req';
+import Req, { Reqi } from '../../js/req';
 import { sortDateShipmentsWorkings } from '../../js/methods';
 
 export default {
@@ -93,7 +93,24 @@ export default {
       const result = await res.json();
       ctx.commit('allAssembleOperation', result);
       return result;
-  }
+    },
+    async fetchCreateAssembleKit(ctx, data) {
+      return await Reqi(`api/assemble/complectkit/create`, {
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: "post",
+        body: JSON.stringify({...data})
+      });
+    },
+    async fetchGetAllAssembleKit(ctx) {
+      const res = await Req(`api/assemble/complectkit/getall`);
+      if (!res.ok) return false;
+      const result = await res.json();
+
+      ctx.commit('allAssemble', result);
+    }
   },
   mutations: {
     allAssemble(state, result) { 

@@ -4,6 +4,11 @@ import { random } from 'lodash';
 const imgArr = ['bmp', 'gif', 'jpg', 'png', 'pds', 'tif', 'odg', 'jpeg', 'eps', 'pict', 'pcx', 'ico', 'webp'];
 const moviArr = ['mp4', 'webm', 'ogv'];
 
+/**
+ * 
+ * @param {*} DAT 
+ * @returns {date: '29.11.2022', time: '16:39:16'}
+ */
 const getReversDate = DAT =>  {
   if (!DAT) return 0;
 
