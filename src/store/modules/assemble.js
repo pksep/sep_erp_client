@@ -110,6 +110,12 @@ export default {
       const result = await res.json();
 
       ctx.commit('allAssemble', result);
+    },
+    async fetchUpdateAssembleKitResponsible(ctx, data) {
+      const res = await Req(`api/assemble/complectkit/update_responsible/${data.id}/${data.user_id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      ctx.commit('kitUpdateResponsible', result);
     }
   },
   mutations: {
@@ -180,6 +186,11 @@ export default {
       state.assembles = state
         .filter_assembl
         .filter(ass => ass.type_izd === type);
+    },
+    kitUpdateResponsible(state, ass) {
+      state.assembles = state.assembles.filter(el => el.id !== ass.id);
+      console.log(ass);
+      state.assembles.push(ass);
     }
   }
 }

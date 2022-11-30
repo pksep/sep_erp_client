@@ -13,6 +13,9 @@
        <div class="table-scroll" style='margin-left: 5px;'>
         <table>
           <tr class='fixed_table_85'>
+            <th>
+              <unicon name="check" fill="royalblue" />
+            </th>
             <th>№</th>
             <th>Тип</th>
             <th>Обозначение сборки</th>
@@ -43,6 +46,11 @@
             :key='ass'
             @click="e => setTr(ass, e.target.parentElement)"
             class='td-row'>
+            <td>
+              <div class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
+                <p class="checkbox_block" @click='e => toProduction(ass, e.target)'></p>
+              </div>
+            </td>
             <td class="center">{{ inx + 1 }}</td>
             <td class="center">{{ ass.type_izd === 'cbed' ? 'Сб.' : 'Изд.' }}</td>
             <td class='center'>
@@ -54,7 +62,10 @@
               {{ ass?.kit?.kolvo_collected }}
             </td> <!-- Кол-во --> 
             <td class="center">{{ getReversDate(ass?.kit?.createdAt) }}</td> <!-- Дата комплектации --> 
-            <td></td><!-- ФИО Исполнитель -->
+            <td class="center">
+              <p>{{ showUserInitial(ass?.kit) }}</p>
+              <img src="@/assets/img/link.jpg" @click='selectUser(inx)' class='link_img' atl='Показать' />
+            </td><!-- ФИО Исполнитель -->
             <td class="center">
               <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(ass?.cbed)' class='link_img' atl='Показать' />
             </td> <!-- Заказы -->
@@ -69,11 +80,23 @@
             <td class='center'>
               <img src="@/assets/img/link.jpg" @click='openDescription(ass.description)' class='link_img' atl='Показать' />
             </td> <!-- Примечание -->
-            <td></td>
+            <td class='center'>
+              <div v-if='ass?.kit?.status !== "Собрано"'>
+                <unicon name="check" fill="royalblue" />
+              </div>
+              <div v-else>
+                <unicon name="times" fill="red" />
+              </div>
+            </td>
           </tr>
         </table>
       </div> 
     </div>
+
+    <div class='btn-control out-btn-control wh_70p'>
+      <button class="btn-small btn-add" @click='start'>Передать на сборку</button>
+    </div>
+
     <OpensFile 
       :parametrs='itemFiles' 
       v-if="itemFiles.length" 
@@ -86,11 +109,6 @@
       :izd='izdForSchipment'
       :scladWorking='assemblyWorkings'
     />
-    <OperationPathModal
-      :ass='ass_props'
-      v-if="ass_props" 
-      :key='keyOperationPathModal'
-    />
     <DescriptionModal 
       v-if='description'
       :key='descriptionKey'
@@ -101,6 +119,18 @@
       :key='cbedModalKey'
       v-if='parametrs_cbed'
     />
+    <ComplectKitModal
+      v-if='keyComplectKitModal'
+      :key="keyComplectKitModal"
+      :arr="toProductionArr"
+    />
+    <ModalUsersList 
+      v-if='keyModalUser'
+      :key='keyModalUser'
+      :get_one="true"
+      @unmount='unmount_user'
+    />
+
     <Loader v-if='loader' />
 	</div>
 </template>
@@ -111,20 +141,19 @@ import {
   import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import { moreMinusNum } from '@/js/methods';
+import ComplectKitModal from './ComplectKitModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import DescriptionModal from '@/components/DescriptionModal';
+import ModalUsersList from '@/components/Users/ModalListUser';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
 import { returnShipmentsDate, returnStatus, worksHorsOperations } from '@/js/operation';
 
 export default {
 	data() {
 		return{
-
-      assembles: [],
       shipments: null,
       izdForSchipment: null,
       shipmentKey: random(1, 999),
@@ -137,34 +166,41 @@ export default {
       type_open: 'open',
       assemblyWorkings: [],
       
-      keyOperationPathModal: false,
-      ass_props: null,
       description: '',
       descriptionKey: random(1, 999),
 
       parametrs_cbed: null,
-      cbedModalKey: null
+      cbedModalKey: null,
+
+      toProductionArr: [],
+      keyComplectKitModal: 0,
+      keyModalUser: 0,
+      selectUserIndex: 0,
 		}
 	},
 	components: {
     OpensFile,
     ShipmentList,
     ShipmentsModal,
-    OperationPathModal,
     DescriptionModal,
-    CbedModalInfo
+    CbedModalInfo,
+    ComplectKitModal,
+    ModalUsersList
   },
   computed: mapGetters([
       'getShipments',
       'getAssembles',
-      'getWorkings'
+      'getWorkings',
+      'getUsers'
     ]),
 	methods: {
     ...mapActions([
       'fetchAllShipmentsAssemble',
       'fetchGetAllAssembleKit',
       'fetchAllWorkings',
-      'getOneCbEdField'
+      'getOneCbEdField',
+      'getAllUsers',
+      'fetchUpdateAssembleKitResponsible'
     ]),
     ...mapMutations([
       'filterAssemblByShipments',
@@ -178,9 +214,43 @@ export default {
       await this.fetchAllShipmentsAssemble({sort: undefined, light: true});
       this.loader = false;
     },
+    toProduction(ass, e) {
+      e.classList.toggle('checkbox_block_select');
+      let check = true;
+      for (const izdd of this.toProductionArr) {
+        if (izdd?.id == ass?.id) {
+          this.toProductionArr = this.toProductionArr.filter(iz => iz.id != ass.id);
+          check = false;
+        }
+      }
+      if (check) this.toProductionArr.push(ass);
+    },
+    unmount_user(user) {
+      console.log(user);
+      this.fetchUpdateAssembleKitResponsible({
+        id: this.getAssembles[this.selectUserIndex]?.kit?.id,
+        user_id: user?.id,
+      });
+    },
+    showUserInitial(kit) {
+			if (!kit) return 'Не выбран';
+			for (const item of this.getUsers) {
+				if (item.id === kit?.responsible_id) 
+					return item.login;
+			}
+
+			return 'Не выбран';
+		},
     toSetOrders(shipments) {
       if (shipments.cbeds && shipments.cbeds.length)
         this.filterAssemblByShipments(shipments.cbeds);
+    },
+    start() {
+      this.keyComplectKitModal = random(1, 999);
+    },
+    selectUser(inx) {
+      this.selectUserIndex = inx;
+      this.keyModalUser = random(1, 999);
     },
     getReversDate(str) {
       if (!str) return false;
@@ -217,11 +287,6 @@ export default {
       this.shipments = izd.shipments;
       this.izdForSchipment = { izd, type: 'cbed' };
       this.shipmentKey = random(1, 999);
-    },
-    openOperationPath(ass) {
-      if (!ass.tech_process || !ass.tech_process.operations) return showMessage('', 'Нет Технологической операции!', 'w');
-      this.ass_props = ass;
-      this.keyOperationPathModal = random(1, 999);
     },
     returnStatus(status, precent = 0) {
       return returnStatus(status, precent);
@@ -268,7 +333,7 @@ export default {
     await this.fetchAllShipmentsAssemble({sort: undefined, light: true});
     await this.fetchGetAllAssembleKit();
 
-    console.log(this.getAssembles)
+    await this.getAllUsers(true);
 
     await this.fetchAllWorkings();
     this.assemblyWorkings = this.getWorkings.filter(el => el.type == 'ass');

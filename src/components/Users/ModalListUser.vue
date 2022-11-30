@@ -53,95 +53,80 @@
 			</div>
 		</div>
 	</div>
+	<Loader v-if="loader"/>
 </template>
 <script>
-import {  mapActions, mapGetters } from 'vuex';
+import MixModal from '@/mixins/mixmodal';
+import { eSelectSpan } from '@/js/methods';
+import { mapActions, mapGetters } from 'vuex';
 
 export default {
   props: ['usersList', 'get_one'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'display: none;',
-
 			selectUser: null,
 			tr: null,
+			loader: false,
 
 			userListArr: []
     }
   },
+	mixins: [MixModal],
 	computed: mapGetters(['getUsers']),
   methods: {
 		...mapActions(['getAllUsers']),
-    destroyModalF() {
-			this.destroyModalLeft = 'left-block-modal-hidden'
-			this.destroyModalRight = 'content-modal-right-menu-hidden'
-			this.hiddens = 'display: none;'
-
-    },
 		setUser(user, e) {
 			this.selectUser = user;
-
-			if(this.tr)
-				this.tr.classList.remove('td-row-all')
-			this.tr = e;
-			this.tr.classList.add('td-row-all')
+			this.tr = eSelectSpan(this.tr, e);
 		},
 		response() {
 			this.$emit('unmount', this.userListArr)
 			this.destroyModalF()
 		},
 		addUserToList() {
-			if(!this.selectUser)
-				return 0
+			if (!this.selectUser) return 0;
 				
 			let check = true;
-			for(let user of this.userListArr) {
-				if(user.id == this.selectUser.id)
-					check = false
+			for (const user of this.userListArr) {
+				if (user.id == this.selectUser.id)
+					check = false;
 			}
 			
-			if(check) {
+			if (check) {
 				this.userListArr.push({
 					id: this.selectUser.id,
 					login: this.selectUser.login,
 					tabel: this.selectUser.tabel
-				})
+				});
 			}
 		
 		},
 		returnOneUser() {
-			if(!this.selectUser)
-				return 0
+			if (!this.selectUser) return 0;
 
-			this.$emit('unmount', this.selectUser)
-			return this.destroyModalF()
+			this.$emit('unmount', this.selectUser);
+			return this.destroyModalF();
 		},
 		deleteUser(user) {
 			this.userListArr = this.userListArr.filter(u => u.id != user.id)
 		}
   },
 	async mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;' 
-
-		this.getAllUsers(true);
+		this.loader = true;
+		await this.getAllUsers(true);
+		this.loader = false;
 		
-
-		if(this.$props.usersList && this.$props.usersList.length)
-			this.userListArr = this.$props.usersList
+		if (this.$props.usersList && this.$props.usersList.length)
+			this.userListArr = this.$props.usersList;
   },
 } 
 </script>
 
 <style scoped>
-  textarea {
-    height: 130px;
-  }
-	table td:first-child {
-		text-align: center;
-	}
- 
+textarea {
+	height: 130px;
+}
+table td:first-child {
+	text-align: center;
+}
 </style>
