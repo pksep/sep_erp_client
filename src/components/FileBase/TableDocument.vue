@@ -118,8 +118,6 @@ export default {
 	async mounted() {
 		if (!this.$props.documents) return false;
 
-		console.log('TableDocument', this.$props.documents)
-
 		for (const doc of this.$props.documents) {
 			if (doc.name.indexOf('_archive_v', 1) !== -1)
 				this.arhive_documents.push(doc);
