@@ -119,7 +119,6 @@
         <h3>Медиа файлы</h3>
         <MediaSlider
           v-if='documentsData.length'
-          :static='true'
           :data='documentsData'
           :key='randomDataMedia'
           :width='"width: 30%;"'
