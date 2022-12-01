@@ -67,13 +67,14 @@ export default {
     if (!this.$props.data) return 0;
 
     // Принимает параметры name, path, (banned*)
-    console.log(this.$props.data)
+    this.files = [];
     let ava;
     for (const file of this.$props.data) {
       if (file.banned) continue;
       if (file?.path?.indexOf('_archive_', 1) != -1) continue;
 
       photoPreloadUrl(file, res => {
+        console.log(file);
         if (!file.banned && (res.type == 'movi' || res.type == 'img')) {
           if (this.$props.static)
             this.files.push({ path: file.path, type: res.type, name: file.name });
