@@ -67,6 +67,7 @@ export default {
     if (!this.$props.data) return 0;
 
     // Принимает параметры name, path, (banned*)
+    console.log(this.$props.data)
     let ava;
     for (const file of this.$props.data) {
       if (file?.banned) continue;
