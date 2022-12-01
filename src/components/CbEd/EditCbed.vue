@@ -115,12 +115,12 @@
       </div>
 
     <div class="right_content">
-      <div v-if='dataMedia'>
+      <div v-if='documentsData.length'>
         <h3>Медиа файлы</h3>
         <MediaSlider
-          v-if='dataMedia'
+          v-if='documentsData.length'
           :static='true'
-          :data='dataMedia'
+          :data='documentsData'
           :key='randomDataMedia'
           :width='"width: 30%;"'
           :width_main='"width: 97%;"'
@@ -237,7 +237,6 @@
 </template>
 <script>
 import { showMessage } from '@/js/';
-import PATH_TO_SERVER from '@/js/path';
 import { random, isEmpty } from 'lodash';
 import TableSpetification from './TableSptification';
 import NodeParent from '@/components/MathZag/TableNode';
@@ -295,7 +294,6 @@ export default {
 
       id: null,
       documentsData: [],
-      dataMedia: [],
       randomDataMedia: random(10, 999),
       table_document_key: random(10, 999),
 
@@ -523,7 +521,7 @@ export default {
 
       if (this.$route.params.copy == 'false')  {
         this.documentsData = this.getOneSelectCbEd.documents;
-        this.getOneSelectCbEd.documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_SERVER+d.path}))
+        // this.getOneSelectCbEd.documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_SERVER+d.path}));
         this.randomDataMedia = random(10, 999);
         this.id = this.getOneSelectCbEd.id;
 

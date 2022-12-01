@@ -85,12 +85,12 @@ export default {
       this.keyWhenModalGenerateFileOpen = random(10, 999);
 		},
 		printOneDoc() {
-			if(!this.itemFiles) return showMessage('', 'Выберите документ', 'w');
+			if (!this.itemFiles) return showMessage('', 'Выберите документ', 'w');
 			photoPreloadUrl({name: this.itemFiles.path}, res => {
-				if(!res) return false;
+				if (!res) return false;
 				let type = 'image';
-				if(res.type != 'img' && res.typename != 'pdf') return false;
-				if(res.typename == 'pdf') type = 'pdf';
+				if (res.type != 'img' && res.typename != 'pdf') return false;
+				if (res.typename == 'pdf') type = 'pdf';
 				print({
 					printable: `${PATH_TO_SERVER}${this.itemFiles.path}`, 
 					type: type,
@@ -99,15 +99,15 @@ export default {
 			}, true);
 		},
 		printAllDoc() {
-			if(!this.white_documents.length) return showMessage('', 'Нет документов', 'w');
+			if (!this.white_documents.length) return showMessage('', 'Нет документов', 'w');
 			const array_img = [];
-			for(const doc of this.white_documents) {
+			for (const doc of this.white_documents) {
 				photoPreloadUrl({name: doc.path}, res => {
-					if(res.type == 'img') array_img.push(`${PATH_TO_SERVER}${doc.path}`)
+					if (res.type == 'img') array_img.push(`${PATH_TO_SERVER}${doc.path}`)
 				}, true);
 			}
 
-			if(!array_img.length) return showMessage('', 'Нет объектов для печати', 'w');
+			if (!array_img.length) return showMessage('', 'Нет объектов для печати', 'w');
 			print({
 				printable: array_img, 
 				type: 'image',
@@ -116,9 +116,13 @@ export default {
 		},
 	},
 	async mounted() {
-		if(!this.$props.documents) return false;
-		for(let doc of this.$props.documents) {
-			if(doc.name.indexOf('_archive_v', 1) !== -1) this.arhive_documents.push(doc);
+		if (!this.$props.documents) return false;
+
+		console.log('TableDocument', this.$props.documents)
+
+		for (const doc of this.$props.documents) {
+			if (doc.name.indexOf('_archive_v', 1) !== -1)
+				this.arhive_documents.push(doc);
 			else this.white_documents.push(doc);
 		}
 		this.sort_documents = this.white_documents;
