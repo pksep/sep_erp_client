@@ -89,7 +89,7 @@ export default {
 			if (!res.ok) return false;
 			return true;
 		},
-		async fetchAllShipments(ctx, {sort = "sort_sclad", light = false}) { 
+		async fetchAllShipments(ctx, {sort = "no_sort", light = false}) { 
 			const res = await Req(`api/shipments/all/${light}`);
 			if (!res.ok) return false;
 
@@ -200,17 +200,26 @@ export default {
 	mutations: {
 		allShipments(state, { result, sort = 'sort_sclad', ctx = undefined }) {
 			state.shipments = differencesShipments(result);
+
 			if (ctx) {
 				shipmentsNull(state.shipments);
 				ctx.commit('sortShipmentParams', sort);
 			}
 		},
+		/**
+		 * Сортириует по покупателю 1 Заказы покупателя и 2 заказы склада
+		 * Заказы склада всегда в конце
+		 * @param {*} state 
+		 * @param {*} sort 
+		 * @returns 
+		 */
 		sortShipmentParams(state, sort) {
 			if (!sort) return;
 			const arr_var1 = [];
 			const arr_var2 = [];
 			if (sort == 'sort_sclad') {
 				for (const el of state.shipments) {
+					if (el.id === 360) console.log(el)
 					if (el.to_sklad && el.number_order) {
 						const char = el.number_order.split('');
 						char.unshift('C');

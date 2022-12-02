@@ -196,6 +196,14 @@ const sortState = (arr, operation) => {
   return operation == '<' ? '>' : '<';
 }
 
+/**
+ *  Сортирует Задачи на отгрузку по дате планируемой отгрузки
+ *  по третьему параметру сортирует сверху вниз или наоборот
+ * @param {*} noSortArr 
+ * @param {*} field 
+ * @param {*} firstIs 
+ * @returns 
+ */
 const differencesShipments = (noSortArr, field = 'date_shipments', firstIs = true) => {
   for (const ship of noSortArr) {
     if (ship[field])

@@ -162,7 +162,7 @@
             v-if="isChangeFolderFile" 
             @unmount='file_unmount'
             :key='keyWhenModalGenerate'
-              />
+          />
         </div>
         <div>
           <h3>Примечание</h3>

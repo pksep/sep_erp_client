@@ -213,8 +213,8 @@ export default {
 			if (this.return_dbclick) return this.$emit('unmount_dbclick', sh.id);
 			this.selectShipments = sh;
 
-		this.key_modal_shipments = random(1, 999);
-		this.show_modal_shipments = true;
+			this.key_modal_shipments = random(1, 999);
+			this.show_modal_shipments = true;
 		},
 		responseShipments(sh) {
 			this.$emit('unmount_sh', sh);

@@ -3,7 +3,7 @@
     <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
     <div :class='destroyModalRight'>
       <div :style="hiddens">
-        <h3>Добавление документов всего: {{ parametrs.length }} шт</h3>
+        <h3> Добавление документов всего: {{ parametrs.length }} шт</h3>
         <div class="block scroll-table">
           <div 
             v-for="(file, index) of arrItemsFile" 
@@ -80,16 +80,26 @@
   </div>
 </template>
 <script>
+/**
+ * Using Examples: 
+ * typeGetFile = "getfile" : ""
+ <AddFile 
+    :parametrs='docFiles' 
+    v-if="docFiles.lngth" 
+    @unmount='unmount_add_file'
+    :return_files="'push'"
+    :typeGetFile='typeGetFile' 
+    :key='keyWhenModalGenerate'
+  />
+ */
 import { mapActions } from 'vuex';
 import { photoPreloadUrl } from '@/js/';
+import MixModal from '@/mixins/mixmodal';
 
 export default {
   props: ['parametrs', 'typeGetFile'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'opacity: 1;',
       typeDocs: ['МД', 'КД', 'ЧЖ', 'СД'],
       urlImg: '',
       imgShow: false,
@@ -100,14 +110,9 @@ export default {
       data_names: []
     }
   },
+  mixins: [MixModal],
   methods: {
     ...mapActions(['pushDocuments', 'fetchFilesNames']),
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden';
-      this.destroyModalRight = 'content-modal-right-menu-hidden';
-      this.hiddens = 'display: none;';
-      this.$emit('unmount', null);
-    },
     async addFiles(getFormData = 'pushfile') {
       const formData = new FormData();
       const dataArr = [];
@@ -151,17 +156,14 @@ export default {
       return true;
     },
     returnNamesExist(file_name) {
-      const arr_names = []
-      for(const name of this.data_names) {
-        if(name.name == file_name) arr_names.push(name.name);
+      const arr_names = [];
+      for (const name of this.data_names) {
+        if (name.name == file_name) arr_names.push(name.name);
       }
       return arr_names;
     },
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal';
-    this.destroyModalRight = 'content-modal-right-menu';
-    this.hiddens = 'opacity: 1;';
     if(this.parametrs.type == 'create') {
       return 0;
     } else  {

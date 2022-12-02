@@ -50,7 +50,8 @@
 						<button class="btn-small">Распечатать накладную</button>
 					</p>
 					<p>
-						<button class="btn-small">ПРИКРЕПИТЬ СКАН НАКЛАДНОЙ</button>
+						<label for="id_add_files" class="btn-small">ПРИКРЕПИТЬ СКАН НАКЛАДНОЙ</label>
+						<input name="id_add_files" id="id_add_files" type="file" style="display:none;" @change='e => addDock(e, inx)' />
 					</p>
 
 					<div>
@@ -61,15 +62,17 @@
 					<div class="btn-control">
 						<button class="btn-small btn-add" @click='startToWokring(inx)'>ПРОВЕСТИ</button>
 					</div>
+					
 
 					<hr>
 
         </div>
       </div>
       
-    </div>
-  </div>
-</div>
+			</div>
+		</div>
+	</div>
+	
 
 	<ModalUsersList 
 		v-if='keyModalUser'
@@ -77,11 +80,21 @@
 		:get_one="true"
 		@unmount='unmount_user'
 	/>
+	<AddFile 
+    v-if="docFiles.length" 
+    :key='keyWhenModalGenerate'
+    :parametrs='docFiles' 
+    @unmount='unmount_add_file'
+    :return_files="'push'"
+    :typeGetFile='"getfile"'
+  />
   <Loader v-if="loader"/>
 </template>
 <script>
 import { random } from 'lodash';
+import { showMessage } from '@/js';
 import MixModal from '@/mixins/mixmodal';
+import AddFile from '@/components/FileBase/AddFile';
 import { mapGetters, mapMutations, mapActions } from 'vuex';
 import ModalUsersList from '@/components/Users/ModalListUser';
 
@@ -95,24 +108,37 @@ export default {
 			keyModalUser: 0,
 			selectUserIndex: 0,
 			assembles: [],
+			docFiles: [],
+			keyWhenModalGenerate: 0,
     }
   },
   computed: mapGetters(['getUsers']),
   mixins: [MixModal],
   components: {
-		ModalUsersList
+		ModalUsersList,
+		AddFile
   },
   methods: { 
-    ...mapActions(['getAllUsers']),
+    ...mapActions(['getAllUsers', 'fetchUpdateAssembleKit']),
     ...mapMutations(['']),
-
-		selectUser(inx) {
-			this.keyModalUser = random(1, 999);
-			this.selectUserIndex = inx;
+		unmount_add_file(fd) {
+			if (fd?.formData) this.assembles[this.selectUserIndex].fd = fd.formData;
+			else this.assembles[this.selectUserIndex].fd = new FormData();
 		},
 		unmount_user(user) {
 			if (user) this.assembles[this.selectUserIndex].kit.responsible_get_id = user.id;
 			else this.assembles[this.selectUserIndex].kit.responsible_get_id = null;
+		},
+		addDock(val, inx) {
+			if (!val?.target?.files) return null;
+      [...val.target.files].forEach(f => this.docFiles.push(f));
+
+			this.keyWhenModalGenerate = random(1, 999), 1000;
+			this.selectUserIndex = inx;
+		},
+		selectUser(inx) {
+			this.keyModalUser = random(1, 999);
+			this.selectUserIndex = inx;
 		},
 		showUserInitial(kit) {
 			if (!kit) return 'Не выбран';
@@ -123,8 +149,24 @@ export default {
 
 			return 'Не выбран';
 		},
-		startToWokring(inx) {
-			console.log(this.assembles[inx])
+		async startToWokring(inx) {
+			const id = this.assembles[inx]?.kit?.id;
+			if (!id) return showMessage('', 'Не удалось отправить данные', 'i');
+			
+			const fd = this.assembles[inx]?.fd ? this.assembles[inx]?.fd : new FormData();
+			console.log(fd)
+
+			const { description, responsible_get_id } = this.assembles[inx]?.kit;
+			fd.append('description', description);
+			fd.append('responsible_get_id', responsible_get_id);
+			fd.append('id', id);
+
+			this.loader = true;
+			const res = await this.fetchUpdateAssembleKit(fd);
+			this.loader = false;
+
+			if (res) return showMessage('', 'Сборочный набор изменен', 's');
+			else return showMessage('', 'Произошла ошибка при обновлении', 'e');
 		}
   },
   async mounted() {
@@ -145,5 +187,9 @@ export default {
 
 .flex {
 	flex-direction: column;
+}
+label {
+	text-align: center;
+	padding: 10px;
 }
 </style>

@@ -116,6 +116,17 @@ export default {
       if (!res.ok) return false;
       const result = await res.json();
       ctx.commit('kitUpdateResponsible', result);
+    },
+    async fetchUpdateAssembleKit(ctx, data) {
+      const res = await Req(`api/assemble/complectkit/update`, {
+        method: "put",
+        body: data
+      });
+      if (!res.ok) return false;
+      const result = await res.json();
+      
+      ctx.commit('kitUpdateResponsible', result);
+      return true;
     }
   },
   mutations: {

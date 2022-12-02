@@ -63,7 +63,7 @@
             </td> <!-- Кол-во --> 
             <td class="center">{{ getReversDate(ass?.kit?.createdAt) }}</td> <!-- Дата комплектации --> 
             <td class="center">
-              <p>{{ showUserInitial(ass?.kit) }}</p>
+              <p>{{ showUserInitial(ass?.kit?.responsible_id) }}</p>
               <img src="@/assets/img/link.jpg" @click='selectUser(inx)' class='link_img' atl='Показать' />
             </td><!-- ФИО Исполнитель -->
             <td class="center">
@@ -71,14 +71,14 @@
             </td> <!-- Заказы -->
             <td class='center'>{{ ass?.kit?.status }}</td> <!-- Статус -->
 
-            <td></td><!-- Дата передачи на производство --> 
-            <td></td><!-- Колво --> 
-            <td>{{ }}</td><!-- ФИО принимающего-->
+            <td class="center">{{ ass?.kit?.date_to_work }}</td><!-- Дата передачи на производство --> 
+            <td class="center">{{ ass?.kit?.kolvo_submitted }}</td><!-- Колво --> 
+            <td class="center">{{ showUserInitial(ass?.kit?.responsible_get_id) }}</td><!-- ФИО принимающего-->
             <td class='center' id='doc'>
               <img src="@/assets/img/link.jpg" @click='openDocuments(ass)' class='link_img' atl='Показать' />
             </td> <!-- Документы -->
             <td class='center'>
-              <img src="@/assets/img/link.jpg" @click='openDescription(ass.description)' class='link_img' atl='Показать' />
+              <img src="@/assets/img/link.jpg" @click='openDescription(ass?.kit?.description)' class='link_img' atl='Показать' />
             </td> <!-- Примечание -->
             <td class='center'>
               <div v-if='ass?.kit?.status !== "Собрано"'>
@@ -232,11 +232,10 @@ export default {
         user_id: user?.id,
       });
     },
-    showUserInitial(kit) {
-			if (!kit) return 'Не выбран';
+    showUserInitial(user_id) {
+			if (!user_id) return 'Не выбран';
 			for (const item of this.getUsers) {
-				if (item.id === kit?.responsible_id) 
-					return item.login;
+				if (item.id == user_id) return item.login;
 			}
 
 			return 'Не выбран';
@@ -253,7 +252,7 @@ export default {
       this.keyModalUser = random(1, 999);
     },
     getReversDate(str) {
-      if (!str) return false;
+      if (!str) return "";
       const dt = getReversDate(str);
       return dt.date;
     },

@@ -12,11 +12,12 @@
   </div>
   <AddFile 
     :parametrs='docFiles' 
-    v-if="isChangeFolderFile" 
+    v-if="keyWhenModalGenerate" 
     @unmount='unmount'
     :return_files="'push'"
     :typeGetFile='typeGetFile'
-    :key='keyWhenModalGenerate' />
+    :key='keyWhenModalGenerate'
+  />
 </template>
 
 
@@ -30,11 +31,10 @@ export default {
   data() {
     return {
       docFiles: [],
-      keyWhenModalGenerate: random(10, 999),
-      isChangeFolderFile: false,
+      keyWhenModalGenerate: 0
     }
   },
-  components: {AddFile},
+  components: { AddFile },
   methods: {
     unmount(res) {
       this.$emit('unmount', res);
@@ -58,9 +58,8 @@ export default {
       event.currentTarget.children[0].classList.remove('hover_files');
     },
     addDock() {
-      this.onChange()
-      this.keyWhenModalGenerate = random(10, 999)
-      this.isChangeFolderFile = true
+      this.onChange();
+      this.keyWhenModalGenerate = random(10, 999);
     },
   }
 }

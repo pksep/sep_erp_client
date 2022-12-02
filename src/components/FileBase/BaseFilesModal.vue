@@ -53,6 +53,7 @@
 <script>
 import { random }  from 'lodash';
 import { mapActions } from 'vuex';
+import MixModal from '@/mixins/mixmodal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import FileWindow from '@/components/FileBase/FileWindow';
 
@@ -60,69 +61,54 @@ export default {
   props: ['fileArrModal', 'search'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'opacity: 1;',
-
       itemFiles: null,
 
       keyWhenModalGenerate: random(10, 99),
       keyWhenModalGenerateFileOpen: random(10, 99),
-
       WhenModalGenerateFileOpenShow: false,
       
       modalArrFiles: [],
     }
   },
-  components: {OpensFile, FileWindow},
+  mixins: [MixModal],
+  components: { OpensFile, FileWindow },
   methods: {
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden'
-      this.destroyModalRight = 'content-modal-right-menu-hidden'
-      this.hiddens = 'display: none;'
-    },
     ...mapActions(['fetchFileById']),
     getFilesToClick(file) {
-      this.itemFiles = file
+      this.itemFiles = file;
     },
     addFile() {
-      if(!this.itemFiles)
-        return
+      if (!this.itemFiles) return false;
 
       let change = true
-      for(let file of this.modalArrFiles) {
-        if(file.id == this.itemFiles.id) change = false
+      for (const file of this.modalArrFiles) {
+        if (file.id == this.itemFiles.id) change = false;
       }
-      if(change) this.modalArrFiles.push(this.itemFiles)
+      if (change) this.modalArrFiles.push(this.itemFiles);
     },
     delFile(id) {
-      this.modalArrFiles = this.modalArrFiles.filter(file => file.id != id)
+      this.modalArrFiles = this.modalArrFiles.filter(file => file.id != id);
     },
     dbPushFile(file) {
-      if(this.itemFiles) {
-        this.keyWhenModalGenerateFileOpen = random(5, 99)
-        this.WhenModalGenerateFileOpenShow = true
-      }else {
+      if (this.itemFiles) {
+        this.keyWhenModalGenerateFileOpen = random(5, 99);
+        this.WhenModalGenerateFileOpenShow = true;
+      } else {
         this.fetchFileById(file.id).then((res) => {
-        this.itemFiles = res
-        this.keyWhenModalGenerateFileOpen = random(5, 99)
-        this.WhenModalGenerateFileOpenShow = true
-        })
+        this.itemFiles = res;
+        this.keyWhenModalGenerateFileOpen = random(5, 99);
+        this.WhenModalGenerateFileOpenShow = true;
+        });
       }
     },
     returmFileSelectList() {
-      this.$emit('unmount', this.modalArrFiles)
-      this.destroyModalF()
+      this.$emit('unmount', this.modalArrFiles);
+      this.destroyModalF();
     }
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;'
-
-    if(this.$props.fileArrModal) 
-      this.modalArrFiles = this.$props.fileArrModal
-    
+    if (this.$props.fileArrModal) 
+      this.modalArrFiles = this.$props.fileArrModal;
   }
 }
 </script>

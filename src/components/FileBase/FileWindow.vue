@@ -70,95 +70,95 @@ export default {
       'searchToBanFiles'
     ]),
     getFilesToClick(file) {
-      this.$emit('getFilesToClick', file)
+      this.$emit('getFilesToClick', file);
     },
     dbPushFile(file) {
-      this.$emit('dbPushFile', file)
+      this.$emit('dbPushFile', file);
     },
     getType(types, e = this.targetLink, id = null) {
-      if(this.targetLink)
-        this.targetLink.style.color = 'black'
+      if (this.targetLink)
+        this.targetLink.style.color = 'black';
           
-      this.targetLink = e
-      if(this.nowType == 'typesFile')
-        this.nowFileType = types
-      this.targetLink.style.color = '#0c40dd'
+      this.targetLink = e;
+      if (this.nowType == 'typesFile')
+        this.nowFileType = types;
+      this.targetLink.style.color = '#0c40dd';
       switch(types) {
         case 'all':
-          this.nowType = 'all' 
+          this.nowType = 'all';
           break;
         case 'banned':
-          this.nowType = 'banned'
-          this.fetchBannedFiles()
+          this.nowType = 'banned';
+          this.fetchBannedFiles();
           break;
         case 'МД':
-          this.nowType = 'typesFile'
-          if(id)
-            return this.arrFileGet = this.arrFileGet.filter(f => f.id != id) 
-          this.arrFileGet = this.allFiles.filter(f => f.type == 'МД')
+          this.nowType = 'typesFile';
+          if (id)
+            return this.arrFileGet = this.arrFileGet.filter(f => f.id != id);
+          this.arrFileGet = this.allFiles.filter(f => f.type == 'МД');
           break;
         case 'КД':
-          this.nowType = 'typesFile'
-          if(id)
-            return this.arrFileGet = this.arrFileGet.filter(f => f.id != id) 
-          this.arrFileGet = this.allFiles.filter(f => f.type == 'КД')
+          this.nowType = 'typesFile';
+          if (id)
+            return this.arrFileGet = this.arrFileGet.filter(f => f.id != id);
+          this.arrFileGet = this.allFiles.filter(f => f.type == 'КД');
           break;
         case 'ЧЖ':
-          this.nowType = 'typesFile'
-          if(id)
-            return this.arrFileGet = this.arrFileGet.filter(f => f.id != id) 
-          this.arrFileGet = this.allFiles.filter(f => f.type == 'ЧЖ')
+          this.nowType = 'typesFile';
+          if (id)
+            return this.arrFileGet = this.arrFileGet.filter(f => f.id != id);
+          this.arrFileGet = this.allFiles.filter(f => f.type == 'ЧЖ');
           break;
         case 'СД': 
-          this.nowType = 'typesFile'
-          if(id)
-            return this.arrFileGet = this.arrFileGet.filter(f => f.id != id) 
-          this.arrFileGet = this.allFiles.filter(f => f.type == 'СД')
+          this.nowType = 'typesFile';
+          if (id)
+            return this.arrFileGet = this.arrFileGet.filter(f => f.id != id);
+          this.arrFileGet = this.allFiles.filter(f => f.type == 'СД');
           break;
         case 'noInstans': 
-          this.nowType = 'typesFile'
-          this.arrFileGet = this.allFiles.filter(f => f.nameInstans == '')
+          this.nowType = 'typesFile';
+          this.arrFileGet = this.allFiles.filter(f => f.nameInstans == '');
           break;
         case 'dxf':
-          this.nowType = 'typesFile'
-          for(let f of this.allFiles) {
-            if(f.name.split('.')[f.name.split('.').length - 1].toLowerCase() == 'dxf' || f.type == 'DXF') 
-              this.arrFileGet.push(f)
+          this.nowType = 'typesFile';
+          for (const f of this.allFiles) {
+            if (f.name.split('.')[f.name.split('.').length - 1].toLowerCase() == 'dxf' || f.type == 'DXF') 
+              this.arrFileGet.push(f);
           }
           break;
         case 'NonType':
-          this.nowType = 'typesFile'
-          if(id)
-            this.arrFileGet = this.arrFileGet.filter(f => f.id != id) 
-          else this.arrFileGet = this.allFiles.filter(f => f.type == '')
+          this.nowType = 'typesFile';
+          if (id)
+            this.arrFileGet = this.arrFileGet.filter(f => f.id != id);
+          else this.arrFileGet = this.allFiles.filter(f => f.type == '');
           break;
       }
-      this.$emit('changeEnv', {nowType: this.nowType})
+      this.$emit('changeEnv', {nowType: this.nowType});
     },
     keySearch(str) {
-      if(this.nowType == 'all')
-        this.searchToFiles(String(str))
-      if(!this.searchToArr.length ) {
-        this.searchToArr = this.arrFileGet
-        this.searchFileType = this.nowFileType
+      if (this.nowType == 'all')
+        this.searchToFiles(String(str));
+      if (!this.searchToArr.length ) {
+        this.searchToArr = this.arrFileGet;
+        this.searchFileType = this.nowFileType;
       }
 
-      this.arrFileGet = this.searchToArr
+      this.arrFileGet = this.searchToArr;
       this.arrFileGet = this.arrFileGet.filter(file => 
         file.name.slice(0, str.length).toLowerCase() == str.toLowerCase()
-        )
+      );
     },
     keyBanSearch(str) {
-      this.searchToBanFiles(str)
+      this.searchToBanFiles(str);
     },
   },
   async mounted() { 
-    this.targetLink = this.$refs.allFilesLink
+    this.targetLink = this.$refs.allFilesLink;
 
-    this.loader = true
-    await this.fetchFiles()
-    this.getType('all')
-    this.loader = false
+    this.loader = true;
+    await this.fetchFiles();
+    this.getType('all');
+    this.loader = false;
   }
 }
 </script>

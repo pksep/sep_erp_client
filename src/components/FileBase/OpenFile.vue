@@ -193,15 +193,14 @@ export default {
       if (!file) return 0;
       photoPreloadUrl(file, (res) => {
         this.docType = {...res}
-      }, true)
-      this.urlImg = PATH_TO_SERVER + file.path
-      
+      }, true);
+      this.urlImg = PATH_TO_SERVER + file.path;
     },
     addFiles() {
-      this.destroyModalF()
+      this.destroyModalF();
     },
     openfile(url) {
-      window.open(url, '_blank')
+      window.open(url, '_blank');
     },
     edit(e) {
       if (this.is_edit) {

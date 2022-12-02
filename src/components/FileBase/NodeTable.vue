@@ -211,6 +211,7 @@
 </template>
 <script>
 import { random } from 'lodash';
+import { eSelectSpan } from '@/js/methods';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import EquipmentModal from "@/components/Equipment/ModalInformation"
 import ShowProvider from '@/components/BaseProvider/AllFieldsProvider';
@@ -244,25 +245,22 @@ export default {
   components: { DetalModal, EquipmentModal, ShowProvider },
   methods: {
     setDetals(detal, e) {
-      this.setTr(e)
-      this.parametrs_detal = detal.id
-			this.detalModalKey = random(1, 999)
+      this.setTr(e);
+      this.parametrs_detal = detal.id;
+			this.detalModalKey = random(1, 999);
     },
     setEq(eq, e) { 
-      this.setTr(e)
+      this.setTr(e);
       this.eq_modal_id = eq.id;
-      this.eqModalKey = random(1, 999)
+      this.eqModalKey = random(1, 999);
     },
     setProvider(provider, e) {
-      this.setTr(e)
-      this.provider = [provider]
-      this.keyProvidersModal = random(1, 999)
+      this.setTr(e);
+      this.provider = [provider];
+      this.keyProvidersModal = random(1, 999);
     },
     setTr(e) {
-      if(this.tr) 
-        this.tr.classList.remove('td-row-all')
-      this.tr = e
-      this.tr.classList.add('td-row-all')
+      this.tr = eSelectSpan(this.tr, e);
     }
   }
 }
