@@ -151,7 +151,7 @@ export default {
           r.metal.number_order = r.metal.number_order.split('_')[0];
 
         r.metal.tech_process = [];
-        if (r.metal.detal && r.metal.detal.techProcesses) 
+        if (r.metal.detal && r.metal.detal.techProcesses)
           r.metal.tech_process = r.metal.detal.techProcesses;
 
         const { description, id, ...operation } = r.operation;

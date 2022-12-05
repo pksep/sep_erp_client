@@ -45,10 +45,17 @@
 					<td 
 						:rowspan='operation.marks ? operation.marks.length + 1 : 1'
 						class='center'>{{ returnKolvoBefore(operation) }}</td>
+					<td
+						class="center marks_done"
+						v-if="!operation?.marks.length"
+						colspan="5">
+						<span @click='addMark(operation)'>Отметка о выполнении</span>
+					</td>
 				</tr>
 				<tr v-for='mark of operation.marks ? operation.marks : []'
 					:key='mark'
-					:class='returnStatusMarks(mark)'>
+					:class='returnStatusMarks(mark)'
+					@dbclick="openMark(mark.id)">
 					<td class='center'>
 						{{ mark.date_build }}
 					</td>
@@ -68,7 +75,7 @@
 					<td class="center">
 						<img 
 							src="@/assets/img/link.jpg" 
-							@click='openMark(mark.id)' 
+							@click='addMark(operation)' 
 							class='link_img' 
 							atl='Показать' />
 					</td>
@@ -86,7 +93,14 @@
 			:key='mark_key'
 			:update="true"
 			:mark_id='mark_id'
-			@unmount='unmount_marks'
+			@unmount='unmount_marks_update'
+		/>
+		<CreateMark
+			v-if='mark_key && mark_data'
+			:key='mark_key'
+			:parametrs='mark_data'
+			:type_izd='type_izd'
+			@unmount='unmount_marks_create'
 		/>
 	</div>
 </template>
@@ -95,6 +109,7 @@ import { random } from 'lodash';
 import { mapActions, mapGetters } from 'vuex';
 import { returnKolvoCreate } from '@/js/operation';
 import UpdateMark from '@/components/Sclad/MarkModal';
+import CreateMark from '@/components/Sclad/MarkModal';
 import DescriptionModal from '@/components/DescriptionModal';
 import { worksHors, workingForMarks }  from '@/js/operation';
 
@@ -109,17 +124,22 @@ export default {
 			operation_list: [],
 
 			mark_key: null,
-			mark_id: null
+			mark_id: null,
+			mark_data: null,
+
+			type_izd: 'det',
+			set_operation: null,
 		}
 	},
 	components: {
 		DescriptionModal,
 		UpdateMark,
+		CreateMark,
 	},
 	computed: mapGetters(['getUsers']),
 	methods: {
 		...mapActions(['getAllUsers']),
-		unmount_marks(res) {
+		unmount_marks_update(res) {
 			if (!res || res == 'closed') return false;
 			for (const oper of this.operation_list) {
 				for (const mark of oper.marks) {
@@ -131,6 +151,23 @@ export default {
 					}
 				}
 			}
+		},
+		unmount_marks_create(result) {
+			if (result) this.set_operation.marks.push(result);
+		},
+		addMark(operation) {
+			this.set_operation = operation;
+
+			const obj = {
+				...operation,
+				...this.$props.izdeles,
+				description: operation.description,
+				operation_id: operation.id,
+				mark: operation.marks
+			}
+			console.log(operation);
+			this.mark_key = random(1, 999);
+			this.mark_data = obj;
 		},
 		returnStatus(oper) {
       const creater = this.returnKolvoCreateMark(oper, false);
@@ -171,6 +208,9 @@ export default {
 	async mounted() {
 		if (!this.$props.tp) return 0;
 
+		if (this.$props.izdeles?.cbed_id) this.type_izd = 'cb';
+		else this.type_izd = 'det';
+
 		console.log("operation path info");
 
     this.operation_list = this.$props.tp.operations;
@@ -178,3 +218,14 @@ export default {
 	}
 }
 </script>
+
+<style scoped>
+.marks_done>span:hover {
+	color: #797979;
+}
+.marks_done>span {
+	text-transform: uppercase;
+	font-weight: bold;
+	cursor: pointer;
+}
+</style>
