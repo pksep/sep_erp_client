@@ -26,7 +26,7 @@ export default {
 
     middleware_date_waylbill: [],
 
-    date_is: '<'
+    date_is: '<',
   },
   getters: { 
     allProvider(state) {

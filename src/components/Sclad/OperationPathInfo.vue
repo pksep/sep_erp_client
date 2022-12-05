@@ -15,6 +15,7 @@
 				<th>Кол-во сделано, шт.</th>
 				<th>Исполнитель</th>
 				<th>Примечание</th>
+				<th>Отметка о выполнении</th>
 			</tr>
 			<tbody v-for='(operation, inx) of operation_list' :key='operation'>
 				<tr>
@@ -47,8 +48,7 @@
 				</tr>
 				<tr v-for='mark of operation.marks ? operation.marks : []'
 					:key='mark'
-					:class='returnStatusMarks(mark)'
-					@click='openMark(mark.id)'>
+					:class='returnStatusMarks(mark)'>
 					<td class='center'>
 						{{ mark.date_build }}
 					</td>
@@ -62,6 +62,13 @@
 						<img 
 							src="@/assets/img/link.jpg" 
 							@click='openDescription(mark.description)' 
+							class='link_img' 
+							atl='Показать' />
+					</td>
+					<td class="center">
+						<img 
+							src="@/assets/img/link.jpg" 
+							@click='openMark(mark.id)' 
 							class='link_img' 
 							atl='Показать' />
 					</td>
@@ -163,6 +170,8 @@ export default {
 	},
 	async mounted() {
 		if (!this.$props.tp) return 0;
+
+		console.log("operation path info");
 
     this.operation_list = this.$props.tp.operations;
 		await this.getAllUsers(true);
