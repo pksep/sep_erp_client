@@ -24,10 +24,10 @@ export default {
       const res = await Req(`api/users`, {
         method: "post",
         body: data
-      })
-      const result = await res.json()
+      });
+      const result = await res.json();
 
-      if(result.statusCode == 400) 
+      if (result.statusCode == 400) 
         return { type: 'error', message: result.message}
       else if (result.id)
         return { type: 'success', message: 'Пользователь успешно создан'}
@@ -45,7 +45,7 @@ export default {
       return res;
     },
     async getAllUsers(ctx, light=false) {
-      const res = await Req(`api/users/data/${light}`)
+      const res = await Req(`api/users/data/${light}`);
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -53,7 +53,7 @@ export default {
       return result;
     },
     async getAllUsersArchive(ctx) {
-      const res = await Req(`api/users/archive/`)
+      const res = await Req(`api/users/archive/`);
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -116,11 +116,11 @@ export default {
       state.select_user = user;
     },
     searchUser(state, str) {
-      if(!state.searchUser.length) 
+      if (!state.searchUser.length) 
         state.searchUser = state.users;
 
       state.users = state.searchUser;
-      if(!str) return;
+      if (!str) return;
 
       state.users = state.users
         .filter(t =>

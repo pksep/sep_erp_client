@@ -25,7 +25,7 @@ export default {
   },
   actions: { 
     async createNewProduct(ctx, data) {
-      if(!ctx.getters.getAuth) return 0;
+      if (!ctx.getters.getAuth) return 0;
 
       const res = await Req(`api/product`, {
         method :  'post',

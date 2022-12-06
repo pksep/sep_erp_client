@@ -32,12 +32,12 @@ export default {
   },
   actions: { 
     async fetchAllInventary(ctx) {
-      const res = await Req(`api/inventary`)
-      if(res.ok) {
-        const result = await res.json()
-        ctx.commit('pushAllTInventary', result)
-        return result
-      }
+      const res = await Req(`api/inventary`);
+      if(!res.ok) return false;
+      
+      const result = await res.json();
+      ctx.commit('pushAllTInventary', result);
+      return result;
     },
     async addNewTInventary(ctx, data) {
       const res = await Req(`api/inventary`, {
@@ -49,20 +49,22 @@ export default {
         body: JSON.stringify({
           ...data
         })
-      })
+      });
 
-      if(res.ok) {
-        const result = await res.json()
-        ctx.commit('addNewTInventaryMutation', result)
-        return result
-      }
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      ctx.commit('addNewTInventaryMutation', result);
+      return result;
     },
     async removeTInventary(ctx, id) {
       const res = await Req(`api/inventary/${id}`, {
         method: 'delete'
-      })
-      if(res.ok)
-        ctx.commit('removeTInventaryMutation', id)
+      });
+
+      if (!res.ok) return false;
+
+      ctx.commit('removeTInventaryMutation', id)
     },
     async updateNewTInventary(ctx, data) {
       const res = await Req(`api/inventary`, {
@@ -75,19 +77,19 @@ export default {
           ...data
         })
       })
-      if(res.ok) {
-        const result = await res.json()
-        ctx.commit('updateTInventary', result)
-        return result
-      }
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      ctx.commit('updateTInventary', result);
+      return result;
     },
     async fetchAllPInventary(ctx) {
       const res = await Req(`api/inventary/pt/`)
-      if(res.ok) {
-        const result = await res.json()
-        ctx.commit('pushAllPTInventary', result)
-        return result
-      }
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      ctx.commit('pushAllPTInventary', result);
+      return result;
     },
     async addNewPTInventary(ctx, data) {
       const res = await Req(`api/inventary/pt/`, {
@@ -99,20 +101,22 @@ export default {
         body: JSON.stringify({
           ...data
         })
-      })
+      });
 
-      if(res.ok) {
-        const result = await res.json()
-        ctx.commit('addNewPTInventaryMutation', result)
-        return result
-      }
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      ctx.commit('addNewPTInventaryMutation', result);
+      return result;
     },
     async removePTInventary(ctx, id) {
       const res = await Req(`api/inventary/pt/${id}`, {
         method: 'delete'
-      })
-      if(res.ok)
-        ctx.commit('removePTInventaryMutation', id)
+      });
+
+      if (!res.ok) return false;
+
+      ctx.commit('removePTInventaryMutation', id);
     },
     async updatePTInventary(ctx, data) {
       const res = await Req(`api/inventary/pt/`, {
@@ -124,20 +128,21 @@ export default {
         body: JSON.stringify({
           ...data
         })
-      })
-      if(res.ok) {
-        const result = await res.json()
-        ctx.commit('updatePTInventary', result)
-        return result
-      }
+      });
+
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      ctx.commit('updatePTInventary', result);
+      return result;
     },
     async fetchOneInventary(ctx, id) {
-      const res = await Req(`api/inventary/name/${id}`)
-      if(res.ok) {
-        const result = await res.json()
-        ctx.commit('addOneInventaryMytation', result)
-        return result
-      }
+      const res = await Req(`api/inventary/name/${id}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      ctx.commit('addOneInventaryMytation', result);
+      return result;
     },
     async fetchAllNameInventary(ctx) {
       const res = await Req(`api/inventary/name/`);
@@ -157,35 +162,36 @@ export default {
       const res = await Req(`api/inventary/name/`, {
         method: 'post',
         body: data
-      })
-      if(res.ok) {
-        const result = await res.json()
-        return result
-      }
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
     },
     async fetchUpdateInventary(ctx, data) {
       const res = await Req(`api/inventary/name/`, {
         method: 'put',
         body: data
-      })
-      if(res.ok) {
-        const result = await res.json()
-        return result
-      }
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
     },
     async banInventary(ctx, id) {
       const res = await Req(`api/inventary/name/${id}`, {
         method: 'delete',
-      })
-      if(res.ok)
-        ctx.commit('banInventaryMutation', id)
+      });
+      if (!res.ok) return false;
+
+      ctx.commit('banInventaryMutation', id);
     },
     async attachFileToInventary(ctx, data) {
-      const res = await Req(`api/inventary/files/${data.inventary_id}/${data.file_id}`)
-      if(res.ok) {
-        const result = await res.json()
-        return result
-      }
+      const res = await Req(`api/inventary/files/${data.inventary_id}/${data.file_id}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
     },
   },
   mutations: { 
@@ -196,8 +202,8 @@ export default {
       state.inventaryT.push(inventary)
     },
     updateTInventary(state, inventary) {
-      for(let inx in state.inventaryT) {
-        if(state.inventaryT[inx].id == inventary.id) state.inventaryT[inx] = inventary
+      for (let inx in state.inventaryT) {
+        if (state.inventaryT[inx].id == inventary.id) state.inventaryT[inx] = inventary
       }
     },
     removeTInventaryMutation(state, id) {
@@ -211,15 +217,15 @@ export default {
       state.inventaryPT.push(inventary)
     },
     updatePTInventary(state, inventary) {
-      for(let inx in state.inventaryPT) {
-        if(state.inventaryPT[inx].id == inventary.id) state.inventaryPT[inx] = inventary
+      for (let inx in state.inventaryPT) {
+        if (state.inventaryPT[inx].id == inventary.id) state.inventaryPT[inx] = inventary
       }
     },
     removePTInventaryMutation(state, id) {
       state.inventaryPT = state.inventaryPT.filter(e => e.id != id)
     },
     filterPTByTInvetary(state, inventary) {
-      if(state.instansInventaryPT.length == 0)
+      if (state.instansInventaryPT.length == 0)
         state.instansInventaryPT = state.inventaryPT
       state.inventaryPT = inventary.pt_inventary
     },

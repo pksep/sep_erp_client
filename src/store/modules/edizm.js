@@ -7,21 +7,21 @@ export default {
   },
   getters: {
     allEdizm(state) {
-      return state.edizm.reverse()
+      return state.edizm.reverse();
     },
     allTypeEdizm(state) {
-      return state.typeEdizm.reverse()
+      return state.typeEdizm.reverse();
     }
   },
   actions: { 
     async getAllEdizm(ctx) {
-      let eType =  await Req(`api/settings/typeedizm`)
-      let edizm = await Req(`api/settings/edizm`)
-      eType = await eType.json()
-      edizm = await edizm.json()
+      let eType =  await Req(`api/settings/typeedizm`);
+      let edizm = await Req(`api/settings/edizm`);
+      eType = await eType.json();
+      edizm = await edizm.json();
 
-      ctx.commit("updateTypeEdizm", eType)
-      ctx.commit("updateEdizm", edizm)
+      ctx.commit("updateTypeEdizm", eType);
+      ctx.commit("updateEdizm", edizm);
     },
 
     async createEdizm(ctx, edizm) {
@@ -37,19 +37,18 @@ export default {
           typeEdizmId : edizm.typeEdizmId
         })
       })
-      const result = await res.json()
+      const result = await res.json();
 
-      ctx.commit('addEdizm', result)
+      ctx.commit('addEdizm', result);
     },
 
     async removeEdizm(ctx, id) {
       const res =  await Req(`api/settings/edizm/${id}`, {
         method: 'delete'
-      })
-      const result = await res.json()
-      ctx.dispatch('getAllEdizm')
-      return result
-
+      });
+      const result = await res.json();
+      ctx.dispatch('getAllEdizm');
+      return result;
     },
     async updateEdizm(ctx, ez) {
       const res = await Req(`api/settings/edizm/update`, {
@@ -64,25 +63,25 @@ export default {
           short_name: ez.short_name
         })
       });
-      const result = await res.json()
-      ctx.commit('updateEdizmOne', result)
+      const result = await res.json();
+      ctx.commit('updateEdizmOne', result);
     }
   },
   mutations: {
     updateTypeEdizm(state, edizm) {
-      state.typeEdizm = edizm
+      state.typeEdizm = edizm;
     },
     updateEdizm(state, edizm) {
-      state.edizm = edizm
+      state.edizm = edizm;
     },
     addEdizm(state, edizm) {
-      state.edizm.push(edizm)
+      state.edizm.push(edizm);
     },
     updateEdizmOne(state, ez) {
       state.edizm.map((ediz) => {
-        if(ediz.id == ez.id) {
-          ediz.name = ez.name
-          ediz.short_name = ez.short_name
+        if (ediz.id == ez.id) {
+          ediz.name = ez.name;
+          ediz.short_name = ez.short_name;
         }
       })
     }

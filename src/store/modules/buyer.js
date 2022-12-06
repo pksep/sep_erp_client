@@ -84,10 +84,10 @@ export default {
       state.onebuyer = buyer;
     },
     searchBuyerMutations(state, tm) {
-      if(!state.searchBuyer.length) 
+      if (!state.searchBuyer.length) 
         state.searchBuyer = state.buyer;
       state.buyer = state.searchBuyer;
-      if(!tm) return;
+      if (!tm) return;
           
       state.buyer = state.buyer
       .filter(t =>
@@ -97,10 +97,10 @@ export default {
       );
     },
     filterToAttentionBuyer(state) {
-      if(state.tmp_attention.length == 0)
+      if (state.tmp_attention.length == 0)
         state.tmp_attention = state.buyer;
       else {
-        state.buyer = state.tmp_attention ;
+        state.buyer = state.tmp_attention;
         return state.tmp_attention = [];
       }
       state.buyer = state.buyer.filter(detal => detal.attention);

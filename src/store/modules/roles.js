@@ -11,20 +11,20 @@ export default {
   },
   actions: {
     async fetchRoles(ctx) {
-      const res = await Req(`api/roles/`)
-      const result = await res.json()
+      const res = await Req(`api/roles/`);
+      if (!res.ok) return false;
+      
+      const result = await res.json();
       ctx.commit('updateRoles', result);
-      return true
+      return true;
     },
     async removeRole(ctx, id) {
       const res = await Req(`api/roles/` + id, {
         method: 'delete',
-      }) 
-      if(res.status == 200) {
-        ctx.commit('filterById', id)
-      } else {
-        return 'error'
-      } 
+      }) ;
+
+      if (res.status != 200) return 'error';
+      ctx.commit('filterById', id);
     },
     async createRole(ctx, param) {
       const res = await Req(`api/roles/`, {
@@ -37,12 +37,10 @@ export default {
           description: param.dolzn,
           value: param.short_dolzn
         })
-      })
-      if(res.status == 201) {
-        ctx.dispatch('fetchRoles')
-      } else {
-        return 'error'
-      }
+      });
+
+      if (!res.status == 201) return 'error';
+      ctx.dispatch('fetchRoles');
     },
     async editRoleById(ctx, param) {
       const res = await Req(`api/roles/update`, {
@@ -56,12 +54,10 @@ export default {
           description: param.dolzn,
           value: param.short_dolzn
         })
-      })
-      if(res.status == 201) {
-        ctx.dispatch('fetchRoles')
-      } else {
-        return 'error'
-      }
+      });
+
+      if (res.status != 201) return 'error';
+      ctx.dispatch('fetchRoles');
     },
     async fetchUpdateAssetsRole(ctx, data) {
       const res = await Req(`api/roles/assets`, {
@@ -71,19 +67,19 @@ export default {
           'Content-Type': 'application/json'
         },
         body: data
-      })
-      if(res.ok) {
-        ctx.dispatch('fetchRoles')
-        return true
-      }
+      });
+
+      if (!res.ok) return false;
+      ctx.dispatch('fetchRoles');
+      return true;
     }
   },
   mutations: {
     updateRoles(state, roles) {
-      state.roles = roles
+      state.roles = roles;
     },
     filterById(state, id) {
-      state.roles = state.roles.filter(el => el.id != id)
+      state.roles = state.roles.filter(el => el.id != id);
     },
   }
 }
