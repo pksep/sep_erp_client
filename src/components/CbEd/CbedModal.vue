@@ -144,8 +144,9 @@ export default {
     },
     showModalNode() {
       if (!this.selectedCbEd) return false;
-      if (typeof this.selectedCbEd.cbed == 'string') ;
+      if (typeof this.selectedCbEd?.cbed == 'string');
         this.selectedCbEd.cbed = JSON.parse(this.selectedCbEd.cbed);
+
       this.show_node_modal = !this.show_node_modal;
       this.key_node_modal = random(1, 999);
     }

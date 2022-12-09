@@ -96,7 +96,7 @@ export default {
     'no_show_cb',
     'no_show_det',
     'title',
-    'type_izd'
+    'type_izd',
   ],
   data() {
     return {
