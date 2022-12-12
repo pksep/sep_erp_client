@@ -54,6 +54,7 @@
                   <th>Наименование</th>
                   <th>Остаток на складе</th>
                   <th>План. приход</th>
+                  <th>В наборах</th>
                 </tr>
                 <tr>
                   <td colspan="5">
@@ -73,6 +74,7 @@
                 <td>{{ cb.name }}</td>
                 <td class="center">{{ cb.cbed_kolvo  }}</td>
                 <td class="center">{{ cb.assemble_kolvo }}</td>
+                <td class="center">{{ cb?.in_kits }}</td>
               </tr>
             </table>
           </div>
@@ -89,6 +91,7 @@
                   <th>Наименование</th>
                   <th>Остаток на складе</th>
                   <th>План. приход</th>
+                  <th>В наборах</th>
                 </tr>
                 <tr>
                   <td colspan="5">
@@ -111,6 +114,7 @@
                   <span class='exclamation_item' v-if='detal.attention'>!</span></td>
                 <td class="center">{{ detal.detal_kolvo }}</td>
                 <td class="center">{{ detal.metalloworking_kolvo }}</td>
+                <td class="center">{{ detal?.in_kits }}</td>
               </tr>
             </table>
           </div>
@@ -232,7 +236,7 @@ export default {
       this.tr_cb = eSelectSpan(this.tr_cb, e);
     },
     async setProduct(product, e) {
-      if(this.selecteProduct && this.selecteProduct.id == product.id) {
+      if (this.selecteProduct && this.selecteProduct.id == product.id) {
         this.clearFilterCbedByProduct();
         this.clearFilterDetalByProduct();
         e.classList.remove('td-row-all');
@@ -241,7 +245,7 @@ export default {
       }
 
       const res = await this.getAllProductById(product.id);
-      if(!res) return false;
+      if (!res) return false;
       this.selecteProduct = res;
       this.setOneProduct(res);
       this.getAllCbEdByProduct(res);
