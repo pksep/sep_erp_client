@@ -229,7 +229,6 @@ export default {
     ...mapActions([
       'fetchGetProviders', 
       'fetchProviderBan',
-      'fetchGetAllPPM',
       'materialForProvider',
       'fetchAllProviderMaterial'
     ]),

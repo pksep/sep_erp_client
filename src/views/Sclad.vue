@@ -9,6 +9,7 @@
               <div class="type-operation" @click="$router.push('/deficitcbed')">Дефицит Сборочных Едениц</div>
               <div class="type-operation" @click="$router.push('/deficitdetal')">Дефицит Деталей</div>
               <div class="type-operation" @click="$router.push('/ostatokprod')">Остатки продукции, сборок и деталей на складе</div>
+              <div class="type-operation" @click="$router.push('/revision')">Ревизия</div>
             </div>
         </div>
         <div>

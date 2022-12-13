@@ -59,8 +59,11 @@ export default {
 			return result;
 		}, 
 
-    async getAllProduct(ctx, light=false) {
-      const res = await Req(`api/product/${light}`);
+    async getAllProduct(ctx, data) {
+      const light = data.light || false;
+      const attributes = data.attributes || '[]';
+      
+      const res = await Req(`api/product/all/${light}/${attributes}`);
       if (!res.ok) return false;
 
       const result = await res.json();

@@ -87,6 +87,7 @@ import MetalloworkingSclad from '@/components/Sclad/MetalloworkingSclad/Index';
 import AssemblySclad from '@/components/Sclad/AssemblySclad/Index';
 import ComplectMetall from "@/components/Sclad/ComplectMetall/Index";
 import Complectkit from "@/components/Sclad/ComplectKit/Index";
+import Revision from '@/components/Sclad/Revision/Index';
 
 //metalloworkingsclad
 const routes = [ 
@@ -518,10 +519,15 @@ const routes = [
     component: AssemblySclad
   },
   {
+    path: "/revision",
+    name: 'Ревизия',
+    component: Revision
+  },
+  {
     path: "/:catchAll(.*)", 
     name: 'Страница не найдена', 
     component: NotFound, 
-  }
+  },
 ]
 
 const router = createRouter({

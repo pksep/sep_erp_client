@@ -275,7 +275,7 @@ export default {
   },
   async mounted() {
     this.loader = true;
-    await this.getAllProduct(true);
+    await this.getAllProduct({ light: true });
     this.productOperation = await this.fetchAllProductOperation();
     this.loader = false;
   }

@@ -113,8 +113,11 @@ export default {
 
       return result;
     },
-    async getAllDetals(ctx, light = false) {
-      const res = await Req(`api/detal/${light}`);
+    async getAllDetals(ctx, data) {
+      const light = data.light || false;
+      const attributes = data.attributes || '[]';
+
+      const res = await Req(`api/detal/all/${light}/${attributes}`);
       const result = await res.json();
       ctx.commit('setDetalMutation', result);
     },

@@ -376,9 +376,9 @@ export default {
   async mounted() {
     this.loader = true;
 
-    await this.getAllProduct(true);
-    await this.getAllCbed(true);
-    await this.getAllDetals(true);
+    await this.getAllProduct({ light: true });
+    await this.getAllCbed({ light: true });
+    await this.getAllDetals({ light: true });
     this.productOperation = await this.fetchAllProductOperation();
     this.cbedOperation = await this.fetchAllCbedOperation();
     this.detalOperation = await this.fetchAllDetalOperation();

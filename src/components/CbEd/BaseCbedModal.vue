@@ -290,8 +290,8 @@ export default {
     },
   },
   async mounted() {
-    this.getAllProduct(true);
-    this.getAllCbed(true);
+    this.getAllProduct({ light: true });
+    this.getAllCbed({ light: true });
     if (this.$props.listCbed)
       this.cbedList = this.$props.listCbed;
   }

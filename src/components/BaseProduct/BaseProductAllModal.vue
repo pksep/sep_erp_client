@@ -363,9 +363,9 @@ export default {
     },
   },
   async mounted() {
-    this.getAllProduct(true);
-    this.getAllCbed(true);
-    this.getAllDetals(true);
+    this.getAllProduct({ light: true });
+    this.getAllCbed({ light: true });
+    this.getAllDetals({ light: true });
     if (this.$props.listDetal)
       this.detalList = this.$props.listDetal;
   } 

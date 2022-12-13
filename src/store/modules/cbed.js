@@ -37,8 +37,11 @@ export default {
       return result;
     },
 
-    async getAllCbed(ctx, light=false) {
-      const res = await Req(`api/cbed/${light}`);
+    async getAllCbed(ctx, data) {
+      const light = data.light || false;
+      const attributes = data.attributes || '[]';
+
+      const res = await Req(`api/cbed/all/${light}/${attributes}`);
       if (!res.ok) return false;
 
       const result = await res.json();

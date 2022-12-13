@@ -234,7 +234,9 @@ export default {
     this.loader = true;
 
     await this.fetchAllBuyers();
-    await this.getAllProduct(true);
+    await this.getAllProduct({
+      light: true
+    });
 
     this.loader = false;
 }
