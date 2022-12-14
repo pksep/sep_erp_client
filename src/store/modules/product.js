@@ -59,6 +59,21 @@ export default {
 			return result;
 		}, 
 
+    async putRemainsProduct(ctx, data) {
+      const res = await Req(`api/product/remains`, {
+        method :  'put',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body   :  JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+      
+      const result = await res.json();
+      return result;
+    },
+
     async getAllProduct(ctx, data) {
       const light = data.light || false;
       const attributes = data.attributes || '[]';

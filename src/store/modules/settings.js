@@ -28,6 +28,20 @@ export default {
       if (res.ok)
         ctx.commit('filterDB', name_dump);
     },
+    async putRemainsMaterial(ctx, data) {
+      const res = await Req(`api/settings/remains_material`, {
+        method :  'put',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body   :  JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+      
+      const result = await res.json();
+      return result;
+    },
     async fetchInactionHors() {
       const res = await Req(`api/settings/inaction/`);
       if (!res.ok) return false;

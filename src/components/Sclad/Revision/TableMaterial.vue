@@ -47,8 +47,8 @@
 import { showMessage } from '@/js/';
 import { random, isNaN } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapMutations } from 'vuex';
 import PromptMiniModal from '@/components/PromptMiniModal';
+import { mapGetters, mapMutations, mapActions } from 'vuex';
 
 export default {
   data() {
@@ -65,12 +65,19 @@ export default {
   },
   computed: mapGetters(['getOnePodMaterial']),
   methods: {
+    ...mapActions(['putRemainsMaterial']),
     ...mapMutations(['searchMaterialMutation']),
-    unmount_prompt(val) {
-      if (val) {
-        // update kolvo
-      }
+    async unmount_prompt(val) {
       this.keyPromptModal = null;
+      if (!val) return false;
+
+      const data = {
+        new_kolvo: this.update_kolvo,
+        id: this.selected.id,
+      };
+      console.log(data);
+      const result = await this.putRemainsMaterial(data);
+      if (result) return showMessage('', 'Количество изменено', 's');
     },
     async setObject(mat, e) {
       this.selected = mat;

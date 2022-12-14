@@ -48,6 +48,20 @@ export default {
       ctx.commit('addAllCbed', result);
       return result;
     },
+    async putRemainsCbed(ctx, data) {
+      const res = await Req(`api/cbed/remains`, {
+        method :  'put',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body   :  JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+      
+      const result = await res.json();
+      return result;
+    },
 
     async getAllCbedArchive(ctx) {
       const res = await Req(`api/cbed/archive/`);

@@ -55,8 +55,8 @@
 import { showMessage } from '@/js/';
 import { random, isNaN } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapMutations } from 'vuex';
 import PromptMiniModal from '@/components/PromptMiniModal';
+import { mapGetters, mapMutations, mapActions } from 'vuex';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 
 export default {
@@ -78,12 +78,19 @@ export default {
   },
   computed: mapGetters(['allProduct']),
   methods: {
+    ...mapActions(['putRemainsProduct']),
     ...mapMutations(['searchProduct']),
-    unmount_prompt(val) {
-      if (val) {
-        // update kolvo
-      }
+    async unmount_prompt(val) {
       this.keyPromptModal = null;
+      if (!val) return false;
+
+      const data = {
+        new_kolvo: this.update_kolvo,
+        id: this.selected.id,
+      };
+      console.log(data);
+      const result = await this.putRemainsProduct(data);
+      if (result) return showMessage('', 'Количество изменено', 's');
     },
     async setObject(prod, e) {
       this.selected = prod;
@@ -119,7 +126,7 @@ export default {
 </script>
 <style>
   .table_content {
-    width: fit-content !important;
+    min-width: 800px !important;
   }
   .edit_pen {
     border-bottom: 1px solid rgb(105, 105, 105);
