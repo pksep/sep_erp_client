@@ -1,6 +1,6 @@
 <template>
   <div> 
-    <h3>Архив</h3>
+    <h3>Ревизия</h3>
 
     <div class='main'>
       <div class="mini_navigation">
