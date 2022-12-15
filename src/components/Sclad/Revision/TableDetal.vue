@@ -1,19 +1,21 @@
 <template>
   <table class="table-base-detal">
     <tr>
-      <th colspan="3" style='font-size: 12px'>Кол-во: {{ allDetal().length }}</th>
+      <th colspan="4" style='font-size: 12px'>Кол-во: {{ allDetal().length }}</th>
     </tr>
     <tbody class='fixed_table_10'>
       <tr>
-        <th colspan="3" scope="col">Деталь (Тип Д)</th>
+        <th colspan="2" scope="col">Деталь (Тип Д)</th>
+        <th colspan="2" scope="col">Количество</th>
       </tr>
       <tr>
         <th>Артикул</th>
         <th>Наименование</th>
-        <th>Кол-во</th>
+        <th>Текущее</th>
+        <th>Фактическое</th>
       </tr>   
       <tr>
-        <td colspan="3">
+        <td colspan="4">
           <Search 
             :placeholder="'Поиск по Артиклу и Наименованию'"
             @unmount='keySearch' 
@@ -31,6 +33,7 @@
       <td>{{ detal.name }}
         <span class='exclamation_item' v-if='detal.attention'>!</span>
       </td>
+       <td class="center">{{ detal?.update_kolvo || detal.detal_kolvo  }}</td>
       <td class="center">
         <div class="edit_pen" :contenteditable="true" @keyup.enter="e => updateKolvo(detal, e)">
           {{ detal.detal_kolvo }}
@@ -52,46 +55,30 @@
   />
 </template>
 <script>
-import { showMessage } from '@/js/';
-import { random, isNaN } from 'lodash';
+import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
+import { mapGetters, mapMutations } from 'vuex';
+import MixRevision from '@/mixins/revision-table';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import PromptMiniModal from '@/components/PromptMiniModal';
-import { mapGetters, mapMutations, mapActions } from 'vuex';
 
 export default {
   data() {
     return {
-      selected: null,
       tr: null,
 
       detalModalKey: null,
 			parametrs_detal: null,
-
-      keyPromptModal: null,
-      update_kolvo: null
     }
   },
   components: {
     DetalModal,
     PromptMiniModal
   },
+  mixins: [MixRevision],
   computed: mapGetters(['allDetal']),
   methods: {
-    ...mapActions(['putRemainsDetal']),
     ...mapMutations(['filterDetalToArticle']),
-    async unmount_prompt(val) {
-      this.keyPromptModal = null;
-      if (!val) return false;
-
-      const data = {
-        new_kolvo: this.update_kolvo,
-        id: this.selected.id,
-      };
-      
-      const result = await this.putRemainsDetal(data);
-      if (result) return showMessage('', 'Количество изменено', 's');
-    },
     async setObject(detal, e) {
       this.selected = detal;
       this.tr = eSelectSpan(this.tr, e);
@@ -103,21 +90,9 @@ export default {
     keySearch(str) {
       this.filterDetalToArticle(String(str));
     },
-    updateKolvo(obj, e) {
-      e.target.innerText = e.target.innerText.replace(/\n/g,'');
-      let it = e.target.innerText;
-      it = Number(it);
-
-      if (isNaN(it) || it === '') {
-        e.target.innerText = 0;
-        it = 0;
-        return showMessage('', 'Неверно переданы параметры', 'e');
-      }
-      
-      this.selected = obj;
-      this.update_kolvo = it;
-      this.keyPromptModal = random(1, 999);
-    }
+  },
+  mounted() {
+    this.type_object = 'detal';
   }
 }
 </script>

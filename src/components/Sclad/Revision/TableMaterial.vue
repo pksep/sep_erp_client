@@ -1,18 +1,21 @@
 <template>
   <table class="table-base-detal">
     <tr>
-      <th colspan="2" style='font-size: 12px'>Кол-во: {{ getOnePodMaterial.length }}</th>
+      <th colspan="4" style='font-size: 12px'>Кол-во: {{ getOnePodMaterial.length }}</th>
     </tr>
     <tbody class='fixed_table_10'>
       <tr>
-        <th colspan="2" scope="col">Деталь (Тип Д)</th>
+        <th colspan="2" scope="col">Материалы</th>
+        <th colspan="2" scope="col">Количество</th>
       </tr>
       <tr>
+        <th>Тип</th>
         <th>Наименование</th>
-        <th>Кол-во</th>
+        <th>Текущее</th>
+        <th>Фактическое</th>
       </tr>   
       <tr>
-        <td colspan="2">
+        <td colspan="4">
           <Search 
             :placeholder="'Поиск по Наименованию'"
             @unmount='keySearch'
@@ -26,7 +29,9 @@
       class='td-row'
       @click='e => setObject(mat, e.target.parentElement)'
       >
+      <td>{{ mat?.material?.name }}</td>
       <td>{{ mat.name }}</td>
+       <td class="center">{{ mat?.update_kolvo || mat.material_kolvo  }}</td>
       <td class="center">
         <div class="edit_pen" :contenteditable="true" @keyup.enter="e => updateKolvo(mat, e)">
           {{ mat.material_kolvo }}
@@ -44,41 +49,24 @@
 
 </template>
 <script>
-import { showMessage } from '@/js/';
-import { random, isNaN } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
+import { mapGetters, mapMutations } from 'vuex';
+import MixRevision from '@/mixins/revision-table';
 import PromptMiniModal from '@/components/PromptMiniModal';
-import { mapGetters, mapMutations, mapActions } from 'vuex';
 
 export default {
   data() {
     return {
-      selected: null,
       tr: null,
-
-      keyPromptModal: null,
-      update_kolvo: null
     }
   },
   components: {
     PromptMiniModal
   },
+  mixins: [MixRevision],
   computed: mapGetters(['getOnePodMaterial']),
   methods: {
-    ...mapActions(['putRemainsMaterial']),
     ...mapMutations(['searchMaterialMutation']),
-    async unmount_prompt(val) {
-      this.keyPromptModal = null;
-      if (!val) return false;
-
-      const data = {
-        new_kolvo: this.update_kolvo,
-        id: this.selected.id,
-      };
-      console.log(data);
-      const result = await this.putRemainsMaterial(data);
-      if (result) return showMessage('', 'Количество изменено', 's');
-    },
     async setObject(mat, e) {
       this.selected = mat;
       console.log(mat)
@@ -88,21 +76,9 @@ export default {
     keySearch(str) {
       this.searchMaterialMutation(String(str));
     },
-    updateKolvo(obj, e) {
-      e.target.innerText = e.target.innerText.replace(/\n/g,'');
-      let it = e.target.innerText;
-      it = Number(it);
-
-      if (isNaN(it) || it === '') {
-        e.target.innerText = 0;
-        it = 0;
-        return showMessage('', 'Неверно переданы параметры', 'e');
-      }
-      
-      this.selected = obj;
-      this.update_kolvo = it;
-      this.keyPromptModal = random(1, 999);
-    }
+  },
+  mounted() {
+    this.type_object = 'material';
   }
 }
 </script>

@@ -54,6 +54,6 @@ export default {
     setRoleAssets(state, role) {
       state.roleAssets = role;
       localStorage.setItem('roleAssets', JSON.stringify(state.roleAssets));
-    }
+    },
   }
 }

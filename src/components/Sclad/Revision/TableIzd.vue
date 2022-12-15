@@ -1,20 +1,22 @@
 <template>
   <table class="table-base-detal">
     <tr>
-      <th colspan="4" style='font-size: 12px'>Кол-во: {{ allProduct.length }}</th>
+      <th colspan="5" style='font-size: 12px'>Кол-во: {{ allProduct.length }}</th>
     </tr>
     <tbody class='fixed_table_10'>
       <tr>
-        <th colspan="4" scope="col">Изделие</th>
+        <th colspan="3" scope="col">Изделие</th>
+        <th colspan="2" scope="col">Количество</th>
       </tr>
       <tr>
         <th>Заводской номер</th>
         <th>Артикул</th>
         <th>Наименование</th>
-        <th>Кол-во</th>
+        <th>Текущее</th>
+        <th>Фактическое</th>
       </tr>   
       <tr>
-        <td colspan="4">
+        <td colspan="5">
           <Search 
             :placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
             @unmount='keySearch' 
@@ -31,9 +33,10 @@
       <td>{{ prod.fabricNumber }}</td>
       <td>{{ prod.articl }}</td>
       <td>{{ prod.name }}</td>
+      <td class="center">{{ prod?.update_kolvo || prod.product_kolvo  }}</td>
       <td class="center">
         <div class="edit_pen" :contenteditable="true" @keyup.enter="e => updateKolvo(prod, e)">
-          {{ prod.product_kolvo }}
+          {{ prod?.product_kolvo || 0 }}
         </div>
       </td>
     </tr>
@@ -52,49 +55,32 @@
   />
 </template>
 <script>
-import { showMessage } from '@/js/';
-import { random, isNaN } from 'lodash';
+import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
+import { mapGetters, mapMutations } from 'vuex';
+import MixRevision from '@/mixins/revision-table';
 import PromptMiniModal from '@/components/PromptMiniModal';
-import { mapGetters, mapMutations, mapActions } from 'vuex';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 
 export default {
   data() {
     return {
-      selected: null,
       tr: null,
 
       parametrs_product: null,
       productModalKey: null,
-
-      keyPromptModal: null,
-      update_kolvo: null
     }
   },
   components: {
     ProductModalInfo,
     PromptMiniModal
   },
+  mixins: [MixRevision],
   computed: mapGetters(['allProduct']),
   methods: {
-    ...mapActions(['putRemainsProduct']),
     ...mapMutations(['searchProduct']),
-    async unmount_prompt(val) {
-      this.keyPromptModal = null;
-      if (!val) return false;
-
-      const data = {
-        new_kolvo: this.update_kolvo,
-        id: this.selected.id,
-      };
-      console.log(data);
-      const result = await this.putRemainsProduct(data);
-      if (result) return showMessage('', 'Количество изменено', 's');
-    },
     async setObject(prod, e) {
       this.selected = prod;
-      console.log(prod);
       this.tr = eSelectSpan(this.tr, e);
 
       if (!prod.id) return false;
@@ -105,21 +91,9 @@ export default {
     keySearch(str) {
       this.searchProduct(String(str));
     },
-    updateKolvo(obj, e) {
-      e.target.innerText = e.target.innerText.replace(/\n/g,'');
-      let it = e.target.innerText;
-      it = Number(it);
-
-      if (isNaN(it) || it === '') {
-        e.target.innerText = 0;
-        it = 0;
-        return showMessage('', 'Неверно переданы параметры', 'e');
-      }
-      
-      this.selected = obj;
-      this.update_kolvo = it;
-      this.keyPromptModal = random(1, 999);
-    }
+  },
+  mounted() {
+    this.type_object = 'product';
   }
 }
 

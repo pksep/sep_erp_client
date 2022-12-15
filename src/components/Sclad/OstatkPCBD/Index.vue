@@ -171,9 +171,7 @@ export default {
   components: { DetalModal, CbedModalInfo, ProductModalInfo },
   methods: {
     ...mapActions([
-      'fetchDetalsRemains', 
-      'fetchProductRemains', 
-      'fetchCbedRemains',
+      'fetchRemains',
       'getAllProductById',
       'getOneCbEdById',
       'getOneDetal',
@@ -266,9 +264,9 @@ export default {
   async mounted() {
     this.loader = true;
 
-    await this.fetchProductRemains(true);
-    await this.fetchCbedRemains(true);
-    await this.fetchDetalsRemains(true);
+    await this.fetchRemains('product');
+    await this.fetchRemains('cbed');
+    await this.fetchRemains('detal');
 
     this.loader = false;
   }
