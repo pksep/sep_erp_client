@@ -4,7 +4,9 @@
 		<table>
 			<tr>
 				<th>№</th>
-				<th>Название/Примечание</th>
+				<th v-if='isFabricNumber()'>Заводской номер</th>
+				<th v-if='isArticl()'>Обозначение</th>
+				<th>Название</th>
 				<th>Ответственный</th>
 				<th>Было</th>
 				<th>Стало</th>
@@ -20,7 +22,9 @@
 			</tr>
 			<tr v-for="(item, key) of sort_revision" :key="key">
 				<td class="center">{{ key + 1 }}</td>
-				<td>{{ item.description }}</td>
+				<td v-if='isFabricNumber()'>{{ item.fabric_number }}</td>
+				<td v-if='isArticl()'>{{ item.articl }}</td>
+				<td>{{ item.name }}</td>
 				<td class="center">{{ getUserLogin(item.user_id) }}</td>
 				<td class="center">{{ item.last_count }}</td>
 				<td class="center">{{ item.new_count }}</td>
@@ -36,7 +40,11 @@ import { mapActions, mapGetters } from 'vuex';
 
 export default {
 	props: {
-		sort_revision: []
+		sort_revision: [],
+		type_object: {
+			type: String,
+			default: ''
+		},
 	},
 	computed: mapGetters(['getUsers']),
 	methods: {
@@ -56,6 +64,22 @@ export default {
 			}
 
 			return '-';
+		},
+		isFabricNumber() {
+			if (this.$props.type_object === 'product') return true;
+			return false;
+		},
+		isArticl() {
+			switch(this.$props.type_object) {
+				case 'cbed':
+					return true;
+				case 'detal':
+					return true;
+				case 'product':
+					return true;
+				default:
+					return false;
+			}
 		}
 	},
 	async mounted() {

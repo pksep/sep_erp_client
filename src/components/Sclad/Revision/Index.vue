@@ -18,7 +18,11 @@
           <TableMaterial v-if='selectItem == 4' @unmount='unmount_table'/>
         </div>
 
-        <TableRevision :sort_revision='sort_revision' @unmount='unmount_keysearch'/>
+        <TableRevision
+          :sort_revision='sort_revision'
+          :type_object='type_object'
+          @unmount='unmount_keysearch'
+        />
 
       </div>
     </div>
@@ -45,7 +49,8 @@ export default {
         'Материалы',
       ],
       selectItem: 0,
-      sort_revision: []
+      sort_revision: [],
+      type_object: '',
     }
   },
   components: {
@@ -77,12 +82,12 @@ export default {
       showMessage('', 'Произошла ошибка при изменении количества', 'e');
     },
     unmount_keysearch(str) {
-      console.log(str);
       if (!str)
         this.filterType(this.selectItem + 1);
       
       this.sort_revision = this.sort_revision.filter(el => 
-        el.description.toLocaleLowerCase().indexOf(str.toLocaleLowerCase()) != -1
+        el.name.toLocaleLowerCase().indexOf(str.toLocaleLowerCase()) != -1 ||
+        el.articl.toLocaleLowerCase().indexOf(str.toLocaleLowerCase()) != -1
       );
     },
     async filterType(number) {
@@ -91,22 +96,22 @@ export default {
       this.loader = true;
       switch (this.selectItem) {
         case 1:
-          this.sort_revision = this.getRevisions.filter(el => el.type_object === 'product');
-          await this.fetchRemains('product');
+          this.type_object = 'product';
           break;
         case 2:
-          this.sort_revision = this.getRevisions.filter(el => el.type_object === 'cbed');
-          await this.fetchRemains('cbed');
+          this.type_object = 'cbed';
           break;
         case 3:
-          this.sort_revision = this.getRevisions.filter(el => el.type_object === 'detal');
-          await this.fetchRemains('detal');
+          this.type_object = 'detal';
           break;
         case 4:
-          this.sort_revision = this.getRevisions.filter(el => el.type_object === 'material');
-          await this.fetchRemains('material');
+          this.type_object ='material';
           break;
+        default:
+          return false;
       }
+      this.sort_revision = this.getRevisions.filter(el => el.type_object === this.type_object);
+      await this.fetchRemains(this.type_object);
       this.loader = false;
     }
   },
