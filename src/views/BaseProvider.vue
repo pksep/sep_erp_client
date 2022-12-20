@@ -2,28 +2,35 @@
   <div> 
     <div class="flex-box-main">
       <div class="left-block-bprovider">
-        <h3>База поставщиков</h3>
-        <TableProvider 
-          :allProvider='allProvider' 
-          @unmount='setProvider'
-          :attention='true'
-          @sortToDate='sortToDate'
-          :hide_filter_responsibil='true'
-          @unmount_attention='unmount_attention'/>
-        <div class="btn-control">
-          <button class="btn-small btn-add" @click="$router.push({path: '/baseprovider/addedit/add'})">Создать</button>
-          <button class="btn-small" @click="editProvider">Редактировать</button>
-          <button class="btn-small" @click="banProvider">В архив</button>
+        <div>
+          <h3>База поставщиков</h3>
+          <div class="table-scroll">
+            <TableProvider 
+              :allProvider='allProvider'
+              @unmount='setProvider'
+              :attention='true'
+              @sortToDate='sortToDate'
+              :hide_filter_responsibil='true'
+              @unmount_attention='unmount_attention'/>
+          </div>
+          <div class="btn-control">
+            <button class="btn-small btn-add" @click="$router.push({path: '/baseprovider/addedit/add'})">Создать</button>
+            <button class="btn-small" @click="editProvider">Редактировать</button>
+            <button class="btn-small" @click="banProvider">В архив</button>
+          </div>
         </div>
-        <h3>Фильтр по материалу</h3>
-        <div> 
-          <TableMaterial 
-            :return='"true"'
-            @unmount='unmount_table_material'
-          />
-        </div>
-        <div class="btn-control">
-          <button class="btn-small" @click='clearFilterByNode'>Сбросить фильтр </button>
+
+        <div>
+          <h3>Фильтр по материалу</h3>
+          <div> 
+            <TableMaterial 
+              :return='"true"'
+              @unmount='unmount_table_material'
+            />
+          </div>
+          <div class="btn-control">
+            <button class="btn-small" @click='clearFilterByNode'>Сбросить фильтр </button>
+          </div>
         </div>
       </div>
       <div class="right-block-bprovider" v-if='provider'>
@@ -340,6 +347,12 @@ export default {
 .left-block-bprovider {
   width: 528px;
   float: left;
+  display: flex;
+  flex-direction: column;
+}
+.table-scroll {
+  max-height: 700px;
+  overflow: auto;
 }
 .left-block-bprovider .btn-control {
   margin-top: 20px;

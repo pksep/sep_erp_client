@@ -39,7 +39,7 @@
                 :key='keyWhenModalGenerateFileOpen'
               />
             </div>
-            <h3 @click="providershow" v-if='!getOnePPT.providers.length' style='cursor:pointer;'>Поставищики {{ getOnePPT.providers.length }}</h3>
+            <h3 @click="providershow" v-if='getOnePPT?.providers.length' style='cursor:pointer;'>Поставищики {{ getOnePPT.providers.length }}</h3>
               <ShowProvider
                 :allProvider='getOnePPT.providers' 
                 :key='keyProvidersModalEq'
@@ -98,7 +98,7 @@ export default {
   },
   async mounted() {
     if (!this.$props.id) return this.destroyModalF();
-    await this.fetchGetOnePPM({id: this.$props.id, light: true});
+    await this.fetchGetOnePPM({id: this.$props.id, light: false});
   },
 }
 </script>

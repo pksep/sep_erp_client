@@ -173,8 +173,9 @@ export default {
       const res =  await Req(`api/settings/podpodtype/${id}`);
       if (!res.ok) return false;
 
-      ctx.dispatch('getAllTypeMaterial');
       ctx.commit('bannedPPM', id);
+      ctx.dispatch('getAllTypeMaterial');
+      return true;
     },
     /**
      * 

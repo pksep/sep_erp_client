@@ -59,6 +59,7 @@
 </template> 
 <script>
 import random from 'lodash';
+import { showMessage } from '@/js/';
 import OpensFile from '@/components/FileBase/OpenFile';
 import TableNode from '@/components/MathZag/TableNode';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
@@ -174,9 +175,13 @@ export default {
       if (!this.podPodMaterial) return 0;
       this.$router.push({path: `/material/add/copy/${this.podPodMaterial.id}`});
     },
-    banPPM() {
+    async banPPM() {
       if (!this.podPodMaterial) return 0;
-      this.bannedPPM(this.podPodMaterial.id);
+      this.loader = true;
+      const res = await this.bannedPPM(this.podPodMaterial.id);
+      if (!res) return showMessage("", "Произошла ошибка", "e");
+      showMessage('', 'Материал перемещен в архив', 's');
+      this.loader = false;
     },
     searchTypeM(val) {
       this.searchTypeMutation(val);

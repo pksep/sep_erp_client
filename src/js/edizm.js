@@ -43,13 +43,17 @@ const returnObjectPos = (obj, poz, ez) => {
 		poz
 	}
 }
-// Возврашает html код в span для каждой ЕИ
+/**
+ * Возврашает html код в span для каждой ЕИ
+ * @param {*} kol 
+ * @returns String
+ */
 function returnSpanEz(kol) {
-	if (!kol) return false;
+	if (!kol) return null;
 	try {
 		const pars_json = JSON.parse(kol);
-		if (!pars_json) return '';
-		let str = '';
+		if (!pars_json) return null;
+		let str = '<span> шт </span>';
 		if (pars_json.c1) str = '<span> шт </span>';
 		if (pars_json.c2) str = str + '<span> л </span>';
 		if (pars_json.c3) str = str + '<span> кг </span>';
@@ -57,7 +61,10 @@ function returnSpanEz(kol) {
 		if (pars_json.c5) str = str + '<span> м.куб </span>';
 
 		return str;
-	} catch (e) {console.error(e)}
+	} catch (e) {
+		console.error(e);
+		return null;
+	}
 }
 // Вернуть уже по распарсеному объекту наименование
 function returnEzName(ez) {

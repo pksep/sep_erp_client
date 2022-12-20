@@ -133,6 +133,11 @@ export default {
 		},
 		async save() {
 			if (!this.min_det) return showMessage('', 'Вы выполнили все', 'w');
+			if (this.obj_max_det < this.kol)
+				return showMessage('', 
+					`Вы указали слишком большое кол-во выполненных\n 
+						Максимальное кол-во выполненных не может быть более: ${this.obj_max_det}`, 'w');
+
 			const data = {
 				kol: this.kol,
 				brak: this.brak,
@@ -232,6 +237,8 @@ export default {
 				this.metaloworking_id = izd.id;
 			}
 
+			// Получаем максимальное количестов уже сделанных по операциям
+			console.log(izd)
 			if (izd.kolvo_create > returnKolvoCreate(izd)) {
 				this.obj_max_det = izd.kolvo_shipments - izd.kolvo_create;
 				this.obj_kolvo_create_in_operation = izd.kolvo_create;
@@ -239,6 +246,7 @@ export default {
 				this.obj_max_det = izd.kolvo_shipments - returnKolvoCreate(izd);
 				this.obj_kolvo_create_in_operation = returnKolvoCreate(izd);
 			}
+
 			this.obj_kolvo_all = izd.kolvo_shipments;
 			this.operation_id = izd.operation_id;
 			this.showOperationStep(izd);

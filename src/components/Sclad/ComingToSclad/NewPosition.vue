@@ -3,120 +3,8 @@
     <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
     <div :class='destroyModalRight'>
       <div :style="hiddens">
-        <h3> Добавить поставку</h3>
-        <div class="scroll-table table_material">
-          <table style="width: 200px;">
-            <tr>
-              <th>Категория</th>
-            </tr>
-            <tr class='td-row' @click='e => getAllDeficit(e.target.parentElement)'>
-              <td>Все</td>
-            </tr>
-            <tr class='td-row' @click='e => getOnlyMaterialDeficit(e.target.parentElement)'>
-              <td>Материалы </td>
-            </tr>
-            <tr class='td-row' @click='e => getOnlyInstrumentDeficit(e.target.parentElement)'>
-              <td>Инструмент</td>
-            </tr>
-            <tr class='td-row' @click='e => getOnlyEquipmentDeficit(e.target.parentElement)'>
-              <td>Обдование</td>
-            </tr>
-            <tr class='td-row' @click='e => getOnlyInventarytDeficit(e.target.parentElement)'>
-              <td>Техника и Инвенарь</td>
-            </tr>
-          </table>
-          <table style="width: 150px;">
-            <tr>
-              <th>Тип</th>
-            </tr>
-            <tr 
-              class='td-row' 
-              v-for='typ of alltypeM' 
-              :key='typ'
-              @click='clickMat(typ, "type")'> 
-              <td>{{ typ.name }}</td>
-            </tr>
-            <tr 
-              class='td-row' 
-              v-for='typ of allEquipmentType' 
-              :key='typ'
-              @click='clickEq(typ, "type")'> 
-              <td>{{ typ.name }}</td>
-            </tr>
-            <tr 
-              class='td-row' 
-              v-for='typ of allTInstrument' 
-              :key='typ'
-              @click='clickTools(typ, "type")'> 
-              <td>{{ typ.name }}</td>
-            </tr>
-            <tr 
-              class='td-row' 
-              v-for='typ of getTInventary' 
-              :key='typ'
-              @click='clickInventary(typ, "type")'> 
-              <td>{{ typ.name }}</td>
-            </tr>
-          </table>
-          <table style="width: 150px;">
-            <tr>
-              <th>Подтип</th>
-            </tr>
-            <tr 
-              class='td-row' 
-              v-for='p_type of allPodTypeM' 
-              :key='p_type'
-              @click='clickMat(p_type, "podM")'>
-              <td>{{ p_type.name }}</td>
-            </tr>
-            <tr 
-              class='td-row' 
-              v-for='p_type of allEquipmentPType' 
-              :key='p_type'
-              @click='clickEq(p_type, "podT")'>
-              <td>{{ p_type.name }}</td>
-            </tr>
-            <tr 
-              class='td-row' 
-              v-for='p_type of allPTInstrument' 
-              :key='p_type'
-              @click='clickTools(p_type, "podT")'>
-              <td>{{ p_type.name }}</td>
-            </tr>
-            <tr 
-              class='td-row' 
-              v-for='p_type of getPTInventary' 
-              :key='p_type'
-              @click='clickInventary(p_type, "podT")'>
-              <td>{{ p_type.name }}</td>
-            </tr>
-          </table>
-          <table>
-            <tr>
-              <th>Наименование</th>
-            </tr>
-            <tr v-for='material of getOnePodMaterial' :key='material'>
-              <td 
-                @click='e => setProd(material, e.target, "mat")'
-                class='td-row'> {{ material.name }}</td>
-            </tr>
-            <tr v-for='instrument of allPPTInstrument' :key='instrument'>
-              <td 
-                @click='e => setProd(instrument, e.target, "tools")'
-                class='td-row'> {{ instrument.name }}</td>
-            </tr>
-            <tr v-for='equipment of allEquipment' :key='equipment'>
-              <td 
-                @click='e => setProd(equipment, e.target, "eq")'
-                class='td-row'> {{ equipment.name }}</td>
-            </tr>
-            <tr v-for='inventary of getInventary' :key='inventary'>
-              <td 
-                @click='e => setProd(inventary, e.target, "inventary")'
-                class='td-row'> {{ inventary.name }}</td>
-            </tr>
-          </table>
-        </div>
+        <h3>Добавить поставку</h3>
+        <TableObjects @unmount="unmount_table" />
 
         <div v-if='position_list.length'>
           <table style='width: 90%'>
@@ -149,149 +37,50 @@
         </div>
       </div>
     </div>
-    <Loader v-if='loader' />
   </div>
 </template>
 <script scoped>
 import { returnSpanEz } from '@/js/edizm';
-import { eSelectSpan } from '@/js/methods';
 import MixModal from '../../../mixins/mixmodal';
 import { returnTypePosition } from '@/js/methods';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
+import TableObjects from '@/components/Sclad/MatEqInstrTechTable'
 
 export default {
-  props: ['parametrs'],
   data() {
     return {
-      span: null,
-      instansLet: 0,
-      span_material: null,
       position_list: [],
 
       loader: false
     }
   },
-  computed: mapGetters([
-    'alltypeM', 
-		'allPodTypeM', 
-		'getOnePodMaterial', 
-		'allTInstrument',
-		'allPTInstrument',
-		'allPPTInstrument',
-		'allEquipmentType',
-		'allEquipmentPType',
-		'allEquipment',
-		'getTInventary',
-		'getPTInventary',
-		'getInventary'
-  ]),
+  components: {
+    TableObjects
+  },
   mixins: [MixModal],
   methods: {
-    ...mapActions([
-      'getAllTypeMaterial',
-      'getAllPodTypeMaterial',
-      'fetchPPMNoLight',
-			'getAllNameInstrument',
-			'fetchAllEquipment',
-			'fetchAllNameInventary',
-			'getAllEquipmentPType',
-			'fetchAllEquipmentType',
-			'getOneEquipmentPType',
-			'fetchAllInstruments',
-			'getPTInstrumentList',
-			'getAllPTInstances',
-			'fetchAllInventary',
-			'fetchAllPInventary'
-    ]),
-		...mapMutations([
-      'filterByNameMaterial',
-      'clearCascheMaterial',
-			'clearCascheInstrument',
-			'clearCascheEquipment',
-			'clearCascheInventary',
-			'filterAllPTEquipment',
-			'filterAllpInstrument',
-			'filterNameInventaryByPT'
-    ]),
-		clickMat(mat) {
-			this.filterByNameMaterial(mat);
-    },
-    returnTypePosition(type) {
-      return returnTypePosition(type)[0];
-    },
-    setProd(obj, span, type) {
-			this.span_material = eSelectSpan(this.span_material, span);
+    unmount_table(data) {
+      if (!data) return false;
+
+      const { obj, type } = data;
 
       let check = true;
-			for(let mat of this.position_list) {
-        if(mat.obj.id == obj.id && mat.type == type) check = false;
+			for (const mat of this.position_list) {
+        if (mat.obj.id == obj.id && mat.type == type) check = false;
       }
       
       if (check) 
         this.position_list.push({
           kol: 1,
-          ez: returnSpanEz(obj.kolvo) || '<span> шт </span>',
+          ez: returnSpanEz(obj.kolvo) || 'шт',
           name: obj.name,
           obj: obj, 
           type: type
-        })
+        });
       else check = true;
     },
-    clickEq(eq, type) {
-			if (type == 'type') 
-				this.filterAllPTEquipment(eq);
-      if (type == 'podT') 
-				this.getOneEquipmentPType(eq.id);
-		},
-		clickTools(tools, type) {
-			if (type == 'type') 
-				this.filterAllpInstrument(tools);
-      if (type == 'podT') 
-				this.getAllPTInstances(tools.id);
-		},
-		clickInventary(inventary, type) {
-			if (type == 'type') 
-				this.filterNameInventaryByPT(inventary.inventary);
-      if (type == 'podT') 
-				this.filterNameInventaryByPT(inventary.inventary);
-		},
-    getAllDeficit() {
-			this.clearAllState();
-
-			this.getOnlyMaterialDeficit();
-			this.getAllNameInstrument();
-		},
-		getOnlyMaterialDeficit() {
-			this.clearAllState();
-
-			this.getAllTypeMaterial();
-			this.getAllPodTypeMaterial();
-			this.fetchPPMNoLight();
-		},
-		getOnlyInstrumentDeficit() {
-			this.clearAllState();
-			this.getAllNameInstrument();
-			this.fetchAllInstruments();
-			this.getPTInstrumentList();
-		},
-		getOnlyEquipmentDeficit() {
-			this.clearAllState();
-			this.fetchAllEquipment();
-			this.getAllEquipmentPType();
-			this.fetchAllEquipmentType();
-		},
-		getOnlyInventarytDeficit() {
-			this.clearAllState();
-			this.fetchAllInventary();
-			this.fetchAllPInventary();
-			this.fetchAllNameInventary();
-		},
-		clearAllState() {
-			this.clearCascheMaterial();
-			this.clearCascheInstrument();
-			this.clearCascheEquipment();
-			this.clearCascheInventary();
-		},
+    returnTypePosition(type) {
+      return returnTypePosition(type)[0];
+    },
     delProd(mat) {
       const arr = [];
       for (const item of this.position_list) {
@@ -307,19 +96,6 @@ export default {
       this.$emit('unmount', this.position_list);
       this.destroyModalF();
     }
-  },
-  async mounted() {
-    this.loader = true;
-
-    this.clearCascheMaterial();
-    await this.getAllTypeMaterial();
-    await this.getAllPodTypeMaterial();
-    await this.fetchPPMNoLight();
-    await this.getAllNameInstrument();
-		await this.fetchAllEquipment();
-		await this.fetchAllNameInventary();
-
-    this.loader = false;
   },
 }
 </script>
@@ -349,10 +125,10 @@ table {
 }
 .content-modal-right-menu {
   animation: width 1s 1 ease;
-  width: 50vw;
+  width: 60vw;
 }
 .left-block-modal {
-  width: 50vw;
+  width: 40vw;
   animation: width-right 1s 1 ease;
 }
 .left-block-modal-hidden {
@@ -366,7 +142,7 @@ table {
     width: 1vw;
   }
   to {
-    width: 50vw;
+    width: 60vw;
   }
 }
 @keyframes width-right {
@@ -374,7 +150,7 @@ table {
     width: 0vw;
   }
   to {
-    width: 50vw;
+    width: 40vw;
   }
 }
 @keyframes hidden-content {
@@ -393,7 +169,7 @@ table {
 }
 @keyframes width-replace {
   from {
-    width: 50vw;
+    width: 60vw;
   }
   to {
     width: 00vw;
@@ -401,7 +177,7 @@ table {
 }
 @keyframes width-right-replace {
   from {
-    width: 50vw;
+    width: 40vw;
   }
   to {
     width: 0vw;

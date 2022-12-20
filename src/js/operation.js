@@ -135,10 +135,12 @@ export function returnKolvoBefore(oper) {
  * @param {*} oper 
  * @returns number
  */
-export function returnKolvoCreate(oper, brak = true) {
+export function returnKolvoCreate(oper, brakConsider = true) {
 	if (!oper.marks || !oper.marks.length) return 0;
+
 	let kol = 0;
-	const sortMarks = oper.marks.filter(el => el.brak == brak);
+	// if brak == true consider all elements else - sort
+	const sortMarks = brakConsider ? oper.marks : oper.marks.filter(el => el.brak == false);
 	for (const mark of sortMarks) {
 		kol += mark.kol;
 	}

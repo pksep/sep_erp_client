@@ -1,8 +1,8 @@
 import store from '../store/';
 import { random } from 'lodash';
 
-const imgArr = ['bmp', 'gif', 'jpg', 'png', 'pds', 'tif', 'odg', 'jpeg', 'eps', 'pict', 'pcx', 'ico', 'webp'];
-const moviArr = ['mp4', 'webm', 'ogv'];
+const FORMAT_IMG = ['bmp', 'gif', 'jpg', 'png', 'pds', 'tif', 'odg', 'jpeg', 'eps', 'pict', 'pcx', 'ico', 'webp'];
+const FORMAT_MOVI = ['mp4', 'webm', 'ogv'];
 
 /**
  * 
@@ -43,10 +43,10 @@ const photoPreloadUrl = (input, cb, checkTypes = false) => {
   if (typeFile.indexOf('_archive_v', 1) != -1) typeFile = typeFile.split('_archive_v')[0];
 
   let type;
-  for (const imgType of imgArr) {
+  for (const imgType of FORMAT_IMG) {
     if (typeFile == imgType) type = 'img';
   }
-  for (const movi of moviArr) {
+  for (const movi of FORMAT_MOVI) {
     if (movi == typeFile) type = 'movi';
   }
 

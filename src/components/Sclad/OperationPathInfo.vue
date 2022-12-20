@@ -153,6 +153,7 @@ export default {
 			}
 		},
 		unmount_marks_create(result) {
+			if (!result || result == 'closed') return false;
 			if (result) this.set_operation.marks.push(result);
 		},
 		addMark(operation) {

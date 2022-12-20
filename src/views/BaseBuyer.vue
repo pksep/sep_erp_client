@@ -2,23 +2,24 @@
   <div> 
     <div class="flex-box-main">
       <div class="left-block-bprovider">
-        <h3>База Покупателей</h3>
-        <TableBuyer 
-          :allBuyer='allBuyer' 
-          @unmount='setBuyer'
-          :attention='true'
-          @sortToDate='sortToDate'
-          :hide_filter_responsibil='true'
-          @unmount_attention='unmount_attention'
-         />
-        <div class="btn-control">
-          <button class="btn-small btn-add" @click="create">Создать</button>
-          <button class="btn-small" @click="edit">Редактировать</button>
-          <button class="btn-small" @click="ban">В архив</button>
+        <div>
+          <h3>База Покупателей</h3>
+          <div class="table-scroll">
+            <TableBuyer 
+              :allBuyer='allBuyer' 
+              @unmount='setBuyer'
+              :attention='true'
+              @sortToDate='sortToDate'
+              :hide_filter_responsibil='true'
+              @unmount_attention='unmount_attention'
+            />
+          </div>
+          <div class="btn-control">
+            <button class="btn-small btn-add" @click="create">Создать</button>
+            <button class="btn-small" @click="edit">Редактировать</button>
+            <button class="btn-small" @click="ban">В архив</button>
+          </div>
         </div>
-        <h3>Фильтр по изделию</h3> 
-        <button class="btn-small">Выбрать изделие</button>
-        <button class="btn-small" style='margin-left: 10px;'>Сбросить фильтр</button>
       </div>
       <div class="right-block-bprovider" v-if='buyer'>
         <h3>Подробная информация о покупателе</h3>
@@ -256,9 +257,17 @@ export default {
 .left-block-bprovider {
   width: 528px;
   float: left;
+  display: flex;
+  flex-direction: column;
+}
+
+.left-block-bprovider .table-scroll {
+  max-height: 700px;
+  overflow: auto;
 }
 .left-block-bprovider .btn-control {
   margin-top: 20px;
+  position:static;
 }
 .right-block-bprovider {
   margin-left: 20px;

@@ -53,7 +53,7 @@
                 </td>
                 <td>{{ returnTypePosition(prod.type) }}</td>
                 <td>{{ prod.name }}</td>
-                <td>
+                <td class="center">
                   <span :value='prod.ez' v-text='returnEzName(prod.ez)'></span>
                 </td>
                 <td>
@@ -184,7 +184,7 @@
                 <td>{{ prod.art }}</td>
                 <td>{{ returnTypePosition(prod.type) }}</td>
                 <td>{{ prod.name }}</td>
-                <td>
+                <td class="center">
                   <span :value='prod.ez' v-text='returnEzName(prod.ez)'></span>
                 </td>
                 <td class='center'>{{ prod.kol }}</td>
@@ -214,7 +214,7 @@
                 </td>
                 <td>{{ prod.art }}</td>
                 <td>{{ prod.name }}</td>
-                <td>шт</td>
+                <td class="center">шт</td>
                 <td class='center'>{{ prod.kol }}</td>
                 <td class='center'>{{ prod.date }}</td>
               </tr>

@@ -84,7 +84,7 @@
                 </table>
               </div>
               <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
-            </td>
+            </td>1
           </tr>
       </table>
       </div>
