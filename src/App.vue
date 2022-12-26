@@ -17,6 +17,7 @@
     <div v-if="!getAuth" >
       <Authorization  />
     </div>
+    <div class="garland_image"></div>
 
   </div>
 </template>
@@ -55,7 +56,7 @@ export default {
   sockets: {
     connect() {
       showMessage('', 'Соединение с сервером установлено!', 's');
-      this.$socket.emit('chat', 'hello!');
+      this.$socket.emit('npo_client', 'hello!');
     },
   }, 
   methods: {
@@ -108,6 +109,18 @@ export default {
 
 <style src="@vueform/multiselect/themes/default.css"></style>
 <style>
+/* .garland_image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 30px;
+  overflow: hidden;
+  z-index: 999999999999999999999999999999999999999999999999999999999999999;
+  background: url(https://www.expertplus.ru/UserFiles/Image/content/new_year/02.gif) repeat-x 100%;
+  pointer-events: none;
+} */
+
 #app {
   font-family: Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;

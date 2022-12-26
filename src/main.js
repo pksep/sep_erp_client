@@ -4,7 +4,7 @@ import router from './router';
 import workers from './workers';
 import { createApp } from 'vue';
 import Unicon from 'vue-unicons';
-import PATH_TO_SERVER from '@/js/path';
+import { PATH_TO_SOCKET } from '@/js/path';
 import SocketIO from 'socket.io-client';
 import Loader from '@/components/Loader';
 import Search from '@/components/Search';
@@ -60,11 +60,12 @@ Unicon.add([
     uniBooks
 ])
 
-const isWSS = PATH_TO_SERVER == 'http://localhost:5000' ? false : false;
+const isWSS = PATH_TO_SOCKET == 'http://localhost:3001' ? false : false;
+console.log("PATH_TO_SOCKET: ", PATH_TO_SOCKET)
 const socket = new VueSocketIO({
     debug: false,
-    connection: SocketIO(PATH_TO_SERVER, {secure: isWSS}),
-})
+    connection: SocketIO(PATH_TO_SOCKET, {secure: isWSS}),
+});
 
 createApp(App)
     .use(store)
@@ -85,4 +86,4 @@ createApp(App)
     .use(Unicon, {
         height: 32,
         width: 32
-    }).mount('#app')
+    }).mount('#app');

@@ -366,7 +366,7 @@ export default {
   align-items: center;
 }
 .head_block {
-  height: 90px;
+  height: 120px;
 }
 .head_block input {
   width: 90px;

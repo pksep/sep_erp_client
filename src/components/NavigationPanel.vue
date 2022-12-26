@@ -23,6 +23,7 @@
 import { showMessage } from '@/js/';
 import assetsFunction from '@/js/assets';
 import { mapGetters, mapMutations } from 'vuex';
+
 export default {
   data() {
     return {
@@ -30,7 +31,7 @@ export default {
       toClick: false,
     }
   },
-  computed:{
+  computed: {
     ...mapGetters(['getNav', 'getRoleAssets']),
   },
   methods: {
@@ -94,6 +95,7 @@ export default {
 }
 </script>
 <style>
+
 .active-span {
   border-bottom: 2px solid #141414;
 }
