@@ -45,7 +45,9 @@
 		<div style='width: max-content;'>
 			<div class="scroll-table table_material">
 
-				<TableTypeMaterial />
+				<div class="typemateiral-body">
+					<TableTypeMaterial />
+				</div>
 				<TableMaterial :type_view='"def"' />
 
 			</div>
@@ -145,5 +147,13 @@ label {
 	cursor: pointer;
 	user-select: none;
 }
-
+.typemateiral-body {
+	position: relative;
+	width: 510px;
+	background: #fff;
+}
+.typemateiral-body>div {
+	position: fixed;
+	background: #fff;
+}
 </style>

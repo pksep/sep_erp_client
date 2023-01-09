@@ -396,9 +396,6 @@ export default {
 </script>
 
 <style scoped>
-.scroll-table table {
-  font-size: 15px;
-}
 .table_block{
   display: flex;
 }

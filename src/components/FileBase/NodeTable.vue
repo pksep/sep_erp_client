@@ -214,7 +214,7 @@ import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import EquipmentModal from "@/components/Equipment/ModalInformation"
-import ShowProvider from '@/components/BaseProvider/AllFieldsProvider';
+import ShowProvider from '@/components/BaseProvider/ProviderModal';
 
 export default {
   props: ['file'],

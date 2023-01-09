@@ -58,7 +58,7 @@ import MixModal from '../../mixins/mixmodal';
 import { mapGetters, mapActions } from 'vuex';
 import OpensFile from '@/components/FileBase/OpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import ShowProvider from '@/components/BaseProvider/AllFieldsProvider';
+import ShowProvider from '@/components/BaseProvider/ProviderModal';
 
 export default {
   props: ['id'],
@@ -78,7 +78,11 @@ export default {
     'allPPTInstrument', 
     'getOneNameInstrument'
   ]),
-  components: {OpensFile, ShowProvider, MediaSlider},
+  components: { 
+    OpensFile,
+    ShowProvider,
+    MediaSlider
+  },
   mixins: [MixModal],
   methods: {
     ...mapActions([

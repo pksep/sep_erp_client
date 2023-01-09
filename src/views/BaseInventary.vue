@@ -82,7 +82,7 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableMaterial from '@/components/MathZag/TableMaterial';
-import ShowProvider from '@/components/BaseProvider/AllFieldsProvider';
+import ShowProvider from '@/components/BaseProvider/ProviderModal';
 
 export default {
   data() {
@@ -156,6 +156,7 @@ export default {
     clickPTInventary(inventary) {
       if (this.inventaryPT && this.inventaryPT.id == inventary.id) 
         return this.resetFilterInventary();
+        
       this.inventaryPT = inventary;
       if (inventary.inventary)
         this.filterNameInventaryByPT(inventary.inventary);
@@ -165,7 +166,7 @@ export default {
       this.fetchOneInventary(inventary.id);
     },
     edit() {
-      if (!this.getOneInventary) return 0
+      if (!this.getOneInventary) return 0;
       this.$router.push({path: '/inventary/edit'});
     },
     copy() {

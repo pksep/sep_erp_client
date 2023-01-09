@@ -1,7 +1,6 @@
 <template>
-  <div>
-    <table 
-      style='margin-left: 20px;' 
+  <div class="table_body">
+    <table
       id='tablebody'
       v-if='getOnePodMaterial.length'>
       <tbody class='fixed_table_10'>
@@ -26,6 +25,16 @@
           <th class='min_width-50' v-if='type_view == "def"'>Остаток с учетом заказов покупателя и прихода</th>
           <th class='min_width-50' v-if='type_view == "def"'>Статус</th>
           <th class='min_width-50' v-if='type_view == "def"'>Примечание</th>
+        </tr>
+        <tr>
+          <td colspan='1'>Поиск: </td>
+          <td colspan="5">
+            <Search
+              :placeholder="'Поиск по Наименованию'"
+              @unmount='keySearch'
+            />
+          </td>
+          <td colspan="14"></td>
         </tr>
       </tbody>
       <tbody v-for='(material, inx) of getOnePodMaterial' :key='material'>
@@ -171,12 +180,14 @@ export default {
 			'getShipmentsForOneMaterial'
 		]),
 		...mapMutations([
-			'clearCascheMaterial'
+			'clearCascheMaterial',
+      'searchMaterialMutation'
 		]),
     getKolvoMaterial(mat) {
 			return getKolvoMaterial(mat);
 		},
     setMaterial(material, span) {
+      console.log(material);
 			if (this.material && this.material.id == material.id && this.span_material) {
 				this.material = null;
 				return this.span_material = null;
@@ -214,6 +225,9 @@ export default {
         case 'м.куб':
           return ez.material_kolvo - Object.values(material.plan.ez_kolvo)[4].min_remaining;
       }
+    },
+    keySearch(str) {
+      this.searchMaterialMutation(str);
     }
   },
   async mounted() {
@@ -221,6 +235,8 @@ export default {
 
     this.clearCascheMaterial();
     await this.fetchGetAllDeficitPPM();
+
+    console.log(this.getOnePodMaterial);
 
 		this.loader = false;
   }
@@ -233,5 +249,14 @@ export default {
 }
 .table_material>table:first-child {
   height: fit-content;
+}
+.table_body {
+  height: 800px;
+  width: 1150px;
+  overflow: auto;
+  margin-left: 20px;
+}
+th {
+  font-size: 11px;
 }
 </style>

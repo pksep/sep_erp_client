@@ -109,7 +109,7 @@ import { returnEzName } from '@/js/edizm';
 import { returnTypePosition } from '@/js/methods';
 import AddFile from '@/components/FileBase/AddFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import ProviderList from '@/components/BaseProvider/AllFieldsProvider';
+import ProviderList from '@/components/BaseProvider/ProviderModal';
 
 export default {
   props: {

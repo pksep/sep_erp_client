@@ -23,6 +23,9 @@
                       <td class="center">
                         {{ returnFirstDate(ass?.cbed?.shipments) == '-' ? returnFirstDate(ass?.workings) : returnFirstDate(ass?.cbed?.shipments) }}
                       </td>
+                      <td class="center">
+                        {{ ass.kolvo_shipments }}
+                      </td>
                     </tr>
                   </table>
 
@@ -515,7 +518,7 @@ export default {
     },  
     openOperationPathMetal(detal) {
       const metal = this.getOneWorks(detal.metaloworking);
-      console.log('metal:', metal)
+      
       if (!metal) return showMessage('', 'Деталь не отправлена на сборку', 'i');
       if (metal?.detal?.techProcesses) metal.tech_process = metal.detal.techProcesses;
       return this.openOperationPath(metal, 'metal');
@@ -686,10 +689,10 @@ export default {
 }
 .header_block {
   display: flex;
-  max-height: 280px;
+  min-height: 280px;
 }
 .header_block>div {
-  height: 280px;
+  height: fit-content;
 }
 .header_block img {
   height: 100%;

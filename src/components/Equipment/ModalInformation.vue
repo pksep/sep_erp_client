@@ -57,7 +57,7 @@ import {mapGetters, mapActions } from 'vuex';
 import MixModal from '../../mixins/mixmodal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import ShowProvider from '@/components/BaseProvider/AllFieldsProvider';
+import ShowProvider from '@/components/BaseProvider/ProviderModal';
 
 export default {
   props: ['id'],

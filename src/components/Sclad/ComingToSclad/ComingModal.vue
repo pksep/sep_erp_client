@@ -245,6 +245,7 @@
       @unmount='unmount'
       :typeGetFile='"getfile"'
       :key='keyWhenModalGenerate' />
+
     <ProviderList 
       :key='key_provider_modal'
       v-if='key_provider_modal'
@@ -252,6 +253,7 @@
       :getProvider='true'
       @unmount='unmount_provider'
     />
+
     <AddPosition 
       :key='key_position'
       v-if='show_position'
@@ -319,8 +321,8 @@ import { mapActions, mapGetters, mapMutations } from 'vuex';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
 import { returnTypePosition, posToDeliveries } from '@/js/methods';
+import ProviderList from '@/components/BaseProvider/ProviderModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
-import ProviderList from '@/components/BaseProvider/AllFieldsProvider';
 import BaseProductModal from '@/components/BaseProduct/AllProductModal';
 
 export default {
@@ -448,6 +450,7 @@ export default {
       if (provider && provider.product) {
         this.provider = provider;
         this.product = provider.product;
+        console.log(this.product);
       } 
     },
     unmount_position(position_list) {
@@ -581,6 +584,9 @@ export default {
     addProvider() {
       this.key_provider_modal = random(1, 999);
     },
+    /**
+     * Сортирует список поставщиков по тем от кого ожидаем доставки.
+     */
     editVariable() {
       let check = true;
       for (const dev of this.getAllDeliveries) {

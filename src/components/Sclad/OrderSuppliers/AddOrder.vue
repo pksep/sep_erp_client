@@ -175,7 +175,7 @@ import DatePicterCustom from '@/components/DatePicter';
 import { returnSpanEz, returnEzName } from '@/js/edizm';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import { posToDeliveries, returnTypePosition } from '@/js/methods';
-import ProviderList from '@/components/BaseProvider/AllFieldsProvider';
+import ProviderList from '@/components/BaseProvider/ProviderModal';
 import AddPosition from '@/components/Sclad/ComingToSclad/NewPosition';
 import TableMaterial from '@/components/Sclad/DeficitMaterial/TableMaterial';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';

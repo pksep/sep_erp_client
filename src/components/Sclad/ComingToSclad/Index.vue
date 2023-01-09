@@ -84,7 +84,7 @@
                 </table>
               </div>
               <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
-            </td>1
+            </td>
           </tr>
       </table>
       </div>
@@ -188,13 +188,12 @@ export default {
       this.AddOrderKey = random(1, 999);
     },
     getDetals(order) {
-      if (order.product) {
-        try {
-          const prod = JSON.parse(order.product);
-          this.detals_order = prod;
-        } catch (e) {
-          console.error(e);
-        }
+      if (!order.product) return false;
+      try {
+        const prod = JSON.parse(order.product);
+        this.detals_order = prod;
+      } catch (e) {
+        console.error(e);
       }
     },
     getAllSum(product) {
@@ -212,7 +211,6 @@ export default {
       }
     },
     selectOrder(order, span) {
-      console.log(order);
       this.order = order;
       this.key_up_coming = random(1, 999);
       this.span = eSelectSpan(this.span, span);

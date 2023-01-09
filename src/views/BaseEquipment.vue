@@ -80,7 +80,7 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableMaterial from '@/components/MathZag/TableMaterial';
-import ShowProvider from '@/components/BaseProvider/AllFieldsProvider';
+import ShowProvider from '@/components/BaseProvider/ProviderModal';
 
 export default { 
   data() {
