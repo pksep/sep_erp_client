@@ -213,7 +213,12 @@ export default {
     DatePicterRange
   },
   methods: {
-    ...mapActions(['getAllUsers', 'banUserById', 'getUserById']),
+    ...mapActions([
+      'getAllUsers',
+      'banUserById',
+      'getUserById',
+      'sendWs'
+    ]),
     ...mapMutations(['selectedUser']),
     async getUsersAllFolder(user, e = null) {
       this.span = eSelectSpan(this.span, e);
@@ -285,7 +290,13 @@ export default {
       const user = await this.getUserById(this.getUsers[0].id);
       this.userShow(user);
     }
-    console.log(this.getUsers)
+
+    setTimeout(() =>{
+      this.sendWs({
+        type: "user:message",
+        text: 'hello'
+      });
+    }, 1000);
 
     this.loader = false;
   }

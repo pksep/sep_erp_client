@@ -1,4 +1,5 @@
 import PATH_TO_SERVER from '@/js/path';
+import { PATH_TO_SOCKET } from './path';
 
 window.REQUEST_STATE = [];
 export default async function Req(path, options = {}) {
@@ -41,4 +42,21 @@ window.watchRequest = (request) => {
       document.dispatchEvent(elem);
     }
   });
+}
+
+export async function ReqWs(options = {}) {
+  let url = PATH_TO_SOCKET;
+
+  let iterable = 0;
+  for (let [ key, val ] of Object.entries(options)) {
+    if (iterable === 0)
+      url += `?${key}=${val}`;
+    else
+      url += `&?${key}=${val}`;
+    iterable++;
+  }
+
+
+  const newConnection = new WebSocket(url);
+  return  newConnection;
 }

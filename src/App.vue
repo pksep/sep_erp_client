@@ -53,15 +53,10 @@ export default {
     'getTypeInform',
     'getKeyInform'
   ]),
-  sockets: {
-    connect() {
-      showMessage('', 'Соединение с сервером установлено!', 's');
-      this.$socket.emit('npo_client', 'hello!');
-    },
-  }, 
   methods: {
     ...mapActions([
       'fetchInactionHors',
+      'connectedWS'
     ]),
     ...mapMutations([
       'setRoleAssets',
@@ -96,31 +91,15 @@ export default {
       this.inaction = inaction.inaction;
     
     const user = this.getUserObject();
-    if (user) {
-      if (!user?.token) return this.exit();
-      this.$socket.on(user.session_id, (data) => {
-        console.log(data);
-        return this.exit();
-      });
-    } else return this.exit();
+    if (user) 
+      this.connectedWS(user.id);
+    else return this.exit();
   }
 }
 </script>
 
 <style src="@vueform/multiselect/themes/default.css"></style>
 <style>
-/* .garland_image {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 30px;
-  overflow: hidden;
-  z-index: 999999999999999999999999999999999999999999999999999999999999999;
-  background: url(https://www.expertplus.ru/UserFiles/Image/content/new_year/02.gif) repeat-x 100%;
-  pointer-events: none;
-} */
-
 #app {
   font-family: Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
