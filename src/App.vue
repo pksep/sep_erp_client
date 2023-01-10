@@ -63,8 +63,6 @@ export default {
       'unAuth'
     ]),
     exit() {
-      const user = this.getUserObject();
-      if (user) this.$socket.emit('exit', user.session_id);
       this.unAuth();
       this.$router.push('/');
     },
