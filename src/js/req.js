@@ -1,3 +1,4 @@
+import { showMessage } from '@/js/';
 import PATH_TO_SERVER from '@/js/path';
 import { PATH_TO_SOCKET } from './path';
 
@@ -12,7 +13,13 @@ export default async function Req(path, options = {}) {
       'Authorization': `Bearer ${auth?.token}`,
     }) : new Headers({'Authorization': `Bearer ${auth?.token}`});
   
-  const new_request = fetch(`${PATH_TO_SERVER}${path}`, options);
+  const new_request = fetch(`${PATH_TO_SERVER}${path}`, options)
+    .catch(err => {
+      showMessage('', 'Произошла ошибка при получении данных', 'e');
+      console.log('fetch Error: ', err);
+      return false;
+    });
+
   window.REQUEST_STATE.push(new_request);
   const result = await new_request;
   if (!result.ok && result.statusText == 'Unauthorized') {
@@ -37,7 +44,6 @@ window.watchRequest = (request) => {
     window.REQUEST_STATE.shift();
     if (window.REQUEST_STATE.length == 0) {
       // all request load!
-      console.log('All data is loaded!');
       const elem = new Event('watchRequest', {bubbles: true});
       document.dispatchEvent(elem);
     }
