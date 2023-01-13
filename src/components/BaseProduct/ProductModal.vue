@@ -79,7 +79,7 @@
   </div>
 </div>
  <TechProcess 
-    v-if='techProcessIsShow'
+    v-if='techProcessKey'
     :key='techProcessKey'
     :type_open='type_open_techprocess'
     :izd='selecteProduct'
@@ -115,8 +115,7 @@ export default {
       listDetal: [],
       listCbed: [],
 
-      techProcessIsShow: false,
-      techProcessKey: random(10, 999),
+      techProcessKey: null,
       techProcessID: null,
       type_open_techprocess: 'edit',
     }
@@ -139,7 +138,6 @@ export default {
       }
     },
     createTechProcess() {
-      this.techProcessIsShow = true;
       this.techProcessKey = random(1, 999);
       this.type_open_techprocess = 'create';
     },
@@ -155,7 +153,6 @@ export default {
       return isEmpty(obj);
     },
     showTechProcess() {
-      this.techProcessIsShow = true;
       this.techProcessKey = random(1, 999);
     },
   },

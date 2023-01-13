@@ -126,16 +126,11 @@
                 <button class="btn-small" @click='addFileModal' >Добавить из базы</button>
               </div>
             </div>
-            <h3 class="link_h3" @click='showTechProcess' style="margin-top: 50px;">Технологический процес
-              <span style="font-size:12px;">
-              ({{ techProcesses && techProcesses?.operations ? techProcesses.operations.length : '0' }} операции)</span>
+            <h3 class="link_h3" @click='showTechProcess' v-if='techProcesses'>Технологический процес
+            <span style="font-size:12px;">
+              ({{ techProcesses && techProcesses.operations ? techProcesses.operations.length : '0' }} операции)</span>
             </h3>
-            <TechProcess 
-              v-if='techProcessIsShow'
-              :key='techProcessKey'
-              @unmount='unmount_tech_process'
-              :techProcessID='techProcesses.id'
-            />
+            <h3 v-else class="link_h3" @click="createTechProcess">Добавить технологический процесс</h3>
             <h3 class="link_h3">Себестоимость</h3>
             <h3 class="link_h3">История изменений</h3>
           </div>
@@ -171,10 +166,10 @@
               <th>Значение</th>
             </tr> 
             <tr class='tr_haracteristic td-row' 
-                v-for='(har, inx) in obj.haracteriatic' 
-                :key='har'
-                @click='selectHaracteristic = {har, inx}'
-                >
+              v-for='(har, inx) in obj.haracteriatic' 
+              :key='har'
+              @click='selectHaracteristic = {har, inx}'
+              >
               <td>
                 <input 
                   type="text" 
@@ -228,6 +223,16 @@
       @unmount='unmount_filemodal'
       :search='this.obj.articl'
     />
+    <TechProcess 
+      v-if='techProcessKey'
+      :key='techProcessKey'
+      :type_open='type_open_techprocess'
+      :izd_type='"product"'
+      :documents="documentsData"
+      :izd='getOneSelectProduct'
+      @unmount='unmount_tech_process'
+      :techProcessID='techProcesses?.id'
+    />
     <Loader v-if='loader' /> 
   </div>
 </template>
@@ -277,8 +282,8 @@ export default {
       selectHaracteristic: null,
       selectParametrs: null,
 
-      techProcessIsShow: false,
-      techProcessKey: random(10, 999),
+      techProcessKey: null,
+      type_open_techprocess: 'edit',
       inputMassZag: 0,
       variableDensity: 0,
       techProcesses: null,
@@ -312,7 +317,7 @@ export default {
     'obj.articl': function (val, last_val) {
       if (!last_val) return false;
       for (const art of this.data_arr) {
-				if(art?.articl?.toLowerCase() == val?.trim()?.toLowerCase()) 
+				if (art?.articl?.toLowerCase() == val?.trim()?.toLowerCase()) 
 					return showMessage('', 'Объект с такими характеристиками уже существует', 'w');
 			}
     },
@@ -344,6 +349,7 @@ export default {
      unmount_tech_process(tp) {
       if (!tp?.id) return false;
       this.techProcesses = tp;
+      console.log(tp)
       localStorage.setItem('tpID', tp.id);
       if (tp.opers.length) {
         this.obj.parametrs[0].znach = 0;
@@ -362,16 +368,14 @@ export default {
       this.formData = e.formData;
     },
     unmount_material(mat) {
-      if (this.instanMaterial == 2) {
-        this.listPokDet = mat.materialList
-      }
-      if(this.instanMaterial == 3) {
-        this.materialList = mat.materialList
-      }
+      if (this.instanMaterial == 2)
+        this.listPokDet = mat.materialList;
+      if (this.instanMaterial == 3)
+        this.materialList = mat.materialList;
     },
     saveProduct() {
-      if (this.obj.name.length < 3) 
-        return showMessage('', 'Наименование должно быть длинее или равно 2-м символам', 'w')
+      if (this.obj.name.length < 3)
+        return showMessage('', 'Наименование должно быть длинее или равно 2-м символам', 'w');
 
       if (!this.formData)
         this.formData = new FormData();
@@ -414,7 +418,7 @@ export default {
 
       if (this.documentsData.length) {
         const new_array = [];
-        for(let inx in this.documentsData) {
+        for (let inx in this.documentsData) {
           new_array.push(this.documentsData[inx].id);
         }
         this.formData.append('file_base', JSON.stringify(new_array));
@@ -483,25 +487,27 @@ export default {
       }
     },
     changeHaracteristic(val, inst, inx) {
-      if(inst == 'name')  
+      if (inst == 'name')
         this.obj.haracteriatic[inx].name = val;
-      if(inst == 'ez')  
+      if(inst == 'ez')
         this.obj.haracteriatic[inx].ez = val;
-      if(inst == 'znach')  {
+      if(inst == 'znach')
         this.obj.haracteriatic[inx].znach = val;
-      }
     },
     changeParametrs(val, inst, inx) {
-      if (inst == 'name')  
+      if (inst == 'name')
         this.obj.parametrs[inx].name = val;
-      if (inst == 'ez')  
+      if (inst == 'ez')
         this.obj.parametrs[inx].ez = val;
-      if (inst == 'znach')  {
+      if (inst == 'znach')
         this.obj.parametrs[inx].znach = val;
-      }
     },
     showTechProcess() {
-      this.techProcessIsShow = true;
+      this.type_open_techprocess = "edit";
+      this.techProcessKey = random(1, 999);
+    },
+    createTechProcess() {
+      this.type_open_techprocess = "create";
       this.techProcessKey = random(1, 999);
     },
     exit(){
@@ -512,7 +518,6 @@ export default {
       this.listCbed = res;
     },
     async updateForEdit() {
-      console.log(this.getOneSelectProduct)
       this.attention = this.getOneSelectProduct.attention;
       this.obj.name = this.getOneSelectProduct.name;
       this.obj.articl = this.getOneSelectProduct.articl;

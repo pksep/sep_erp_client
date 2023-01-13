@@ -79,15 +79,15 @@
           <span style='font-weight:bold;'>{{ selecteProduct.user ? selecteProduct.user.login : ''  }}</span>
         </p>
         <MediaSlider  v-if='selecteProduct.documents.length' :data='selecteProduct.documents' :key='selecteProduct.documents' />
-        <button 
+        <button
           style='width: 98%;'
-          class="btn" 
-          v-if='selectedCbEd' 
+          class="btn"
+          v-if='selectedCbEd'
           @click='editProduct'>Полная информация</button>
         <div>
           <h3>Спецификация Изделия</h3>
           <TableSpetification
-            :listCbed='listCbed' 
+            :listCbed='listCbed'
             :listDetal='listDetal'
             :listPokDet='listPokDet'
             :materialList='materialList'
@@ -109,7 +109,14 @@
             <span style='font-weight:bold;'>{{ par.znach }} </span>
           </p>
         </div>
-        <h3 class="link_h3" @click='showTechProcess' v-if='selecteProduct.techProcesses'>Технологический процес</h3>
+
+        <h3 class="link_h3" @click='showTechProcess' v-if='selecteProduct?.techProcesses'>Технологический процес
+          <span style="font-size:12px;">
+            ({{ selecteProduct.techProcesses && selecteProduct.techProcesses.operations ? 
+              selecteProduct.techProcesses.operations.length : '0' }} операции)</span>
+        </h3>
+        <h3 v-else class="link_h3" @click="createTechProcess">Добавить технологический процесс</h3>
+
         <div>
           <span>Описание / Примечание</span>
           <textarea maxlength='250' style="width: 90%; height: 120px;" cols="30" rows="10" :value='selecteProduct.description'> </textarea>
@@ -132,9 +139,14 @@
     </div>
     <Loader v-if='loader' />
     <TechProcess 
-      v-if='techProcessIsShow'
+      v-if='techProcessKey'
       :key='techProcessKey'
-      :techProcessID='techProcessID'
+      :type_open='type_open_techprocess'
+      :izd='selecteProduct'
+      :izd_type='"product"'
+      :documents="selecteProduct.documents"
+      @unmount='unmount_tech_process'
+      :techProcessID='this.selecteProduct?.techProcesses?.id'
     />
   </div>
 </template>
@@ -158,8 +170,8 @@ export default {
       showFile: false,
       keyWhenModalGenerateFileOpen: random(1, 999),
       techProcessID: null,
-      techProcessIsShow: false,
-      techProcessKey: random(1, 999),
+      techProcessKey: null,
+      type_open_techprocess: 'edit',
       show_node_modal: false,
       key_node_modal: random(1, 999),
 
@@ -187,6 +199,7 @@ export default {
       'getAllProductById',
       'fetchDeleteProduct',
       'fetchAllProductOperation',
+      'getOneProductTechProcess'
     ]),
     ...mapMutations([
       'setOneProduct', 
@@ -196,16 +209,34 @@ export default {
       'filterProductToDate',
       'filterProductToMyObject'
     ]),
+    unmount_tech_process(tp) {
+      this.type_open_techprocess = null;
+      if (tp && tp.id) {
+        this.selecteProduct.techProcesses = tp;
+        this.selecteProduct.techProcesses.operations = tp.opers;
+      }
+    },
     async setProduct(product, e) {
+      this.loader = true;
+
       this.show_node_modal = false;
       if (!product) return false;
       const res = await this.getAllProductById(product.id);
       if (!res) return false;
+
       this.selecteProduct = res;
       this.setOneProduct(res);
       this.parseSpetification(res);
 
+      const { techProcesses } = await this.getOneProductTechProcess(res.id);
+      if (techProcesses) this.selecteProduct.techProcesses = techProcesses;
+
       this.tr = eSelectSpan(this.tr, e);
+      this.loader = false;
+    },
+    createTechProcess() {
+      this.techProcessKey = random(1, 999);
+      this.type_open_techprocess = 'create';
     },
     showModalNode() {
       this.show_node_modal = !this.show_node_modal
@@ -269,8 +300,8 @@ export default {
       if (isEmpty(this.selecteProduct)) return false;
       if (!this.selecteProduct.techProcesses) return false;
       this.techProcessID = this.selecteProduct.techProcesses.id;
-      this.techProcessIsShow = true;
       this.techProcessKey = random(1, 999);
+      this.type_open_techprocess = "create";
     },
   },
   async mounted() {

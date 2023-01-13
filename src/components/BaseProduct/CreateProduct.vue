@@ -2,25 +2,25 @@
   <div class='main_block_content'>
     <h3>Создать изделие</h3>
     <div class="block title_block">
-        <p><span>Заводской номер: </span><input type="text" v-model.trim='obj.fabricNumber'></p>
-        <p><span>Артикул: </span><input type="text" v-model.trim='obj.articl'></p>
-        <p><span>Наименование: </span><input type="text" v-model.trim='obj.name'></p>
-        <p>
-          <span>Ответственный: </span>
-          <select class="select-small sle"  
-            v-model='obj.responsible'>
-            <option v-for='user in getUsers' 
-              :key='user' 
-              :value='user.id'>{{ user.login }}</option>
-          </select> 
-        </p>
-        <p>
-          <label class='label' for='attention'>Выделить</label>
-          <input 
-            type="checkbox" 
-            id='attention' 
-            v-model='attention'>
-        </p>
+      <p><span>Заводской номер: </span><input type="text" v-model.trim='obj.fabricNumber'></p>
+      <p><span>Артикул: </span><input type="text" v-model.trim='obj.articl'></p>
+      <p><span>Наименование: </span><input type="text" v-model.trim='obj.name'></p>
+      <p>
+        <span>Ответственный: </span>
+        <select class="select-small sle"  
+          v-model='obj.responsible'>
+          <option v-for='user in getUsers' 
+            :key='user' 
+            :value='user.id'>{{ user.login }}</option>
+        </select> 
+      </p>
+      <p>
+        <label class='label' for='attention'>Выделить</label>
+        <input 
+          type="checkbox" 
+          id='attention' 
+          v-model='attention'>
+      </p>
     </div> 
     <div class="content_block">
       <div class="left_content">
@@ -36,15 +36,15 @@
                 :type_izd='"izd"'
               />
               <!-- Покупные Детали -->
-              <ModalBaseMaterial 
+              <ModalBaseMaterial
                 :key='modalMaterialKey'
                 v-if='modalMaterialIsShow'
                 @unmount_material='unmount_material'
                 :instanMaterial='instanMaterial'
                 :getOneMaterial='false'
                 :allMaterial='listMaterials'
-              /> 
-              <BaseDetalModal 
+              />
+              <BaseDetalModal
                 v-if='showBFM'
                 :key='generateKeyBFM'
                 @responsDetal='responsDetal'
@@ -52,7 +52,7 @@
                 :listDetal='listDetal'
                 />
               <div class="btn-control">
-                <select class="btn-add select-small" 
+                <select class="btn-add select-small"
                   v-model='select_model'
                   @change='changeSelected'>
                     <option value="1">Добавить</option>
@@ -76,21 +76,21 @@
                     @click='selectParametrs = {par, inx}'
                     >
                   <td>
-                    <input 
-                      type="text" 
+                    <input
+                      type="text"
                       :value='par.name' 
                       class='inputs-small'
                       @change='e => changeParametrs(e.target.value, "name", inx)'></td>
                   <td>
-                    <input 
-                      type="text" 
+                    <input
+                      type="text"
                       :value='par.ez'
                       style="width: 50px; text-align:center;"
                       class='inputs-small small'
                       @change='e => changeParametrs(e.target.value, "ez", inx)'></td>
                   <td>
-                    <input 
-                      type="text" 
+                    <input
+                      type="text"
                       :value='par.znach'
                       style="width: 50px; text-align:center;"
                       class='inputs-small'
@@ -112,7 +112,7 @@
             <div>
               <h3>Документы</h3>
               <div style='height: 50px;'>
-                <FileLoader 
+                <FileLoader
                   :typeGetFile='"getfile"'
                   @unmount='file_unmount'/>
               </div>
@@ -120,13 +120,13 @@
                 <button class="btn-small" @click='addFileModal' >Добавить из базы</button>
               </div>
             </div>
-            <h3 class="link_h3" @click='showTechProcess' style='margin-top: 50px;'>Технологический процес</h3>
-            <TechProcess 
-              v-if='techProcessIsShow'
-              :key='techProcessKey'
-              @unmount='unmount_tech_process'
-              :techProcessID='techProcessID'
-            />
+
+            <h3 class="link_h3" @click='showTechProcess' v-if='tp'>Технологический процес
+            <span style="font-size:12px;">
+              ({{ tp && tp.operations ? tp.operations.length : '0' }} операции)</span>
+            </h3>
+            <h3 v-else class="link_h3" @click="createTechProcess">Добавить технологический процесс</h3>
+
             <h3 class="link_h3">Себестоимость</h3>
             <h3 class="link_h3">История изменений</h3>
           </div>
@@ -143,44 +143,44 @@
 
     <div class="right_content">
       <div>
-          <h3>Характеристики</h3>
-          <table class="tables_bf">
-            <tr>
-              <th>Наименование</th> 
-              <th>ЕИ</th>
-              <th>Значение</th>
-            </tr>
-            <tr class='tr_haracteristic td-row' 
-                v-for='(har, inx) in obj.haracteriatic' 
-                :key='har'
-                @click='selectHaracteristic = {har, inx}'
-                >
-              <td>
-                <input 
-                  type="text" 
-                  :value='har.name' 
-                  class='inputs-small'
-                  @change='e => changeHaracteristic(e.target.value, "name", inx)'></td>
-              <td>
-                <input 
-                  type="text" 
-                  :value='har.ez'
-                  style="width: 50px; text-align:center;"
-                  class='inputs-small small'
-                  @change='e => changeHaracteristic(e.target.value, "ez", inx)'></td>
-              <td>
-                <input 
-                  type="text" 
-                  :value='har.znach'
-                  style="width: 50px; text-align:center;"
-                  class='inputs-small'
-                  @change='e => changeHaracteristic(e.target.value, "znach", inx)'></td>
-            </tr>
-          </table>
-          <div class="btn-control" v-if="getRoleAssets && getRoleAssets.assets.productAssets.writeSomeone">
-            <button class="btn-add btn-small" @click='addHaracteristic'>Добавить</button>
-            <button class="btn-small" @click='removeHaracteristic'>Удалить</button>
-          </div>
+        <h3>Характеристики</h3>
+        <table class="tables_bf">
+          <tr>
+            <th>Наименование</th>
+            <th>ЕИ</th>
+            <th>Значение</th>
+          </tr>
+          <tr class='tr_haracteristic td-row'
+            v-for='(har, inx) in obj.haracteriatic'
+            :key='har'
+            @click='selectHaracteristic = {har, inx}'
+            >
+          <td>
+            <input
+              type="text"
+              :value='har.name'
+              class='inputs-small'
+              @change='e => changeHaracteristic(e.target.value, "name", inx)'></td>
+          <td>
+            <input
+              type="text"
+              :value='har.ez'
+              style="width: 50px; text-align:center;"
+              class='inputs-small small'
+              @change='e => changeHaracteristic(e.target.value, "ez", inx)'></td>
+          <td>
+            <input
+              type="text"
+              :value='har.znach'
+              style="width: 50px; text-align:center;"
+              class='inputs-small'
+              @change='e => changeHaracteristic(e.target.value, "znach", inx)'></td>
+          </tr>
+        </table>
+        <div class="btn-control" v-if="getRoleAssets && getRoleAssets.assets.productAssets.writeSomeone">
+          <button class="btn-add btn-small" @click='addHaracteristic'>Добавить</button>
+          <button class="btn-small" @click='removeHaracteristic'>Удалить</button>
+        </div>
       </div>
     <h3 class="link_h3">Принадлежность</h3>
     </div>
@@ -198,7 +198,15 @@
       :fileArrModal='documentsData'
       @unmount='unmount_filemodal'
       :search='this.obj.articl'
-  />
+    />
+    <TechProcess 
+      v-if='techProcessKey'
+      :key='techProcessKey'
+      :type_open='type_open_techprocess'
+      :izd_type='"product"'
+      @unmount='unmount_tech_process'
+      :techProcessID='techProcessID'
+    />
   <Loader v-if='loader' /> 
   </div>
 </template> 
@@ -207,9 +215,9 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { mapActions, mapMutations, mapGetters } from 'vuex';
 import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
-import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import TechProcess from '@/components/BaseDetal/TechProcessModal';
+import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import ModalBaseMaterial from '@/components/MathZag/ModalBaseMaterial';
 
@@ -244,12 +252,12 @@ export default {
 
       selectHaracteristic: null,
       selectParametrs: null,
-
-      techProcessIsShow: false,
-      techProcessKey: random(10, 999),
+      
+      techProcessKey: null,
       inputMassZag: 0,
       variableDensity: 0,
       techProcessID: localStorage.getItem('tpID') || null,
+      tp: null,
       documentsData: [],
 
       select_model: 1,
@@ -268,28 +276,33 @@ export default {
   },
   watch: {
     'obj.articl': function (val, last_val) {
-      if(!last_val) return false;
+      if (!last_val) return false;
       for (const art of this.data_arr) {
-				if (art?.articl?.toLowerCase() == val?.trim()?.toLowerCase()) 
+				if (art?.articl?.toLowerCase() == val?.trim()?.toLowerCase())
 					return showMessage('', 'Объект с такими характеристиками уже существует', 'w');
 			}
     }
   },
   computed: mapGetters(['getUsers', 'getRoleAssets']),
   components: {
-    ModalBaseMaterial, 
-    TechProcess, 
-    BaseDetalModal, 
-    BaseCbedModal, 
+    ModalBaseMaterial,
+    TechProcess,
+    BaseDetalModal,
+    BaseCbedModal,
     BaseFileModal,
     TableSpetification
   },
   methods: {
-    ...mapActions(['createNewProduct', 'getAllUsers', 'getAllArticlProduct']),
+    ...mapActions([
+      'createNewProduct',
+      'getAllUsers',
+      'getAllArticlProduct'
+    ]),
     ...mapMutations(['delitPathNavigate']),
     unmount_tech_process(tp) {
       if (!tp?.id) return false;
       this.techProcessID = tp.id;
+      this.tp = tp;
       localStorage.setItem('tpID', this.techProcessID);
       if (tp.opers.length) {
         this.obj.parametrs[0].znach = 0;
@@ -312,6 +325,10 @@ export default {
         this.listPokDet = mat.materialList;
       if (this.instanMaterial == 3)
         this.materialList = mat.materialList;
+    },
+    createTechProcess() {
+      this.techProcessKey = random(1, 999);
+      this.type_open_techprocess = 'create';
     },
     saveProduct() {
       if (this.obj.name.length < 3) 
@@ -420,18 +437,17 @@ export default {
       }
     },
     changeHaracteristic(val, inst, inx) {
-      if (inst == 'name')  
+      if (inst == 'name')
         this.obj.haracteriatic[inx].name = val;
-      if (inst == 'ez')  
+      if (inst == 'ez')
         this.obj.haracteriatic[inx].ez = val;
-      if (inst == 'znach')  {
+      if (inst == 'znach')
         this.obj.haracteriatic[inx].znach = val;
-      }
     },
     changeParametrs(val, inst, inx) {
-      if (inst == 'name')  
+      if (inst == 'name')
         this.obj.parametrs[inx].name = val;
-      if (inst == 'ez')  
+      if (inst == 'ez')
         this.obj.parametrs[inx].ez = val;
       if (inst == 'znach')
         this.obj.parametrs[inx].znach = val;
@@ -440,7 +456,6 @@ export default {
       this.techProcessIsShow = true;
       this.techProcessKey = random(1, 999);
     },
-
     exit(){
       this.$router.back();
       this.delitPathNavigate(this.$route.path);

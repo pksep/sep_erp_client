@@ -40,11 +40,11 @@ export default {
     },
     async getAllTypeOperations({ commit }) {
       const res = await Req(`api/operation/typeoperation`);
-      if (res.ok) {
-        const result = await res.json();
-        commit('addListTypeOperations', result);
-        return result;
-      }
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      commit('addListTypeOperations', result);
+      return result;
     },
     async deleteTypeOperation({ commit }, id) {
       const res = await Req(`api/operation/typeoperation/${id}`, {

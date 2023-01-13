@@ -224,7 +224,8 @@ export default {
       'banOperation', 
       'createTechProcess', 
       'fetchTechProcess', 
-      'getAllTypeOperations']),
+      'getAllTypeOperations'
+    ]),
     ...mapMutations([
       'allOperationMutations', 
       'removeOperationStorage', 
@@ -242,11 +243,13 @@ export default {
       if (!e) return 0;
       this.formData = e.formData;
       const all = this.formData.getAll("document");
-      if (all) 
+
+      if (all) {
         all.forEach(f => {
           this.dataMedia.push({name: f.name, path: f.url, banned: f.banned});
           this.randomDataMedia = random(10, 999);
-        })
+        });
+      }
     },
     addNewOperation() {
       this.operationSelect = null;
@@ -305,8 +308,7 @@ export default {
       this.deleteStorage();
       const res = await this.createTechProcess(this.formData);
       if (!res) return showMessage('', 'Не удалось обновить Технологический процесс', 'e');
-      console.log(res);
-      this.$emit('unmount', { id: res.id, opers: operListBeforeDestroy});
+      this.$emit('unmount', { id: res.id, opers: operListBeforeDestroy, operations: operListBeforeDestroy });
       showMessage('', 'Удалось обновить Технологический процесс', 's');
       return this.destroyModalF();
     },
@@ -339,10 +341,10 @@ export default {
   async mounted() {
     this.getAllTypeOperations();
 
-    if (this.$props.izd && this.$props.documents && this.$props.documents.length) {
+    if (this.$props?.documents?.length) {
       for (const doc of this.$props.documents) {
         photoPreloadUrl({name: doc.path}, respons => {
-          if (respons.type == 'img') this.documentsData.push(doc)
+          if (respons.type == 'img') this.documentsData.push(doc);
         }, true)
       }
       this.documentsData.forEach(d => {
@@ -352,8 +354,9 @@ export default {
 
     if (this.$props.techProcessID) {
       this.fetchTechProcess(this.$props.techProcessID).then((res) => {
+        console.log('ModalProcessTech: ', res);
+        
         if (!res) return 0;
-        console.log(res.operations);
         if (res.operations)
           this.allOperationMutations(res.operations);
         this.description = res.description;
@@ -374,9 +377,7 @@ export default {
           this.dataMedia.push({...d, path: PATH_TO_SERVER+d.path});
         });
         this.randomDataMedia = random(10, 999);
-      }).catch(() => {
-        this.removeOperationStorage();
-      })
+      }).catch(() => this.removeOperationStorage());
     } 
   }
 }
