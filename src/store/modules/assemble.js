@@ -111,6 +111,13 @@ export default {
 
       ctx.commit('allAssemble', result);
     },
+    async fetchAssembleKitByAssId(ctx, assembly_id) {
+      const res = await Req(`api/assemble/complectkit/getbyassembly/${assembly_id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+
+      return result;
+    },
     async fetchUpdateAssembleKitResponsible(ctx, data) {
       const res = await Req(`api/assemble/complectkit/update_responsible/${data.id}/${data.user_id}`);
       if (!res.ok) return false;

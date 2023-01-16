@@ -15,7 +15,8 @@
                       <th class='th_black'>Обозначение сборки</th>
                       <th class='th_black'>Наименование сборки</th>
                       <th class='th_black'>Дата отгрузки</th>
-                      <th class='th_black'>Необходимое кол-во по заказу склада</th>
+                      <th class='th_black'>Необходимое кол-во <br/> по заказу склада</th>
+                      <th class="th_black">Скомплектовано</th>
                     </tr>
                     <tr v-if='ass'>
                       <td class="center">{{ ass?.cbed?.articl }}</td>
@@ -26,6 +27,7 @@
                       <td class="center">
                         {{ ass.kolvo_shipments }}
                       </td>
+                      <td class="center">{{ kit_collection }}</td>
                     </tr>
                   </table>
 
@@ -378,10 +380,10 @@
 
 <script>
 import print from 'print-js';
-import { random } from 'lodash';
 import { dataFormat } from '@/js/';
 import { showMessage } from '@/js/';
 import PATH_TO_SERVER from '@/js/path';
+import { isArray, random } from 'lodash';
 import MixModal from '@/mixins/mixmodal';
 import { returnEzName } from '@/js/edizm';
 import { moreMinusNum } from '@/js/methods';
@@ -398,7 +400,7 @@ import { returnShipmentsDate, returnStatus } from '@/js/operation';
 import ShipmentsOpen from '@/components/IssueShipment/ShipmentsModal';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
 
-export default { 
+export default {
   props: {
     assembly: {
       type: Object
@@ -437,7 +439,7 @@ export default {
       description: null,
       descriptionKey: random(1, 999),
 
-      me_kolvo: this.assembly.kolvo_shipments,
+      me_kolvo: 0,
 
       miniLoader: false,
 
@@ -454,13 +456,18 @@ export default {
       select_worker_id: null,
       key_worker: random(1, 999),
 
-
-      is_all_kompillet: false
+      is_all_kompillet: false,
+      kit_collection: 0,
     }
   },
   mixins: [MixModal, MixShimentsForIzd],
   watch: {
-    'me_kolvo': function() {
+    'me_kolvo': function (num, last) {
+      console.log(num, last)
+      if (num > this.assembly.kolvo_shipments - this.kit_collection) {
+        if (this.me_kolvo > 0) this.me_kolvo--;
+        return showMessage("", "Скомплектованных наборов не может быть больше заказанных", "w");
+      }
       this.is_all_kompillet = true;
 
       setTimeout(() => {
@@ -488,7 +495,8 @@ export default {
       'fetchCbedAva',
       'fetchDetalAva',
       'fetchAllBuyers',
-      'fetchCreateAssembleKit'
+      'fetchCreateAssembleKit',
+      'fetchAssembleKitByAssId'
     ]),
     dataReturn() {
       return dataFormat();
@@ -596,7 +604,6 @@ export default {
         assemble_id: this.ass.id,
       });
       this.loader = false;
-      console.log(res)
 
       if (res) showMessage('', 'Собрано!', 's');
       else showMessage('', 'Произошла ошибка', 'e');
@@ -677,6 +684,15 @@ export default {
     this.sortedShipmentsAndWorkings(izd, []);
 
     await this.fetchAllBuyers(true);
+
+    const complitKits = await this.fetchAssembleKitByAssId(this.ass.id);
+    this.me_kolvo = this.assembly.kolvo_shipments;
+    if (complitKits && isArray(complitKits)) {
+      for (const item of complitKits)
+        this.kit_collection += item.kolvo_collected;
+      
+      this.me_kolvo = moreMinusNum(this.me_kolvo - this.kit_collection);
+    }
 
     this.loader = false;
   }
