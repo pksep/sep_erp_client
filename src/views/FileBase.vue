@@ -49,6 +49,12 @@
       v-if="showModalOpenFile" 
       @unmount='unmount'
       :key='keyWhenModalGenerateFileOpen' />
+    <PromptMiniModal 
+      v-if="promtKeys"
+      :text="'Открепить файл от всех объектов?'"
+      :key="promtKeys"
+      @unmount="unmount_promt"
+    />
   </div>
 </template> 
 <script>
@@ -59,6 +65,7 @@ import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
 import NodeTable from '@/components/FileBase/NodeTable';
 import FileWindow from '@/components/FileBase/FileWindow';
+import PromptMiniModal from '@/components/PromptMiniModal';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 
 export default {
@@ -77,7 +84,9 @@ export default {
 
       nodeTableKey: random(10, 999),
 
-      showMiniModal: false
+      showMiniModal: false,
+      promtKeys: null,
+      isUnpin: false,
     }
   },
   computed: {
@@ -85,7 +94,14 @@ export default {
       'getRoleAssets'
     ]),
   },
-  components: { AddFile, OpensFile, NodeTable, Assign, FileWindow },
+  components: {
+    AddFile,
+    PromptMiniModal,
+    OpensFile,
+    NodeTable,
+    Assign,
+    FileWindow
+  },
   methods: {
     ...mapActions([
       'bannedFiles', 
@@ -108,6 +124,12 @@ export default {
         }
       }
       showMessage('', res.message, res.type);
+    },
+    async unmount_promt(res) {
+      this.isUnpin = res;
+      const result = await this.bannedFiles({ id: this.itemFiles.id, unpin: this.isUnpin });
+      showMessage('', result.message, result.type);
+      this.promtKeys = false;
     },
     changeEnv(env) {
       if (!env) return false;
@@ -154,9 +176,7 @@ export default {
       if (!this.itemFiles)
         return showMessage('', 'Вы не выбрали файл', 'w');
 
-      this.bannedFiles(this.itemFiles).then(f => {
-        showMessage('', f.message, f.type);
-      })
+      this.promtKeys = random(1, 999);
     },
     exitModalAttach() {
       this.showMiniModal = false;

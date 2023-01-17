@@ -62,8 +62,8 @@ export default {
       return respons;
     },
 
-    async bannedFiles(ctx, docs) {
-      const res = await Req(`api/documents/` + docs.id, {
+    async bannedFiles(ctx, { id, unpin = false}) {
+      const res = await Req(`api/documents/${id}/${unpin}`, {
         method: 'delete',
       });
       const result = await res.json();
