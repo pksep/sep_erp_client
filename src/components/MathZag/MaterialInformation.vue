@@ -10,7 +10,7 @@
             <p class='name_parg'>
               <span class="title_span">Наименование: </span><span>{{ getOnePPT.name }}</span>
             </p>
-            <MediaSlider :width='"width: 93%;"' v-if='getOnePPT.documents.length' :data='getOnePPT.documents' :key='getOnePPT.documents' />
+            <MediaSlider :width='"width: 93%;"' v-if='getOnePPT.documents?.length' :data='getOnePPT?.documents' :key='getOnePPT?.documents' />
             <button 
               style='width: 98%;'
               v-if='getOnePPT' 
@@ -20,7 +20,7 @@
               <span>Описание / Примечание</span>
               <textarea maxlength='250' style="width: 90%; height: 120px;" cols="30" rows="10" :value='getOnePPT.description'> </textarea>
             </div>
-            <div v-if='getOnePPT.documents.length > 0'>
+            <div v-if='getOnePPT.documents?.length > 0'>
               <h3>Документы</h3>
               <table style="width: 100%;">
                 <tr>
@@ -39,7 +39,7 @@
                 :key='keyWhenModalGenerateFileOpen'
               />
             </div>
-            <h3 @click="providershow" v-if='getOnePPT?.providers.length' style='cursor:pointer;'>Поставищики {{ getOnePPT.providers.length }}</h3>
+            <h3 @click="providershow" v-if='getOnePPT?.providers?.length' style='cursor:pointer;'>Поставищики {{ getOnePPT.providers.length }}</h3>
               <ShowProvider
                 :allProvider='getOnePPT.providers' 
                 :key='keyProvidersModalEq'
@@ -80,7 +80,7 @@ export default {
     MediaSlider
   },
   methods: {
-    ...mapActions(['fetchGetOnePPM']),
+    ...mapActions(['fetchGetOnePPM', 'getIncludeForMaterial']),
     setDocs(dc) {
       this.itemFiles = dc;
     },
@@ -99,6 +99,11 @@ export default {
   async mounted() {
     if (!this.$props.id) return this.destroyModalF();
     await this.fetchGetOnePPM({id: this.$props.id, light: false});
+    const { documents } = await this.getIncludeForMaterial({
+      id: this.$props.id,
+      includes: ['documents'],
+    });
+    this.getOnePPT.documents = documents ? documents : [];
   },
 }
 </script>

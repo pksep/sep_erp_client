@@ -24,8 +24,8 @@
         </tr>
       </tbody>
       <tr 
-        class="td-row" 
         v-for='mat in alltypeM' 
+        :class='`td-row ${mat?.ban ? "del_background" : ""}`' 
         :key='mat' 
         @click='e =>  {active(e.target); $emit("clickMat", mat, type);}'
         @dblclick='e =>  {active(e.target); $emit("dbClickMat", mat, type);}'>

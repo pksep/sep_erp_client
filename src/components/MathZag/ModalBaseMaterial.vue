@@ -113,9 +113,9 @@ import MaterialInformation from '@/components/MathZag/MaterialInformation';
 
 export default {
   props: [
-    'allMaterial', 
-    'instanMaterial', 
-    'getOneMaterial', 
+    'allMaterial',
+    'instanMaterial',
+    'getOneMaterial',
     'matLightList'
   ],
   data() {
@@ -141,21 +141,21 @@ export default {
   components: { TableMaterial, MaterialInformation },
   methods: {
     ...mapActions([
-      'getAllTypeMaterial', 
-      'getOnePodType', 
-      'bannedPPM', 
-      'fetchGetOnePPM', 
+      'getAllTypeMaterial',
+      'getOnePodType',
+      'bannedPPM',
+      'fetchGetOnePPM',
       'getAllPodTypeMaterial'
     ]),
     ...mapMutations([
-      'filterMatByPodType', 
       'filterMatByPodType',
-      'addOnePPTyep', 
-      'getInstansMaterial', 
-      'throwInstans', 
+      'filterMatByPodType',
+      'addOnePPTyep',
+      'getInstansMaterial',
+      'throwInstans',
       'toEmptyPPT',
-      'searchTypeMutation', 
-      'searchPTypeMutation', 
+      'searchTypeMutation',
+      'searchPTypeMutation',
       'searchMaterialMutation',
       'setOneTypeMMytation'
     ]),
@@ -175,8 +175,8 @@ export default {
       }
     },
     instansMaterial(instans, span) {
-      if(!this.span) this.span = (this.$refs.all);
-      if(span.classList.contains('active')) return 0;
+      if (!this.span) this.span = (this.$refs.all);
+      if (span.classList.contains('active')) return 0;
 
       this.span = eSelectSpan(this.span, span, 'active')
 
@@ -207,8 +207,8 @@ export default {
               c4: pars.c4,
               c5: pars.c5
             }
-            for(let kol in Object.values(kolvo)) {
-              if(Object.values(kolvo)[kol]) {
+            for (let kol in Object.values(kolvo)) {
+              if (Object.values(kolvo)[kol]) {
                 inx_end_ez = kol;
                 check++;
               }
@@ -250,7 +250,7 @@ export default {
       });
     },
     returnOneMaterial() {
-      if(!this.podPodMaterial) return 0;
+      if (!this.podPodMaterial) return 0;
       this.$emit('unmount_material', {
         material: this.podPodMaterial
       });
@@ -295,7 +295,7 @@ export default {
     if (this.$props.allMaterial) {
       this.materialList = this.$props.allMaterial;
       this.materialList.forEach((el) => {
-        this.materialListId.push(el.mat.id)
+        this.materialListId.push(el.mat.id);
       });
     }
   }
