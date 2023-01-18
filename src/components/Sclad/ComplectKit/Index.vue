@@ -33,7 +33,7 @@
             <th>Пометка о передаче на сборку</th>
           </tr>
           <tr>
-            <th colspan="4">
+            <th colspan="7">
                 <Search 
                   :placeholder="'Поиск по Артиклу и Наименованию'"
                   @unmount='keySearch'

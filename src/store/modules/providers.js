@@ -117,7 +117,7 @@ export default {
       return result;
     },
     async fetchPushWaybillCreate(ctx, data) {
-      const res =  await Req(`api/provider/waylbil/create`, {
+      const res = await Req(`api/provider/waylbil/create`, {
         method: 'POST',
         body:   data
       });
