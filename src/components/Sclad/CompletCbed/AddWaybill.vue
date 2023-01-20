@@ -124,7 +124,7 @@
                   <img class="img_preload" v-if="cbed.ava_path" :src="cbed.ava_path" alt="Изображение">
                   <img class="img_preload" v-else src="@/assets/img/not_fount_img.jpg" alt="Изображение отсутствует">
                 </td>
-                <td class="center" @click="openCbed(cbed)">{{ cbed.articl }}</td>
+                <td class="center" @click="openCbed(cbed, 'waybill')">{{ cbed.articl }}</td>
                 <td class="center" @click="openCbed(cbed)">{{ cbed.name }}</td>
                 <td class="center">{{ cbed.kolForIzd }}</td>
                 <td class="center">{{ cbed.kolForIzd * me_kolvo }}</td>
@@ -376,6 +376,12 @@
       v-if='select_worker_id'
       :key='key_worker'
     />
+    <AddWaybill 
+      v-if='selected_assembly'
+      :key='keyAddWaybill'
+      :type_open='type_open'
+      :assembly='selected_assembly'
+    />
     </div>
 </template>
 
@@ -459,12 +465,15 @@ export default {
 
       is_all_kompillet: false,
       kit_collection: 0,
+
+      keyAddWaybill: null,
+      type_open_waybill: 'open',
+      selected_assembly: null,
     }
   },
   mixins: [MixModal, MixShimentsForIzd],
   watch: {
-    'me_kolvo': function (num, last) {
-      console.log(num, last)
+    'me_kolvo': function (num) {
       if (num > this.assembly.kolvo_shipments - this.kit_collection) {
         if (this.me_kolvo > 0) this.me_kolvo--;
         return showMessage("", "Скомплектованных наборов не может быть больше заказанных", "w");
@@ -486,6 +495,9 @@ export default {
     DetalModal,
     ShipmentsOpen,
     WorkerModal
+  },
+  beforeCreate() {
+    this.$options.components.AddWaybill = require('./AddWaybill').default;
   },
   computed: mapGetters(['getWorkings', 'allBuyer']),
   methods: {
@@ -615,11 +627,22 @@ export default {
       this.parametrs_detal = det.id;
       this.detalModalKey = random(1, 999);
     },
-    openCbed(cbed) {
+    /**
+     * type_open = 'information' | 'waybill'
+     */
+    openCbed(cbed, type_open = 'information') {
       if (!cbed?.id) return false;
 
-      this.parametrs_cbed = cbed.id;
-      this.cbedModalKey = random(1, 999);
+      if (type_open == 'information') {
+        this.parametrs_cbed = cbed.id;
+        this.cbedModalKey = random(1, 999);
+      } else if (cbed?.assemble.length){
+        this.selected_assembly = cbed.assemble[0];
+        this.selected_assembly.cbed = cbed;
+        this.selected_assembly.type_izd = "cbed";
+
+        this.keyAddWaybill = random(1, 999);
+      }
     },
     slicePathName(str) {
       if (!str) return '';
@@ -645,12 +668,11 @@ export default {
     if (!this.type_open || !this.assembly || !this?.assembly?.cbed?.id)
       return this.destroyModalF();
     this.ass = this.assembly;
-
     const ass = await this.fetchComplitAssembly({
       id: this.ass.cbed.id,
       type_izd: this.ass.type_izd
     });
-    
+
     if (!ass) return this.destroyModalF();
 
     this.cbed = [];
@@ -670,7 +692,6 @@ export default {
     this.material = ass.material;
 
     await this.fetchAllWorkings();
-
 
     const ava = this.ass.type_izd == 'cbed' ? await this.fetchCbedAva(this.ass.cbed.id):
       await this.fetchProductAva(this.ass.cbed.id);

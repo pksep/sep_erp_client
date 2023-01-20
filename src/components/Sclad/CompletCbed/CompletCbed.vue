@@ -96,7 +96,7 @@
       </div> 
     </div>
     <AddWaybill 
-      v-if='showAddWaybill'
+      v-if='keyAddWaybill'
       :key='keyAddWaybill'
       :type_open='type_open'
       :assembly='selectedAss'
@@ -149,8 +149,7 @@ import { returnShipmentsDate, returnStatus, worksHorsOperations } from '@/js/ope
 export default {
 	data() {
 		return{
-      showAddWaybill: false,
-      keyAddWaybill: random(1, 999),
+      keyAddWaybill: null,
 
       assembles: [],
       shipments: null,
@@ -204,7 +203,6 @@ export default {
       return moreMinusNum(num);
     },  
     addWaybill(to = 'add') {
-      this.showAddWaybill = true;
       this.keyAddWaybill = random(1, 999);
       this.type_open = to;
     },
@@ -285,7 +283,6 @@ export default {
       } else showMessage('', 'Документов нет', 'w');
     },
     setTr(ass, span) {
-      console.log(ass);
       this.span = eSelectSpan(this.span, span);
       this.selectedAss = ass;
     },

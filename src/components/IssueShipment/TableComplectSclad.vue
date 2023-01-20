@@ -13,7 +13,8 @@
 				<th>Кол-во, дней</th>
 				<th>Осталось дней</th>
 				<th style='width:50px;'>Основание</th>
-				<th>Покупатель</th> 
+				<th>Покупатель</th>
+				<th>Ур. комплектации</th>
 				<th>Готовность к отгрузке в %</th>
 				<th>Статус</th>
 				<th>Дата План. отгрузки</th>
@@ -57,7 +58,9 @@
 					@click='openDocuments(shipments)' >
 					{{ shipments.base }}
 				</td>
-				<td class='center'>{{ shipments.to_sklad ? 'Склад' : shipments.buyer ? shipments.buyer.name : 'нет'}}</td>
+				<td class='center'>{{ shipments.to_sklad ? 'Склад' : shipments.buyer ? shipments.buyer.name : 'нет'}}</td> <!-- Покупатель -->
+				<th :class="`center ${Number(shipments?.lvl_complectation ) < 100 ? 'work_operation' : 'success_operation'}`">
+					{{ shipments?.lvl_complectation + '%' }}</th>
 				<td class='center'>0</td>
 				<td v-if='shipments.status == enumShipments[0]' class='work_operation center'>{{ shipments.status  }}</td>
 				<td v-if='shipments.status == enumShipments[1]' class='delete_operation center'>{{ shipments.status  }}</td>
