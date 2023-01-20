@@ -5,7 +5,7 @@
       <div :style="hiddens" id="tablebody">
         <h3>Накладная на комплектацию {{ type_izd === "cbed" ? "Сборки" : "Изделия" }} № от {{ dataReturn() }}</h3>
         
-        <div class="header_block">
+        <div class="header_waybill">
           <div>
             <h3>Информация по {{ type_izd === "cbed" ? "Сборочной единице" : "Изделию" }}</h3>
               <div class="flex">
@@ -85,7 +85,7 @@
 
               </div>
           </div>
-          <div>
+          <div class="main_img_container">
             <img v-if="this.ava_path" :src="this.ava_path" alt="Изображение">
             <img v-else src="@/assets/img/not_fount_img.jpg" alt="Изображение отсутствует">
           </div>
@@ -93,229 +93,230 @@
 
         <div v-if='!miniLoader'>
           <h3>Комплектация {{ type_izd === "cbed" ? "Сборочной единицы" : "Изделия" }}</h3>
-            <div class="table-scroll">
-              <table>
-                <tr class='th_black'>
-                  <th rowspan="2"> № </th>
-                  <th rowspan="2">Изображение</th>
-                  <th rowspan="2">Обозначение</th>
-                  <th rowspan="2" style="width: 200px">Наименование</th>
-                  <th rowspan="2">Кол-во на ед.</th>
-                  <th rowspan="2">Потребность</th>
-                  <th colspan="3">На складе</th>
-                  <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
-                  <th colspan="4">Сборка</th>
-                  <th rowspan="2">Документы</th>
-                  <th rowspan="2">Примечание</th>
-                </tr>
-                <tr>
-                  <th>Кол-во</th>
-                  <th>Дефицит</th>
-                  <th>Место</th>
-                  <th>Заказано/<br />Сделано/<br />Осталось/<br />Отгружено/<br />Осталось</th>
-                  <th>Операции</th>
-                  <th>Готовность в %</th>
-                  <th>Заказы</th>
-                </tr>
-                <tr v-for='(cbed, inx) of cbed' :key='cbed' class="td-row">
-                  <td class="center">{{ inx + 1 }}</td>
-                  <td class="center img_preload">
-                    <img class="img_preload" v-if="cbed.ava_path" :src="cbed.ava_path" alt="Изображение">
-                    <img class="img_preload" v-else src="@/assets/img/not_fount_img.jpg" alt="Изображение отсутствует">
-                  </td>
-                  <td class="center" @click="openCbed(cbed)">{{ cbed.articl }}</td>
-                  <td class="center" @click="openCbed(cbed)">{{ cbed.name }}</td>
-                  <td class="center">{{ cbed.kolForIzd }}</td>
-                  <td class="center">{{ cbed.kolForIzd * me_kolvo }}</td>
-                  <td class="center">{{ cbed.cbed_kolvo }}</td>
-                  <td class="center">{{ morePlusNums(cbed.cbed_kolvo - (cbed.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
-                  <td class="center">-</td>
-                  <td :class="cbed.assemble_kolvo && notNullWork(cbed.assemble) && 
-                    morePlusNums(cbed.cbed_kolvo - (cbed.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
-                    {{ cbed.assemble_kolvo && notNullWork(cbed.assemble) && morePlusNums(cbed.cbed_kolvo - (cbed.kolForIzd * me_kolvo)) > 0 ? trueStatus() : falseStatus()  }}</td>
-                  <td class="center">{{ returnCreaterWork(cbed.assemble) }}</td>
-                  <td class='center' id='operation'>
-                    <img src="@/assets/img/link.jpg" @click='openOperationPathAss(cbed)' class='link_img' atl='Показать' />
-                  </td> <!-- Операции -->
-                  <td 
-                    v-if="getOneWorks(cbed.assemble)?.status !== 'Проведено' &&
-                      getOneWorks(cbed.assemble)?.kolvo_shipments - me_kolvo < -1"
-                    :class='returnStatus(getOneWorks(cbed.assemble)?.status, precentWorks(getOneWorks(cbed.assemble))) + " tooltip center"'>
-                    <span>{{ precentWorks(getOneWorks(cbed.assemble)) }}</span>
-                    <span class="tooltiptext">{{ getOneWorks(cbed.assemble)?.status }}</span>
-                  </td>
-                  <td v-else :class='returnStatus(getOneWorks(cbed.assemble)?.status) + " tooltip center"'>
-                    <span class="tooltiptext">{{ getOneWorks(cbed.assemble)?.status }}</span>
-                    <unicon name="check" fill="black" />
-                  </td> <!-- Готовность -->
-                  <td class="center">
-                    <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(cbed)' class='link_img' atl='Показать' />
-                  </td> <!-- Заказы -->
-                  <td class='center' id='doc'>
-                    <img src="@/assets/img/link.jpg" @click='openDocuments(cbed)' class='link_img' atl='Показать' />
-                  </td> <!-- Документы -->
-                  <td class='center'>
-                    <img src="@/assets/img/link.jpg" @click='openDescription(cbed.description)' class='link_img' atl='Показать' />
-                  </td> <!-- Примечание -->
-                </tr>
-              </table>
+          <h3>Сборки</h3>
+          <div class="table-scroll">
+            <table>
+              <tr class='th_black'>
+                <th rowspan="2"> № </th>
+                <th rowspan="2">Изображение</th>
+                <th rowspan="2">Обозначение</th>
+                <th rowspan="2" style="width: 200px">Наименование</th>
+                <th rowspan="2">Кол-во на ед.</th>
+                <th rowspan="2">Потребность</th>
+                <th colspan="3">На складе</th>
+                <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
+                <th colspan="4">Сборка</th>
+                <th rowspan="2">Документы</th>
+                <th rowspan="2">Примечание</th>
+              </tr>
+              <tr>
+                <th>Кол-во</th>
+                <th>Дефицит</th>
+                <th>Место</th>
+                <th>Заказано/<br />Сделано/<br />Осталось/<br />Отгружено/<br />Осталось</th>
+                <th>Операции</th>
+                <th>Готовность в %</th>
+                <th>Заказы</th>
+              </tr>
+              <tr v-for='(cbed, inx) of cbed' :key='cbed' class="td-row">
+                <td class="center">{{ inx + 1 }}</td>
+                <td class="center img_preload">
+                  <img class="img_preload" v-if="cbed.ava_path" :src="cbed.ava_path" alt="Изображение">
+                  <img class="img_preload" v-else src="@/assets/img/not_fount_img.jpg" alt="Изображение отсутствует">
+                </td>
+                <td class="center" @click="openCbed(cbed)">{{ cbed.articl }}</td>
+                <td class="center" @click="openCbed(cbed)">{{ cbed.name }}</td>
+                <td class="center">{{ cbed.kolForIzd }}</td>
+                <td class="center">{{ cbed.kolForIzd * me_kolvo }}</td>
+                <td class="center">{{ cbed.cbed_kolvo }}</td>
+                <td class="center">{{ morePlusNums(cbed.cbed_kolvo - (cbed.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
+                <td class="center">-</td>
+                <td :class="cbed.assemble_kolvo && notNullWork(cbed.assemble) && 
+                  morePlusNums(cbed.cbed_kolvo - (cbed.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
+                  {{ cbed.assemble_kolvo && notNullWork(cbed.assemble) && morePlusNums(cbed.cbed_kolvo - (cbed.kolForIzd * me_kolvo)) > 0 ? trueStatus() : falseStatus()  }}</td>
+                <td class="center">{{ returnCreaterWork(cbed.assemble) }}</td>
+                <td class='center' id='operation'>
+                  <img src="@/assets/img/link.jpg" @click='openOperationPathAss(cbed)' class='link_img' atl='Показать' />
+                </td> <!-- Операции -->
+                <td 
+                  v-if="getOneWorks(cbed.assemble)?.status !== 'Проведено' &&
+                    getOneWorks(cbed.assemble)?.kolvo_shipments - me_kolvo < -1"
+                  :class='returnStatus(getOneWorks(cbed.assemble)?.status, precentWorks(getOneWorks(cbed.assemble))) + " tooltip center"'>
+                  <span>{{ precentWorks(getOneWorks(cbed.assemble)) }}</span>
+                  <span class="tooltiptext">{{ getOneWorks(cbed.assemble)?.status }}</span>
+                </td>
+                <td v-else :class='returnStatus(getOneWorks(cbed.assemble)?.status) + " tooltip center"'>
+                  <span class="tooltiptext">{{ getOneWorks(cbed.assemble)?.status }}</span>
+                  <unicon name="check" fill="black" />
+                </td> <!-- Готовность -->
+                <td class="center">
+                  <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(cbed)' class='link_img' atl='Показать' />
+                </td> <!-- Заказы -->
+                <td class='center' id='doc'>
+                  <img src="@/assets/img/link.jpg" @click='openDocuments(cbed)' class='link_img' atl='Показать' />
+                </td> <!-- Документы -->
+                <td class='center'>
+                  <img src="@/assets/img/link.jpg" @click='openDescription(cbed.description)' class='link_img' atl='Показать' />
+                </td> <!-- Примечание -->
+              </tr>
+            </table>
 
-              <h3>Детали</h3>
+            <h3>Детали</h3>
 
-              <table>
-                <tr class='th_black'>
-                  <th rowspan="2"> № </th>
-                  <th rowspan="2">Изображение</th>
-                  <th rowspan="2">Обозначение</th>
-                  <th rowspan="2" style="width: 200px">Наименование</th>
-                  <th rowspan="2">Кол-во на ед.</th>
-                  <th rowspan="2">Потребность</th>
-                  <th colspan="3">На складе</th>
-                  <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
-                  <th colspan="4">Металлообработка</th>
-                  <th rowspan="2">Документы</th>
-                  <th rowspan="2">Примечание</th>
-                </tr>
-                <tr>
-                  <th>Кол-во</th>
-                  <th>Дефицит</th>
-                  <th>Место</th>
-                  <th>Заказано/<br />Сделано/<br />Осталось/<br />Отгружено/<br />Осталось</th>
-                  <th>Операции</th>
-                  <th>Готовность в %</th>
-                  <th>Заказы</th>
-                </tr>
-                <tr v-for='(det, inx) of detal' :key='det' class="td-row">
-                  <td class="center">{{ inx + 1 }}</td>
-                  <td class="center img_preload">
-                    <img class="img_preload" v-if="det.ava_path" :src="det.ava_path" alt="Изображение">
-                    <img class="img_preload" v-else src="@/assets/img/not_fount_img.jpg" alt="Изображение отсутствует">
-                  </td>
-                  <td class="center" @click="openDetal(det)">{{ det.articl }}</td>
-                  <td class="center" @click="openDetal(det)">{{ det.name }}</td>
-                  <td class="center">{{ det.kolForIzd }}</td> <!-- Кол-во на ед. -->
-                  <td class="center">{{ det.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
-                  <td class="center">{{ det.detal_kolvo }}</td>
-                  <td class="center">{{ morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
-                  <td class="center">{{ '-' }}</td>
-                  <td :class="det.metalloworking_kolvo && notNullWork(det.metalloworking) && morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
-                    {{ det.metalloworking_kolvo && notNullWork(det.metalloworking) && morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) > 0 ? trueStatus() : falseStatus()  }}</td>
-                  <td class="center">{{ returnCreaterWork(det.metaloworking) }}</td>
-                  <td class='center' id='operation'>
-                    <img src="@/assets/img/link.jpg" @click='openOperationPathMetal(det)' class='link_img' atl='Показать' />
-                  </td> <!-- Операции -->
-                  <td 
-                    v-if="getOneWorks(det.metalloworking)?.status !== 'Проведено' &&
-                      getOneWorks(det.metalloworking)?.kolvo_shipments - me_kolvo < - 1"
-                    :class='returnStatus(getOneWorks(det.metalloworking)?.status, precentWorks(getOneWorks(det.metalloworking))) + " tooltip center"'>
-                    <span>{{ precentWorks(getOneWorks(det.metalloworking)) }}</span>
-                    <span class="tooltiptext">{{ getOneWorks(det.metalloworking)?.status }}</span>
-                  </td>
-                  <td v-else :class='returnStatus(getOneWorks(det.metalloworking)?.status) + " tooltip center"'>
-                    <span class="tooltiptext">{{ getOneWorks(det.metalloworking)?.status }}</span>
-                    <unicon name="check" fill="black" />
-                  </td> <!-- Готовность -->
-                  <td class="center">
-                    <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(det, "detal")' class='link_img' atl='Показать' />
-                  </td> <!-- Заказы -->
-                  <td class='center' id='doc'>
-                    <img src="@/assets/img/link.jpg" @click='openDocuments(det)' class='link_img' atl='Показать' />
-                  </td> <!-- Документы -->
-                  <td class='center'>
-                    <img src="@/assets/img/link.jpg" @click='openDescription(det.description)' class='link_img' atl='Показать' />
-                  </td> <!-- Примечание -->
-                </tr>
-              </table>
+            <table>
+              <tr class='th_black'>
+                <th rowspan="2"> № </th>
+                <th rowspan="2">Изображение</th>
+                <th rowspan="2">Обозначение</th>
+                <th rowspan="2" style="width: 200px">Наименование</th>
+                <th rowspan="2">Кол-во на ед.</th>
+                <th rowspan="2">Потребность</th>
+                <th colspan="3">На складе</th>
+                <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
+                <th colspan="4">Металлообработка</th>
+                <th rowspan="2">Документы</th>
+                <th rowspan="2">Примечание</th>
+              </tr>
+              <tr>
+                <th>Кол-во</th>
+                <th>Дефицит</th>
+                <th>Место</th>
+                <th>Заказано/<br />Сделано/<br />Осталось/<br />Отгружено/<br />Осталось</th>
+                <th>Операции</th>
+                <th>Готовность в %</th>
+                <th>Заказы</th>
+              </tr>
+              <tr v-for='(det, inx) of detal' :key='det' class="td-row">
+                <td class="center">{{ inx + 1 }}</td>
+                <td class="center img_preload">
+                  <img class="img_preload" v-if="det.ava_path" :src="det.ava_path" alt="Изображение">
+                  <img class="img_preload" v-else src="@/assets/img/not_fount_img.jpg" alt="Изображение отсутствует">
+                </td>
+                <td class="center" @click="openDetal(det)">{{ det.articl }}</td>
+                <td class="center" @click="openDetal(det)">{{ det.name }}</td>
+                <td class="center">{{ det.kolForIzd }}</td> <!-- Кол-во на ед. -->
+                <td class="center">{{ det.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
+                <td class="center">{{ det.detal_kolvo }}</td>
+                <td class="center">{{ morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
+                <td class="center">{{ '-' }}</td>
+                <td :class="det.metalloworking_kolvo && notNullWork(det.metalloworking) && morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
+                  {{ det.metalloworking_kolvo && notNullWork(det.metalloworking) && morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) > 0 ? trueStatus() : falseStatus()  }}</td>
+                <td class="center">{{ returnCreaterWork(det.metaloworking) }}</td>
+                <td class='center' id='operation'>
+                  <img src="@/assets/img/link.jpg" @click='openOperationPathMetal(det)' class='link_img' atl='Показать' />
+                </td> <!-- Операции -->
+                <td 
+                  v-if="getOneWorks(det.metalloworking)?.status !== 'Проведено' &&
+                    getOneWorks(det.metalloworking)?.kolvo_shipments - me_kolvo < - 1"
+                  :class='returnStatus(getOneWorks(det.metalloworking)?.status, precentWorks(getOneWorks(det.metalloworking))) + " tooltip center"'>
+                  <span>{{ precentWorks(getOneWorks(det.metalloworking)) }}</span>
+                  <span class="tooltiptext">{{ getOneWorks(det.metalloworking)?.status }}</span>
+                </td>
+                <td v-else :class='returnStatus(getOneWorks(det.metalloworking)?.status) + " tooltip center"'>
+                  <span class="tooltiptext">{{ getOneWorks(det.metalloworking)?.status }}</span>
+                  <unicon name="check" fill="black" />
+                </td> <!-- Готовность -->
+                <td class="center">
+                  <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(det, "detal")' class='link_img' atl='Показать' />
+                </td> <!-- Заказы -->
+                <td class='center' id='doc'>
+                  <img src="@/assets/img/link.jpg" @click='openDocuments(det)' class='link_img' atl='Показать' />
+                </td> <!-- Документы -->
+                <td class='center'>
+                  <img src="@/assets/img/link.jpg" @click='openDescription(det.description)' class='link_img' atl='Показать' />
+                </td> <!-- Примечание -->
+              </tr>
+            </table>
 
-              <h3>Покупные детали</h3>
+            <h3>Покупные детали</h3>
 
-              <table>
-                <tr class='th_black'>
-                  <th rowspan="2"> № </th>
-                  <th rowspan="2" style="width: 200px">Наименование</th>
-                  <th rowspan="2">Кол-во на ед.</th>
-                  <th rowspan="2">Потребность</th>
-                  <th colspan="3">На складе</th>
-                  <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
-                  <th colspan="3">Заказано у поставщиков</th>
-                  <th rowspan="2">Документы</th>
-                  <th rowspan="2">Примечание</th>
-                </tr>
-                <tr>
-                  <th>Кол-во</th>
-                  <th>Дефицит</th>
-                  <th>Место</th>
-                  <th>Заказано кол-во</th>
-                  <th>Дата планируемого прихода</th>
-                  <th>Заказы поставщика</th>
-                </tr>
-                <tr v-for='(mat, inx) of materialPok' :key='mat'>
-                  <td class="center">{{ inx + 1 }}</td>
-                  <td class="center">{{ mat.name }}</td>
-                  <td class="center">{{ mat.kolForIzd }}</td>
-                  <td class="center">{{ mat.kolForIzd * me_kolvo }}</td>
-                  <td class="center">{{ mat.material_kolvo }}</td>
-                  <td class="center">{{ morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
-                  <td class="center">{{ '-' }}</td>
-                  <td :class="mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
-                    {{ mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? trueStatus() : falseStatus() }}</td>
-                  <td class="center">{{ mat.deliveries_kolvo }}</td>
-                  <td class="center">{{ '-' }}</td>
-                  <td class="center">{{ '' }}</td>
-                  <td class='center' id='doc'>
-                    <img src="@/assets/img/link.jpg" @click='openDocuments(mat)' class='link_img' atl='Показать' />
-                  </td> <!-- Документы -->
-                  <td class='center'>
-                    <img src="@/assets/img/link.jpg" @click='openDescription(mat?.description)' class='link_img' atl='Показать' />
-                  </td> <!-- Примечание -->
-                </tr>
-              </table>
+            <table>
+              <tr class='th_black'>
+                <th rowspan="2"> № </th>
+                <th rowspan="2" style="width: 200px">Наименование</th>
+                <th rowspan="2">Кол-во на ед.</th>
+                <th rowspan="2">Потребность</th>
+                <th colspan="3">На складе</th>
+                <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
+                <th colspan="3">Заказано у поставщиков</th>
+                <th rowspan="2">Документы</th>
+                <th rowspan="2">Примечание</th>
+              </tr>
+              <tr>
+                <th>Кол-во</th>
+                <th>Дефицит</th>
+                <th>Место</th>
+                <th>Заказано кол-во</th>
+                <th>Дата планируемого прихода</th>
+                <th>Заказы поставщика</th>
+              </tr>
+              <tr v-for='(mat, inx) of materialPok' :key='mat'>
+                <td class="center">{{ inx + 1 }}</td>
+                <td class="center">{{ mat.name }}</td>
+                <td class="center">{{ mat.kolForIzd }}</td>
+                <td class="center">{{ mat.kolForIzd * me_kolvo }}</td>
+                <td class="center">{{ mat.material_kolvo }}</td>
+                <td class="center">{{ morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
+                <td class="center">{{ '-' }}</td>
+                <td :class="mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
+                  {{ mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? trueStatus() : falseStatus() }}</td>
+                <td class="center">{{ mat.deliveries_kolvo }}</td>
+                <td class="center">{{ '-' }}</td>
+                <td class="center">{{ '' }}</td>
+                <td class='center' id='doc'>
+                  <img src="@/assets/img/link.jpg" @click='openDocuments(mat)' class='link_img' atl='Показать' />
+                </td> <!-- Документы -->
+                <td class='center'>
+                  <img src="@/assets/img/link.jpg" @click='openDescription(mat?.description)' class='link_img' atl='Показать' />
+                </td> <!-- Примечание -->
+              </tr>
+            </table>
 
-              <h3>Материалы</h3>
-              <table>
-                <tr class='th_black'>
-                  <th rowspan="2"> № </th>
-                  <th rowspan="2" style="width: 200px">Наименование</th>
-                  <th rowspan="2">Кол-во на ед.</th>
-                  <th rowspan="2">Потребность</th>
-                  <th colspan="3">На складе</th>
-                  <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
-                  <th colspan="3">Заказано у поставщиков</th>
-                  <th rowspan="2">Документы</th>
-                  <th rowspan="2">Примечание</th>
-                </tr>
-                <tr>
-                  <th>Кол-во</th>
-                  <th>Дефицит</th>
-                  <th>Место</th>
-                  <th>Заказано кол-во</th>
-                  <th>Дата планируемого прихода</th>
-                  <th>Заказы поставщика</th>
-                </tr>
-                <tr v-for='(mat, inx) of material' :key='mat'>
-                  <td class="center">{{ inx + 1 }}</td>
-                  <td class="center">{{ mat.name }}</td>
-                  <td class="center">{{ mat.kolForIzd }}</td>
-                  <td class="center">{{ mat.kolForIzd * me_kolvo }}</td>
-                  <td class="center">{{ mat.material_kolvo }}</td>
-                  <td class="center">{{ morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
-                  <td class="center">{{ '-' }}</td>
-                  <td :class="mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
-                    {{ mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? trueStatus() : falseStatus()  }}</td>
-                  <td class="center">{{ mat.deliveries_kolvo }}</td>
-                  <td class="center">{{ '-' }}</td>
-                  <td class="center">{{ '' }}</td>
-                  <td class='center' id='doc'>
-                    <img src="@/assets/img/link.jpg" @click='openDocuments(mat)' class='link_img' atl='Показать' />
-                  </td> <!-- Документы -->
-                  <td class='center'>
-                    <img src="@/assets/img/link.jpg" @click='openDescription(mat?.description)' class='link_img' atl='Показать' />
-                  </td> <!-- Примечание -->
-                </tr>
-                
-              </table>
+            <h3>Материалы</h3>
+            <table>
+              <tr class='th_black'>
+                <th rowspan="2"> № </th>
+                <th rowspan="2" style="width: 200px">Наименование</th>
+                <th rowspan="2">Кол-во на ед.</th>
+                <th rowspan="2">Потребность</th>
+                <th colspan="3">На складе</th>
+                <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
+                <th colspan="3">Заказано у поставщиков</th>
+                <th rowspan="2">Документы</th>
+                <th rowspan="2">Примечание</th>
+              </tr>
+              <tr>
+                <th>Кол-во</th>
+                <th>Дефицит</th>
+                <th>Место</th>
+                <th>Заказано кол-во</th>
+                <th>Дата планируемого прихода</th>
+                <th>Заказы поставщика</th>
+              </tr>
+              <tr v-for='(mat, inx) of material' :key='mat'>
+                <td class="center">{{ inx + 1 }}</td>
+                <td class="center">{{ mat.name }}</td>
+                <td class="center">{{ mat.kolForIzd }}</td>
+                <td class="center">{{ mat.kolForIzd * me_kolvo }}</td>
+                <td class="center">{{ mat.material_kolvo }}</td>
+                <td class="center">{{ morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
+                <td class="center">{{ '-' }}</td>
+                <td :class="mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
+                  {{ mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? trueStatus() : falseStatus()  }}</td>
+                <td class="center">{{ mat.deliveries_kolvo }}</td>
+                <td class="center">{{ '-' }}</td>
+                <td class="center">{{ '' }}</td>
+                <td class='center' id='doc'>
+                  <img src="@/assets/img/link.jpg" @click='openDocuments(mat)' class='link_img' atl='Показать' />
+                </td> <!-- Документы -->
+                <td class='center'>
+                  <img src="@/assets/img/link.jpg" @click='openDescription(mat?.description)' class='link_img' atl='Показать' />
+                </td> <!-- Примечание -->
+              </tr>
+              
+            </table>
 
-            </div>
+          </div>
         </div>
 
         <MiniLoader v-else />
@@ -700,21 +701,23 @@ export default {
 </script>
 
 <style scoped>
+
 .fix_height {
   height: fit-content;
 }
-.header_block {
+.header_waybill {
   display: flex;
-  min-height: 280px;
 }
-.header_block>div {
+.header_waybill>div {
   height: fit-content;
 }
-.header_block img {
+.header_waybill img {
+  width: 100%;
   height: 100%;
 }
-.header_block>div:last-child {
-  width: 50%;
+.header_waybill>div:last-child {
+  width: 600px;
+  max-height: 600px;
   display: flex;
   justify-content: center;
 }
