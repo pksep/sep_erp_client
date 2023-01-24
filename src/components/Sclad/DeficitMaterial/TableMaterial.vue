@@ -187,7 +187,6 @@ export default {
 			return getKolvoMaterial(mat);
 		},
     setMaterial(material, span) {
-      console.log(material);
 			if (this.material && this.material.id == material.id && this.span_material) {
 				this.material = null;
 				return this.span_material = null;
@@ -235,8 +234,6 @@ export default {
 
     this.clearCascheMaterial();
     await this.fetchGetAllDeficitPPM();
-
-    console.log(this.getOnePodMaterial);
 
 		this.loader = false;
   }

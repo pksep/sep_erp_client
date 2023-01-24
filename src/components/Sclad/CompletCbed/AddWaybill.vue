@@ -321,7 +321,7 @@
 
         <MiniLoader v-else />
 
-        <div id='btnelement' class="btn-control out-btn-control" v-if='type_open != "see"'>
+        <div id='btnelement' class="btn-control out-btn-control wh_70p" v-if='type_open != "see"'>
           <button class="btn-status" @click='destroyModalF'>Отменить</button>
           <button class="btn-status btn-black" @click='printInit()'>Вывести на печать</button>
           <button
@@ -667,6 +667,7 @@ export default {
   async mounted() {
     if (!this.type_open || !this.assembly || !this?.assembly?.cbed?.id)
       return this.destroyModalF();
+    
     this.ass = this.assembly;
     const ass = await this.fetchComplitAssembly({
       id: this.ass.cbed.id,

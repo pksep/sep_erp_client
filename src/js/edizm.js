@@ -66,7 +66,11 @@ function returnSpanEz(kol) {
 		return null;
 	}
 }
-// Вернуть уже по распарсеному объекту наименование
+/**
+ * Вернуть уже по распарсеному объекту наименование
+ * @param {*} ez 
+ * @returns 
+ */
 function returnEzName(ez) {
 	if (!ez) return '';
 
@@ -86,9 +90,69 @@ function returnEzName(ez) {
 	}
 }
 
+function parsMaterialFromSpetification(materialList, listPokDet = "[]") {
+	try {
+		const oneMaterialList = materialList ? JSON.parse(materialList) : [];
+		const twoMaterialList = listPokDet ? JSON.parse(listPokDet) : [];
+		const concats = oneMaterialList.concat(twoMaterialList);
+
+		return concats;
+	} catch (err) {
+		console.log(err);
+	}
+}
+
+/**
+ * парсит и возвращает массив материалов из детали
+ * @param {*} detals[]
+ * @return [{id: number}]
+ */
+function parsMaterialFromDetal(detals) {
+	try {
+		const materials = [];
+		for (const detal of detals) {
+			const { materialList, mat_zag } = detal;
+			const parsMaterials = parsMaterialFromSpetification(materialList);
+
+			for (const material of parsMaterials || []) {
+				if (material?.mat?.id) materials.push({id: material?.mat?.id});
+			}
+
+			if (mat_zag) materials.push({id: mat_zag});
+		}
+
+		return materials;
+	} catch (err) {
+		console.log(err);
+	} 
+}
+/**
+ * парсит и возвращает массив материалов из сборок и Изделий
+ * @param {*} cbeds[]products[]
+ * @return [{id: number}] 
+ */
+function parsMaterialFromCbedAndProduct(objects) {
+	try {
+		const materials = [];
+		for (const item of objects) {
+			const { materialList, listPokDet } = item;
+			const parsMaterials = parsMaterialFromSpetification(materialList, listPokDet);
+
+			for (const material of parsMaterials || []) {
+				if (material?.mat?.id) materials.push({id: material?.mat?.id});
+			}
+		}
+
+		return materials;
+	} catch (err) {
+		console.log(err);
+	} 
+}
 
 export {
 	getKolvoMaterial,
 	returnSpanEz,
-	returnEzName
+	returnEzName,
+	parsMaterialFromDetal,
+	parsMaterialFromCbedAndProduct,
 }

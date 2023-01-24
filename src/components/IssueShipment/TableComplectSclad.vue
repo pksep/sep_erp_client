@@ -15,6 +15,7 @@
 				<th style='width:50px;'>Основание</th>
 				<th>Покупатель</th>
 				<th>Ур. комплектации</th>
+				<th>Комплектация по остаткам</th>
 				<th>Готовность к отгрузке в %</th>
 				<th>Статус</th>
 				<th>Дата План. отгрузки</th>
@@ -61,6 +62,9 @@
 				<td class='center'>{{ shipments.to_sklad ? 'Склад' : shipments.buyer ? shipments.buyer.name : 'нет'}}</td> <!-- Покупатель -->
 				<th :class="`center ${Number(shipments?.lvl_complectation ) < 100 ? 'work_operation' : 'success_operation'}`">
 					{{ shipments?.lvl_complectation + '%' }}</th>
+				<td class="center">
+					<img src="@/assets/img/link.jpg" @click='openWaybillModal(shipments)' class='link_img' atl='Показать' />
+				</td>
 				<td class='center'>0</td>
 				<td v-if='shipments.status == enumShipments[0]' class='work_operation center'>{{ shipments.status  }}</td>
 				<td v-if='shipments.status == enumShipments[1]' class='delete_operation center'>{{ shipments.status  }}</td>
@@ -98,6 +102,12 @@
 			@unmount_sh_complit='unmount_sh_complit'
 			@unmount_shpment='unmount_shpment'
 		/>
+		<AddWaybill 
+      v-if='keyAddWaybill && selectedAss'
+      :key='keyAddWaybill'
+      :type_open='"open"'
+      :assembly='selectedAss'
+    />
 	</div>
 </template>
 <script>
@@ -113,6 +123,7 @@ import ShipmentsModal from './ShipmentsModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapMutations, mapGetters, mapActions } from 'vuex';
 import DescriptionModal from '@/components/DescriptionModal';
+import AddWaybill from '@/components/Sclad/CompletCbed/AddWaybill';
 
 export default {
 	props: {
@@ -155,6 +166,8 @@ export default {
 				'Отгружено',
 				'Просрочено'
 			],
+			keyAddWaybill: random(1, 999),
+			selectedAss: null
 		}	
 	},
 	watch: {
@@ -179,11 +192,16 @@ export default {
 		DescriptionModal, 
 		OpensFile,
 		KomplectModal,
-		ShipmentsModal
+		ShipmentsModal,
+		AddWaybill
 	},
 	computed: mapGetters(['getShipments']),
 	methods: {
-		...mapActions(['fetchDocumentsShipments', 'fetchAllShipmentsTo']),
+		...mapActions([
+			'fetchDocumentsShipments',
+			'fetchAllShipmentsTo', 
+			'fetchAsseblyByIzdId'
+		]),
 		...mapMutations(['pusshAddShipments', 'searchShipments']),
 		async unmount_shpment() {
 			this.$emit('unmount');
@@ -195,6 +213,16 @@ export default {
 		keySearch(str) {
       this.searchShipments(String(str));
     },
+		async openWaybillModal(shipments){
+			this.loader = true;
+			const { productId } = shipments;
+			const assembly = await this.fetchAsseblyByIzdId({
+				id: productId,
+				type_izd: 'prod'
+			});
+			this.selectedAss = assembly;
+			this.loader = false;
+		},
 		shipmentsModal() {
 			if (this.selectShipments) {
 				this.arrShipmentsState = this.getShipments;

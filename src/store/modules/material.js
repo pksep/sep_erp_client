@@ -584,6 +584,16 @@ export default {
     unsetSortMaterial(state) {
       if (state.stateMaterialTime.length) state.podMaterial = state.stateMaterialTime;
       state.stateMaterialTime = [];
-    }
+    },
+    filterMaterialBySpetification(state, materialArr) {
+      const filtersMaterials = [];
+      for (const item of state.podMaterial) {
+        for (const mat of materialArr) {
+          if (item.id == mat?.id) filtersMaterials.push(item);
+        }
+      }
+
+      state.podMaterial = filtersMaterials;
+    } 
   }
 }

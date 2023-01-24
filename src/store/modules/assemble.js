@@ -134,6 +134,9 @@ export default {
       
       ctx.commit('kitUpdateResponsible', result);
       return true;
+    },
+    async fetchAsseblyByIzdId(ctx, { id, type_izd }) {
+      return await Reqi(`api/assemble/byizd/${id}/${type_izd}`);
     }
   },
   mutations: {

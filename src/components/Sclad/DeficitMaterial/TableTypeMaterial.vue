@@ -63,15 +63,15 @@ export default {
 		]),
     instansMaterial(instans, span) {
 			this.span = eSelectSpan(this.span, span);
-			if(this.instansLet == instans) return 0;
+			if (this.instansLet == instans) return 0;
 
       this.getInstansMaterial(instans);
       this.instansLet = instans;
     },
 		clickMat(mat, type = 'podT', e) {
 			this.filterByNameMaterial(mat);
-			if(type == 'type') {
-				if(mat.instansMaterial == 1) {
+			if (type == 'type') {
+				if (mat.instansMaterial == 1) {
 					this.getInstansMaterial(1);
 					this.instansLet = 1;
 				}
@@ -81,7 +81,8 @@ export default {
     }
   },
   async mounted() {
-    this.clearCascheMaterial(); // Очищаем все 
+    this.clearCascheMaterial();
+    
     await this.getAllTypeMaterial();
     await this.getAllPodTypeMaterial();
   }

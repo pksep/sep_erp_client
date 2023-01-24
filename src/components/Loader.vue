@@ -166,5 +166,6 @@ export default {
 }
 .p_desctiprion {
   font-size: 13px;
+  text-align: center;
 }
 </style>

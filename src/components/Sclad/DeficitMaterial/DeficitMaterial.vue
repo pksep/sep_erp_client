@@ -44,11 +44,17 @@
  
 		<div style='width: max-content;'>
 			<div class="scroll-table table_material">
+				<div>
+					<ShipmentList
+						@unmount_set='unmount_order'
+						@unmount_clear='unmount_clear'
+						:getShipments='getShipments' />
+				</div>
 
 				<div class="typemateiral-body">
-					<TableTypeMaterial />
+					<TableTypeMaterial v-if="!loader"/>
 				</div>
-				<TableMaterial :type_view='"def"' />
+				<TableMaterial :type_view='"def"' v-if="!loader"/>
 
 			</div>
 				<div class='btn-control out-btn-control wh_80p'>
@@ -62,25 +68,51 @@
 <script> 
 import XLSX from 'xlsx';
 import print from 'print-js';
-import { mapMutations } from 'vuex';
 import TableMaterial from './TableMaterial';
 import TableTypeMaterial from './TableTypeMaterial';
+import { mapActions, mapGetters, mapMutations } from 'vuex';
+import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
+import {
+	parsMaterialFromDetal,
+	parsMaterialFromCbedAndProduct } from '../../../js/edizm';
 
 export default {
 	data() {
 		return {
 			filter_order: false,
 			all_type_order: true,
+			loader: false,
 		}
 	},
 	components: {
 		TableTypeMaterial,
-		TableMaterial
+		TableMaterial,
+		ShipmentList
 	},
+	computed: mapGetters(['getShipments']),
 	methods: {
 		...mapMutations([
-			'filterMaterialStatus'
+			'filterMaterialStatus',
+			'filterMaterialBySpetification',
+			'clearCascheMaterial'
 		]),
+		...mapActions(['fetchAllShipmentsNoStatus', 'fetchGetAllDeficitPPM']),
+		unmount_order(order) {
+			if (!order) return false;
+			const { detals, cbeds, product } = order;
+			const materialListOne = parsMaterialFromDetal(detals);
+			const materialListTwo = parsMaterialFromCbedAndProduct([...cbeds, product])
+
+			let materials = [];
+			if (materialListOne) materials = materials.concat(materialListOne);
+			if (materialListTwo) materials = materials.concat(materialListTwo);
+
+			this.filterMaterialBySpetification(materials);
+		},
+		async unmount_clear() {
+			this.loader = true;
+			setTimeout(() => this.loader = false, 1000);
+		},
 		printPage() {
       print({
         printable: 'tablebody',
@@ -127,6 +159,9 @@ export default {
 			this.filter_order = false;
 			this.filterMaterialStatus({status: 'all', val});
 		},
+	},
+	async mounted() {
+		await this.fetchAllShipmentsNoStatus();
 	}
 } 
 </script>
@@ -135,7 +170,11 @@ export default {
 .table_material {
 	display: flex;
 	width: fit-content;
-} 
+}
+.table_material>div:first-child {
+	display: flex;
+	margin-top: 10px;
+}
 table {
 	height: fit-content;
 }
@@ -153,7 +192,6 @@ label {
 	background: #fff;
 }
 .typemateiral-body>div {
-	position: fixed;
 	background: #fff;
 }
 </style>
