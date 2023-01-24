@@ -37,7 +37,7 @@
           :workings='assemblyWorkings'/>
       </div>
       <div style='margin-left: 5px;'>
-        <table>
+        <table id="defcb_table">
           <tbody class='fixed_table_85'>
             <tr>
               <th colspan="7" class='min_width-120'>Комплектация сборки</th>
@@ -124,13 +124,13 @@
         </div>
       </div>
     </div>
-    <StartProduction 
+    <StartProduction
       v-if='parametrs'
       :key='startProductionModalKey'
       :parametrs='parametrs'
       @unmount="unmount_start_production"
     />
-    <DescriptionModal 
+    <DescriptionModal
       v-if='showDescriptionModal'
       :key='descriptionKey'
       :parametrs='description'
@@ -146,7 +146,7 @@
       :key='cbedModalKey'
       v-if='parametrs_cbed'
     />
-    <ShipmentsModal 
+    <ShipmentsModal
       :shipments='shipments'
       :izd='izdForSchipment'
       v-if='shipments.length'
@@ -345,10 +345,10 @@ export default {
     selectAllItem() {
       if (this.toProductionArr.length < this.allCbed.length) {
         this.toProductionArr = this.allCbed;
-        document.getElementsByClassName('checkbox_block').forEach(el => el.classList.add('checkbox_block_select'));
+        document.querySelectorAll('#defcb_table .checkbox_block').forEach(el => el.classList.add('checkbox_block_select'));
       } else {
         this.toProductionArr = [];
-        document.getElementsByClassName('checkbox_block').forEach(el => el.classList.remove('checkbox_block_select'));
+        document.querySelectorAll('#defcb_table .checkbox_block').forEach(el => el.classList.remove('checkbox_block_select'));
       }
     },
     showInformIzdel(id) {

@@ -8,20 +8,20 @@
           <select 
             class='select-small' 
             v-model='selectEnumStatus'>
-            <option 
-              v-for='item of enumStatus' 
-              :key='item' 
+            <option
+              v-for='item of enumStatus'
+              :key='item'
               :value='item'>{{ item }}</option>
           </select>
         </div>
         <span>Дефициты: </span>
         <div>
-          <select 
-            class='select-small' 
+          <select
+            class='select-small'
             v-model='selectEnumDeficit'>
-            <option 
-              v-for='item of enumDeficit' 
-              :key='item' 
+            <option
+              v-for='item of enumDeficit'
+              :key='item'
               :value='item'>{{ item }}</option>
           </select>
         </div>
@@ -36,7 +36,7 @@
             :workings='metalloworkingsWorkings' />
         </div>
         <div style='width: 99%;'>
-          <table>
+          <table id="defdet_table">
             <tbody class='fixed_table_85'>
               <tr>
                 <th colspan="6" class='min_width-100'>Детали для сборок из комплектации</th>
@@ -342,10 +342,10 @@ export default {
     selectAllItem() {
       if (this.toProductionArr.length < this.allDetal().length) {
         this.toProductionArr = this.allDetal();
-        document.getElementsByClassName('checkbox_block').forEach(el => el.classList.add('checkbox_block_select'));
+        document.querySelectorAll('#defdet_table .checkbox_block').forEach(el => el.classList.add('checkbox_block_select'));
       } else {
         this.toProductionArr = [];
-        document.getElementsByClassName('checkbox_block').forEach(el => el.classList.remove('checkbox_block_select'));
+        document.querySelectorAll('#defdet_table .checkbox_block').forEach(el => el.classList.remove('checkbox_block_select'));
       }
     },
     getTimming(param, kol = 1) {

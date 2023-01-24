@@ -118,15 +118,12 @@
 </template>
 <script>
 import { mapActions } from 'vuex';
+import MixModal from '@/mixins/mixmodal';
 
 export default {
   props: ['mat_id'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'display: none;',
-
       parents: [],
 
       products: [],
@@ -138,42 +135,33 @@ export default {
       countTools: 0
     }
   },
-  components: {},
+  mixins: [MixModal],
   methods: {
     ...mapActions(['fetchMatRemParent']),
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden'
-      this.destroyModalRight = 'content-modal-right-menu-hidden'
-      this.hiddens = 'display: none;'
-    },
     returnEz(ez) {
       let str = '(шт)'
-      if(ez == 1) str = '(шт)';
-      if(ez == 2) str = '(л)';
-      if(ez == 3) str = '(кг)';
-      if(ez == 4) str = '(м)';
-      if(ez == 5) str = '(м.куб)';
+      if (ez == 1) str = '(шт)';
+      if (ez == 2) str = '(л)';
+      if (ez == 3) str = '(кг)';
+      if (ez == 4) str = '(м)';
+      if (ez == 5) str = '(м.куб)';
       
       return str;
     }
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;' 
+    const mat_id = this.$props.mat_id;
+    if (!mat_id) return this.destroyModalF();
+    this.parents = await this.fetchMatRemParent(mat_id);
+    if (!this.parents) return this.destroyModalF();
 
-    const mat_id = this.$props.mat_id
-    if(!mat_id) return this.destroyModalF()
-    this.parents = await this.fetchMatRemParent(mat_id)
-    if(!this.parents) return this.destroyModalF()
+    this.products = this.parents.filter(el => el.type =='prod');
+    this.cbeds = this.parents.filter(el => el.type =='cbed');
+    this.detals = this.parents.filter(el => el.type =='detal');
 
-    this.products = this.parents.filter(el => el.type =='prod')
-    this.cbeds = this.parents.filter(el => el.type =='cbed')
-    this.detals = this.parents.filter(el => el.type =='detal')
-
-    for(const item of this.parents) {
-      if(item.type == 'provider' && item.count) 
-        this.countProviders += item.count
+    for (const item of this.parents) {
+      if (item.type == 'provider' && item.count)
+        this.countProviders += item.count;
     }
     
   },

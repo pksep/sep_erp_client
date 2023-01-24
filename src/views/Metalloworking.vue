@@ -15,15 +15,17 @@
       </span>
     </div>
     <div class='table_block'>
-      <ShipmentList
-        @unmount_set='toSetOrders'
-        @unmount_set_work='toSetOrdersMetal'
-        @unmount_get_all='unmount_get_all'
-        :getShipments='getShipments'
-        :workings='metalloworkingsWorkings' />
+      <div>
+        <ShipmentList
+          @unmount_set='toSetOrders'
+          @unmount_set_work='toSetOrdersMetal'
+          @unmount_get_all='unmount_get_all'
+          :getShipments='getShipments'
+          :workings='metalloworkingsWorkings' />
+      </div>
       <div class="table-scroll" style='margin-left: 5px;'>
         <table id='tablebody'>
-          <tbody class='fixed_table_85'>
+          <tbody class='fixed_table'>
             <tr>
               <th>№</th> 
               <th>Артикул Детали</th>
@@ -115,7 +117,7 @@
       </div> 
     </div>
     <div class="btn-control">
-      <button class="btn-small" v-if='!isArchive'  
+      <button class="btn-small btn-del" v-if='!isArchive'  
         @click='removeObject'>Переместить в архив</button>
       <button class="btn-small btn-add" v-if='isArchive' 
         @click='combackArchive'>Вернуть из Архива</button>
@@ -414,8 +416,14 @@ export default {
 }
 </script>
 <style scoped>
-.table_block{
+.table_block {
   display: flex;
+  overflow: auto;
+  height: 800px;
+}
+.table_block>div:first-child {
+  display: flex;
+  margin-top: 10px;
 }
 #operation>p {
   font-size: small;

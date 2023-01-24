@@ -187,4 +187,44 @@ textarea {
 .input__td>input {
   width: 45px;
 }
+.content-modal-right-menu {
+  animation: width 1s 1 ease;
+  width: 40%;
+}
+.left-block-modal {
+  width: 60%;
+  animation: width-right 1s 1 ease;
+}
+@keyframes width {
+  from {
+    width: 1vw;
+  }
+  to {
+    width: 40%;
+  }
+}
+@keyframes width-right {
+  from {
+    width: 0vw;
+  }
+  to {
+    width: 60%;
+  }
+}
+@keyframes width-replace {
+  from {
+    width: 40%;
+  }
+  to {
+    width: 00vw;
+  }
+}
+@keyframes width-right-replace {
+  from {
+    width: 60%;
+  }
+  to {
+    width: 0vw;
+  }
+}
 </style>

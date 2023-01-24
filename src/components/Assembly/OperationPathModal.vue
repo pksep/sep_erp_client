@@ -206,7 +206,6 @@ table th {
 }
 .content-modal-right-menu {
   animation: width 1s 1 ease;
-
   width: 60%;
 }
 .left-block-modal {

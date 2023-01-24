@@ -39,24 +39,24 @@
       </tbody>
       <tbody v-for='(material, inx) of getOnePodMaterial' :key='material'>
         <tr>
-          <td 
+          <td
             class='center'
             :rowspan="getKolvoMaterial(material).length + 1"
             v-if='type_view == "def" || type_view == "mini"'>{{ inx+1 }}</td>
-          <td 
+          <td
             @click='e => setMaterial(material, e.target.parentElement)'
             :rowspan="getKolvoMaterial(material).length + 1"
             v-if='type_view == "def" || type_view == "mini"'
             class='td-row'> {{ material.name }}
           </td>
-          <td 
+          <td
             class='center' 
-            @click='openShipmentsModal(material)' 
+            @click='openShipmentsModal(material)'
             :rowspan="getKolvoMaterial(material).length + 1"
             v-if='type_view == "def"'>
             <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
           </td>
-          <td 
+          <td
             class='center' 
             @click="showRemaningParent(material.id)"
             :rowspan="getKolvoMaterial(material).length + 1"

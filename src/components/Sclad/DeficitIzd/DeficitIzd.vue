@@ -39,7 +39,7 @@
         />
       </div>
       <div style='margin-left: 5px;'>
-        <table>
+        <table id="defizd_table">
           <tbody class='fixed_table_85'>
             <tr>
               <th colspan="7" class='min_width-120'>Изделие</th>
@@ -360,7 +360,18 @@ export default {
       }
       this.productToShipmentsSort(arr);
       this.loader = false;
-    }
+    },
+    selectAllItem() {
+      if (this.toProductionArr.length < this.allProduct.length) {
+        this.toProductionArr = this.allProduct;
+        document.querySelectorAll('#defizd_table .checkbox_block').forEach(el => {
+          el.classList.add('checkbox_block_select');
+        });
+      } else {
+        this.toProductionArr = [];
+        document.querySelectorAll('#defizd_table .checkbox_block').forEach(el => el.classList.remove('checkbox_block_select'));
+      }
+    },
   },
   async mounted() {
     this.loader = true;

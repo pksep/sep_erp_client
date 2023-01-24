@@ -18,16 +18,18 @@
       </select>
     </div>
     <div class='table_block'> 
-      <ShipmentList
-        @unmount_set='toSetOrders' 
-        @unmount_get_all="unmount_get_all"
-        @unmount_set_work='toSetOrdersAss'
-        :getShipments='getShipments'
-        :workings='assemblyWorkings'
-      /> 
+      <div>
+        <ShipmentList
+          @unmount_set='toSetOrders' 
+          @unmount_get_all="unmount_get_all"
+          @unmount_set_work='toSetOrdersAss'
+          :getShipments='getShipments'
+          :workings='assemblyWorkings'
+        /> 
+      </div>
       <div class="table-scroll" style='margin-left: 5px;'>
         <table id='tablebody'>
-          <tr class='fixed_table_85'>
+          <tr class='fixed_table'>
             <th>№</th>
             <th>Тип</th>
             <th>Артикул</th>
@@ -108,7 +110,7 @@
       </div>
     </div> 
     <div class="btn-control">
-      <button class="btn-small" v-if='!isArchive'  
+      <button class="btn-small btn-del" v-if='!isArchive'  
         @click='removeObject'>Переместить в архив</button>
 
       <button class="btn-small btn-add" v-if='isArchive' 
@@ -424,6 +426,10 @@ export default {
 }
 </script>
 <style scoped>
+.table_block>div:first-child {
+  display: flex;
+  margin-top: 10px;
+}
 #operation>p {
   font-size: small;
   font-weight: bold;
@@ -431,6 +437,8 @@ export default {
 }
 .table_block{
   display: flex;
+  height: 800px;
+  overflow: auto;
 } 
 .block {
   padding: 5px;
