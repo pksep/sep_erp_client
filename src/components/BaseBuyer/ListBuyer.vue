@@ -11,9 +11,11 @@
           :attention='true'
           @unmount_attention='unmount_attention'
          />
-        <div class="btn-control out-btn-control">
-          <button class="btn-status" @click="destroyModalF('unmount')">Отменить</button>
-          <button class="btn-status btn-black" @click="addBuyer" >Добавить</button>
+        <div class="container__out-btn-control">
+          <div class="btn-control out-btn-control">
+            <button class="btn-status" @click="destroyModalF('unmount')">Отменить</button>
+            <button class="btn-status btn-black" @click="addBuyer" >Добавить</button>
+          </div>
         </div>
       </div>
     </div>

@@ -174,31 +174,33 @@
 			:shipments='getOneShipments'
 			@unmount_print='unmount_print' /> 
 
-		<div class="btn-control out-btn-control">
-			<button 
-				class="btn-status" 
-				style="height: 0px;"
-				@click="printPage()">
-				Печать 
-			</button>
-			<button 
-				class="btn-status" 
-				style="height: 0px;"
-				@click="$router.back()">
-				Отменить 
-			</button>
+		<div class="container__out-btn-control">
+			<div class="btn-control out-btn-control">
 				<button 
-				class="btn-status" 
-				style="height: 0px;"
-				@click="addNewPositionProduct">
-				Добавить новое изделие к заказу
-			</button>
-			<button 
-				class="btn-status btn-black" 
-				style="height: 0px;"
-				@click='save_order'>
-				Сохранить Заказ
-			</button>
+					class="btn-status" 
+					style="height: 0px;"
+					@click="printPage()">
+					Печать 
+				</button>
+				<button 
+					class="btn-status" 
+					style="height: 0px;"
+					@click="$router.back()">
+					Отменить 
+				</button>
+					<button 
+					class="btn-status" 
+					style="height: 0px;"
+					@click="addNewPositionProduct">
+					Добавить новое изделие к заказу
+				</button>
+				<button 
+					class="btn-status btn-black" 
+					style="height: 0px;"
+					@click='save_order'>
+					Сохранить Заказ
+				</button>
+			</div>
 		</div>
 
 	<ProductList 

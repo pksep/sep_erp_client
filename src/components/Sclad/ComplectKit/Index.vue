@@ -93,8 +93,10 @@
       </div> 
     </div>
 
-    <div class='btn-control out-btn-control wh_70p'>
-      <button class="btn-small btn-add" @click='start'>Передать на сборку</button>
+    <div class="container__out-btn-control">
+      <div class='btn-control out-btn-control wh_70p'>
+        <button class="btn-small btn-add" @click='start'>Передать на сборку</button>
+      </div>
     </div>
 
     <OpensFile 

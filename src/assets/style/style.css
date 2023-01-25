@@ -737,6 +737,10 @@ textarea {
   background-color: white;
 }
 
+.container__out-btn-control {
+  margin-top: 100px;
+}
+
 .wh_10p {
   width: 10%; 
 }

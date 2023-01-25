@@ -64,20 +64,22 @@
         <h3>Примечание</h3>
         <textarea maxlength='250' v-model='description'></textarea>
 
-				<div class="btn-control out-btn-control">
-					<button 
-						class="btn-status btn-black"
-						@click='save'
-						v-if="!update">
-						Сохранить Отметку
-					</button>
-					<button
-						class="btn-status btn-black"
-						@click='fethUpdate'
-						v-else
-					>
-						Обновить Отметку
-					</button>
+				<div class="container__out-btn-control">
+					<div class="btn-control out-btn-control">
+						<button 
+							class="btn-status btn-black"
+							@click='save'
+							v-if="!update">
+							Сохранить Отметку
+						</button>
+						<button
+							class="btn-status btn-black"
+							@click='fethUpdate'
+							v-else
+						>
+							Обновить Отметку
+						</button>
+					</div>
 				</div>
       </div>
     </div>

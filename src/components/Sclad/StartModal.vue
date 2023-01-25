@@ -57,16 +57,18 @@
         <h3>Примечание</h3>
         <textarea maxlength='250'></textarea>
       </div>
-      <div class="btn-control out-btn-control">
-        <button 
-        class="btn-status"
-        @click='destroyModalF'>
-          Отмена
-        </button>
-        <button class="btn-status btn-black"
-        >
-          Сохранить
-        </button>
+      <div class="container__out-btn-control">
+        <div class="btn-control out-btn-control">
+          <button 
+          class="btn-status"
+          @click='destroyModalF'>
+            Отмена
+          </button>
+          <button class="btn-status btn-black"
+          >
+            Сохранить
+          </button>
+        </div>
       </div>
     </div>
   </div>

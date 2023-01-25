@@ -117,14 +117,16 @@
               />
           </div>
         </div>
-        <div class="btn-control out-btn-control control-save" v-if="getRoleAssets && getRoleAssets.assets.detalAssets.writeSomeone">
-          <button 
-            class="btn-status"
-            @click='exit'
-            >Отменить</button>
-          <button class="btn-status btn-black" 
-            style="height: 0px;" @click='saveDetal'>Сохранить</button>
+        <div class="container__out-btn-control">
+          <div class="btn-control out-btn-control control-save" v-if="getRoleAssets && getRoleAssets.assets.detalAssets.writeSomeone">
+            <button 
+              class="btn-status"
+              @click='exit'
+              >Отменить</button>
+            <button class="btn-status btn-black" 
+              style="height: 0px;" @click='saveDetal'>Сохранить</button>
           </div>
+        </div>
       </div>
 
     <div class="right_content">

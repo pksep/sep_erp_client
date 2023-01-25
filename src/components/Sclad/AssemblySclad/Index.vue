@@ -99,9 +99,11 @@
         </table> 
       </div>
     </div> 
-    <div class="btn-control out-btn-control wh_70p">
-      <button class="btn-small" @click='printPage'>Печать</button>
-      <button class="btn-small btn-del" @click='toArchive'>Переместить в архив</button>
+    <div class="container__out-btn-control">
+      <div class="btn-control out-btn-control wh_70p">
+        <button class="btn-small" @click='printPage'>Печать</button>
+        <button class="btn-small btn-del" @click='toArchive'>Переместить в архив</button>
+      </div>
     </div>
     <DescriptionModal 
       v-if='descriptionKey'

@@ -257,9 +257,6 @@ textarea {
   width: 98%;
   height: 78vh;
 }
-.out-btn-control {
-  margin-top: 10px;
-}
 .span-type-files {
   width: 100%;
   display: flex;

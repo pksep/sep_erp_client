@@ -171,12 +171,14 @@
         </div>
       </div>
 
-      <div class="btn-control out-btn-control wh_60p">
-        <button class="btn-status" @click='destroyModalF'>Отменить</button>
-        <button class="btn-status" @click='destroyModalF'>Печать технологического процесса</button>
-        <button 
-          class="btn-status btn-black" 
-          style="height: 0px;" @click='saveOperation'>Сохранить</button>
+      <div class="container__out-btn-control">
+        <div class="btn-control out-btn-control wh_60p">
+          <button class="btn-status" @click='destroyModalF'>Отменить</button>
+          <button class="btn-status" @click='destroyModalF'>Печать технологического процесса</button>
+          <button 
+            class="btn-status btn-black" 
+            style="height: 0px;" @click='saveOperation'>Сохранить</button>
+        </div>
       </div>
     </div>
   </div>

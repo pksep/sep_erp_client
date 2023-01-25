@@ -51,16 +51,18 @@
           </tr>
         </table>
       </div>
-      <div class="btn-control out-btn-control wh_30p">
-        <button 
-        class="btn-status"
-        @click='destroyModalF'>
-          Отмена
-        </button>
-        <button class="btn-status btn-black"
-          @click='start' :disabled="loading">
-            В производство
-        </button>
+      <div class="container__out-btn-control">
+        <div class="btn-control out-btn-control wh_30p">
+          <button 
+          class="btn-status"
+          @click='destroyModalF'>
+            Отмена
+          </button>
+          <button class="btn-status btn-black"
+            @click='start' :disabled="loading">
+              В производство
+          </button>
+        </div>
       </div>
     </div>
   </div>

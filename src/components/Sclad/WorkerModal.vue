@@ -59,16 +59,18 @@
           </tr>
         </table>
       </div>
-      <div class="btn-control out-btn-control" v-if='type_open != "read"'>
-        <button 
-        class="btn-status"
-        @click='destroyModalF'>
-          Отмена
-        </button>
-        <button class="btn-status btn-black"
-          @click='archeves'>
-            {{ worker?.ban ? "Вернуть из Архива" : "В Архив" }}
-        </button>
+      <div class="container__out-btn-control">
+        <div class="btn-control out-btn-control" v-if='type_open != "read"'>
+          <button 
+          class="btn-status"
+          @click='destroyModalF'>
+            Отмена
+          </button>
+          <button class="btn-status btn-black"
+            @click='archeves'>
+              {{ worker?.ban ? "Вернуть из Архива" : "В Архив" }}
+          </button>
+        </div>
       </div>
     </div>
   </div>

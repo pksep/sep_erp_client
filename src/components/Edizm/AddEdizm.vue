@@ -14,9 +14,11 @@
         <p class="right-menu-p">
           <span>Полная запись : </span><input type="text" v-model.trim='inputs'>
         </p>
-        <div class="btn-control out-btn-control">
-          <button class="btn-status btn-black" @click='addEditEdizm'>Сохранить</button>
-          <button class="btn-status" @click='destroyModalF'>Отменить</button>
+        <div class="container__out-btn-control">
+          <div class="btn-control out-btn-control">
+            <button class="btn-status btn-black" @click='addEditEdizm'>Сохранить</button>
+            <button class="btn-status" @click='destroyModalF'>Отменить</button>
+          </div>
         </div>
       </div>
     </div>

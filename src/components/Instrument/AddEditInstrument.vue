@@ -165,9 +165,6 @@ export default {
   margin: 0;
   border: none;
 }
-.out-btn-control{
-  margin-top: 10px;
-}
 .p-types{
   display: flex;
   flex-direction: row;

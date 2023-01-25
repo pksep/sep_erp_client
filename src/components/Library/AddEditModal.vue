@@ -10,15 +10,17 @@
           <input type="text" v-model.trim='name'>
         </p>
       </div>
-      <div class="btn-control out-btn-control">
-        <button class="btn-status btn-black" 
-          v-if="type == 'create'"
-          @click='create'
-          >Создать</button>
-        <button class="btn-status btn-black" 
-          v-else
-          @click='update'
-          >Обновить</button>
+      <div class="container__out-btn-control">
+        <div class="btn-control out-btn-control">
+          <button class="btn-status btn-black" 
+            v-if="type == 'create'"
+            @click='create'
+            >Создать</button>
+          <button class="btn-status btn-black" 
+            v-else
+            @click='update'
+            >Обновить</button>
+        </div>
       </div>
     </div>
   </div>

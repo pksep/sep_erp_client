@@ -82,17 +82,19 @@
             </tr>
           </table>
         </div>
-        <div class="btn-control out-btn-control wh_70p">
-          <button class="btn-status" @click='destroyModalF' v-if='!getOneMaterial'>Отменить</button>
-          <button 
-            class="btn-status btn-black" 
-            style="height: 0px;" 
-            @click='addMaterials' v-if='!getOneMaterial'>Добавить выбранное</button>
-          <button class="btn-status" @click='exit' v-if='getOneMaterial'>Отменить</button>
-          <button 
-            class="btn-status btn-black" 
-            style="height: 0px;" 
-            @click='returnOneMaterial' v-if='getOneMaterial'>Добавить выбранное</button>
+        <div class="container__out-btn-control">
+          <div class="btn-control out-btn-control wh_70p">
+            <button class="btn-status" @click='destroyModalF' v-if='!getOneMaterial'>Отменить</button>
+            <button 
+              class="btn-status btn-black" 
+              style="height: 0px;" 
+              @click='addMaterials' v-if='!getOneMaterial'>Добавить выбранное</button>
+            <button class="btn-status" @click='exit' v-if='getOneMaterial'>Отменить</button>
+            <button 
+              class="btn-status btn-black" 
+              style="height: 0px;" 
+              @click='returnOneMaterial' v-if='getOneMaterial'>Добавить выбранное</button>
+          </div>
         </div>
       </div>
     </div>

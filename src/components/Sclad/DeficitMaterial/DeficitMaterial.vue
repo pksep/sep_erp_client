@@ -57,10 +57,12 @@
 				<TableMaterial :type_view='"def"' v-if="!loader"/>
 
 			</div>
+			<div class="container__out-btn-control">
 				<div class='btn-control out-btn-control wh_80p'>
 					<button class="btn-small" @click="exportExcel"> Выгрузка в Excel </button>
 					<button class="btn-small" @click='printPage'> Печать отчета </button>
 				</div>
+			</div>
 		</div>
 		<Loader v-if='loader' />
 	</div>

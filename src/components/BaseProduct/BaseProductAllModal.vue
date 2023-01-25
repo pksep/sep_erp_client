@@ -384,9 +384,6 @@ export default {
 .delete_span {
 	padding-top: 2px;
 }
-.out-btn-control {
-	margin-top: 20px;
-}
 td{
 	height: 10px;
 }

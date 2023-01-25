@@ -25,15 +25,17 @@
             </p>
           </div>
         </div>
-        <div class="btn-control out-btn-control">
-          <button class="btn-status btn-black" 
-            v-if="parametrs.type == 'create'" 
-            @click='create'
-            >Сохранить</button>
+        <div class="container__out-btn-control">
+          <div class="btn-control out-btn-control">
             <button class="btn-status btn-black" 
-            v-if="parametrs.type == 'edit'"
-            @click='update'>Сохранить</button>
-          <button class="btn-status" @click='destroyModalF'>Отменить</button>
+              v-if="parametrs.type == 'create'" 
+              @click='create'
+              >Сохранить</button>
+              <button class="btn-status btn-black" 
+              v-if="parametrs.type == 'edit'"
+              @click='update'>Сохранить</button>
+            <button class="btn-status" @click='destroyModalF'>Отменить</button>
+          </div>
         </div>
       </div>
     </div>

@@ -232,10 +232,12 @@
           </p>
         </div>
 
-        <div class="btn-control out-btn-control">
-          <button class="btn-status" @click='destroyModalF'>Отменить</button>
-          <button class="btn-status">Печать</button>
-          <button class="btn-status btn-black" @click='pushToServer'>Создать приход</button>
+        <div class="container__out-btn-control">
+          <div class="btn-control out-btn-control">
+            <button class="btn-status" @click='destroyModalF'>Отменить</button>
+            <button class="btn-status">Печать</button>
+            <button class="btn-status btn-black" @click='pushToServer'>Создать приход</button>
+          </div>
         </div>
       </div>
     </div>

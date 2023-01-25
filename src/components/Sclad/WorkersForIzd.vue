@@ -147,16 +147,11 @@ export default {
 			this.create_kolvo += item.kolvo_create;
 			item.kolvo = item?.kolvo_for_parent ? Number(item.kolvo_for_parent) : item.kolvo_shipments;
 		}
-
-		console.log(this.komplect)
 	},
 }
 </script>
 
 <style scoped>
-.out-btn-control {
-	width: 96%;
-}
 table{ 
 	width: 100%;
 	margin-bottom: 50px;

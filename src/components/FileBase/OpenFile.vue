@@ -361,9 +361,6 @@ h4 {
   width: 98%;
   height: 78vh;
 }
-.out-btn-control {
-  margin-top: 10px;
-}
 table{
   width: 100%;
 }

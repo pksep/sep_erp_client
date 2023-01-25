@@ -130,10 +130,12 @@
         </div>
       </div>
 
-      <div class="btn-control out-btn-control">
-        <button class="btn-status" @click='destroyModalF()'>Отменить</button>
-        <button class="btn-status" @click='combackComplit'>Отменить отгрузку</button>
-        <button class="btn-status btn-black" @click='fetchUpdate'>Внести изменения в отгрузку</button>
+      <div class="container__out-btn-control">
+        <div class="btn-control out-btn-control">
+          <button class="btn-status" @click='destroyModalF()'>Отменить</button>
+          <button class="btn-status" @click='combackComplit'>Отменить отгрузку</button>
+          <button class="btn-status btn-black" @click='fetchUpdate'>Внести изменения в отгрузку</button>
+        </div>
       </div>
     </div>
     <KomplectModal

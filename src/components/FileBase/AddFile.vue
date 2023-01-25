@@ -70,10 +70,12 @@
             </div>
           </div>
         </div>
-        <div class="btn-control out-btn-control">
-          <button class="btn-status" @click='destroyModalF'>Отменить</button>
-          <button class="btn-status btn-black" @click='addFiles("getfile")' v-if='typeGetFile == "getfile"'>Загрузить файлы</button>
-          <button class="btn-status btn-black" @click='addFiles' v-if='typeGetFile !== "getfile"'>Загрузить все файлы</button>
+        <div class="container__out-btn-control">
+          <div class="btn-control out-btn-control">
+            <button class="btn-status" @click='destroyModalF'>Отменить</button>
+            <button class="btn-status btn-black" @click='addFiles("getfile")' v-if='typeGetFile == "getfile"'>Загрузить файлы</button>
+            <button class="btn-status btn-black" @click='addFiles' v-if='typeGetFile !== "getfile"'>Загрузить все файлы</button>
+          </div>
         </div>
       </div>
     </div>

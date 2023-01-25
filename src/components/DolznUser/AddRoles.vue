@@ -10,9 +10,11 @@
         <p class="right-menu-p">
           <span>Сокращение (EN): </span><input type="text" v-model.trim='inputs_short' placeholder="Пример: (SLESAR)">
         </p>
-        <div class="btn-control out-btn-control">
-          <button class="btn-status btn-black" @click='addEditRole'>Сохранить</button>
-          <button class="btn-status" @click='destroyModalF'>Отменить</button>
+        <div class="container__out-btn-control">
+          <div class="btn-control out-btn-control">
+            <button class="btn-status btn-black" @click='addEditRole'>Сохранить</button>
+            <button class="btn-status" @click='destroyModalF'>Отменить</button>
+          </div>
         </div>
       </div>
     </div>

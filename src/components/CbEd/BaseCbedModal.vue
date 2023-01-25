@@ -132,13 +132,15 @@
         </div>
         </div>
 
-        <div class="btn-control out-btn-control wh_60p" v-if='!get_one'>
-        <button 
-          class="btn-status btn-black" 
-          style="height: 0px;" 
-          @click='returnCbedList' 
-          v-if='cbedList'>
-          Добавить выбранное</button>
+        <div class="container__out-btn-control">
+          <div class="btn-control out-btn-control wh_60p" v-if='!get_one'>
+            <button 
+              class="btn-status btn-black" 
+              style="height: 0px;" 
+              @click='returnCbedList' 
+              v-if='cbedList'>
+              Добавить выбранное</button>
+          </div>
         </div>
       </div>
     </div>

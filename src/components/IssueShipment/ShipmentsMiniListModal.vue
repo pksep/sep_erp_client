@@ -84,9 +84,6 @@ export default {
 }
 </script>
 <style scoped>
-.out-btn-control {
-  width: 96%;
-}
 table{ 
   width: 100%;
   margin-bottom: 50px;

@@ -25,10 +25,12 @@
           @unmount_sh_complit='unmount_sh_complit'
 					@unmount='unmount_table_shipments'/>
       </div>
-      <div class='btn-control out-btn-control wh_70p'>
-        <button class="btn-small" @click='printPage'> Печать </button>
-        <button class="btn-small" @click='clearFiltersF'>Сбросить все фильтры</button>
-        <button class="btn-small btn-add" @click='openShipment'>Отгрузить</button>
+      <div class="container__out-btn-control">
+        <div class='btn-control out-btn-control wh_70p'>
+          <button class="btn-small" @click='printPage'> Печать </button>
+          <button class="btn-small" @click='clearFiltersF'>Сбросить все фильтры</button>
+          <button class="btn-small btn-add" @click='openShipment'>Отгрузить</button>
+        </div>
       </div>
     </div>
     <Shipment 

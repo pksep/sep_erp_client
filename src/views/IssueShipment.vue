@@ -23,21 +23,23 @@
 			</div>
 		</div>
 
-		<div class="btn-control out-btn-control wh_80p">
-			<button class="btn-small" @click='printPage'>
-				Печать
-			</button>
-			<button 
-				class="btn-small"
-				@click='clearFiltersF'>
-				Сбросить все фильтры
-			</button>
-			<button class="btn-small" @click='edit'>
-				Изменить
-			</button>
-			<button class="btn-small btn-add" @click='$router.push("/addorder/false/false")'>
-				Создать заказ
-			</button>
+		<div class="container__out-btn-control">
+			<div class="btn-control out-btn-control wh_80p">
+				<button class="btn-small" @click='printPage'>
+					Печать
+				</button>
+				<button 
+					class="btn-small"
+					@click='clearFiltersF'>
+					Сбросить все фильтры
+				</button>
+				<button class="btn-small" @click='edit'>
+					Изменить
+				</button>
+				<button class="btn-small btn-add" @click='$router.push("/addorder/false/false")'>
+					Создать заказ
+				</button>
+			</div>
 		</div>
 		<Loader v-if='loader' />
 	</div>

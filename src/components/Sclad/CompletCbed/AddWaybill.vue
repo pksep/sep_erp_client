@@ -321,13 +321,15 @@
 
         <MiniLoader v-else />
 
-        <div id='btnelement' class="btn-control out-btn-control wh_70p" v-if='type_open != "see"'>
-          <button class="btn-status" @click='destroyModalF'>Отменить</button>
-          <button class="btn-status btn-black" @click='printInit()'>Вывести на печать</button>
-          <button
-            class="btn-status btn-black"
-            @click='createComplectKit()'
-            >Скомплектовать в набор</button>
+        <div class="container__out-btn-control">
+          <div id='btnelement' class="btn-control out-btn-control wh_70p" v-if='type_open != "see"'>
+            <button class="btn-status" @click='destroyModalF'>Отменить</button>
+            <button class="btn-status btn-black" @click='printInit()'>Вывести на печать</button>
+            <button
+              class="btn-status btn-black"
+              @click='createComplectKit()'
+              >Скомплектовать в набор</button>
+          </div>
         </div>
        </div>
     </div>

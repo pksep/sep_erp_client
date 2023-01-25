@@ -39,12 +39,14 @@
 					</tr>
 				</table>
 			</div>
-     <div class="btn-control out-btn-control">
-      <button class="btn-status" 
-        @click='destroyModalF'>Отменить</button>
-      <button class="btn-status btn-black" 
-				@click='responseProduct'>Выбрать</button>
-    </div>
+			<div class="container__out-btn-control">
+				<div class="btn-control out-btn-control">
+					<button class="btn-status" 
+						@click='destroyModalF'>Отменить</button>
+					<button class="btn-status btn-black" 
+						@click='responseProduct'>Выбрать</button>
+				</div>
+			</div>
     </div>
   </div>
 	<ProductModalInfo

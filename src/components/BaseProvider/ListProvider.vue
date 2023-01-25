@@ -7,17 +7,20 @@
         <h4>База поставщиков</h4>
         <TableProvider :allProvider='allProvider' @unmount='unmount_provider'/>
         
-        <div class="btn-control out-btn-control">
-          <button class="btn-status" @click="destroyModalF('unmount')">Отменить</button>
-          <button class="btn-status btn-black" @click="addProvider" >Добавить</button>
+        <div class="container__out-btn-control">
+          <div class="btn-control out-btn-control">
+            <button class="btn-status" @click="destroyModalF('unmount')">Отменить</button>
+            <button class="btn-status btn-black" @click="addProvider" >Добавить</button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </template>
 <script>
-import { mapGetters, mapActions} from 'vuex';
+import MixModal from '@/mixins/mixmodal';
 import TableProvider from './TableProvider';
+import { mapGetters, mapActions} from 'vuex';
 
 export default {
   props: {
@@ -25,20 +28,13 @@ export default {
   },
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'opacity: 1;',
       provider: null,
     }
   },
+  mixins: [MixModal],
   computed: mapGetters(['allProvider']),
   components: { TableProvider },
   methods: {
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden';
-      this.destroyModalRight = 'content-modal-right-menu-hidden';
-      this.hiddens = 'display: none;';
-    },
     ...mapActions(['fetchGetProviders']),
     unmount_provider(prov) {
       this.provider = prov;
@@ -49,10 +45,6 @@ export default {
     }
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal';
-    this.destroyModalRight = 'content-modal-right-menu';
-    this.hiddens = 'opacity: 1;';
-    
     await this.fetchGetProviders();
   },
 }

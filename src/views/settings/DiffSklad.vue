@@ -23,6 +23,7 @@
         </p>
       </div>
     </div>
+    <div class="container__out-btn-control">
       <div 
         class="btn-control out-btn-control" 
         v-if='updateDeficit && getRoleAssets && getRoleAssets.assets.settingsAssets.edit' style='margin-top: 30px;'>
@@ -32,6 +33,7 @@
           @click='setUpdate' >
           Обновить значения</button>
       </div>
+    </div>
   </div>
 </template>
 <script>

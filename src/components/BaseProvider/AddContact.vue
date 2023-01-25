@@ -14,9 +14,11 @@
             <textarea  maxlength='250' cols="30" rows="10" v-model='description'></textarea>
           </p>
         </div>
-        <div class="btn-control out-btn-control">
-          <button class="btn-status" @click="destroyModalF('unmount')">Отменить</button>
-          <button class="btn-status btn-black" @click="addContact" >Добавить контакт</button>
+        <div class="container__out-btn-control">
+          <div class="btn-control out-btn-control">
+            <button class="btn-status" @click="destroyModalF('unmount')">Отменить</button>
+            <button class="btn-status btn-black" @click="addContact" >Добавить контакт</button>
+          </div>
         </div>
       </div>
     </div>

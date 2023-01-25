@@ -134,9 +134,11 @@
           <textarea maxlength='250' class='textarea'  v-model='description'></textarea>
         </div>
 
-        <div class="btn-control out-btn-control" v-if='!only_view'>
-          <button class="btn-status" @click='destroyModalF'>Отменить</button>
-          <button class="btn-status btn-black" @click='save'>Сохранить</button>
+        <div class="container__out-btn-control">
+          <div class="btn-control out-btn-control" v-if='!only_view'>
+            <button class="btn-status" @click='destroyModalF'>Отменить</button>
+            <button class="btn-status btn-black" @click='save'>Сохранить</button>
+          </div>
         </div>
       </div>
     </div>

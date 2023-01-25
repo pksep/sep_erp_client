@@ -40,10 +40,12 @@
             <textarea maxlength='250' rows="6" v-model='description' ></textarea>
           </div>
         </div>
-        <div class="btn-control out-btn-control">
-          <button class="btn-status" @click='destroyModalF'>Отменить</button>
-          <button class="btn-status btn-black" @click='loadToServer' v-if='type_open == "create"'>Сохранить</button>
-          <button class="btn-status btn-black" @click='editFileLink' v-else>Обновить</button>
+        <div class="container__out-btn-control">
+          <div class="btn-control out-btn-control">
+            <button class="btn-status" @click='destroyModalF'>Отменить</button>
+            <button class="btn-status btn-black" @click='loadToServer' v-if='type_open == "create"'>Сохранить</button>
+            <button class="btn-status btn-black" @click='editFileLink' v-else>Обновить</button>
+          </div>
         </div>
     </div>
     </div>
