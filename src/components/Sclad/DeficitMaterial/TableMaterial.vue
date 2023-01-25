@@ -124,11 +124,12 @@
 			v-if='mat_id'
 			:key='materialParentKey'
 		/>
-		<ShipmentsModal 
-      :shipments='shipments'
-      :izd='{ izd: material, type: "material" }'
-      v-if='showModalShipments && shipments.length'
-      :key='shipmentKey'
+    <ShipmentsModal 
+      :shipments="shipments"
+      :shipments_key="shipments_key"
+      :izd="material"
+      :key="shipments_key"
+      v-if="shipments_key"
     />
     <Loader v-if='loader' :description='"Получение Материала"' />
   </div>
@@ -139,9 +140,9 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { getKolvoMaterial } from '@/js/edizm';
+import ShipmentsModal from  './ShipmentsToMaterial';
 import MaterialParentModal from './MaterialParentModal';
 import { mapGetters, mapMutations, mapActions } from 'vuex';
-import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
 
 export default {
   props: {
@@ -161,8 +162,7 @@ export default {
 			materialParentKey: random(1, 999),
 
 			shipments: [],
-			showModalShipments: false,
-			shipmentKey: random(1, 999),
+			shipments_key: null,
 
 			e_type_material: null,
 			e_ptype_material: null,
@@ -196,14 +196,17 @@ export default {
 			this.material = material;
       this.$emit('unmount_material', this.material);
 		},
-    openShipmentsModal(material) {
-			this.getShipmentsForOneMaterial(material.id).then(res => {
-				if (!res || !res.length) return showMessage('', 'Нет Заказов или произошла ошибка.', 'i');
-				this.material = material;
-				this.showModalShipments = true;
-				this.shipments = res;
-				this.shipmentKey = random(1, 999);
-			})
+    async openShipmentsModal(material) {
+      this.loader = true;
+			const res = await this.getShipmentsForOneMaterial(material.id);
+			if (!res || !res.length) return showMessage('', 'Нет Заказов или произошла ошибка.', 'i');
+
+      this.material = material;
+      this.shipments_key = random(1, 999);
+      this.shipments = res;
+      console.log(res);
+
+      this.loader = false;
     },
     showRemaningParent(id) {
 			if (!id) return false;

@@ -10,13 +10,13 @@
             
             <FileWindow @getFilesToClick='getFilesToClick' @dbPushFile='dbPushFile'/>
 
-            <div class="btn-control">
+            <div class="btn-control wh_100p">
               <button class="btn-small btn-add"
                 @click='addFile'>Выбрать</button>
             </div>
 
             <!-- File List -->
-            <div v-if='modalArrFiles.length > 0'>
+            <div class="table_select" v-if='modalArrFiles.length > 0'>
               <table>
                 <tr>
                   <th>Выбранное</th>
@@ -117,10 +117,14 @@ export default {
 .delete_span {
   padding-top: 2px;
 }
+.table_select {
+  margin-bottom: 100px;
+}
 table{
   max-width: 97%;
 }
 .out-btn-control {
+  width: 48%;
   margin-top: 20px;
 }
 .table-base-detal {
@@ -138,7 +142,6 @@ table{
   text-align: center;
 }
 .btn-control {
-  width: 48%;
   margin-top: 20px;
   flex-direction: column;
   align-items: flex-end;
