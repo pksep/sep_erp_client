@@ -80,7 +80,7 @@ export default {
     addFile() {
       if (!this.itemFiles) return false;
 
-      let change = true
+      let change = true;
       for (const file of this.modalArrFiles) {
         if (file.id == this.itemFiles.id) change = false;
       }
@@ -107,7 +107,7 @@ export default {
     }
   },
   async mounted() {
-    if (this.$props.fileArrModal) 
+    if (this.$props.fileArrModal)
       this.modalArrFiles = this.$props.fileArrModal;
   }
 }
@@ -132,14 +132,13 @@ table{
 }
 .scroll-table {
   height: 600px;
-  
 }
 .tb-title {
   height: 50px;
   text-align: center;
 }
 .btn-control {
-  width: 94%;
+  width: 48%;
   margin-top: 20px;
   flex-direction: column;
   align-items: flex-end;
@@ -153,7 +152,6 @@ table {
 .main_table_control {
   display: flex;
 }
-  
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }

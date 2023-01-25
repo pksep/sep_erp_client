@@ -51,7 +51,7 @@
           </tr>
         </table>
       </div>
-      <div class="btn-control out-btn-control wh_80p">
+      <div class="btn-control out-btn-control wh_30p">
         <button 
         class="btn-status"
         @click='destroyModalF'>

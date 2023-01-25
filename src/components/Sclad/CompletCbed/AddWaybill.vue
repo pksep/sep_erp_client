@@ -2,7 +2,7 @@
   <div class="right-menu-modal">
     <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
     <div :class='destroyModalRight'>
-      <div :style="hiddens" id="tablebody">
+      <div :style="hiddens" v-if="ass" :id="`tablebody${ass.id}`">
         <h3>Накладная на комплектацию {{ type_izd === "cbed" ? "Сборки" : "Изделия" }} № от {{ dataReturn() }}</h3>
         
         <div class="header_waybill">
@@ -599,8 +599,10 @@ export default {
       this.descriptionKey = random(1, 999);
     },
     printInit() {
+      const id_table = 'tablebody' + this.ass?.id;
+      alert('id_table: ', id_table)
       print({
-        printable: 'tablebody',
+        printable: id_table,
         style: 'td { color: red; }',
         type: 'html',
         targetStyles: ['*'],
@@ -738,10 +740,13 @@ export default {
   height: 100%;
 }
 .header_waybill>div:last-child {
-  width: 600px;
+  width: 30%;
   max-height: 600px;
   display: flex;
   justify-content: center;
+}
+.header_waybill>div:first-child {
+  width: 60%;
 }
 .img_preload {
   width: 120px;
