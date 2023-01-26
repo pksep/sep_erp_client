@@ -144,9 +144,9 @@
 
 <script>
 import {random, isEmpty} from 'lodash';
-import PATH_TO_SERVER from '@/js/path';
-import MixModal from '../../mixins/mixmodal';
 import {mapGetters, mapActions} from 'vuex';
+import MixModal from '../../mixins/mixmodal';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import { dataFormat, photoPreloadUrl } from '@/js/';
 import DatePicterCustom from '@/components/DatePicter';
 import OpensFile from '@/components/FileBase/OpenFile';
@@ -319,7 +319,7 @@ export default {
           this.secontDocuments.push(file)
           photoPreloadUrl(file, (res) => {
             if (res.type == 'img')
-              this.docFilesPreload.push({ url: PATH_TO_SERVER + file.path, type: res.type})
+              this.docFilesPreload.push({ url: PATH_TO_FILE_CDN + file.path, type: res.type})
             }, true)
         })
       }

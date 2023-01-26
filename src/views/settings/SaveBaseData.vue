@@ -71,9 +71,9 @@
 
 <script>
 import { showMessage } from '@/js/';
-import PATH_TO_SERVER from '@/js/path.js';
 import { eSelectSpan } from '@/js/methods';
 import { mapGetters, mapActions } from 'vuex';
+import { PATH_TO_FILE_CDN } from '@/js/path.js';
 
 export default {
   data() {
@@ -97,7 +97,7 @@ export default {
     ]),
     downloadDB() {
       if (!this.select_db) return showMessage('', 'Резервная копия не выбрана', 's');
-      window.open(`${PATH_TO_SERVER}db/${this.select_db.name}`);
+      window.open(`${PATH_TO_FILE_CDN}db/${this.select_db.name}`);
     },
     fetchAllDump() {
       this.fetchDB().then(() => this.loader = false);

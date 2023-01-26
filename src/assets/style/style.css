@@ -649,6 +649,7 @@ textarea {
 .fixed_table {
   position: sticky;
   background: #b6b6b6;
+  top: 0px;
 }
 
 .fixed_table_10 {

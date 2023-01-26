@@ -190,7 +190,7 @@
 import random from 'lodash';
 import print from 'print-js';
 import TbodyZag from './TableZag';
-import PATH_TO_SERVER from '@/js/path';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import { 	afterAndBeforeOperation, 
 					OperationTime,
 					returnKolvoCreate,
@@ -335,7 +335,7 @@ export default {
 			const res = await this.fetchMetalloworkShapeBid(data);
 			if (!res || !res.pathZip) return showMessage('', 'Не удалось сформировать заявку', 'w');
 			showMessage('', 'Заявка сформирована. Дождитесь загрузки.', 's');
-			window.open(`${PATH_TO_SERVER}/${res.pathZip}`, '_blank');
+			window.open(`${PATH_TO_FILE_CDN}/${res.pathZip}`, '_blank');
 		}, 
 		printPage() {
 			this.showZagParam = true;

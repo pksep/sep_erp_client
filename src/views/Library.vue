@@ -85,8 +85,8 @@
 <script>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import PATH_TO_SERVER from '@/js/path';
 import { eSelectSpan } from '@/js/methods';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import OpensFile from '@/components/FileBase/OpenFile';
 import AddFileLink from '@/components/Library/AddFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
@@ -168,7 +168,7 @@ export default {
     saveDocunment() {
       if (!this.select_link) return false;
       if (!this.select_link.documents || !this.select_link.documents.length) return false;
-      window.open(`${PATH_TO_SERVER+this.select_link.documents[0].path}`, '_blank').focus();
+      window.open(`${PATH_TO_FILE_CDN+this.select_link.documents[0].path}`, '_blank').focus();
     },
     isFavorites(link) {
       if (!link.users || !link.users.length) return false;

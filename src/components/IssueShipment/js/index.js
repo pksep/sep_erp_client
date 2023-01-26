@@ -1,4 +1,4 @@
-import PATH_TO_SERVER from '@/js/path';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 
 let recursive = false;
 
@@ -175,7 +175,7 @@ async function pushElement(elements, list_pars, type, ctx, firstCalled = false) 
 				if (type == 'cbed')
 					ava_path = await ctx.$store.dispatch('fetchCbedAva', element.id);
 			}
-			if (ava_path) ava_path = `${ava_path?.path ? PATH_TO_SERVER+ava_path.path : ''}`;
+			if (ava_path) ava_path = `${ava_path?.path ? PATH_TO_FILE_CDN+ava_path.path : ''}`;
 
 			if (type == 'material') {
 				const res = await ctx.$store.dispatch("fetchGetOnePPM", {id: element.id, light: true});

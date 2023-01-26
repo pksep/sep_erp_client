@@ -4,9 +4,10 @@ import router from './router';
 import workers from './workers';
 import { createApp } from 'vue';
 import Unicon from 'vue-unicons';
-import { PATH_TO_SOCKET } from '@/js/path';
+import { Req, Reqi } from './js/req';
 import Loader from '@/components/Loader';
 import Search from '@/components/Search';
+import { PATH_TO_SOCKET } from '@/js/path';
 import Multiselect from '@vueform/multiselect';
 import MiniLoader from '@/components/MiniLoader';
 import FileLoader from '@/components/DragDropFile';
@@ -71,6 +72,8 @@ createApp(App)
     .use(store)
     .use(router)
     .use(workers)
+    .use(Req)
+    .use(Reqi)
     .use(SetupCalendar, {})
     .component('Loader', Loader)
     .component('Search', Search)

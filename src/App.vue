@@ -91,7 +91,10 @@ export default {
     const user = this.getUserObject();
     if (user) 
       this.connectedWS(user.id);
-    else return this.exit();
+    else return setTimeout(() => {
+      showMessage("", "Пользователь не авторизирован", "e");
+      this.exit()
+    }, 100);
   }
 }
 </script>

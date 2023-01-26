@@ -25,8 +25,8 @@
 
 <script>
 import { isEmpty } from 'lodash';
-import PATH_TO_SERVER from '@/js/path';
 import { photoPreloadUrl } from '@/js/';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 
 export default {
   // data = { name, path, (banned*) }
@@ -79,7 +79,7 @@ export default {
           if (this.$props.static)
             this.files.push({ path: file.path, type: res.type, name: file.name });
           else
-            this.files.push({ path: PATH_TO_SERVER + file.path, type: res.type, name: file.name });
+            this.files.push({ path: PATH_TO_FILE_CDN + file.path, type: res.type, name: file.name });
 
           if (file.ava) ava = file;
         }

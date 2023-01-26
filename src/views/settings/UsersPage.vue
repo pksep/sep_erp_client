@@ -170,8 +170,8 @@
   </div>
 </template>
 <script>
-import PATH_TO_SERVER from '@/js/path';
 import { eSelectSpan } from '@/js/methods';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import DatePicterRange from '@/components/DatePicterRange';
 import { showMessage, dataFormat, timeFormat } from '@/js/';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
@@ -237,7 +237,7 @@ export default {
       this.dateWork = user.dateWork;
       this.email = user.email;
       this.haracteristic = user.haracteristic;
-      this.image = PATH_TO_SERVER + user.image;
+      this.image = PATH_TO_FILE_CDN + user.image;
       this.login = user.login;
       this.password = user.password;
       this.phone = user.phone;
@@ -264,7 +264,7 @@ export default {
       if (mes.type == 's') this.getAllUsers(true);
     },
     openNewWindow(url) {
-      window.open(PATH_TO_SERVER + url, '_blank');
+      window.open(PATH_TO_FILE_CDN + url, '_blank');
     },
     editUser() {
       if (!this.getSelectedUser) return 0;

@@ -240,8 +240,8 @@
 </template>
 <script>
 import { showMessage } from '@/js/';
-import PATH_TO_SERVER from '@/js/path';
 import { random, isEmpty } from 'lodash';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import NodeParent from '@/components/MathZag/TableNode';
 import { mapActions, mapMutations, mapGetters } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
@@ -535,7 +535,7 @@ export default {
 
       if (this.$route.params.copy == 'false')  {
         this.documentsData = this.getOneSelectProduct.documents;
-        this.getOneSelectProduct.documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_SERVER+d.path}));
+        this.getOneSelectProduct.documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_FILE_CDN+d.path}));
         this.randomDataMedia = random(10, 999);
 
         const { techProcesses } = await this.getOneProductTechProcess(this.getOneSelectProduct.id);

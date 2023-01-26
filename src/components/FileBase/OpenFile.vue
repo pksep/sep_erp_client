@@ -137,8 +137,8 @@
 <script>
 import print from 'print-js';
 import { isArray } from 'lodash';
-import PATH_TO_SERVER from '@/js/path';
 import MixModal from '@/mixins/mixmodal';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import { mapActions, mapGetters } from 'vuex';
 import { photoPreloadUrl, showMessage } from '@/js/';
 
@@ -194,7 +194,7 @@ export default {
       photoPreloadUrl(file, (res) => {
         this.docType = {...res}
       }, true);
-      this.urlImg = PATH_TO_SERVER + file.path;
+      this.urlImg = PATH_TO_FILE_CDN + file.path;
     },
     addFiles() {
       this.destroyModalF();
@@ -224,7 +224,7 @@ export default {
 			const array_img = []
 			for (const doc of this.file) {
 				photoPreloadUrl({name: doc.path}, res => {
-					if (res.type == 'img') array_img.push(`${PATH_TO_SERVER}${doc.path}`)
+					if (res.type == 'img') array_img.push(`${PATH_TO_FILE_CDN}${doc.path}`)
 				}, true)
 			}
 

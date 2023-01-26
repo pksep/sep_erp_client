@@ -160,8 +160,8 @@
   </div>
 </template>
 <script>
-import PATH_TO_SERVER from '@/js/path';
 import { isEmpty, random } from 'lodash';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import { mapActions, mapGetters } from 'vuex';
 import {photoPreloadUrl, showMessage} from '@/js/';
 import OpensFile from '@/components/FileBase/OpenFile';
@@ -230,32 +230,32 @@ computed: {
       }
     },
     saveData() {
-      if(this.object.tabel.length > 4)
+      if (this.object.tabel.length > 4)
         return showMessage('', 'Тебель не может быть больше 4-х символов', 'w');
-      if( this.object.password.length < 5)
+      if ( this.object.password.length < 5)
         return showMessage('', 'Пароль не может быть меньше 5 символов', 'w');
-      if(this.object.login.length < 3)
+      if (this.object.login.length < 3)
         return showMessage('', 'Логин не может быть менее 3-х символов', 'w');
-      if(!this.object.roles)
+      if (!this.object.roles)
         return showMessage('', 'Роль должна быть выбрана обязательно!', 'w');
-      if(!Number(this.object.tabel))
+      if (!Number(this.object.tabel))
         return showMessage('', 'Тебель должен быть числом', 'e');
-      this.saveContact()
+      this.saveContact();
 
       for (let dat in this.object) {
-        this.formData.append(dat, this.object[dat])
+        this.formData.append(dat, this.object[dat]);
       }
-      if(this.fileFolder)
-        this.formData.append('image', this.fileFolder)
+      if (this.fileFolder)
+        this.formData.append('image', this.fileFolder);
 
-      if(this.fileArrModal.length)
-        this.formData.append('fileArrModal', JSON.stringify(this.fileArrModal))
+      if (this.fileArrModal.length)
+        this.formData.append('fileArrModal', JSON.stringify(this.fileArrModal));
 
-      if(this.$route.params.title == 'edit') {
+      if (this.$route.params.title == 'edit') {
         this.formData.append('id', this.id)
         this.updateUser(this.formData).then(res => {
           setTimeout(() => this.$router.push('/employee'), 4000)
-          if(res.ok)
+          if (res.ok)
             return showMessage('', 'Данные переданны для обработки на сервер', 'w');
           else 
             return showMessage('', 'Произошла ошибка на сервере', 'e');
@@ -264,9 +264,9 @@ computed: {
       }
 
       this.saveUser(this.formData).then(m => {
-        if(m.type == 'error')
+        if (m.type == 'error')
           return showMessage('Ошибка', m.message, 'e')
-        if(m.type == 'success') {
+        if (m.type == 'success') {
           showMessage('Успешно', 'Пользователь успешно создан', 's');
           setTimeout(() => this.$router.push('/employee'), 1000)
         }
@@ -275,9 +275,9 @@ computed: {
 
     },
     fileFolderF(e) {
-      this.fileFolder = e.target.files[0]
+      this.fileFolder = e.target.files[0];
       photoPreloadUrl(this.fileFolder,  res => {
-        if(res && res.url) {
+        if (res && res.url) {
           this.imgShow = true;
           this.urlImg = res.url;
         }
@@ -290,7 +290,7 @@ computed: {
       this.object.email = this.$refs.email.textContent;
     },
     editIsContac(isQ) {
-      if(isQ) {
+      if (isQ) {
         this.$refs.adress.textContent = this.object.adress;
         this.$refs.adressProps.textContent = this.object.adressProps;
         this.$refs.phone.textContent = this.object.phone;
@@ -298,14 +298,13 @@ computed: {
       }
     },
     delitFilesDoc(){
-      if(this.itemFiles && this.docFiles.length) {
+      if (this.itemFiles && this.docFiles.length) {
         this.docFiles = this.docFiles.filter(f => f.id != this.itemFiles.id);
         this.deleteFIleForUser({userId: this.id, fileId: this.itemFiles.id});
       }
     },
     bannedUser() {
-      if(isEmpty(this.getSelectedUser)) 
-        return 0
+      if (isEmpty(this.getSelectedUser)) return 0;
       this.banUserById(this.getSelectedUser.id).then(mes => {
         showMessage('', mes.message, mes.type);
         setTimeout(() => this.$router.push({path: `/employee`}), 1000);
@@ -313,7 +312,7 @@ computed: {
     },
     setDocs(dc) {
       this.itemFiles = dc;
-      if(isEmpty(this.itemFiles)) return 0;
+      if (isEmpty(this.itemFiles)) return 0;
 
       this.showFile = true;
       this.keyWhenModalGenerateFileOpen = random(10, 999);
@@ -328,8 +327,8 @@ computed: {
   },
   async mounted() {
     this.fetchRoles();
-    if(this.$route.params.title == 'edit') {
-      if(isEmpty(this.getSelectedUser)) {
+    if (this.$route.params.title == 'edit') {
+      if (isEmpty(this.getSelectedUser)) {
         this.$router.push(`/employee/`);
         return 0;
       }
@@ -350,11 +349,11 @@ computed: {
       this.object.haracteristic = this.getSelectedUser.haracteristic;
       this.object.primetch = this.getSelectedUser.primetch;
 
-      if(this.getSelectedUser.image) {
+      if (this.getSelectedUser.image) {
         this.imgShow = true;
-        this.urlImg = PATH_TO_SERVER+this.getSelectedUser.image;
+        this.urlImg = PATH_TO_FILE_CDN+this.getSelectedUser.image;
       }
-      if(this.getSelectedUser.documents && this.getSelectedUser.documents.length) 
+      if (this.getSelectedUser.documents && this.getSelectedUser.documents.length) 
         this.docFiles = this.getSelectedUser.documents;
 
     }

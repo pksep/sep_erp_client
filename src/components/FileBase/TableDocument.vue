@@ -41,8 +41,8 @@
 <script>
 import print from 'print-js';
 import { random } from 'lodash';
-import PATH_TO_SERVER from '@/js/path';
 import { eSelectSpan } from '@/js/methods';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import { photoPreloadUrl, showMessage } from '@/js';
 import OpensFile from '@/components/FileBase/OpenFile';
 
@@ -92,7 +92,7 @@ export default {
 				if (res.type != 'img' && res.typename != 'pdf') return false;
 				if (res.typename == 'pdf') type = 'pdf';
 				print({
-					printable: `${PATH_TO_SERVER}${this.itemFiles.path}`, 
+					printable: `${PATH_TO_FILE_CDN}${this.itemFiles.path}`, 
 					type: type,
 					imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
 				});
@@ -103,7 +103,7 @@ export default {
 			const array_img = [];
 			for (const doc of this.white_documents) {
 				photoPreloadUrl({name: doc.path}, res => {
-					if (res.type == 'img') array_img.push(`${PATH_TO_SERVER}${doc.path}`)
+					if (res.type == 'img') array_img.push(`${PATH_TO_FILE_CDN}${doc.path}`)
 				}, true);
 			}
 

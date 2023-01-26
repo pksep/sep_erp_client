@@ -175,10 +175,10 @@
 <script>
 import print from 'print-js';
 import { mapActions } from 'vuex';
-import PATH_TO_SERVER from '@/js/path';
 import { showMessage } from '../../js';
 import { isEmpty, random } from 'lodash';
 import MixModal from '@/mixins/mixmodal';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import TableZag from '@/components/Metalloworking/TableZag';
 import { checkedJsonList } from '@/components/IssueShipment/js/index';
 import MaterialInformation from '@/components/MathZag/MaterialInformation';
@@ -367,7 +367,7 @@ export default {
     const ava = this.parametrs.type == 'cbed' ? await this.fetchCbedAva(obj.id):
       await this.fetchProductAva(obj.id);
 
-    if (ava?.path) this.ava_path = PATH_TO_SERVER+ava.path;
+    if (ava?.path) this.ava_path = PATH_TO_FILE_CDN+ava.path;
     this.loader = true;
 
 		if (obj && this.parametrs.type == 'izd' || this.parametrs.type == 'cbed') {

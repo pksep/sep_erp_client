@@ -340,6 +340,7 @@
       v-if="ass_props || metal_props"
       :key='keyOperationPathModal'
     />
+    
     <ShipmentsModal 
       :shipments='shipments'
       v-if='izdForSchipment'
@@ -391,11 +392,11 @@
 import print from 'print-js';
 import { dataFormat } from '@/js/';
 import { showMessage } from '@/js/';
-import PATH_TO_SERVER from '@/js/path';
 import { isArray, random } from 'lodash';
 import MixModal from '@/mixins/mixmodal';
 import { returnEzName } from '@/js/edizm';
 import { moreMinusNum } from '@/js/methods';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import { mapActions, mapGetters } from 'vuex';
 import { morePlusNum } from '../../../js/methods';
 import OpensFile from '@/components/FileBase/OpenFile';
@@ -650,7 +651,7 @@ export default {
     },
     slicePathName(str) {
       if (!str) return '';
-      return PATH_TO_SERVER+str;
+      return PATH_TO_FILE_CDN+str;
     },
     getBuyer(buyerId) {
       for (const item of this.allBuyer) {
@@ -673,6 +674,7 @@ export default {
       return this.destroyModalF();
     
     this.ass = this.assembly;
+    console.log(this.ass);
     const ass = await this.fetchComplitAssembly({
       id: this.ass.cbed.id,
       type_izd: this.ass.type_izd

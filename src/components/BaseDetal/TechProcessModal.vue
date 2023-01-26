@@ -181,11 +181,11 @@
 </template>
 <script>
 import { showMessage } from '@/js/';
-import PATH_TO_SERVER from '@/js/path';
 import { photoPreloadUrl } from '@/js/';
 import { random, isEmpty } from 'lodash';
 import MixModal from '@/mixins/mixmodal';
 import { eSelectSpan } from '@/js/methods';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
@@ -348,7 +348,7 @@ export default {
         }, true)
       }
       this.documentsData.forEach(d => {
-        this.dataMedia.push({...d, path: PATH_TO_SERVER+d.path});
+        this.dataMedia.push({...d, path: PATH_TO_FILE_CDN+d.path});
       });
     }
 
@@ -374,7 +374,7 @@ export default {
         }
 
         this.documentsData.forEach(d => {
-          this.dataMedia.push({...d, path: PATH_TO_SERVER+d.path});
+          this.dataMedia.push({...d, path: PATH_TO_FILE_CDN+d.path});
         });
         this.randomDataMedia = random(10, 999);
       }).catch(() => this.removeOperationStorage());

@@ -217,9 +217,9 @@
 </div> 
 </template>
 <script>
-import PATH_TO_SERVER from '@/js/path';
 import { random, isEmpty } from 'lodash';
 import MixModal from '@/mixins/mixmodal';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import { mapActions, mapGetters } from 'vuex';
 import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
@@ -406,7 +406,7 @@ export default {
       // получать полностью всю операцию для отрисовки документов  
       const res = await this.fetchOneOperationById(op.id);
       this.documentsOperationList = res.documents
-      res.documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_SERVER+d.path}))
+      res.documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_FILE_CDN+d.path}))
 
       this.randomDataMedia = random(10, 999)
 

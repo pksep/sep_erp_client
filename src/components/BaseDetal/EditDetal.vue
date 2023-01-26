@@ -174,8 +174,8 @@
 <script>
 import { showMessage } from '@/js/';
 import { random, isEmpty } from 'lodash';
-import PATH_TO_SERVER from '@/js/path.js';
 import TechProcess from './TechProcessModal';
+import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import HaracteristicZag from './HaracteristicZag';
 import HistoryActions from '@/components/HistoryAction';
 import NodeParent from '@/components/MathZag/TableNode';
@@ -485,7 +485,7 @@ export default {
     this.id = this.getOneSelectDetal().id;
 
     this.documentsData = this.getOneSelectDetal().documents;
-    this.getOneSelectDetal().documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_SERVER+d.path}));
+    this.getOneSelectDetal().documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_FILE_CDN+d.path}));
     this.randomDataMedia = random(10, 999);
     this.show_harater_zag = true;
 
