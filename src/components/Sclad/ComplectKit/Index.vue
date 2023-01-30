@@ -54,9 +54,9 @@
             <td class="center">{{ inx + 1 }}</td>
             <td class="center">{{ ass.type_izd === 'cbed' ? 'Сб.' : 'Изд.' }}</td>
             <td class='center'>
-              {{ ass.cbed.articl }}</td><!-- Обозначение -->
+              {{ ass.cbed?.articl }}</td><!-- Обозначение -->
             <td class='center' @click='showInformIzdel(ass.cbed)'>
-              {{ ass.cbed.name }}</td> <!-- Наиенование -->
+              {{ ass.cbed?.name }}</td> <!-- Наиенование -->
 
             <td class='center'>
               {{ ass?.kit?.kolvo_collected }}

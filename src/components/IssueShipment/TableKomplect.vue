@@ -17,6 +17,7 @@
 				<th>Осталось дней</th> 
 				<th class='fix_size'>Основание</th>
 				<th class='fix_size'>Покупатель</th>
+				<th class='fix_size'>Ур. комплектации</th>
 				<th class='fix_size'>Готовность к отгрузке в %</th>
 				<th>Статус</th>
 				<th>Дата План. отгрузки</th>
@@ -69,12 +70,15 @@
 					{{ shipments.base }}
 				</td> <!-- Основание/Счет -->
 				<td class='center'>{{ shipments.to_sklad ? 'Склад' : shipments.buyer ? shipments.buyer.name : 'нет'}}</td> <!-- Покупатель -->
+				<th :class="`center ${Number(shipments?.lvl_complectation ) < 100 ? 'work_operation' : 'success_operation'}`">
+					{{ shipments?.lvl_complectation + '%' }}
+				</th> <!-- Ур. комплектации -->
 				<td class='center'>0</td> <!-- Готовность к отгрузки в % -->
 				<td v-if='shipments.status == enumShipments[0]' class='work_operation center'>{{ shipments.status }}</td>
 				<td v-if='shipments.status == enumShipments[1]' class='delete_operation center'>{{ shipments.status }}</td>
 				<td v-if='shipments.status == enumShipments[2]' class='success_operation center'>{{ shipments.status }}</td>
 				<td v-if='shipments.status == enumShipments[3]' class='delete_operation center'>{{ shipments.status }}</td> <!-- Статус -->
-				<td>{{ shipments.date_shipments }}</td> <!-- Дата отгрузки -->
+				<td class="center">{{ shipments.date_shipments }}</td> <!-- Дата отгрузки -->
 				<td>{{ shipments?.sh_complit?.date_shipments_fakt }}</td> <!-- Дата ФАКТ отгрузки -->
 				<td></td>
 				<td></td>
@@ -85,14 +89,14 @@
 				<td v-else id="description">{{ shipments.description }}</td>
 			</tr>
 		</table>
-		<DescriptionModal 
+		<DescriptionModal
       v-if='showDescriptionModal'
       :key='descriptionKey'
       :parametrs='description'
     />
-		<OpensFile 
-      :parametrs='itemFiles' 
-      v-if="itemFiles.length" 
+		<OpensFile
+      :parametrs='itemFiles'
+      v-if="itemFiles.length"
       :key='keyWhenModalGenerateFileOpen'
     />
 		<KomplectModal
@@ -101,7 +105,7 @@
 			:parametrs='parametrs_komplect'
 			:shipments='selectShipments'
 		/>
-		<ShipmentsModal 
+		<ShipmentsModal
 			v-if='show_modal_shipments && selectShipments.id'
 			:key='key_modal_shipments'
 			:id_shipments='selectShipments.id'

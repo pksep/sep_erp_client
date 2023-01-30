@@ -748,6 +748,7 @@ export default {
   max-height: 600px;
   display: flex;
   justify-content: center;
+  margin-left: 20px;
 }
 .header_waybill>div:first-child {
   width: 60%;

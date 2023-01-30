@@ -20,7 +20,7 @@
             <th>Заказано / Сделано / Осталось / Отгружено / Осталось</th>
             <th>Дата план. отгрузки</th>
             <th>Заказы</th>
-            <th>Уровень комплектации</th>
+            <th>Ур. готовности комплектации</th>
             <th>Операции</th>
             <th>Готовность в %</th>
             <th>Док-ты</th>
@@ -70,7 +70,7 @@
             <td class="center">
               <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(ass?.cbed)' class='link_img' atl='Показать' />
             </td> <!-- Заказы -->
-            <td class='center'>{{ 0 }}</td> <!-- Уровень комплектации -->
+            <td class='center'>{{ 0 }}</td> <!-- Ур. готовности комплектации -->
             <td class='center' id='operation'>
               <p>{{ showOperationLength(ass) }}</p>
               <img src="@/assets/img/link.jpg" @click='openOperationPath(ass)' class='link_img' atl='Показать' />

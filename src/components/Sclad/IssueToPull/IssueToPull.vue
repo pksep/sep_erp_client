@@ -3,7 +3,7 @@
     <h3>Задачи на отгрузку</h3>
     <div>
       <div class="block header_block">
-       <DatePicterRange 
+       <DatePicterRange
           @unmount='changeDatePicterRange'
         />
         <div>
@@ -33,7 +33,7 @@
         </div>
       </div>
     </div>
-    <Shipment 
+    <Shipment
       v-if='showShipmentModal && select_shipments'
       :key='shipmentKey'
       :is_change_komplit='true'
