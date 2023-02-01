@@ -13,7 +13,7 @@ export default {
   },
   getters: {
     getWorkings(state) {
-      return state.workings
+      return state.workings;
     }
   },
   actions: { 
@@ -48,7 +48,7 @@ export default {
         },
         method: "post",
         body: JSON.stringify(data)
-			})
+			});
 			
 			if (!res.ok) return false; 
 			return true;
@@ -59,6 +59,22 @@ export default {
 
       const result = await res.json();
       ctx.commit('addOneWorking', result);
+      return result;
+    },
+    /**
+     * 
+     * @param {*} ctx 
+     * @param {
+     *  id_object: number,
+     *  type_object: 'cbed' | 'prod' | 'detal'
+     * }  
+     * @returns 
+     */
+    async fetchWorkingByObject(ctx, { id_object, type_object }) {
+      const res = await Req(`api/working/by_obj_id/${id_object}/${type_object}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
       return result;
     },
   },

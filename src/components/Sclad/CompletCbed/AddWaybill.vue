@@ -73,10 +73,10 @@
                     :key="item.id"
                     class="td-row"
                     @click="openScladShipments(item)">
-                    <td class="center">{{ item?.WorkingAssemble?.work_id }}</td>
-                    <td class="center">{{ item.date_shipments }}</td>
+                    <td class="center">№{{ item?.id }}</td>
+                    <td class="center">{{ item?.date_shipments }}</td>
                     <td class="center">{{ "Склад" }}</td>
-                    <td class="center"></td>
+                    <td class="center">{{ item?.assemble[0]?.kolvo_shipments }}</td>
                   </tr>
                   <tr>
                     <th colspan="4">Всего: {{ this.allKolvoSclad }}</th>
@@ -512,7 +512,8 @@ export default {
       'fetchDetalAva',
       'fetchAllBuyers',
       'fetchCreateAssembleKit',
-      'fetchAssembleKitByAssId'
+      'fetchAssembleKitByAssId',
+      'fetchWorkingByObject'
     ]),
     dataReturn() {
       return dataFormat();
@@ -542,7 +543,7 @@ export default {
     },  
     openOperationPathMetal(detal) {
       const metal = this.getOneWorks(detal.metaloworking);
-      
+
       if (!metal) return showMessage('', 'Деталь не отправлена на сборку', 'i');
       if (metal?.detal?.techProcesses) metal.tech_process = metal.detal.techProcesses;
       return this.openOperationPath(metal, 'metal');
@@ -563,12 +564,13 @@ export default {
     returnCreaterWork(working) {
       const work = this.getOneWorks(working);
       if (!work) return '0 | 0 | 0 | 0 | 0';
+
       return `${work.kolvo_shipments} |
-      ${work.kolComplitOperation} |
-      ${moreMinusNum(work.kolvo_shipments - (work.kolComplitOperation || 0))} |
+        ${work.kolComplitOperation} |
+        ${moreMinusNum(work.kolvo_shipments - (work.kolComplitOperation || 0))} |
         ${work.kolvo_create}  | 
-      ${moreMinusNum(work.kolvo_shipments - work?.kolvo_create)}
-      `;
+        ${moreMinusNum(work.kolvo_shipments - work?.kolvo_create)}
+        `;
     },
     morePlusNums(nums) {
       return morePlusNum(nums);
@@ -663,9 +665,9 @@ export default {
       this.shipments_id = _id;
     },
     openScladShipments(work) {
-      const _id = work?.WorkingAssemble?.work_id;
-      if (!_id) return false;
-      this.select_worker_id = _id;
+      console.log(work?.id)
+      if (work?.id) return false;
+      this.select_worker_id = work.id;
       this.key_worker = random(1, 999);
     },
   },
@@ -674,7 +676,6 @@ export default {
       return this.destroyModalF();
     
     this.ass = this.assembly;
-    console.log(this.ass);
     const ass = await this.fetchComplitAssembly({
       id: this.ass.cbed.id,
       type_izd: this.ass.type_izd
@@ -706,7 +707,13 @@ export default {
     if (ava) this.ava_path = this.slicePathName(ava?.path);
 
     if (this.ass?.cbed?.shipments) this.shipments_arr = this.ass?.cbed?.shipments;
-    if (this.ass?.workings) this.sclad_arr = this.ass?.workings;
+    // Нужно получить все сборки которые только есть у объекта.
+    const wokring = await this.fetchWorkingByObject({
+      id_object: this.ass.cbed_id,
+      type_object: this.ass.type_izd
+    });
+
+    if (wokring) this.sclad_arr = wokring;
 
     const izd = { izd: this.ass.cbed, type: this.ass.type_izd };
     this.counAllKolvoIzd(izd);
