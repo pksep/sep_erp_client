@@ -665,7 +665,6 @@ export default {
       this.shipments_id = _id;
     },
     openScladShipments(work) {
-      console.log(work?.id)
       if (work?.id) return false;
       this.select_worker_id = work.id;
       this.key_worker = random(1, 999);
