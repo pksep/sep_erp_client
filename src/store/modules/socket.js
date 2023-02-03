@@ -25,7 +25,6 @@ export default {
       
 
       state.socket.onmessage = function(data) {
-        alert(data);
         console.log(data);
       }
     }

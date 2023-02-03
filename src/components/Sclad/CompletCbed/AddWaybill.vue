@@ -605,7 +605,6 @@ export default {
     },
     printInit() {
       const id_table = 'tablebody' + this.ass?.id;
-      alert('id_table: ', id_table)
       print({
         printable: id_table,
         style: 'td { color: red; }',
