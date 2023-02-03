@@ -10,7 +10,7 @@
         :workings='assemblyWorkings'
       />
 
-       <div class="table-scroll" style='margin-left: 5px;'>
+      <div class="table-scroll" style='margin-left: 5px;'>
         <table>
           <tr class='fixed_table_85'>
             <th>
@@ -34,12 +34,12 @@
           </tr>
           <tr>
             <th colspan="7">
-                <Search 
-                  :placeholder="'Поиск по Артиклу и Наименованию'"
-                  @unmount='keySearch'
-                />
-              </th>
-              <th colspan="13"></th>
+              <Search 
+                :placeholder="'Поиск по Артиклу и Наименованию'"
+                @unmount='keySearch'
+              />
+            </th>
+            <th colspan="13"></th>
           </tr>
           <tr 
             v-for='(ass, inx) of getAssembles'
@@ -95,6 +95,14 @@
 
     <div class="container__out-btn-control">
       <div class='btn-control out-btn-control wh_70p'>
+        <div v-if="selectOneAssKit" class="uncomplect_block"> 
+          <p><span>Наименование: </span>{{ selectOneAssKit?.cbed?.name }}</p>
+          <div>
+            <input type="number" :value="kolvo_uncomplit" min="1" max="5">
+            <p>/ {{ this.selectOneAssKit?.kit?.kolvo_collected }}</p>
+            <button class="btn-small btn-del" @click="uncomplect">Разкомплектовать</button>
+          </div>
+        </div>
         <button class="btn-small btn-add" @click='start'>Передать на сборку</button>
       </div>
     </div>
@@ -178,6 +186,8 @@ export default {
       keyComplectKitModal: 0,
       keyModalUser: 0,
       selectUserIndex: 0,
+      selectOneAssKit: null,
+      kolvo_uncomplit: 1,
 		}
 	},
 	components: {
@@ -202,7 +212,8 @@ export default {
       'fetchAllWorkings',
       'getOneCbEdField',
       'getAllUsers',
-      'fetchUpdateAssembleKitResponsible'
+      'fetchUpdateAssembleKitResponsible',
+      'fetchAssenblyKitBan',
     ]),
     ...mapMutations([
       'filterAssemblByShipments',
@@ -216,8 +227,27 @@ export default {
       await this.fetchAllShipmentsAssemble({sort: undefined, light: true});
       this.loader = false;
     },
-    toProduction(ass, e) {
-      e.classList.toggle('checkbox_block_select');
+    unmount_user(user) {
+      this.fetchUpdateAssembleKitResponsible({
+        id: this.getAssembles[this.selectUserIndex]?.kit?.id,
+        user_id: user?.id,
+      });
+    },
+    uncomplectPrepare() {
+      if (!this.toProductionArr.length ||
+        this.toProductionArr.length > 1) {
+          this.selectOneAssKit = null;
+          this.kolvo_uncomplit = 0;
+          return false;
+      }
+
+      this.selectOneAssKit = this.toProductionArr[0];
+      this.kolvo_uncomplit = this.selectOneAssKit?.kit?.kolvo_collected || 0;
+    },
+    toProduction(ass, e = null) {
+      if (e)
+        e.classList.toggle('checkbox_block_select');
+
       let check = true;
       for (const izdd of this.toProductionArr) {
         if (izdd?.id == ass?.id) {
@@ -226,13 +256,7 @@ export default {
         }
       }
       if (check) this.toProductionArr.push(ass);
-    },
-    unmount_user(user) {
-      console.log(user);
-      this.fetchUpdateAssembleKitResponsible({
-        id: this.getAssembles[this.selectUserIndex]?.kit?.id,
-        user_id: user?.id,
-      });
+      this.uncomplectPrepare();
     },
     showUserInitial(user_id) {
 			if (!user_id) return 'Не выбран';
@@ -321,13 +345,27 @@ export default {
       } else showMessage('', 'Документов нет', 'w');
     },
     setTr(ass, span) {
-      console.log(ass);
       this.span = eSelectSpan(this.span, span);
       this.selectedAss = ass;
     },
     keySearch(str) {
       this.sortAssemply(str);
     },
+    async uncomplect() {
+      if (!this.selectOneAssKit ||
+        !this.selectOneAssKit?.kit?.id)
+        return showMessage('', 'Выберите скомплектованный набор', 'w');
+
+      const res = await this.fetchAssenblyKitBan({
+        kit_id: this.selectOneAssKit.kit.id,
+        kolvo: this.kolvo_uncomplit,
+      });
+
+      this.toProduction(this.selectOneAssKit);
+
+      if (!res) return showMessage('', 'Произошла ошибка', 'e');
+      return showMessage('', 'Комплект раскомплектован', 's');
+    }
 	},
 	async mounted() {
     this.loader = true;
@@ -343,6 +381,26 @@ export default {
 }
 </script>
 <style scoped>
+.btn-control input {
+  width: 50px;
+}
+.btn-control  {
+  align-items: center;
+}
+.uncomplect_block {
+  display: flex;
+  font-size: 13px;
+  align-items: center;
+  width: 50%;
+  justify-content: space-evenly;
+}
+.uncomplect_block>div * {
+  margin-left: 5px;
+}
+.uncomplect_block>div {
+  display: flex;
+  align-items: center;
+}
 .block {
   padding: 5px;
 }

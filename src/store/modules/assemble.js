@@ -137,6 +137,17 @@ export default {
     },
     async fetchAsseblyByIzdId(ctx, { id, type_izd }) {
       return await Reqi(`api/assemble/byizd/${id}/${type_izd}`);
+    },
+    async fetchAssenblyKitBan(ctx, { kit_id, kolvo }) {
+      const res = await Req(`api/assemble/uncomplect/${kit_id}/${kolvo}`, {
+        method: "delete"
+      });
+      if (!res) return false;
+      const result = await res.json();
+
+      ctx.commit("changeAssemblyKit", result);
+      console.log('newk kit: ', result);
+      return true;
     }
   },
   mutations: {
@@ -202,16 +213,24 @@ export default {
         state.filter_assembl = state.assembles;
       if (type === 'all') return state.assembles = state.filter_assembl;
 
-      console.log(state.filter_assembl);
-
       state.assembles = state
         .filter_assembl
         .filter(ass => ass.type_izd === type);
     },
     kitUpdateResponsible(state, ass) {
       state.assembles = state.assembles.filter(el => el.id !== ass.id);
-      console.log(ass);
       state.assembles.push(ass);
+    },
+    changeAssemblyKit(state, kit) {
+      if (kit.ban)
+        state.assembles = state.assembles.filter(el => el?.kit?.id !== kit.id);
+      else {
+        for (const item of state.assembles) {
+          if (item?.kit?.id === kit.id) {
+            item.kit.kolvo_collected = kit.kolvo_collected;
+          }
+        }
+      }
     }
   }
 }
