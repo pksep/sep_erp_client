@@ -125,12 +125,12 @@ export default {
 
       const arr = [];
       for (const met of result) {
-        if (met.number_order.split('_').length > 1) 
-          met.number_order = met.number_order.split('_')[0]
+        if (met.number_order.split('_').length > 1)
+          met.number_order = met.number_order.split('_')[0];
         met.tech_process = [];
-        if (met.detal && met.detal.techProcesses) {
+        if (met.detal && met.detal.techProcesses)
           met.tech_process = met.detal.techProcesses;
-        }
+
         arr.push(met);
       }
 

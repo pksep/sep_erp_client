@@ -245,8 +245,9 @@ export default {
       this.kolvo_uncomplit = this.selectOneAssKit?.kit?.kolvo_collected || 0;
     },
     toProduction(ass, e = null) {
-      if (e)
-        e.classList.toggle('checkbox_block_select');
+      if (e) e.classList.toggle('checkbox_block_select');
+
+      console.log(ass)
 
       let check = true;
       for (const izdd of this.toProductionArr) {
