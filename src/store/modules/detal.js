@@ -2,6 +2,7 @@
 import Req from '@/js/req';
 import { sortState } from '@/js/index';
 import { checlMinusTd } from '../../workers';
+import { Reqi } from '../../js/req';
 
 export default { 
   state: {
@@ -108,6 +109,8 @@ export default {
     },
     async getAllDetalsArchive(ctx) {
       const res = await Req(`api/detal/archive/`);
+      if (!res.ok) return false;
+
       const result = await res.json();
       ctx.commit('setDetalMutation', result);
 
@@ -117,14 +120,14 @@ export default {
       const light = data.light || false;
       const attributes = data.attributes || '[]';
 
-      const res = await Req(`api/detal/all/${light}/${attributes}`);
-      const result = await res.json();
-      ctx.commit('setDetalMutation', result);
+      const res = await Reqi(`api/detal/all/${light}/${attributes}`);
+      if (!res) return res;
+      ctx.commit('setDetalMutation', res);
     },
     async fetchDetalsRemains(ctx) {
-      const res = await Req(`api/detal/remains`);
-      const result = await res.json();
-      ctx.commit('setDetalMutation', result);
+      const res = await Reqi(`api/detal/remains`);
+      if (!res) return res;
+      ctx.commit('setDetalMutation', res);
     },
     async putRemainsDetal(ctx, data) {
       const res = await Req(`api/detal/remains`, {

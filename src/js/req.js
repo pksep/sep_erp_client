@@ -24,8 +24,10 @@ export default async function Req(path, options = {}) {
   window.REQUEST_STATE.push(new_request);
   const result = await new_request;
   if (!result.ok && result.statusText == 'Unauthorized') {
+    console.log("!result.ok && result.statusText == 'Unauthorized'");
     localStorage.removeItem('auth');
     localStorage.removeItem('roleAssets');
+    return false;
   }
 
   setTimeout(() => window.watchRequest(new_request), 1000);

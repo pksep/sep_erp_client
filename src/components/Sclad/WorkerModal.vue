@@ -60,7 +60,7 @@
         </table>
       </div>
       <div class="container__out-btn-control">
-        <div class="btn-control out-btn-control" v-if='type_open != "read"'>
+        <div class="btn-control out-btn-control wh_20p" v-if='type_open != "read"'>
           <button 
           class="btn-status"
           @click='destroyModalF'>
@@ -204,9 +204,7 @@ export default {
 </script>
 
 <style scoped>
-.out-btn-control {
-  width: 96%;
-}
+
 table{ 
   width: 100%;
   margin-bottom: 50px;
