@@ -28,14 +28,14 @@
           </tr>
           <tr>
             <th colspan="4">
-                <Search 
-                  :placeholder="'Поиск по Артиклу и Наименованию'"
-                  @unmount='keySearch'
-                />
-              </th>
-              <th colspan="13"></th>
+              <Search 
+                :placeholder="'Поиск по Артиклу и Наименованию'"
+                @unmount='keySearch'
+              />
+            </th>
+            <th colspan="13"></th>
           </tr>
-          <tr 
+          <tr
             v-for='(ass, inx) of getAssembles'
             :key='ass'
             @click="e => setTr(ass, e.target.parentElement)"
@@ -95,18 +95,18 @@
         </table>
       </div> 
     </div>
-    <AddWaybill 
+    <AddWaybill
       v-if='keyAddWaybill'
       :key='keyAddWaybill'
       :type_open='type_open'
       :assembly='selectedAss'
     />
-    <OpensFile 
-      :parametrs='itemFiles' 
-      v-if="itemFiles.length" 
+    <OpensFile
+      :parametrs='itemFiles'
+      v-if="itemFiles.length"
       :key='keyWhenModalGenerateFileOpen'
     />
-    <ShipmentsModal 
+    <ShipmentsModal
       :shipments='shipments'
       v-if='izdForSchipment'
       :key='shipmentKey'
@@ -115,10 +115,10 @@
     />
     <OperationPathModal
       :ass='ass_props'
-      v-if="ass_props" 
+      v-if="ass_props"
       :key='keyOperationPathModal'
     />
-    <DescriptionModal 
+    <DescriptionModal
       v-if='description'
       :key='descriptionKey'
       :parametrs='description'
@@ -242,7 +242,7 @@ export default {
 
       if (!shipments) return showMessage('', 'Нет Заказов', 'i');
 
-      this.shipments = izd.shipments;
+      this.shipments = shipments;
       this.izdForSchipment = { izd, type: 'cbed' };
       this.shipmentKey = random(1, 999);
     },

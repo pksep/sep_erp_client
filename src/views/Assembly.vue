@@ -20,7 +20,7 @@
     <div class='table_block'> 
       <div>
         <ShipmentList
-          @unmount_set='toSetOrders' 
+          @unmount_set='toSetOrders'
           @unmount_get_all="unmount_get_all"
           @unmount_set_work='toSetOrdersAss'
           :getShipments='getShipments'
@@ -46,14 +46,14 @@
           </tr> 
           <tr>
             <th colspan="5">
-                <Search 
-                  :placeholder="'Поиск по Артиклу и Наименованию'"
-                  @unmount='keySearch'
-                />
-              </th>
-              <th colspan="13"></th>
+              <Search 
+                :placeholder="'Поиск по Артиклу и Наименованию'"
+                @unmount='keySearch'
+              />
+            </th>
+            <th colspan="13"></th>
           </tr>
-          <tr 
+          <tr
             v-for='(assemble, inx) of getAssembles' :key='assemble'
             @click='e => setObject(assemble, e.target.parentElement)'
             @dblclick='openIzd(assemble)'
@@ -108,9 +108,9 @@
           </tr>
         </table> 
       </div>
-    </div> 
+    </div>
     <div class="btn-control">
-      <button class="btn-small btn-del" v-if='!isArchive'  
+      <button class="btn-small btn-del" v-if='!isArchive'
         @click='removeObject'>Переместить в архив</button>
 
       <button class="btn-small btn-add" v-if='isArchive' 
@@ -406,8 +406,17 @@ export default {
       }
       this.filterAssemblByShipments(arr);
     },
-    returnShipmentsDateModal(izd, type) {
-      this.shipments = izd.shipments;
+    async returnShipmentsDateModal(izd, type) {
+      const { shipments } = type === 'cbed' ? await this.getOneCbEdField({
+        id: izd.id,
+        fields: 'shipments'
+      }) : await this.fetchIncludesProduct({
+        id: izd.id,
+        include: ['shipments']
+      });
+      if (!shipments) return showMessage('', 'Не удалось получить заказы', 'e');
+
+      this.shipments = shipments;
       this.izdForSchipment = { izd, type: type };
       this.shipmentKey = random(1, 999);
     },

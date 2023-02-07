@@ -4,7 +4,7 @@
   <div :class='destroyModalRight'>
     <div :style="hiddens" >
       <h3>Список заказов</h3>
-      <p v-if='izd'>Для 
+      <p v-if='izd'>Для
         <strong v-if='izd?.type == "cbed"'>Сборки:</strong>
         <strong v-if='izd?.type == "detal"'>Детали:</strong>
         <strong v-if='izd?.type == "prod"'>Изделия:</strong>
@@ -20,7 +20,7 @@
             <th>Планируемая дата отгрузки</th> 
             <th>Кол-во Изделий на Заказ</th>
 					</tr>
-          <tr v-for='shipment of shipments_arr' :key="shipment" 
+          <tr v-for='shipment of shipments_arr' :key="shipment"
             class='td-row'
             @click="openShipments(shipment.id)">
             <td>{{ shipment.number_order }}</td>
@@ -44,7 +44,7 @@
           <th>Планируемая дата отгрузки</th> 
           <th>Кол-во Изделий на Заказ</th>
         </tr>
-        <tr v-for='shipment of sclad_arr' :key="shipment" 
+        <tr v-for='shipment of sclad_arr' :key="shipment"
           @click="openScladShipments(shipment)"
           class='td-row'>
           <td>{{ shipment.number_order }}</td>
@@ -62,7 +62,7 @@
     </div>
   </div>
 </div>
-  <ShipmentsModal 
+  <ShipmentsModal
     :key='key_modal_shipments'
     v-if='shipments_id'
     :id_shipments='shipments_id'

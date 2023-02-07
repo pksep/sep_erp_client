@@ -97,19 +97,19 @@
         </table>
       </div> 
     </div>
-    <AddWaybill 
+    <AddWaybill
       v-if='showAddWaybill'
       :key='keyAddWaybill'
       :type_open='type_open'
       :type_izd="'prod'"
       :assembly='selectedAss'
     />
-    <OpensFile 
-      :parametrs='itemFiles' 
-      v-if="itemFiles.length" 
+    <OpensFile
+      :parametrs='itemFiles'
+      v-if="itemFiles.length"
       :key='keyWhenModalGenerateFileOpen'
     />
-    <ShipmentsModal 
+    <ShipmentsModal
       :shipments='shipments'
       v-if='izdForSchipment'
       :key='shipmentKey'
@@ -121,7 +121,7 @@
       v-if="ass_props" 
       :key='keyOperationPathModal'
     />
-    <DescriptionModal 
+    <DescriptionModal
       v-if='description'
       :key='descriptionKey'
       :parametrs='description'
@@ -218,6 +218,7 @@ export default {
     },
     toSetOrders(shipments) {
       const product = shipments?.product;
+      console.log(shipments)
       if (!product) return showMessage('', 'Нет Изделия у заказа', 'i');
       this.filterAssemblByShipments([product]);
     },
@@ -243,7 +244,7 @@ export default {
 
       if (!shipments) return showMessage('', 'Нет Заказов', 'i');
 
-      this.shipments = izd.shipments;
+      this.shipments = shipments;
       this.izdForSchipment = { izd, type: 'prod' };
       this.shipmentKey = random(1, 999);
     },

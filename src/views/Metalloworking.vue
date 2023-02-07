@@ -49,7 +49,7 @@
             </tr> 
             <tr>
               <th colspan="4">
-                <Search 
+                <Search
                   :placeholder="'Поиск по Артиклу, Наименованию и Заготовки'"
                   @unmount='keySearch'
                 />
@@ -57,7 +57,7 @@
               <th colspan="13"></th>
             </tr>
           </tbody>
-          <tr 
+          <tr
             v-for='(metalowork, inx) of getMetaloworkings' :key='metalowork'
             @click='e => setObject(metalowork, e.target.parentElement)'
             :class='metalowork?.detal.ban === true ? "delete_operation td-row" : "td-row"'>
@@ -91,10 +91,10 @@
             <td v-else></td>
             <td>{{ metalowork.detal && metalowork.detal.mat_za_obj ?  metalowork.detal.mat_za_obj.name : 'Нет заготовки' }}</td>
             <td class='center' id='operation'>
-              <p>{{ showOperationLength(metalowork) }}</p>  
+              <p>{{ showOperationLength(metalowork) }}</p>
               <img src="@/assets/img/link.jpg" @click='openOperationPath(metalowork)' class='link_img' atl='Показать' />
             </td> <!-- Операции -->
-            <td 
+            <td
               v-if="metalowork.status !== 'Проведено'"
               :class='returnStatus(metalowork.status, precentWorks(metalowork)) + " tooltip center"'>
               <span>{{ precentWorks(metalowork) }}</span>
@@ -114,40 +114,40 @@
             </td>
           </tr>
         </table>
-      </div> 
+      </div>
     </div>
     <div class="btn-control">
-      <button class="btn-small btn-del" v-if='!isArchive'  
+      <button class="btn-small btn-del" v-if='!isArchive'
         @click='removeObject'>Переместить в архив</button>
-      <button class="btn-small btn-add" v-if='isArchive' 
+      <button class="btn-small btn-add" v-if='isArchive'
         @click='combackArchive'>Вернуть из Архива</button>
-      <button class="btn-small btn-del" v-if='isArchive' 
+      <button class="btn-small btn-del" v-if='isArchive'
         @click='removeObject'>Удалить безвозвратно</button>
 
       <button class="btn-small" @click='printPage'>Печать</button>
     </div>
-    <DescriptionModal 
+    <DescriptionModal
       v-if='description'
       :key='descriptionKey'
       :parametrs='description'
     />
-    <OpensFile 
-      :parametrs='itemFiles' 
-      v-if="itemFiles.length" 
+    <OpensFile
+      :parametrs='itemFiles'
+      v-if="itemFiles.length"
       :key='keyWhenModalGenerateFileOpen'
     />
     <OperationPathModal
       :metaloworking='metaloworking_props'
-      v-if="showOperationPathModal" 
+      v-if="showOperationPathModal"
       :key='keyOperationPathModal'
     />
-    <OperationModal 
+    <OperationModal
       :key='key_operation_m'
       v-if='show_operaiton_m && operation_stack.length'
       :parametrs='operation_stack'
       :is_type='"det"'
     />
-    <ShipmentsModal 
+    <ShipmentsModal
       :shipments='shipments'
       v-if='izdForSchipment'
       :key='shipmentKey'
@@ -212,7 +212,6 @@ export default {
       selectMetalloworking: null,
       isArchive: false,
       izdForSchipment: null,
-      scladWorking: null,
 
       detalModalKey: random(1, 999),
 			parametrs_detal: false,
@@ -266,7 +265,6 @@ export default {
       this.sortMetallZag(str);
     },
     showOperationLength(obj) {
-      console.log(obj);
       return obj?.tech_process?.operations?.length || 0;
     },
     showInformIzdel(id) {
@@ -295,8 +293,8 @@ export default {
       })
     }, 
     showArchive() {
-      this.isArchive = !this.isArchive
-      this.fetchMetaloworking(this.isArchive)
+      this.isArchive = !this.isArchive;
+      this.fetchMetaloworking(this.isArchive);
     }, 
     setObject(obj, e) {
       console.log(obj);
@@ -311,14 +309,14 @@ export default {
     printPage() {
       this.showZagParam = true;
       print({
-        printable: 'tablebody', 
+        printable: 'tablebody',
         type: 'html',
-        targetStyles: ['*'], 
+        targetStyles: ['*'],
         documentTitle: 'Металлообработка',
         ignoreElements: ['operation', 'doc', 'discription'],
         font_size: '10pt'
       });
-    },   
+    },
     toSetOrders(shipments) {
       this.filterMetaloworkingByShipments(shipments.detals);
     },
@@ -357,11 +355,18 @@ export default {
       this.key_operation_m = random(1, 999);
       this.show_operaiton_m = true;
     },
-    returnShipmentsDateModal(izd, metal) {
-      const shipments = izd.shipments;
+    async returnShipmentsDateModal(izd) {
+      this.loader = true;
+      const { shipments } = await this.fetchIncludesDetal({
+        id: izd.id,
+        include: ['shipments']
+      });
+      this.loader = false;
+      if (!shipments)
+        return showMessage('', 'Произошла ошибка при получении заказов', 'e');
+
       this.shipmentKey = random(1, 999);
       this.izdForSchipment = { izd, type: 'detal' };
-      this.scladWorking = metal;
       this.shipments = shipments;
     },
     filterOperation() {

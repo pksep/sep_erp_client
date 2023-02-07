@@ -71,7 +71,7 @@
               <th colspan="20"></th>
             </tr>
 					</tbody>
-					<tbody 
+					<tbody
 						v-if='getMetaloworkings.length'>
 						<tr 
 							v-for='(metal, inx) of getMetaloworkings'
@@ -90,7 +90,7 @@
 							</td> <!-- Актуальная дата -->
 							<td class='center'>
 								<img src="@/assets/img/link.jpg" v-if='metal.detal' @click='returnShipmentsDateModal(metal)' class='link_img' atl='Показать' />
-							</td>
+							</td> <!-- Заказ -->
 							<td class='center' id='parent'>
 								<img src="@/assets/img/link.jpg"  v-if='metal.detal' @click='showParents(metal.detal)' class='link_img' atl='Показать' />
 							</td> <!-- Принадлежность -->
@@ -147,12 +147,12 @@
 		<div v-if='getMetaloworkings.length == 0' style='margin-top: 20px;'>
 			Операций не найдено
 		</div>
-		<OpensFile 
-      :parametrs='itemFiles' 
+		<OpensFile
+      :parametrs='itemFiles'
       v-if="itemFiles.length" 
       :key='keyWhenModalGenerateFileOpen'
 		/>
-		<DescriptionModal 
+		<DescriptionModal
       v-if='description'
       :key='descriptionKey'
       :parametrs='description'
@@ -164,7 +164,7 @@
 			:type_izd='"det"'
 			@unmount='unmount_marks'
 		/>
-		<ShipmentsModal 
+		<ShipmentsModal
       :shipments='shipments'
       v-if='shipments.length'
       :key='shipmentKey'
@@ -273,7 +273,8 @@ export default {
 			'fetchMetalloworkShapeBid',
 			'fetchMarksByOperation',
 			'fetchAllShipmentsMetaloworking',
-			'fetchAllWorkings'
+			'fetchAllWorkings',
+			'fetchIncludesDetal'
 		]),
 		...mapMutations([
 			'sortMaterialStatus',
@@ -297,7 +298,6 @@ export default {
       this.loader = false;
     },
 		setMetalloworking(metall) {
-			console.log(metall);
 			this.metallowokingSet = metall;
 		},
 		toSetOrdersMetal(work) {
@@ -336,7 +336,7 @@ export default {
 			if (!res || !res.pathZip) return showMessage('', 'Не удалось сформировать заявку', 'w');
 			showMessage('', 'Заявка сформирована. Дождитесь загрузки.', 's');
 			window.open(`${PATH_TO_FILE_CDN}/${res.pathZip}`, '_blank');
-		}, 
+		},
 		printPage() {
 			this.showZagParam = true;
 			this.showNormTime = true;
@@ -349,7 +349,7 @@ export default {
         font_size: '10pt',
 				maxWidth: '10%'
       });
-    },  
+    },
 		openDetal(detal) {
 			if (!detal || !detal.id) return showMessage('', 'Нет детали!', 'w');
 			this.parametrs_detal = detal.id;
@@ -368,17 +368,17 @@ export default {
 			window.open(`${window.location.origin}/metalloworking/operation-metall/${operation.tOperationId}/${operation.full_name}`);
 		},		
 		openDocuments(id) {
-			if (!id) return false
+			if (!id) return false;
       this.fetchOneOperationById(id).then(res => {
-        if(res.documents && res.documents.length) {
-          this.keyWhenModalGenerateFileOpen = random(1, 999)
-          this.itemFiles = res.documents
+        if (res.documents && res.documents.length) {
+          this.keyWhenModalGenerateFileOpen = random(1, 999);
+          this.itemFiles = res.documents;
         } else showMessage('', 'Документов нет', 'w');
       })
     },
 		openDescription(description) {
-      this.descriptionKey = random(1, 999)
-      this.description = description
+      this.descriptionKey = random(1, 999);
+      this.description = description;
     },
 		getTime(operation) {
 			if (!operation) return showMessage('', 'Нет операций', 'w');
@@ -415,8 +415,17 @@ export default {
 		returnFloor(number) {
 			return number < 0 ? 0 : number;
 		},
-		returnShipmentsDateModal(metal) {
-			const shipments = metal?.detal?.shipments;
+		async returnShipmentsDateModal(metal) {
+			if (!metal?.detal?.id) return showMessage('', 'Ошибка', 'e');
+
+			this.loader = true;
+      const { shipments } = await this.fetchIncludesDetal({
+        id: metal.detal.id,
+        include: ['shipments']
+      });
+      this.loader = false;
+			console.log("shipments: ", shipments);
+
       this.shipmentKey = random(1, 999);
 			this.izdForSchipment = { izd: metal.detal, type: 'detal'};
       this.shipments = shipments;
@@ -426,7 +435,7 @@ export default {
 			const mark = this.findMarks(metal.operation_id, metal.marks);
 			if (!mark) return '-';
 
-			const user_id = mark.user_id
+			const user_id = mark.user_id;
 			for (const user of this.getUsers) {
 				if (user.id == user_id) return user.login;
 			}
@@ -490,7 +499,7 @@ export default {
 					newItem.beforeName = beforeOperation.full_name;
 					newItem.beforeCreateCount += Number(mark.kol);
 				}
-			}  
+			}
 
 			this.beforesOperations.push(newItem);
 		}

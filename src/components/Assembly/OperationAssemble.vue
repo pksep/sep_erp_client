@@ -3,8 +3,8 @@
 		<h3>Операция {{ name_operaiton }} </h3>
 		
 		<div class="block header_block">
-			<DatePicterRange 
-				@unmount='unmount_date_picterRange'  
+			<DatePicterRange
+				@unmount='unmount_date_picterRange'
 			/>
 		</div>
 
@@ -71,12 +71,12 @@
 		<div v-if='getAssembles.length == 0' style='margin-top: 20px;'>
 			Операций не найдено
 		</div>
-		<OpensFile 
-      :parametrs='itemFiles' 
-      v-if="itemFiles.length" 
+		<OpensFile
+      :parametrs='itemFiles'
+      v-if="itemFiles.length"
       :key='keyWhenModalGenerateFileOpen'
 		/>
-		<DescriptionModal 
+		<DescriptionModal
       v-if='description'
       :key='descriptionKey'
       :parametrs='description'
@@ -102,7 +102,7 @@ import random from 'lodash';
 import print from 'print-js';
 import { showMessage } from '@/js/';
 import { dateIncrementHors } from '@/js/';
-import CreateMark from '@/components/Sclad/MarkModal'; 
+import CreateMark from '@/components/Sclad/MarkModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import DatePicterRange from '@/components/DatePicterRange';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
@@ -149,15 +149,15 @@ export default {
 			'delitPathNavigate', 
 		]),
 		unmount_date_picterRange(val) {
-      console.log(val)
+      console.log(val);
     }, 
 		unmount_marks(res) {
-			if(res == 'closed') return false
-			if(res) {
-				this.fetchAllAssembleTypeOperation(this.type_operation_id)
-				showMessage('', 'Отметка о выполнении успешно создана', 's')
+			if (res == 'closed') return false
+			if (res) {
+				this.fetchAllAssembleTypeOperation(this.type_operation_id);
+				showMessage('', 'Отметка о выполнении успешно создана', 's');
 			} else 
-					showMessage('', 'Произошла ошибка при обработки запроса', 'e')
+				showMessage('', 'Произошла ошибка при обработки запроса', 'e');
 		},
 		printPage() {
       print({
@@ -167,79 +167,78 @@ export default {
         documentTitle: "Операция: " + this.name_operaiton,
         ignoreElements: ['parent', 'doc', 'discription', 'mark'],
         font_size: '10pt'
-      })
+      });
     },   
 		showOperation(ass, type) {
-			if(!ass.tech_process || !ass.operation_id) return 'Нет операций'
+			if (!ass.tech_process || !ass.operation_id) return 'Нет операций'
 			return afterAndBeforeOperation(
 				ass.tech_process, ass.operation_id, type).full_name
 		},
 		openDocuments(id) {
-			if(!id) return false
+			if (!id) return false;
       this.fetchOneOperationById(id).then(res => {
-        if(res.documents && res.documents.length) {
-          this.keyWhenModalGenerateFileOpen = random(1, 999)
-          this.itemFiles = res.documents
-        } else showMessage('', 'Документов нет', 'w')
+        if (res.documents && res.documents.length) {
+          this.keyWhenModalGenerateFileOpen = random(1, 999);
+          this.itemFiles = res.documents;
+        } else showMessage('', 'Документов нет', 'w');
       })
     },
 		returnStatus(kol, create) {
-			return kol - create <= 0 ? "Готово" : "В работе"
+			return kol - create <= 0 ? "Готово" : "В работе";
 		},
 		returnKolvoCreate(operation) {
-			if(!operation) return showMessage('', 'Нет операций', 'w')
-			return returnKolvoCreate(operation)
+			if (!operation) return showMessage('', 'Нет операций', 'w');
+			return returnKolvoCreate(operation);
 		},
 		openDescription(description) {
-      this.descriptionKey = random(1, 999)
-      this.description = description
+      this.descriptionKey = random(1, 999);
+      this.description = description;
     },
 		oneIzdTime(operation) {
-			if(!operation) return showMessage('', 'Нет операций', 'w')
-			let ot = new OperationTime(operation) 
-			return ot.count
+			if (!operation) return showMessage('', 'Нет операций', 'w');
+			let ot = new OperationTime(operation);
+			return ot.count;
 		},
 		returnFloor(number) {
-			return number < 0 ? 0 : number
+			return number < 0 ? 0 : number;
 		},
 		manyIzdTime(operation, kol_create_detal) {
-			if(!operation) return showMessage('', 'Нет операций', 'w')
-			let ot = new OperationTime(operation, kol_create_detal)
-			return ot.count
+			if (!operation) return showMessage('', 'Нет операций', 'w');
+			let ot = new OperationTime(operation, kol_create_detal);
+			return ot.count;
 		},
 		dateIncrementHors(date = new Date().toLocaleDateString("ru-RU"), hrs) {
-      let dat = dateIncrementHors(date, hrs)
-      return `${dat.day}.${dat.mount}.${dat.year}`
+      let dat = dateIncrementHors(date, hrs);
+      return `${dat.day}.${dat.mount}.${dat.year}`;
     },
 		responsible(cbed) {
-			let user_id = cbed.responsibleId
-			for(let user of this.getUsers) {
-				if(user.id == user_id)
-					return user.login
+			let user_id = cbed.responsibleId;
+			for (const user of this.getUsers) {
+				if (user.id == user_id) return user.login;
 			}
 		},
 		showParents(izd, type) {
 			this.getOneCbEdById(izd.id).then(res => {
-				this.productListForIzd = { products: res.products, type, id: izd.id }
-				this.keyParentsModal = random(1, 999)
+				this.productListForIzd = { products: res.products, type, id: izd.id };
+				this.keyParentsModal = random(1, 999);
 			})
     },
 		addMark(ass) {
-			this.mark_key = random(1, 999)
-			this.mark_data = ass
+			this.mark_key = random(1, 999);
+			this.mark_data = ass;
 		}
 	},
 	async mounted() {
-		this.route_path = this.$route.path
-		this.type_operation_id = this.$route.params.operation
-		if(!this.type_operation_id)
-			return this.$router.back()
+		this.route_path = this.$route.path;
+		this.type_operation_id = this.$route.params.operation;
+		if (!this.type_operation_id)
+			return this.$router.back();
 
-		this.loader = true
-    await this.fetchAllAssembleTypeOperation(this.type_operation_id)
-		await this.getAllUsers(true)
-		this.name_operaiton = this.$route.params.name_operation
-    this.loader = false
+		this.loader = true;
+    await this.fetchAllAssembleTypeOperation(this.type_operation_id);
+		await this.getAllUsers(true);
+		this.name_operaiton = this.$route.params.name_operation;
+    this.loader = false;
 	}
 }
 </script>
