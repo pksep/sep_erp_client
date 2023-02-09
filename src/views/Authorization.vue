@@ -63,6 +63,18 @@
         </div>
       </div>
     </div>
+    <div class="item_3">
+      <h4>Тестовый режим</h4>
+      <div class="button r button-3">
+        <input
+          type="checkbox"
+          class="checkbox"
+          @change="changeDevMode()"
+          :checked='devMode'>
+        <div class="knobs"></div>
+        <div class="layer"></div>
+      </div>
+    </div>
   </div>
 </template>
 <script>
@@ -80,7 +92,8 @@ export default {
       selectLogin: null,
       strTabels: "",
       flagsBlocingInput: false,
-      password_flags: false
+      password_flags: false,
+      devMode: sessionStorage.getItem("devMode")
     }
   },
   computed: mapGetters([
@@ -161,12 +174,20 @@ export default {
       }, 1000);
 
       return showMessage('', res.message, res.type);
+    },
+    changeDevMode() {
+      this.devMode = sessionStorage.getItem("devMode");
+      if (!this.devMode) sessionStorage.setItem("devMode", true);
+      else sessionStorage.removeItem("devMode");
+      this.devMode = !this.devMode;
+
+      location.reload();
     }
   },
   async mounted() {
     await this.getAllUsers(true);
 
-    if(this.getUsers.length) {
+    if (this.getUsers.length) {
       this.selectLogin = this.getUsers[0].login;
       this.selectTabel = this.getUsers[0].tabel;
     }
@@ -174,6 +195,23 @@ export default {
 }
 </script>
 <style>
+.item_3 {
+  position: absolute;
+  right: 50px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 50px;
+}
+.item_3>h4 {
+  margin: 0px;
+  padding: 0px;
+  color: #ececec;
+}
+.item_3>div {
+  margin-left: 20px;
+  margin-top: 0px;
+}
 h2 {
   color: #ffffff;
   margin: 2px; 
