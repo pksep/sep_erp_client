@@ -25,8 +25,8 @@
 <script>
 import '@/assets/style/style.css';
 import { showMessage } from '@/js/';
+import PATH_TO_SERVER from '@/js/path';
 import MenuItem from '@/components/MenuLeft';
-import { PATHS_IS_DEV_SERVER } from '@/js/path';
 import HeadersNav from '@/components/HeaderNav';
 import Authorization from '@/views/Authorization';
 import NavigationPanel from '@/components/NavigationPanel';
@@ -88,7 +88,7 @@ export default {
     }
   },
   async mounted() {
-    this.is_prod = PATHS_IS_DEV_SERVER;
+    this.is_prod = PATH_TO_SERVER === 'http://server-npo-automotive.ru/';
     const inaction = await this.fetchInactionHors();
     if (inaction && inaction.inaction)
       this.inaction = inaction.inaction;
