@@ -1,23 +1,23 @@
 <template>
   <div class="header-nav">
     <div class="logo-block">
-        <img src="@/assets/logo2.png" alt="logo" class="logo-po">
-        <div>
-          <span class="title-logo">Система</span>
-          <span class="title-logo">Эффективного</span>
-          <span class="title-logo">Производства</span>
-        </div>
+      <img src="@/assets/logo2.png" alt="logo" class="logo-po">
+      <div>
+        <span class="title-logo">Система</span>
+        <span class="title-logo">Эффективного</span>
+        <span class="title-logo">Производства</span>
+      </div>
     </div> 
     <div class="clock" >
-        <DatePicker 
-          v-model="date"  
-          is-dark 
-          color='gray'
-          > 
-          <template v-slot="{  inputEvents }">
-            <span class="data" v-on="inputEvents">{{ clocks }}</span>
-          </template>
-        </DatePicker>
+      <DatePicker 
+        v-model="date"  
+        is-dark 
+        color='gray'
+        > 
+        <template v-slot="{  inputEvents }">
+          <span class="data" v-on="inputEvents">{{ clocks }}</span>
+        </template>
+      </DatePicker>
     </div>
     <div class="profile" >
       <div @click="$router.push('/')">
@@ -51,6 +51,7 @@
 <script>
 import { dataFormat, timeFormat } from '@/js/';
 import { mapGetters, mapMutations } from 'vuex';
+
 export default {
   data() {
     return {
@@ -77,7 +78,7 @@ export default {
       return strDat;
     },
     exit() {
-      this.$emit('exit')
+      this.$emit('exit');
     }
   },
 }

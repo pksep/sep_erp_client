@@ -1,5 +1,7 @@
 <template>
-  <div @click='alwas'>    
+  <div @click='alwas'>
+    <img v-if="!PATHS_IS_DEV_SERVER" src="@/assets/img/test_server.png" alt="TEST SERVER!!!" class="test_server_logo">
+
     <InformFolder  
       :title='getTitleInform'
       :message='getMessageInform'
@@ -25,6 +27,7 @@
 import '@/assets/style/style.css';
 import { showMessage } from '@/js/';
 import MenuItem from '@/components/MenuLeft';
+import { PATHS_IS_DEV_SERVER } from '@/js/path';
 import HeadersNav from '@/components/HeaderNav';
 import Authorization from '@/views/Authorization';
 import NavigationPanel from '@/components/NavigationPanel';
@@ -84,6 +87,7 @@ export default {
     }
   },
   async mounted() {
+    console.log("PATHS_IS_DEV_SERVER: ", PATHS_IS_DEV_SERVER);
     const inaction = await this.fetchInactionHors();
     if (inaction && inaction.inaction)
       this.inaction = inaction.inaction;
