@@ -1,7 +1,6 @@
 <template>
   <div @click='alwas'>
-    <img v-if="!PATHS_IS_DEV_SERVER" src="@/assets/img/test_server.png" alt="TEST SERVER!!!" class="test_server_logo">
-
+    <img v-if="!is_prod" src="@/assets/img/test_server.png" alt="TEST SERVER!!!" class="test_server_logo">
     <InformFolder  
       :title='getTitleInform'
       :message='getMessageInform'
@@ -40,7 +39,9 @@ export default {
       avtorization: this.getAuth,
       inaction: 1,
       id_inaction_interval: null,
-      io: null
+      io: null,
+
+      is_prod: false
     }
   },
   components: {
@@ -87,7 +88,7 @@ export default {
     }
   },
   async mounted() {
-    console.log("PATHS_IS_DEV_SERVER: ", PATHS_IS_DEV_SERVER);
+    this.is_prod = PATHS_IS_DEV_SERVER;
     const inaction = await this.fetchInactionHors();
     if (inaction && inaction.inaction)
       this.inaction = inaction.inaction;
