@@ -1,4 +1,4 @@
-import Req from '../../js/req';
+import Req, { Reqi } from '../../js/req';
 import { differencesShipments } from '@/js/';
 /**
  * Working
@@ -77,6 +77,23 @@ export default {
       const result = await res.json();
       return result;
     },
+    async fetchWorkingItemDelete(ctx, id_item) {
+      const res = await Req(`api/working/items/${id_item}`, {
+        method: 'delete',
+      });
+      if (!res) return false;
+      return true;
+    },
+    async fetchUpdateWorkerItem(ctx, data) {
+      return await Reqi(`api/working/items`, {
+				headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: "PUT",
+        body: JSON.stringify(data)
+			});
+    }
   },
   mutations: { 
    addAllWorkings(state, workings) {

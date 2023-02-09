@@ -93,18 +93,18 @@
         <button class="btn-small btn-add" @click='startComing'> Создать Приход </button>
       </div>
     </div>
-    <OpensFile 
-			:parametrs='itemFiles' 
-			v-if="itemFiles" 
+    <OpensFile
+			:parametrs='itemFiles'
+			v-if="itemFiles"
 			:key='keyWhenModalGenerateFileOpen'
     />
-    <DescriptionModal 
+    <DescriptionModal
       :key='key_description'
       v-if='description'
       @unmount='unmount_description'
       :parametrs='description'
     />
-    <ComingModal 
+    <ComingModal
       :key='key_coming'
       v-if='show_coming'
       :parametrs='parametrs'

@@ -42,19 +42,21 @@
             </th>
           </tr>
           <tr 
-            v-for='izd of komplect' 
-            :key='izd'
+            v-for='item of komplect' 
+            :key='item.id'
             class='td-row'
-            @dblclick='editWorksType(izd)'>
-            <td class='center'>{{ izd.number_order }}</td>
-            <td v-if='worker?.type == "metall"'>{{ izd.detal?.articl }}</td>
-            <td v-else>{{ izd.cbed?.articl }}</td>
-            <td v-if='worker?.type == "metall"'>{{ izd.detal?.name }}</td>
-            <td v-else>{{ izd.cbed?.name }}</td>
-            <td class='center'>{{ izd.kolvo_shipments }}</td>
-            <td class='center'>{{ izd.kolvo_create }}</td>
+            @dblclick='editWorksType(item)'>
+            <td class='center'>{{ number_order + '_' + item.id }}</td>
+            <td v-if='item.detal?.articl'>{{ item.detal.articl }}</td>
+            <td v-if='item.cbed?.articl'>{{ item.cbed.articl }}</td>
+            <td v-if='item.product?.articl'>{{ item.product.articl }}</td>
+            <td v-if='item.detal?.name'>{{ item.detal?.name }}</td>
+            <td v-if='item.cbed?.name'>{{ item.cbed?.name }}</td>
+            <td v-if='item.product?.name'>{{ item.product?.name }}</td>
+            <td class='center'>{{ item.count_shipments }}</td>
+            <td class='center'>{{ item.kolvo_create }}</td>
             <td class='center_block checkbox_parent' style="border: none; border-bottom: 1px solid #e4e4e4ce">
-              <p class="checkbox_block_del" @click='delPos(izd, "metall")'></p>
+              <p class="checkbox_block_del" @click='delPos(item)'></p>
             </td>
           </tr>
         </table>
@@ -122,7 +124,7 @@ export default {
   methods: {
     ...mapActions([
       'fetchBannedWorkers',
-      'fetchMetalloworkingDelete',
+      'fetchWorkingItemDelete',
       'fetchOneWorking'
     ]),
     ...mapMutations([
@@ -135,7 +137,7 @@ export default {
     },
     async delPos(pos, type) {
       if (type == 'metall') {
-        const res = await this.fetchMetalloworkingDelete(pos.id);
+        const res = await this.fetchWorkingItemDelete(pos.id);
         if (res) {
           this.komplect = this.komplect.filter(el => el.id !== pos.id);
           return showMessage('', 'Металлообработка перенесана в архив', 's');
@@ -144,7 +146,7 @@ export default {
     },
     editWorksType(work) {
       this.treatment = work;
-      this.type_treatment = this.worker.type;
+      this.type_treatment = work.type;
       this.treatment_key = random(1, 999);
     },
     init() {
@@ -153,10 +155,7 @@ export default {
       this.description = this.worker.description;
       this.date_shipments = this.worker.date_shipments;
 
-      if (this.worker.type == "metall") this.komplect = this.worker.metall;
-      else this.komplect = this.worker.assemble;
-
-      console.log("this.komplect: ", this.komplect);
+      this.komplect = this.worker.items;
     },
     async archeves() {
       this.loader = true;
@@ -181,8 +180,8 @@ export default {
         const izd = this.worker.type == "metall" ? work.detal : work.cbed;
         if (izd) {
           return String(izd.articl)
-                .slice(0, String(str).length) == String(str) || 
-                ((izd.name.toLowerCase()).indexOf(str.toLowerCase(), 0) != -1)
+            .slice(0, String(str).length) == String(str) || 
+            ((izd.name.toLowerCase()).indexOf(str.toLowerCase(), 0) != -1)
         }
       });
     },
@@ -196,7 +195,8 @@ export default {
 
     if (!res) return this.destroyModalF();
     this.worker = res;
-    console.log('open worker');
+
+    console.log('res: ', res);
     this.init();
 
   },

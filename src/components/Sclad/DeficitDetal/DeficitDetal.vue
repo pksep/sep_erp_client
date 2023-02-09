@@ -323,7 +323,7 @@ export default {
         return showMessage('', 'Для начала выберите Д и заказ', 'w');
       this.parametrs = {
         izd: this.toProductionArr,
-        type: 'det'
+        type: 'detal'
       }
       this.startProductionModalKey = random(1, 999);
     },

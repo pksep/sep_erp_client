@@ -315,7 +315,7 @@ export default {
       if (!shipments) return showMessage('', 'Нет Заказов', 'i');
 
       this.shipments = shipments;
-      this.izdForSchipment = {izd, type: 'prod'};
+      this.izdForSchipment = { izd, type: 'prod' };
       this.shipmentKey = random(1, 999);
     },
     getTimming(param, kol = 1) {

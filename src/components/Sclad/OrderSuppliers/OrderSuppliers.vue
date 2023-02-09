@@ -60,18 +60,18 @@
                       v-for='material of detals_order'
                       :key='material'
                       class='td-row'>
-                      <td>{{ material.art }}</td>
-                      <td>{{ material.name }}</td>
-                      <td>
+                      <td class="center">{{ material.art }}</td>
+                      <td class="center">{{ material.name }}</td>
+                      <td class="center">
                         <span v-if='material.ez == 1'>шт</span>
                         <span v-if='material.ez == 2'>л</span>
                         <span v-if='material.ez == 3'>кг</span>
                         <span v-if='material.ez == 4'>м</span>
                         <span v-if='material.ez == 5'>м.куб</span>
                       </td>
-                      <td>{{ material.kol }}</td>
+                      <td class="center">{{ material.kol }}</td>
                       <td
-                        class='tooltip'> {{ material.sum }}
+                        class='tooltip center'> {{ material.sum }}
                         <span class="tooltiptext" >Общая сумма: {{ Number(material.kol) * Number(material.sum)  }}</span>
                       </td>
                       <td>{{ material.description }}</td>
@@ -214,7 +214,7 @@
       @unmount='unmount_order'
       :order_parametr='order_parametr'
     />
-    <ShipmentsModal 
+    <ShipmentsModal
       :shipments='shipments'
       v-if='shipments.length'
       :key='shipmentKey'
@@ -233,7 +233,7 @@ import { random } from 'lodash';
 import AddOrder from './AddOrder';
 import WorkerModal from '../WorkerModal';
 import { eSelectSpan } from '@/js/methods';
-import { comparison, showMessage } from '@/js/'; 
+import { comparison, showMessage } from '@/js/';
 import DatePicterRange from '@/components/DatePicterRange';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';

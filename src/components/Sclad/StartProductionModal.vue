@@ -37,7 +37,7 @@
           </tr>
           <tr v-for='(izd, idx) of komplect' :key='idx'>
             <td class='center' v-if='parametrs.type == "cbed"'>СБ</td>
-            <td class='center' v-if='parametrs.type == "det"'>Д</td>
+            <td class='center' v-if='parametrs.type == "detal"'>Д</td>
             <td class='center' v-if='parametrs.type == "prod"'>И</td>
             <td>{{ izd.articl }}</td>
             <td>{{ izd.name }}</td>
@@ -128,7 +128,7 @@ export default {
             ...data,
             cbed_id: komplect.id,
           });
-        } else if (this.$props.parametrs.type == 'det') {
+        } else if (this.$props.parametrs.type == 'detal') {
           working.push({
             ...data,
             detal_id: komplect.id,
@@ -136,7 +136,7 @@ export default {
         }
       }
 
-      if (!working.length) 
+      if (!working.length)
         return showMessage('', 'Комплектация не определена', 'w');
 
       this.fetchCreateWorking({ workers_complect: working, workers_data})

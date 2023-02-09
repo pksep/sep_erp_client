@@ -9,13 +9,14 @@
           <div>
            <p>
             <span>№ Заказа: </span>
-            <span>{{ treatment?.number_order || '-' }}</span>
+            <span>{{ treatment?.id || '-' }}</span>
            </p>
 
             <p>
-              <span>{{ type_treatment == 'ass' ? 'Сборка:' : 'Деталь:' }}</span>
-              <span v-if='type_treatment == "ass"'>{{ treatment?.cbed?.name || '-' }}</span>
-              <span v-else>{{ treatment?.detal?.name || '-' }}</span>
+              <span>{{ type_treatment === 'detal' ? 'Деталь:' : 'Сборка:' }}</span>
+              <span v-if='treatment?.detal?.name'>{{ treatment.detal?.name }}</span>
+              <span v-else-if='treatment?.cbed?.name'>{{ treatment.cbed?.name }}</span>
+              <span v-else-if='treatment?.product?.name'>{{ treatment.product?.name }}</span>
             </p>
           </div>
           <div>
@@ -27,7 +28,7 @@
               <span>Количество заказанных:</span>
               <input 
                 type='number'
-                v-model='kolvo_shipments' 
+                v-model='count_shipments' 
                 :min='0'/>
               <span class="tooltiptext" style='top: 10px; right: 100px;'>Количество не может быть меньще количества изделий задейственных в Технологических операциях</span>
             </p>
@@ -62,50 +63,35 @@ export default {
   },
   data() {
     return {
-      kolvo_shipments: 0,
+      count_shipments: 0,
       description: '',
     }
   },
   mixins: [MixModal],
   methods: {
     ...mapActions([
-      'fetchUpdateMetaloworking',
-      'fetchUpdateAssemble'
+      'fetchUpdateWorkerItem',
     ]),
-    save() {
+    async save() {
       const data = {
-        kolvo_shipments : this.kolvo_shipments,
-        description : this.description
+        count_shipments : this.count_shipments,
+        description : this.description,
+        id: this.treatment.id,
       }
 
-      if (this.type_treatment == 'ass') {
-        data['cbed_id'] = this.treatment.cbed?.id;
-        data['ass_id'] = this.treatment.id;
-        data['ass_type'] = this.treatment.type_izd;
-        this.fetchUpdateAssemble(data).then(res => {
-          res ? showMessage('', 'Успешно', 's') : showMessage('', 'Произошла ошибка при изменении', 'e');
 
-          this.$emit('unmount_treatment', this.type_treatment)
-          return this.destroyModalF();
-        })
-      }
-      if (this.type_treatment == 'metall') {
-        data['detal_id'] = this.treatment.detal?.id;
-        data['metal_id'] = this.treatment.id;
-        this.fetchUpdateMetaloworking(data).then(res => {
-          res ? showMessage('', 'Успешно', 's') : showMessage('', 'Произошла ошибка при изменении', 'e');
+      const res = await this.fetchUpdateWorkerItem(data);
+      res ? showMessage('', 'Успешно', 's') : showMessage('', 'Произошла ошибка при изменении', 'e');
 
-          this.$emit('unmount_treatment', this.type_treatment);
-          return this.destroyModalF();
-        })
-      }
+      this.$emit('unmount_treatment', this.treatment.id);
+      return this.destroyModalF();
     }
   },
   async mounted() {
     if (!this.treatment) return this.destroyModalF();
     if (!this.type_treatment) return this.destroyModalF();
 
-    this.kolvo_shipments = this.treatment.kolvo_shipments;
+    this.count_shipments = this.treatment.count_shipments;
     this.description = this.treatment.description;
   },
 }

@@ -89,8 +89,8 @@ export default {
       this.inaction = inaction.inaction;
     
     const user = this.getUserObject();
-    if (user) 
-      this.connectedWS(user.id);
+    if (user) console.log('user: ', user); 
+      //this.connectedWS(user.id);
     else return setTimeout(() => {
       showMessage("", "Пользователь не авторизирован", "e");
       this.exit()
