@@ -143,9 +143,9 @@ export default {
 		}
 
 		for (const item of this.komplect) {
-			this.shipments_kolvo += item?.kolvo_for_parent ? Number(item.kolvo_for_parent) : item.kolvo_shipments;
+			this.shipments_kolvo += item.kolvo_shipments;
 			this.create_kolvo += item.kolvo_create;
-			item.kolvo = item?.kolvo_for_parent ? Number(item.kolvo_for_parent) : item.kolvo_shipments;
+			item.kolvo = item.kolvo_shipments;
 		}
 	},
 }

@@ -252,7 +252,9 @@ export default {
     // Меняем параметры с учетом заказа
     unmount_start_production(data) {
       if (!data) return;
-      this.toProductionArr.forEach(el => el.assemble_kolvo++);
+      this.toProductionArr.forEach(el => {
+        el.assemble_kolvo += Number(el?.my_kolvo) || 0;
+      });
     },
     returnDificit(izd, kol) {
       return kol - izd.min_remaining - izd.shipments_kolvo  > 0 ? 

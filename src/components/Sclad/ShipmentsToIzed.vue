@@ -50,7 +50,7 @@
           <td>{{ shipment.number_order }}</td>
           <td class='center'>{{ shipment.date_order }}</td>
           <td class='center'>{{ returnShipmentsKolvo(shipments_arr) || shipment.date_shipments }}</td>
-          <td class='center'>{{ shipment.kolvo_for_parent || shipment.kolvo_shipments }}</td>
+          <td class='center'>{{ shipment.kolvo_shipments }}</td>
         </tr>
       </table>
       <span v-else>Заказов нет </span>

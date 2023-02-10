@@ -4,7 +4,7 @@
   <div :class='destroyModalRight'>
     <div :style="hiddens" >
       <h3>Список заказов</h3>
-      <p v-if='izd'>Для 
+      <p v-if='izd'>Для
         <strong>Материала:</strong>
           {{ izd?.name }}</p>
         <br><span class='title_block'>Заказы покупателей:</span>
@@ -13,7 +13,7 @@
 					<tr>
 						<th>№ Заказа</th>
 						<th>Дата Заказа</th>
-            <th>Планируемая дата отгрузки</th> 
+            <th>Планируемая дата отгрузки</th>
             <th>Кол-во Изделий на Заказ</th>
 					</tr>
           <tr v-for='shipment of shipments_arr' :key="shipment" 
@@ -31,34 +31,10 @@
         <strong>Итого: {{ allKolvo }}</strong>
       </div>
 
-    <!-- <p>Заказы склада:</p>
-    <div class="block">
-      <table v-if='sclad_arr.length'>
-        <tr>
-          <th>№ Заказа</th>
-          <th>Дата Заказа</th>
-          <th>Планируемая дата отгрузки</th> 
-          <th>Кол-во Изделий на Заказ</th>
-        </tr>
-        <tr v-for='shipment of sclad_arr' :key="shipment" 
-          @click="openScladShipments(shipment)"
-          class='td-row'>
-          <td>{{ shipment.number_order }}</td>
-          <td class='center'>{{ shipment.date_order }}</td>
-          <td class='center'>{{ returnShipmentsKolvo(shipments_arr) || shipment.date_shipments }}</td>
-          <td class='center'>{{ shipment.kolvo_for_parent || shipment.kolvo_shipments }}</td>
-        </tr>
-      </table>
-      <span v-else>Заказов нет </span>
-    </div>
-    <div style="margin: 10px;">
-      <strong>Итого: {{ allKolvoSclad }}</strong>
-    </div> -->
-
     </div>
   </div>
 </div>
-  <ShipmentsModal 
+  <ShipmentsModal
     :key='key_modal_shipments'
     v-if='shipments_id'
     :id_shipments='shipments_id'
@@ -111,7 +87,6 @@ export default {
     },
   },
   async mounted() {
-		console.log("this.shipments: ", this.shipments)
     if (this.shipments.length) {
 			this.shipments_arr = this.$props.shipments;
 			this.shipments_arr.map(el => isNaN(Number(el?.kolvoIzd)) ? 0 : this.allKolvo += Number(el?.kolvoIzd));

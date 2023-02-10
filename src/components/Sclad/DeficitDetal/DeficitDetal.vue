@@ -267,7 +267,9 @@ export default {
     },
     unmount_start_production(data) {
       if (!data) return;
-      this.toProductionArr.forEach(el => el.metalloworking_kolvo++);
+      this.toProductionArr.forEach(el => {
+        el.metalloworking_kolvo += Number(el?.my_kolvo) || 0;
+      });
     },
     returnZnachCPU(detal) {
       if (!detal?.techProcesses?.operations?.length) return 'нет';

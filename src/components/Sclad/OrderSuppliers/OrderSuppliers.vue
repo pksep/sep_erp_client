@@ -85,8 +85,8 @@
 
           <!-- Workers-->
           <tbody v-for='work of getWorkings' :key='work'>
-            <tr 
-              class='td-row' 
+            <tr
+              class='td-row'
               v-if='show_all'
               @click='openWorkers(work)'>
               <td class='center'>{{ work.type == 'ass' ? 'C' : 'M' }}{{ work.number_order }}</td> <!-- Номер заказа -->
@@ -105,20 +105,12 @@
                       <th>Кол-во</th>
                       <th>Примечание</th>
                     </tr>
-                    <tbody v-if='work.type == "ass"'>
-                      <tr v-for='assm of work.assemble' :key='assm'>
-                        <td>{{ assm.cbed?.articl }}</td>
-                        <td>{{ assm.cbed?.name }}</td>
-                        <td>{{ assm.kolvo_shipments }}</td>
-                        <td>{{ assm.description }}</td>
-                      </tr>
-                    </tbody>
-                    <tbody v-for='metall of work.metall' :key='metall'>
+                    <tbody v-for='item of work.items' :key='item'>
                       <tr>
-                        <td>{{ metall.detal?.articl }}</td>
-                        <td>{{ metall.detal?.name }}</td>
-                        <td>{{ metall.kolvo_shipments }}</td>
-                        <td>{{ metall.description }}</td>
+                        <td>{{ item.detal?.articl || item.cbed?.articl || item.product?.articl }}</td>
+                        <td>{{ item.detal?.name || item.cbed?.name || item.product?.name }}</td>
+                        <td>{{ item.count_shipments }}</td>
+                        <td>{{ item.description }}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -128,10 +120,10 @@
             </tr>
           </tbody>
 
-          <!-- Assemblye-->
+          <!-- Assembly-->
           <tbody v-for='ass of assembles' :key='ass'>
-            <tr 
-              class='td-row' 
+            <tr
+              class='td-row'
               v-if='show_ass'
               @click='openWorkers(ass)'>
               <td class='center'>C{{ ass.number_order }}</td> <!-- Номер заказа -->
@@ -151,11 +143,11 @@
                       <th>Примечание</th>
                     </tr>
                     <tbody>
-                      <tr v-for='assm of ass.assemble' :key='assm'>
-                        <td>{{ assm.cbed?.articl }}</td>
-                        <td>{{ assm.cbed?.name }}</td>
-                        <td>{{ assm.kolvo_shipments }}</td>
-                        <td>{{ assm.description }}</td>
+                      <tr v-for='item of ass.items' :key='item.id'>
+                        <td>{{ item.cbed?.articl || item.product?.articl }}</td>
+                        <td>{{ item.cbed?.name || item.product?.name }}</td>
+                        <td>{{ item.count_shipments }}</td>
+                        <td>{{ item.description }}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -166,8 +158,8 @@
           </tbody>
           <!-- Metalloworking-->
           <tbody v-for='metal of metalloworkings' :key='metal'>
-            <tr 
-              class='td-row' 
+            <tr
+              class='td-row'
               v-if='show_metall'
               @click='openWorkers(metal)'>
               <td class='center'>М{{ metal.number_order }}</td> <!-- Номер заказа -->
@@ -188,12 +180,12 @@
                         <th>Примечание</th>
                       </tr>
                     </tbody>
-                    <tbody v-for='metall of metal.metall' :key='metall'>
+                    <tbody v-for='item of metal.items' :key='item'>
                       <tr>
-                        <td>{{ metall.detal?.articl }}</td>
-                        <td>{{ metall.detal?.name }}</td>
-                        <td>{{ metall.kolvo_shipments }}</td>
-                        <td>{{ metall.description }}</td>
+                        <td>{{ item.detal?.articl }}</td>
+                        <td>{{ item.detal?.name }}</td>
+                        <td>{{ item.count_shipments }}</td>
+                        <td>{{ item.description }}</td>
                       </tr>
                     </tbody>
                   </table>
