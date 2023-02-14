@@ -124,7 +124,7 @@
 			v-if='mat_id'
 			:key='materialParentKey'
 		/>
-    <ShipmentsModal 
+    <ShipmentsModal
       :shipments="shipments"
       :shipments_key="shipments_key"
       :izd="material"

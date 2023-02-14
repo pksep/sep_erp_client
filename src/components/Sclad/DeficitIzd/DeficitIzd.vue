@@ -128,7 +128,7 @@
         </div>
       </div>
     </div>
-    <DescriptionModal 
+    <DescriptionModal
       v-if='showDescriptionModal'
       :key='descriptionKey'
       :parametrs='description'
@@ -139,19 +139,17 @@
       :izdelie='select_izd'
       :type='"prod"'
     />
-    <ShipmentsModal 
-      :shipments='shipments'
+    <ShipmentsModal
       :izd='izdForSchipment'
-      v-if='shipments.length'
+      v-if='shipmentKey'
       :key='shipmentKey'
-      :scladWorking='assemblyWorkings'
     />
     <ProductModalInfo
       :id='parametrs_product'
       :key='productModalKey'
       v-if='parametrs_product'
     />
-    <StartProduction 
+    <StartProduction
       v-if='parametrs'
       :key='startProductionModalKey'
       :parametrs='parametrs'
@@ -179,8 +177,7 @@ export default {
       descriptionKey: random(1, 999),
       description: '',
 
-      shipments: [],
-      shipmentKey: random(1, 999),
+      shipmentKey: null,
       assemblyWorkings: [],
       
       showNormTimeOperation: false,
@@ -238,9 +235,7 @@ export default {
     ...mapActions([
       'setchDeficitProducts', 
       'fetchAllShipmentsNoStatus',
-      'getAllProductShipmentsById',
       'fetchAllWorkings',
-      'getAllProductShipmentsById',
     ]),
     ...mapMutations([
       'searchProduct',
@@ -310,13 +305,7 @@ export default {
     },
     async returnShipmentsDateModal(izd) {
       if (!izd?.id) return false;
-      this.loader = true;
-      const { shipments } = await this.getAllProductShipmentsById(izd.id);
-      this.loader = false;
 
-      if (!shipments) return showMessage('', 'Нет Заказов', 'i');
-
-      this.shipments = shipments;
       this.izdForSchipment = { izd, type: 'prod' };
       this.shipmentKey = random(1, 999);
     },

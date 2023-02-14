@@ -105,22 +105,20 @@
         <button class="btn-small btn-del" @click='toArchive'>Переместить в архив</button>
       </div>
     </div>
-    <DescriptionModal 
+    <DescriptionModal
       v-if='descriptionKey'
       :key='descriptionKey'
       :parametrs='description'
     />
-    <OpensFile 
-      :parametrs='itemFiles' 
-      v-if="itemFiles.length" 
+    <OpensFile
+      :parametrs='itemFiles'
+      v-if="itemFiles.length"
       :key='keyWhenModalGenerateFileOpen'
       />
-    <ShipmentsModal 
-      :shipments='shipments'
-      v-if='izdForSchipment'
+    <ShipmentsModal
+      v-if='shipmentKey'
       :key='shipmentKey'
       :izd='izdForSchipment'
-      :scladWorking='assemblyWorkings'
     />
 
     <CbedModalInfo
@@ -139,7 +137,7 @@
       :key="WorkersForIzdKey"
       :izd="WorkersForIzdIzd"
     />
-    <PromptMiniModal 
+    <PromptMiniModal
       v-if="promtKeys"
       :text="'Перенести ' + seleciton_tr.length + ' в архив?'"
       :key="promtKeys"
@@ -147,7 +145,7 @@
     />
     <OperationPathModal
       :assemble='assemble_props'
-      v-if="showOperationPathModal" 
+      v-if="showOperationPathModal"
       :key='keyOperationPathModal'
     />
 
@@ -187,9 +185,8 @@ export default {
 
       operation_stack: [],
 
-      shipments: [],
       izdForSchipment: null,
-      shipmentKey: random(1, 999),
+      shipmentKey: null,
       assemblyWorkings: [],
 
       loader: false,
@@ -395,7 +392,6 @@ export default {
       this.filterAssemblByShipments(arr);
     },
     returnShipmentsDateModal(izd, type) {
-      this.shipments = izd.shipments;
       this.izdForSchipment = { izd, type: type };
       this.shipmentKey = random(1, 999);
     },

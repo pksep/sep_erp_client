@@ -5,7 +5,7 @@
       <div class="block header_block">
         <span>Статусы: </span>
         <div>
-          <select 
+          <select
             class='select-small' 
             v-model='selectEnumStatus'>
             <option
@@ -26,7 +26,7 @@
           </select>
         </div>
       </div>
-      <div class='table_block'> 
+      <div class='table_block'>
         <div style="width: 400px;">
           <ShipmentList
             @unmount_set='toSetOrders'
@@ -152,11 +152,9 @@
       :id='parametrs_detal'
     />
     <ShipmentsModal
-      :shipments='shipments'
       :izd='izdForSchipment'
-      v-if='shipments.length'
+      v-if='shipmentKey'
       :key='shipmentKey'
-      :scladWorking='metalloworkingsWorkings'
     />
     <TechProcess
       v-if='techProcessID'
@@ -203,8 +201,6 @@ export default {
       detalModalKey: random(1, 999),
 			parametrs_detal: false,
 
-      shipments: [],
-
       kolvo_all: 0,
       loader: false,
       izdForSchipment: null,
@@ -225,6 +221,8 @@ export default {
       techProcessKey: random(1, 999),
       techProcessID: null,
       metalloworkingsWorkings: [],
+
+      shipmentKey: null,
     }
   },
   computed: mapGetters(['allDetal', 'getShipments', 'getWorkings']),
@@ -308,16 +306,7 @@ export default {
       this.techProcessID = null;
     },
     async returnShipmentsDateModal(izd) {
-      this.loader = true;
-      const { shipments } = await this.fetchIncludesDetal({
-        include: 'shipments', id: izd.id
-      });
-      this.loader = false;
-
-      if (!shipments) return showMessage('', 'Нет Заказов', 'i');
-
-      this.shipments = shipments;
-      this.izdForSchipment = {izd, type: 'detal'};
+      this.izdForSchipment = { izd, type: 'detal' };
       this.shipmentKey = random(1, 999);
     },
     start() {
@@ -356,7 +345,7 @@ export default {
       if (!param) return 0;
       try {
         const pars = JSON.parse(param);
-        if (pars) 
+        if (pars)
           return (Number(pars.preTime.znach) + ((Number(pars.helperTime.znach) + Number(pars.mainTime.znach)) * kol)).toFixed(2);
       } catch(e) {
         console.error(e);
@@ -400,10 +389,10 @@ export default {
 </script>
 
 <style scoped>
-.table_block{
+.table_block {
   display: flex;
 }
-.table_block>div{
+.table_block>div {
   margin: 4px;
 }
 .block {

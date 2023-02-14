@@ -107,19 +107,17 @@
       </div>
     </div>
 
-    <OpensFile 
-      :parametrs='itemFiles' 
-      v-if="itemFiles.length" 
+    <OpensFile
+      :parametrs='itemFiles'
+      v-if="itemFiles.length"
       :key='keyWhenModalGenerateFileOpen'
     />
-    <ShipmentsModal 
-      :shipments='shipments'
-      v-if='izdForSchipment'
+    <ShipmentsModal
+      v-if='shipmentKey'
       :key='shipmentKey'
       :izd='izdForSchipment'
-      :scladWorking='assemblyWorkings'
     />
-    <DescriptionModal 
+    <DescriptionModal
       v-if='description'
       :key='descriptionKey'
       :parametrs='description'
@@ -134,7 +132,7 @@
       :key="keyComplectKitModal"
       :arr="toProductionArr"
     />
-    <ModalUsersList 
+    <ModalUsersList
       v-if='keyModalUser'
       :key='keyModalUser'
       :get_one="true"
@@ -145,8 +143,8 @@
 	</div>
 </template>
 <script>
-import { 
-  showMessage, 
+import {
+  showMessage,
   getReversDate } from '@/js/';
   import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
@@ -164,7 +162,6 @@ import { returnShipmentsDate, returnStatus, worksHorsOperations } from '@/js/ope
 export default {
 	data() {
 		return{
-      shipments: null,
       izdForSchipment: null,
       shipmentKey: random(1, 999),
       loader: false,
@@ -247,8 +244,6 @@ export default {
     toProduction(ass, e = null) {
       if (e) e.classList.toggle('checkbox_block_select');
 
-      console.log(ass)
-
       let check = true;
       for (const izdd of this.toProductionArr) {
         if (izdd?.id == ass?.id) {
@@ -302,15 +297,7 @@ export default {
     },
     async returnShipmentsDateModal(izd) {
       if (!izd.id) return false;
-      this.loader = true;
-      const { shipments } = await this.getOneCbEdField({
-        fields: 'shipments', id: izd.id
-      });
-      this.loader = false;
 
-      if (!shipments) return showMessage('', 'Нет Заказов', 'i');
-
-      this.shipments = izd.shipments;
       this.izdForSchipment = { izd, type: 'cbed' };
       this.shipmentKey = random(1, 999);
     },

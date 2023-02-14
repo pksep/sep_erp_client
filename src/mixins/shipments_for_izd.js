@@ -5,6 +5,7 @@ export default {
     return {
 			sclad_arr: [],
       shipments_arr: [],
+      
 			allKolvo: 0,
 			allKolvoSclad: 0
     }
@@ -61,21 +62,17 @@ export default {
 
       if (!scladWodking?.length) return null;
 
-      for (const item of scladWodking) {
-        const types = izd.type == 'detal' ? item.metall : item.assemble;
-        for (const work of types) {
-          let find = false;
-          if (izd.type === 'detal' && work.detal_id == izd.izd?.id) find = true;
-          else if (izd.type === 'prod' && work.product_id == izd.izd?.id) find = true;
-          else if (izd.type === 'cbed' && work.cbed_id == izd.izd?.id) find = true;
+      for (const work of scladWodking) {
+        let find = false;
+        if (izd.type === 'detal' && work.detal_id == izd.izd?.id) find = true;
+        else if (izd.type === 'prod' && work.product_id == izd.izd?.id) find = true;
+        else if (izd.type === 'cbed' && work.cbed_id == izd.izd?.id) find = true;
 
-          if (find) {
-            if (work.status == 'Проведено' || work.status == 'В архиве') continue;
+        if (find) {
+          if (work?.working?.ban || work.ban) continue;
 
-            item.kolvo_shipments = work.kolvo_shipments;
-            this.sclad_arr.push(item);
-            this.allKolvoSclad += work.kolvo_shipments;
-          }
+          this.sclad_arr.push(work);
+          this.allKolvoSclad += Number(work.count_shipments);
         }
       }
 

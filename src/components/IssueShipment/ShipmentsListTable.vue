@@ -70,7 +70,7 @@
 		</table>
 
 	</td>
-	<ShipmentsModal 
+	<ShipmentsModal
 		:key='key_modal_shipments'
 		v-if='ship_id'
 		:id_shipments='ship_id'
@@ -84,11 +84,11 @@
 </template>
 <script>
 import { random } from 'lodash';
-import WorkerModal from '@/components/Sclad/WorkerModal';
 import { eSelectSpan } from '@/js/methods';
 import ShipmentsModal from './ShipmentsModal';
 import { mapMutations, mapActions } from 'vuex';
 import { returnShipmentsDate } from '@/js/operation';
+import WorkerModal from '@/components/Sclad/WorkerModal';
 
 export default {
 	props: {

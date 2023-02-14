@@ -148,11 +148,9 @@
       :is_type='"det"'
     />
     <ShipmentsModal
-      :shipments='shipments'
-      v-if='izdForSchipment'
+      v-if='shipmentKey'
       :key='shipmentKey'
       :izd='izdForSchipment'
-      :scladWorking='metalloworkingsWorkings'
     />
     <DetalModal
       :key='detalModalKey'
@@ -195,8 +193,7 @@ export default {
       show_operaiton_m: false, 
       operation_stack: [],
 
-      shipments: [],
-      shipmentKey: random(1, 999),
+      shipmentKey: null,
 
       keyOperationPathModal: random(1, 999),
       showOperationPathModal: false,
@@ -356,18 +353,8 @@ export default {
       this.show_operaiton_m = true;
     },
     async returnShipmentsDateModal(izd) {
-      this.loader = true;
-      const { shipments } = await this.fetchIncludesDetal({
-        id: izd.id,
-        include: ['shipments']
-      });
-      this.loader = false;
-      if (!shipments)
-        return showMessage('', 'Произошла ошибка при получении заказов', 'e');
-
       this.shipmentKey = random(1, 999);
       this.izdForSchipment = { izd, type: 'detal' };
-      this.shipments = shipments;
     },
     filterOperation() {
       for (const metal of this.getMetaloworkings) {

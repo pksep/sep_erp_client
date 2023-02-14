@@ -341,19 +341,17 @@
       :key='keyOperationPathModal'
     />
     
-    <ShipmentsModal 
-      :shipments='shipments'
-      v-if='izdForSchipment'
+    <ShipmentsModal
+      v-if='shipmentKey'
       :key='shipmentKey'
       :izd='izdForSchipment'
-      :scladWorking='getWorkings'
     />
-    <OpensFile 
-      :parametrs='itemFiles' 
+    <OpensFile
+      :parametrs='itemFiles'
       v-if="itemFiles.length" 
       :key='keyWhenModalGenerateFileOpen'
     />
-    <DescriptionModal 
+    <DescriptionModal
       v-if='description'
       :key='descriptionKey'
       :parametrs='description'
@@ -379,7 +377,7 @@
       v-if='select_worker_id'
       :key='key_worker'
     />
-    <AddWaybill 
+    <AddWaybill
       v-if='selected_assembly'
       :key='keyAddWaybill'
       :type_open='type_open'
@@ -439,9 +437,8 @@ export default {
       ass_props: null,
       keyOperationPathModal: random(1, 999),
 
-      shipments: [],
       izdForSchipment: null,
-      shipmentKey: random(1, 999),
+      shipmentKey: null,
 
       keyWhenModalGenerateFileOpen: random(1, 999),
       itemFiles: [],
@@ -584,10 +581,6 @@ export default {
       return returnStatus(status, precent);
     },
     returnShipmentsDateModal(izd, type = 'cbed') {
-      const work = type == 'cbed' ? this.getOneWorks(izd.assemble) : this.getOneWorks(izd.metaloworking);
-      if (work) izd.working = work.working;
-
-      this.shipments = izd.shipments;
       this.izdForSchipment = { izd, type };
       this.shipmentKey = random(1, 999);
     },

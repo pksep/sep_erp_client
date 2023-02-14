@@ -4,23 +4,23 @@
   <div :class='destroyModalRight'>
     <div :style="hiddens" >
       <h3>Список заказов</h3>
-      <p v-if='izd'>Для
+      <p v-if='izdels'>Для
         <strong v-if='izd?.type == "cbed"'>Сборки:</strong>
         <strong v-if='izd?.type == "detal"'>Детали:</strong>
         <strong v-if='izd?.type == "prod"'>Изделия:</strong>
         <strong v-if='izd?.type == "material"'>Материала:</strong>
           {{ izd?.izd?.name }}</p>
-        Артикул: <strong>{{ izd?.izd?.articl }}</strong>
+        Артикул: <strong>{{ izdels?.articl }}</strong>
         <br><span class='title_block'>Заказы покупателей:</span>
 			<div class="block">
-				<table v-if='shipments.length'>
+				<table v-if='shipments_arr.length'>
 					<tr>
 						<th>№ Заказа</th>
 						<th>Дата Заказа</th>
             <th>Планируемая дата отгрузки</th> 
             <th>Кол-во Изделий на Заказ</th>
 					</tr>
-          <tr v-for='shipment of shipments_arr' :key="shipment"
+          <tr v-for='shipment of shipments_arr' :key="shipment?.id"
             class='td-row'
             @click="openShipments(shipment.id)">
             <td>{{ shipment.number_order }}</td>
@@ -44,13 +44,13 @@
           <th>Планируемая дата отгрузки</th> 
           <th>Кол-во Изделий на Заказ</th>
         </tr>
-        <tr v-for='shipment of sclad_arr' :key="shipment"
-          @click="openScladShipments(shipment)"
+        <tr v-for='work of sclad_arr' :key="work.id"
+          @click="openScladShipments(work)"
           class='td-row'>
-          <td>{{ shipment.number_order }}</td>
-          <td class='center'>{{ shipment.date_order }}</td>
-          <td class='center'>{{ returnShipmentsKolvo(shipments_arr) || shipment.date_shipments }}</td>
-          <td class='center'>{{ shipment.kolvo_shipments }}</td>
+          <td>{{ work?.working?.number_order + "_" + work.id }}</td>
+          <td class='center'>{{ work?.working?.date_order }}</td>
+          <td class='center'>{{ returnShipmentsKolvo(shipments_arr) || work?.working?.date_shipments }}</td>
+          <td class='center'>{{ work.count_shipments }}</td>
         </tr>
       </table>
       <span v-else>Заказов нет </span>
@@ -75,13 +75,16 @@
 </template>
 <script>
 import { random } from 'lodash';
+import { mapActions } from 'vuex';
 import WorkerModal from './WorkerModal';
 import MixModal from '@/mixins/mixmodal';
 import MixShimentsForIzd from '@/mixins/shipments_for_izd';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
 
 export default {
-  props: ['shipments', 'izd', 'scladWorking'],
+  props: {
+    izd: {}
+  },
   data() {
     return {
       key_modal_shipments: random(1, 999),
@@ -90,11 +93,17 @@ export default {
       select_worker_id: null,
       key_worker: random(1, 999),
 
+      izdels: null,
     }
   },
   components: { ShipmentsModal, WorkerModal },
   mixins: [MixModal, MixShimentsForIzd],
   methods: {
+    ...mapActions([
+      'fetchIncludesDetal',
+      'fetchIncludesProduct',
+      'getOneCbEdField'
+    ]),
     openShipments(id) {
       this.key_modal_shipments = random(1, 999);
       this.shipments_id = id;
@@ -111,12 +120,40 @@ export default {
     },
   },
   async mounted() {
-    const izd = this.$props.izd;
-    if (this.$props.shipments.length)
-      this.shipments_arr = this.$props.shipments;
+    const { type } = this.izd;
+    this.izdels = this.izd?.izd;
+    console.log(type);
+
+    let WI = [];
+    switch(type) {
+      case 'detal':
+        {
+          const { shipments, working_items } = await this.fetchIncludesDetal({ id: this.izdels?.id, include: ["shipments", "working_items"] });
+          WI = working_items;
+          this.shipments_arr = shipments;
+        }
+        break;
+      case 'cbed':
+        {
+          const { shipments } = await this.getOneCbEdField({ id: this.izdels?.id, fields: "shipments" });
+          const { working_items } = await this.getOneCbEdField({ id: this.izdels?.id, fields: "working_items" });
+          WI = working_items;
+          this.shipments_arr = shipments;
+        }
+        break;
+      case 'prod':
+        {
+          const { shipments, working_items } = await this.fetchIncludesProduct({ id: this.izdels?.id, include: ["shipments", "working_items"] });
+          WI = working_items;
+          this.shipments_arr = shipments;
+        }
+        break;
+      default: 
+        return this.destroyModalF();
+    }
     
-    this.counAllKolvoIzd(izd);
-    this.sortedShipmentsAndWorkings(izd, this.$props.scladWorking);
+    this.counAllKolvoIzd(this.izd);
+    this.sortedShipmentsAndWorkings(this.izd, WI);
   },
 }
 </script>

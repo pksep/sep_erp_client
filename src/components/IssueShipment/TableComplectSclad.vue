@@ -78,14 +78,14 @@
 				<td v-else>{{ shipments.description }}</td>
 			</tr>
 		</table>
-		<DescriptionModal 
+		<DescriptionModal
       v-if='showDescriptionModal'
       :key='descriptionKey'
       :parametrs='description'
     />
-		<OpensFile 
-      :parametrs='itemFiles' 
-      v-if="itemFiles.length" 
+		<OpensFile
+      :parametrs='itemFiles'
+      v-if="itemFiles.length"
       :key='keyWhenModalGenerateFileOpen'
 		/>
 		<KomplectModal
@@ -94,7 +94,7 @@
 			:parametrs='parametrs_komplect'
 			:shipments='selectShipments'
 		/>
-		<ShipmentsModal 
+		<ShipmentsModal
 			:key='key_modal_shipments'
 			v-if='show_modal_shipments && selectShipments.id'
 			:id_shipments='selectShipments.id'
@@ -102,7 +102,7 @@
 			@unmount_sh_complit='unmount_sh_complit'
 			@unmount_shpment='unmount_shpment'
 		/>
-		<AddWaybill 
+		<AddWaybill
       v-if='keyAddWaybill && selectedAss'
       :key='keyAddWaybill'
       :type_open='"open"'

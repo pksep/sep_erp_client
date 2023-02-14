@@ -241,14 +241,14 @@
         </div>
       </div>
     </div>
-    <AddFile 
-      :parametrs='docFiles' 
-      v-if="isChangeFolderFile" 
+    <AddFile
+      :parametrs='docFiles'
+      v-if="isChangeFolderFile"
       @unmount='unmount'
       :typeGetFile='"getfile"'
       :key='keyWhenModalGenerate' />
 
-    <ProviderList 
+    <ProviderList
       :key='key_provider_modal'
       v-if='key_provider_modal'
       :allProvider='allProvider'
@@ -256,7 +256,7 @@
       @unmount='unmount_provider'
     />
 
-    <AddPosition 
+    <AddPosition
       :key='key_position'
       v-if='show_position'
       @unmount='unmount_position'
@@ -296,12 +296,10 @@
       v-if='parametrs_product'
     />
 
-    <ShipmentsModal 
-      :shipments='shipments'
-      v-if='izdForSchipment'
+    <ShipmentsModal
+      v-if='shipmentKey'
       :key='shipmentKey'
       :izd='izdForSchipment'
-      :scladWorking='getWorkings'
     />
     <Loader v-if='loader' />
   </div>
@@ -371,9 +369,8 @@ export default {
       parametrs_detal: null,
       productModalKey: random(1, 999),
 
-      shipments: [],
       izdForSchipment: null,
-      shipmentKey: random(1, 999),
+      shipmentKey: null,
     }
   },
   computed: {
@@ -708,12 +705,8 @@ export default {
         res = await this.fetchIncludesDetal({ include: 'shipments', id });
         if (type == 'met') type = 'detal';
       }
-      
-      if (!res) return showMessage('', 'Не удалось получить заказы #2', 'e');
-      else this.shipments = res.shipments;
 
       const izd = { izd: prod, ...res};
-      console.log('izd: ', izd);
       this.izdForSchipment = { izd, type: type };
       this.shipmentKey = random(1, 999);
 

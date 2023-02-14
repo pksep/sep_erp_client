@@ -206,11 +206,6 @@
       @unmount='unmount_order'
       :order_parametr='order_parametr'
     />
-    <ShipmentsModal
-      :shipments='shipments'
-      v-if='shipments.length'
-      :key='shipmentKey'
-    />
     <WorkerModal
       :select_worker_id='select_worker_id'
       v-if='show_worker && select_worker_id'
@@ -223,12 +218,11 @@
 <script>
 import { random } from 'lodash';
 import AddOrder from './AddOrder';
+import { comparison } from '@/js/';
 import WorkerModal from '../WorkerModal';
 import { eSelectSpan } from '@/js/methods';
-import { comparison, showMessage } from '@/js/';
 import DatePicterRange from '@/components/DatePicterRange';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 
 export default {
 	data() {
@@ -242,9 +236,6 @@ export default {
       order_parametr: null,
 
       loader: false,
-
-      shipments: [],
-      shipmentKey: random(1, 999),
 
       assembles: [],
       metalloworkings: [],
@@ -269,7 +260,6 @@ export default {
 	components: {
     AddOrder,
     DatePicterRange,
-    ShipmentsModal,
     WorkerModal,
   },
 	methods: { 
@@ -292,11 +282,6 @@ export default {
       this.openWorkers(works);
 
       this.sortWorkers();
-    },
-    returnShipmentsDateModal(shipments) {
-      if (!shipments || shipments.length == 0) return showMessage('', 'Нет заказов', 'i');
-      this.shipmentKey = random(1, 999);
-      this.shipments = shipments;
     },
     addOrder() {
       this.showAddOrder = true;

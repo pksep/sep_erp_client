@@ -107,11 +107,9 @@
       :key='keyWhenModalGenerateFileOpen'
     />
     <ShipmentsModal
-      :shipments='shipments'
-      v-if='izdForSchipment'
+      v-if='shipmentKey'
       :key='shipmentKey'
       :izd='izdForSchipment'
-      :scladWorking='assemblyWorkings'
     />
     <OperationPathModal
       :ass='ass_props'
@@ -152,9 +150,8 @@ export default {
       keyAddWaybill: null,
 
       assembles: [],
-      shipments: null,
       izdForSchipment: null,
-      shipmentKey: random(1, 999),
+      shipmentKey: null,
       loader: false,
       keyWhenModalGenerateFileOpen: random(1, 999),
       itemFiles: [],
@@ -234,15 +231,7 @@ export default {
     },
     async returnShipmentsDateModal(izd) {
       if (!izd.id) return false;
-      this.loader = true;
-      const { shipments } = await this.getOneCbEdField({
-        fields: 'shipments', id: izd.id
-      });
-      this.loader = false;
-
-      if (!shipments) return showMessage('', 'Нет Заказов', 'i');
-
-      this.shipments = shipments;
+      
       this.izdForSchipment = { izd, type: 'cbed' };
       this.shipmentKey = random(1, 999);
     },

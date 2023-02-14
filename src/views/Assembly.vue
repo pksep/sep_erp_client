@@ -143,11 +143,9 @@
     />
 
     <ShipmentsModal 
-      :shipments='shipments'
-      v-if='izdForSchipment'
+      v-if='shipmentKey'
       :key='shipmentKey'
       :izd='izdForSchipment'
-      :scladWorking='assemblyWorkings'
     />
 
     <CbedModalInfo
@@ -200,9 +198,10 @@ export default {
       showOperationPathModal: false,
       key_operation_m: random(1, 999),
       show_operaiton_m: false,
-      shipments: [],
+
       izdForSchipment: null,
-      shipmentKey: random(1, 999),
+      shipmentKey: null,
+
       assemblyWorkings: [],
 
       assemble_props: null,
@@ -407,16 +406,6 @@ export default {
       this.filterAssemblByShipments(arr);
     },
     async returnShipmentsDateModal(izd, type) {
-      const { shipments } = type === 'cbed' ? await this.getOneCbEdField({
-        id: izd.id,
-        fields: 'shipments'
-      }) : await this.fetchIncludesProduct({
-        id: izd.id,
-        include: ['shipments']
-      });
-      if (!shipments) return showMessage('', 'Не удалось получить заказы', 'e');
-
-      this.shipments = shipments;
       this.izdForSchipment = { izd, type: type };
       this.shipmentKey = random(1, 999);
     },

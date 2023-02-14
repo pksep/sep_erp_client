@@ -26,7 +26,7 @@
     </div>
   </div>
 </div>
-  <ShipmentsModal 
+  <ShipmentsModal
     :key='key_modal_shipments'
     v-if='show_modal_shipments && selectedShip.id'
     :id_shipments='selectedShip.id'

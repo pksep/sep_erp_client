@@ -110,11 +110,9 @@
       :key='keyWhenModalGenerateFileOpen'
     />
     <ShipmentsModal
-      :shipments='shipments'
-      v-if='izdForSchipment'
+      v-if='shipmentKey'
       :key='shipmentKey'
       :izd='izdForSchipment'
-      :scladWorking='assemblyWorkings'
     />
     <OperationPathModal
       :ass='ass_props'
@@ -156,9 +154,8 @@ export default {
       keyAddWaybill: random(1, 999),
 
       assembles: [],
-      shipments: null,
       izdForSchipment: null,
-      shipmentKey: random(1, 999),
+      shipmentKey: null,
       loader: false,
       keyWhenModalGenerateFileOpen: random(1, 999),
       itemFiles: [],
@@ -197,7 +194,6 @@ export default {
       'fetchAssemblePlan',
       'getAllProductById',
       'fetchAllWorkings',
-      'getAllProductShipmentsById'
     ]),
     ...mapMutations([
       'filterAssemblByShipments',
@@ -238,13 +234,7 @@ export default {
     },
     async returnShipmentsDateModal(izd) {
       if (!izd?.id) return false;
-      this.loader = true;
-      const { shipments } = await this.getAllProductShipmentsById(izd.id);
-      this.loader = false;
 
-      if (!shipments) return showMessage('', 'Нет Заказов', 'i');
-
-      this.shipments = shipments;
       this.izdForSchipment = { izd, type: 'prod' };
       this.shipmentKey = random(1, 999);
     },

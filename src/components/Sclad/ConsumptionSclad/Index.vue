@@ -70,18 +70,18 @@
 			</div>
 		</div>
 	</div>
-	<KomplectCon 
+	<KomplectCon
 		v-if='komplectIs'
 		:key='komplectKey'
 		:sh='selectSh'
 	/>
-	<ShComplit 
+	<ShComplit
 		v-if='selected_complit'
 		:key='shipment_key'
 		:complit='selected_complit'
 		@unmount='unmount_complit_modal'
 	/>
-	<ShipmentsModal 
+	<ShipmentsModal
 		v-if='key_modal_shipments && selectSh.id'
 		:key='key_modal_shipments'
 		:id_shipments='selectSh.id'

@@ -149,7 +149,7 @@
 		</div>
 		<OpensFile
       :parametrs='itemFiles'
-      v-if="itemFiles.length" 
+      v-if="itemFiles.length"
       :key='keyWhenModalGenerateFileOpen'
 		/>
 		<DescriptionModal
@@ -165,11 +165,9 @@
 			@unmount='unmount_marks'
 		/>
 		<ShipmentsModal
-      :shipments='shipments'
-      v-if='shipments.length'
+      v-if='shipmentKey'
       :key='shipmentKey'
 			:izd='izdForSchipment'
-			:scladWorking='metalloworkingsWorkings'
     />
 		<ProductListModal
       v-if='productListForIzd'
@@ -219,8 +217,7 @@ export default {
 
 			mark_key: random(1, 999),
 			mark_data: null,
-			shipmentKey: random(1, 999),
-			shipments: [], 
+			shipmentKey: null,
 			productListForIzd: null, 
 			keyParentsModal: random(1, 999),
 
@@ -418,17 +415,8 @@ export default {
 		async returnShipmentsDateModal(metal) {
 			if (!metal?.detal?.id) return showMessage('', 'Ошибка', 'e');
 
-			this.loader = true;
-      const { shipments } = await this.fetchIncludesDetal({
-        id: metal.detal.id,
-        include: ['shipments']
-      });
-      this.loader = false;
-			console.log("shipments: ", shipments);
-
       this.shipmentKey = random(1, 999);
 			this.izdForSchipment = { izd: metal.detal, type: 'detal'};
-      this.shipments = shipments;
     },
 		responsible(metal) {
 			if (!metal.marks || !metal.marks.length) return '-';

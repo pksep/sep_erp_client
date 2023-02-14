@@ -149,11 +149,9 @@
       v-if='parametrs_cbed'
     />
     <ShipmentsModal
-      :shipments='shipments'
       :izd='izdForSchipment'
-      v-if='shipments.length'
+      v-if='shipmentKey'
       :key='shipmentKey'
-      :scladWorking='assemblyWorkings'
     />
     <Loader v-if='loader' />
   </div>
@@ -180,9 +178,8 @@ export default {
       descriptionKey: random(1, 999),
       description: '',
 
-      shipments: [],
       toProductionArr: [],
-      shipmentKey: random(1, 999),
+      shipmentKey: null,
       assemblyWorkings: [],
       
       showNormTimeOperation: false,
@@ -307,15 +304,7 @@ export default {
     },
     async returnShipmentsDateModal(izd) {
       if (!izd.id) return false;
-      this.loader = true;
-      const { shipments } = await this.getOneCbEdField({
-        fields: 'shipments', id: izd.id
-      });
-      this.loader = false;
 
-      if (!shipments) return showMessage('', 'Нет Заказов', 'i');
-      
-      this.shipments = shipments;
       this.izdForSchipment = {izd, type: 'cbed'};
       this.shipmentKey = random(1, 999);
     },

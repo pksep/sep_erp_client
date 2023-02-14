@@ -64,7 +64,7 @@
               {{ returnFirstDate(metalowork) }}
             </td> <!-- Дата план отгрузки -->
             <td class="center">
-              <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(metalowork?.detal, metalowork)' class='link_img' atl='Показать' />
+              <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(metalowork?.detal)' class='link_img' atl='Показать' />
             </td> <!-- Заказы -->
             <td class="center">{{ metalowork?.detal?.shipments_kolvo }}</td> <!-- Потребность по заказам покупателя -->
             <td class="center">{{ returnDificit(metalowork?.detal) }}</td> <!-- Дефицит с уч. мин. остатка -->
@@ -121,11 +121,9 @@
       :is_type='"det"'
     />
     <ShipmentsModal
-      :shipments='shipments'
-      v-if='izdForSchipment'
+      v-if='shipmentKey'
       :key='shipmentKey'
       :izd='izdForSchipment'
-      :scladWorking='metalloworkingsWorkings'
     />
     <DetalModal
       :key='detalModalKey'
@@ -188,8 +186,7 @@ export default {
       show_operaiton_m: false, 
       operation_stack: [],
 
-      shipments: [],
-      shipmentKey: random(1, 999),
+      shipmentKey: null,
 
       metaloworking_props: null,
 
@@ -354,12 +351,9 @@ export default {
       }
       this.filterMetaloworkingByShipments(arr);
     },
-    returnShipmentsDateModal(izd, metal) {
-      const shipments = izd.shipments;
+    returnShipmentsDateModal(izd) {
       this.shipmentKey = random(1, 999);
       this.izdForSchipment = { izd, type: 'detal' };
-      this.scladWorking = metal;
-      this.shipments = shipments;
     },
     OpenWorkersForIzd(metal) {
       this.WorkersForIzdArr = metal;
