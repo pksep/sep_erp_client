@@ -109,8 +109,8 @@ export default {
       this.shipments_id = id;
     },
     openScladShipments(work) {
-      if (!work?.id) return false;
-      this.select_worker_id = work.id;
+      if (!work?.working?.id) return false;
+      this.select_worker_id = work.working.id;
       this.key_worker = random(1, 999);
     },
     returnShipmentsKolvo(shipments) {
