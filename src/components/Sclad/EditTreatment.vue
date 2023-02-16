@@ -22,7 +22,7 @@
           <div>
             <p>
               <span>Количество готовых:</span>
-              <span>{{ treatment?.kolvo_create }}</span>
+              <span>{{ treatment?.count_create }}</span>
             </p>
             <p class='tooltip'>
               <span>Количество заказанных:</span>
