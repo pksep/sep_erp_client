@@ -17,7 +17,7 @@
         <button
           style="width: 98%"
           v-if='getOneSelectDetal()'
-          @click='$router.push({path: "/detal/edit/false"})' 
+          @click='$router.push({path: `/detal/edit/false/${getOneSelectDetal()?.id}`})' 
           class="btn bold">Полная информация</button>
         <div>
           <h3>Характеристики</h3>

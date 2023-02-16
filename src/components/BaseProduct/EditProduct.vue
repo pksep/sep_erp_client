@@ -35,15 +35,15 @@
                 :izd='getOneSelectProduct'
                 :type_izd='"izd"'
               />
-              <ModalBaseMaterial 
+              <ModalBaseMaterial
                 :key='modalMaterialKey'
                 v-if='modalMaterialIsShow'
                 @unmount_material='unmount_material'
                 :instanMaterial='instanMaterial'
                 :getOneMaterial='false'
                 :allMaterial='listMaterials' 
-              /> 
-              <BaseDetalModal 
+              />
+              <BaseDetalModal
                 v-if='showBFM'
                 :key='generateKeyBFM'
                 @responsDetal='responsDetal'
@@ -75,21 +75,21 @@
                     @click='selectParametrs = {par, inx}'
                     >
                   <td>
-                    <input 
-                      type="text" 
-                      :value='par.name' 
+                    <input
+                      type="text"
+                      :value='par.name'
                       class='inputs-small'
                       @change='e => changeParametrs(e.target.value, "name", inx)'></td>
                   <td>
-                    <input 
-                      type="text" 
+                    <input
+                      type="text"
                       :value='par.ez'
                       style="width: 50px; text-align:center;"
                       class='inputs-small small'
                       @change='e => changeParametrs(e.target.value, "ez", inx)'></td>
                   <td>
-                    <input 
-                      type="text" 
+                    <input
+                      type="text"
                       :value='par.znach'
                       style="width: 50px; text-align:center;"
                       class='inputs-small'
@@ -109,16 +109,17 @@
               <textarea maxlength='250' class='textarea' v-model.trim='obj.description' cols="30" rows="10"></textarea>
             </div>
             <div>
-              <TableDocument 
-              v-if='documentsData.length' 
-              :title='""' 
-              :documents='documentsData' 
-              :key='table_document_key'/>
+              <TableDocument
+              v-if='documentsData.length'
+              :title='""'
+              :documents='documentsData'
+              :key='table_document_key'
+            />
             </div>
             <div>
               <h3>Документы</h3>
               <div style='height: 50px;'>
-                <FileLoader 
+                <FileLoader
                   :typeGetFile='"getfile"'
                   @unmount='file_unmount'/>
               </div>
@@ -150,10 +151,10 @@
     <div class="right_content">
       <div v-if='dataMedia'>
         <h3>Медиа файлы</h3>
-        <MediaSlider 
-          v-if='dataMedia' 
-          :static='true' 
-          :data='dataMedia' 
+        <MediaSlider
+          v-if='dataMedia'
+          :static='true'
+          :data='dataMedia'
           :key='randomDataMedia'
           :width='"width: 30%;"'
           :width_main='"width: 97%;"'
@@ -167,27 +168,27 @@
               <th>ЕИ</th>
               <th>Значение</th>
             </tr> 
-            <tr class='tr_haracteristic td-row' 
-              v-for='(har, inx) in obj.haracteriatic' 
+            <tr class='tr_haracteristic td-row'
+              v-for='(har, inx) in obj.haracteriatic'
               :key='har'
               @click='selectHaracteristic = {har, inx}'
               >
               <td>
-                <input 
-                  type="text" 
-                  :value='har.name' 
+                <input
+                  type="text"
+                  :value='har.name'
                   class='inputs-small'
                   @change='e => changeHaracteristic(e.target.value, "name", inx)'></td>
               <td>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   :value='har.ez'
                   style="width: 50px; text-align:center;"
                   class='inputs-small small'
                   @change='e => changeHaracteristic(e.target.value, "ez", inx)'></td>
               <td>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   :value='har.znach'
                   style="width: 50px; text-align:center;"
                   class='inputs-small'
@@ -211,21 +212,21 @@
           />
     </div>
     </div>
-    <BaseCbedModal 
+    <BaseCbedModal
       v-if='showCbed'
       :key='generateKeyCbed'
       @responsCbed='responsCbed'
       :getListCbed='true'
       :listCbed='listCbed'
     />
-    <BaseFileModal 
+    <BaseFileModal
       v-if='showModalFile'
       :key='fileModalKey'
       :fileArrModal='documentsData'
       @unmount='unmount_filemodal'
       :search='this.obj.articl'
     />
-    <TechProcess 
+    <TechProcess
       v-if='techProcessKey'
       :key='techProcessKey'
       :type_open='type_open_techprocess'
@@ -239,8 +240,8 @@
   </div>
 </template>
 <script>
+import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import { random, isEmpty } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import NodeParent from '@/components/MathZag/TableNode';
 import { mapActions, mapMutations, mapGetters } from 'vuex';
@@ -345,9 +346,10 @@ export default {
       'getAllUsers', 
       'updateProduct', 
       'getAllArticlProduct',
-      'getOneProductTechProcess'
+      'getOneProductTechProcess',
+      'getAllProductById'
     ]),
-    ...mapMutations(['delitPathNavigate']),
+    ...mapMutations(['delitPathNavigate', 'setOneProduct']),
      unmount_tech_process(tp) {
       if (!tp?.id) return false;
       this.techProcesses = tp;
@@ -491,9 +493,9 @@ export default {
     changeHaracteristic(val, inst, inx) {
       if (inst == 'name')
         this.obj.haracteriatic[inx].name = val;
-      if(inst == 'ez')
+      if (inst == 'ez')
         this.obj.haracteriatic[inx].ez = val;
-      if(inst == 'znach')
+      if (inst == 'znach')
         this.obj.haracteriatic[inx].znach = val;
     },
     changeParametrs(val, inst, inx) {
@@ -554,8 +556,11 @@ export default {
     }
   },
   async mounted() {
-    if (isEmpty(this.getOneSelectProduct))
+    if (!this.$route.params?.id)
       return this.$router.back();
+
+    const res = await this.getAllProductById(this.$route.params.id);
+    this.setOneProduct(res);
 
     this.loader = true;
     await this.getAllUsers(true);
@@ -627,7 +632,7 @@ export default {
 .content_left_block_left {
   width: 50%;
 }
-.content_left_block_right{
+.content_left_block_right {
   width: 50%;
 }
 .left_content {

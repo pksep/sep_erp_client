@@ -237,8 +237,8 @@
   </div>
 </template>
 <script>
+import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import { random, isEmpty } from 'lodash';
 import TableSpetification from './TableSptification';
 import NodeParent from '@/components/MathZag/TableNode';
 import { mapActions, mapMutations, mapGetters } from 'vuex';
@@ -336,18 +336,18 @@ export default {
     NodeParent
   },
   methods: {
-    ...mapActions([
-      'createNewDetal', 
+    ...mapActions([ 
       'getAllUsers', 
       'createNewCbEd', 
       'updateCbed', 
       'getAllCbedArticl',
       'getOneCbEdField',
-      'getOneCbedTechProcess'
+      'getOneCbedTechProcess',
+      'getOneCbEdById'
     ]),
     ...mapMutations([
-      'removeOperationStorage',
-      'delitPathNavigate'
+      'delitPathNavigate',
+      'setOneCbed'
     ]),
     unmount_filemodal(res) {
       if (res) this.documentsData = res;
@@ -373,16 +373,16 @@ export default {
       }
     },
     unmount_material(mat) {
-      if (this.instanMaterial == 2) 
+      if (this.instanMaterial == 2)
         this.listPokDet = mat.materialList;
       if (this.instanMaterial == 3)
         this.materialList = mat.materialList;
     },
     saveCbed() {
-      if(this.obj.name.length < 3) 
+      if (this.obj.name.length < 3) 
         return showMessage('', 'Наименование должно быть длинее или равно 2-м символам', 'w');
 
-      if(!this.formData) this.formData = new FormData();
+      if (!this.formData) this.formData = new FormData();
 
       this.formData.append('techProcessID', this.techProcesses?.id || null);
       this.formData.append('name', this.obj.name);
@@ -484,7 +484,7 @@ export default {
       }
     },
     removeParametrs() {
-      if(this.selectParametrs) {
+      if (this.selectParametrs) {
         this.obj.parametrs.splice(this.selectParametrs.inx, 1);
         this.selectParametrs = null;
       }
@@ -520,7 +520,7 @@ export default {
       this.listDetal = this.getOneSelectCbEd.listDetal ? JSON.parse(this.getOneSelectCbEd.listDetal) : [];
       this.listCbed = this.getOneSelectCbEd.listCbed ? JSON.parse(this.getOneSelectCbEd.listCbed) : [];
 
-      if (this.$route.params.copy == 'false')  {
+      if (this.$route.params.copy == 'false') {
         this.documentsData = this.getOneSelectCbEd.documents;
         this.randomDataMedia = random(10, 999);
         this.id = this.getOneSelectCbEd.id;
@@ -542,8 +542,11 @@ export default {
     }
   },
   async mounted() {
-    if (isEmpty(this.getOneSelectCbEd))
+    if (!this.$route.params?.id)
       return this.$router.back();
+    
+    const res = await this.getOneCbEdById(this.$route.params.id);
+    this.setOneCbed(res);
 
     this.loader = true;
     await this.getAllUsers(true);

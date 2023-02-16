@@ -17,7 +17,7 @@
           <button 
             style='width: 98%;'
             v-if='selecteProduct' 
-            @click='$router.push({path: "/product/edit/false"})'
+            @click='$router.push({path: `/product/edit/false/${selecteProduct.id}`})'
             class="btn">Полная информация</button>
           <div>
 						<h3>Спецификация Изделия</h3>

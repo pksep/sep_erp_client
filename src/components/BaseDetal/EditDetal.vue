@@ -7,17 +7,17 @@
           <span>Артикул: </span><input type="text" v-model.trim='obj.articl'>
           <span>Наименование: </span><input type="text" v-model.trim='obj.name'>
           <span>Ответственный: </span>
-          <select 
-            class="select-small sle"  
+          <select
+            class="select-small sle"
             v-model='obj.responsible'>
             <option v-for='user in getUsers' 
-              :key='user' 
+              :key='user'
               :value='user.id'>{{ user.login }}</option>
-          </select> 
+          </select>
           <label class='label' for='attention'>Выделить</label>
-          <input 
-            type="checkbox" 
-            id='attention' 
+          <input
+            type="checkbox"
+            id='attention'
             v-model='attention'>
         </p>
       </div>
@@ -49,7 +49,7 @@
                   <td>{{ material.kol }}</td>
                 </tr>
               </table>
-              <ModalBaseMaterial 
+              <ModalBaseMaterial
                 :key='modalMaterialKey'
                 v-if='modalMaterialIsShow'
                 @unmount_material='unmount_material'
@@ -98,7 +98,7 @@
 
             <h3 class="link_h3" @click='showTechProcess'>Технологический процес <span style="font-size: 12px;">
               ({{ techProcesses && techProcesses?.operations ? techProcesses.operations.length : '0' }} операции)</span></h3>
-            <TechProcess 
+            <TechProcess
               v-if='techProcessIsShow'
               :key='techProcessKey'
               @unmount='unmount_tech_process'
@@ -114,7 +114,7 @@
               :no_show_det='"true"'
               :css='"full"'
               :title='" "'
-              />
+            />
           </div>
         </div>
         <div class="container__out-btn-control">
@@ -134,34 +134,34 @@
         <h3>Документы</h3>
         <div class="slider">
           <h3>Фото и видео</h3>
-          <MediaSlider 
-            v-if='dataMedia' 
-            :static='true' 
+          <MediaSlider
+            v-if='dataMedia'
+            :static='true'
             :data='dataMedia'
             :key='randomDataMedia'
             :width='"width: 30%;"'
             :width_main='"width: 97%;"'
-            />
+          />
         </div>
         <TableDocument v-if='documentsData.length' :title='""' :documents='documentsData' :key='table_document_key'  />
         <div class="btn-control" style='width: 100%;' v-if="getRoleAssets && getRoleAssets.assets.detalAssets.writeSomeone">
           <button class="btn-small" @click='addFileModal'>Добавить из базы</button>
         </div>
         <div style='height: 50px;'>
-          <FileLoader 
+          <FileLoader
             :typeGetFile='"getfile"'
             @unmount='file_unmount'/>
         </div>
       </div>
     </div>
-    <HistoryActions 
+    <HistoryActions
       v-if='showHAction'
       :key='hAactionKey'
       :type='"Деталь"'
       :name='obj.name'
       :actions='actions'
     />
-    <BaseFileModal 
+    <BaseFileModal
       v-if='showModalFile'
       :key='fileModalKey'
       :fileArrModal='documentsData'
@@ -172,8 +172,8 @@
   </div>
 </template>
 <script>
+import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import { random, isEmpty } from 'lodash';
 import TechProcess from './TechProcessModal';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import HaracteristicZag from './HaracteristicZag';
@@ -273,15 +273,14 @@ export default {
   },
   methods: {
     ...mapActions([
-      'createNewDetal', 
       'fetchUpdateDetal', 
       'getAllUsers', 
       'createNewDetal',
-      'fetchAddFilesForDetal',
       'getAllDetalsArticl',
-      'getOneDetalTechProcess'
+      'getOneDetalTechProcess',
+      'getOneDetal'
     ]),
-    ...mapMutations(['delitPathNavigate']),
+    ...mapMutations(['delitPathNavigate', 'addOneSelectDetal']),
     unmount_filemodal(res) {
       if (res) this.documentsData = res;
     },
@@ -435,8 +434,11 @@ export default {
     }
   },
   async mounted() {
-    if (isEmpty(this.getOneSelectDetal()))
-      return this.$router.push('/basedetals');
+    if (!this.$route.params?.id)
+      return this.$router.back();
+
+    const res = await this.getOneDetal(this.$route.params.id);
+    this.addOneSelectDetal(res);
       
     if (this.getOneSelectDetal().actions)
       this.actions = this.getOneSelectDetal().actions;

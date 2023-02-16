@@ -304,7 +304,7 @@ export default {
     editDetal() {
       if (!this.selectedDetal) return 0;
 
-      this.$router.push("/detal/edit");
+      this.$router.push(`/detal/edit/false/${this.selectedDetal.id}`);
     },
     keySearch(v) {
       this.filterDetalToArticle(String(v));

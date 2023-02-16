@@ -286,12 +286,12 @@ const routes = [
     component: CreateBuyer
   },
   {
-    path: '/product/edit/:copy',
+    path: '/product/edit/:copy/:id',
     name: 'Обновление Изделия',
     component: EditProduct,
   },
   {
-    path: '/cbed/edit/:copy',
+    path: '/cbed/edit/:copy/:id',
     name: 'Обновление',
     component: EditCbEd
   },
@@ -321,7 +321,7 @@ const routes = [
     component: Sclad
   },
   {
-    path: '/detal/edit/:editAndCopt',
+    path: '/detal/edit/:editAndCopt/:id',
     name: 'Редактировать Деталь',
     component: EditDetal,
     props: true

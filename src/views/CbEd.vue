@@ -21,7 +21,7 @@
                   <tr>
                     <th colspan="3" scope="col">Изделие</th>
                   </tr> 
-                  <tr> 
+                  <tr>
                     <th>Заводской номер</th>
                     <th>Артикул</th> 
                     <th>Наименование</th> 
@@ -325,7 +325,7 @@ export default {
     editCbEd() {
       if (!this.selectedCbEd) return 0;
 
-      this.$router.push({path: '/cbed/edit/false'});
+      this.$router.push({path: `/cbed/edit/false/${this.selectedCbEd?.id}`});
     },
     create() {
       this.$router.push({path: '/cbed/create'});
@@ -333,7 +333,7 @@ export default {
     createCopy() {
       if (!this.selectedCbEd) return 0;
 
-      this.$router.push({path: '/cbed/edit/true'});
+      this.$router.push({path: `/cbed/edit/true/${this.selectedCbEd?.id}`});
     },
     createProduct() {
       this.$router.push('/createproduct');
@@ -341,12 +341,12 @@ export default {
     createCopyProduct() {
       if (!this.selecteProduct) return 0;
 
-      this.$router.push({path: '/product/edit/true'});
+      this.$router.push({path: `/product/edit/true/${this.selecteProduct?.id}`});
     },
     editProduct() {
       if (!this.selecteProduct) return 0;
 
-      this.$router.push({path: '/product/edit/false'});
+      this.$router.push({path: `/product/edit/false/${this.selecteProduct?.id}`});
     }, 
     keySearch(v) {
       this.searchCbed(String(v));

@@ -313,33 +313,33 @@ export default {
     }, 
     editDetal() {
       if (!this.selectedDetal) return 0;
-      this.$router.push({path: '/detal/edit/false'});
+      this.$router.push({path: `/detal/edit/false/${this.selectedDetal.id}`});
     },
     createCopy() {
       if (!this.selectedDetal) return 0;
-      this.$router.push({path: '/detal/edit/true'});
+      this.$router.push({path:`/detal/edit/true/${this.selectedDetal.id}`});
     },
     createProduct() {
       this.$router.push('/createproduct');
     },
     createCopyProduct() {
       if (!this.selecteProduct) return 0;
-      this.$router.push({path: '/product/edit/true'});
+      this.$router.push({path: `/product/edit/true/${this.selecteProduct.id}`});
     },
     editProduct() {
       if (!this.selecteProduct) return 0;
-      this.$router.push({path: '/product/edit/false'});
+      this.$router.push({path: `/product/edit/false/${this.selecteProduct.id}`});
     }, 
     createCbed() {
       this.$router.push({path: '/cbed/create'});
     },
     createCopyCbed() {
       if (!this.selectedCbEd) return 0;
-      this.$router.push({path: '/cbed/edit/true'});
+      this.$router.push({path:`'/cbed/edit/true/${this.selectedCbEd?.id}`});
     },
     editCbEd() {
       if (!this.selectedCbEd) return 0;
-      this.$router.push({path: '/cbed/edit/false'});
+      this.$router.push({path: `/cbed/edit/false/${this.selectedCbEd?.id}`});
     },
     keySearch(v) {
       this.filterDetalToArticle(String(v));

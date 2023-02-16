@@ -261,7 +261,7 @@ export default {
     editProduct() {
       if (!this.selecteProduct) return 0;
 
-      this.$router.push({path: '/product/edit/false'});
+      this.$router.push({path: `/product/edit/false/${this.selecteProduct.id}`});
     }, 
     createProduct() {
       this.$router.push('/createproduct');
@@ -269,7 +269,7 @@ export default {
     createCopy() {
       if (!this.selecteProduct) return 0;
 
-      this.$router.push({path: '/product/edit/true'});
+      this.$router.push({path: `/product/edit/true/${this.selecteProduct.id}`});
     },
     keySearch(v) {
       this.searchProduct(String(v));

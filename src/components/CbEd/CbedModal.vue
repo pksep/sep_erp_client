@@ -18,7 +18,7 @@
               style='width: 98%;'
               class="btn" 
               v-if='selectedCbEd' 
-              @click='$router.push({path: "/cbed/edit/false"})'>Полная информация</button>
+              @click='$router.push({path: `/cbed/edit/false/${selectedCbEd.id}`})'>Полная информация</button>
             <div>
               <h3>Спецификация Сборочной единицы</h3>
               <TableSpetification
