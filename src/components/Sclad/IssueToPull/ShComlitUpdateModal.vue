@@ -27,16 +27,16 @@
 
         <div class="wh_50p">
           <h3>Файлы</h3>
-          <TableDocument 
-            v-if='documentsData.length' 
-            :title='""' 
+          <TableDocument
+            v-if='documentsData.length'
+            :title='""'
             :key='table_document_key'
             :documents='documentsData' />
         </div>
       </div>
 
       <div class='file_div'>
-        <FileLoader 
+        <FileLoader
           :typeGetFile='"getfile"'
           @unmount='file_unmount'
         />
@@ -65,9 +65,9 @@
               <td class='center'>{{ sh?.product?.name }}</td> <!-- Наименование изделия -->
               <td class='center'>{{ sh.kol }}</td> <!-- Кол-во -->
               <td class='center' @click='openComplectation(sh.list_cbed_detal)' >
-                <img 
-                  src="@/assets/img/link.jpg" 
-                  class='link_img' 
+                <img
+                  src="@/assets/img/link.jpg"
+                  class='link_img'
                   atl='Показать'
                   v-if='sh.list_cbed_detal' />
                 <p v-else>Нет комплектации</p>
@@ -101,7 +101,7 @@
 						:select_sh='getOneShipments?.id'
 						@unmount_dbclick='unmount_dbclick'
 						@unmount_sh='unmount_sh'
-						:return_dbclick='true' 
+						:return_dbclick='true'
 						:no_set='true'
 						:is_search="false"
 					/>
@@ -144,19 +144,19 @@
 			:parametrs='parametrs_komplect'
       :change_complect='change_complect'
 		/>
-    <AddFile 
-      :parametrs='docFiles' 
-      v-if="isChangeFolderFile" 
+    <AddFile
+      :parametrs='docFiles'
+      v-if="isChangeFolderFile"
       @unmount='unmount'
       :typeGetFile='"getfile"'
       :key='keyWhenModalGenerate'
     />
-    <OpensFile 
-      :parametrs='docFiles' 
-      v-if="showModalFiles" 
+    <OpensFile
+      :parametrs='docFiles'
+      v-if="showModalFiles"
       :key='keyWhenModalGenerateFileOpen'
     />
-    <ModalUsersList 
+    <ModalUsersList
       v-if='showModalUser'
       :key='keyModalUser'
       :get_one='true'
@@ -234,7 +234,6 @@ export default {
   },
   methods: {
     ...mapActions([
-      'fetchAllShipmentsById',
       'fetchDocumentsShipments',
       'fetchCreateShUpdate',
       'fetchCombackComplit'
@@ -275,9 +274,6 @@ export default {
         await this.childrenSord(find.id);
       else if (this.child.length) 
         await this.childrenSord(this.child[0].id);
-
-      //this.creater_user = this.complit.creater_user_id;
-      //this.responsible_user = this.complit.responsible_user_id;
 
       this.description = this.complit.description;
       this.documentsData = this.complit.documents;

@@ -49,12 +49,12 @@
 					</table>
         </div>
         <OperationTable
-          :tp="props_tp"   
+          :tp="props_tp"
           :izdeles="props_izdeles"
           v-if="props_tp && props_izdeles"
         />
 				<div class="btn-control out-btn-control">
-					<button class="btn-status btn-black" 
+					<button class="btn-status btn-black"
 						style="height: 0px;">Печать</button>
 				</div>
       </div>
@@ -62,7 +62,6 @@
   </div>
 </template>
 <script>
-import { mapActions } from 'vuex';
 import MixModal from '@/mixins/mixmodal';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
 
@@ -82,14 +81,9 @@ export default {
   components: {
     OperationTable,
   },
-  methods: {
-    ...mapActions(['fetchAllShipmentsById']),
-  },
   async mounted() {
     const work = this.$props.metaloworking || this.$props.ass;
     if (!work) return this.destroyModalF();
-
-    
     
     this.props_tp = work.tech_process;
     this.props_izdeles = work;

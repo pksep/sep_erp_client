@@ -18,7 +18,7 @@
 						</tr> 
 						<tr>
 							<th colspan="3">
-								<Search 
+								<Search
 									:placeholder="'Поиск по Номеру заказа'"
 									@unmount='keySearch'
 								/>
@@ -114,7 +114,6 @@ export default {
 	components: { ShipmentsModal, WorkerModal },
 	methods: {
 		...mapActions([
-			'fetchAllShipmentsById',
 			'fetchAllIzdToShipments',
 			'fetchIncludesFolderSh'
 		]),

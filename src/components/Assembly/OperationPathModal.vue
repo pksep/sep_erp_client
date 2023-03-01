@@ -9,40 +9,34 @@
 						<tr>
 							<th>№ Заказа</th>
 							<th>Срок отгрузки</th>
-							<th>Изделие</th> 
-							<th>Сборочная единица</th>
-							<th>Артикул</th>
 							<th>Кол-во, шт</th>
 							<th>Готовность %</th>
 							<th>Готовность к сборке</th>
 						</tr>
-						<tr v-for='shipments of assemble?.cbed?.shipments || []' :key='shipments'>
-							<td>{{ assemble?.number_order }}</td>
-							<td>{{ assemble?.date_shipments }}</td>
-							<td>{{ shipments?.product.name }}</td>
-							<td>{{ assemble?.cbed.name}}</td>
-							<td>{{ shipments?.product.articl }}</td>
-							<td class='center'>{{ shipments?.kol }}</td>
+						<tr v-for='ship of shipments || []' :key='ship.id'>
+							<td>{{ ship?.number_order }}</td>
+							<td>{{ ship?.date_shipments }}</td>
+							<td class='center'>{{ ship?.kol }}</td>
 							<td class='center'>{{ 0 }}</td>
 							<td class='center'>{{ 0 }}</td>
 						</tr>
 					</table>
         </div> 
 
-        <ComplectationCbed 
+        <ComplectationCbed
           :izdel='assemble.cbed'
         />
  
         <div class="pb_100">
-          <OperationTable 
-            :tp='props_tp' 
+          <OperationTable
+            :tp='props_tp'
             :izdeles='props_izdeles'
             v-if='props_tp'
           />
         </div>
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control" style='position:fixed; bottom: 10px; width: 58%;'>
-            <button class="btn-status btn-black" 
+            <button class="btn-status btn-black"
               style="height: 0px;">Печать</button>
             </div>
         </div>
@@ -53,19 +47,18 @@
 </template>
 
 <script>
-import { mapActions, mapGetters } from 'vuex';
+import { mapActions } from 'vuex';
+import MixModal from '@/mixins/mixmodal';
 import ComplectationCbed from './ComplectationTable';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
 
 export default { 
-  props: ['assemble'],
+  props: {
+    assemble: {}
+  },
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'opacity: 1;',
-
-			shipments: null,
+			shipments: [],
       tp: null,
 
       loader: false,
@@ -76,28 +69,27 @@ export default {
     }
   },
   components: { OperationTable, ComplectationCbed },
-  computed: mapGetters(['']),
+  mixins: [MixModal],
   methods: {
-    ...mapActions(['fetchAllShipmentsById', 'getAllTypeOperations']),
-		destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden'
-      this.destroyModalRight = 'content-modal-right-menu-hidden'
-      this.hiddens = 'display: none;'
-    },
+    ...mapActions([
+      'fetchAllShipmentsById',
+      'getAllTypeOperations'
+    ]),
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;'
-
-    this.loader = true 
-    if(this.$props.assemble && this.$props.assemble?.tech_process) {
-      this.props_izdeles = this.$props.assemble
-      this.props_tp = this.$props.assemble?.tech_process
+    this.loader = true;
+    console.log(this.assemble);
+    if (this.assemble?.tech_process) {
+      this.props_izdeles = this.assemble;
+      this.props_tp = this.assemble.tech_process;
     }
     
-		if(this.$props.assemble && this.$props.assemble.shipments) 
-			this.fetchAllShipmentsById(this.$props.assemble.shipments.id).then(response => this.shipments = response)
+    for (const item of this.assemble?.cbed?.shipments || []) {
+      const ships = await this.fetchAllShipmentsById({ 
+        id: item.id, light: true
+      });
+      if (ships) this.shipments.push(ships);
+    }
 
     this.loader = false
   }

@@ -135,7 +135,6 @@ export default {
 			const result = res.json();
 			return result;
 		},
-		// getattribute
 		async fetchIncludesAttributesSh(ctx, data) { 
 			const res = await Req(`api/shipments/getattribute/${data.id}/`, {
 				method: 'post',

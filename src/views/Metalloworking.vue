@@ -1,8 +1,8 @@
 <template>
 	<div>
 		<h3>Металлообработка</h3>
-    <p 
-      class='hover active' 
+    <p
+      class='hover active'
       style="text-align: end;"
       @click='showArchive'>
       {{ isArchive ? "все металлообработки" : "металлообработки в архиве" }}
@@ -35,7 +35,7 @@
               <th>Заказы</th>
               <th class='th_showZagParam' @click='showZagParam = !showZagParam'>
                 <p v-if='showZagParam' >Параметры Заготовки</p>
-                <p v-else class='showZagParam tooltip'>>
+                <p v-else class='showZagParam tooltip'>
                   <span class='tooltiptext'>Показать параметры Заготовки</span>
                 </p>
               </th>
@@ -225,10 +225,10 @@ export default {
     ])
   },
 	components: {
-    DescriptionModal, 
+    DescriptionModal,
     OpensFile,
     TbodyZag,
-    OperationPathModal, 
+    OperationPathModal,
     OperationModal, 
     ShipmentsModal,
     ShipmentList,
@@ -277,9 +277,7 @@ export default {
     },
     returnFirstDate(metall, znach_return = 1) {
       const shipments = metall?.detal?.shipments;
-      const date = shipments ? returnShipmentsDate(shipments, znach_return) : '-';
-      if (date == '-') return returnShipmentsDate(metall.working, 1);
-      return date;
+      return shipments ? returnShipmentsDate(shipments, znach_return) : '-';
     },
     combackArchive() {
       if (!this.selectMetalloworking) return showMessage('', 'Выберите объект для изменения', 'w');
@@ -287,8 +285,8 @@ export default {
         return showMessage('', 'Металлообработка возвращена из архива', 's');
       }).catch(() => {
         return showMessage('', 'Металлообработку не удалось вернуть из архива', 's');
-      })
-    }, 
+      });
+    },
     showArchive() {
       this.isArchive = !this.isArchive;
       this.fetchMetaloworking(this.isArchive);

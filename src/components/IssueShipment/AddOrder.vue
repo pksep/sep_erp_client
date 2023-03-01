@@ -1,7 +1,7 @@
 <template>
 	<div>
 		<h4 v-if='Number(this.$route.params.parent)'>Прикрепить к заказу</h4>	
-		<TableShipments  
+		<TableShipments
 			v-if='(getParentsShipments.length && Number(this.$route.params.parent))'
 			:shipmentsArr='getParentsShipments'
 			:no_set='true'/>
@@ -10,17 +10,17 @@
 		<div class="block">
 			<p class='p_flex'> 
 				<span>Дата заказа:</span>
-				<DatePicterCustom 
-					@unmount='changeDatePicter' 
+				<DatePicterCustom
+					@unmount='changeDatePicter'
 					:dateStart='date_order'
 					/>
 				<span>Выбрать изделие: </span>
-				<span 
-					v-if='select_product && !is_not_product' 
+				<span
+					v-if='select_product && !is_not_product'
 					class='select_span_href' @click='openIzd(select_product)'>{{ sliceName(select_product.name) }}</span>
-				<button 
-					class="btn-small btn-add" 
-					@click='selectProduct' 
+				<button
+					class="btn-small btn-add"
+					@click='selectProduct'
 					:disabled='is_not_product'>Выбрать</button>
 				<label for='is_not_product'>Заказ без изделия:</label>
 				<input id='is_not_product' type="checkbox" v-model='is_not_product'>
@@ -45,8 +45,8 @@
 					@click='selectBuyer'>Покупатель:</span>
 				
 				<span class="tooltip">
-					<select 
-						class="select-small buyer_select" 
+					<select
+						class="select-small buyer_select"
 						v-model='buyer'
 						:disabled='to_sklad'>
 						<option v-for='buyer in allBuyer' 
@@ -74,8 +74,8 @@
 						<th style="width: 400px;">Наименование СБ или детали</th>
 						<th>Кол-во</th>
 					</tr>
-					<tr 
-						v-for='(obj, inx) of list_cbed_detal' 
+					<tr
+						v-for='(obj, inx) of list_cbed_detal'
 						:key='obj'
 						class='td-row' @click='e => {
 							selectTr(inx, e.target.parentElement);
@@ -85,10 +85,10 @@
 						<td>{{ obj.obj.articl }}</td>
 						<td @dbclick='showInformIzdel(obj.obj.id, obj.type)'>{{ obj.obj.name }}</td>
 						<td class='center'>
-							<input 
-								type="number" 
+							<input
+								type="number"
 								:value='obj.kol'
-								class='input_kol center' 
+								class='input_kol center'
 								min="1"
 								@change="e => editKolVo(inx, e.target.value, list_cbed_detal)">
 						</td>
@@ -111,7 +111,7 @@
 							<th style="width: 400px;">Наименование СБ или детали</th>
 							<th>Кол-во</th>
 						</tr>
-						<tr 
+						<tr
 							v-for='(obj, inx) of list_hidden_cbed_detal' 
 							:key='obj'
 							class='td-row'>
@@ -120,10 +120,10 @@
 							<td>{{ obj.obj.articl }}</td>
 							<td @click='showInformIzdel(obj.obj.id, obj.type)'>{{ obj.obj.name }}</td>
 							<td class='center'>
-								<input 
-									type="number" 
+								<input
+									type="number"
 									:value='obj.kol'
-									class='input_kol center' 
+									class='input_kol center'
 									min="1"
 									@change="e => editKolVo(inx, e.target.value, list_hidden_cbed_detal)">
 							</td>
@@ -150,7 +150,7 @@
 					</table>
 				</div>
 				<div style='height: 50px;'>
-					<FileLoader 
+					<FileLoader
 						:typeGetFile='"getfile"'
 						@unmount='file_unmount'/>
 					<div class="btn-control" style="margin-top: 20px;">
@@ -162,7 +162,7 @@
 
 		<div v-if='childrens.length'>
 			<h4>Остальные заказы</h4>
-			<TableShipments  
+			<TableShipments
 				v-if='childrens.length'
 				:shipmentsArr='childrens'
 				:select_sh='getOneShipments.id'
@@ -182,20 +182,20 @@
 					@click="printPage()">
 					Печать 
 				</button>
-				<button 
-					class="btn-status" 
+				<button
+					class="btn-status"
 					style="height: 0px;"
 					@click="$router.back()">
 					Отменить 
 				</button>
-					<button 
-					class="btn-status" 
+				<button
+					class="btn-status"
 					style="height: 0px;"
 					@click="addNewPositionProduct">
 					Добавить новое изделие к заказу
 				</button>
-				<button 
-					class="btn-status btn-black" 
+				<button
+					class="btn-status btn-black"
 					style="height: 0px;"
 					@click='save_order'>
 					Сохранить Заказ
@@ -203,7 +203,7 @@
 			</div>
 		</div>
 
-	<ProductList 
+	<ProductList
 		v-if='showProduct'
 		:key='keyProductModal'
 		@unmount='unmount_product'
@@ -219,9 +219,9 @@
 		:key='productModalKey'
 		v-if='parametrs_product'
 	/>
-	<OpensFile 
-		:parametrs='itemFiles' 
-		v-if="itemFiles" 
+	<OpensFile
+		:parametrs='itemFiles'
+		v-if="itemFiles"
 		:key='keyWhenModalGenerateFileOpen'
 	/>
 	<DetalModal
@@ -234,11 +234,11 @@
 		:key='cbedModalKey'
 		v-if='parametrs_cbed'
 	/>
-	<BaseBuyer 
+	<BaseBuyer
 		:key='keyGenerateBuyer'
 		v-if='showBuyer'
 		@unmount='unmount_buyer'/>
-	<BaseFileModal 
+	<BaseFileModal
 		v-if='showModalFile'
 		:key='fileModalKey'
 		:fileArrModal='documentsData'

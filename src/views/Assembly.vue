@@ -1,8 +1,8 @@
 <template>
 	<div>
 		<h3>Сборка</h3>
-    <p 
-      class='hover active' 
+    <p
+      class='hover active'
       style='text-align: end;'
       @click='showArchive'>
       {{ isArchive ? "все сборки" : "сборки в архиве" }}
@@ -46,7 +46,7 @@
           </tr> 
           <tr>
             <th colspan="5">
-              <Search 
+              <Search
                 :placeholder="'Поиск по Артиклу и Наименованию'"
                 @unmount='keySearch'
               />
@@ -78,7 +78,7 @@
               </span>
             </td>  <!-- Заказано / Сделано / Осталось / Отгружено/ Осталось  -->            
             <td class='center'>
-              {{ returnFirstDate(assemble?.cbed?.shipments) == '-' ? returnFirstDate(assemble?.workings) : returnFirstDate(assemble?.cbed?.shipments) }}
+              {{ returnFirstDate(assemble) }}
             </td> <!-- Дата план. отгрузки -->
             <td class="center">
               <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(assemble?.cbed, assemble.type_izd)' class='link_img' atl='Показать' />
@@ -113,21 +113,21 @@
       <button class="btn-small btn-del" v-if='!isArchive'
         @click='removeObject'>Переместить в архив</button>
 
-      <button class="btn-small btn-add" v-if='isArchive' 
+      <button class="btn-small btn-add" v-if='isArchive'
         @click='combackArchive'>Вернуть из Архива</button>
       <button class="btn-small btn-del" v-if='isArchive' 
         @click='removeObject'>Удалить безвозвратно</button>
 
       <button class="btn-small" @click='printPage'>Печать</button>
     </div>
-    <DescriptionModal 
+    <DescriptionModal
       v-if='descriptionKey'
       :key='descriptionKey'
       :parametrs='description'
     />
-    <OpensFile 
-      :parametrs='itemFiles' 
-      v-if="itemFiles.length" 
+    <OpensFile
+      :parametrs='itemFiles'
+      v-if="itemFiles.length"
       :key='keyWhenModalGenerateFileOpen'
       />
     <OperationPathModal
@@ -135,14 +135,14 @@
       v-if="showOperationPathModal" 
       :key='keyOperationPathModal'
     />
-    <OperationModal 
+    <OperationModal
       :key='key_operation_m'
       v-if='show_operaiton_m && operation_stack.length'
       :parametrs='operation_stack'
       :is_type='"cb"'
     />
 
-    <ShipmentsModal 
+    <ShipmentsModal
       v-if='shipmentKey'
       :key='shipmentKey'
       :izd='izdForSchipment'
@@ -348,7 +348,10 @@ export default {
       this.itemFiles = obj.documents;
     },
     openOperationPath(assemble) {
-      if (!assemble.tech_process || !assemble.tech_process.operations) return showMessage('', 'Нет Технологической операции! ', 'w');
+      console.log('assemble', assemble);
+      if (!assemble?.tech_process?.operations)
+        return showMessage('', 'Нет Технологической операции! ', 'w');
+
       this.assemble_props = assemble;
       this.keyOperationPathModal = random(1, 999);
       this.showOperationPathModal = true;
@@ -357,8 +360,10 @@ export default {
       this.key_operation_m = random(1, 999);
       this.show_operaiton_m = true;
     }, 
-    returnFirstDate(shipments, znach_return = 1) {
-      return returnShipmentsDate(shipments, znach_return);
+    returnFirstDate(ass, znach_return = 1) {
+      const { shipments } = ass?.cbed;
+  
+      return shipments ? returnShipmentsDate(shipments, znach_return) : '-';
     },
     filterOperation() {
       for (const ass of this.getAssembles) {
