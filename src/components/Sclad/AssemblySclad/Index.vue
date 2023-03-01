@@ -4,7 +4,7 @@
 
     <div class='table_block'> 
       <ShipmentList
-        @unmount_set='toSetOrders' 
+        @unmount_set='toSetOrders'
         @unmount_get_all="unmount_get_all"
         @unmount_set_work='toSetOrdersAss'
         :getShipments='getShipments'
@@ -32,14 +32,14 @@
           </tr> 
           <tr>
             <th colspan="5">
-                <Search 
-                  :placeholder="'Поиск по Артиклу и Наименованию'"
-                  @unmount='keySearch'
-                />
-              </th>
-              <th colspan="13"></th>
+              <Search
+                :placeholder="'Поиск по Артиклу и Наименованию'"
+                @unmount='keySearch'
+              />
+            </th>
+            <th colspan="13"></th>
           </tr>
-          <tr 
+          <tr
             v-for='(assemble, inx) of getAssembles' :key='assemble'
             @click='e => setObject(assemble, e.target.parentElement)'
             @dblclick='openIzd(assemble)'
@@ -53,7 +53,7 @@
               {{ assemble.kolComplitOperation }} |
               {{ moreMinNull(assemble.kolvo_shipments - (assemble.kolComplitOperation || 0)) }}
               <br />
-              {{ assemble.kolvo_create }} | 
+              {{ assemble.kolvo_create }} |
               {{ moreMinNull(assemble.kolvo_shipments - assemble?.kolvo_create) }}
               <span class='tooltiptext'>
                 Заказано: {{ assemble.kolvo_shipments }} <bt />
@@ -87,7 +87,7 @@
               <unicon name="check" fill="black" />
             </td> <!-- Готовность -->
             <td class="center">
-              <!-- Здесь открывается модальное окно со всеми металлообработками -->
+              <!-- Здесь открывается модальное окно со всеми Запусками в производство -->
               <img src="@/assets/img/link.jpg" @click='OpenWorkersForIzd(assemble)' class='link_img' atl='Показать' />
             </td>
             <td class="center">
@@ -218,7 +218,6 @@ export default {
 	},
   computed: mapGetters([
     'getShipments',
-    'getTypeOperations',
     'getAssembles',
     'getWorkings'
   ]),
@@ -255,7 +254,9 @@ export default {
       'sortAssemblyType'
     ]),
     async combackArchive() {
-      if (!this.selectAssembly) return showMessage('', 'Выберите объект для изменения', 'w');
+      if (!this.selectAssembly)
+        return showMessage('', 'Выберите объект для изменения', 'w');
+
       const res = await this.fetchCombackAssemble(this.selectAssembly.id);
       if (res) return showMessage('', 'Сборка возвращена из архива', 's');
       else return showMessage('', 'Сборку не удалось вернуть из архива', 's');
@@ -413,7 +414,7 @@ export default {
       this.promtKeys = random(1, 999);
     },
     openOperationPath(assemble) {
-      if (!assemble.tech_process || !assemble.tech_process.operations) return showMessage('', 'Нет Технологической операции! ', 'w');
+      if (!assemble?.tech_process?.operations) return showMessage('', 'Нет Технологической операции или операций! ', 'w');
       this.assemble_props = assemble;
       this.keyOperationPathModal = random(1, 999);
       this.showOperationPathModal = true;

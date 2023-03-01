@@ -26,13 +26,13 @@
 					:key='inx'
 					class='td-row'>
 					<th class="center">{{ inx + 1 }}</th>
-					<td class='center'>{{ work.number_order }}</td>
-					<td class="center">{{ work.date_order }}</td>
+					<td class='center'>{{ work?.working?.number_order }}</td>
+					<td class="center">{{ work?.working?.date_order }}</td>
 					<td class='center'>
 						<input
 							type="number"
 							min="1"
-							v-model="work.kolvo"
+							v-model="work.count_shipments"
 							@change="e => changeKolShipments(e?.target?.value, inx)">
 					</td>
 					<td class='center_block checkbox_parent' style="border: none; border-bottom: 1px solid #e4e4e4ce">
@@ -47,9 +47,9 @@
 </div>
 </template>
 <script>
+import { mapActions} from 'vuex';
 import { showMessage } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
-import { mapActions, mapMutations} from 'vuex';
 	
 export default {
 	props: {
@@ -70,57 +70,40 @@ export default {
 	mixins: [MixModal],
 	methods: {
 		...mapActions([
-			'fetchBannedWorkers',
-			'fetchMetalloworkingDelete',
-			'fetchOneWorking',
-			'fetchAssemblyDelete',
-			'fetchUpdateAssemble',
-			'fetchUpdateMetaloworking'
-		]),
-		...mapMutations([
-			'deleteOneWorkign',
+			'fetchUpdateWorkerItem',
+			'fetchWorkingByObject',
+			'fetchWorkingItemDelete'
 		]),
 		async delPos(pos) {
 			if (!pos?.id) return false;
 			this.loader = true;
 			
-			let res;
-			if (this.type == 'metall')
-				res = await this.fetchMetalloworkingDelete(pos.id);
-			else res = await this.fetchAssemblyDelete(pos.id);
+			let res= await this.fetchWorkingItemDelete(pos.id);
 
 			this.loader = false;
 			if (res) {
 				this.komplect = this.komplect.filter(el => el.id !== pos.id);
 				return showMessage('', 'Заказ склада перенесен в архив', 's');
 			} else showMessage('', 'Произошла ошибка', 'e');
-
 		},
 		async changeKolShipments(val, inx) {
+			this.loader = true;
+
 			setTimeout(async() => {
-				this.loader = true;
-				this.komplect[inx].kolvo = val;
 				const _id = this.komplect[inx].id;
 
+				if (val < this.komplect[inx]?.count_create)
+					return showMessage('', 'Число не может быть меньше уже созданных', "e");
 
-				console.log(this.komplect[inx])
+				this.komplect[inx].shipments_kolvo = val;
 
 				const data = {
-					kolvo_shipments : val
+					count_shipments: Number(val),
+					description : this.komplect[inx].description,
+					id: _id,
 				}
 
-				let res;
-				if (this.type == 'ass') {
-					data['cbed_id'] = this.komplect[inx]?.cbed_id;
-					data['ass_id'] = _id;
-					data['ass_type'] = this.work.type_izd;
-					res = await this.fetchUpdateAssemble(data);
-				}
-				if (this.type == 'metall') {
-					data['detal_id'] = this.komplect[inx]?.detal_id;
-					data['metal_id'] = _id;
-					res = await this.fetchUpdateMetaloworking(data);
-				}
+				let res = await this.fetchUpdateWorkerItem(data);
 
 				res ? showMessage('', 'Успешно', 's') :
 					showMessage('', 'Произошла ошибка при изменении', 'e');
@@ -131,21 +114,25 @@ export default {
 	},
 	async mounted() {
 		this.work = null;
-		if (this.ass) this.work = this.ass;
+		if (this.ass) {
+			this.work = this.ass;
+			this.type = this.ass.type_izd;
+		}
 		else {
 			this.work = this.metall;
 			this.type = 'metall';
 		}
 
-		if (this.work.childrens) {
-			this.komplect = JSON.parse(JSON.stringify(this.work.childrens));
-			this.komplect.push(this.work);
-		}
+		if (!this.work || !this.izd?.id) return this.destroyModalF();
+		
+		this.komplect = await this.fetchWorkingByObject({
+			id_object: this.izd.id,
+			type_object: this.type
+		});
 
 		for (const item of this.komplect) {
-			this.shipments_kolvo += item.kolvo_shipments;
-			this.create_kolvo += item.kolvo_create;
-			item.kolvo = item.kolvo_shipments;
+			this.shipments_kolvo += item.count_shipments;
+			this.create_kolvo += item.count_create;
 		}
 	},
 }
