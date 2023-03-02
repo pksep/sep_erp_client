@@ -73,10 +73,10 @@
                     :key="item.id"
                     class="td-row"
                     @click="openScladShipments(item)">
-                    <td class="center">№{{ item?.id }}</td>
-                    <td class="center">{{ item?.date_shipments }}</td>
+                    <td class="center">№{{ item?.working?.number_order }}</td>
+                    <td class="center">{{ item?.working?.date_shipments }}</td>
                     <td class="center">{{ "Склад" }}</td>
-                    <td class="center">{{ item?.assemble[0]?.kolvo_shipments }}</td>
+                    <td class="center">{{ item?.count_shipments }}</td>
                   </tr>
                   <tr>
                     <th colspan="4">Всего: {{ this.allKolvoSclad }}</th>
@@ -348,7 +348,7 @@
     />
     <OpensFile
       :parametrs='itemFiles'
-      v-if="itemFiles.length" 
+      v-if="itemFiles.length"
       :key='keyWhenModalGenerateFileOpen'
     />
     <DescriptionModal
@@ -573,11 +573,10 @@ export default {
       return morePlusNum(nums);
     },
     precentWorks(work) {
-      if (!work) return 0 + '%'; 
+      if (!work) return 0 + '%';
       return work.precentCreated + '%';
     },
     returnStatus(status, precent = 0) {
-      
       return returnStatus(status, precent);
     },
     returnShipmentsDateModal(izd, type = 'cbed') {
@@ -667,11 +666,12 @@ export default {
       return this.destroyModalF();
     
     this.ass = this.assembly;
+
     const ass = await this.fetchComplitAssembly({
       id: this.ass.cbed.id,
       type_izd: this.ass.type_izd
     });
-
+    
     if (!ass) return this.destroyModalF();
 
     this.cbed = [];
@@ -704,11 +704,13 @@ export default {
       type_object: this.ass.type_izd
     });
 
-    if (wokring) this.sclad_arr = wokring;
+
+    console.log(wokring);
+    // if (wokring) this.sclad_arr = wokring;
 
     const izd = { izd: this.ass.cbed, type: this.ass.type_izd };
     this.counAllKolvoIzd(izd);
-    this.sortedShipmentsAndWorkings(izd, []);
+    this.sortedShipmentsAndWorkings(izd, wokring);
 
     await this.fetchAllBuyers(true);
 

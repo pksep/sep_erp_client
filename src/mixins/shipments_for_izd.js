@@ -17,11 +17,11 @@ export default {
 
       try {
         let count = 0;
-        const list = JSON.parse(item.list_cbed_detal);
-        const listTwo = JSON.parse(item.list_hidden_cbed_detal);
+        const list = item.list_cbed_detal ? JSON.parse(item.list_cbed_detal) : [];
+        const listTwo = item.list_hidden_cbed_detal ? JSON.parse(item.list_hidden_cbed_detal): [];
         const arr = [].concat(list, listTwo);
         for (const obj of arr) {
-          if (obj.type == type && obj.obj.id == izd.id) count += Number(obj.kol)  ;
+          if (obj.type == type && obj.obj.id == izd.id) count += Number(obj.kol);
         }
         return count;
       } catch (err) {console.error(err)}
@@ -63,17 +63,10 @@ export default {
       if (!scladWodking?.length) return null;
 
       for (const work of scladWodking) {
-        let find = false;
-        if (izd.type === 'detal' && work.detal_id == izd.izd?.id) find = true;
-        else if (izd.type === 'prod' && work.product_id == izd.izd?.id) find = true;
-        else if (izd.type === 'cbed' && work.cbed_id == izd.izd?.id) find = true;
+        if (work?.working?.ban || work.ban) continue;
 
-        if (find) {
-          if (work?.working?.ban || work.ban) continue;
-
-          this.sclad_arr.push(work);
-          this.allKolvoSclad += Number(work.count_shipments);
-        }
+        this.sclad_arr.push(work);
+        this.allKolvoSclad += Number(work.count_shipments);
       }
 
     }
