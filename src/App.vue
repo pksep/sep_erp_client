@@ -88,7 +88,7 @@ export default {
     }
   },
   async mounted() {
-    this.is_prod = PATH_TO_SERVER === 'http://server-npo-automotive.ru/';
+    this.is_prod = PATH_TO_SERVER === 'http://sep.npoamotiv.ru/';
     const inaction = await this.fetchInactionHors();
     if (inaction && inaction.inaction)
       this.inaction = inaction.inaction;
