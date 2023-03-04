@@ -4,7 +4,6 @@ import { PATH_TO_SOCKET } from './path';
 
 window.REQUEST_STATE = [];
 export default async function Req(path, options = {}) {
-  console.log("path: ", path);
   let auth = null;
   if (localStorage.getItem('auth')) auth = JSON.parse(localStorage.getItem('auth'));
   if (!auth || !auth?.token) console.log("User not Authorized: ", auth);

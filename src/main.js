@@ -34,7 +34,9 @@ import {
     uniExclamation,
     uniAlignCenterV,
     uniOkta,
-    uniBooks
+    uniBooks,
+    uniExternalLinkAlt,
+    uniShareAlt
 } from 'vue-unicons/dist/icons';
 
 Unicon.add([
@@ -56,7 +58,9 @@ Unicon.add([
     uniTrash,
     uniSearchAlt, 
     uniCheck,
-    uniBooks
+    uniBooks,
+    uniExternalLinkAlt,
+    uniShareAlt
 ]);
 
 console.log("PATH_TO_SOCKET: ", PATH_TO_SOCKET);

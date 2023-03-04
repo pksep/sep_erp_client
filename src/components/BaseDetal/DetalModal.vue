@@ -2,23 +2,31 @@
 <div class="right-menu-modal informat">
   <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
   <div :class='destroyModalRight'>
-    <div :style="hiddens" > 
+    <div :style="hiddens" >
 
       <div class="right_info_block" v-if='!isEmptyF(getOneSelectDetal())'>
       <h3>Краткая Информация о детали</h3>
       <div class="block">
         <p class='name_parg'>
           <span class="title_span">Наименование: </span><span>{{ getOneSelectDetal().name }}</span>
-        </p> 
+        </p>
         <p class='name_parg'>
           <span class="title_span">Артикул: </span><span>{{ getOneSelectDetal().articl }}</span>
         </p>
         <MediaSlider :width='"width: 93%;"' v-if='getOneSelectDetal().documents && getOneSelectDetal().documents.length' :data='getOneSelectDetal().documents' :key='getOneSelectDetal().documents' />
-        <button
-          style="width: 98%"
-          v-if='getOneSelectDetal()'
-          @click='$router.push({path: `/detal/edit/false/${getOneSelectDetal()?.id}`})' 
-          class="btn bold">Полная информация</button>
+        <div class="btn-control">
+          <button
+            style="width: 98%"
+            v-if='getOneSelectDetal()'
+            @click='$router.push({path: `/detal/edit/false/${getOneSelectDetal()?.id}`})'
+            class="btn bold">Полная информация</button>
+          <unicon
+            name="share-alt"
+            fill="gray"
+            class="link_img"
+            style="width: 50px; margin-top: 15px;"
+            @click="open3dGNodes" />
+        </div>
         <div>
           <h3>Характеристики</h3>
           <p>
@@ -76,11 +84,17 @@
     @unmount='unmount_tech_process'
     :techProcessID='techProcess?.id'
   />
+  <D3Nodes
+    :key="d3_key"
+    :id_object="id"
+    :type_object="'detal'" 
+    v-if="d3_key" />
   <Loader v-if="loader"/>
 </template>
 <script>
 import { isEmpty, random } from 'lodash';
 import MixModal from '@/mixins/mixmodal';
+import D3Nodes from '@/components/D3Nodes';
 import TechProcess from './TechProcessModal';
 import NodeParent from '@/components/MathZag/TableNode';
 import {mapGetters, mapMutations, mapActions } from 'vuex';
@@ -89,7 +103,9 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 
 export default {
-  props: ['id'],
+  props: {
+    id: Number,
+  },
   data() {
     return {
       inputs: '',
@@ -113,6 +129,8 @@ export default {
       listPokDet: [],
       listDetal: [],
       listCbed: [],
+
+      d3_key: null,
     }
   },
   computed: mapGetters(['getOneSelectDetal']),
@@ -122,7 +140,8 @@ export default {
     MediaSlider, 
     TechProcess,
     NodeParent,
-    TableZag
+    TableZag,
+    D3Nodes,
   },
   methods: { 
     ...mapActions(['getOneDetal', 'getOneDetalTechProcess']),
@@ -142,6 +161,9 @@ export default {
     },
     isEmptyF(obj) {
       return isEmpty(obj);
+    },
+    open3dGNodes() {
+      this.d3_key = random(1, 999);
     },
     async unmount_tech_process(tp) {
       if (!tp?.id) return false;
@@ -172,8 +194,8 @@ export default {
     }
   },
   async mounted() {
-    if (!this.$props.id) return this.destroyModalF();
-    await this.setDetal(this.$props.id);
+    if (!this.id) return this.destroyModalF();
+    await this.setDetal(this.id);
     
     this.getOneSelectDetal().materials.forEach(element => {
       if (element.id == this.getOneSelectDetal().mat_zag)
