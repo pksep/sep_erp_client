@@ -17,101 +17,36 @@ export default {
 		return {
 			graph: {
 				"nodes": [
-    // {
-    //   "id": "node1",
-    //   "shape": {
-    //     "type": "BlockTemplates",
-    //     "scale": 0.6
-    //   },
-    //   "anchor": {
-    //     "type": "soft",
-    //     "x": 0,
-    //     "y": 150
-    //   },
-    //   "payload": {
-    //     "status": "yellow",
-    //     "name": "test1",
-    //     "id": 12,
-		// 		"type_object": "type_object test",
-		// 		"articl": "articl test"
-    //   }
-    // },
-    {
-      "id": "node2",
-      "shape": {
-        "type": "BlockTemplates",
-        "scale": 1
-      },
-      // "spawn": {
-      //   "source": "node1",
-      //   "angle": 0,
-      //   "distance": 200
-      // },
-      "payload": {
-        "status": "yellow",
-        "name": "Выпресовочник сквозной Пш 398 А",
-        "id": 12,
-				"type_object": "Деталь",
-				"articl": "articl test"
-      }
-    },
-		{
-      "id": "node3",
-      "shape": {
-        "type": "BlockTemplates",
-        "scale": 1
-      },
-      "spawn": {
-        "source": "node2",
-        "angle": -90,
-        "distance": 5
-      },
-      "payload": {
-        "status": "yellow",
-        "name": "Выпресовочник сквозной Пш 398 А",
-        "id": 12,
-				"type_object": "Деталь",
-				"articl": "articl test"
-      }
-		},
-		{
-      "id": "node4",
-      "shape": {
-        "type": "BlockTemplates",
-        "scale": 1
-      },
-      "spawn": {
-        "source": "node2",
-        "angle": -150,
-        "distance": 5
-      },
-      "payload": {
-        "status": "yellow",
-        "name": "Выпресовочник сквозной Пш 398 А",
-        "id": 12,
-				"type_object": "Деталь",
-				"articl": "articl test"
-      }
-		}
-  ],
-  "links": [
-    {
-      "source": "node2",
-      "target": "node3",
-      "type": "solid",
-      "directed": true,
-      "label": "",
-      "strength": "weak"
-    },
-		{
-      "source": "node2",
-      "target": "node4",
-      "type": "solid",
-      "directed": true,
-      "label": "",
-      "strength": "weak"
-    }
-  ]
+          {
+            "id": "node2",
+            "shape": {
+              "type": "BlockTemplates",
+              "scale": 1
+            },
+            // "spawn": {
+            //   "source": "node1",
+            //   "angle": 0,
+            //   "distance": 200
+            // },
+            "payload": {
+              "status": "yellow",
+              "name": "Выпресовочник сквозной Пш 398 А",
+              "id": 12,
+              "type_object": "Деталь",
+              "articl": "articl test"
+            }
+          },
+        ],
+        "links": [
+          // {
+          //   "source": "node2",
+          //   "target": "node3",
+          //   "type": "solid",
+          //   "directed": true,
+          //   "label": "",
+          //   "strength": "weak"
+          // },
+        ]
 			}
 		}
 	},

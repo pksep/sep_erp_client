@@ -2,21 +2,21 @@
   <div class="header-nav">
     <div class="logo-block">
       <img src="@/assets/logo2.png" alt="logo" class="logo-po">
-      <div>
+      <div class="name_sep_conteiner">
         <span class="title-logo">Система</span>
         <span class="title-logo">Эффективного</span>
         <span class="title-logo">Производства</span>
       </div>
     </div> 
-    <div class="clock" >
-      <DatePicker 
-        v-model="date"  
-        is-dark 
+    <div class="clock">
+      <DatePicker
+        v-model="date"
+        is-dark
         color='gray'
         > 
-        <template v-slot="{  inputEvents }">
-          <span class="data" v-on="inputEvents">{{ clocks }}</span>
-        </template>
+      <template v-slot="{  inputEvents }">
+        <span class="data" v-on="inputEvents">{{ clocks }}</span>
+      </template>
       </DatePicker>
     </div>
     <div class="profile" >
@@ -30,15 +30,15 @@
             </span>
           </span>
           <span class="role"> 
-            {{ 
-            getAuth && getAuth.role ? 
+            {{
+            getAuth && getAuth.role ?
               getAuth.role.description : ''
             }}
           </span>
         </p>
       </div>
         <a @click='exit'>
-            <unicon name="power" fill="white" />
+          <unicon name="power" fill="white" />
         </a>
     </div>
     <router-link to="/settings">
@@ -85,6 +85,9 @@ export default {
 </script>
 
 <style>
+.name_sep_conteiner {
+  justify-content: space-around;
+}
 .header-nav {
   background-color: #262626;
   color: #ececec;
@@ -97,7 +100,7 @@ export default {
   user-select: none;
   position: fixed;
   top: 0px;
-  z-index: 5;
+  z-index: 6;
 }
 .rout-nav {
   overflow: hidden;

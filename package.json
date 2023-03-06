@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "serve": "vue-cli-service serve",
-    "serve:prod": "cross-env VUE_APP_PATH_TO_SERVER='http://sep.npoamotiv.ru' VUE_APP_IS_PROD='true' vue-cli-service serve",
-    "build": "cross-env VUE_APP_PATH_TO_SERVER='http://sep.npoamotiv.ru' VUE_APP_IS_PROD='true' vue-cli-service build",
+    "serve:prod": "cross-env VUE_APP_PATH_TO_SERVER='http://server.npoamotiv.ru' VUE_APP_IS_PROD='true' vue-cli-service serve",
+    "build": "cross-env VUE_APP_PATH_TO_SERVER='http://server.npoamotiv.ru' VUE_APP_IS_PROD='true' vue-cli-service build",
     "build:dev": "cross-env VUE_APP_PATH_TO_SERVER='http://89.23.4.133:81' VUE_APP_IS_PROD='false' vue-cli-service build",
     "lint": "vue-cli-service lint"
   },

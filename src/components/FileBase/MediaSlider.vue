@@ -152,7 +152,7 @@ export default {
   display: flex;
   align-items: center;
   background-color: black;
-  z-index: 5;
+  z-index: 6;
 }
 .all_size_img {
   height: 100%;

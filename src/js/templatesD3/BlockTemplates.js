@@ -22,7 +22,7 @@ const blockTemplates = {
  * @param {*} param1 
  * @returns 
  */
-function shapeBuilder(data, { Shape, ...Template}) {
+function shapeBuilder(data, { Shape, ...Template }) {
 	const shape = Shape.Rectangle(350, 180, 10);
 	const { payload } = data;
 	// const shape = Shape.PathShape("M 100 0 L 200 100 L 200 200 L 0 200 L 0 100 Z");
@@ -37,52 +37,14 @@ function shapeBuilder(data, { Shape, ...Template}) {
 	shape.attr("align", "center")
 
 	shape.classed("gly-selectable", true);
-	shape.append("rect")
-		.attr("width", "100px")
-		.attr("height", "50px")
-		.attr("rx", "20")
-		.attr("ry", "20")
-		.attr("y", "30px")
-		.style("fill", "rgb(16, 18, 19)")
-	shape.append("rect")
-		.attr("width", "100px")
-		.attr("height", "50px")
-		.attr("rx", "20")
-		.attr("ry", "20")
-		.attr("y", "130px")
-		.style("fill", "rgb(16, 18, 19)")
-	shape.append("rect")
-		.attr("width", "100px")
-		.attr("height", "50px")
-		.attr("rx", "20")
-		.attr("ry", "20")
-		.attr("y", "30px")
-		.attr("x", "120px")
-		.style("fill", "rgb(16, 18, 19)")
-	shape.append("rect")
-		.attr("width", "100px")
-		.attr("height", "50px")
-		.attr("rx", "20")
-		.attr("ry", "20")
-		.attr("y", "130px")
-		.attr("x", "120px")
-		.style("fill", "rgb(16, 18, 19)")
-	shape.append("rect")
-		.attr("width", "100px")
-		.attr("height", "50px")
-		.attr("rx", "20")
-		.attr("ry", "20")
-		.attr("y", "30px")
-		.attr("x", "240px")
-		.style("fill", "rgb(16, 18, 19)")
-	shape.append("rect")
-		.attr("width", "100px")
-		.attr("height", "50px")
-		.attr("rx", "20")
-		.attr("ry", "20")
-		.attr("y", "130px")
-		.attr("x", "240px")
-		.style("fill", "rgb(16, 18, 19)")
+	// shape.append("rect")
+	// 	.attr("width", "100px")
+	// 	.attr("height", "50px")
+	// 	.attr("rx", "20")
+	// 	.attr("ry", "20")
+	// 	.attr("y", "30px")
+	// 	.style("fill", "rgb(16, 18, 19)")
+
 	
 	shape.append("text")
 		.classed("gly_text", true)
