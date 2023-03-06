@@ -30,8 +30,8 @@
                 </td>
               </tr>
               </tbody> 
-              <tr 
-                v-for='product in allProduct' 
+              <tr
+                v-for='product in allProduct'
                 :key='product'
                 class='td-row'
                 @click='e => setProduct(product, e.target.parentElement)'
@@ -78,7 +78,7 @@
                   </td>
                 </tr>
               </tbody>
-              <tr v-for='cb in allCbed' 
+              <tr v-for='cb in allCbed'
                 :key='cb'
                 class='td-row'
                 @click='e => setCbed(cb, e.target.parentElement)'
@@ -99,7 +99,7 @@
         </div>
         <div>
           <div class="scroll-table" >
-            <QuickFilter 
+            <QuickFilter
               @attention='sortToAttention'
               @date_first='sortToDate'
               @my_object='sortToMyObject'
@@ -129,8 +129,8 @@
                   </td>
                 </tr>
               </tbody>
-              <tr 
-                v-for='detal in allDetal()' 
+              <tr
+                v-for='detal in allDetal()'
                 :key='detal'
                 class='td-row'
                 @click='e => setDetals(detal, e.target.parentElement)'
@@ -334,8 +334,9 @@ export default {
       this.$router.push({path: '/cbed/create'});
     },
     createCopyCbed() {
-      if (!this.selectedCbEd) return 0;
-      this.$router.push({path:`'/cbed/edit/true/${this.selectedCbEd?.id}`});
+      if (!this.selectedCbEd?.id) return 0;
+
+      this.$router.push({path: `/cbed/edit/true/${this.selectedCbEd?.id}`});
     },
     editCbEd() {
       if (!this.selectedCbEd) return 0;

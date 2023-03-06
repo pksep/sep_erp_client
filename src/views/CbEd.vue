@@ -35,12 +35,11 @@
                     </td>
                   </tr>
                 </tbody>
-                <tr v-for='product in allProduct' 
+                <tr v-for='product in allProduct'
                   :key='product'
                   class='td-row'
                   @click='e => setProduct(product, e.target.parentElement)'
-                  @dblclick="infoModalProduct(product)"
-                  >
+                  @dblclick="infoModalProduct(product)">
                   <td>{{ product.fabricNumber }}</td>
                   <td>{{ product.articl }}</td>
                   <td>{{ product.name }}</td>
@@ -61,7 +60,7 @@
             </div>
           </div>
           <div class="scroll-table">
-            <QuickFilter 
+            <QuickFilter
               @attention='sortToAttention'
               @date_first='sortToDate'
               @my_object='sortToMyObject'
@@ -84,14 +83,14 @@
                 </tr>
                 <tr>
                   <td colspan="3">
-                    <Search 
+                    <Search
                       :placeholder="'Поиск по Артиклу Артиклу и Наименованию'"
-                      @unmount='keySearch' 
+                      @unmount='keySearch'
                     />
                   </td>
                 </tr>
               </tbody>
-              <tr v-for='cb in allCbed' 
+              <tr v-for='cb in allCbed'
                 :key='cb'
                 class='td-row'
                 @click='e => setCbed(cb, e.target.parentElement)'>
@@ -180,8 +179,8 @@
       </div>
     </div>
     <Loader v-if='loader' /> 
-    <TechProcess 
-      v-if='techProcessIsShow' 
+    <TechProcess
+      v-if='techProcessIsShow'
       :key='techProcessKey'
       :techProcessID='techProcessID'
     />
