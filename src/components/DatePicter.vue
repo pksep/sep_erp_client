@@ -1,9 +1,9 @@
 <template>
 	<div class='picter'>
-		<DatePicker 
-			v-model="date"  
-			:model-config="modelConfig" 
-			is-dark 
+		<DatePicker
+			v-model="date"
+			:model-config="modelConfig"
+			is-dark
 			color='gray'
 			:select-attribute='modelAttribute'
 			> 
