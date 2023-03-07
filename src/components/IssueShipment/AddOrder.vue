@@ -49,7 +49,7 @@
 						class="select-small buyer_select"
 						v-model='buyer'
 						:disabled='to_sklad'>
-						<option v-for='buyer in allBuyer' 
+						<option v-for='buyer in allBuyer'
 							:key='buyer'
 							:value="buyer.id">{{ buyer.name }}</option>
 					</select>
@@ -176,8 +176,8 @@
 
 		<div class="container__out-btn-control">
 			<div class="btn-control out-btn-control">
-				<button 
-					class="btn-status" 
+				<button
+					class="btn-status"
 					style="height: 0px;"
 					@click="printPage()">
 					Печать 

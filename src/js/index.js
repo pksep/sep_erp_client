@@ -130,6 +130,7 @@ const comparison = (one_date = new Date().toLocaleDateString('ru-RU'), two_date 
   const d2 = utfDate(two_date);
 
   function utfDate(d) {
+    if (!d) return '';
     const ds = d.split('.').reverse().join('-') + 'T10:10:10Z';
     return ds;
   }

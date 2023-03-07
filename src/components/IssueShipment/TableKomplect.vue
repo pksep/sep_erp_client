@@ -29,7 +29,7 @@
 			</tr>
 			<tr v-if="is_search">
 				<th colspan="4">
-					<Search 
+					<Search
 						:placeholder="'Поиск по Номеру заказа, артиклу или наименованию'"
 						@unmount='keySearch'
 					/>

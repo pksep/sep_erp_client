@@ -57,7 +57,8 @@ export default {
           this.shipments_arr[ship1].number_order = char.join('');
         }
 
-        this.shipments_arr = this.shipments_arr.filter(el => el?.status && el.status !== 'Отгружено');
+        this.shipments_arr = this.shipments_arr
+          .filter(el => el?.status && el.status !== 'Отгружено' && el.to_sklad == false);
       }
 
       if (!scladWodking?.length) return null;
