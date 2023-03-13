@@ -161,6 +161,8 @@ const comparison = (one_date = new Date().toLocaleDateString('ru-RU'), two_date 
 }
 
 const toFormatString = (date) => {
+  if (!date) return '';
+  
   const spl = date.split('.');
   return `${spl[2]}-${spl[1]}-${spl[0]}T10:20:30Z`;
 }

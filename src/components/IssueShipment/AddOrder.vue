@@ -579,7 +579,7 @@ export default {
 			}
 			
 			if (this.$route.params.edit && this.$route.params.edit == 'true') {
-				data['id'] = this.getOneShipments.id
+				data['id'] = this.getOneShipments.id;
 				this.formData.append('data', JSON.stringify(data));
 				this.fetchUpdateShipments(this.formData).then(res => {
 					this.loader = false;

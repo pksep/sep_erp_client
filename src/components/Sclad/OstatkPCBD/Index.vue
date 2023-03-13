@@ -19,15 +19,15 @@
                 </tr> 
               <tr>
                 <td colspan="5">
-                  <Search 
+                  <Search
                     :placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
-                    @unmount='keySearchProduct' 
+                    @unmount='keySearchProduct'
                   />
                 </td>
               </tr>
               </tbody> 
-              <tr 
-                v-for='product in allProduct' 
+              <tr
+                v-for='product in allProduct'
                 :key='product'
                 class='td-row'
                 @click='e => setProduct(product, e.target.parentElement)'
@@ -58,14 +58,14 @@
                 </tr>
                 <tr>
                   <td colspan="5">
-                    <Search 
+                    <Search
                       :placeholder="'Поиск по Артиклу и Наименованию'"
-                      @unmount='keySearchCb' 
+                      @unmount='keySearchCb'
                     />
                   </td>
                 </tr>
               </tbody>
-              <tr v-for='cb in allCbed' 
+              <tr v-for='cb in allCbed'
                 :key='cb'
                 class='td-row'
                 @click='e => setCbed(cb, e.target.parentElement)'
@@ -102,8 +102,8 @@
                   </td>
                 </tr>
               </tbody>
-              <tr 
-                v-for='detal in allDetal()' 
+              <tr
+                v-for='detal in allDetal()'
                 :key='detal'
                 :class='"td-row" + detal.ban === true ? "delete_operation" : ""'
                 @click='e => setDetals(detal, e.target.parentElement)'
@@ -234,6 +234,7 @@ export default {
       this.tr_cb = eSelectSpan(this.tr_cb, e);
     },
     async setProduct(product, e) {
+      console.log(product);
       if (this.selecteProduct && this.selecteProduct.id == product.id) {
         this.clearFilterCbedByProduct();
         this.clearFilterDetalByProduct();

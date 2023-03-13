@@ -12,7 +12,7 @@ export default {
     },
   }, 
   actions: {
-    async fetchAssemble(ctx, isBan = false) { 
+    async fetchAssemble(ctx, isBan = false) {
       const res = await Req(`api/assemble/all/${isBan}`);
 			if (!res.ok) return false;
 
