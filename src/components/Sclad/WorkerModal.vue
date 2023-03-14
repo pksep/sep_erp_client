@@ -41,20 +41,20 @@
               />
             </th>
           </tr>
-          <tr 
-            v-for='item of komplect' 
+          <tr
+            v-for='item of komplect'
             :key='item.id'
             class='td-row'
             @dblclick='editWorksType(item)'>
             <td class='center'>{{ number_order + '_' + item.id }}</td>
-            <td v-if='item.detal?.articl'>{{ item.detal.articl }}</td>
-            <td v-if='item.cbed?.articl'>{{ item.cbed.articl }}</td>
-            <td v-if='item.product?.articl'>{{ item.product.articl }}</td>
-            <td v-if='item.detal?.name'>{{ item.detal?.name }}</td>
-            <td v-if='item.cbed?.name'>{{ item.cbed?.name }}</td>
-            <td v-if='item.product?.name'>{{ item.product?.name }}</td>
+            <td v-if='item.detal'>{{ item.detal?.articl }}</td>
+            <td v-if='item.cbed'>{{ item.cbed?.articl }}</td>
+            <td v-if='item.product'>{{ item.product?.articl }}</td>
+            <td v-if='item.detal'>{{ item.detal?.name }}</td>
+            <td v-if='item.cbed'>{{ item.cbed?.name }}</td>
+            <td v-if='item.product'>{{ item.product?.name }}</td>
             <td class='center'>{{ item.count_shipments }}</td>
-            <td class='center'>{{ item.kolvo_create }}</td>
+            <td class='center'>{{ item.count_create }}</td>
             <td class='center_block checkbox_parent' style="border: none; border-bottom: 1px solid #e4e4e4ce">
               <p class="checkbox_block_del" @click='delPos(item)'></p>
             </td>
@@ -63,7 +63,7 @@
       </div>
       <div class="container__out-btn-control">
         <div class="btn-control out-btn-control wh_20p" v-if='type_open != "read"'>
-          <button 
+          <button
           class="btn-status"
           @click='destroyModalF'>
             Отмена
@@ -195,6 +195,7 @@ export default {
 
     if (!res) return this.destroyModalF();
     this.worker = res;
+    console.log(res)
 
     console.log('res: ', res);
     this.init();
