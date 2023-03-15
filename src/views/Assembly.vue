@@ -132,7 +132,7 @@
       />
     <OperationPathModal
       :assemble='assemble_props'
-      v-if="showOperationPathModal" 
+      v-if="showOperationPathModal"
       :key='keyOperationPathModal'
     />
     <OperationModal
@@ -249,7 +249,7 @@ export default {
       'fetchAllShipmentsAssemble',
       'fetchAssemble',
       'fetchAssembleById',
-      'getAllTypeOperations',
+      'getAllTypeOperationsStatic',
       'getOneCbEdField',
       'fetchAssemblyDelete',
       'fetchCombackAssemble',
@@ -348,7 +348,6 @@ export default {
       this.itemFiles = obj.documents;
     },
     openOperationPath(assemble) {
-      console.log('assemble', assemble);
       if (!assemble?.tech_process?.operations)
         return showMessage('', 'Нет Технологической операции! ', 'w');
 
@@ -419,7 +418,9 @@ export default {
     this.loader = true;
     await this.fetchAllShipmentsAssemble({sort: undefined, light: true});
     await this.fetchAssemble();
-    await this.getAllTypeOperations();
+    await this.getAllTypeOperationsStatic({
+      forWorking: 'ass'
+    });
     this.filterOperation();
 
     await this.fetchAllWorkings();

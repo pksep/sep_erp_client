@@ -21,7 +21,7 @@
           :key='operation'
           @click='openWorkerByOperation(operation)'>
           <span>{{ inx + 1}}.</span>
-          <span>{{ operation.name }}</span>
+          <span>{{ operation.name }} <span>({{ operation.couns_working }})</span></span>
         </div>
       </div>
     </div>
@@ -68,7 +68,7 @@ export default {
   methods: {
     ...mapActions([
       'fetchIssueList',
-      'getAllTypeOperations',
+      'getAllTypeOperationsStatic',
       'fetchResultWorkMetall'
     ]),
     dateIncrementHors(date, hors) {
@@ -84,9 +84,16 @@ export default {
       this.$router
         .push({path: `${str}${oper.id}/${oper.name}`});
     },
-    filterTypeWorkers(unmount) {
-     if (unmount === 2) this.isWorker = 1;
-     else if (unmount === 3) this.isWorker = 2;
+    async filterTypeWorkers(unmount) {
+      if (unmount === 2) this.isWorker = 1;
+      else if (unmount === 3) this.isWorker = 2;
+
+      this.loader = true;
+      await this.getAllTypeOperationsStatic({
+        forWorking: this.isWorker == 1 ? 'metal' : 'ass'
+      });
+
+      this.loader = false;
     }
   },
   async mounted() {
@@ -94,7 +101,9 @@ export default {
     if (this.getAuth && this.getAuth.id)
       await this.fetchIssueList(this.getAuth.id);
 
-    await this.getAllTypeOperations();
+    await this.getAllTypeOperationsStatic({
+      forWorking: 'metal'
+    });
     await this.fetchResultWorkMetall();
     this.loader = false;
   }

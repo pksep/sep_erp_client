@@ -46,6 +46,20 @@ export default {
       commit('addListTypeOperations', result);
       return result;
     },
+    /**
+     * 
+     * @param {*} param0 
+     * @param {*} param1 {forWorking: 'ass' || 'metal'}
+     * @returns 
+     */
+    async getAllTypeOperationsStatic({ commit }, { forWorking = 'metal' }) {
+      const res = await Req(`api/operation/typeoperation/static/${forWorking}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      commit('addListTypeOperations', result);
+      return result;
+    },
     async deleteTypeOperation({ commit }, id) {
       const res = await Req(`api/operation/typeoperation/${id}`, {
         method: 'delete'

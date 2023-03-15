@@ -4,7 +4,7 @@
     <div :class='destroyModalRight'>
       <div :style="hiddens">
         <h3>Путь сборочной единицы</h3>
-        <div class="block"> 
+        <div class="block">
 					<table>
 						<tr>
 							<th>№ Заказа</th>
@@ -62,7 +62,7 @@ export default {
       tp: null,
 
       loader: false,
-      props_tp: null, 
+      props_tp: null,
       props_izdeles: null,
 
       typeOperation: null
@@ -78,19 +78,17 @@ export default {
   },
   async mounted() {
     this.loader = true;
-    console.log(this.assemble);
     if (this.assemble?.tech_process) {
       this.props_izdeles = this.assemble;
       this.props_tp = this.assemble.tech_process;
     }
     
     for (const item of this.assemble?.cbed?.shipments || []) {
-      const ships = await this.fetchAllShipmentsById({ 
+      const ships = await this.fetchAllShipmentsById({
         id: item.id, light: true
       });
       if (ships) this.shipments.push(ships);
     }
-
     this.loader = false
   }
 }

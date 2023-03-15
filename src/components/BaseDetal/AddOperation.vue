@@ -8,13 +8,13 @@
         <div class='title_p'>
           <span>Выберите операцию из списка: </span>
           <select class='select-small' v-model='name'>
-            <option 
-              v-for='operation in getTypeOperations' 
+            <option
+              v-for='operation in getTypeOperations'
               :key='operation'
               :value='operation.id'>{{ operation.name }}</option>
           </select>
           <div>Подготовительно время, н.м.:</div>
-          <input type="number" v-model='preTime' > 
+          <input type="number" v-model='preTime'> 
           <div>Вспомогательное время, н.м.:</div>
           <input type="number" v-model='helperTime'>
           <div>Основное время, н.м.:</div>
@@ -116,10 +116,10 @@
       <div class="hooter">
         <div>
           <h3>Фото и видео</h3>
-          <MediaSlider 
-            v-if='dataMedia' 
-            :static='true' 
-            :data='dataMedia' 
+          <MediaSlider
+            v-if='dataMedia'
+            :static='true'
+            :data='dataMedia'
             :key='randomDataMedia'
             :width='"width: 31%;"'
             :width_main='"width: 100%;"'
@@ -131,15 +131,15 @@
             <tr>
               <th>Файл</th>
             </tr>
-            <tr 
-              v-for='doc in formData ? formData.getAll("document") : []' 
+            <tr
+              v-for='doc in formData ? formData.getAll("document") : []'
               :key='doc'
               class='td-row'
               >
               <td>{{ doc.name }}</td>
             </tr>
-            <tr 
-              v-for='doc in documentsOperationList' 
+            <tr
+              v-for='doc in documentsOperationList'
               :key='doc'
               class='td-row'
               @click='setDocs(doc)'
@@ -156,17 +156,17 @@
             <label for="docsFileSelectedOperation">Перенесите сюда файлы или кликните для добавления с вашего компьютера.</label>
             <input id="docsFileSelectedOperation" @change="e => addDock(e)" type="file" style="display:none;" required multiple>
           </div>
-          <AddFile 
-            :parametrs='docFiles' 
+          <AddFile
+            :parametrs='docFiles'
             :typeGetFile='"getfile"'
-            v-if="isChangeFolderFile" 
+            v-if="isChangeFolderFile"
             @unmount='file_unmount'
             :key='keyWhenModalGenerate'
           />
         </div>
         <div>
           <h3>Примечание</h3>
-          <textarea maxlength='250' cols="30" rows="10" 
+          <textarea maxlength='250' cols="30" rows="10"
             v-model='description'></textarea>
         </div>
       </div>
@@ -320,7 +320,7 @@ export default {
       this.formData = e.formData;
       const all = this.formData.getAll("document");
       if (all) 
-        all.forEach(f => {
+        all?.forEach(f => {
           this.dataMedia.push({...f, path: f.url});
           this.randomDataMedia = random(10, 999);
         });
@@ -347,7 +347,7 @@ export default {
     },
     unmount_instrument(inst) {
       this.instrumentList = [];
-      inst.instrumentList.forEach(e => this.instrumentList.push( {id: e.id, name: e.name}));
+      inst.instrumentList.forEach(e => this.instrumentList.push({id: e.id, name: e.name}));
      
       this.instrumentIsShow = false
     },
@@ -405,8 +405,10 @@ export default {
 
       // получать полностью всю операцию для отрисовки документов  
       const res = await this.fetchOneOperationById(op.id);
-      this.documentsOperationList = res.documents
-      res.documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_FILE_CDN+d.path}))
+      this.documentsOperationList = res.documents;
+
+      if (res.documents)
+        res.documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_FILE_CDN+d.path}))
 
       this.randomDataMedia = random(10, 999)
 

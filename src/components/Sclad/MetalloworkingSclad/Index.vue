@@ -30,7 +30,7 @@
             </tr> 
             <tr>
               <th colspan="4">
-                <Search 
+                <Search
                   :placeholder="'Поиск по Артиклу, Наименованию и Заготовки'"
                   @unmount='keySearch'
                 />
@@ -114,12 +114,6 @@
       v-if="itemFiles.length"
       :key='keyWhenModalGenerateFileOpen'
     />
-    <OperationModal
-      :key='key_operation_m'
-      v-if='show_operaiton_m && operation_stack.length'
-      :parametrs='operation_stack'
-      :is_type='"det"'
-    />
     <ShipmentsModal
       v-if='shipmentKey'
       :key='shipmentKey'
@@ -146,7 +140,7 @@
 
     <OperationPathModal
       :metaloworking='metaloworking_props'
-      v-if="showOperationPathModal" 
+      v-if="showOperationPathModal"
       :key='keyOperationPathModal'
     />
 
@@ -169,7 +163,6 @@ import DetalModal from '@/components/BaseDetal/DetalModal';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import DescriptionModal from '@/components/DescriptionModal';
 import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
-import OperationModal from '@/components/Sclad/WorkingsOperations';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
 
@@ -182,9 +175,6 @@ export default {
       description: '',
       itemFiles: [],
       keyWhenModalGenerateFileOpen: random(1, 999),
-      key_operation_m: random(1, 999),
-      show_operaiton_m: false, 
-      operation_stack: [],
 
       shipmentKey: null,
 
@@ -227,7 +217,6 @@ export default {
 	components: {
     DescriptionModal, 
     OpensFile,
-    OperationModal, 
     ShipmentsModal,
     ShipmentList,
     DetalModal,

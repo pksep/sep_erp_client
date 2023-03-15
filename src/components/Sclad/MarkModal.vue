@@ -31,21 +31,21 @@
 				<div>
 					<p class='flex_p'>
 						<span style='font-weight: bold;'>Дата исполнения:</span>
-						<DatePicterCustom 
-							@unmount='change_date_picter' 
+						<DatePicterCustom
+							@unmount='change_date_picter'
 							:dateStart='date'
 							:classs="'select_big'"
 						/>
 					</p>
 					<p>
 						<span style='font-weight: bold;'>Исполнитель:</span>
-						<select 
-              class="sle"  
+						<select
+              class="sle"
               v-model='user_id'>
               <option
-								v-for='user in user_optaions' 
+								v-for='user in user_optaions'
 								:class='user?.used ? "select_user" : ""'
-                :key='user' 
+                :key='user'
                 :value='user.id'>{{ user.login }}</option>
             </select> 
 					</p>
@@ -66,7 +66,7 @@
 
 				<div class="container__out-btn-control">
 					<div class="btn-control out-btn-control">
-						<button 
+						<button
 							class="btn-status btn-black"
 							@click='save'
 							v-if="!update">
@@ -239,8 +239,6 @@ export default {
 				this.metaloworking_id = izd.id;
 			}
 
-			// Получаем максимальное количестов уже сделанных по операциям
-			console.log(izd)
 			if (izd.kolvo_create > returnKolvoCreate(izd)) {
 				this.obj_max_det = izd.kolvo_shipments - izd.kolvo_create;
 				this.obj_kolvo_create_in_operation = izd.kolvo_create;

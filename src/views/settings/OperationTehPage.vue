@@ -19,48 +19,48 @@
             <th>Листовая резка</th>
             <th width='400px'>Ответственные лица</th>
           </tr> 
-          <tr class="td-row"  
-            v-for="(operation, inx) in operations" 
+          <tr class="td-row"
+            v-for="(operation, inx) in operations"
             :key="operation"
             @click='e => selectedF(operation, e.target.parentElement)'
             >
             <td>{{ inx + 1}}</td>
             <td>
-              <input 
-                type="text" 
-                class='name_input' 
+              <input
+                type="text"
+                class='name_input'
                 :value='operation.name'
                 style='font-size: 16px;'
                 @change='e => operations[inx].name = e.target.value'
               >
             </td>
             <td class="checkeds"> 
-              <input type="checkbox" 
+              <input type="checkbox"
                 :value='operation.preTime'
                 :checked='operation.preTime'
                 @change='operations[inx].preTime = !operations[inx].preTime'
                 >
             </td>
             <td class="checkeds">
-              <input type="checkbox" 
+              <input type="checkbox"
                 :value='operation.helperTime'
                 :checked='operation.helperTime'
                 @change='operations[inx].helperTime = !operations[inx].helperTime'>
             </td>
             <td class="checkeds">
-              <input type="checkbox" 
+              <input type="checkbox"
                 :value='operation.mainTime'
                 :checked='operation.mainTime'
                 @change='operations[inx].mainTime = !operations[inx].mainTime'>
             </td>
             <td class="checkeds">
-              <input type="checkbox" 
+              <input type="checkbox"
                 :value='operation.cpu'
                 :checked='operation.cpu'
                 @change='operations[inx].cpu = !operations[inx].cpu'>
             </td>
             <td class="checkeds">
-              <input 
+              <input
                 type='radio'
                 name='square'
                 :value='operation.square'
@@ -68,7 +68,7 @@
                 @change='operations[inx].square = !operations[inx].square'>
             </td>
             <td class="checkeds">
-              <input 
+              <input
                 type='radio'
                 name='list'
                 :value='operation.list'
@@ -98,8 +98,8 @@
           @click='saveOperation'
           v-if='isCreate'>Создать</button>
         <button class="btn-small"
-            ref='edit'
-            @click="editTO">Редактировать </button>
+          ref='edit'
+          @click="editTO">Редактировать </button>
         <button class=" btn-small" @click='deleteTO'>Удалить</button>
       </div>
     </div>
@@ -160,7 +160,6 @@ export default {
       this.isCreate = false;
     },
     selectedF(to, e) {
-      console.log(to);
       this.selected = to;
 
       this.span = eSelectSpan(this.span, e);

@@ -162,12 +162,12 @@
         <div class="btn-control out-btn-control wh_60p">
           <button class="btn-status" @click='deleteStorage(true)'>Отменить</button>
           <button class="btn-status" @click='deleteStorage(true)'>Печать технологического процесса</button>
-          <button class="btn-status btn-black" 
+          <button class="btn-status btn-black"
           style="height: 0px;" @click='saveTechProcess'>Сохранить</button>
         </div>
       </div>
     </div>
-    <AddOperation 
+    <AddOperation
       v-if='operationPanelShow'
       :key='operationKey'
       :operation='operationSelect'

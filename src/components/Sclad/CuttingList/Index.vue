@@ -1,8 +1,7 @@
 <template>
 	<div>
 		<h3>Комплектация производства - Заготовительная операция - Листовая Резка</h3>
-
-		<OpPgMetalloworking 
+		<OpPgMetalloworking
 			v-if='showTableOperation'
 			:type_operation_id='type_operation_id'
 			:name_operaiton='name_operaiton'
@@ -12,14 +11,11 @@
 			Операций не найдено
 		</div>
 		
-
 		<div class="btn-control">
 			<button class="btn-small">Печать задания</button>
 			<button class="btn-small btn-add">Создать накладную на передачу заготовок на металлообработку</button>
 		</div>
-
 		<Loader v-if='loader' />
-		
 	</div>
 </template>
 <script> 
@@ -32,23 +28,19 @@ export default {
 			name_operaiton: '', 
 			type_operation_id: null,
 			showTableOperation: false,
-
-
 			loader: false
 		}
 	},
-	components: {OpPgMetalloworking},
+	components: { OpPgMetalloworking },
 	computed: mapGetters(['getTypeOperations']),
 	methods: {
 		...mapActions(['getAllTypeOperations']),
 
 	},
 	async mounted() {
-		// Получить все операции найти тип с отметкой и тогда показать 
 		this.loader = true;
 		await this.getAllTypeOperations();
 		
-
 		for (const item of this.getTypeOperations) {
 			if (item.list) {
 				this.type_operation_id = item.id;

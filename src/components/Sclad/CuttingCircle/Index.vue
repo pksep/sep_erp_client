@@ -1,7 +1,7 @@
 <template>
 	<div>
 		<h3>Комплектация производства - Заготовительная операция - Резка круга / профиля</h3>
-		<OpPgMetalloworking 
+		<OpPgMetalloworking
 			v-if='showTableOperation'
 			:type_operation_id='type_operation_id'
 			:name_operaiton='name_operaiton'
@@ -30,7 +30,6 @@ export default {
 			type_operation_id: null,
 			showTableOperation: false,
 
-
 			loader: false
 		}
 	},
@@ -38,16 +37,14 @@ export default {
 	computed: mapGetters(['getTypeOperations']),
 	methods: {
 		...mapActions(['getAllTypeOperations']),
-
 	},
 	async mounted() {
 		// Получить все операции найти тип с отметкой и тогда показать 
 		this.loader = true;
 		await this.getAllTypeOperations();
-		
 
-		for(let item of this.getTypeOperations) {
-			if(item.square) {
+		for (const item of this.getTypeOperations) {
+			if (item.square) {
 				this.type_operation_id = item.id;
 				this.name_operation = item.name;
 				this.showTableOperation = true;

@@ -11,7 +11,7 @@
 						:key='oper'
             @click='showOperation(oper)'>
 						<span>{{ oper.id }}.</span>
-						<span>{{ oper.name }}</span>
+						<span>{{ oper.name }} <span>({{ oper.couns_working }})</span></span>
 					</div>
 				</div>
 
@@ -31,9 +31,11 @@ export default {
   methods: {
     showOperation(oper) {
       if (this.$props.is_type == 'cb')
-        this.$router.push({path: `/assembly/operation-assemble/${oper.id}/${oper.name}`});
+        this.$router
+          .push({path: `/assembly/operation-assemble/${oper.id}/${oper.name}`});
       if (this.$props.is_type == 'det')
-        this.$router.push({path: `/metalloworking/operation-metall/${oper.id}/${oper.name}`});
+        this.$router
+        .push({path: `/metalloworking/operation-metall/${oper.id}/${oper.name}`});
     }
   }
 }

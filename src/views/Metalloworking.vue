@@ -238,7 +238,7 @@ export default {
     ...mapActions([
       'fetchAllShipmentsMetaloworking', 
       'fetchMetaloworking',
-      'getAllTypeOperations',
+      'getAllTypeOperationsStatic',
       'fetchMetalloworkingDelete',
       'fetchCombackMetallowork',
       'fetchAllWorkings',
@@ -395,7 +395,9 @@ export default {
 	async mounted() {
     this.loader = true;
     await this.fetchAllShipmentsMetaloworking({sort: undefined, light: true});
-    await this.getAllTypeOperations();
+    await this.getAllTypeOperationsStatic({
+      forWorking: 'metal'
+    });
     await this.fetchMetaloworking();
     this.filterOperation();
 
