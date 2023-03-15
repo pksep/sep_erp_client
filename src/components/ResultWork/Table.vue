@@ -1,8 +1,8 @@
 <template>
   <div class="block header_block">
-    <DatePicterRange 
+    <DatePicterRange
       @unmount='changeDatePicterRange'
-      v-if='!loader' 
+      v-if='!loader'
     />
     <span>Кол-во рабочих дней в период:</span>
     <input type="text">

@@ -26,9 +26,9 @@
             </p>
             <p class='tooltip'>
               <span>Количество заказанных:</span>
-              <input 
+              <input
                 type='number'
-                v-model='count_shipments' 
+                v-model='count_shipments'
                 :min='0'/>
               <span class="tooltiptext" style='top: 10px; right: 100px;'>Количество не может быть меньще количества изделий задейственных в Технологических операциях</span>
             </p>

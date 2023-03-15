@@ -30,7 +30,7 @@
               <th>Наименование</th>
               <th>Кол-во в задании</th>
               <th>Кол-во сделанных</th>
-              <th>Перенести в архив</th>
+              <th>В архив</th>
             </tr>
           </tbody>
           <tr>
@@ -55,7 +55,7 @@
             <td v-if='item.product'>{{ item.product?.name }}</td>
             <td class='center'>{{ item.count_shipments }}</td>
             <td class='center'>{{ item.count_create }}</td>
-            <td class='center_block checkbox_parent' style="border: none; border-bottom: 1px solid #e4e4e4ce">
+            <td class='checkbox_parent' style="border: none; border-bottom: 1px solid #e4e4e4ce">
               <p class="checkbox_block_del" @click='delPos(item)'></p>
             </td>
           </tr>
@@ -135,14 +135,12 @@ export default {
       this.treatment = null;
       this.type_treatment = null;
     },
-    async delPos(pos, type) {
-      if (type == 'metall') {
-        const res = await this.fetchWorkingItemDelete(pos.id);
-        if (res) {
-          this.komplect = this.komplect.filter(el => el.id !== pos.id);
-          return showMessage('', 'Металлообработка перенесана в архив', 's');
-        } else showMessage('', 'Произошла ошибка', 'e');
-      }
+    async delPos(pos) {
+      const res = await this.fetchWorkingItemDelete(pos.id);
+      if (res) {
+        this.komplect = this.komplect.filter(el => el.id !== pos.id);
+        return showMessage('', 'Металлообработка перенесана в архив', 's');
+      } else showMessage('', 'Произошла ошибка', 'e');
     },
     editWorksType(work) {
       this.treatment = work;
@@ -205,7 +203,6 @@ export default {
 </script>
 
 <style scoped>
-
 table{ 
   width: 100%;
   margin-bottom: 50px;
