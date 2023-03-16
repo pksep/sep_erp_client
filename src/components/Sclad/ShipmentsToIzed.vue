@@ -129,23 +129,23 @@ export default {
       case 'detal':
         {
           const { shipments, working_items } = await this.fetchIncludesDetal({ id: this.izdels?.id, include: ["shipments", "working_items"] });
-          WI = working_items;
-          this.shipments_arr = shipments;
+          WI = working_items || [];
+          this.shipments_arr = shipments || [];
         }
         break;
       case 'cbed':
         {
           const { shipments } = await this.getOneCbEdField({ id: this.izdels?.id, fields: "shipments" });
           const { working_items } = await this.getOneCbEdField({ id: this.izdels?.id, fields: "working_items" });
-          WI = working_items;
-          this.shipments_arr = shipments;
+          WI = working_items || [];
+          this.shipments_arr = shipments || [];
         }
         break;
       case 'prod':
         {
           const { shipments, working_items } = await this.fetchIncludesProduct({ id: this.izdels?.id, include: ["shipments", "working_items"] });
-          WI = working_items;
-          this.shipments_arr = shipments;
+          WI = working_items || [];
+          this.shipments_arr = shipments || [];
         }
         break;
       default: 

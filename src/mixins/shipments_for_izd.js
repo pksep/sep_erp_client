@@ -34,10 +34,14 @@ export default {
     counAllKolvoIzd(izd) {
       for (const item in this.shipments_arr) {
         this.shipments_arr[item].kolvoIzd = this.returnCountIzd(this.shipments_arr[item], izd.izd, izd.type);
-        if (this.shipments_arr[item].status !== 'Отгружено') this.allKolvo += this.shipments_arr[item].kolvoIzd;
+        if (this.shipments_arr[item].status !== 'Отгружено'
+              &&  this.shipments_arr[item].to_sklad == false) {
+                
+          this.allKolvo += this.shipments_arr[item].kolvoIzd;
+        }
       }
     },
-		sortedShipmentsAndWorkings(izd, scladWodking = []) {
+		sortedShipmentsAndWorkings(_, scladWodking = []) {
       // sorted by date
       let variables;
       for (let ship1 in this.shipments_arr) {
