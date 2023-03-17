@@ -1,7 +1,7 @@
 <template>
 	<div>
 		<h3>Сборка Склад</h3>
-
+    
     <div class='table_block'> 
       <ShipmentList
         @unmount_set='toSetOrders'
@@ -27,7 +27,12 @@
 						<th>Готовность в %</th>
 						<th>Редактировать</th>
 						<th style="cursor: pointer;">
-							<unicon name="check" fill="royalblue" />
+							<unicon
+                name="check"
+                fill="royalblue"
+                v-if="!seleciton_tr.length"
+                @click="selectAllObject('add')" />
+              <unicon name="times" fill="red" v-else @click="selectAllObject('clear')" />
 						</th>
           </tr> 
           <tr>
@@ -271,20 +276,26 @@ export default {
 
       if (isOk) { 
         this.loader = true;
-
         for (const item of this.seleciton_tr) {
           await this.fetchAssemblyDelete(item.id);
-          if (item?.childrens?.length) {
-            for (const child of item.childrens) {
-              await this.fetchAssemblyDelete(child.id);
-            }
-          }
         }
       }
 
       this.seleciton_tr = [];
       this.setAllItemTr();
       this.loader = false;
+    },
+    selectAllObject(actions) {
+      const items_td = document.querySelectorAll("#tablebody .checkbox_block");
+
+      if (actions === 'add') this.seleciton_tr = this.getAssembles;
+      else this.seleciton_tr = [];
+
+      items_td.forEach(el => {
+        if (actions === 'add')
+          el.classList.add("checkbox_block_select");
+        else el.classList.remove("checkbox_block_select");
+      });
     },
     setAllItemTr() {
       const items = document.getElementsByClassName('checkbox_block_select');

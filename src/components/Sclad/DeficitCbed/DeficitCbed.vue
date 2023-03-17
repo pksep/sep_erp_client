@@ -6,7 +6,7 @@
         <span>Статусы: </span>
         <div>
           <select
-            class='select-small' 
+            class='select-small'
             v-model='selectEnumStatus'>
             <option
               v-for='item of enumStatus'
@@ -16,12 +16,12 @@
         </div>
         <span>Дефициты: </span>
         <div>
-          <select 
-            class='select-small' 
+          <select
+            class='select-small'
             v-model='selectEnumDeficit'>
-            <option 
-              v-for='item of enumDeficit' 
-              :key='item' 
+            <option
+              v-for='item of enumDeficit'
+              :key='item'
               :value='item'>{{ item }}</option>
           </select>
         </div>
@@ -71,14 +71,14 @@
             <tr>
               <td colspan='2'>Поиск: </td>
               <td colspan="5">
-                <Search 
+                <Search
                   :placeholder="'Поиск СБ по Артиклу и Наименованию'"
-                  @unmount='keySearchCb' 
+                  @unmount='keySearchCb'
                 />
               </td>
             </tr>
           </tbody>
-          <tr v-for='(cbed, inx) of allCbed' :key='cbed' 
+          <tr v-for='(cbed, inx) of allCbed' :key='cbed'
             class='td-row'
             @click='setIzdels(cbed)'>
             <td class='center'>{{ inx+1 }}</td>
