@@ -160,6 +160,7 @@ export default {
       this.span_ship = eSelectSpan(this.span_ship, e, 'checkbox_block_select');
 
 			const res = await this.fetchAllIzdToShipments(shipments.id);
+			console.log(res);
 			this.$emit('unmount_set', res);
 			if (shipments.number_order) this.keySearch(shipments.number_order);
     },

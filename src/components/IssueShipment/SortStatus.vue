@@ -1,11 +1,11 @@
 <template>
   <div>
-    <select 
-      class='select-small' 
+    <select
+      class='select-small'
       v-model='selectEnumShipments'>
-      <option 
-        v-for='item of enumShipments' 
-        :key='item' 
+      <option
+        v-for='item of enumShipments'
+        :key='item'
         :value='item'>{{ item }}</option>
     </select>
   </div>
@@ -21,7 +21,7 @@ export default {
   data() {
     return {
       enumShipments: [
-				'Все',				
+				'Все',
 				'Заказано',
 				'Удалено',
 				'Отгружено',

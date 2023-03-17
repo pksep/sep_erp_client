@@ -14,8 +14,8 @@
         </p>
         <p>
           <span>Дата план. отгрузки: </span> 
-          <DatePicterCustom 
-            @unmount='change_date_shipments' 
+          <DatePicterCustom
+            @unmount='change_date_shipments'
             :dateStart='date_shipments'
           />
         </p>
@@ -44,8 +44,8 @@
             <td class='center'>{{ izd.shipments_kolvo }}</td>
             <td class='center'>{{ izd.min_remaining * 3 + izd.shipments_kolvo }}</td>
             <td class='center input__td'>
-              <input 
-                type="number" 
+              <input
+                type="number"
                 v-model="izd.my_kolvo"
                 @change="e => changeKolvo(idx, e.target.value)"></td>
           </tr>
@@ -53,7 +53,7 @@
       </div>
       <div class="container__out-btn-control">
         <div class="btn-control out-btn-control wh_30p">
-          <button 
+          <button
           class="btn-status"
           @click='destroyModalF'>
             Отмена
@@ -147,7 +147,7 @@ export default {
       this.loading = false;
       if (!res) return showMessage('', 'Произошла ошибка...', 'e');
       this.destroyModalF('unmount', true);
-      return showMessage('', `Заказа №${this.number_order} отправлен в производство`, 's');
+      return showMessage('', `Заказ №${this.number_order} отправлен в производство`, 's');
     },
   },
   async mounted() {
