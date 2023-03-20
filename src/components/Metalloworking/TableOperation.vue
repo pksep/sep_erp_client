@@ -271,13 +271,11 @@ export default {
 			'fetchMarksByOperation',
 			'fetchAllShipmentsMetaloworking',
 			'fetchAllWorkings',
-			'fetchIncludesDetal'
 		]),
 		...mapMutations([
 			'sortMaterialStatus',
 			'filterMetaloworkingByShipments',
 			'sortMetallZag',
-			'allMetaloworking',
 		]),
 		unmount_marks(res) {
 			if (res == 'closed') return false;

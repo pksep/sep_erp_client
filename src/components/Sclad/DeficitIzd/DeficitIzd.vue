@@ -5,12 +5,12 @@
       <div class="block header_block">
         <span>Статусы: </span>
         <div>
-          <select 
-            class='select-small' 
+          <select
+            class='select-small'
             v-model='selectEnumStatus'>
-            <option 
-              v-for='item of enumStatus' 
-              :key='item' 
+            <option
+              v-for='item of enumStatus'
+              :key='item'
               :value='item'>{{ item }}</option>
           </select>
         </div>
@@ -19,9 +19,9 @@
           <select 
             class='select-small' 
             v-model='selectEnumDeficit'>
-            <option 
-              v-for='item of enumDeficit' 
-              :key='item' 
+            <option
+              v-for='item of enumDeficit'
+              :key='item'
               :value='item'>{{ item }}</option>
           </select>
         </div>
@@ -72,9 +72,9 @@
             <tr>
               <td colspan='2'>Поиск: </td>
               <td colspan="5">
-                <Search 
+                <Search
                   :placeholder="'Поиск по Изделия'"
-                  @unmount='keySearch' 
+                  @unmount='keySearch'
                 />
               </td>
             </tr>

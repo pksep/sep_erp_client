@@ -122,8 +122,7 @@ export default {
   async mounted() {
     const { type } = this.izd;
     this.izdels = this.izd?.izd;
-    console.log(type);
-
+    
     let WI = [];
     switch(type) {
       case 'detal':

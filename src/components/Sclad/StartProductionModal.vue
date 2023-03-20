@@ -156,7 +156,7 @@ export default {
     this.komplect = this.$props.parametrs.izd;
     for (const item of this.komplect) {
       if (!item.my_kolvo || item.my_kolvo < 1)
-        item.my_kolvo = item.min_remaining || 1;
+        item.my_kolvo = item.min_remaining;
     }
     const count = await this.fetchWorkingsCount() || new Date().getTime();
     this.number_order = this.date_order.slice(this.date_order.length-2) + "-" + (count.count + 1);
