@@ -34,7 +34,7 @@
 						v-if='returnStatus(operation)'
 						class='success_operation'
 						>Готово</td>
-					<td 
+					<td
 						:rowspan='operation.marks ? operation.marks.length + 1 : 1'
 						v-else
 						class='work_operation'
@@ -66,23 +66,23 @@
 						{{ returnUser(mark.user_id) }}
 					</td>
 					<td class='center'>
-						<img 
-							src="@/assets/img/link.jpg" 
-							@click='openDescription(mark.description)' 
-							class='link_img' 
+						<img
+							src="@/assets/img/link.jpg"
+							@click='openDescription(mark.description)'
+							class='link_img'
 							atl='Показать' />
 					</td>
 					<td class="center">
-						<img 
-							src="@/assets/img/link.jpg" 
-							@click='addMark(operation)' 
-							class='link_img' 
+						<img
+							src="@/assets/img/link.jpg"
+							@click='addMark(operation)'
+							class='link_img'
 							atl='Показать' />
 					</td>
 				</tr>
 			</tbody>
 		</table>
-		<DescriptionModal 
+		<DescriptionModal
       v-if='show_des'
       :key='descriptionKey'
       :parametrs='description'

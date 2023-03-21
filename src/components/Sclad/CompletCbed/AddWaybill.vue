@@ -618,6 +618,8 @@ export default {
 
       if (res) showMessage('', 'Собрано!', 's');
       else showMessage('', 'Произошла ошибка', 'e');
+
+      return this.destroyModalF();
     },
     openDetal(det) {
       if (!det?.id) return false;

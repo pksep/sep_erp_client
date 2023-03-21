@@ -34,14 +34,14 @@
           </tr>
           <tr>
             <th colspan="7">
-              <Search 
+              <Search
                 :placeholder="'Поиск по Артиклу и Наименованию'"
                 @unmount='keySearch'
               />
             </th>
             <th colspan="13"></th>
           </tr>
-          <tr 
+          <tr
             v-for='(ass, inx) of getAssembles'
             :key='ass'
             @click="e => setTr(ass, e.target.parentElement)"
@@ -163,7 +163,7 @@ export default {
 	data() {
 		return{
       izdForSchipment: null,
-      shipmentKey: random(1, 999),
+      shipmentKey: null,
       loader: false,
       keyWhenModalGenerateFileOpen: random(1, 999),
       itemFiles: [],

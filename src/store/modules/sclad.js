@@ -130,14 +130,14 @@ export default {
     },
     // Marks
     async fetchMarksByOperation(ctx, _id) {
-      const res = await Req(`api/sclad/marks/byoperation/${_id}`);
+      const res = await Req(`api/marks/marks/byoperation/${_id}`);
       if (!res.ok) return false;
 
       const result = await res.json();
       return result;
     },
     async fetchCreateMarks(ctx, data) {
-      const res = await Req(`api/sclad/mark`, {
+      const res = await Req(`api/marks/mark`, {
         method: "post",
         headers: {
           'Accept': 'application/json',
@@ -149,13 +149,13 @@ export default {
       return false;
     },
     async fetchOneMark(_, id) {
-      const res = await Req(`api/sclad/mark/${id}`);
+      const res = await Req(`api/marks/mark/${id}`);
       if (!res.ok) return false;
       const result = await res.json();
       return result;
     },
     async fetchUpdateMarks(ctx, data) {
-      const res = await Req(`api/sclad/mark`, {
+      const res = await Req(`api/marks/mark`, {
         method: "put",
         headers: {
           'Accept': 'application/json',
