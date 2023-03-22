@@ -1,3 +1,4 @@
+import { nextTick } from 'vue';
 import { createRouter, createWebHistory } from 'vue-router';
 
 // Views
@@ -533,6 +534,13 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(process.env.BASE_URL),
   routes
-})
+});
 
-export default router
+router.afterEach((to) => {
+  console.log(nextTick  )
+  nextTick(() => 
+    document.title = to?.name || "NPO Автоматив"
+  );
+});
+
+export default router;

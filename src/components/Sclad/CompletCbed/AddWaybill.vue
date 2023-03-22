@@ -124,8 +124,8 @@
                   <img class="img_preload" v-if="cbed.ava_path" :src="cbed.ava_path" alt="Изображение">
                   <img class="img_preload" v-else src="@/assets/img/not_fount_img.jpg" alt="Изображение отсутствует">
                 </td>
-                <td class="center" @click="openCbed(cbed, 'waybill')">{{ cbed.articl }}</td>
-                <td class="center" @click="openCbed(cbed)">{{ cbed.name }}</td>
+                <td class="center" @dblclick="openCbed(cbed, 'waybill')" @click="openCbed(cbed)">{{ cbed.articl }}</td>
+                <td class="center" @dblclick="openCbed(cbed, 'waybill')" @click="openCbed(cbed)">{{ cbed.name }}</td>
                 <td class="center">{{ cbed.kolForIzd }}</td>
                 <td class="center">{{ cbed.kolForIzd * me_kolvo }}</td>
                 <td class="center">{{ cbed.cbed_kolvo }}</td>
@@ -642,7 +642,7 @@ export default {
         this.selected_assembly.type_izd = "cbed";
 
         this.keyAddWaybill = random(1, 999);
-      }
+      } else return showMessage("", "Сборка не отправлена в производство", "w");
     },
     slicePathName(str) {
       if (!str) return '';
