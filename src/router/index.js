@@ -537,7 +537,6 @@ const router = createRouter({
 });
 
 router.afterEach((to) => {
-  console.log(nextTick  )
   nextTick(() => 
     document.title = to?.name || "NPO Автоматив"
   );

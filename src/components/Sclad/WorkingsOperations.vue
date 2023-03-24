@@ -5,9 +5,9 @@
       <div :style="hiddens">
         <h3>{{ is_type == 'cb' ? "Сборочные единицы" : 'Детали' }} по операциям</h3>
 				<div class="operation-block">
-					<div 
-						class="type-operation" 
-						v-for='oper of parametrs' 
+					<div
+						class="type-operation"
+						v-for='oper of parametrs'
 						:key='oper'
             @click='showOperation(oper)'>
 						<span>{{ oper.id }}.</span>
@@ -23,17 +23,17 @@
 import MixModal from '@/mixins/mixmodal';
 
 export default {
-  props: ['parametrs', 'is_type'],
-  data() {
-    return {}
+  props: {
+    parametrs: {},
+    is_type: String
   },
   mixins: [MixModal],
   methods: {
     showOperation(oper) {
-      if (this.$props.is_type == 'cb')
+      if (this.is_type == 'cb')
         this.$router
           .push({path: `/assembly/operation-assemble/${oper.id}/${oper.name}`});
-      if (this.$props.is_type == 'det')
+      if (this.is_type == 'det')
         this.$router
         .push({path: `/metalloworking/operation-metall/${oper.id}/${oper.name}`});
     }

@@ -138,7 +138,7 @@
                 <td class='center' id='operation'>
                   <img src="@/assets/img/link.jpg" @click='openOperationPathAss(cbed)' class='link_img' atl='Показать' />
                 </td> <!-- Операции -->
-                <td 
+                <td
                   v-if="getOneWorks(cbed.assemble)?.status !== 'Проведено' &&
                     getOneWorks(cbed.assemble)?.kolvo_shipments - me_kolvo < -1"
                   :class='returnStatus(getOneWorks(cbed.assemble)?.status, precentWorks(getOneWorks(cbed.assemble))) + " tooltip center"'>
@@ -615,6 +615,8 @@ export default {
         assemble_id: this.ass.id,
       });
       this.loader = false;
+
+      console.log(res);
 
       if (res) showMessage('', 'Собрано!', 's');
       else showMessage('', 'Произошла ошибка', 'e');

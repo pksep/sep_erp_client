@@ -65,10 +65,10 @@
 					</tbody>
 					<tbody
 						v-if='getAssembles.length'>
-						<tr 
+						<tr
 							v-for='(ass, inx) of getAssembles'
 							:key='ass'
-							:class='ass.cbed.ban === true ? "delete_operation" : ""'
+							:class='ass.cbed.ban || ass.ban === true ? "delete_operation" : ""'
 							@click="setObject(ass)"
 							>
 							<td class='center'>{{ inx + 1 }}</td>

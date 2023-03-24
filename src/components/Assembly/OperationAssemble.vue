@@ -2,7 +2,7 @@
 	<div >
 		<h3>Операция {{ name_operaiton }} </h3>
 
-		<TableOperation 
+		<TableOperation
 			v-if='type_operation_id && name_operaiton'
 			:type_operation_id='type_operation_id'
 			:name_operaiton='name_operaiton'

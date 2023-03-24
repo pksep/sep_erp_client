@@ -18,18 +18,18 @@
 				<th>Отметка о выполнении</th>
 			</tr>
 			<tbody v-for='(operation, inx) of operation_list' :key='operation'>
-				<tr>
+				<tr :class="operation?.ban ? 'del_background' : ''">
 					<td :rowspan='operation.marks ? operation.marks.length + 1 : 1'>{{ inx + 1 }}</td>
 					<td :rowspan='operation.marks ? operation.marks.length + 1 : 1'>{{ operation.full_name }}</td>
 					<td
 						:rowspan='operation.marks ? operation.marks.length + 1 : 1'
 						class='center'>{{ worksHors(operation) }}</td>
-					<td 
+					<td
 						:rowspan='operation.marks ? operation.marks.length + 1 : 1'
 						class='center'>{{ worksHors(operation, izdeles.shipments_kolvo)  }}</td>
 					<td :rowspan='operation.marks ? operation.marks.length + 1 : 1' class='center'>
 						{{ workingForMarks(operation, operation.marks) }}</td>
-					<td 
+					<td
 						:rowspan='operation.marks ? operation.marks.length + 1 : 1'
 						v-if='returnStatus(operation)'
 						class='success_operation'
@@ -39,10 +39,10 @@
 						v-else
 						class='work_operation'
 						>В процессе</td>
-					<td 
+					<td
 						:rowspan='operation.marks ? operation.marks.length + 1 : 1'
 						class='center'>{{ returnKolvoCreateMark(operation, false) }}</td>
-					<td 
+					<td
 						:rowspan='operation.marks ? operation.marks.length + 1 : 1'
 						class='center'>{{ returnKolvoBefore(operation) }}</td>
 					<td
@@ -114,7 +114,10 @@ import DescriptionModal from '@/components/DescriptionModal';
 import { worksHors, workingForMarks }  from '@/js/operation';
 
 export default {
-	props: ['tp', 'izdeles'],
+	props: {
+		tp: {},
+		izdeles: {},
+	},
 	data() {
 		return {
 			description: '',
@@ -161,7 +164,7 @@ export default {
 
 			const obj = {
 				...operation,
-				...this.$props.izdeles,
+				...this.izdeles,
 				description: operation.description,
 				operation_id: operation.id,
 				mark: operation.marks
@@ -172,7 +175,7 @@ export default {
 		},
 		returnStatus(oper) {
       const creater = this.returnKolvoCreateMark(oper, false);
-			if (creater >= this.$props.izdeles.kolvo_shipments) return 1;
+			if (creater >= this.izdeles.kolvo_shipments) return 1;
       else return 0;
     },
 		returnStatusMarks(mark) {
@@ -195,7 +198,7 @@ export default {
     },
     returnKolvoBefore(oper) {
       const create = this.returnKolvoCreateMark(oper, false);
-      return this.$props.izdeles.kolvo_shipments - create < 0 ? 0 : this.$props.izdeles.kolvo_shipments - create;
+      return this.izdeles.kolvo_shipments - create < 0 ? 0 : this.izdeles.kolvo_shipments - create;
     },
     returnKolvoCreateMark(oper, brak = true) {
       return returnKolvoCreate(oper, brak);
@@ -207,14 +210,12 @@ export default {
     }
 	},
 	async mounted() {
-		if (!this.$props.tp) return 0;
+		if (!this.tp) return 0;
 
-		if (this.$props.izdeles?.cbed_id) this.type_izd = 'cb';
+		if (this.izdeles?.cbed_id) this.type_izd = 'cb';
 		else this.type_izd = 'det';
 
-		console.log("operation path info");
-
-    this.operation_list = this.$props.tp.operations;
+    this.operation_list = this.tp.operations;
 		await this.getAllUsers(true);
 	}
 }
