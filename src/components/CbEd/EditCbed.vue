@@ -99,7 +99,7 @@
               :techProcessID='techProcesses?.id'
             />
             <h3 class="link_h3">Себестоимость</h3>
-            <h3 class="link_h3">История изменений</h3>
+            <h3 class="link_h3" @click='historyAction()'>История изменений</h3>
           </div>
         </div>
         <div class="container__out-btn-control">
@@ -136,10 +136,9 @@
             <th>Значение</th>
           </tr>
           <tr class='tr_haracteristic td-row'
-              v-for='(par, inx) in obj.parametrs'
-              :key='par'
-              @click='selectParametrs = {par, inx}'
-              >
+            v-for='(par, inx) in obj.parametrs'
+            :key='par'
+            @click='selectParametrs = {par, inx}'>
             <td>
               <input
                 type="text"
@@ -147,7 +146,7 @@
                 class='inputs-small'
                 @change='e => changeParametrs(e.target.value, "name", inx)'></td>
             <td>
-              <input 
+              <input
                 type="text"
                 :value='par.ez'
                 style="width: 50px; text-align:center;"
@@ -164,7 +163,7 @@
         </table>
         <div class="btn-control" >
           <button class="btn-add btn-small" 
-              @click='addParametrs'>Добавить</button>
+            @click='addParametrs'>Добавить</button>
           <button class="btn-small" @click='removeParametrs'>Удалить</button>
         </div>
       </div>
@@ -176,7 +175,7 @@
             <th>ЕИ</th>
             <th>Значение</th>
           </tr>
-          <tr 
+          <tr
             class='tr_haracteristic td-row'
             v-for='(har, inx) in obj.haracteriatic'
             :key='har'
@@ -226,6 +225,13 @@
       :getListCbed='true'
       :listCbed='listCbed'
     />
+    <HistoryActions
+      v-if='action_modal_key'
+      :key='action_modal_key'
+      :type='"cbed"'
+      :object_id='getOneSelectCbEd.id'
+      :name="`Артикул: ${obj.articl}, Наименование: ${obj.name}`"
+    />
     <BaseFileModal
       v-if='showModalFile'
       :key='fileModalKey'
@@ -240,6 +246,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import TableSpetification from './TableSptification';
+import HistoryActions from '@/components/HistoryAction';
 import NodeParent from '@/components/MathZag/TableNode';
 import { mapActions, mapMutations, mapGetters } from 'vuex';
 import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
@@ -304,7 +311,9 @@ export default {
       showModalFile: false,
       fileModalKey: random(1, 999),
       data_arr: [],
-      loader: false
+      loader: false,
+
+      action_modal_key: null,
     }
   },
   watch: {
@@ -333,7 +342,8 @@ export default {
     BaseFileModal,
     TableSpetification,
     TableDocument,
-    NodeParent
+    NodeParent,
+    HistoryActions
   },
   methods: {
     ...mapActions([ 
@@ -377,6 +387,9 @@ export default {
         this.listPokDet = mat.materialList;
       if (this.instanMaterial == 3)
         this.materialList = mat.materialList;
+    },
+    historyAction() {
+      this.action_modal_key = random(1, 888);
     },
     saveCbed() {
       if (this.obj.name.length < 3) 

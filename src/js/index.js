@@ -86,6 +86,19 @@ const timeFormat = (dat = new Date()) => {
   return splitTime;
 }
 
+const parseDate = (dat = new Date()) => {
+  const Year = dat.getFullYear();
+  const Mount = addNull(String(dat.getMonth() + 1));
+  const Weekly = addNull(String(dat.getDate()));
+
+  const Hours = addNull(String(dat.getHours()));
+  const Minute = addNull(String(dat.getMinutes()));
+  const Seconds = addNull(String(dat.getSeconds()));
+  const splitTime= `${Weekly}.${Mount}.${Year} ${Hours}:${Minute}:${Seconds}`;
+
+  return splitTime;
+}
+
 const dateIncrementHors = (date, hors) =>  {
   if (!date || date.split('.').length != 3) return '';
   let day = Number(date.split('.')[0]);
@@ -249,5 +262,6 @@ export  {
   sortState,
   shipmentsNull,
   shipmentsNullOne,
-  toFormatString
+  toFormatString,
+  parseDate
 }

@@ -155,18 +155,18 @@
       </div>
     </div>
     <HistoryActions
-      v-if='showHAction'
-      :key='hAactionKey'
-      :type='"Деталь"'
-      :name='obj.name'
-      :actions='actions'
+      v-if='action_modal_key'
+      :key='action_modal_key'
+      :type='"detal"'
+      :object_id='getOneSelectDetal().id'
+      :name="`Артикул: ${obj.articl}, Наименование: ${obj.name}`"
     />
     <BaseFileModal
       v-if='showModalFile'
       :key='fileModalKey'
       :fileArrModal='documentsData'
       @unmount='unmount_filemodal'
-      :search='this.obj.articl'
+      :search='getOneSelectDetal().articl'
     />
     <Loader v-if='loader' /> 
   </div>
@@ -237,11 +237,8 @@ export default {
       randomDataMedia: random(10, 999),
       attention: false,
 
-      showHAction: false,
-      hAactionKey: random(1, 999),
+      action_modal_key: null,
       table_document_key: random(10, 999),
-
-      actions: [],
 
       data_arr: [],
       loader: false,
@@ -420,9 +417,7 @@ export default {
       this.delitPathNavigate(this.$route.path);
     },
     historyAction() {
-      if(!this.actions.length) return;
-      this.hAactionKey = random(1, 888);
-      this.showHAction = true;
+      this.action_modal_key = random(1, 888);
     },
     addFileModal() {
       this.fileModalKey = random(1, 999);
@@ -439,9 +434,6 @@ export default {
 
     const res = await this.getOneDetal(this.$route.params.id);
     this.addOneSelectDetal(res);
-      
-    if (this.getOneSelectDetal().actions)
-      this.actions = this.getOneSelectDetal().actions;
 
     this.loader = true;
     await this.getAllUsers(true);

@@ -83,7 +83,10 @@
 				<td></td>
 				<td></td>
 				<td></td>
-				<td class='center fix_size' v-if='!description_show' id="description">
+				<td class='center fix_size attemtion_spetification_td' v-if='!description_show' id="description">
+					<p class="attemtion_spetification" v-if="shipments.CHANGE_SPETIFICATION">
+						<span class='exclamation_item'>!</span> Комплектация изделия изменена
+					</p>
 					<img src="@/assets/img/link.jpg" @click='openDescription(shipments.description)' class='link_img' atl='Показать' />
 				</td>
 				<td v-else id="description">{{ shipments.description }}</td>
@@ -227,6 +230,7 @@ export default {
 			this.$emit('unmount_sh_remove', sh);
 		},
 		setShipments(shipments, e) {
+			console.log(shipments)
 			if (this.no_set) return false;
 
 			if (this.selectShipments && this.selectShipments.id == shipments.id) 
@@ -274,6 +278,20 @@ export default {
 </script>
 
 <style scoped>
+.attemtion_spetification_td {
+	position: relative;
+}
+.attemtion_spetification {
+	position: absolute;
+	top: -1px;
+	right: 10px;
+	width: 250px;
+	font-size: 12px;
+	font-weight: bold;
+	background: white;
+	border-radius: 10px;
+	color: red;
+}
 .osob {
 	display: flex;
 	flex-direction: column;

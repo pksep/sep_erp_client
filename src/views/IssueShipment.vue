@@ -3,7 +3,7 @@
 		<h3>Задачи на отгрузку</h3>
 		<div class="block header_block">
 			<DatePicterRange
-				@unmount='changeDatePicterRange'  
+				@unmount='changeDatePicterRange'
 			/>
 			<div>
 				<span>Фильтры:</span>
@@ -28,7 +28,7 @@
 				<button class="btn-small" @click='printPage'>
 					Печать
 				</button>
-				<button 
+				<button
 					class="btn-small"
 					@click='clearFiltersF'>
 					Сбросить все фильтры

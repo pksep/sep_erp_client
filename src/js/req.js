@@ -8,11 +8,16 @@ export default async function Req(path, options = {}) {
   if (localStorage.getItem('auth')) auth = JSON.parse(localStorage.getItem('auth'));
   if (!auth || !auth?.token) console.log("User not Authorized: ", auth);
 
+  const authHeade = {
+    'Authorization': `Bearer ${auth?.token}`,
+    'User_id': `${auth.id}`
+  }
+
   options.headers = options.headers ? 
     new Headers({
       ...options.headers,
-      'Authorization': `Bearer ${auth?.token}`,
-    }) : new Headers({'Authorization': `Bearer ${auth?.token}`});
+      ...authHeade
+    }) : new Headers(authHeade);
   
   const new_request = fetch(`${PATH_TO_SERVER}${path}`, options)
     .catch(err => {

@@ -6,18 +6,18 @@
       <p><span>Артикул: </span><input type="text" v-model.trim='obj.articl'></p>
       <p><span>Наименование: </span><input type="text" v-model.trim='obj.name'></p>
       <span>Ответственный: </span>
-        <select class="select-small sle"  
+        <select class="select-small sle"
           v-model='obj.responsible'>
-          <option  
-          v-for='user in getUsers' 
-          :key='user' 
+          <option
+          v-for='user in getUsers'
+          :key='user'
           :value='user.id'>{{ user.login }}</option>
         </select>  
       <p>
         <label class='label' for='attention'>Выделить</label>
-        <input 
-          type="checkbox" 
-          id='attention' 
+        <input
+          type="checkbox"
+          id='attention'
           v-model='attention'>
       </p>
     </div>
@@ -69,8 +69,8 @@
                   <th>ЕИ</th>
                   <th>Значение</th>
                 </tr>
-                <tr class='tr_haracteristic td-row' 
-                    v-for='(par, inx) in obj.parametrs' 
+                <tr class='tr_haracteristic td-row'
+                    v-for='(par, inx) in obj.parametrs'
                     :key='par'
                     @click='selectParametrs = {par, inx}'
                     >
@@ -133,16 +133,16 @@
             </h3>
             <h3 v-else class="link_h3" @click="createTechProcess">Добавить технологический процесс</h3>
             <h3 class="link_h3">Себестоимость</h3>
-            <h3 class="link_h3">История изменений</h3>
+            <h3 class="link_h3" @click='historyAction'>История изменений</h3>
           </div>
         </div>
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control control-save" v-if="getRoleAssets && getRoleAssets.assets.productAssets.writeSomeone" >
-            <button 
+            <button
               class="btn-status"
               @click='exit'
               >Отменить</button>
-            <button class="btn-status btn-black" 
+            <button class="btn-status btn-black"
               style="height: 0px;" @click='saveProduct'>Сохранить</button>
           </div>
         </div>
@@ -164,10 +164,10 @@
           <h3>Характеристики</h3>
           <table class="tables_bf">
             <tr>
-              <th>Наименование</th> 
+              <th>Наименование</th>
               <th>ЕИ</th>
               <th>Значение</th>
-            </tr> 
+            </tr>
             <tr class='tr_haracteristic td-row'
               v-for='(har, inx) in obj.haracteriatic'
               :key='har'
@@ -236,6 +236,13 @@
       @unmount='unmount_tech_process'
       :techProcessID='techProcesses?.id'
     />
+    <HistoryActions
+      v-if='action_modal_key'
+      :key='action_modal_key'
+      :name="`Артикул: ${obj.articl}, Наименование: ${obj.name}`"
+      :type='"product"'
+      :object_id='getOneSelectProduct.id'
+    />
     <Loader v-if='loader' /> 
   </div>
 </template>
@@ -243,6 +250,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { PATH_TO_FILE_CDN } from '@/js/path';
+import HistoryActions from '@/components/HistoryAction';
 import NodeParent from '@/components/MathZag/TableNode';
 import { mapActions, mapMutations, mapGetters } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
@@ -313,7 +321,9 @@ export default {
       showModalFile: false,
       fileModalKey: random(1, 999),
       data_arr: [],
-      loader: false
+      loader: false,
+
+      action_modal_key: null,
     }
   },
   watch: {
@@ -338,7 +348,8 @@ export default {
     BaseFileModal,
     TableDocument,
     TableSpetification,
-    NodeParent
+    NodeParent,
+    HistoryActions
   },
   methods: {
     ...mapActions([
@@ -376,6 +387,9 @@ export default {
         this.listPokDet = mat.materialList;
       if (this.instanMaterial == 3)
         this.materialList = mat.materialList;
+    },
+    historyAction() {
+      this.action_modal_key = random(1, 888);
     },
     saveProduct() {
       if (this.obj.name.length < 3)

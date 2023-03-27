@@ -2,7 +2,7 @@
 <div class="right-menu-modal">
   <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
   <div :class='destroyModalRight'>
-    <div :style="hiddens" >
+    <div :style="hiddens">
       <h3>Выбрать изделие</h3>
 
 			<div class="scroll-table" >
@@ -17,13 +17,13 @@
 					</tr>
 					<tr>
 						<td colspan="3">
-							<Search 
+							<Search
 								:placeholder="'Поиск по Артиклу'"
-								@unmount='keySearch' 
+								@unmount='keySearch'
 							/>
 						</td>
 					</tr>
-					<tr v-for='product in allProduct' 
+					<tr v-for='product in allProduct'
 						:key='product'
 						class='td-row'
 						@click='e => setProduct(product, e.target.parentElement)'
@@ -41,9 +41,9 @@
 			</div>
 			<div class="container__out-btn-control">
 				<div class="btn-control out-btn-control">
-					<button class="btn-status" 
+					<button class="btn-status"
 						@click='destroyModalF'>Отменить</button>
-					<button class="btn-status btn-black" 
+					<button class="btn-status btn-black"
 						@click='responseProduct'>Выбрать</button>
 				</div>
 			</div>
@@ -68,7 +68,7 @@ export default {
     return {
 			parametrs_product: null,
       productModalKey: random(1, 999),
-			
+
 			selecteProduct: null,
 			tr: null,
     }
@@ -84,7 +84,7 @@ export default {
 		...mapMutations(['searchProduct']),
 		setProduct(product, e) {	
       this.selecteProduct = product;
-      if (this.tr) 
+      if (this.tr)
         this.tr.classList.remove('td-row-all');
 
 			this.getAllProductById(product.id).then(res => {
@@ -96,7 +96,7 @@ export default {
       this.tr.classList.add('td-row-all');
     },
 		infoModalProduct(product) {
-      if(!product) return false;
+      if (!product) return false;
       this.parametrs_product = product.id;
       this.productModalKey = random(1, 999);
     },
@@ -104,16 +104,14 @@ export default {
       this.searchProduct(String(v));
     },
 		responseProduct() {
-			if (!this.selecteProduct) 	return 0;
+			if (!this.selecteProduct) return 0;
 			this.destroyModalF();
 			this.$emit('unmount', this.selecteProduct);
 		}
   },
   async mounted() {
 		this.getAllProduct({ light: true });
-
   },
-
 }
 </script>
 

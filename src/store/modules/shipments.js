@@ -110,7 +110,7 @@ export default {
 			if (!res.ok) return false;
 
 			const result = await res.json();
-			ctx.commit('allShipments', {result, undefined, ctx});
+			ctx.commit('allShipments', { result, undefined, ctx });
 			return result;
 		},
 		async fetchDeleteShipments(ctx, id) { 
@@ -198,6 +198,7 @@ export default {
 	},
 	mutations: {
 		allShipments(state, { result, sort = 'sort_sclad', ctx = undefined }) {
+			state.shipments = [];
 			state.shipments = differencesShipments(result);
 
 			if (ctx) {

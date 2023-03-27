@@ -4,7 +4,7 @@
 		<TableShipments
 			v-if='(getParentsShipments.length && Number(this.$route.params.parent))'
 			:shipmentsArr='getParentsShipments'
-			:no_set='true'/>
+			:no_set='true' />
 
 		<h3>{{ $route.params?.edit == 'true' ? 'Изменить' : 'Создать'}} заказ {{ number_order }}</h3>
 		<div class="block">
@@ -30,8 +30,8 @@
 			</p>
 			<p class='p_flex'>
 				<span>Дата План. отгрузки:</span>
-				<DatePicterCustom 
-					@unmount='changeDatePicterShipments' 
+				<DatePicterCustom
+					@unmount='changeDatePicterShipments'
 					:dateStart='date_shipments'
 				/>
 				<label for='bran'>Бронь:</label>
@@ -112,7 +112,7 @@
 							<th>Кол-во</th>
 						</tr>
 						<tr
-							v-for='(obj, inx) of list_hidden_cbed_detal' 
+							v-for='(obj, inx) of list_hidden_cbed_detal'
 							:key='obj'
 							class='td-row'>
 							<td>{{ inx + 1 }}</td>
@@ -134,6 +134,7 @@
 			<div>
 				<h3>Примечание</h3>
 				<textarea maxlength='250' v-model='description'></textarea>
+				<h3 class="link_h3" @click='historyAction()'>История изменений</h3>
 			</div>
 			<div class='file_content'>
 				<h3>Документы</h3>
@@ -169,7 +170,7 @@
 				:no_set='true' />
 		</div>
 
-		<PrintComplect 
+		<PrintComplect
 			v-if='tablebody'
 			:shipments='getOneShipments'
 			@unmount_print='unmount_print' /> 
@@ -244,6 +245,13 @@
 		:fileArrModal='documentsData'
 		@unmount='unmount_filemodal'
 	/>
+	<HistoryActions
+		v-if='action_modal_key && number_order'
+		:key='action_modal_key'
+		:type='"shipment"'
+		:object_id='getOneShipments.id'
+		:name="`Номер заказа: ${number_order}`"
+	/>
 	<Loader v-if='loader' />
 	</div>
 </template>
@@ -259,6 +267,7 @@ import { sliceName, eSelectSpan } from '@/js/methods';
 import DatePicterCustom from '@/components/DatePicter';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
+import HistoryActions from '@/components/HistoryAction';
 import BaseBuyer from '@/components/BaseBuyer/ListBuyer';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
@@ -322,7 +331,8 @@ export default {
 			showAllComplect: false,
 			global_kol: 0,
 
-			changeKol: false
+			changeKol: false,
+			action_modal_key: null,
 		}
 	},
 	watch: {
@@ -340,17 +350,18 @@ export default {
 		'getParentsShipments'	
 	]),
 	components: {
-			DatePicterCustom, 
-			ProductList, 
-			BaseProductModal,
-			OpensFile,
-			DetalModal,
-			CbedModalInfo,
-			TableShipments,
-			BaseBuyer,
-			BaseFileModal,
-			ProductModalInfo,
-			PrintComplect
+		DatePicterCustom, 
+		ProductList, 
+		BaseProductModal,
+		OpensFile,
+		DetalModal,
+		CbedModalInfo,
+		TableShipments,
+		BaseBuyer,
+		BaseFileModal,
+		ProductModalInfo,
+		PrintComplect,
+		HistoryActions
 	},
 	updated() {
 		if (!this.getOneShipments) return false;
@@ -408,6 +419,9 @@ export default {
 				item.kol = kol;
 			}
 		},
+		historyAction() {
+      this.action_modal_key = random(1, 888);
+    },
 		returnObj() {
 			if (!this.buyer) return 'нет';
 			const buyer = this.allBuyer.filter(e => e.id == this.buyer);
@@ -645,6 +659,8 @@ export default {
 		},
 	},
 	async mounted() {
+		this.loader = true;
+
 		this.fetchAllBuyers(true);
 		await this.fetchAllShipmentsTo();
 
@@ -652,9 +668,16 @@ export default {
 		this.list_hidden_cbed_detal = [];
 
 		if (this.$route.params.edit && this.$route.params.edit == 'true') {
-			if (isEmpty(this.getOneShipments)) return this.$router.back();
+			if (isEmpty(this.getOneShipments)) {
+				this.loader = false;
+				return this.$router.back();
+			}
+
 			const shipments = await this.fetchAllShipmentsById({id: this.getOneShipments.id, light: true});
-			if (!shipments) return this.$router.back();
+			if (!shipments) {
+				this.loader = false;
+				return this.$router.back();
+			}
 			this.setOneShipment(shipments);
 			this.editVariable();
 
@@ -665,6 +688,8 @@ export default {
 			this.childrens.push(shipments);
 
 		} else if (Number(this.$route.params.parent)) this.filterToParentShipments(Number(this.$route.params.parent));
+
+		this.loader = false;
 	}
 }
 </script>

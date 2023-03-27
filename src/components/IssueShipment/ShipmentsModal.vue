@@ -19,7 +19,7 @@
 						:select_sh='getOneShipments?.id'
 						@unmount_dbclick='unmount_dbclick'
 						@unmount_sh='unmount_sh'
-						:return_dbclick='true' 
+						:return_dbclick='true'
 						:no_set='true'
 						:is_search="false"
 					/>
@@ -58,16 +58,16 @@
 						<th>Наименование СБ или детали</th>
 						<th>Кол-во</th>
 					</tr>
-					<tr 
-						v-for='(obj, inx) of list_cbed_detal' 
+					<tr
+						v-for='(obj, inx) of list_cbed_detal'
 						:key='obj'
 						class='td-row' @click='e => selectTr(inx, e.target.parentElement)'>
 						<td class='center'>{{ inx + 1 }}</td>
 						<td>{{ obj.obj?.articl }}</td>
 						<td @click='showInformIzdel(obj.obj?.id, obj?.type)'>{{ obj.obj?.name }}</td>
 						<td class='center'>
-							<input 
-								type="text" 
+							<input
+								type="text"
 								:value='obj.kol'
 								class='input_kol center'
 								disabled>
@@ -75,25 +75,26 @@
 					</tr>
 				</table>
 			</div>
-		</div>
-		<div width='300px;' class='flex_direction'>
-			<div>
+			<div style="margin: auto;">
 				<h3>Примечание</h3>
 				<textarea maxlength='250' v-model='getOneShipments.description' disabled></textarea>
-			</div>
-			<div class='file_content'>
-			<h3>Документы</h3>
-			<div v-if='this.getOneShipments.documents && this.getOneShipments.documents.length'>
-				<table>
-					<tr>
-						<th>Файл</th>
-					</tr>
-					<tr v-for='fil of this.getOneShipments.documents' :key='fil' class='td-row' @click='setDocs(fil)'>
-						<td>{{ fil.name }}</td>
-					</tr>
-				</table>
+				<h3 class="link_h3" @click='historyAction()' style="margin-top: 20px;">История изменений</h3>
 			</div>
 		</div>
+		<div width='300px;' class='flex_direction'>
+			<div class='file_content' style="width: fit-content; padding: 0;">
+				<h3>Документы</h3>
+				<div v-if='this.getOneShipments.documents && this.getOneShipments.documents.length'>
+					<table>
+						<tr>
+							<th>Файл</th>
+						</tr>
+						<tr v-for='fil of this.getOneShipments.documents' :key='fil' class='td-row' @click='setDocs(fil)'>
+							<td>{{ fil.name }}</td>
+						</tr>
+					</table>
+				</div>
+			</div>
 		</div>
 
 		<div v-if='shipment_sclad && getOneShipments?.id'>
@@ -110,8 +111,8 @@
 		<h3>Информация об отгрузке</h3>
 		<ShComplit v-if='getOneShipments.sh_complit_id' :sh_complit_id='getOneShipments.sh_complit_id' :ship='getOneShipments' />
 		<OpensFile
-			:parametrs='itemFiles' 
-			v-if="itemFiles" 
+			:parametrs='itemFiles'
+			v-if="itemFiles"
 			:key='keyWhenModalGenerateFileOpen'
 		/>
 		<DetalModal
@@ -124,18 +125,25 @@
 			:key='cbedModalKey'
 			v-if='parametrs_cbed'
 		/>
-		<BaseFileModal 
+		<BaseFileModal
 			v-if='showModalFile'
 			:key='fileModalKey'
 			:fileArrModal='documentsData'
 			@unmount='unmount_filemodal'
 		/>
-		<Shipment 
+		<Shipment
       v-if='showShipmentModal && getOneShipments'
       :key='shipmentKey'
 			:selected_sh='selected_sh'
       @unmount='unmount_sh_complit'
     />
+		<HistoryActions
+			v-if='action_modal_key && getOneShipments.number_order'
+			:key='action_modal_key'
+			:type='"shipment"'
+			:object_id='getOneShipments.id'
+			:name="`Номер заказа: ${getOneShipments.number_order}`"
+		/>
 		<Loader v-if='loader' :description='"Загрузка Заказов"' />
 		</div>
       
@@ -155,6 +163,7 @@ import MixShipments from '@/mixins/shipments';
 import { mapActions, mapGetters } from 'vuex';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
+import HistoryActions from '@/components/HistoryAction';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import Shipment from '@/components/Sclad/IssueToPull/ShComlitModal';
@@ -196,6 +205,7 @@ export default {
 			loader: false,
 			selected_sh: [],
 			print_click: false,
+			action_modal_key: null
     }
   },
 	beforeCreate() {
@@ -211,7 +221,8 @@ export default {
 		Shipment,
 		ShComplit,
 		ComplectIzd,
-		ShipmentsHeader
+		ShipmentsHeader,
+		HistoryActions
 	},
 	methods: {
 		...mapActions(['fetchAllBuyers', 'fetchAllShipmentsTo']),
@@ -251,6 +262,9 @@ export default {
 				});
 			})
 			setTimeout(() => this.print_click = false, 1000);
+    },
+		historyAction() {
+      this.action_modal_key = random(1, 888);
     },
 		setDocs(dc) {
       this.itemFiles = dc;

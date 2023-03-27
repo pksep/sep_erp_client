@@ -4,26 +4,28 @@
   <div :class='destroyModalRight'>
     <div :style="hiddens" >
       <div>
-        <h3>История изменений</h3>    
+        <h3>История изменений</h3> 
+        <span>{{ }}</span>   
         <p>
-        <span>{{ type }}: </span>
-        <span style='font-weight: bold;'>&nbsp;{{ name }}</span>
+          <span style='font-weight: bold;'>&nbsp;{{ name }}</span>
         </p>
 
-        <table>
+        <table v-if="actions_arr.length">
           <tr>
             <th>Дата</th>
             <th>Пользователь</th>
             <th>Дейстие</th>
           </tr>
-          <tr v-for='action in actions' :key='action'>
-            <td style='width: 25%;'>{{ action.dateTime }} </td>
-            <td v-if='getUsers && action.responsibleId'>{{ getUsers.filter(user => 
-              user.id == action.responsibleId)[0].login}}
+          <tr v-for='action in actions_arr' :key='action.id'>
+            <td style='width: 25%;'>{{ parseDate(action.createdAt) }} </td>
+            <td>{{ getInitial(action) }}
             </td>
             <td style='width: 50%;'>{{ action.action }} </td>
           </tr>
         </table>
+        <p v-else style="text-align: center;">Нет сохраненных действий пользователей.</p>
+
+        <MiniLoader v-if="loader" />
       </div>
     </div>
   </div>
@@ -31,21 +33,49 @@
 </template>
 <script>
 import MixModal from '../mixins/mixmodal';
+import { parseDate } from '@/js/index.js';
 import { mapGetters, mapActions } from 'vuex';
+import translateTypeObject from '@/js/type_object';
 
 export default {
-  props: ['type', 'name', 'actions'],
+  props: {
+    type: String,
+    object_id: Number,
+    name: String,
+  },
   data() {
     return {
+      actions_arr: [],
+      translate_type: "",
+      loader: false,
     }
   },
   mixins: [MixModal],
   computed: mapGetters(['getUsers']),
   methods: {
-    ...mapActions(['getAllUsers']),
+    ...mapActions(['getAllUsers', 'fetchActionsByObject']),
+    getInitial(action) {
+      for (const user of this.getUsers) {
+        if (user.id == action.responsible_id) return user.login;
+      }
+    },
+    translateObjectType() {
+      return translateTypeObject(this.type);
+    },
+    parseDate(str) {
+      return str && parseDate(new Date(str));
+    }
   },
-  mounted() {
-    this.getAllUsers(true)
+  async mounted() {
+    this.loader = true;
+
+    await this.getAllUsers(true);
+    const res = await this.fetchActionsByObject({
+      type_object: this.type, object_id: this.object_id
+    });
+
+    if (res) this.actions_arr = res;
+    this.loader = false;
   },
 }
 </script>

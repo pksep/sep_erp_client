@@ -4,7 +4,7 @@
       <h3>Изделия</h3>
       <div class="main_table_control">
         <div class="scroll-table" >
-          <QuickFilter 
+          <QuickFilter
             @attention='sortToAttention'
             @date_first='sortToDate'
             @my_object='sortToMyObject'
@@ -27,14 +27,14 @@
               </tr>
               <tr>
                 <td colspan="3">
-                  <Search 
+                  <Search
                     :placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
-                    @unmount='keySearch' 
+                    @unmount='keySearch'
                   />
                 </td>
               </tr>
             </tbody>
-            <tr v-for='product in allProduct' 
+            <tr v-for='product in allProduct'
               :key='product'
               class='td-row'
               @click='e => setProduct(product, e.target.parentElement)'
@@ -138,7 +138,7 @@
       </div>
     </div>
     <Loader v-if='loader' />
-    <TechProcess 
+    <TechProcess
       v-if='techProcessKey'
       :key='techProcessKey'
       :type_open='type_open_techprocess'

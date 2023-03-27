@@ -12,6 +12,7 @@ import issue from './modules/issue';
 import global from './modules/global'
 import socket from './modules/socket';
 import moving from './modules/moving';
+import actions from './modules/actions';
 import working from './modules/working';
 import library from './modules/library';
 import product from './modules/product';
@@ -57,7 +58,8 @@ export default createStore({
     techprocess,
     working,
     global,
-    socket
+    socket,
+    actions
   }
 })
   
