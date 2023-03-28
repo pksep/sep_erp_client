@@ -10,7 +10,7 @@ export default async function Req(path, options = {}) {
 
   const authHeade = {
     'Authorization': `Bearer ${auth?.token}`,
-    'User_id': `${auth.id}`
+    'User_id': `${auth?.id}`
   }
 
   options.headers = options.headers ? 
