@@ -6,7 +6,7 @@
 			:shipmentsArr='getParentsShipments'
 			:no_set='true' />
 
-		<h3>{{ $route.params?.edit == 'true' ? 'Изменить' : 'Создать'}} заказ {{ number_order }}</h3>
+		<h3>{{ $route.params?.edit == 'true' ? 'Изменить' : 'Создать' }} заказ {{ number_order }}</h3>
 		<div class="block">
 			<p class='p_flex'> 
 				<span>Дата заказа:</span>
@@ -74,25 +74,26 @@
 						<th style="width: 400px;">Наименование СБ или детали</th>
 						<th>Кол-во</th>
 					</tr>
-					<tr
-						v-for='(obj, inx) of list_cbed_detal'
-						:key='obj'
-						class='td-row' @click='e => {
-							selectTr(inx, e.target.parentElement);
-						}'>
-						<td>{{ inx + 1 }}</td>
-						<td class='center'>{{ obj.type == 'cbed' ? 'СБ' : 'Д' }}</td>
-						<td>{{ obj.obj.articl }}</td>
-						<td @dbclick='showInformIzdel(obj.obj.id, obj.type)'>{{ obj.obj.name }}</td>
-						<td class='center'>
-							<input
-								type="number"
-								:value='obj.kol'
-								class='input_kol center'
-								min="1"
-								@change="e => editKolVo(inx, e.target.value, list_cbed_detal)">
-						</td>
-					</tr>
+					<tbody v-for='(obj, inx) of list_cbed_detal' :key='obj'>
+						<tr
+							style="position: relative;"
+							class='td-row' @click='e => {
+								selectTr(inx, e.target.parentElement);
+							}'>
+							<td>{{ inx + 1 }}</td>
+							<td class='center'>{{ obj.type == 'cbed' ? 'СБ' : 'Д' }}</td>
+							<td>{{ obj.obj.articl }}</td>
+							<td @dblclick='showInformIzdel(obj.obj.id, obj.type)'>{{ obj.obj.name }}</td>
+							<td class='center'>
+								<input
+									type="number"
+									:value='obj.kol'
+									class='input_kol center'
+									min="1"
+									@change="e => editKolVo(inx, e.target.value, list_cbed_detal)">
+							</td>
+						</tr>
+					</tbody>
 				</table>
 				<div class="btn-control">
 					<button class="btn-small btn-add" v-if='tr' @click='updateKolvo'>Обновить спетификацию</button>
@@ -119,14 +120,7 @@
 							<td class='center'>{{ obj.type == 'cbed' ? 'СБ' : 'Д' }}</td>
 							<td>{{ obj.obj.articl }}</td>
 							<td @click='showInformIzdel(obj.obj.id, obj.type)'>{{ obj.obj.name }}</td>
-							<td class='center'>
-								<input
-									type="number"
-									:value='obj.kol'
-									class='input_kol center'
-									min="1"
-									@change="e => editKolVo(inx, e.target.value, list_hidden_cbed_detal)">
-							</td>
+							<td class='center'> {{ obj.kol }} </td>
 						</tr>
 					</table>
 				</div>
@@ -329,7 +323,6 @@ export default {
 			childrens: [],
 
 			showAllComplect: false,
-			global_kol: 0,
 
 			changeKol: false,
 			action_modal_key: null,
@@ -341,7 +334,7 @@ export default {
 		},	
 		is_not_product: function (val) {
 			if (val) this.select_product = null;
-		}
+		},
 	},
 	computed: mapGetters([	
 		'allBuyer', 	
@@ -369,20 +362,17 @@ export default {
 	methods: {
 		...mapActions([
 			'fetchCreateShipments', 
-			'fetchAllBuyers', 
-			'getOneCbEdById', 
-			'getOneDetal',
+			'fetchAllBuyers',
 			'getAllProductByIdLight',
 			'getAllProductById',
 			'fetchUpdateShipments',
-			'getOneCbEdById',
+			'getOneCbEdSpetification',
 			'fetchAllShipmentsTo',
 			'fetchAllShipmentsById',
 			'fetchIncludesFolderSh'
 		]),
 		...mapMutations([
 			'setOneShipment',
-			'addOneSelectDetal',
 			'filterToParentShipments',
 		]),
 		unmount_buyer(buyer) {
@@ -483,14 +473,14 @@ export default {
 		async responseDetalCb(res, kolvo = 1) {
 			if (res && res.type == 'cbed') {
 				this.loader = true;
-				await parserListIzd(res.obj, 1, this);
+				await parserListIzd(res.obj, kolvo, this);
 				pushElement([
 					res.obj
 				], [{
 					id: res.obj?.id,
 					name: res.obj?.name,
 					cb: res.obj,
-					kol: 1,
+					kol: kolvo,
 					ez: 1
 				}], 'cbed', this, true);
 				return this.loader = false;
@@ -519,26 +509,26 @@ export default {
 		// ТО DO: Изменение работает только для определенного элемента на детей оно не распростроняется!!!
 		editKolVo(inx, val, arr) {
 			if (!arr[inx].kol) return false;
-			arr[inx].kol = Number(val);
+
+			const new_kol = Number(val);
+
+			arr[inx].kol = new_kol;
 		},
 		async updateKolvo() {
-			const kol = this.list_cbed_detal[this.select_tr_inx]?.kol;
-			const item = this.list_cbed_detal[this.select_tr_inx];
-			if (!item?.type) return showMessage('', 'Выберите объект из списка', 'w');
-			if (kol == null) this.global_kol = 1;
-			else this.global_kol = kol;
-			let res = null;
-			if (item.type == 'cbed')
-				res = await this.getOneCbEdById(item.obj.id);
-			else if (item.type == 'detal')
-				res = await this.getOneDetal(item.obj.id);
+			this.loader = true;
 			
-			if (!res) return showMessage('', 'Произошла ошибка при обращении к серверу', 'e');
-
+			const difference_array = this.list_cbed_detal;
+			this.list_cbed_detal = [];
 			this.list_hidden_cbed_detal = [];
 
-			await this.checkedJsonList(res, true);
-			this.global_kol = 0;
+			for (const item of difference_array) {
+				if (item.type != 'cbed') {
+					this.list_cbed_detal.push(item);
+				} else
+					await this.responseDetalCb(item, item.kol);
+			}
+
+			this.loader = false;
 		},
 		deleteCbEdDetal() {
 			if (this.select_tr_inx == null) return 0;

@@ -36,7 +36,8 @@ import {
     uniOkta,
     uniBooks,
     uniExternalLinkAlt,
-    uniShareAlt
+    uniShareAlt,
+    uniArrowDown
 } from 'vue-unicons/dist/icons';
 
 Unicon.add([
@@ -60,7 +61,8 @@ Unicon.add([
     uniCheck,
     uniBooks,
     uniExternalLinkAlt,
-    uniShareAlt
+    uniShareAlt,
+    uniArrowDown
 ]);
 
 console.log("PATH_TO_SOCKET: ", PATH_TO_SOCKET);

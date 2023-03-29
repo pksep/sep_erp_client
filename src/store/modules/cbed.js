@@ -248,7 +248,7 @@ export default {
         for(const prod of product.cbeds) {
           let pars = null;
           try {
-            if(product.listCbed) 
+            if(product.listCbed)
               pars = JSON.parse(product.listCbed);
           } catch (e) {console.error(e)}
           if (prod.id == cb.id) {
@@ -267,7 +267,7 @@ export default {
     },
     clearFilterCbedByProduct(state) {
       state.cbed = state.middleware_state.map(e => {
-        if (e.kolvo_for_product) 
+        if (e.kolvo_for_product)
           e.kolvo_for_product = 0;
         return e;
       })

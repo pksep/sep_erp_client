@@ -9,13 +9,22 @@ let recursive = false;
 async function checkedJsonList(izd, ctx, firstCalled = false) {
 	if (!ctx) return false;
 	recursive = checkPath(ctx);
-	// Проходим по списку сборок
+
 	if (izd.listCbed) {
 		const list_cbed = JSON.parse(izd.listCbed);
-		if (!izd.cbeds) izd.cbeds = list_cbed.map(el => el.cb);
+		// Если нет сборок в связях - берем их из списка сборок
+		if (!izd.cbeds) izd.cbeds = list_cbed.map(el => {
+			return {
+				...el.cb,
+				articl: el.art
+			};
+		});
 		
+		// Добавляем каждую сборку в список
 		await pushElement(izd.cbeds, list_cbed, 'cbed', ctx, firstCalled);
 
+		// Пробегаемся по писку сборок и получаем для 
+		// них полные данне, чтобы рекурсивно получить содержимое
 		for (const cb of list_cbed) {
 			const res = await ctx.$store.dispatch('getOneCbEdSpetification', {
 				id: cb.cb.id,
@@ -23,7 +32,7 @@ async function checkedJsonList(izd, ctx, firstCalled = false) {
 			});
 
 			const materials = recursive ?
-				{materials: []} :
+				{ materials: [] } :
 					await ctx.$store.dispatch('getOneCbEdField', {fields: 'materials', id: cb.cb.id});
 
 			if (!res) continue;
@@ -95,10 +104,11 @@ async function parseMaterialList(izd, materialJson, ctx) {
 	} catch (e) {console.error(e)} 
 }
 /**
- * Добавляем материал СБ или Деталь 
- * @param {} elements 
- * @param {*} list_pars 
- * @param {*} type 
+ * Добавляем материал СБ Деталь или материал
+ * 
+ * @param {} elements Список самих элементов в связях
+ * @param {*} list_pars Список элементов в Спецификации
+ * @param {*} type Тип cbed, detal or material
  * @param {*} ctx
  * @returns 
  */
@@ -109,7 +119,7 @@ async function pushElement(elements, list_pars, type, ctx, firstCalled = false) 
 		let kol = 1;
 		let find = false;
 		element.type = type;
-		element.obj = { id: element.id, articl: element.articl };
+		element.obj = { id: element.id, articl: element.articl || element.art };
 
 		// Проходим по распарсеному списку
 		for (const item of list_pars) {
