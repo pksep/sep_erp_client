@@ -511,7 +511,6 @@ export default {
 			if (!arr[inx].kol) return false;
 
 			const new_kol = Number(val);
-
 			arr[inx].kol = new_kol;
 		},
 		async updateKolvo() {
@@ -528,6 +527,7 @@ export default {
 					await this.responseDetalCb(item, item.kol);
 			}
 
+			this.tr = null;
 			this.loader = false;
 		},
 		deleteCbEdDetal() {
@@ -550,6 +550,8 @@ export default {
 		save_order() {
 			if (!this.is_not_product && !this.select_product)
 				return showMessage('', 'Выберите Изделие', 'w');
+
+			if (this.tr) return showMessage('', 'Вы не обновили Комплектацию изделия которое изменяли!', 'w');
 			
 			if (!this.buyer && !this.to_sklad) return showMessage('', 'Выберите Покупателя или склад', 'w')
 			this.loader = true
