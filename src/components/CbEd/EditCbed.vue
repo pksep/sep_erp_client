@@ -95,6 +95,7 @@
             <TechProcess
               v-if='techProcessIsShow'
               :key='techProcessKey'
+              :izd_type='"cbed"'
               @unmount='unmount_tech_process'
               :techProcessID='techProcesses?.id'
             />

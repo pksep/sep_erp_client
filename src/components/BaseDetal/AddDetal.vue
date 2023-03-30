@@ -122,16 +122,16 @@
       <div>
         <h3>Документы</h3>
         <div style='height: 50px;'>
-          <FileLoader 
+          <FileLoader
             :typeGetFile='"getfile"'
-            @unmount='file_unmount'/>
+            @unmount='file_unmount' />
         </div>
       </div>
       <div class="btn-control">
         <button class="btn-small" @click='addFileModal' style='margin-top: 50px;'>Добавить из базы</button>
       </div>
     </div>
-    <BaseFileModal 
+    <BaseFileModal
       v-if='showModalFile'
       :key='fileModalKey'
       :fileArrModal='documentsData'

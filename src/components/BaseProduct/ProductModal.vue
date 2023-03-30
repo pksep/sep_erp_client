@@ -78,7 +78,7 @@
     </div>
   </div>
 </div>
- <TechProcess 
+ <TechProcess
     v-if='techProcessKey'
     :key='techProcessKey'
     :type_open='type_open_techprocess'

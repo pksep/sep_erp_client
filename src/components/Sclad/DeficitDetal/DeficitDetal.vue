@@ -159,6 +159,7 @@
     <TechProcess
       v-if='techProcessID'
       :key='techProcessKey'
+      :izd_type='"detal"'
       @unmount='unmount_tech_process'
       :techProcessID='techProcessID'
     />

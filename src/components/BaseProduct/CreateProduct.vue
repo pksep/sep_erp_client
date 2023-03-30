@@ -187,21 +187,21 @@
     <h3 class="link_h3">Принадлежность</h3>
     </div>
     </div>
-    <BaseCbedModal 
+    <BaseCbedModal
       v-if='showCbed'
       :key='generateKeyCbed'
       @responsCbed='responsCbed'
       :getListCbed='true'
       :listCbed='listCbed'
     />
-    <BaseFileModal 
+    <BaseFileModal
       v-if='showModalFile'
       :key='fileModalKey'
       :fileArrModal='documentsData'
       @unmount='unmount_filemodal'
       :search='this.obj.articl'
     />
-    <TechProcess 
+    <TechProcess
       v-if='techProcessKey'
       :key='techProcessKey'
       :type_open='type_open_techprocess'

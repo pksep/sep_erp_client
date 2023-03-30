@@ -182,6 +182,7 @@
     <TechProcess
       v-if='techProcessIsShow'
       :key='techProcessKey'
+      :izd_type='"cbed"'
       :techProcessID='techProcessID'
     />
     <ProductModalInfo

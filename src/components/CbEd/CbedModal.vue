@@ -74,7 +74,7 @@
       </div>
     </div>
   </div>
- <TechProcess 
+ <TechProcess
     v-if='techProcessIsShow'
     :key='techProcessKey'
     :techProcessID='this.selectedCbEd?.techProcesses?.id'

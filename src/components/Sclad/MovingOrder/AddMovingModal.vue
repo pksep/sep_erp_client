@@ -289,25 +289,11 @@ label {
   justify-content: space-between;
   align-items: center;
 }
-.content-modal-right-menu-hidden {
-  animation: width-replace 1s 1 ease;
-}
-.content-modal-right-menu-hidden>div {
-  animation: hidden-content-replace 1s 1 ease;
-}
 .content-modal-right-menu {
-  animation: width 1s 1 ease;
   width: 50vw;
 }
 .left-block-modal {
   width: 50vw;
-  animation: width-right 1s 1 ease;
-}
-.left-block-modal-hidden {
-  animation: width-right-replace 1s 1 ease;
-}
-.content-modal-right-menu>div {
-  animation: hidden-content 1s 1 ease;
 }
 @keyframes width {
   from {

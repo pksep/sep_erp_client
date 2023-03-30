@@ -339,23 +339,24 @@ export default {
     }
   },
   async mounted() {
-    this.getAllTypeOperations();
+    await this.getAllTypeOperations();
 
+    // Добавляем документы
     if (this.$props?.documents?.length) {
       for (const doc of this.$props.documents) {
         photoPreloadUrl({name: doc.path}, respons => {
           if (respons.type == 'img') this.documentsData.push(doc);
-        }, true)
+        }, true);
       }
       this.documentsData.forEach(d => {
         this.dataMedia.push({...d, path: PATH_TO_FILE_CDN+d.path});
       });
     }
 
+    // если технологический процесс уже создан - получаем его
     if (this.$props.techProcessID) {
       this.fetchTechProcess(this.$props.techProcessID).then((res) => {
-        console.log('ModalProcessTech: ', res);
-        
+
         if (!res) return 0;
         if (res.operations)
           this.allOperationMutations(res.operations);
@@ -378,7 +379,7 @@ export default {
         });
         this.randomDataMedia = random(10, 999);
       }).catch(() => this.removeOperationStorage());
-    } 
+    }
   }
 }
 </script>
