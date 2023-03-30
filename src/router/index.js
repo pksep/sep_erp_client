@@ -246,7 +246,7 @@ const routes = [
     component: Assembly
   },
   {
-    path: '/addorder/:edit/:parent',
+    path: '/addorder/:edit/:parent/:id',
     name: 'Добавить Заказ',
     component: AddOrder,
     props: true

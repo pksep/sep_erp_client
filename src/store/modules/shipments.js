@@ -1,4 +1,4 @@
-import Req from '../../js/req';
+import Req, { Reqi } from '../../js/req';
 import { differencesShipments, comparison, shipmentsNull } from '@/js/';
 
 export default {
@@ -37,12 +37,12 @@ export default {
 	}, 
 	actions: {
 		async fetchCreateShipments(ctx, data) { 
-			const res = await Req(`api/shipments`, {
+			const res = await Reqi(`api/shipments`, {
 				method: "post",
 				body: data
 			});
-			if (!res.ok) return false;
-			return true;
+			
+			return res;
 		},
 		async fetchCreateShComplit(ctx, data) {
 			const res = await Req(`api/shipments/shcheck`, {

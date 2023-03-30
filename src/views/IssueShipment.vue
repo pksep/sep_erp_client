@@ -36,7 +36,7 @@
 				<button class="btn-small" @click='edit'>
 					Изменить
 				</button>
-				<button class="btn-small btn-add" @click='$router.push("/addorder/false/false")'>
+				<button class="btn-small btn-add" @click='$router.push(`/addorder/false/false/${0}`)'>
 					Создать заказ
 				</button>
 			</div>
@@ -88,7 +88,7 @@ export default {
 			this.status_sort_key = random(1, 999);
 
       this.loader = false;
-    },
+    }, 
 		printPage() {
 			this.is_print = true;
 			setTimeout(() => this.is_print = false);
@@ -98,7 +98,7 @@ export default {
     },
 		edit() {
 			if (!this.selectShipments) return showMessage('', 'Выберите задачу', 'w');
-			this.$router.push({ path: "/addorder/true/false" });
+			this.$router.push({ path: `/addorder/true/false/${this.selectShipments.id}` });
 		},
 	},
 	async mounted() {

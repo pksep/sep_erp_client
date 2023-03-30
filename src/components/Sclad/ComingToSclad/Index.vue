@@ -3,9 +3,9 @@
     <h3>Приход на склад от поставщика и производства</h3>
     <div>
       <div class="block header_block">
-        <DatePicterRange 
+        <DatePicterRange
           @unmount='changeDatePicterRange'
-          v-if='!loader'  
+          v-if='!loader'
         />
       </div>
     </div>

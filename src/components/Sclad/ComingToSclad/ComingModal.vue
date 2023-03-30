@@ -42,7 +42,7 @@
                 <th>Стоимость за ед., руб</th>
                 <th>Сумма, руб</th>
               </tr>
-              <tr 
+              <tr
                 v-for='(prod, inx) of product' :key='prod'
                 class='td-row'>
                 <td class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
@@ -57,13 +57,13 @@
                   <span :value='prod.ez' v-text='returnEzName(prod.ez)'></span>
                 </td>
                 <td>
-                  <input type="number" 
+                  <input type="number"
                     @change="e => editKol(inx, e.target.value, product)"
                     min='0' :value='prod.kol'>
                 </td>
                 <td
                   class='tooltip'>
-                  <input type="number" 
+                  <input type="number"
                     @change="e => editSum(inx, e.target.value)"
                     min='0' :value='prod.sum'>
                   <span class="tooltiptext" contenteditable="false">{{ Number(prod.kol) * Number(prod.sum)  }}</span>
@@ -108,7 +108,7 @@
                   </th>
                 </tr>
               </tbody>
-              <tr 
+              <tr
                 v-for='(prod, inx) of scladArr' :key='prod'
                 :class='"td-row"  + prod.ban === true ? "delete_operation" : ""'
                 @click='showProd(prod)'>
@@ -144,13 +144,13 @@
             </table>
             </div>
             <div class="btn-control" v-if="typeComing === 'Сборка'">
-              <button 
+              <button
                 class="btn-small" @click='openIzdModal'>Добавить Изделие</button>
-              <button 
+              <button
                 class="btn-small" @click='openCbedModal'>Добавить Сборку</button>
             </div>
             <div class="btn-control" v-else-if="typeComing === 'Металлообработка'">
-              <button 
+              <button
                 class="btn-small" @click="openDetalModal">Добавить Деталь из базы</button>
             </div>
           </div>
@@ -162,7 +162,7 @@
           <div class="table-scroll">
             <table v-if="typeComing === 'Постащики'" >
               <tr>
-                <th 
+                <th
                   style="cursor: pointer;"
                   @click="allItemsDel('provider', selected_products)">
                   <unicon name="glass-tea" fill="#ee0942d0" width='20' />
@@ -490,7 +490,8 @@ export default {
       console.log(prod)
     },
     formingMetatall() {
-      this.sortMetalloworkignByPrecent()
+      this.sortMetalloworkignByPrecent();
+
       for (const item of this.getMetaloworkings) {
         if (!item?.detal?.articl || !item?.detal?.name || !item?.detal?.id) continue;
         this.scladArr.push({
@@ -719,7 +720,6 @@ export default {
     this.editVariable();
     await this.fetchAllWorkings();
     this.loader = false;
-      
   },
 }
 </script>

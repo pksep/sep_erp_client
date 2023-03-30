@@ -251,11 +251,11 @@
 </template>
 
 <script>
+import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { pushElement } from './js/';
 import { parserListIzd } from './js/';
 import { checkedJsonList } from './js/';
-import { random, isEmpty } from 'lodash';
 import PrintComplect from './PrintComplect';
 import { sliceName, eSelectSpan } from '@/js/methods';
 import DatePicterCustom from '@/components/DatePicter';
@@ -429,11 +429,17 @@ export default {
 			this.showBuyer = true;
 			this.keyGenerateBuyer = random(1, 999);
 		},
-		addNewPositionProduct() {
+		async addNewPositionProduct() {
 			if (this.$route.params.edit != 'true') return showMessage('', 'Сначала сохраните заказ', 'w');
-			if (this.getOneShipments && this.getOneShipments.id) {
-				this.$router.push(`/addorder/false/${this.getOneShipments.id}`);
-				this.filterToParentShipments(this.getOneShipments.id);
+			if (this.$route.params.id) {
+
+				this.loader = true;
+				await this.updateData();
+				this.loader = false;
+				
+				this.filterToParentShipments(this.$route.params.id);
+
+				this.$router.push(`/addorder/false/${this.$route.params.id}/${0}`);
 			} else return showMessage('', 'Выберите заказ к которому хотите присвоить изделие', 'w');
 		},
 		addCbEdDetal() {
@@ -590,18 +596,27 @@ export default {
 				this.fetchUpdateShipments(this.formData).then(res => {
 					this.loader = false;
 					setTimeout(() => this.$router.push('/issueshipment'), 3000);
-					if (res) return showMessage('', 'Заказ успешно обновлен!, Перенаправление на страницу заказов.', 's');
+					if (res) return showMessage('', 'Заказ успешно обновлен!, Перенаправление на главную страницу.', 's');
 					else return showMessage('', 'Произошла ошибка при создании заказа', 'e');
-				})
+				}).catch(err => {
+					showMessage('', 'Произошла ошибка при создании заказа', 'e');
+					console.error(err);
+				});
 			} else {
 				if (Number(this.$route.params.parent)) data['parent_id'] = Number(this.$route.params.parent);
 				this.formData.append('data', JSON.stringify(data));
 				this.fetchCreateShipments(this.formData).then(res => {
-					this.loader = false;
-					setTimeout(() => this.$router.push('/issueshipment'), 3000);
-					if (res) return showMessage('', 'Заказ успешно создан!, Перенаправление на страницу заказов.', 's');
+					setTimeout(() => {
+						this.loader = false;
+						this.$router.push(`/addorder/true/false/${res.id}`);
+						setTimeout(() => window.location.reload());
+					}, 3000);
+					if (res) return showMessage('', 'Заказ успешно создан!, Дождитесь обновления...', 's');
 					else return showMessage('', 'Произошла ошибка при создании заказа', 'e');
-				})
+				}).catch(err => {
+					showMessage('', 'Произошла ошибка при создании заказа', 'e');
+					console.error(err);
+				});
 			}
 		},
 		async editVariable() {
@@ -649,23 +664,8 @@ export default {
 		sliceName(str) {
 			return sliceName(str, 32);
 		},
-	},
-	async mounted() {
-		this.loader = true;
-
-		this.fetchAllBuyers(true);
-		await this.fetchAllShipmentsTo();
-
-		this.list_cbed_detal = [];
-		this.list_hidden_cbed_detal = [];
-
-		if (this.$route.params.edit && this.$route.params.edit == 'true') {
-			if (isEmpty(this.getOneShipments)) {
-				this.loader = false;
-				return this.$router.back();
-			}
-
-			const shipments = await this.fetchAllShipmentsById({id: this.getOneShipments.id, light: true});
+		async updateData() {
+			const shipments = await this.fetchAllShipmentsById({id: this.$route.params.id, light: true});
 			if (!shipments) {
 				this.loader = false;
 				return this.$router.back();
@@ -678,6 +678,24 @@ export default {
 			const childrens = await this.fetchIncludesFolderSh({ id: ship_id_for_children, includes: ['childrens'] });
 			if (childrens) this.childrens = childrens.childrens.filter(el => el.id != shipments.id);
 			this.childrens.push(shipments);
+		}
+	},
+	async mounted() {
+		this.loader = true;
+
+		this.fetchAllBuyers(true);
+		await this.fetchAllShipmentsTo();
+
+		this.list_cbed_detal = [];
+		this.list_hidden_cbed_detal = [];
+
+		if (this.$route.params.edit && this.$route.params.edit == 'true') {
+			if (!this.$route.params?.id) {
+				this.loader = false;
+				return this.$router.back();
+			}
+
+			await this.updateData();
 
 		} else if (Number(this.$route.params.parent)) this.filterToParentShipments(Number(this.$route.params.parent));
 
