@@ -5,58 +5,82 @@
 		<div :style="hiddens" >
 
 			<div>
+				<p>
+					<strong>{{ type === 'detal' ? 'Деталь' : 'Сборка' }}: </strong>
+					{{ izd?.name }}
+				</p>
+				<p>
+					<strong>Артикул: </strong>
+					{{ izd?.articl }}
+				</p>
+			</div>
+
+			<div>
 				<table>
 					<tr>
 						<th rowspan="2">№</th>
-						<th>Тип</th>
+						<th rowspan="2">Тип</th>
+						<th rowspan="2">Наименование</th>
+						<th rowspan="2">Заказы</th>
 						<th colspan="2">Кол-во</th>
 						<th>Потребность</th>
-						<th rowspan="2">Итого</th>
+						<th rowspan="2">Итого по заказам склада</th>
 					</tr>
 					<tr>
-						<th>Наименование</th>
 						<th>ЗП</th>
 						<th>ЗС</th>
 						<th>На 1 шт</th>
 					</tr>
 					<tbody v-for="(cbed, inx) of cbeds" :key="cbed.id">
 						<tr>
-							<td rowspan="2" class="center">{{ inx + 1 }}</td>
-							<td class="center">СБ</td>
-							<td rowspan="2" class="center">{{ cbed.shipments_kolvo }}</td>
-							<td rowspan="2" class="center">{{ cbed.assemble_kolvo }}</td>
-							<td rowspan="2" class="center">{{ getCountForIzd(cbed) }}</td>
-							<td rowspan="2" class="center">{{ getAllCount(cbed) }}</td>
+							<td class="center">{{ inx + 1 }}</td>
+							<td class="center"><strong>СБ</strong></td>
+							<td>{{ cbed.name }}</td>
+							<td class="center">
+								<img src="@/assets/img/link.jpg" @click='showShipments(cbed, "cbed")' class='link_img' atl='Показать' />
+							</td>
+							<td class="center">{{ cbed.shipments_kolvo }}</td>
+							<td class="center">{{ cbed.assemble_kolvo }}</td>
+							<td class="center">{{ getCountForIzd(cbed) }}</td>
+							<td class="center">{{ getCountForIzd(cbed) * cbed.assemble_kolvo }}</td>
 						</tr>
 						<tr>
-							<td>{{ cbed.name }}</td>
+							
 						</tr>
 					</tbody>
 					<tbody v-for="(product, inx) of products" :key="product.id">
 						<tr>
-							<td rowspan="2" class="center">{{ inx + cbeds.length }}</td>
-							<td class="center">СБ</td>
-							<td rowspan="2" class="center">{{ product.shipments_kolvo }}</td>
-							<td rowspan="2" class="center">{{ product.assemble_kolvo }}</td>
-							<td rowspan="2" class="center">{{ getCountForIzd(product) }}</td>
-							<td rowspan="2" class="center">{{ getAllCount(product) }}</td>
-						</tr>
-						<tr>
+							<td class="center">{{ inx + cbeds.length }}</td>
+							<td class="center"><strong>Изд.</strong></td>
 							<td>{{ product.name }}</td>
+							<td class="center">
+								<img src="@/assets/img/link.jpg" @click='showShipments(product, "prod")' class='link_img' atl='Показать' />
+							</td>
+							<td class="center">{{ product.shipments_kolvo }}</td>
+							<td class="center">{{ product.assemble_kolvo }}</td>
+							<td class="center">{{ getCountForIzd(product) }}</td>
+							<td class="center">{{ getCountForIzd(product) * product.assemble_kolvo }}</td>
 						</tr>
 					</tbody>
 				</table>
 			</div>
 
 			<MiniLoader v-if='loader' />
+			<ShipmentsModal
+				v-if='shipments_key'
+				:key='shipments_key'
+				:izd='izd_for_shipments'
+			/>
 		</div>
 	</div>
 </div>
 </template>
 <script>
+import { random } from 'lodash';
 import { mapActions} from 'vuex';
 import { showMessage } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
+import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 	
 export default {
 	props: {
@@ -69,7 +93,14 @@ export default {
 
 			products: [],
 			cbeds: [],
+			izd: null,
+
+			shipments_key: null,
+			izd_for_shipments: null,
 		}
+	},
+	components: {
+		ShipmentsModal
 	},
 	mixins: [MixModal],
 	methods: {
@@ -86,11 +117,9 @@ export default {
 				}
 			}
 		},
-		getAllCount(cbed) {
-			const count = this.getCountForIzd(cbed);
-			if (cbed.assemble_kolvo > cbed.shipments_kolvo)
-				return cbed.assemble_kolvo * count;
-			return cbed.shipments_kolvo * count;
+		showShipments(izd, type) {
+			this.izd_for_shipments = { izd, type };
+      this.shipments_key = random(1, 999);
 		}
 	},
 	async mounted() {
@@ -107,6 +136,7 @@ export default {
 
 		this.products = data.products;
 		this.cbeds = data.cbeds;
+		this.izd = data.izd;
 
 		this.loader = false;
 	},

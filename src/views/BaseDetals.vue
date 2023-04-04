@@ -9,7 +9,7 @@
               <tr>
                 <th style='font-size: 12px'>Кол-во: {{allProduct.length}}</th>
                 <th style='font-size: 12px'>Без операций: {{ сolNotOperation(allProduct, productOperation) }}</th>
-                <th style='font-size: 12px'><span class='hover tooltip' @click='sortOperationProduct'>Сортировать 
+                <th style='font-size: 12px'><span class='hover tooltip' @click='sortOperationProduct'>Сортировать
                   <span class='tooltiptext'>Показать {{  allProduct.length == productOperation.length ? "все" : 'без операций' }}</span></span></th>
               </tr>
               <tbody class='fixed_table_10'>
@@ -23,9 +23,9 @@
                 </tr> 
               <tr>
                 <td colspan="3">
-                  <Search 
+                  <Search
                     :placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
-                    @unmount='keySearchProduct' 
+                    @unmount='keySearchProduct'
                   />
                 </td>
               </tr>
@@ -122,9 +122,9 @@
                 </tr>   
                 <tr>
                   <td colspan="3">
-                    <Search 
+                    <Search
                       :placeholder="'Поиск по Артиклу и Наименованию'"
-                      @unmount='keySearch' 
+                      @unmount='keySearch'
                     />
                   </td>
                 </tr>

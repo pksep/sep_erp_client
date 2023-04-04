@@ -34,9 +34,9 @@
               </td>
             </tr>
           </tbody>
-          <tr 
-            class='td-row' 
-            v-for='(waybill, inx) of getAllWaybills' 
+          <tr
+            class='td-row'
+            v-for='(waybill, inx) of getAllWaybills'
             @dblclick='e => selectOrder(waybill, e.target.parentElement)'
             :key="waybill">
             <td class="center">{{ inx + 1 }}</td>

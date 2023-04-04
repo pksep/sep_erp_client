@@ -45,7 +45,7 @@
 import { returnSpanEz } from '@/js/edizm';
 import MixModal from '../../../mixins/mixmodal';
 import { returnTypePosition } from '@/js/methods';
-import TableObjects from '@/components/Sclad/MatEqInstrTechTable'
+import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 
 export default {
   data() {

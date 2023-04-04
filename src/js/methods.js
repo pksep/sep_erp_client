@@ -5,10 +5,10 @@ import { returnShipmentsDate } from './operation';
 
 /**
  * Удаляет выделенный класс у переданного объекта и возвращает для нового
- * @param {*} e_last 
- * @param {*} e_now 
- * @param {*} classs 
- * @returns 
+ * @param {*} e_last
+ * @param {*} e_now
+ * @param {*} classs
+ * @returns
  */
 function eSelectSpan(e_last, e_now, classs = 'td-row-all') {
   if (e_last && e_last?.classList) e_last.classList.remove(classs);

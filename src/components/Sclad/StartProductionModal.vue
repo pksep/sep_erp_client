@@ -154,6 +154,7 @@ export default {
     if (!this.$props.parametrs) return this.destroyModalF();
 
     this.komplect = this.$props.parametrs.izd;
+    console.log(this.$props.parametrs.izd);
     for (const item of this.komplect) {
       if (!item.my_kolvo || item.my_kolvo < 1)
         item.my_kolvo = item.min_remaining;

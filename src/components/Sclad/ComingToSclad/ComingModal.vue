@@ -30,7 +30,7 @@
             <table>
               <tr>
                 <th
-                  style='cursor: pointer;' 
+                  style='cursor: pointer;'
                   @click='allItemsAdd("provider", product)'>
                   <unicon name="check" fill="royalblue" width='20' />
                 </th> 
@@ -101,7 +101,7 @@
                 </tr>
                 <tr id='search'>
                   <th colspan="10">
-                    <Search 
+                    <Search
                       :placeholder="'Поиск по Артиклу и Наименованию'"
                       @unmount='keySearch'
                     />
@@ -129,7 +129,7 @@
                   prod.type == 'cbed' ? 'СБ' : prod.type == 'prod' ? 'Изд.' : prod.type == 'met' || prod.type == 'detal' ? 'Д' : '-'   
                 }}</td>
                 <td>
-                  <input type="number" 
+                  <input type="number"
                     @change="e => editKol(inx, e.target.value, scladArr)"
                     min='0' :value='prod.kol'>
                 </td> <!-- Кол-во/План приход -->
@@ -195,7 +195,7 @@
 
             <table v-else>
               <tr>
-                <th 
+                <th
                   style="cursor: pointer;"
                   @click="allItemsDel('sclad', scladArrSelected)">
                   <unicon name="glass-tea" fill="#ee0942d0" width='20' />
@@ -206,7 +206,7 @@
                 <th>Кол-во</th>
                 <th>План. дата прихода</th>
               </tr>
-              <tr 
+              <tr
                 v-for='prod of scladArrSelected' :key='prod'
                 class='td-row'>
                 <td class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
