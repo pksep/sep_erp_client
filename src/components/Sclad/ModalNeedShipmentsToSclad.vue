@@ -80,7 +80,6 @@ export default {
 			const prefix = this.type == 'detal' ? 'det' : 'cb';
 
 			for (const item of izd.childrens) {
-				console.log(item)
 				if (item[prefix].id === this.id) {
 					console.log(item[prefix]);
 					return Number(item.kol);
@@ -108,7 +107,6 @@ export default {
 
 		this.products = data.products;
 		this.cbeds = data.cbeds;
-		console.log("data: ", data)
 
 		this.loader = false;
 	},
