@@ -21,8 +21,8 @@
 						<th>Перенести в архив</th>
 					</tr>
 				</tbody>
-				<tr 
-					v-for="(work, inx) of komplect" 
+				<tr
+					v-for="(work, inx) of komplect"
 					:key='inx'
 					class='td-row'>
 					<th class="center">{{ inx + 1 }}</th>

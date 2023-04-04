@@ -128,7 +128,7 @@ function sortDateShipmentsWorkings(arr, type = 'detal') {
 }
 
 function returnDificit(izd, kol) {
-  return lessPlusNum(kol - izd.min_remaining - izd.shipments_kolvo);
+  return lessPlusNum(kol - (izd.min_remaining + izd.shipments_kolvo + izd.deficit_by_sclad));
 }
 
 export {

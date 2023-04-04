@@ -42,8 +42,8 @@
             <tr>
               <th colspan="7" class='min_width-120'>Комплектация сборки</th>
               <th rowspan="3" class='min_width-120'>Дефицит</th>
-              <th rowspan="3" class='min_width-120'>Дефицит по заказам на производство</th>
               <th rowspan="3" class='min_width-120'>Дефицит по заказам покупателя </th>
+              <th rowspan="3" class='min_width-120'>Потребность по заказам склада</th>
               <th rowspan="3" class='min_width-120'>Потребность по Заказам покупателя</th>
               <th rowspan="3" class='min_width-120'>Остаток</th>
               <th rowspan="3" class='min_width-120'>С учетом прихода Сб. и Изд.</th>
@@ -98,8 +98,8 @@
               <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
             </td>
             <td class='center min_width-100'>{{ returnDificit(cbed, cbed.cbed_kolvo) }}</td> <!-- Дефицит -->
-            <td class="center min_width-100">{{ cbed.deficit_by_sclad }}</td> <!-- Дефицит по заказам на производство -->
             <td class='center min_width-100'>{{ (-cbed.shipments_kolvo - cbed.cbed_kolvo) > 0 ? 0 : (-cbed.shipments_kolvo - cbed.cbed_kolvo) }}</td> <!-- Дефицит По заказам покупателя -->
+            <td class="center min_width-100" @click="openNeedsShipmentsToSclad(cbed)">{{ cbed.deficit_by_sclad }}</td> <!-- Дефицит по заказам на производство -->
             <td class='center min_width-100'>{{ cbed.shipments_kolvo }}</td> <!-- Потребность по Заказам покупателя -->
             <td class='center min_width-100'>{{ cbed.cbed_kolvo }}</td> <!-- Остаток -->
             <td class='center min_width-100'>{{ cbed.deficit - cbed.min_remaining }}</td> <!-- С учетом прихода Сб. и Изд. -->
@@ -110,8 +110,8 @@
             <td class='center min_width-100'>{{ cbed.parametrs ? 
               Number(JSON.parse(cbed.parametrs)[0].znach) * cbed.shipments_kolvo
               : '' }}</td> <!-- Общее время выполения на сборку  -->
-            <td class='center min_width-100'>{{ cbed.assemble_kolvo }}</td> <!-- Заказано на производстве --> 
-            <td class='center min_width-100'>{{ cbed.assemble_kolvo - cbed.shipments_kolvo + cbed.cbed_kolvo }}</td> <!-- Реальный остаток с учетом -->
+            <td class='center min_width-100'>{{ cbed.assemble_kolvo }}</td> <!-- Заказано на производстве -->
+            <td class='center min_width-100'>{{ cbed.assemble_kolvo - cbed.shipments_kolvo + (cbed.cbed_kolvo + cbed.deficit_by_sclad) }}</td> <!-- Реальный остаток с учетом -->
             <td class='center min_width-100'>{{  }}</td> <!-- Уровень компленктации -->
             <td v-if='cbed.assemble_kolvo > 0 && (cbed.assemble_kolvo - cbed.shipments_kolvo + cbed.cbed_kolvo) > -1' class='center min_width-100 success_operation'>Заказано</td>
             <td v-else class='center min_width-100 work_operation'>Не заказано</td>
@@ -155,6 +155,12 @@
       v-if='shipmentKey'
       :key='shipmentKey'
     />
+    <ModalNeedShipmentsToSclad
+      :id="select_izd?.id"
+      :key="modal_need_ship_key"
+      :type="'cbed'"
+      v-if="modal_need_ship_key && select_izd"
+    />
     <Loader v-if='loader' />
   </div>
 </template>
@@ -170,6 +176,7 @@ import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
 import StartProduction from '@/components/Sclad/StartProductionModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import NormTimeOperation from '@/components/Sclad/NormTimeOperationModal';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 
 export default {
   data() {
@@ -209,6 +216,8 @@ export default {
         'Общий',
         'По заказам покупателя'
       ],
+
+      modal_need_ship_key: null,
     }
   },
   computed: mapGetters([
@@ -222,7 +231,8 @@ export default {
     NormTimeOperation,
     ShipmentsModal,
     CbedModalInfo,
-    ShipmentList
+    ShipmentList,
+    ModalNeedShipmentsToSclad
   },
   watch: {
     selectEnumStatus: function(val) {
@@ -359,6 +369,12 @@ export default {
       }
       this.cbedToShipmentsSort(arr);
       this.loader = false;
+    },
+    openNeedsShipmentsToSclad(izd) {
+      this.select_izd = izd;
+      if (!this.select_izd?.id) return showMessage('', 'Сборка не выбрана', 'w');
+
+      this.modal_need_ship_key = random(1, 999);
     }
   },
   async mounted() {

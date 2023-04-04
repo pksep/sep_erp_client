@@ -41,8 +41,8 @@
               <tr>
                 <th colspan="6" class='min_width-100'>Детали для сборок из комплектации</th>
                 <th rowspan="3" class='min_width-120'>Дефицит</th>
-                <th rowspan="3" class='min_width-120'>Дефицит по заказам на производство</th>
                 <th rowspan="3" class='min_width-120'>Дефицит по заказам покупателя </th>
+                <th rowspan="3" class='min_width-120'>Потребность по заказам склада</th>
                 <th rowspan="3" class='min_width-120'>Потребность по Заказам покупателя</th>
                 <th rowspan="3" class='min_width-120'>Остаток</th>
                 <th rowspan="3" class='min_width-120'>С учетом прихода Сб. и Изд.</th>
@@ -99,8 +99,8 @@
               </td>
 
               <td class='center'>{{ returnDificit(detal, detal.detal_kolvo) }}</td> <!-- Дефицит -->
-              <td class="center min_width-100">{{ detal.deficit_by_sclad }}</td> <!-- Дефицит по заказам на производство -->
               <td class='center min_width-100'>{{ detal.detal_kolvo - detal.shipments_kolvo }}</td> <!-- Дефицит По заказам покупателя -->
+              <td class="center min_width-100" @click="openNeedsShipmentsToSclad(detal)">{{ detal.deficit_by_sclad }}</td> <!-- Потребность по заказам склада -->
               <td class='center min_width-100'>{{ detal.shipments_kolvo }}</td> <!-- Потребность по Заказам покупателя -->
               <td class='center'>{{ detal.detal_kolvo }}</td> <!-- Количество деталей -->
               <td class='center min_width-100'>{{ detal.deficit - detal.min_remaining }}</td> <!-- С учетом прихода Сб. и Изд. -->
@@ -116,7 +116,7 @@
               </td> <!-- СВОЕ кол-во -->
               <td class='center'>{{ detal.metalloworking_kolvo }}</td><!-- Заказано на производстве -->
               <td class="center">{{ returnMinPlus(returnDificit(detal, detal.detal_kolvo) + detal.metalloworking_kolvo) }}</td> <!-- Дефицит с учетом пр-ва -->
-              <td class='center'>{{ (detal.metalloworking_kolvo + detal.detal_kolvo) - detal.shipments_kolvo }}</td> <!-- Реальный остаток с учетом -->
+              <td class='center'>{{ (detal.metalloworking_kolvo + detal.detal_kolvo) - (detal.shipments_kolvo + detal.deficit_by_sclad) }}</td> <!-- Реальный остаток с учетом -->
               <td v-if='((detal.metalloworking_kolvo + detal.detal_kolvo) - detal.shipments_kolvo) >= detal.min_remaining' class='center min_width-100 success_operation'>Заказано</td>
               <td v-else class='center min_width-100 work_operation'>Не заказано</td> <!-- Статус -->
               <td class='center min_width-100 work_operation'>0 %</td> <!-- Готовность -->
@@ -165,6 +165,12 @@
       @unmount='unmount_tech_process'
       :techProcessID='techProcessID'
     />
+    <ModalNeedShipmentsToSclad
+      :id="select_izd?.id"
+      :key="modal_need_ship_key"
+      :type="'detal'"
+      v-if="modal_need_ship_key && select_izd"
+    />
 
     <Loader v-if='loader' />
   </div>
@@ -182,6 +188,7 @@ import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
 import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import StartPraduction from '@/components/Sclad/StartProductionModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 
 export default {
   data() {
@@ -226,6 +233,7 @@ export default {
       metalloworkingsWorkings: [],
 
       shipmentKey: null,
+      modal_need_ship_key: null,
     }
   },
   computed: mapGetters(['allDetal', 'getShipments', 'getWorkings']),
@@ -235,7 +243,8 @@ export default {
     DetalModal,
     ShipmentList,
     ShipmentsModal,
-    TechProcess
+    TechProcess,
+    ModalNeedShipmentsToSclad
   },
   watch: {
     selectEnumStatus: function(val) {
@@ -377,6 +386,12 @@ export default {
       this.techProcessID = detal.techProcesses.id;
       this.techProcessKey = random(1, 999);
     },
+    openNeedsShipmentsToSclad(izd) {
+      this.select_izd = izd;
+      if (!this.select_izd?.id) return showMessage('', 'Деталь не выбрана', 'w');
+
+      this.modal_need_ship_key = random(1, 999);
+    }
   },
   async mounted() {
     this.loader = true;

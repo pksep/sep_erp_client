@@ -56,9 +56,9 @@
             <tr>
               <td class='center'>{{ shipments?.product?.name }}</td>
               <td class='center' @click='openComplectation(shipments.list_cbed_detal)' >
-                <img 
-                  src="@/assets/img/link.jpg" 
-                  class='link_img' 
+                <img
+                  src="@/assets/img/link.jpg"
+                  class='link_img'
                   atl='Показать'
                   v-if='shipments.list_cbed_detal' />
                 <p v-else>Нет комплектации</p>
@@ -84,9 +84,9 @@
               <tr v-for='sh of childrens' :key='sh'>
                 <td class='center'>{{ sh?.product?.name }}</td>
                 <td class='center' @click='openComplectation(sh.list_cbed_detal)' >
-                  <img 
-                    src="@/assets/img/link.jpg" 
-                    class='link_img' 
+                  <img
+                    src="@/assets/img/link.jpg"
+                    class='link_img'
                     atl='Показать'
                     v-if='sh.list_cbed_detal' />
                   <p v-else>Нет комплектации</p>
@@ -118,9 +118,9 @@
       </div>
 
       <div class="wh_50p">
-        <TableDocument 
-          v-if='documentsData.length' 
-          :title='""' 
+        <TableDocument
+          v-if='documentsData.length'
+          :title='""'
           :key='table_document_key'
           :documents='documentsData'/>
       </div>
@@ -128,7 +128,7 @@
       <div>
         <h3>Файлы</h3>
         <div style='height: 50px;'>
-          <FileLoader 
+          <FileLoader
             :typeGetFile='"getfile"'
             @unmount='file_unmount'
           />
@@ -148,19 +148,19 @@
 			:parametrs='parametrs_komplect'
       :change_complect='change_complect'
 		/>
-    <AddFile 
-      :parametrs='docFiles' 
-      v-if="isChangeFolderFile" 
+    <AddFile
+      :parametrs='docFiles'
+      v-if="isChangeFolderFile"
       @unmount='unmount'
       :typeGetFile='"getfile"'
       :key='keyWhenModalGenerate'
     />
-    <OpensFile 
-      :parametrs='docFiles' 
-      v-if="showModalFiles" 
+    <OpensFile
+      :parametrs='docFiles'
+      v-if="showModalFiles"
       :key='keyWhenModalGenerateFileOpen'
     />
-    <ModalUsersList 
+    <ModalUsersList
       v-if='showModalUser'
       :key='keyModalUser'
       :get_one='true'

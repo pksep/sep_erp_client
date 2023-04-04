@@ -1,4 +1,4 @@
-import Req from '../../js/req';
+import Req, { Reqi } from '../../js/req';
 import { differencesShipments } from '@/js/';
 import { moreMinusNum } from '../../js/methods';
 
@@ -211,6 +211,10 @@ export default {
       const result = await res.json();
       commit('setRevision', result);
       return result;
+    },
+    async fetchParentNeedToScladShipments(ctx, { type, id }) {
+      const res = await Reqi(`api/sclad/parent_need_to_sclad_shipments/${type}/${id}`);
+      return res;
     }
   },
   mutations: {

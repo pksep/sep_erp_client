@@ -3,6 +3,7 @@
   <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
   <div :class='destroyModalRight'>
     <div :style="hiddens" >
+      
       <h3>Заказ</h3> 
       <div class="block">
         <p class='tooltip'>
