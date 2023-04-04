@@ -42,6 +42,7 @@
             <tr>
               <th colspan="7" class='min_width-120'>Комплектация сборки</th>
               <th rowspan="3" class='min_width-120'>Дефицит</th>
+              <th rowspan="3" class='min_width-120'>Дефицит по заказам на производство</th>
               <th rowspan="3" class='min_width-120'>Дефицит по заказам покупателя </th>
               <th rowspan="3" class='min_width-120'>Потребность по Заказам покупателя</th>
               <th rowspan="3" class='min_width-120'>Остаток</th>
@@ -97,6 +98,7 @@
               <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
             </td>
             <td class='center min_width-100'>{{ returnDificit(cbed, cbed.cbed_kolvo) }}</td> <!-- Дефицит -->
+            <td class="center min_width-100">{{ cbed.deficit_by_sclad }}</td> <!-- Дефицит по заказам на производство -->
             <td class='center min_width-100'>{{ (-cbed.shipments_kolvo - cbed.cbed_kolvo) > 0 ? 0 : (-cbed.shipments_kolvo - cbed.cbed_kolvo) }}</td> <!-- Дефицит По заказам покупателя -->
             <td class='center min_width-100'>{{ cbed.shipments_kolvo }}</td> <!-- Потребность по Заказам покупателя -->
             <td class='center min_width-100'>{{ cbed.cbed_kolvo }}</td> <!-- Остаток -->
@@ -158,6 +160,7 @@
 </template>
 <script>
 import { random } from 'lodash';
+import { returnDificit } from '@/js/methods';
 import { showMessage, comparison } from '@/js/';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { returnShipmentsDate } from '../../../js/operation';
@@ -250,8 +253,7 @@ export default {
       });
     },
     returnDificit(izd, kol) {
-      return kol - izd.min_remaining - izd.shipments_kolvo > 0 ? 
-        0 : kol - izd.min_remaining - izd.shipments_kolvo;
+      return returnDificit(izd, kol);
     },
     returnFirstDate(shipments, znach_return = 1) {
       return returnShipmentsDate(shipments, znach_return);

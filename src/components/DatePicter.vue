@@ -7,7 +7,7 @@
 			color='gray'
 			:select-attribute='modelAttribute'
 			> 
-			<template v-slot="{  inputEvents }">
+			<template v-slot="{ inputEvents }">
 				<input
 					v-model='date'
 					v-on="inputEvents"

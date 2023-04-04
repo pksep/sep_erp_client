@@ -6,7 +6,7 @@
         <span>Статусы: </span>
         <div>
           <select
-            class='select-small' 
+            class='select-small'
             v-model='selectEnumStatus'>
             <option
               v-for='item of enumStatus'
@@ -41,6 +41,7 @@
               <tr>
                 <th colspan="6" class='min_width-100'>Детали для сборок из комплектации</th>
                 <th rowspan="3" class='min_width-120'>Дефицит</th>
+                <th rowspan="3" class='min_width-120'>Дефицит по заказам на производство</th>
                 <th rowspan="3" class='min_width-120'>Дефицит по заказам покупателя </th>
                 <th rowspan="3" class='min_width-120'>Потребность по Заказам покупателя</th>
                 <th rowspan="3" class='min_width-120'>Остаток</th>
@@ -98,6 +99,7 @@
               </td>
 
               <td class='center'>{{ returnDificit(detal, detal.detal_kolvo) }}</td> <!-- Дефицит -->
+              <td class="center min_width-100">{{ detal.deficit_by_sclad }}</td> <!-- Дефицит по заказам на производство -->
               <td class='center min_width-100'>{{ detal.detal_kolvo - detal.shipments_kolvo }}</td> <!-- Дефицит По заказам покупателя -->
               <td class='center min_width-100'>{{ detal.shipments_kolvo }}</td> <!-- Потребность по Заказам покупателя -->
               <td class='center'>{{ detal.detal_kolvo }}</td> <!-- Количество деталей -->
@@ -171,7 +173,7 @@
 <script>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import { morePlusNum } from '@/js/methods';
+import { lessPlusNum } from '@/js/methods';
 import { returnDificit } from '@/js/methods';
 import {mapGetters, mapActions, mapMutations} from 'vuex';
 import DetalModal from '@/components/BaseDetal/DetalModal';
@@ -282,7 +284,7 @@ export default {
       return returnDificit(izd, kol);
     },
     returnMinPlus(num) {
-      return morePlusNum(num);
+      return lessPlusNum(num);
     },
     toSetOrders(shipments) {
       this.reverseMidlevareDetal();

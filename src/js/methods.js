@@ -108,7 +108,7 @@ function moreMinusNum(num) {
   return Number(result);
 }
 
-function morePlusNum(num) {
+function lessPlusNum(num) {
 	const result = num > 0 ? 0: num;
   return Number(result);
 }
@@ -128,8 +128,9 @@ function sortDateShipmentsWorkings(arr, type = 'detal') {
 }
 
 function returnDificit(izd, kol) {
-  return morePlusNum(kol - izd.min_remaining - izd.shipments_kolvo);
+  return lessPlusNum(kol - izd.min_remaining - izd.shipments_kolvo);
 }
+
 export {
   eSelectSpan,
   posToDeliveries,
@@ -138,7 +139,7 @@ export {
   sliceName,
   getBuyerFilter,
   moreMinusNum,
-  morePlusNum,
+  lessPlusNum,
   sortDateShipmentsWorkings,
   returnDificit
 }

@@ -396,7 +396,7 @@ import { returnEzName } from '@/js/edizm';
 import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { mapActions, mapGetters } from 'vuex';
-import { morePlusNum } from '../../../js/methods';
+import { lessPlusNum } from '../../../js/methods';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import WorkerModal from '@/components/Sclad/WorkerModal';
@@ -570,7 +570,7 @@ export default {
         `;
     },
     morePlusNums(nums) {
-      return morePlusNum(nums);
+      return lessPlusNum(nums);
     },
     precentWorks(work) {
       if (!work) return 0 + '%';
