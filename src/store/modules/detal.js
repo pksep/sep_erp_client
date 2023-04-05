@@ -337,8 +337,9 @@ export default {
 
       state.detal = state.middleware_detals;
       if (props.status == 'Все') return false; 
+      
       state.detal = state.detal.filter(el => {
-        if (props.status == "Общий" && props.deficit(el, el.detal_kolvo) < 0) return el;
+        if (props.status == "Общий" && el.deficit < 0) return el;
         if (props.status == "По заказам покупателя" && el.shipments_kolvo > 0) return el;
       });
 

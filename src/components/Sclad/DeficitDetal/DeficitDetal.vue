@@ -98,14 +98,14 @@
                 <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
               </td>
 
-              <td class='center'>{{ returnDificit(detal, detal.detal_kolvo) }}</td> <!-- Дефицит -->
+              <td class='center'>{{ detal.deficit }}</td> <!-- Дефицит -->
               <td class='center min_width-100'>{{ detal.detal_kolvo - detal.shipments_kolvo }}</td> <!-- Дефицит По заказам покупателя -->
               <td class="center min_width-100" @click="openNeedsShipmentsToSclad(detal)">{{ detal.deficit_by_sclad }}</td> <!-- Потребность по заказам склада -->
               <td class='center min_width-100'>{{ detal.shipments_kolvo }}</td> <!-- Потребность по Заказам покупателя -->
               <td class='center'>{{ detal.detal_kolvo }}</td> <!-- Количество деталей -->
-              <td class='center min_width-100'>{{ detal.deficit - detal.min_remaining }}</td> <!-- С учетом прихода Сб. и Изд. -->
+              <td class='center min_width-100'>{{ detal.remainder_after_coming - detal.min_remaining }}</td> <!-- С учетом прихода Сб. и Изд. -->
               <td class='center'>{{ detal.min_remaining }}</td> <!-- Минимальный остаток -->
-              <td class='center'>{{ detal?.min_remaining * 3 }}</td> <!-- Рекомендуемый остаток -->
+              <td class='center'>{{ detal.min_remaining * 3 }}</td> <!-- Рекомендуемый остаток -->
               <td class='center'>{{ returnZnachCPU(detal) }}</td> <!-- ЧПУ --->
               <td class='center'>{{ detal.parametrs ? JSON.parse(detal.parametrs).preTime.znach || 0 : 0 }}</td> <!-- Норма времени (подготовительное) -->
               <td class='center'>{{ detal.parametrs ? JSON.parse(detal.parametrs).helperTime.znach || 0 : 0 }}</td><!-- Норма времени (вспомогательное) -->
@@ -115,7 +115,7 @@
                 {{ detal?.my_kolvo || detal.min_remaining * 3  }}
               </td> <!-- СВОЕ кол-во -->
               <td class='center'>{{ detal.metalloworking_kolvo }}</td><!-- Заказано на производстве -->
-              <td class="center">{{ returnMinPlus(returnDificit(detal, detal.detal_kolvo) + detal.metalloworking_kolvo) }}</td> <!-- Дефицит с учетом пр-ва -->
+              <td class="center">{{ returnMinPlus(detal.deficit + detal.metalloworking_kolvo) }}</td> <!-- Дефицит с учетом пр-ва -->
               <td class='center'>{{ (detal.metalloworking_kolvo + detal.detal_kolvo) - (detal.shipments_kolvo + detal.deficit_by_sclad) }}</td> <!-- Реальный остаток с учетом -->
               <td v-if='((detal.metalloworking_kolvo + detal.detal_kolvo) - detal.shipments_kolvo) >= detal.min_remaining' class='center min_width-100 success_operation'>Заказано</td>
               <td v-else class='center min_width-100 work_operation'>Не заказано</td> <!-- Статус -->
@@ -180,7 +180,6 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { lessPlusNum } from '@/js/methods';
-import { returnDificit } from '@/js/methods';
 import {mapGetters, mapActions, mapMutations} from 'vuex';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import DescriptionModal from '@/components/DescriptionModal';
@@ -251,12 +250,12 @@ export default {
       this.changeStatusDeficitDetal(val);
     },
     selectEnumDeficit: function(val) {
-      this.changeDeficitDetal({status: val, deficit: this.returnDificit});
+      this.changeDeficitDetal({ status: val });
     }
   }, 
   methods: {
     ...mapActions([
-      'setchDeficitDeficit',
+      'setchDeficitDetal',
       'fetchAllShipmentsNoStatus',
       'fetchAllWorkings',
       'fetchIncludesDetal'
@@ -271,7 +270,7 @@ export default {
     async unmount_clear() {
       this.loader = true;
       this.reverseMidlevareDetal();
-      await this.setchDeficitDeficit();
+      await this.setchDeficitDetal();
       await this.fetchAllShipmentsNoStatus();
       this.loader = false;
     },
@@ -288,9 +287,6 @@ export default {
         if (item?.typeOperation?.cpu) return 'да';
       }
       return 'нет';
-    },
-    returnDificit(izd, kol) {
-      return returnDificit(izd, kol);
     },
     returnMinPlus(num) {
       return lessPlusNum(num);
@@ -396,7 +392,7 @@ export default {
   async mounted() {
     this.loader = true;
     this.reverseMidlevareDetal();
-    await this.setchDeficitDeficit();
+    await this.setchDeficitDetal();
     await this.fetchAllShipmentsNoStatus();
     this.loader = false;
 

@@ -97,12 +97,12 @@
             <td class='center' @click='returnShipmentsDateModal(cbed)'>
               <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
             </td>
-            <td class='center min_width-100'>{{ returnDificit(cbed, cbed.cbed_kolvo) }}</td> <!-- Дефицит -->
+            <td class='center min_width-100'>{{ cbed.deficit }}</td> <!-- Дефицит -->
             <td class='center min_width-100'>{{ (-cbed.shipments_kolvo - cbed.cbed_kolvo) > 0 ? 0 : (-cbed.shipments_kolvo - cbed.cbed_kolvo) }}</td> <!-- Дефицит По заказам покупателя -->
             <td class="center min_width-100" @click="openNeedsShipmentsToSclad(cbed)">{{ cbed.deficit_by_sclad }}</td> <!-- Дефицит по заказам на производство -->
             <td class='center min_width-100'>{{ cbed.shipments_kolvo }}</td> <!-- Потребность по Заказам покупателя -->
             <td class='center min_width-100'>{{ cbed.cbed_kolvo }}</td> <!-- Остаток -->
-            <td class='center min_width-100'>{{ cbed.deficit - cbed.min_remaining }}</td> <!-- С учетом прихода Сб. и Изд. -->
+            <td class='center min_width-100'>{{ cbed.remainder_after_coming - cbed.min_remaining }}</td> <!-- С учетом прихода Сб. и Изд. -->
             <td class='center min_width-100'>{{ cbed.min_remaining }}</td> <!-- Минимальный остаток -->
             <td class='center min_width-100'>{{ cbed?.min_remaining * 3 }}</td> <!-- Рекомендуемый остаток -->
             <td class='center min_width-100'>{{ cbed.parametrs ? JSON.parse(cbed.parametrs)[0].znach : '' }}</td> <!-- Норма времени на одну единицу (сборка+изготовл.) -->
@@ -166,7 +166,6 @@
 </template>
 <script>
 import { random } from 'lodash';
-import { returnDificit } from '@/js/methods';
 import { showMessage, comparison } from '@/js/';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { returnShipmentsDate } from '../../../js/operation';
@@ -239,7 +238,7 @@ export default {
       this.changeStatusDeficitCbed(val);
     },
     selectEnumDeficit: function(val) {
-      this.changeDeficitCbed({status: val, deficit: this.returnDificit});
+      this.changeDeficitCbed({status: val });
     }
   },
   methods: {
@@ -261,9 +260,6 @@ export default {
       this.toProductionArr.forEach(el => {
         el.assemble_kolvo += Number(el?.my_kolvo) || 0;
       });
-    },
-    returnDificit(izd, kol) {
-      return returnDificit(izd, kol);
     },
     returnFirstDate(shipments, znach_return = 1) {
       return returnShipmentsDate(shipments, znach_return);

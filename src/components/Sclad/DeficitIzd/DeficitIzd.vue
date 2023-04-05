@@ -98,7 +98,7 @@
               <td class='center' @click='returnShipmentsDateModal(product)'>
                 <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
               </td><!-- Заказы -->
-              <td class='center min_width-100'>{{ returnDificit(product, product.product_kolvo) }}</td> <!-- Дефицит -->
+              <td class='center min_width-100'>{{ product.deficit }}</td> <!-- Дефицит -->
               <td class='center min_width-100'>{{ -product.shipments_kolvo }}</td> <!-- Дефицит по Заказам покупател  -->
               <td class='center min_width-100'>{{ (product.shipments_kolvo - product.product_kolvo) > 0 ? 0 : product.shipments_kolvo - product.product_kolvo }}</td> <!-- Потребность по Заказам покупателя -->
               <td class='center min_width-100'>{{ product.product_kolvo }}</td> <!-- Остаток -->
@@ -228,7 +228,7 @@ export default {
       this.changeStatusDeficitProduct(val);
     },
     selectEnumDeficit: function(val) {
-      this.changeKolDeficitProduct({status: val, deficit: this.returnDificit});
+      this.changeKolDeficitProduct({status: val });
     }
   },
   methods: {
@@ -250,10 +250,6 @@ export default {
       this.toProductionArr.forEach(el => {
         el.assemble_kolvo += Number(el?.my_kolvo) || 0;
       });
-    },
-    returnDificit(izd, kol) {
-      return kol - izd.min_remaining - izd.shipments_kolvo  > 0 ? 
-        0 : kol - izd.min_remaining - izd.shipments_kolvo;
     },
     keySearch(v) {
       this.searchProduct(String(v));

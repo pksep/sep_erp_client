@@ -282,8 +282,9 @@ export default {
 
       state.product = state.middleware_state;
       if (props.status == 'Все') return false; 
+
       state.product = state.product.filter(el => {
-        if (props.status == "Общий" && props.deficit(el, el.product_kolvo) < 0) return el;
+        if (props.status == "Общий" && el.deficit < 0) return el;
         if (props.status == "По заказам покупателя" && el.shipments_kolvo > 0) return el;
       })
 

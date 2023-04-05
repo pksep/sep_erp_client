@@ -127,6 +127,28 @@ function sortDateShipmentsWorkings(arr, type = 'detal') {
   return sort;
 }
 
+function sortDateShipments(arr) {
+  const noShipmentsData = arr.filter(el => returnShipmentsDate(el?.shipments) == '-');
+  const shipmentsData = arr.filter(el => returnShipmentsDate(el?.shipments) != '-');
+  
+  let sort = shipmentsData.sort((a, b) => {
+    const aa = returnShipmentsDate(a?.shipments);
+    const bb = returnShipmentsDate(b?.shipments);
+      return new Date(toFormatString(aa)).getTime() - new Date(toFormatString(bb)).getTime();
+  });
+
+  sort = sort.concat(noShipmentsData);
+
+  return sort;
+}
+
+/**
+ * Дефицит расчитывается как 
+ * Кол-во на складе - (минимальный остаток + заказанное кол-во + дефицит по заказам склада)
+ * @param {*} izd 
+ * @param {*} kol 
+ * @returns 
+ */
 function returnDificit(izd, kol) {
   return lessPlusNum(kol - (izd.min_remaining + izd.shipments_kolvo + (izd.deficit_by_sclad || 0)));
 }
@@ -141,5 +163,6 @@ export {
   moreMinusNum,
   lessPlusNum,
   sortDateShipmentsWorkings,
-  returnDificit
+  returnDificit,
+  sortDateShipments
 }

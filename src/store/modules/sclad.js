@@ -1,6 +1,5 @@
-import Req, { Reqi } from '../../js/req';
-import { differencesShipments } from '@/js/';
-import { moreMinusNum } from '../../js/methods';
+import Req, { Reqi } from '@/js/req';
+import { moreMinusNum, sortDateShipments } from '@/js/methods';
 
 export default {
   state: {
@@ -34,63 +33,26 @@ export default {
         body: JSON.stringify({...data})
       });
     },
-    async setchDeficitCbed(ctx) {
-      const res = await Req(`api/sclad/deficit/cbed`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      const cbeds = []
-      if (result.length) {
-        for (let inx in result) {
-          result[inx]['my_kolvo'] = moreMinusNum((result[inx]['min_remaining'] * 3) + result[inx]['shipments_kolvo'] - ( result[inx]['cbed_kolvo'] + result[inx]['assemble_kolvo'] ));
-          if (result[inx]['min_remaining'] > 0 || result[inx]['shipments_kolvo'] > 0)
-            cbeds.push(result[inx]);
-        }
-      }
-      ctx.commit('addAllCbed', cbeds);
-      return result;
-    },
-    async setchDeficitDeficit(ctx) {
-      const res = await Req(`api/sclad/deficit/detal`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      const detals = [];
-      if (result.length) {
-        for (let inx in result) {
-          result[inx]['my_kolvo'] = moreMinusNum((result[inx]['min_remaining'] * 3) + result[inx]['shipments_kolvo'] - (result[inx]['detal_kolvo'] + result[inx]['metalloworking_kolvo'] ));
-          if (result[inx]['min_remaining'] > 0 || result[inx]['shipments_kolvo'] > 0)
-            detals.push(result[inx]);
-          if (!result[inx].shipments || !result[inx].shipments.length) result[inx].date_shipments = undefined;
-          else {
-            const ships = differencesShipments(result[inx].shipments);
-            result[inx].date_shipments = ships[0]?.date_shipments;
-          }
-        }
-      } else return false;
-
-      const noSortDate = differencesShipments(result).filter(el => !el.date_shipments);
-      const sortDate = differencesShipments(result).filter(el => el.date_shipments);
-      const arr = sortDate.concat(noSortDate);
-      ctx.commit('setDetalMutation', arr);
-      return arr;
-    },
     async setchDeficitProducts(ctx) {
-      const res = await Req(`api/sclad/deficit/product`);
-      if (!res.ok) return false;
-      const result = await res.json();
+      const result = await Reqi(`api/sclad/deficit/product`);
+      if (!result) return false;
 
-      const products = [];
-      if (result.length) {
-        for (let inx in result) {
-          result[inx]['my_kolvo'] = moreMinusNum((result[inx]['min_remaining'] * 3) + result[inx]['shipments_kolvo'] - ( result[inx]['product_kolvo'] + result[inx]['assemble_kolvo']));
-          if (result[inx]['min_remaining'] > 0 || result[inx]['shipments_kolvo'] > 0) 
-            products.push(result[inx]);
-        }
-      }
-      
-      ctx.commit('addAllProduct', products);
-      return result;
+      ctx.commit("sortDeficit", { result, type: 'product', ctx });
+      return true;
+    },
+    async setchDeficitCbed(ctx) {
+      const result = await Reqi(`api/sclad/deficit/cbed`);
+      if (!result) return false;
+
+      ctx.commit("sortDeficit", { result, type: 'cbed', ctx });
+      return true;
+    },
+    async setchDeficitDetal(ctx) {
+      const result = await Reqi(`api/sclad/deficit/detal`);
+      if (!result) return false;
+
+      ctx.commit("sortDeficit", { result, type: 'detal', ctx });
+      return true;
     },
     async fetchGetAllDeficitPPM(ctx) {
       const res = await Req(`api/sclad/materialdeficit`);
@@ -226,6 +188,32 @@ export default {
     },
     addRevision(state, new_revision) {
       state.revision.push(new_revision);
+    },
+    sortDeficit(state, { result, type, ctx }) {
+      let prefix_kolvo = '';
+      let prefix_working = 'assemble_kolvo';
+
+      if (type == 'detal') {
+        prefix_kolvo = 'detal_kolvo';
+        prefix_working = 'metalloworking_kolvo';
+      } else if (type === 'cbed'){
+        prefix_kolvo = 'cbed_kolvo';
+      } else prefix_kolvo = 'product_kolvo';
+
+      for (let item of result) {
+        item.my_kolvo = 
+          moreMinusNum(
+            (item.min_remaining * 3) + item.shipments_kolvo - 
+              (item[prefix_kolvo] + item[prefix_working] ));
+      }
+
+      const sort = sortDateShipments(result);
+
+      if (type == 'detal')
+        ctx.commit("setDetalMutation", sort);
+      else if (type === 'cbed')
+        ctx.commit("addAllCbed", sort);
+      else ctx.commit("addAllProduct", sort);
     }
   }
 }
