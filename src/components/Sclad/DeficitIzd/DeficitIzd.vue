@@ -100,8 +100,8 @@
                 <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
               </td><!-- Заказы -->
               <td class='center min_width-100'>{{ product.deficit }}</td> <!-- Дефицит -->
-              <td class='center min_width-100'>{{ -product.shipments_kolvo }}</td> <!-- Дефицит по Заказам покупател  -->
-              <td class='center min_width-100'>{{ (product.shipments_kolvo - product.product_kolvo) > 0 ? 0 : product.shipments_kolvo - product.product_kolvo }}</td> <!-- Потребность по Заказам покупателя -->
+              <td class='center min_width-100'>{{ (product.product_kolvo - product.shipments_kolvo) }}</td> <!-- Дефицит по Заказам покупател  -->
+              <td class='center min_width-100'>{{ lessPlusNum(product.shipments_kolvo - product.product_kolvo) > 0 ? 0 : product.shipments_kolvo - product.product_kolvo }}</td> <!-- Потребность по Заказам покупателя -->
               <td class="center min_width-100">{{ product.deficit_by_sclad }}</td> <!-- Потребность по заказам склада --> 
               <td class='center min_width-100'>{{ product.product_kolvo }}</td> <!-- Остаток -->
               <td class='center min_width-100'>{{ product?.min_remaining }}</td> <!-- Минимальный остаток -->
@@ -163,6 +163,7 @@
 <script>
 import { random } from 'lodash';
 import { showMessage, comparison } from '@/js/';
+import { lessPlusNum } from '../../../js/methods';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import { returnShipmentsDate } from '../../../js/operation';
 import DescriptionModal from '@/components/DescriptionModal';
@@ -264,6 +265,9 @@ export default {
     },
     unmount_action() {
       this.loader = true;
+    },
+    lessPlusNum(val) {
+      return lessPlusNum(val);
     },
     showInformIzdel(productId) {
       if (!productId) return false;

@@ -99,7 +99,7 @@
               </td>
 
               <td class='center'>{{ detal.deficit }}</td> <!-- Дефицит -->
-              <td class='center min_width-100'>{{ detal.detal_kolvo - detal.shipments_kolvo }}</td> <!-- Дефицит По заказам покупателя -->
+              <td class='center min_width-100'>{{ returnMinPlus(detal.detal_kolvo - detal.shipments_kolvo) }}</td> <!-- Дефицит По заказам покупателя -->
               <td class="center min_width-100" @click="openNeedsShipmentsToSclad(detal)">{{ detal.deficit_by_sclad }}</td> <!-- Потребность по заказам склада -->
               <td class='center min_width-100'>{{ detal.shipments_kolvo }}</td> <!-- Потребность по Заказам покупателя -->
               <td class='center'>{{ detal.detal_kolvo }}</td> <!-- Количество деталей -->

@@ -98,8 +98,8 @@
               <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
             </td>
             <td class='center min_width-100'>{{ cbed.deficit }}</td> <!-- Дефицит -->
-            <td class='center min_width-100'>{{ (-cbed.shipments_kolvo - cbed.cbed_kolvo) > 0 ? 0 : (-cbed.shipments_kolvo - cbed.cbed_kolvo) }}</td> <!-- Дефицит По заказам покупателя -->
-            <td class="center min_width-100" @click="openNeedsShipmentsToSclad(cbed)">{{ cbed.deficit_by_sclad }}</td> <!-- Дефицит по заказам на производство -->
+            <td class='center min_width-100'>{{ lessPlusNum(cbed.cbed_kolvo - cbed.shipments_kolvo) }}</td> <!-- Дефицит По заказам покупателя -->
+            <td class="center min_width-100" @click="openNeedsShipmentsToSclad(cbed)">{{ cbed.deficit_by_sclad }}</td> <!-- Потребность по заказам на производство -->
             <td class='center min_width-100'>{{ cbed.shipments_kolvo }}</td> <!-- Потребность по Заказам покупателя -->
             <td class='center min_width-100'>{{ cbed.cbed_kolvo }}</td> <!-- Остаток -->
             <td class='center min_width-100'>{{ cbed.remainder_after_coming - cbed.min_remaining }}</td> <!-- С учетом прихода Сб. и Изд. -->
@@ -166,6 +166,7 @@
 </template>
 <script>
 import { random } from 'lodash';
+import { lessPlusNum } from '@/js/methods';
 import { showMessage, comparison } from '@/js/';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { returnShipmentsDate } from '../../../js/operation';
@@ -264,14 +265,17 @@ export default {
     returnFirstDate(shipments, znach_return = 1) {
       return returnShipmentsDate(shipments, znach_return);
     },
-    keySearchCb(v) {
-      this.searchCbed(String(v));
-    },
     async unmount_clear() {
       this.loader = true;
       this.reverseMidlevareCbed();
       await this.fetchAllShipmentsNoStatus();
       this.loader = false;
+    },
+    keySearchCb(v) {
+      this.searchCbed(String(v));
+    },
+    lessPlusNum(val) {
+      return lessPlusNum(val);
     },
     toSetOrders(shipments) {
       this.reverseMidlevareCbed();
