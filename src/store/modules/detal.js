@@ -323,11 +323,15 @@ export default {
 
       state.detal = state.middleware_detals;
       if (status == 'Все') return false;
+      
       state.detal = state.detal.filter(el => {
-        const deficit = ((el.metalloworking_kolvo + el.detal_kolvo) - el.shipments_kolvo) >= el.min_remaining
-        if (status == "Заказано" && deficit) return el;
-        else if (status == "Не заказано" && !deficit) return el;
+        if (status == "Заказано" && isShipments(el)) return el;
+        else if (status == "Не заказано" && !isShipments(el)) return el;
       });
+
+      function isShipments(izd) {
+        return ((izd.detal_kolvo + izd.metalloworking_kolvo) - (izd.shipments_kolvo + izd.deficit_by_sclad)) >= izd.min_remaining;
+      }
 
       checlMinusTd();
     },

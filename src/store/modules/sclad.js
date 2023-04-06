@@ -200,10 +200,11 @@ export default {
         prefix_kolvo = 'cbed_kolvo';
       } else prefix_kolvo = 'product_kolvo';
 
+      // my_kolvo = min_remaining * 3 + shipments_kolvo + deficit_by_sclad - (kolvo + wokring)
       for (let item of result) {
         item.my_kolvo = 
           moreMinusNum(
-            (item.min_remaining * 3) + item.shipments_kolvo - 
+            ((item.min_remaining * 3) + item.shipments_kolvo + item.deficit_by_sclad) - 
               (item[prefix_kolvo] + item[prefix_working] ));
       }
 

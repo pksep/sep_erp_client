@@ -312,10 +312,15 @@ export default {
 
       state.cbed = state.middleware_state;
       if (status == 'Все') return false;
+
       state.cbed = state.cbed.filter(el => {
-        if (status == "Заказано" && (el.assemble_kolvo - el.shipments_kolvo + el.cbed_kolvo) > -1) return el;
-        else if (status == "Не заказано" && (el.assemble_kolvo - el.shipments_kolvo + el.cbed_kolvo) <= -1) return el;
+        if (status == "Заказано" && isShipments(el)) return el;
+        else if (status == "Не заказано" && !isShipments(el)) return el;
       });
+
+      function isShipments(izd) {
+        return ((izd.cbed_kolvo + izd.assemble_kolvo) - (izd.shipments_kolvo + izd.deficit_by_sclad)) >= izd.min_remaining;
+      }
     },
     changeDeficitCbed(state, props) {
       if (state.middleware_state.length < 1)
