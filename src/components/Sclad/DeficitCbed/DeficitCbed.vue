@@ -42,7 +42,7 @@
             <tr>
               <th colspan="7" class='min_width-120'>Комплектация сборки</th>
               <th rowspan="3" class='min_width-120'>Дефицит</th>
-              <th rowspan="3" class='min_width-120'>Дефицит по заказам покупателя </th>
+              <!-- <th rowspan="3" class='min_width-120'>Дефицит по заказам покупателя</th> -->
               <th rowspan="3" class='min_width-120'>Потребность по заказам склада</th>
               <th rowspan="3" class='min_width-120'>Потребность по Заказам покупателя</th>
               <th rowspan="3" class='min_width-120'>Остаток</th>
@@ -98,7 +98,7 @@
               <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
             </td>
             <td class='center min_width-100'>{{ cbed.deficit }}</td> <!-- Дефицит -->
-            <td class='center min_width-100'>{{ lessPlusNum(cbed.cbed_kolvo - cbed.shipments_kolvo) }}</td> <!-- Дефицит По заказам покупателя -->
+            <!-- <td class='center min_width-100'>{{ lessPlusNum(cbed.cbed_kolvo - cbed.shipments_kolvo) }}</td> Дефицит По заказам покупателя -->
             <td class="center min_width-100" @click="openNeedsShipmentsToSclad(cbed)">{{ cbed.deficit_by_sclad }}</td> <!-- Потребность по заказам на производство -->
             <td class='center min_width-100'>{{ cbed.shipments_kolvo }}</td> <!-- Потребность по Заказам покупателя -->
             <td class='center min_width-100'>{{ cbed.cbed_kolvo }}</td> <!-- Остаток -->
