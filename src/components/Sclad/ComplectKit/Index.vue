@@ -67,7 +67,7 @@
               <img src="@/assets/img/link.jpg" @click='selectUser(inx)' class='link_img' atl='Показать' />
             </td><!-- ФИО Исполнитель -->
             <td class="center">
-              <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(ass?.cbed)' class='link_img' atl='Показать' />
+              <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(ass?.cbed, ass.type_izd)' class='link_img' atl='Показать' />
             </td> <!-- Заказы -->
             <td class='center'>{{ ass?.kit?.status }}</td> <!-- Статус -->
 
@@ -295,10 +295,10 @@ export default {
     showOperationLength(obj) {
       return obj?.tech_process?.operations?.length || 0;
     },
-    async returnShipmentsDateModal(izd) {
+    async returnShipmentsDateModal(izd, type) {
       if (!izd.id) return false;
 
-      this.izdForSchipment = { izd, type: 'cbed' };
+      this.izdForSchipment = { izd, type };
       this.shipmentKey = random(1, 999);
     },
     returnStatus(status, precent = 0) {

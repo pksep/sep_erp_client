@@ -132,15 +132,15 @@
 			Операций не найдено
 		</div>
 		<OpensFile
-      :parametrs='itemFiles'
-      v-if="itemFiles.length"
-      :key='keyWhenModalGenerateFileOpen'
+			:parametrs='itemFiles'
+			v-if="itemFiles.length"
+			:key='keyWhenModalGenerateFileOpen'
 		/>
 		<DescriptionModal
-      v-if='description'
-      :key='descriptionKey'
-      :parametrs='description'
-    />
+			v-if='description'
+			:key='descriptionKey'
+			:parametrs='description'
+		/>
 		<CreateMark
 			v-if='mark_data'
 			:key='mark_key'
@@ -149,20 +149,20 @@
 			@unmount='unmount_marks'
 		/>
 		<ShipmentsModal
-      v-if='shipmentKey'
-      :key='shipmentKey'
+			v-if='shipmentKey'
+			:key='shipmentKey'
 			:izd='izdForSchipment'
-    />
+		/>
 		<ProductModalInfo
-      :id='parametrs_obj'
-      :key='modal_product_key'
-      v-if='modal_product_key'
-    />
+			:id='parametrs_obj'
+			:key='modal_product_key'
+			v-if='modal_product_key'
+			/>
 		<CbedModalInfo
-      :id='parametrs_obj'
-      :key='modal_cbed_key'
-      v-if='modal_cbed_key'
-    />
+			:id='parametrs_obj'
+			:key='modal_cbed_key'
+			v-if='modal_cbed_key'
+		/>
 
 		<Loader v-if='loader' />
 	</div>

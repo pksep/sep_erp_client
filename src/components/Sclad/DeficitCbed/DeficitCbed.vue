@@ -44,7 +44,6 @@
               <th rowspan="3" class='min_width-120'>Дефицит</th>
               <!-- <th rowspan="3" class='min_width-120'>Дефицит по заказам покупателя</th> -->
               <th rowspan="3" class='min_width-120'>Потребность по заказам склада</th>
-              <th rowspan="3" class='min_width-120'>Потребность по Заказам покупателя</th>
               <th rowspan="3" class='min_width-120'>Остаток</th>
               <th rowspan="3" class='min_width-120'>С учетом прихода Сб. и Изд.</th>
               <th rowspan="3" class='min_width-120'>Минимальный остаток</th>
@@ -100,7 +99,6 @@
             <td class='center min_width-100'>{{ cbed.deficit }}</td> <!-- Дефицит -->
             <!-- <td class='center min_width-100'>{{ lessPlusNum(cbed.cbed_kolvo - cbed.shipments_kolvo) }}</td> Дефицит По заказам покупателя -->
             <td class="center min_width-100" @click="openNeedsShipmentsToSclad(cbed)">{{ cbed.deficit_by_sclad }}</td> <!-- Потребность по заказам на производство -->
-            <td class='center min_width-100'>{{ cbed.shipments_kolvo }}</td> <!-- Потребность по Заказам покупателя -->
             <td class='center min_width-100'>{{ cbed.cbed_kolvo }}</td> <!-- Остаток -->
             <td class='center min_width-100'>{{ cbed.remainder_after_coming - cbed.min_remaining }}</td> <!-- С учетом прихода Сб. и Изд. -->
             <td class='center min_width-100'>{{ cbed.min_remaining }}</td> <!-- Минимальный остаток -->

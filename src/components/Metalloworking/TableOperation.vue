@@ -73,7 +73,7 @@
 					</tbody>
 					<tbody
 						v-if='getMetaloworkings.length'>
-						<tr 
+						<tr
 							v-for='(metal, inx) of getMetaloworkings'
 							:key='metal'
 							:class='metal.detal.ban === true ? "delete_operation" : ""'

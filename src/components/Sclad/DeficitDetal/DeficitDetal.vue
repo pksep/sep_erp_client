@@ -43,7 +43,6 @@
                 <th rowspan="3" class='min_width-120'>Дефицит</th>
                 <!-- <th rowspan="3" class='min_width-120'>Дефицит по заказам покупателя </th> -->
                 <th rowspan="3" class='min_width-120'>Потребность по заказам склада</th>
-                <th rowspan="3" class='min_width-120'>Потребность по Заказам покупателя</th>
                 <th rowspan="3" class='min_width-120'>Остаток</th>
                 <th rowspan="3" class='min_width-120'>С учетом прихода Сб. и Изд.</th>
                 <th rowspan="3" class='min_width-120'>Минимальный остаток</th>
@@ -101,7 +100,6 @@
               <td class='center'>{{ detal.deficit }}</td> <!-- Дефицит -->
               <!-- <td class='center min_width-100'>{{ returnMinPlus(detal.detal_kolvo - detal.shipments_kolvo) }}</td> Дефицит По заказам покупателя -->
               <td class="center min_width-100" @click="openNeedsShipmentsToSclad(detal)">{{ detal.deficit_by_sclad }}</td> <!-- Потребность по заказам склада -->
-              <td class='center min_width-100'>{{ detal.shipments_kolvo }}</td> <!-- Потребность по Заказам покупателя -->
               <td class='center'>{{ detal.detal_kolvo }}</td> <!-- Количество деталей -->
               <td class='center min_width-100'>{{ detal.remainder_after_coming - detal.min_remaining }}</td> <!-- С учетом прихода Сб. и Изд. -->
               <td class='center'>{{ detal.min_remaining }}</td> <!-- Минимальный остаток -->

@@ -86,7 +86,7 @@ export default {
       ctx.commit('deleteAssemble', id);
       return result;
     },
-    async fetchAllAssembleTypeOperation(ctx, op_id) { 
+    async fetchAllAssembleTypeOperation(ctx, op_id) {
       const res = await Req(`api/assemble/typeoperation/${op_id}`);
       if (!res.ok) return false;
 
@@ -169,14 +169,18 @@ export default {
     },
     allAssembleOperation(state, result) { 
       state.assembles = [];
+      const arr = [];
+
       for (const r of result) {
         r.ass.tech_process = [];
-        if (r.ass.cbed && r.ass.cbed?.techProcesses) {
+        if (r.ass.cbed && r.ass.cbed?.techProcesses)
           r.ass.tech_process = r.ass.cbed.techProcesses;
-        }
+
         const {description, id, ...operation} = r.operation;
-        state.assembles.push({...operation, ...r.ass, description, operation_id: id});
+        arr.push({...operation, ...r.ass, description, operation_id: id});
       }
+
+      state.assembles = sortDateShipmentsWorkings(arr, 'cbed');
     },
     filterAssemblByShipments(state, cbeds) {
       const new_arr = [];

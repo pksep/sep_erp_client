@@ -146,6 +146,7 @@ export default {
     allMetaloworkingOperation(state, result) {
       state.metaloworkings = [];
       const arr = [];
+      
       for (const r of result) {
         if (r.metal.number_order.split('_').length > 1) 
           r.metal.number_order = r.metal.number_order.split('_')[0];
