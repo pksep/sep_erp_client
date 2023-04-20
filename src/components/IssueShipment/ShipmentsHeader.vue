@@ -19,7 +19,7 @@
         <DatePicterCustom :dateStart='getOneShipments.date_shipments' />
         <label for='bran'>Бронь:</label>
         <input id='bran' type="checkbox" v-model='getOneShipments.bron' disabled>
-        <label for='file_folder' class='hover' v-if='!getOneShipments.to_sklad'>Основание:</label>
+        <label for='file_folder' class='hover'>Основание:</label>
         <input id='file_folder' type="file" hidden @change="e => addDock(e.target, true)" disabled>
         <span class='active' style='margin-left: 20px; margin-right: 20px;'>{{ getOneShipments.base }}</span>
         
@@ -34,11 +34,6 @@
               :value="buyer.id">{{ buyer.name }}</option>
           </select>
           <span class='tooltiptext'> {{ returnObj() }}</span>
-        </span>
-
-        <span>
-          <label for='to_sklad'>На склад:</label>
-          <input id='to_sklad' type="checkbox" v-model='getOneShipments.to_sklad' disabled>
         </span>
       </p>
     </div>

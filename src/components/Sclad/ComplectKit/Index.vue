@@ -357,7 +357,7 @@ export default {
 	},
 	async mounted() {
     this.loader = true;
-    await this.fetchAllShipmentsAssemble({sort: undefined, light: true});
+    await this.fetchAllShipmentsAssemble({ light: true });
     await this.fetchGetAllAssembleKit();
 
     await this.getAllUsers(true);

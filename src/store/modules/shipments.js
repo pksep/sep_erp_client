@@ -4,7 +4,6 @@ import { differencesShipments, comparison, shipmentsNull } from '@/js/';
 export default {
 	state: {
 		shipments: [],
-		shipments_sclad: [],
 		shipments_parents: [],
 		
 		sh_complits: [],
@@ -21,9 +20,6 @@ export default {
 	getters: { 
 		getShipments(state) {
 			return state.shipments;
-		},
-		getShipmentsSclad(state) {
-			return state.shipments_sclad;
 		},
 		getOneShipments(state) {
 			return state.one_shipments;
@@ -89,12 +85,12 @@ export default {
 			if (!res.ok) return false;
 			return true;
 		},
-		async fetchAllShipments(ctx, {sort = "no_sort", light = false}) { 
+		async fetchAllShipments(ctx, { light = false }) { 
 			const res = await Req(`api/shipments/all/${light}`);
 			if (!res.ok) return false;
 
 			const result = await res.json();
-			ctx.commit('allShipments', {result, sort, ctx});
+			ctx.commit('allShipments', result);
 			return result;
 		},
 		async fetchAllShipmentsNoStatus(ctx, status = 2) { 
@@ -102,7 +98,7 @@ export default {
 			if (!res.ok) return false;
 
 			const result = await res.json();
-			ctx.commit('allShipments', {result, undefined, ctx});
+			ctx.commit('allShipments', result);
 			return result;
 		},
 		async fetchAllShipmentsTo(ctx) { 
@@ -110,7 +106,7 @@ export default {
 			if (!res.ok) return false;
 
 			const result = await res.json();
-			ctx.commit('allShipments', { result, undefined, ctx });
+			ctx.commit('allShipments', result);
 			return result;
 		},
 		async fetchDeleteShipments(ctx, id) { 
@@ -163,31 +159,22 @@ export default {
 			const result = await res.json();
 			return result;
 		},
-		async fetchAllShipmentsAssemble(ctx, {sort = "sort_sclad", light = false}) { 
+		async fetchAllShipmentsAssemble(ctx, { light = false }) { 
 			const res = await Req(`api/shipments/assemble/${light}`);
 			if (!res.ok) return false;
 
 			const result = await res.json();
-			ctx.commit('allShipments', {result, sort, ctx});
+			ctx.commit('allShipments', result);
 			return result;
 		},
-		async fetchAllShipmentsMetaloworking(ctx, {sort = "sort_sclad", light = false}) { 
+		async fetchAllShipmentsMetaloworking(ctx, { light = false }) { 
 			const res = await Req(`api/shipments/metaloworking/${light}`);
 			if (!res.ok) return false;
 
 			const result = await res.json();
-			ctx.commit('allShipments', { result, sort, ctx });
+			ctx.commit('allShipments', result);
 			return result;
 		},
-		async fetchChangeToSclad(ctx, id) { 
-			const res = await Req(`api/shipments/sclad/${id}`, {
-				method: 'PUT'
-			});
-			if (!res.ok) return false;
-
-			ctx.commit('deletToListShipments', id);
-			return true;
-		},	
 		async fetchDocumentsShipments(ctx, id) {
 			const res = await Req(`api/shipments/documents/${id}`);
 			if (!res.ok) return false;
@@ -197,48 +184,14 @@ export default {
 		}
 	},
 	mutations: {
-		allShipments(state, { result, sort = 'sort_sclad', ctx = undefined }) {
+		allShipments(state, result) {
 			state.shipments = [];
 			state.shipments = differencesShipments(result);
 
-			if (ctx) {
-				shipmentsNull(state.shipments);
-				ctx.commit('sortShipmentParams', sort);
-			}
-		},
-		/**
-		 * Сортириует по покупателю 1 Заказы покупателя и 2 заказы склада
-		 * Заказы склада всегда в конце
-		 * @param {*} state 
-		 * @param {*} sort 
-		 * @returns 
-		 */
-		sortShipmentParams(state, sort) {
-			if (!sort) return;
-			const arr_var1 = [];
-			const arr_var2 = [];
-			if (sort == 'sort_sclad') {
-				for (const el of state.shipments) {
-					if (el.to_sklad && el.number_order) {
-						const char = el.number_order.split('');
-						char.unshift('C');
-						el.number_order = char.join('');
-						arr_var1.push(el);
-					}
-					else arr_var2.push(el);
-				}
-
-				state.shipments = [].concat(arr_var2, arr_var1);
-			}
+			shipmentsNull(state.shipments);
 		},
 		pusshAddShipments(state, result) {
 			state.shipments = result;
-		},
-		shipmentsSclad(state, result) {
-			state.shipments_sclad = result;
-		},
-		deletToListShipments(state, id) {
-			state.shipments_sclad = state.shipments_sclad.filter(sh => sh.id != id);
 		},
 		setOneShipment(state, shipments) {
 			state.one_shipments = shipments;
@@ -285,7 +238,6 @@ export default {
 			state.buyer_sort_shipments = [];
 			state.variable_shipments = [];
 			state.shipments_parents = [];
-			state.shipments_sclad = [];
 			state.date_sort_shipments = [];
 		},
 		/**

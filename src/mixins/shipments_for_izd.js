@@ -34,8 +34,7 @@ export default {
     counAllKolvoIzd(izd) {
       for (const item in this.shipments_arr) {
         this.shipments_arr[item].kolvoIzd = this.returnCountIzd(this.shipments_arr[item], izd.izd, izd.type);
-        if (this.shipments_arr[item].status !== 'Отгружено'
-              &&  this.shipments_arr[item].to_sklad == false) {
+        if (this.shipments_arr[item].status !== 'Отгружено') {
                 
           this.allKolvo += this.shipments_arr[item].kolvoIzd;
         }
@@ -55,14 +54,8 @@ export default {
         }
 
         if (!this.shipments_arr[ship1]) continue;
-        if (this.shipments_arr[ship1].to_sklad && this.shipments_arr[ship1].number_order.indexOf('C') == -1) {
-          const char = this.shipments_arr[ship1].number_order.split('');
-          char.unshift('C');
-          this.shipments_arr[ship1].number_order = char.join('');
-        }
-
         this.shipments_arr = this.shipments_arr
-          .filter(el => el?.status && el.status !== 'Отгружено' && el.to_sklad == false);
+          .filter(el => el?.status && el.status !== 'Отгружено');
       }
 
       if (!scladWodking?.length) return null;

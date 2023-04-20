@@ -277,7 +277,7 @@ export default {
     },
     async unmount_get_all() {
       this.loader = true;
-      await this.fetchAllShipmentsAssemble({sort: undefined, light: true});
+      await this.fetchAllShipmentsAssemble({ light: true });
       this.loader = false;
     },
     showArchive() {
@@ -416,7 +416,7 @@ export default {
 	},
 	async mounted() {
     this.loader = true;
-    await this.fetchAllShipmentsAssemble({sort: undefined, light: true});
+    await this.fetchAllShipmentsAssemble({ light: true });
     await this.fetchAssemble();
     await this.getAllTypeOperationsStatic({
       forWorking: 'ass'

@@ -270,9 +270,7 @@ export default {
 				showMessage('', 'Произошла ошибка при обработки запроса', 'e');
 		},
 		async unmount_get_all() {
-      this.loader = true;
-      await this.fetchAllShipmentsMetaloworking({sort: undefined, light: true});
-      this.loader = false;
+      console.log("unmount_get_all")
     },
 		setObject(ass) {
 			this.assembly_set = ass;
@@ -449,7 +447,7 @@ export default {
     await this.fetchAllAssembleTypeOperation(this.type_operation_id);
 		await this.getAllUsers(true);
 		await this.fetchAllWorkings();
-		await this.fetchAllShipmentsAssemble({sort: undefined, light: true});
+		await this.fetchAllShipmentsAssemble({ light: true });
 
 		console.log(this.getAssembles)
 

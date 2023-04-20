@@ -59,7 +59,7 @@
 					@click='openDocuments(shipments)' >
 					{{ shipments.base }}
 				</td>
-				<td class='center'>{{ shipments.to_sklad ? 'Склад' : shipments.buyer ? shipments.buyer.name : 'нет'}}</td> <!-- Покупатель -->
+				<td class='center'>{{ shipments.buyer ? shipments.buyer?.name : 'нет'}}</td> <!-- Покупатель -->
 				<th :class="`center ${Number(shipments?.lvl_complectation ) < 100 ? 'work_operation' : 'success_operation'}`">
 					{{ shipments?.lvl_complectation + '%' }}</th>
 				<td class="center">
@@ -199,7 +199,6 @@ export default {
 	methods: {
 		...mapActions([
 			'fetchDocumentsShipments',
-			'fetchAllShipmentsTo', 
 			'fetchAsseblyByIzdId'
 		]),
 		...mapMutations(['pusshAddShipments', 'searchShipments']),
@@ -243,7 +242,7 @@ export default {
       setTimeout(() => this.tr?.classList.remove('td-row-all'), 0);
     },
     _select(shipments) {
-      if(this.selectShipments && this.selectShipments.id == shipments.id);
+      if (this.selectShipments && this.selectShipments.id == shipments.id);
 				this.selectShipments = null;
 
       this.selectShipments = shipments;

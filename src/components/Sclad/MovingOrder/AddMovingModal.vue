@@ -9,15 +9,11 @@
             <span>Выбор отправителя:</span>
             <input type="text" :value='to_user ? to_user.login : ""'>
             <button class="btn-small" @click='openUserModal("to")'>Выбрать</button>
-            <label for='from_sklad'>Склад:</label>
-            <input type="checkbox" id='from_sklad' v-model='to_sklad'>
           </p>
           <p>
             <span>Выбор получаеля:</span>
             <input type="text" :value='from_user ? from_user.login : ""'>
             <button class="btn-small" @click='openUserModal("from")'>Выбрать</button>
-            <label for='to_sklad'>Склад:</label>
-            <input type="checkbox" id='to_sklad' v-model='from_sklad'>
           </p>
           <p>
             <label for="cause">Причина перемещения </label>
@@ -86,13 +82,13 @@
         </div>
       </div>
     </div>
-    <AddFile 
-      :parametrs='docFiles' 
-      v-if="isChangeFolderFile" 
+    <AddFile
+      :parametrs='docFiles'
+      v-if="isChangeFolderFile"
       @unmount='unmount'
       :typeGetFile='"getfile"'
       :key='keyWhenModalGenerate' />
-    <ModalUsersList 
+    <ModalUsersList
       v-if='showModalUser'
       :key='keyModalUser'
       :get_one='true'
@@ -103,6 +99,7 @@
 <script>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
+import MixModal from '@/mixins/mixmodal';
 import { mapActions, mapGetters } from 'vuex';
 import AddFile from '@/components/FileBase/AddFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
@@ -111,10 +108,6 @@ export default {
   props: ['parametrs'],
   data() {
     return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'opacity: 1;',
-
       docFiles: [],
       keyWhenModalGenerate: random(1, 999),
       isChangeFolderFile: false,
@@ -125,7 +118,6 @@ export default {
       cause: 'Возврат на склад (товар в годном сосотоянии)',
       to_user: null,
       from_user: null,
-      to_sklad: false,
       from_sklad: false,
       description: '',
       from_is_to: '',
@@ -134,6 +126,7 @@ export default {
       new_arr_product: [],
     }
   },
+  mixins: [MixModal],
   computed: mapGetters([
     'getOnePodMaterial',
     'allProduct',
@@ -148,13 +141,12 @@ export default {
       'getAllProduct',
     ]),
     save() {
-      if(!this.to_user && !this.to_sklad) return showMessage('', 'Выберите отправителя', 'w');
-      if(!this.from_user && !this.from_sklad) return showMessage('', 'Выберите получателя', 'w');
+      if (!this.to_user) return showMessage('', 'Выберите отправителя', 'w');
+      if (!this.from_user && !this.from_sklad) return showMessage('', 'Выберите получателя', 'w');
 
       this.formData.append('arr_product', JSON.stringify(this.new_arr_product));
       this.formData.append('description', this.description);
       this.formData.append('to_user', this.to_user);
-      this.formData.append('to_sklad', this.to_sklad);
       this.formData.append('from_user', this.from_user);
       this.formData.append('from_sklad', this.from_sklad);
       this.formData.append('cause', this.cause);
@@ -162,16 +154,11 @@ export default {
       this.fetchCreateMoving(this.formData);
     },
     response_user_list(user) {
-      if(this.from_is_to == 'to') this.to_user = user;
-      if(this.from_is_to == 'from') this.from_user = user;
-    },
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden';
-      this.destroyModalRight = 'content-modal-right-menu-hidden';
-      this.hiddens = 'display: none;';
+      if (this.from_is_to == 'to') this.to_user = user;
+      if (this.from_is_to == 'from') this.from_user = user;
     },
     unmount(e) {
-      if(!e) return 0;
+      if (!e) return 0;
       this.formData = e.formData;
     },
     addDock(val) {
@@ -190,17 +177,17 @@ export default {
       
     },
     editMove(inx, e) {
-      if(!Number(e.innerText)) return false;
+      if (!Number(e.innerText)) return false;
       this.all_product[inx].movind_kolvo = Number(e.innerText);
-      for(let prod in this.new_arr_product) {
-        if(this.new_arr_product[prod].id ==  this.all_product[inx].id) 
+      for (let prod in this.new_arr_product) {
+        if (this.new_arr_product[prod].id ==  this.all_product[inx].id) 
           this.new_arr_product[prod].movind_kolvo = Number(e.innerText);
       }
     },
     toElements(prod, e) {
       e.classList.toggle('checkbox_block_select');
-      for(const nap of this.new_arr_product) {
-        if(nap.id == prod.id) {
+      for (const nap of this.new_arr_product) {
+        if (nap.id == prod.id) {
           this.new_arr_product = this.new_arr_product.filter(p => p.id !== prod.id);
           return false;
         }
@@ -209,13 +196,9 @@ export default {
     }
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal';
-    this.destroyModalRight = 'content-modal-right-menu';
-    this.hiddens = 'opacity: 1;';
-
     await this.getAllProduct();
     this.all_product = this.allProduct;
-    for(let prod in this.all_product) {
+    for (let prod in this.all_product) {
       this.all_product[prod].movind_kolvo = 0;
     }
   },

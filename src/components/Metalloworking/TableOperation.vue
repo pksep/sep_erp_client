@@ -289,7 +289,7 @@ export default {
 		},
 		async unmount_get_all() {
       this.loader = true;
-      await this.fetchAllShipmentsMetaloworking({sort: undefined, light: true});
+      await this.fetchAllShipmentsMetaloworking({ light: true });
       this.loader = false;
     },
 		setMetalloworking(metall) {
@@ -470,7 +470,7 @@ export default {
     await this.fetchAllMetalloworkingTypeOperation(this.$props.type_operation_id);
 		await this.getAllUsers(true);
 		await this.fetchAllWorkings();
-		await this.fetchAllShipmentsMetaloworking({sort: undefined, light: true})
+		await this.fetchAllShipmentsMetaloworking({ light: true })
 
 		for (const item of this.getMetaloworkings) {
 			const newItem = { id: item.id, beforeCreateCount: 0, beforeName: '' };

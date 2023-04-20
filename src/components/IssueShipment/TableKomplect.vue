@@ -69,7 +69,7 @@
 					@click='openDocuments(shipments)' > 	
 					{{ shipments.base }}
 				</td> <!-- Основание/Счет -->
-				<td class='center'>{{ shipments.to_sklad ? 'Склад' : shipments.buyer ? shipments.buyer.name : 'нет'}}</td> <!-- Покупатель -->
+				<td class='center'>{{ shipments.buyer ? shipments.buyer?.name : 'нет'}}</td> <!-- Покупатель -->
 				<th :class="`center ${Number(shipments?.lvl_complectation ) < 100 ? 'work_operation' : 'success_operation'}`">
 					{{ shipments?.lvl_complectation + '%' }}
 				</th> <!-- Ур. комплектации -->

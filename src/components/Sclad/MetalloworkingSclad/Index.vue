@@ -246,7 +246,7 @@ export default {
     ]),
     async unmount_get_all() {
       this.loader = true;
-      await this.fetchAllShipmentsMetaloworking({sort: undefined, light: true});
+      await this.fetchAllShipmentsMetaloworking({ light: true });
       this.loader = false;
     },
     async unmount_promt(isOk) {
@@ -395,7 +395,7 @@ export default {
   },
 	async mounted() {
     this.loader = true;
-    await this.fetchAllShipmentsMetaloworking({sort: undefined, light: true});
+    await this.fetchAllShipmentsMetaloworking({ light: true });
     await this.fetchMetaloworking();
 
     await this.fetchAllWorkings();

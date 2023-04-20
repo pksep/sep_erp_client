@@ -286,7 +286,7 @@ export default {
 	},
 	async mounted() {
     this.loader = true;
-    await this.fetchAllShipmentsAssemble({sort: undefined, light: true});
+    await this.fetchAllShipmentsAssemble({ light: true });
     await this.fetchAssemblePlan('prod');
 
     await this.fetchAllWorkings();

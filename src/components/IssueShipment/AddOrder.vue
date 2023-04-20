@@ -37,7 +37,7 @@
 				<label for='bran'>Бронь:</label>
 				<input id='bran' type="checkbox" v-model='bron'>
 
-				<label for='file_folder' class='hover' v-if='!to_sklad'>Основание:</label>
+				<label for='file_folder' class='hover'>Основание:</label>
 				<span class='active' style="margin-left: 20px; margin-right: 20px;">{{ base }}</span>
 				
 				<span
@@ -47,18 +47,12 @@
 				<span class="tooltip">
 					<select
 						class="select-small buyer_select"
-						v-model='buyer'
-						:disabled='to_sklad'>
+						v-model='buyer'>
 						<option v-for='buyer in allBuyer'
 							:key='buyer'
 							:value="buyer.id">{{ buyer.name }}</option>
 					</select>
 					<span class='tooltiptext'> {{ returnObj() }}</span>
-				</span>
-
-				<span>
-					<label for='to_sklad'>На склад:</label>
-					<input id='to_sklad' type="checkbox" v-model='to_sklad'>
 				</span>
 			</p>
 		</div>
@@ -149,7 +143,7 @@
 						:typeGetFile='"getfile"'
 						@unmount='file_unmount'/>
 					<div class="btn-control" style="margin-top: 20px;">
-						<button class="btn-small" @click='addFileModal' >Добавить из базы</button>
+						<button class="btn-small" @click='addFileModal'>Добавить из базы</button>
 					</div>
 				</div>
 			</div>
@@ -305,7 +299,6 @@ export default {
 			bron: false,
 			base: '',
 			buyer: 0,
-			to_sklad: false,
 			select_product: null,
 			description: '',
 			list_cbed_detal: [],
@@ -559,7 +552,7 @@ export default {
 
 			if (this.tr) return showMessage('', 'Вы не обновили Комплектацию изделия которое изменяли!', 'w');
 			
-			if (!this.buyer && !this.to_sklad) return showMessage('', 'Выберите Покупателя или склад', 'w')
+			if (!this.buyer) return showMessage('', 'Выберите Покупателя или склад', 'w')
 			this.loader = true
 			const data = {
 				date_order: this.date_order,
@@ -568,7 +561,6 @@ export default {
 				bron: this.bron,
 				base: this.base,
 				buyer: this.buyer,
-				to_sklad: this.to_sklad,
 				is_not_product: this.is_not_product,
 				description: this.description,
 				list_cbed_detal: JSON.stringify(this.list_cbed_detal),
@@ -626,7 +618,6 @@ export default {
 			this.bron = this.getOneShipments.bron;
 			this.base = this.getOneShipments.base;
 			this.buyer = this.getOneShipments.buyer?.id;
-			this.to_sklad = this.getOneShipments.to_sklad;
 			this.number_order = this.getOneShipments.number_order;
 
 			if (this.getOneShipments.productId) {

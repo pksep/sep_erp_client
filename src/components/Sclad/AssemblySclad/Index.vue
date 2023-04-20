@@ -268,7 +268,7 @@ export default {
     },
 		async unmount_get_all() {
       this.loader = true;
-      await this.fetchAllShipmentsAssemble({sort: undefined, light: true});
+      await this.fetchAllShipmentsAssemble({ light: true });
       this.loader = false;
     },
     async unmount_promt(isOk) {
@@ -433,7 +433,7 @@ export default {
 	},
 	async mounted() {
     this.loader = true;
-    await this.fetchAllShipmentsAssemble({sort: undefined, light: true});
+    await this.fetchAllShipmentsAssemble({ light: true });
     await this.fetchAssemble();
 
     await this.fetchAllWorkings();
