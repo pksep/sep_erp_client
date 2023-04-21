@@ -25,6 +25,9 @@
 
 		<div class="container__out-btn-control">
 			<div class="btn-control out-btn-control wh_80p">
+				<button class="btn-small btn-del" @click='archive'>
+					В Архив
+				</button>
 				<button class="btn-small" @click='printPage'>
 					Печать
 				</button>
@@ -73,7 +76,7 @@ export default {
 		SortBuyer
 	},
 	methods: {
-		...mapActions(['fetchAllShipmentsTo']),
+		...mapActions(['fetchAllShipmentsTo', 'fetchDeleteShipments']),
 		...mapMutations(['clearFilters', 'filterShipmentsData']),
 		unmount_table_shipments(select_shipemnts) {
 			if (!select_shipemnts) return false;
@@ -96,6 +99,12 @@ export default {
 		changeDatePicterRange(val) {
       this.filterShipmentsData(val);
     },
+		async archive() {
+			if (!this.selectShipments) return showMessage('', 'Выберите задачу', 'w');
+			this.loader = true;
+			await this.fetchDeleteShipments(this.selectShipments.id);
+			this.loader = false;
+		},
 		edit() {
 			if (!this.selectShipments) return showMessage('', 'Выберите задачу', 'w');
 			this.$router.push({ path: `/addorder/true/false/${this.selectShipments.id}` });
