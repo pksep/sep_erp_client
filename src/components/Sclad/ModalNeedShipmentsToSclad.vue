@@ -112,7 +112,6 @@ export default {
 
 			for (const item of izd.childrens) {
 				if (item[prefix].id === this.id) {
-					console.log(item[prefix]);
 					return Number(item.kol);
 				}
 			}

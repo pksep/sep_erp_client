@@ -331,8 +331,7 @@ export default {
 	},
 	computed: mapGetters([	
 		'allBuyer', 	
-		'getOneShipments', 	
-		'getShipments',
+		'getOneShipments',
 		'getParentsShipments'	
 	]),
 	components: {
@@ -424,16 +423,18 @@ export default {
 		},
 		async addNewPositionProduct() {
 			if (this.$route.params.edit != 'true') return showMessage('', 'Сначала сохраните заказ', 'w');
-			if (this.$route.params.id) {
+			if (!this.$route.params.id)
+				return showMessage('', 'Выберите заказ к которому хотите присвоить изделие', 'w');
 
-				this.loader = true;
-				await this.updateData();
-				this.loader = false;
-				
-				this.filterToParentShipments(this.$route.params.id);
+			const id = this.getOneShipments.parent_id || this.$route.params.id;
 
-				this.$router.push(`/addorder/false/${this.$route.params.id}/${0}`);
-			} else return showMessage('', 'Выберите заказ к которому хотите присвоить изделие', 'w');
+			this.loader = true;
+			await this.updateData(id);
+			this.loader = false;
+			
+			this.filterToParentShipments(id);
+
+			this.$router.push(`/addorder/false/${id}/${0}`);
 		},
 		addCbEdDetal() {
 			this.showModalDetalCb = true;
@@ -655,8 +656,8 @@ export default {
 		sliceName(str) {
 			return sliceName(str, 32);
 		},
-		async updateData() {
-			const shipments = await this.fetchAllShipmentsById({id: this.$route.params.id, light: true});
+		async updateData(id = this.$route.params.id) {
+			const shipments = await this.fetchAllShipmentsById({id, light: true});
 			if (!shipments) {
 				this.loader = false;
 				return this.$router.back();
