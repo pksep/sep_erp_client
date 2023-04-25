@@ -150,7 +150,7 @@ function sortDateShipments(arr) {
  * @returns 
  */
 function returnDificit(izd, kol) {
-  return lessPlusNum(kol - (izd.min_remaining + izd.shipments_kolvo + (izd.deficit_by_sclad || 0)));
+  return lessPlusNum(kol - (izd.min_remaining + (izd.deficit_by_sclad || 0)));
 }
 
 export {
