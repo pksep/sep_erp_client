@@ -204,7 +204,7 @@ export default {
       for (let item of result) {
         item.my_kolvo = 
           moreMinusNum(
-            ((item.min_remaining * 3) + item.shipments_kolvo + item.deficit_by_sclad) - 
+            ((item.min_remaining * 3) + item.deficit_by_sclad) - 
               (item[prefix_kolvo] + item[prefix_working] ));
       }
 

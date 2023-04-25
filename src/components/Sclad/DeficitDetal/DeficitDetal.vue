@@ -115,7 +115,7 @@
               <td class='center'>{{ detal.metalloworking_kolvo }}</td><!-- Заказано на производстве -->
               <td class="center">{{ returnMinPlus(detal.deficit + detal.metalloworking_kolvo) }}</td> <!-- Дефицит с учетом пр-ва -->
               <td class='center'>{{ (detal.metalloworking_kolvo + detal.detal_kolvo) - (detal.deficit_by_sclad) }}</td> <!-- Реальный остаток с учетом -->
-              <td v-if='((detal.metalloworking_kolvo + detal.detal_kolvo) - (detal.shipments_kolvo + detal.deficit_by_sclad)) >= detal.min_remaining' class='center min_width-100 success_operation'>Заказано</td>
+              <td v-if='((detal.metalloworking_kolvo + detal.detal_kolvo) - detal.deficit_by_sclad) >= detal.min_remaining' class='center min_width-100 success_operation'>Заказано</td>
               <td v-else class='center min_width-100 work_operation'>Не заказано</td> <!-- Статус -->
               <td class='center min_width-100 work_operation'>0 %</td> <!-- Готовность -->
               <td class='center'>

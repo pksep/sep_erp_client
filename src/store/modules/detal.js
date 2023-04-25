@@ -330,7 +330,7 @@ export default {
       });
 
       function isShipments(izd) {
-        return ((izd.detal_kolvo + izd.metalloworking_kolvo) - (izd.shipments_kolvo + izd.deficit_by_sclad)) >= izd.min_remaining;
+        return ((izd.detal_kolvo + izd.metalloworking_kolvo) - izd.deficit_by_sclad) >= izd.min_remaining;
       }
 
       checlMinusTd();
