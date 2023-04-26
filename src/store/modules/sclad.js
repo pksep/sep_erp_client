@@ -202,9 +202,11 @@ export default {
 
       // my_kolvo = min_remaining * 3 + shipments_kolvo + deficit_by_sclad - (kolvo + wokring)
       for (let item of result) {
+        const shipments_kolvo = type == 'product' ? Number(item.shipments_kolvo) : 0;
+
         item.my_kolvo = 
           moreMinusNum(
-            ((item.min_remaining * 3) + item.deficit_by_sclad) - 
+            ((item.min_remaining * 3) + shipments_kolvo + item.deficit_by_sclad) - 
               (item[prefix_kolvo] + item[prefix_working] ));
       }
 

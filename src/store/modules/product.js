@@ -277,7 +277,7 @@ export default {
       });
 
       function isShipments(izd) {
-        return ((izd.product_kolvo + izd.assemble_kolvo) - izd.deficit_by_sclad) >= izd.min_remaining;
+        return ((izd.product_kolvo + izd.assemble_kolvo) - (izd.shipments_kolvo + izd.deficit_by_sclad)) >= izd.min_remaining;
       }
     },
     changeKolDeficitProduct(state, props) {
