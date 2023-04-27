@@ -3,14 +3,14 @@
     <h3>Заказано у поставщиков</h3>
     <div>
       <div class="block header_block">
-        <DatePicterRange 
-          @unmount='changeDatePicterRange'  
+        <DatePicterRange
+          @unmount='changeDatePicterRange'
         />
       </div>
     </div>
 
-    <MiniNavigation 
-      @unmount='filterType' 
+    <MiniNavigation
+      @unmount='filterType'
       :arrData='[
         "От Поставщика",
         "Только Сборки",
@@ -32,10 +32,10 @@
             <th>Подробнее</th>
           </tr>
           <tbody
-            v-for='order of getAllDeliveries' 
+            v-for='order of getAllDeliveries'
             :key="order">
-            <tr 
-              class='td-row' 
+            <tr
+              class='td-row'
               v-if='show_dev'
               @click='e => selectOrder(order, e.target.parentElement)'>
               <td class='center'>П{{ order.name }}</td>
@@ -44,7 +44,7 @@
               <td>{{ order.number_check }}</td>
               <td>{{ order.count }}</td>
               <td>{{ order.date_shipments }}</td>
-              <td>Заказано</td>
+              <td>{{ order.status }}</td>
               <td class='center tooltip' @mousemove="getDetals(order)">
                 <div class="tooltiptext">
                   <table>
@@ -56,7 +56,7 @@
                       <th>Сумма, руб (за шт.)</th>
                       <th>Примечание</th>
                     </tr>
-                    <tr 
+                    <tr
                       v-for='material of detals_order'
                       :key='material'
                       class='td-row'>

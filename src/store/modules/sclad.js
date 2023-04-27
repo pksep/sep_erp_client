@@ -199,8 +199,7 @@ export default {
       } else if (type === 'cbed'){
         prefix_kolvo = 'cbed_kolvo';
       } else prefix_kolvo = 'product_kolvo';
-
-      // my_kolvo = min_remaining * 3 + shipments_kolvo + deficit_by_sclad - (kolvo + wokring)
+      
       for (let item of result) {
         const shipments_kolvo = type == 'product' ? Number(item.shipments_kolvo) : 0;
 
