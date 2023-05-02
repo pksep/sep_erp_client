@@ -129,7 +129,7 @@
                 <td class="center">{{ cbed.kolForIzd }}</td>
                 <td class="center">{{ cbed.kolForIzd * me_kolvo }}</td>
                 <td class="center">{{ cbed.cbed_kolvo }}</td>
-                <td class="center">{{ morePlusNums(cbed.cbed_kolvo - (cbed.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
+                <td class="center">{{ -cbed.deficit }}</td> <!-- Дефицит -->
                 <td class="center">-</td>
                 <td :class="cbed.assemble_kolvo && notNullWork(cbed.assemble) && 
                   morePlusNums(cbed.cbed_kolvo - (cbed.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
@@ -197,7 +197,7 @@
                 <td class="center">{{ det.kolForIzd }}</td> <!-- Кол-во на ед. -->
                 <td class="center">{{ det.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
                 <td class="center">{{ det.detal_kolvo }}</td>
-                <td class="center">{{ morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
+                <td class="center">{{ det.deficit || -det.deficit }}</td> <!-- Дефицит -->
                 <td class="center">{{ '-' }}</td>
                 <td :class="det.metalloworking_kolvo && notNullWork(det.metalloworking) && morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
                   {{ det.metalloworking_kolvo && notNullWork(det.metalloworking) && morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) > 0 ? trueStatus() : falseStatus()  }}</td>
@@ -256,7 +256,7 @@
                 <td class="center">{{ mat.kolForIzd }}</td>
                 <td class="center">{{ mat.kolForIzd * me_kolvo }}</td>
                 <td class="center">{{ mat.material_kolvo }}</td>
-                <td class="center">{{ morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
+                <td class="center">{{ morePlusNums(mat.material_kolvo - mat.shipments_kolvo) }}</td> <!-- Дефицит -->
                 <td class="center">{{ '-' }}</td>
                 <td :class="mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
                   {{ mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? trueStatus() : falseStatus() }}</td>
