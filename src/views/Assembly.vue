@@ -97,7 +97,7 @@
               <span class="tooltiptext">{{ assemble.status }}</span>
               <unicon name="check" fill="black" />
             </td> <!-- Готовность -->
-            <td class='center'>{{ "нет" }}</td>
+            <td class='center'>{{ assemble?.KOLVO_SUBMITTED >= assemble.kolvo_shipments ? "Да" : "Нет" }}</td>
             <td class='center' id='doc'>
               <img src="@/assets/img/link.jpg" v-if='assemble.cbed' @click='openDocuments(assemble.cbed.id, assemble.type_izd)' class='link_img' atl='Показать' />
             </td>

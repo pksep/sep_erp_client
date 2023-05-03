@@ -154,12 +154,11 @@ export default {
 			if (!id) return showMessage('', 'Не удалось отправить данные', 'i');
 			
 			const fd = this.assembles[inx]?.fd ? this.assembles[inx]?.fd : new FormData();
-			console.log(fd)
 
 			const { description, responsible_get_id } = this.assembles[inx]?.kit;
 			fd.append('description', description);
 			fd.append('responsible_get_id', responsible_get_id);
-			fd.append('id', id);
+			fd.append('id_kit', id);
 
 			this.loader = true;
 			const res = await this.fetchUpdateAssembleKit(fd);

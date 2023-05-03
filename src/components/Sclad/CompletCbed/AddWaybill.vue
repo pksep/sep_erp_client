@@ -131,9 +131,10 @@
                 <td class="center">{{ cbed.cbed_kolvo }}</td>
                 <td class="center">{{ -cbed.deficit }}</td> <!-- Дефицит -->
                 <td class="center">-</td>
-                <td :class="cbed.assemble_kolvo && notNullWork(cbed.assemble) && 
-                  morePlusNums(cbed.cbed_kolvo - (cbed.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
-                  {{ cbed.assemble_kolvo && notNullWork(cbed.assemble) && morePlusNums(cbed.cbed_kolvo - (cbed.kolForIzd * me_kolvo)) > 0 ? trueStatus() : falseStatus()  }}</td>
+                <td :class="
+                  notNullWork(cbed.assemble) && 
+                  cbed.assemble_kolvo ? 'success_operation center' : 'work_operation center' ">
+                  {{ cbed.assemble_kolvo && notNullWork(cbed.assemble) ? trueStatus() : falseStatus()  }}</td>
                 <td class="center">{{ returnCreaterWork(cbed.assemble) }}</td>
                 <td class='center' id='operation'>
                   <img src="@/assets/img/link.jpg" @click='openOperationPathAss(cbed)' class='link_img' atl='Показать' />
@@ -199,8 +200,8 @@
                 <td class="center">{{ det.detal_kolvo }}</td>
                 <td class="center">{{ det.deficit || -det.deficit }}</td> <!-- Дефицит -->
                 <td class="center">{{ '-' }}</td>
-                <td :class="det.metalloworking_kolvo && notNullWork(det.metalloworking) && morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
-                  {{ det.metalloworking_kolvo && notNullWork(det.metalloworking) && morePlusNums(det.detal_kolvo - (det.kolForIzd * me_kolvo)) > 0 ? trueStatus() : falseStatus()  }}</td>
+                <td :class="det.metalloworking_kolvo && notNullWork(det.metalloworking) ? 'success_operation center' : 'work_operation center' ">
+                  {{ det.metalloworking_kolvo && notNullWork(det.metalloworking) ? trueStatus() : falseStatus()  }}</td>
                 <td class="center">{{ returnCreaterWork(det.metaloworking) }}</td>
                 <td class='center' id='operation'>
                   <img src="@/assets/img/link.jpg" @click='openOperationPathMetal(det)' class='link_img' atl='Показать' />
@@ -554,6 +555,7 @@ export default {
       this.keyOperationPathModal = random(1, 999);
     },
     notNullWork(working) {
+      console.log(working);
       const work = this.getOneWorks(working);
       if (!work) return false;
       return true;

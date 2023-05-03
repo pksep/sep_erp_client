@@ -244,6 +244,7 @@ export default {
         id: this.id,
         description: this.description
       }
+
       const res = await this.updateDataFile(data);
       if (res) {
         setTimeout(() => {
@@ -254,10 +255,10 @@ export default {
           })
         }, 1000)
       } else
-          this.$emit('unmount', {
-            message: 'Произошла ошибка при обновлении документа',
-            type: 'e'
-          })
+        this.$emit('unmount', {
+          message: 'Произошла ошибка при обновлении документа',
+          type: 'e'
+        })
     },
   },
   async mounted() {
