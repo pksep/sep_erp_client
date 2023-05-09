@@ -16,6 +16,13 @@
         <option value="cbed">Сборки</option>
         <option value="prod">Изделия</option>
       </select>
+
+      <strong style='margin-left: 20px'>Готовность к сборке:</strong>
+      <select class='btn-small select-small' v-model='sort_readiness'>
+        <option value="any">Любая</option>
+        <option value="yes">Да</option>
+        <option value="no">Нет</option>
+      </select>
     </div>
     <div class='table_block'> 
       <div>
@@ -220,7 +227,8 @@ export default {
       parametrs_product: null,
       productModalKey: null,
 
-      sort_type: 'all'
+      sort_type: 'all',
+      sort_readiness: 'any'
 		}
 	},
   computed: mapGetters([
@@ -242,6 +250,9 @@ export default {
   watch: {
     sort_type: function(val) {
       this.sortAssemblyType(val);
+    },
+    sort_readiness: function(val) {
+      this.sortAssemblyReadiness(val);
     }
   },
 	methods: {
@@ -261,7 +272,8 @@ export default {
       'filterAssemblByShipments',
       'breackFIlterAssembl',
       'sortAssemply',
-      'sortAssemblyType'
+      'sortAssemblyType',
+      'sortAssemblyReadiness'
     ]),
     async combackArchive() {
       if (!this.selectAssembly) return showMessage('', 'Выберите объект для изменения', 'w');

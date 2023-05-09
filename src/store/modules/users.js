@@ -2,11 +2,11 @@ import Req from '../../js/req';
 
 export default {
   state: {
-  users: [],
-  user_ban: [],
+    users: [],
+    user_ban: [],
 
-  searchUser: [],
-  select_user: {}
+    searchUser: [],
+    select_user: {}
   },
   getters: { 
     getUsers(state) {

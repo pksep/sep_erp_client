@@ -45,7 +45,6 @@
               <th colspan="7" class='min_width-120'>Изделие</th>
               <th rowspan="3" class='min_width-120'>Дефицит</th>
               <th rowspan="3" class='min_width-120'>Дефицит по заказам покупателя </th>
-              <th rowspan="3" class='min_width-120'>Потребность по заказам склада</th>
               <th rowspan="3" class='min_width-120'>Остаток</th>
               <th rowspan="3" class='min_width-120'>Минимальный остаток</th>
               <th rowspan="3" class='min_width-120'>Рекомендуемый остаток</th>
@@ -100,7 +99,6 @@
               </td><!-- Заказы -->
               <td class='center min_width-100'>{{ product.deficit }}</td> <!-- Дефицит -->
               <td class='center min_width-100'>{{ (product.product_kolvo - product.shipments_kolvo) }}</td> <!-- Дефицит по Заказам покупател  -->
-              <td class="center min_width-100">{{ product.deficit_by_sclad }}</td> <!-- Потребность по заказам склада --> 
               <td class='center min_width-100'>{{ product.product_kolvo }}</td> <!-- Остаток -->
               <td class='center min_width-100'>{{ product?.min_remaining }}</td> <!-- Минимальный остаток -->
               <td class='center min_width-100'>{{ product?.min_remaining * 3 }}</td> <!-- Рекомендуемый остаток -->
@@ -111,7 +109,7 @@
               <td class='center min_width-100'>{{ product.assemble_kolvo }}</td>  <!-- Заказано на производстве -->
               <td class='center min_width-100'>{{ product.assemble_kolvo + product.product_kolvo - product.shipments_kolvo }}</td>  <!-- Реальный остаток с уч. отгрузок -->
               <td class='center min_width-100'>{{  }}</td>  <!-- Ур. комплектации -->
-              <td v-if='product.assemble_kolvo > 0 && ((product.product_kolvo + product.assemble_kolvo) - (product.shipments_kolvo + product.deficit_by_sclad)) >= product.min_remaining' class='center min_width-100 success_operation'>Заказано</td>
+              <td v-if='product.assemble_kolvo > 0 && ((product.product_kolvo + product.assemble_kolvo) - product.shipments_kolvo) >= product.min_remaining' class='center min_width-100 success_operation'>Заказано</td>
               <td v-else class='center min_width-100 work_operation'>Не заказано</td>
               <td class='center min_width-100'>
                 <img src="@/assets/img/link.jpg" @click='openDescription(product.description)' class='link_img' atl='Показать' />

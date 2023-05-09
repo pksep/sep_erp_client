@@ -4,7 +4,8 @@ import { sortDateShipmentsWorkings } from '../../js/methods';
 export default {
   state: {
     assembles: [],
-    filter_assembl: []
+    filter_assembl: [],
+    filter_ass_readiness: []
   }, 
   getters: { 
     getAssembles(state) {
@@ -220,6 +221,20 @@ export default {
       state.assembles = state
         .filter_assembl
         .filter(ass => ass.type_izd === type);
+    },
+    sortAssemblyReadiness(state, val) {
+      if (!state.filter_ass_readiness.length)
+        state.filter_ass_readiness = state.assembles;
+      if (val === 'any')  return state.assembles = state.filter_ass_readiness;
+
+      state.assembles = state
+        .filter_ass_readiness
+        .filter(ass => {
+          if (val === 'yes' && ass?.KOLVO_SUBMITTED >= ass.kolvo_shipments) 
+            return ass
+          if (val === 'no' && ass.kolvo_shipments >= ass?.KOLVO_SUBMITTED)
+            return ass
+      });
     },
     kitUpdateResponsible(state, ass) {
       state.assembles = state.assembles.filter(el => el.id !== ass.id);
