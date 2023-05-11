@@ -79,7 +79,7 @@
             </tr>
           </tbody>
           <tbody>
-            <tr v-for='(product, inx) of allProduct' :key='product' 
+            <tr v-for='(product, inx) of allProduct' :key='product'
               class='td-row'
               @click='setIzdels(product)'>
               <td class='center'>{{ inx+1 }}</td>
