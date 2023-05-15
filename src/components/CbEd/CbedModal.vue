@@ -157,7 +157,7 @@ export default {
 
     this.loader = true;
     this.selectedCbEd = await this.getOneCbEdById(this.$props.id);
-    
+    console.log(this.selectedCbEd);
     const { techProcesses } = await this.getOneCbedTechProcess(this.$props.id);
     if (techProcesses) this.selectedCbEd.techProcesses = techProcesses;
 

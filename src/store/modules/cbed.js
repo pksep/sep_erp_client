@@ -100,12 +100,13 @@ export default {
      * @param {*} ctx 
      * @param {*} data 
      * @example {fields: 'documents', id}
-     * @returns 
+     * @returns { documents: [], id }
      */
     async getOneCbEdField(ctx, data) {
       const res = await Req(`api/cbed/field/${data.fields}/${data.id}`);
       if (!res.ok) return false;
 
+      console.log(res);
       const result = await res.json();
       return result;
     },

@@ -510,7 +510,9 @@ export default {
       'fetchAllBuyers',
       'fetchCreateAssembleKit',
       'fetchAssembleKitByAssId',
-      'fetchWorkingByObject'
+      'fetchWorkingByObject',
+      'getOneCbEdField',
+      'fetchIncludesProduct'
     ]),
     dataReturn() {
       return dataFormat();
@@ -554,7 +556,6 @@ export default {
       this.keyOperationPathModal = random(1, 999);
     },
     notNullWork(working) {
-      console.log(working);
       const work = this.getOneWorks(working);
       if (!work) return false;
       return true;
@@ -617,8 +618,6 @@ export default {
       });
       this.loader = false;
 
-      console.log(res);
-
       if (res) showMessage('', 'Собрано!', 's');
       else showMessage('', 'Произошла ошибка', 'e');
 
@@ -676,6 +675,23 @@ export default {
       id: this.ass.cbed.id,
       type_izd: this.ass.type_izd
     });
+
+    const { shipments } = 
+      this.ass.type_izd === 'cbed' ? 
+        await this.getOneCbEdField({ fields: 'shipments', id: this.ass.cbed.id })
+        : await this.fetchIncludesProduct({ include: ['shipments'], id: this.ass.cbed.id })
+    if (shipments) {
+      try {
+        for (const item of shipments) {
+          if (this.ass.type_izd === 'cbed')
+            item.kol = this.returnCountIzd(item, this.ass.cbed, 'cbed', this.ass.type_izd);
+
+          this.shipments_arr.push(item);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
     
     if (!ass) return this.destroyModalF();
 
@@ -702,15 +718,11 @@ export default {
 
     if (ava) this.ava_path = this.slicePathName(ava?.path);
 
-    if (this.ass?.cbed?.shipments) this.shipments_arr = this.ass?.cbed?.shipments;
     // Нужно получить все сборки которые только есть у объекта.
     const wokring = await this.fetchWorkingByObject({
       id_object: this.ass.cbed_id,
       type_object: this.ass.type_izd
     });
-
-
-    console.log(wokring);
     // if (wokring) this.sclad_arr = wokring;
 
     const izd = { izd: this.ass.cbed, type: this.ass.type_izd };

@@ -42,7 +42,7 @@ export default {
      * @param {*} ctx 
      * @param {*} data 
      * @example {include: ['documents'], id}
-     * @returns 
+     * @returns {documents: [], id}
      */
      async fetchIncludesProduct(ctx, data) { 
 			const res = await Req(`api/product/getinclude/${data.id}/`, {
