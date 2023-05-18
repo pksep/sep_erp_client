@@ -28,6 +28,7 @@ import navigation from './modules/navigation';
 import instruments from './modules/instruments';
 import techprocess from './modules/techprocess';
 import metaloworking from './modules/metaloworking';
+import movement_object from './modules/movement_object';
 
 export default createStore({
   modules: {
@@ -59,7 +60,8 @@ export default createStore({
     working,
     global,
     socket,
-    actions
+    actions,
+    movement_object
   }
 })
   

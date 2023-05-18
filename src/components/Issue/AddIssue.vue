@@ -127,7 +127,7 @@
   <BaseProductModal
     v-if='showModalProduct'
     :key='keyModalProduct'
-    @responsDetal='responsDetal'
+    @unmount='responsDetal'
   />
   <BaseFileModal 
     v-if='showModalFile'

@@ -127,7 +127,6 @@ export default {
 .main {
   display: flex;
 	flex-direction: column;
-	margin-left: 50px;
 }
 
 .main_container {

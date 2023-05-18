@@ -89,6 +89,7 @@ import AssemblySclad from '@/components/Sclad/AssemblySclad/Index';
 import ComplectMetall from "@/components/Sclad/ComplectMetall/Index";
 import Complectkit from "@/components/Sclad/ComplectKit/Index";
 import Revision from '@/components/Sclad/Revision/Index';
+import MovementObject from '@/components/Sclad/MovementObject/Index';
 
 //metalloworkingsclad
 const routes = [ 
@@ -523,6 +524,11 @@ const routes = [
     path: "/revision",
     name: 'Ревизия',
     component: Revision
+  },
+  {
+    path: '/movement-object',
+    name: 'Движение Изд, СБ, Д',
+    component: MovementObject
   },
   {
     path: "/:catchAll(.*)", 

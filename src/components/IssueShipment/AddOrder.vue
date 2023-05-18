@@ -201,7 +201,7 @@
 		v-if='showModalDetalCb'
 		:key='keyModalDetalCb'
 		:enum='"two"'
-		@responsDetal='responseDetalCb'
+		@unmount='responseDetalCb'
   />
 	<ProductModalInfo
 		:id='parametrs_product'

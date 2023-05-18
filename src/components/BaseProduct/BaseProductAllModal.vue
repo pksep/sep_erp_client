@@ -187,8 +187,8 @@
 </template>
 <script>
 import { random } from 'lodash';
-import MixModal from '../../mixins/mixmodal';
 import { eSelectSpan } from '@/js/methods';
+import MixModal from '../../mixins/mixmodal';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
@@ -334,19 +334,19 @@ export default {
 				}
 				return 0;
 			}
-			this.$emit("responsDetal", this.selectedDetal);
+			this.$emit("unmount", this.selectedDetal);
 			this.destroyModalF();
     },
 		responsCbed() {
-			this.$emit("responsDetal", {obj: this.selectedCbEd, type: 'cbed'});
+			this.$emit("unmount", {obj: this.selectedCbEd, type: 'cbed'});
 			this.destroyModalF();
 		},
 		responsProduct() {
-			this.$emit("responsDetal", {obj: this.selecteProduct, type: 'product'});
+			this.$emit("unmount", {obj: this.selecteProduct, type: 'product'});
 			this.destroyModalF();
 		},
     returnDetalList() {
-      this.$emit("responsDetal", {obj: this.selectedDetal, type: 'detal'});
+      this.$emit("unmount", {obj: this.selectedDetal, type: 'detal'});
       this.destroyModalF();
     },
     changeKolvo(val, det) {

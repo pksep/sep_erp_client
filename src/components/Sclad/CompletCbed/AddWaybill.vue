@@ -198,9 +198,9 @@
                 <td class="center">{{ det.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
                 <td class="center">{{ det.detal_kolvo }}</td>
                 <td class="center">{{ det.deficit || -det.deficit }}</td> <!-- Дефицит -->
-                <td class="center">{{ '-' }}</td>
+                <td class="center">{{ '-' }}</td> <!-- Место -->
                 <td :class="det.metalloworking_kolvo ? 'success_operation center' : 'work_operation center' ">
-                  {{ det.metalloworking_kolvo ? trueStatus() : falseStatus()  }}</td>
+                  {{ det.metalloworking_kolvo ? trueStatus() : falseStatus()  }}</td> 
                 <td class="center">{{ returnCreaterWork(det.metaloworking) }}</td>
                 <td class='center' id='operation'>
                   <img src="@/assets/img/link.jpg" @click='openOperationPathMetal(det)' class='link_img' atl='Показать' />
@@ -562,6 +562,7 @@ export default {
     },
     returnCreaterWork(working) {
       const work = this.getOneWorks(working);
+      console.log("work", work)
       if (!work) return '0 | 0 | 0 | 0 | 0';
 
       return `${work.kolvo_shipments} |
@@ -675,6 +676,8 @@ export default {
       id: this.ass.cbed.id,
       type_izd: this.ass.type_izd
     });
+
+    console.log("ass: ", ass)
 
     const { shipments } = 
       this.ass.type_izd === 'cbed' ? 
