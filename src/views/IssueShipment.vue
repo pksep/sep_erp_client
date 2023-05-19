@@ -25,7 +25,7 @@
 
 		<div class="container__out-btn-control">
 			<div class="btn-control out-btn-control wh_80p">
-				<button class="btn-small btn-del" @click='archive'>
+				<button class="btn-small btn-del" @click='() => promtKeys = random(1, 999)'>
 					В Архив
 				</button>
 				<button class="btn-small" @click='printPage'>
@@ -44,6 +44,12 @@
 				</button>
 			</div>
 		</div>
+		<PromptMiniModal
+      v-if="promtKeys"
+      :text="'Перенести в архив?'"
+      :key="promtKeys"
+      @unmount="unmount_promt"
+    />
 		<Loader v-if='loader' />
 	</div>
 </template> 
@@ -51,6 +57,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import DatePicterRange from '@/components/DatePicterRange';
+import PromptMiniModal from '@/components/PromptMiniModal';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import SortBuyer from '@/components/IssueShipment/SortBuyer';
 import SortStatus from '@/components/IssueShipment/SortStatus';
@@ -64,6 +71,8 @@ export default {
 			sort_buyer_key: random(1, 999),
 			is_print: false,
 			status_sort_key: random(1, 999),
+			promtKeys: null,
+			random: random,
 
 			loader: false,
 		}	
@@ -73,6 +82,7 @@ export default {
 		DatePicterRange,
 		TableShipments,
 		SortStatus,
+		PromptMiniModal,
 		SortBuyer
 	},
 	methods: {
@@ -104,6 +114,10 @@ export default {
 			this.loader = true;
 			await this.fetchDeleteShipments(this.selectShipments.id);
 			this.loader = false;
+		},
+		async unmount_promt() {
+			this.promtKeys = null;
+			await this.archive();
 		},
 		edit() {
 			if (!this.selectShipments) return showMessage('', 'Выберите задачу', 'w');
