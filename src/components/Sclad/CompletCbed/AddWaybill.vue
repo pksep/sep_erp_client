@@ -103,7 +103,7 @@
                 <th rowspan="2" style="width: 200px">Наименование</th>
                 <th rowspan="2">Кол-во на ед.</th>
                 <th rowspan="2">Потребность</th>
-                <th colspan="3">На складе</th>
+                <th colspan="4">На складе</th>
                 <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                 <th colspan="4">Сборка</th>
                 <th rowspan="2">Документы</th>
@@ -112,6 +112,7 @@
               <tr>
                 <th>Кол-во</th>
                 <th>Дефицит</th>
+                <th>В наборах</th>
                 <th>Место</th>
                 <th>Заказано/<br />Сделано/<br />Осталось/<br />Отгружено/<br />Осталось</th>
                 <th>Операции</th>
@@ -130,6 +131,7 @@
                 <td class="center">{{ cbed.kolForIzd * me_kolvo }}</td>
                 <td class="center">{{ cbed.cbed_kolvo }}</td>
                 <td class="center">{{ -cbed.deficit }}</td> <!-- Дефицит -->
+                <td class="center">{{ cbed.in_kit }}</td> <!-- В наборах -->
                 <td class="center">-</td>
                 <td :class="
                   cbed.assemble_kolvo ? 'success_operation center' : 'work_operation center' ">
@@ -171,7 +173,7 @@
                 <th rowspan="2" style="width: 200px">Наименование</th>
                 <th rowspan="2">Кол-во на ед.</th>
                 <th rowspan="2">Потребность</th>
-                <th colspan="3">На складе</th>
+                <th colspan="4">На складе</th>
                 <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                 <th colspan="4">Металлообработка</th>
                 <th rowspan="2">Документы</th>
@@ -180,6 +182,7 @@
               <tr>
                 <th>Кол-во</th>
                 <th>Дефицит</th>
+                <th>В наборах</th>
                 <th>Место</th>
                 <th>Заказано/<br />Сделано/<br />Осталось/<br />Отгружено/<br />Осталось</th>
                 <th>Операции</th>
@@ -198,6 +201,7 @@
                 <td class="center">{{ det.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
                 <td class="center">{{ det.detal_kolvo }}</td>
                 <td class="center">{{ det.deficit || -det.deficit }}</td> <!-- Дефицит -->
+                <td class="center">{{ det.in_kit }}</td> <!-- В наборах -->
                 <td class="center">{{ '-' }}</td> <!-- Место -->
                 <td :class="det.metalloworking_kolvo ? 'success_operation center' : 'work_operation center' ">
                   {{ det.metalloworking_kolvo ? trueStatus() : falseStatus()  }}</td> 
@@ -677,7 +681,7 @@ export default {
       type_izd: this.ass.type_izd
     });
 
-    console.log("ass: ", ass)
+    console.log("ass: ", ass);
 
     const { shipments } = 
       this.ass.type_izd === 'cbed' ? 
@@ -726,7 +730,6 @@ export default {
       id_object: this.ass.cbed_id,
       type_object: this.ass.type_izd
     });
-    // if (wokring) this.sclad_arr = wokring;
 
     const izd = { izd: this.ass.cbed, type: this.ass.type_izd };
     this.counAllKolvoIzd(izd);

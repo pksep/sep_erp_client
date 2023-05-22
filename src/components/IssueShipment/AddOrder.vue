@@ -21,7 +21,8 @@
 				<button
 					class="btn-small btn-add"
 					@click='selectProduct'
-					:disabled='is_not_product'>Выбрать</button>
+					:disabled='is_not_product' v-if="!is_not_product">Выбрать</button>
+				<input type="text" v-model="name_custom_product"  v-else placeholder="Введите название изделия" style="width: 200px" />
 				<label for='is_not_product'>Заказ без изделия:</label>
 				<input id='is_not_product' type="checkbox" v-model='is_not_product'>
 				<span>Количество:</span>
@@ -301,6 +302,7 @@ export default {
 			buyer: 0,
 			select_product: null,
 			description: '',
+			name_custom_product: '',
 			list_cbed_detal: [],
 			list_hidden_cbed_detal: [],
 			is_not_product: false,
@@ -565,7 +567,8 @@ export default {
 				is_not_product: this.is_not_product,
 				description: this.description,
 				list_cbed_detal: JSON.stringify(this.list_cbed_detal),
-				list_hidden_cbed_detal: JSON.stringify(this.list_hidden_cbed_detal)
+				list_hidden_cbed_detal: JSON.stringify(this.list_hidden_cbed_detal),
+				name_custom_product: this.name_custom_product
 			}
 
 			if (this.documentsData.length) {

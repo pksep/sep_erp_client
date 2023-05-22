@@ -197,7 +197,7 @@
       </table>
       </div>
       <div class='btn-control'>
-        <button class="btn-small btn-add" @click='addOrder'> Создать заказ </button>
+        <button class="btn-small btn-add" @click='addOrder'> Создать заказ</button>
       </div>
     </div>
     <AddOrder
