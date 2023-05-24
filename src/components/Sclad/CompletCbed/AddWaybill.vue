@@ -135,7 +135,7 @@
                 <td class="center">-</td>
                 <td :class="
                   cbed.assemble_kolvo ? 'success_operation center' : 'work_operation center' ">
-                  {{ cbed.assemble_kolvo  ? trueStatus() : falseStatus()  }}</td>
+                  {{ cbed.assemble_kolvo ? trueStatus() : falseStatus()  }}</td>
                 <td class="center">{{ returnCreaterWork(cbed.assemble) }}</td>
                 <td class='center' id='operation'>
                   <img src="@/assets/img/link.jpg" @click='openOperationPathAss(cbed)' class='link_img' atl='Показать' />
@@ -332,7 +332,9 @@
             <button
               class="btn-status btn-black"
               @click='createComplectKit()'
+              v-if="is_can_completations"
               >Скомплектовать в набор</button>
+            <p style="color: red; font-weight: bold; font-size: 14px; width: 350px;" v-else>Вы не можете скомплектовать набор из-за недостатка комплектующих</p>
           </div>
         </div>
        </div>
@@ -473,6 +475,7 @@ export default {
       keyAddWaybill: null,
       type_open_waybill: 'open',
       selected_assembly: null,
+      is_can_completations: true,
     }
   },
   mixins: [MixModal, MixShimentsForIzd],
@@ -486,6 +489,7 @@ export default {
 
       setTimeout(() => {
         this.miniLoader = true;
+        this.watchCountsForComplit();
         setTimeout(() => this.miniLoader = false, 1000);
       }, 1000);
     }
@@ -669,6 +673,19 @@ export default {
       this.select_worker_id = work.id;
       this.key_worker = random(1, 999);
     },
+    watchCountsForComplit() {
+      this.is_can_completations = true;
+
+      for (const item of this.detal.concat(this.cbed)) {
+        if (!item) continue;
+
+        const { in_kit, kolForIzd } = item;
+        const kolvo = item?.detal_kolvo ? item.detal_kolvo : item?.cbed_kolvo || 0;
+        const needs = kolForIzd * this.me_kolvo;
+
+        if (needs > (kolvo - in_kit)) this.is_can_completations = false;
+      }
+    }
   },
   async mounted() {
     if (!this.type_open || !this.assembly || !this?.assembly?.cbed?.id)
@@ -746,13 +763,17 @@ export default {
       this.me_kolvo = moreMinusNum(this.me_kolvo - this.kit_collection);
     }
 
+    this.watchCountsForComplit();
+
     this.loader = false;
   }
 }
 </script>
 
 <style scoped>
-
+#btnelement {
+  align-items: center;
+}
 .fix_height {
   height: fit-content;
 }
