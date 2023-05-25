@@ -16,17 +16,24 @@
 					/>
 				<span>Выбрать изделие: </span>
 				<span
-					v-if='select_product && !is_not_product'
+					v-if='select_product && !is_custom_product'
 					class='select_span_href' @click='openIzd(select_product)'>{{ sliceName(select_product.name) }}</span>
 				<button
 					class="btn-small btn-add"
 					@click='selectProduct'
-					:disabled='is_not_product' v-if="!is_not_product">Выбрать</button>
-				<input type="text" v-model="name_custom_product"  v-else placeholder="Введите название изделия" style="width: 200px" />
-				<label for='is_not_product'>Заказ без изделия:</label>
-				<input id='is_not_product' type="checkbox" v-model='is_not_product'>
+					:disabled='is_custom_product' v-if="!is_custom_product">Выбрать</button>
+
+				<input type="text"
+					v-model="name_custom_product"
+					v-else
+					placeholder="Введите название изделия"
+					style="width: 200px"
+				/>
+				<label for='is_custom_product'>Кастомное изделие ?:</label>
+				<input id='is_custom_product' type="checkbox" v-model='is_custom_product'>
+
 				<span>Количество:</span>
-				<input type="number" min='1' v-model='kol' :disabled='is_not_product'>
+				<input type="number" min='1' v-model='kol' :disabled='is_custom_product'>
 				<button class='btn-add' v-if='changeKol' @click='changeKolStart'>Применить изменения</button>
 			</p>
 			<p class='p_flex'>
@@ -305,7 +312,7 @@ export default {
 			name_custom_product: '',
 			list_cbed_detal: [],
 			list_hidden_cbed_detal: [],
-			is_not_product: false,
+			is_custom_product: false,
 			parametrs_product: false,
 			productModalKey: random(1, 999),
 
@@ -327,7 +334,7 @@ export default {
 		kol: async function () {
 			this.changeKol = true;
 		},	
-		is_not_product: function (val) {
+		is_custom_product: function (val) {
 			if (val) this.select_product = null;
 		},
 	},
@@ -550,7 +557,7 @@ export default {
 			this.select_tr_inx = inx;
 		},
 		save_order() {
-			if (!this.is_not_product && !this.select_product)
+			if (!this.is_custom_product && !this.select_product)
 				return showMessage('', 'Выберите Изделие', 'w');
 
 			if (this.tr) return showMessage('', 'Вы не обновили Комплектацию изделия которое изменяли!', 'w');
@@ -564,7 +571,7 @@ export default {
 				bron: this.bron,
 				base: this.base,
 				buyer: this.buyer,
-				is_not_product: this.is_not_product,
+				is_custom_product: this.is_custom_product,
 				description: this.description,
 				list_cbed_detal: JSON.stringify(this.list_cbed_detal),
 				list_hidden_cbed_detal: JSON.stringify(this.list_hidden_cbed_detal),
@@ -623,11 +630,19 @@ export default {
 			this.base = this.getOneShipments.base;
 			this.buyer = this.getOneShipments.buyer?.id;
 			this.number_order = this.getOneShipments.number_order;
+			this.is_custom_product = this.getOneShipments.is_custom_product;
 
 			if (this.getOneShipments.productId) {
 				const res = await this.getAllProductByIdLight(this.getOneShipments.productId);
 				if (res) this.select_product = res;
-			} else this.is_not_product = true;
+
+				if (this.is_custom_product && this.select_product) {
+					const { name } = this.select_product
+					const chank = name?.split("№")[0];
+					this.name_custom_product = (chank?.split("КИ")[1])?.trim();
+				}
+
+			}
 			if (this.getOneShipments.documents) this.documents = this.getOneShipments.documents;
 			try {
 				if (this.getOneShipments.list_cbed_detal)
