@@ -147,16 +147,20 @@ export default {
       state.metaloworkings = [];
       const arr = [];
       
-      for (const r of result) {
-        if (r.metal.number_order.split('_').length > 1) 
-          r.metal.number_order = r.metal.number_order.split('_')[0];
-
-        r.metal.tech_process = [];
-        if (r.metal.detal && r.metal.detal.techProcesses)
-          r.metal.tech_process = r.metal.detal.techProcesses;
-
-        const { description, id, ...operation } = r.operation;
-        arr.push({...operation, ...r.metal, description, operation_id: id, mark: r.mark});
+      try {
+        for (const r of result) {
+          if (r.work.number_order.split('_').length > 1) 
+            r.work.number_order = r.work.number_order.split('_')[0];
+  
+          r.work.tech_process = [];
+          if (r.work.detal && r.work.detal.techProcesses)
+            r.work.tech_process = r.work.detal.techProcesses;
+  
+          const { description, id, ...operation } = r.operation;
+          arr.push({...operation, ...r.work, description, operation_id: id, mark: r.mark});
+        }
+      } catch (err) {
+        console.log(err)
       }
 
       state.metaloworkings = sortDateShipmentsWorkings(arr);

@@ -173,12 +173,12 @@ export default {
       const arr = [];
 
       for (const r of result) {
-        r.ass.tech_process = [];
-        if (r.ass.cbed && r.ass.cbed?.techProcesses)
-          r.ass.tech_process = r.ass.cbed.techProcesses;
+        r.work.tech_process = [];
+        if (r.work.cbed && r.work.cbed?.techProcesses)
+          r.work.tech_process = r.work.cbed.techProcesses;
 
         const {description, id, ...operation} = r.operation;
-        arr.push({...operation, ...r.ass, description, operation_id: id});
+        arr.push({...operation, ...r.work, description, operation_id: id});
       }
 
       state.assembles = sortDateShipmentsWorkings(arr, 'cbed');
