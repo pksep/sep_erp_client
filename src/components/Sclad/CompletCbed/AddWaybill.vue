@@ -130,7 +130,7 @@
                 <td class="center">{{ cbed.kolForIzd }}</td>
                 <td class="center">{{ cbed.kolForIzd * me_kolvo }}</td>
                 <td class="center">{{ cbed.cbed_kolvo }}</td>
-                <td class="center">{{ -cbed.deficit }}</td> <!-- Дефицит -->
+                <td class="center">{{ cbed.deficit }}</td> <!-- Дефицит -->
                 <td class="center">{{ cbed.in_kit }}</td> <!-- В наборах -->
                 <td class="center">-</td>
                 <td :class="
