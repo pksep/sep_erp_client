@@ -228,6 +228,10 @@ table th {
   user-select: none;
 }
 
+.href {
+  color: #0006a7ce !important;
+}
+
 .warning{
   font-weight: bold;
   text-transform: uppercase;

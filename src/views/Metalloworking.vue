@@ -21,7 +21,8 @@
           @unmount_set_work='toSetOrdersMetal'
           @unmount_get_all='unmount_get_all'
           :getShipments='getShipments'
-          :workings='metalloworkingsWorkings' />
+          :workings='metalloworkingsWorkings'
+        />
       </div>
       <div class="table-scroll" style='margin-left: 5px;'>
         <table id='tablebody'>

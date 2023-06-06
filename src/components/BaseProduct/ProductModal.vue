@@ -161,6 +161,7 @@ export default {
 
     this.loader = true;
     this.selecteProduct = await this.getAllProductById(this.$props.id);
+    console.log(this.selecteProduct);
     
     const { techProcesses } = await this.getOneProductTechProcess(this.$props.id);
     if (techProcesses) this.selecteProduct.techProcesses = techProcesses;

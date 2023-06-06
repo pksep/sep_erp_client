@@ -50,7 +50,7 @@
 					</tbody>
 					<tbody v-for="(product, inx) of products" :key="product.id">
 						<tr>
-							<td class="center">{{ inx + cbeds.length }}</td>
+							<td class="center">{{ inx + [...cbeds, ...products].length }}</td>
 							<td class="center"><strong>Изд.</strong></td>
 							<td>{{ product.name }}</td>
 							<td class="center">

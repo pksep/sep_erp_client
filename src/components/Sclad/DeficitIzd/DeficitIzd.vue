@@ -90,7 +90,7 @@
               </td>
               <td class='center'>{{ product.fabricNumber }}</td>
               <td class='center'>{{ product.articl }}</td>
-              <td class='center' @dblclick="showInformIzdel(product.id)">{{ product.name }}</td>
+              <td class='center' @dblclick="showInformIzdel(product)">{{ product.name }}</td>
               <td class='center'>
                 {{ returnFirstDate(product?.shipments) == '-' ? returnFirstDate(product?.workings) : returnFirstDate(product?.shipments) }}
               </td> <!-- Дата план. отгрузки -->
@@ -265,9 +265,9 @@ export default {
     lessPlusNum(val) {
       return lessPlusNum(val);
     },
-    showInformIzdel(productId) {
-      if (!productId) return false;
-      this.parametrs_product = productId;
+    showInformIzdel(product) {
+      if (!product || !product.id) return false;
+      this.parametrs_product = product.id;
       this.productModalKey = random(1, 999);
     },
     toSetOrders(shipments) {

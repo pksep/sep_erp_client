@@ -132,11 +132,11 @@
                 <td class="center">{{ cbed.cbed_kolvo }}</td>
                 <td class="center">{{ cbed.deficit }}</td> <!-- Дефицит -->
                 <td class="center">{{ cbed.in_kit }}</td> <!-- В наборах -->
-                <td class="center">-</td>
+                <td class="center">-</td> <!-- Место -->
                 <td :class="
                   cbed.assemble_kolvo ? 'success_operation center' : 'work_operation center' ">
-                  {{ cbed.assemble_kolvo ? trueStatus() : falseStatus()  }}</td>
-                <td class="center">{{ returnCreaterWork(cbed.assemble) }}</td>
+                  {{ cbed.assemble_kolvo ? trueStatus() : falseStatus()  }}</td> <!-- Статус -->
+                <td class="center">{{ returnCreaterWork(cbed.assemble) }}</td>  <!-- Заказано/Сделано/Осталось/Отгружено/Осталось -->
                 <td class='center' id='operation'>
                   <img src="@/assets/img/link.jpg" @click='openOperationPathAss(cbed)' class='link_img' atl='Показать' />
                 </td> <!-- Операции -->
@@ -570,7 +570,6 @@ export default {
     },
     returnCreaterWork(working) {
       const work = this.getOneWorks(working);
-      console.log("work", work)
       if (!work) return '0 | 0 | 0 | 0 | 0';
 
       return `${work.kolvo_shipments} |
