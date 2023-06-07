@@ -74,7 +74,7 @@
                 <td>{{ cb.name }}</td>
                 <td class="center">{{ cb.cbed_kolvo  }}</td>
                 <td class="center">{{ cb.assemble_kolvo }}</td>
-                <td class="center">{{ cb?.in_kits }}</td>
+                <td class="center">{{ cb.in_kits }}</td>
               </tr>
             </table>
           </div>
@@ -114,7 +114,7 @@
                   <span class='exclamation_item' v-if='detal.attention'>!</span></td>
                 <td class="center">{{ detal.detal_kolvo }}</td>
                 <td class="center">{{ detal.metalloworking_kolvo }}</td>
-                <td class="center">{{ detal?.in_kits }}</td>
+                <td class="center">{{ detal.in_kits }}</td>
               </tr>
             </table>
           </div>
