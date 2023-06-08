@@ -200,7 +200,7 @@
                 <td class="center">{{ det.kolForIzd }}</td> <!-- Кол-во на ед. -->
                 <td class="center">{{ det.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
                 <td class="center">{{ det.detal_kolvo }}</td>
-                <td class="center">{{ det.deficit || -det.deficit }}</td> <!-- Дефицит -->
+                <td class="center">{{ det.deficit }}</td> <!-- Дефицит -->
                 <td class="center">{{ det.in_kit }}</td> <!-- В наборах -->
                 <td class="center">{{ '-' }}</td> <!-- Место -->
                 <td :class="det.metalloworking_kolvo ? 'success_operation center' : 'work_operation center' ">
@@ -210,14 +210,14 @@
                   <img src="@/assets/img/link.jpg" @click='openOperationPathMetal(det)' class='link_img' atl='Показать' />
                 </td> <!-- Операции -->
                 <td 
-                  v-if="getOneWorks(det.metalloworking)?.status !== 'Проведено' &&
-                    getOneWorks(det.metalloworking)?.kolvo_shipments - me_kolvo < - 1"
-                  :class='returnStatus(getOneWorks(det.metalloworking)?.status, precentWorks(getOneWorks(det.metalloworking))) + " tooltip center"'>
-                  <span>{{ precentWorks(getOneWorks(det.metalloworking)) }}</span>
-                  <span class="tooltiptext">{{ getOneWorks(det.metalloworking)?.status }}</span>
+                  v-if="getOneWorks(det.metaloworking)?.status !== 'Проведено' &&
+                    getOneWorks(det.metaloworking)?.kolvo_shipments - me_kolvo < - 1"
+                  :class='returnStatus(getOneWorks(det.metaloworking)?.status, precentWorks(getOneWorks(det.metaloworking))) + " tooltip center"'>
+                  <span>{{ precentWorks(getOneWorks(det.metaloworking)) }}</span>
+                  <span class="tooltiptext">{{ getOneWorks(det.metaloworking)?.status }}</span>
                 </td>
-                <td v-else :class='returnStatus(getOneWorks(det.metalloworking)?.status) + " tooltip center"'>
-                  <span class="tooltiptext">{{ getOneWorks(det.metalloworking)?.status }}</span>
+                <td v-else :class='returnStatus(getOneWorks(det.metaloworking)?.status) + " tooltip center"'>
+                  <span class="tooltiptext">{{ getOneWorks(det.metaloworking)?.status }}</span>
                   <unicon name="check" fill="black" />
                 </td> <!-- Готовность -->
                 <td class="center">
@@ -329,6 +329,7 @@
           <div id='btnelement' class="btn-control out-btn-control wh_70p" v-if='type_open != "see"'>
             <button class="btn-status" @click='destroyModalF'>Отменить</button>
             <button class="btn-status btn-black" @click='printInit()'>Вывести на печать</button>
+             <button class="btn-status btn-black" @click='createWaybill'>Создать приход</button>
             <button
               class="btn-status btn-black"
               @click='createComplectKit()'
@@ -389,6 +390,12 @@
       :type_open='type_open'
       :assembly='selected_assembly'
     />
+    <ComingModal
+      :key='key_coming'
+      v-if='key_coming'
+      :parametrs='parametrs'
+      @unmount='unmount_waybill'
+    />
     </div>
 </template>
 
@@ -410,6 +417,7 @@ import MixShimentsForIzd from '@/mixins/shipments_for_izd';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import DescriptionModal from '@/components/DescriptionModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
+import ComingModal from '@/components/Sclad/ComingToSclad/ComingModal';
 import { returnShipmentsDate, returnStatus } from '@/js/operation';
 import ShipmentsOpen from '@/components/IssueShipment/ShipmentsModal';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
@@ -476,6 +484,8 @@ export default {
       type_open_waybill: 'open',
       selected_assembly: null,
       is_can_completations: true,
+
+      key_coming: null,
     }
   },
   mixins: [MixModal, MixShimentsForIzd],
@@ -502,7 +512,8 @@ export default {
     CbedModalInfo,
     DetalModal,
     ShipmentsOpen,
-    WorkerModal
+    WorkerModal,
+    ComingModal
   },
   beforeCreate() {
     this.$options.components.AddWaybill = require('./AddWaybill').default;
@@ -683,6 +694,34 @@ export default {
         const needs = kolForIzd * this.me_kolvo;
 
         if (needs > (kolvo - in_kit)) this.is_can_completations = false;
+      }
+    },
+    createWaybill() {
+      this.key_coming = random(1, 999);
+    },
+    unmount_waybill(data) {
+      if (!data) return;
+      const { selected_works, selected_products, type_coming } = data;
+      if (!selected_works || !selected_products || !type_coming) return;
+      // type_coming = 'Постащики' | 'Сборка' | 'Металлообработка'
+      if (type_coming == 'Сборка' || type_coming == 'Металлообработка') {
+        for (const item of selected_works) {
+          const { kol, art, id } = item;
+          for (const obj of [...this.cbed, ...this.detal]) {
+            if (obj.articl != art && obj.id != id) continue;
+
+            if (type_coming == 'Сборка') {
+              obj.cbed_kolvo += Number(kol);
+              this.getOneWorks(obj.assemble).kolvo_create += Number(kol);
+            }
+            if (type_coming == 'Металлообработка') {
+              obj.detal_kolvo += Number(kol);
+              this.getOneWorks(obj.metaloworking).kolvo_create += Number(kol);
+            }
+
+            obj.deficit = lessPlusNum(obj.deficit + Number(kol));
+          }
+        }
       }
     }
   },

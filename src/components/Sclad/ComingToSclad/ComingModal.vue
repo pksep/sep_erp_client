@@ -24,7 +24,7 @@
         </div>
 
         <div>
-          <h3>Потенциальные   от {{ typeComing }} </h3>
+          <h3>Потенциальные от {{ typeComing }} </h3>
           <div v-if="typeComing === 'Постащики'">
             <div class="table-scroll">
             <table>
@@ -326,7 +326,12 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import BaseProductModal from '@/components/BaseProduct/AllProductModal';
 
 export default {
-  props: ['parametrs'],
+  props: {
+    parametrs: {
+      type: Number,
+      default: 0,
+    }
+  },
   data() {
     return {
       date_shipments: null,
@@ -632,7 +637,11 @@ export default {
 
       this.fetchPushWaybillCreate(this.formData);
       this.destroyModalF();
-      this.$emit('unmount', null);
+      this.$emit('unmount', {
+        selected_works: this.scladArrSelected,
+        selected_products: this.selected_products,
+        type_coming: this.typeComing
+      });
     },
     delProd(prod, arr, select_arr) {
       arr.push(prod);

@@ -43,6 +43,7 @@
           <th>Дата Заказа</th>
           <th>Планируемая дата отгрузки</th> 
           <th>Кол-во Изделий на Заказ</th>
+          <th>Отгружено по заказу</th>
         </tr>
         <tr v-for='work of sclad_arr' :key="work.id"
           @click="openScladShipments(work)"
@@ -51,6 +52,7 @@
           <td class='center'>{{ work?.working?.date_order }}</td>
           <td class='center'>{{ returnShipmentsKolvo(shipments_arr) || work?.working?.date_shipments }}</td>
           <td class='center'>{{ work.count_shipments }}</td>
+          <td class='center'>{{ work.count_create }}</td>
         </tr>
       </table>
       <span v-else>Заказов нет </span>

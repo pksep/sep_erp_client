@@ -173,15 +173,21 @@ export default {
       if (this.middeware_komplect.length == 0)
         this.middeware_komplect = this.komplect;
       
-      this.komplect = this
-      .middeware_komplect
+      this.komplect = this.middeware_komplect
       .filter(work => {
-        const izd = this.worker.type == "metall" ? work.detal : work.cbed;
-        if (izd) {
-          return String(izd.articl)
-            .slice(0, String(str).length) == String(str) || 
-            ((izd.name.toLowerCase()).indexOf(str.toLowerCase(), 0) != -1)
-        }
+        let izd = null;
+
+        if (work.type == "detal") {
+          izd = work.detal;
+        } else if (work.type == "cbed") {
+          izd = work.cbed;
+        } else izd = work.product;
+
+        if (!izd) return false;
+
+        return izd.articl.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
+        ((izd.name.toLowerCase()).indexOf(str.toLowerCase(), 0) != -1)
+
       });
     },
   },
@@ -224,5 +230,13 @@ table{
 }
 textarea {
   height: 130px;
+}
+.content-modal-right-menu {
+  animation: width 1s 1 ease;
+  width: 40%;
+}
+.left-block-modal {
+  width: 60%;
+  animation: width-right 1s 1 ease;
 }
 </style>
