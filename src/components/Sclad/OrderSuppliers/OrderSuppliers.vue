@@ -11,6 +11,7 @@
 
     <MiniNavigation
       @unmount='filterType'
+      :key="update_mini_nav"
       :arrData='[
         "От Поставщика",
         "Только Сборки",
@@ -30,6 +31,14 @@
             <th>Дата прихода</th>
             <th>Статус</th>
             <th>Подробнее</th>
+          </tr>
+          <tr>
+            <td colspan="4">
+              <Search
+                :placeholder="'Поиск по Наименованию или Артиклу'"
+                @unmount='keySearch'
+              />
+            </td>
           </tr>
           <tbody
             v-for='order of getAllDeliveries'
@@ -249,6 +258,13 @@ export default {
       show_worker: false,
       key_worker: random(1, 999),
       arhives: false,
+      select_nav: 1,
+
+      middleware_ass: [],
+      middleware_metal: [],
+      middleware_delivery: [],
+
+      update_mini_nav: 0,
 		}
 	},
   computed: mapGetters([
@@ -270,7 +286,10 @@ export default {
       'fetchAllWorkings',
       'fetchOneWorking'
     ]),
-    ...mapMutations(['deleteOneWorkign']),
+    ...mapMutations([
+      'deleteOneWorkign',
+      'filterToSearchWorkings'
+    ]),
     unmount_order() {
       this.fetchGetDeliveries();
       this.order_parametr = null;
@@ -320,25 +339,36 @@ export default {
       this.show_ass = false;
       this.show_metall = false;
       this.show_dev = false;
+      this.select_nav = number;
+
+      // Очищаем временныйе массивы
+      this.filterToSearchWorkings('');
+      this.filterStrAss('');
+      this.filterStrMetall('');
 
       switch(number) {
-        case 1:
+        case 1: // Показать все
           this.show_dev = true;
           this.show_all = true;
           break;
-        case 2: 
+        case 2:  // Показать от поставщика
           this.show_dev = true;
           break;
-        case 3:
+        case 3: // Показать от Сборки
           this.show_ass = true;
           break;
-        case 4:
+        case 4: // Показать от Металлообработки
           this.show_metall = true;
           break;
         case 5: // Получаем архив и заменяем все на Архив
           this.arhives = !this.arhives;
-          this.getArchives();
-          this.filterType(1);
+
+          if (!this.arhives) {
+            this.update_mini_nav = 1;
+            this.$nextTick(() => this.update_mini_nav = 0);
+            this.filterType(1);
+          } else this.getArchives();
+
           break;
       }
     },
@@ -356,7 +386,80 @@ export default {
     sortWorkers() {
       this.assembles = this.getWorkings.filter(el => el?.type && el.type == 'ass' && el.ban == this.arhives);
       this.metalloworkings = this.getWorkings.filter(el => el?.type && el.type == 'metall' && el.ban == this.arhives);
-    }
+    },
+    keySearch(str) {
+      switch(this.select_nav) {
+        case 1: // Показать все
+          this.filterToSearchWorkings(str);
+          this.filterStrAss(str);
+          this.filterStrMetall(str);
+          break;
+        case 2:  // Показать от поставщика
+          this.show_dev = true;
+          break;
+        case 3: // Показать от Сборки
+          this.show_ass = true;
+          this.filterStrAss(str);
+          break;
+        case 4: // Показать от Металлообработки
+          this.filterStrMetall(str);
+          this.show_metall = true;
+          break;
+        case 5: // Получаем архив и заменяем все на Архив
+          this.filterToSearchWorkings(str);
+          this.filterStrAss(str);
+          this.filterStrMetall(str);
+          break;
+      }
+    },
+    filterStrAss(str) {
+      if (!this.middleware_ass.length) 
+        this.middleware_ass = this.assembles;
+
+      if (!str) return this.assembles = this.middleware_ass;
+
+      this.assembles = this.middleware_ass.filter((its) => {
+
+        let is_find = false;
+        if (!its?.items) return is_find;
+
+        for (const item of its.items) {
+          const obj = item?.cbed || item?.product;
+          if (!obj) continue;
+
+          const find = obj.articl?.slice(0, str.length).toLowerCase() == str.toLowerCase() || 
+            ((obj.name.toLowerCase()).indexOf(str.toLowerCase(), 0) != -1);
+          
+          if (find) is_find = true;
+        }
+
+        return is_find;
+      });
+    },
+    filterStrMetall(str) {
+      if (!this.middleware_metal.length) 
+        this.middleware_metal = this.metalloworkings;
+
+      if (!str) return this.metalloworkings = this.middleware_metal;
+
+      this.metalloworkings = this.middleware_metal.filter((its) => {
+
+        let is_find = false;
+        if (!its?.items) return is_find;
+
+        for (const item of its.items) {
+          const obj = item?.detal;
+          if (!obj) continue;
+
+          const find = obj.articl?.slice(0, str.length).toLowerCase() == str.toLowerCase() || 
+            ((obj.name.toLowerCase()).indexOf(str.toLowerCase(), 0) != -1);
+          
+          if (find) is_find = true;
+        }
+
+        return is_find;
+      });
+    },
 	},
 	async mounted() {
     this.loader = true;

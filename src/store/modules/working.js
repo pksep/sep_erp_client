@@ -10,6 +10,8 @@ import { differencesShipments } from '@/js/';
 export default {
   state: {
     workings: [],
+
+    middleware_workings: []
   },
   getters: {
     getWorkings(state) {
@@ -101,10 +103,34 @@ export default {
       state.workings = differencesShipments(workings, 'date_order', false);
    },
    addOneWorking(state, working) {
-     state.workings.push(working);
+      state.workings.push(working);
    },
    deleteOneWorkign(state, _id) {
-     state.workings = state.workings.filter(el => el.id != _id);
+      state.workings = state.workings.filter(el => el.id != _id);
+   },
+   filterToSearchWorkings(state, str) {
+    if (!state.middleware_workings.length) 
+      state.middleware_workings = state.workings;
+
+    if (!str) return state.workings = state.middleware_workings;
+
+    state.workings = state.middleware_workings.filter((its) => {
+
+      let is_find = false;
+      if (its?.items) {
+        for (const item of its.items) {
+          const obj = item?.detal || item?.cbed || item?.product;
+          if (!obj) continue;
+          
+          const find = obj.articl?.slice(0, str.length).toLowerCase() == str.toLowerCase() || 
+            ((obj.name.toLowerCase()).indexOf(str.toLowerCase(), 0) != -1);
+          
+          if (find) is_find = true;
+        }
+      }
+
+      return is_find;
+    });
    }
   }
 }
