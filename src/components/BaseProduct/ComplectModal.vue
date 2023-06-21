@@ -34,8 +34,8 @@
                 <th>Наименование СБ</th>
                 <th>Кол-во</th>
               </tr>
-              <tr 
-                v-for='(obj, inx) of izd_cbed_arr' 
+              <tr
+                v-for='(obj, inx) of izd_cbed_arr'
                 :key='obj'
                 class='td-row'>
                 <td class='center'>{{ inx + 1 }}</td>
@@ -62,8 +62,8 @@
                 <th>Размер заготовки</th>
                 <th>Кол-во</th>
               </tr>
-              <tr 
-                v-for='(obj, inx) of detals' 
+              <tr
+                v-for='(obj, inx) of detals'
                 :key='obj'
                 class='td-row'
                 @click='showInformIzdel(obj.obj.id, obj.type)'>
@@ -94,14 +94,14 @@
                 <th>кг</th>
                 <th>м</th>
               </tr>
-              <tbody 
-                v-for='obj of material_arr.one' 
+              <tbody
+                v-for='obj of material_arr.one'
                 :key='obj'>
                 <th colspan='4'> {{ obj?.name }} </th>
                 <tr
-                  v-for='mat of obj.material' 
+                  v-for='mat of obj.material'
                   :key='mat'
-                  class='td-row' 
+                  class='td-row'
                   @click='openMaterial(mat.obj.id)'>
                   <td>{{ mat.obj?.name }}</td>
                   <td class="center">{{ mat?.obj?.MASS?.toFixed(3) }}</td>
@@ -115,8 +115,8 @@
                 <th>Наименование</th>
                 <th>Кол-во</th>
               </tr>
-              <tbody 
-                v-for='obj of material_arr.two' 
+              <tbody
+                v-for='obj of material_arr.two'
                 :key='obj'>
                 <th colspan='4'> {{ obj?.name }} </th>
                 <tr
@@ -135,12 +135,12 @@
                 <th>Наименование</th>
                 <th>Кол-во</th>
               </tr>
-              <tbody 
-                v-for='obj of material_arr.free' 
+              <tbody
+                v-for='obj of material_arr.free'
                 :key='obj'>
                 <th colspan='4'> {{ obj?.name }} </th>
                 <tr
-                  v-for='(mat) of obj.material' 
+                  v-for='(mat) of obj.material'
                   :key='mat'
                   class='td-row'
                   @click='openMaterial(mat.obj.id)'>
@@ -356,7 +356,7 @@ export default {
           }
         }
 
-      } catch (err) { console.error(err);}
+      } catch (err) { console.error(err); }
     }
   },
   async mounted() {

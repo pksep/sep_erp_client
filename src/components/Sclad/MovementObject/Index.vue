@@ -23,6 +23,7 @@
 			<tbody class='fixed_table_85'>
 				<tr>
 					<th>№</th>
+					<th>Дата и время создания</th>
 					<th>Приход</th>
 					<th>Расход</th>
 					<th>Остаток</th>
@@ -30,11 +31,11 @@
 			</tbody>
 			<tbody>
 				<tr v-for='(hist, inx) of movementObjectsHistory' :key='hist.id'
-					class='td-row'
-					@click='setIzdels(product)'>
+					class='td-row'>
 
 					<td class='center'>{{ inx+1 }}</td>
-					<td class="center">{{ hist.coming || 0 }}</td>
+					<td class="center">{{ new Date(hist.createdAt).toLocaleString("ru-RU") }}</td>
+					<td :class="'center ' + (hist.coming ? 'href' : '')" @click="openComing(hist)">{{ hist.coming || 0 }}</td>
 					<td class="center">{{ hist.consumption || 0 }}</td>
 					<td class="center">{{ hist.remainder || 0 }}</td>
 					
@@ -48,15 +49,22 @@
 			:key="showBaseProductKey"
 			:enum="'three'"
 			@unmount="selectedObjectModal" />
+		<UpdateComingModal
+      :key='key_up_coming'
+      v-if='key_up_coming'
+      :waybill_id='waybill_id'
+    />
 		<Loader v-if='loader' />
 	</div>
 </template>
 
 <script>
 import { random } from 'lodash';
+import { showMessage } from '../../../js';
+import { mapActions, mapGetters } from 'vuex';
 import DatePicterRange from '@/components/DatePicterRange';
 import BaseProductAllModal from '@/components/BaseProduct/BaseProductAllModal';
-import { mapActions, mapGetters } from 'vuex';
+import UpdateComingModal from '@/components/Sclad/ComingToSclad/UpComingModal';
 
 export default {
 	data() {
@@ -66,16 +74,31 @@ export default {
 			showBaseProductKey: null,
 
 			loader: false,
+
+			waybill_id: null,
+			key_up_coming: null
 		}
 	},
-	components: { DatePicterRange, BaseProductAllModal },
+	components: {
+		UpdateComingModal,
+		DatePicterRange,
+		BaseProductAllModal
+	},
 	computed: mapGetters(['movementObjectsHistory']),
 	methods: {
-		...mapActions(['fetchOneObjectHistory']),
+		...mapActions(['fetchOneObjectHistory', 'fetchComingByHistory']),
 
 		openBaseProduct() {
 			this.showBaseProductKey = random(1, 999);
-			console.log(this.showBaseProductKey)
+		},
+		openComing(hist) {
+			console.log(hist)
+			const { waybill_id } = hist;
+			if (!waybill_id) return showMessage('', 'Приход не найден', 'w');
+			console.log(waybill_id);
+
+			this.waybill_id = waybill_id;
+      this.key_up_coming = random(1, 999);
 		},
 		async selectedObjectModal(obj) {
 			if (obj && obj.obj) this.setObject = obj.obj;
@@ -97,6 +120,9 @@ export default {
 </script>
 
 <style scoped>
+#defizd_table {
+	width: 700;
+}
 .block {
 	display: flex;
 	flex-direction: row;

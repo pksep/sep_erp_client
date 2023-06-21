@@ -33,7 +33,7 @@
         <div style='margin-bottom: 50px;'>
           <h3>Добавить файлы</h3>
           <div style='height: 50px;'>
-            <FileLoader 
+            <FileLoader
               :typeGetFile='"getfile"'
               @unmount='file_unmount'
             />

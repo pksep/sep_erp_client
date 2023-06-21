@@ -22,13 +22,13 @@
 									</tr> 
 									<tr>
 										<td colspan="3">
-											<Search 
+											<Search
 												:placeholder="'Поиск по Артиклу'"
-												@unmount='keySearchProduct' 
+												@unmount='keySearchProduct'
 											/>
 										</td>
 									</tr>
-									<tr v-for='product in allProduct' 
+									<tr v-for='product in allProduct'
 										:key='product'
 										class='td-row'
 										@click='e => setProduct(product, e.target.parentElement)'
@@ -62,13 +62,13 @@
 									</tr>
 									<tr>
 										<td colspan="2">
-											<Search 
+											<Search
 												:placeholder="'Поиск по Артиклу'"
-												@unmount='keySearchCb' 
+												@unmount='keySearchCb'
 											/>
 										</td>
 									</tr>
-									<tr v-for='cb in allCbed' 
+									<tr v-for='cb in allCbed'
 										:key='cb'
 										class='td-row'
 										@click='e => setCbed(cb, e.target.parentElement)'
@@ -97,13 +97,13 @@
 									</tr>   
 									<tr>
 										<td colspan="2">
-											<Search 
-												@unmount='keySearch' 
+											<Search
+												@unmount='keySearch'
 											/>
 										</td>
 									</tr>
-									<tr 
-										v-for='detal in allDetal()' 
+									<tr
+										v-for='detal in allDetal()'
 										:key='detal'
 										class='td-row'
 										@click='e => setDetals(detal, e.target.parentElement)'
@@ -134,9 +134,9 @@
 							</tr>
 							<tr v-for='det of detalList' :key='det'>
 								<td class='td_kolvo'>
-									<input 
-										class='inputs-small' 
-										type='text' 
+									<input
+										class='inputs-small'
+										type='text'
 										:value='det.art'
 										@change='e => changeArt(e.target, det)'
 									>
@@ -155,8 +155,8 @@
 									</select>   
 								</td>
 								<td class='td_kolvo' >
-									<input class='inputs-small' 
-										type='text' 
+									<input class='inputs-small'
+										type='text'
 										:value='det.kol'
 										@change='e => changeArt(e.target, det)'
 										>
@@ -374,7 +374,7 @@ export default {
 
 <style scoped>
 .main_table_control>div {
-	width: 32%;
+	width: 33.3%;
 }
 .btn_align_p {
 	display: flex;
@@ -384,7 +384,7 @@ export default {
 .delete_span {
 	padding-top: 2px;
 }
-td{
+td {
 	height: 10px;
 }
 .scroll-table {

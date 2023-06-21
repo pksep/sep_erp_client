@@ -23,12 +23,12 @@
 									<p class="checkbox_block_del" @click='delitComplect(izd)'></p>
 								</div>
 							</td>
-              <td style='width: 10%;' 
+              <td style='width: 10%;'
                 @click="openModal(izd.obj.id, izd.type)">{{ izd.obj.articl }}</td>
-              <td style='width: 99%;' 
+              <td style='width: 99%;'
                 @click="openModal(izd.obj.id, izd.type)">{{ izd.obj.name }}</td>
               <td class='center'>
-                <input 
+                <input
                   v-if='change_complect || is_change_komplit'
                   type="number"
                   style='width: 35px;'

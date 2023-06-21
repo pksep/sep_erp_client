@@ -1,5 +1,5 @@
 
-import Req from '../../js/req';
+import Req, { Reqi } from '../../js/req';
 import { sortState, comparison } from '@/js/';
 
 export default {
@@ -140,7 +140,7 @@ export default {
       const result = await res.json();
       return result;
     },
-    async deleteComplitById(ctx, coming_id) {
+    async deleteComingById(ctx, coming_id) {
       const res = await Req(`api/provider/waybil/${coming_id}`, {
         method: 'delete'
       });
@@ -154,6 +154,10 @@ export default {
       const result = await res.json();
       ctx.commit("setAllWaybill", result);
       return result;
+    },
+    async fetchWaybillById(ctx, waybill_id) {
+      const res = await Reqi(`api/provider/waylbil/${waybill_id}`);
+      return res;
     },
     async fetchAllProviderMaterialById(ctx, id) {
       const res = await Req(`api/settings/materialprovider/${id}`);

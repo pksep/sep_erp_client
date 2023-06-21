@@ -4,13 +4,13 @@
     <div :class='destroyModalRight'>
       <div :style="hiddens">
         <h3>Накладная
-          {{ order.name }} 
+          {{ waybill?.name }} 
         </h3>
         <div class="block header_block">
           <div>
             <span>Поставщик:</span>
             <p v-if='!sclad'>
-              <input type="text" :value='order?.provider ? order.provider.name : ""' >
+              <input type="text" :value='waybill?.provider ? waybill.provider.name : ""' >
             </p>
             <p v-else style='font-weight: bold;'>{{ typeComing  }}</p>
           </div>
@@ -74,14 +74,14 @@
 
 
         <div class="block" style='padding: 5px;'>
-          <MediaSlider :width='"width: 93%;"' v-if='order.documents && order.documents.length' :data='order.documents' :key='order.documents' />
+          <MediaSlider :width='"width: 93%;"' v-if='waybill?.documents && waybill.documents.length' :data='waybill.documents' :key='waybill.documents' />
         </div>
 
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control">
-            <button class="btn-status-del" @click='delitComing'>Удалить</button>
+            <!-- <button class="btn-status-del" @click='delitComing'>Удалить</button> -->
             <button class="btn-status">Печать</button>
-            <button class="btn-status btn-black" @click='updateComing'>Обновить приход</button>
+            <!-- <button class="btn-status btn-black" @click='updateComing'>Обновить приход</button> -->
           </div>
         </div>
       </div>
@@ -116,6 +116,7 @@ import ProviderList from '@/components/BaseProvider/ProviderModal';
 export default {
   props: {
     order: {},
+    waybill_id: Number
   },
   data() {
     return {
@@ -124,6 +125,8 @@ export default {
       isChangeFolderFile: false,
       document: '',
       fd: null,
+
+      waybill: null,
 
       key_provider_modal: random(1, 999),
       allProvider: [],
@@ -150,7 +153,8 @@ export default {
   methods: {
     ...mapActions([
       'fetchPushWaybillUpdate',
-      'deleteComplitById',
+      'deleteComingById',
+      'fetchWaybillById'
     ]),
     unmount(e) {
       if (!e) return 0;
@@ -162,17 +166,17 @@ export default {
       if (provider && provider.product) {
         this.provider = provider;
         this.product = provider.product;
-      } 
+      }
     },
     returnEzName (ez) {
       return returnEzName(ez);
     },
     editVariable() {
-      this.typeComing = this.order.type_сoming;
+      this.typeComing = this.waybill.type_сoming;
       this.sclad = this.typeComing == 'Постащики' ? false : true;
-      this.description = this.order.description;
+      this.description = this.waybill.description;
       try {
-        const pars = JSON.parse(this.order.product);
+        const pars = JSON.parse(this.waybill.product);
         if (this.sclad)
           this.scladArrSelected = pars;
       } catch(err) {
@@ -185,12 +189,12 @@ export default {
     async updateComing() {
       if (!this.selected_products.length && !this.scladArrSelected.length)
         return showMessage('', 'Нельзя сохранить без выбранных позиций', 'w');
-      if (!this.order.id)
+      if (!this.waybill.id)
         return showMessage('', 'Произошла ошибка - перезагрузите страницу', 'w');
       this.loader = true;
 
       const fd = {
-        order_id: this.order.id,
+        order_id: this.waybill.id,
         description: this.description,
         product_list: this.sclad ? this.scladArrSelected : this.selected_products,
         type_сoming: this.typeComing
@@ -202,16 +206,17 @@ export default {
       this.destroyModalF();
     },
     async delitComing() {
-      if (!this.order.id) return showMessage('', 'Произошла ошибка при удалении Отгрузки', 'e');
+      if (!this.waybill.id) return showMessage('', 'Произошла ошибка при удалении Отгрузки', 'e');
       this.loader = true;
-      const res = await this.deleteComplitById(this.order.id);
+      const res = await this.deleteComingById(this.waybill.id);
       this.loader = false;
-      if (res) {
-        showMessage('', 'Приход удален', 's');
-        this.$emit('unmount', { action_type: 'del', id: this.order.id });
-        return this.destroyModalF();
-      }
-      return showMessage('', 'Произошла ошибка при удалении Отгрузки', 'e');
+      
+      if (!res)
+        return showMessage('', 'Произошла ошибка при удалении Отгрузки', 'e');
+
+      showMessage('', 'Приход удален', 's');
+      this.$emit('unmount', { action_type: 'del', id: this.waybill.id });
+      return this.destroyModalF();
     },
     editKol(inx, val, arr) {
       const check = toNumber(val);
@@ -220,12 +225,26 @@ export default {
       arr[inx].kol = toNumber(val);
     },
   },
-  created() {
+  async mounted() {
     this.loader = true;
-    if (!this.order) return this.destroyModalF();
+    if (!this.order && !this.waybill_id) {
+      this.loader = false;
+      return this.destroyModalF();
+    }
+
+    if (this.order) this.waybill = this.order;
+    else if (this.waybill_id) {
+      const waybill = await this.fetchWaybillById(this.waybill_id);
+      this.loader = false;
+
+      if (!waybill) this.destroyModalF();
+      console.log("waybill: ", waybill);
+      this.waybill = waybill;
+    }
+    this.loader = false;
+
     showMessage('', 'Обновление кол-ва при обновлении или удалении Накладной работает только с деталями.')
     this.editVariable();
-    this.loader = false;
   }
 }
 </script>

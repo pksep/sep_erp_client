@@ -43,6 +43,7 @@
               <th>Наименование изделия</th>
               <th>Комплектация, особенности заказа</th>
               <th>Кол-во</th>
+              <th>Готово к отгрузки</th>
               <th>Основание</th>
               <th>Покупатель</th>
               <th>Потребность к отгрузке</th>
@@ -64,6 +65,7 @@
                 <p v-else>Нет комплектации</p>
               </td>
               <td class='center'>{{ shipments.kol }}</td>
+              <td class='center'>{{ ready_to_shipment }}</td>
               <td style='width:50px; word-break: break-all;' class='click center active'  
                 @click='openDocuments(shipments)' >
                 {{ shipments.base }}
@@ -138,7 +140,8 @@
       <div class="container__out-btn-control">
         <div class="btn-control out-btn-control">
           <button class="btn-status" @click='destroyModalF'>Отменить</button>
-          <button class="btn-status btn-black" @click='save'>Отгрузить</button>
+          <button class="btn-status btn-black" @click='save' v-if="ready_to_shipment === shipments.kol">Отгрузить</button>
+          <p v-else style="color: red; font-weight: bold; text-align: center;">Вы не можете отгрузить заказ. <br />готово к отгрузки меньше заказаного кол-ва</p>
         </div>
       </div>
     </div>
@@ -205,6 +208,8 @@ export default {
 			komplect_generate_key: random(1, 999),
       showModalUser: false, 
       keyModalUser: random(1, 999),
+
+      ready_to_shipment: 0,
 
       shipments: null,
       
@@ -333,6 +338,14 @@ export default {
 				}
 			} else showMessage('', 'Документов нет', 'w');
     },
+    getComplitedKolvo() {
+      let result = Number(this.shipments.product?.product_kolvo) - Number(this.shipments.kol);
+
+      if (result < 0) result = 0;
+      else if (result < this.shipments.kol) result = this.shipments.kol;
+
+      this.ready_to_shipment = result;
+    }
   },
   async mounted() {
     this.loader = true;
@@ -347,6 +360,8 @@ export default {
         const result = await this.fetchAllShipmentsById({id: this.shipments_id, light: true});
         if (!result) return this.destroyModalF();
         this.shipments = result;
+
+        this.getComplitedKolvo();
       } else {
         this.shipments = this.selected_sh[0];
         this.childrens = this.selected_sh.filter(el => el.id !== this.shipments.id);
@@ -392,10 +407,10 @@ textarea {
 }
 .content-modal-right-menu {
   animation: width 1s 1 ease;
-  width: 60vw;
+  width: 70vw;
 }
 .left-block-modal {
-  width: 40vw;
+  width: 30vw;
   animation: width-right 1s 1 ease;
 }
 .left-block-modal-hidden {
@@ -409,7 +424,7 @@ textarea {
     width: 1vw;
   }
   to {
-    width: 60vw;
+    width: 70vw;
   }
 }
 @keyframes width-right {
@@ -417,7 +432,7 @@ textarea {
     width: 0vw;
   }
   to {
-    width: 40vw;
+    width: 30vw;
   }
 }
 @keyframes hidden-content {
@@ -436,7 +451,7 @@ textarea {
 }
 @keyframes width-replace {
   from {
-    width: 60vw;
+    width: 70vw;
   }
   to {
     width: 00vw;
@@ -444,7 +459,7 @@ textarea {
 }
 @keyframes width-right-replace {
   from {
-    width: 40vw;
+    width: 30vw;
   }
   to {
     width: 0vw;

@@ -115,9 +115,11 @@ export default {
 			await this.fetchDeleteShipments(this.selectShipments.id);
 			this.loader = false;
 		},
-		async unmount_promt() {
+		async unmount_promt(result) {
 			this.promtKeys = null;
-			await this.archive();
+			this.loader = true;
+			if (result) await this.archive();
+			this.loader = false;
 		},
 		edit() {
 			if (!this.selectShipments) return showMessage('', 'Выберите задачу', 'w');

@@ -14,7 +14,7 @@
               <input type="text" :value='provider ? provider.name : ""' >
               <button class="btn-small" @click='addProvider'>Выбрать</button>
             </p>
-            <p v-else style='font-weight: bold;'>{{ typeComing  }}</p>
+            <p v-else style='font-weight: bold;'>{{ typeComing }}</p>
           </div>
           <select v-model='typeComing' class='select-small'>
             <option value="Постащики">Постащики</option>
@@ -59,13 +59,13 @@
                 <td>
                   <input type="number"
                     @change="e => editKol(inx, e.target.value, product)"
-                    min='0' :value='prod.kol'>
+                    min='1' :value='prod.kol'>
                 </td>
                 <td
                   class='tooltip'>
                   <input type="number"
                     @change="e => editSum(inx, e.target.value)"
-                    min='0' :value='prod.sum'>
+                    min='1' :value='prod.sum'>
                   <span class="tooltiptext" contenteditable="false">{{ Number(prod.kol) * Number(prod.sum)  }}</span>
                 </td>
                 <td class='center'>{{ prod.kol * prod.sum }}</td>
@@ -130,8 +130,13 @@
                 }}</td>
                 <td>
                   <input type="number"
+                    v-if="prod.type !== 'detal'"
                     @change="e => editKol(inx, e.target.value, scladArr)"
-                    min='0' :value='prod.kol'>
+                    min='1' :value='prod?.KOLVO_SUBMITTED || prod.kol' :max="prod?.KOLVO_SUBMITTED">
+                  <input type="number"
+                    v-else
+                    @change="e => editKol(inx, e.target.value, scladArr)"
+                    min='1' :value='prod.kol'>
                 </td> <!-- Кол-во/План приход -->
                 <td class="center">
                   <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(prod)' class='link_img' atl='Показать' />
@@ -537,7 +542,8 @@ export default {
           precent: 0,
           status: item.status,
           kolvo_shipments: item.kolvo_shipments,
-          kolvo_create: item.kolvo_create
+          kolvo_create: item.kolvo_create,
+          KOLVO_SUBMITTED: item?.KOLVO_SUBMITTED || 0
         });
       }
     },

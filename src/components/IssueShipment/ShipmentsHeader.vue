@@ -6,8 +6,8 @@
         <span>Дата заказа:</span>
         <DatePicterCustom :dateStart='getOneShipments.date_order' />
         <span>Выбранное изделие: </span>
-        <span 
-          v-if='select_product && !is_not_product' 
+        <span
+          v-if='select_product && !is_not_product'
           class='select_span_href' @click='openIzd(select_product)'>{{ sliceName(select_product.name) }}</span>
         <label for='is_not_product'>Заказ без изделия:</label>
         <input id='is_not_product' type="checkbox" v-model='is_not_product' disabled>
@@ -25,11 +25,11 @@
         
         <span class='hover'>Покупатель:</span>
         <span class='tooltip' v-if='buyer'>
-          <select 
-            class="select-small buyer_select" 
+          <select
+            class="select-small buyer_select"
             v-model='buyer'
             disabled>
-            <option v-for='buyer in allBuyer' 
+            <option v-for='buyer in allBuyer'
               :key='buyer'
               :value="buyer.id">{{ buyer.name }}</option>
           </select>
@@ -72,7 +72,7 @@ export default {
     pretterNumberOrder() {
       if (!this.getOneShipments || !this.getOneShipments.number_order) return '';
       let str = this.getOneShipments.number_order.split('/');
-      if (str.length == 2) 
+      if (str.length == 2)
         str = str[0].concat([str[1].substring(2)]);
       else str = str[0];
       
