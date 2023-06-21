@@ -7,13 +7,17 @@
       @click='showArchive'>
       {{ isArchive ? "все металлообработки" : "металлообработки в архиве" }}
     </p>
-		<div class="block"> 
+		<div class="block open_operations"> 
       <button class="btn" @click='openOperation'>Детали по операциям</button>
       <span style="margin-left: 10px;">Всего операций: {{ operation_stack.length }}</span>
       
       <span class='sort_span'>
       </span>
     </div>
+
+    <h4>Сортировка по родителю по родителю: </h4>
+    <SelectObject @unmount="unmount_select_object" />
+
     <div class='table_block'>
       <div>
         <ShipmentList
@@ -168,6 +172,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { moreMinusNum } from '../js/methods';
+import SelectObject from '@/components/SelectObject';
 import { worksHorsOperations } from '@/js/operation';
 import { returnShipmentsDate } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
@@ -233,7 +238,8 @@ export default {
     OperationModal, 
     ShipmentsModal,
     ShipmentList,
-    DetalModal
+    DetalModal,
+    SelectObject
   },
 	methods: {
     ...mapActions([
@@ -243,18 +249,39 @@ export default {
       'fetchMetalloworkingDelete',
       'fetchCombackMetallowork',
       'fetchAllWorkings',
-      'fetchIncludesDetal'
+      'fetchIncludesDetal',
+      'getOneCbEdField',
+      'fetchIncludesProduct'
     ]),
     ...mapMutations([
       'filterMetaloworkingByShipments', 
       'breackFIlterMetal',
       'sortMatallZag',
-      'sortMetallZag'
     ]),
     async unmount_get_all() {
       this.loader = true;
       await this.fetchAllShipmentsMetaloworking({ light: true });
       this.loader = false;
+    },
+    async unmount_select_object(data) {
+      if (!data) {
+        this.loader = true;
+        this.breackFIlterMetal();
+        this.loader = false;
+        return null;
+      }
+			const { select_type, obj } = data;
+
+      this.loader = true;
+      // Получить всех детей по выбранному объекту
+      const { detals } = select_type == 'prod' ? 
+        await this.fetchIncludesProduct({ id: obj.id, include: ["detals"] })
+        : await this.getOneCbEdField({ id: obj.id, fields: "detals" });
+      this.loader = false;
+
+      if (detals)
+        this.filterMetaloworkingByShipments(detals);
+      else return showMessage('', 'Не удалось получить детали для выбранного объекта', 'e');
     },
     moreMinNull(num) {
       return moreMinusNum(num);

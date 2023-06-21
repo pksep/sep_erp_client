@@ -24,6 +24,10 @@
         <option value="no">Нет</option>
       </select>
     </div>
+
+    <h4>Сортировка по родителю по родителю: </h4>
+    <SelectObject @unmount="unmount_select_object" />
+
     <div class='table_block'> 
       <div>
         <ShipmentList
@@ -177,6 +181,7 @@ import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { moreMinusNum } from '../js/methods';
 import { enumStatus } from '../js/operation';
+import SelectObject from '@/components/SelectObject';
 import { worksHorsOperations } from '@/js/operation';
 import { returnShipmentsDate } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
@@ -245,7 +250,8 @@ export default {
     ShipmentsModal,
     ShipmentList,
     CbedModalInfo,
-    ProductModalInfo
+    ProductModalInfo,
+    SelectObject
   },
   watch: {
     sort_type: function(val) {
@@ -266,6 +272,9 @@ export default {
       'fetchCombackAssemble',
       'fetchAllWorkings',
       'fetchIncludesCbed',
+      'fetchIncludesProduct',
+
+      'getOneCbEdField',
       'fetchIncludesProduct'
     ]),
     ...mapMutations([
@@ -280,6 +289,36 @@ export default {
       const res = await this.fetchCombackAssemble(this.selectAssembly.id);
       if (res) return showMessage('', 'Сборка возвращена из архива', 's');
       else return showMessage('', 'Сборку не удалось вернуть из архива', 's');
+    },
+    async unmount_select_object(data) {
+      if (!data) {
+        this.loader = true;
+        this.breackFIlterAssembl();
+        this.loader = false;
+        return null;
+      }
+			const { select_type, obj } = data;
+
+      this.loader = true;
+
+      let children_cbeds = null;
+      // Получить всех детей по выбранному объекту
+      if (select_type == 'prod') {
+        const { cbeds } = await this.fetchIncludesProduct({ id: obj.id, include: ["cbeds"] });
+        if (cbeds) children_cbeds = cbeds;
+
+      } else if (select_type == 'cbed' && obj?.listCbed) {
+        const { listCbed } = obj;
+        const pars_cbed = listCbed ? JSON.parse(listCbed) : [];
+        if (pars_cbed && pars_cbed.length) {
+          children_cbeds = pars_cbed.map(el => el.cb );
+        }
+      }
+      this.loader = false;
+
+      if (children_cbeds)
+        this.filterAssemblByShipments(children_cbeds);
+      else return showMessage('', 'Не удалось получить детали для выбранного объекта', 'e');
     },
     keySearch(str) {
       this.sortAssemply(str);

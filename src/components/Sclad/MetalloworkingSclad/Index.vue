@@ -2,6 +2,9 @@
 	<div>
 		<h3>Металлообработка склад</h3>
 
+    <h4>Сортировка по родителю по родителю: </h4>
+    <SelectObject @unmount="unmount_select_object" />
+
     <div class='table_block'>
       <ShipmentList
         @unmount_set='toSetOrders'
@@ -9,6 +12,8 @@
         @unmount_get_all='unmount_get_all'
         :getShipments='getShipments'
         :workings='metalloworkingsWorkings' />
+
+
       <div class="table-scroll" style="margin-left: 5px;">
         <table id='tablebody'>
           <tbody class='fixed_table_85'>
@@ -161,6 +166,7 @@ import { eSelectSpan } from '@/js/methods';
 import { moreMinusNum } from '@/js/methods';
 import { returnDificit } from '@/js/methods';
 import WorkersForIzd from '../WorkersForIzd.vue';
+import SelectObject from '@/components/SelectObject';
 import { returnShipmentsDate } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { enumStatus, returnStatus } from '@/js/operation';
@@ -228,7 +234,8 @@ export default {
     DetalModal,
     WorkersForIzd,
     PromptMiniModal,
-    OperationPathModal
+    OperationPathModal,
+    SelectObject
   },
 	methods: {
     ...mapActions([
@@ -239,15 +246,38 @@ export default {
       'fetchCombackMetallowork',
       'fetchAllWorkings',
       'fetchMetalloworkingDelete',
+      'getOneCbEdField',
+      'fetchIncludesProduct'
     ]),
     ...mapMutations([
       'filterMetaloworkingByShipments',
-      'sortMetallZag'
+      'sortMetallZag',
+      'breackFIlterMetal'
     ]),
     async unmount_get_all() {
       this.loader = true;
       await this.fetchAllShipmentsMetaloworking({ light: true });
       this.loader = false;
+    },
+     async unmount_select_object(data) {
+      if (!data) {
+        this.loader = true;
+        this.breackFIlterMetal();
+        this.loader = false;
+        return null;
+      }
+			const { select_type, obj } = data;
+
+      this.loader = true;
+      // Получить всех детей по выбранному объекту
+      const { detals } = select_type == 'prod' ? 
+        await this.fetchIncludesProduct({ id: obj.id, include: ["detals"] })
+        : await this.getOneCbEdField({ id: obj.id, fields: "detals" });
+      this.loader = false;
+
+      if (detals)
+        this.filterMetaloworkingByShipments(detals);
+      else return showMessage('', 'Не удалось получить детали для выбранного объекта', 'e');
     },
     async unmount_promt(isOk) {
       this.promtKeys = 0;

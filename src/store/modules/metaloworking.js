@@ -186,8 +186,10 @@ export default {
       state.metaloworkings = new_arr
     },
     breackFIlterMetal(state) {
-      if (state.filter_metal.length)
+      if (state.filter_metal.length) {
         state.metaloworkings = state.filter_metal;
+        state.filter_metal = [];
+      }
     },
     sortMatallZag(state, val) {
       if (!state.middleware.length)
