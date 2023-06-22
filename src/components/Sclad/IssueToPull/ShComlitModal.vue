@@ -139,7 +139,7 @@
 
       <div class="container__out-btn-control">
         <div class="btn-control out-btn-control">
-          <button class="btn-status" @click='destroyModalF'>Отменить</button>
+          <button class="btn-status" @click='destroyModal'>Отменить</button>
           <button class="btn-status btn-black" @click='save' v-if="ready_to_shipment === shipments?.kol">Отгрузить</button>
           <p v-else style="color: red; font-weight: bold; text-align: center;">Вы не можете отгрузить заказ. <br />готово к отгрузки меньше заказаного кол-ва</p>
         </div>
@@ -251,9 +251,11 @@ export default {
       'fetchCreateShComplit',
     ]),
     ...mapMutations(['setStatusShipments']),
-    destroyModalF(is_true = false) {
+    destroyModal(is_true = false) {
       this.$emit('unmount', is_true);
       this.loader = false;
+
+      return this.destroyModalF();
     },
     unmount_user_modal(data) {
       if (!data) return false;
@@ -323,7 +325,7 @@ export default {
       }
       else showMessage('', 'Произошла ошибка при Отгрузке!', 'e');
 
-      return this.destroyModalF(true);
+      return this.destroyModal(true);
     },
     async openDocuments(shipments) {	
 			if (!shipments.id) return showMessage('', 'Документов нет', 'w');
@@ -353,12 +355,12 @@ export default {
     try {
       if (!this.shipments_id && !this.selected_sh.length) {
         showMessage('', 'Выберите задачу на отгрузку', 'w');
-        return this.destroyModalF();
+        return this.destroyModal();
       }
 
       if (!this.selected_sh || !this.selected_sh.length) { // Если заказов нет и только один переданный
         const result = await this.fetchAllShipmentsById({id: this.shipments_id, light: true});
-        if (!result) return this.destroyModalF();
+        if (!result) return this.destroyModal();
         this.shipments = result;
 
         this.getComplitedKolvo();
