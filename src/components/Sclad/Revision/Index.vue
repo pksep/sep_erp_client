@@ -2,6 +2,12 @@
   <div> 
     <h3>Ревизия на складе</h3>
 
+    <p style="font-size: 14px;">
+      <span style="color: red; font-size: 20px;">*</span>
+      Для того чтобы изменения применились, <br>
+      введите требуемое кол-во в столбец "Фактическое" и нажмите "Enter"
+    </p>
+ 
     <div class='main'>
       <div class="mini_navigation">
         <MiniNavigation
@@ -67,7 +73,8 @@ export default {
       'putRemains',
       'fetchHistoryRevision',
     ]),
-    async unmount_table (data) {
+    async unmount_table(data) {
+      console.log("unmount_table: ", data);
       if (!data || !this.getAuth?.id) return false;
 
 

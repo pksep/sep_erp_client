@@ -130,13 +130,8 @@
                 }}</td>
                 <td>
                   <input type="number"
-                    v-if="prod.type !== 'detal'"
                     @change="e => editKol(inx, e.target.value, scladArr)"
-                    min='1' :value='prod?.KOLVO_SUBMITTED || prod.kol' :max="prod?.KOLVO_SUBMITTED">
-                  <input type="number"
-                    v-else
-                    @change="e => editKol(inx, e.target.value, scladArr)"
-                    min='1' :value='prod.kol'>
+                    min='1' :value='prod.kol' :max="prod.kol">
                 </td> <!-- Кол-во/План приход -->
                 <td class="center">
                   <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(prod)' class='link_img' atl='Показать' />
@@ -526,11 +521,20 @@ export default {
     },
     formingAss() {
       for (const item of this.getAssembles) {
+        const KOLVO_SUBMITTED = item?.KOLVO_SUBMITTED || 0; // 1
+        const remain = (item.kolvo_shipments - item.kolvo_create); // 4
+        const diff = KOLVO_SUBMITTED - item.kolvo_create;
+
+        let kol;
+        if (diff < 0) kol = 0;
+        else if (KOLVO_SUBMITTED > remain) kol = remain;
+        else kol = diff;
+
         this.scladArr.push({
           art: item?.cbed.articl,
           name: item?.cbed?.name,
           id: item?.cbed.id,
-          kol: (item.kolvo_shipments - item.kolvo_create) || 1,
+          kol: kol,
           ez: 1,
           description: '',
           sum: 0,
@@ -543,7 +547,6 @@ export default {
           status: item.status,
           kolvo_shipments: item.kolvo_shipments,
           kolvo_create: item.kolvo_create,
-          KOLVO_SUBMITTED: item?.KOLVO_SUBMITTED || 0
         });
       }
     },

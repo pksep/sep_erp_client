@@ -16,22 +16,21 @@
       </tr>   
       <tr>
         <td colspan="4">
-          <Search 
+          <Search
             :placeholder="'Поиск по Наименованию'"
             @unmount='keySearch'
           />
         </td>
       </tr>
     </tbody>
-    <tr 
-      v-for='mat in getOnePodMaterial' 
+    <tr
+      v-for='mat in getOnePodMaterial'
       :key='mat'
       class='td-row'
-      @click='e => setObject(mat, e.target.parentElement)'
       >
-      <td>{{ mat?.material?.name }}</td>
-      <td>{{ mat.name }}</td>
-       <td class="center">{{ mat?.update_kolvo || mat.material_kolvo  }}</td>
+      <td @click='e => setObject(mat, e.target.parentElement)'>{{ mat?.material?.name }}</td>
+      <td @click='e => setObject(mat, e.target.parentElement)'>{{ mat.name }}</td>
+      <td class="center">{{ mat?.update_kolvo || mat.material_kolvo  }}</td>
       <td class="center">
         <div class="edit_pen" :contenteditable="true" @keyup.enter="e => updateKolvo(mat, e)">
           {{ mat.material_kolvo }}
@@ -40,7 +39,7 @@
     </tr>
   </table>
 
-  <PromptMiniModal 
+  <PromptMiniModal
     v-if="keyPromptModal"
     :key="keyPromptModal"
     :text="'Изменить количество на: ' + update_kolvo + ' ?'"
@@ -69,7 +68,6 @@ export default {
     ...mapMutations(['searchMaterialMutation']),
     async setObject(mat, e) {
       this.selected = mat;
-      console.log(mat)
 
       this.tr = eSelectSpan(this.tr, e);
     },

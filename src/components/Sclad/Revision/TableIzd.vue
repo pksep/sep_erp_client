@@ -17,22 +17,21 @@
       </tr>   
       <tr>
         <td colspan="5">
-          <Search 
+          <Search
             :placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
-            @unmount='keySearch' 
+            @unmount='keySearch'
           />
         </td>
       </tr>
     </tbody>
-    <tr 
-      v-for='prod in allProduct' 
+    <tr
+      v-for='prod in allProduct'
       :key='prod'
       class='td-row'
-      @dblclick='e => setObject(prod, e.target.parentElement)'
       >
-      <td>{{ prod.fabricNumber }}</td>
-      <td>{{ prod.articl }}</td>
-      <td>{{ prod.name }}</td>
+      <td @dblclick='e => setObject(prod, e.target.parentElement)'>{{ prod.fabricNumber }}</td>
+      <td @dblclick='e => setObject(prod, e.target.parentElement)'>{{ prod.articl }}</td>
+      <td @dblclick='e => setObject(prod, e.target.parentElement)'>{{ prod.name }}</td>
       <td class="center">{{ prod?.update_kolvo || prod.product_kolvo  }}</td>
       <td class="center">
         <div class="edit_pen" :contenteditable="true" @keyup.enter="e => updateKolvo(prod, e)">

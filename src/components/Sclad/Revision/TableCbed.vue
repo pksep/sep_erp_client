@@ -16,21 +16,20 @@
       </tr>   
       <tr>
         <td colspan="4">
-          <Search 
+          <Search
             :placeholder="'Поиск по Артиклу и Наименованию'"
-            @unmount='keySearch' 
+            @unmount='keySearch'
           />
         </td>
       </tr>
     </tbody>
-    <tr 
-      v-for='cb in allCbed' 
+    <tr
+      v-for='cb in allCbed'
       :key='cb'
       class='td-row'
-      @dblclick='e => setObject(cb, e.target.parentElement)'
       >
-      <td>{{ cb.articl }}</td>
-      <td>{{ cb.name }}
+      <td @dblclick='e => setObject(cb, e.target.parentElement)'>{{ cb.articl }}</td>
+      <td @dblclick='e => setObject(cb, e.target.parentElement)'>{{ cb.name }}
         <span class='exclamation_item' v-if='cb.attention'>!</span>
       </td>
        <td class="center">{{ cb?.update_kolvo || cb.cbed_kolvo  }}</td>
