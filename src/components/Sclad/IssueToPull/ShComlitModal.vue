@@ -64,7 +64,7 @@
                   v-if='shipments.list_cbed_detal' />
                 <p v-else>Нет комплектации</p>
               </td>
-              <td class='center'>{{ shipments.kol }}</td>
+              <td class='center'>{{ shipments?.kol }}</td>
               <td class='center'>{{ ready_to_shipment }}</td>
               <td style='width:50px; word-break: break-all;' class='click center active'  
                 @click='openDocuments(shipments)' >
@@ -93,7 +93,7 @@
                     v-if='sh.list_cbed_detal' />
                   <p v-else>Нет комплектации</p>
                 </td>
-                <td class='center'>{{ sh.kol }}</td>
+                <td class='center'>{{ sh?.kol }}</td>
                 <td style='width:50px; word-break: break-all;' class='click center active'  
                   @click='openDocuments(sh)' >
                   {{ sh.base }}
@@ -140,7 +140,7 @@
       <div class="container__out-btn-control">
         <div class="btn-control out-btn-control">
           <button class="btn-status" @click='destroyModalF'>Отменить</button>
-          <button class="btn-status btn-black" @click='save' v-if="ready_to_shipment === shipments.kol">Отгрузить</button>
+          <button class="btn-status btn-black" @click='save' v-if="ready_to_shipment === shipments?.kol">Отгрузить</button>
           <p v-else style="color: red; font-weight: bold; text-align: center;">Вы не можете отгрузить заказ. <br />готово к отгрузки меньше заказаного кол-ва</p>
         </div>
       </div>
