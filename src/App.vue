@@ -1,7 +1,7 @@
 <template>
   <div @click='alwas'>
     <img v-if="!is_prod" src="@/assets/img/test_server.png" alt="TEST SERVER!!!" class="test_server_logo">
-    <InformFolder  
+    <InformFolder
       :title='getTitleInform'
       :message='getMessageInform'
       :type='getTypeInform'

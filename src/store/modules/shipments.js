@@ -106,6 +106,7 @@ export default {
 			if (!res.ok) return false;
 
 			const result = await res.json();
+			console.log("data: ", result)
 			ctx.commit('allShipments', result);
 			return result;
 		},

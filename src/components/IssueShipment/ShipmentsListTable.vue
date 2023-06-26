@@ -11,11 +11,11 @@
 			<div class="scroll_right" v-if='show_is'>
 				<table>
 					<tbody>
-						<tr> 
-							<th><unicon name="check" fill="royalblue" /></th> 
+						<tr>
+							<th><unicon name="check" fill="royalblue" /></th>
 							<th>Заказ покупателя из задач на отгрузку</th>
 							<th>Дата отгрузки покупателю</th>
-						</tr> 
+						</tr>
 						<tr>
 							<th colspan="3">
 								<Search
@@ -57,7 +57,7 @@
 		</div>
 	</div>
 	<td class='tooltiptext' v-if='miniData'>
-		<MiniLoader v-if='!shipments_info'/>
+		<MiniLoader v-if='!shipments_info' />
 		<table v-else>
 			<tr>
 				<th>Изделие</th>

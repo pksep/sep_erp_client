@@ -64,8 +64,8 @@
                   v-if='shipments.list_cbed_detal' />
                 <p v-else>Нет комплектации</p>
               </td>
-              <td class='center'>{{ shipments?.kol }}</td>
-              <td class='center'>{{ ready_to_shipment }}</td>
+              <td class='center'>{{ shipments?.kol }}</td> <!-- Кол-во -->
+              <td class='center'>{{ ready_to_shipment }}</td> <!-- Готово к отгрузки -->
               <td style='width:50px; word-break: break-all;' class='click center active'  
                 @click='openDocuments(shipments)' >
                 {{ shipments.base }}
@@ -366,6 +366,7 @@ export default {
         this.getComplitedKolvo();
       } else {
         this.shipments = this.selected_sh[0];
+        this.getComplitedKolvo();
         this.childrens = this.selected_sh.filter(el => el.id !== this.shipments.id);
       }
       

@@ -256,7 +256,7 @@ export default {
     ...mapMutations([
       'filterMetaloworkingByShipments', 
       'breackFIlterMetal',
-      'sortMatallZag',
+      'sortMetallZag'
     ]),
     async unmount_get_all() {
       this.loader = true;

@@ -24,7 +24,7 @@
 			</tr>
 			<tr>
 				<th colspan="4">
-					<Search 
+					<Search
 						:placeholder="'Поиск по Номеру заказа, артиклу или наименованию'"
 						@unmount='keySearch'
 					/>
@@ -45,9 +45,9 @@
 				<td>{{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}</td>
 				<td>{{ shipments.product ? shipments.product.name : 'Нет Изделия' }}</td>
 				<td class='center' @click='openComplectation(shipments)' id="complect">
-					<img 
-						src="@/assets/img/link.jpg" 
-						class='link_img' 
+					<img
+						src="@/assets/img/link.jpg"
+						class='link_img'
 						atl='Показать'
 						v-if='shipments.list_cbed_detal' />
 					<p v-else>Нет комплектации</p>
@@ -141,6 +141,7 @@ export default {
 		return {
 			selectShipments: null,
 			tr: null,
+			select_tr: null,
 			description_show: false,
 
 			arrShipmentsState: [],
@@ -207,6 +208,7 @@ export default {
 			this.pusshAddShipments(this.arrShipmentsState);
 		},
 		unmount_sh_complit() {
+			console.log("unmount_sh_complit");
 			this.$emit('unmount_sh_complit');
 		},
 		keySearch(str) {
@@ -237,7 +239,7 @@ export default {
 			this._select(shipments);
 		},
     toSetShipments(shipments, e) {
-      e.classList.toggle('checkbox_block_select');
+			this.select_tr = eSelectSpan(this.select_tr, e, 'checkbox_block_select');
       this._select(shipments);
       setTimeout(() => this.tr?.classList.remove('td-row-all'), 0);
     },

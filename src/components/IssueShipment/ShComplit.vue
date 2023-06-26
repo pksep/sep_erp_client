@@ -24,9 +24,9 @@
         <h3>Примечание</h3>
         <textarea maxlength='250' v-model='description'></textarea>
       </div>
-      <TableDocument 
-        v-if='documentsData.length' 
-        :title='""' 
+      <TableDocument
+        v-if='documentsData.length'
+        :title='""'
         :key='table_document_key'
         :documents='documentsData'/>
 
@@ -49,9 +49,9 @@
       :parametrs='parametrs_komplect'
       :change_complect='change_complect'
     />
-    <OpensFile 
-      :parametrs='docFiles' 
-      v-if="showModalFiles" 
+    <OpensFile
+      :parametrs='docFiles'
+      v-if="showModalFiles"
       :key='keyWhenModalGenerateFileOpen'
     />
   </div>

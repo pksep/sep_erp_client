@@ -191,14 +191,6 @@ export default {
         state.filter_metal = [];
       }
     },
-    sortMatallZag(state, val) {
-      if (!state.middleware.length)
-        state.middleware = state.metaloworkings;
-        
-      state.metaloworkings = state.middleware;
-      state.metaloworkings = state.metaloworkings
-        .filter(el => val ? el?.detal?.mat_za_obj : !el?.detal?.mat_za_obj)
-    },
     sortMaterialStatus(state, val) {
       if (state.middleware_status.length == 0) state.middleware_status = state.metaloworkings;
       

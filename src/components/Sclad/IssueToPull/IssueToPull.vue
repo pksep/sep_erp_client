@@ -94,7 +94,10 @@ export default {
 			this.is_print = true;
 			setTimeout(() => this.is_print = false);
 		},
-    async unmount_sh_complit() {
+    async unmount_sh_complit(result = false) {
+      console.log(result)
+      if (!result) return false;
+
       this.loader = true;
       await this.fetchAllShipmentsTo();
       this.status = 'Отгружено';
