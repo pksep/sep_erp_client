@@ -186,7 +186,6 @@ import DatePicterCustom from '@/components/DatePicter';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import TableDocument from '@/components/FileBase/TableDocument';
 import KomplectModal from '@/components/IssueShipment/KomplectModal';
-import { moreMinusNum } from '../../../js/methods';
 
 export default {
   props: {
