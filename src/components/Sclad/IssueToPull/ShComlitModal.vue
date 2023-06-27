@@ -345,16 +345,14 @@ export default {
     // Если не хватает - не даем отгрузить продукт
     getComplitedKolvo() {
       for (const item of this.selected_sh) {
-        const result = moreMinusNum(item.product.product_kolvo - item.kol);
-        if (result < item.kol) this.ready_to_shipment = false;
+        if (item.product.product_kolvo < item.kol) this.ready_to_shipment = false;
       }
 
-      const result = moreMinusNum(this.shipments.product.product_kolvo - this.shipments.kol);
-      if (result < this.shipments.kol) this.ready_to_shipment = false;
+      if (this.shipments.product.product_kolvo < this.shipments.kol) this.ready_to_shipment = false;
     },
     readyShipments(sh) {
       if (!sh?.product) return 0;
-      return moreMinusNum(sh.product.product_kolvo - sh.kol);
+      return sh.product.product_kolvo;
     },
   },
   async mounted() {
