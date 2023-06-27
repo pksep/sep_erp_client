@@ -65,7 +65,7 @@
                 <p v-else>Нет комплектации</p>
               </td>
               <td class='center'>{{ shipments?.kol }}</td> <!-- Кол-во -->
-              <td class='center'>{{ ready_to_shipment }}</td> <!-- Готово к отгрузки -->
+              <td class='center'>{{ readyShipments(shipments) }}</td> <!-- Готово к отгрузки -->
               <td style='width:50px; word-break: break-all;' class='click center active'  
                 @click='openDocuments(shipments)' >
                 {{ shipments.base }}
@@ -94,6 +94,7 @@
                   <p v-else>Нет комплектации</p>
                 </td>
                 <td class='center'>{{ sh?.kol }}</td>
+                <td class="center">{{ readyShipments(sh) }}</td>
                 <td style='width:50px; word-break: break-all;' class='click center active'  
                   @click='openDocuments(sh)' >
                   {{ sh.base }}
@@ -140,7 +141,7 @@
       <div class="container__out-btn-control">
         <div class="btn-control out-btn-control">
           <button class="btn-status" @click='destroyModal'>Отменить</button>
-          <button class="btn-status btn-black" @click='save' v-if="ready_to_shipment === shipments?.kol">Отгрузить</button>
+          <button class="btn-status btn-black" @click='save' v-if="ready_to_shipment">Отгрузить</button>
           <p v-else style="color: red; font-weight: bold; text-align: center;">Вы не можете отгрузить заказ. <br />готово к отгрузки меньше заказаного кол-ва</p>
         </div>
       </div>
@@ -185,6 +186,7 @@ import DatePicterCustom from '@/components/DatePicter';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import TableDocument from '@/components/FileBase/TableDocument';
 import KomplectModal from '@/components/IssueShipment/KomplectModal';
+import { moreMinusNum } from '../../../js/methods';
 
 export default {
   props: {
@@ -209,7 +211,7 @@ export default {
       showModalUser: false, 
       keyModalUser: random(1, 999),
 
-      ready_to_shipment: 0,
+      ready_to_shipment: true,
 
       shipments: null,
       
@@ -317,7 +319,6 @@ export default {
       this.formData.append('creater_user_id', this.creater_user.id || '');
       this.formData.append('childrens', JSON.stringify(child))
 
-
       const saveResult = await this.fetchCreateShComplit(this.formData);
       if (saveResult) {
         this.setStatusShipments(sh_id);
@@ -340,14 +341,21 @@ export default {
 				}
 			} else showMessage('', 'Документов нет', 'w');
     },
+    // Функция должна проверять, хватает ли продукта для отгрузки
+    // Если не хватает - не даем отгрузить продукт
     getComplitedKolvo() {
-      let result = Number(this.shipments.product?.product_kolvo) - Number(this.shipments.kol);
+      for (const item of this.selected_sh) {
+        const result = moreMinusNum(item.product.product_kolvo - item.kol);
+        if (result < item.kol) this.ready_to_shipment = false;
+      }
 
-      if (result < 0) result = 0;
-      else if (result < this.shipments.kol) result = this.shipments.kol;
-
-      this.ready_to_shipment = result;
-    }
+      const result = moreMinusNum(this.shipments.product.product_kolvo - this.shipments.kol);
+      if (result < this.shipments.kol) this.ready_to_shipment = false;
+    },
+    readyShipments(sh) {
+      if (!sh?.product) return 0;
+      return moreMinusNum(sh.product.product_kolvo - sh.kol);
+    },
   },
   async mounted() {
     this.loader = true;
@@ -363,12 +371,12 @@ export default {
         if (!result) return this.destroyModal();
         this.shipments = result;
 
-        this.getComplitedKolvo();
       } else {
         this.shipments = this.selected_sh[0];
-        this.getComplitedKolvo();
         this.childrens = this.selected_sh.filter(el => el.id !== this.shipments.id);
       }
+
+      this.getComplitedKolvo();
       
       this.update();
     } catch (err) { console.error(err, 'shcomplitModal') }
