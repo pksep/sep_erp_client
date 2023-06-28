@@ -116,6 +116,7 @@ function lessPlusNum(num) {
 function sortDateShipmentsWorkings(arr, type = 'detal') {
   const noShipmentsData = arr.filter(el => returnShipmentsDate(el[type]?.shipments) == '-');
   const shipmentsData = arr.filter(el => returnShipmentsDate(el[type]?.shipments) != '-');
+  
   let sort = shipmentsData.sort((a, b) => {
     const aa = returnShipmentsDate(a[type]?.shipments);
     const bb = returnShipmentsDate(b[type]?.shipments);

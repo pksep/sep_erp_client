@@ -193,7 +193,9 @@ export default {
       }
       if (state.filter_assembl.length == 0)
         state.filter_assembl = state.assembles;
-      state.assembles = new_arr;
+
+
+      state.assembles = sortDateShipmentsWorkings(new_arr, 'cbed');
     },
     breackFIlterAssembl(state) {
       if (state.filter_assembl.length)

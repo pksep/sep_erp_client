@@ -1,7 +1,7 @@
 import Req from '../../js/req';
 import { comparison, toFormatString } from '../../js/';
 import { sortDateShipmentsWorkings } from '../../js/methods';
-import { returnKolvoCreate, returnShipmentsDate } from '../../js/operation';
+import { returnKolvoCreate } from '../../js/operation';
 
 export default {
   state: {
@@ -173,17 +173,10 @@ export default {
           if (detal.id == met.detal.id) new_arr.push(met);
         }
       }
-      if(state.filter_metal.length == 0)
+      if (state.filter_metal.length == 0)
         state.filter_metal = state.metaloworkings;
 
-      // Фильтруем по дате отгрузки
-      new_arr = new_arr.sort((a, b) => {
-        if (!a.detal.shipments || !a.detal.shipments.length) return false;
-        if (!b.detal.shipments || !b.detal.shipments.length) return true;
-        return comparison(returnShipmentsDate(a.detal.shipments), returnShipmentsDate(b.detal.shipments), '<');
-      });
-
-      state.metaloworkings = new_arr
+      state.metaloworkings = sortDateShipmentsWorkings(new_arr);
     },
     breackFIlterMetal(state) {
       if (state.filter_metal.length) {

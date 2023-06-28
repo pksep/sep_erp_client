@@ -277,6 +277,7 @@ export default {
       const { detals } = select_type == 'prod' ? 
         await this.fetchIncludesProduct({ id: obj.id, include: ["detals"] })
         : await this.getOneCbEdField({ id: obj.id, fields: "detals" });
+
       this.loader = false;
 
       if (detals)
@@ -308,12 +309,16 @@ export default {
       return shipments ? returnShipmentsDate(shipments, znach_return) : '-';
     },
     combackArchive() {
-      if (!this.selectMetalloworking) return showMessage('', 'Выберите объект для изменения', 'w');
-      this.fetchCombackMetallowork(this.selectMetalloworking.id).then(() => {
-        return showMessage('', 'Металлообработка возвращена из архива', 's');
-      }).catch(() => {
-        return showMessage('', 'Металлообработку не удалось вернуть из архива', 's');
-      });
+      if (!this.selectMetalloworking)
+        return showMessage('', 'Выберите объект для изменения', 'w');
+
+      this.fetchCombackMetallowork(this.selectMetalloworking.id)
+        .then(() => {
+          return showMessage('', 'Металлообработка возвращена из архива', 's');
+        })
+        .catch(() => {
+          return showMessage('', 'Металлообработку не удалось вернуть из архива', 's');
+        });
     },
     showArchive() {
       this.isArchive = !this.isArchive;

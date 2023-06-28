@@ -9,11 +9,14 @@
 			</p>
 		</div>
 
+		<h4>Сортировка по родителю по родителю: </h4>
+		<SelectObject @unmount="unmount_select_object" />
+
 		<div class='body_container'>
 			<div class='shipments_block'>
 				<ShipmentList
 					@unmount_set='toSetOrders'
-					@unmount_set_work='toSetOrdersMetal'
+					@unmount_set_work='filterWorks'
 					@unmount_get_all='unmount_get_all'
 					:getShipments='getShipments'
 					:workings='assemblyWorkings'
@@ -177,6 +180,7 @@ import { 	afterAndBeforeOperation,
 					returnKolvoCreate,
 					workingForMarks,
 					returnShipmentsDate } from '@/js/operation';
+import SelectObject from '@/components/SelectObject';
 import CreateMark from '@/components/Sclad/MarkModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { showMessage, dateIncrementHors } from '@/js/';
@@ -237,7 +241,8 @@ export default {
 		ShipmentsModal,
 		ShipmentList,
 		ProductModalInfo,
-		CbedModalInfo
+		CbedModalInfo,
+		SelectObject
 	},
 	watch: {
 		selectStatusOperation: function(val) {
@@ -253,12 +258,44 @@ export default {
 			'fetchMarksByOperation',
 			'fetchAllShipmentsAssemble',
 			'fetchAllWorkings',
+			'fetchIncludesProduct'
 		]),
 		...mapMutations([
 			'sortMaterialStatus',
 			'filterAssemblByShipments',
 			'sortAssemply',
+			'breackFIlterAssembl'
 		]),
+		async unmount_select_object(data) {
+      if (!data) {
+        this.loader = true;
+        this.breackFIlterAssembl();
+        this.loader = false;
+        return null;
+      }
+			const { select_type, obj } = data;
+
+      this.loader = true;
+
+      let children_cbeds = null;
+      // Получить всех детей по выбранному объекту
+      if (select_type == 'prod') {
+        const { cbeds } = await this.fetchIncludesProduct({ id: obj.id, include: ["cbeds"] });
+        if (cbeds) children_cbeds = cbeds;
+
+      } else if (select_type == 'cbed' && obj?.listCbed) {
+        const { listCbed } = obj;
+        const pars_cbed = listCbed ? JSON.parse(listCbed) : [];
+        if (pars_cbed && pars_cbed.length) {
+          children_cbeds = pars_cbed.map(el => el.cb );
+        }
+      }
+      this.loader = false;
+
+      if (children_cbeds)
+        this.filterAssemblByShipments(children_cbeds);
+      else return showMessage('', 'Не удалось получить детали для выбранного объекта', 'e');
+    },
 		unmount_marks(res) {
 			if (res == 'closed') return false;
 			if (res) {
@@ -275,7 +312,7 @@ export default {
 		setObject(ass) {
 			this.assembly_set = ass;
 		},
-		toSetOrdersMetal(work) {
+		filterWorks(work) {
       if (!work.ass || !work.ass.length) return false;
       const arr = [];
       for (const item of work.ass) {

@@ -247,7 +247,7 @@ async function parserListIzd(res, kol = 1, ctx) {
 			}
 		}
 		for (let i = 0; i < kol; i++)
-			await checkedJsonList({...res, cbeds, detals}, ctx, false);
+			await checkedJsonList({ ...res, cbeds, detals }, ctx, false);
 			
 	} catch(e) {console.error(e)}
 }

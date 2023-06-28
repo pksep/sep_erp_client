@@ -7,7 +7,10 @@
 					<option v-for='stat of statusOperation' :key='stat'>{{ stat }}</option>
 				</select>
 			</p>
+
 		</div>
+			<h4>Сортировка по родителю по родителю: </h4>
+			<SelectObject @unmount="unmount_select_object" />
 
 		<div class='body_container'>
 			<div class='shipments_block'>
@@ -194,6 +197,7 @@ import { 	afterAndBeforeOperation,
 					returnKolvoCreate,
 					workingForMarks,
 					returnShipmentsDate } from '@/js/operation';
+import SelectObject from '@/components/SelectObject';
 import CreateMark from '@/components/Sclad/MarkModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { showMessage, dateIncrementHors } from '@/js/';
@@ -254,7 +258,8 @@ export default {
 		CreateMark,
 		ShipmentsModal,
 		ProductListModal,
-		ShipmentList
+		ShipmentList,
+		SelectObject
 	},
 	watch: {
 		selectStatusOperation: function(val) {
@@ -271,11 +276,14 @@ export default {
 			'fetchMarksByOperation',
 			'fetchAllShipmentsMetaloworking',
 			'fetchAllWorkings',
+			'fetchIncludesProduct',
+			'getOneCbEdField'
 		]),
 		...mapMutations([
 			'sortMaterialStatus',
 			'filterMetaloworkingByShipments',
 			'sortMetallZag',
+			'breackFIlterMetal'
 		]),
 		unmount_marks(res) {
 			if (res == 'closed') return false;
@@ -287,6 +295,26 @@ export default {
 			}	else 
 				showMessage('', 'Произошла ошибка при обработки запроса', 'e');
 		},
+		async unmount_select_object(data) {
+      if (!data) {
+        this.loader = true;
+        this.breackFIlterMetal();
+        this.loader = false;
+        return null;
+      }
+			const { select_type, obj } = data;
+
+      this.loader = true;
+      // Получить всех детей по выбранному объекту
+      const { detals } = select_type == 'prod' ? 
+        await this.fetchIncludesProduct({ id: obj.id, include: ["detals"] })
+        : await this.getOneCbEdField({ id: obj.id, fields: "detals" });
+      this.loader = false;
+
+      if (detals)
+        this.filterMetaloworkingByShipments(detals);
+      else return showMessage('', 'Не удалось получить детали для выбранного объекта', 'e');
+    },
 		async unmount_get_all() {
       this.loader = true;
       await this.fetchAllShipmentsMetaloworking({ light: true });
