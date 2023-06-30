@@ -1,5 +1,5 @@
 
-import Req from '../../js/req';
+import Req, { Reqi } from '../../js/req';
 import { sortState } from '@/js/index';
 
 export default {
@@ -186,6 +186,10 @@ export default {
       if (!res.ok) return [];
       const result = await res.json();
       return result;
+    },
+    async getAllChildrensListProduct(ctx, product_id) {
+      const res = await Reqi(`api/product/recursive_childrens/${product_id}`);
+      return res;
     }
   },
   mutations: {

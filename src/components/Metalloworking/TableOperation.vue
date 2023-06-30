@@ -276,8 +276,9 @@ export default {
 			'fetchMarksByOperation',
 			'fetchAllShipmentsMetaloworking',
 			'fetchAllWorkings',
-			'fetchIncludesProduct',
-			'getOneCbEdField'
+
+			'getAllChildrensListCbed',
+			'getAllChildrensListProduct'
 		]),
 		...mapMutations([
 			'sortMaterialStatus',
@@ -307,8 +308,8 @@ export default {
       this.loader = true;
       // Получить всех детей по выбранному объекту
       const { detals } = select_type == 'prod' ? 
-        await this.fetchIncludesProduct({ id: obj.id, include: ["detals"] })
-        : await this.getOneCbEdField({ id: obj.id, fields: "detals" });
+        await this.getAllChildrensListProduct(obj.id)
+        : await this.getAllChildrensListCbed(obj.id);
       this.loader = false;
 
       if (detals)

@@ -250,8 +250,8 @@ export default {
       'fetchCombackMetallowork',
       'fetchAllWorkings',
       'fetchIncludesDetal',
-      'getOneCbEdField',
-      'fetchIncludesProduct'
+      'getAllChildrensListCbed',
+      'getAllChildrensListProduct'
     ]),
     ...mapMutations([
       'filterMetaloworkingByShipments', 
@@ -275,8 +275,8 @@ export default {
       this.loader = true;
       // Получить всех детей по выбранному объекту
       const { detals } = select_type == 'prod' ? 
-        await this.fetchIncludesProduct({ id: obj.id, include: ["detals"] })
-        : await this.getOneCbEdField({ id: obj.id, fields: "detals" });
+        await this.getAllChildrensListProduct(obj.id)
+        : await this.getAllChildrensListCbed(obj.id);
 
       this.loader = false;
 
@@ -357,7 +357,9 @@ export default {
       this.filterMetaloworkingByShipments(arr);
     },
     openOperationPath(metalowork) {
-      if (!metalowork.tech_process || !metalowork.tech_process.operations) return showMessage('', 'Нет Технологической операции!', 'w');
+      if (!metalowork.tech_process || !metalowork.tech_process.operations)
+        return showMessage('', 'Нет Технологической операции!', 'w');
+
       this.metaloworking_props = metalowork;
       this.keyOperationPathModal = random(1, 999);
       this.showOperationPathModal = true;

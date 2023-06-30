@@ -258,7 +258,9 @@ export default {
 			'fetchMarksByOperation',
 			'fetchAllShipmentsAssemble',
 			'fetchAllWorkings',
-			'fetchIncludesProduct'
+
+			'getAllChildrensListProduct',
+			'getAllChildrensListCbed'
 		]),
 		...mapMutations([
 			'sortMaterialStatus',
@@ -280,15 +282,12 @@ export default {
       let children_cbeds = null;
       // Получить всех детей по выбранному объекту
       if (select_type == 'prod') {
-        const { cbeds } = await this.fetchIncludesProduct({ id: obj.id, include: ["cbeds"] });
+        const { cbeds } = await this.getAllChildrensListProduct(obj.id);
         if (cbeds) children_cbeds = cbeds;
 
-      } else if (select_type == 'cbed' && obj?.listCbed) {
-        const { listCbed } = obj;
-        const pars_cbed = listCbed ? JSON.parse(listCbed) : [];
-        if (pars_cbed && pars_cbed.length) {
-          children_cbeds = pars_cbed.map(el => el.cb );
-        }
+      } else if (select_type == 'cbed') {
+        const { cbeds } = await this.getAllChildrensListCbed(obj.id);
+        if (cbeds) children_cbeds = cbeds;
       }
       this.loader = false;
 

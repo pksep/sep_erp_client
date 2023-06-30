@@ -1,5 +1,5 @@
 
-import Req from '../../js/req';
+import Req, { Reqi } from '../../js/req';
 import { sortState } from '@/js/index';
 
 export default {
@@ -182,6 +182,11 @@ export default {
       const res = await Req(`api/cbed/operation`);
       if (!res.ok) return [];
       return await res.json();
+    },
+
+    async getAllChildrensListCbed(ctx, cbed_id) {
+      const res = await Reqi(`api/cbed/recursive_childrens/${cbed_id}`);
+      return res;
     }
 
   },
