@@ -41,8 +41,8 @@
 							</td>
 							<td class="center">{{ cbed.shipments_kolvo }}</td>
 							<td class="center">{{ cbed.assemble_kolvo }}</td>
-							<td class="center">{{ getCountForIzd(cbed) }}</td>
-							<td class="center">{{ getCountForIzd(cbed) * cbed.assemble_kolvo }}</td>
+							<td class="center">{{ cbed.needs_for_izd }}</td>
+							<td class="center">{{ cbed.needs_for_izd_sclad }}</td>
 						</tr>
 						<tr>
 							
@@ -58,12 +58,14 @@
 							</td>
 							<td class="center">{{ product.shipments_kolvo }}</td>
 							<td class="center">{{ product.assemble_kolvo }}</td>
-							<td class="center">{{ getCountForIzd(product) }}</td>
-							<td class="center">{{ getCountForIzd(product) * product.assemble_kolvo }}</td>
+							<td class="center">{{ product.needs_for_izd }}</td>
+							<td class="center">{{ product.needs_for_izd_sclad }}</td>
 						</tr>
 					</tbody>
 				</table>
 			</div>
+
+			<p><strong>Итого: </strong>{{ all_needs_count }}</p>
 
 			<MiniLoader v-if='loader' />
 			<ShipmentsModal
@@ -97,6 +99,8 @@ export default {
 
 			shipments_key: null,
 			izd_for_shipments: null,
+
+			all_needs_count: 0
 		}
 	},
 	components: {
@@ -133,9 +137,15 @@ export default {
 			return this.destroyModalF();
 		}
 
-		this.products = data.products;
-		this.cbeds = data.cbeds;
 		this.izd = data.izd;
+
+		for (const item of [...data.products, ...data.cbeds]) {
+			item.needs_for_izd = this.getCountForIzd(item);
+			item.needs_for_izd_sclad = item.needs_for_izd * item.assemble_kolvo;
+			this.products.push(item);
+
+			this.all_needs_count += item.needs_for_izd_sclad;
+		}
 
 		this.loader = false;
 	},

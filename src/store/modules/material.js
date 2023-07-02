@@ -149,6 +149,7 @@ export default {
       const result = await res.json();
       if (!res.ok) return false;
 
+      ctx.commit('setOneTypeMMytation', result);
       ctx.commit('addOnePodType', result);
       return result;
     },
@@ -408,11 +409,15 @@ export default {
       state.podTypeM.push(data);
     },
     addOnePodType(state, typMaterial) {
-      if (typMaterial.podPodMaterials && state.setOneTypeM) {
+      state.podMaterial = typMaterial.podPodMaterials.filter(mat => !mat.ban);
+      if (!typMaterial.podPodMaterials
+        || !state.setOneTypeM?.podPodMaterials) return false;
 
+      try {
         const new_arr = [];
+
         for (const item of state.setOneTypeM.podPodMaterials) {
-          let check = false
+          let check = false;
           for (const item_two of typMaterial.podPodMaterials) {
             if (item_two.id == item.id) check = true;
           }
@@ -422,8 +427,9 @@ export default {
           }
         }
         return state.podMaterial = new_arr;
+      } catch (err) {
+        console.error(err);
       }
-      state.podMaterial = typMaterial.podPodMaterials.filter(material => !material.ban)
     },
     addOnePPTyep(state, PPT) {
       state.onePPT = PPT;

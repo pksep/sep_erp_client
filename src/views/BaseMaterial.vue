@@ -11,27 +11,27 @@
         </div>
         <div class="cont">
           <div>
-            <TableMaterial 
-              :alltypeM='alltypeM' 
-              :title='instansLet != 0 && instansLet != 1 ? "Тип (Категория)" : "Тип (Тип профиля заготовки)"' 
-              :type='"type"' 
+            <TableMaterial
+              :alltypeM='alltypeM'
+              :title='instansLet != 0 && instansLet != 1 ? "Тип (Категория)" : "Тип (Тип профиля заготовки)"'
+              :type='"type"'
               @search='searchTypeM'
               @clickMat='clickMat' />
-            <TableMaterial 
-              :alltypeM='allPodTypeM' 
-              :title='instansLet != 0 && instansLet != 1 ? "Подтип (Материал)" : "Подтип (Материал заготовки)"' 
-              :type='"podM"' 
+            <TableMaterial
+              :alltypeM='allPodTypeM'
+              :title='instansLet != 0 && instansLet != 1 ? "Подтип (Материал)" : "Подтип (Материал заготовки)"'
+              :type='"podM"'
               @search='searchPT'
               @clickMat='clickMat' />
-            <TableMaterial 
-              :alltypeM='getOnePodMaterial' 
-              :title='"Наименование (Марка / типоразмер)"' 
-              :type='"podPM"' 
+            <TableMaterial
+              :alltypeM='getOnePodMaterial'
+              :title='"Наименование (Марка / типоразмер)"'
+              :type='"podPM"'
               :attention='true'
               @unmount_attention='unmount_attention'
               @sortToDate='sortToDate'
               :hide_filter_responsibil='true'
-              @search='searchM' 
+              @search='searchM'
               @clickMat='clickMat' />
           </div>
           <div class="btn-control" style="margin-top: 10px;">
@@ -44,13 +44,13 @@
         </div>
         </div>
       </div>
-      <TableNode  
-        v-if='this.podPodMaterial' 
+      <TableNode
+        v-if='this.podPodMaterial'
         :izd='podPodMaterial'
       />
-      <OpensFile 
-        :parametrs='itemFiles' 
-        v-if="itemFiles != null" 
+      <OpensFile
+        :parametrs='itemFiles'
+        v-if="itemFiles != null"
         :key='keyWhenModalGenerateFileOpen'
       />
       <Loader v-if='loader' />
@@ -98,9 +98,7 @@ export default {
     ...mapMutations([
       'filterByNameMaterial', 
       'filterMatByPodType',
-      'addOnePPTyep', 
-      'getInstansMaterial', 
-      'throwInstans',
+      'getInstansMaterial',
       'searchTypeMutation', 
       'searchPTypeMutation', 
       'searchMaterialMutation', 
@@ -135,11 +133,11 @@ export default {
         this.filterByNameMaterial(mat);
         if (mat.podMaterials && mat.podMaterials.length && this.instansLet != 1) 
           this.filterMatByPodType(mat.podMaterials);
-        else 
+        else
           await this.getAllPodTypeMaterial(1);
       }
 
-      if (type == 'podM') 
+      if (type == 'podM')
         await this.getOnePodType(mat.id);
       if (type == 'podPM') {
         this.podPodMaterial = mat;
@@ -171,7 +169,7 @@ export default {
       if (!this.podPodMaterial) return 0;
       this.$router.push({path: `/material/add/edit/${this.podPodMaterial.id}`});
     },
-    createCopy( ) {
+    createCopy() {
       if (!this.podPodMaterial) return 0;
       this.$router.push({path: `/material/add/copy/${this.podPodMaterial.id}`});
     },

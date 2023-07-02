@@ -103,13 +103,14 @@
                 <th rowspan="2" style="width: 200px">Наименование</th>
                 <th rowspan="2">Кол-во на ед.</th>
                 <th rowspan="2">Потребность</th>
-                <th colspan="4">На складе</th>
+                <th colspan="5">На складе</th>
                 <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                 <th colspan="4">Сборка</th>
                 <th rowspan="2">Документы</th>
                 <th rowspan="2">Примечание</th>
               </tr>
               <tr>
+                <th>Общая потребность на склад</th>
                 <th>Кол-во</th>
                 <th>Дефицит</th>
                 <th>В наборах</th>
@@ -128,9 +129,13 @@
                 <td class="center" @dblclick="openCbed(cbed, 'waybill')" @click="openCbed(cbed)">{{ cbed.articl }}</td>
                 <td class="center" @dblclick="openCbed(cbed, 'waybill')" @click="openCbed(cbed)">{{ cbed.name }}</td>
                 <td class="center">{{ cbed.kolForIzd }}</td>
-                <td class="center">{{ cbed.kolForIzd * me_kolvo }}</td>
-                <td class="center">{{ cbed.cbed_kolvo }}</td>
-                <td class="center">{{ cbed.deficit }}</td> <!-- Дефицит -->
+                <td class="center">{{ cbed.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
+                <td class="center"
+                  @click="openNeedsShipmentsToSclad(cbed, 'cbed')">
+                  <a class="href">{{ cbed.deficit_by_sclad }}</a>
+                </td>
+                <td class="center">{{ cbed.cbed_kolvo }}</td> <!-- Кол-во -->
+                <td class="center">{{ returnDeficit(cbed.kolForIzd * me_kolvo, det.cbed_kolvo) }}</td> <!-- Дефицит -->
                 <td class="center">{{ cbed.in_kit }}</td> <!-- В наборах -->
                 <td class="center">-</td> <!-- Место -->
                 <td :class="
@@ -173,13 +178,14 @@
                 <th rowspan="2" style="width: 200px">Наименование</th>
                 <th rowspan="2">Кол-во на ед.</th>
                 <th rowspan="2">Потребность</th>
-                <th colspan="4">На складе</th>
+                <th colspan="5">На складе</th>
                 <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                 <th colspan="4">Металлообработка</th>
                 <th rowspan="2">Документы</th>
                 <th rowspan="2">Примечание</th>
               </tr>
               <tr>
+                <th>Общая потребность на склад</th>
                 <th>Кол-во</th>
                 <th>Дефицит</th>
                 <th>В наборах</th>
@@ -199,8 +205,12 @@
                 <td class="center" @click="openDetal(det)">{{ det.name }}</td>
                 <td class="center">{{ det.kolForIzd }}</td> <!-- Кол-во на ед. -->
                 <td class="center">{{ det.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
+                <td class="center"
+                  @click="openNeedsShipmentsToSclad(det, 'detal')">
+                  <a class="href">{{ det.deficit_by_sclad }}</a>
+                </td> <!-- Общая потребность на склад -->
                 <td class="center">{{ det.detal_kolvo }}</td>
-                <td class="center">{{ det.deficit }}</td> <!-- Дефицит -->
+                <td class="center">{{ returnDeficit(det.kolForIzd * me_kolvo, det.detal_kolvo) }}</td> <!-- Дефицит = Кол-во - потребность -->
                 <td class="center">{{ det.in_kit }}</td> <!-- В наборах -->
                 <td class="center">{{ '-' }}</td> <!-- Место -->
                 <td :class="det.metalloworking_kolvo ? 'success_operation center' : 'work_operation center' ">
@@ -396,6 +406,12 @@
       :parametrs='parametrs'
       @unmount='unmount_waybill'
     />
+    <ModalNeedShipmentsToSclad
+      :id="select_izd?.id"
+      :key="modal_need_ship_key"
+      :type="type_select_izd"
+      v-if="modal_need_ship_key && select_izd"
+    />
     </div>
 </template>
 
@@ -417,9 +433,10 @@ import MixShimentsForIzd from '@/mixins/shipments_for_izd';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import DescriptionModal from '@/components/DescriptionModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import ComingModal from '@/components/Sclad/ComingToSclad/ComingModal';
 import { returnShipmentsDate, returnStatus } from '@/js/operation';
 import ShipmentsOpen from '@/components/IssueShipment/ShipmentsModal';
+import ComingModal from '@/components/Sclad/ComingToSclad/ComingModal';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
 
 export default {
@@ -486,6 +503,9 @@ export default {
       is_can_completations: true,
 
       key_coming: null,
+      modal_need_ship_key: 0,
+      select_izd: null,
+      type_select_izd: 'detal'
     }
   },
   mixins: [MixModal, MixShimentsForIzd],
@@ -513,7 +533,8 @@ export default {
     DetalModal,
     ShipmentsOpen,
     WorkerModal,
-    ComingModal
+    ComingModal,
+    ModalNeedShipmentsToSclad
   },
   beforeCreate() {
     this.$options.components.AddWaybill = require('./AddWaybill').default;
@@ -533,8 +554,20 @@ export default {
       'getOneCbEdField',
       'fetchIncludesProduct'
     ]),
+    openNeedsShipmentsToSclad(izd, type) {
+      this.select_izd = izd;
+      if (!this.select_izd?.id) return showMessage('', 'Деталь не выбрана', 'w');
+
+      this.modal_need_ship_key = random(1, 999);
+      this.type_select_izd = type;
+
+      console.log("openNeedsShipmentsToSclad", izd, type)
+    },
     dataReturn() {
       return dataFormat();
+    },
+    returnDeficit(needs, kolvo) {
+      return -(moreMinusNum(needs-kolvo));
     },
     returnEzName(ez) {
       return returnEzName(ez);
@@ -735,8 +768,6 @@ export default {
       id: this.ass.cbed.id,
       type_izd: this.ass.type_izd
     });
-
-    console.log("ass: ", ass);
 
     const { shipments } = 
       this.ass.type_izd === 'cbed' ? 
