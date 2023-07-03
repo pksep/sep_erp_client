@@ -135,7 +135,7 @@
                   <a class="href">{{ cbed.deficit_by_sclad }}</a>
                 </td>
                 <td class="center">{{ cbed.cbed_kolvo }}</td> <!-- Кол-во -->
-                <td class="center">{{ returnDeficit(cbed.kolForIzd * me_kolvo, det.cbed_kolvo) }}</td> <!-- Дефицит -->
+                <td class="center">{{ returnDeficit(cbed.kolForIzd * me_kolvo, cbed.cbed_kolvo) }}</td> <!-- Дефицит -->
                 <td class="center">{{ cbed.in_kit }}</td> <!-- В наборах -->
                 <td class="center">-</td> <!-- Место -->
                 <td :class="
