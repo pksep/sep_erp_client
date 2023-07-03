@@ -43,7 +43,7 @@
               <th>Наименование изделия</th>
               <th>Комплектация, особенности заказа</th>
               <th>Кол-во</th>
-              <th>Готово к отгрузки</th>
+              <th>Свободное кол-во</th>
               <th>Основание</th>
               <th>Покупатель</th>
               <th>Потребность к отгрузке</th>
@@ -343,6 +343,7 @@ export default {
     // Функция должна проверять, хватает ли продукта для отгрузки
     // Если не хватает - не даем отгрузить продукт
     getComplitedKolvo() {
+      if (!this.selected_sh) return false;
       for (const item of this.selected_sh) {
         if (item.product.product_kolvo < item.kol) this.ready_to_shipment = false;
       }
@@ -373,10 +374,11 @@ export default {
         this.childrens = this.selected_sh.filter(el => el.id !== this.shipments.id);
       }
 
+      console.log("getComplitedKolvo:")
       this.getComplitedKolvo();
       
       this.update();
-    } catch (err) { console.error(err, 'shcomplitModal') }
+    } catch (err) { console.error(err, 'shcomplitModal'); }
     this.loader = false;
   },
 }

@@ -103,6 +103,7 @@
                 <th rowspan="2" style="width: 200px">Наименование</th>
                 <th rowspan="2">Кол-во на ед.</th>
                 <th rowspan="2">Потребность</th>
+                <th rowspan="2">Общая потребность на склад</th>
                 <th colspan="5">На складе</th>
                 <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                 <th colspan="4">Сборка</th>
@@ -110,7 +111,7 @@
                 <th rowspan="2">Примечание</th>
               </tr>
               <tr>
-                <th>Общая потребность на склад</th>
+                <th>Свободное кол-во</th>
                 <th>Кол-во</th>
                 <th>Дефицит</th>
                 <th>В наборах</th>
@@ -129,11 +130,12 @@
                 <td class="center" @dblclick="openCbed(cbed, 'waybill')" @click="openCbed(cbed)">{{ cbed.articl }}</td>
                 <td class="center" @dblclick="openCbed(cbed, 'waybill')" @click="openCbed(cbed)">{{ cbed.name }}</td>
                 <td class="center">{{ cbed.kolForIzd }}</td>
-                <td class="center">{{ cbed.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
                 <td class="center"
                   @click="openNeedsShipmentsToSclad(cbed, 'cbed')">
                   <a class="href">{{ cbed.deficit_by_sclad }}</a>
-                </td>
+                </td> <!-- Общая потребность на склад -->
+                <td class="center">{{ cbed.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
+                <td class="center">{{ moreMinusNum(cbed.cbed_kolvo - cbed.in_kit) }}</td> <!-- Свободное кол-во -->
                 <td class="center">{{ cbed.cbed_kolvo }}</td> <!-- Кол-во -->
                 <td class="center">{{ returnDeficit(cbed.kolForIzd * me_kolvo, cbed.cbed_kolvo) }}</td> <!-- Дефицит -->
                 <td class="center">{{ cbed.in_kit }}</td> <!-- В наборах -->
@@ -178,6 +180,7 @@
                 <th rowspan="2" style="width: 200px">Наименование</th>
                 <th rowspan="2">Кол-во на ед.</th>
                 <th rowspan="2">Потребность</th>
+                <th rowspan="2">Общая потребность на склад</th>
                 <th colspan="5">На складе</th>
                 <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                 <th colspan="4">Металлообработка</th>
@@ -185,7 +188,7 @@
                 <th rowspan="2">Примечание</th>
               </tr>
               <tr>
-                <th>Общая потребность на склад</th>
+                <th>Свободное кол-во</th>
                 <th>Кол-во</th>
                 <th>Дефицит</th>
                 <th>В наборах</th>
@@ -209,6 +212,9 @@
                   @click="openNeedsShipmentsToSclad(det, 'detal')">
                   <a class="href">{{ det.deficit_by_sclad }}</a>
                 </td> <!-- Общая потребность на склад -->
+                <td class="center">
+                  {{ moreMinusNum(det.detal_kolvo - det.in_kit) }}
+                </td> <!-- Свободное кол-во -->
                 <td class="center">{{ det.detal_kolvo }}</td>
                 <td class="center">{{ returnDeficit(det.kolForIzd * me_kolvo, det.detal_kolvo) }}</td> <!-- Дефицит = Кол-во - потребность -->
                 <td class="center">{{ det.in_kit }}</td> <!-- В наборах -->
@@ -554,6 +560,9 @@ export default {
       'getOneCbEdField',
       'fetchIncludesProduct'
     ]),
+    moreMinusNum(num) {
+      return moreMinusNum(num);
+    },
     openNeedsShipmentsToSclad(izd, type) {
       this.select_izd = izd;
       if (!this.select_izd?.id) return showMessage('', 'Деталь не выбрана', 'w');
