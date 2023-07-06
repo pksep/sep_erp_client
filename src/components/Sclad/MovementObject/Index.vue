@@ -18,6 +18,7 @@
 					<th>Приход</th>
 					<th>Расход</th>
 					<th>Остаток</th>
+					<th>Основание</th>
 				</tr>
 			</tbody>
 			<tbody>
@@ -29,11 +30,12 @@
 					<td :class="'center ' + (hist.coming ? 'href' : '')" @click="openComing(hist)">{{ hist.coming || 0 }}</td>
 					<td class="center">{{ hist.consumption || 0 }}</td>
 					<td class="center">{{ hist.remainder || 0 }}</td>
+					<td class="center">{{ hist.base }}</td>
 					
 				</tr>
 			</tbody>
 		</table>
-		<h3 v-else>Истории о перемещении не найдено</h3>
+		<h3 v-else>Истории движений не найдены</h3>
 		
 		<UpdateComingModal
       :key='key_up_coming'

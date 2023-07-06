@@ -79,7 +79,6 @@ export default {
 
 
       data.id_user = this.getAuth.id;
-      console.log(data)
       const result = await this.putRemains(data);
       if (result) {
         this.filterType(this.selectItem + 1);

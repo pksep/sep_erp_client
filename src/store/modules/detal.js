@@ -129,20 +129,6 @@ export default {
       if (!res) return res;
       ctx.commit('setDetalMutation', res);
     },
-    async putRemainsDetal(ctx, data) {
-      const res = await Req(`api/detal/remains`, {
-        method :  'put',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body   :  JSON.stringify(data)
-      });
-      if (!res.ok) return false;
-      
-      const result = await res.json();
-      return result;
-    },
     async getAllDetalsArticl() {
       const res = await Req(`api/detal/articl`);
       const result = await res.json();

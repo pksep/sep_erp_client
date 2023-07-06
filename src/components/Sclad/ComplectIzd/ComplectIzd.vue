@@ -29,14 +29,14 @@
           </tr>
           <tr>
             <th colspan="4">
-              <Search 
+              <Search
                 :placeholder="'Поиск по Артиклу и Наименованию'"
                 @unmount='keySearch'
               />
             </th>
             <th colspan="13"></th>
           </tr>
-          <tr 
+          <tr
             v-for='(ass, inx) of getAssembles'
             :key='ass'
             @click="e => setTr(ass, e.target.parentElement)"
@@ -116,7 +116,7 @@
     />
     <OperationPathModal
       :ass='ass_props'
-      v-if="ass_props" 
+      v-if="ass_props"
       :key='keyOperationPathModal'
     />
     <DescriptionModal
