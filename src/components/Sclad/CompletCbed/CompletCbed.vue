@@ -1,6 +1,9 @@
 <template>
 	<div> 
 		<h3>Комплектация сборок на план</h3>
+    <h4>Сортировка по родителю по родителю: </h4>
+    <SelectObject @unmount="unmount_select_object" />
+
     <div class='table_block'>
       <ShipmentList
         @unmount_set='toSetOrders'
@@ -28,7 +31,7 @@
           </tr>
           <tr>
             <th colspan="4">
-              <Search 
+              <Search
                 :placeholder="'Поиск по Артиклу и Наименованию'"
                 @unmount='keySearch'
               />
@@ -135,6 +138,7 @@ import { showMessage } from '@/js/';
 import AddWaybill from './AddWaybill';
 import { eSelectSpan } from '@/js/methods';
 import { moreMinusNum } from '@/js/methods';
+import SelectObject from '@/components/SelectObject';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
@@ -177,7 +181,8 @@ export default {
     ShipmentsModal,
     OperationPathModal,
     DescriptionModal,
-    CbedModalInfo
+    CbedModalInfo,
+    SelectObject
   },
   computed: mapGetters([
       'getShipments',
@@ -190,12 +195,42 @@ export default {
       'getOneCbEdField',
       'fetchAssemblePlan',
       'getAllProductById',
-      'fetchAllWorkings'
+      'fetchAllWorkings',
+      'getAllChildrensListProduct',
+      'getAllChildrensListCbed',
     ]),
     ...mapMutations([
       'filterAssemblByShipments',
       'sortAssemply',
+      'breackFIlterAssembl'
     ]),
+    async unmount_select_object(data) {
+      if (!data) {
+        this.loader = true;
+        this.breackFIlterAssembl();
+        this.loader = false;
+        return null;
+      }
+			const { select_type, obj } = data;
+
+      this.loader = true;
+
+      let children_cbeds = null;
+      // Получить всех детей по выбранному объекту
+      if (select_type == 'prod') {
+        const { cbeds } = await this.getAllChildrensListProduct(obj.id);
+        if (cbeds) children_cbeds = cbeds;
+
+      } else if (select_type == 'cbed') {
+        const { cbeds } = await this.getAllChildrensListCbed(obj.id);
+        if (cbeds) children_cbeds = cbeds;
+      }
+      this.loader = false;
+
+      if (children_cbeds)
+        this.filterAssemblByShipments(children_cbeds);
+      else return showMessage('', 'Не удалось получить детали для выбранного объекта', 'e');
+    },
     moreMinNull(num) {
       return moreMinusNum(num);
     },  

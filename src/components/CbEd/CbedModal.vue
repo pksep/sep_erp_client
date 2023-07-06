@@ -8,10 +8,10 @@
           <h3>Краткая Информация о Сборочной Единице</h3>
           <div class="block" v-if='selectedCbEd'>
             <p class='name_parg'>
-              <span class="title_span">Наименование: </span><span>{{ selectedCbEd.name }}</span>
+              <strong class="title_span">Наименование: </strong><span npo-copy npo-copy-content>{{ selectedCbEd.name }}</span>
             </p>
             <p class='name_parg'>
-              <span class="title_span">Артикул: </span><span>{{ selectedCbEd.articl }}</span>
+              <strong class="title_span">Артикул: </strong><span npo-copy npo-copy-content>{{ selectedCbEd.articl }}</span>
             </p>
             <MediaSlider :width='"width: 93%;"' v-if='selectedCbEd.documents.length' :data='selectedCbEd.documents' :key='selectedCbEd.documents' />
             <button 

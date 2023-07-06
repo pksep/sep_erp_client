@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h3>Дефицит деталей</h3>
+    <h3>Дефицит Деталей</h3>
     <div>
       <div class="block header_block">
         <span>Статусы: </span>
@@ -89,8 +89,8 @@
                   <p class="checkbox_block" @click='e => toProduction(detal, e.target)'></p>
                 </div>
               </td>
-              <td class='center'>{{ detal.articl }}</td>
-              <td class='center' @dblclick="showInformIzdel(detal.id)">{{ detal.name }}</td>
+              <td class='center' npo-copy npo-copy-content>{{ detal.articl }}</td>
+              <td class='center' @dblclick="showInformIzdel(detal.id)" npo-copy npo-copy-content>{{ detal.name }}</td>
               <td class='center'>{{ detal.date_shipments }}</td>
               <td class='center' @click='returnShipmentsDateModal(detal)'>
                 <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />

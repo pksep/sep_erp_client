@@ -88,9 +88,9 @@
                   <p class="checkbox_block" @click='e => toProduction(product, e.target)'></p>
                 </div>
               </td>
-              <td class='center'>{{ product.fabricNumber }}</td>
-              <td class='center'>{{ product.articl }}</td>
-              <td class='center' @dblclick="showInformIzdel(product)">{{ product.name }}</td>
+              <td class='center' npo-copy npo-copy-content>{{ product.fabricNumber }}</td>
+              <td class='center' npo-copy npo-copy-content>{{ product.articl }}</td>
+              <td class='center' @dblclick="showInformIzdel(product)" npo-copy npo-copy-content>{{ product.name }}</td>
               <td class='center'>
                 {{ returnFirstDate(product?.shipments) == '-' ? returnFirstDate(product?.workings) : returnFirstDate(product?.shipments) }}
               </td> <!-- Дата план. отгрузки -->

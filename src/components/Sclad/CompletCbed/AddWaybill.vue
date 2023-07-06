@@ -19,8 +19,8 @@
                       <th class="th_black">Скомплектовано</th>
                     </tr>
                     <tr v-if='ass'>
-                      <td class="center">{{ ass?.cbed?.articl }}</td>
-                      <td class="center">{{ ass?.cbed?.name }}</td>
+                      <td class="center" npo-copy npo-copy-content>{{ ass?.cbed?.articl }}</td>
+                      <td class="center" npo-copy npo-copy-content>{{ ass?.cbed?.name }}</td>
                       <td class="center">
                         {{ returnFirstDate(ass?.cbed?.shipments) == '-' ? returnFirstDate(ass?.workings) : returnFirstDate(ass?.cbed?.shipments) }}
                       </td>
@@ -127,8 +127,14 @@
                   <img class="img_preload" v-if="cbed.ava_path" :src="cbed.ava_path" alt="Изображение">
                   <img class="img_preload" v-else src="@/assets/img/not_fount_img.jpg" alt="Изображение отсутствует">
                 </td>
-                <td class="center" @dblclick="openCbed(cbed, 'waybill')" @click="openCbed(cbed)">{{ cbed.articl }}</td>
-                <td class="center" @dblclick="openCbed(cbed, 'waybill')" @click="openCbed(cbed)">{{ cbed.name }}</td>
+                <td class="center"
+                  @dblclick="openCbed(cbed, 'waybill')"
+                  @click="openCbed(cbed)"
+                  npo-copy npo-copy-content>{{ cbed.articl }}</td>
+                <td class="center"
+                  @dblclick="openCbed(cbed, 'waybill')"
+                  @click="openCbed(cbed)"
+                  npo-copy npo-copy-content>{{ cbed.name }}</td>
                 <td class="center">{{ cbed.kolForIzd }}</td>
                 <td class="center"
                   @click="openNeedsShipmentsToSclad(cbed, 'cbed')">
@@ -204,8 +210,8 @@
                   <img class="img_preload" v-if="det.ava_path" :src="det.ava_path" alt="Изображение">
                   <img class="img_preload" v-else src="@/assets/img/not_fount_img.jpg" alt="Изображение отсутствует">
                 </td>
-                <td class="center" @click="openDetal(det)">{{ det.articl }}</td>
-                <td class="center" @click="openDetal(det)">{{ det.name }}</td>
+                <td class="center" @click="openDetal(det)" npo-copy npo-copy-content>{{ det.articl }}</td>
+                <td class="center" @click="openDetal(det)" npo-copy npo-copy-content>{{ det.name }}</td>
                 <td class="center">{{ det.kolForIzd }}</td> <!-- Кол-во на ед. -->
                 <td class="center">{{ det.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
                 <td class="center"
@@ -256,6 +262,7 @@
                 <th rowspan="2" style="width: 200px">Наименование</th>
                 <th rowspan="2">Кол-во на ед.</th>
                 <th rowspan="2">Потребность</th>
+                <th rowspan="2">Общая потребность на склад</th>
                 <th colspan="3">На складе</th>
                 <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                 <th colspan="3">Заказано у поставщиков</th>
@@ -272,10 +279,11 @@
               </tr>
               <tr v-for='(mat, inx) of materialPok' :key='mat'>
                 <td class="center">{{ inx + 1 }}</td>
-                <td class="center">{{ mat.name }}</td>
-                <td class="center">{{ mat.kolForIzd }}</td>
-                <td class="center">{{ mat.kolForIzd * me_kolvo }}</td>
-                <td class="center">{{ mat.material_kolvo }}</td>
+                <td class="center" npo-copy npo-copy-content>{{ mat.name }}</td>
+                <td class="center">{{ mat.kolForIzd }}</td> <!-- Кол-во на ед. -->
+                <td class="center">{{ mat.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
+                <td class="center">{{ morePlusNums(mat.material_kolvo - mat.shipments_kolvo) }}</td> <!-- Общая  потребность на склад -->
+                <td class="center">{{ mat.material_kolvo }}</td> <!-- Кол-во -->
                 <td class="center">{{ morePlusNums(mat.material_kolvo - mat.shipments_kolvo) }}</td> <!-- Дефицит -->
                 <td class="center">{{ '-' }}</td>
                 <td :class="mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
@@ -299,6 +307,7 @@
                 <th rowspan="2" style="width: 200px">Наименование</th>
                 <th rowspan="2">Кол-во на ед.</th>
                 <th rowspan="2">Потребность</th>
+                <th rowspan="2">Общая потребность на склад</th>
                 <th colspan="3">На складе</th>
                 <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                 <th colspan="3">Заказано у поставщиков</th>
@@ -315,11 +324,12 @@
               </tr>
               <tr v-for='(mat, inx) of material' :key='mat'>
                 <td class="center">{{ inx + 1 }}</td>
-                <td class="center">{{ mat.name }}</td>
-                <td class="center">{{ mat.kolForIzd }}</td>
-                <td class="center">{{ mat.kolForIzd * me_kolvo }}</td>
-                <td class="center">{{ mat.material_kolvo }}</td>
-                <td class="center">{{ morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) }}</td> <!-- Дефицит -->
+                <td class="center" npo-copy npo-copy-content>{{ mat.name }}</td>
+                <td class="center">{{ mat.kolForIzd }}</td> <!-- Кол-во на ед. -->
+                <td class="center">{{ mat.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
+                <td class="center">{{ morePlusNums(mat.material_kolvo - mat.shipments_kolvo) }}</td> <!-- Общая потребность на склад -->
+                <td class="center">{{ mat.material_kolvo }}</td>  <!-- Кол-во -->
+                <td class="center">{{ morePlusNums(mat.material_kolvo - mat.shipments_kolvo)  }}</td> <!-- Дефицит -->
                 <td class="center">{{ '-' }}</td>
                 <td :class="mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
                   {{ mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? trueStatus() : falseStatus()  }}</td>

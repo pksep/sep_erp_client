@@ -67,8 +67,9 @@
             @click='e => setObject(metalowork, e.target.parentElement)'
             :class='metalowork?.detal.ban === true ? "delete_operation td-row" : "td-row"'>
             <th>{{ inx + 1 }}</th>
-            <td>{{ metalowork?.detal?.articl || "Нет детали" }}</td> <!-- Артикл Детали -->
-            <td @dblclick="showInformIzdel(metalowork?.detal.id)">{{ metalowork?.detal?.name || "Нет детали" }}</td> <!-- Наименование Детали -->
+            <td npo-copy npo-copy-content>{{ metalowork?.detal?.articl || "Нет детали" }}</td> <!-- Артикл Детали -->
+            <td @dblclick="showInformIzdel(metalowork?.detal.id)"
+              npo-copy npo-copy-content>{{ metalowork?.detal?.name || "Нет детали" }}</td> <!-- Наименование Детали -->
             <td class='center tooltip'>
               {{ metalowork.kolvo_shipments  }} |
               {{ metalowork.kolComplitOperation }} |

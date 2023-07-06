@@ -2,11 +2,12 @@
 	<div>
 		<h3>Комплектация</h3>
 		<table v-if='load' style='width: 100%;'>
-			<tr>
+			<tr class="fixed_table">
 				<th>Артикул</th>
 				<th>Наименование</th>
 				<th>Ед.</th>
 				<th>Кол-во на 1 СБ</th>
+				<th>Потребность</th>
 				<th>Кол-во всего, шт</th>
 				<th>Дефицит всего, шт.</th>
 			</tr>
@@ -21,6 +22,7 @@
 					<span v-if="komp.ez == 5"> м.куб</span>
 				</td>
 				<td class='center'>{{ komp.kol }}</td>
+				<td class="center">{{ Number(assemble_kolvo) * Number(komp.kol) }}</td>
 				<td class='center'>{{ komp.kol_all }}</td>
 				<td class='center'>{{ komp.dificit }}</td>
 			</tr>
@@ -33,22 +35,27 @@
 import { mapActions } from 'vuex';
 
 export default {
-	props: ['izdel'],
+	props: {
+		izdel: {},
+	},
 	data() {
 		return {
 			load: false,
-			komplect: []
+			komplect: [],
+
+			assemble_kolvo: 0,
 		}
 	},
 	methods: {
 		...mapActions(['getOneCbEdById', 'getOneDetal', 'fetchGetOnePPM'])
 	},
 	async mounted() {
-		if(!this.$props.izdel) return false
-		let izd = this.$props.izdel
-		if(izd.listCbed) {
+		if(!this.izdel) return false;
+		this.assemble_kolvo = this.izdel.assemble_kolvo;
+
+		if(this.izdel.listCbed) {
 			try {
-				const cb = JSON.parse(izd.listCbed)
+				const cb = JSON.parse(this.izdel.listCbed)
 				for(let iz of cb) {
 					const cbed = await this.getOneCbEdById(iz.cb.id)
 					if(!cbed) continue;
@@ -59,16 +66,16 @@ export default {
 						kol: iz.kol,
 						ez: iz.ez,
 						kol_all: cbed.cbed_kolvo,
-						dificit: cbed.cbed_kolvo - cbed.shipments_kolvo
+						dificit: cbed.deficit
 					})
 				} 
 			}	catch(e) {
 				console.error(e)
 			}
 		}
-		if (izd.listDetal) {
+		if (this.izdel.listDetal) {
 			try {
-				const det = JSON.parse(izd.listDetal);
+				const det = JSON.parse(this.izdel.listDetal);
 				for (const iz of det) {
 					const detal = await this.getOneDetal(iz.det.id);
 					if (!detal) continue;
@@ -80,16 +87,16 @@ export default {
 						kol: iz.kol,
 						ez: iz.ez,
 						kol_all: detal.detal_kolvo,
-						dificit: detal.detal_kolvo - detal.shipments_kolvo
+						dificit: detal.deficit
 					});
 				}
 			} catch(e) {
 				console.error(e);
 			}
 		}
-		if (izd.listPokDet) {
+		if (this.izdel.listPokDet) {
 			try {
-				const pd = JSON.parse(izd.listPokDet)
+				const pd = JSON.parse(this.izdel.listPokDet)
 				for (const iz of pd) {
 					const mat = await this.fetchGetOnePPM({id: iz.mat.id, light: true});
 					if(!mat) continue;
@@ -105,9 +112,9 @@ export default {
 				}
 			} catch(e) { console.error(e)}
 		}
-		if (izd.materialList) {
+		if (this.izdel.materialList) {
 			try {
-				const ml = JSON.parse(izd.materialList);
+				const ml = JSON.parse(this.izdel.materialList);
 
 				for (const iz of ml) {
 					const mat = await this.fetchGetOnePPM({id: iz.mat.id, light: true});

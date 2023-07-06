@@ -1091,3 +1091,12 @@ textarea {
   position: fixed;
   opacity: 0.1;
 }
+
+*[npo-copy] {
+  cursor: pointer;
+}
+
+*[npo-copy]:hover {
+  color: rgba(136, 136, 0, 0.815);
+  font-weight: bold;
+}

@@ -25,6 +25,7 @@
 
         <ComplectationCbed
           :izdel='assemble.cbed'
+          v-if="assemble.cbed"
         />
  
         <div class="pb_100">

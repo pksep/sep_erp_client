@@ -8,10 +8,10 @@
       <h3>Краткая Информация о детали</h3>
       <div class="block">
         <p class='name_parg'>
-          <span class="title_span">Наименование: </span><span>{{ getOneSelectDetal().name }}</span>
+          <strong class="title_span">Наименование: </strong><span npo-copy npo-copy-content>{{ getOneSelectDetal().name }}</span>
         </p>
         <p class='name_parg'>
-          <span class="title_span">Артикул: </span><span>{{ getOneSelectDetal().articl }}</span>
+          <strong class="title_span">Артикул: </strong><span npo-copy-content npo-copy>{{ getOneSelectDetal().articl }}</span>
         </p>
         <MediaSlider :width='"width: 93%;"' v-if='getOneSelectDetal().documents && getOneSelectDetal().documents.length' :data='getOneSelectDetal().documents' :key='getOneSelectDetal().documents' />
         <div class="btn-control">

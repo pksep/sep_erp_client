@@ -87,8 +87,8 @@
               </div>
             </td>
             <td class='center'>СБ</td>
-            <td class='center'>{{ cbed.articl }}</td>
-            <td class='center' @dblclick="showInformIzdel(cbed.id)">{{ cbed.name }}</td>
+            <td class='center' npo-copy npo-copy-content>{{ cbed.articl }}</td>
+            <td class='center' @dblclick="showInformIzdel(cbed.id)" npo-copy npo-copy-content>{{ cbed.name }}</td>
             <td class='center'>
               {{ returnFirstDate(cbed?.shipments) == '-' ? returnFirstDate(cbed?.workings) : returnFirstDate(cbed?.shipments) }}
             </td> <!-- Дата план. отгрузки -->

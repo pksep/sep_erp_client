@@ -8,10 +8,10 @@
 				<h3>Краткая Информация о Изделии</h3>
 				<div class="block" v-if='selecteProduct'>
 					<p class='name_parg'>
-						<span class="title_span">Наименование: </span><span>{{ selecteProduct.name }}</span>
+						<strong class="title_span">Наименование: </strong><span npo-copy npo-copy-content>{{ selecteProduct.name }}</span>
 					</p>
 					<p class='name_parg'>
-						<span class="title_span">Артикул: </span><span>{{ selecteProduct.articl }}</span>
+						<strong class="title_span">Артикул: </strong><span npo-copy npo-copy-content>{{ selecteProduct.articl }}</span>
 					</p>
 					<MediaSlider :width='"width: 93%;"' v-if='selecteProduct.documents.length' :data='selecteProduct.documents' :key='selecteProduct.documents' />
           <button 

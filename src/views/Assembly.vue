@@ -71,8 +71,8 @@
             class='td-row'>
             <td class="center">{{ inx + 1}}</td>
             <td class="center"><strong>{{ assemble.type_izd == 'prod' ? 'Изд.' : 'СБ' }}</strong></td>
-            <td>{{ assemble?.cbed?.articl || 'Нет артикла' }}</td>
-            <td>{{ assemble?.cbed?.name || 'Нет наименования' }}</td>
+            <td npo-copy npo-copy-content>{{ assemble?.cbed?.articl || 'Нет артикла' }}</td>
+            <td npo-copy npo-copy-content>{{ assemble?.cbed?.name || 'Нет наименования' }}</td>
             <td class='center tooltip'>
               {{ assemble.kolvo_shipments }} |
               {{ assemble.kolComplitOperation }} |

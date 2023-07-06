@@ -2,7 +2,7 @@
 	<div v-if='operation_list.length'>
 		<h3>Детали операций</h3>
 		<table class='table-end'>
-			<tr>
+			<tr class="fixed_table">
 				<th>№</th>
 				<th>Операции</th>
 				<th>Норма времени на 1 шт.,час</th>
