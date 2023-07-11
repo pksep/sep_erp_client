@@ -492,7 +492,7 @@ export default {
       }
     },
     showProd(prod) {
-      console.log(prod)
+      console.log(prod);
     },
     formingMetatall() {
       this.sortMetalloworkignByPrecent();

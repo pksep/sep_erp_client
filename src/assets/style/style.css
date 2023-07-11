@@ -97,6 +97,7 @@
 }
 .type-operation>span:last-child, .card>span:first-child {
   width: 85%;
+  margin-left: 5px;
   text-align: center;
 }
 .type-operation:hover, .card:hover {

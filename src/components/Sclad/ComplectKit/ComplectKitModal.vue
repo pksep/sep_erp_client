@@ -74,16 +74,16 @@
 	</div>
 	
 
-	<ModalUsersList 
+	<ModalUsersList
 		v-if='keyModalUser'
 		:key='keyModalUser'
 		:get_one="true"
 		@unmount='unmount_user'
 	/>
-	<AddFile 
-    v-if="docFiles.length" 
+	<AddFile
+    v-if="docFiles.length"
     :key='keyWhenModalGenerate'
-    :parametrs='docFiles' 
+    :parametrs='docFiles'
     @unmount='unmount_add_file'
     :return_files="'push'"
     :typeGetFile='"getfile"'
@@ -143,7 +143,7 @@ export default {
 		showUserInitial(kit) {
 			if (!kit) return 'Не выбран';
 			for (const item of this.getUsers) {
-				if (item.id === kit?.responsible_get_id) 
+				if (item.id === kit?.responsible_get_id)
 					return item.login;
 			}
 
@@ -156,8 +156,8 @@ export default {
 			const fd = this.assembles[inx]?.fd ? this.assembles[inx]?.fd : new FormData();
 
 			const { description, responsible_get_id } = this.assembles[inx]?.kit;
-			fd.append('description', description);
-			fd.append('responsible_get_id', responsible_get_id);
+			fd.append('description', description || '');
+			fd.append('responsible_get_id', responsible_get_id || 0);
 			fd.append('id_kit', id);
 
 			this.loader = true;
