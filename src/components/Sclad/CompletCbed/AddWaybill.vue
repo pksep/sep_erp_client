@@ -136,11 +136,11 @@
                   @click="openCbed(cbed)"
                   npo-copy npo-copy-content>{{ cbed.name }}</td>
                 <td class="center">{{ cbed.kolForIzd }}</td>
+                <td class="center">{{ cbed.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
                 <td class="center"
                   @click="openNeedsShipmentsToSclad(cbed, 'cbed')">
                   <a class="href">{{ cbed.deficit_by_sclad }}</a>
                 </td> <!-- Общая потребность на склад -->
-                <td class="center">{{ cbed.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
                 <td class="center">{{ moreMinusNum(cbed.cbed_kolvo - cbed.in_kit) }}</td> <!-- Свободное кол-во -->
                 <td class="center">{{ cbed.cbed_kolvo }}</td> <!-- Кол-во -->
                 <td class="center">{{ returnDeficit(cbed.kolForIzd * me_kolvo, cbed.cbed_kolvo) }}</td> <!-- Дефицит -->

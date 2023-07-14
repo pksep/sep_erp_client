@@ -50,7 +50,13 @@
             <th>Заказы</th>
             <th id='operation'>Операции</th>
             <th>Готовность</th>
-            <th>Готовность к сборке</th>
+            <th>Готовность к сборке
+              <span style="
+                font-size: 10px;
+                font-weight: normal;
+                ">Собрано|Передано
+              </span>
+            </th>
             <th id='doc'>Документы</th>
             <th>Время на сборку, ч</th>
             <th id='discription'>Примечание</th>
@@ -78,7 +84,7 @@
               {{ assemble.kolComplitOperation }} |
               {{ moreMinNull((assemble.kolvo_shipments) - (assemble.kolComplitOperation || 0)) }}
               <br />
-              {{ assemble.kolvo_create }} | 
+              {{ assemble.kolvo_create }} |
               {{ moreMinNull((assemble.kolvo_shipments) - assemble?.kolvo_create) }}
               <span class='tooltiptext'>
                 Заказано: {{ assemble.kolvo_shipments }} <bt />
@@ -108,7 +114,13 @@
               <span class="tooltiptext">{{ assemble.status }}</span>
               <unicon name="check" fill="black" />
             </td> <!-- Готовность -->
-            <td class='center'>{{ assemble?.KOLVO_SUBMITTED >= assemble.kolvo_shipments ? "Да" : "Нет" }}</td>
+            <td class='center'>
+                {{ assemble?.KOLVO_SUBMITTED >= assemble.kolvo_shipments ? "Да" : "Нет" }} <br>
+                <span
+                  style="font-size: 12px;
+                    font-weight: normal;"
+                >{{ assemble.KOLVO_COLLECTED }} | {{ assemble.KOLVO_SUBMITTED }}</span>
+            </td>
             <td class='center' id='doc'>
               <img src="@/assets/img/link.jpg" v-if='assemble.cbed' @click='openDocuments(assemble.cbed.id, assemble.type_izd)' class='link_img' atl='Показать' />
             </td>
