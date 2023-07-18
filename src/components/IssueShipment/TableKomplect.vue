@@ -1,4 +1,5 @@
 <template>
+	shipmentsArr.length: {{ shipmentsArr.length}}
 	<div class="table-scroll">
 		<table id='tableshipments'>
 			<tr :class='fixed_table'>
@@ -7,7 +8,8 @@
 				</th>
 				<th v-if='remove_show' id="check">
 					<unicon name="glass-tea" fill="#ee0942d0" width='20' />
-				</th> 
+				</th>
+				<th>№</th>
 				<th>Заказ</th>
 				<th class='fix_size'>Артикул изделия</th>
 				<th class='fix_size'>Наименование изделия</th>
@@ -36,8 +38,8 @@
 				</th>
 				<th colspan="13"></th>
 			</tr>
-			<tr v-for='shipments of shipmentsArr'
-				:key='shipments'
+			<tr v-for='(shipments, inx) of shipmentsArr'
+				:key='shipments?.id'
 				:class='"td-row " + (shipments.id == select_sh ? "td-row-all" : "")'
 				@click='e => setShipments(shipments, e.target.parentElement)'
 				@dblclick="openShipmentsModal(shipments)">
@@ -50,6 +52,9 @@
 					<div class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
 						<p class="checkbox_block_del" @click='removeShipments(shipments)'></p>
 					</div>
+				</td>
+				<td class="center">
+					{{ inx+1 }}
 				</td>
 				<td>{{ shipmentsNullOne(shipments.number_order) }}</td> <!-- Заказ -->
 				<td>{{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}</td> <!-- Артикул Изделия -->
@@ -129,10 +134,7 @@ import DescriptionModal from '@/components/DescriptionModal';
 
 export default {
 	props: {
-		shipmentsArr: {
-			type: Array,
-			default: () =>  []
-		},
+		shipmentsArr: [],
 		no_set: {},
 		fixed_table: {
 			type: String,

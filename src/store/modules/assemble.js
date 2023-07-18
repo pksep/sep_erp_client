@@ -105,13 +105,20 @@ export default {
         body: JSON.stringify({...data})
       });
     },
-    async fetchGetAllAssembleKit(ctx) {
-      const res = await Req(`api/assemble/complectkit/getall`);
+    async fetchGetAllAssembleKit(ctx, pagination = 0) {
+      const res = await Req(`api/assemble/complectkit/getall/${pagination}`);
       if (!res.ok) return false;
       const result = await res.json();
 
       ctx.commit('allAssemble', result);
     },
+    async countAssembleKitByStatus(ctx, status = 'Собрано') { 
+			const res = await Req(`api/assemble/count_kit/${status}`);
+			if (!res.ok) return false;
+
+			const result = await res.json();
+			return result;
+		},
     async fetchAssembleKitByAssId(ctx, assembly_id) {
       const res = await Req(`api/assemble/complectkit/getbyassembly/${assembly_id}`);
       if (!res.ok) return false;

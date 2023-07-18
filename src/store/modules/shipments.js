@@ -106,8 +106,22 @@ export default {
 			if (!res.ok) return false;
 
 			const result = await res.json();
-			console.log("data: ", result)
 			ctx.commit('allShipments', result);
+			return result;
+		},
+		async fetchAllShipmentsPagination(ctx, paginate) { 
+			const res = await Req(`api/shipments/all/to/shipments_pagination/${paginate}`);
+			if (!res.ok) return false;
+
+			const result = await res.json();
+			ctx.commit('allShipments', result);
+			return result;
+		},
+		async fetchShipmentsStatusCount(ctx, status = 'Заказано,Просрочено') { 
+			const res = await Req(`api/shipments/count/${status}`);
+			if (!res.ok) return false;
+
+			const result = await res.json();
 			return result;
 		},
 		async fetchDeleteShipments(ctx, id) { 

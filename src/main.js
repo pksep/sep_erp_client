@@ -8,6 +8,7 @@ import Loader from '@/components/Loader';
 import Search from '@/components/Search';
 import { PATH_TO_SOCKET } from '@/js/path';
 import Multiselect from '@vueform/multiselect';
+import Pagination from '@/components/Pagination';
 import MiniLoader from '@/components/MiniLoader';
 import FileLoader from '@/components/DragDropFile';
 import QuickFilter from '@/components/QuickFilter';
@@ -37,7 +38,9 @@ import {
     uniBooks,
     uniExternalLinkAlt,
     uniShareAlt,
-    uniArrowDown
+    uniArrowDown,
+    uniAngleRightB,
+    uniAngleLeftB
 } from 'vue-unicons/dist/icons';
 
 Unicon.add([
@@ -62,7 +65,9 @@ Unicon.add([
     uniBooks,
     uniExternalLinkAlt,
     uniShareAlt,
-    uniArrowDown
+    uniArrowDown,
+    uniAngleRightB,
+    uniAngleLeftB
 ]);
 
 console.log("PATH_TO_SOCKET: ", PATH_TO_SOCKET);
@@ -88,6 +93,7 @@ createApp(App)
     .component('InformFolder', InformFolder)
     .component('MiniNavigation', MiniNavigation)
     .component('Multiselect', Multiselect)
+    .component('Pagination', Pagination)
     .use(Unicon, {
         height: 32,
         width: 32

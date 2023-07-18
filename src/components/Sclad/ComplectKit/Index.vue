@@ -1,6 +1,12 @@
 <template>
 	<div> 
 		<h3>Скомплектованные наборы</h3>
+    <Pagination
+				:len="count_pagination"
+        :key="count_pagination"
+				style="margin-top: 10px;"
+				@unmount="unmount_pagination"
+			/>
     <div class='table_block'>
       <ShipmentList
         @unmount_set='toSetOrders'
@@ -18,8 +24,8 @@
             </th>
             <th>№</th>
             <th>Тип</th>
-            <th>Обозначение сборки</th>
-            <th>Наименование сборки</th>
+            <th>Обозначение</th>
+            <th>Наименование</th>
             <th>Кол-во</th>
             <th>Дата комплектаци</th>
             <th>Исполнитель</th>
@@ -179,6 +185,8 @@ export default {
       parametrs_cbed: null,
       cbedModalKey: null,
 
+      count_pagination: 0,
+
       toProductionArr: [],
       keyComplectKitModal: 0,
       keyModalUser: 0,
@@ -211,6 +219,7 @@ export default {
       'getAllUsers',
       'fetchUpdateAssembleKitResponsible',
       'fetchAssenblyKitBan',
+      'countAssembleKitByStatus'
     ]),
     ...mapMutations([
       'filterAssemblByShipments',
@@ -353,12 +362,20 @@ export default {
 
       if (!res) return showMessage('', 'Произошла ошибка', 'e');
       return showMessage('', 'Комплект раскомплектован', 's');
-    }
+    },
+    async unmount_pagination(el) {
+			this.loader = true;
+			await this.fetchGetAllAssembleKit(el);
+			this.new_request_for_table = random(1, 999);
+			this.loader = false;
+		}
 	},
 	async mounted() {
     this.loader = true;
     await this.fetchAllShipmentsAssemble({ light: true });
-    await this.fetchGetAllAssembleKit();
+    await this.fetchGetAllAssembleKit(0);
+
+    this.count_pagination = await this.countAssembleKitByStatus();
 
     await this.getAllUsers(true);
 

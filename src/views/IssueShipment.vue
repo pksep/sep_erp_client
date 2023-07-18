@@ -14,12 +14,20 @@
 			<SortBuyer :key="sort_buyer_key" />
 		</div>
 		<div>
-			<h3>Комлектация</h3>
+			<Pagination
+				:len="count_pagination"
+				style="margin-top: 10px;"
+				@unmount="unmount_pagination"
+			/>
 			<div style='width: fit-content;'>
+				{{ getShipments.length }}
 				<TableShipments
 					:is_print='is_print'
 					:shipmentsArr='getShipments'
-					@unmount='unmount_table_shipments'/>
+					v-if="!loader"
+					:key="new_request_for_table"
+					@unmount='unmount_table_shipments'
+				/>
 			</div>
 		</div>
 
@@ -74,6 +82,9 @@ export default {
 			promtKeys: null,
 			random: random,
 
+			count_pagination: 0,
+			new_request_for_table: 0,
+
 			loader: false,
 		}	
 	},
@@ -86,7 +97,7 @@ export default {
 		SortBuyer
 	},
 	methods: {
-		...mapActions(['fetchAllShipmentsTo', 'fetchDeleteShipments']),
+		...mapActions(['fetchAllShipmentsPagination', 'fetchDeleteShipments', 'fetchShipmentsStatusCount']),
 		...mapMutations(['clearFilters', 'filterShipmentsData']),
 		unmount_table_shipments(select_shipemnts) {
 			if (!select_shipemnts) return false;
@@ -97,7 +108,8 @@ export default {
 			this.sort_buyer_key = random(1, 999);
 
       this.clearFilters();
-      await this.fetchAllShipmentsTo();
+      await this.fetchAllShipmentsPagination(0);
+			this.new_request_for_table = random(1, 999);
 			this.status_sort_key = random(1, 999);
 
       this.loader = false;
@@ -125,11 +137,21 @@ export default {
 			if (!this.selectShipments) return showMessage('', 'Выберите задачу', 'w');
 			this.$router.push({ path: `/addorder/true/false/${this.selectShipments.id}` });
 		},
+		async unmount_pagination(el) {
+			this.loader = true;
+			await this.fetchAllShipmentsPagination(el);
+			this.new_request_for_table = random(1, 999);
+			this.loader = false;
+		}
 	},
 	async mounted() {
 		this.loader = true;
-		await this.fetchAllShipmentsTo();
+
+		this.count_pagination = await this.fetchShipmentsStatusCount();
+		await this.fetchAllShipmentsPagination(0);
+
 		this.status_sort_key = random(1, 999);
+		this.new_request_for_table = random(1, 999);
 		this.loader = false;
 	}
 }
