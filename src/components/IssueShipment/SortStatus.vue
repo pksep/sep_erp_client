@@ -22,25 +22,25 @@ export default {
     return {
       enumShipments: [
 				'Все',
+				'Просрочено',
 				'Заказано',
-				'Удалено',
 				'Отгружено',
-				'Просрочено'
+				'Удалено',
 			],
-			selectEnumShipments: 'Все'
+			selectEnumShipments: 'Просрочено'
     }
   },
   watch: {
 		selectEnumShipments: function(val) {
-			this.filterShipmentsToStatus(val);
+			this.$emit("unmount", val);
 		},
 	},
   methods: {
     ...mapMutations(['filterShipmentsToStatus'])
   },
   mounted() {
-    this.selectEnumShipments = 'Заказано';
-    if (this.status_on) this.selectEnumShipments = this.status_on;
+    if (this.status_on)
+      this.selectEnumShipments = this.status_on;
   }
 }
 </script>

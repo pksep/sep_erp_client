@@ -3,13 +3,16 @@
 		<h3>Задачи на отгрузку</h3>
 		<div class="block header_block">
 			<DatePicterRange
-				@unmount='changeDatePicterRange'
+				@unmount="changeDatePicterRange"
 				v-if="key_data_pickter"
 				:set_ranges="range"
 			/>
 			
 			<strong style="margin-left: 10px;">Фильтр по статусу: </strong>
-			<SortStatus :key='status_sort_key'/>
+			<SortStatus
+				:key="status_sort_key"
+				@unmount="unmount_sort_status"
+			/>
 			<SortBuyer :key="sort_buyer_key" />
 		</div>
 		<div>
@@ -20,11 +23,11 @@
 			/>
 			<div style='width: fit-content;'>
 				<TableShipments
-					:is_print='is_print'
-					:shipmentsArr='getShipments'
+					:is_print="is_print"
+					:shipmentsArr="getShipments"
 					v-if="!loader"
 					:key="new_request_for_table"
-					@unmount='unmount_table_shipments'
+					@unmount="unmount_table_shipments"
 				/>
 			</div>
 		</div>
@@ -84,6 +87,8 @@ export default {
 			new_request_for_table: 0,
 			key_data_pickter: 0,
 			range: null,
+			val_sort_status: 'Просрочено',
+			val_change_offset: 0,
 
 			loader: false,
 		}	
@@ -102,6 +107,35 @@ export default {
 		unmount_table_shipments(select_shipemnts) {
 			if (!select_shipemnts) return false;
 			this.selectShipments = select_shipemnts;
+		},
+		async unmount_pagination(el) {
+			this.loader = true;
+
+			this.val_change_offset = el;
+			await this.updateData();
+
+			this.new_request_for_table = random(1, 999);
+
+			this.status_sort_key = random(1, 999);
+			this.new_request_for_table = random(1, 999);
+
+			this.range = {
+				start: new Date(),
+				end: new Date()
+			}
+			this.key_data_pickter = random(1, 999);
+
+			this.loader = false;
+		},
+		async unmount_promt(result) {
+			this.promtKeys = null;
+			this.loader = true;
+			if (result) await this.archive();
+			this.loader = false;
+		},
+		async unmount_sort_status(val) {
+			this.val_sort_status = val;
+			await this.updateData();
 		},
 		async clearFiltersF() {
       this.loader = true;
@@ -129,38 +163,23 @@ export default {
 			await this.fetchDeleteShipments(this.selectShipments.id);
 			this.loader = false;
 		},
-		async unmount_promt(result) {
-			this.promtKeys = null;
-			this.loader = true;
-			if (result) await this.archive();
-			this.loader = false;
-		},
 		edit() {
 			if (!this.selectShipments) return showMessage('', 'Выберите задачу', 'w');
 			this.$router.push({ path: `/addorder/true/false/${this.selectShipments.id}` });
 		},
-		async unmount_pagination(el) {
-			this.loader = true;
-			await this.fetchAllShipmentsPagination(el);
-			this.new_request_for_table = random(1, 999);
+		async updateData() {
+			await this.fetchAllShipmentsPagination({
+				paginate: this.val_change_offset,
+				status: this.val_sort_status
+			});
 
-			this.status_sort_key = random(1, 999);
-			this.new_request_for_table = random(1, 999);
-
-			this.range = {
-				start: new Date(),
-				end: new Date()
-			}
-			this.key_data_pickter = random(1, 999);
-
-			this.loader = false;
+			this.count_pagination = await this.fetchShipmentsStatusCount(this.val_sort_status); 
 		}
 	},
 	async mounted() {
 		this.loader = true;
 
-		this.count_pagination = await this.fetchShipmentsStatusCount();
-		await this.fetchAllShipmentsPagination(0);
+		await this.updateData();
 
 		this.status_sort_key = random(1, 999);
 		this.new_request_for_table = random(1, 999);

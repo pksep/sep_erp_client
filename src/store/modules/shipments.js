@@ -109,8 +109,21 @@ export default {
 			ctx.commit('allShipments', result);
 			return result;
 		},
-		async fetchAllShipmentsPagination(ctx, paginate) { 
-			const res = await Req(`api/shipments/all/to/shipments_pagination/${paginate}`);
+		/**
+		 * 
+		 * @param {*} ctx 
+		 * @param {*} paginate 
+		 * @param {*} status 
+		 * @returns 
+		 */
+		async fetchAllShipmentsPagination(ctx, 
+			data = {
+				paginate: 0,
+				status: 'all'
+			}
+
+			) {
+			const res = await Req(`api/shipments/all/to/shipments_pagination/${data.paginate}/${data.status}`);
 			if (!res.ok) return false;
 
 			const result = await res.json();
