@@ -1,5 +1,4 @@
 <template>
-	shipmentsArr.length: {{ shipmentsArr.length}}
 	<div class="table-scroll">
 		<table id='tableshipments'>
 			<tr :class='fixed_table'>

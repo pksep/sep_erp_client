@@ -4,12 +4,11 @@
 		<div class="block header_block">
 			<DatePicterRange
 				@unmount='changeDatePicterRange'
+				v-if="key_data_pickter"
+				:set_ranges="range"
 			/>
-			<div>
-				<span>Фильтры:</span>
-				<label for='z'>Не учитывать "На склад"</label>
-				<input id='z' type="checkbox">
-			</div>
+			
+			<strong style="margin-left: 10px;">Фильтр по статусу: </strong>
 			<SortStatus :key='status_sort_key'/>
 			<SortBuyer :key="sort_buyer_key" />
 		</div>
@@ -20,7 +19,6 @@
 				@unmount="unmount_pagination"
 			/>
 			<div style='width: fit-content;'>
-				{{ getShipments.length }}
 				<TableShipments
 					:is_print='is_print'
 					:shipmentsArr='getShipments'
@@ -76,14 +74,16 @@ export default {
 		return {
 			selectShipments: null,
 			tr: null,
-			sort_buyer_key: random(1, 999),
+			sort_buyer_key: 0,
 			is_print: false,
-			status_sort_key: random(1, 999),
+			status_sort_key: 0,
 			promtKeys: null,
 			random: random,
 
 			count_pagination: 0,
 			new_request_for_table: 0,
+			key_data_pickter: 0,
+			range: null,
 
 			loader: false,
 		}	
@@ -118,8 +118,10 @@ export default {
 			this.is_print = true;
 			setTimeout(() => this.is_print = false);
 		},
-		changeDatePicterRange(val) {
-      this.filterShipmentsData(val);
+		changeDatePicterRange(range) {
+      this.filterShipmentsData(range);
+			this.key_data_pickter = random(1, 999);
+			this.range = range;
     },
 		async archive() {
 			if (!this.selectShipments) return showMessage('', 'Выберите задачу', 'w');
@@ -141,6 +143,16 @@ export default {
 			this.loader = true;
 			await this.fetchAllShipmentsPagination(el);
 			this.new_request_for_table = random(1, 999);
+
+			this.status_sort_key = random(1, 999);
+			this.new_request_for_table = random(1, 999);
+
+			this.range = {
+				start: new Date(),
+				end: new Date()
+			}
+			this.key_data_pickter = random(1, 999);
+
 			this.loader = false;
 		}
 	},
@@ -152,6 +164,8 @@ export default {
 
 		this.status_sort_key = random(1, 999);
 		this.new_request_for_table = random(1, 999);
+		this.key_data_pickter = random(1, 999);
+
 		this.loader = false;
 	}
 }

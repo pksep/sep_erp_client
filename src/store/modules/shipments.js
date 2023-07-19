@@ -284,8 +284,10 @@ export default {
 			const start = new Date(range.start).toLocaleDateString('ru-RU');
 			const end = new Date(range.end).toLocaleDateString('ru-RU');
 			state.shipments = state.date_sort_shipments.filter((el) => {
-				if (comparison(start, el.date_order, '<=') && comparison(end, el.date_order, '>='))
-					return el;
+				if (
+						comparison(start, el.date_order, '<=') &&
+						comparison(end, el.date_order, '>=')
+					) return el;
 			});
 		},
 		searchShipments(state, str) {

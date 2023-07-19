@@ -102,8 +102,8 @@
     <div class="container__out-btn-control">
       <div class='btn-control out-btn-control wh_70p'>
         <div v-if="selectOneAssKit" class="uncomplect_block"> 
-          <p><span>Наименование: </span>{{ selectOneAssKit?.cbed?.name }}</p>
-          <div>
+          <p><strong>Наименование: </strong>{{ selectOneAssKit?.cbed?.name }}</p>
+          <div style="width: 40%;">
             <input type="number" :value="kolvo_uncomplit" min="1" max="5">
             <p>/ {{ this.selectOneAssKit?.kit?.kolvo_collected }}</p>
             <button class="btn-small btn-del" @click="uncomplect">Разкомплектовать</button>

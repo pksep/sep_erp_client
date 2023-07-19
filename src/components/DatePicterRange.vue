@@ -27,7 +27,13 @@
 	</div>
 </template>
 <script>
+import { comparison, dataFormat } from '../js';
 export default {
+  props: {
+    set_ranges: {
+      default: null
+    }
+  },
 	data() {
 		return {
       masks: {
@@ -49,11 +55,28 @@ export default {
   },
   methods: {
     clearDate() {
+      const date40YearsAgo = new Date(new Date());
+      date40YearsAgo.setFullYear(new Date().getFullYear() - 40);
+      
       this.range = {
         end: new Date(),
-        start: new Date()
+        start: date40YearsAgo
       }
+
+      this.range.start = date40YearsAgo;
+      this.$emit('unmount', this.range);
     }
+  },
+  updated() {
+    if (this.set_ranges) {
+      // Сравниваем если пропс == с уже заданым - ничего не делаем.
+      if (
+        comparison(dataFormat(this.range.start), dataFormat(this.set_ranges.start)) &&
+        comparison(dataFormat(this.range.end), dataFormat(this.set_ranges.end)))
+        return false;
+
+      this.range = this.set_ranges;
+    } 
   },
   mounted() {
     this.$emit('unmount', this.range);

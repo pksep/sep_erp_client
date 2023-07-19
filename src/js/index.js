@@ -70,6 +70,12 @@ const photoPreloadUrl = (input, cb, checkTypes = false) => {
 
 const addNull = (str) => str.length <= 1 ? "0" + str : str
 
+/**
+ * Приводим дату к формату 
+ * new Date() => DD.MM.YYYY 
+ * @param {*} dat 
+ * @returns 
+ */
 const dataFormat = (dat = new Date()) => {
   const Day = addNull(String(dat.getUTCDate()));
   const Month = addNull((String(dat.getMonth() + 1)));
@@ -138,7 +144,11 @@ const dateIncrementHors = (date, hors) =>  {
  * @param {*} operation 
  * @returns boolean
  */
-const comparison = (one_date = new Date().toLocaleDateString('ru-RU'), two_date = new Date().toLocaleDateString('ru-RU'), operation = '==') => {
+const comparison = (
+    one_date = new Date().toLocaleDateString('ru-RU'),
+    two_date = new Date().toLocaleDateString('ru-RU'),
+    operation = '==') => {
+
   const d1 = utfDate(one_date);
   const d2 = utfDate(two_date);
 
