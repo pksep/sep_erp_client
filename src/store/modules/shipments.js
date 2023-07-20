@@ -112,30 +112,76 @@ export default {
 		/**
 		 * 
 		 * @param {*} ctx 
-		 * @param {*} paginate 
-		 * @param {*} status 
+		 * @param {*} data {
+		 * 	paginate: number,
+		 * 	status: string,
+		 * 	date_range: {
+		 * 		start: new Date(),
+		 * 		end: new Date(),
+		 * 	},
+		 * buyer_id: number
+		 * }
 		 * @returns 
 		 */
 		async fetchAllShipmentsPagination(ctx, 
 			data = {
-				paginate: 0,
-				status: 'all'
+				offset: 0,
+				status: 'all',
+				date_range: {
+					start: new Date(),
+					end: new Date()
+				},
+				buyer_id: 0,
+				search_str: null
 			}
-
 			) {
-			const res = await Req(`api/shipments/all/to/shipments_pagination/${data.paginate}/${data.status}`);
+
+			console.log("data: ", data);
+			const res = await Req(`api/shipments/all/to/shipments_pagination`, {
+					method: 'post',
+					headers: {
+						'Accept': 'application/json',
+						'Content-Type': 'application/json'
+					},
+					body: JSON.stringify(data)
+				});
 			if (!res.ok) return false;
 
 			const result = await res.json();
 			ctx.commit('allShipments', result);
 			return result;
 		},
-		async fetchShipmentsStatusCount(ctx, status = 'Заказано,Просрочено') { 
-			const res = await Req(`api/shipments/count/${status}`);
-			if (!res.ok) return false;
-
-			const result = await res.json();
-			return result;
+		/**
+		 * 
+		 * @param {*} ctx 
+		 * @param {*} data = {
+		 * 	status: string,
+		 * 	date_range = {
+		 * 		start: new Date,
+		 * 		end: new Date()
+		 * 	},
+		 * 	buyer_id: number
+		 * }
+		 * @returns 
+		 */
+		async fetchShipmentsStatusCount(ctx, data = {
+			status: 'Заказано,Просрочено',
+			date_range: {
+				start: new Date(),
+				end: new Date()
+			},
+			buyer_id: 0,
+			search_str: null
+		}) { 
+			const res = await Reqi(`api/shipments/count`, {
+					method: 'post',
+					headers: {
+						'Accept': 'application/json',
+						'Content-Type': 'application/json'
+					},
+					body: JSON.stringify(data)
+				});
+			return res;
 		},
 		async fetchDeleteShipments(ctx, id) { 
 			const res = await Req(`api/shipments/${id}`, {

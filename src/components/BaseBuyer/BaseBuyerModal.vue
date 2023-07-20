@@ -5,7 +5,7 @@
       <div :style="hiddens">
         <h3> Добавить покупателя </h3>
         <h4>База покупателя</h4>
-        <TableBuyer :allBuyer='allBuyer' @unmount='setBuyer' :hide_filter_responsibil='true'/>
+        <TableBuyer :allBuyer='allBuyer' @unmount='unmount_table_buyer' :hide_filter_responsibil='true'/>
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control">
             <button class="btn-status" @click="destroyModalF('unmount')">Отменить</button>
@@ -33,7 +33,7 @@ export default {
   components: { TableBuyer },
   methods: {
     ...mapActions(['fetchAllBuyers']),
-    setBuyer(buyer) {
+    unmount_table_buyer(buyer) {
       this.buyer = buyer;
     },
     responseBuyer() {

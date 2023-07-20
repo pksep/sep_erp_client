@@ -35,7 +35,7 @@ export default {
     ...mapMutations(['filterShipmentsToBuyer']),
     unmount_buyer(buyer) {
       this.set_buyer = buyer;
-      this.filterShipmentsToBuyer(buyer?.id);
+      this.$emit("unmount", buyer?.id || 0);
     },
     sliceName(str) {
       return sliceName(str);
@@ -44,7 +44,6 @@ export default {
       this.set_buyer = null;
       this.buyer_key = random(1, 999);
       this.buyer_show = true;
-
     },
   },
 }

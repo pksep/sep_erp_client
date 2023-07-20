@@ -3,7 +3,7 @@
 		<h3>Задачи на отгрузку</h3>
 		<div class="block header_block">
 			<DatePicterRange
-				@unmount="changeDatePicterRange"
+				@unmount="unmount_datepicter_range"
 				v-if="key_data_pickter"
 				:set_ranges="range"
 			/>
@@ -13,7 +13,10 @@
 				:key="status_sort_key"
 				@unmount="unmount_sort_status"
 			/>
-			<SortBuyer :key="sort_buyer_key" />
+			<SortBuyer
+				:key="sort_buyer_key"
+				@unmount="unmount_sort_buyer"
+			/>
 		</div>
 		<div>
 			<Pagination
@@ -28,6 +31,7 @@
 					v-if="!loader"
 					:key="new_request_for_table"
 					@unmount="unmount_table_shipments"
+					@unmount_search="unmount_table_search"
 				/>
 			</div>
 		</div>
@@ -89,6 +93,8 @@ export default {
 			range: null,
 			val_sort_status: 'Просрочено',
 			val_change_offset: 0,
+			val_sort_buyer_id: 0,
+			val_search_str: null,
 
 			loader: false,
 		}	
@@ -118,11 +124,6 @@ export default {
 
 			this.status_sort_key = random(1, 999);
 			this.new_request_for_table = random(1, 999);
-
-			this.range = {
-				start: new Date(),
-				end: new Date()
-			}
 			this.key_data_pickter = random(1, 999);
 
 			this.loader = false;
@@ -137,26 +138,36 @@ export default {
 			this.val_sort_status = val;
 			await this.updateData();
 		},
+		async unmount_sort_buyer(num) {
+			this.val_sort_buyer_id = num;
+			await this.updateData();
+		},
+		async unmount_datepicter_range(range) {
+			this.filterShipmentsData(range);
+			this.key_data_pickter = random(1, 999);
+			this.range = range;
+			
+			await this.updateData();
+    },
+		async unmount_table_search(str) {
+			this.val_search_str = str ? str : null;
+			await this.updateData();
+		},
 		async clearFiltersF() {
-      this.loader = true;
+			this.loader = true;
 			this.sort_buyer_key = random(1, 999);
 
-      this.clearFilters();
-      await this.fetchAllShipmentsPagination(0);
+			this.clearFilters();
+			await this.fetchAllShipmentsPagination(0);
 			this.new_request_for_table = random(1, 999);
 			this.status_sort_key = random(1, 999);
 
-      this.loader = false;
-    }, 
+			this.loader = false;
+		},
 		printPage() {
 			this.is_print = true;
 			setTimeout(() => this.is_print = false);
 		},
-		changeDatePicterRange(range) {
-      this.filterShipmentsData(range);
-			this.key_data_pickter = random(1, 999);
-			this.range = range;
-    },
 		async archive() {
 			if (!this.selectShipments) return showMessage('', 'Выберите задачу', 'w');
 			this.loader = true;
@@ -168,12 +179,25 @@ export default {
 			this.$router.push({ path: `/addorder/true/false/${this.selectShipments.id}` });
 		},
 		async updateData() {
-			await this.fetchAllShipmentsPagination({
-				paginate: this.val_change_offset,
-				status: this.val_sort_status
+			this.loader = true;
+
+			this.count_pagination = await 
+				this.fetchShipmentsStatusCount({
+					status: this.val_sort_status,
+					date_range: this.range,
+					buyer_id: this.val_sort_buyer_id,
+					search_str: this.val_search_str,
 			});
 
-			this.count_pagination = await this.fetchShipmentsStatusCount(this.val_sort_status); 
+			await this.fetchAllShipmentsPagination({
+				offset: this.val_change_offset,
+				status: this.val_sort_status,
+				date_range: this.range,
+				buyer_id: this.val_sort_buyer_id,
+				search_str: this.val_search_str,
+			});
+
+			this.loader = false;
 		}
 	},
 	async mounted() {

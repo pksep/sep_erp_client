@@ -35,7 +35,7 @@
 						@unmount='keySearch'
 					/>
 				</th>
-				<th colspan="13"></th>
+				<th colspan="15"></th>
 			</tr>
 			<tr v-for='(shipments, inx) of shipmentsArr'
 				:key='shipments?.id'
@@ -212,7 +212,7 @@ export default {
 		...mapActions(['fetchDocumentsShipments']),
 		...mapMutations(['setOneShipment', 'searchShipments']),
 		keySearch(str) {
-      this.searchShipments(String(str));
+      this.$emit('unmount_search', String(str));
     },
 		shipmentsNullOne(sh) {
 			return shipmentsNullOne(sh);
@@ -231,7 +231,7 @@ export default {
 			this.$emit('unmount_sh_remove', sh);
 		},
 		setShipments(shipments, e) {
-			console.log(shipments)
+			console.log(shipments);
 			if (this.no_set) return false;
 
 			if (this.selectShipments && this.selectShipments.id == shipments.id) 
