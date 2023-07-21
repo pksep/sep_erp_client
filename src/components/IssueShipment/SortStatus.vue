@@ -22,12 +22,11 @@ export default {
     return {
       enumShipments: [
 				'Все',
-				'Просрочено',
-				'Заказано',
+				'Просрочено,Заказано',
 				'Отгружено',
 				'Удалено',
 			],
-			selectEnumShipments: 'Просрочено'
+			selectEnumShipments: 'Просрочено,Заказано'
     }
   },
   watch: {

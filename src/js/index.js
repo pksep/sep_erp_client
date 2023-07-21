@@ -183,6 +183,11 @@ const comparison = (
   return result;
 }
 
+/**
+ * Преобразует строку DD.MM.YYYY в формат даты new Date()
+ * @param {*} date 
+ * @returns 
+ */
 const toFormatString = (date) => {
   if (!date) return '';
   

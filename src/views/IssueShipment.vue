@@ -91,7 +91,7 @@ export default {
 			new_request_for_table: 0,
 			key_data_pickter: 0,
 			range: null,
-			val_sort_status: 'Просрочено',
+			val_sort_status: 'Просрочено,Заказано',
 			val_change_offset: 0,
 			val_sort_buyer_id: 0,
 			val_search_str: null,
@@ -143,7 +143,6 @@ export default {
 			await this.updateData();
 		},
 		async unmount_datepicter_range(range) {
-			this.filterShipmentsData(range);
 			this.key_data_pickter = random(1, 999);
 			this.range = range;
 			
