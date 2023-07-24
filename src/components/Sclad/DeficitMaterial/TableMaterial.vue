@@ -22,7 +22,7 @@
           <th class='min_width-50' v-if='type_view == "def"'>Рекомендуемый Остаток</th>
           <th class='min_width-50' v-if='type_view == "def"'>Рекомендуемый заказ</th>
           <th class='min_width-50' v-if='type_view == "def"'>Приход. кол-во</th>
-          <th class='min_width-50' v-if='type_view == "def"'>Планируемая дата прихода</th>
+          <th class='min_width-50' v-if='type_view == "def"'>Дата планируемого прихода</th>
           <th class='min_width-50' v-if='type_view == "def"'>Остаток с учетом заказов покупателя и прихода</th>
           <th class='min_width-50' v-if='type_view == "def"'>Статус</th>
           <th class='min_width-50' v-if='type_view == "def"'>Примечание</th>
@@ -191,6 +191,7 @@ export default {
 			return getKolvoMaterial(mat);
 		},
     setMaterial(material, span) {
+      console.log("meterial:", material)
 			if (this.material && this.material.id == material.id && this.span_material) {
 				this.material = null;
 				return this.span_material = null;

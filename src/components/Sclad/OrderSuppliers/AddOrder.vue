@@ -253,7 +253,7 @@
     />
     <OpensFile
       :parametrs='docFiles'
-      v-if="showModalFiles" 
+      v-if="showModalFiles"
       :key='keyWhenModalGenerateFileOpen'
     />
 
@@ -563,7 +563,7 @@ export default {
       this.shipments_key = random(1, 999);
 		},
     async save() {
-      if (this.typeComing !== 'Постащики') {
+      if (this.typeComing !== 'Поставщики') {
         if (!this.select_sclad_object.length)
           return showMessage('', 'Сначала выберите объекты для запуска в производство', 'i');
         

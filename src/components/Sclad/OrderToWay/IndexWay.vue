@@ -1,50 +1,9 @@
 <template>
   <div class='main'>
     <h3>Заказано / в пути</h3>
-
 		<div v-if='getOnePodMaterial.length || getWorkings.length'>
 			<div class="scroll-table table_material" v-if='getOnePodMaterial.length'>
-				<table style="width: 200px;">
-					<tr>
-						<th>Категория</th>
-					</tr>
-					<tr class='td-row' @click='e => instansMaterial(0, e.target.parentElement)'>
-						<td>Все</td>
-					</tr>
-					<tr class='td-row' @click='e => instansMaterial(1, e.target.parentElement)'>
-						<td>Материалы </td>
-					</tr>
-					<tr class='td-row' @click='e => instansMaterial(2, e.target.parentElement)'>
-						<td>Покупные детали</td>
-					</tr>
-					<tr class='td-row' @click='e => instansMaterial(3, e.target.parentElement)'>
-						<td>Расходные материалы</td>
-					</tr>
-				</table>
-				<table style="width: 150px;">
-					<tr>
-						<th>Тип</th>
-					</tr>
-					<tr 
-						class='td-row' 
-						v-for='typ of alltypeM' 
-						:key='typ'
-						@click='clickMat(typ)'>
-						<td>{{ typ.name }}</td>
-					</tr>
-				</table>
-				<table style="width: 150px;">
-					<tr>
-						<th>Подтип</th>
-					</tr>
-					<tr 
-						class='td-row' 
-						v-for='p_type of allPodTypeM' 
-						:key='p_type'
-						@click='clickMat(p_type)'>
-						<td>{{ p_type.name }}</td>
-					</tr>
-				</table>
+				<TableObjects @unmount="unmount_table" />
 
         <table>
           <tr> 
@@ -59,11 +18,11 @@
           </tr>
           <tr v-for='(material, inx) of getOnePodMaterial' :key='material'>
 						<td class="center">{{ inxMet = inx + 1 }}</td>
-						<td 
+						<td
 							@click='e => setMaterial(material, e.target)'
 							class='td-row'> {{ material.name }}</td>
             <td
-              class='center' 
+              class='center'
               v-html='getComing(material, "ez")'></td>
             <td
               class='center'>{{ getComing(material, 'kol') }}</td>
@@ -100,7 +59,7 @@
 							<td class='center'>склад</td> <!-- Поставщик -->
 							<td class='center'>{{ works.date_order }}</td> <!-- Номер счета и дата -->
 							<td class='center'>-</td> <!-- Сумма -->
-							<td class='center'>{{ returnShipmentsKolvo(works.shipments) != '-' ?  returnShipmentsKolvo(works.shipments) : works.date_shipments }}</td> <!-- Дата прихода -->
+							<td class='center'>{{ returnShipmentsKolvo(works?.shipments) != '-' ?  returnShipmentsKolvo(works?.shipments) : works.date_shipments }}</td> <!-- Дата прихода -->
 							<td> В работе </td> <!-- Статус -->
 							<td class='center tooltip'> <!-- Подробнее -->
 								<div class="tooltiptext">
@@ -113,7 +72,7 @@
 												<th>Примечание</th>
 											</tr>
 										</tbody>
-										<tbody v-for='obj of works.metall.length ? works.metall : works.assemble' :key='obj'>
+										<tbody v-for='obj of works.metall?.length ? works.metall : works.assemble' :key='obj'>
 											<tr>
 												<td>{{ obj?.detal?.articl || obj?.cbed?.articl }}</td>
 												<td>{{ obj?.detal?.name || obj?.cbed?.name }}</td>
@@ -150,6 +109,7 @@ import { eSelectSpan } from '@/js/methods';
 import { returnShipmentsDate } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
+import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 
 export default {
 	data() {
@@ -177,7 +137,8 @@ export default {
 		'getWorkings'
 	]),
 	components: {
-		OpensFile
+		OpensFile,
+		TableObjects
 	},
 	methods: {
     ...mapActions([
