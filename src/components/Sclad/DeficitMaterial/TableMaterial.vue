@@ -11,6 +11,7 @@
           <th class='min_width-50' v-if='type_view == "def"'>Принадлежность</th>
           <th class='min_width-50' v-if='type_view == "def" || type_view == "mini"'>ЕИ</th>
           <th class='min_width-50' v-if='type_view == "def" || type_view == "mini"'>Дефицит</th>
+          <th class='min_width-50' v-if='type_view == "def" || type_view == "mini"'>Потребность по заказам склада</th>
           <th class='min_width-50' v-if='type_view == "def" || type_view == "plan"'>Дефицит на план</th>
           <th class='min_width-50' v-if='type_view == "def"'>Стоимость 1 ЕД</th>
           <th class='min_width-50' v-if='type_view == "def"'>Стоимость Дефицита</th>
@@ -34,7 +35,7 @@
               @unmount='keySearch'
             />
           </td>
-          <td colspan="14"></td>
+          <td colspan="15"></td>
         </tr>
       </tbody>
       <tbody v-for='(material, inx) of getOnePodMaterial' :key='material'>
@@ -47,17 +48,17 @@
             @click='e => setMaterial(material, e.target.parentElement)'
             :rowspan="getKolvoMaterial(material).length + 1"
             v-if='type_view == "def" || type_view == "mini"'
-            class='td-row'> {{ material.name }}
+            class='td-row' npo-copy npo-copy-content> {{ material.name }}
           </td>
           <td
-            class='center' 
+            class='center'
             @click='openShipmentsModal(material)'
             :rowspan="getKolvoMaterial(material).length + 1"
             v-if='type_view == "def"'>
             <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
           </td>
           <td
-            class='center' 
+            class='center'
             @click="showRemaningParent(material.id)"
             :rowspan="getKolvoMaterial(material).length + 1"
             v-if='type_view == "def"'>
@@ -70,6 +71,9 @@
           <td class='center min_width' v-if='type_view == "def" || type_view == "mini"'>
             {{ ez.material_kolvo - (ez.min_remaining + ez.shipments_kolvo) }}
           </td> <!-- Дефицит -->
+          <td class='center min_width href' v-if='type_view == "def" || type_view == "mini"'>
+            {{ ez.material_kolvo - (ez.min_remaining + ez.shipments_kolvo) }}
+          </td> <!-- Потребность по заказам склада -->
           <td class='center min_width' v-if='type_view == "def" || type_view == "plan"'>
             {{ returnDefPlan(ez, material) }}
           </td> <!-- Дефицит на план -->

@@ -4,40 +4,40 @@
 		<div class='header_block'>
 			<p>
 				<label for="order1">Все: </label>
-				<input 
-					type="radio" 
+				<input
+					type="radio"
 					id="order1"
-					name='order'
+					name="order"
 					@click='e => filterAll(e.target.checked)'>
 				<label for="order2">Заказано: </label>
-				<input 
-					type="radio" 
-					id="order2 " 
+				<input
+					type="radio"
+					id="order2 "
 					name='order'
 					@click='e => filterOrder(e.target.checked, "yes")'>
 				<label for="order3">Не Заказано: </label>
-				<input 
-					type="radio" 
-					id="order3" 
+				<input
+					type="radio"
+					id="order3"
 					name='order'
 					@click='e => filterOrder(e.target.checked, "no")'>
 				<label for="order4">Дефицит общий: </label>
-				<input 
-					type="radio" 
+				<input
+					type="radio"
 					id="order4"
-					name='order' 
+					name='order'
 					@click='e => filterOrder(e.target.checked, "def")'>
 				<label for="order5">Дефицит по заказам покупателя: </label>
-				<input 
-					type="radio" 
+				<input
+					type="radio"
 					id="order5"
-					name='order' 
+					name='order'
 					@click='e => filterOrder(e.target.checked, "ship")'>
 				<label for="order6">Все Дефициты: </label>
-				<input 
-					type="radio" 
+				<input
+					type="radio"
 					id="order6"
-					name='order' 
+					name='order'
 					@click='e => filterOrder(e.target.checked, "all_def")'>
 			</p>
 		</div> 
@@ -52,7 +52,11 @@
 				</div>
 
 				<div class="typemateiral-body">
-					<TableTypeMaterial v-if="!loader"/>
+					<h4>Фильтр по категориям</h4>
+					<div class="menu_span" @click="isShowTableFilter">
+						<span>{{ is_show_table_filter ? "Скрыть" : "Показать" }}</span>
+					</div>
+					<TableTypeMaterial v-if="!loader && is_show_table_filter"/>
 				</div>
 				<TableMaterial :type_view='"def"' v-if="!loader"/>
 
@@ -84,6 +88,8 @@ export default {
 			filter_order: false,
 			all_type_order: true,
 			loader: false,
+
+			is_show_table_filter: true,
 		}
 	},
 	components: {
@@ -161,6 +167,9 @@ export default {
 			this.filter_order = false;
 			this.filterMaterialStatus({status: 'all', val});
 		},
+		isShowTableFilter() {
+			this.is_show_table_filter = !this.is_show_table_filter;
+		},
 	},
 	async mounted() {
 		await this.fetchAllShipmentsNoStatus();
@@ -190,10 +199,23 @@ label {
 }
 .typemateiral-body {
 	position: relative;
-	width: 510px;
+	width: fit-content;
+	margin-left: 10px;
 	background: #fff;
 }
 .typemateiral-body>div {
 	background: #fff;
+}
+.typemateiral-body>.menu_span span {
+	font-weight: bold;
+	cursor: pointer;
+	text-transform: uppercase;
+}
+.typemateiral-body>.menu_span {
+	margin: 0px;
+}
+
+.typemateiral-body>h4 {
+	margin: 0px;
 }
 </style>
