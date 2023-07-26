@@ -126,6 +126,7 @@ export default {
     },
     async clickMat(mat, type) {
       this.loader = true;
+      console.log("select material: ", mat);
       
       if (type == 'type') {
         this.material = mat;

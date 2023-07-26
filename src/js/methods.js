@@ -18,10 +18,15 @@ function eSelectSpan(e_last, e_now, classs = 'td-row-all') {
   return e_last;
 }
 
-// Возвращает объект с позицией на заказ
+/**
+ * Возвращает видоизмененный объект с позицией на заказ
+ * @param {*} position 
+ * @param {*} position_list 
+ * @returns 
+ */
 function posToDeliveries(position, position_list) {
   if (!position) return false;
-
+  
   for (const item of position_list) {
     if (item.id == position.id && item.type == position.type) return false;
   }

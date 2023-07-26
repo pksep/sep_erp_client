@@ -48,11 +48,11 @@
               v-if='show_dev'
               @click='e => selectOrder(order, e.target.parentElement)'>
               <td class='center'>П{{ order.name }}</td>
-              <td>{{ order.date_create }}</td>
+              <td class='center'>{{ order.date_create }}</td>
               <td>{{ order.provider ? order.provider.name : 'Нет поставщика' }}</td>
               <td>{{ order.number_check }}</td>
-              <td>{{ order.count }}</td>
-              <td>{{ order.date_shipments }}</td>
+              <td class='center'>{{ order.count }}</td>
+              <td class='center'>{{ order.date_shipments }}</td>
               <td>{{ order.status }}</td>
               <td class='center tooltip' @mousemove="getDetals(order)">
                 <div class="tooltiptext">
@@ -317,6 +317,7 @@ export default {
       }
     },
     selectOrder(order, span) {
+      console.log("order material: ", order);
       this.order = order;
       this.span = eSelectSpan(this.span, span);
     },

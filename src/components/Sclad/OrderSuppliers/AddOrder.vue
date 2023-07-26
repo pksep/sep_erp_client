@@ -15,7 +15,7 @@
             <p v-else style='font-weight: bold;'> для {{ typeComing }}</p>
           </div>
           <select v-model='typeComing' class='select-small'>
-            <option value="Поставщики">Постащики</option>
+            <option value="Поставщики">Поставщики</option>
             <option value="Изделии">Изделии</option>
             <option value="Сборки">Сборки</option>
             <option value="Детали">Детали</option>
@@ -146,7 +146,7 @@
         </div>
 
         <!-- Изделия, Сборки и Детали -->
-        <div v-if="typeComing !== 'Постащики'">
+        <div v-if="typeComing !== 'Поставщики'">
           <p>
             <strong>Выбрано: </strong>
             {{ select_sclad_object.length }}
@@ -355,15 +355,12 @@ export default {
   watch: {
     typeComing: async function (news) {
       this.loader = true;
-      if (news === 'Изделии') {
+      if (news === 'Изделии')
         await this.fetchRemains('product');
-      }
-      if (news === 'Сборки') {
+      if (news === 'Сборки')
         await this.fetchRemains('cbed');
-      }
-      if (news === 'Детали') {
+      if (news === 'Детали')
         await this.fetchRemains('detal');
-      }
 
       this.loader = false;
     }
@@ -430,8 +427,6 @@ export default {
       this.formData = e.formData;
       if (this.formData.get('document'))
         this.name_check = this.formData.get('document').name;
-
-      this.number_check = this.name_check;
     },
     unmount_provider(provider) {
       if (provider)
@@ -498,11 +493,11 @@ export default {
       this.selected_material = mat;
     },
     pushMaterial() {
-      const position = posToDeliveries(this.selected_material, this.position_lists);
+      const new_position = posToDeliveries(this.selected_material, this.position_lists);
       this.selected_material = null;
-      if (!position) return false;
+      if (!new_position) return false;
 
-      this.position_lists.push(position);
+      this.position_lists.push(new_position);
     },
     editArt(inx, val) {
       this.position_lists[inx].art = val;
