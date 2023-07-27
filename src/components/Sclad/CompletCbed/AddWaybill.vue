@@ -282,7 +282,7 @@
                 <td class="center" npo-copy npo-copy-content>{{ mat.name }}</td>
                 <td class="center">{{ mat.kolForIzd }}</td> <!-- Кол-во на ед. -->
                 <td class="center">{{ mat.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
-                <td class="center">{{ morePlusNums(mat.material_kolvo - mat.shipments_kolvo) }}</td> <!-- Общая  потребность на склад -->
+                <td class="center">{{ mat.shipments_kolvo }}</td> <!-- Общая  потребность на склад -->
                 <td class="center">{{ mat.material_kolvo }}</td> <!-- Кол-во -->
                 <td class="center">{{ morePlusNums(mat.material_kolvo - mat.shipments_kolvo) }}</td> <!-- Дефицит -->
                 <td class="center">{{ '-' }}</td>
@@ -327,7 +327,7 @@
                 <td class="center" npo-copy npo-copy-content>{{ mat.name }}</td>
                 <td class="center">{{ mat.kolForIzd }}</td> <!-- Кол-во на ед. -->
                 <td class="center">{{ mat.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
-                <td class="center">{{ morePlusNums(mat.material_kolvo - mat.shipments_kolvo) }}</td> <!-- Общая потребность на склад -->
+                <td class="center">{{ mat.shipments_kolvo }}</td> <!-- Общая потребность на склад -->
                 <td class="center">{{ mat.material_kolvo }}</td>  <!-- Кол-во -->
                 <td class="center">{{ morePlusNums(mat.material_kolvo - mat.shipments_kolvo)  }}</td> <!-- Дефицит -->
                 <td class="center">{{ '-' }}</td>
@@ -746,6 +746,15 @@ export default {
         const needs = kolForIzd * this.me_kolvo;
 
         if (needs > (kolvo - in_kit)) this.is_can_completations = false;
+      }
+
+      for (const item of this.material.concat(this.materialPok)) {
+        if (!item) continue;
+
+        const { kolForIzd, material_kolvo, shipments_kolvo } = item;
+        const needs = kolForIzd * this.me_kolvo;
+
+        if (needs > (material_kolvo - shipments_kolvo)) this.is_can_completations = false;
       }
     },
     createWaybill() {
