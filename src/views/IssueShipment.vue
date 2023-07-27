@@ -120,8 +120,6 @@ export default {
 			this.val_change_offset = el;
 			await this.updateData();
 
-			this.new_request_for_table = random(1, 999);
-
 			this.status_sort_key = random(1, 999);
 			this.new_request_for_table = random(1, 999);
 			this.key_data_pickter = random(1, 999);

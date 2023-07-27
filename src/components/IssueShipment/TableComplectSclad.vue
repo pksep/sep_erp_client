@@ -202,17 +202,17 @@ export default {
 			'fetchDocumentsShipments',
 			'fetchAsseblyByIzdId'
 		]),
-		...mapMutations(['pusshAddShipments', 'searchShipments']),
+		...mapMutations(['pushAddShipments']),
 		async unmount_shpment() {
 			this.$emit('unmount');
-			this.pusshAddShipments(this.arrShipmentsState);
+			this.pushAddShipments(this.arrShipmentsState);
 		},
 		unmount_sh_complit() {
 			console.log("unmount_sh_complit");
 			this.$emit('unmount_sh_complit');
 		},
 		keySearch(str) {
-      this.searchShipments(String(str));
+      this.$emit('unmount_search', String(str));
     },
 		async openWaybillModal(shipments){
 			this.loader = true;

@@ -121,12 +121,12 @@ export default {
       'filterAssemblByShipments',
       'breackFIlterAssembl',
 			'breackFIlterMetal',
-			'pusshAddShipments',
+			'pushAddShipments',
 			'searchShipments'
     ]),
 		unmount_shpment() {
 			this.$emit('unmount_get_all');
-			this.pusshAddShipments(this.varShipment);
+			this.pushAddShipments(this.varShipment);
 		},
 		mouseLeave() {
 			this.miniData = false;

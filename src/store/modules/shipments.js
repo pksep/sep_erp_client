@@ -136,7 +136,6 @@ export default {
 			}
 			) {
 
-			console.log("data: ", data);
 			const res = await Req(`api/shipments/all/to/shipments_pagination`, {
 					method: 'post',
 					headers: {
@@ -264,7 +263,7 @@ export default {
 
 			shipmentsNull(state.shipments);
 		},
-		pusshAddShipments(state, result) {
+		pushAddShipments(state, result) {
 			state.shipments = result;
 		},
 		setOneShipment(state, shipments) {
