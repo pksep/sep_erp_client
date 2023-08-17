@@ -7,6 +7,24 @@
           {{ parametrs + 1 }} от 
           {{ new Date().toLocaleString('ru-RU').split(',')[0] }} 
         </h3>
+
+        <div class="select_type_coming" v-if="!typeComing">
+          <div class="type-operation" @click="typeComing = 'Поставщики'">
+            <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li">
+            Поставщик
+          </div>
+          <div>
+            <div class="type-operation" @click="typeComing = 'Металлообработка'">
+              <img src="@/assets/icons/Production.png" alt="" class="icon-li">
+              Металлообработка
+            </div>
+            <div class="type-operation" @click="typeComing = 'Сборка'">
+              <img src="@/assets/icons/Аssembly.png" alt="" class="icon-li">
+              Сборка
+            </div>
+          </div>
+        </div>
+
         <div class="block header_block">
           <div>
             <span>Поставщик:</span>
@@ -16,11 +34,8 @@
             </p>
             <p v-else style='font-weight: bold;'>{{ typeComing }}</p>
           </div>
-          <select v-model='typeComing' class='select-small'>
-            <option value="Постащики">Постащики</option>
-            <option value="Сборка">Сборка</option>
-            <option value="Металлообработка">Металлообработка</option>
-          </select>
+
+          <button class="btn" @click="typeComing = ''">Изменить выбор</button>
         </div>
 
         <div>
@@ -330,7 +345,19 @@ export default {
     parametrs: {
       type: Number,
       default: 0,
-    }
+    },
+    serch_in_array_detals: {
+      type: Array,
+      default: () => []
+    },
+    serch_in_array_cbeds: {
+      type: Array,
+      default: () => []
+    },
+    serch_in_array_materials: {
+      type: Array,
+      default: () => []
+    },
   },
   data() {
     return {
@@ -359,7 +386,7 @@ export default {
       select_m: null,
 
       loader: false,
-      typeComing: 'Постащики',
+      typeComing: '',
       detalModalKey: random(1, 999),
       detalModalIs: false,
       cbedModalKey: random(1, 999),
@@ -404,7 +431,7 @@ export default {
   },
   watch: {
     typeComing: function(news) {
-      if (news !== 'Постащики') this.sclad = true;
+      if (news !== 'Поставщики') this.sclad = true;
       else this.sclad = false;
       this.scladArr = [];
       this.middleware_sclad = [];
@@ -425,13 +452,14 @@ export default {
           this.formingAss();
           this.loader = false;
         })
-      }
+      } else
+        this.editVariable();
     }
   },
   methods: {
     ...mapActions([
       'fetchGetProviders', 
-      'fetchPushWaybillCreate', 
+      'fetchPushWaybillCreate',
       'fetchGetDeliveriesComing',
       'fetchAssNoComing',
       'fetchMetalNoConduct',
@@ -454,7 +482,6 @@ export default {
       if (provider && provider.product) {
         this.provider = provider;
         this.product = provider.product;
-        console.log(this.product);
       } 
     },
     unmount_position(position_list) {
@@ -497,8 +524,19 @@ export default {
     formingMetatall() {
       this.sortMetalloworkignByPrecent();
 
+      console.log("this.serch_in_array_detals", this.serch_in_array_detals)
       for (const item of this.getMetaloworkings) {
         if (!item?.detal?.articl || !item?.detal?.name || !item?.detal?.id) continue;
+
+        if (this.serch_in_array_detals.length) {
+          let find = false;
+
+          for (const det of this.serch_in_array_detals) {
+            if (det.id == item.detal.id) find = true;
+          }
+          if (!find) continue;
+        }
+
         this.scladArr.push({
           art: item?.detal?.articl,
           name: item?.detal?.name,
@@ -521,6 +559,15 @@ export default {
     },
     formingAss() {
       for (const item of this.getAssembles) {
+        if (this.serch_in_array_cbeds.length) {
+          let find = false;
+
+          for (const det of this.serch_in_array_cbeds) {
+            if (det.id == item.cbed?.id) find = true;
+          }
+          if (!find) continue;
+        }
+
         const KOLVO_SUBMITTED = item?.KOLVO_SUBMITTED || 0; // 1
         const remain = (item.kolvo_shipments - item.kolvo_create); // 4
         const diff = KOLVO_SUBMITTED - item.kolvo_create;
@@ -743,6 +790,32 @@ export default {
 </script>
 
 <style scoped>
+.select_type_coming {
+  z-index: 6;
+  position: absolute;
+  top: 0;
+  left: 0px;
+  background: white;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.select_type_coming .type-operation {
+  flex-direction: column;
+  width: 170px;
+  height: 170px;
+  font-size: 18px;
+}
+.select_type_coming>div {
+  display: flex;
+}
+.select_type_coming img {
+  width: 30px !important;
+  height: 30px !important;
+}
 .table-scroll {
   height: 450px;
   overflow: auto;

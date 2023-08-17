@@ -421,6 +421,9 @@
       v-if='key_coming'
       :parametrs='parametrs'
       @unmount='unmount_waybill'
+      :serch_in_array_detals='detal'
+      :serch_in_array_cbeds='cbed'
+      :serch_in_array_materials='material'
     />
     <ModalNeedShipmentsToSclad
       :id="select_izd?.id"
@@ -752,7 +755,6 @@ export default {
 
         const { kolForIzd, material_kolvo, in_kit } = item;
         const needs = kolForIzd * this.me_kolvo;
-        console.log("needs: ", needs)
 
         // Если по потребности больше чем кол-ва = значит скомплектовать не можем.
         if (needs > (material_kolvo - in_kit)) this.is_can_completations = false;
