@@ -318,7 +318,10 @@ export default {
       this.formData.append('creater_user_id', this.creater_user.id || '');
       this.formData.append('childrens', JSON.stringify(child))
 
+      this.loader = true;
       const saveResult = await this.fetchCreateShComplit(this.formData);
+      this.loader = false;
+      
       if (saveResult) {
         this.setStatusShipments(sh_id);
         showMessage('', 'Отгрузка произошла успешно ' + this.number_order, 's');
@@ -365,7 +368,11 @@ export default {
       }
 
       if (!this.selected_sh || !this.selected_sh.length) { // Если заказов нет и только один переданный
-        const result = await this.fetchAllShipmentsById({id: this.shipments_id, light: true});
+        const result = await this.fetchAllShipmentsById({
+          id: this.shipments_id,
+          light: true
+        });
+
         if (!result) return this.destroyModal();
         this.shipments = result;
 
@@ -374,7 +381,6 @@ export default {
         this.childrens = this.selected_sh.filter(el => el.id !== this.shipments.id);
       }
 
-      console.log("getComplitedKolvo:")
       this.getComplitedKolvo();
       
       this.update();

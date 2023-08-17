@@ -147,7 +147,7 @@ export default {
 		},
     async unmount_sh_complit(result = false) {
       if (!result) return false;
-
+      
       this.loader = true;
       await this.updateData();
       this.status = 'Отгружено';

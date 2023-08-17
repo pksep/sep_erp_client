@@ -105,15 +105,44 @@ export default {
         body: JSON.stringify({...data})
       });
     },
-    async fetchGetAllAssembleKit(ctx, pagination = 0) {
-      const res = await Req(`api/assemble/complectkit/getall/${pagination}`);
+    async fetchGetAllAssembleKit(ctx, data = {
+      offset: 0,
+      status: 'all',
+      date_range: {
+        start: new Date(),
+        end: new Date()
+      },
+      search_str: null
+    }) {
+      const res = await Req(`api/assemble/complectkit/getall/`, {
+        method: 'post',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res.ok) return false;
       const result = await res.json();
 
       ctx.commit('allAssemble', result);
     },
-    async countAssembleKitByStatus(ctx, status = 'Собрано') { 
-			const res = await Req(`api/assemble/count_kit/${status}`);
+    async countAssembleKit(ctx, data = {
+      status: 'Собрано',
+      date_range: {
+				start: new Date(),
+				end: new Date()
+			},
+      search_str: null
+    }) {
+			const res = await Req(`api/assemble/count_kit/`, {
+        method: 'post',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
 			if (!res.ok) return false;
 
 			const result = await res.json();
@@ -154,7 +183,6 @@ export default {
       const result = await res.json();
 
       ctx.commit("changeAssemblyKit", result);
-      console.log('newk kit: ', result);
       return true;
     }
   },
@@ -201,7 +229,6 @@ export default {
       if (state.filter_assembl.length == 0)
         state.filter_assembl = state.assembles;
 
-
       state.assembles = sortDateShipmentsWorkings(new_arr, 'cbed');
     },
     breackFIlterAssembl(state) {
@@ -225,7 +252,8 @@ export default {
     sortAssemblyType(state, type) {
       if (!state.filter_assembl.length)
         state.filter_assembl = state.assembles;
-      if (type === 'all') return state.assembles = state.filter_assembl;
+      if (type === 'all')
+        return state.assembles = state.filter_assembl;
 
       state.assembles = state
         .filter_assembl
@@ -234,7 +262,8 @@ export default {
     sortAssemblyReadiness(state, val) {
       if (!state.filter_ass_readiness.length)
         state.filter_ass_readiness = state.assembles;
-      if (val === 'any')  return state.assembles = state.filter_ass_readiness;
+      if (val === 'any')
+        return state.assembles = state.filter_ass_readiness;
 
       state.assembles = state
         .filter_ass_readiness
@@ -254,9 +283,8 @@ export default {
         state.assembles = state.assembles.filter(el => el?.kit?.id !== kit.id);
       else {
         for (const item of state.assembles) {
-          if (item?.kit?.id === kit.id) {
+          if (item?.kit?.id === kit.id)
             item.kit.kolvo_collected = kit.kolvo_collected;
-          }
         }
       }
     }

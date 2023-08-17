@@ -193,6 +193,10 @@ export default {
       selectUserIndex: 0,
       selectOneAssKit: null,
       kolvo_uncomplit: 1,
+
+      val_status: 'Собрано',
+      val_search_str: null,
+      val_change_offset: 0
 		}
 	},
 	components: {
@@ -205,11 +209,11 @@ export default {
     ModalUsersList
   },
   computed: mapGetters([
-      'getShipments',
-      'getAssembles',
-      'getWorkings',
-      'getUsers'
-    ]),
+    'getShipments',
+    'getAssembles',
+    'getWorkings',
+    'getUsers'
+  ]),
 	methods: {
     ...mapActions([
       'fetchAllShipmentsAssemble',
@@ -219,11 +223,10 @@ export default {
       'getAllUsers',
       'fetchUpdateAssembleKitResponsible',
       'fetchAssenblyKitBan',
-      'countAssembleKitByStatus'
+      'countAssembleKit'
     ]),
     ...mapMutations([
       'filterAssemblByShipments',
-      'sortAssemply',
     ]),
     moreMinNull(num) {
       return moreMinusNum(num);
@@ -342,11 +345,13 @@ export default {
       } else showMessage('', 'Документов нет', 'w');
     },
     setTr(ass, span) {
+      console.log(ass)
       this.span = eSelectSpan(this.span, span);
       this.selectedAss = ass;
     },
-    keySearch(str) {
-      this.sortAssemply(str);
+    async keySearch(str) {
+      this.val_search_str = str;
+      await this.updateData();
     },
     async uncomplect() {
       if (!this.selectOneAssKit ||
@@ -365,20 +370,35 @@ export default {
     },
     async unmount_pagination(el) {
 			this.loader = true;
-			await this.fetchGetAllAssembleKit(el);
-			this.new_request_for_table = random(1, 999);
+			this.val_change_offset = el;
+			await this.updateData();
 			this.loader = false;
-		}
-	},
+		},
+    async updateData() {
+      this.loader = true;
+
+      this.count_pagination = await this.countAssembleKit({
+        status: this.val_status,
+        search_str: this.val_search_str
+      });
+
+      await this.fetchGetAllAssembleKit({
+        offset: this.val_change_offset,
+        status: this.val_status,
+        search_str: this.val_search_str
+      });
+
+      this.new_request_for_table = random(1, 999);
+      this.loader = false;
+    }  
+  },
 	async mounted() {
     this.loader = true;
     await this.fetchAllShipmentsAssemble({ light: true });
-    await this.fetchGetAllAssembleKit(0);
 
-    this.count_pagination = await this.countAssembleKitByStatus();
+    await this.updateData();
 
     await this.getAllUsers(true);
-
     await this.fetchAllWorkings();
     this.assemblyWorkings = this.getWorkings.filter(el => el.type == 'ass');
     this.loader = false;

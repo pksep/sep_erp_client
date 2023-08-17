@@ -284,7 +284,7 @@
                 <td class="center">{{ mat.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
                 <td class="center">{{ mat.shipments_kolvo }}</td> <!-- Общая  потребность на склад -->
                 <td class="center">{{ mat.material_kolvo }}</td> <!-- Кол-во -->
-                <td class="center">{{ morePlusNums(mat.material_kolvo - mat.shipments_kolvo) }}</td> <!-- Дефицит -->
+                <td class="center">{{ returnDeficit(mat.kolForIzd * me_kolvo, mat.material_kolvo) }}</td> <!-- Дефицит -->
                 <td class="center">{{ '-' }}</td>
                 <td :class="mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
                   {{ mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? trueStatus() : falseStatus() }}</td>
@@ -579,8 +579,6 @@ export default {
 
       this.modal_need_ship_key = random(1, 999);
       this.type_select_izd = type;
-
-      console.log("openNeedsShipmentsToSclad", izd, type)
     },
     dataReturn() {
       return dataFormat();
@@ -750,11 +748,14 @@ export default {
 
       for (const item of this.material.concat(this.materialPok)) {
         if (!item) continue;
+        // Берем кол-во на складе вычитаем в наборах и получаем кол-во которого не хватает
 
-        const { kolForIzd, material_kolvo, shipments_kolvo } = item;
+        const { kolForIzd, material_kolvo, in_kit } = item;
         const needs = kolForIzd * this.me_kolvo;
+        console.log("needs: ", needs)
 
-        if (needs > (material_kolvo - shipments_kolvo)) this.is_can_completations = false;
+        // Если по потребности больше чем кол-ва = значит скомплектовать не можем.
+        if (needs > (material_kolvo - in_kit)) this.is_can_completations = false;
       }
     },
     createWaybill() {
