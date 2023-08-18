@@ -40,7 +40,7 @@
 
         <div>
           <h3>Потенциальные от {{ typeComing }} </h3>
-          <div v-if="typeComing === 'Постащики'">
+          <div v-if="typeComing === 'Поставщики'">
             <div class="table-scroll">
             <table>
               <tr>
@@ -94,7 +94,7 @@
           </div>
           
           <!-- Металл и Сборка -->
-          <div v-if="typeComing !== 'Постащики'">
+          <div v-if="typeComing !== 'Поставщики'">
             <div class="table-scroll">
             <table>
               <tbody class='fixed_table_10'>
@@ -175,7 +175,7 @@
         <div>
           <h3>Выбранные позиции</h3>
           <div class="table-scroll">
-            <table v-if="typeComing === 'Постащики'" >
+            <table v-if="typeComing === 'Поставщики'" >
               <tr>
                 <th
                   style="cursor: pointer;"
