@@ -37,7 +37,6 @@ import Metalloworking from '@/views/Metalloworking';
 import Library from '@/views/Library';
 import ResultWork from "@/views/ResultWork";
 import Issues from '@/views/Issues';
-import Layot from '@/views/Layt';
 import BaseInventary from '@/views/BaseInventary';
 import Archive from '@/views/Archive';
 
@@ -185,11 +184,6 @@ const routes = [
     path: '/ostatolmat',
     name: 'Остаток материалов',
     component: OstatolMat
-  },
-  {
-    path: '/layot',
-    name: 'Новое окно',
-    component: Layot
   },
   {
     path: '/movingorder',

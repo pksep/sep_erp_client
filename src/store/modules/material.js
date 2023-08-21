@@ -46,7 +46,7 @@ export default {
       return state.linkId;
     }
   },
-  actions: { 
+  actions: {
     async getAllTypeMaterial(ctx) {
       const res =  await Req(`api/settings/material`);
       const result = await res.json();
@@ -56,7 +56,7 @@ export default {
     },
     async getOneTypeMaterial(ctx, _id) {
       const res =  await Req(`api/settings/materials/one/${_id}`);
-      if (!res.ok) return false; 
+      if (!res.ok) return false;
       const result = await res.json();
 
       return result;

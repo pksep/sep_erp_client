@@ -186,7 +186,6 @@ export default {
     },
     async setDetal(_id) {
       const getDetal = await this.getOneDetal(_id);
-      console.log(getDetal);
       if (isEmpty(getDetal)) return this.destroyModalF();
       this.addOneSelectDetal(getDetal);
 

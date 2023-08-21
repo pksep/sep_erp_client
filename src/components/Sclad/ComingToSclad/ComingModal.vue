@@ -69,8 +69,14 @@
                 <td>{{ returnTypePosition(prod.type) }}</td>
                 <td>{{ prod.name }}</td>
                 <td class="center">
-                  <span :value='prod.ez' v-text='returnEzName(prod.ez)'></span>
-                </td>
+                  <select class="select-small" v-model="prod.units_type" v-if="prod?.units_measurement">
+                    <option
+                      v-for="item of prod.units_measurement"
+                      :key="item"
+                      :value="item.units_type">{{ returnEzName(item.units_type) }}</option>
+                  </select>
+                  <span v-else :value='prod.units_type' v-text='returnEzName(prod.units_type)'></span>
+                </td> <!-- ЕИ -->
                 <td>
                   <input type="number"
                     @change="e => editKol(inx, e.target.value, product)"
@@ -200,7 +206,7 @@
                 <td>{{ returnTypePosition(prod.type) }}</td>
                 <td>{{ prod.name }}</td>
                 <td class="center">
-                  <span :value='prod.ez' v-text='returnEzName(prod.ez)'></span>
+                  <span :value='prod.units_type' v-text='returnEzName(prod.units_type)'></span>
                 </td>
                 <td class='center'>{{ prod.kol }}</td>
                 <td class='center'>{{ prod.sum }}</td>
@@ -410,7 +416,6 @@ export default {
       'getAllDeliveries',
       'getMetaloworkings',
       'getAssembles',
-      'getWorkings'
     ]),
   },
   mixins: [MixModal],
@@ -458,13 +463,12 @@ export default {
   },
   methods: {
     ...mapActions([
-      'fetchGetProviders', 
       'fetchPushWaybillCreate',
       'fetchGetDeliveriesComing',
       'fetchAssNoComing',
       'fetchMetalNoConduct',
       'fetchAllWorkings',
-
+      'fetchGetOnePPM',
       'getOneCbEdField',
       'fetchIncludesDetal',
       'fetchIncludesProduct'
@@ -478,10 +482,21 @@ export default {
       if (this.formData.get('document'))
         this.document = this.formData.get('document').name;
     },
-    unmount_provider(provider) {
+    async unmount_provider(provider) {
       if (provider && provider.product) {
         this.provider = provider;
-        this.product = provider.product;
+        const { product } = provider;
+        this.product = [];
+        if (!product || !product.length) return false;
+
+        for (const item of product) {
+          if (item.type == 'mat') {
+            const material = await this.fetchGetOnePPM({ id: item.id, light: true });
+            material.type = item.type;
+            const new_item = posToDeliveries(material, this.product);
+            if (new_item) this.product.push(new_item);
+          }
+        }
       } 
     },
     unmount_position(position_list) {
@@ -508,7 +523,7 @@ export default {
           name: obj?.name || item.name,
           id: obj?.id || item.id,
           kol: item?.kol || 1,
-          ez: item.ez,
+          units_type: 1,
           description: '',
           sum: 0,
           date: '-',
@@ -524,7 +539,6 @@ export default {
     formingMetatall() {
       this.sortMetalloworkignByPrecent();
 
-      console.log("this.serch_in_array_detals", this.serch_in_array_detals)
       for (const item of this.getMetaloworkings) {
         if (!item?.detal?.articl || !item?.detal?.name || !item?.detal?.id) continue;
 

@@ -9,19 +9,19 @@
   <div class="main_content">
     <div class="body_table">
       <div>
-        <TableMaterial :title='"Тип (инструмента или оснастки)"' 
-          :alltypeM="allTInstrument" 
-          :type='"T"' 
+        <TableMaterial :title='"Тип (инструмента или оснастки)"'
+          :alltypeM="allTInstrument"
+          :type='"T"'
           @search='serhType'
           @clickMat="clickTInstrument"/>
-        <TableMaterial :title='"Подтип"' 
-          :alltypeM="allPTInstrument" 
-          :type="'PT'" 
+        <TableMaterial :title='"Подтип"'
+          :alltypeM="allPTInstrument"
+          :type="'PT'"
           @search='serhPType'
           @clickMat="clickPTInstrument"/>
-        <TableMaterial :title='" Наименование (Марка / типоразмер)"' 
-          :alltypeM="allPPTInstrument" 
-          :type="'PPT'" 
+        <TableMaterial :title='" Наименование (Марка / типоразмер)"'
+          :alltypeM="allPPTInstrument"
+          :type="'PPT'"
           :attention='true'
           @unmount_attention='unmount_attention'
           @search='serhName'
@@ -61,15 +61,15 @@
             <div class="btn-control">
               <button class="btn-small" @click='openDock'>Открыть</button>
             </div>
-            <OpensFile 
-              :parametrs='itemFiles'  
-              v-if="showFile" 
+            <OpensFile
+              :parametrs='itemFiles'
+              v-if="showFile"
               :key='keyWhenModalGenerateFileOpen'
             />
         </div>
         <h3 @click="providershow" style='cursor:pointer;'>Поставищики {{ getOneNameInstrument.providers.length }}</h3>
           <ShowProvider
-            :allProvider='getOneNameInstrument.providers' 
+            :allProvider='getOneNameInstrument.providers'
             :key='keyProvidersModal'
             v-if='showProviders'
           />

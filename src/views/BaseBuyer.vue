@@ -5,8 +5,8 @@
         <div>
           <h3>База Покупателей</h3>
           <div class="table-scroll">
-            <TableBuyer 
-              :allBuyer='allBuyer' 
+            <TableBuyer
+              :allBuyer='allBuyer'
               @unmount='setBuyer'
               :attention='true'
               @sortToDate='sortToDate'
@@ -69,8 +69,8 @@
                         <tr>
                           <th>Файл</th>
                         </tr>
-                        <tr class="td-row" 
-                          v-for="doc in obj.documents" 
+                        <tr class="td-row"
+                          v-for="doc in obj.documents"
                           :key="doc"
                           @click="clickDoc(doc)">
                           <td> {{ doc.name }} </td>
@@ -95,9 +95,9 @@
                     <th>Примечание</th>
                     <th>Статус</th>
                   </tr>
-                  <tr 
-                    v-for="shipments in buyer.shipments" 
-                    :key="shipments" 
+                  <tr
+                    v-for="shipments in buyer.shipments"
+                    :key="shipments"
                     class="td-row">
                     <td>{{ shipments.number_order }}</td>
                     <td>{{ shipments.date_order }}</td>
@@ -124,8 +124,8 @@
       </div>
     </div>
     <router-view></router-view>
-    <OpensFile 
-      :parametrs='itemFiles' 
+    <OpensFile
+      :parametrs='itemFiles'
       v-if="itemFiles"
       :key='keyWhenModalGenerateFileOpen'
     />
@@ -133,7 +133,7 @@
       v-if='descriptionKey'
       :key='descriptionKey'
       :parametrs='description'
-      />
+    />
     <Loader v-if='loader' />
   </div>
 </template>
@@ -189,13 +189,13 @@ export default {
       this.obj.inn = buyer.inn;
       this.obj.cpp = buyer.cpp;
       this.obj.description = buyer.description;
-      if (buyer.contacts) 
+      if (buyer.contacts)
         this.obj.contact = JSON.parse(buyer.contacts);
       
-      if (buyer.rekvisit) 
+      if (buyer.rekvisit)
         this.obj.rekvisit = JSON.parse(buyer.rekvisit);
       
-      if (buyer.documents) 
+      if (buyer.documents)
         this.obj.documents = buyer.documents;
     },
     unmount_attention() {

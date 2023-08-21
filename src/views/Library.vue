@@ -11,7 +11,7 @@
       <div class="table-scroll"> 
         <table style='width: 300px;'>
          <tr class='td-row'
-            v-for='chapt of getChapter' 
+            v-for='chapt of getChapter'
             :key='chapt'
             @click='e => setChapter(chapt, e.target)'>
             <th>{{ chapt.name  }}</th>
@@ -30,7 +30,7 @@
               <th>Просмотреть или перейти</th>
             </tr>
             <tr
-              v-for='link of getLinks' 
+              v-for='link of getLinks'
               :key='link'
               class='td-row'
               @click='e => setLinks(link, e.target.parentElement)'>
@@ -44,7 +44,7 @@
               <td>{{ link.user ? link.user.login : '' }}</td> 
               <td v-if='link.is_link'>
                 <a :href='link.link' class='active'>{{ link.link }}</a></td>
-              <td 
+              <td
                 class='active'
                 style='cursor: pointer;'
                 @click='openDocuments(link.documents)'
@@ -60,7 +60,7 @@
           <!-- <button class="btn-small" v-if='select_link'>Забрать себе</button> -->
           <button class="btn-small" @click='editFileLink' v-if='select_link'>Редактировать</button>
           <button class="btn-small" @click='addFileLink'>Добавить файл или ссылку</button>
-          <button 
+          <button
             v-if='select_link && !select_link.is_link'
             class="btn-small btn-add"
             @click='saveDocunment'
@@ -69,15 +69,15 @@
       </div>
     </div>
     <Loader v-if='loader' />
-    <AddFileLink 
+    <AddFileLink
       :key='keyLinlFile'
       v-if='showLinkFile'
       :select_chapter='select_chapter'
       :type_open='type_open'
       :links='select_link'
     />
-    <OpensFile 
-      :parametrs='itemFiles' 
+    <OpensFile
+      :parametrs='itemFiles'
       v-if="itemFiles"
       :key='keyWhenModalGenerateFileOpen' />
 	</div>

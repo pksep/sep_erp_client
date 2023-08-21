@@ -61,7 +61,6 @@ export default {
   },
   computed: mapGetters([
     'getAuth',
-    'getForMeIssue',
     'getTypeOperations',
     'getMetaloworkings'
   ]),

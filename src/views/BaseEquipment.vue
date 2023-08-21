@@ -3,19 +3,19 @@
   <div class="main_content">
     <div class="body_table">
       <div>
-        <TableMaterial :title='"Тип"' 
-          :alltypeM="allEquipmentType" 
-          :type='"T"' 
+        <TableMaterial :title='"Тип"'
+          :alltypeM="allEquipmentType"
+          :type='"T"'
           @search='serhType'
           @clickMat="clickEquipmentType"/>
-        <TableMaterial :title='"Подтип"' 
-          :alltypeM="allEquipmentPType" 
-          :type="'PT'"  
+        <TableMaterial :title='"Подтип"'
+          :alltypeM="allEquipmentPType"
+          :type="'PT'"
           @search='serhPType'
           @clickMat="clickEquipmentPType"/>
         <TableMaterial :title='" Наименование (Марка / типоразмер)"' 
-          :alltypeM="allEquipment" 
-          :type="'PPT'" 
+          :alltypeM="allEquipment"
+          :type="'PPT'"
           :attention='true'
           @unmount_attention='unmount_attention'
           @search='serhEq'
@@ -58,15 +58,15 @@
             <div class="btn-control">
               <button class="btn-small" @click='openDock'>Открыть</button>
             </div>
-            <OpensFile 
-              :parametrs='itemFiles' 
-              v-if="showFile" 
+            <OpensFile
+              :parametrs='itemFiles'
+              v-if="showFile"
               :key='keyWhenModalGenerateFileOpen'
             />
         </div> 
          <h3 @click="providershow" style='cursor:pointer;'>Поставищики {{ equipment.providers.length }}</h3>
           <ShowProvider
-            :allProvider='equipment.providers' 
+            :allProvider='equipment.providers'
             :key='keyProvidersModal'
             v-if='showProviders'
           /> 
@@ -74,6 +74,7 @@
     </div>
   </div>
 </template>
+
 <script>
 import {isEmpty, random} from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
@@ -153,7 +154,7 @@ export default {
       this.banEquipment(this.equipment.id);
     }, 
     setDocs(dc) {
-      this.itemFiles = dc
+      this.itemFiles = dc;
     },
     openDock() {
       if (isEmpty(this.itemFiles)) return 0;

@@ -6,19 +6,29 @@
 				<tr>
 					<th>Категория</th>
 				</tr>
-				<tr class='td-row' @click='e => getCategory(e.target.parentElement, "all")'>
+				<tr
+					:class='`td-row ${select_type == "all" ? "td-row-all" : ""}`'
+					@click='e => getCategory("all")'>
 					<td>Все</td>
 				</tr>
-				<tr class='td-row' @click='e => getCategory(e.target.parentElement, "material")'>
+				<tr
+					:class='`td-row ${select_type == "material" ? "td-row-all" : ""}`'
+					@click='e => getCategory("material")'>
 					<td>Материалы </td>
 				</tr>
-				<tr class='td-row' @click='e => getCategory(e.target.parentElement, "instrument")'>
+				<tr
+					:class='`td-row ${select_type == "instrument" ? "td-row-all" : ""}`'
+					@click='e => getCategory("instrument")'>
 					<td>Инструмент</td>
 				</tr>
-				<tr class='td-row' @click='e => getCategory(e.target.parentElement, "equipment")'>
+				<tr
+					:class='`td-row ${select_type == "equipment" ? "td-row-all" : ""}`'
+					@click='e => getCategory("equipment")'>
 					<td>Обдование</td>
 				</tr>
-				<tr class='td-row' @click='e => getCategory(e.target.parentElement, "tech")'>
+				<tr
+					:class='`td-row ${select_type == "tech" ? "td-row-all" : ""}`'
+					@click='e => getCategory("tech")'>
 					<td>Техника и Инвенарь</td>
 				</tr>
 			</table>
@@ -27,30 +37,30 @@
 				<tr>
 					<th>Тип</th>
 				</tr>
-				<tr 
-					class='td-row' 
-					v-for='typ of alltypeM' 
+				<tr
+					class='td-row'
+					v-for='typ of alltypeM'
 					:key='typ'
 					@click='e => clickToSort(e.target, typ, "type", "material")'> 
 					<td>{{ typ.name }}</td>
 				</tr>
-				<tr 
-					class='td-row' 
-					v-for='typ of allEquipmentType' 
+				<tr
+					class='td-row'
+					v-for='typ of allEquipmentType'
 					:key='typ'
 					@click='e => clickToSort(e.target, typ, "type", "equipment")'> 
 					<td>{{ typ.name }}</td>
 				</tr>
-				<tr 
-					class='td-row' 
-					v-for='typ of allTInstrument' 
+				<tr
+					class='td-row'
+					v-for='typ of allTInstrument'
 					:key='typ'
 					@click='e => clickToSort(e.target, typ, "type", "instrument")'> 
 					<td>{{ typ.name }}</td>
 				</tr>
-				<tr 
-					class='td-row' 
-					v-for='typ of getTInventary' 
+				<tr
+					class='td-row'
+					v-for='typ of getTInventary'
 					:key='typ'
 					@click='e => clickToSort(e.target, typ, "type", "tech")'> 
 					<td>{{ typ.name }}</td>
@@ -61,30 +71,30 @@
 				<tr>
 					<th>Подтип</th>
 				</tr>
-				<tr 
-					class='td-row' 
-					v-for='p_type of allPodTypeM' 
+				<tr
+					class='td-row'
+					v-for='p_type of allPodTypeM'
 					:key='p_type'
 					@click='e => clickToSort(e.target, p_type, "podM", "material")'>
 					<td>{{ p_type.name }}</td>
 				</tr>
-				<tr 
-					class='td-row' 
-					v-for='p_type of allEquipmentPType' 
+				<tr
+					class='td-row'
+					v-for='p_type of allEquipmentPType'
 					:key='p_type'
 					@click='e => clickToSort(e.target, p_type, "podT", "equipment")'>
 					<td>{{ p_type.name }}</td>
 				</tr>
-				<tr 
-					class='td-row' 
-					v-for='p_type of allPTInstrument' 
+				<tr
+					class='td-row'
+					v-for='p_type of allPTInstrument'
 					:key='p_type'
 					@click='e => clickToSort(e.target, p_type, "podT", "instrument")'>
 					<td>{{ p_type.name }}</td>
 				</tr>
-				<tr 
-					class='td-row' 
-					v-for='p_type of getPTInventary' 
+				<tr
+					class='td-row'
+					v-for='p_type of getPTInventary'
 					:key='p_type'
 					@click='e => clickToSort(e.target, p_type, "podT", "tech")'>
 					<td>{{ p_type.name }}</td>
@@ -95,23 +105,29 @@
 				<tr>
 					<th>Наименование</th>
 				</tr>
+				<tr>
+					<Search
+						:placeholder='`Поиск по наименованиям`'
+						@unmount='keySearch'
+					/>
+				</tr>
 				<tr v-for='material of getOnePodMaterial' :key='material'>
-					<td 
+					<td
 						@click='e => setProd(material, e.target, "mat")'
 						class='td-row'> {{ material.name }}</td>
 				</tr>
 				<tr v-for='instrument of allPPTInstrument' :key='instrument'>
-					<td 
+					<td
 						@click='e => setProd(instrument, e.target, "tools")'
 						class='td-row'> {{ instrument.name }}</td>
 				</tr>
 				<tr v-for='equipment of allEquipment' :key='equipment'>
-					<td 
+					<td
 						@click='e => setProd(equipment, e.target, "eq")'
 						class='td-row'> {{ equipment.name }}</td>
 				</tr>
 				<tr v-for='inventary of getInventary' :key='inventary'>
-					<td 
+					<td
 						@click='e => setProd(inventary, e.target, "inventary")'
 						class='td-row'> {{ inventary.name }}</td>
 				</tr>
@@ -130,10 +146,11 @@ export default {
   props: ['parametrs'],
   data() {
     return {
-			span_category: null,
       span_type: null,
 			span_ptype: null,
       span_name: null,
+
+			select_type: 'all',
 
       loader: false
     }
@@ -177,7 +194,13 @@ export default {
 			'clearCascheInventary',
 			'filterAllPTEquipment',
 			'filterAllpInstrument',
-			'filterNameInventaryByPT'
+			'filterNameInventaryByPT',
+
+			'searchMaterialMutation',
+			'searchEq',
+			'searchInventary',
+			'searchNameInst'
+			
     ]),
 		clickToSort(span, obj, type_click, type_object) {
 			if (type_click == 'type')
@@ -192,24 +215,39 @@ export default {
 				case "equipment":
 					if (type_click == 'type')
 						this.filterAllPTEquipment(obj);
-					if (type_click == 'podT') 
+					if (type_click == 'podT')
 						this.getOneEquipmentPType(obj.id);
 					break;
 				case "instrument":
-					if (type_click == 'type') 
+					if (type_click == 'type')
 						this.filterAllpInstrument(obj);
-					if (type_click == 'podT') 
+					if (type_click == 'podT')
 						this.getAllPTInstances(obj.id);
 					break;
 				case "tech":
-					if (type_click == 'type') 
+					if (type_click == 'type')
 						this.filterNameInventaryByPT(obj.inventary);
-					if (type_click == 'podT') 
+					if (type_click == 'podT')
 						this.filterNameInventaryByPT(obj.inventary);
 					break;
 			}
 		},
-
+		keySearch(str) {
+			switch (this.select_type) {
+				case "material":
+					this.searchMaterialMutation(str);
+					break;
+				case "equipment":
+					this.searchEq(str);
+					break;
+				case "instrument":
+					this.searchNameInst(str);
+					break;
+				case "tech":
+					this.searchInventary(str);
+					break;
+			}
+		},
     returnTypePosition(type) {
       return returnTypePosition(type)[0];
     },
@@ -218,9 +256,9 @@ export default {
 
       this.$emit('unmount', { obj, type })
     },
-		async getCategory(e = null, type = 'all') {
+		async getCategory(type = 'material') {
 			this.clearAllState();
-			this.span_category = eSelectSpan(this.span_category, e);
+			this.select_type = type;
 
 			this.loader = true;
 			switch (type) {

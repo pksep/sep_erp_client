@@ -138,7 +138,7 @@
 
       <button class="btn-small btn-add" v-if='isArchive'
         @click='combackArchive'>Вернуть из Архива</button>
-      <button class="btn-small btn-del" v-if='isArchive' 
+      <button class="btn-small btn-del" v-if='isArchive'
         @click='removeObject'>Удалить безвозвратно</button>
 
       <button class="btn-small" @click='printPage'>Печать</button>
@@ -277,7 +277,6 @@ export default {
     ...mapActions([
       'fetchAllShipmentsAssemble',
       'fetchAssemble',
-      'fetchAssembleById',
       'getAllTypeOperationsStatic',
       'getOneCbEdField',
       'fetchAssemblyDelete',

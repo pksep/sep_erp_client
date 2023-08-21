@@ -79,7 +79,7 @@ export default {
       loader: false
     }
   },
-  components:{TableMaterial, OpensFile, TableNode},
+  components: { TableMaterial, OpensFile, TableNode },
   computed: mapGetters([
     'alltypeM',
     'allPodTypeM',
@@ -176,20 +176,21 @@ export default {
     },
     async banPPM() {
       if (!this.podPodMaterial) return 0;
+      
       this.loader = true;
       const res = await this.bannedPPM(this.podPodMaterial.id);
       if (!res) return showMessage("", "Произошла ошибка", "e");
       showMessage('', 'Материал перемещен в архив', 's');
       this.loader = false;
     },
-    searchTypeM(val) {
-      this.searchTypeMutation(val);
+    searchTypeM(str) {
+      this.searchTypeMutation(str);
     },
-    searchPT(val) {
-      this.searchPTypeMutation(val);
+    searchPT(str) {
+      this.searchPTypeMutation(str);
     },
-    searchM(val) {
-      this.searchMaterialMutation(val);
+    searchM(str) {
+      this.searchMaterialMutation(str);
     }
   },
   async mounted() {

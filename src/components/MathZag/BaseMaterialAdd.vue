@@ -239,11 +239,11 @@ export default {
         density_input: '',
         rootParentId: null,
         units_measurement: [
-          { units_type: 0, shipments: 0, delivery: 0, quantity: 0, price: 0, used: false, min_remaining: 0 },
-          { units_type: 1, shipments: 0, delivery: 0, quantity: 0, price: 0, used: false, min_remaining: 0 },
+          { units_type: 1, shipments: 0, delivery: 0, quantity: 0, price: 0, used: true, min_remaining: 0 },
           { units_type: 2, shipments: 0, delivery: 0, quantity: 0, price: 0, used: false, min_remaining: 0 },
           { units_type: 3, shipments: 0, delivery: 0, quantity: 0, price: 0, used: false, min_remaining: 0 },
-          { units_type: 4, shipments: 0, delivery: 0, quantity: 0, price: 0, used: false, min_remaining: 0 }
+          { units_type: 4, shipments: 0, delivery: 0, quantity: 0, price: 0, used: false, min_remaining: 0 },
+          { units_type: 5, shipments: 0, delivery: 0, quantity: 0, price: 0, used: false, min_remaining: 0 }
         ]
       },
       click_short_t_pt: false,
@@ -372,7 +372,7 @@ export default {
       this.formData.append('density', density);
       this.formData.append('deliveryTime', dat.deliveryTime_input);
 
-      this.formData.append('units_measurement', dat.units_measurement);
+      this.formData.append('units_measurement', JSON.stringify(dat.units_measurement));
       this.formData.append('providers', this.providersId);
       this.formData.append('description', dat.description);
       this.formData.append('attention', this.attention);

@@ -11,23 +11,23 @@
           <span @click='e => instansMaterial(3, e.target)'>Расходные материалы</span>
         </div>
         <div class="body_table_instr">
-          <TableMaterial 
-            :alltypeM='alltypeM' 
+          <TableMaterial
+            :alltypeM='alltypeM'
             :title='instanMaterial != 0 && instanMaterial != 1 ? "Тип (Категория)" : "Тип (Тип профиля заготовки)"' 
-            :type='"type"' 
+            :type='"type"'
             @clickMat='clickMat'
             @search='searchTypeM' />
-          <TableMaterial 
-            :alltypeM='allPodTypeM' 
+          <TableMaterial
+            :alltypeM='allPodTypeM'
             :title='instanMaterial != 0 && instanMaterial != 1 ? "Подтип (Материал)" : "Подтип (Материал заготовки)"' 
-            :type='"podM"' 
+            :type='"podM"'
             @search='searchPT'
             @clickMat='clickMat' />
-          <TableMaterial 
-            :alltypeM='getOnePodMaterial' 
-            :title='"Наименование (Марка / типоразмер)"' 
-            :type='"podPM"' 
-            @search='searchM' 
+          <TableMaterial
+            :alltypeM='getOnePodMaterial'
+            :title='"Наименование (Марка / типоразмер)"'
+            :type='"podPM"'
+            @search='searchM'
             @clickMat='clickMat'
             @dbClickMat="openMaterial" />
         </div>
@@ -45,37 +45,29 @@
             </tr>
             <tr v-for='mat of materialList' :key='mat.mat'>
               <td class='td_kolvo' v-if='!matLightList'>
-                <input 
-                  class='inputs-small' 
-                  @change='e => changeArt(e.target, mat)' 
-                  type='text' 
+                <input
+                  class='inputs-small'
+                  @change='e => changeArt(e.target, mat)'
+                  type='text'
                   :value='mat.art'>
               </td>
               <td>{{ mat.mat.name }}</td>
               <td v-if='!matLightList' class='center'>
-                <select 
+                <select
                   class='select-small'
-                  @change='e => selecter(e.target, mat)'
-                  v-if='mat.ez && !Number(mat.ez)'>
-                  <option :value='1' v-if='mat.ez.c1'>шт</option>
-                  <option :value='2' v-if='mat.ez.c2'>л</option>
-                  <option :value='3' v-if='mat.ez.c3'>кг</option>
-                  <option :value='4' v-if='mat.ez.c4'>м</option>
-                  <option :value='5' v-if='mat.ez.c5'>м.куб</option>
-                </select>   
-                <p v-else>
-                  <span :value='1' v-if='mat.ez == 1'>шт</span>
-                  <span :value='2' v-if='mat.ez == 2'>л</span>
-                  <span :value='3' v-if='mat.ez == 3'>кг</span>
-                  <span :value='4' v-if='mat.ez == 4'>м</span>
-                  <span :value='5' v-if='mat.ez == 5'>м.куб</span>
-                </p>
+                  @change='e => selecter(e.target, mat)'>
+                  <option :value='1' v-if='mat.mat.units_measurement[0].used'>шт</option>
+                  <option :value='2' v-if='mat.mat.units_measurement[1].used'>л</option>
+                  <option :value='3' v-if='mat.mat.units_measurement[2].used'>кг</option>
+                  <option :value='4' v-if='mat.mat.units_measurement[3].used'>м</option>
+                  <option :value='5' v-if='mat.mat.units_measurement[4].used'>м.куб</option>
+                </select>
               </td>
               <td class='td_kolvo' v-if='!matLightList'>
-                <input 
-                class='inputs-small' 
-                  @change='e => changeKolvo(e.target, mat)' 
-                  type='number' 
+                <input
+                class='inputs-small'
+                  @change='e => changeKolvo(e.target, mat)'
+                  type='number'
                   :value='mat.kol'>
               </td>
               <td class='delete_span' @click='delMat(mat.mat.id)'>удалить</td>
@@ -85,20 +77,20 @@
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control wh_70p">
             <button class="btn-status" @click='destroyModalF' v-if='!getOneMaterial'>Отменить</button>
-            <button 
-              class="btn-status btn-black" 
-              style="height: 0px;" 
+            <button
+              class="btn-status btn-black"
+              style="height: 0px;"
               @click='addMaterials' v-if='!getOneMaterial'>Добавить выбранное</button>
             <button class="btn-status" @click='exit' v-if='getOneMaterial'>Отменить</button>
-            <button 
-              class="btn-status btn-black" 
-              style="height: 0px;" 
+            <button
+              class="btn-status btn-black"
+              style="height: 0px;"
               @click='returnOneMaterial' v-if='getOneMaterial'>Добавить выбранное</button>
           </div>
         </div>
       </div>
     </div>
-    <MaterialInformation 
+    <MaterialInformation
       :key='material_key'
       v-if='material_id'
       :id='material_id'
@@ -145,16 +137,13 @@ export default {
     ...mapActions([
       'getAllTypeMaterial',
       'getOnePodType',
-      'bannedPPM',
       'fetchGetOnePPM',
       'getAllPodTypeMaterial'
     ]),
     ...mapMutations([
       'filterMatByPodType',
       'filterMatByPodType',
-      'addOnePPTyep',
       'getInstansMaterial',
-      'throwInstans',
       'toEmptyPPT',
       'searchTypeMutation',
       'searchPTypeMutation',
@@ -189,44 +178,30 @@ export default {
     addMaterialToList() {
       if (!this.podPodMaterial) return 0;
       
+      // Проверяем на дублирование
       let add = true;
       if (this.materialList.length > 0) {
         for (const mat of this.materialList) {
           if (mat.mat.id == this.podPodMaterial.id) add = false;
         }
       }
-      let kolvo = [];
-      let check = 0 ;
-      let inx_end_ez;
-      if (this.podPodMaterial.kolvo) {
-        try {
-          const pars = JSON.parse(this.podPodMaterial.kolvo)
-          if (kolvo) {
-            kolvo = {
-              c1: pars.c1,
-              c2: pars.c2,
-              c3: pars.c3,
-              c4: pars.c4,
-              c5: pars.c5
-            }
-            for (let kol in Object.values(kolvo)) {
-              if (Object.values(kolvo)[kol]) {
-                inx_end_ez = kol;
-                check++;
-              }
-            }
-          }
-        } catch(e) {console.error(e)}
-      }
-      if (add) {
-        this.materialListId.push(this.podPodMaterial.id);
-        this.materialList.push({ 
-          art: '',
-          mat: this.podPodMaterial,
-          kol: 1,
-          ez: check <=1 ? inx_end_ez : kolvo
-        });
-      }
+      if (!add) return false;
+
+      const { units_measurement } = this.podPodMaterial;
+      let ez = 1;
+
+      if (units_measurement)
+        for (const units of units_measurement) {
+          if (units.used) ez = units.units_type;
+        }
+
+      this.materialListId.push(this.podPodMaterial.id);
+      this.materialList.push({ 
+        art: '',
+        mat: this.podPodMaterial,
+        kol: 1,
+        ez: ez
+      });
     },
     delMat(id) {
       this.materialList = this.materialList.filter(mat => mat.mat.id != id);
@@ -295,10 +270,23 @@ export default {
     if (this.$props.instanMaterial) 
       this.getInstansMaterial(this.$props.instanMaterial);
     if (this.$props.allMaterial) {
-      this.materialList = this.$props.allMaterial;
-      this.materialList.forEach((el) => {
-        this.materialListId.push(el.mat.id);
-      });
+      for (const item of this.$props.allMaterial) {
+        // Пробегаемся по всем переданным материалам и если у них нет поля units_measurement
+        // Идем на сервер и вытаскимваем это поле
+        if (!item.mat?.units_measurement) {
+          const material = await this.fetchGetOnePPM({id: item.mat?.id, light: true});
+          if (material) this.materialList.push({
+            ...item,
+            mat: {
+              ...item.mat,
+              units_measurement: material.units_measurement
+            }
+          });
+        } else this.materialList.push(item);
+
+        this.materialListId.push(item.mat.id);
+      }
+
     }
   }
 }

@@ -3,8 +3,8 @@
 		<h3>Задачи</h3>
     <div class='head_block'>
       <div class="block">
-        <DatePicterRange 
-          @unmount='changeDatePicterRange'  
+        <DatePicterRange
+          @unmount='changeDatePicterRange'
         />
       </div>
       <button class='btn-add btn' @click='addIssue'>Дать задачу</button>
@@ -38,14 +38,14 @@
         </table>
       </div>
     </div>
-  <AddIssue 
-    v-if='showAddIssue'
-    :key='keyAddIssue'
-    @unmount='unmount_issue'
-    :editIssue='selectedIssue'
-    :is_me='is_me'
-  />
-  <Loader v-if='loader' />
+    <AddIssue
+      v-if='showAddIssue'
+      :key='keyAddIssue'
+      @unmount='unmount_issue'
+      :editIssue='selectedIssue'
+      :is_me='is_me'
+    />
+    <Loader v-if='loader' />
 	</div>
 </template>
 <script>
@@ -83,9 +83,9 @@ export default {
       'getAuth',
     ]),
 	components: {
-    AddIssue, 
+    AddIssue,
     IssueForMe,
-    DatePicterRange, 
+    DatePicterRange,
     IssueMy,
     IssueController
   },

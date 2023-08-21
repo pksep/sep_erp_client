@@ -1,6 +1,6 @@
 <template>
   <div class="cont scroll-table scrolls-type-490">
-    <QuickFilter 
+    <QuickFilter
       v-if='attention'
       @attention='$emit("unmount_attention")'
       @date_first='$emit("sortToDate")'
@@ -16,17 +16,17 @@
         </tr>
         <tr>
           <td> 
-            <Search 
+            <Search
               :placeholder='`Поиск по ${alltypeM.length} наименованиям`'
-              @unmount='keySearch' 
+              @unmount='keySearch'
             />
           </td> 
         </tr>
       </tbody>
-      <tr 
-        v-for='mat in alltypeM' 
-        :class='`td-row ${mat?.ban ? "del_background" : ""}`' 
-        :key='mat' 
+      <tr
+        v-for='mat in alltypeM'
+        :class='`td-row ${mat?.ban ? "del_background" : ""}`'
+        :key='mat'
         @click='e =>  {active(e.target); $emit("clickMat", mat, type);}'
         @dblclick='e =>  {active(e.target); $emit("dbClickMat", mat, type);}'>
         <td>{{ mat.name }}<span class='exclamation_item' v-if='mat.attention'>!</span></td>

@@ -259,7 +259,7 @@ export default {
     unmount_material(mat) {
       if (mat) this.materialList = mat.materialList;
     },
-    saveDetal() {
+    async saveDetal() {
       if (this.obj.diametr == '0' || this.obj.lengt == '0' || this.obj.height == '0' || this.obj.thickness == '0' || this.obj.wallThickness == '0' || this.obj.width == '0' || this.obj.areaCS == '0') {
         return showMessage('', 'Заполните все поля для характеристик заготовки', 'w');
       }
@@ -297,36 +297,38 @@ export default {
       }
 
       this.formData.append('mat_zag', this.mat_zag != 'Задать' ?
-        this.mat_zag.id : null)
+        this.mat_zag.id : null);
       this.formData.append('mat_zag_zam', this.mat_zag_zam != 'Задать' ?
-         this.mat_zag_zam.id : null)
+         this.mat_zag_zam.id : null);
+
+      // Пробегаемся по материалам и добавляем нужные поля
       if (this.materialList.length > 0) {
         for (let mat = 0; mat < this.materialList.length; mat++) {
           this.materialList[mat].mat = {
             id: this.materialList[mat].mat.id,
             name: this.materialList[mat].mat.name,
-            kol: this.materialList[mat].mat.kolvo
           }
           if (mat == this.materialList.length - 1) {
-            this.formData.append('materialList', JSON.stringify(this.materialList))
-            this.createNewDetal(this.formData).then(res => {
-              if (res) 
-                showMessage('', 'Деталь усешно создана. Перенаправление на главную страницу...', 's')
-            })
+            this.formData.append('materialList', JSON.stringify(this.materialList));
+            const res = await this.createNewDetal(this.formData);
+            return this.routeToBaseDetal(res);
           }
         }
-      } else {
-         this.createNewDetal(this.formData).then(res => {
-            if (res) 
-              showMessage('', 'Деталь усешно создана. Перенаправление на главную страницу...', 's')
-          })
       }
-      
+
+      const res = await this.createNewDetal(this.formData);
+      return this.routeToBaseDetal(res);
+    },
+    routeToBaseDetal(status = false) {
+      if (status)
+        showMessage('', 'Деталь усешно создана. Перенаправление на главную страницу...', 's');
+      else
+        showMessage('', 'Произошла ошибка при создании детали...', 'e');
+
       setTimeout(() =>  {
         this.$router.push('/basedetals');
         this.delitPathNavigate(this.$route.path);
       }, 3000)
-      
     },
     addPokMat() {
       this.modalMaterialKey = random(10, 999);

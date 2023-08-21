@@ -1,6 +1,6 @@
 import store from '../store/';
 import { toFormatString } from '.';
-import { returnSpanEz } from './edizm';
+import { getFirstUnits } from './edizm';
 import { returnShipmentsDate } from './operation';
 
 /**
@@ -27,18 +27,24 @@ function eSelectSpan(e_last, e_now, classs = 'td-row-all') {
 function posToDeliveries(position, position_list) {
   if (!position) return false;
   
+  // Проверка на дублеэ
   for (const item of position_list) {
-    if (item.id == position.id && item.type == position.type) return false;
+    if (item.id == position.id && item.type == position.type) return null;
   }
-  
+
   try {
-    const ez = returnSpanEz(position.kolvo) ? JSON.parse(position.kolvo) : 1;
+    const units_type = getFirstUnits(position);
+    const units_measurement = position?.units_measurement ?
+    position.units_measurement.filter(el => el.used) : [{
+      units_type, used: true,
+    }];
+  
     return {
       art: '',
       name: position.name,
-      ez,
+      units_type,
+      units_measurement: units_measurement,
       kol: position.shipments_kolvo ? position.shipments_kolvo : 1,
-      kolvo: position.kolvo ? position.kolvo : null,
       sum: 0,
       description: '',
       type: position.type ? position.type : 'mat',

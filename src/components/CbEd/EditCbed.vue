@@ -426,7 +426,6 @@ export default {
         this.materialList[mat].mat = {
           id: this.materialList[mat].mat.id,
           name: this.materialList[mat].mat.name,
-          kol: this.materialList[mat].mat.kol
         }
         if(mat == this.materialList.length - 1)
           this.formData.append('materialList', JSON.stringify(this.materialList));

@@ -109,7 +109,7 @@ export default {
 	},
 	methods: {
 		...mapActions(['fetchAllShipmentsPagination', 'fetchDeleteShipments', 'fetchShipmentsStatusCount']),
-		...mapMutations(['clearFilters', 'filterShipmentsData']),
+		...mapMutations(['clearFilters']),
 		unmount_table_shipments(select_shipemnts) {
 			if (!select_shipemnts) return false;
 			this.selectShipments = select_shipemnts;

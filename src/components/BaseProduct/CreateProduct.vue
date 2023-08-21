@@ -9,16 +9,16 @@
         <span>Ответственный: </span>
         <select class="select-small sle"  
           v-model='obj.responsible'>
-          <option v-for='user in getUsers' 
-            :key='user' 
+          <option v-for='user in getUsers'
+            :key='user'
             :value='user.id'>{{ user.login }}</option>
         </select> 
       </p>
       <p>
         <label class='label' for='attention'>Выделить</label>
-        <input 
-          type="checkbox" 
-          id='attention' 
+        <input
+          type="checkbox"
+          id='attention'
           v-model='attention'>
       </p>
     </div> 
@@ -70,15 +70,15 @@
                   <th>ЕИ</th>
                   <th>Значение</th>
                 </tr>
-                <tr class='tr_haracteristic td-row' 
-                    v-for='(par, inx) in obj.parametrs' 
+                <tr class='tr_haracteristic td-row'
+                    v-for='(par, inx) in obj.parametrs'
                     :key='par'
                     @click='selectParametrs = {par, inx}'
                     >
                   <td>
                     <input
                       type="text"
-                      :value='par.name' 
+                      :value='par.name'
                       class='inputs-small'
                       @change='e => changeParametrs(e.target.value, "name", inx)'></td>
                   <td>
@@ -133,11 +133,11 @@
         </div>
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control control-save" v-if="getRoleAssets && getRoleAssets.assets.productAssets.writeSomeone">
-            <button 
+            <button
               class="btn-status"
               @click='exit'
               >Отменить</button>
-            <button class="btn-status btn-black" 
+            <button class="btn-status btn-black"
               style="height: 0px;" @click='saveProduct'>Сохранить</button>
           </div>
         </div>
@@ -357,8 +357,7 @@ export default {
       for (let mat = 0; mat < this.listPokDet.length; mat++) {
         this.listPokDet[mat].mat = {
           id: this.listPokDet[mat].mat.id,
-          name: this.listPokDet[mat].mat.name,
-          kol: this.listPokDet[mat].mat.kolvo
+          name: this.listPokDet[mat].mat.name
         }
         if (mat == this.listPokDet.length - 1)
           this.formData.append('listPokDet', JSON.stringify(this.listPokDet));
@@ -368,7 +367,6 @@ export default {
         this.materialList[mat].mat = {
           id: this.materialList[mat].mat.id,
           name: this.materialList[mat].mat.name,
-          kol: this.materialList[mat].mat.kolvo
         }
         if (mat == this.materialList.length - 1)
           this.formData.append('materialList', JSON.stringify(this.materialList));

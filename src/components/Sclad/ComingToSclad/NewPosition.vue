@@ -11,9 +11,8 @@
             <tr>
               <th>Выбранное</th>
               <th>Тип</th>
-              <th>ЕИ</th>
               <th>Кол-во, м</th>
-              <th 
+              <th
                 style='cursor: pointer;'
                 @click="allItemsDel">
                 <unicon name="glass-tea" fill="#ee0942d0" width='20' />
@@ -22,8 +21,7 @@
             <tr v-for='pos of position_list' :key='pos'>
               <td>{{ pos.name }}</td>
               <td>{{ returnTypePosition(pos.type) }}</td>
-              <td v-html='pos.ez'></td>
-              <td>{{ pos.kol }}</td>
+              <td class="center">{{ pos.kol }}</td>
               <td class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
                 <p class="checkbox_block_del" @click='delProd(pos)'></p>
               </td>
@@ -42,7 +40,6 @@
   </div>
 </template>
 <script scoped>
-import { returnSpanEz } from '@/js/edizm';
 import MixModal from '../../../mixins/mixmodal';
 import { returnTypePosition } from '@/js/methods';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
@@ -69,11 +66,10 @@ export default {
 			for (const mat of this.position_list) {
         if (mat.obj.id == obj.id && mat.type == type) check = false;
       }
-      
-      if (check) 
+      // units_measurement
+      if (check)
         this.position_list.push({
           kol: 1,
-          ez: returnSpanEz(obj.kolvo) || 'шт',
           name: obj.name,
           obj: obj, 
           type: type

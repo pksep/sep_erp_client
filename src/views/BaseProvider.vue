@@ -5,7 +5,7 @@
         <div>
           <h3>База поставщиков</h3>
           <div class="table-scroll">
-            <TableProvider 
+            <TableProvider
               :allProvider='allProvider'
               @unmount='setProvider'
               :attention='true'
@@ -22,8 +22,8 @@
 
         <div>
           <h3>Фильтр по материалу</h3>
-          <div> 
-            <TableMaterial 
+          <div>
+            <TableMaterial
               :return='"true"'
               @unmount='unmount_table_material'
             />
@@ -82,8 +82,8 @@
                     <tr>
                       <th>Файл</th>
                     </tr>
-                    <tr class="td-row" 
-                      v-for="doc in obj.documents" 
+                    <tr class="td-row"
+                      v-for="doc in obj.documents"
                       :key="doc"
                       @click="clickDoc(doc)">
                       <td> {{ doc.name }} </td>
@@ -93,7 +93,7 @@
                 </div>
                 <div>
                   <h3>Поставляемый материал</h3>
-                  <TableMaterialFilter 
+                  <TableMaterialFilter
                     :id_product='id_product'
                     :key='table_key'
                     :is_empty='is_empty'
@@ -114,9 +114,9 @@
                   <th>Статус</th>
                   <th>Подробнее</th>
                 </tr>
-                <tr 
-                  v-for="deliv in provider.deliveries" 
-                  :key="deliv" 
+                <tr
+                  v-for="deliv in provider.deliveries"
+                  :key="deliv"
                   @click='openDeliveries(deliv)'
                   class="td-row">
                   <td>{{ deliv.id }}</td>
@@ -136,7 +136,7 @@
                           <th>Сумма, руб (за шт.)</th>
                           <th>Примечание</th>
                         </tr>
-                        <tr 
+                        <tr
                           v-for='material of detals_order'
                           :key='material'
                           class='td-row'>
@@ -169,12 +169,12 @@
       </div>
     </div>
     <router-view></router-view>
-    <OpensFile 
-      :parametrs='itemFiles' 
+    <OpensFile
+      :parametrs='itemFiles'
       v-if="itemFiles"
       :key='keyWhenModalGenerateFileOpen'
     />
-    <AddOrder 
+    <AddOrder
       :key='keyDelivModal'
       v-if='param_deliv'
       :only_view='true'

@@ -31,6 +31,22 @@ const getKolvoMaterial = (mat) => {
 	} catch (e) {console.error(e)}
 }
 
+/**
+ * Получаем выбраную Единицу измерения из материала
+ * @param {*} mat 
+ * @returns 
+ */
+const getFirstUnits = (mat) => {
+	if (!mat?.units_measurement) return 1;
+
+	let units_type = 1;
+	for (const item of mat.units_measurement) {
+		if (item.used) units_type = item.units_type;
+	}
+
+	return units_type;
+}
+
 // Возвращает  объект для каждой ЕИ
 const returnObjectPos = (obj, poz, ez) => {
 	return {
@@ -67,14 +83,14 @@ function returnSpanEz(kol) {
 	}
 }
 /**
- * Вернуть уже по распарсеному объекту наименование
- * @param {*} ez 
+ * Вернуть по id ЕИ название
+ * @param {*} units_type 
  * @returns 
  */
-function returnEzName(ez) {
-	if (!ez) return '';
+function returnEzName(units_type) {
+	if (!units_type) return '';
 
-	switch (ez) {
+	switch (units_type) {
 		case 1:
 			return 'шт';
 		case 2:
@@ -155,4 +171,5 @@ export {
 	returnEzName,
 	parsMaterialFromDetal,
 	parsMaterialFromCbedAndProduct,
+	getFirstUnits
 }

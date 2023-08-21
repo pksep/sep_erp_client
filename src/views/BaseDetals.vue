@@ -71,9 +71,9 @@
                 </tr>
                 <tr>
                   <td colspan="3">
-                    <Search 
+                    <Search
                       :placeholder="'Поиск по Артиклу и Наименованию'"
-                      @unmount='keySearchCb' 
+                      @unmount='keySearchCb'
                     />
                   </td>
                 </tr>
@@ -98,7 +98,7 @@
           </div>
         </div>
         <div>
-          <div class="scroll-table" >
+          <div class="scroll-table">
             <QuickFilter
               @attention='sortToAttention'
               @date_first='sortToDate'

@@ -32,24 +32,24 @@
           </div>
         </div>
       </div> 
-      <NodeTable 
+      <NodeTable
         :key='nodeTableKey'
         v-if='itemFiles'
         :file='itemFiles'
       />
     </div>
-    <AddFile 
-      :parametrs='docFiles' 
-      v-if="isChangeFolderFile" 
+    <AddFile
+      :parametrs='docFiles'
+      v-if="isChangeFolderFile"
       @unmount='unmount'
       :return_files="push"
       :key='keyWhenModalGenerate' />
-    <OpensFile 
-      :parametrs='itemFiles' 
-      v-if="showModalOpenFile" 
+    <OpensFile
+      :parametrs='itemFiles'
+      v-if="showModalOpenFile"
       @unmount='unmount'
       :key='keyWhenModalGenerateFileOpen' />
-    <PromptMiniModal 
+    <PromptMiniModal
       v-if="promtKeys"
       :text="'Открепить файл от всех объектов?'"
       :key="promtKeys"

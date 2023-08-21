@@ -28,9 +28,9 @@
                   </tr>
                   <tr> 
                     <td colspan="3">
-                      <Search 
+                      <Search
                         :placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
-                        @unmount='keySearchProduct' 
+                        @unmount='keySearchProduct'
                       />
                     </td>
                   </tr>
@@ -129,10 +129,10 @@
           <span class="title_span">Артикул: </span><span style='font-weight:bold;'>{{ selectedCbEd.articl }}</span>
         </p>
         <MediaSlider v-if='selectedCbEd.documents.length' :data='selectedCbEd.documents' :key='selectedCbEd.documents' />
-        <button 
+        <button
           style='width: 98%;'
-          class="btn" 
-          v-if='selectedCbEd' 
+          class="btn"
+          v-if='selectedCbEd'
           @click='editCbEd'>Полная информация</button>
         <div>
           <h3>Спецификация Сборочной единицы</h3>

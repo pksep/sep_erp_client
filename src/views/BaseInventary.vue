@@ -3,21 +3,21 @@
   <div class="main_content">
     <div class="body_table">
       <div>
-        <TableMaterial 
-          :title='"Тип"' 
-          :alltypeM="getTInventary" 
-          :type='"T"' 
+        <TableMaterial
+          :title='"Тип"'
+          :alltypeM="getTInventary"
+          :type='"T"'
           @search='searchT'
           @clickMat="clickTInventary"/>
-        <TableMaterial 
-          :title='"Подтип"' 
-          :alltypeM="getPTInventary" 
-          :type="'PT'" 
+        <TableMaterial
+          :title='"Подтип"'
+          :alltypeM="getPTInventary"
+          :type="'PT'"
           @search='searchTP'
           @clickMat="clickPTInventary"/>
-        <TableMaterial :title='" Наименование"' 
-          :alltypeM="getInventary" 
-          :type="'PPT'" 
+        <TableMaterial :title='" Наименование"'
+          :alltypeM="getInventary"
+          :type="'PPT'"
           :attention='true'
           @unmount_attention='unmount_attention'
           @search='search'
@@ -57,15 +57,15 @@
           <div class="btn-control">
             <button class="btn-small" @click='openDock'>Открыть</button>
           </div>
-          <OpensFile 
-            :parametrs='itemFiles'  
-            v-if="showFile" 
+          <OpensFile
+            :parametrs='itemFiles'
+            v-if="showFile"
             :key='keyWhenModalGenerateFileOpen'
           />
         </div>
         <h3 @click="providershow" style='cursor:pointer;'>Поставищики {{ getOneInventary.providers.length }}</h3>
           <ShowProvider
-            :allProvider='getOneInventary.providers' 
+            :allProvider='getOneInventary.providers'
             :key='keyProvidersModal'
             v-if='showProviders'
           />
@@ -101,7 +101,6 @@ export default {
     }
   },
   computed: mapGetters([
-    'getRoleAssets', 
     'getTInventary', 
     'getPTInventary',
     'getInventary',

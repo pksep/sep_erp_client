@@ -353,7 +353,7 @@ export default {
 
       if (this.documentsData.length) {
         const new_array = [];
-        for(let inx in this.documentsData) {
+        for (let inx in this.documentsData) {
           new_array.push(this.documentsData[inx].id);
         }
         this.formData.append('file_base', JSON.stringify(new_array));
@@ -369,33 +369,26 @@ export default {
           this.materialList[mat].mat = {
             id: this.materialList[mat].mat.id,
             name: this.materialList[mat].mat.name,
-            kol: this.materialList[mat].mat.kolvo
           }
           if (mat == this.materialList.length - 1) {
             this.formData.append('materialList', JSON.stringify(this.materialList));
             if (this.$props.editAndCopt == 'true') {
               this.clearData();
               const res = await this.createNewDetal(this.formData);
-              if (res)
-                showMessage('', 'Деталь усешно создана. Перенаправление на главную страницу...', 's');
-              return
+              res && showMessage('', 'Деталь усешно создана. Перенаправление на главную страницу...', 's');
             }
             const res = await this.fetchUpdateDetal(this.formData);
-            if (res) 
-              showMessage('', 'Деталь усешно обновлена. Перенаправление на главную страницу...', 's');
+            res && showMessage('', 'Деталь усешно обновлена. Перенаправление на главную страницу...', 's');
           }
         }
       } else {
-        if(this.$props.editAndCopt == 'true') {
+        if (this.$props.editAndCopt == 'true') {
           this.clearData()
           const res = await this.createNewDetal(this.formData);
-          if(res)
-            showMessage('', 'Деталь усешно создана. Перенаправление на главную страницу...', 's');
-          return 
+          res && showMessage('', 'Деталь усешно создана. Перенаправление на главную страницу...', 's');
         }
         const res = await this.fetchUpdateDetal(this.formData);
-        if(res) 
-          showMessage('', 'Деталь усешно обновлена. Перенаправление на главную страницу...', 's');
+        res && showMessage('', 'Деталь усешно обновлена. Перенаправление на главную страницу...', 's');
       }
 
       this.clearData();

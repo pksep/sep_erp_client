@@ -26,7 +26,7 @@
           <select name="initial" id="initial" 
             v-model="selectLogin"
             @change="changeSelectUser">
-            <option v-for="user in getUsers" 
+            <option v-for="user in getUsers"
               :key="user" >
               {{ user.login }}
             </option>
@@ -41,23 +41,23 @@
             <p class="tabel-placholder" v-else> {{ strTabels.length ? strTabels : "Начните вводить табель"}} </p>
         </div>
         <div class="item-form">
-          <span  class="btn-number" 
-            v-for="item in 9" 
-            :key="item" 
+          <span  class="btn-number"
+            v-for="item in 9"
+            :key="item"
             @click="tabelStrSplit(item)"> 
             {{ item }}
           </span>
 
-          <span class="btn-number" 
-            v-for="item in 2" 
-            :key="item * 20" 
+          <span class="btn-number"
+            v-for="item in 2"
+            :key="item * 20"
             @click="tabelStrSplit(item == 1 ? 'del' : 0)"> 
             {{ item == 1 ? 	'&#8592;' : 0 }}
           </span>
 
-          <span 
-            class="btn-number" 
-            @click="tabelSearch" > 
+          <span
+            class="btn-number"
+            @click="tabelSearch">
             ВВОД
           </span>
         </div>
@@ -102,7 +102,7 @@ export default {
   ]),
   methods: {
     ...mapActions(['getAllUsers', 'loginAuth', 'getUserById']),
-    ...mapMutations(['setRoleAssets', 'unAuth']),
+    ...mapMutations(['unAuth']),
     changeTabelUser() {
       this.getUsers.forEach((user) => {   
         if (user.tabel == this.selectTabel)

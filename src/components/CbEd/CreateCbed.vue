@@ -340,8 +340,7 @@ export default {
       for (let mat = 0; mat < this.listPokDet.length; mat++) {
         this.listPokDet[mat].mat = {
           id: this.listPokDet[mat].mat.id,
-          name: this.listPokDet[mat].mat.name,
-          kol: this.listPokDet[mat].mat.kolvo
+          name: this.listPokDet[mat].mat.name
         }
         if (mat == this.listPokDet.length - 1) {
           this.formData.append('listPokDet', JSON.stringify(this.listPokDet))
@@ -351,8 +350,7 @@ export default {
       for (let mat = 0; mat < this.materialList.length; mat++) {
         this.materialList[mat].mat = {
           id: this.materialList[mat].mat.id,
-          name: this.materialList[mat].mat.name,
-          kol: this.materialList[mat].mat.kolvo
+          name: this.materialList[mat].mat.name
         }
         if (mat == this.materialList.length - 1) {
           this.formData.append('materialList', JSON.stringify(this.materialList))

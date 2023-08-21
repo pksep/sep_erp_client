@@ -14,8 +14,8 @@
                     <th>ИНН</th>
                     <th style="width: 440px;">Наименование поставщика</th>
                   </tr>
-                  <tr v-for="provider in allProvider" 
-                    :key="provider" 
+                  <tr v-for="provider in allProvider"
+                    :key="provider"
                     class="td-row"
                     @click="e => setProvider(provider, e.target?.parentElement)">
                     <td>{{ provider.inn }}</td>
@@ -27,8 +27,8 @@
                 </table>
               </div>
               <div class="btn-control" v-if='getProvider'>
-                  <button class="btn-small btn-add" @click='returnProvider'>Выбрать поставщика</button>
-                </div>
+                <button class="btn-small btn-add" @click='returnProvider'>Выбрать поставщика</button>
+              </div>
             </div>
             <div class="right-block-bprovider">
               <h3>Подробная информация о поставщике</h3>
@@ -82,9 +82,9 @@
                 </div>
             </div>
           </div>
-          <OpensFile 
-            :parametrs='itemFiles' 
-            v-if="itemFiles != null" 
+          <OpensFile
+            :parametrs='itemFiles'
+            v-if="itemFiles != null"
             @unmount='openFile'
             :key='keyWhenModalGenerateFileOpen'
           />
@@ -138,13 +138,13 @@ export default {
       this.obj.cpp = provider.cpp;
       this.obj.description = provider.description;
 
-      if (provider.contacts) 
+      if (provider.contacts)
         this.obj.contact = JSON.parse(provider.contacts);
       
-      if (provider.rekvisit) 
+      if (provider.rekvisit)
         this.obj.rekvisit = JSON.parse(provider.rekvisit);
       
-      if (provider.documents) 
+      if (provider.documents)
         this.obj.documents = provider.documents;
         
     },
@@ -155,7 +155,6 @@ export default {
     }
   },
   async mounted() {
-    console.log('ProviderModal: ', this.$props)
     if (this.$props.allProvider)
       this.setProvider(this.$props.allProvider[0]);
   }
