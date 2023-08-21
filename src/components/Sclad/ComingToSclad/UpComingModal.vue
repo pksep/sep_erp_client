@@ -47,7 +47,7 @@
 
             <table v-else>
               <tr>
-                <th>Артикул {{ scladArrSelected.length }}</th>
+                <th>Артикул</th>
                 <th>Наименование</th>
                 <th>ЕИ</th>
                 <th>Кол-во</th>

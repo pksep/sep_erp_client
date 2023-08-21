@@ -675,7 +675,7 @@ export default {
     returnTypePosition(type) {
       return returnTypePosition(type)[0];
     },
-    pushToServer() {
+    async pushToServer() {
       if (!this.provider && !this.sclad) return showMessage('', 'Выберите поставщика!', 'w');
       if (!this.formData.get('docs') && !this.formData.get('document'))
         return showMessage('', 'Обязательно прикрепите документ!', 'w');
@@ -691,7 +691,10 @@ export default {
       );
       this.formData.append('typeComing', this.typeComing);
 
-      this.fetchPushWaybillCreate(this.formData);
+      this.loader = true;
+      await this.fetchPushWaybillCreate(this.formData);
+      this.loader = false;
+      
       this.destroyModalF();
       this.$emit('unmount', {
         selected_works: this.scladArrSelected,

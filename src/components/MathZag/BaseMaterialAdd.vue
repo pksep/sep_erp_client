@@ -12,9 +12,9 @@
           <span v-if='getLinkId == 3'>Расходные материалы</span>
           <p>
             <label class='label' for='attention'>Выделить</label>
-            <input 
-              type="checkbox" 
-              id='attention' 
+            <input
+              type="checkbox"
+              id='attention'
               v-model='attention'>
           </p>
         </div>
@@ -23,18 +23,18 @@
       <div class='main-content-block'>
         <div class="left-block">
           <div>
-            <TableMaterial 
-              :width='"width-260"' 
-              :alltypeM='alltypeM' 
-              :title='"Тип (Тип профиля заготовки)"' 
-              :type='"type"' 
+            <TableMaterial
+              :width='"width-260"'
+              :alltypeM='alltypeM'
+              :title='"Тип (Тип профиля заготовки)"'
+              :type='"type"'
               @search='searchTypeM'
               @clickMat='clickMat' />
-            <TableMaterial 
-              :width='"width-260"' 
-              :alltypeM='allPodTypeM' 
-              :title='"Подтип (Материал заготовки)"' 
-              :type='"podM"' 
+            <TableMaterial
+              :width='"width-260"'
+              :alltypeM='allPodTypeM'
+              :title='"Подтип (Материал заготовки)"'
+              :type='"podM"'
               @search='searchPT'
               @clickMat='clickMat' />
           </div>
@@ -63,11 +63,11 @@
             <tr>
               <td>Количество</td>
               <td colspan="2"> 
-                <input value='1' type="checkbox" v-model="obj.kolvo_select.c1"> шт 
-                <input value='2' type="checkbox" v-model="obj.kolvo_select.c2"> л 
-                <input value='3' type="checkbox" v-model="obj.kolvo_select.c3"> кг 
-                <input value='4' type="checkbox" v-model="obj.kolvo_select.c4"> м 
-                <input value='5' type="checkbox" v-model="obj.kolvo_select.c5"> м.куб 
+                <input value='1' type="checkbox" v-model="obj.units_measurement[0].used"> шт 
+                <input value='2' type="checkbox" v-model="obj.units_measurement[1].used"> л 
+                <input value='3' type="checkbox" v-model="obj.units_measurement[2].used"> кг 
+                <input value='4' type="checkbox" v-model="obj.units_measurement[3].used"> м 
+                <input value='5' type="checkbox" v-model="obj.units_measurement[4].used"> м.куб 
               </td>
             </tr>
           </table>
@@ -151,7 +151,7 @@
           </div>
           <h3>Документы</h3>
          <div style="height: 50px; width:85%;">
-            <FileLoader 
+            <FileLoader
               :typeGetFile='"getfile"'
               @unmount='file_unmount'/>
           </div>
@@ -172,17 +172,17 @@
       <button class="btn-status btn-black" @click="addItem" v-if="$route.params.type != 'edit'">Сохранить</button>
       <button class="btn-status btn-black" @click="addItem(this.getOnePPT.id)" v-if="$route.params.type == 'edit'">Обновить</button>
     </div>
-    <ListProvider  
-      @unmount='pushProvider' 
+    <ListProvider
+      @unmount='pushProvider'
       :key='keyWhenModalListProvider'
       v-if='showProvider'
     />
-    <OpensFile 
-      :parametrs='itemFiles' 
-      v-if="itemFiles" 
+    <OpensFile
+      :parametrs='itemFiles'
+      v-if="itemFiles"
       :key='keyWhenModalGenerateFileOpen'
     />
-    <BaseFileModal 
+    <BaseFileModal
       v-if='showModalFile'
       :key='fileModalKey'
       :fileArrModal='arrFileGet'
@@ -238,13 +238,13 @@ export default {
         density_select: 10,
         density_input: '',
         rootParentId: null,
-        kolvo_select: {
-          c1: false,
-          c2: false,
-          c3: false,
-          c4: false,
-          c5: false
-        }
+        units_measurement: [
+          { units_type: 0, shipments: 0, delivery: 0, quantity: 0, price: 0, used: false, min_remaining: 0 },
+          { units_type: 1, shipments: 0, delivery: 0, quantity: 0, price: 0, used: false, min_remaining: 0 },
+          { units_type: 2, shipments: 0, delivery: 0, quantity: 0, price: 0, used: false, min_remaining: 0 },
+          { units_type: 3, shipments: 0, delivery: 0, quantity: 0, price: 0, used: false, min_remaining: 0 },
+          { units_type: 4, shipments: 0, delivery: 0, quantity: 0, price: 0, used: false, min_remaining: 0 }
+        ]
       },
       click_short_t_pt: false,
       showModalFile: false,
@@ -261,8 +261,7 @@ export default {
   computed: {
     ...mapGetters([
       'alltypeM', 
-      'allPodTypeM', 
-      'getOnePodMaterial', 
+      'allPodTypeM',
       'allEdizm', 
       'getOnePPT', 
       'getLinkId', 
@@ -291,40 +290,40 @@ export default {
       'addOnePPTyep'
     ]),
     unmount_filemodal(res) {
-      if(res) this.arrFileGet = res;
+      if (res) this.arrFileGet = res;
     },
     pushProvider(provider) { 
-      if(!provider) return 0;
+      if (!provider) return 0;
       this.providers.push(provider);
       this.providersId.push({id: provider.id});
     },
     addProvider() {
-        this.showProvider = true;
-        this.keyWhenModalListProvider = random(10, 999);
+      this.showProvider = true;
+      this.keyWhenModalListProvider = random(10, 999);
     },
     file_unmount(e) { 
-      if(!e) return 0;
+      if (!e) return 0;
       this.formData = e.formData;
     },
     addItem(id = null) {
-      if(this.$route.params.type != 'edit')  {
-        if(this.obj.name == '') 
+      if (this.$route.params.type != 'edit') {
+        if (this.obj.name == '')
           return showMessage('', 'У материала должно быть имя', 'w');
-        if(!this.podMaterial)
+        if (!this.podMaterial)
           return showMessage('', 'Выберите Подтип для материала', 'w');
-        if(!this.material)
+        if (!this.material)
           return showMessage('', 'Выберите Тип для материала', 'w');
       }
       const dat = this.obj;
       
-      if(!this.formData) this.formData = new FormData();
+      if (!this.formData) this.formData = new FormData();
         
       this.formData.append('id', Number(id));
 
-      if(this.providersId)
+      if (this.providersId)
         this.providersId = JSON.stringify(this.providersId);
 
-      if(this.material)
+      if (this.material)
         this.formData.append('rootParentId', this.material.id);
       this.formData.append('podTypeId', this.podMaterial.id);
       this.formData.append('name', dat.name);
@@ -371,29 +370,23 @@ export default {
       });
       
       this.formData.append('density', density);
+      this.formData.append('deliveryTime', dat.deliveryTime_input);
 
-      const deliveryTime = JSON.stringify({
-        edizm: 9,
-        znach: dat.deliveryTime_input
-      });
-      this.formData.append('deliveryTime', deliveryTime);
-
-      const kolvo = JSON.stringify(dat.kolvo_select);
-      this.formData.append('kolvo', kolvo);
-      this.formData.append('providers', this.providersId) ;
+      this.formData.append('units_measurement', dat.units_measurement);
+      this.formData.append('providers', this.providersId);
       this.formData.append('description', dat.description);
       this.formData.append('attention', this.attention);
-      if(this.arrFileGet.length) {
+      if (this.arrFileGet.length) {
         const new_array = [];
-        for(const inx in this.arrFileGet) {
+        for (const inx in this.arrFileGet) {
           new_array.push(this.arrFileGet[inx].id);
         }
         this.formData.append('file_base', JSON.stringify(new_array));
       }
 
       this.createNewPodPodMaterial(this.formData).then(res => {
-        if(res) {
-          if(this.$route.params.type == "edit") {
+        if (res) {
+          if (this.$route.params.type == "edit") {
             showMessage('', 'Материал усешно обновлен. Перенаправление на главную страницу...', 's');
           } else {
             showMessage('', 'Материал усешно создан. Перенаправление на главную страницу...', 's');
@@ -406,21 +399,21 @@ export default {
       })
     },
     async clickMat(mat, type) {
-      if(type == 'type') {
+      if (type == 'type') {
         this.material = mat;
         this.setOneTypeMMytation(mat);
-        if(mat.podMaterials && mat.instansMaterial != 1) 
+        if (mat.podMaterials && mat.instansMaterial != 1) 
           this.filterMatByPodType(mat.podMaterials);
         this.obj.name = this.material.name;
       }
-      if(type == 'podM') {
+      if (type == 'podM') {
         const mats = await this.getOnePodType(mat.id);
-        if(!mats) return 0;
+        if (!mats) return 0;
         this.podMaterial = mats;
-        if(JSON.parse(this.podMaterial.density))
+        if (JSON.parse(this.podMaterial.density))
           this.obj.density_input =  JSON.parse(this.podMaterial.density).znach;
       
-        if(this.material)
+        if (this.material)
           this.obj.name = this.material.name + ' ' + this.podMaterial.name;
         else {
           this.obj.name = '';
@@ -433,39 +426,39 @@ export default {
       this.providersId = this.providersId.filter(el => el.id != prov.id);
     },
     updateInputSelect(mat) {
-      if(mat.length) {
+      if (mat.length) {
         this.obj.length_select = JSON.parse(mat.length).edizm.id;
         this.obj.length_input = JSON.parse(mat.length).znach;
       }
-      if(mat.width) {
+      if (mat.width) {
         this.obj.width_select = JSON.parse(mat.width).edizm.id;
         this.obj.width_input = JSON.parse(mat.width).znach;
       }
-      if(mat.height) {
+      if (mat.height) {
         this.obj.height_select = JSON.parse(mat.height).edizm.id;
         this.obj.height_input = JSON.parse(mat.height).znach;
       }
-      if(mat.wallThickness) {
+      if (mat.wallThickness) {
         this.obj.wallThickness_select = JSON.parse(mat.wallThickness).edizm.id;
         this.obj.wallThickness_input = JSON.parse(mat.wallThickness).znach;
       }
-      if(mat.outsideDiametr) {
+      if (mat.outsideDiametr) {
         this.obj.outsideDiametr_select = JSON.parse(mat.outsideDiametr).edizm.id;
         this.obj.outsideDiametr_input = JSON.parse(mat.outsideDiametr).znach;
       }
-      if(mat.thickness) {
+      if (mat.thickness) {
         this.obj.thickness_select = JSON.parse(mat.thickness).edizm.id;
         this.obj.thickness_input = JSON.parse(mat.thickness).znach;
       }
-      if(mat.areaCrossSectional) {
+      if (mat.areaCrossSectional) {
         this.obj.areaCrossSectional_select = JSON.parse(mat.areaCrossSectional).edizm.id;
         this.obj.areaCrossSectional_input = JSON.parse(mat.areaCrossSectional).znach;
       }
     },
     editGetDataPPT() {
       this.updateInputSelect(this.getOnePPT)
-        if(!this.getOnePPT || !this.getOnePPT.material || !this.getOnePPT.podMaterialId) 
-          return this.$router.push('/basematerial');
+      if (!this.getOnePPT || !this.getOnePPT.material || !this.getOnePPT.podMaterialId) 
+        return this.$router.push('/basematerial');
         
       this.filterMaterialById(this.getOnePPT.material.id);
       this.filterPodMaterialById(this.getOnePPT.podMaterialId);
@@ -475,24 +468,24 @@ export default {
 
       this.obj.description = this.getOnePPT.description;
       this.obj.name = this.getOnePPT.name;
-      if(this.getOnePPT.deliveryTime) {
+      if (this.getOnePPT.deliveryTime) {
         this.obj.deliveryTime_select = 9;
-        this.obj.deliveryTime_input = JSON.parse(this.getOnePPT.deliveryTime).znach;
+        this.obj.deliveryTime_input = this.getOnePPT.deliveryTime;
       }
       
-      if(this.getOnePPT.kolvo) 
-          this.obj.kolvo_select = JSON.parse(this.getOnePPT.kolvo);
+      if (this.getOnePPT.units_measurement)
+        this.obj.units_measurement = JSON.parse(this.getOnePPT.units_measurement);
       
-      if(this.getOnePPT.density) {
+      if (this.getOnePPT.density) {
         this.obj.density_select = 10;
         this.obj.density_input = JSON.parse(this.getOnePPT.density).znach;
       }
 
-        this.providers = this.getOnePPT.providers
-        if(this.providers ) 
-          this.providers.forEach(provider => this.providersId.push({id: provider.id}));
-      if(this.$route.params.type == 'edit') {
-        if(this.getOnePPT.documents) this.arrFileGet = this.getOnePPT.documents;
+      this.providers = this.getOnePPT.providers;
+      if (this.providers)
+        this.providers.forEach(provider => this.providersId.push({id: provider.id}));
+      if (this.$route.params.type == 'edit') {
+        if (this.getOnePPT.documents) this.arrFileGet = this.getOnePPT.documents;
       }      
     },
     changeTypeForEdit() {
@@ -523,8 +516,8 @@ export default {
   },
   async mounted() {
     this.getAllEdizm();
-    if(this.$route.params.type == 'edit' || this.$route.params.type == 'copy') {
-      if(!this.$route.params.id) return this.exit();
+    if (this.$route.params.type == 'edit' || this.$route.params.type == 'copy') {
+      if (!this.$route.params.id) return this.exit();
 
       this.loader = true;
       const material = await this.fetchGetOnePPM({ id: this.$route.params.id, light: true });
@@ -540,7 +533,6 @@ export default {
       this.loader = false;
 
       if (includes?.documents) material.documents = includes.documents;
-
 
       console.log(material);
       this.addOnePPTyep(material);

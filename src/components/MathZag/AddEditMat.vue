@@ -202,10 +202,10 @@ export default {
             }, 
             name: this.obj_podType.inputs
           }
-        })
+        });
       }
 
-      if(this.parametrs.type == 'edit') {
+      if (this.parametrs.type == 'edit') {
         this.$emit('unmount', {
           type: 'editPodMaterial',
           data: {
@@ -216,9 +216,9 @@ export default {
             name: this.obj_podType.inputs,
             id: this.parametrs.material.id
           }
-        })
+        });
       }
-      this.destroyModalF()
+      this.destroyModalF();
     },
     addEditMaterial() {
       if (this.obj.inputs.length > 2) {
@@ -325,7 +325,7 @@ export default {
       let mat = this.parametrs.material;
       this.obj_podType.inputs = mat.name;
       if (mat.density) {
-        if (typeof mat.density == 'string') 
+        if (typeof mat.density == 'string')
           this.obj_podType.density_permanent = JSON.parse(mat.density).znach;
         if (typeof mat.density == 'object')
           this.obj_podType.density_permanent = mat.density[0].znach;
