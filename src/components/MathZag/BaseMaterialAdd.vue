@@ -456,7 +456,8 @@ export default {
       }
     },
     editGetDataPPT() {
-      this.updateInputSelect(this.getOnePPT)
+      this.updateInputSelect(this.getOnePPT);
+
       if (!this.getOnePPT || !this.getOnePPT.material || !this.getOnePPT.podMaterialId) 
         return this.$router.push('/basematerial');
         
@@ -474,7 +475,7 @@ export default {
       }
       
       if (this.getOnePPT.units_measurement)
-        this.obj.units_measurement = JSON.parse(this.getOnePPT.units_measurement);
+        this.obj.units_measurement = this.getOnePPT.units_measurement;
       
       if (this.getOnePPT.density) {
         this.obj.density_select = 10;
