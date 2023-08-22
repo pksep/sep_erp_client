@@ -24,7 +24,10 @@
     </div>
   </div>
 </template>
+
 <script>
+import MixModal from '@/mixins/mixmodal';
+
 export default {
   props: ['parametrs'],
   data() {
@@ -37,30 +40,21 @@ export default {
       description: ''
     }
   },
+  mixins: [MixModal],
   methods: {
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden'
-      this.destroyModalRight = 'content-modal-right-menu-hidden'
-      this.hiddens = 'display: none;'
-      this.$emit('unmount', null)
-    },
     addContact() {
-      if(this.initial.length < 1) return 0
+      if (this.initial.length < 1) return 0;
       this.$emit('unmount', {
         initial: this.initial,
         description: this.description
       })
-      this.destroyModalF()
+      this.destroyModalF();
     }
   },
   async mounted() {
-    this.destroyModalLeft = 'left-block-modal'
-    this.destroyModalRight = 'content-modal-right-menu'
-    this.hiddens = 'opacity: 1;'
-    
-    if(this.$props.parametrs) {
-      this.initial = this.$props.parametrs.cont.initial
-      this.description = this.$props.parametrs.cont.description
+    if (this.$props.parametrs) {
+      this.initial = this.$props.parametrs.cont.initial;
+      this.description = this.$props.parametrs.cont.description;
     }
   },
 }

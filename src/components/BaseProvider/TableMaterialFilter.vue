@@ -13,7 +13,7 @@
         </td>
       </tr>
       <tr
-        v-for='t in getMaterialTProvider' 
+        v-for='t in getMaterialTProvider'
         :key='t'
         class='td-row'
         @click='e => clickGType(t, e.target)'>
@@ -26,14 +26,14 @@
       </tr>
       <tr>
         <td>
-          <Search 
+          <Search
             :placeholder='`Поиск `'
-            @unmount='searchPT' 
+            @unmount='searchPT'
           />
         </td>
       </tr>
-      <tr 
-        v-for='t in getMaterialPTProvider' 
+      <tr
+        v-for='t in getMaterialPTProvider'
         :key='t'
         class='td-row'
         @click='e => clickGPType(t, e.target)'
@@ -47,10 +47,10 @@
       </tr>
       <tr>
         <td>
-          <Search 
+          <Search
             :placeholder='`Поиск `'
-            @unmount='searchN' 
-          /> 
+            @unmount='searchN'
+          />
         </td>
       </tr>
       <tr
@@ -65,7 +65,7 @@
   <MiniLoader v-if='loader' />
 </template>
 <script>
-import { eSelectSpan } from '@/js/methods.js';
+import { eSelectSpan } from '@/js/methods';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 
 export default {
@@ -102,7 +102,7 @@ export default {
       this.searchProviderPTMaterial(val);
     },
     clickGType(mat, span) {
-      this.this.span_gt = eSelectSpan(this.span_gt, span);
+      this.span_gt = eSelectSpan(this.span_gt, span);
       // this.filterByNameMaterial(mat);
     },
     clickGPType(mat, span) {

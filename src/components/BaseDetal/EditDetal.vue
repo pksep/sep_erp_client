@@ -376,9 +376,10 @@ export default {
               this.clearData();
               const res = await this.createNewDetal(this.formData);
               res && showMessage('', 'Деталь усешно создана. Перенаправление на главную страницу...', 's');
+            } else {
+              const res = await this.fetchUpdateDetal(this.formData);
+              res && showMessage('', 'Деталь усешно обновлена. Перенаправление на главную страницу...', 's');
             }
-            const res = await this.fetchUpdateDetal(this.formData);
-            res && showMessage('', 'Деталь усешно обновлена. Перенаправление на главную страницу...', 's');
           }
         }
       } else {
@@ -386,9 +387,10 @@ export default {
           this.clearData()
           const res = await this.createNewDetal(this.formData);
           res && showMessage('', 'Деталь усешно создана. Перенаправление на главную страницу...', 's');
+        } else {
+          const res = await this.fetchUpdateDetal(this.formData);
+          res && showMessage('', 'Деталь усешно обновлена. Перенаправление на главную страницу...', 's');
         }
-        const res = await this.fetchUpdateDetal(this.formData);
-        res && showMessage('', 'Деталь усешно обновлена. Перенаправление на главную страницу...', 's');
       }
 
       this.clearData();

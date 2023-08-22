@@ -5,6 +5,12 @@
       <div :style="hiddens">
         <h3>Создание заказа поставщика</h3>
 
+       <SelectTypeComing
+          :typeComing='typeComing'
+          :key="typeComing"
+          @unmount='e => typeComing = e'
+        />
+
         <div class="block header_block">
           <div>
             <span>Поставщик: </span>
@@ -12,14 +18,9 @@
               <input type="text" :value='provider ? provider.name : ""' >
               <button class="btn-small" @click='addProvider'>Выбрать</button>
             </p>
-            <p v-else style='font-weight: bold;'> для {{ typeComing }}</p>
+            <p v-else style='font-weight: bold;'> {{ typeComing }}</p>
           </div>
-          <select v-model='typeComing' class='select-small'>
-            <option value="Поставщики">Поставщики</option>
-            <option value="Изделии">Изделии</option>
-            <option value="Сборки">Сборки</option>
-            <option value="Детали">Детали</option>
-          </select>
+          <button class="btn" @click="typeComing = ''">Изменить выбор</button>
         </div>
 
         <!-- Приход от поставщиков -->
@@ -102,20 +103,13 @@
                     contenteditable="true">{{ pos.art }}</td>
                   <td>{{ pos.name }}</td>
                   <td class='center'>
-                    <select
-                      class='select-small'
-                      v-if='!Number(pos.ez)'
-                      @change='e => changeValuesEz(inx, e.target)'>
-                      <option value=""></option>
-                      <option :value='1' v-if='Object.values(pos.ez)[0]'>шт</option>
-                      <option :value='2' v-if='Object.values(pos.ez)[1]'>л</option>
-                      <option :value='3' v-if='Object.values(pos.ez)[2]'>кг</option>
-                      <option :value='4' v-if='Object.values(pos.ez)[3]'>м</option>
-                      <option :value='5' v-if='Object.values(pos.ez)[4]'>м.куб</option>
+                    <select class="select-small" v-model="pos.units_type" v-if="pos?.units_measurement">
+                      <option
+                        v-for="item of pos.units_measurement"
+                        :key="item"
+                        :value="item.units_type">{{ returnEzName(item.units_type) }}</option>
                     </select>
-                    <p v-else @click='changeClickEz(inx)'>
-                      <span :value='pos.ez' v-text='returnEzName(pos.ez)'></span>
-                    </p>
+                    <span v-else :value='pos.units_type' v-text='returnEzName(pos.units_type)'></span>
                   </td>
                   <td
                     @keyup="e => editKol(inx, e.target.innerText)"
@@ -289,6 +283,7 @@
 import { showMessage } from '@/js/';
 import { random, toNumber } from 'lodash';
 import MixModal from '@/mixins/mixmodal'; 
+import SelectTypeComing from '../SelectTypeComing';
 import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
 import DatePicterCustom from '@/components/DatePicter';
@@ -341,7 +336,7 @@ export default {
       product_modal_key: null,
       parametrs_object: null,
 
-      typeComing: 'Поставщики',
+      typeComing: '',
       izd_for_shipments: null,
       shipments_key: null,
       select_sclad_object: [],
@@ -383,7 +378,8 @@ export default {
     CbedModalInfo,
     ProductModalInfo,
     ShipmentsModal,
-    StartPraduction
+    StartPraduction,
+    SelectTypeComing
   },
   mixins: [MixModal],
   methods: {
@@ -495,6 +491,8 @@ export default {
     pushMaterial() {
       const new_position = posToDeliveries(this.selected_material, this.position_lists);
       this.selected_material = null;
+
+      console.log("new_position", new_position)
       if (!new_position) return false;
 
       this.position_lists.push(new_position);
@@ -595,7 +593,7 @@ export default {
           this.destroyModalF();
       } else {
         const res = await this.fetchNewDeliveries(this.formData);
-        if (!res) 
+        if (!res)
           return showMessage('', 'Произошла ошибка при создании поставки', 'e');
 
         showMessage('', 'Успешно!', 's', this);

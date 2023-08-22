@@ -9,17 +9,17 @@
       <span>КПП:</span>
       <input type="text" v-model="obj.cpp">
       <label class='label' style='margin:3px;' for='attention'>Выделить</label>
-      <input 
+      <input
         style='width: 10px;'
-        type="checkbox" 
-        id='attention' 
+        type="checkbox"
+        id='attention'
         v-model='attention'>
     </div> 
     <div class="main_content">
       <div class="left_content">
         <div>
           <h3>Реквизиты</h3>
-          <table class="recvizits"> 
+          <table class="recvizits">
             <tr v-for="(rek, index) in obj.rekvisit" :key="rek">
               <th>{{ rek.name }}</th>
               <td class='td-row'>
@@ -55,22 +55,22 @@
             <tr>
               <th>Файл</th>
             </tr>
-            <tr 
-              class="td-row" 
-              v-for="doc in obj.documents" 
+            <tr
+              class="td-row"
+              v-for="doc in obj.documents"
               :key="doc"
               @click="clickDoc(doc)">
               <td> {{ doc.name }} </td>
             </tr>
           </table>
           <div style='height: 50px;'>
-            <FileLoader 
+            <FileLoader
               :typeGetFile='"getfile"'
               @unmount='file_unmount'/>
           </div>
         </div>
         <h3 class="link_h3" @click='openMaterial' style='margin-top: 30px;'>Поставляемый материал</h3>
-        <TableMaterialFilter 
+        <TableMaterialFilter
           :id_product='id_product'
         />
 
@@ -81,8 +81,8 @@
               <tr>
                 <th>Наименование</th>
               </tr>
-              <tr 
-                v-for='material of materialList' 
+              <tr
+                v-for='material of materialList'
                 :key='material'
                 class='td-row'>
                 <td>{{ material.mat.name }}</td>
@@ -98,8 +98,8 @@
               <tr>
                 <th>Наименование</th>
               </tr>
-              <tr 
-                v-for='tool of toolList' 
+              <tr
+                v-for='tool of toolList'
                 :key='tool'
                 class='td-row'>
                 <td>{{ tool.name }}</td>
@@ -115,8 +115,8 @@
               <tr>
                 <th>Наименование</th>
               </tr>
-              <tr 
-                v-for='equipment of equipmentList' 
+              <tr
+                v-for='equipment of equipmentList'
                 :key='equipment'
                 class='td-row'>
                 <td>{{ equipment.name }}</td>
@@ -130,13 +130,13 @@
         <button class="btn-status" @click="exit">Отменить</button>
         <button class="btn-status btn-black" @click='addProvider'>Сохранить</button>
       </div>
-      <AddContact 
+      <AddContact
         :key='keyModal'
         @unmount='unmount'
         :parametrs='contact'
         v-if="isShow"
       />
-      <ModalBaseMaterial 
+      <ModalBaseMaterial
         :key='modalMaterialKey'
         v-if='modalMaterialIsShow'
         @unmount_material='unmount_material'
@@ -145,18 +145,18 @@
         :matLightList='true'
         :allMaterial='materialList'
         />
-      <OpensFile 
-        :parametrs='itemFiles' 
+      <OpensFile
+        :parametrs='itemFiles'
         v-if="itemFiles"
         :key='keyWhenModalGenerateFileOpen'
       />
-      <BaseTools 
+      <BaseTools
         :key='instrumentKey'
         v-if='instrumentMerIsShow'
         @unmount_instrument='unmount_instrument'
         :listInstrument='toolList'
       />
-      <BaseEquipment 
+      <BaseEquipment
         :key='eqKey'
         v-if='eqIsShow'
         @unmount_eq='unmount_eq'
@@ -234,13 +234,12 @@ export default {
     ...mapActions(['addOneProvider']),
     ...mapMutations(['delitPathNavigate']),
     unmount(data) {
-      if(!data)
-        return 0;
-      if(this.contact) return this.obj.contact[this.contact.index] = {...data}
-      this.obj.contact.push({...data})
+      if (!data) return 0;
+      if (this.contact) return this.obj.contact[this.contact.index] = {...data}
+      this.obj.contact.push({...data});
     },
     unmount_material(res) {
-      if(res.materialList) {
+      if (res.materialList) {
         this.obj.materials = []
         for(let e of res.materialList) {
           this.obj.materials.push(e.mat.id)
@@ -249,18 +248,17 @@ export default {
       }
     },
     unmount_eq(eqs) {
-      this.eqs = []
-      if(eqs) {
-        this.equipmentList = eqs.equipmentList
-        this.equipmentListId = eqs.equipmentListId
-      }
+      this.eqs = [];
+      if (!eqs) return false;
+      this.equipmentList = eqs.equipmentList;
+      this.equipmentListId = eqs.equipmentListId;
     },
     unmount_instrument(instrs) {
-      this.toolList = []
-      if(instrs) {
-        this.toolList = instrs.instrumentList
-        this.toolListId = instrs.instrumentListId
-      }
+      this.toolList = [];
+      if (!instrs) return false;
+
+      this.toolList = instrs.instrumentList;
+      this.toolListId = instrs.instrumentListId;
     },
     addContact() { 
       this.contact = null
@@ -271,111 +269,110 @@ export default {
       this.contact = { cont, index }
     },
     delContact() {
-      if(!this.contact) return 0;
+      if (!this.contact) return 0;
       this.obj.contact = this.obj.contact.filter((a, index) => index != this.contact.index)
     },
     editContact() {
-      if(!this.contact) return 0;
-      this.keyModal = random(1, 999)
-      this.isShow = true
+      if (!this.contact) return 0;
+      this.keyModal = random(1, 999);
+      this.isShow = true;
     },
     changeRek(e, inx) {
       this.obj.rekvisit.forEach((rek, index) => {
-        if(index == inx) {
-          this.obj.rekvisit[index].description = e.trim()
-        }
+        if (index == inx)
+          this.obj.rekvisit[index].description = e.trim();
       })
     },
     addProvider() {
-      if(this.obj.name.length < 5)
-        return 0
+      if (this.obj.name.length < 5) return 0;
       
-      if(!this.formData)
-        this.formData = new FormData()
+      if (!this.formData)
+        this.formData = new FormData();
 
-      this.formData.append('name', this.obj.name)
-      let rekvisit = JSON.stringify(this.obj.rekvisit)
-      this.formData.append('rekvisit', rekvisit)
-      let contact = JSON.stringify(this.obj.contact)
-      this.formData.append('contacts', contact)
-      this.formData.append('inn', this.obj.inn)
-      this.formData.append('cpp', this.obj.cpp)
-      this.formData.append('description', this.obj.description)
-      this.formData.append('id', this.obj.id)
-      this.formData.append('attention', this.attention)
+      this.formData.append('name', this.obj.name);
+      let rekvisit = JSON.stringify(this.obj.rekvisit);
+      this.formData.append('rekvisit', rekvisit);
+      let contact = JSON.stringify(this.obj.contact);
+      this.formData.append('contacts', contact);
+      this.formData.append('inn', this.obj.inn);
+      this.formData.append('cpp', this.obj.cpp);
+      this.formData.append('description', this.obj.description);
+      this.formData.append('id', this.obj.id);
+      this.formData.append('attention', this.attention);
       this.formData.append('materialList', 
-        JSON.stringify(this.obj.materials))
+        JSON.stringify(this.obj.materials));
       this.formData.append('toolListId', 
-        JSON.stringify(this.toolListId))
+        JSON.stringify(this.toolListId));
       this.formData.append('equipmentListId', 
-        JSON.stringify(this.equipmentListId))
+        JSON.stringify(this.equipmentListId));
 
-      this.addOneProvider(this.formData)
-      this.$router.push('/baseprovider')
-      this.delitPathNavigate(this.$route.path)
+      this.addOneProvider(this.formData);
+      this.$router.push('/baseprovider');
+      this.delitPathNavigate(this.$route.path);
     },
     file_unmount(e) { 
-      if(!e) return 0
-      if(e.formData.getAll('document') && e.formData.getAll('document').length) {
-        for(let doc of e.formData.getAll('document')) {
-          this.obj.documents.push(doc)
+      if (!e) return 0;
+      if (e.formData.getAll('document') && e.formData.getAll('document').length) {
+        for (let doc of e.formData.getAll('document')) {
+          this.obj.documents.push(doc);
         }
       }
-      this.formData = e.formData
+      this.formData = e.formData;
     },
     openMaterial() {
-      this.modalMaterialKey = random(10, 999)
-      this.modalMaterialIsShow = true
+      this.modalMaterialKey = random(10, 999);
+      this.modalMaterialIsShow = true;
     },
     clickDoc(files) {
-      if(files) { 
-        this.itemFiles = files
-        this.keyWhenModalGenerateFileOpen = random(10, 999)
-      }
+      if (!files) return false;
+      this.itemFiles = files;
+      this.keyWhenModalGenerateFileOpen = random(10, 999);
     },
     exit() {
-      this.$router.push('/baseprovider')
-      this.delitPathNavigate(this.$route.path)
+      this.$router.push('/baseprovider');
+      this.delitPathNavigate(this.$route.path);
     },
     addInstrument() {
-      this.instrumentKey = random(1, 999)
-      this.instrumentMerIsShow = true
+      this.instrumentKey = random(1, 999);
+      this.instrumentMerIsShow = true;
     },
     addEquipment() {
-      this.eqIsShow = true
-      this.eqKey = random(10, 999)
+      this.eqIsShow = true;
+      this.eqKey = random(10, 999);
     },
   },
   async mounted() {
-    if(this.$route.params.type == 'edit') {
-      if(isEmpty(this.getSetProvider))
-        this.$router.push('/baseprovider')
+    if (this.$route.params.type == 'edit') {
+      if (isEmpty(this.getSetProvider))
+        this.$router.push('/baseprovider');
+
       let provider = this.getSetProvider  
-      if(provider.equipments && provider.equipments.length) {
-        this.equipmentList = provider.equipments
-        this.equipmentListId = provider.equipments.map(eq => eq.id)
+      if (provider.equipments && provider.equipments.length) {
+        this.equipmentList = provider.equipments;
+        this.equipmentListId = provider.equipments.map(eq => eq.id);
       }
-      if(provider.nameInstans && provider.nameInstans.length) {
-        this.toolList = provider.nameInstans
-        this.toolListId = provider.nameInstans.map(tool => tool.id)
+      if (provider.nameInstans && provider.nameInstans.length) {
+        this.toolList = provider.nameInstans;
+        this.toolListId = provider.nameInstans.map(tool => tool.id);
       }
-      this.materials = provider.materials
-      this.obj.id = provider.id
-      this.obj.name = provider.name
-      this.obj.inn = provider.inn
-      this.obj.cpp = provider.cpp
-      this.attention = provider.attention
-      this.obj.description = provider.description
-      if(provider.contacts) 
-        this.obj.contact = JSON.parse(provider.contacts)
+      this.materials = provider.materials;
+      this.obj.id = provider.id;
+      this.obj.name = provider.name;
+      this.obj.inn = provider.inn;
+      this.obj.cpp = provider.cpp;
+      this.attention = provider.attention;
+      this.obj.description = provider.description;
+
+      if (provider.contacts)
+        this.obj.contact = JSON.parse(provider.contacts);
       
-      if(provider.rekvisit) 
-        this.obj.rekvisit = JSON.parse(provider.rekvisit)
-      if(provider.documents) 
-        this.obj.documents = provider.documents
+      if (provider.rekvisit)
+        this.obj.rekvisit = JSON.parse(provider.rekvisit);
+      if (provider.documents)
+        this.obj.documents = provider.documents;
       
-      if(provider.materials.length) 
-        this.id_product = provider.id
+      if (provider.materials.length)
+        this.id_product = provider.id;
     }
   }
 }

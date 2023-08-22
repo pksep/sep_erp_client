@@ -6,14 +6,14 @@
       </tr>
       <tr>
         <td>
-          <Search 
+          <Search
             :placeholder='`Поиск `'
-            @unmount='searchT' 
+            @unmount='searchT'
           />
         </td>
       </tr>
-      <tr 
-        v-for='t in alltypeM' 
+      <tr
+        v-for='t in alltypeM'
         :key='t'
         @click='e => clickMat(t, e.target)'
         class='td-row'>
@@ -26,14 +26,14 @@
       </tr>
       <tr>
         <td>
-          <Search 
+          <Search
             :placeholder='`Поиск `'
-            @unmount='searchPT' 
+            @unmount='searchPT'
           />
         </td>
       </tr>
-      <tr 
-        v-for='t in allPodTypeM' 
+      <tr
+        v-for='t in allPodTypeM'
         :key='t'
         @click='e => clickPodMat(t, e.target)'
         class='td-row'
@@ -47,15 +47,15 @@
       </tr>
       <tr>
         <td>
-          <Search 
+          <Search
             :placeholder='`Поиск `'
-            @unmount='searchN' 
+            @unmount='searchN'
           />  
         </td>
       </tr>
-      <tr 
-        class='td-row' 
-        v-for='t in getOnePodMaterial' 
+      <tr
+        class='td-row'
+        v-for='t in getOnePodMaterial'
         :key='t'
         @click='clicksGName(t)'>
         <td >{{ t.name}}</td>
@@ -65,11 +65,13 @@
 </template>
 <script>
 import { mapGetters, mapActions, mapMutations } from 'vuex';
+import { eSelectSpan } from '../../js/methods';
 export default {
   props: ['return'],
   data() {
     return {
-      span_type: null
+      span_m_type: null,
+      span_pm_type: null
     }
   },
   computed: mapGetters(['alltypeM', 'allPodTypeM', 'getOnePodMaterial']),
@@ -83,39 +85,35 @@ export default {
       'filterByNameMaterial'
     ]),
     clicksGName(material) {
-      if(material.providers && material.providers.length)
+      if (material.providers && material.providers.length)
         this.$emit('unmount', material.providers)
     },
     clickMat(mat, e) {
-      this.filterByNameMaterialPodMat(mat) 
-      if(this.span_type) this.span_type.classList.remove('td-row-all')
-      this.span_type = e
-      this.span_type.classList.add('td-row-all')
+      this.filterByNameMaterialPodMat(mat);
+      this.span_m_type = eSelectSpan(this.span_m_type, e);
     },
     clickPodMat(mat, e) {
-      this.filterByNameMaterial(mat) 
-      if(this.span_type) this.span_type.classList.remove('td-row-all')
-      this.span_type = e
-      this.span_type.classList.add('td-row-all')
+      this.filterByNameMaterial(mat);
+      this.span_pm_type = eSelectSpan(this.span_pm_type, e);
     },
     searchT(val) {
-      this.searchTypeMutation(val)
+      this.searchTypeMutation(val);
     },
     searchPT(val) {
-      this.searchPTypeMutation(val)
+      this.searchPTypeMutation(val);
     },
     searchN(val) {
-      this.searchMaterialMutation(val)
+      this.searchMaterialMutation(val);
     },
     clickGType(mat) {
-      this.filterByNameMaterial(mat) 
+      this.filterByNameMaterial(mat);
     },
     clickGPType(mat) {
-      this.filterByNameMaterial(mat) 
+      this.filterByNameMaterial(mat);
     }
   },
   async mounted() {
-    await this.fetchAllProviderMaterial()
+    await this.fetchAllProviderMaterial();
   }
 }
 </script>

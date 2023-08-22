@@ -97,8 +97,8 @@
 <script>
 import random from 'lodash';
 import MixModal from '@/mixins/mixmodal';
-import OpensFile from '@/components/FileBase/OpenFile';
 import { eSelectSpan } from '../../js/methods';
+import OpensFile from '@/components/FileBase/OpenFile';
 
 export default {
   props: ['allProvider', 'getProvider'],
@@ -146,7 +146,6 @@ export default {
       
       if (provider.documents)
         this.obj.documents = provider.documents;
-        
     },
     returnProvider() {
       if (!this.provider) return 0;

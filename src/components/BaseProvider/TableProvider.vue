@@ -1,6 +1,6 @@
 <template>
 	<div class="scroll-table">
-		<QuickFilter 
+		<QuickFilter
       v-if='attention'
       @attention='$emit("unmount_attention")'
       @date_first='$emit("sortToDate")'
@@ -15,15 +15,15 @@
 			</tr>
 			<tr>
 				<td colspan='2'>
-					<Search 
+					<Search
 						:placeholder='`Поиск по ${allProvider.length} наименованиям`'
-						@unmount='keySearch' 
+						@unmount='keySearch'
 					/>
 				</td>
 			</tr>
-			<tr 
-				v-for="provider in allProvider" 
-				:key="provider" 
+			<tr
+				v-for="provider in allProvider"
+				:key="provider"
 				class="td-row"
 				@click="e=> setProvider(provider, e.target.parentElement)">
 				<td>{{ provider.inn }}</td>
@@ -37,6 +37,7 @@
 </template>
 <script>
 import {mapMutations} from 'vuex';
+import { eSelectSpan } from '../../js/methods';
 
 export default {
 	props: ['allProvider', 'attention', 'hide_filter_responsibil'],
@@ -48,14 +49,12 @@ export default {
 	methods: {
 		...mapMutations(['searchProviderMutations']),
 		setProvider(proviedr, e) {
-			if(this.span_provider) this.span_provider.classList.remove('td-row-all')
-			this.span_provider = e
-			this.span_provider.classList.add('td-row-all')
+			this.span_provider = eSelectSpan(this.span_provider, e);
 
-			this.$emit('unmount', proviedr)
+			this.$emit('unmount', proviedr);
 		},
 		keySearch(key) {
-			this.searchProviderMutations(String(key))
+			this.searchProviderMutations(String(key));
     }
 	}
 }

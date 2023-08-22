@@ -547,7 +547,7 @@ export default {
       this.listCbed = this.getOneSelectProduct.listCbed ? JSON.parse(this.getOneSelectProduct.listCbed) : [];
       this.obj.fabricNumber = this.getOneSelectProduct.fabricNumber
 
-      if (this.$route.params.copy == 'false')  {
+      if (this.$route.params.copy == 'false') {
         this.documentsData = this.getOneSelectProduct.documents;
         this.getOneSelectProduct.documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_FILE_CDN+d.path}));
         this.randomDataMedia = random(10, 999);

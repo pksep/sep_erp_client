@@ -308,11 +308,8 @@ export default {
             id: this.materialList[mat].mat.id,
             name: this.materialList[mat].mat.name,
           }
-          if (mat == this.materialList.length - 1) {
+          if (mat == this.materialList.length - 1)
             this.formData.append('materialList', JSON.stringify(this.materialList));
-            const res = await this.createNewDetal(this.formData);
-            return this.routeToBaseDetal(res);
-          }
         }
       }
 

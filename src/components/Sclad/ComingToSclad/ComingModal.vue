@@ -8,22 +8,11 @@
           {{ new Date().toLocaleString('ru-RU').split(',')[0] }} 
         </h3>
 
-        <div class="select_type_coming" v-if="!typeComing">
-          <div class="type-operation" @click="typeComing = 'Поставщики'">
-            <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li">
-            Поставщик
-          </div>
-          <div>
-            <div class="type-operation" @click="typeComing = 'Металлообработка'">
-              <img src="@/assets/icons/Production.png" alt="" class="icon-li">
-              Металлообработка
-            </div>
-            <div class="type-operation" @click="typeComing = 'Сборка'">
-              <img src="@/assets/icons/Аssembly.png" alt="" class="icon-li">
-              Сборка
-            </div>
-          </div>
-        </div>
+        <SelectTypeComing
+          :typeComing='typeComing'
+          :key="typeComing"
+          @unmount='e => typeComing = e'
+        />
 
         <div class="block header_block">
           <div>
@@ -335,6 +324,7 @@ import { moreMinusNum } from '../../../js/methods';
 import AddFile from '@/components/FileBase/AddFile';
 import { returnStatus } from '../../../js/operation';
 import { returnShipmentsDate } from '@/js/operation';
+import SelectTypeComing from '../SelectTypeComing.vue';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
@@ -431,7 +421,8 @@ export default {
     DetalModal,
     ProductModalInfo,
 
-    ShipmentsModal
+    ShipmentsModal,
+    SelectTypeComing
 
   },
   watch: {
@@ -807,32 +798,6 @@ export default {
 </script>
 
 <style scoped>
-.select_type_coming {
-  z-index: 6;
-  position: absolute;
-  top: 0;
-  left: 0px;
-  background: white;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-.select_type_coming .type-operation {
-  flex-direction: column;
-  width: 170px;
-  height: 170px;
-  font-size: 18px;
-}
-.select_type_coming>div {
-  display: flex;
-}
-.select_type_coming img {
-  width: 30px !important;
-  height: 30px !important;
-}
 .table-scroll {
   height: 450px;
   overflow: auto;
