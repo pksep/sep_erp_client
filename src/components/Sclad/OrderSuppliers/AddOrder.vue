@@ -5,7 +5,7 @@
       <div :style="hiddens">
         <h3>Создание заказа поставщика</h3>
 
-       <SelectTypeComing
+       <SelectTypeObject
           :typeComing='typeComing'
           :key="typeComing"
           @unmount='e => typeComing = e'
@@ -281,9 +281,9 @@
 </template>
 <script>
 import { showMessage } from '@/js/';
-import { random, toNumber } from 'lodash';
 import MixModal from '@/mixins/mixmodal'; 
-import SelectTypeComing from '../SelectTypeComing';
+import { random, toNumber } from 'lodash';
+import SelectTypeObject from './SelectTypeObject';
 import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
 import DatePicterCustom from '@/components/DatePicter';
@@ -349,6 +349,7 @@ export default {
   },
   watch: {
     typeComing: async function (news) {
+      console.log(news);
       this.loader = true;
       if (news === 'Изделии')
         await this.fetchRemains('product');
@@ -379,7 +380,7 @@ export default {
     ProductModalInfo,
     ShipmentsModal,
     StartPraduction,
-    SelectTypeComing
+    SelectTypeObject
   },
   mixins: [MixModal],
   methods: {
@@ -685,6 +686,10 @@ export default {
 </script>
 
 <style scoped>
+.table-scroll {
+  height: 450px;
+  overflow: auto;
+}
 .header_block * {
   margin-left: 5px;
 }

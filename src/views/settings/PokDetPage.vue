@@ -2,11 +2,11 @@
   <div class="main-dive">
     <h3>4. Покупные Детали (типы и подтипы)</h3>
     <div class="cont">
-      <TableMaterial 
-        :title='"Тип (Тип категория)"' 
-        :alltypeM="alltypeM" 
+      <TableMaterial
+        :title='"Тип (Тип категория)"'
+        :alltypeM="alltypeM"
         :type='"type"'
-          @clickMat="clickMat"/>
+        @clickMat="clickMat"/>
       <div class="btn-control"  v-if="getRoleAssets && getRoleAssets.assets.settingsAssets.edit">
         <button class="btn-add btn-small" @click='createEditMat("TYPE")'>Создать</button>
         <button class="btn-small"  @click='createEditMat("TYPE", "edit")'>Редактировать</button>
@@ -22,9 +22,9 @@
       </div>
     </div>
     <addEditMat
-      @unmountAdd='unmountAdd' 
+      @unmountAdd='unmountAdd'
       @unmountUpdate='unmountUpdate'
-      :parametrs='parametrs' 
+      :parametrs='parametrs'
       v-if='showIs'
       :key='keyModals' />
   </div>
@@ -131,7 +131,7 @@ export default {
         this.filterMatByPodType(mat.podMaterials);
         this.material = mat;
       }
-      if (type == 'podT') 
+      if (type == 'podT')
         this.podType = mat;
     },
     removePodType() {
