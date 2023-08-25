@@ -19,7 +19,7 @@ function eSelectSpan(e_last, e_now, classs = 'td-row-all') {
 }
 
 /**
- * Возвращает видоизмененный объект с позицией на заказ
+ * Возвращает видоизмененный объект с позицией на заказ или приход
  * @param {*} position 
  * @param {*} position_list 
  * @returns 
@@ -35,20 +35,18 @@ function posToDeliveries(position, position_list) {
   try {
     const units_type = getFirstUnits(position);
     const units_measurement = position?.units_measurement ?
-    position.units_measurement.filter(el => el.used) : [{
-      units_type, used: true,
-    }];
+      position.units_measurement.filter(el => el.used) : [{ units_type, used: true }];
   
     return {
+      id: position.id,
       art: '',
       name: position.name,
+      type: position.type ? position.type : 'mat',
       units_type,
-      units_measurement: units_measurement,
       kol: position.shipments_kolvo ? position.shipments_kolvo : 1,
       sum: 0,
       description: '',
-      type: position.type ? position.type : 'mat',
-      id: position.id
+      units_measurement: units_measurement, // Не сохраняется в БД
     };
   } catch(e) {console.error(e, 'Err!')}
 }

@@ -287,7 +287,7 @@ import SelectTypeObject from './SelectTypeObject';
 import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
 import DatePicterCustom from '@/components/DatePicter';
-import { returnSpanEz, returnEzName } from '@/js/edizm';
+import { returnEzName } from '@/js/edizm';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
@@ -436,7 +436,7 @@ export default {
     unmount_date_picters(val) {
       this.date_shipments = val;
     },
-    returnEzName (ez) {
+    returnEzName(ez) {
       return returnEzName(ez);
     },
     addObjectToScad(obj, el) {
@@ -540,7 +540,7 @@ export default {
     checkMaterialList() {
       if (!this.position_lists.length) return false;
       for (const mat of this.position_lists) {
-        if(!Number(mat.ez) || !mat.ez) mat.ez = 1;
+        if (!Number(mat.units_type) || !mat.units_type) mat.units_type = 1;
       }
     },
     getRypeObject() {
@@ -579,28 +579,25 @@ export default {
       this.formData.append('number_check', this.number_check);
       this.formData.append('nds', this.nds);
       this.formData.append('count', this.count);
-      this.formData.append('position_lists', JSON.stringify(this.position_lists));
+      this.formData.append('delivery_position_list', JSON.stringify(this.position_lists));
       this.formData.append('date_shipments', this.date_shipments);
       this.formData.append('description', this.description);
 
+      let res = null;
       if (this.$props.order_parametr) {
         this.formData.append('id', this.$props.order_parametr.id);
-          const res = await this.updateDeliveries(this.formData);
+          res = await this.updateDeliveries(this.formData);
           if (!res)
-            return showMessage('', 'Произошла ошибка при создании поставки', 'e');
-          
-          showMessage('', 'Успешно!', 's', this);
-          this.$emit('unmount', res);
-          this.destroyModalF();
+            return showMessage('', 'Произошла ошибка при обновлении поставки', 'e');
       } else {
-        const res = await this.fetchNewDeliveries(this.formData);
+        res = await this.fetchNewDeliveries(this.formData);
         if (!res)
           return showMessage('', 'Произошла ошибка при создании поставки', 'e');
-
-        showMessage('', 'Успешно!', 's', this);
-        this.$emit('unmount', res);
-        this.destroyModalF();
       }
+      
+      res && this.$emit('unmount', res);
+      showMessage('', 'Успешно!', 's', this);
+      // this.destroyModalF();
     },
     editVariables(order) {
       this.provider = order.provider;
@@ -620,33 +617,6 @@ export default {
       }
       
       this.date_shipments = order.date_shipments;
-    },
-    // Выбираем Единицу измерения
-    changeValuesEz(inx, val) {
-      let ez_position = Number(val.value);
-      this.position_lists[inx].ez = ez_position;
-
-      const material = this.getOneMaterialById(this.position_lists[inx].id);
-      if (!material) return false;
-      try {
-        const pars = JSON.parse(material.ez_kolvo);
-        if (!pars) return;
-        this.position_lists[inx].def = Object.values(pars)[ez_position--].shipments_kolvo;
-      }catch(err) { console.error(err, 'changeValuesEz') }
-    },
-    // Сбрасываем единицу измерения
-    changeClickEz(inx) {
-      try {
-        const ez = returnSpanEz(this.position_lists[inx].kolvo) ? 
-          JSON.parse(this.position_lists[inx].kolvo) : 1;
-
-        this.position_lists[inx].ez = ez;
-      } catch (err) { console.error(err) }
-    },
-    getOneMaterialById(id) {
-      const find_material = this.getOnePodMaterial.filter(met => met.id == id);
-      if (!find_material && !find_material.length) return false;
-      return find_material[0];
     },
     keySearch(str) {
       if (this.typeComing === 'Изделии')

@@ -639,7 +639,7 @@ export default {
     returnEzName (ez) {
       return returnEzName(ez);
     },
-    addDock(val) {
+    addDock (val) {
       if (!val?.target?.files)
         return this.docFiles = [];
 
@@ -654,28 +654,28 @@ export default {
      * Сортирует список поставщиков по тем от кого ожидаем доставки.
      */
     editVariable() {
-      let check = true;
+      let is_find = false;
+
       for (const dev of this.getAllDeliveries) {
-        for (let prov = 0; prov < this.allProvider.length; prov++) {
-          if (this.allProvider[prov].id == dev.provider.id && this.allProvider[prov].product && this.allProvider[prov].product.length) {
-            try {
-              const pars = JSON.parse(dev.product);
-              for (const d of pars) {
-                this.allProvider[prov].product.push(d);
-              }
-            } catch (e) {console.error(e)}
-            check = false;
-          }
+
+        for (const prov of this.allProvider) {
+          if (prov.id != dev.provider.id) continue;
+          if (!prov.product?.length) continue;
+
+          prov.product = prov.product.concat(dev.delivery_position_list);
+          is_find = true;
+          
+          break;
         }
 
-        if (check) {
-          try {
-            const prod = JSON.parse(dev.product);
-            if (prod && prod.length)
-              this.allProvider.push({ ...dev.provider, product: prod});
-          } catch(e) {console.error(e)}
-        } else check = false;
-    }
+        if (is_find) continue;
+
+        this.allProvider.push({
+          ...dev.provider,
+          product: dev.delivery_position_list
+        });
+      }
+
     },
     returnTypePosition(type) {
       return returnTypePosition(type)[0];

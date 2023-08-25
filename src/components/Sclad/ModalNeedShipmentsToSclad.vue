@@ -3,8 +3,11 @@
 	<div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
 	<div :class='destroyModalRight'>
 		<div :style="hiddens" >
+			
 
 			<div>
+				<h3>Принадлежность</h3>
+				
 				<p>
 					<strong>{{ type === 'detal' ? 'Деталь' : 'Сборка' }}: </strong>
 					{{ izd?.name }}
@@ -31,35 +34,25 @@
 						<th>ЗС</th>
 						<th>На 1 шт</th>
 					</tr>
-					<tbody v-for="(cbed, inx) of cbeds" :key="cbed.id">
+					<tbody v-for="(item, inx) of parents" :key="item.name">
 						<tr>
 							<td class="center">{{ inx + 1 }}</td>
-							<td class="center"><strong>СБ</strong></td>
-							<td>{{ cbed.name }}</td>
 							<td class="center">
-								<img src="@/assets/img/link.jpg" @click='showShipments(cbed, "cbed")' class='link_img' atl='Показать' />
+								<strong>
+									{{ item.type == "cbed" ? "СБ" : "Изд." }}
+								</strong>
 							</td>
-							<td class="center">{{ cbed.shipments_kolvo }}</td>
-							<td class="center">{{ cbed.assemble_kolvo }}</td>
-							<td class="center">{{ cbed.needs_for_izd }}</td>
-							<td class="center">{{ cbed.needs_for_izd_sclad }}</td>
+							<td>{{ item.name }}</td>
+							<td class="center">
+								<img src="@/assets/img/link.jpg" @click='showShipments(item, item.type)' class='link_img' atl='Показать' />
+							</td>
+							<td class="center">{{ item.shipments_kolvo }}</td>
+							<td class="center">{{ item.assemble_kolvo }}</td>
+							<td class="center">{{ item.needs_for_izd }}</td>
+							<td class="center">{{ item.needs_for_izd_sclad }}</td>
 						</tr>
 						<tr>
 							
-						</tr>
-					</tbody>
-					<tbody v-for="(product, inx) of products" :key="product.id">
-						<tr>
-							<td class="center">{{ inx + [...cbeds, ...products].length }}</td>
-							<td class="center"><strong>Изд.</strong></td>
-							<td>{{ product.name }}</td>
-							<td class="center">
-								<img src="@/assets/img/link.jpg" @click='showShipments(product, "prod")' class='link_img' atl='Показать' />
-							</td>
-							<td class="center">{{ product.shipments_kolvo }}</td>
-							<td class="center">{{ product.assemble_kolvo }}</td>
-							<td class="center">{{ product.needs_for_izd }}</td>
-							<td class="center">{{ product.needs_for_izd_sclad }}</td>
 						</tr>
 					</tbody>
 				</table>
@@ -93,8 +86,7 @@ export default {
 		return {
 			loader: false,
 
-			products: [],
-			cbeds: [],
+			parents: [],
 			izd: null,
 
 			shipments_key: null,
@@ -139,10 +131,22 @@ export default {
 
 		this.izd = data.izd;
 
-		for (const item of [...data.products, ...data.cbeds]) {
+		for (const item of data.products) {
 			item.needs_for_izd = this.getCountForIzd(item);
 			item.needs_for_izd_sclad = item.needs_for_izd * item.assemble_kolvo;
-			this.products.push(item);
+
+			item.type = 'prod';
+			this.parents.push(item);
+
+			this.all_needs_count += item.needs_for_izd_sclad;
+		}
+
+		for (const item of data.cbeds) {
+			item.needs_for_izd = this.getCountForIzd(item);
+			item.needs_for_izd_sclad = item.needs_for_izd * item.assemble_kolvo;
+
+			item.type = 'cbed';
+			this.parents.push(item);
 
 			this.all_needs_count += item.needs_for_izd_sclad;
 		}

@@ -48,9 +48,9 @@
               v-if='show_dev'
               @click='e => selectOrder(order, e.target.parentElement)'>
               <td class='center'>П{{ order.name }}</td>
-              <td class='center'>{{ order.date_create }}</td>
+              <td class='center'>{{ new Date(order.createdAt).toLocaleDateString('ru-RU') }}</td>
               <td>{{ order.provider ? order.provider.name : 'Нет поставщика' }}</td>
-              <td>{{ order.number_check }}</td>
+              <td class='center'>{{ order.number_check }}</td>
               <td class='center'>{{ order.count }}</td>
               <td class='center'>{{ order.date_shipments }}</td>
               <td>{{ order.status }}</td>
@@ -66,24 +66,24 @@
                       <th>Примечание</th>
                     </tr>
                     <tr
-                      v-for='material of detals_order'
-                      :key='material'
+                      v-for='pos of detals_order'
+                      :key='pos?.id'
                       class='td-row'>
-                      <td class="center">{{ material.art }}</td>
-                      <td class="center">{{ material.name }}</td>
+                      <td class="center">{{ pos.art }}</td>
+                      <td class="center">{{ pos.name }}</td>
                       <td class="center">
-                        <span v-if='material.ez == 1'>шт</span>
-                        <span v-if='material.ez == 2'>л</span>
-                        <span v-if='material.ez == 3'>кг</span>
-                        <span v-if='material.ez == 4'>м</span>
-                        <span v-if='material.ez == 5'>м.куб</span>
+                        <span v-if='pos.units_type == 1'>шт</span>
+                        <span v-if='pos.units_type == 2'>л</span>
+                        <span v-if='pos.units_type == 3'>кг</span>
+                        <span v-if='pos.units_type == 4'>м</span>
+                        <span v-if='pos.units_type == 5'>м.куб</span>
                       </td>
-                      <td class="center">{{ material.kol }}</td>
+                      <td class="center">{{ pos.kol }}</td>
                       <td
-                        class='tooltip center'> {{ material.sum }}
-                        <span class="tooltiptext" >Общая сумма: {{ Number(material.kol) * Number(material.sum)  }}</span>
+                        class='tooltip center'> {{ pos.sum }}
+                        <span class="tooltiptext" >Общая сумма: {{ Number(pos.kol) * Number(pos.sum)  }}</span>
                       </td>
-                      <td>{{ material.description }}</td>
+                      <td>{{ pos.description }}</td>
                     </tr>
                   </table>
                 </div>
@@ -309,12 +309,8 @@ export default {
       this.order_parametr = null;
     },
     getDetals(order) {
-      if (order.product) {
-        try {
-          const prod = JSON.parse(order.product);
-          this.detals_order = prod;
-        } catch (e) {console.error(e)}
-      }
+      if (order.delivery_position_list)
+        this.detals_order = order.delivery_position_list;
     },
     selectOrder(order, span) {
       console.log("order material: ", order);

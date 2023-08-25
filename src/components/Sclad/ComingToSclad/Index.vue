@@ -68,11 +68,11 @@
                     <td >{{ prod.art }}</td>
                     <td >{{ prod.name }}</td>
                     <td>
-                      <span :value='1' v-if='prod.ez == 1'>шт</span>
-                      <span :value='2' v-if='prod.ez == 2'>л</span>
-                      <span :value='3' v-if='prod.ez == 3'>кг</span>
-                      <span :value='4' v-if='prod.ez == 4'>м</span>
-                      <span :value='5' v-if='prod.ez == 5'>м.куб</span>
+                      <span :value='1' v-if='prod.units_type == 1'>шт</span>
+                      <span :value='2' v-if='prod.units_type == 2'>л</span>
+                      <span :value='3' v-if='prod.units_type == 3'>кг</span>
+                      <span :value='4' v-if='prod.units_type == 4'>м</span>
+                      <span :value='5' v-if='prod.units_type == 5'>м.куб</span>
                     </td>
                     <td>{{ prod.kol }}</td>
                     <td
