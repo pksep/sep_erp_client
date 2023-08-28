@@ -46,7 +46,7 @@
     :key='productModalKey'
     v-if='parametrs_product'
   />
-  <PromptMiniModal 
+  <PromptMiniModal
     v-if="keyPromptModal"
     :key="keyPromptModal"
     :text="'Изменить количество на: ' + update_kolvo + ' ?'"
@@ -57,7 +57,7 @@
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import { mapGetters, mapMutations } from 'vuex';
-import MixRevision from '@/mixins/revision-table';
+import MixRevision from '@/mixins/revision_table';
 import PromptMiniModal from '@/components/PromptMiniModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 

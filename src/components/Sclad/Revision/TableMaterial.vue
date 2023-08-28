@@ -30,10 +30,10 @@
       >
       <td @click='e => setObject(mat, e.target.parentElement)'>{{ mat?.material?.name }}</td>
       <td @click='e => setObject(mat, e.target.parentElement)'>{{ mat.name }}</td>
-      <td class="center">{{ mat?.update_kolvo || mat.material_kolvo  }}</td>
+      <td class="center">{{ mat?.update_kolvo || mat.quantity  }}</td>
       <td class="center">
         <div class="edit_pen" :contenteditable="true" @keyup.enter="e => updateKolvo(mat, e)">
-          {{ mat.material_kolvo }}
+          {{ mat.quantity }}
         </div>
       </td>
     </tr>
@@ -50,7 +50,7 @@
 <script>
 import { eSelectSpan } from '@/js/methods';
 import { mapGetters, mapMutations } from 'vuex';
-import MixRevision from '@/mixins/revision-table';
+import MixRevision from '@/mixins/revision_table';
 import PromptMiniModal from '@/components/PromptMiniModal';
 
 export default {

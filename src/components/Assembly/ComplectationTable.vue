@@ -106,8 +106,8 @@ export default {
 						name: iz.mat.name,
 						kol: iz.kol,
 						ez: iz.ez,
-						kol_all: mat.material_kolvo,
-						dificit: mat.material_kolvo - mat.shipments_kolvo
+						kol_all: mat.quantity,
+						dificit: mat.quantity - mat.shipments_kolvo
 					});
 				}
 			} catch(e) { console.error(e)}
@@ -126,8 +126,8 @@ export default {
 						name: iz.mat.name,
 						kol: iz.kol,
 						ez: iz.ez,
-						kol_all: mat.material_kolvo,
-						dificit: mat.material_kolvo - mat.shipments_kolvo
+						kol_all: mat.quantity,
+						dificit: mat.quantity - mat.shipments_kolvo
 					})
 				}
 			} catch(e) { console.error(e)}

@@ -59,7 +59,7 @@
 					<TableTypeMaterial v-if="!loader && is_show_table_filter"/>
 				</div>
 				<TableMaterial :type_view='"def"' v-if="!loader"/>
-
+				
 			</div>
 			<div class="container__out-btn-control">
 				<div class='btn-control out-btn-control wh_80p'>

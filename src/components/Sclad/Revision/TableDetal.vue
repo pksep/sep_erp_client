@@ -57,7 +57,7 @@
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import { mapGetters, mapMutations } from 'vuex';
-import MixRevision from '@/mixins/revision-table';
+import MixRevision from '@/mixins/revision_table';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import PromptMiniModal from '@/components/PromptMiniModal';
 

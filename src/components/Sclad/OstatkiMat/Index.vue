@@ -3,8 +3,8 @@
 		<h3>Остатки материалов на складе</h3>
 		<div>
 			<div class="block header_block">
-				<DatePicterRange 
-          @unmount='changeDatePicterRange'  
+				<DatePicterRange
+          @unmount='changeDatePicterRange'
         />
 			</div>
 		</div>
@@ -15,19 +15,19 @@
 					<tr>
 						<th>Категория</th>
 					</tr>
-					<tr class='td-row' @click='e => getAllDeficit(e.target.parentElement)'>
+					<tr :class='`td-row + ${typeCategory == "all" ? " td-row-all" : ""}`' @click='setCategories("all")'>
 						<td>Все</td>
 					</tr>
-					<tr class='td-row' @click='e => getOnlyMaterialDeficit(e.target.parentElement)'>
+					<tr :class='`td-row + ${typeCategory == "mat" ? " td-row-all" : ""}`' @click='setCategories("mat")'>
 						<td>Материалы </td>
 					</tr>
-					<tr class='td-row' @click='e => getOnlyInstrumentDeficit(e.target.parentElement)'>
+					<tr :class='`td-row + ${typeCategory == "tools" ? " td-row-all" : ""}`' @click='setCategories("tools")'>
 						<td>Инструмент</td>
 					</tr>
-					<tr class='td-row' @click='e => getOnlyEquipmentDeficit(e.target.parentElement)'>
+					<tr :class='`td-row + ${typeCategory == "eq" ? " td-row-all" : ""}`' @click='setCategories("eq")'>
 						<td>Обдование</td>
 					</tr>
-					<tr class='td-row' @click='e => getOnlyInventarytDeficit(e.target.parentElement)'>
+					<tr :class='`td-row + ${typeCategory == "inventary" ? " td-row-all" : ""}`' @click='setCategories("inventary")'>
 						<td>Техника и Инвенарь</td>
 					</tr>
 					<tr class='td-row'>
@@ -38,30 +38,30 @@
 					<tr>
 						<th>Тип</th>
 					</tr>
-					<tr 
-						class='td-row' 
-						v-for='typ of alltypeM' 
+					<tr
+						class='td-row'
+						v-for='typ of alltypeM'
 						:key='typ'
 						@click='clickMat(typ, "type")'> 
 						<td>{{ typ.name }}</td>
 					</tr>
-					<tr 
-						class='td-row' 
-						v-for='typ of allEquipmentType' 
+					<tr
+						class='td-row'
+						v-for='typ of allEquipmentType'
 						:key='typ'
 						@click='clickEq(typ, "type")'> 
 						<td>{{ typ.name }}</td>
 					</tr>
-					<tr 
-						class='td-row' 
-						v-for='typ of allTInstrument' 
+					<tr
+						class='td-row'
+						v-for='typ of allTInstrument'
 						:key='typ'
 						@click='clickTools(typ, "type")'> 
 						<td>{{ typ.name }}</td>
 					</tr>
 					<tr 
-						class='td-row' 
-						v-for='typ of getTInventary' 
+						class='td-row'
+						v-for='typ of getTInventary'
 						:key='typ'
 						@click='clickInventary(typ, "type")'> 
 						<td>{{ typ.name }}</td>
@@ -71,23 +71,23 @@
 					<tr>
 						<th>Подтип</th>
 					</tr>
-					<tr 
-						class='td-row' 
-						v-for='p_type of allPodTypeM' 
+					<tr
+						class='td-row'
+						v-for='p_type of allPodTypeM'
 						:key='p_type'
 						@click='clickMat(p_type, "podM")'>
 						<td>{{ p_type.name }}</td>
 					</tr>
-					<tr 
-						class='td-row' 
-						v-for='p_type of allEquipmentPType' 
+					<tr
+						class='td-row'
+						v-for='p_type of allEquipmentPType'
 						:key='p_type'
 						@click='clickEq(p_type, "podT")'>
 						<td>{{ p_type.name }}</td>
 					</tr>
-					<tr 
-						class='td-row' 
-						v-for='p_type of allPTInstrument' 
+					<tr
+						class='td-row'
+						v-for='p_type of allPTInstrument'
 						:key='p_type'
 						@click='clickTools(p_type, "podT")'>
 						<td>{{ p_type.name }}</td>
@@ -100,259 +100,18 @@
 						<td>{{ p_type.name }}</td>
 					</tr>
 				</table>
-				<table style='margin-left: 20px;'>
-					<tr>
-						<th>Наименование</th>
-						<th>ЕИ</th>
-						<th>Остаток на дату</th>
-						<th>План расход на план</th>
-						<th>План остаток</th>
-						<th>Среднестат. расход</th>
-						<th>Мин. остаток</th>
-						<th>Рек остаток</th>
-						<th>Дефицит</th>
-						<th>Дефицит в рублях</th>
-						<th>Рек. заказ</th>
-						<th>План приход (данные по счету)</th>
-						<th>Дата прихода</th>
-						<th>План остаток после план прихода</th>
-						<th>План дефицит/Профицит</th>
-						<th>Статус</th>
-					</tr>
-					<tbody v-for='material of getOnePodMaterial' :key='material'>
-						<tr>
-							<td 
-								style='width: 100px;'
-								:rowspan="getKolvoMaterialTow(material).length + 1"
-								@click='e => setMaterial(material, e.target)'
-								class='td-row'> {{ material.name }}</td>
-						</tr>
-						<tr v-for='ez of getKolvoMaterialTow(material)' :key='ez'>
-							<td>{{ez.ez}}</td>
-							<td class='center min_width'>
-								{{ material.material_kolvo }}
-							</td>
-							<td class='center min_width'>
-								{{ material.shipments_kolvo }}
-							</td>
-							<td class='center min_width'>
-								{{ material.shipments_kolvo }}
-							</td>
-							<td class='center min_width'>
-								{{ material.shipments_kolvo }}
-							</td>	
-							<td class='center min_width'>
-								{{ material.shipments_kolvo }}
-							</td>
-							<td class='center min_width'>
-								{{ material.shipments_kolvo }}
-							</td>
-							<td class='center min_width'>
-								{{ -material.shipments_kolvo }}
-							</td>
-							<td class='center min_width'>
-								{{ 0 }}
-							</td>
-							<td class='center min_width'>
-								{{ material.shipments_kolvo }}
-							</td>
-							<td class='center min_width'>
-								{{ 0 }}
-							</td>
-							<td class='center tooltip min_width'>
-								{{ material.deliveries && material.deliveries.length ? material.deliveries[0].date_shipments : '' }}
-								<div class="tooltiptext" v-if='material.deliveries && material.deliveries.length'>
-									<span v-for='dev of material.deliveries' :key='dev'>{{ dev.date_shipments }}</span>
-								</div>
-							</td>
-							<td class='center min_width'>
-								{{ returnOstatokWays(material) }}
-							</td>
-							<td class='center min_width'>
-								{{ material.shipments_kolvo }}
-							</td>
-							<td class='center min_width'>
-								{{ material.deliveries.length ? "Заказано" : 'Не заказано'}}
-							</td>
-						</tr>
-					</tbody>
-					<!-- INSTRUMENT -->
-					<tr 
-						v-for='instrument of allPPTInstrument'
-						:key='instrument'
-					>
-						<td 
-							class='td-row'> {{ instrument.name }}</td>
-						<td>
-							шт
-						</td>
-						<td class='center min_width'>
-							{{ instrument.instrument_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ instrument.shipments_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ instrument.shipments_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ instrument.shipments_kolvo }}
-						</td>	
-						<td class='center min_width'>
-							{{ instrument.shipments_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ instrument.shipments_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ -instrument.shipments_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ 0 }}
-						</td>
-						<td class='center min_width'>
-							{{ instrument.shipments_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ 0 }}
-						</td>
-						<td class='center tooltip min_width'>
-							{{ instrument.deliveries && instrument.deliveries.length ? instrument.deliveries[0].date_shipments : '' }}
-							<div class="tooltiptext" v-if='instrument.deliveries && instrument.deliveries.length'>
-								<span v-for='dev of instrument.deliveries' :key='dev'>{{ dev.date_shipments }}</span>
-							</div>
-						</td>
-						<td class='center min_width'>
-							{{ returnOstatokWays(instrument) }}
-						</td>
-						<td class='center min_width'>
-							{{ instrument.shipments_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ instrument.deliveries && instrument.deliveries.length ? "Заказано" : 'Не заказано'}}
-						</td>
-					</tr>
-					<!-- EQUIPMENT -->
-					<tr 
-						v-for='equipment of allEquipment'
-						:key='equipment'
-					>
-						<td 
-							class='td-row'> {{ equipment.name }}</td>
-						<td>
-							шт
-						</td>
-						<td class='center min_width'>
-							{{ equipment.equipment_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ equipment.shipments_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ equipment.shipments_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ equipment.shipments_kolvo }}
-						</td>	
-						<td class='center min_width'>
-							{{ equipment.shipments_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ equipment.shipments_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ -equipment.shipments_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ 0 }}
-						</td>
-						<td class='center min_width'>
-							{{ equipment.shipments_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ 0 }}
-						</td>
-						<td class='center tooltip min_width'>
-							{{ equipment.deliveries && equipment.deliveries.length ? equipment.deliveries[0].date_shipments : '' }}
-							<div class="tooltiptext" v-if='equipment.deliveries && equipment.deliveries.length'>
-								<span v-for='dev of equipment.deliveries' :key='dev'>{{ dev.date_shipments }}</span>
-							</div>
-						</td>
-						<td class='center min_width'>
-							{{ returnOstatokWays(equipment) }}
-						</td>
-						<td class='center min_width'>
-							{{ equipment.shipments_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ equipment.deliveries && equipment.deliveries.length ? "Заказано" : 'Не заказано'}}
-						</td>
-					</tr>
-					<!-- INVENTARY -->
-					<tr 
-						v-for='inventary of getInventary'
-						:key='inventary'
-					>
-						<td 
-							class='td-row'> {{ inventary.name }}</td>
-						<td>
-							шт
-						</td>
-						<td class='center min_width'>
-							{{ inventary.inventary_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ inventary.shipments_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ inventary.shipments_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ inventary.shipments_kolvo }}
-						</td>	
-						<td class='center min_width'>
-							{{ inventary.shipments_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ inventary.shipments_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ -inventary.shipments_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ 0 }}
-						</td>
-						<td class='center min_width'>
-							{{ inventary.shipments_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ 0 }}
-						</td>
-						<td class='center tooltip min_width'>
-							{{ inventary.deliveries && inventary.deliveries.length ? inventary.deliveries[0].date_shipments : '' }}
-							<div class="tooltiptext" v-if='inventary.deliveries && inventary.deliveries.length'>
-								<span v-for='dev of inventary.deliveries' :key='dev'>{{ dev.date_shipments }}</span>
-							</div>
-						</td>
-						<td class='center min_width'>
-							{{ returnOstatokWays(inventary) }}
-						</td>
-						<td class='center min_width'>
-							{{ inventary.shipments_kolvo }}
-						</td>
-						<td class='center min_width'>
-							{{ inventary.deliveries && inventary.deliveries.length ? "Заказано" : 'Не заказано'}}
-						</td>
-					</tr>
-				</table>
+
+				<TableItems :items="selectItems" :key="typeCategory" :typeCategory="typeCategory" />
+				<h3 v-if="!selectItems.length" style="margin-left: 10px;">Результаты отстутствуют</h3>
+
 			</div>
 		</div>
 		<Loader v-if='loader' />
 	</div>
 </template>
 <script> 
+import TableItems from './TableItems';
 import { eSelectSpan } from '@/js/methods';
-import { getKolvoMaterial } from '@/js/edizm';
 import DatePicterRange from '@/components/DatePicterRange';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 
@@ -365,23 +124,41 @@ export default {
 
 			material: null,
 			span_material: null,
+
+			selectItems: [],
+			typeCategory: "all"
 		}
 	},
-	components: {DatePicterRange},
+	components: { DatePicterRange, TableItems },
 	computed: mapGetters([
-		'alltypeM', 
-		'allPodTypeM', 
-		'getOnePodMaterial', 
+		'alltypeM',
+		'allPodTypeM',
+		'getOnePodMaterial',
+
 		'allTInstrument',
 		'allPTInstrument',
 		'allPPTInstrument',
+
 		'allEquipmentType',
 		'allEquipmentPType',
 		'allEquipment',
+
 		'getTInventary',
 		'getPTInventary',
 		'getInventary'
-	]), 
+	]),
+	watch: {
+		typeCategory: async function(news) {
+			this.loader = true;
+
+			if (news == 'mat') await this.getOnlyMaterialDeficit();
+			if (news == 'tools') await this.getOnlyInstrumentDeficit();
+			if (news == 'eq') await this.getOnlyEquipmentDeficit();
+			if (news == 'inventary') await this.getOnlyInventarytDeficit();
+
+			this.loader = false;
+		}
+	},
 	methods: {
 		...mapActions([
 			'getAllTypeMaterial',
@@ -448,81 +225,85 @@ export default {
           this.getAllPodTypeMaterial(1);
       }
 
-      if (type == 'podM') 
+      if (type == 'podM')
         this.filterByNameMaterialById(mat);
     },
 		clickEq(eq, type) {
-			if (type == 'type') 
+			if (type == 'type')
 				this.filterAllPTEquipment(eq);
-      if (type == 'podT') 
+      if (type == 'podT')
 				this.getOneEquipmentPType(eq.id);
 		},
 		clickTools(tools, type) {
-			if (type == 'type') 
+			if (type == 'type')
 				this.filterAllpInstrument(tools);
-      if (type == 'podT') 
+      if (type == 'podT')
 				this.getAllPTInstances(tools.id);
 		},
 		clickInventary(inventary, type) {
-			if (type == 'type') 
+			if (type == 'type')
 				this.filterNameInventaryByPT(inventary.inventary);
-      if (type == 'podT') 
+      if (type == 'podT')
 				this.filterNameInventaryByPT(inventary.inventary);
 		},
-		getKolvoMaterialTow(mat) {
-			return getKolvoMaterial(mat);
+		setCategories(type) {
+			this.typeCategory = type;
 		},
 		changeDatePicterRange(val) {
-      console.log(val)
+      console.log(val);
     },
-		getAllDeficit() {
+		async getOnlyMaterialDeficit() {
 			this.clearAllState();
 
-			this.getOnlyMaterialDeficit();
-			this.getAllNameInstrument();
+			await this.getAllTypeMaterial();
+			await this.getAllPodTypeMaterial();
+			await this.fetchPPMNoLight();
+
+			this.selectItems = this.getOnePodMaterial;
 		},
-		getOnlyMaterialDeficit() {
+		async getOnlyInstrumentDeficit() {
 			this.clearAllState();
 
-			this.getAllTypeMaterial();
-			this.getAllPodTypeMaterial();
-			this.fetchPPMNoLight();
+			await this.getAllNameInstrument();
+			await this.fetchAllInstruments();
+			await this.getPTInstrumentList();
+
+			this.selectItems = this.allPPTInstrument;
 		},
-		getOnlyInstrumentDeficit() {
+		async getOnlyEquipmentDeficit() {
 			this.clearAllState();
-			this.getAllNameInstrument();
-			this.fetchAllInstruments();
-			this.getPTInstrumentList();
+
+			await this.fetchAllEquipment(true);
+			await this.getAllEquipmentPType();
+			await this.fetchAllEquipmentType();
+
+			this.selectItems = this.allEquipment;
 		},
-		getOnlyEquipmentDeficit() {
+		async getOnlyInventarytDeficit() {
 			this.clearAllState();
-			this.fetchAllEquipment(true);
-			this.getAllEquipmentPType();
-			this.fetchAllEquipmentType();
-		},
-		getOnlyInventarytDeficit() {
-			this.clearAllState();
-			this.fetchAllInventary();
-			this.fetchAllPInventary();
-			this.fetchAllNameInventary();
+
+			await this.fetchAllInventary();
+			await this.fetchAllPInventary();
+			await this.fetchAllNameInventary();
+
+			this.selectItems = this.getInventary;
 		},
 		clearAllState() {
 			this.clearCascheMaterial();
 			this.clearCascheInstrument();
 			this.clearCascheEquipment();
 			this.clearCascheInventary();
+
+			this.selectItems = [];
 		}
 	},
 	async mounted() { 
 		this.loader = true;
     
     this.clearAllState();
-    await this.getAllTypeMaterial();
-    await this.getAllPodTypeMaterial();
-    await this.fetchPPMNoLight();
-		await this.getAllNameInstrument();
-		await this.fetchAllEquipment();
-		await this.fetchAllNameInventary();
+    
+		this.typeCategory = "mat";
+		
     this.loader = false;
 	}
 }

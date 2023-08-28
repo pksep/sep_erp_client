@@ -283,11 +283,11 @@
                 <td class="center">{{ mat.kolForIzd }}</td> <!-- Кол-во на ед. -->
                 <td class="center">{{ mat.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
                 <td class="center">{{ mat.shipments_kolvo }}</td> <!-- Общая  потребность на склад -->
-                <td class="center">{{ mat.material_kolvo }}</td> <!-- Кол-во -->
-                <td class="center">{{ returnDeficit(mat.kolForIzd * me_kolvo, mat.material_kolvo) }}</td> <!-- Дефицит -->
+                <td class="center">{{ mat.quantity }}</td> <!-- Кол-во -->
+                <td class="center">{{ returnDeficit(mat.kolForIzd * me_kolvo, mat.quantity) }}</td> <!-- Дефицит -->
                 <td class="center">{{ '-' }}</td>
-                <td :class="mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
-                  {{ mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? trueStatus() : falseStatus() }}</td>
+                <td :class="mat.deliveries_kolvo && morePlusNums(mat.quantity - (mat.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
+                  {{ mat.deliveries_kolvo && morePlusNums(mat.quantity - (mat.kolForIzd * me_kolvo)) > 0? trueStatus() : falseStatus() }}</td>
                 <td class="center">{{ mat.deliveries_kolvo }}</td>
                 <td class="center">{{ '-' }}</td>
                 <td class="center">{{ '' }}</td>
@@ -328,11 +328,11 @@
                 <td class="center">{{ mat.kolForIzd }}</td> <!-- Кол-во на ед. -->
                 <td class="center">{{ mat.kolForIzd * me_kolvo }}</td> <!-- Потребность -->
                 <td class="center">{{ mat.shipments_kolvo }}</td> <!-- Общая потребность на склад -->
-                <td class="center">{{ mat.material_kolvo }}</td>  <!-- Кол-во -->
-                <td class="center">{{ morePlusNums(mat.material_kolvo - mat.shipments_kolvo)  }}</td> <!-- Дефицит -->
+                <td class="center">{{ mat.quantity }}</td>  <!-- Кол-во -->
+                <td class="center">{{ morePlusNums(mat.quantity - mat.shipments_kolvo)  }}</td> <!-- Дефицит -->
                 <td class="center">{{ '-' }}</td>
-                <td :class="mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
-                  {{ mat.deliveries_kolvo && morePlusNums(mat.material_kolvo - (mat.kolForIzd * me_kolvo)) > 0? trueStatus() : falseStatus()  }}</td>
+                <td :class="mat.deliveries_kolvo && morePlusNums(mat.quantity - (mat.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
+                  {{ mat.deliveries_kolvo && morePlusNums(mat.quantity - (mat.kolForIzd * me_kolvo)) > 0? trueStatus() : falseStatus()  }}</td>
                 <td class="center">{{ mat.deliveries_kolvo }}</td>
                 <td class="center">{{ '-' }}</td>
                 <td class="center">{{ '' }}</td>

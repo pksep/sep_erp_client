@@ -1,8 +1,7 @@
 <template>
   <div class="table_body">
     <table
-      id='tablebody'
-      v-if='getOnePodMaterial.length'>
+      id='tablebody'>
       <tbody class='fixed_table_10'>
         <tr>
           <th class='center' v-if='type_view == "def" || type_view == "mini"'>№</th>
@@ -38,83 +37,84 @@
           <td colspan="15"></td>
         </tr>
       </tbody>
-      <tbody v-for='(material, inx) of getOnePodMaterial' :key='material'>
+      <tbody v-for='(item, inx) of getOnePodMaterial' :key='item.id'>
         <tr>
           <td
             class='center'
-            :rowspan="getKolvoMaterial(material).length + 1"
+            :rowspan="getRowspanCount(item)"
             v-if='type_view == "def" || type_view == "mini"'>{{ inx+1 }}</td>
           <td
-            @click='e => setMaterial(material, e.target.parentElement)'
-            :rowspan="getKolvoMaterial(material).length + 1"
+            @click='e => setMaterial(item, e.target.parentElement)'
+            :rowspan="getRowspanCount(item)"
             v-if='type_view == "def" || type_view == "mini"'
-            class='td-row' npo-copy npo-copy-content> {{ material.name }}
+            class='td-row' npo-copy npo-copy-content> {{ item.name }}
           </td>
           <td
             class='center'
-            @click='openShipmentsModal(material)'
-            :rowspan="getKolvoMaterial(material).length + 1"
+            @click='openShipmentsModal(item)'
+            :rowspan="getRowspanCount(item)"
             v-if='type_view == "def"'>
             <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
           </td>
           <td
             class='center'
-            @click="showRemaningParent(material.id)"
-            :rowspan="getKolvoMaterial(material).length + 1"
+            @click="showRemaningParent(item.id)"
+            :rowspan="getRowspanCount(item)"
             v-if='type_view == "def"'>
             <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
           </td>
         </tr>
 
-        <tr v-for='ez of getKolvoMaterial(material)' :key='ez'>
-          <td class='center' v-if='type_view == "def" || type_view == "mini"'>{{ez.ez}}</td>
+        <tr v-for='it of (getRowspanCount(item) - 1)' :key='it'>
+          <td class='center' v-if='type_view == "def" || type_view == "mini"'>
+            {{ getUnit(item, it) }}
+          </td> <!-- Единица измерения -->
           <td class='center min_width' v-if='type_view == "def" || type_view == "mini"'>
-            {{ ez.material_kolvo - (ez.min_remaining + ez.shipments_kolvo) }}
+            {{ getDeficit(item, it) }}
           </td> <!-- Дефицит -->
           <td class='center min_width href' v-if='type_view == "def" || type_view == "mini"'>
-            {{ ez.material_kolvo - (ez.min_remaining + ez.shipments_kolvo) }}
+            {{ getDeficit(item, it) }}
           </td> <!-- Потребность по заказам склада -->
           <td class='center min_width' v-if='type_view == "def" || type_view == "plan"'>
-            {{ returnDefPlan(ez, material) }}
+            {{ getDeficit(item, it) }}
           </td> <!-- Дефицит на план -->
           <td class='center min_width ' v-if='type_view == "def"'>
-            {{ ez.price }}
+            {{ getDeficitInPrice(item, it) }}
           </td> <!-- Стоимость -->
           <td class='center min_width' v-if='type_view == "def"'>
-            {{ ez.price * (ez.material_kolvo - (ez.min_remaining+ez.shipments_kolvo)) }}
+            {{ getDeficitInPrice(item, it) }}
           </td> <!-- Стоимость дефицита -->
           <td class='center min_width' v-if='type_view == "def"'>
-            {{ ez.material_kolvo - ez.shipments_kolvo  }} 
+            {{ getUsedUnitsMeasurement(item, it).quantity - getUsedUnitsMeasurement(item, it).shipments }} 
           </td>	<!-- Дефицит по заказ покупателя -->
           <td class='center min_width' v-if='type_view == "def"'>
-            {{ ez.shipments_kolvo }}
+            {{ getUsedUnitsMeasurement(item, it).shipments }}
           </td> <!-- Потребность по заказам покупателя -->
           <td class='center min_width' v-if='type_view == "def"'>
-            {{ ez.material_kolvo }}
+            {{ getUsedUnitsMeasurement(item, it).quantity }}
+          </td> <!-- Остаток -->
+          <td class='center min_width' v-if='type_view == "def"'>
+            <strong>{{ getMinRemaining(item, it) }}</strong>
+          </td> <!-- Минимальный остаток -->
+          <td class='center min_width' v-if='type_view == "def"'>
+            <strong>{{ getRecommendedOrder(item, it) }}</strong>
           </td>
           <td class='center min_width' v-if='type_view == "def"'>
-            <strong>{{ ez.min_remaining }}</strong>
-          </td>
-          <td class='center min_width' v-if='type_view == "def"'>
-            <strong>{{ ez.min_remaining * 3 }}</strong>
-          </td>
-          <td class='center min_width' v-if='type_view == "def"'>
-            {{ (ez.min_remaining * 3 + ez.shipments_kolvo) * 2 }}
+            {{ getRecommendedOrder(item, it) }}
           </td> <!-- Рекомендуемый заказ -->
           <td class='center min_width' v-if='type_view == "def"'>
-            {{ ez.deliveries_kolvo }}
-          </td> <!-- Приход. кол-во(Заказаное количество) -->
+            {{ getUsedUnitsMeasurement(item, it).delivery }}
+          </td> <!-- Приход. кол-во -->
           <td class='center tooltip min_width' v-if='type_view == "def"'> 
-            {{ material.deliveries && material.deliveries.length ? material.deliveries[0].date_shipments : '-' }}
-            <div class="tooltiptext" v-if='material.deliveries && material.deliveries.length'>
-              <span v-for='dev of material.deliveries' :key='dev'>{{ dev.date_shipments }}</span>
-            </div>
-          </td>
+            {{ getDateComing(item, it) }}
+          </td> <!-- Дата планируемого прихода -->
           <td class='center min_width' v-if='type_view == "def"'>
-            {{ ez.material_kolvo + ez.deliveries_kolvo - ez.shipments_kolvo }}
-          </td>
-          <td v-if='ez.deliveries_kolvo > 0 && type_view == "def"' class='center min_width-100 success_operation'>Заказано</td>
-          <td v-else-if='type_view == "def"' class='center min_width-100 work_operation'>Не заказано</td>
+            {{ getPlanBalabceAfterIncomePlan(item, it) }}
+          </td> <!-- Остаток с учетом заказов покупателя и прихода -->
+          <td class="center">
+            {{ getStatus(item, it) }}
+          </td> <!-- Статус -->
+
           <td class='center min_width' v-if='type_view == "def"' >
             <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
           </td>
@@ -122,7 +122,6 @@
       </tbody>
     </table>
 
-    <h3 v-else style='margin-left: 20px;'>Нет Дефицита</h3>
     <MaterialParentModal
 			:mat_id='mat_id'
 			v-if='mat_id'
@@ -143,8 +142,8 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
-import { getKolvoMaterial } from '@/js/edizm';
 import ShipmentsModal from  './ShipmentsToMaterial';
+import MaterialMixin from '@/mixins/materials_deficit';
 import MaterialParentModal from './MaterialParentModal';
 import { mapGetters, mapMutations, mapActions } from 'vuex';
 
@@ -152,6 +151,9 @@ export default {
   props: {
     type_view: {
       default: 'def' // mini, ostat
+    },
+    typeCategory: {
+      default: "mat"
     }
   },
   data() {
@@ -174,6 +176,7 @@ export default {
     }
   },
   computed: mapGetters(['getOnePodMaterial']),
+  mixins: [MaterialMixin],
   components: {
 		MaterialParentModal,
 		ShipmentsModal
@@ -187,9 +190,6 @@ export default {
 			'clearCascheMaterial',
       'searchMaterialMutation'
 		]),
-    getKolvoMaterial(mat) {
-			return getKolvoMaterial(mat);
-		},
     setMaterial(material, span) {
       console.log("meterial:", material)
 			if (this.material && this.material.id == material.id && this.span_material) {
@@ -218,21 +218,6 @@ export default {
 			this.mat_id = id;
 			this.materialParentKey = random(1, 999);
 		},
-    returnDefPlan(ez, material) {
-      if (!material.plan || !ez.poz) return 0;
-      switch (ez.ez) {
-        case 'шт':
-          return ez.material_kolvo - Object.values(material.plan.ez_kolvo)[0].min_remaining;
-        case 'л':
-          return ez.material_kolvo - Object.values(material.plan.ez_kolvo)[1].min_remaining;
-        case 'кг':
-          return ez.material_kolvo - Object.values(material.plan.ez_kolvo)[2].min_remaining;
-        case 'м':
-          return ez.material_kolvo - Object.values(material.plan.ez_kolvo)[3].min_remaining;
-        case 'м.куб':
-          return ez.material_kolvo - Object.values(material.plan.ez_kolvo)[4].min_remaining;
-      }
-    },
     keySearch(str) {
       this.searchMaterialMutation(str);
     }
