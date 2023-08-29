@@ -184,6 +184,13 @@ export default {
 
       ctx.commit("changeAssemblyKit", result);
       return true;
+    },
+    async fetchExportExcelAssembly() {
+      const res = await Req(`api/assemble/upload_to_excel`);
+      if (!res.ok) return false;
+      const blob = await res.blob();
+
+      return blob;
     }
   },
   mutations: {

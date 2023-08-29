@@ -432,7 +432,6 @@ export default {
     async exportToExcel() {
       const blob = await this.fetchExportExcelMetalloworking();
       if (!blob) return showMessage('', "Не удалось сформировать таблицу", 'e');
-      console.log(blob)
 
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);

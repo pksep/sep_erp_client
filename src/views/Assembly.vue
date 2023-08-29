@@ -142,6 +142,7 @@
         @click='removeObject'>Удалить безвозвратно</button>
 
       <button class="btn-small" @click='printPage'>Печать</button>
+      <button class="btn-small" @click='exportToExcel'>Экспорт в EXCEL</button>
     </div>
     <DescriptionModal
       v-if='descriptionKey'
@@ -284,7 +285,9 @@ export default {
       'fetchAllWorkings',
 
       'getAllChildrensListCbed',
-      'getAllChildrensListProduct'
+      'getAllChildrensListProduct',
+      
+      'fetchExportExcelAssembly'
     ]),
     ...mapMutations([
       'filterAssemblByShipments',
@@ -470,6 +473,22 @@ export default {
       this.izdForSchipment = { izd, type: type };
       this.shipmentKey = random(1, 999);
     },
+    async exportToExcel() {
+      const blob = await this.fetchExportExcelAssembly();
+      if (!blob) return showMessage('', "Не удалось сформировать таблицу", 'e');
+
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+
+      let dt = new Date().toLocaleString('ru-RU').split(', ');
+      dt = dt.join('_');
+    
+      link.download = `Сборка_${dt}.xlsx`;
+      link.click();
+      
+      URL.revokeObjectURL(link.href);
+      link.remove();
+    }
 	},
 	async mounted() {
     this.loader = true;
