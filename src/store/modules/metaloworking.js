@@ -112,6 +112,14 @@ export default {
       commit('allMetaloworkingOperation', result);
       commit('filterResultDateBuild');
       return result;
+    },
+    async fetchExportExcelMetalloworking() {
+      const res = await Req(`api/metaloworking/upload_to_excel`);
+      if (!res.ok) return false;
+      console.log(res)
+      const blob = await res.blob();
+
+      return blob;
     }
   },
   mutations: {

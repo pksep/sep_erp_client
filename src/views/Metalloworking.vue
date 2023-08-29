@@ -130,6 +130,7 @@
       <button class="btn-small btn-del" v-if='isArchive'
         @click='removeObject'>Удалить безвозвратно</button>
 
+      <button class="btn-small" @click='exportToExcel'>Экспорт в EXCEL</button>
       <button class="btn-small" @click='printPage'>Печать</button>
     </div>
     <DescriptionModal
@@ -252,7 +253,8 @@ export default {
       'fetchAllWorkings',
       'fetchIncludesDetal',
       'getAllChildrensListCbed',
-      'getAllChildrensListProduct'
+      'getAllChildrensListProduct',
+      'fetchExportExcelMetalloworking'
     ]),
     ...mapMutations([
       'filterMetaloworkingByShipments', 
@@ -427,6 +429,23 @@ export default {
 
       return worksHorsOperations(operations, work.kolvo_shipments);
     },
+    async exportToExcel() {
+      const blob = await this.fetchExportExcelMetalloworking();
+      if (!blob) return showMessage('', "Не удалось сформировать таблицу", 'e');
+      console.log(blob)
+
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+
+      let dt = new Date().toLocaleString('ru-RU').split(', ');
+      dt = dt.join('_');
+    
+      link.download = `Металлообработка_${dt}.xlsx`;
+      link.click();
+      
+      URL.revokeObjectURL(link.href);
+      link.remove();
+    }
   },
 	async mounted() {
     this.loader = true;
