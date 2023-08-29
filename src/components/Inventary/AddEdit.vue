@@ -57,7 +57,7 @@
             </p>
             <p>
               <span>Мин. остаток на складе: </span>
-              <input type="text" v-model.trim="obj.minOstatok">
+              <input type="text" v-model.trim="obj.min_remaining">
             </p>
           </div>
         </div>
@@ -138,7 +138,7 @@ export default {
         name: '',
         deliveryTime: 0,
         mountUsed: 0,
-        minOstatok: 0,
+        min_remaining: 0,
         description: '',
         id: null
       },
@@ -176,11 +176,11 @@ export default {
       'clearFilterPTypeInventary',
     ]),
     async create() {
-      if(this.obj.name.length < 1)
+      if (this.obj.name.length < 1)
         return showMessage('', 'Укажите наименование', 'w');
-      if(!this.inventaryT)
+      if (!this.inventaryT)
         return showMessage('', 'Выберите тип', 'w');
-      if(!this.inventaryPT)
+      if (!this.inventaryPT)
         return showMessage('', 'Выберите подтип', 'w');
       const fd = this.formData;
 
@@ -189,12 +189,12 @@ export default {
       fd.append('parent_pt_id', this.inventaryPT.id);
       fd.append('delivery_time', this.obj.deliveryTime);
       fd.append('mount_used', this.obj.mountUsed);
-      fd.append('min_ostatok', this.obj.minOstatok);
+      fd.append('min_remaining', this.obj.min_remaining);
       fd.append('description', this.obj.description);
       fd.append('providers', JSON.stringify(this.providersId));
       fd.append('attention', this.attention);
 
-      if(this.$route.params.edit == 'edit') {
+      if (this.$route.params.edit == 'edit') {
         fd.append('id', this.obj.id);
         
         await this.fetchUpdateInventary(fd);
@@ -202,7 +202,7 @@ export default {
         return showMessage('', 'Успешно обновлено. Перенаправление на главную страницу...', 's');
       }
 
-      if(this.$route.params.edit != 'edit') {
+      if (this.$route.params.edit != 'edit') {
         await this.createNewInventary(fd);
         setTimeout(() => this.exit(), 3000);
         return showMessage('', 'Успешно создан. Перенаправление на главную страницу...', 's');
@@ -214,7 +214,7 @@ export default {
       this.obj.deliveryTime = inv.delivery_time;
       this.obj.description = inv.description;
       this.obj.mountUsed = inv.mount_used;
-      this.obj.minOstatok = inv.min_ostatok;
+      this.obj.min_remaining = inv.min_remaining;
       this.inventaryT = inv.parent_type;
       this.inventaryPT = inv.parent_pt;
       this.obj.id = inv.id;
@@ -224,10 +224,10 @@ export default {
       this.filterByPTypeInventary(this.inventaryPT.id);
       
       this.providers = inv.providers;
-      for(let prov of this.providers) {
+      for (const prov of this.providers) {
         this.providersId.push({id: prov.id});
       }
-      if(this.$route.params.edit == 'edit')
+      if (this.$route.params.edit == 'edit')
         this.docFiles = inv.documents;
     },
     addProvider() {
@@ -240,30 +240,30 @@ export default {
       this.providersId.push({id: provider.id});
     },
     addInstrument() {
-      if(!this.inventaryT)
+      if (!this.inventaryT)
         return showMessage('', 'Выберите Подтип', 'w', this)
-      if(!this.inventaryPT)
+      if (!this.inventaryPT)
         return showMessage('', 'Выберите тип', 'w', this)
-      if(this.obj.name.length < 3)
+      if (this.obj.name.length < 3)
         return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
 
-      if(!this.formData) 
+      if (!this.formData)
         this.formData = new FormData();
 
-      if(this.providersId)
+      if (this.providersId)
         this.providersId = JSON.stringify(this.providersId);
 
       this.formData.append('rootParentId', this.TInstrument.id);
       this.formData.append('name', this.obj.name);
       this.formData.append('deliveryTime', this.obj.deliveryTime);
       this.formData.append('mountUsed', this.obj.mountUsed);
-      this.formData.append('minOstatok', this.obj.minOstatok);
+      this.formData.append('min_remaining', this.obj.min_remaining);
       this.formData.append('description', this.obj.description);
       this.formData.append('parentId', this.PTInstrument.id);
       this.formData.append('providers', this.providersId);
       this.addNameInstrument(this.formData);
       
-      this.exit()
+      this.exit();
     },
     searchT(val) {
       this.searchTInventary(val);
@@ -272,16 +272,17 @@ export default {
       this.searchPTInventary(val);
     },
     clickTInventary(inventary) {
-      if(this.inventaryT && this.inventaryT.id == inventary.id)
-        return this.resetFilterTInventary()
-      this.inventaryT = inventary
-      this.filterPTByTInvetary(inventary)
+      if (this.inventaryT && this.inventaryT.id == inventary.id)
+        return this.resetFilterTInventary();
+
+      this.inventaryT = inventary;
+      this.filterPTByTInvetary(inventary);
     },
     clickPTInventary(inventary) {
-      this.inventaryPT = inventary
+      this.inventaryPT = inventary;
     },
     file_unmount(e) { 
-      if(!e) return 0;
+      if (!e) return 0;
       this.formData = e.formData;
     },
     exit() {
@@ -302,11 +303,12 @@ export default {
     await this.fetchAllInventary();
     await this.fetchAllPInventary();
 
-    if(this.$route.params.edit 
+    if (this.$route.params.edit 
         && (this.$route.params.edit == 'copy' 
         || this.$route.params.edit == 'edit')) {
-      if(isEmpty(this.getOneInventary))
+      if (isEmpty(this.getOneInventary))
         return this.exit();
+      
       this.updateVariable();
     }
     this.loader = false;

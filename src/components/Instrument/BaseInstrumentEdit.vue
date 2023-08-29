@@ -53,7 +53,7 @@
             </p>
             <p>
               <span>Мин. остаток на складе: </span>
-               <input type="text" v-model.trim="obj.minOstatok">
+               <input type="text" v-model.trim="obj.min_remaining">
             </p>
           </div>
         </div>
@@ -134,7 +134,7 @@ export default {
         // edzim: 'Выбериате тип еи',
         deliveryTime: '',
         mountUsed: '',
-        minOstatok: '',
+        min_remaining: '',
         description: '',
         id: null
       },
@@ -199,7 +199,7 @@ export default {
       this.formData.append('name', this.obj.name);
       this.formData.append('deliveryTime', this.obj.deliveryTime);
       this.formData.append('mountUsed', this.obj.mountUsed);
-      this.formData.append('minOstatok', this.obj.minOstatok);
+      this.formData.append('min_remaining', this.obj.min_remaining);
       this.formData.append('description', this.obj.description);
       this.formData.append('providers', this.providersId);
       this.formData.append('attention', this.attention);
@@ -259,7 +259,7 @@ export default {
       this.obj.name = this.getOneNameInstrument.name;
       this.obj.deliveryTime = this.getOneNameInstrument.deliveryTime;
       this.obj.mountUsed = this.getOneNameInstrument.mountUsed;
-      this.obj.minOstatok = this.getOneNameInstrument.minOstatok;
+      this.obj.min_remaining = this.getOneNameInstrument.min_remaining;
       this.obj.description = this.getOneNameInstrument.description;
       this.arrFileGet = this.getOneNameInstrument.documents;
       this.providers = this.getOneNameInstrument.providers;

@@ -57,7 +57,7 @@
             </p>
             <p>
               <span>Мин. остаток на складе: </span>
-               <input type="text" v-model.trim="obj.minOstatok">
+               <input type="text" v-model.trim="obj.min_remaining">
             </p>
           </div>
         </div>
@@ -137,7 +137,7 @@ export default {
         parentId: null,
         deliveryTime: '',
         mountUsed: '',
-        minOstatok: '',
+        min_remaining: '',
         description: ''
       },
       fileModalKey: random(1, 999),
@@ -206,7 +206,7 @@ export default {
       this.formData.append('name', this.obj.name);
       this.formData.append('deliveryTime', this.obj.deliveryTime);
       this.formData.append('mountUsed', this.obj.mountUsed);
-      this.formData.append('minOstatok', this.obj.minOstatok);
+      this.formData.append('min_remaining', this.obj.min_remaining);
       this.formData.append('description', this.obj.description);
       this.formData.append('parentId', this.PTInstrument.id);
       this.formData.append('providers', this.providersId);
