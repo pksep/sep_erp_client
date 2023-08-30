@@ -80,19 +80,7 @@
             <td npo-copy npo-copy-content>{{ assemble?.cbed?.articl || 'Нет артикла' }}</td>
             <td npo-copy npo-copy-content>{{ assemble?.cbed?.name || 'Нет наименования' }}</td>
             <td class='center tooltip'>
-              {{ assemble.kolvo_shipments }} |
-              {{ assemble.kolComplitOperation }} |
-              {{ moreMinNull((assemble.kolvo_shipments) - (assemble.kolComplitOperation || 0)) }}
-              <br />
-              {{ assemble.kolvo_create }} |
-              {{ moreMinNull((assemble.kolvo_shipments) - assemble?.kolvo_create) }}
-              <span class='tooltiptext'>
-                Заказано: {{ assemble.kolvo_shipments }} <bt />
-                Сделано: {{ assemble.kolComplitOperation }}
-                Осталось обработать: {{ moreMinNull((assemble.kolvo_shipments)- (assemble.kolComplitOperation || 0)) }}
-                Отгружено: {{ assemble.kolvo_create }}
-                Осталось отгрузить: {{ moreMinNull((assemble.kolvo_shipments) - assemble?.kolvo_create) }}
-              </span>
+              {{ assemble?.readinessVariables }}
             </td>  <!-- Заказано / Сделано / Осталось / Отгружено/ Осталось  -->            
             <td class='center'>
               {{ returnFirstDate(assemble) }}

@@ -142,7 +142,7 @@
 				<div class="btn-control">
 					<button class="btn-small" @click='shapeBid'>Сформировать заявку</button>
 					<button class="btn-small" @click='printPage'>Печать</button>
-					<button class="btn-small" @click='printPage'>Печать</button>
+					<button class="btn-small" @click='uploadToExcel'>Экспорт в EXCEL</button>
 				</div>
 			</div>
 		</div>
@@ -188,6 +188,7 @@
 </template>
 
 <script>
+import XLSX from 'xlsx';
 import random from 'lodash';
 import print from 'print-js';
 import TbodyZag from './TableZag';
@@ -195,8 +196,7 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import { 	afterAndBeforeOperation, 
 					OperationTime,
 					returnKolvoCreate,
-					workingForMarks,
-					returnShipmentsDate } from '@/js/operation';
+					workingForMarks } from '@/js/operation';
 import SelectObject from '@/components/SelectObject';
 import CreateMark from '@/components/Sclad/MarkModal';
 import OpensFile from '@/components/FileBase/OpenFile';
@@ -335,11 +335,11 @@ export default {
 		keySearch(str) {
       this.sortMetallZag(str);
     },
-		returnDateShipments (metall, znach_return = 1) {
+		returnDateShipments(metall) {
 			const shipments = metall?.detal?.shipments;
-      const date = shipments ? returnShipmentsDate(shipments, znach_return) : '-';
-      if (date == '-') return returnShipmentsDate(metall.working, 1);
-      return date;
+
+			if (!shipments?.length) return '-';
+			return shipments[0]?.date_shipments;
     },
 		toSetOrders(shipments) {
 			this.filterMetaloworkingByShipments(shipments.detals);
@@ -374,6 +374,48 @@ export default {
 				maxWidth: '10%'
       });
     },
+		uploadToExcel() {
+			let dt = new Date().toLocaleString('ru-RU').split(', ');
+      dt = dt.join('_');
+
+			const tablebody = document.getElementById('tablebody');
+			let formatName = `Операция "${this.name_operaiton}" от ${dt}`;
+
+			const workbook = XLSX.utils.table_to_book(tablebody, {
+				sheet: 'sheet',
+			});
+
+			const wscols =  Array.from({ length: 16 }, (_, inx) => {
+				if (inx === 0) return ({ wch: 5 });
+				return ({ wch: 20 });
+			});
+
+
+			const sheet = workbook.Sheets['sheet'];
+
+			sheet['!cols'] = wscols;
+			sheet['!cols'][6] = { hidden: true };
+			sheet['!cols'][7] = { hidden: true };
+			sheet['!cols'][8] = { hidden: true };
+			sheet['!cols'][14] = { hidden: true };
+			sheet['!cols'][20] = { hidden: true  };
+			sheet['!cols'][21] = { hidden: true };
+			sheet['!cols'][22] = { hidden: true };
+
+			sheet['!rows'][0] = { hpt: 25, hpx: 25, level: 2 };
+			sheet['!rows'][1] = { hpt: 30, hpx: 30, level: 2 };
+
+			sheet['A2'] = { t: 's', v: formatName };	
+
+			const wopts = {
+				bookType: 'xlsx',
+				bookSST: false,
+				type: 'base64',
+			};
+			const wbout = XLSX.write(workbook, wopts);
+			const mediaType = "data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64," + wbout;
+			window.location.href = mediaType;
+		},
 		openDetal(detal) {
 			if (!detal || !detal.id) return showMessage('', 'Нет детали!', 'w');
 			this.parametrs_detal = detal.id;

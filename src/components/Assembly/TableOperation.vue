@@ -126,7 +126,7 @@
 				<div class="btn-control">
 					<button class="btn-small" @click='shapeBid'>Сформировать заявку</button>
 					<button class="btn-small" @click='printPage'>Печать</button>
-					<button class="btn-small" @click='printPage'>Печать</button>
+					<button class="btn-small" @click='uploadToExcel'>Экспорт в EXCEL</button>
 				</div>
 			</div>
 		</div>
@@ -172,14 +172,14 @@
 </template>
 
 <script>
+import XLSX from 'xlsx';
 import random from 'lodash';
 import print from 'print-js';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import { 	afterAndBeforeOperation, 
+import {  afterAndBeforeOperation,
 					OperationTime,
 					returnKolvoCreate,
-					workingForMarks,
-					returnShipmentsDate } from '@/js/operation';
+					workingForMarks } from '@/js/operation';
 import SelectObject from '@/components/SelectObject';
 import CreateMark from '@/components/Sclad/MarkModal';
 import OpensFile from '@/components/FileBase/OpenFile';
@@ -322,11 +322,11 @@ export default {
 		keySearch(str) {
       this.sortAssemply(str);
     },
-		returnDateShipments (ass, znach_return = 1) {
+		returnDateShipments(ass) {
 			const shipments = ass?.cbed?.shipments;
-      const date = shipments ? returnShipmentsDate(shipments, znach_return) : '-';
-      if (date == '-') return returnShipmentsDate(ass.working, 1);
-      return date;
+
+			if (!shipments?.length) return '-';
+      return shipments[0]?.date_shipments;
     },
 		toSetOrders(shipments) {
 			this.filterAssemblByShipments(shipments.detals);
@@ -360,6 +360,46 @@ export default {
 				maxWidth: '10%'
       });
     },
+		uploadToExcel() {
+			let dt = new Date().toLocaleString('ru-RU').split(', ');
+      dt = dt.join('_');
+
+			const tablebody = document.getElementById('tablebody');
+			let formatName = `Операция "${this.name_operaiton}" от ${dt}`;
+
+			const workbook = XLSX.utils.table_to_book(tablebody, {
+				sheet: 'sheet',
+			});
+
+			const wscols =  Array.from({ length: 16 }, (_, inx) => {
+				if (inx === 0) return ({ wch: 5 });
+				return ({ wch: 20 });
+			});
+
+
+			const sheet = workbook.Sheets['sheet'];
+
+			sheet['!cols'] = wscols;
+			sheet['!cols'][5] = { hidden: true };
+			sheet['!cols'][10] = { hidden: true };
+			sheet['!cols'][16] = { hidden: true };
+			sheet['!cols'][17] = { hidden: true  };
+			sheet['!cols'][18] = { hidden: true };
+
+			sheet['!rows'][0] = { hpt: 25, hpx: 25, level: 2 };
+			sheet['!rows'][1] = { hpt: 30, hpx: 30, level: 2 };
+
+			sheet['A2'] = { t: 's', v: formatName };	
+
+			const wopts = {
+				bookType: 'xlsx',
+				bookSST: false,
+				type: 'base64',
+			};
+			const wbout = XLSX.write(workbook, wopts);
+			const mediaType = "data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64," + wbout;
+			window.location.href = mediaType;
+		},
 		openObject(cbed, type) {
 			if (!cbed || !cbed.id) return showMessage('', 'Нет детали!', 'w');
 

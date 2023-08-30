@@ -15,7 +15,6 @@
     "@vueform/multiselect": "^2.5.2",
     "core-js": "^3.6.5",
     "cross-env": "^7.0.3",
-    "excellentexport": "^3.8.0",
     "lodash": "^4.17.21",
     "print-js": "^1.6.0",
     "rxjs": "^6.6.7",

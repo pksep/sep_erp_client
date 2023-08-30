@@ -57,22 +57,10 @@
             <td npo-copy npo-copy-content>{{ assemble?.cbed?.articl || 'Нет артикла' }}</td>
             <td npo-copy npo-copy-content>{{ assemble?.cbed?.name || 'Нет наименования' }}</td>
             <td class='center tooltip'>
-              {{ assemble.kolvo_shipments }} |
-              {{ assemble.kolComplitOperation }} |
-              {{ moreMinNull(assemble.kolvo_shipments - (assemble.kolComplitOperation || 0)) }}
-              <br />
-              {{ assemble.kolvo_create }} |
-              {{ moreMinNull(assemble.kolvo_shipments - assemble?.kolvo_create) }}
-              <span class='tooltiptext'>
-                Заказано: {{ assemble.kolvo_shipments }} <bt />
-                Сделано: {{ assemble.kolComplitOperation }}
-                Осталось обработать: {{ moreMinNull(assemble.kolvo_shipments - (assemble.kolComplitOperation || 0)) }}
-                Отгружено: {{ assemble.kolvo_create }}
-                Осталось отгрузить: {{ moreMinNull(assemble.kolvo_shipments - assemble?.kolvo_create) }}
-              </span>
+              {{ assemble?.readinessVariables }}
             </td>  <!-- Заказано / Сделано / Осталось / Отгружено/ Осталось  -->            
             <td class='center'>
-              {{ returnFirstDate(assemble?.cbed?.shipments) == '-' ? returnFirstDate(assemble?.workings) : returnFirstDate(assemble?.cbed?.shipments) }}
+              {{ returnFirstDate(assemble) }}
             </td> <!-- Дата план. отгрузки -->
             <td class="center">
               <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(assemble?.cbed, assemble.type_izd)' class='link_img' atl='Показать' />
@@ -110,6 +98,7 @@
     <div class="container__out-btn-control">
       <div class="btn-control out-btn-control wh_70p">
         <button class="btn-small" @click='printPage'>Печать</button>
+        <button class="btn-small" @click='exportToExcel'>Экспорт в EXCEL</button>
         <button class="btn-small btn-del" @click='toArchive'>Переместить в архив</button>
       </div>
     </div>
@@ -169,7 +158,6 @@ import { eSelectSpan } from '@/js/methods';
 import { enumStatus } from '@/js/operation';
 import WorkersForIzd from '../WorkersForIzd.vue';
 import SelectObject from '@/components/SelectObject';
-import { returnShipmentsDate } from '@/js/operation';
 import { worksHorsOperations } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
@@ -257,7 +245,8 @@ export default {
       'fetchAllWorkings',
       'getAllChildrensListProduct',
       'getAllChildrensListCbed',
-      'fetchAssemblyDelete'
+      'fetchAssemblyDelete',
+      'fetchExportExcelAssembly',
     ]),
     ...mapMutations([
       'filterAssemblByShipments',
@@ -378,6 +367,22 @@ export default {
         font_size: '10pt'
       });
     },
+    async exportToExcel() {
+      const blob = await this.fetchExportExcelAssembly();
+      if (!blob) return showMessage('', "Не удалось сформировать таблицу", 'e');
+
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+
+      let dt = new Date().toLocaleString('ru-RU').split(', ');
+      dt = dt.join('_');
+    
+      link.download = `Сборка_${dt}.xlsx`;
+      link.click();
+      
+      URL.revokeObjectURL(link.href);
+      link.remove();
+    },
     moreMinNull(num) {
       return moreMinusNum(num);
     },  
@@ -420,8 +425,10 @@ export default {
       this.keyWhenModalGenerateFileOpen = random(1, 999);
       this.itemFiles = obj.documents;
     },
-    returnFirstDate(shipments, znach_return = 1) {
-      return returnShipmentsDate(shipments, znach_return);
+    returnFirstDate(ass) {
+      const shipments = ass?.cbed?.shipments;
+      if (!shipments?.length) return '-';
+      return shipments[0]?.date_shipments;
     },
     showAllTimers(work) {
       const operations = work?.tech_process?.operations;

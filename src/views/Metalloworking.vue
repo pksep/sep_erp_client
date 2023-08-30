@@ -70,20 +70,8 @@
             <td npo-copy npo-copy-content>{{ metalowork?.detal?.articl || "Нет детали" }}</td> <!-- Артикл Детали -->
             <td @dblclick="showInformIzdel(metalowork?.detal.id)"
               npo-copy npo-copy-content>{{ metalowork?.detal?.name || "Нет детали" }}</td> <!-- Наименование Детали -->
-            <td class='center tooltip'>
-              {{ metalowork.kolvo_shipments  }} |
-              {{ metalowork.kolComplitOperation }} |
-              {{ moreMinNull((metalowork.kolvo_shipments) - (metalowork.kolComplitOperation || 0)) }}
-              <br />
-              {{ metalowork.kolvo_create }} | 
-              {{ moreMinNull((metalowork.kolvo_shipments) - metalowork?.kolvo_create) }}
-              <span class='tooltiptext'>
-                Заказано: {{ metalowork.kolvo_shipments }} <bt />
-                Сделано: {{ metalowork.kolComplitOperation }}
-                Осталось обработать: {{ moreMinNull((metalowork.kolvo_shipments) - (metalowork.kolComplitOperation || 0)) }}
-                Отгружено: {{ metalowork.kolvo_create }}
-                Осталось отгрузить: {{ moreMinNull((metalowork.kolvo_shipments) - metalowork?.kolvo_create) }}
-              </span>
+            <td class='center'>
+              {{ metalowork?.readinessVariables }}
             </td>  <!-- Заказано / Сделано / Осталось / Отгружено/ Осталось  -->
             <td class='center'>
               {{ returnFirstDate(metalowork) }}

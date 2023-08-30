@@ -58,19 +58,7 @@
             <td @dblclick="showInformIzdel(metalowork?.detal.id)"
               npo-copy npo-copy-content>{{ metalowork?.detal?.name || "Нет детали" }}</td> <!-- Наименование Детали -->
             <td class='center tooltip'>
-              {{ metalowork.kolvo_shipments }} |
-              {{ metalowork.kolComplitOperation }} |
-              {{ moreMinNull(metalowork.kolvo_shipments - (metalowork.kolComplitOperation || 0)) }}
-              <br />
-              {{ metalowork.kolvo_create }} | 
-              {{ moreMinNull(metalowork.kolvo_shipments - metalowork?.kolvo_create) }}
-              <span class='tooltiptext'>
-                Заказано: {{ metalowork.kolvo_shipments }} <bt />
-                Сделано: {{ metalowork.kolComplitOperation }}
-                Осталось обработать: {{ moreMinNull(metalowork.kolvo_shipments - (metalowork.kolComplitOperation || 0)) }}
-                Отгружено: {{ metalowork.kolvo_create }}
-                Осталось отгрузить: {{ moreMinNull(metalowork.kolvo_shipments - metalowork?.kolvo_create) }}
-              </span>
+              {{ assemble?.readinessVariables }}
             </td>  <!-- Заказано / Сделано / Осталось / Отгружено/ Осталось  -->
             <td class='center'>
               {{ returnFirstDate(metalowork) }}
@@ -113,6 +101,7 @@
     <div class="container__out-btn-control">
       <div class="btn-control out-btn-control wh_70p">
         <button class="btn-small" @click='printPage'>Печать</button>
+        <button class="btn-small" @click='exportToExcel'>Экспорт в EXCEL</button>
         <button class="btn-small btn-del" @click='toArchive'>Переместить в архив</button>
       </div>
     </div>
@@ -168,7 +157,6 @@ import { moreMinusNum } from '@/js/methods';
 import { returnDificit } from '@/js/methods';
 import WorkersForIzd from '../WorkersForIzd.vue';
 import SelectObject from '@/components/SelectObject';
-import { returnShipmentsDate } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { enumStatus, returnStatus } from '@/js/operation';
 import PromptMiniModal from '@/components/PromptMiniModal';
@@ -250,7 +238,9 @@ export default {
       'getOneCbEdField',
       
       'getAllChildrensListProduct',
-      'getAllChildrensListCbed'
+      'getAllChildrensListCbed',
+
+      'fetchExportExcelMetalloworking'
     ]),
     ...mapMutations([
       'filterMetaloworkingByShipments',
@@ -342,11 +332,10 @@ export default {
       this.parametrs_detal = id;
       this.detalModalKey = random(1, 999);
 		},
-    returnFirstDate(metall, znach_return = 1) {
+    returnFirstDate(metall) {
       const shipments = metall?.detal?.shipments;
-      const date = shipments ? returnShipmentsDate(shipments, znach_return) : '-';
-      if (date == '-') return returnShipmentsDate(metall.working, 1);
-      return date;
+      if (!shipments?.length) return '-';
+      return shipments[0]?.date_shipments;
     },
     combackArchive() {
       if (!this.selectMetalloworking) return showMessage('', 'Выберите объект для изменения', 'w');
@@ -378,7 +367,23 @@ export default {
         ignoreElements: ['operation', 'doc', 'discription'],
         font_size: '10pt'
       });
-    },   
+    },
+    async exportToExcel() {
+      const blob = await this.fetchExportExcelMetalloworking();
+      if (!blob) return showMessage('', "Не удалось сформировать таблицу", 'e');
+
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+
+      let dt = new Date().toLocaleString('ru-RU').split(', ');
+      dt = dt.join('_');
+    
+      link.download = `Металлообработка_${dt}.xlsx`;
+      link.click();
+      
+      URL.revokeObjectURL(link.href);
+      link.remove();
+    },
     toSetOrders(shipments) {
       this.filterMetaloworkingByShipments(shipments.detals);
     },

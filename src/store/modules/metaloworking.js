@@ -131,6 +131,7 @@ export default {
       state.middleware_date = [];
 
       const arr = [];
+
       for (const met of result) {
         if (met.number_order.split('_').length > 1)
           met.number_order = met.number_order.split('_')[0];
@@ -141,8 +142,7 @@ export default {
         arr.push(met);
       }
 
-      // Сортировака по дате
-      state.metaloworkings = sortDateShipmentsWorkings(arr);
+      state.metaloworkings = arr;
     },
     sortMetalloworkignByPrecent(state) {
       state.metaloworkings = state.metaloworkings.sort((a, b) => b.precentCreated - a.precentCreated);
@@ -170,7 +170,7 @@ export default {
         console.log(err)
       }
 
-      state.metaloworkings = sortDateShipmentsWorkings(arr);
+      state.metaloworkings = arr;
     },
     filterMetaloworkingByShipments(state, detals) {
       let new_arr = [];

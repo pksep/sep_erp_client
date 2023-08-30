@@ -197,6 +197,7 @@ export default {
     allAssemble(state, result) { 
       state.assembles = [];
       const arr = [];
+
       for (const ass of result) {
         ass.tech_process = [];
         if (ass.cbed && ass.cbed?.techProcesses || []) {
@@ -205,7 +206,7 @@ export default {
         arr.push(ass);
       }
 
-      state.assembles = sortDateShipmentsWorkings(arr, 'cbed');
+      state.assembles = arr;
     },
     deleteAssemble(state, id) {
       state.assembles = state.assembles.filter(ass => ass.id != id);
@@ -219,11 +220,11 @@ export default {
         if (r.work.cbed && r.work.cbed?.techProcesses)
           r.work.tech_process = r.work.cbed.techProcesses;
 
-        const {description, id, ...operation} = r.operation;
+        const { description, id, ...operation } = r.operation;
         arr.push({...operation, ...r.work, description, operation_id: id});
       }
 
-      state.assembles = sortDateShipmentsWorkings(arr, 'cbed');
+      state.assembles = arr;
     },
     filterAssemblByShipments(state, cbeds) {
       const new_arr = [];
