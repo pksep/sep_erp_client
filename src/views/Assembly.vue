@@ -112,7 +112,7 @@
             <td class='center' id='doc'>
               <img src="@/assets/img/link.jpg" v-if='assemble.cbed' @click='openDocuments(assemble.cbed.id, assemble.type_izd)' class='link_img' atl='Показать' />
             </td>
-            <td class='hover center'>{{ showAllTimers(assemble) }}</td>
+            <td class='hover center'>{{ assemble?.timeComplite || 0 }}</td><!-- Время на изготовление -->
             <td class='center' id='discription'>
               <img src="@/assets/img/link.jpg" @click='openDescription(assemble.description)' class='link_img' atl='Показать' />
             </td>
@@ -183,7 +183,6 @@ import { eSelectSpan } from '@/js/methods';
 import { moreMinusNum } from '../js/methods';
 import { enumStatus } from '../js/operation';
 import SelectObject from '@/components/SelectObject';
-import { worksHorsOperations } from '@/js/operation';
 import { returnShipmentsDate } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
@@ -442,12 +441,6 @@ export default {
           }
         }
       }
-    },
-    showAllTimers(work) {
-      const operations = work?.tech_process?.operations;
-      if (!operations || operations.length == 0) return 0;
-
-      return worksHorsOperations(operations, work.kolvo_shipments);
     },
     toSetOrdersAss(work) {
       if (!work.assemble || !work.assemble.length) return false;

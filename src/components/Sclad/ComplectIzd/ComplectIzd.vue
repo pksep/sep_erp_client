@@ -89,7 +89,7 @@
             <td class='center' id='doc'>
               <img src="@/assets/img/link.jpg" @click='openDocuments(ass)' class='link_img' atl='Показать' />
             </td> <!-- Документы -->
-            <td class='hover center'>{{ showAllTimers(ass) }}</td> <!-- Время на изготовление -->
+            <td class='hover center'>{{ ass?.timeComplite }}</td> <!-- Время на изготовление -->
             <td class='center'>
               <img src="@/assets/img/link.jpg" @click='openDescription(ass.description)' class='link_img' atl='Показать' />
             </td> <!-- Примечание -->
@@ -142,10 +142,10 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import DescriptionModal from '@/components/DescriptionModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
+import { returnShipmentsDate, returnStatus } from '@/js/operation';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
-import { returnShipmentsDate, returnStatus, worksHorsOperations } from '@/js/operation';
 
 export default {
 	data() {
@@ -249,12 +249,6 @@ export default {
     openDescription(description) {
       this.description = description;
       this.descriptionKey = random(1, 999);
-    },
-    showAllTimers(work) {
-      const operations = work?.tech_process?.operations;
-      if (!operations || operations.length == 0) return 0;
-
-      return worksHorsOperations(operations, work.kolvo_shipments);
     },
     showInformIzdel(prod) {
       if (!prod || !prod.id) return showMessage('', 'Ошибка при открытии подробной информации', 'w');

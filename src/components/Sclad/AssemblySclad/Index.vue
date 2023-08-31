@@ -158,7 +158,6 @@ import { eSelectSpan } from '@/js/methods';
 import { enumStatus } from '@/js/operation';
 import WorkersForIzd from '../WorkersForIzd.vue';
 import SelectObject from '@/components/SelectObject';
-import { worksHorsOperations } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { precentWorksAsOperation } from '@/js/operation';
@@ -429,12 +428,6 @@ export default {
       const shipments = ass?.cbed?.shipments;
       if (!shipments?.length) return '-';
       return shipments[0]?.date_shipments;
-    },
-    showAllTimers(work) {
-      const operations = work?.tech_process?.operations;
-      if (!operations || operations.length == 0) return 0;
-
-      return worksHorsOperations(operations, work.kolvo_shipments);
     },
     toSetOrdersAss(work) {
       if (!work.assemble || !work.assemble.length) return false;

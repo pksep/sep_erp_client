@@ -106,15 +106,6 @@ export function worksHors(operation, kolvo_all = 1) {
 	const ot = new OperationTime(operation, kolvo_all);
 	return ot.count;
 }
- 
-export function worksHorsOperations(operations, kolvo_all = 1) {
-	let count = 0.00;
-	for (const op of operations) {
-		const ot = new OperationTime(op, kolvo_all);
-		count += ot.count;
-	}
-	return count;
-}
 
 export function workingForMarks(operation, marks) {
 	if (!marks || marks.length == 0) return 0;

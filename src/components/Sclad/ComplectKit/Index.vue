@@ -162,8 +162,8 @@ import { mapGetters, mapActions, mapMutations } from 'vuex';
 import DescriptionModal from '@/components/DescriptionModal';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
+import { returnShipmentsDate, returnStatus } from '@/js/operation';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import { returnShipmentsDate, returnStatus, worksHorsOperations } from '@/js/operation';
 
 export default {
 	data() {
@@ -319,12 +319,6 @@ export default {
     openDescription(description) {
       this.description = description;
       this.descriptionKey = random(1, 999);
-    },
-    showAllTimers(work) {
-      const operations = work?.tech_process?.operations;
-      if (!operations || operations.length == 0) return 0;
-
-      return worksHorsOperations(operations, work.kolvo_shipments);
     },
     showInformIzdel(cbed) {
       if (!cbed || !cbed.id) return showMessage('', 'Ошибка при открытии подробной информации', 'w');

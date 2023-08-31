@@ -101,8 +101,8 @@
             <td class='center' id='doc'>
               <img src="@/assets/img/link.jpg" v-if='metalowork.detal' @click='openDocuments(metalowork.detal)' class='link_img' atl='Показать' />
             </td> <!-- Документы -->
-            <td class='hover center'>{{ showAllTimers(metalowork) }}</td> <!-- Время на изготовление -->
-            <td class='center'>{{metalowork.detal?.trash ? Number(metalowork.detal.trash)?.toFixed(3) : 'Нет детали'}}</td>
+            <td class='hover center'>{{ metalowork?.timeComplite }}</td> <!-- Время на изготовление -->
+            <td class='center'>{{ metalowork.detal?.trash ? Number(metalowork.detal.trash)?.toFixed(3) : 'Нет детали' }}</td>
             <td class='center' id='discription'>
               <img src="@/assets/img/link.jpg" @click='openDescription(metalowork.description)' class='link_img' atl='Показать' />
             </td>
@@ -163,7 +163,6 @@ import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { moreMinusNum } from '../js/methods';
 import SelectObject from '@/components/SelectObject';
-import { worksHorsOperations } from '@/js/operation';
 import { returnShipmentsDate } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { enumStatus, returnStatus } from '../js/operation';
@@ -410,12 +409,6 @@ export default {
           }
         }
       }
-    },
-    showAllTimers(work) {
-      const operations = work?.tech_process?.operations;
-      if (!operations || operations.length == 0) return 0;
-
-      return worksHorsOperations(operations, work.kolvo_shipments);
     },
     async exportToExcel() {
       const blob = await this.fetchExportExcelMetalloworking();
