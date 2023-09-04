@@ -141,7 +141,7 @@
                 <td>
                   <input type="number"
                     @change="e => editKol(inx, e.target.value, scladArr)"
-                    min='1' :value='prod.kol' :max="prod.kol">
+                    min='1' :value='prod.kol' :max="prod?.kolvo_shipments || prod.kol">
                 </td> <!-- Кол-во/План приход -->
                 <td class="center">
                   <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(prod)' class='link_img' atl='Показать' />
@@ -520,7 +520,7 @@ export default {
           date: '-',
           number_order: '-',
           type: typeProd || type,
-          ban: obj.ban
+          ban: obj.ban,
         });  
       }
     },

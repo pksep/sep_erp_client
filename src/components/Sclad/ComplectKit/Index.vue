@@ -49,8 +49,7 @@
           </tr>
           <tr
             v-for='(ass, inx) of getAssembles'
-            :key='ass'
-            @click="e => setTr(ass, e.target.parentElement)"
+            :key='ass.id'
             class='td-row'>
             <td>
               <div class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
@@ -102,10 +101,15 @@
     <div class="container__out-btn-control">
       <div class='btn-control out-btn-control wh_70p'>
         <div v-if="selectOneAssKit" class="uncomplect_block"> 
-          <p><strong>Наименование: </strong>{{ selectOneAssKit?.cbed?.name }}</p>
+          <p><strong>Наименование: </strong>{{ cuteObjectName(selectOneAssKit?.cbed?.name) }}</p>
           <div style="width: 40%;">
-            <input type="number" :value="kolvo_uncomplit" min="1" max="5">
-            <p>/ {{ this.selectOneAssKit?.kit?.kolvo_collected }}</p>
+            <input type="number"
+              :value="this.selectOneAssKit.kolvo_uncomplit"
+              :min="1"
+              :max="this.selectOneAssKit?.kit?.kolvo_collected">
+
+            <p>/ {{ this.selectOneAssKit.kolvo_uncomplit }}</p>
+
             <button class="btn-small btn-del" @click="uncomplect">Разкомплектовать</button>
           </div>
         </div>
@@ -153,7 +157,6 @@ import {
   showMessage,
   getReversDate } from '@/js/';
   import { random } from 'lodash';
-import { eSelectSpan } from '@/js/methods';
 import { moreMinusNum } from '@/js/methods';
 import ComplectKitModal from './ComplectKitModal';
 import OpensFile from '@/components/FileBase/OpenFile';
@@ -174,7 +177,6 @@ export default {
       keyWhenModalGenerateFileOpen: random(1, 999),
       itemFiles: [],
 
-      selectedAss: null,
       span: null,
       type_open: 'open',
       assemblyWorkings: [],
@@ -243,27 +245,36 @@ export default {
       });
     },
     uncomplectPrepare() {
-      if (!this.toProductionArr.length ||
-        this.toProductionArr.length > 1) {
-          this.selectOneAssKit = null;
-          this.kolvo_uncomplit = 0;
-          return false;
+      if (!this.toProductionArr.length) {
+        this.selectOneAssKit = null;
+        this.kolvo_uncomplit = 0;
+        return false;
       }
 
-      this.selectOneAssKit = this.toProductionArr[0];
-      this.kolvo_uncomplit = this.selectOneAssKit?.kit?.kolvo_collected || 0;
+      this.selectOneAssKit = this.toProductionArr[this.toProductionArr.length - 1];
     },
     toProduction(ass, e = null) {
-      if (e) e.classList.toggle('checkbox_block_select');
+      if (e) {
+        if (e.classList.contains('checkbox_block_select')) {
+          this.span = null;
+          e.classList.remove('checkbox_block_select')
+        } else 
+          e.classList.add('checkbox_block_select');
+      }
 
       let check = true;
+      // Проверяем на дублирование 
       for (const izdd of this.toProductionArr) {
         if (izdd?.id == ass?.id) {
           this.toProductionArr = this.toProductionArr.filter(iz => iz.id != ass.id);
           check = false;
         }
       }
-      if (check) this.toProductionArr.push(ass);
+      if (check) {
+        ass.kolvo_uncomplit = this.selectOneAssKit?.kit?.kolvo_collected;
+        this.toProductionArr.push(ass);
+      }
+
       this.uncomplectPrepare();
     },
     showUserInitial(user_id) {
@@ -279,6 +290,7 @@ export default {
         this.filterAssemblByShipments(shipments.cbeds);
     },
     start() {
+      if (!this.selectOneAssKit) return showMessage('', 'Выберите набор', 'i')
       this.keyComplectKitModal = random(1, 999);
     },
     selectUser(inx) {
@@ -338,29 +350,32 @@ export default {
         this.itemFiles = cb.documents;
       } else showMessage('', 'Документов нет', 'w');
     },
-    setTr(ass, span) {
-      console.log(ass)
-      this.span = eSelectSpan(this.span, span);
-      this.selectedAss = ass;
-    },
     async keySearch(str) {
       this.val_search_str = str;
       await this.updateData();
     },
     async uncomplect() {
-      if (!this.selectOneAssKit ||
-        !this.selectOneAssKit?.kit?.id)
+      if (!this.toProductionArr.length)
         return showMessage('', 'Выберите скомплектованный набор', 'w');
 
-      const res = await this.fetchAssenblyKitBan({
-        kit_id: this.selectOneAssKit.kit.id,
-        kolvo: this.kolvo_uncomplit,
-      });
 
-      this.toProduction(this.selectOneAssKit);
+      for (const item of this.toProductionArr) {
+        if (!item || !item?.kit?.id) continue;
 
-      if (!res) return showMessage('', 'Произошла ошибка', 'e');
-      return showMessage('', 'Комплект раскомплектован', 's');
+        const res = await this.fetchAssenblyKitBan({
+          kit_id: item.kit.id,
+          kolvo: this.selectOneAssKit.kolvo_uncomplit
+        });
+
+        if (!res) showMessage('', 'Произошла ошибка', 'e');
+        else showMessage('', `Комплект раскомплектован для ${item?.cbed?.name}`, 's');
+      }
+
+      this.toProductionArr = [];
+      this.selectOneAssKit = null;
+
+      document.querySelectorAll(".checkbox_block_select")
+        .forEach(e => e.classList.remove('checkbox_block_select'));
     },
     async unmount_pagination(el) {
 			this.loader = true;
@@ -384,7 +399,15 @@ export default {
 
       this.new_request_for_table = random(1, 999);
       this.loader = false;
-    }  
+    },
+    cuteObjectName(name) {
+      if (!name) return '';
+
+      if (name.length > 30)
+        return name.substring(0, 30) + '...';
+
+      return name;
+    }
   },
 	async mounted() {
     this.loader = true;
@@ -405,13 +428,13 @@ export default {
 }
 .btn-control  {
   align-items: center;
+  justify-content: space-between;
 }
 .uncomplect_block {
   display: flex;
   font-size: 13px;
   align-items: center;
   width: 50%;
-  justify-content: space-evenly;
 }
 .uncomplect_block>div * {
   margin-left: 5px;

@@ -355,7 +355,7 @@
           <div id='btnelement' class="btn-control out-btn-control wh_70p" v-if='type_open != "see"'>
             <button class="btn-status" @click='destroyModalF'>Отменить</button>
             <button class="btn-status btn-black" @click='printInit()'>Вывести на печать</button>
-             <button class="btn-status btn-black" @click='createWaybill'>Создать приход</button>
+            <button class="btn-status btn-black" @click='createWaybill'>Создать приход</button>
             <button
               class="btn-status btn-black"
               @click='createComplectKit()'
@@ -558,7 +558,7 @@ export default {
   beforeCreate() {
     this.$options.components.AddWaybill = require('./AddWaybill').default;
   },
-  computed: mapGetters(['getWorkings', 'allBuyer']),
+  computed: mapGetters(['allBuyer']),
   methods: {
     ...mapActions([
       'fetchComplitAssembly',
