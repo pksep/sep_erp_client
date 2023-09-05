@@ -9,7 +9,6 @@
     </p>
 		<div class="block open_operations"> 
       <button class="btn" @click='openOperation'>Детали по операциям</button>
-      <span style="margin-left: 10px;">Всего операций: {{ operation_stack.length }}</span>
       
       <span class='sort_span'>
       </span>
@@ -138,8 +137,8 @@
     />
     <OperationModal
       :key='key_operation_m'
-      v-if='show_operaiton_m && operation_stack.length'
-      :parametrs='operation_stack'
+      v-if='key_operation_m && arr_for_operations_modal.length'
+      :working_arr='arr_for_operations_modal'
       :is_type='"det"'
     />
     <ShipmentsModal
@@ -157,6 +156,7 @@
 	</div>
 </template>
 <script>
+import XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
@@ -184,9 +184,7 @@ export default {
       description: '',
       itemFiles: [],
       keyWhenModalGenerateFileOpen: random(1, 999),
-      key_operation_m: random(1, 999),
-      show_operaiton_m: false, 
-      operation_stack: [],
+      key_operation_m: null,
 
       shipmentKey: null,
 
@@ -208,12 +206,13 @@ export default {
       detalModalKey: random(1, 999),
 			parametrs_detal: false,
       metalloworkingsWorkings: [],
+
+      arr_for_operations_modal: []
 		}
 	},
 	computed: {
     ...mapGetters([
       'getShipments',
-      'getTypeOperations',
       'getMetaloworkings',
       'ShipmentList',
       'getWorkings'
@@ -234,7 +233,6 @@ export default {
     ...mapActions([
       'fetchAllShipmentsMetaloworking', 
       'fetchMetaloworking',
-      'getAllTypeOperationsStatic',
       'fetchMetalloworkingDelete',
       'fetchCombackMetallowork',
       'fetchAllWorkings',
@@ -373,68 +371,73 @@ export default {
     },
     openOperation() {
       this.key_operation_m = random(1, 999);
-      this.show_operaiton_m = true;
     },
     async returnShipmentsDateModal(izd) {
       this.shipmentKey = random(1, 999);
       this.izdForSchipment = { izd, type: 'detal' };
     },
-    filterOperation() {
-      for (const metal of this.getMetaloworkings) {
-        if (!metal.tech_process || !metal.tech_process.operations) continue;
-        for (const oper of metal.tech_process.operations) {
-          for (const ot of this.getTypeOperations) {
-            if (oper.name == ot.id) {
-              let check = true;
-              for (const os of this.operation_stack) {
-                if (os.id == ot.id) check = false;
-              }
-              if (check) {
-                this.operation_stack.push(ot);
-              } else check = true;
-            }
-          }
-        }
-      }
-      this.operationFilter();
-    },
-    operationFilter() {
-      if (!this.operation_stack.length) return false;
-      for (let inx in this.operation_stack) {
-        for (let j in this.operation_stack) {
-          if (this.operation_stack[inx].id < this.operation_stack[j].id) {
-            let variabl = this.operation_stack[inx];
-            this.operation_stack[inx] = this.operation_stack[j];
-            this.operation_stack[j] = variabl;
-          }
-        }
-      }
-    },
     async exportToExcel() {
-      const blob = await this.fetchExportExcelMetalloworking();
-      if (!blob) return showMessage('', "Не удалось сформировать таблицу", 'e');
+      // const blob = await this.fetchExportExcelMetalloworking();
+      // if (!blob) return showMessage('', "Не удалось сформировать таблицу", 'e');
 
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
+      // const link = document.createElement("a");
+      // link.href = URL.createObjectURL(blob);
+
+      // let dt = new Date().toLocaleString('ru-RU').split(', ');
+      // dt = dt.join('_');
+    
+      // link.download = `Металлообработка_${dt}.xlsx`;
+      // link.click();
+      
+      // URL.revokeObjectURL(link.href);
+      // link.remove();
 
       let dt = new Date().toLocaleString('ru-RU').split(', ');
       dt = dt.join('_');
-    
-      link.download = `Металлообработка_${dt}.xlsx`;
-      link.click();
-      
-      URL.revokeObjectURL(link.href);
-      link.remove();
+
+			const tablebody = document.getElementById('tablebody');
+			let formatName = `Металлообработка от ${dt}`;
+
+			const workbook = XLSX.utils.table_to_book(tablebody, {
+				sheet: 'sheet',
+			});
+
+			const wscols =  Array.from({ length: 16 }, (_, inx) => {
+				if (inx === 0) return ({ wch: 5 });
+				return ({ wch: 20 });
+			});
+
+			const sheet = workbook.Sheets['sheet'];
+
+			sheet['!rows'][0] = { hpt: 25, hpx: 25, level: 2 };
+			sheet['!rows'][1] = { hpt: 30, hpx: 30, level: 2 };
+
+
+      sheet['!cols'] = wscols;
+			sheet['!cols'][7] = { hidden: true };
+			sheet['!cols'][8] = { hidden: true };
+			sheet['!cols'][10] = { hidden: true };
+			sheet['!cols'][12] = { hidden: true };
+			sheet['!cols'][15] = { hidden: true };
+
+			sheet['A2'] = { t: 's', v: formatName };	
+
+			const wopts = {
+				bookType: 'xlsx',
+				bookSST: false,
+				type: 'base64',
+			};
+			const wbout = XLSX.write(workbook, wopts);
+			const mediaType = "data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64," + wbout;
+			window.location.href = mediaType;
     }
   },
 	async mounted() {
     this.loader = true;
     await this.fetchAllShipmentsMetaloworking({ light: true });
-    await this.getAllTypeOperationsStatic({
-      forWorking: 'metal'
-    });
     await this.fetchMetaloworking();
-    this.filterOperation();
+
+    this.arr_for_operations_modal = this.getMetaloworkings;
 
     await this.fetchAllWorkings();
     this.metalloworkingsWorkings = this.getWorkings.filter(el => el.type == 'metall');

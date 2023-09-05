@@ -1,6 +1,6 @@
 <template>
 	<div >
-		<h3>Операция {{ name_operaiton }} </h3>
+		<h3>Операция: {{ name_operaiton }} </h3>
 
 		<TableOperation
 			v-if='type_operation_id && name_operaiton'

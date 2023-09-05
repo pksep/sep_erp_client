@@ -4,10 +4,11 @@
     <div :class='destroyModalRight'>
       <div :style="hiddens">
         <h3>{{ is_type == 'cb' ? "Сборочные единицы" : 'Детали' }} по операциям</h3>
+        <span>Всего: {{ operation_stack.length }}</span>
 				<div class="operation-block">
 					<div
 						class="type-operation"
-						v-for='oper of parametrs'
+						v-for='oper of operation_stack'
 						:key='oper'
             @click='showOperation(oper)'>
 						<span>{{ oper.id }}.</span>
@@ -17,26 +18,89 @@
 
       </div>
     </div>
+    <Loader v-if="loader" />
   </div> 
 </template>
+
 <script>
 import MixModal from '@/mixins/mixmodal';
+import { mapActions, mapGetters } from 'vuex';
 
 export default {
   props: {
-    parametrs: {},
-    is_type: String
+    parametrs: {
+      default: () => [],
+    },
+    is_type: String,
+    working_arr: {
+      default: () => []
+    }
+  },
+  data() {
+    return {
+      operation_stack: [],
+      loader: false,
+    }
   },
   mixins: [MixModal],
+  computed: mapGetters([
+    'getTypeOperations',
+  ]),
   methods: {
+    ...mapActions(['getAllTypeOperationsStatic']),
     showOperation(oper) {
       if (this.is_type == 'cb')
         this.$router
-          .push({path: `/assembly/operation-assemble/${oper.id}/${oper.name}`});
+          .replace({path: `/assembly/operation-assemble/${oper.id}/${oper.name}`});
       if (this.is_type == 'det')
         this.$router
-        .push({path: `/metalloworking/operation-metall/${oper.id}/${oper.name}`});
-    }
+        .replace({path: `/metalloworking/operation-metall/${oper.id}/${oper.name}`});
+    },
+    filterOperation() {
+      for (const item of this.working_arr) {
+        if (!item.tech_process || !item.tech_process.operations) continue;
+
+        for (const oper of item.tech_process.operations) {
+          for (const ot of this.getTypeOperations) {
+            if (oper.name == ot.id) {
+              let check = true;
+              for (const os of this.operation_stack) {
+                if (os.id == ot.id) check = false;
+              }
+
+              if (check) this.operation_stack.push(ot);
+              else check = true;
+            }
+          }
+        }
+      }
+      this.operationFilter();
+    },
+    operationFilter() {
+      if (!this.operation_stack.length) return false;
+      for (let inx in this.operation_stack) {
+        for (let j in this.operation_stack) {
+          if (this.operation_stack[inx].id < this.operation_stack[j].id) {
+            let variabl = this.operation_stack[inx];
+            this.operation_stack[inx] = this.operation_stack[j];
+            this.operation_stack[j] = variabl;
+          }
+        }
+      }
+    },
+  },
+  async mounted() {
+    this.loader = true;
+    await this.getAllTypeOperationsStatic({
+      forWorking: this.is_type == 'det' ? 'metal' : 'ass'
+    });
+    this.loader = false;
+    console.log(this.working_arr);
+
+    if (this.working_arr.length) this.filterOperation();
+    else if (this.parametrs.length) this.operation_stack = this.parametrs;
+    else
+      this.operation_stack = this.getTypeOperations;
   }
 }
 </script>

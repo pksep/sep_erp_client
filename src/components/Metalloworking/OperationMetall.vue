@@ -1,9 +1,8 @@
 <template>
 	<div >
-		<h3>Операция {{ name_operaiton }}</h3>
-
+		<h3>Операция: {{ name_operaiton }}</h3>
 		
-		<TableOperation 
+		<TableOperation
 			v-if='type_operation_id && name_operaiton'
 			:type_operation_id='type_operation_id'
 			:name_operaiton='name_operaiton'
@@ -19,10 +18,11 @@ export default {
 		return {
 			name_operaiton: null,
 			type_operation_id: null,
+
 		}
 	},
 	components: {
-		TableOperation
+		TableOperation,
 	},
 	async mounted() {
 		this.type_operation_id = this.$route.params.operation;

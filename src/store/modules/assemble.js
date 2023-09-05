@@ -185,6 +185,10 @@ export default {
       ctx.commit("changeAssemblyKit", result);
       return true;
     },
+    /**
+     * Получаем excel таблицу Сборки в blob
+     * @returns 
+     */
     async fetchExportExcelAssembly() {
       const res = await Req(`api/assemble/upload_to_excel`);
       if (!res.ok) return false;

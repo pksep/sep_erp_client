@@ -113,6 +113,10 @@ export default {
       commit('filterResultDateBuild');
       return result;
     },
+    /**
+     * Получаем excel таблицу Металлообработку в blob
+     * @returns 
+     */
     async fetchExportExcelMetalloworking() {
       const res = await Req(`api/metaloworking/upload_to_excel`);
       if (!res.ok) return false;

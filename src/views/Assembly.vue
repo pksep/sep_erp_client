@@ -8,8 +8,8 @@
       {{ isArchive ? "все сборки" : "сборки в архиве" }}
     </p>
 		<div class="block">
-      <button class="btn" @click='openOperation'>Сборочные единицы по операциям</button>
-      <span style='margin-left: 10px;'>Всего операций: {{ operation_stack.length }}</span>
+      <button class="btn" @click='openOperation'>Сборка по операциям</button>
+      
       <strong style='margin-left: 20px'>Сортировка по типу:</strong>
       <select class='btn-small select-small' v-model='sort_type'>
         <option value="all">Все</option>
@@ -149,8 +149,8 @@
     />
     <OperationModal
       :key='key_operation_m'
-      v-if='show_operaiton_m && operation_stack.length'
-      :parametrs='operation_stack'
+      v-if='key_operation_m && arr_for_operations_modal.length'
+      :working_arr="arr_for_operations_modal"
       :is_type='"cb"'
     />
 
@@ -176,6 +176,7 @@
 </template>
 
 <script>
+import XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
@@ -208,8 +209,8 @@ export default {
 
       keyOperationPathModal: random(1, 999),
       showOperationPathModal: false,
-      key_operation_m: random(1, 999),
-      show_operaiton_m: false,
+      key_operation_m: false,
+      arr_for_operations_modal: [],
 
       izdForSchipment: null,
       shipmentKey: null,
@@ -233,12 +234,12 @@ export default {
       productModalKey: null,
 
       sort_type: 'all',
-      sort_readiness: 'any'
+      sort_readiness: 'any',
+
 		}
 	},
   computed: mapGetters([
     'getShipments',
-    'getTypeOperations',
     'getAssembles',
     'getWorkings'
   ]),
@@ -265,7 +266,6 @@ export default {
     ...mapActions([
       'fetchAllShipmentsAssemble',
       'fetchAssemble',
-      'getAllTypeOperationsStatic',
       'getOneCbEdField',
       'fetchAssemblyDelete',
       'fetchCombackAssemble',
@@ -404,43 +404,11 @@ export default {
     },
     openOperation() {
       this.key_operation_m = random(1, 999);
-      this.show_operaiton_m = true;
     }, 
     returnFirstDate(ass, znach_return = 1) {
       const { shipments } = ass?.cbed;
   
       return shipments ? returnShipmentsDate(shipments, znach_return) : '-';
-    },
-    filterOperation() {
-      for (const ass of this.getAssembles) {
-        if (!ass.tech_process || !ass.tech_process.operations) continue;
-        for (const oper of ass.tech_process.operations) {
-          for (const ot of this.getTypeOperations) {
-            if (oper.name == ot.id) {
-              let check = true;
-              for (const os of this.operation_stack) {
-                if (os.id == ot.id) check = false;
-              }
-              if (check) {
-                this.operation_stack.push(ot);
-              } else check = true;
-            }
-          }
-        }
-      }
-      this.operationFilter();
-    },
-    operationFilter() {
-      if (!this.operation_stack.length) return false;
-      for (let inx in this.operation_stack) {
-        for (let j in this.operation_stack) {
-          if (this.operation_stack[inx].id < this.operation_stack[j].id) {
-            let variabl = this.operation_stack[inx];
-            this.operation_stack[inx] = this.operation_stack[j];
-            this.operation_stack[j] = variabl;
-          }
-        }
-      }
     },
     toSetOrdersAss(work) {
       if (!work.assemble || !work.assemble.length) return false;
@@ -455,30 +423,51 @@ export default {
       this.shipmentKey = random(1, 999);
     },
     async exportToExcel() {
-      const blob = await this.fetchExportExcelAssembly();
-      if (!blob) return showMessage('', "Не удалось сформировать таблицу", 'e');
-
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-
       let dt = new Date().toLocaleString('ru-RU').split(', ');
       dt = dt.join('_');
-    
-      link.download = `Сборка_${dt}.xlsx`;
-      link.click();
-      
-      URL.revokeObjectURL(link.href);
-      link.remove();
+
+			const tablebody = document.getElementById('tablebody');
+			let formatName = `Сборка от ${dt}`;
+
+			const workbook = XLSX.utils.table_to_book(tablebody, {
+				sheet: 'sheet',
+			});
+
+			const wscols =  Array.from({ length: 16 }, (_, inx) => {
+				if (inx === 0) return ({ wch: 5 });
+				return ({ wch: 20 });
+			});
+
+			const sheet = workbook.Sheets['sheet'];
+
+			sheet['!rows'][0] = { hpt: 25, hpx: 25, level: 2 };
+			sheet['!rows'][1] = { hpt: 30, hpx: 30, level: 2 };
+
+
+      sheet['!cols'] = wscols;
+			sheet['!cols'][7] = { hidden: true };
+			sheet['!cols'][8] = { hidden: true };
+			sheet['!cols'][10] = { hidden: true };
+			sheet['!cols'][12] = { hidden: true };
+			sheet['!cols'][15] = { hidden: true };
+
+			sheet['A2'] = { t: 's', v: formatName };	
+
+			const wopts = {
+				bookType: 'xlsx',
+				bookSST: false,
+				type: 'base64',
+			};
+			const wbout = XLSX.write(workbook, wopts);
+			const mediaType = "data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64," + wbout;
+			window.location.href = mediaType;
     }
 	},
 	async mounted() {
     this.loader = true;
     await this.fetchAllShipmentsAssemble({ light: true });
     await this.fetchAssemble();
-    await this.getAllTypeOperationsStatic({
-      forWorking: 'ass'
-    });
-    this.filterOperation();
+    this.arr_for_operations_modal = this.getAssembles;
 
     await this.fetchAllWorkings();
     this.assemblyWorkings = this.getWorkings.filter(el => el.type == 'ass');

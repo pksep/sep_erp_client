@@ -390,7 +390,6 @@ export default {
 				return ({ wch: 20 });
 			});
 
-
 			const sheet = workbook.Sheets['sheet'];
 
 			sheet['!cols'] = wscols;
@@ -398,7 +397,7 @@ export default {
 			sheet['!cols'][7] = { hidden: true };
 			sheet['!cols'][8] = { hidden: true };
 			sheet['!cols'][14] = { hidden: true };
-			sheet['!cols'][20] = { hidden: true  };
+			sheet['!cols'][20] = { hidden: true };
 			sheet['!cols'][21] = { hidden: true };
 			sheet['!cols'][22] = { hidden: true };
 
