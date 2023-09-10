@@ -49,7 +49,7 @@
 						{{ getMinRemaining(item, it) }}
 					</td> <!-- Мин. остаток -->
 					<td class="center">
-						{{ getRecommendedOrder(item, it) }}
+						{{ getRecommendedResidual(item, it) }}
 					</td> <!-- Рек остаток -->
 					<td class="center">
 						{{ getDeficit(item, it) }}

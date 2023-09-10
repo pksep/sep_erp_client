@@ -1,5 +1,5 @@
 import { returnEzName } from "../js/edizm";
-import { lessPlusNum } from "../js/methods";
+import { lessPlusNum, moreMinusNum } from "../js/methods";
 
 
 export default {
@@ -27,7 +27,8 @@ export default {
 				quantity: find_item?.quantity || 0,
 				price: find_item?.price || 0,
 				used: find_item?.used || 0,
-				min_remaining: find_item?.min_remaining || 0
+				min_remaining: find_item?.min_remaining || 0,
+				working_quantity: find_item?.working_quantity || 0
 			}
 		},
 		// Получаем остаток
@@ -58,9 +59,22 @@ export default {
 
 			return lessPlusNum(item.quantity - (item.shipments_kolvo + item.min_remaining));
 		},
+		/**
+		 * Потребность по заказам склада
+		 */
+		warehouseRequirement(item, inx) {
+			if (this.typeCategory == 'mat') {
+				const { working_quantity } = this.getUsedUnitsMeasurement(item, inx);
+
+				return working_quantity;
+			}
+
+			return moreMinusNum(this.getDeficit(item, inx));
+		},
 		// Дефицит в рублях
 		getDeficitInPrice(item, inx) {
 			const deficit = this.getDeficit(item, inx);
+
 			if (this.typeCategory == 'mat') {
 				const { price } = this.getUsedUnitsMeasurement(item, inx);
 				return deficit * price;
@@ -101,18 +115,36 @@ export default {
 		getRecommendedOrder(item, inx) {
 			return this.getDeficit(item, inx);
 		},
-		// Дата прихода
-		getDateComing() {
-			return "00.00.0000"
+		/**
+		 * Дата прихода
+		 * @param {*} item 
+		 * @param {*} inx 
+		 * @returns
+		 * 
+		 * TODO:
+		 * 	- Искать приходы по конкретной ЕИ 
+		 */
+		getDateComing(item, inx) {
+			if (!item?.deliveries?.length) return '-';
+			console.log(inx);
+
+			const { deliveries } = item;
+			const ds = new Date(deliveries[0]?.date_shipments);
+			if (!isNaN(ds.getTime())) return new Date(ds).toLocaleDateString('ru-RU');
+
+			return '-';
 		},
 		// План остаток после план прихода
 		getPlanBalabceAfterIncomePlan(item, inx) {
+			const deficit = this.getDeficit(item, inx);
+
 			if (this.typeCategory == 'mat') {
 				const { delivery } = this.getUsedUnitsMeasurement(item, inx);
-				return delivery - this.getDeficit(item, inx);
+
+				return deficit + delivery;
 			}
 			
-			return item.deliveries_kolvo - this.getDeficit(item, inx);
+			return deficit + item.deliveries_kolvo;
 		},
 		// План дефицит/профицит
 		getPlanDeficitSurplus(item, inx) {
@@ -121,8 +153,9 @@ export default {
 		// Статус
 		getStatus(item, inx) {
 			const balance = this.getPlanBalabceAfterIncomePlan(item, inx);
-			if (!balance) return "Не заказано";
-			return "Заказано";
+			
+			if (!balance || balance < 0) return false;
+			return true;
 		}
 	}
 }

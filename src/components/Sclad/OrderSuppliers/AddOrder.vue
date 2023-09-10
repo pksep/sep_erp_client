@@ -597,7 +597,7 @@ export default {
       
       res && this.$emit('unmount', res);
       showMessage('', 'Успешно!', 's', this);
-      // this.destroyModalF();
+      this.destroyModalF();
     },
     editVariables(order) {
       this.provider = order.provider;

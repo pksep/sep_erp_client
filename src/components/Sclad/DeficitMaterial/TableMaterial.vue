@@ -73,7 +73,7 @@
             {{ getDeficit(item, it) }}
           </td> <!-- Дефицит -->
           <td class='center min_width href' v-if='type_view == "def" || type_view == "mini"'>
-            {{ getDeficit(item, it) }}
+            {{ warehouseRequirement(item, it) }}
           </td> <!-- Потребность по заказам склада -->
           <td class='center min_width' v-if='type_view == "def" || type_view == "plan"'>
             {{ getDeficit(item, it) }}
@@ -97,7 +97,7 @@
             <strong>{{ getMinRemaining(item, it) }}</strong>
           </td> <!-- Минимальный остаток -->
           <td class='center min_width' v-if='type_view == "def"'>
-            <strong>{{ getRecommendedOrder(item, it) }}</strong>
+            <strong>{{ getRecommendedResidual(item, it) }}</strong>
           </td>
           <td class='center min_width' v-if='type_view == "def"'>
             {{ getRecommendedOrder(item, it) }}
@@ -111,8 +111,11 @@
           <td class='center min_width' v-if='type_view == "def"'>
             {{ getPlanBalabceAfterIncomePlan(item, it) }}
           </td> <!-- Остаток с учетом заказов покупателя и прихода -->
-          <td class="center">
-            {{ getStatus(item, it) }}
+          <td v-if="!getStatus(item, it)" class="center work_operation">
+            Не заказано
+          </td> <!-- Статус -->
+          <td v-else class="center success_operation">
+            Заказано
           </td> <!-- Статус -->
 
           <td class='center min_width' v-if='type_view == "def"' >

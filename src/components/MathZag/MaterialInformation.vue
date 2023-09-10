@@ -11,10 +11,10 @@
               <span class="title_span">Наименование: </span><span>{{ getOnePPT.name }}</span>
             </p>
             <MediaSlider :width='"width: 93%;"' v-if='getOnePPT.documents?.length' :data='getOnePPT?.documents' :key='getOnePPT?.documents' />
-            <button 
+            <button
               style='width: 98%;'
-              v-if='getOnePPT' 
-              @click='$router.push({path: `/material/add/edit/${this.getOnePPT.id}`}) '
+              v-if='getOnePPT'
+              @click='$router.push({path: `/material/add/edit/${this.getOnePPT.id}`})'
               class="btn">Полная Информация</button>
             <div>
               <span>Описание / Примечание</span>
@@ -33,15 +33,15 @@
               <div class="btn-control">
               <button class="btn-small" @click='openDock'>Открыть</button>
               </div>
-              <OpensFile 
-                :parametrs='itemFiles' 
-                v-if="showFile" 
+              <OpensFile
+                :parametrs='itemFiles'
+                v-if="showFile"
                 :key='keyWhenModalGenerateFileOpen'
               />
             </div>
             <h3 @click="providershow" v-if='getOnePPT?.providers?.length' style='cursor:pointer;'>Поставищики {{ getOnePPT.providers.length }}</h3>
               <ShowProvider
-                :allProvider='getOnePPT.providers' 
+                :allProvider='getOnePPT.providers'
                 :key='keyProvidersModalEq'
                 v-if='showProvidersEq'
               />
@@ -86,6 +86,7 @@ export default {
     },
     openDock() {
       if (isEmpty(this.itemFiles)) return 0;
+
       this.showFile = true;
       this.keyWhenModalGenerateFileOpen = random(10, 999);
     },
@@ -98,11 +99,16 @@ export default {
   },
   async mounted() {
     if (!this.$props.id) return this.destroyModalF();
+
     await this.fetchGetOnePPM({id: this.$props.id, light: false});
+
     const { documents } = await this.getIncludeForMaterial({
       id: this.$props.id,
       includes: ['documents'],
     });
+
+    console.log("material:", this.getOnePPT);
+
     this.getOnePPT.documents = documents ? documents : [];
   },
 }

@@ -52,7 +52,7 @@
               <td>{{ order.provider ? order.provider.name : 'Нет поставщика' }}</td>
               <td class='center'>{{ order.number_check }}</td>
               <td class='center'>{{ order.count }}</td>
-              <td class='center'>{{ order.date_shipments }}</td>
+              <td class='center'>{{ new Date(order.date_shipments).toLocaleDateString('ru-RU') }}</td>
               <td>{{ order.status }}</td>
               <td class='center tooltip' @mousemove="getDetals(order)">
                 <div class="tooltiptext">
