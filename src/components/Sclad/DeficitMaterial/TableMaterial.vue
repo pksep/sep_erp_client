@@ -62,7 +62,7 @@
             :rowspan="getRowspanCount(item)"
             v-if='type_view == "def"'>
             <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
-          </td>
+          </td><!-- Принадлежность -->
         </tr>
 
         <tr v-for='it of (getRowspanCount(item) - 1)' :key='it'>
@@ -79,8 +79,8 @@
             {{ getDeficit(item, it) }}
           </td> <!-- Дефицит на план -->
           <td class='center min_width ' v-if='type_view == "def"'>
-            {{ getDeficitInPrice(item, it) }}
-          </td> <!-- Стоимость -->
+            {{ getCostForItem(item, it) }}
+          </td> <!-- Стоимость 1 ЕД -->
           <td class='center min_width' v-if='type_view == "def"'>
             {{ getDeficitInPrice(item, it) }}
           </td> <!-- Стоимость дефицита -->
@@ -119,7 +119,7 @@
           </td> <!-- Статус -->
 
           <td class='center min_width' v-if='type_view == "def"' >
-            <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
+            <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' @click="openDescription(item?.description)" />
           </td>
         </tr>
       </tbody>
@@ -137,6 +137,11 @@
       :key="shipments_key"
       v-if="shipments_key"
     />
+    <DescriptionModal
+			v-if='descriptionKey'
+			:key='descriptionKey'
+			:parametrs='description'
+		/>
     <Loader v-if='loader' :description='"Получение Материала"' />
   </div>
 </template>
@@ -149,6 +154,7 @@ import ShipmentsModal from  './ShipmentsToMaterial';
 import MaterialMixin from '@/mixins/materials_deficit';
 import MaterialParentModal from './MaterialParentModal';
 import { mapGetters, mapMutations, mapActions } from 'vuex';
+import DescriptionModal from '@/components/DescriptionModal';
 
 export default {
   props: {
@@ -175,6 +181,10 @@ export default {
 
 			e_type_material: null,
 			e_ptype_material: null,
+
+      description: '',
+      descriptionKey: null,
+
       loader: false
     }
   },
@@ -182,7 +192,8 @@ export default {
   mixins: [MaterialMixin],
   components: {
 		MaterialParentModal,
-		ShipmentsModal
+		ShipmentsModal,
+    DescriptionModal
 	},
   methods: {
     ...mapActions([
@@ -194,7 +205,7 @@ export default {
       'searchMaterialMutation'
 		]),
     setMaterial(material, span) {
-      console.log("meterial:", material)
+      console.log("meterial:", material);
 			if (this.material && this.material.id == material.id && this.span_material) {
 				this.material = null;
 				return this.span_material = null;
@@ -207,14 +218,15 @@ export default {
     async openShipmentsModal(material) {
       this.loader = true;
 			const res = await this.getShipmentsForOneMaterial(material.id);
-			if (!res || !res.length) return showMessage('', 'Нет Заказов или произошла ошибка.', 'i');
+      this.loader = false;
+
+			if (!res) return showMessage('', 'Произошла ошибка.', 'i');
+      else if (!res?.length) return showMessage('', 'Нет заказов.', 'i');
 
       this.material = material;
       this.shipments_key = random(1, 999);
       this.shipments = res;
-      console.log(res);
 
-      this.loader = false;
     },
     showRemaningParent(id) {
 			if (!id) return false;
@@ -223,7 +235,11 @@ export default {
 		},
     keySearch(str) {
       this.searchMaterialMutation(str);
-    }
+    },
+    openDescription(description) {
+      this.descriptionKey = random(1, 999);
+      this.description = description;
+    },
   },
   async mounted() {
 		this.loader = true;

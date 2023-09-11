@@ -13,17 +13,19 @@
 import MixModal from '@/mixins/mixmodal';
 
 export default {
-  props: ['parametrs'],
+  props: {
+    parametrs: {
+      type: String,
+    }
+  },
   data() {
     return {
-			description: ''
+			description: 'Нет Примечания'
     }
   },
   mixins: [MixModal],
   mounted() {
-		if (this.$props.parametrs)
-			this.description = this.$props.parametrs;
-    else this.description = 'Нет Примечания';
+    if (this.parametrs) this.description = this.parametrs;
   },
 }
 </script>

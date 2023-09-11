@@ -1,6 +1,6 @@
 <template>
 	<div>
-		<h3>Дефицит материалов на план (металлообработки)</h3>
+		<h3>Дефицит материалов на план (металлообработка)</h3>
 
     <div class='table_block'>
       <div style='width: 400px;'>
@@ -21,7 +21,7 @@
 		</div>
 	</div>
 </template>
-<script> 
+<script>
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import TableMaterial from '../DeficitMaterial/TableMaterial';
 import TableTypeMaterial from '../DeficitMaterial/TableTypeMaterial';
@@ -44,7 +44,10 @@ export default {
 		async toSetOrders(shipments) {
       this.unmount_clear();
       if (!shipments) return false;
+			
+			this.loader = true;
 			await this.fetchMaterialToShipments({ id: shipments.id, type: 'detal' });
+			this.loader = false;
     },
 		unmount_clear() {
       this.reverseMidlevareDetal();
@@ -60,7 +63,6 @@ export default {
 <style scoped>
 .table_material {
 	display: flex;
-	height: 800px;
 }
 table {
 	height: fit-content;

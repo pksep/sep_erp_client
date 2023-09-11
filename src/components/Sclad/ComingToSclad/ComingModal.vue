@@ -77,8 +77,8 @@
                     @change="e => editSum(inx, e.target.value)"
                     min='1' :value='prod.sum'>
                   <span class="tooltiptext" contenteditable="false">{{ Number(prod.kol) * Number(prod.sum)  }}</span>
-                </td>
-                <td class='center'>{{ prod.kol * prod.sum }}</td>
+                </td> <!-- Стоимость за ед., руб -->
+                <td class='center'>{{ prod.kol * prod.sum }}</td> <!-- Сумма, руб --> 
               </tr>
             </table>
             </div>

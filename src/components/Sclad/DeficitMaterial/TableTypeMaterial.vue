@@ -21,9 +21,9 @@
       <tr>
         <th>Тип</th>
       </tr>
-      <tr 
-        class='td-row' 
-        v-for='typ of alltypeM' 
+      <tr
+        class='td-row'
+        v-for='typ of alltypeM'
         :key='typ'
         @click='e => clickMat(typ, "type", e.target)'>
         <td>{{ typ.name }}</td>
@@ -33,9 +33,9 @@
       <tr>
         <th>Подтип</th>
       </tr>
-      <tr 
-        class='td-row' 
-        v-for='p_type of allPodTypeM' 
+      <tr
+        class='td-row'
+        v-for='p_type of allPodTypeM'
         :key='p_type'
         @click='e => clickMat(p_type, undefined, e.target)'>
         <td>{{ p_type.name }}</td>
@@ -95,5 +95,8 @@ export default {
 }
 .table_material>table {
   height: fit-content;
+}
+.scroll-table {
+  width: fit-content;
 }
 </style>

@@ -71,16 +71,27 @@ export default {
 
 			return moreMinusNum(this.getDeficit(item, inx));
 		},
-		// Дефицит в рублях
-		getDeficitInPrice(item, inx) {
-			const deficit = this.getDeficit(item, inx);
-
+		/**
+		 * Получаем стоимость
+		 * @param {*} item 
+		 * @param {*} inx 
+		 */
+		getCostForItem(item, inx) {
 			if (this.typeCategory == 'mat') {
 				const { price } = this.getUsedUnitsMeasurement(item, inx);
-				return deficit * price;
+
+				return price;
 			}
 
-			return deficit * item.price;
+			const price = Number(item.price);
+			if (!isNaN(price)) return price;
+			return 0;
+		},
+		// Дефицит в рублях
+		getDeficitInPrice(item, inx) {
+			const deficit = -this.getDeficit(item, inx);
+
+			return deficit * this.getCostForItem(item, inx);
 		},
 		// Расход на план
 		getPlanResidue(item, inx) {
@@ -111,9 +122,14 @@ export default {
 		getRecommendedResidual(item, inx) {
 			return this.getMinRemaining(item, inx) * 3;
 		},
-		// Рекомендуемый заказ
+		/**
+		 * Рекомендуемый заказ
+		 * @param {*} item
+		 * @param {*} inx
+		 * @returns
+		 */
 		getRecommendedOrder(item, inx) {
-			return this.getDeficit(item, inx);
+			return -(this.getDeficit(item, inx));
 		},
 		/**
 		 * Дата прихода

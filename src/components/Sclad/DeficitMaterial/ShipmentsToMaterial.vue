@@ -22,7 +22,7 @@
             <td>{{ shipment.number_order }}</td>
             <td class='center'>{{ shipment.date_order }}</td>
             <td class='center'>{{ shipment?.date_shipments }}</td>
-            <td class='center'>{{ shipment.kolvoIzd }}</td>
+            <td class='center'>{{ shipment.quantity }}</td>
           </tr>
 				</table>
         <span v-else>Заказов нет </span>
@@ -89,7 +89,7 @@ export default {
   async mounted() {
     if (this.shipments.length) {
 			this.shipments_arr = this.$props.shipments;
-			this.shipments_arr.map(el => isNaN(Number(el?.kolvoIzd)) ? 0 : this.allKolvo += Number(el?.kolvoIzd));
+			this.shipments_arr.map(el => isNaN(Number(el?.quantity)) ? 0 : this.allKolvo += Number(el?.quantity));
 		}
   },
 }
