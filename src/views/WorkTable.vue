@@ -26,10 +26,10 @@
       </div>
     </div>
     
-    <TableResultWorkers
+    <!-- <TableResultWorkers
       v-if='!loader'
       :metall='getMetaloworkings'
-    />
+    /> -->
 
     <Loader v-if='loader' />
   </div>
@@ -39,7 +39,7 @@
 import { dateIncrementHors } from '@/js/';
 import { mapGetters, mapActions } from 'vuex';
 import IssueForMe from '@/components/Issue/IssueForMe';
-import TableResultWorkers from '@/components/ResultWork/Table';
+// import TableResultWorkers from '@/components/ResultWork/Table';
 
 export default {
   data() {
@@ -56,19 +56,19 @@ export default {
     }
   },
   components: { 
-    TableResultWorkers,
+    // TableResultWorkers,
     IssueForMe
   },
   computed: mapGetters([
     'getAuth',
     'getTypeOperations',
-    'getMetaloworkings'
+    // 'getMetaloworkings'
   ]),
   methods: {
     ...mapActions([
       'fetchIssueList',
       'getAllTypeOperationsStatic',
-      'fetchResultWorkMetall'
+      // 'fetchResultWorkMetall'
     ]),
     dateIncrementHors(date, hors) {
       const dat = dateIncrementHors(date, hors);
@@ -103,7 +103,7 @@ export default {
     await this.getAllTypeOperationsStatic({
       forWorking: 'metal'
     });
-    await this.fetchResultWorkMetall();
+    // await this.fetchResultWorkMetall();
     this.loader = false;
   }
 }

@@ -57,7 +57,7 @@
 				</tr>
 			</table>
 		</div>
-		<AddIssue 
+		<AddIssue
 			v-if='showAddIssue'
 			:key='keyAddIssue'
 			@unmount='unmount_issue'
@@ -91,7 +91,7 @@ export default {
 		}
 	},
 	computed:  mapGetters(['getForMeIssue']),
-	components: {AddIssue},
+	components: { AddIssue },
 	methods: {
 		...mapMutations(['filterIssueForMe']),
 		unmount_issue() {
