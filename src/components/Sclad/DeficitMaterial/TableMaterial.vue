@@ -163,6 +163,9 @@ export default {
     },
     typeCategory: {
       default: "mat"
+    },
+    sortByWorkings: {
+      default: 'all'
     }
   },
   data() {
@@ -245,7 +248,10 @@ export default {
 		this.loader = true;
 
     this.clearCascheMaterial();
-    await this.fetchGetAllDeficitPPM();
+
+    await this.fetchGetAllDeficitPPM({
+      working: this.sortByWorkings
+    });
 
 		this.loader = false;
   }

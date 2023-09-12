@@ -58,7 +58,7 @@
 					</div>
 					<TableTypeMaterial v-if="!loader && is_show_table_filter"/>
 				</div>
-				<TableMaterial :type_view='"def"' v-if="!loader"/>
+				<TableMaterial :type_view='"def"' v-if="!loader" />
 				
 			</div>
 			<div class="container__out-btn-control">
@@ -101,8 +101,7 @@ export default {
 	methods: {
 		...mapMutations([
 			'filterMaterialStatus',
-			'filterMaterialBySpetification',
-			'clearCascheMaterial'
+			'filterMaterialBySpetification'
 		]),
 		...mapActions(['fetchAllShipmentsNoStatus', 'fetchGetAllDeficitPPM']),
 		unmount_order(order) {

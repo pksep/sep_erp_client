@@ -54,8 +54,25 @@ export default {
       ctx.commit("sortDeficit", { result, type: 'detal', ctx });
       return true;
     },
-    async fetchGetAllDeficitPPM(ctx) {
-      const res = await Req(`api/sclad/materialdeficit`);
+    /**
+     * Получаем все дефицитные материалы с учетом фильтров
+     * working = all (Все дефициты) | metall (Дефициты для материалов в МО) | ass (Дефициты для материалов в Сборке)
+     * @param {*} ctx 
+     * @returns 
+     */
+    async fetchGetAllDeficitPPM(ctx, data = {
+      working: 'all'
+    }) {
+      const res = await Req(`api/sclad/materialdeficit`, {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          ...data
+        })
+      });
       if(!res.ok) return false;
       const result = await res.json();
       ctx.commit('sortAllForeficitMaterial', result);

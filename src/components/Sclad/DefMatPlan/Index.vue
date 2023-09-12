@@ -12,7 +12,7 @@
 
 			<div class="scroll-table table_material" style='margin-left: 5px;'>
 				<TableTypeMaterial />
-				<TableMaterial :type_view='"def"' />
+				<TableMaterial :type_view='"def"' :sortByWorkings="'metall'" />
 			</div>
 		</div>
 		<div class='btn-control'>

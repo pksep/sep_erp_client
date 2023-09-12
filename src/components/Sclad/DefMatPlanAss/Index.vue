@@ -12,9 +12,7 @@
 
 			<div class="scroll-table table_material" style='margin-left: 5px;'>
 				<TableTypeMaterial />
-				<div>
-					<TableMaterial :type_view='"def"' />
-				</div>
+				<TableMaterial :type_view='"def"' :sortByWorkings="'ass'" />
 			</div>
 		</div>
 		<div class='btn-control'>
@@ -28,11 +26,8 @@ import { mapGetters, mapActions, mapMutations } from 'vuex';
 import TableMaterial from '../DeficitMaterial/TableMaterial';
 import TableTypeMaterial from '../DeficitMaterial/TableTypeMaterial';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
+
 export default {
-	data() {
-		return {
-		}
-	},
 	computed: mapGetters(['getShipments']),
 	components: {
 		TableTypeMaterial,
@@ -62,7 +57,6 @@ export default {
 <style scoped>
 .table_material {
 	display: flex;
-	height: 800px;
 }
 table {
 	height: fit-content;
