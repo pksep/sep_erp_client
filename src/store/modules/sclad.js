@@ -194,7 +194,15 @@ export default {
     async fetchParentNeedToScladShipments(ctx, { type, id }) {
       const res = await Reqi(`api/sclad/parent_need_to_sclad_shipments/${type}/${id}`);
       return res;
-    }
+    },
+    /**
+     * Обнулить все наборы - in_kit = 0
+     * @returns true || false
+     */
+    async fetchResetInSets() {
+      const res = await Reqi(`api/sclad/reset_in_sets`);
+      return res;
+    } 
   },
   mutations: {
     setDeficit(state, result) {

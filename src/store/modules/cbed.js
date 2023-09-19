@@ -318,6 +318,12 @@ export default {
       })
 
       state.cbed = state.cbed.sort((a, b) => a - b);
+    },
+    resetInKitsCbed(state) {
+      state.cbed = state.cbed.map(el => {
+        el.in_kit = 0;
+        return el;
+      });
     }
   }
 }

@@ -334,6 +334,12 @@ export default {
       });
 
       state.detal = state.detal.sort((a, b) => a - b);
+    },
+    resetInKitsDetal(state) {
+      state.detal = state.detal.map(el => {
+        el.in_kit = 0;
+        return el;
+      });
     }
   }
 }

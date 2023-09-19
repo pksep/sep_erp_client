@@ -282,6 +282,12 @@ export default {
       })
 
       state.product = state.product.sort((a, b) => a - b);
+    },
+    resetInKitsProduct(state) {
+      state.product = state.product.map(el => {
+        el.in_kit = 0;
+        return el;
+      });
     }
   }
 }

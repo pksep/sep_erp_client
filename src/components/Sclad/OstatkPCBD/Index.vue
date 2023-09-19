@@ -120,6 +120,10 @@
           </div>
         </div>
       </div>
+
+      <div class="btn-control">
+        <button class="btn-small btn-del" @click="confirmResetInSets">Обнулить "В наборах"</button>
+      </div>
     </div>
     <DetalModal
       :key='detalModalKey'
@@ -136,6 +140,12 @@
       :key='productModalKey'
       v-if='parametrs_product'
     />
+    <PromptMiniModal
+      :text="'Обнулить В наборах для всего ?'"
+      v-if='key_show_confirm_modal'
+      :key="key_show_confirm_modal"
+      @unmount='resetInSets'
+    />
     <Loader v-if='loader' />
   </div>
 </template>
@@ -144,8 +154,10 @@ import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
+import PromptMiniModal from '@/components/PromptMiniModal';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import { showMessage } from '../../../js';
 
 export default {
   data() {
@@ -164,18 +176,21 @@ export default {
       parametrs_product: null,
       productModalKey: random(1, 999),
 
+      key_show_confirm_modal: 0,
+
       loader: false
     }
   },
-  computed: mapGetters(['allDetal', 'allCbed', 'allProduct', 'getAuth']),
-  components: { DetalModal, CbedModalInfo, ProductModalInfo },
+  computed: mapGetters(['allDetal', 'allCbed', 'allProduct']),
+  components: { DetalModal, CbedModalInfo, ProductModalInfo, PromptMiniModal },
   methods: {
     ...mapActions([
       'fetchRemains',
       'getAllProductById',
       'getOneCbEdById',
       'getOneDetal',
-      'getOneCbEdBelongs'
+      'getOneCbEdBelongs',
+      'fetchResetInSets'
     ]),
     ...mapMutations([
       'filterDetalToArticle',
@@ -188,7 +203,32 @@ export default {
       'setOneProduct',
       'setOneCbed',
       'addOneSelectDetal',
+
+      'resetInKitsCbed',
+      'resetInKitsDetal',
+      'resetInKitsProduct'
+
     ]),
+    confirmResetInSets() {
+      this.key_show_confirm_modal = random(1, 999);
+    },
+    async resetInSets(is_confirm) {
+      this.key_show_confirm_modal = 0;
+
+      if (!is_confirm) return;
+
+      this.loader = true;
+      const result = await this.fetchResetInSets();
+      if (!result) showMessage('', 'Не удалось обнулить в наборах', 'e');
+      else {
+        showMessage('', 'В наборах успешно обнулено', 's');
+
+        this.resetInKitsCbed();
+        this.resetInKitsDetal();
+        this.resetInKitsProduct();
+      }
+      this.loader = false;
+    },
     infoModalCbed(cb) {
       if (!cb) return false;
       this.parametrs_cbed = cb.id;
