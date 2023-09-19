@@ -30,6 +30,7 @@
 					:shipmentsArr="getShipments"
 					v-if="!loader"
 					:key="new_request_for_table"
+					:pagination_offset="val_change_offset"
 					@unmount="unmount_table_shipments"
 					@unmount_search="unmount_table_search"
 				/>

@@ -15,14 +15,14 @@ const calcParams = (m, ctx) => {
 	let density = m.density
 	if (m) return false
 	if (oD) {
-		oD = JSON.parse(oD)
+		oD = JSON.parse(oD);
 		if (!m.material.outsideDiametr || !oD?.znach) 
-			ctx.obj.DxL = null
-		else ctx.obj.DxL = padStart('x', oD.znach.length + 1, oD.znach)
+			ctx.obj.DxL = null;
+		else ctx.obj.DxL = padStart('x', oD.znach.length + 1, oD.znach);
 	} else {
 		if (m.material?.outsideDiametr && (JSON.parse(m.material.outsideDiametr)?.znach == 'variable'))
-			ctx.obj.DxL = padStart('x', oD?.znach?.length + 1 || 1, oD?.znach || 0)
-		else ctx.obj.DxL = null
+			ctx.obj.DxL = padStart('x', oD?.znach?.length + 1 || 1, oD?.znach || 0);
+		else ctx.obj.DxL = null;
 	}
 	if(lengt && ctx.obj.DxL) {
 		lengt = JSON.parse(lengt)
@@ -31,7 +31,7 @@ const calcParams = (m, ctx) => {
 	}
 	//  Чтобы узнать Массу нужно ПЛОТНОСТЬ * (ПЛОЩАДЬ СЕЧЕНИЯ * ДЛИНУ)
 	if (aCS && ctx.obj.DxL) {
-		aCS = JSON.parse(aCS)
+		aCS = JSON.parse(aCS);
 		if(m.material.areaCrossSectional) {
 			const dxl = ctx.obj.DxL.split('x')
 			if (dxl.length == 2 && Number(dxl[1])) {
@@ -49,14 +49,14 @@ const calcParams = (m, ctx) => {
 					ctx.obj.massZag = aCS.znach 
 				ctx.inputMassZag = ctx.obj.massZag
 			}
-			ctx.obj.trash = ctx.obj.haracteriatic[0].znach - ctx.obj.massZag
+			ctx.obj.trash = ctx.obj.characteristic[0].znach - ctx.obj.massZag
 		}
 	}
 	if (density) {
 		try {
 			density = JSON.parse(density);
 			ctx.density = density.znach;
-		} catch(e) {console.error(e)}
+		} catch(e) { console.error(e); }
 	}
 }
 

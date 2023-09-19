@@ -163,7 +163,7 @@ export default {
           helperTime: {ez: 'ч', znach: ''},
           mainTime: {ez: 'ч', znach: ''}
         },
-        haracteriatic: [
+        characteristic: [
           { name: 'Масса детали', ez: 'кг', znach: 0}
         ],
         DxL: 'x',
@@ -229,7 +229,7 @@ export default {
       
       this.obj.massZag = obj.massZag;
       this.obj.trash = obj.trash;
-      this.obj.haracteriatic = obj.haracteriatic;
+      this.obj.characteristic = obj.characteristic;
       this.mat_zag = obj.mat_zag;
       this.mat_zag_zam = obj.mat_zag_zam;
     },
@@ -273,7 +273,7 @@ export default {
       this.formData.append('responsible', this.obj.responsible);
       this.formData.append('description', this.obj.description);
       this.formData.append('parametrs', JSON.stringify(this.obj.parametrs));
-      this.formData.append('haracteriatic', JSON.stringify(this.obj.haracteriatic));
+      this.formData.append('characteristic', JSON.stringify(this.obj.characteristic));
       this.formData.append('DxL', this.obj.DxL);
 
       this.formData.append('diametr', this.obj.diametr);

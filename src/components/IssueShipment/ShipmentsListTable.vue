@@ -118,7 +118,6 @@ export default {
 			'fetchIncludesFolderSh'
 		]),
 		...mapMutations([
-      'filterAssemblByShipments',
       'breackFIlterAssembl',
 			'breackFIlterMetal',
 			'pushAddShipments',

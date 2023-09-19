@@ -8,30 +8,30 @@
 				<th>ЕИ</th>
 				<th>Значение</th>
 			</tr>
-			<tr 
-				class='tr_haracteristic td-row' 
-				v-for='(har, inx) in obj.haracteriatic' 
+			<tr
+				class='tr_haracteristic td-row'
+				v-for='(har, inx) in obj.characteristic'
 				:key='har'
 				@click='selectHaracteristicFunction(har, inx)'
 				>
 				<td>
-					<input 
-						type="text" 
-						:value='har.name' 
+					<input
+						type="text"
+						:value='har.name'
 						class='inputs-small'
 						@change='e => changeHaracteristic(e.target.value, "name", inx)'>
 				</td>
 				<td class='center'>
-					<input 
-						type="text" 
+					<input
+						type="text"
 						:value='har.ez'
 						style="width: 50px;"
 						class='inputs-small center small'
 						@change='e => changeHaracteristic(e.target.value, "ez", inx)'>
 				</td>
 				<td class='center'>
-					<input 
-						type="text" 
+					<input
+						type="text"
 						:value='har.znach'
 						style="width: 50px; text-align:center;"
 						class='inputs-small'
@@ -205,7 +205,7 @@ export default {
 
         massZag: '',
         trash: '',
-				haracteriatic: [
+				characteristic: [
           { name: 'Масса детали', ez: 'кг', znach: 0}
         ],
       },
@@ -227,13 +227,13 @@ export default {
 		// ТОЛЬКО ПЕРЕМЕННЫЕ ЗНАЧЕНИЯ МОЖНО РЕДАКТИРОВАТЬ !!!
 		updateVariablesEdit(bools) {
 			try {
-				if(!this.material) return false;
+				if (!this.material) return false;
 
 				for(const item in this.isEdit) {
 					const haracter = JSON.parse(this.material[item]);
-					if(!haracter || !haracter.znach) 
+					if (!haracter || !haracter.znach) 
 						this.isEdit[item] = bools;
-					else if(haracter.znach == 'permanent')
+					else if (haracter.znach == 'permanent')
 						this.isEdit[item] = bools;
 					else this.isEdit[item] = !bools;
 				}
@@ -241,16 +241,16 @@ export default {
 
 		},
 		unmount_material(mat) {
-			if(!this.mat_zag) {
+			if (!this.mat_zag) {
 				this.mat_zag = mat.material || 'Задать';
-				if(mat.material) {
+				if (mat.material) {
 					this.material = mat.material;
 					this.calcParametr(mat.material);
 					this.parseVariableFolder(mat.material);
-				} else 
+				} else
 					this.nullable(true);
 			}
-			if(!this.mat_zag_zam) {
+			if (!this.mat_zag_zam) {
 				this.mat_zag_zam = mat.material || 'Задать';
 				this.emits();
 				if(!mat.material) this.nullable(false, true);
@@ -265,7 +265,7 @@ export default {
       t == 'zam' ? this.mat_zag_zam = '' : this.mat_zag = ''
     },
 		editHarZag(val, inx) {
-			if(!val) val = 0;
+			if (!val) val = 0;
 			changeHaracteristic(val, inx, this);
 			this.emits();
 		},
@@ -278,12 +278,12 @@ export default {
 			this.emits();
 		},	
 		addHaracteristic() {
-      this.obj.haracteriatic.push({name: '', ez: '', znach: ''});
+      this.obj.characteristic.push({name: '', ez: '', znach: ''});
     },
     removeHaracteristic() {
-      if(this.selectHaracteristic.inx == 0) return false;
-      if(this.selectHaracteristic) {
-        this.obj.haracteriatic.splice(this.selectHaracteristic.inx, 1);
+      if (this.selectHaracteristic.inx == 0) return false;
+      if (this.selectHaracteristic) {
+        this.obj.characteristic.splice(this.selectHaracteristic.inx, 1);
         this.selectHaracteristic = null;
       }
     },
@@ -291,14 +291,14 @@ export default {
       this.selectHaracteristic = { har, inx };
     },
     changeHaracteristic(val, inst, inx) {
-      if(inst == 'name')  
-        this.obj.haracteriatic[inx].name = val;
-      if(inst == 'ez')  
-        this.obj.haracteriatic[inx].ez = val;
-      if(inst == 'znach')  {
-        this.obj.haracteriatic[inx].znach = val;
-        if(inx == 0) 
-          this.obj.trash = this.obj.haracteriatic[0].znach - this.obj.massZag;
+      if (inst == 'name')
+        this.obj.characteristic[inx].name = val;
+      if (inst == 'ez')
+        this.obj.characteristic[inx].ez = val;
+      if (inst == 'znach') {
+        this.obj.characteristic[inx].znach = val;
+        if (inx == 0)
+          this.obj.trash = this.obj.characteristic[0].znach - this.obj.massZag;
       }
 
 			this.emits();
@@ -322,7 +322,7 @@ export default {
 			this.obj.trash = data.trash;
 		},
 		nullable(maz = false, zam = false) {
-			if(maz) {
+			if (maz) {
 				this.updateObj({
 					DxL: '',
 					diametr: '',
@@ -343,19 +343,19 @@ export default {
 		}
 	}, 
 	async mounted() {
-		if(this.$props.parametrs && this.$props.parametrs.obj ) {
+		if (this.$props.parametrs && this.$props.parametrs.obj) {
 			this.updateObj(this.$props.parametrs.obj);
 
-			this.obj.haracteriatic = this.$props.parametrs.obj.haracteriatic;
+			this.obj.characteristic = this.$props.parametrs.obj.characteristic;
 
-			if(this.$props.parametrs.mat_zag) {
+			if (this.$props.parametrs.mat_zag) {
 				this.mat_zag = this.$props.parametrs.mat_zag;
-				if(this.mat_zag.materialsId) 
+				if (this.mat_zag.materialsId)
 					this.material = await this.getOneTypeMaterial(this.mat_zag.materialsId);
 
 				this.updateVariablesEdit(true);
 			}
-			if(this.$props.parametrs.mat_zag_zam) 
+			if (this.$props.parametrs.mat_zag_zam)
 				this.mat_zag_zam = this.$props.parametrs.mat_zag_zam;
 		}
 	}

@@ -48,12 +48,12 @@
               <td></td>
               <td></td>
             </tr>
-          </table>
+          </table> 
         </div>
       </div>
       <div class="btn-control">
         <p>
-          <button class="btn-small btn-add" @click='create'>Создать</button>
+          <button class="btn-small btn-add" @click='createProduct'>Создать</button>
           <button class="btn-small btn-add" @click='createCopy'>Создать копированием</button>
           <button class="btn-small" @click='editProduct'>Редактировать</button>
         </p>
@@ -95,18 +95,18 @@
             :type_izd='"izd"'
           />
         </div>
-        <div v-if='selecteProduct.haracteriatic'>
+        <div v-if='selecteProduct.characteristic'>
           <h3>Характеристики</h3>
-          <p v-for='har in JSON.parse(selecteProduct.haracteriatic)' :key='har'>
-            <span>{{ har.name }}({{har.ez}}): </span>
-            <span style='font-weight:bold;'>{{ har.znach }} </span>
+          <p v-for='har in selecteProduct.characteristic' :key='har'>
+            <span>{{ har?.name }}({{ har?.ez }}): </span>
+            <span style='font-weight:bold;'>{{ har?.znach }} </span>
           </p>
         </div>
         <div v-if='selecteProduct.parametrs'>
           <h3>Параметры</h3>
-          <p v-for='par in JSON.parse(selecteProduct.parametrs)' :key='par'>
-            <span>{{ par.name }}({{par.ez}}): </span>
-            <span style='font-weight:bold;'>{{ par.znach }} </span>
+          <p v-for='par in selecteProduct.parametrs' :key='par'>
+            <span>{{ par?.name }}({{par?.ez}}): </span>
+            <span style='font-weight:bold;'>{{ par?.znach }} </span>
           </p>
         </div>
 

@@ -56,7 +56,7 @@
                 <p class="checkbox_block" @click='e => toProduction(ass, e.target)'></p>
               </div>
             </td>
-            <td class="center">{{ inx + 1 }}</td>
+            <td class="center">{{ returnOffsetInx(inx) }}</td>
             <td class="center">{{ ass.type_izd === 'cbed' ? 'Сб.' : 'Изд.' }}</td>
             <td class='center'>
               {{ ass.cbed?.articl }}</td><!-- Обозначение -->
@@ -230,6 +230,9 @@ export default {
     ...mapMutations([
       'filterAssemblByShipments',
     ]),
+    returnOffsetInx(inx) {
+      return inx + (this.val_change_offset * 25) + 1;
+    },
     moreMinNull(num) {
       return moreMinusNum(num);
     },

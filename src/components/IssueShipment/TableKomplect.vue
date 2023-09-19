@@ -53,7 +53,7 @@
 					</div>
 				</td>
 				<td class="center">
-					{{ inx+1 }}
+					{{ returnOffsetInx(inx) }}
 				</td>
 				<td>{{ shipmentsNullOne(shipments.number_order) }}</td> <!-- Заказ -->
 				<td>{{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}</td> <!-- Артикул Изделия -->
@@ -150,6 +150,9 @@ export default {
 		is_search: {
 			type: Boolean,
 			default: true
+		},
+		pagination_offset: {
+			default: 0,
 		}
 	},
 	data() {
@@ -210,7 +213,10 @@ export default {
 	computed: mapGetters(['getShipments']),
 	methods: {
 		...mapActions(['fetchDocumentsShipments']),
-		...mapMutations(['setOneShipment', 'searchShipments']),
+		...mapMutations(['setOneShipment']),
+		returnOffsetInx(inx) {
+			return inx + ((this.pagination_offset * 25) + 1);
+		},
 		keySearch(str) {
       this.$emit('unmount_search', String(str));
     },

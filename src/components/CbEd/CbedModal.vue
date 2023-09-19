@@ -34,7 +34,7 @@
             <div>
               <h3>Характеристики</h3>
               <div>
-                <p v-for='har in JSON.parse(selectedCbEd.haracteriatic)' :key='har'>
+                <p v-for='har in JSON.parse(selectedCbEd.characteristic)' :key='har'>
                   <span>{{ har.name }}({{har.ez}}): </span>
                   <span style='font-weight:bold;'>{{ har.znach }} </span>
                 </p>

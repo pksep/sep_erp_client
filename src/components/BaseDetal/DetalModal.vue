@@ -31,7 +31,7 @@
           <h3>Характеристики</h3>
           <p>
             <span>Масса(кг):</span>
-            <span class="bold">{{ JSON.parse(getOneSelectDetal().haracteriatic)[0].znach }}</span>
+            <span class="bold">{{ JSON.parse(getOneSelectDetal().characteristic)[0].znach }}</span>
           </p>
           <p>
             <span>Материал:</span>

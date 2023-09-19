@@ -178,7 +178,7 @@
           </tr>
           <tr
             class='tr_haracteristic td-row'
-            v-for='(har, inx) in obj.haracteriatic'
+            v-for='(har, inx) in obj.characteristic'
             :key='har'
             @click='selectHaracteristic = {har, inx}'
             >
@@ -269,7 +269,7 @@ export default {
         parametrs: [
           { name: 'Норма времени на сборку', ez: 'ч', znach: 0}
         ],
-        haracteriatic: [
+        characteristic: [
           { name: 'Масса детали', ez: 'кг', znach: 0}
         ],
       },
@@ -404,7 +404,7 @@ export default {
       this.formData.append('responsible', this.obj.responsible);
       this.formData.append('description', this.obj.description);
       this.formData.append('parametrs', JSON.stringify(this.obj.parametrs));
-      this.formData.append('haracteriatic', JSON.stringify(this.obj.haracteriatic));
+      this.formData.append('characteristic', JSON.stringify(this.obj.characteristic));
       this.formData.append('attention', this.attention);
 
       if (this.listDetal.length)
@@ -485,14 +485,14 @@ export default {
       this.listCbed = res;
     },
     addHaracteristic() {
-      this.obj.haracteriatic.push({name: '', ez: '', znach: ''});
+      this.obj.characteristic.push({name: '', ez: '', znach: ''});
     },
     addParametrs() {
       this.obj.parametrs.push({name: '', ez: '', znach: ''});
     },
     removeHaracteristic() {
       if (this.selectHaracteristic) {
-        this.obj.haracteriatic.splice(this.selectHaracteristic.inx, 1);
+        this.obj.characteristic.splice(this.selectHaracteristic.inx, 1);
         this.selectHaracteristic = null;
       }
     },
@@ -503,9 +503,9 @@ export default {
       }
     },
     changeHaracteristic(val, inst, inx) {
-      if (inst == 'name') this.obj.haracteriatic[inx].name = val;
-      if (inst == 'ez') this.obj.haracteriatic[inx].ez = val;
-      if (inst == 'znach') this.obj.haracteriatic[inx].znach = val;
+      if (inst == 'name') this.obj.characteristic[inx].name = val;
+      if (inst == 'ez') this.obj.characteristic[inx].ez = val;
+      if (inst == 'znach') this.obj.characteristic[inx].znach = val;
     },
     changeParametrs(val, inst, inx) {
       if (inst == 'name') this.obj.parametrs[inx].name = val;
@@ -527,7 +527,7 @@ export default {
       this.obj.responsible = this.getOneSelectCbEd.responsibleId;
       this.obj.description = this.getOneSelectCbEd.description;
       this.obj.parametrs = JSON.parse(this.getOneSelectCbEd.parametrs);
-      this.obj.haracteriatic = JSON.parse(this.getOneSelectCbEd.haracteriatic);
+      this.obj.characteristic = JSON.parse(this.getOneSelectCbEd.characteristic);
       this.materialList = this.getOneSelectCbEd.materialList ? JSON.parse(this.getOneSelectCbEd.materialList) : [];
       this.listPokDet = this.getOneSelectCbEd.listPokDet ? JSON.parse(this.getOneSelectCbEd.listPokDet) : [];
       this.listDetal = this.getOneSelectCbEd.listDetal ? JSON.parse(this.getOneSelectCbEd.listDetal) : [];

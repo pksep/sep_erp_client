@@ -100,7 +100,7 @@ export default {
   computed: mapGetters(['getShipments']),
   methods: {
     ...mapActions(['fetchAllShipmentsPagination', 'fetchShipmentsStatusCount']),
-    ...mapMutations(['clearFilters', 'filterShipmentsData']),
+    ...mapMutations(['clearFilters']),
     unmount_table_shipments(sh) {
       this.select_shipments = sh;
     },

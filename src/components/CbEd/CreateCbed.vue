@@ -149,28 +149,28 @@
             <th>ЕИ</th>
             <th>Значение</th>
           </tr>
-          <tr 
-            class='tr_haracteristic td-row' 
-            v-for='(har, inx) in obj.haracteriatic' 
+          <tr
+            class='tr_haracteristic td-row'
+            v-for='(har, inx) in obj.characteristic'
             :key='har'
             @click='selectHaracteristic = {har, inx}'
             >
             <td>
-              <input 
-                type="text" 
-                :value='har.name' 
+              <input
+                type="text"
+                :value='har.name'
                 class='inputs-small'
                 @change='e => changeHaracteristic(e.target.value, "name", inx)'></td>
             <td>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 :value='har.ez'
                 style="width: 50px; text-align:center;"
                 class='inputs-small small'
                 @change='e => changeHaracteristic(e.target.value, "ez", inx)'></td>
             <td>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 :value='har.znach'
                 style="width: 50px; text-align:center;"
                 class='inputs-small'
@@ -223,7 +223,7 @@ export default {
         parametrs: [
           { name: 'Норма времени на сборку', ez: 'ч', znach: 0}
         ],
-        haracteriatic: [
+        characteristic: [
           { name: 'Масса детали', ez: 'кг', znach: 0}
         ],
           
@@ -328,7 +328,7 @@ export default {
       this.formData.append('responsible', this.obj.responsible);
       this.formData.append('description', this.obj.description);
       this.formData.append('parametrs', JSON.stringify(this.obj.parametrs));
-      this.formData.append('haracteriatic', JSON.stringify(this.obj.haracteriatic));
+      this.formData.append('characteristic', JSON.stringify(this.obj.characteristic));
       this.formData.append('attention', this.attention);
 
       if (this.listDetal.length)
@@ -405,14 +405,14 @@ export default {
         this.listDetal = detal;
     },
     addHaracteristic() {
-      this.obj.haracteriatic.push({name: '', ez: '', znach: ''});
+      this.obj.characteristic.push({name: '', ez: '', znach: ''});
     },
     addParametrs() {
       this.obj.parametrs.push({name: '', ez: '', znach: ''});
     },
     removeHaracteristic() {
       if (this.selectHaracteristic) {
-        this.obj.haracteriatic.splice(this.selectHaracteristic.inx, 1);
+        this.obj.characteristic.splice(this.selectHaracteristic.inx, 1);
         this.selectHaracteristic = null;
       }
     },
@@ -423,19 +423,19 @@ export default {
       }
     },
     changeHaracteristic(val, inst, inx) {
-      if (inst == 'name')  
-        this.obj.haracteriatic[inx].name = val;
-      if (inst == 'ez')  
-        this.obj.haracteriatic[inx].ez = val;
-      if (inst == 'znach')  
-        this.obj.haracteriatic[inx].znach = val;
+      if (inst == 'name')
+        this.obj.characteristic[inx].name = val;
+      if (inst == 'ez')
+        this.obj.characteristic[inx].ez = val;
+      if (inst == 'znach')
+        this.obj.characteristic[inx].znach = val;
     },
     changeParametrs(val, inst, inx) {
-      if (inst == 'name')  
+      if (inst == 'name')
         this.obj.parametrs[inx].name = val;
-      if (inst == 'ez')  
+      if (inst == 'ez')
         this.obj.parametrs[inx].ez = val;
-      if (inst == 'znach')  {
+      if (inst == 'znach') {
         this.obj.parametrs[inx].znach = val;
       }
     },

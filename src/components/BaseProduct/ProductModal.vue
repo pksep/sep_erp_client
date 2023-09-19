@@ -34,17 +34,17 @@
 					<div>
 						<h3>Характеристики</h3>
 						<div>
-							<p v-for='har in JSON.parse(selecteProduct.haracteriatic)' :key='har'>
-								<span>{{ har.name }}({{har.ez}}): </span>
-								<span style='font-weight:bold;'>{{ har.znach }} </span>
+							<p v-for='har in selecteProduct.characteristic' :key='har'>
+								<span>{{ har?.name }}({{ har?.ez }}): </span>
+								<span style='font-weight:bold;'>{{ har?.znach }} </span>
 							</p>
 						</div>
 					</div>
 					<div v-if='selecteProduct.parametrs'>
 						<h3>Параметры</h3>
-						<p v-for='par in JSON.parse(selecteProduct.parametrs)' :key='par'>
-							<span>{{ par.name }}({{par.ez}}): </span>
-							<span style='font-weight:bold;'>{{ par.znach }} </span>
+						<p v-for='par in selecteProduct.parametrs' :key='par'>
+							<span>{{ par?.name }}({{ par?.ez }}): </span>
+							<span style='font-weight:bold;'>{{ par?.znach }} </span>
 						</p>
 					</div>
 					<div>

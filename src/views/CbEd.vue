@@ -145,9 +145,9 @@
             :type_izd='"cbed"'
           />
         </div>
-        <div v-if='selectedCbEd.haracteriatic'>
+        <div v-if='selectedCbEd.characteristic'>
           <h3>Характеристики</h3>
-          <p v-for='har in JSON.parse(selectedCbEd.haracteriatic)' :key='har'>
+          <p v-for='har in JSON.parse(selectedCbEd.characteristic)' :key='har'>
             <span>{{ har.name }}({{har.ez}}): </span>
             <span style='font-weight:bold;'>{{ har.znach }} </span>
           </p>

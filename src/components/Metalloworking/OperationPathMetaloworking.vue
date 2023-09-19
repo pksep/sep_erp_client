@@ -92,7 +92,7 @@ export default {
     try {
       if (work?.detal)  {
         const izd = work.detal;
-        this.mass_detal = JSON.parse(izd.haracteriatic)[0].znach;
+        this.mass_detal = izd.characteristic[0].znach;
         
         if (izd.materialList) {
           const mat = JSON.parse(izd.materialList);

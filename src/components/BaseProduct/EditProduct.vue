@@ -169,7 +169,7 @@
               <th>Значение</th>
             </tr>
             <tr class='tr_haracteristic td-row'
-              v-for='(har, inx) in obj.haracteriatic'
+              v-for='(har, inx) in obj.characteristic'
               :key='har'
               @click='selectHaracteristic = {har, inx}'
               >
@@ -273,7 +273,7 @@ export default {
         parametrs: [
           { name: 'Норма времени на сборку', ez: 'ч', znach: 0 }
         ],
-        haracteriatic: [
+        characteristic: [
           { name: 'Рекомендуемый остаток', ez: 'шт', znach: 0},
           { name: 'Минимальный остаток', ez: 'шт', znach: 0}
         ],
@@ -404,7 +404,7 @@ export default {
       this.formData.append('responsible', this.obj.responsible);
       this.formData.append('description', this.obj.description);
       this.formData.append('parametrs', JSON.stringify(this.obj.parametrs));
-      this.formData.append('haracteriatic', JSON.stringify(this.obj.haracteriatic));
+      this.formData.append('characteristic', JSON.stringify(this.obj.characteristic));
       this.formData.append('fabricNumber', this.obj.fabricNumber);
       this.formData.append('attention', this.attention);
 
@@ -484,7 +484,9 @@ export default {
       this.listDetal = detal;
     },
     addHaracteristic() {
-      this.obj.haracteriatic.push({name: '', ez: '', znach: ''});
+      console.log(this.obj);
+      if (!this.obj.characteristic) this.obj.characteristic = [];
+      this.obj.characteristic.push({name: '', ez: '', znach: ''});
     },
     addParametrs() {
       this.obj.parametrs.push({name: '', ez: '', znach: ''});
@@ -492,7 +494,7 @@ export default {
     removeHaracteristic() {
       if (this.selectHaracteristic.inx < 2) return false;
       if (this.selectHaracteristic) {
-        this.obj.haracteriatic.splice(this.selectHaracteristic.inx, 1);
+        this.obj.characteristic.splice(this.selectHaracteristic.inx, 1);
         this.selectHaracteristic = null;
       }
     },
@@ -504,11 +506,11 @@ export default {
     },
     changeHaracteristic(val, inst, inx) {
       if (inst == 'name')
-        this.obj.haracteriatic[inx].name = val;
+        this.obj.characteristic[inx].name = val;
       if (inst == 'ez')
-        this.obj.haracteriatic[inx].ez = val;
+        this.obj.characteristic[inx].ez = val;
       if (inst == 'znach')
-        this.obj.haracteriatic[inx].znach = val;
+        this.obj.characteristic[inx].znach = val;
     },
     changeParametrs(val, inst, inx) {
       if (inst == 'name')
@@ -539,13 +541,15 @@ export default {
       this.obj.articl = this.getOneSelectProduct.articl;
       this.obj.responsible = this.getOneSelectProduct.responsibleId || null;
       this.obj.description = this.getOneSelectProduct.description;
-      this.obj.parametrs = JSON.parse(this.getOneSelectProduct.parametrs);
-      this.obj.haracteriatic = JSON.parse(this.getOneSelectProduct.haracteriatic);
+      this.obj.parametrs = this.getOneSelectProduct.parametrs;
+      this.obj.characteristic = this.getOneSelectProduct.characteristic;
       this.materialList = this.getOneSelectProduct.materialList ? JSON.parse(this.getOneSelectProduct.materialList) : [];
       this.listPokDet = this.getOneSelectProduct.listPokDet ? JSON.parse(this.getOneSelectProduct.listPokDet) : [];
       this.listDetal = this.getOneSelectProduct.listDetal ? JSON.parse(this.getOneSelectProduct.listDetal) : [];
       this.listCbed = this.getOneSelectProduct.listCbed ? JSON.parse(this.getOneSelectProduct.listCbed) : [];
-      this.obj.fabricNumber = this.getOneSelectProduct.fabricNumber
+      this.obj.fabricNumber = this.getOneSelectProduct.fabricNumber;
+
+      console.log(this.getOneSelectProduct);
 
       if (this.$route.params.copy == 'false') {
         this.documentsData = this.getOneSelectProduct.documents;
