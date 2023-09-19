@@ -163,7 +163,6 @@ import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { moreMinusNum } from '../js/methods';
 import SelectObject from '@/components/SelectObject';
-import { returnShipmentsDate } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { enumStatus, returnStatus } from '../js/operation';
 import DetalModal from '@/components/BaseDetal/DetalModal';
@@ -292,9 +291,9 @@ export default {
     precentWorks(metal) {
       return metal.precentCreated + '%';
     },
-    returnFirstDate(metall, znach_return = 1) {
-      const shipments = metall?.detal?.shipments;
-      return shipments ? returnShipmentsDate(shipments, znach_return) : '-';
+    returnFirstDate(metall) {
+      const { shipments } = metall?.detal;
+      return shipments && shipments.length ? shipments[0].date_shipments : '-';
     },
     combackArchive() {
       if (!this.selectMetalloworking)

@@ -333,9 +333,8 @@ export default {
       this.detalModalKey = random(1, 999);
 		},
     returnFirstDate(metall) {
-      const shipments = metall?.detal?.shipments;
-      if (!shipments?.length) return '-';
-      return shipments[0]?.date_shipments;
+      const { shipments } = metall?.detal;
+      return shipments && shipments.length ? shipments[0].date_shipments : '-';
     },
     combackArchive() {
       if (!this.selectMetalloworking) return showMessage('', 'Выберите объект для изменения', 'w');

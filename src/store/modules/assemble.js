@@ -210,6 +210,8 @@ export default {
         arr.push(ass);
       }
 
+      console.log(arr);
+
       state.assembles = arr;
     },
     deleteAssemble(state, id) {

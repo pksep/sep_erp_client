@@ -145,12 +145,12 @@ export function returnKolvoCreate(oper, brakConsider = true) {
  * @returns '12.13.2013'
  */
  export function returnShipmentsDate(shipments, znach_return = 1, comparis = '<') {
-	if (!shipments || shipments.length == 0) return '-';
+	if (!shipments || !shipments?.length) return '-';
   let end_date = '-';
 
 	const sorted_shipments = [];
 	for (const item of shipments) {
-		if (item.ban || item.status === "Отгружено") continue;
+		if (item.ban || item.status === "Отгружено" || item.status === "Удалено") continue;
 		sorted_shipments.push(item);
 	}
 

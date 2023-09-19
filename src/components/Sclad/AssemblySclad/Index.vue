@@ -69,10 +69,10 @@
             <td class="center">{{ returnDificit(assemble?.cbed, assemble.type_izd) }}</td> <!-- Дефицит с уч. мин. остатка -->
             <td class="center">{{ assemble?.type_izd === 'cbed' ? assemble.cbed?.cbed_kolvo : assemble.cbed?.product_kolvo }}</td> <!-- Кол-во на складе -->
             <td class='center' id='operation'>
-              <p>{{ showOperationLength(assemble) }}</p>  
+              <p>{{ showOperationLength(assemble) }}</p>
               <img src="@/assets/img/link.jpg" @click='openOperationPath(assemble)' class='link_img' atl='Показать' />
             </td> <!-- Операции -->
-            <td 
+            <td
               v-if="assemble.status !== 'Проведено'"
               :class='returnStatus(assemble.status, precentWorks(assemble)) + " tooltip center"'>
               <span>{{ precentWorks(assemble) }}</span>
@@ -425,9 +425,9 @@ export default {
       this.itemFiles = obj.documents;
     },
     returnFirstDate(ass) {
-      const shipments = ass?.cbed?.shipments;
-      if (!shipments?.length) return '-';
-      return shipments[0]?.date_shipments;
+      const { shipments } = ass?.cbed;
+
+      return shipments && shipments.length ? shipments[0].date_shipments : '-';
     },
     toSetOrdersAss(work) {
       if (!work.assemble || !work.assemble.length) return false;

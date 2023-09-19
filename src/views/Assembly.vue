@@ -184,7 +184,6 @@ import { eSelectSpan } from '@/js/methods';
 import { moreMinusNum } from '../js/methods';
 import { enumStatus } from '../js/operation';
 import SelectObject from '@/components/SelectObject';
-import { returnShipmentsDate } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { precentWorksAsOperation } from '@/js/operation';
@@ -405,10 +404,10 @@ export default {
     openOperation() {
       this.key_operation_m = random(1, 999);
     }, 
-    returnFirstDate(ass, znach_return = 1) {
+    returnFirstDate(ass) {
       const { shipments } = ass?.cbed;
   
-      return shipments ? returnShipmentsDate(shipments, znach_return) : '-';
+      return shipments && shipments.length ? shipments[0].date_shipments : '-';
     },
     toSetOrdersAss(work) {
       if (!work.assemble || !work.assemble.length) return false;
