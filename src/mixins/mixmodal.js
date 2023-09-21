@@ -15,7 +15,9 @@ export default {
 			try {
         this.$emit(methodsName, ...params);
         this.loader = false;
-      } catch(err) { console.error(err, 'mixmodal') }
+      } catch(err) {
+        console.error(err, 'mixmodal');
+      }
 		},
   },
   mounted () {

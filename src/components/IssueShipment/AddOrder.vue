@@ -45,7 +45,7 @@
 				<label for='bran'>Бронь:</label>
 				<input id='bran' type="checkbox" v-model='bron'>
 
-				<label for='file_folder' class='hover'>Основание:</label>
+				<label for='file_folder'>Основание:</label>
 				<span class='active' style="margin-left: 20px; margin-right: 20px;">{{ base }}</span>
 				
 				<span
@@ -367,7 +367,6 @@ export default {
 			'getAllProductByIdLight',
 			'getAllProductById',
 			'fetchUpdateShipments',
-			'getOneCbEdSpetification',
 			'fetchAllShipmentsTo',
 			'fetchAllShipmentsById',
 			'fetchIncludesFolderSh'
@@ -403,7 +402,6 @@ export default {
 			await checkedJsonList(this.select_product, this, true);
 			this.loader = false;
 			
-
 			const arr = this.list_cbed_detal.concat(this.list_hidden_cbed_detal);
 			for (const item of arr) {
 				const kol = (Number(item.kol) * Number(this.kol));
@@ -771,5 +769,8 @@ textarea {
 }
 .table_inform th {
 	width: 200px;
+}
+.hover {
+  text-decoration: underline;
 }
 </style>

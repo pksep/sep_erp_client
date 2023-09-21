@@ -359,7 +359,7 @@
             <button
               class="btn-status btn-black"
               @click='createComplectKit()'
-              v-if="is_can_completations"
+              v-if="!is_can_completations"
               >Скомплектовать в набор</button>
             <p style="color: red; font-weight: bold; font-size: 14px; width: 350px;" v-else>Вы не можете скомплектовать набор из-за недостатка комплектующих</p>
           </div>

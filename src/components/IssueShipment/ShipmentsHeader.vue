@@ -20,7 +20,6 @@
         <label for='bran'>Бронь:</label>
         <input id='bran' type="checkbox" v-model='getOneShipments.bron' disabled>
         <label for='file_folder' class='hover'>Основание:</label>
-        <input id='file_folder' type="file" hidden @change="e => addDock(e.target, true)" disabled>
         <span class='active' style='margin-left: 20px; margin-right: 20px;'>{{ getOneShipments.base }}</span>
         
         <span class='hover'>Покупатель:</span>

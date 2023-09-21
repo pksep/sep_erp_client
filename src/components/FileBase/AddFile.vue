@@ -5,8 +5,8 @@
       <div :style="hiddens">
         <h3> Добавление документов всего: {{ parametrs.length }} шт</h3>
         <div class="block scroll-table">
-          <div 
-            v-for="(file, index) of arrItemsFile" 
+          <div
+            v-for="(file, index) of arrItemsFile"
             :key="file">
             <h4>Файл {{index + 1}}</h4>
             <div class='main_info'>
@@ -20,9 +20,9 @@
                 <div>
                   <span>Файл: </span>
                   <div class='tooltip'>
-                    <input 
-                      type="text" 
-                      :placeholder='file.name' 
+                    <input
+                      type="text"
+                      :placeholder='file.name'
                       :class='returnZnachName(file.name) && !file.newVersion ? "succsess_border" : "del_border"' >
                     <span class='tooltiptext' v-if='returnNamesExist(file.name).length'>
                       <strong>Список похожих файлов: </strong>
@@ -41,13 +41,13 @@
                 </div>
                 <div>
                   <span>Переименовать: </span>
-                  <input 
-                    type="text" 
-                    :value='file.name.slice(0, file.name.length - 1 - file.name.split(".")[file.name.split(".").length - 1].length)' 
+                  <input
+                    type="text"
+                    :value='file.name.slice(0, file.name.length - 1 - file.name.split(".")[file.name.split(".").length - 1].length)'
                     @change='e=>fileRead(e.target.value, "NameDocument" , index)'>
                     <p v-if='!returnZnachName(file.name)'>
                       <label for='newVersion' class='newVersion_label'>Новая версия</label>
-                      <input 
+                      <input
                         type="checkbox"
                         id='newVersion'
                         :value='file.newVersion'
