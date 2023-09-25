@@ -50,27 +50,15 @@
               {{ ass.cbed.name }}</td>
 
             <td class='center tooltip'>
-              {{ ass.kolvo_shipments }} |
-              {{ ass.kolComplitOperation }} |
-              {{ moreMinNull(ass.kolvo_shipments - (ass.kolComplitOperation || 0)) }}
-              <br />
-              {{ ass.kolvo_create }} | 
-              {{ moreMinNull(ass.kolvo_shipments - ass?.kolvo_create) }}
-              <span class='tooltiptext'>
-                Заказано: {{ ass.kolvo_shipments }} <bt />
-                Сделано: {{ ass.kolComplitOperation }}
-                Осталось обработать: {{ moreMinNull(ass.kolvo_shipments - (ass.kolComplitOperation || 0)) }}
-                Отгружено: {{ ass.kolvo_create }}
-                Осталось отгрузить: {{ moreMinNull(ass.kolvo_shipments - ass?.kolvo_create) }}
-              </span>
-            </td>  <!-- Заказано / Сделано / Осталось -->
+              {{ assemble?.readinessVariables }}
+            </td>  <!-- Заказано / Сделано / Осталось / Отгружено/ Осталось  -->  
             <td class='center'> <!-- Дата готовности --> 
               {{ returnFirstDate(ass?.cbed?.shipments) == '-' ? returnFirstDate(ass?.workings) : returnFirstDate(ass?.cbed?.shipments) }}
             </td>
             <td class="center">
               <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(ass?.cbed)' class='link_img' atl='Показать' />
             </td> <!-- Заказы -->
-            <td class='center'>{{ 0 }}</td> <!-- Ур. готовности комплектации -->
+            <td class='center'>{{ precentComplect(ass) }}</td> <!-- Ур. готовности комплектации -->
             <td class='center' id='operation'>
               <p>{{ showOperationLength(ass) }}</p>
               <img src="@/assets/img/link.jpg" @click='openOperationPath(ass)' class='link_img' atl='Показать' />
@@ -85,7 +73,7 @@
             <td v-else :class='returnStatus(ass.status) + " tooltip center"'>
               <span class="tooltiptext">{{ ass.status }}</span>
               <unicon name="check" fill="black" />
-            </td> <!-- Готовность -->
+            </td> <!-- Готовность в %-->
             <td class='center' id='doc'>
               <img src="@/assets/img/link.jpg" @click='openDocuments(ass)' class='link_img' atl='Показать' />
             </td> <!-- Документы -->
@@ -277,6 +265,12 @@ export default {
     keySearch(str) {
       this.sortAssemply(str);
     },
+    precentComplect(ass) {
+      if (!ass?.KOLVO_COLLECTED) return 0 + '%';
+
+      const result = (ass.KOLVO_COLLECTED / ass.kolvo_shipments) * 100;
+      return Math.ceil(result) + '%';
+    }
 	},
 	async mounted() {
     this.loader = true;
