@@ -265,6 +265,8 @@ export default {
           e.classList.add('checkbox_block_select');
       }
 
+      console.log(ass);
+
       let check = true;
       // Проверяем на дублирование 
       for (const izdd of this.toProductionArr) {
@@ -274,7 +276,8 @@ export default {
         }
       }
       if (check) {
-        ass.kolvo_uncomplit = this.selectOneAssKit?.kit?.kolvo_collected;
+        this.selectOneAssKit = ass;
+        ass.kolvo_uncomplit = ass?.kit?.kolvo_collected;
         this.toProductionArr.push(ass);
       }
 
