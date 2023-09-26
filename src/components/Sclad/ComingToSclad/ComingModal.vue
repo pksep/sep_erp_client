@@ -682,8 +682,8 @@ export default {
     },
     async pushToServer() {
       if (!this.provider && !this.sclad) return showMessage('', 'Выберите поставщика!', 'w');
-      if (!this.formData.get('docs') && !this.formData.get('document'))
-        return showMessage('', 'Обязательно прикрепите документ!', 'w');
+      // if (!this.formData.get('docs') && !this.formData.get('document'))
+      //   return showMessage('', 'Обязательно прикрепите документ!', 'w');
       if (!this.selected_products.length && !this.scladArrSelected.length)
         return showMessage('', 'Выберите позиции для прихода', 'w');
 
