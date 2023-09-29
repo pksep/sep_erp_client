@@ -52,10 +52,11 @@
 						<span @click='addMark(operation)'>Отметка о выполнении</span>
 					</td>
 				</tr>
+
 				<tr v-for='mark of operation.marks ? operation.marks : []'
 					:key='mark'
-					:class='returnStatusMarks(mark)'
-					@dbclick="openMark(mark.id)">
+					:class='returnStatusMarks(mark) + " td-row"'
+					@dblclick="openMark(mark.id)">
 					<td class='center'>
 						{{ mark.date_build }}
 					</td>
@@ -80,6 +81,7 @@
 							atl='Показать' />
 					</td>
 				</tr>
+
 			</tbody>
 		</table>
 		<DescriptionModal

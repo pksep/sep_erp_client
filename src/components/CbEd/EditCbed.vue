@@ -7,20 +7,19 @@
           <span>Артикул: </span><input type="text" v-model.trim='obj.articl'>
           <span>Наименование: </span><input type="text" v-model.trim='obj.name'>
           <span>Ответственный: </span>
-            <select
-              class="select-small sle"
-              v-model='obj.responsible'>
-              <option
-                v-for='user in getUsers'
-                :key='user'
-                :value='user.id'>{{ user.login }}</option>
-            </select>
-            <label class='label' for='attention'>Выделить</label>
-            <input
-              type="checkbox"
-              id='attention'
-              v-model='attention'
-            >
+          <select
+            class="select-small sle"
+            v-model='obj.responsible'>
+            <option
+              v-for='user in getUsers'
+              :key='user'
+              :value='user.id'>{{ user.login }}</option>
+          </select>
+          <label class='label' for='attention'>Выделить</label>
+          <input
+            type="checkbox"
+            id='attention'
+            v-model='attention'>
         </p>
       </div>
         <div class="content_left_block">
@@ -52,7 +51,7 @@
                 :listDetal='listDetal'
                 />
               <div class="btn-control">
-                 <select class="btn-add select-small" 
+                <select class="btn-add select-small" 
                   v-model='select_model'
                   @change='changeSelected'>
                     <option value="1">Добавить</option>

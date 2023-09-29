@@ -67,6 +67,12 @@
 				<div class="container__out-btn-control">
 					<div class="btn-control out-btn-control">
 						<button
+							class="btn-status"
+							@click='historyActions'
+							v-if="update">
+							История изменений
+						</button>
+						<button
 							class="btn-status btn-black"
 							@click='save'
 							v-if="!update">
@@ -84,13 +90,22 @@
       </div>
     </div>
 		<Loader v-if='loader' />
+		<HistoryActions
+      v-if='action_modal_key'
+      :key='action_modal_key'
+      :type='"mark"'
+      :object_id='mark_id'
+      :name="`Отпетка об выполнении от ${date}`"
+    />
   </div>
 </template>
 <script>
+import { random } from 'lodash';
 import { showMessage } from '@/js';
 import MixModal from '@/mixins/mixmodal';
 import { mapActions, mapGetters } from 'vuex';
 import DatePicterCustom from '@/components/DatePicter';
+import HistoryActions from '@/components/HistoryAction';
 import { afterAndBeforeOperation, returnKolvoCreate } from '@/js/operation';
 
 export default {
@@ -117,10 +132,12 @@ export default {
 			date: new Date().toLocaleDateString("ru-RU"),
 			operation_id: null,
 			user_optaions: [],
+
+			action_modal_key: null,
     }
   },
 	computed: mapGetters(['getUsers', 'getTypeOperations']),
-	components: { DatePicterCustom },
+	components: { DatePicterCustom, HistoryActions },
 	mixins: [MixModal],
   methods: {
 		...mapActions([
@@ -128,10 +145,14 @@ export default {
 			'getAllTypeOperations',
 			'fetchCreateMarks',
 			'fetchOneMark',
-			'fetchUpdateMarks'
+			'fetchUpdateMarks',
 		]),
 		change_date_picter(date) {
 			this.date = date;
+		},
+		historyActions() {
+			this.action_modal_key = random(1, 999);
+
 		},
 		async save() {
 			if (!this.min_det) return showMessage('', 'Вы выполнили все', 'w');
@@ -190,6 +211,8 @@ export default {
 			this.user_id = mark.user_id;
 			this.obj_max_det = 999999999;
 			this.brak = mark.brak;
+
+			this.user_optaions = this.getUsers;
 		}
   },
   async mounted() {
@@ -208,6 +231,7 @@ export default {
 		if (this.$props.parametrs) {
 			const izd = this.$props.parametrs;
 			
+			// Сортируем пользователей по отношению к операции
 			for (const item of this.getTypeOperations) {
 				if (item.id == izd.tOperationId) {
 					const responsibleUsers = [];
@@ -215,6 +239,7 @@ export default {
 					for (const user of item.users) {
 						responsibleUsers.push({ used: true, ...user });
 					}
+
 					for (const user of this.getUsers) {
 						let find = false;
 						for (const userRes of responsibleUsers) {
