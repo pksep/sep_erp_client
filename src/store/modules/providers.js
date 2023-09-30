@@ -84,8 +84,9 @@ export default {
 
       ctx.commit('removeProvider', id);
     },
+    // ------------ Deliveries ------------
     async fetchNewDeliveries(ctx, data) {
-      const res =  await Req(`api/provider/deliveried`, {
+      const res =  await Req(`api/deliveries`, {
         method: 'POST',
         body:   data
       });
@@ -93,7 +94,7 @@ export default {
       return true;
     },
     async fetchGetDeliveries(ctx) {
-      const res =  await Req(`api/provider/deliveried`);
+      const res =  await Req(`api/deliveries`);
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -101,15 +102,16 @@ export default {
       return result;
     },
     async updateDeliveries(ctx, data) {
-      const res =  await Req(`api/provider/deliveried/update`, {
+      const res =  await Req(`api/deliveries/update`, {
         method: 'POST',
         body:   data
       });
       if (!res.ok) return false;
       return true;
     },
+    // ---------- Waybill ----------
     async fetchGetDeliveriesComing(ctx) {
-      const res =  await Req(`api/provider/deliveriedcoming`);
+      const res =  await Req(`api/waybill/deliveriedcoming`);
       if (!res.ok) return false;
       
       const result = await res.json();
@@ -117,7 +119,7 @@ export default {
       return result;
     },
     async fetchPushWaybillCreate(ctx, data) {
-      const res = await Req(`api/provider/waylbil/create`, {
+      const res = await Req(`api/waybill/create`, {
         method: 'POST',
         body:   data
       });
@@ -127,7 +129,7 @@ export default {
       return result;
     },
     async fetchPushWaybillUpdate(ctx, data) {
-      const res = await Req(`api/provider/waylbil/update`, {
+      const res = await Req(`api/waybill/update`, {
         headers: {
           'Accept': 'application/json',
           'Content-Type': 'application/json'
@@ -141,14 +143,14 @@ export default {
       return result;
     },
     async deleteComingById(ctx, coming_id) {
-      const res = await Req(`api/provider/waybil/${coming_id}`, {
+      const res = await Req(`api/waybill/${coming_id}`, {
         method: 'delete'
       });
       if (!res.ok) return false;
       return coming_id;
     },
     async fetchWaybill(ctx) {
-      const res =  await Req(`api/provider/waylbil`);
+      const res =  await Req(`api/waybill`);
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -156,9 +158,10 @@ export default {
       return result;
     },
     async fetchWaybillById(ctx, waybill_id) {
-      const res = await Reqi(`api/provider/waylbil/${waybill_id}`);
+      const res = await Reqi(`api/waybill/${waybill_id}`);
       return res;
     },
+    // ---------- END WAYBILL ----------
     async fetchAllProviderMaterialById(ctx, id) {
       const res = await Req(`api/settings/materialprovider/${id}`);
       if (!res.ok) return false;

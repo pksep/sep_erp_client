@@ -10,9 +10,9 @@
       </div>
     </div>
     <div style='width: fit-content;'>
-      <div class="scroll-table">
+      <div class="table-scroll">
         <table>
-          <tbody class='fixed_table_10'>
+          <tbody class='fixed_table'>
             <tr>
               <th>№</th>
               <th>№ Накладной</th>
@@ -251,7 +251,8 @@ export default {
 .tooltiptext {
   margin-top: 40px;
 }
-.scroll-table {
-  width: 1250px;
+.table-scroll {
+  max-height: 660px;
+  overflow: auto;
 }
 </style>
