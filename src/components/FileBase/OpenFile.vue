@@ -168,7 +168,6 @@ export default {
   mixins: [MixModal],
   methods: {
     ...mapActions([
-      'pushDocuments', 
       'getAllUsers', 
       'updateDataFile',
       'fetchAvaChange'
@@ -204,12 +203,12 @@ export default {
     },
     edit(e) {
       if (this.is_edit) {
-        this.is_edit = false
-        e.innerText = 'Редактировать'
-        this.update()
+        this.is_edit = false;
+        e.innerText = 'Редактировать';
+        this.update();
       } else {
-        this.is_edit = true
-        e.innerText = 'Сохранить'
+        this.is_edit = true;
+        e.innerText = 'Сохранить';
       }
     },
     printDocument(image, tp) {
@@ -233,7 +232,7 @@ export default {
 				printable: array_img, 
 				type: 'image',
 				imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
-			})
+			});
 		},
     async update() {
       const data = {
@@ -253,12 +252,12 @@ export default {
             message: 'Документ успено обновлен',
             type: 's'
           })
-        }, 1000)
+        }, 1000);
       } else
         this.$emit('unmount', {
           message: 'Произошла ошибка при обновлении документа',
           type: 'e'
-        })
+        });
     },
   },
   async mounted() {

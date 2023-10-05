@@ -132,10 +132,11 @@ export default {
       }
       formData.append('docs', JSON.stringify(dataArr));
 
-      if(getFormData == 'getfile') {
+      if (getFormData == 'getfile') {
         this.$emit('unmount', {
           formData
-        })
+        });
+
         this.destroyModalF();
         return 0;
       }
@@ -153,7 +154,7 @@ export default {
     },
     returnZnachName(file_name) {
       for (const name of this.data_names) {
-        if(name.name?.toLocaleLowerCase() == file_name.toLocaleLowerCase()) return false;
+        if (name.name?.toLocaleLowerCase() == file_name.toLocaleLowerCase()) return false;
       }
       return true;
     },
@@ -166,13 +167,14 @@ export default {
     },
   },
   async mounted() {
-    if(this.parametrs.type == 'create') {
+    if (this.parametrs.type == 'create') {
       return 0;
     } else  {
       this.titleapp = 'Редактирование';
       this.inputs = this.parametrs.description;
       this.inputs_short = this.parametrs.value;
     }
+
     const arr = this.$props.parametrs;
     arr.forEach((doc, index) => {
       photoPreloadUrl(doc, (res) => {

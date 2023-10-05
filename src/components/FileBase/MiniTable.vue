@@ -4,8 +4,8 @@
       <tr>
         <th>Файл</th>
       </tr>
-      <tr 
-        v-for='doc in  arrFileGet' 
+      <tr
+        v-for='doc in  arrFileGet'
         :key='doc'
         class='td-row'
         @click='element => select(doc, element.target)'
@@ -15,9 +15,9 @@
         <td>{{ doc.name }}</td>
       </tr>
     </table>
-    <OpensFile 
-      :parametrs='itemFiles' 
-      v-if="showFile" 
+    <OpensFile
+      :parametrs='itemFiles'
+      v-if="showFile"
       :key='keyWhenModalGenerateFileOpen'
     />
   </div>

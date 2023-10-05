@@ -1,6 +1,6 @@
 <template>
 	<div v-if='documents && documents.length'>
-		<div 
+		<div
 			class='scroll-table'>
 			<h3>{{ title }}</h3>
 			<table>
@@ -8,9 +8,9 @@
 					<th>№</th>
 					<th>Файл</th>
 				</tr>
-				<tr class="td-row" 
-					v-for='(doc, inx) in sort_documents' 
-					:key='doc' 
+				<tr class="td-row"
+					v-for='(doc, inx) in sort_documents'
+					:key='doc'
 					@click='e => setDocs(doc, e.target.parentElement)'
 					@dblclick='openDocs(doc)'>
 					<td class='center' :style='doc.ava ? "background: orange;" :""'>
@@ -21,16 +21,16 @@
 					</td>
 				</tr>
 			</table>
-			<OpensFile 
-				:parametrs='itemFiles' 
-				v-if="showModalFiles" 
+			<OpensFile
+				:parametrs='itemFiles'
+				v-if="showModalFiles"
 				:key='keyWhenModalGenerateFileOpen'
 				@unmount_ava='unmount_ava'
 			/>
 		</div>
 		<div class="btn-control">
-			<button class="btn-small" 
-				v-if='arhive_documents.length' 
+			<button class="btn-small"
+				v-if='arhive_documents.length'
 				@click='is_archive_show = !is_archive_show'>
 				{{ is_archive_show ? 'Все файлы':'Файлы в архиве' }}</button>
 			<button class="btn-small" @click='printOneDoc'>Печать Выборочно</button>

@@ -14,9 +14,9 @@
 						<strong class="title_span">Артикул: </strong><span npo-copy npo-copy-content>{{ selecteProduct.articl }}</span>
 					</p>
 					<MediaSlider :width='"width: 93%;"' v-if='selecteProduct.documents.length' :data='selecteProduct.documents' :key='selecteProduct.documents' />
-          <button 
+          <button
             style='width: 98%;'
-            v-if='selecteProduct' 
+            v-if='selecteProduct'
             @click='$router.push({path: `/product/edit/false/${selecteProduct.id}`})'
             class="btn">Полная информация</button>
           <div>
@@ -49,9 +49,9 @@
 					</div>
 					<div>
 						<h3>Описание / Примечание</h3>
-						<textarea 
-							maxlength='250' 
-							style="width: 90%; height: 120px;" 
+						<textarea
+							maxlength='250'
+							style="width: 90%; height: 120px;"
 							:value='selecteProduct.description'> </textarea>
 					</div>
           
@@ -161,7 +161,6 @@ export default {
 
     this.loader = true;
     this.selecteProduct = await this.getAllProductById(this.$props.id);
-    console.log(this.selecteProduct);
     
     const { techProcesses } = await this.getOneProductTechProcess(this.$props.id);
     if (techProcesses) this.selecteProduct.techProcesses = techProcesses;

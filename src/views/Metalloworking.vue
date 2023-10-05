@@ -32,6 +32,7 @@
           <tbody class='fixed_table'>
             <tr>
               <th>№</th> 
+              <th>Изображение</th>
               <th>Артикул Детали</th>
               <th>Нимаенование Деталь</th>
               <th>Заказано / Сделано / Осталось / Отгружено/ Осталось </th>
@@ -66,6 +67,12 @@
             @click='e => setObject(metalowork, e.target.parentElement)'
             :class='metalowork?.detal.ban === true ? "delete_operation td-row" : "td-row"'>
             <th>{{ inx + 1 }}</th>
+            <td class="center">
+              <img
+                v-if="metalowork?.ava_path?.path"
+                width="100" height="100" :src="pathCDN + metalowork?.ava_path?.path" alt="">
+              <img v-else width="100" height="100" src="@/assets/img/not_fount_img.jpg" alt="">
+            </td>
             <td npo-copy npo-copy-content>{{ metalowork?.detal?.articl || "Нет детали" }}</td> <!-- Артикл Детали -->
             <td @dblclick="showInformIzdel(metalowork?.detal.id)"
               npo-copy npo-copy-content>{{ metalowork?.detal?.name || "Нет детали" }}</td> <!-- Наименование Детали -->
@@ -161,6 +168,7 @@ import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import { moreMinusNum } from '../js/methods';
 import SelectObject from '@/components/SelectObject';
 import OpensFile from '@/components/FileBase/OpenFile';
@@ -215,7 +223,10 @@ export default {
       'getMetaloworkings',
       'ShipmentList',
       'getWorkings'
-    ])
+    ]),
+    pathCDN() {
+      return PATH_TO_FILE_CDN;
+    }
   },
 	components: {
     DescriptionModal,
@@ -271,6 +282,9 @@ export default {
         this.filterMetaloworkingByShipments(detals);
       else return showMessage('', 'Не удалось получить детали для выбранного объекта', 'e');
     },
+    // pathCDN() {
+    //   return PATH_TO_FILE_CDN;
+    // },
     moreMinNull(num) {
       return moreMinusNum(num);
     },  

@@ -19,6 +19,7 @@
           <tbody class='fixed_table_85'>
             <tr>
               <th>№</th> 
+              <th>Изображение</th>
               <th>Артикул Детали</th>
               <th>Нимаенование Деталь</th>
               <th>Заказано / Сделано / Осталось / Отгружено/ Осталось </th>
@@ -54,6 +55,11 @@
             @click='e => setObject(metalowork, e.target.parentElement)'
             :class='metalowork?.detal.ban === true ? "delete_operation td-row" : "td-row"'>
             <th>{{ inx + 1 }}</th>
+            <img
+              v-if="metalowork?.ava_path?.path"
+              width="100" height="100" :src="pathCDN + metalowork?.ava_path?.path" alt="">
+            <img v-else width="100" height="100" src="@/assets/img/not_fount_img.jpg" alt="">
+
             <td npo-copy npo-copy-content>{{ metalowork?.detal?.articl || "Нет детали" }}</td> <!-- Артикл Детали -->
             <td @dblclick="showInformIzdel(metalowork?.detal.id)"
               npo-copy npo-copy-content>{{ metalowork?.detal?.name || "Нет детали" }}</td> <!-- Наименование Детали -->
@@ -154,6 +160,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { moreMinusNum } from '@/js/methods';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import { returnDificit } from '@/js/methods';
 import WorkersForIzd from '../WorkersForIzd.vue';
 import SelectObject from '@/components/SelectObject';
@@ -213,7 +220,10 @@ export default {
       'getMetaloworkings',
       'ShipmentList',
       'getWorkings'
-    ])
+    ]),
+    pathCDN() {
+      return PATH_TO_FILE_CDN;
+    }
   },
 	components: {
     DescriptionModal, 

@@ -17,6 +17,7 @@
         <table id='tablebody'>
           <tr class='fixed_table_85'>
             <th>№</th>
+            <th>Изображение</th>
             <th>Тип</th>
             <th>Артикул</th>
             <th>Наименование</th>
@@ -51,8 +52,15 @@
             v-for='(assemble, inx) of getAssembles' :key='assemble'
             @click='e => setObject(assemble, e.target.parentElement)'
             @dblclick='openIzd(assemble)'
-            class='td-row'>
+            class='td-row'
+          >
             <td class="center">{{ inx + 1}}</td>
+            <td class="center">
+              <img
+                v-if="assemble?.ava_path?.path"
+                width="100" height="100" :src="pathCDN + assemble?.ava_path?.path" alt="">
+              <img v-else width="100" height="100" src="@/assets/img/not_fount_img.jpg" alt="">
+            </td>
             <td class="center"><strong>{{ assemble.type_izd == 'prod' ? 'Изд.' : 'СБ' }}</strong></td>
             <td npo-copy npo-copy-content>{{ assemble?.cbed?.articl || 'Нет артикла' }}</td>
             <td npo-copy npo-copy-content>{{ assemble?.cbed?.name || 'Нет наименования' }}</td>
@@ -156,6 +164,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { enumStatus } from '@/js/operation';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import WorkersForIzd from '../WorkersForIzd.vue';
 import SelectObject from '@/components/SelectObject';
 import OpensFile from '@/components/FileBase/OpenFile';
@@ -212,11 +221,16 @@ export default {
       assemble_props: null,
 		}
 	},
-  computed: mapGetters([
-    'getShipments',
-    'getAssembles',
-    'getWorkings'
-  ]),
+  computed: {
+    ...mapGetters([
+      'getShipments',
+      'getAssembles',
+      'getWorkings'
+    ]),
+    pathCDN() {
+      return PATH_TO_FILE_CDN;
+    }
+  },
 	components: {
     DescriptionModal,
     OpensFile,

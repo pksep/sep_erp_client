@@ -3,8 +3,8 @@
     <div class="table-content">
       <h3 class="h3-title">1. Сотрудники</h3>
       <div class="type-issue">
-        <span 
-          @click="knowGet = !knowGet" 
+        <span
+          @click="knowGet = !knowGet"
           v-if="getUserBan.length > 0">{{ knowGet ? 'Архив: '+getUserBan.length : 'Активные пользователи: '+getUsers.length}}</span>
       </div>
       <div class="scroll-table" style="height: 450px;">
@@ -14,15 +14,15 @@
             <th>Должность</th>
             <th style="width: 300px;">Инициалы</th>
           </tr>
-          <tr class="td-row" 
-            v-for="user in knowGet ? getUsers : getUserBan" 
+          <tr class="td-row"
+            v-for="user in knowGet ? getUsers : getUserBan"
             :key="user" @click="e => getUsersAllFolder(user, e.target.parentElement)"
             >
             <td class="tabel-td">{{ user.tabel }}</td>
             <td>{{ user.role ? user.role.description : '' }}</td>
             <td class='center_align'>
               {{ user.initial }}
-              <span 
+              <span
                 v-if='user.session_id'
                 class='status_online tooltip'>
                   online
@@ -38,16 +38,16 @@
         </table> 
       </div>
       <div class="btn-control" v-if='getRoleAssets && !getRoleAssets.assets.usersListAssets.read'>
-        <button 
+        <button
           @click="userBan"
-          class='btn-small' > 
+          class='btn-small'>
           {{ knowGet ? 'В архив' : 'В Активные' }}
         </button>
-        <button 
+        <button
           @click="editUser"
           class='btn-small'>
           Редактировать</button>
-        <button 
+        <button
           @click="addUser"
           class='btn-small btn-add'>
           Добавить

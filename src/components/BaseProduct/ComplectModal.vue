@@ -120,7 +120,7 @@
                 :key='obj'>
                 <th colspan='4'> {{ obj?.name }} </th>
                 <tr
-                  v-for='mat of obj.material' 
+                  v-for='mat of obj.material'
                   :key='mat'
                   class='td-row'
                   @click='openMaterial(mat.obj.id)'>
@@ -164,7 +164,7 @@
 		:key='cbedModalKey'
 		v-if='parametrs_cbed'
 	/>
-  <MaterialInformation 
+  <MaterialInformation
 		:key='material_key'
 		v-if='material_id'
 		:id='material_id'
@@ -360,7 +360,6 @@ export default {
     }
   },
   async mounted() {
-
 		if (isEmpty(this.parametrs)) return this.destroyModalF('unmount');
     const obj = this.parametrs.obj;
 

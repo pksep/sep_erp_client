@@ -13,16 +13,16 @@
       </tr>
       <tr>
         <td colspan="5">
-          <Search 
+          <Search
             :placeholder="'Поиск по Наименованию'"
             @unmount='keySearch'
           />
         </td>
       </tr>
     </tbody>
-    <tr v-for="(file, inx) in banFiles" 
-      :key="file" 
-      class="td-row" 
+    <tr v-for="(file, inx) in banFiles"
+      :key="file"
+      class="td-row"
       @click="e => setObject(file, e.target.parentElement)"
       :class='file.banned ? "del_background" : ""'
       :style='file.ava ? "background: orange;" :""'

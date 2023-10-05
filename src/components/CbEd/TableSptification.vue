@@ -11,10 +11,10 @@
 		<tr>
 			<th colspan="4">Сборочные Единицы (Тип СБ)</th>
 		</tr>
-		<tr 
-			v-for='(cb, inx) in listCbed' 
+		<tr
+			v-for='(cb, inx) in listCbed'
 			class='td-row'
-			:key='cb.cb' 
+			:key='cb.cb'
 			@click='openCbed(cb.cb.id)'>
 			<td>{{ inx + 1 }}</td>
 			<td>{{ cb.art }} </td>
@@ -31,9 +31,9 @@
 		<tr>
 			<th colspan="4">Детали (Тип Д)</th>
 		</tr>
-		<tr 
-			v-for='(detal, inx) in listDetal' 
-			:key='detal.det' 
+		<tr
+			v-for='(detal, inx) in listDetal'
+			:key='detal.det'
 			@click='openDetal(detal.det.id)'
 			class='td-row'>
 			<td>{{ inx + 1 }}</td>
@@ -97,19 +97,19 @@
 		v-if='parametrs_detal'
 		:id='parametrs_detal'
 	/>
-	<MaterialInformation 
+	<MaterialInformation
 		:key='material_key'
 		v-if='material_id'
 		:id='material_id'
 	/>
-	<ComplectModal 
+	<ComplectModal
     v-if='show_complect_modal && izd'
     :key='key_complect_modal'
     :parametrs='{type: type_izd, obj: izd}'
   />
-	<button 
+	<button
 		style='width: 98%;'
-		v-if='izd' 
+		v-if='izd'
 		@click='openComplectModal'
 		class="btn">Полная спецификация</button>
 	</div>

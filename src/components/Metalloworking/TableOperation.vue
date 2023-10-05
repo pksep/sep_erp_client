@@ -28,6 +28,7 @@
 					<tbody class='fixed_table_85'>
 						<tr>
 							<th>№</th>
+							<th>Изображение</th>
 							<th>Артикул Детали</th>
 							<th>Наименование Детали</th>
 							<th>Кол-во, шт</th>
@@ -81,8 +82,14 @@
 							:key='metal'
 							:class='metal.detal.ban === true ? "delete_operation" : ""'
 							@click="setMetalloworking(metal)"
-							>
+						>
 							<td class='center'>{{ inx + 1 }}</td>
+							<td class="center">
+								<img
+									v-if="metal?.ava_path?.path"
+									width="100" height="100" :src="pathCDN + metal?.ava_path?.path" alt="">
+								<img v-else width="100" height="100" src="@/assets/img/not_fount_img.jpg" alt="">
+							</td>
 							<td>{{ metal.detal ? metal.detal.articl : 'Нет детали'}}</td>
 							<td
 								class='td-row'
@@ -248,7 +255,10 @@ export default {
 			'getUsers',
 			'getShipments',
 			'getWorkings'
-		])
+		]),
+		pathCDN() {
+      return PATH_TO_FILE_CDN;
+    }
 	},
 	components: {
 		OpensFile,
@@ -322,6 +332,7 @@ export default {
       this.loader = false;
     },
 		setMetalloworking(metall) {
+			console.log(metall);
 			this.metallowokingSet = metall;
 		},
 		toSetOrdersMetal(work) {

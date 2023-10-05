@@ -28,6 +28,7 @@
 					<tbody class='fixed_table_85'>
 						<tr>
 							<th>№</th>
+							<th>Изображение</th>
 							<th>Артикул</th>
 							<th>Наименование</th>
 							<th>Кол-во, шт</th>
@@ -73,8 +74,14 @@
 							:key='ass'
 							:class='ass.cbed.ban || ass.ban === true ? "delete_operation" : ""'
 							@click="setObject(ass)"
-							>
+						>
 							<td class='center'>{{ inx + 1 }}</td>
+							<td class="center">
+								<img
+									v-if="ass?.ava_path?.path"
+									width="100" height="100" :src="pathCDN + ass?.ava_path?.path" alt="">
+								<img v-else width="100" height="100" src="@/assets/img/not_fount_img.jpg" alt="">
+							</td>
 							<td>{{ ass.cbed ? ass.cbed.articl : 'Нет детали'}}</td>
 							<td
 								class='td-row'
@@ -232,7 +239,10 @@ export default {
 			'getUsers',
 			'getShipments',
 			'getWorkings'
-		])
+		]),
+		pathCDN() {
+      return PATH_TO_FILE_CDN;
+    }
 	},
 	components: {
 		OpensFile,

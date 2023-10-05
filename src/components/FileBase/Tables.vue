@@ -10,17 +10,17 @@
       </tr>
       <tr>
         <td colspan="5">
-          <Search 
+          <Search
             :placeholder="'Поиск по Наименованию'"
-            @unmount='keySearch' 
+            @unmount='keySearch'
             :search_data='search_data'
           />
         </td>
       </tr>
     </tbody>
-    <tr v-for="(file, inx) in documents" 
-      :key="file" 
-      class="td-row" 
+    <tr v-for="(file, inx) in documents"
+      :key="file"
+      class="td-row"
       @click="e => propEvent(file, e.target.parentElement)"
       @dblclick="dbEvent(file)"
       :class='file.banned ? "del_background" : ""'
