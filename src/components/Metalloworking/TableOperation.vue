@@ -42,6 +42,7 @@
 								</p>
 							</th>
 							<th>Заготовка</th>
+							<th id='operation'>Операции</th>
 							<th class='work_operation'>Предыдущая операция</th>
 							<th>Статус</th>
 							<th>Сделано, шт</th>
@@ -106,15 +107,21 @@
 							</td> <!-- Принадлежность -->
 							<td class='params_td' v-if='showZagParam'>
 								<TbodyZag :detal='metal.detal' />
-							</td>
+							</td> <!-- Заготовка -->
 							<td v-else></td>
-							<td>{{ metal?.detal?.mat_za_obj?.name || 'Нет заготовки' }}</td> <!-- Материал --> 
+							<td>{{ metal?.detal?.mat_za_obj?.name || 'Нет заготовки' }}</td> <!-- Заготовка --> 
+
+							<td class='center' id='operation'>
+								<p>{{ showOperationLength(metal) }}</p>
+								<img src="@/assets/img/link.jpg" @click='openOperationPath(metal)' class='link_img' atl='Показать' />
+							</td> <!-- Операции -->
+
 							<td :class='statusBeforeOperation(metal, showOperation(metal,  "before")) ? "center hover success_operation" : "center hover work_operation"'>
 								<p class='last_column'>
 									<span @click='openOperation(metal,  "before")'>{{ showOperation(metal,  "before") }}</span>
 									<span v-if='showOperation(metal,  "before") != "Нет"'>Готово: {{ beforeOperationCount(metal) || 0 }}</span>
 								</p>
-							</td> <!-- Пред. операция --> 
+							</td>
 							<td v-if='metal.kolvo_shipments - returnKolvoCreate(metal) == 0' class='success_operation center'>{{
 								returnStatus(metal.kolvo_shipments, returnKolvoCreate(metal))}}</td>
 							<td v-else-if='returnKolvoCreate(metal) > 0' class='process_operation center'>{{
@@ -189,6 +196,11 @@
       v-if='parametrs_detal'
       :id='parametrs_detal'
     />
+		<OperationPathModal
+      :metaloworking='metaloworking_props'
+      v-if="keyOperationPathModal"
+      :key='keyOperationPathModal'
+    />
 
 		<Loader v-if='loader' />
 	</div>
@@ -214,6 +226,7 @@ import DescriptionModal from '@/components/DescriptionModal';
 import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
 import ProductListModal from '@/components/BaseProduct/ProductListModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
+import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
 
 export default {
 	props: ['type_operation_id', 'name_operaiton'],
@@ -247,6 +260,9 @@ export default {
 			selectStatusOperation: 'Все',
 			metalloworkingsWorkings: [],
 			metallowokingSet: null,
+
+			keyOperationPathModal: null,
+      metaloworking_props: null,
 		}
 	},
 	computed: {
@@ -269,7 +285,8 @@ export default {
 		ShipmentsModal,
 		ProductListModal,
 		ShipmentList,
-		SelectObject
+		SelectObject,
+		OperationPathModal
 	},
 	watch: {
 		selectStatusOperation: function(val) {
@@ -541,7 +558,17 @@ export default {
 
 			if (its[0].beforeCreateCount >= metal.kolvo_shipments) return true;
 			return false;
-		}
+		},
+		showOperationLength(obj) {
+      return obj?.tech_process?.operations?.length || 0;
+    },
+		openOperationPath(metalowork) {
+      if (!metalowork.tech_process || !metalowork.tech_process.operations)
+        return showMessage('', 'Нет Технологической операции!', 'w');
+
+      this.metaloworking_props = metalowork;
+      this.keyOperationPathModal = random(1, 999);
+    },
 	},
 	async mounted() {
 		if (!this.$props.type_operation_id)

@@ -34,6 +34,7 @@
 							<th>Кол-во, шт</th>
 							<th>Срок отгрузки</th>	
 							<th id='shipments'>Заказ</th>
+							<th id='operation'>Операции</th>
 							<th class='work_operation'>Предыдущая операция</th>
 							<th>Статус</th>
 							<th>Сделано, шт</th>
@@ -93,6 +94,10 @@
 							<td class='center'>
 								<img src="@/assets/img/link.jpg" v-if='ass.cbed' @click='returnShipmentsDateModal(ass)' class='link_img' atl='Показать' />
 							</td> <!-- Заказ -->
+							<td class='center' id='operation'>
+								<p>{{ showOperationLength(ass) }}</p>  
+								<img src="@/assets/img/link.jpg" @click='openOperationPath(ass)' class='link_img' atl='Показать' />
+							</td> <!-- Операции -->
 							<td :class='statusBeforeOperation(ass, showOperation(ass,  "before")) ? "center hover success_operation" : "center hover work_operation"'>
 								<p class='last_column'>
 									<span @click='openOperation(ass,  "before")'>{{ showOperation(ass,  "before") }}</span>
@@ -173,6 +178,11 @@
 			:key='modal_cbed_key'
 			v-if='modal_cbed_key'
 		/>
+		<OperationPathModal
+      :assemble='assemble_props'
+      v-if="keyOperationPathModal"
+      :key='keyOperationPathModal'
+    />
 
 		<Loader v-if='loader' />
 	</div>
@@ -197,6 +207,7 @@ import DescriptionModal from '@/components/DescriptionModal';
 import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
+import OperationPathModal from '@/components/Assembly/OperationPathModal';
 
 export default {
 	props: {
@@ -231,6 +242,9 @@ export default {
 			modal_cbed_key: null,
 			modal_product_key: null,
 			parametrs_obj: null,
+
+			assemble_props: null,
+			keyOperationPathModal: null,
 		}
 	},
 	computed: {
@@ -252,7 +266,8 @@ export default {
 		ShipmentList,
 		ProductModalInfo,
 		CbedModalInfo,
-		SelectObject
+		SelectObject,
+		OperationPathModal
 	},
 	watch: {
 		selectStatusOperation: function(val) {
@@ -516,6 +531,16 @@ export default {
 			const str = `${its[0].beforeCreateCount} из ${ass.kolvo_shipments}`;
 			return str;
 		},
+		showOperationLength(obj) {
+      return obj?.tech_process?.operations?.length || 0;
+    },
+		openOperationPath(assemble) {
+      if (!assemble?.tech_process?.operations)
+        return showMessage('', 'Нет Технологической операции! ', 'w');
+
+      this.assemble_props = assemble;
+      this.keyOperationPathModal = random(1, 999);
+    },
 		// return true || false
 		statusBeforeOperation(ass, before_name) {
 			const its = this.beforesOperations.filter(item => item.id == ass.id);
@@ -534,8 +559,6 @@ export default {
 		await this.getAllUsers(true);
 		await this.fetchAllWorkings();
 		await this.fetchAllShipmentsAssemble({ light: true });
-
-		console.log(this.getAssembles)
 
 		for (const item of this.getAssembles) {
 			const newItem = { id: item.id, beforeCreateCount: 0, beforeName: '' };

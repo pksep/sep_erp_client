@@ -100,7 +100,7 @@
               <p>{{ showOperationLength(assemble) }}</p>  
               <img src="@/assets/img/link.jpg" @click='openOperationPath(assemble)' class='link_img' atl='Показать' />
             </td> <!-- Операции -->
-            <td 
+            <td
               v-if="assemble.status !== 'Проведено'"
               :class='returnStatus(assemble.status, precentWorks(assemble)) + " tooltip center"'>
                 <span>{{ precentWorks(assemble) }}</span>
@@ -152,7 +152,7 @@
       />
     <OperationPathModal
       :assemble='assemble_props'
-      v-if="showOperationPathModal"
+      v-if="keyOperationPathModal"
       :key='keyOperationPathModal'
     />
     <OperationModal
@@ -215,8 +215,7 @@ export default {
 
       operation_stack: [],
 
-      keyOperationPathModal: random(1, 999),
-      showOperationPathModal: false,
+      keyOperationPathModal: null,
       key_operation_m: false,
       arr_for_operations_modal: [],
 
@@ -413,7 +412,6 @@ export default {
 
       this.assemble_props = assemble;
       this.keyOperationPathModal = random(1, 999);
-      this.showOperationPathModal = true;
     },
     openOperation() {
       this.key_operation_m = random(1, 999);

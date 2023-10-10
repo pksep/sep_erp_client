@@ -139,7 +139,7 @@
     />
     <OperationPathModal
       :metaloworking='metaloworking_props'
-      v-if="showOperationPathModal"
+      v-if="keyOperationPathModal"
       :key='keyOperationPathModal'
     />
     <OperationModal
@@ -195,9 +195,7 @@ export default {
 
       shipmentKey: null,
 
-      keyOperationPathModal: random(1, 999),
-      showOperationPathModal: false,
-
+      keyOperationPathModal: null,
       metaloworking_props: null,
 
       loader: false,
@@ -282,9 +280,6 @@ export default {
         this.filterMetaloworkingByShipments(detals);
       else return showMessage('', 'Не удалось получить детали для выбранного объекта', 'e');
     },
-    // pathCDN() {
-    //   return PATH_TO_FILE_CDN;
-    // },
     moreMinNull(num) {
       return moreMinusNum(num);
     },  
@@ -363,7 +358,6 @@ export default {
 
       this.metaloworking_props = metalowork;
       this.keyOperationPathModal = random(1, 999);
-      this.showOperationPathModal = true;
     },
     async openDocuments(detal) {
       // Получить документы
