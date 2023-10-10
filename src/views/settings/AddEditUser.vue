@@ -30,8 +30,8 @@
       </p>
       <p class='flex'>
         <span>Дата увольнения: </span>
-        <DatePicterCustom 
-          @unmount='change_date_picter' 
+        <DatePicterCustom
+          @unmount='change_date_picter'
           :dateStart='object.dateWork'
           :dats='"false"'
         />
@@ -46,12 +46,22 @@
       </p>
       <p class='flex'>
         <span>День рождения: </span>
-        <DatePicterCustom 
-          @unmount='change_date_picter' 
+        <DatePicterCustom
+          @unmount='change_date_picter'
           :dateStart='object.birthday'
           :dats='"false"'
         />
       </p>
+       <p class="p-3 flex">
+          <label for="remote_work">
+            Удаленное подключение
+          </label>
+          <input
+            id="remote_work"
+            type="checkbox"
+            v-model="object.remote_work"
+            :checked="object.remote_work">
+        </p>
     </div>
 
     <div class="editblock-main">
@@ -89,22 +99,22 @@
             <tr>
               <th class="width-350" style="width: 520px;">Файл</th>
             </tr>
-            <tr 
-              class="td-row" 
-              v-for="doc in docFiles" 
+            <tr
+              class="td-row"
+              v-for="doc in docFiles"
               :key="doc"
               @click="setDocs(doc)">
               <td> {{ doc.name }}</td>
             </tr>
-            <tr v-for='file in fileArrModal' 
-              class="td-row"  
+            <tr v-for='file in fileArrModal'
+              class="td-row"
               @click="setDocs(file)"
               :key='file'>
               <td>{{ file.name }}</td>
             </tr>
           </table>
           <div style='height: 50px;'>
-            <FileLoader 
+            <FileLoader
               :typeGetFile='"getfile"'
               :return_form_data='"false"'
               @unmount='file_unmount'/>
@@ -140,18 +150,18 @@
     </div>
 
     <div class="edit-save-block block">
-      <button class="btn-status" 
+      <button class="btn-status"
         v-if="$route.params.title == 'edit'"
         @click='bannedUser'>В архив</button>
       <button class="btn-status" @click="$router.push('/employee')">Отменить</button>
       <button class="btn-status btn-black" @click="saveData">Сохранить</button>
     </div>
-  <OpensFile 
-    :parametrs='itemFiles' 
-    v-if="showFile" 
+  <OpensFile
+    :parametrs='itemFiles'
+    v-if="showFile"
     :key='keyWhenModalGenerateFileOpen'
   />
-  <BaseFileModal 
+  <BaseFileModal
     v-if='showModalFile'
     :key='fileModalKey'
     :fileArrModal='fileArrModal'
@@ -191,7 +201,8 @@ export default ({
         password: '',
         birthday: '',
         haracteristic: '',
-        primetch: ''
+        primetch: '',
+        remote_work: false,
       },
       id: null,
 
@@ -222,11 +233,11 @@ computed: {
       'deleteFIleForUser'
     ]),
     file_unmount(val) {
-      if(!val) return false
+      if (!val) return false
 
       this.formData = val.formData
-      for(let data of this.formData.getAll('document')) {
-        this.docFiles.push(data)
+      for (const data of this.formData.getAll('document')) {
+        this.docFiles.push(data);
       }
     },
     saveData() {
@@ -348,6 +359,7 @@ computed: {
       this.object.birthday = this.getSelectedUser.birthday;
       this.object.haracteristic = this.getSelectedUser.haracteristic;
       this.object.primetch = this.getSelectedUser.primetch;
+      this.object.remote_work = this.getSelectedUser.remote_work;
 
       if (this.getSelectedUser.image) {
         this.imgShow = true;
@@ -361,6 +373,17 @@ computed: {
 })
 </script>
 <style scoped>
+.p-3 label {
+  margin: 0px;
+  margin-bottom: 0px;
+  font-size: 16px;
+  color: #000000;
+  font-weight: 400;
+}
+.p-3 input {
+  margin: 0px;
+  width: auto !important;
+}
 .flex {
   display: flex;
   align-items: center;

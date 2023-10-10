@@ -63,7 +63,6 @@ export default {
       'connectedWS'
     ]),
     ...mapMutations([
-      'setRoleAssets',
       'unAuth'
     ]),
     exit() {
@@ -97,7 +96,7 @@ export default {
     if (user) console.log('user: ', user);
     else return setTimeout(() => {
       showMessage("", "Пользователь не авторизирован", "e");
-      this.exit()
+      this.exit();
     }, 100);
   }
 }

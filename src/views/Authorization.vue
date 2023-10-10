@@ -158,7 +158,7 @@ export default {
       if (password < 2) return 0;
       const res = await this.loginAuth({
         login: this.selectLogin,
-        password
+        password,
       });
 
       if (res.type != 's') return showMessage('', res.message, res.type);

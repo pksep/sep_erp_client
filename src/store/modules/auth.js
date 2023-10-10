@@ -16,6 +16,15 @@ export default {
     }
   }, 
   actions: {
+    /**
+     * 
+     * @param {*} ctx 
+     * @param {*} data {
+     *  login: string,
+     *  password: string
+     * } 
+     * @returns 
+     */
     async loginAuth(ctx, data) {
       const res = await Req(`api/auth/login`, {
         headers: {

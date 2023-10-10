@@ -54,6 +54,7 @@
         </button>
       </div>
     </div>
+
     <div class="inform-content" v-if='getRoleAssets && getRoleAssets.assets.usersListAssets.hideUserData'>
       <h3 class="initial-user">
         {{ initial }}
@@ -76,8 +77,8 @@
                 </p>
               </div>
               <p class="p-2">
-                  <span>Дата приема на работу: </span>
-                  <input type="text" :value='dateWork'>
+                <span>Дата приема на работу: </span>
+                <input type="text" :value='dateWork'>
               </p>
               <div class="p-3">
                 <p>
@@ -87,6 +88,12 @@
                 <p>
                   <span>День рождения: </span>
                   <input type="text" :value='birthday'>
+                </p>
+                <p>
+                  <label for="remote_work">
+                    Удаленное подключение
+                  </label>
+                  <input id="remote_work" type="checkbox" :checked="remote_work" disabled="true">
                 </p>
               </div>
               <h3>Контактные данные</h3>
@@ -197,6 +204,8 @@ export default {
       roles: '',
       id: '',
 
+      remote_work: false,
+
       span: null,
 
       loader: false
@@ -246,6 +255,7 @@ export default {
       this.id = user.id;
       this.documents = user.documents;
       this.last_online = this.getLastDate(user.last_online);
+      this.remote_work = user.remote_work;
       this.selectedUser(user);
     },
     getLastDate(date) {
@@ -340,6 +350,17 @@ table td:first-child {
 }
 .p-3 input{
   width: 85px;
+}
+.p-3 label {
+  margin: 0px;
+  margin-bottom: 0px;
+  font-size: 16px;
+  color: #000000;
+  font-weight: 400;
+}
+.p-3 input {
+  margin: 0px;
+  width: auto;
 }
 .p-4 input{
   width: 140px;
