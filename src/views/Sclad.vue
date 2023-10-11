@@ -1,38 +1,38 @@
 <template>
   <div class='main_container_sclad'>
     <div class="left_control">
-       <div class='first_container_left_block'>
-          <div>
-            <h3>Склад продукции</h3>
-            <div class="block">
-              <div class="type-operation" @click="$router.push('/deficitizd')">Дефицит Продукции</div>
-              <div class="type-operation" @click="$router.push('/deficitcbed')">Дефицит Сборочных Едениц</div>
-              <div class="type-operation" @click="$router.push('/deficitdetal')">Дефицит Деталей</div>
-              <div class="type-operation" @click="$router.push('/ostatokprod')">Остатки продукции, сборок и деталей на складе</div>
-              <div class="type-operation" @click="$router.push('/revision')">Ревизия</div>
-              <div class="type-operation" @click="$router.push('/movement-object')">Движение Изд, СБ, Д</div>
-            </div>
-        </div>
+      <div class='first_container_left_block'>
         <div>
-          <h3>Склад Материалы</h3>
+          <h3>Склад продукции</h3>
           <div class="block">
-            <div class="type-operation" @click="$router.push('/deficitmaterial')">Дефицит материалов</div>
-            <div class="type-operation" @click="$router.push('/ostatolmat')">Остатки материалов на складе</div>
-            <div class="type-operation" @click="$router.push('/ordersuppliers')">Заказаны у поставщиков</div>
-            <div class="type-operation" @click="$router.push('/ordertoway')">Заказано / в пути</div>
-            <div class="type-operation" @click="$router.push('/ordercomplit')">Отгруженные заказы</div>
-            <div class="type-operation" @click="$router.push('/metalloworkingsclad')">Заказ склада на Металлообработку</div>
-            <div class="type-operation" @click="$router.push('/assemblysclad')">Заказ склада на Сборку</div>
+            <div class="type-operation" @click="$router.push('/deficitizd')">Дефицит Продукции</div>
+            <div class="type-operation" @click="$router.push('/deficitcbed')">Дефицит Сборочных Едениц</div>
+            <div class="type-operation" @click="$router.push('/deficitdetal')">Дефицит Деталей</div>
+            <div class="type-operation" @click="$router.push('/ostatokprod')">Остатки продукции, сборок и деталей на складе</div>
+            <div class="type-operation" @click="$router.push('/revision')">Ревизия</div>
+            <div class="type-operation" @click="$router.push('/movement-object')">Движение Изд, СБ, Д</div>
           </div>
+      </div>
+      <div>
+        <h3>Склад Материалы</h3>
+        <div class="block">
+          <div class="type-operation" @click="$router.push('/deficitmaterial')">Дефицит материалов</div>
+          <div class="type-operation" @click="$router.push('/ostatolmat')">Остатки материалов на складе</div>
+          <div class="type-operation" @click="$router.push('/ordersuppliers')">Заказаны у поставщиков</div>
+          <div class="type-operation" @click="$router.push('/ordertoway')">Заказано / в пути</div>
+          <div class="type-operation" @click="$router.push('/ordercomplit')">Отгруженные заказы</div>
+          <div class="type-operation" @click="$router.push('/metalloworkingsclad')">Заказ склада на Металлообработку</div>
+          <div class="type-operation" @click="$router.push('/assemblysclad')">Заказ склада на Сборку</div>
         </div>
-       </div> 
-       <div class="footer_left_container">
-         <div class="type-operation" @click="$router.push('/consumptionall')">Среднестатистическое потребление / Расход ВСЕГО</div>
-         <div class="type-operation" @click="$router.push('/comingsclad')">Приход на склад от поставщиков и производства</div>
-         <div class="type-operation" @click="$router.push('/consumptionsclad')">Расход со склада</div>
-         <div class="type-operation" @click="$router.push('/movingorder')">Перемещение: склад / производство / офис</div>
-         <div class="type-operation" @click="$router.push('/scladtrash')">Склад отходов</div>
-       </div>
+      </div>
+      </div> 
+      <div class="footer_left_container">
+        <div class="type-operation" @click="$router.push('/consumptionall')">Среднестатистическое потребление / Расход ВСЕГО</div>
+        <div class="type-operation" @click="$router.push('/comingsclad')">Приход на склад от поставщиков и производства</div>
+        <div class="type-operation" @click="$router.push('/consumptionsclad')">Расход со склада</div>
+        <div class="type-operation" @click="$router.push('/movingorder')">Перемещение: склад / производство / офис</div>
+        <div class="type-operation" @click="$router.push('/scladtrash')">Склад отходов</div>
+      </div>
     </div>
     <div class="right_control">
       <h3>Потребности на план</h3>
