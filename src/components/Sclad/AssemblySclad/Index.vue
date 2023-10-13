@@ -16,21 +16,21 @@
       <div class="table-scroll" style="margin-left: 5px;">
         <table id='tablebody'>
           <tr class='fixed_table_85'>
-            <th>№</th>
-            <th>Изображение</th>
-            <th>Тип</th>
-            <th>Артикул</th>
-            <th>Наименование</th>
-            <th>Заказано / Сделано / Осталось / Отгружено/ Осталось </th>
-            <th>Дата план. отгрузки</th>
-            <th>Заказы</th>
-            <th>Потребность по заказам покупателя</th>
-						<th>Дефицит с уч. мин. остатка</th>
-						<th>Кол-во на складе</th>
-            <th id='operation'>Операции</th>
-						<th>Готовность в %</th>
-						<th>Редактировать</th>
-						<th style="cursor: pointer;">
+            <th id='th1'>№</th>
+            <th id='th2'>Изображение</th>
+            <th id='th3'>Тип</th>
+            <th id='th4'>Артикул</th>
+            <th id='th5'>Наименование</th>
+            <th id='th6'>Заказано / Сделано / Осталось / Отгружено/ Осталось </th>
+            <th id='th7'>Дата план. отгрузки</th>
+            <th id='th8'>Заказы</th>
+            <th id='th9'>Потребность по заказам покупателя</th>
+						<th id='th10'>Дефицит с уч. мин. остатка</th>
+						<th id='th11'>Кол-во на складе</th>
+            <th id='th12'>Операции</th>
+						<th id='th13'>Готовность в %</th>
+						<th id='th14'>Редактировать</th>
+						<th style="cursor: pointer;" id='th15'>
 							<unicon
                 name="check"
                 fill="royalblue"
@@ -39,7 +39,7 @@
               <unicon name="times" fill="red" v-else @click="selectAllObject('clear')" />
 						</th>
           </tr> 
-          <tr>
+          <tr id="search_th">
             <th colspan="5">
               <Search
                 :placeholder="'Поиск по Артиклу и Наименованию'"
@@ -54,47 +54,47 @@
             @dblclick='openIzd(assemble)'
             class='td-row'
           >
-            <td class="center">{{ inx + 1}}</td>
-            <td class="center">
+            <td class="center" id='th1'>{{ inx + 1}}</td>
+            <td class="center" id='th2'>
               <img
                 v-if="assemble?.ava_path?.path"
                 width="100" height="100" :src="pathCDN + assemble?.ava_path?.path" alt="">
               <img v-else width="100" height="100" src="@/assets/img/not_fount_img.jpg" alt="">
             </td>
-            <td class="center"><strong>{{ assemble.type_izd == 'prod' ? 'Изд.' : 'СБ' }}</strong></td>
-            <td npo-copy npo-copy-content>{{ assemble?.cbed?.articl || 'Нет артикла' }}</td>
-            <td npo-copy npo-copy-content>{{ assemble?.cbed?.name || 'Нет наименования' }}</td>
-            <td class='center tooltip'>
+            <td class="center" id='th3'><strong>{{ assemble.type_izd == 'prod' ? 'Изд.' : 'СБ' }}</strong></td>
+            <td npo-copy npo-copy-content id='th4'>{{ assemble?.cbed?.articl || 'Нет артикла' }}</td>
+            <td npo-copy npo-copy-content id='th5'>{{ assemble?.cbed?.name || 'Нет наименования' }}</td>
+            <td class='center tooltip' id='th6'>
               {{ assemble?.readinessVariables }}
             </td>  <!-- Заказано / Сделано / Осталось / Отгружено/ Осталось  -->            
-            <td class='center'>
+            <td class='center' id='th7'>
               {{ returnFirstDate(assemble) }}
             </td> <!-- Дата план. отгрузки -->
-            <td class="center">
+            <td class="center" id='th8'>
               <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(assemble?.cbed, assemble.type_izd)' class='link_img' atl='Показать' />
             </td> <!-- Заказы -->
-						<td class="center">{{ assemble?.cbed?.shipments_kolvo }}</td> <!-- Потребность по заказам покупателя -->
-            <td class="center">{{ returnDificit(assemble?.cbed, assemble.type_izd) }}</td> <!-- Дефицит с уч. мин. остатка -->
-            <td class="center">{{ assemble?.type_izd === 'cbed' ? assemble.cbed?.cbed_kolvo : assemble.cbed?.product_kolvo }}</td> <!-- Кол-во на складе -->
-            <td class='center' id='operation'>
+						<td class="center" id='th9'>{{ assemble?.cbed?.shipments_kolvo }}</td> <!-- Потребность по заказам покупателя -->
+            <td class="center" id='th10'>{{ returnDificit(assemble?.cbed, assemble.type_izd) }}</td> <!-- Дефицит с уч. мин. остатка -->
+            <td class="center" id='th11'>{{ assemble?.type_izd === 'cbed' ? assemble.cbed?.cbed_kolvo : assemble.cbed?.product_kolvo }}</td> <!-- Кол-во на складе -->
+            <td class='center' id='th12'>
               <p>{{ showOperationLength(assemble) }}</p>
               <img src="@/assets/img/link.jpg" @click='openOperationPath(assemble)' class='link_img' atl='Показать' />
             </td> <!-- Операции -->
             <td
-              v-if="assemble.status !== 'Проведено'"
+              v-if="assemble.status !== 'Проведено'" id='th13'
               :class='returnStatus(assemble.status, precentWorks(assemble)) + " tooltip center"'>
               <span>{{ precentWorks(assemble) }}</span>
               <span class="tooltiptext">{{ assemble.status }}</span>
             </td>
-            <td v-else :class='returnStatus(assemble.status) + " tooltip center"'>
+            <td v-else id='th13' :class='returnStatus(assemble.status) + " tooltip center"'>
               <span class="tooltiptext">{{ assemble.status }}</span>
               <unicon name="check" fill="black" />
             </td> <!-- Готовность -->
-            <td class="center">
+            <td class="center" id='th14'>
               <!-- Здесь открывается модальное окно со всеми Запусками в производство -->
               <img src="@/assets/img/link.jpg" @click='OpenWorkersForIzd(assemble)' class='link_img' atl='Показать' />
             </td>
-            <td class="center">
+            <td class="center" id='th15'>
               <div class='center_block checkbox_parent' style="border: none; border-bottom: 1px solid #e4e4e4ce">
                 <p class="checkbox_block" @click="e => selectItem(e.currentTarget, assemble)"></p>
               </div>
@@ -105,7 +105,8 @@
     </div> 
     <div class="container__out-btn-control">
       <div class="btn-control out-btn-control wh_70p">
-        <button class="btn-small" @click='printPage'>Печать</button>
+        <button class="btn-small" v-if="!starting_print" @click='starting_print = true'>Выбрать столбцы для печати</button>
+        <button class="btn-small" v-else @click='printPage'>Печать</button>
         <button class="btn-small" @click='exportToExcel'>Экспорт в EXCEL</button>
         <button class="btn-small btn-del" @click='toArchive'>Переместить в архив</button>
       </div>
@@ -165,7 +166,8 @@ import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { enumStatus } from '@/js/operation';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import WorkersForIzd from '../WorkersForIzd.vue';
+import WorkersForIzd from '../WorkersForIzd';
+import MixPrintTable from '@/mixins/print_table';
 import SelectObject from '@/components/SelectObject';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
@@ -219,8 +221,12 @@ export default {
       keyOperationPathModal: random(1, 999),
       showOperationPathModal: false,
       assemble_props: null,
+
+      hide_ths_print: ['th8', 'th9', 'th12', 'th14'],
+      starting_print: false
 		}
 	},
+  mixins: [MixPrintTable],
   computed: {
     ...mapGetters([
       'getShipments',
@@ -258,7 +264,6 @@ export default {
       'fetchAllWorkings',
       'getAllChildrensListProduct',
       'getAllChildrensListCbed',
-      'fetchAssemblyDelete',
       'fetchExportExcelAssembly',
     ]),
     ...mapMutations([
@@ -376,9 +381,11 @@ export default {
         type: 'html',
         targetStyles: ['*'],
         documentTitle: 'Сборка',
-        ignoreElements: ['operation', 'doc', 'discription'],
+        ignoreElements: [...this.hide_ths_print, 'checbox_th', 'search_th'],
         font_size: '10pt'
       });
+
+      this.starting_print = false;
     },
     async exportToExcel() {
       const blob = await this.fetchExportExcelAssembly();

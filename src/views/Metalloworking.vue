@@ -242,6 +242,7 @@ import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { moreMinusNum } from '../js/methods';
+import MixPrintTable from '@/mixins/print_table';
 import SelectObject from '@/components/SelectObject';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { enumStatus, returnStatus } from '../js/operation';
@@ -301,6 +302,7 @@ export default {
       return PATH_TO_FILE_CDN;
     },
   },
+  mixins: [MixPrintTable],
 	components: {
     DescriptionModal,
     OpensFile,
@@ -404,18 +406,6 @@ export default {
       await this.fetchMetalloworkingDelete(this.selectMetalloworking.id);
       return showMessage('', 'Статус Металлообработки изменен', 's');
     },
-    thToggleShow(id) {
-      let find = false;
-      for (let inx in this.hide_ths_print) {
-        if (this.hide_ths_print[inx] === id) {
-          find = true;
-          // Удаляем из массива
-          this.hide_ths_print.splice(inx, 1);
-          break;
-        }
-      }
-      if (!find) this.hide_ths_print.push(id);
-    },
     printPage() {
       this.showZagParam = true;
 
@@ -429,12 +419,6 @@ export default {
       });
 
       this.starting_print = false;
-    },
-    showOrHiddenTh(id) {
-      for (const item of this.hide_ths_print) {
-        if (item === id) return false;
-      }
-      return true;
     },
     toSetOrders(shipments) {
       this.filterMetaloworkingByShipments(shipments.detals);
