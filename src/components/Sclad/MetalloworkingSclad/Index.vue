@@ -13,7 +13,6 @@
         :getShipments='getShipments'
         :workings='metalloworkingsWorkings' />
 
-
       <div class="table-scroll" style="margin-left: 5px;">
         <table id='tablebody'>
           <tbody class='fixed_table_85'>
@@ -129,7 +128,7 @@
             <td id='th4' @dblclick="showInformIzdel(metalowork?.detal.id)"
               npo-copy npo-copy-content>{{ metalowork?.detal?.name || "Нет детали" }}</td> <!-- Наименование Детали -->
             <td id='th5' class='center tooltip'>
-              {{ assemble?.readinessVariables }}
+              {{ metalowork?.readinessVariables }}
             </td>  <!-- Заказано / Сделано / Осталось / Отгружено/ Осталось  -->
             <td id='th6' class='center'>
               {{ returnFirstDate(metalowork) }}
@@ -424,6 +423,7 @@ export default {
       })
     },
     setObject(obj, e) {
+      console.log(obj);
       this.span = eSelectSpan(this.span, e);
       this.selectMetalloworking = obj;
     },
