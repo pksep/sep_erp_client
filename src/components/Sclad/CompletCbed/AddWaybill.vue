@@ -800,10 +800,13 @@ export default {
       type_izd: this.ass.type_izd
     });
 
+    if (!ass) return this.destroyModalF();
+
     const { shipments } = 
-      this.ass.type_izd === 'cbed' ? 
+      this.ass.type_izd === 'cbed' ?
         await this.getOneCbEdField({ fields: 'shipments', id: this.ass.cbed.id })
-        : await this.fetchIncludesProduct({ include: ['shipments'], id: this.ass.cbed.id })
+        : await this.fetchIncludesProduct({ include: ['shipments'], id: this.ass.cbed.id });
+
     if (shipments) {
       try {
         for (const item of shipments) {
@@ -817,8 +820,6 @@ export default {
       }
     }
     
-    if (!ass) return this.destroyModalF();
-
     this.cbed = [];
     this.detal = [];
     for (const item of ass.cbed) {
