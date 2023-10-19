@@ -146,9 +146,9 @@
                 <td class="center">{{ returnDeficit(cbed.kolForIzd * me_kolvo, cbed.cbed_kolvo) }}</td> <!-- Дефицит -->
                 <td class="center">{{ cbed.in_kit }}</td> <!-- В наборах -->
                 <td class="center">-</td> <!-- Место -->
-                <td :class="
-                  cbed.assemble_kolvo ? 'success_operation center' : 'work_operation center' ">
-                  {{ cbed.assemble_kolvo ? trueStatus() : falseStatus()  }}</td> <!-- Статус -->
+                <td :class="getStatus(cbed.assemble_kolvo, cbed.deficit_by_sclad, cbed.cbed_kolvo) ? 'success_operation center' : 'work_operation center'">
+                  {{ getStatus(cbed.assemble_kolvo, cbed.deficit_by_sclad, cbed.cbed_kolvo) ? trueStatus() : falseStatus()  }}
+                </td> <!-- Статус -->
                 <td class="center">{{ returnCreaterWork(cbed.assemble) }}</td>  <!-- Заказано/Сделано/Осталось/Отгружено/Осталось -->
                 <td class='center' id='operation'>
                   <img src="@/assets/img/link.jpg" @click='openOperationPathAss(cbed)' class='link_img' atl='Показать' />
@@ -188,7 +188,7 @@
                 <th rowspan="2">Потребность</th>
                 <th rowspan="2">Общая потребность на склад</th>
                 <th colspan="5">На складе</th>
-                <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
+                <th rowspan="2">Статус <br />(со склада, деф. деталей)</th>
                 <th colspan="4">Металлообработка</th>
                 <th rowspan="2">Документы</th>
                 <th rowspan="2">Примечание</th>
@@ -225,8 +225,9 @@
                 <td class="center">{{ returnDeficit(det.kolForIzd * me_kolvo, det.detal_kolvo) }}</td> <!-- Дефицит = Кол-во - потребность -->
                 <td class="center">{{ det.in_kit }}</td> <!-- В наборах -->
                 <td class="center">{{ '-' }}</td> <!-- Место -->
-                <td :class="det.metalloworking_kolvo ? 'success_operation center' : 'work_operation center' ">
-                  {{ det.metalloworking_kolvo ? trueStatus() : falseStatus()  }}</td> 
+                <td :class="getStatus(det.metalloworking_kolvo, det.deficit_by_sclad, det.detal_kolvo) ? 'success_operation center' : 'work_operation center' ">
+                  {{ getStatus(det.metalloworking_kolvo, det.deficit_by_sclad, det.detal_kolvo) ? trueStatus() : falseStatus()  }}
+                </td> <!-- Статус со склада --> 
                 <td class="center">{{ returnCreaterWork(det.metaloworking) }}</td>
                 <td class='center' id='operation'>
                   <img src="@/assets/img/link.jpg" @click='openOperationPathMetal(det)' class='link_img' atl='Показать' />
@@ -582,6 +583,9 @@ export default {
 
       this.modal_need_ship_key = random(1, 999);
       this.type_select_izd = type;
+    },
+    getStatus(workings, deficit_by_sclad, kolvo) {
+      return (workings + kolvo) >= deficit_by_sclad;
     },
     dataReturn() {
       return dataFormat();
