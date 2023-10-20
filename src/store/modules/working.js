@@ -42,6 +42,26 @@ export default {
       const result = await res.json();
       return result;  
     },
+    /**
+     * 
+     * @param {*} ctx 
+     * @param {*} data : {
+     *  workers_complect: Array<{
+     *    cbed_id: number,
+     *    detal_id: number,
+     *    my_kolvo: number,
+     *    shipments_kolvo: number,
+     *  }> 
+     *  workers_data: {
+     *    date_order: string,
+          number_order: string,
+          description: string,
+          date_shipments: string,
+          type: string
+     *  }
+     * }
+     * @returns 
+     */
     async fetchCreateWorking(ctx, data) { 
       const res = await Req(`api/working/`, {
 				headers: {

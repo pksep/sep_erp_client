@@ -3,7 +3,6 @@
 	<div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
 	<div :class='destroyModalRight'>
 		<div :style="hiddens" >
-			
 
 			<div>
 				<h3>Принадлежность</h3>
@@ -23,6 +22,7 @@
 					<tr>
 						<th rowspan="2">№</th>
 						<th rowspan="2">Тип</th>
+						<th rowspan="2">Обозначение</th>
 						<th rowspan="2">Наименование</th>
 						<th rowspan="2">Заказы</th>
 						<th colspan="2">Кол-во</th>
@@ -34,14 +34,15 @@
 						<th>ЗС</th>
 						<th>На 1 шт</th>
 					</tr>
-					<tbody v-for="(item, inx) of parents" :key="item.name">
-						<tr>
+					<tbody v-for="(item, inx) of parents" :key="item.id">
+						<tr class="td-row" @dblclick="openModalInformation(item.type, item.id)">
 							<td class="center">{{ inx + 1 }}</td>
 							<td class="center">
 								<strong>
 									{{ item.type == "cbed" ? "СБ" : "Изд." }}
 								</strong>
 							</td>
+							<td> {{ item?.articl }}</td>
 							<td>{{ item.name }}</td>
 							<td class="center">
 								<img src="@/assets/img/link.jpg" @click='showShipments(item, item.type)' class='link_img' atl='Показать' />
@@ -66,6 +67,16 @@
 				:key='shipments_key'
 				:izd='izd_for_shipments'
 			/>
+			<CbedModalInfo
+				v-if='modal_info_props_id && cbed_info_key'
+				:id='modal_info_props_id'
+				:key='cbed_info_key'
+			/>
+			<ProductModalInfo
+				v-if='modal_info_props_id && product_info_key'
+				:id='modal_info_props_id'
+				:key='product_info_key'
+			/>
 		</div>
 	</div>
 </div>
@@ -75,7 +86,9 @@ import { random } from 'lodash';
 import { mapActions} from 'vuex';
 import { showMessage } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
+import CbedModalInfo from '@/components/CbEd/CbedModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
+import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 	
 export default {
 	props: {
@@ -92,11 +105,18 @@ export default {
 			shipments_key: null,
 			izd_for_shipments: null,
 
-			all_needs_count: 0
+			all_needs_count: 0,
+
+			cbed_info_key: null,
+			product_info_key: null,
+
+			modal_info_props_id: 0,
 		}
 	},
 	components: {
-		ShipmentsModal
+		ShipmentsModal,
+		CbedModalInfo,
+		ProductModalInfo
 	},
 	mixins: [MixModal],
 	methods: {
@@ -115,6 +135,15 @@ export default {
 		showShipments(izd, type) {
 			this.izd_for_shipments = { izd, type };
       this.shipments_key = random(1, 999);
+		},
+		openModalInformation(type, _id) {
+			console.log("_id:", _id, type)
+			this.modal_info_props_id = _id;
+
+			if (type == 'prod')
+				this.product_info_key = random(1, 999);
+			else if (type == 'cbed')
+				this.cbed_info_key = random(1, 999);
 		}
 	},
 	async mounted() {
@@ -175,5 +204,44 @@ input[type='number'] {
 	display: flex;
 	align-items: center;
 	font-size: 13px;
+}
+.content-modal-right-menu {
+  width: 35%;
+}
+.left-block-modal {
+  width: 65%;
+}
+
+@keyframes width {
+  from {
+    width: 1vw;
+  }
+  to {
+    width: 35vw !important;
+  }
+}
+@keyframes width-right {
+  from {
+    width: 0vw;
+  }
+  to {
+    width: 65vw !important;
+  }
+}
+@keyframes width-replace {
+  from {
+    width: 65vw !important;
+  }
+  to {
+    width: 00vw;
+  }
+}
+@keyframes width-right-replace {
+  from {
+    width: 35vw !important;
+  }
+  to {
+    width: 0vw;
+  }
 }
 </style>

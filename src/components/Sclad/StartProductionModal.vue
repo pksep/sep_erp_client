@@ -104,7 +104,7 @@ export default {
       if (Number(value) > 0) return showMessage('', '', 'Указанное количество неверно, для запуска в производство', 'w');
       this.komplect[idx].my_kolvo = value;
     },
-    start() {
+    async start() {
       this.loading = true;
       if (!this.$props.parametrs || !this.$props.parametrs.izd)
         return showMessage('', 'Сначала выберите изделие', 'w');
@@ -123,15 +123,16 @@ export default {
         if (komplect.my_kolvo == 0) continue;
         data['my_kolvo'] = komplect.my_kolvo;
         data['shipments_kolvo'] = komplect.shipments_kolvo;
-        if (this.$props.parametrs.type == 'cbed' || this.$props.parametrs.type == 'prod') {
+       
+       if (this.$props.parametrs.type == 'cbed' || this.$props.parametrs.type == 'prod') {
           working.push({
             ...data,
-            cbed_id: komplect.id,
+            object_id: komplect.id,
           });
         } else if (this.$props.parametrs.type == 'detal') {
           working.push({
             ...data,
-            detal_id: komplect.id,
+            object_id: komplect.id,
           });
         }
       }
@@ -139,8 +140,8 @@ export default {
       if (!working.length)
         return showMessage('', 'Комплектация не определена', 'w');
 
-      this.fetchCreateWorking({ workers_complect: working, workers_data})
-        .then(res => this.endResult(res));
+      const res = await this.fetchCreateWorking({ workers_complect: working, workers_data })
+      this.endResult(res);
         
     },
     endResult(res) {
@@ -154,7 +155,6 @@ export default {
     if (!this.$props.parametrs) return this.destroyModalF();
 
     this.komplect = this.$props.parametrs.izd;
-    console.log(this.$props.parametrs.izd);
     for (const item of this.komplect) {
       if (!item.my_kolvo || item.my_kolvo < 1)
         item.my_kolvo = item.min_remaining;

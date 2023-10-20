@@ -168,6 +168,7 @@ export default {
 
     if (isEmpty(this.selecteProduct)) return this.destroyModalF();
 
+    console.log("this.selecteProduct: ", this.selecteProduct);
 		try {
 			if (this.selecteProduct.materialList)
 				this.materialList = JSON.parse(this.selecteProduct.materialList);
