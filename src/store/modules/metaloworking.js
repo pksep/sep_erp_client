@@ -160,7 +160,7 @@ export default {
       
       try {
         for (const r of result) {
-          if (r.work.number_order.split('_').length > 1) 
+          if (r.work.number_order.split('_').length > 1)
             r.work.number_order = r.work.number_order.split('_')[0];
   
           r.work.tech_process = [];
@@ -204,7 +204,7 @@ export default {
       if (val == 'В работе')
         state.metaloworkings = state.middleware_status.filter(m => (m.kolvo_shipments - returnKolvoCreate(m)) != 0 && !returnKolvoCreate(m));
 
-      if (val == 'Готово') 
+      if (val == 'Готово')
         state.metaloworkings = state.middleware_status.filter(m => (m.kolvo_shipments - returnKolvoCreate(m)) < 1);
     },
     sortMetallZag(state, str) {
@@ -237,7 +237,7 @@ export default {
     },
     filterResultDateBuild(state) {
       state.metaloworkings = state.metaloworkings.sort((a, b) => {
-          return new Date(toFormatString(b?.mark.date_build)).getTime() - new Date(toFormatString(a?.mark.date_build)).getTime();
+        return new Date(toFormatString(b?.mark.date_build)).getTime() - new Date(toFormatString(a?.mark.date_build)).getTime();
       });
     }
   }

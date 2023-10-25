@@ -232,7 +232,7 @@ export default {
   },
   methods: {
     ...mapActions([
-      'setchDeficitProducts', 
+      'fetchDeficitProducts', 
       'fetchAllShipmentsNoStatus',
       'fetchAllWorkings',
     ]),
@@ -366,7 +366,7 @@ export default {
   },
   async mounted() {
     this.loader = true;
-    await this.setchDeficitProducts();
+    await this.fetchDeficitProducts();
     await this.fetchAllShipmentsNoStatus();
 
     await this.fetchAllWorkings();

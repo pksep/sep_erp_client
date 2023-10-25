@@ -251,7 +251,7 @@ export default {
   }, 
   methods: {
     ...mapActions([
-      'setchDeficitDetal',
+      'fetchDeficitDetal',
       'fetchAllShipmentsNoStatus',
       'fetchAllWorkings',
       'fetchIncludesDetal'
@@ -266,7 +266,7 @@ export default {
     async unmount_clear() {
       this.loader = true;
       this.reverseMidlevareDetal();
-      await this.setchDeficitDetal();
+      await this.fetchDeficitDetal();
       await this.fetchAllShipmentsNoStatus();
       this.loader = false;
     },
@@ -388,7 +388,7 @@ export default {
   async mounted() {
     this.loader = true;
     this.reverseMidlevareDetal();
-    await this.setchDeficitDetal();
+    await this.fetchDeficitDetal();
     await this.fetchAllShipmentsNoStatus();
     this.loader = false;
 

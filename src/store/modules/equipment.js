@@ -211,14 +211,14 @@ export default {
       state.equipmentType = state.equipmentType.filter(eq => eq.id != id);
     },
     mutationCreateEquipmentPT(state, equipmentsPT) {
-      if(!state.equipmentPType)
+      if (!state.equipmentPType)
         state.equipmentPType = [];
       state.equipmentPType.push(equipmentsPT);
     },
     filterAllPTEquipment(state, equipmentT) {
-      if(!equipmentT.equipmentsPT)   
+      if (!equipmentT.equipmentsPT)   
         state.equipmentPType = [];
-      if(!equipmentT.equipments)
+      if (!equipmentT.equipments)
         state.equipments = [];
       state.equipments = equipmentT.equipments.filter(el => !el.ban);
       state.equipmentPType = equipmentT.equipmentsPT;
@@ -260,7 +260,7 @@ export default {
         .filter(t =>  (t.name.slice(0, eq.length).toLowerCase()) == eq.toLowerCase())
     },
     searchEq(state, eq) {
-      if(!state.searchEq.length) 
+      if (!state.searchEq.length) 
         state.searchEq =  state.equipments;
 
       state.equipments = state.searchEq;

@@ -240,7 +240,7 @@ export default {
   },
   methods: {
     ...mapActions([
-      'setchDeficitCbed',
+      'fetchDeficitCbed',
       'fetchAllShipmentsNoStatus',
       'fetchAllWorkings',
       'getOneCbEdField',
@@ -376,7 +376,7 @@ export default {
   async mounted() {
     this.loader = true;
     this.reverseMidlevareCbed();
-    await this.setchDeficitCbed();
+    await this.fetchDeficitCbed();
     await this.fetchAllShipmentsNoStatus();
 
     await this.fetchAllWorkings();
