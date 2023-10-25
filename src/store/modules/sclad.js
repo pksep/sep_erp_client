@@ -1,5 +1,4 @@
 import Req, { Reqi } from '@/js/req';
-import { moreMinusNum, sortDateShipments } from '@/js/methods';
 
 export default {
   state: {
