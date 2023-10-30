@@ -66,7 +66,7 @@
       </div>
     </div>
   </div>
-  <Loader v-if="loading" />
+  <Loader v-if="loading" :key="description_loader" :description="description_loader" />
 </div>
 </template>
 <script>
@@ -86,6 +86,7 @@ export default {
 
       komplect: [],
       loading: false,
+      description_loader: ''
     }
   },
   components: {
@@ -95,7 +96,8 @@ export default {
   methods: {
     ...mapActions([
       'fetchCreateWorking',
-      'fetchWorkingsCount'
+      'fetchWorkingsCount',
+      'fetchUpdateAllDeficit'
     ]),
     change_date_shipments(date) {
       this.date_shipments = date;
@@ -144,11 +146,25 @@ export default {
       this.endResult(res);
         
     },
-    endResult(res) {
+    async endResult(res) {
       this.loading = false;
+
       if (!res) return showMessage('', 'Произошла ошибка...', 'e');
+      showMessage('', `Заказ №${this.number_order} отправлен в производство`, 's');
+
+      showMessage('', 'Запускаем процесс перерасчета дефицитов', 'i');
+
+      this.loading = true;
+      this.description_loader = 'Обновление дефицитов';
+      const resultUpdateDeficits = await this.fetchUpdateAllDeficit();
+      this.description_loader = '';
+      this.loading = false;
+
+      resultUpdateDeficits ?
+        showMessage('', 'Дефициты обновлены', 's') :
+          showMessage('', 'Произошла ошибка', 'e');          
+
       this.destroyModalF('unmount', true);
-      return showMessage('', `Заказ №${this.number_order} отправлен в производство`, 's');
     },
   },
   async mounted() {

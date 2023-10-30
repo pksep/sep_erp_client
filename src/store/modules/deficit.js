@@ -103,6 +103,9 @@ export default {
       const result = await res.json();
       return result;
     },
+    async fetchUpdateAllDeficit() {
+      return await Reqi(`api/deficits/update_all_deficit`);
+    }
   },
   mutations: {
     setDeficit(state, result) {

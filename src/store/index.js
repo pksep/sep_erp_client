@@ -12,6 +12,7 @@ import issue from './modules/issue';
 import global from './modules/global'
 import socket from './modules/socket';
 import moving from './modules/moving';
+import deficit from './modules/deficit';
 import actions from './modules/actions';
 import working from './modules/working';
 import library from './modules/library';
@@ -61,7 +62,8 @@ export default createStore({
     global,
     socket,
     actions,
-    movement_object
+    movement_object,
+    deficit
   }
 })
   
