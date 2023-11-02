@@ -225,7 +225,7 @@ export default {
 		HistoryActions
 	},
 	methods: {
-		...mapActions(['fetchAllBuyers', 'fetchAllShipmentsTo']),
+		...mapActions(['fetchAllBuyers']),
 		unmount_dbclick(id) {
 			this.childrenSord(id);
 		},

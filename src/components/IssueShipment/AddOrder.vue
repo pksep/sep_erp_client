@@ -367,7 +367,6 @@ export default {
 			'getAllProductByIdLight',
 			'getAllProductById',
 			'fetchUpdateShipments',
-			'fetchAllShipmentsTo',
 			'fetchAllShipmentsById',
 			'fetchIncludesFolderSh'
 		]),
@@ -691,8 +690,9 @@ export default {
 	async mounted() {
 		this.loader = true;
 
+
 		this.fetchAllBuyers(true);
-		await this.fetchAllShipmentsTo();
+		// await this.fetchAllShipmentsTo();
 
 		this.list_cbed_detal = [];
 		this.list_hidden_cbed_detal = [];
@@ -706,6 +706,7 @@ export default {
 			await this.updateData();
 
 		} else if (Number(this.$route.params.parent)) this.filterToParentShipments(Number(this.$route.params.parent));
+
 
 		this.loader = false;
 	}

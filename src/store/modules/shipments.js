@@ -101,6 +101,12 @@ export default {
 			ctx.commit('allShipments', result);
 			return result;
 		},
+		/**
+		 * 
+		 * @param {*} ctx 
+		 * @returns 
+		 * @deprecated используйте {@link #fetchAllShipmentsPagination()} вместо этого метода.
+		 */
 		async fetchAllShipmentsTo(ctx) { 
 			const res = await Req(`api/shipments/all/to/shipments/`);
 			if (!res.ok) return false;
