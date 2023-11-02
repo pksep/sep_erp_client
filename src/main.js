@@ -1,9 +1,9 @@
 import App from './App.vue';
 import store from './store';
 import router from './router';
-import workers from './workers';
 import { createApp } from 'vue';
 import Unicon from 'vue-unicons';
+import * as workers from './workers';
 import Loader from '@/components/Loader';
 import Search from '@/components/Search';
 import { PATH_TO_SOCKET } from '@/js/path';
@@ -14,7 +14,7 @@ import FileLoader from '@/components/DragDropFile';
 import QuickFilter from '@/components/QuickFilter';
 import InformFolder from '@/components/InformFolder';
 import MiniNavigation from '@/components/MiniNavigation';
-import { SetupCalendar, Calendar, DatePicker } from 'v-calendar';
+import { setupCalendar, Calendar, DatePicker } from 'v-calendar';
 
 import {
     uniImport,
@@ -82,7 +82,7 @@ createApp(App)
     .use(store)
     .use(router)
     .use(workers)
-    .use(SetupCalendar, {})
+    .use(setupCalendar, {})
     .component('Loader', Loader)
     .component('Search', Search)
     .component('MiniLoader', MiniLoader)

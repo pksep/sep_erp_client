@@ -4,7 +4,6 @@
 </template>
 
 <script>
-import '@livereader/graphly-d3-vue/dist/style.css';
 import { ForceSimulation } from '@livereader/graphly-d3';
 import BlockTemplates from "@/js/templatesD3/BlockTemplates";
 

@@ -311,7 +311,7 @@
       :key='shipmentKey'
       :izd='izdForSchipment'
     />
-    <Loader v-if='loader' />
+    <Loader v-if='loader' :key="description_loader" :description='description_loader' />
   </div>
 </template>
 <script>
@@ -382,6 +382,8 @@ export default {
       select_m: null,
 
       loader: false,
+      description_loader: '',
+
       typeComing: '',
       detalModalKey: random(1, 999),
       detalModalIs: false,
@@ -399,6 +401,7 @@ export default {
 
       izdForSchipment: null,
       shipmentKey: null,
+
     }
   },
   computed: {
@@ -462,7 +465,8 @@ export default {
       'fetchGetOnePPM',
       'getOneCbEdField',
       'fetchIncludesDetal',
-      'fetchIncludesProduct'
+      'fetchIncludesProduct',
+      'fetchUpdateAllDeficit'
     ]),
     ...mapMutations([
       'sortMetalloworkignByPrecent'
@@ -699,6 +703,16 @@ export default {
       this.loader = true;
       await this.fetchPushWaybillCreate(this.formData);
       this.loader = false;
+
+      this.loader = true;
+      this.description_loader = 'Обновление дефицитов';
+      const resultUpdateDeficits = await this.fetchUpdateAllDeficit();
+      this.description_loader = '';      
+      this.loader = false;
+
+      resultUpdateDeficits ?
+        showMessage('', 'Дефициты обновлены', 's') :
+          showMessage('', 'Произошла ошибка', 'e');
       
       this.destroyModalF();
       this.$emit('unmount', {

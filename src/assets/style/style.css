@@ -360,7 +360,7 @@ html, html * {
 .edit-save-block {
   border-bottom: 2px solid black;
   display: flex;
-  justify-content: end;
+  justify-content: flex-end;
   position: fixed;
   bottom: 10px;
   width: 1200px;

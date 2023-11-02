@@ -255,7 +255,7 @@
 </template>
 
 <script>
-import XLSX from 'xlsx';
+import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';

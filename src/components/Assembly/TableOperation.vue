@@ -311,7 +311,7 @@
 </template>
 
 <script>
-import XLSX from 'xlsx';
+import * as XLSX from 'xlsx';
 import random from 'lodash';
 import print from 'print-js';
 import { PATH_TO_FILE_CDN } from '@/js/path';

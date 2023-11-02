@@ -379,7 +379,7 @@ export default {
 .btn_align_p {
 	display: flex;
 	align-items: center;
-	justify-content: end;
+	justify-content: flex-end;
 }
 .delete_span {
 	padding-top: 2px;

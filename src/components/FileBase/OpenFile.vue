@@ -326,7 +326,7 @@ export default {
 .right-block{ 
   width: 60%;
   display: flex;
-  justify-content: end;
+  justify-content: flex-end;
   flex-direction: column;
 }
 textarea {

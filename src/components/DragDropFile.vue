@@ -1,18 +1,18 @@
 <template>
   <div class="pointer-files-to-add" @dragover="dragover" @dragleave="dragleave" @drop="drop">
     <label for="docsFileSelected">Перенесите сюда файлы или кликните для добавления с вашего компьютера.</label>
-    <input 
-      id="docsFileSelected" 
-      @change="e => addDock(e)" 
-      type="file" 
-      style="display:none;" 
-      required 
+    <input
+      id="docsFileSelected"
+      @change="e => addDock(e)"
+      type="file"
+      style="display:none;"
+      required
       :multiple='!is_one'
       ref='file'>
   </div>
-  <AddFile 
-    :parametrs='docFiles' 
-    v-if="keyWhenModalGenerate" 
+  <AddFile
+    :parametrs='docFiles'
+    v-if="keyWhenModalGenerate"
     @unmount='unmount'
     :return_files="'push'"
     :typeGetFile='typeGetFile'

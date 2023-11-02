@@ -364,9 +364,9 @@ textarea {
 }
 .endgroup {
   display: flex;
-  justify-content: end;
+  justify-content: flex-end;
   margin-top: 20px;
-  align-items: end;
+  align-items: flex-end;
 }
 .provider_table {
   width: 520px;

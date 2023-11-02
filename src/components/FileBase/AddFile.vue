@@ -3,7 +3,8 @@
     <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
     <div :class='destroyModalRight'>
       <div :style="hiddens">
-        <h3> Добавление документов всего: {{ parametrs.length }} шт</h3>
+        <h3 v-if="parametrs.length > 1"> Добавление документов всего: {{ parametrs.length }} шт</h3>
+        <h3 v-else> Добавление документа </h3>
         <div class="block scroll-table">
           <div
             v-for="(file, index) of arrItemsFile"
@@ -44,7 +45,7 @@
                   <input
                     type="text"
                     :value='file.name.slice(0, file.name.length - 1 - file.name.split(".")[file.name.split(".").length - 1].length)'
-                    @change='e=>fileRead(e.target.value, "NameDocument" , index)'>
+                    @change='e =>fileRead(e.target.value, "NameDocument" , index)'>
                     <p v-if='!returnZnachName(file.name)'>
                       <label for='newVersion' class='newVersion_label'>Новая версия</label>
                       <input
@@ -120,6 +121,7 @@ export default {
       const dataArr = [];
       for (const doc of this.arrItemsFile) {
         formData.append('document', doc);
+
         dataArr.push({
           type: doc.TypeDocument,
           version: doc.VersionDocument,
@@ -167,6 +169,7 @@ export default {
     },
   },
   async mounted() {
+    
     if (this.parametrs.type == 'create') {
       return 0;
     } else  {

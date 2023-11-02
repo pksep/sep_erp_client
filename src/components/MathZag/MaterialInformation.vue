@@ -124,7 +124,7 @@ export default {
 .input_znach {
   display: flex;
   justify-content: center;
-  align-items: start;
+  align-items: flex-start;
   flex-direction: column;
 }
 .input_znach p {
@@ -145,7 +145,7 @@ export default {
 }
 .block p {
   display: flex;
-  justify-content: start;
+  justify-content: flex-start;
 }
 .block p input {
   width: 76%;

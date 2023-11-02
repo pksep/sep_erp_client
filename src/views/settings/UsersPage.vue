@@ -442,7 +442,7 @@ table {
 }
 .type-issue {
   display: flex;
-  justify-content: end;
+  justify-content: flex-end;
 }
 .h3-title {
   float: left;

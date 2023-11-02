@@ -72,7 +72,7 @@
 	</div>
 </template>
 <script> 
-import XLSX from 'xlsx';
+import * as XLSX from 'xlsx';
 import print from 'print-js';
 import TableMaterial from './TableMaterial';
 import TableTypeMaterial from './TableTypeMaterial';

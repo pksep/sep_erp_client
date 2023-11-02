@@ -342,8 +342,8 @@
 </template>
 
 <script>
-import XLSX from 'xlsx';
 import random from 'lodash';
+import * as XLSX from 'xlsx';
 import print from 'print-js';
 import TbodyZag from './TableZag';
 import { PATH_TO_FILE_CDN } from '@/js/path';
