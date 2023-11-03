@@ -22,10 +22,9 @@
       </p>
       <p class='flex'>
         <span>Дата приема на работу: </span>
-        <DatePicterCustom 
+        <DatePicterCustom
           @unmount='change_date_picter' 
           :dateStart='object.dateWork'
-          :dats='"false"'
         />
       </p>
       <p class='flex'>
@@ -33,7 +32,6 @@
         <DatePicterCustom
           @unmount='change_date_picter'
           :dateStart='object.dateWork'
-          :dats='"false"'
         />
       </p>
       <p class='flex'>
@@ -49,7 +47,6 @@
         <DatePicterCustom
           @unmount='change_date_picter'
           :dateStart='object.birthday'
-          :dats='"false"'
         />
       </p>
        <p class="p-3 flex">
@@ -88,7 +85,7 @@
           </table>
           <div class="btn-control">
             <button class="btn-small btn-add " @click="saveContact">
-                Сохранить
+              Сохранить
             </button>
             <button class="btn-small" @click="editIsContac(editTableKontact), editTableKontact = !editTableKontact">{{ !editTableKontact ? 'Редактировать' : 'Отменить редактирование'}}</button>
           </div>

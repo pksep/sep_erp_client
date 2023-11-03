@@ -3,10 +3,9 @@
 		<DatePicker
 			:masks='masks'
       v-model='range'
-			is-dark
       is-range
-			color='gray'
-			:select-attribute='modelAttribute'
+      color='gray'
+      locale="ru"
 		> 
 			<template v-slot="{ inputValue, inputEvents }">
         <div class='block-picter'>
@@ -28,6 +27,7 @@
 </template>
 <script>
 import { comparison, dataFormat } from '../js';
+
 export default {
   props: {
     set_ranges: {
@@ -39,9 +39,6 @@ export default {
       masks: {
         input: 'DD.MM.YYYY'
       },
-			modelAttribute: {
-				dot: true,
-			},
       range: {
         end: new Date(),
         start: new Date()

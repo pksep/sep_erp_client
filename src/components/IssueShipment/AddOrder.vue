@@ -10,6 +10,7 @@
 		<div class="block">
 			<p class='p_flex'> 
 				<span>Дата заказа:</span>
+				{{ date_order }}
 				<DatePicterCustom
 					@unmount='changeDatePicter'
 					:dateStart='date_order'

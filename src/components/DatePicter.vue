@@ -2,14 +2,13 @@
 	<div class='picter'>
 		<DatePicker
 			v-model="date"
-			:model-config="modelConfig"
-			is-dark
+			locale="ru"
 			color='gray'
-			:select-attribute='modelAttribute'
+			:masks='masks'
 			> 
-			<template v-slot="{ inputEvents }">
+			<template #default="{ inputValue, inputEvents }">
 				<input
-					v-model='date'
+					:value="inputValue"
 					v-on="inputEvents"
 				/>
 			</template>
@@ -17,31 +16,49 @@
 	</div>
 </template>
 <script>
+// import { toFormatString } from '../js';
+
 export default {
-	props: ['dateStart', 'dats'],
+	props: {
+		dateStart: {
+			type: String,
+		}
+	},
 	data() {
 		return {
-			date: new Date().toLocaleDateString("ru-RU"),
-			modelConfig: { 
-				type: 'string', 
-				mask: 'DD.MM.YYYY'
-			},
+			date: new Date().toLocaleDateString('ru-RU'),
 			modelAttribute: {
 				dot: true,
-			}
+			},
+			masks: {
+        input: 'DD.MM.YYYY'
+      },
 		}
 	},
 	watch: {
-		date: function(val) {
-			this.$emit('unmount', val);
-		},
+		// date: function(val) {
+		// 	this.$emit('unmount', val);
+		// },
 		dateStart: function(val) {
+			console.log(val)
 			this.date = val;
 		}
 	},
 	async mounted() {
-		if (this.$props.dateStart) this.date = this.$props.dateStart;
-		if (this.$props.dats == 'false') this.date = null;
+		if (this.dateStart == '31.08.2023') {
+			console.log("DATE PICKER");
+			console.log("this.$props.dateStart: ", this.dateStart);
+		}
+		if (this.dateStart) {
+			console.log('\n\n\n');
+			// const ds = toFormatString(this.dateStart);
+			// const fData = new Date(ds);
+			// console.log("ds", ds)
+
+			// console.log("fData: ", fData);
+			this.date = this.dateStart;
+			console.log('\n\n\n');
+		};
 	}
 }
 </script>

@@ -5,7 +5,7 @@ const FORMAT_IMG = ['bmp', 'gif', 'jpg', 'png', 'pds', 'tif', 'odg', 'jpeg', 'ep
 const FORMAT_MOVI = ['mp4', 'webm', 'ogv'];
 
 /**
- * 
+ * Обычную дату преобразует к читаемому виду 
  * @param {*} DAT 
  * @returns {date: '29.11.2022', time: '16:39:16'}
  */
@@ -36,6 +36,13 @@ const showMessage = (title, message, type = 'i') => {
   commit('setKeyInform', random(1, 999));
 }
  
+/**
+ * Проверяет тип контента и формирует ссылку на предпросмотр 
+ * @param {*} input 
+ * @param {*} cb 
+ * @param {*} checkTypes 
+ * @returns 
+ */
 const photoPreloadUrl = (input, cb, checkTypes = false) => {
   if(!input || !input.name) return 0;
 
@@ -189,6 +196,7 @@ const comparison = (
  * @returns 
  */
 const toFormatString = (date) => {
+  console.log("toFormatString: ", date);
   if (!date) return '';
   
   const spl = date.split('.');

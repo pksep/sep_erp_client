@@ -11,7 +11,6 @@
     <div class="clock">
       <DatePicker
         v-model="date"
-        is-dark
         color='gray'
         > 
       <template v-slot="{  inputEvents }">

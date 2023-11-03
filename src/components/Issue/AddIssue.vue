@@ -11,9 +11,9 @@
         <h3>Информация</h3>
         <p class='p_picter'>
           <span>Дата использования: </span>
-          <DatePicterCustom 
+          <DatePicterCustom
             v-if='dateUse'
-            @unmount='changeDatePicter' 
+            @unmount='changeDatePicter'
             :dateStart='dateUse'
             />
         </p>
@@ -63,11 +63,11 @@
           </div>
           <div :disabled='is_me == "me"'>
             <label for="add_block" class='add_block screen_size' >+</label>
-            <input 
-              id="add_block" 
-              @change="e => addDock(e)" 
-              type="file" 
-              accept="image/png, image/gif, image/jpeg" 
+            <input
+              id="add_block"
+              @change="e => addDock(e)"
+              type="file"
+              accept="image/png, image/gif, image/jpeg"
               style="display:none;">
           </div>
         </div>
@@ -84,8 +84,8 @@
         </div>
         <div class='izd_block'>
           <span>Файлы:</span>
-          <div v-for='file in fileArrModal' 
-              class='izd_block_two' 
+          <div v-for='file in fileArrModal'
+              class='izd_block_two'
               @click="setDocs(file)"
               :key='file'>
               <span class='select_span_href'>{{ file.name }}</span>
@@ -94,7 +94,7 @@
           <!-- Просматриваем временные файлы -->
           <div v-if='secontDocuments.length'>
             <div v-for='file in secontDocuments'
-              class='izd_block_two' 
+              class='izd_block_two'
               @click="setDocs(file)"
               :key='file'>
                 <span class='select_span_href'>{{ file.name }}</span>
@@ -116,7 +116,7 @@
       </div>
      </div>
 
-    <ModalUsersList 
+    <ModalUsersList
       v-if='showModalUser'
       :key='keyModalUser'
       :usersList='usersList'
@@ -129,14 +129,14 @@
     :key='keyModalProduct'
     @unmount='responsDetal'
   />
-  <BaseFileModal 
+  <BaseFileModal
     v-if='showModalFile'
     :key='fileModalKey'
     :fileArrModal='fileArrModal'
     />
-    <OpensFile 
-      :parametrs='itemFiles' 
-      v-if="showFile" 
+    <OpensFile
+      :parametrs='itemFiles'
+      v-if="showFile"
       :key='keyWhenModalGenerateFileOpen'
     />
 </div>
@@ -213,11 +213,11 @@ export default {
   methods: {
     ...mapActions(['createIssue', 'updateIssue']),
     dataReturn() {
-      return dataFormat()
+      return dataFormat();
     },
     addIssue() {
-      this.destroyModalF()
-      this.$emit('unmount', 'test')
+      this.destroyModalF();
+      this.$emit('unmount', 'test');
 
       this.formData.append('description', this.description);
       this.formData.append('dateUse', this.dateUse);
@@ -245,9 +245,9 @@ export default {
 
     selectUser(type) {
       this.typeUserList = type;
-      if (type == 'executor') 
+      if (type == 'executor')
         this.usersList = this.executorList;
-      if (type == 'controller') 
+      if (type == 'controller')
         this.usersList = this.controllerList;
 
       this.showModalUser = true;
@@ -320,7 +320,7 @@ export default {
           photoPreloadUrl(file, (res) => {
             if (res.type == 'img')
               this.docFilesPreload.push({ url: PATH_TO_FILE_CDN + file.path, type: res.type})
-            }, true)
+            }, true);
         })
       }
     }
