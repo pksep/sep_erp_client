@@ -43,7 +43,7 @@ export default {
 			if (!init) {
 				const all_tr = document.getElementsByClassName('td-row-all');
 				for (const item of all_tr) {
-					item.classList.remove('td-row-all')
+					item.classList.remove('td-row-all');
 				}
 			}
 

@@ -44,8 +44,8 @@ export default {
     },
     dragover(event) {
       event.preventDefault();
-      const label = event.currentTarget.children[0]
-      if (!label.classList.contains('hover_files')) 
+      const label = event.currentTarget.children[0];
+      if (!label.classList.contains('hover_files'))
         label.classList.add('hover_files');
     },
     dragleave(event) {

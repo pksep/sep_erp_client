@@ -13,7 +13,7 @@
         v-model="date"
         color='gray'
         > 
-      <template v-slot="{  inputEvents }">
+      <template v-slot="{ inputEvents }">
         <span class="data" v-on="inputEvents">{{ clocks }}</span>
       </template>
       </DatePicker>
@@ -62,7 +62,7 @@ export default {
   computed: mapGetters(['getAuth']),
   created() {
     this.clocks = this.getClock();
-    
+
     this.idInterval = setInterval(() => {
       this.clocks = this.getClock()
     }, 1000);

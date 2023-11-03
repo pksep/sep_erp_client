@@ -1,9 +1,9 @@
 <template>
   <div class="rout-nav">
-    <span 
-      class="home-link tooltip" 
-      @dblclick="clearAllNav" 
-      @click='$router.push("/")' 
+    <span
+      class="home-link tooltip"
+      @dblclick="clearAllNav"
+      @click='$router.push("/")'
       >
       <span class="tooltiptext">Кликните 2 раза чтобы очистить все вкладки</span>
         <unicon name="house-user" fill="black" icon-style="monochrome"/>
@@ -37,25 +37,25 @@ export default {
   methods: {
     ...mapMutations(['delitPathNavigate', 'pushPathNavigate', 'deleteAllNav']),
     pushNavigate(span, path){
-      if (this.span) 
-        this.span.classList.remove('active-span')
+      if (this.span)
+        this.span.classList.remove('active-span');
       
       if (this.span && this.span.parentElement)
-        this.span.parentElement.classList.remove('link_gradient')
+        this.span.parentElement.classList.remove('link_gradient');
           
       this.span = span;
-      this.$refs.firstSpan.parentElement.classList.remove('link_gradient')
-      this.$refs.firstSpan.classList.remove('active-span')
+      this.$refs.firstSpan.parentElement.classList.remove('link_gradient');
+      this.$refs.firstSpan.classList.remove('active-span');
 
-      this.span.parentElement.classList.add('link_gradient')
-      this.toClick = true
-      this.$router.push(path)
+      this.span.parentElement.classList.add('link_gradient');
+      this.toClick = true;
+      this.$router.push(path);
     },
     clearAllNav() {
       this.deleteAllNav();
     },
     unactiveClass() {
-      if (this.span) 
+      if (this.span)
         this.span.classList.remove('active-span');
 
       if (this.span && this.span.parentElement)
@@ -70,7 +70,7 @@ export default {
       this.delitPathNavigate(nav.path);
       if (this.getNav.length > 0) 
         this.$router.push(this.getNav[0].path);
-      else  this.$router.push('/');
+      else this.$router.push('/');
         
     },
   },

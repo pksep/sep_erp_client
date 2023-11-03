@@ -15,6 +15,7 @@
         <p>
           <span>Дата план. отгрузки: </span> 
           <DatePicterCustom
+            :key="date_shipments"
             @unmount='change_date_shipments'
             :dateStart='date_shipments'
           />

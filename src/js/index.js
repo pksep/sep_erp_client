@@ -196,10 +196,9 @@ const comparison = (
  * @returns 
  */
 const toFormatString = (date) => {
-  console.log("toFormatString: ", date);
-  if (!date) return '';
+  if (!date || typeof date != "string") return '';
   
-  const spl = date.split('.');
+  const spl = date?.split('.');
   return `${spl[2]}-${spl[1]}-${spl[0]}T10:20:30Z`;
 }
 

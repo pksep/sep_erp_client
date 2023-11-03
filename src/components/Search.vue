@@ -6,13 +6,13 @@
       <!-- finds -->
       <div class="finds">
         <div class="td">
-        <input 
-          type="text" 
-          :placeholder="placeholder" 
+        <input
+          type="text"
+          :placeholder="placeholder"
           required
           v-model='input'
           @keyup.enter="e => key(e.target.value)"
-          >
+        >
         </div>
         <div class="icon"  @click='key(input)'>
           <unicon name="search-alt" fill='gray'/>

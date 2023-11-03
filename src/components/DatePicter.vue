@@ -5,7 +5,7 @@
 			locale="ru"
 			color='gray'
 			:masks='masks'
-			> 
+		>
 			<template #default="{ inputValue, inputEvents }">
 				<input
 					:value="inputValue"
@@ -16,10 +16,12 @@
 	</div>
 </template>
 <script>
-// import { toFormatString } from '../js';
+import { toFormatString } from '../js';
 
 export default {
 	props: {
+		// Задается только 1 раз,
+		// Формат DD.MM.YYYY
 		dateStart: {
 			type: String,
 		}
@@ -33,32 +35,36 @@ export default {
 			masks: {
         input: 'DD.MM.YYYY'
       },
+
+			notWatch: false,
 		}
 	},
 	watch: {
-		// date: function(val) {
-		// 	this.$emit('unmount', val);
-		// },
-		dateStart: function(val) {
-			console.log(val)
-			this.date = val;
-		}
-	},
-	async mounted() {
-		if (this.dateStart == '31.08.2023') {
-			console.log("DATE PICKER");
-			console.log("this.$props.dateStart: ", this.dateStart);
-		}
-		if (this.dateStart) {
-			console.log('\n\n\n');
-			// const ds = toFormatString(this.dateStart);
-			// const fData = new Date(ds);
-			// console.log("ds", ds)
+		date: function(new_value, old_value) {
+			const compar = new Date(old_value).getTime() == new Date(new_value).getTime();
+			// console.log(new_value + '\n' +this.date);
+			// console.log("compar: ", compar);
+			if (compar) return false;
 
-			// console.log("fData: ", fData);
-			this.date = this.dateStart;
-			console.log('\n\n\n');
-		};
+			const dFormat = new Date(new_value).toLocaleDateString('ru-RU');
+
+			if (!this.notWatch) {
+				this.$emit('unmount', dFormat);
+			} else this.notWatch = false;
+		},
+	},
+	mounted() {
+		
+		console.log("mounted");
+		console.log(this.dateStart);
+		console.log('\n\n\n')
+
+		if (this.dateStart) {
+			this.notWatch = true;
+			const dateFormat = new Date(toFormatString(this.dateStart));
+			this.date = dateFormat;
+		}
+
 	}
 }
 </script>

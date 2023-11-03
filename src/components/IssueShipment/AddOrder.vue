@@ -10,11 +10,11 @@
 		<div class="block">
 			<p class='p_flex'> 
 				<span>Дата заказа:</span>
-				{{ date_order }}
 				<DatePicterCustom
+					:key="date_order"
 					@unmount='changeDatePicter'
 					:dateStart='date_order'
-					/>
+				/>
 				<span>Выбрать изделие: </span>
 				<span
 					v-if='select_product && !is_custom_product'
@@ -40,6 +40,7 @@
 			<p class='p_flex'>
 				<span>Дата План. отгрузки:</span>
 				<DatePicterCustom
+					:key="date_shipments"
 					@unmount='changeDatePicterShipments'
 					:dateStart='date_shipments'
 				/>

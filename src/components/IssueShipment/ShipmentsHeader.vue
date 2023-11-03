@@ -4,7 +4,9 @@
     <div class="block">
       <p class='p_flex'>
         <span>Дата заказа:</span>
-        <DatePicterCustom :dateStart='getOneShipments.date_order' />
+        <DatePicterCustom
+          :key="getOneShipments.date_order"
+          :dateStart='getOneShipments.date_order' />
         <span>Выбранное изделие: </span>
         <span
           v-if='select_product && !is_not_product'
@@ -16,7 +18,9 @@
       </p>
       <p class='p_flex'>
         <span>Дата План. отгрузки:</span>
-        <DatePicterCustom :dateStart='getOneShipments.date_shipments' />
+        <DatePicterCustom
+          :key="getOneShipments.date_shipments"
+          :dateStart='getOneShipments.date_shipments' />
         <label for='bran'>Бронь:</label>
         <input id='bran' type="checkbox" v-model='getOneShipments.bron' disabled>
         <label for='file_folder' class='hover'>Основание:</label>

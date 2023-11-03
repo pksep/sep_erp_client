@@ -23,6 +23,7 @@
       <p class='flex'>
         <span>Дата приема на работу: </span>
         <DatePicterCustom
+          :key="object.dateWork"
           @unmount='change_date_picter' 
           :dateStart='object.dateWork'
         />
@@ -30,8 +31,9 @@
       <p class='flex'>
         <span>Дата увольнения: </span>
         <DatePicterCustom
+          :key="object.dateUnWork"
           @unmount='change_date_picter'
-          :dateStart='object.dateWork'
+          :dateStart='object.dateUnWork'
         />
       </p>
       <p class='flex'>
@@ -45,6 +47,7 @@
       <p class='flex'>
         <span>День рождения: </span>
         <DatePicterCustom
+          :key="object.birthday"
           @unmount='change_date_picter'
           :dateStart='object.birthday'
         />

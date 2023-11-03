@@ -13,6 +13,7 @@
           <span>Дата использования: </span>
           <DatePicterCustom
             v-if='dateUse'
+            :key="dateUse"
             @unmount='changeDatePicter'
             :dateStart='dateUse'
             />

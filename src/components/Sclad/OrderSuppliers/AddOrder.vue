@@ -35,6 +35,7 @@
             <p>
               <span>Планируемая дата прихода:</span>
               <DatePicterCustom
+                :key="date_shipments"
                 @unmount='unmount_date_picters'
                 :dateStart='date_shipments'
               />

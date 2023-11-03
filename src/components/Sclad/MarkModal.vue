@@ -32,6 +32,7 @@
 					<p class='flex_p'>
 						<span style='font-weight: bold;'>Дата исполнения:</span>
 						<DatePicterCustom
+							:ket="date"
 							@unmount='change_date_picter'
 							:dateStart='date'
 							:classs="'select_big'"

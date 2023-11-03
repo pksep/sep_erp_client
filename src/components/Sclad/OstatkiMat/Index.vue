@@ -59,7 +59,7 @@
 						@click='clickTools(typ, "type")'> 
 						<td>{{ typ.name }}</td>
 					</tr>
-					<tr 
+					<tr
 						class='td-row'
 						v-for='typ of getTInventary'
 						:key='typ'
@@ -92,9 +92,9 @@
 						@click='clickTools(p_type, "podT")'>
 						<td>{{ p_type.name }}</td>
 					</tr>
-					<tr 
-						class='td-row' 
-						v-for='p_type of getPTInventary' 
+					<tr
+						class='td-row'
+						v-for='p_type of getPTInventary'
 						:key='p_type'
 						@click='clickInventary(p_type, "podT")'>
 						<td>{{ p_type.name }}</td>

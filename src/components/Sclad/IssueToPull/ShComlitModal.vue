@@ -11,12 +11,14 @@
           <span style='display: flex; align-items: center; float: left;'>
             <span>Дата заказа: </span>
             <DatePicterCustom
+              :ket="date_order"
               :dateStart='date_order'
             />
           </span>
           <span style='display: flex; align-items: center; float: left;'>
             <span>Дата планируемой отгрузки: </span>
             <DatePicterCustom
+              :key="date_shipments"
               :dateStart='date_shipments'
             />
           </span>
@@ -27,6 +29,7 @@
           <span style='display: flex; align-items: center; float: left;'>
             <span>Дата фактический отгрузки: </span>
             <DatePicterCustom
+              :key="date_shipments_fakt"
               :dateStart='date_shipments_fakt'
             />
           </span>
