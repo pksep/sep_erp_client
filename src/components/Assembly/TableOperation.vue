@@ -225,12 +225,20 @@
 									<span v-if='showOperation(ass,  "before") != "Нет"'>Готово: {{ beforeOperationCount(ass) || 0 }}</span>
 								</p>
 							</td> <!-- Пред. операция --> 
-							<td id='th10' v-if='ass.kolvo_shipments - returnKolvoCreate(ass) == 0' class='success_operation center'>{{
-								returnStatus(ass.kolvo_shipments, returnKolvoCreate(ass))}}</td>
-							<td id='th10' v-else-if='returnKolvoCreate(ass) > 0' class='process_operation center'>{{
-								returnStatus(ass.kolvo_shipments, returnKolvoCreate(ass))}}</td><!-- Статус -->
-							<td id='th10' v-else class='work_operation center'>{{
-								returnStatus(ass.kolvo_shipments, returnKolvoCreate(ass))}}</td>
+							<td
+								id='th10'
+								v-if='ass.kolvo_shipments - returnKolvoCreate(ass) <= 0'
+								class='success_operation center'>
+									{{ returnStatus(ass) }}</td>
+							<td
+								id='th10'
+								v-else-if='returnKolvoCreate(ass) > 0'
+								class='process_operation center'>
+									{{ returnStatus(ass) }}</td>
+							<td
+								id='th10'
+								v-else class='work_operation center'>
+									{{ returnStatus(ass) }}</td> <!-- Статус -->
 							<td id='th11' class='center'>{{ returnKolvoCreate(ass) }}</td> <!-- Сделано шт. -->
 							<td id='th12' class='center'>{{ returnFloor(ass.kolvo_shipments - returnKolvoCreate(ass)) }}</td> <!-- Осталось шт. -->
 							<td id='th13' v-if='!showNormTime'></td>
@@ -601,9 +609,12 @@ export default {
       const dat = dateIncrementHors(date, hrs);
       return `${dat.day}.${dat.mount}.${dat.year}`;
     },
-		returnStatus(kol, create) {
-			if (kol - create <= 0) return "Готово";
-			if (create) return "Выполняется";
+		returnStatus(ass) {
+			const count_shipments = ass.kolvo_shipments;
+			const count_create = this.returnKolvoCreate(ass);
+
+			if (count_shipments - count_create <= 0) return "Готово";
+			if (count_create) return "Выполняется";
 			else return "В работе";
 		},
 		workingForMarks(operation, marks) {

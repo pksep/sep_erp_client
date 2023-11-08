@@ -256,12 +256,21 @@
 									<span v-if='showOperation(metal,  "before") != "Нет"'>Готово: {{ beforeOperationCount(metal) || 0 }}</span>
 								</p>
 							</td>
-							<td id='th13' v-if='metal.kolvo_shipments - returnKolvoCreate(metal) == 0' class='success_operation center'>{{
-								returnStatus(metal.kolvo_shipments, returnKolvoCreate(metal))}}</td>
-							<td id='th13' v-else-if='returnKolvoCreate(metal) > 0' class='process_operation center'>{{
-								returnStatus(metal.kolvo_shipments, returnKolvoCreate(metal))}}</td><!-- Статус -->
-							<td id='th13' v-else class='work_operation center'>{{
-								returnStatus(metal.kolvo_shipments, returnKolvoCreate(metal))}}</td>
+							<td
+								id='th13'
+								v-if='metal.kolvo_shipments - returnKolvoCreate(metal) <= 0'
+								class='success_operation center'
+							> {{ returnStatus(metal) }}</td>
+							<td
+								id='th13'
+								v-else-if='returnKolvoCreate(metal) > 0'
+								class='process_operation center'
+							> {{ returnStatus(metal) }}</td>
+							<td
+								id='th13'
+								v-else class='work_operation center'
+							> {{ returnStatus(metal) }}
+							</td> <!-- Статус -->
 							<td id='th14' class='center'>{{ returnKolvoCreate(metal) }}</td> <!-- Сделано шт. -->
 							<td id='th15' class='center'>{{ returnFloor(metal.kolvo_shipments - returnKolvoCreate(metal)) }}</td> <!-- Осталось шт. -->
 							<td id='th16' v-if='!showNormTime'></td>
@@ -629,9 +638,12 @@ export default {
       const dat = dateIncrementHors(date, hrs);
       return `${dat.day}.${dat.mount}.${dat.year}`;
     },
-		returnStatus(kol, create) {
-			if (kol - create <= 0) return "Готово";
-			if (create) return "Выполняется";
+		returnStatus(metal) {
+			const count_shipment = metal.kolvo_shipments;
+			const count_create = this.returnKolvoCreate(metal);
+
+			if (count_shipment - count_create <= 0) return "Готово";
+			if (count_create) return "Выполняется";
 			else return "В работе";
 		},
 		workingForMarks(operation, marks) {
@@ -726,6 +738,7 @@ export default {
 			const newItem = { id: item.id, beforeCreateCount: 0, beforeName: '' };
 			const beforeOperation = afterAndBeforeOperation(
 				item.tech_process, item.operation_id, 'before');
+
 			if (!beforeOperation || !beforeOperation.id) continue;
 			// Получаем все марки для текузей операции
 			const marks = await this.fetchMarksByOperation(beforeOperation.id);
