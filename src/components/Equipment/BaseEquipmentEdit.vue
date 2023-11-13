@@ -326,7 +326,7 @@ export default {
     await this.fetchOneEquipment(this.$route.params.id);
     await this.getAllEdizm();
     await this.checkedUpdate();
-    await this.getAllUsers(true);
+    await this.getAllUsers({ light: true, checked_caсhе: false });
     this.loader = false;
   }
 }

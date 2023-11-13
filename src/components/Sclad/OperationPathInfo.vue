@@ -218,7 +218,7 @@ export default {
 		else this.type_izd = 'det';
 
     this.operation_list = this.tp.operations;
-		await this.getAllUsers(true);
+		await this.getAllUsers({ light: true, checked_caсhе: false });
 	}
 }
 </script>

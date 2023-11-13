@@ -29,6 +29,7 @@ import navigation from './modules/navigation';
 import instruments from './modules/instruments';
 import techprocess from './modules/techprocess';
 import metaloworking from './modules/metaloworking';
+import notifications from './modules/notifications';
 import movement_object from './modules/movement_object';
 
 export default createStore({
@@ -63,7 +64,8 @@ export default createStore({
     socket,
     actions,
     movement_object,
-    deficit
+    deficit,
+    notifications
   }
 })
   

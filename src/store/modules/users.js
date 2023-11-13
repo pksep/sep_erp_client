@@ -27,7 +27,7 @@ export default {
       });
       const result = await res.json();
 
-      if (result.statusCode == 400) 
+      if (result.statusCode == 400)
         return { type: 'error', message: result.message}
       else if (result.id)
         return { type: 'success', message: 'Пользователь успешно создан'}
@@ -44,7 +44,21 @@ export default {
       if (!res.ok) return false;
       return res;
     },
-    async getAllUsers(ctx, light=false) {
+    /**
+     * Получаем и возвращаем всех актуальных пользователей
+     * @param {*} ctx 
+     * @param {*} data : {
+     *  light: boolean
+     *  checked_caсhе: boolean,
+     * } 
+     * @returns users[]
+     */
+    async getAllUsers(ctx, data = { light: false, checked_caсhе: false }) {
+      // Если пользователи уже есть - возвращаем созраненный результат
+      const { light, checked_caсhе } = data;
+
+      if (checked_caсhе && ctx.state.users.length) return ctx.state.users;
+
       const res = await Req(`api/users/data/${light}`);
       if (!res.ok) return false;
 
@@ -116,7 +130,7 @@ export default {
       state.select_user = user;
     },
     searchUser(state, str) {
-      if (!state.searchUser.length) 
+      if (!state.searchUser.length)
         state.searchUser = state.users;
 
       state.users = state.searchUser;

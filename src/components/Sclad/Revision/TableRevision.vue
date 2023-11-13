@@ -83,7 +83,7 @@ export default {
 		}
 	},
 	async mounted() {
-		await this.getAllUsers(true);
+		await this.getAllUsers({ light: true, checked_caсhе: false });
 	}
 }
 </script>

@@ -42,8 +42,6 @@ export default {
 	watch: {
 		date: function(new_value, old_value) {
 			const compar = new Date(old_value).getTime() == new Date(new_value).getTime();
-			// console.log(new_value + '\n' +this.date);
-			// console.log("compar: ", compar);
 			if (compar) return false;
 
 			const dFormat = new Date(new_value).toLocaleDateString('ru-RU');
@@ -54,11 +52,6 @@ export default {
 		},
 	},
 	mounted() {
-		
-		console.log("mounted");
-		console.log(this.dateStart);
-		console.log('\n\n\n')
-
 		if (this.dateStart) {
 			this.notWatch = true;
 			const dateFormat = new Date(toFormatString(this.dateStart));

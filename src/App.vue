@@ -8,12 +8,16 @@
       :key='getKeyInform' />
       
     <div id="nav" v-if="getAuth">
-        <HeadersNav @exit='exit' />
-        <MenuItem />
-        <NavigationPanel />
+      <HeadersNav @exit='exit' />
+      <MenuItem />
+      <NavigationPanel />
+
+      <UserActionNotificationsVue />
+      
       <div class="container">
         <router-view />
       </div>
+
     </div>
     <div v-if="!getAuth" >
       <Authorization  />
@@ -24,6 +28,7 @@
 </template>
 <script>
 import '@/assets/style/style.css';
+import { ReqSse } from './js/req';
 import { showMessage } from '@/js/';
 import PATH_TO_SERVER from '@/js/path';
 import MenuItem from '@/components/MenuLeft';
@@ -31,6 +36,7 @@ import HeadersNav from '@/components/HeaderNav';
 import Authorization from '@/views/Authorization';
 import NavigationPanel from '@/components/NavigationPanel';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
+import UserActionNotificationsVue from './components/UserActionNotifications.vue';
 
 export default {
   name: 'App',
@@ -48,7 +54,8 @@ export default {
     MenuItem,
     HeadersNav,
     NavigationPanel,
-    Authorization
+    Authorization,
+    UserActionNotificationsVue
   },
   computed: mapGetters([
     'getAuth',
@@ -62,7 +69,7 @@ export default {
       'fetchInactionHors',
     ]),
     ...mapMutations([
-      'unAuth'
+      'unAuth',
     ]),
     exit() {
       this.unAuth();

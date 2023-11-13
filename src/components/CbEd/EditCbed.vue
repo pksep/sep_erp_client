@@ -561,7 +561,7 @@ export default {
     this.setOneCbed(res);
 
     this.loader = true;
-    await this.getAllUsers(true);
+    await this.getAllUsers({ light: true, checked_caсhе: false });
     this.data_arr = await this.getAllCbedArticl();
     let izd_products = await this.getOneCbEdField({fields: 'products', id: this.getOneSelectCbEd.id});
     !izd_products ? izd_products = [] : izd_products = izd_products.products;

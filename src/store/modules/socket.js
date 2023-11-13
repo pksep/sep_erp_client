@@ -12,8 +12,8 @@ export default {
     socket: null,
   },
   actions: {
-    async connectedWS(ctx, user_id) {
-      const socket = await ReqWs({ user_id });
+    connectedWS(ctx, user_id) {
+      const socket = ReqWs({ user_id });
 
       ctx.commit("socketConnect", { socket, user_id });
     },

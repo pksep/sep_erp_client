@@ -48,11 +48,13 @@
 						</tr>
 					</table>
         </div>
-        <OperationTable
-          :tp="props_tp"
-          :izdeles="props_izdeles"
-          v-if="props_tp && props_izdeles"
-        />
+        <div class="operation_table">
+          <OperationTable
+            :tp="props_tp"
+            :izdeles="props_izdeles"
+            v-if="props_tp && props_izdeles"
+          />
+        </div>
 				<div class="btn-control out-btn-control">
 					<button class="btn-status btn-black"
 						style="height: 0px;">Печать</button>
@@ -115,6 +117,9 @@ export default {
 </script>
 
 <style scoped>
+.operation_table {
+  margin-bottom: 100px;
+}
 .head_block {
   display: flex;
   justify-content: space-between;

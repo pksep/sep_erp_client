@@ -69,7 +69,7 @@ export default {
   async mounted() {
     this.loader = true;
 
-    await this.getAllUsers(true);
+    await this.getAllUsers({ light: true, checked_caсhе: false });
     const res = await this.fetchActionsByObject({
       type_object: this.type, object_id: this.object_id
     });

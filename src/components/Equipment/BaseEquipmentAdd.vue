@@ -250,7 +250,7 @@ export default {
     this.loader = true;
     await this.fetchAllEquipmentType();
     await this.getAllEdizm();
-    await this.getAllUsers(true);
+    await this.getAllUsers({ light: true, checked_caсhе: false });
     await this.getAllEquipmentPType();
     this.loader = false;
   }

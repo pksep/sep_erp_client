@@ -58,7 +58,7 @@ window.watchRequest = (request) => {
   });
 }
 
-export async function ReqWs(options = {}) {
+export function ReqWs(options = {}) {
   let url = PATH_TO_SOCKET;
 
   let iterable = 0;
@@ -71,6 +71,11 @@ export async function ReqWs(options = {}) {
   }
 
 
-  const newConnection = new WebSocket(url);
-  return  newConnection;
+  const newConnection = null;//new WebSocket(url);
+  return newConnection;
+}
+
+export function ReqSse(path) {
+  const eventSource = new EventSource(`${PATH_TO_SERVER}${path}`);
+  return eventSource;
 }

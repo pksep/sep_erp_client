@@ -319,7 +319,7 @@ export default {
       if (!e) return 0;
       this.formData = e.formData;
       const all = this.formData.getAll("document");
-      if (all) 
+      if (all)
         all?.forEach(f => {
           this.dataMedia.push({...f, path: f.url});
           this.randomDataMedia = random(10, 999);

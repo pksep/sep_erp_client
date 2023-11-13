@@ -196,7 +196,7 @@ export default {
   async mounted() {
     this.loader = true;
     await this.getAllTypeOperations();
-    await this.getAllUsers(true);
+    await this.getAllUsers({ light: true, checked_caсhе: false });
     if (this.getTypeOperations) this.operations = this.getTypeOperations;
     
     for (const el of this.operations) {

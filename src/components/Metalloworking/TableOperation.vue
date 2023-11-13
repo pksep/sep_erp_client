@@ -730,7 +730,7 @@ export default {
 
 		this.loader = true;
     await this.fetchAllMetalloworkingTypeOperation(this.$props.type_operation_id);
-		await this.getAllUsers(true);
+		await this.getAllUsers({ light: true, checked_caсhе: false });
 		await this.fetchAllWorkings();
 		await this.fetchAllShipmentsMetaloworking({ light: true })
 

@@ -696,7 +696,7 @@ export default {
 
 		this.loader = true;
     await this.fetchAllAssembleTypeOperation(this.type_operation_id);
-		await this.getAllUsers(true);
+		await this.getAllUsers({ light: true, checked_caсhе: false });
 		await this.fetchAllWorkings();
 		await this.fetchAllShipmentsAssemble({ light: true });
 

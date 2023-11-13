@@ -470,7 +470,7 @@ export default {
   },
   async mounted() {
     this.loader = true;
-    await this.getAllUsers(true);
+    await this.getAllUsers({ light: true, checked_caсhе: false });
     this.data_arr = await this.getAllArticlProduct();
     this.loader = false;
   }

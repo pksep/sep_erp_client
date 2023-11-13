@@ -218,7 +218,7 @@ export default {
   },
   async mounted() {
 		this.loader = true;
-		await this.getAllUsers(true);
+		await this.getAllUsers({ light: true, checked_caсhе: false });
 
 		if (this.$props.update) {
 			if (!this.$props.mark_id) return this.destroyModalF();

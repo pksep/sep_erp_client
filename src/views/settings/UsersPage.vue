@@ -271,7 +271,7 @@ export default {
 
       const mes = await this.banUserById(this.id);
       showMessage('', mes.message, mes.type);
-      if (mes.type == 's') this.getAllUsers(true);
+      if (mes.type == 's') this.getAllUsers({ light: true, checked_caсhе: false });
     },
     openNewWindow(url) {
       window.open(PATH_TO_FILE_CDN + url, '_blank');
@@ -295,7 +295,7 @@ export default {
   async mounted() {
     this.loader = true;
 
-    await this.getAllUsers(true);
+    await this.getAllUsers({ light: true, checked_caсhе: false });
     if (this.getUsers.length) {
       const user = await this.getUserById(this.getUsers[0].id);
       this.userShow(user);

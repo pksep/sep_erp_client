@@ -74,7 +74,6 @@ export default {
   methods: {
     ...mapActions([
       'fetchAllShipmentsById',
-      'getAllTypeOperations'
     ]),
   },
   async mounted() {

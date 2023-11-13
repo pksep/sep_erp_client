@@ -172,7 +172,7 @@ export default {
 		this.loader = true;
 
 		this.assembles = this.arr;
-		await this.getAllUsers(true);
+		await this.getAllUsers({ light: true, checked_caсhе: false });
 
     this.loader = false;
   },

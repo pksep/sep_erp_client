@@ -1,10 +1,11 @@
 import { nextTick } from 'vue';
 import { createRouter, createWebHistory } from 'vue-router';
+import { useStore } from 'vuex';
 
 // Views
 import WorkTable from '@/views/WorkTable';
 import settings from '@/views/Settings';
-import UsersPage from '@/views/settings/UsersPage.vue';
+import UsersPage from '@/views/settings/UsersPage';
 import EdizmPage from '@/views/settings/EdizmPage';
 import MatZagPage from '@/views/settings/MatZagPage';
 import PokDetPage from '@/views/settings/PokDetPage';
@@ -89,6 +90,7 @@ import ComplectMetall from "@/components/Sclad/ComplectMetall/Index";
 import Complectkit from "@/components/Sclad/ComplectKit/Index";
 import Revision from '@/components/Sclad/Revision/Index';
 import MovementObject from '@/components/Sclad/MovementObject/Index';
+import { ReqSse } from '../js/req';
 
 //metalloworkingsclad
 const routes = [ 
@@ -529,17 +531,122 @@ const routes = [
     name: 'Страница не найдена', 
     component: NotFound, 
   },
-]
+];
+  // addUserActionNotified
 
 const router = createRouter({
   history: createWebHistory(process.env.BASE_URL),
   routes
 });
 
-router.afterEach((to) => {
+let eventSSEListeners = [];
+let users = [];
+
+router.beforeEach(() => {
+  const store = useStore();
+  store.commit('removeAllUserActionNotified');
+
+  for (const el of eventSSEListeners) {
+    el.close();
+  }
+
+  eventSSEListeners = [];
+});
+
+router.afterEach(async(to) => {
   nextTick(() => 
     document.title = to?.name || "NPO Автоматив"
   );
+  
+  const store = useStore();
+
+  if (!users.length)
+    users = await store.dispatch('getAllUsers', { light: true, checked_caсhе: true });
+  
+
+  const watchPaths = matchPathActNotified(to.path); // Очшиаем стейт и старый слушатель и активируем новый слушатель.
+  if (watchPaths && watchPaths.length) {
+
+    for (const wp of watchPaths) {
+      const el = createWatchSSEvent(wp, store, users);
+      if (el) eventSSEListeners.push(el);
+    }
+  }
 });
 
 export default router;
+
+function createWatchSSEvent(wp, store, users) {
+  if (!wp) return null;
+  const el = ReqSse(wp);
+
+  el.onmessage = ({ data }) => {
+    console.log("createWatchSSEvent: ", data)
+    if (!data || typeof data !== 'string') return;
+
+    try {
+      const { message, user_id } = JSON.parse(data);
+      console.log("USERS: ", users)
+      if (!user_id || !message) return;
+
+      for (const item of users) {
+        if (item.id != user_id) continue;
+
+        console.log("login: ", item.login)
+
+        store.commit('addUserActionNotified', { message, login: item?.login });
+        break;
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  return el;
+}
+
+/**
+ * Если перешли по пути ... вешаем обработчик на ...
+ * @param {*} path 
+ * @returns 
+ */
+const matchPathActNotified = (path) => {
+  const watchingPaths = [];
+
+  switch(path) {
+    // ----- Deficits
+    case '/deficitizd':
+      watchingPaths.push('api/sclad/sse-deficit');
+      break;
+    case '/deficitcbed':
+      watchingPaths.push('api/sclad/sse-deficit');
+      break;
+    case '/deficitdetal':
+      watchingPaths.push('api/sclad/sse-deficit-detal');
+      break;
+    // ----- Workings
+    case '/metalloworking':
+      watchingPaths.push('api/metaloworking/sse-metalloworking');
+      break;
+    case '/metalloworkingsclad':
+      watchingPaths.push('api/metaloworking/sse-metalloworking');
+      break;
+    case '/assembly':
+      watchingPaths.push('api/assemble/sse-assembly');
+      break;
+    case '/assemblysclad':
+      watchingPaths.push('api/assemble/sse-assembly');
+      break;
+    case '/completcbed':
+      watchingPaths.push('api/assemble/sse-cbed-kit');
+      break;
+    case '/complectizd':
+      watchingPaths.push('api/assemble/sse-product-kit');
+      break;
+    case '/comlectkit':
+      watchingPaths.push('api/assemble/sse-complect-kit');
+      break;
+  }
+
+  return watchingPaths;
+}

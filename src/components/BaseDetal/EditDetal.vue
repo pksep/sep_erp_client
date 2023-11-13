@@ -431,7 +431,7 @@ export default {
     this.addOneSelectDetal(res);
 
     this.loader = true;
-    await this.getAllUsers(true);
+    await this.getAllUsers({ light: true, checked_caсhе: false });
         
     this.obj.articl = this.getOneSelectDetal().articl;
     this.obj.name = this.getOneSelectDetal().name;

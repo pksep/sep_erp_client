@@ -261,7 +261,7 @@ export default {
     },
   },
   async mounted() {
-    this.getAllUsers(true);
+    this.getAllUsers({ light: true, checked_caсhе: false });
     if (this.parametrs.type == 'create') return 0;
 
     if (this.parametrs.type_open_modal == 'edit') {

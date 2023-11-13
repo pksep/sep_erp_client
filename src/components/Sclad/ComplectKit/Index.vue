@@ -421,7 +421,7 @@ export default {
 
     await this.updateData();
 
-    await this.getAllUsers(true);
+    await this.getAllUsers({ light: true, checked_caсhе: false });
     await this.fetchAllWorkings();
     this.assemblyWorkings = this.getWorkings.filter(el => el.type == 'ass');
     this.loader = false;
