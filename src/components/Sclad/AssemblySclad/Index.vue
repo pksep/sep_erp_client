@@ -164,7 +164,7 @@ import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
-import { enumStatus } from '@/js/operation';
+import { statusWorkings } from '@/js/operation';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import WorkersForIzd from '../WorkersForIzd';
 import MixPrintTable from '@/mixins/print_table';
@@ -198,7 +198,7 @@ export default {
 
       loader: false,
 
-      enumStatus: enumStatus,
+      statusWorkings: statusWorkings,
 
       span: null,
       selectAssembly: null,
@@ -410,8 +410,8 @@ export default {
       return precentWorksAsOperation(ass);
     },
     returnStatus(status, precent = null) {
-      if (status == this.enumStatus[1] || status == this.enumStatus[4] || precent == '100%') return 'success_operation';
-      if (status == this.enumStatus[0]) return 'work_operation';
+      if (status == this.statusWorkings[1] || status == this.statusWorkings[4] || precent == '100%') return 'success_operation';
+      if (status == this.statusWorkings[0]) return 'work_operation';
       return 'delete_operation';
     },
     toSetOrders(shipments) {

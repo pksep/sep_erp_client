@@ -225,7 +225,7 @@ export function createOperationFromMarks(work, brak = true) {
 	return kolComplit;
 }
 
-export const enumStatus = [
+export const statusWorkings = [
 	'В процессе',
 	'Готово',
 	'В архиве',
@@ -235,7 +235,7 @@ export const enumStatus = [
 
 export function returnStatus(status, precent = 0) {
 	if (!status) return 'work_operation';
-	if (status == enumStatus[1] || status == enumStatus[4] || precent == '100%') return 'success_operation';
-	if (status == enumStatus[0]) return 'work_operation';
+	if (status == statusWorkings[1] || status == statusWorkings[4] || precent == '100%') return 'success_operation';
+	if (status == statusWorkings[0]) return 'work_operation';
 	return 'delete_operation';
 }

@@ -51,11 +51,12 @@
                   :checked="showOrHiddenTh('th4')"
                   @change="thToggleShow('th4')">
 							</th>
-							<th id='th5'>Кол-во, шт
+							<th id='th5' class='tooltip'>Кол-во, шт
 								<input type="checkbox" id="checbox_th"
                   v-if="starting_print"
                   :checked="showOrHiddenTh('th5')"
                   @change="thToggleShow('th5')">
+								<p class="tooltiptext">Нужно собрать | Собрано | Осталось | Передано | Осталось</p>
 							</th>
 							<th id='th6'>Срок отгрузки
 								<input type="checkbox" id="checbox_th"
@@ -74,108 +75,102 @@
                   :checked="showOrHiddenTh('th8')"
                   @change="thToggleShow('th8')">
 							</th>
-							<th id='th9' class='work_operation'>Предыдущая операция
+							<th id='th9'>Статус
 								<input type="checkbox" id="checbox_th"
                   v-if="starting_print"
                   :checked="showOrHiddenTh('th9')"
                   @change="thToggleShow('th9')">
 							</th>
-							<th id='th10'>Статус
+							<th id='th10'>Сделано, шт
 								<input type="checkbox" id="checbox_th"
                   v-if="starting_print"
                   :checked="showOrHiddenTh('th10')"
                   @change="thToggleShow('th10')">
 							</th>
-							<th id='th11'>Сделано, шт
+							<th id='th11'>Осталось, шт
 								<input type="checkbox" id="checbox_th"
                   v-if="starting_print"
                   :checked="showOrHiddenTh('th11')"
                   @change="thToggleShow('th11')">
 							</th>
-							<th id='th12'>Осталось, шт
-								<input type="checkbox" id="checbox_th"
-                  v-if="starting_print"
-                  :checked="showOrHiddenTh('th12')"
-                  @change="thToggleShow('th12')">
-							</th>
 
-							<th id='th13' class='th_showZagParam' v-if='!showNormTime' @click='showNormTime = !showNormTime'>
+							<th id='th12' class='th_showZagParam' v-if='!showNormTime' @click='showNormTime = !showNormTime'>
 								<p class='showZagParam tooltip'>
 									<span class='tooltiptext'>Показать Норма времени</span>
 								</p>
 
 								<input type="checkbox" id="checbox_th"
                   v-if="starting_print"
+                  :checked="showOrHiddenTh('th12')"
+                  @change="thToggleShow('th12')">
+							</th>
+
+							<th id='th13' v-if='showNormTime' @click='showNormTime = !showNormTime'>Норма времени (подготовительное), шт
+								<input type="checkbox" id="checbox_th"
+                  v-if="starting_print"
                   :checked="showOrHiddenTh('th13')"
                   @change="thToggleShow('th13')">
 							</th>
-
-							<th id='th14' v-if='showNormTime' @click='showNormTime = !showNormTime'>Норма времени (подготовительное), шт
+							<th id='th14' v-if='showNormTime' @click='showNormTime = !showNormTime'>Норма времени (вспомогательное), шт
 								<input type="checkbox" id="checbox_th"
                   v-if="starting_print"
                   :checked="showOrHiddenTh('th14')"
                   @change="thToggleShow('th14')">
 							</th>
-							<th id='th15' v-if='showNormTime' @click='showNormTime = !showNormTime'>Норма времени (вспомогательное), шт
+							<th id='th15' v-if='showNormTime' @click='showNormTime = !showNormTime'>Норма времени (основное), шт
+								
 								<input type="checkbox" id="checbox_th"
                   v-if="starting_print"
                   :checked="showOrHiddenTh('th15')"
                   @change="thToggleShow('th15')">
 							</th>
-							<th id='th16' v-if='showNormTime' @click='showNormTime = !showNormTime'>Норма времени (основное), шт
-								
+							<th id='th16'>Норма времени (общее на парт.), ч
 								<input type="checkbox" id="checbox_th"
                   v-if="starting_print"
                   :checked="showOrHiddenTh('th16')"
                   @change="thToggleShow('th16')">
 							</th>
-							<th id='th17'>Норма времени (общее на парт.), ч
+							<th id='th17'>Дата исполнения
 								<input type="checkbox" id="checbox_th"
                   v-if="starting_print"
                   :checked="showOrHiddenTh('th17')"
                   @change="thToggleShow('th17')">
 							</th>
-							<th id='th18'>Дата исполнения
+							<th id='th18'>Исполнитель
 								<input type="checkbox" id="checbox_th"
                   v-if="starting_print"
                   :checked="showOrHiddenTh('th18')"
                   @change="thToggleShow('th18')">
 							</th>
-							<th id='th19'>Исполнитель
+							<th id='th19'>Отработано, н. ч.
 								<input type="checkbox" id="checbox_th"
                   v-if="starting_print"
                   :checked="showOrHiddenTh('th19')"
                   @change="thToggleShow('th19')">
 							</th>
-							<th id='th20'>Отработано, н. ч.
+							<th id='th20' class='success_operation'>Следующая операция
 								<input type="checkbox" id="checbox_th"
                   v-if="starting_print"
                   :checked="showOrHiddenTh('th20')"
                   @change="thToggleShow('th20')">
 							</th>
-							<th id='th21' class='success_operation'>Следующая операция
+							<th id='th21'>Документы
 								<input type="checkbox" id="checbox_th"
                   v-if="starting_print"
                   :checked="showOrHiddenTh('th21')"
                   @change="thToggleShow('th21')">
 							</th>
-							<th id='th22'>Документы
+							<th id='th22'>Примечание
 								<input type="checkbox" id="checbox_th"
                   v-if="starting_print"
                   :checked="showOrHiddenTh('th22')"
                   @change="thToggleShow('th22')">
 							</th>
-							<th id='th23'>Примечание
+							<th id='th23'>Отметка
 								<input type="checkbox" id="checbox_th"
                   v-if="starting_print"
                   :checked="showOrHiddenTh('th23')"
                   @change="thToggleShow('th23')">
-							</th>
-							<th id='th24'>Отметка
-								<input type="checkbox" id="checbox_th"
-                  v-if="starting_print"
-                  :checked="showOrHiddenTh('th24')"
-                  @change="thToggleShow('th24')">
 							</th>
 						</tr>
 						<tr id='search_th'>
@@ -208,7 +203,7 @@
 								id='th4'
 								class='td-row'
 								@click='openObject(ass.cbed, ass.type_izd)'>{{  ass.cbed ? ass.cbed.name : 'Нет детали' }}</td>
-							<td id='th5' class='center'>{{ ass.kolvo_shipments }}</td>
+							<td id='th5' class='center'>{{ variablesKit(ass) }}</td>
 							<td id='th6' class='center'>
 								{{ returnDateShipments(ass) }}
 							</td> <!-- Актуальная дата -->
@@ -219,45 +214,39 @@
 								<p>{{ showOperationLength(ass) }}</p>  
 								<img src="@/assets/img/link.jpg" @click='openOperationPath(ass)' class='link_img' atl='Показать' />
 							</td> <!-- Операции -->
-							<td id='th9' :class='statusBeforeOperation(ass, showOperation(ass,  "before")) ? "center hover success_operation" : "center hover work_operation"'>
-								<p class='last_column'>
-									<span @click='openOperation(ass,  "before")'>{{ showOperation(ass,  "before") }}</span>
-									<span v-if='showOperation(ass,  "before") != "Нет"'>Готово: {{ beforeOperationCount(ass) || 0 }}</span>
-								</p>
-							</td> <!-- Пред. операция --> 
 							<td
-								id='th10'
+								id='th9'
 								v-if='ass.kolvo_shipments - returnKolvoCreate(ass) <= 0'
 								class='success_operation center'>
 									{{ returnStatus(ass) }}</td>
 							<td
-								id='th10'
+								id='th9'
 								v-else-if='returnKolvoCreate(ass) > 0'
 								class='process_operation center'>
 									{{ returnStatus(ass) }}</td>
 							<td
-								id='th10'
+								id='th9'
 								v-else class='work_operation center'>
 									{{ returnStatus(ass) }}</td> <!-- Статус -->
-							<td id='th11' class='center'>{{ returnKolvoCreate(ass) }}</td> <!-- Сделано шт. -->
-							<td id='th12' class='center'>{{ returnFloor(ass.kolvo_shipments - returnKolvoCreate(ass)) }}</td> <!-- Осталось шт. -->
-							<td id='th13' v-if='!showNormTime'></td>
-							<td id='th14' class='center' v-if='showNormTime'>{{ getTime(ass).pt }}</td>
-							<td id='th15' class='center' v-if='showNormTime'>{{ getTime(ass).ht }}</td>
-							<td id='th16' class='center' v-if='showNormTime'>{{ getTime(ass).mt }}</td>
-							<td id='th17' class='center'>{{ manyIzdTime(ass, ass.kolvo_shipments)	}}</td>
-							<td id='th18' class='center'>{{ returnDateExist(ass) }}</td> <!-- Дата исполнения -->
-							<td id='th19' class='center'>{{ responsible(ass) }}</td> <!-- Исполнитель -->
-							<td id='th20' class='center'> {{ workingForMarks(ass, ass.marks) }} </td>
-							<td id='th21' class='center hover success_operation'
+							<td id='th10' class='center'>{{ returnKolvoCreate(ass) }}</td> <!-- Сделано шт. -->
+							<td id='th11' class='center'>{{ returnFloor(ass.kolvo_shipments - returnKolvoCreate(ass)) }}</td> <!-- Осталось шт. -->
+							<td id='th12' v-if='!showNormTime'></td>
+							<td id='th13' class='center' v-if='showNormTime'>{{ getTime(ass).pt }}</td>
+							<td id='th14' class='center' v-if='showNormTime'>{{ getTime(ass).ht }}</td>
+							<td id='th15' class='center' v-if='showNormTime'>{{ getTime(ass).mt }}</td>
+							<td id='th16' class='center'>{{ manyIzdTime(ass, ass.kolvo_shipments)	}}</td>
+							<td id='th17' class='center'>{{ returnDateExist(ass) }}</td> <!-- Дата исполнения -->
+							<td id='th18' class='center'>{{ responsible(ass) }}</td> <!-- Исполнитель -->
+							<td id='th19' class='center'> {{ workingForMarks(ass, ass.marks) }} </td>
+							<td id='th20' class='center hover success_operation'
 								@click='openOperation(ass,  "after")'>{{ showOperation(ass,  "after") }}</td>
-							<td id='th22' class='center'>
+							<td id='th21' class='center'>
 								<img src="@/assets/img/link.jpg" @click='openDocuments(ass.operation_id)' class='link_img' atl='Показать' />
 							</td>
-							<td id='th23' class='center'>
+							<td id='th22' class='center'>
 								<img src="@/assets/img/link.jpg" @click='openDescription(ass.description)' class='link_img' atl='Показать' />
 							</td>
-							<td id='th24' class='center hover' @click='addMark(ass)'>
+							<td id='th23' class='center hover' @click='addMark(ass)'>
 								<unicon name="pen" fill="black" width='20' />
 							</td>
 						</tr>
@@ -339,6 +328,7 @@ import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Assembly/OperationPathModal';
+import { moreMinusNum } from '../../js/methods';
 
 export default {
 	props: {
@@ -469,6 +459,7 @@ export default {
       console.log("unmount_get_all")
     },
 		setObject(ass) {
+			console.log(ass);
 			this.assembly_set = ass;
 		},
 		filterWorks(work) {
@@ -688,6 +679,12 @@ export default {
 
 			if (its[0].beforeCreateCount >= ass.kolvo_shipments) return true;
 			return false;
+		},
+		variablesKit({ KOLVO_COLLECTED, KOLVO_SUBMITTED, kolvo_shipments }) {
+			const left_collect= moreMinusNum(kolvo_shipments - KOLVO_COLLECTED);
+			const left_sub = moreMinusNum(kolvo_shipments - KOLVO_SUBMITTED);
+			 
+			return `${kolvo_shipments} | ${KOLVO_COLLECTED} | ${left_collect} | ${KOLVO_SUBMITTED} | ${left_sub}`;	
 		}
 	},
 	async mounted() {

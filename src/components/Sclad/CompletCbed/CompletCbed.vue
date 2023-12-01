@@ -23,7 +23,14 @@
             <th>Дата план. отгрузки</th>
             <th>Заказы</th>
             <th>Ур. готовности комплектации</th>
+            <th class="tooltip">
+              Наборы
+              <span class="tooltiptext">
+                Собрано / Осталось / Передано / осталось
+              </span>
+            </th>
             <th>Операции</th>
+            <th>Статус</th>
             <th>Готовность в %</th>
             <th>Док-ты</th>
             <th>Время на изготовление</th>
@@ -60,12 +67,19 @@
               <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(ass?.cbed)' class='link_img' atl='Показать' />
             </td> <!-- Заказы -->
             <td class='center'>{{ precentComplect(ass) }}</td> <!-- Ур. готовности комплектации -->
+            <td class="center">
+              {{ kitsVariables(ass) }}
+            </td> <!-- Наборы -->
             <td class='center' id='operation'>
               <p>{{ showOperationLength(ass) }}</p>
               <img src="@/assets/img/link.jpg" @click='openOperationPath(ass)' class='link_img' atl='Показать' />
             </td> <!-- Операции -->
 
-            <td 
+            <td class="center">
+              {{ statusComplited(ass) }}
+            </td> <!-- Статус -->
+
+            <td
               v-if="ass.status !== 'Проведено'"
               :class='returnStatus(ass.status, precentWorks(ass)) + " tooltip center"'>
               <span>{{ precentWorks(ass) }}</span>
@@ -122,6 +136,7 @@
 </template>
 <script>
 import { random } from 'lodash';
+import MixKits from '@/mixins/kits';
 import { showMessage } from '@/js/';
 import AddWaybill from './AddWaybill';
 import { eSelectSpan } from '@/js/methods';
@@ -162,6 +177,7 @@ export default {
       cbedModalKey: null
 		}
 	},
+  mixins: [MixKits],
 	components: {
     AddWaybill,
     OpensFile,
@@ -289,6 +305,7 @@ export default {
       } else showMessage('', 'Документов нет', 'w');
     },
     setTr(ass, span) {
+      console.log(ass);
       this.span = eSelectSpan(this.span, span);
       this.selectedAss = ass;
     },
@@ -300,7 +317,7 @@ export default {
 
       const result = (ass.KOLVO_COLLECTED / ass.kolvo_shipments) * 100;
       return Math.ceil(result) + '%';
-    }
+    },
 	},
 	async mounted() {
     this.loader = true;

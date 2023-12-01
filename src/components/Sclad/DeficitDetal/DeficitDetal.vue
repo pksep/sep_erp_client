@@ -9,7 +9,7 @@
             class='select-small'
             v-model='selectEnumStatus'>
             <option
-              v-for='item of enumStatus'
+              v-for='item of statusWorkings'
               :key='item'
               :value='item'>{{ item }}</option>
           </select>
@@ -212,7 +212,7 @@ export default {
       
       selectEnumStatus: 'Все',
       selectEnumDeficit: 'Все',
-      enumStatus: [
+      statusWorkings: [
         'Все',
         'Заказано',
         'Не заказано'

@@ -232,7 +232,7 @@ import WorkersForIzd from '../WorkersForIzd';
 import MixPrintTable from '@/mixins/print_table';
 import SelectObject from '@/components/SelectObject';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { enumStatus, returnStatus } from '@/js/operation';
+import { statusWorkings, returnStatus } from '@/js/operation';
 import PromptMiniModal from '@/components/PromptMiniModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
@@ -258,7 +258,7 @@ export default {
       loader: false,
       showZagParam: false,
 
-      enumStatus: enumStatus,
+      statusWorkings: statusWorkings,
 
       span: null,
       selectMetalloworking: null,

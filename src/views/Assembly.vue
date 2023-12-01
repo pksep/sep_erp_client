@@ -262,7 +262,7 @@ import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { moreMinusNum } from '../js/methods';
-import { enumStatus } from '../js/operation';
+import { statusWorkings } from '../js/operation';
 import MixPrintTable from '@/mixins/print_table';
 import SelectObject from '@/components/SelectObject';
 import OpensFile from '@/components/FileBase/OpenFile';
@@ -300,7 +300,7 @@ export default {
 
       loader: false,
 
-      enumStatus: enumStatus,
+      statusWorkings: statusWorkings,
 
       span: null,
       selectAssembly: null,
@@ -448,8 +448,8 @@ export default {
       return precentWorksAsOperation(metal);
     },
     returnStatus(status, precent = null) {
-      if (status == this.enumStatus[1] || status == this.enumStatus[4] || precent == '100%') return 'success_operation';
-      if (status == this.enumStatus[0]) return 'work_operation';
+      if (status == this.statusWorkings[1] || status == this.statusWorkings[4] || precent == '100%') return 'success_operation';
+      if (status == this.statusWorkings[0]) return 'work_operation';
       return 'delete_operation';
     },
     toSetOrders(shipments) {

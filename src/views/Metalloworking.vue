@@ -245,7 +245,7 @@ import { moreMinusNum } from '../js/methods';
 import MixPrintTable from '@/mixins/print_table';
 import SelectObject from '@/components/SelectObject';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { enumStatus, returnStatus } from '../js/operation';
+import { statusWorkings, returnStatus } from '../js/operation';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import TbodyZag from '@/components/Metalloworking/TableZag';
@@ -274,7 +274,7 @@ export default {
       loader: false,
       showZagParam: false,
 
-      enumStatus: enumStatus,
+      statusWorkings: statusWorkings,
 
       span: null,
       selectMetalloworking: null,
