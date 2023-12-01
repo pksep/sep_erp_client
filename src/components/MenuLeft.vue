@@ -1,71 +1,71 @@
 <template>
   <div class="nav-menu">
     <ul class="menu-ul scroll">
-      <li class="item-lu" @click="toRouter('/product', $event)">
+      <li class="item-lu" @click="e => toRouter('/product', e.target.closest('.item-lu'))">
         <img src="@/assets/icons/Product.png" alt="" class="icon-li">
         <span class="text-item">Продукция НПО Автомотив</span>
       </li>
-      <li class="item-lu" @click="toRouter('/resultwork', $event)">
+      <li class="item-lu" @click="e => toRouter('/resultwork', e.target.closest('.item-lu'))">
         <img src="@/assets/icons/Results.png" alt="" class="icon-li">
         <span class="text-item">Результаты работы</span>
       </li>
-      <li class="item-lu" @click="toRouter('/library', $event)">
+      <li class="item-lu" @click="e => toRouter('/library', e.target.closest('.item-lu'))">
         <img src="@/assets/icons/Library.png" alt="" class="icon-li">
         <span class="text-item">Библиотека</span>
       </li>
-      <li class="item-lu" @click="toRouter('/issues', $event)">
+      <li class="item-lu" @click="e => toRouter('/issues', e.target.closest('.item-lu'))">
         <img src="@/assets/icons/Personal.png" alt="" class="icon-li">
         <span class="text-item">Задачи</span>
       </li>
-      <li class="item-lu" @click="toRouter('/cbed', $event)">
+      <li class="item-lu" @click="e => toRouter('/cbed', e.target.closest('.item-lu'))">
         <img src="@/assets/icons/AssemblyUnitsBase.png" alt="" class="icon-li">
         <span class="text-item">База сборочных едениц</span>
       </li>
-      <li class="item-lu" @click="toRouter('/basedetals', $event)">
+      <li class="item-lu" @click="e => toRouter('/basedetals', e.target.closest('.item-lu'))">
         <img src="@/assets/icons/PartsBase.png" alt="" class="icon-li">
         <span class="text-item">База деталей</span>
       </li>
-      <li class="item-lu" @click="toRouter('/basematerial', $event)">
+      <li class="item-lu" @click="e => toRouter('/basematerial', e.target.closest('.item-lu'))">
         <img src="@/assets/icons/MaterialsBase.png" alt="" class="icon-li">
         <span class="text-item">База материалов</span>
       </li>
-      <li class="item-lu" @click="toRouter('/basetools', $event)">
+      <li class="item-lu" @click="e => toRouter('/basetools', e.target.closest('.item-lu'))">
         <img src="@/assets/icons/ToolsBase.png" alt="" class="icon-li">
         <span class="text-item">База инструмента и оснастки</span>
       </li>
-      <li class="item-lu" @click="toRouter('/baseequipment', $event)">
+      <li class="item-lu" @click="e => toRouter('/baseequipment', e.target.closest('.item-lu'))">
         <img src="@/assets/icons/EquipmentBase.png" alt="" class="icon-li">
         <span class="text-item">База оборудования</span>
       </li>
-      <li class="item-lu" @click="toRouter('/inventary', $event)">
+      <li class="item-lu" @click="e => toRouter('/inventary', e.target.closest('.item-lu'))">
         <img src="@/assets/icons/OperationsBase.png" alt="" class="icon-li">
         <span class="text-item">База техники и инвентаря</span>
       </li>
-      <li class="item-lu" @click="toRouter('/baseprovider', $event)">
+      <li class="item-lu" @click="e => toRouter('/baseprovider', e.target.closest('.item-lu'))">
         <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li">
         <span class="text-item">База поставщиков</span>
       </li>
-      <li class="item-lu" @click="toRouter('/basebuyer', $event)">
+      <li class="item-lu" @click="e => toRouter('/basebuyer', e.target.closest('.item-lu'))">
         <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li">
         <span class="text-item">База покупателей</span>
       </li>
-      <li class="item-lu" @click="toRouter('/filebase', $event)">
+      <li class="item-lu" @click="e => toRouter('/filebase', e.target.closest('.item-lu'))">
         <img src="@/assets/icons/FilesBase.png" alt="" class="icon-li">
         <span class="text-item">База файлов</span>
       </li>
-      <li class="item-lu" @click="toRouter('/issueshipment', $event)">
+      <li class="item-lu" @click="e => toRouter('/issueshipment', e.target.closest('.item-lu'))">
         <img src="@/assets/icons/Planning.png" alt="" class="icon-li">
         <span class="text-item">Задачи на отгрузку</span>
       </li>
-      <li class="item-lu" @click="toRouter('/sclad', $event)">
+      <li class="item-lu" @click="e => toRouter('/sclad', e.target.closest('.item-lu'))">
         <img src="@/assets/icons/Warehouse.png" alt="" class="icon-li">
         <span class="text-item">Склад</span>
       </li>
-      <li class="item-lu" @click="toRouter('/metalloworking', $event)">
+      <li class="item-lu" @click="e => toRouter('/metalloworking', e.target.closest('.item-lu'))">
         <img src="@/assets/icons/Production.png" alt="" class="icon-li">
         <span class="text-item">Металлообработка</span>
       </li>
-      <li class="item-lu" @click="toRouter('/assembly', $event)">
+      <li class="item-lu" @click="e => toRouter('/assembly', e.target.closest('.item-lu'))">
         <img src="@/assets/icons/Аssembly.png" alt="" class="icon-li">
         <span class="text-item">Сборка</span>
       </li>
@@ -85,11 +85,11 @@
         <img src="@/assets/icons/Reports.png" alt="" class="icon-li">
         <span class="text-item">Отчеты</span>
       </li>
-      <li class="item-lu" @click="toRouter('/layot', $event)">
+      <li class="item-lu" @click="e => toRouter('/layot',  e.target.closest('.item-lu'))">
         <img src="@/assets/icons/Complaint.png" alt="" class="icon-li">
         <span class="text-item">Рекламация</span>
       </li>
-      <li class="item-lu" @click="toRouter('/archive', $event)">
+      <li class="item-lu" @click="e => toRouter('/archive',  e.target.closest('.item-lu'))">
         <img src="@/assets/icons/Archive.png" alt="" class="icon-li">
         <span class="text-item">Архив</span>
       </li>
@@ -103,11 +103,7 @@ import { eSelectSpan } from '../js/methods';
 export default {
   methods: {
     toRouter(path, element) {
-      const { parentElement } = element.target;
-      if (parentElement.tagName == 'UL')
-        return element.stopPropagation();
-
-      this.select_li = eSelectSpan(this.select_li, parentElement, 'li_hover_select');
+      this.select_li = eSelectSpan(this.select_li, element, 'li_hover_select');
 
       this.$router.push(path);
     }

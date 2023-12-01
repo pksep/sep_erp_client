@@ -16,7 +16,9 @@
       
       <div class="container">
         <router-view />
+        <Chat />
       </div>
+
 
     </div>
     <div v-if="!getAuth" >
@@ -28,9 +30,10 @@
 </template>
 <script>
 import '@/assets/style/style.css';
-import { ReqSse } from './js/req';
 import { showMessage } from '@/js/';
 import PATH_TO_SERVER from '@/js/path';
+import * as DarkReader from 'darkreader';
+import Chat from '@/components/Chat/Index';
 import MenuItem from '@/components/MenuLeft';
 import HeadersNav from '@/components/HeaderNav';
 import Authorization from '@/views/Authorization';
@@ -47,7 +50,7 @@ export default {
       id_inaction_interval: null,
       io: null,
 
-      is_prod: false
+      is_prod: false,
     }
   },
   components: {
@@ -55,7 +58,8 @@ export default {
     HeadersNav,
     NavigationPanel,
     Authorization,
-    UserActionNotificationsVue
+    UserActionNotificationsVue,
+    Chat
   },
   computed: mapGetters([
     'getAuth',
@@ -67,6 +71,7 @@ export default {
   methods: {
     ...mapActions([
       'fetchInactionHors',
+      'connectedWS'
     ]),
     ...mapMutations([
       'unAuth',
@@ -99,11 +104,27 @@ export default {
       this.inaction = inaction.inaction;
     
     const user = this.getUserObject();
-    if (user) console.log('user: ', user);
-    else return setTimeout(() => {
+
+    if (user) {
+      this.connectedWS(user.id);
+      console.log('user: ', user);
+    } else return setTimeout(() => {
       showMessage("", "Пользователь не авторизирован", "e");
       this.exit();
     }, 100);
+
+    if (localStorage.getItem('dark-mode')) {
+      if (!DarkReader.isEnabled()) {
+        DarkReader.enable({
+          brightness: 90,
+          contrast: 90,
+          sepia: 0
+        });
+      }
+    } else {
+      if (DarkReader.isEnabled())
+        DarkReader.disable()
+    }
   }
 }
 </script>

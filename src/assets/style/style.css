@@ -594,6 +594,36 @@ textarea {
 	box-shadow: rgba(3, 181, 107, 0.989);
 }
 
+.btn-confirm {
+  background:#1350f7c9;
+  border: 1px solid #4d4fa9;
+	border-top: 1px solid #637cd0;
+	border-bottom: 1px solid #3b3c88;
+
+  box-shadow:
+		0 2px #455e95,
+		0 3px #3b3c88,
+		0 4px 2px rgba(0,0,0,0.4);
+}
+
+.btn-confirm:hover {
+  border-top: 1px solid #5b64b8a6;
+	box-shadow:
+		0 2px #5a4595,
+		0 3px #3c3b88,
+		0 4px 2px rgba(0,0,0,0.4);
+  background-color: rgba(3, 59, 181, 0.989);
+}
+
+.btn-confirm:active {
+  top: 3px;
+	border: 1px solid #4e6da8;
+	border-top: 1px solid #3f5c88;
+	border-bottom: 1px solid #555fb8;
+	background: rgba(3, 0, 205, 0.989);
+	box-shadow: rgba(3, 45, 181, 0.989);
+}
+
 .btn-del {
   background:#ee09428f;
 

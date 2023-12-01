@@ -1,7 +1,8 @@
 <template>
   <div id="cover"
     @mousemove="showhistory"
-    @mouseleave="hidehistory">
+    @mouseleave="hidehistory"
+  >
     <div class="tb">
       <!-- finds -->
       <div class="finds">
@@ -82,10 +83,12 @@ export default {
   cursor: pointer;
   padding: 1px;
 }
+
 .show_history:hover {
   background: #cecece;
   border-radius: 0 0 6px 6px;
 }
+
 .search_history {
   background: white;
   width: 100%;
@@ -93,29 +96,33 @@ export default {
   max-height: 120px;
   overflow: auto;
 }
+
 .search_history>p {
   cursor: pointer;
   padding: 5px 1px 5px 5px;
 }
+
 .search_history>p:last-child {
   border-radius: 0 0 6px 6px;
 }
+
 .search_history>p:hover {
   background: #cecece;
 }
-*
-{
+
+* {
   outline: none;
   scrollbar-width: none;
 }
+
 .icon:hover {
   border-radius: 5px;
   border: 1px solid #ececec;
   background-color: #efefef;
   cursor: pointer;
 }
-input, button
-{
+
+input, button {
   color: rgb(61, 61, 61);
   padding: 0;
   padding-left: 4px;
@@ -124,33 +131,31 @@ input, button
   background-color: transparent;
 }
 
-#cover
-{
+#cover {
   width: 90%;
   background-color: #f8f8f8;
   border-radius: 6px;
 }
 #cover:hover {
-  box-shadow: 0 10px 20px #cecece, 0 0 0 10px #ffffffeb;
+  box-shadow: 0 0 0 #cecece, 0 0 0 0 #ffffffeb;
 }
-input[type="text"]
-{
+
+input[type="text"] {
   width: 90%;
   font-size: 13px;
   line-height: 1;
 }
 
-input[type="text"]::placeholder
-{
+input[type="text"]::placeholder {
   color: #d4d4d4;
   font-size: 12px;
   font-weight: bold;
 }
-input[type="text"]:hover::placeholder
-{
+
+input[type="text"]:hover::placeholder {
   color: #03030352;
-    
 }
+
 .tb>.finds {
   display: flex;
   justify-content: space-between;

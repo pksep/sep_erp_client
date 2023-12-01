@@ -133,7 +133,7 @@
               <label for="docsFileSelected">Перенесите сюда файлы или кликните для добавления с вашего компьютера.</label>
               <input id="docsFileSelected" @change="e => addDock(e)" type="file" style="display:none;" required multiple>
             </div>
-            <AddFile 
+            <AddFile
               :parametrs='docFiles'
               :typeGetFile='"getfile"'
               v-if="isChangeFolderFile"

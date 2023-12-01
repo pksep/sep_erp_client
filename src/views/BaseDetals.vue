@@ -46,7 +46,7 @@
           <div class="btn-control">
             <p>
               <button class="btn-small btn-add" @click='createProduct'>Создать</button>
-              <button class="btn-small btn-add" @click='createCopyProduct'>Создать копированием</button>
+              <button class="btn-small btn-confirm" @click='createCopyProduct'>Создать копированием</button>
               <button class="btn-small" @click='editProduct'>Редактировать</button>
             </p>
           </div>
@@ -92,7 +92,7 @@
           <div class="btn-control">
             <p>
               <button class="btn-small btn-add" @click='createCbed'>Создать</button>
-              <button class="btn-small btn-add" @click='createCopyCbed'>Создать копированием</button>
+              <button class="btn-small btn-confirm" @click='createCopyCbed'>Создать копированием</button>
               <button class="btn-small" @click='editCbEd'>Редактировать</button>
             </p>
           </div>
@@ -146,7 +146,7 @@
           <div class="btn-control">
             <p>
               <button class="btn-small btn-add" @click='$router.push("/detal/add")'>Создать</button>
-              <button class="btn-small btn-add" @click='createCopy'>Создать копированием</button>
+              <button class="btn-small btn-confirm" @click='createCopy'>Создать копированием</button>
               <button class="btn-small" @click='editDetal'>Редактировать</button>
             </p>
             <p>

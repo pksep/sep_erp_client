@@ -12,7 +12,7 @@
       <DatePicker
         v-model="date"
         color='gray'
-        > 
+      > 
       <template v-slot="{ inputEvents }">
         <span class="data" v-on="inputEvents">{{ clocks }}</span>
       </template>
@@ -30,8 +30,8 @@
           </span>
           <span class="role"> 
             {{
-            getAuth && getAuth.role ?
-              getAuth.role.description : ''
+              getAuth && getAuth.role ?
+                getAuth.role.description : ''
             }}
           </span>
         </p>

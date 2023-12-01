@@ -41,7 +41,12 @@ import {
   uniArrowDown,
   uniAngleRightB,
   uniAngleLeftB,
-  uniSync
+  uniSync,
+  uniComment,
+  uniCircle,
+  uniSlidersV,
+  uniMessage,
+  uniPaperclip
 } from 'vue-unicons/dist/icons';
 
 Unicon.add([
@@ -69,16 +74,15 @@ Unicon.add([
   uniArrowDown,
   uniAngleRightB,
   uniAngleLeftB,
-  uniSync
+  uniSync,
+  uniComment,
+  uniCircle,
+  uniSlidersV,
+  uniMessage,
+  uniPaperclip
 ]);
 
 console.log("PATH_TO_SOCKET: ", PATH_TO_SOCKET);
-
-// const isWSS = PATH_TO_SOCKET == 'http://localhost:3000' ? false : false;
-// const socket = new VueSocketIO({
-//     debug: false,
-//     connection: SocketIO(PATH_TO_SOCKET, {secure: isWSS}),
-// });
 
 createApp(App)
   .use(store)

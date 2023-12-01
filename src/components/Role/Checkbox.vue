@@ -3,9 +3,9 @@
 		<span>{{ title }}</span>
 		<div>
 			<div class="button r button-3">
-				<input 
-					type="checkbox" 
-					class="checkbox" 
+				<input
+					type="checkbox"
+					class="checkbox"
 					@change="changeRoleAssets()"
 					:checked='assets_field'>
 				<div class="knobs"></div>

@@ -226,7 +226,6 @@ export default {
       'getAllUsers',
       'banUserById',
       'getUserById',
-      'sendWs'
     ]),
     ...mapMutations(['selectedUser']),
     async getUsersAllFolder(user, e = null) {
@@ -300,13 +299,6 @@ export default {
       const user = await this.getUserById(this.getUsers[0].id);
       this.userShow(user);
     }
-
-    setTimeout(() =>{
-      this.sendWs({
-        type: "user:message",
-        text: 'hello'
-      });
-    }, 1000);
 
     this.loader = false;
   }

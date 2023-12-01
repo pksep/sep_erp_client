@@ -99,6 +99,56 @@
         </div>
       </router-link>
     </div>
+    <h3>Отображение</h3>
+    <div v-if="!loader">
+      <div>
+        <h4>Темная тема</h4>
+        <div>
+          <Checkbox
+            :default="blackTheme"
+            @unmount="unmount_theme"
+          />
+        </div>
+      </div>
+    </div>
   </div>
 </template>
+
+<script>
+import Checkbox from '@/UI/Checkbox.vue';
+
+export default {
+  data() {
+    return {
+      blackTheme: false,
+      loader: true,
+    }
+  },
+  components: { Checkbox },
+  methods: {
+    unmount_theme(event) {
+      this.blackTheme = event;
+
+      if (event) {
+        localStorage.setItem('dark-mode', true);
+      } else {
+        localStorage.removeItem('dark-mode');
+      }
+
+      this.$nextTick(() => this.$router.go());
+    }
+  },
+  mounted() {
+    if (localStorage.getItem('dark-mode')) {
+      this.blackTheme = true;
+    }
+
+    this.loader = false;
+  }
+}
+</script>
+
+<style scoped>
+
+</style>
 

@@ -74,7 +74,7 @@
     </div>
   </div>
 </div>
- <TechProcess 
+ <TechProcess
     v-if='techProcessIsShow'
     :key='techProcessKey'
     :type_open='type_open_techprocess'
@@ -87,7 +87,7 @@
   <D3Nodes
     :key="d3_key"
     :id_object="id"
-    :type_object="'detal'" 
+    :type_object="'detal'"
     v-if="d3_key" />
   <Loader v-if="loader"/>
 </template>

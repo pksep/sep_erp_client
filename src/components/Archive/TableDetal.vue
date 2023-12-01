@@ -13,15 +13,15 @@
       </tr>   
       <tr>
         <td colspan="2">
-          <Search 
+          <Search
             :placeholder="'Поиск по Артиклу и Наименованию'"
-            @unmount='keySearch' 
+            @unmount='keySearch'
           />
         </td>
       </tr>
     </tbody>
-    <tr 
-      v-for='detal in allDetal()' 
+    <tr
+      v-for='detal in allDetal()'
       :key='detal'
       class='td-row'
       @click='e => setObject(detal, e.target.parentElement)'

@@ -168,7 +168,7 @@
 				</td>
 			</tr>
 		</table>
-		<ModalBaseMaterial 
+		<ModalBaseMaterial
 			:key='modalMaterialKey'
 			v-if='modalMaterialIsShow'
 			@unmount_material='unmount_material'

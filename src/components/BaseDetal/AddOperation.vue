@@ -1,220 +1,220 @@
 <template>
-<div class="right-menu-modal">
-  <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-  <div :class='destroyModalRight'>
-    <div :style="hiddens">
-      <h3>Добавление операции технологического процесса</h3>
-      <div class="block">
-        <div class='title_p'>
-          <span>Выберите операцию из списка: </span>
-          <select class='select-small' v-model='name'>
-            <option
-              v-for='operation in getTypeOperations'
-              :key='operation'
-              :value='operation.id'>{{ operation.name }}</option>
-          </select>
-          <div>Подготовительно время, н.м.:</div>
-          <input type="number" v-model='preTime'> 
-          <div>Вспомогательное время, н.м.:</div>
-          <input type="number" v-model='helperTime'>
-          <div>Основное время, н.м.:</div>
-          <input type="number" v-model='mainTime'>
-          <div>Общее число время, м.:</div>
-          <span class='gen_time'>{{Number(preTime)+Number(helperTime)+Number(mainTime)}}</span>
-          <div></div>
+  <div class="right-menu-modal">
+    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
+    <div :class='destroyModalRight'>
+      <div :style="hiddens">
+        <h3>Добавление операции технологического процесса</h3>
+        <div class="block">
+          <div class='title_p'>
+            <span>Выберите операцию из списка: </span>
+            <select class='select-small' v-model='name'>
+              <option
+                v-for='operation in getTypeOperations'
+                :key='operation'
+                :value='operation.id'>{{ operation.name }}</option>
+            </select>
+            <div>Подготовительно время, н.м.:</div>
+            <input type="number" v-model='preTime'>
+            <div>Вспомогательное время, н.м.:</div>
+            <input type="number" v-model='helperTime'>
+            <div>Основное время, н.м.:</div>
+            <input type="number" v-model='mainTime'>
+            <div>Общее число время, м.:</div>
+            <span class='gen_time'>{{Number(preTime)+Number(helperTime)+Number(mainTime)}}</span>
+            <div></div>
+          </div>
         </div>
-      </div>
 
-      <div class="content_block">
-        <div class="left_block">
-          <div>
-            <h3>Выбор оборудования</h3>
-            <div style='height: 200px;' class='scroll-table'>
+        <div class="content_block">
+          <div class="left_block">
+            <div>
+              <h3>Выбор оборудования</h3>
+              <div style='height: 200px;' class='scroll-table'>
+                <table>
+                <tr>
+                  <th>Выбранное оборудование</th>
+                </tr>
+                <tr v-for='(eq, inx) in eqList' :key='eq'>
+                  <td>{{ inx + 1 }}. {{ eq.name }}</td>
+                </tr>
+                <tr >
+                  <td>...</td>
+                </tr>
+              </table>
+              </div>
+              <div class="btn-control">
+                <button clas='btn-small' @click='eqList=[]'>Сбросить</button>
+                <button class='btn-add btn-small' @click='addEquipment'>Добавить</button>
+              </div>
+            </div>
+            <div>
+              <h3>Выбор оснастки</h3>
+              <div style='height: 200px;' class='scroll-table'>
               <table>
-              <tr>
-                <th>Выбранное оборудование</th>
-              </tr>
-              <tr v-for='(eq, inx) in eqList' :key='eq'>
-                <td>{{ inx + 1 }}. {{ eq.name }}</td>
-              </tr>
-              <tr >
-                <td>...</td>
-              </tr>
-            </table>
+                <tr>
+                  <th>Выбранная оснастка</th>
+                </tr>
+                <tr v-for='(ins, inx) in instrumentOsnList' :key='ins'>
+                  <td>{{inx+1 }}. {{ ins.name }}</td>
+                </tr>
+                <tr>
+                  <td>...</td>
+                </tr>
+              </table>
+              </div>
+              <div class="btn-control">
+                <button clas='btn-small' @click='instrumentOsnList=[]'>Сбросить</button>
+                <button class='btn-add btn-small' @click='addInstrument("osn")'>Добавить</button>
+              </div>
             </div>
-            <div class="btn-control">
-              <button clas='btn-small' @click='eqList=[]'>Сбросить</button>
-              <button class='btn-add btn-small' @click='addEquipment'>Добавить</button>
+          </div>
+          <div class="right_block">
+            <div>
+              <h3>Выбор инструмента</h3>
+              <div style='height: 200px;' class='scroll-table'>
+              <table>
+                <tr>
+                  <th>Выбранный инструмент</th>
+                </tr>
+                <tr v-for='(ins, inx) in instrumentList'
+                  :key='ins'>
+                  <td>{{inx+1 }}. {{ ins.name }}</td>
+                </tr>
+                <tr>
+                  <td>...</td>
+                </tr>
+              </table>
+              </div>
+              <div class="btn-control">
+                <button clas='btn-small' @click='instrumentList=[]'>Сбросить</button>
+                <button class='btn-add btn-small' @click='addInstrument("ins")'>Добавить</button>
+              </div>
             </div>
+            <div>
+              <h3>Выбор мерительного интрумента </h3>
+              <div style='height: 200px;' class='scroll-table'>
+              <table>
+                <tr>
+                  <th>Выбранный мерительный инструмент</th>
+                </tr>
+                <tr v-for='(ins, inx) in instrumentMerList'
+                  :key='ins'>
+                  <td>{{inx+1 }}. {{ ins.name }}</td>
+                </tr>
+                <tr>
+                  <td>...</td>
+                </tr>
+              </table>
+              </div>
+              <div class="btn-control">
+                <button clas='btn-small' @click='instrumentMerList=[]'>Сбросить</button>
+                <button class='btn-add btn-small' @click='addInstrument("mer")'>Добавить</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hooter">
+          <div>
+            <h3>Фото и видео</h3>
+            <MediaSlider
+              v-if='dataMedia'
+              :static='true'
+              :data='dataMedia'
+              :key='randomDataMedia'
+              :width='"width: 31%;"'
+              :width_main='"width: 100%;"'
+                />
           </div>
           <div>
-            <h3>Выбор оснастки</h3>
-             <div style='height: 200px;' class='scroll-table'>
+            <h3>Документы</h3>
             <table>
               <tr>
-                <th>Выбранная оснастка</th>
+                <th>Файл</th>
               </tr>
-              <tr v-for='(ins, inx) in instrumentOsnList' :key='ins'>
-                <td>{{inx+1 }}. {{ ins.name }}</td>
+              <tr
+                v-for='doc in formData ? formData.getAll("document") : []'
+                :key='doc'
+                class='td-row'
+                >
+                <td>{{ doc.name }}</td>
               </tr>
-              <tr>
-                <td>...</td>
-              </tr>
-            </table>
-             </div>
-            <div class="btn-control">
-              <button clas='btn-small' @click='instrumentOsnList=[]'>Сбросить</button>
-              <button class='btn-add btn-small' @click='addInstrument("osn")'>Добавить</button>
-            </div>
-          </div>
-        </div>
-        <div class="right_block">
-          <div>
-            <h3>Выбор инструмента</h3>
-             <div style='height: 200px;' class='scroll-table'>
-            <table>
-              <tr>
-                <th>Выбранный инструмент</th>
-              </tr>
-              <tr v-for='(ins, inx) in instrumentList'
-                 :key='ins'>
-                <td>{{inx+1 }}. {{ ins.name }}</td>
-              </tr>
-              <tr>
-                <td>...</td>
+              <tr
+                v-for='doc in documentsOperationList'
+                :key='doc'
+                class='td-row'
+                @click='setDocs(doc)'
+                >
+                <td>{{ doc.name }}</td>
               </tr>
             </table>
-             </div>
-            <div class="btn-control">
-              <button clas='btn-small' @click='instrumentList=[]'>Сбросить</button>
-              <button class='btn-add btn-small' @click='addInstrument("ins")'>Добавить</button>
+            <div class="btn-control" style='width: 100%;'>
+              <button class="btn-small" @click='openDock'>Открыть</button>
+              <button class="btn-small">Удалить</button>
+              <button class="btn-small">Добавить из базы</button>
             </div>
+            <div class="pointer-files-to-add" style='width: 100%;'>
+              <label for="docsFileSelectedOperation">Перенесите сюда файлы или кликните для добавления с вашего компьютера.</label>
+              <input id="docsFileSelectedOperation" @change="e => addDock(e)" type="file" style="display:none;" required multiple>
+            </div>
+            <AddFile
+              :parametrs='docFiles'
+              :typeGetFile='"getfile"'
+              v-if="isChangeFolderFile"
+              @unmount='file_unmount'
+              :key='keyWhenModalGenerate'
+            />
           </div>
           <div>
-            <h3>Выбор мерительного интрумента </h3>
-             <div style='height: 200px;' class='scroll-table'>
-            <table>
-              <tr>
-                <th>Выбранный мерительный инструмент</th>
-              </tr>
-               <tr v-for='(ins, inx) in instrumentMerList'
-                 :key='ins'>
-                <td>{{inx+1 }}. {{ ins.name }}</td>
-              </tr>
-              <tr>
-                <td>...</td>
-              </tr>
-            </table>
-             </div>
-            <div class="btn-control">
-              <button clas='btn-small' @click='instrumentMerList=[]'>Сбросить</button>
-              <button class='btn-add btn-small' @click='addInstrument("mer")'>Добавить</button>
-            </div>
+            <h3>Примечание</h3>
+            <textarea maxlength='250' cols="30" rows="10"
+              v-model='description'></textarea>
           </div>
         </div>
-      </div>
-      <div class="hooter">
-        <div>
-          <h3>Фото и видео</h3>
-          <MediaSlider
-            v-if='dataMedia'
-            :static='true'
-            :data='dataMedia'
-            :key='randomDataMedia'
-            :width='"width: 31%;"'
-            :width_main='"width: 100%;"'
-              />
-        </div>
-        <div>
-          <h3>Документы</h3>
-          <table>
-            <tr>
-              <th>Файл</th>
-            </tr>
-            <tr
-              v-for='doc in formData ? formData.getAll("document") : []'
-              :key='doc'
-              class='td-row'
-              >
-              <td>{{ doc.name }}</td>
-            </tr>
-            <tr
-              v-for='doc in documentsOperationList'
-              :key='doc'
-              class='td-row'
-              @click='setDocs(doc)'
-              >
-              <td>{{ doc.name }}</td>
-            </tr>
-          </table>
-          <div class="btn-control" style='width: 100%;'>
-            <button class="btn-small" @click='openDock'>Открыть</button>
-            <button class="btn-small">Удалить</button>
-            <button class="btn-small">Добавить из базы</button>
-          </div>
-          <div class="pointer-files-to-add" style='width: 100%;'>
-            <label for="docsFileSelectedOperation">Перенесите сюда файлы или кликните для добавления с вашего компьютера.</label>
-            <input id="docsFileSelectedOperation" @change="e => addDock(e)" type="file" style="display:none;" required multiple>
-          </div>
-          <AddFile
-            :parametrs='docFiles'
-            :typeGetFile='"getfile"'
-            v-if="isChangeFolderFile"
-            @unmount='file_unmount'
-            :key='keyWhenModalGenerate'
-          />
-        </div>
-        <div>
-          <h3>Примечание</h3>
-          <textarea maxlength='250' cols="30" rows="10"
-            v-model='description'></textarea>
-        </div>
-      </div>
 
-      <div class="container__out-btn-control">
-        <div class="btn-control out-btn-control wh_60p">
-          <button class="btn-status" @click='destroyModalF'>Отменить</button>
-          <button class="btn-status" @click='destroyModalF'>Печать технологического процесса</button>
-          <button 
-            class="btn-status btn-black" 
-            style="height: 0px;" @click='saveOperation'>Сохранить</button>
+        <div class="container__out-btn-control">
+          <div class="btn-control out-btn-control wh_60p">
+            <button class="btn-status" @click='destroyModalF'>Отменить</button>
+            <button class="btn-status" @click='destroyModalF'>Печать технологического процесса</button>
+            <button 
+              class="btn-status btn-black" 
+              style="height: 0px;" @click='saveOperation'>Сохранить</button>
+          </div>
         </div>
       </div>
     </div>
+    <BaseTools
+      :key='instrumentKey'
+      v-if='instrumentIsShow'
+      @unmount_instrument='unmount_instrument'
+      :listInstrument='instrumentList'
+      :typeInstrument='1'
+    />
+    <BaseTools
+      :key='metInstrumentKey'
+      v-if='instrumentMerIsShow'
+      @unmount_instrument='unmount_instrument_mer'
+      :listInstrument='instrumentMerList'
+      :typeInstrument='3'
+    />
+    <BaseTools
+      :key='osnInstrumentKey'
+      v-if='instrumentOsnIsShow'
+      @unmount_instrument='unmount_instrument_osn'
+      :listInstrument='instrumentOsnList'
+      :typeInstrument='2'
+    />
+    <BaseEquipment
+      :key='eqKey'
+      v-if='eqIsShow'
+      @unmount_eq='unmount_eq'
+      :listEquipment='eqList'
+    />
+    <OpensFile
+      :parametrs='itemFiles' 
+      v-if="showFile" 
+      :key='keyWhenModalGenerateFileOpen'
+    />
   </div>
-  <BaseTools
-    :key='instrumentKey'
-    v-if='instrumentIsShow'
-    @unmount_instrument='unmount_instrument'
-    :listInstrument='instrumentList'
-    :typeInstrument='1'
-  />
-  <BaseTools
-    :key='metInstrumentKey'
-    v-if='instrumentMerIsShow'
-    @unmount_instrument='unmount_instrument_mer'
-    :listInstrument='instrumentMerList'
-    :typeInstrument='3'
-  />
-  <BaseTools
-    :key='osnInstrumentKey'
-    v-if='instrumentOsnIsShow'
-    @unmount_instrument='unmount_instrument_osn'
-    :listInstrument='instrumentOsnList'
-    :typeInstrument='2'
-  />
-  <BaseEquipment
-    :key='eqKey'
-    v-if='eqIsShow'
-    @unmount_eq='unmount_eq'
-    :listEquipment='eqList'
-  />
-  <OpensFile
-    :parametrs='itemFiles' 
-    v-if="showFile" 
-    :key='keyWhenModalGenerateFileOpen'
-  />
-</div> 
 </template>
 <script>
 import { random, isEmpty } from 'lodash';
@@ -269,7 +269,12 @@ export default {
   mixins: [MixModal],
   components: {AddFile, MediaSlider, BaseTools, BaseEquipment, OpensFile},
   methods: {
-    ...mapActions(['createOperation', 'updateOperation', 'fetchOneOperationById', 'getAllTypeOperations']),
+    ...mapActions([
+      'createOperation',
+      'updateOperation',
+      'fetchOneOperationById',
+      'getAllTypeOperations'
+    ]),
     saveOperation() {
       if (!this.formData)
         this.formData = new FormData();
@@ -411,7 +416,6 @@ export default {
         res.documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_FILE_CDN+d.path}))
 
       this.randomDataMedia = random(10, 999)
-
     }
   }
 }

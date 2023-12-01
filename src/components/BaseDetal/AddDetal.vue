@@ -9,14 +9,14 @@
           <span>Ответственный: </span>
             <select class="select-small sle"  
               v-model='obj.responsible'>
-              <option v-for='user in getUsers' 
-                :key='user' 
+              <option v-for='user in getUsers'
+                :key='user'
                 :value='user.id'>{{ user.login }}</option>
             </select> 
           <label class='label' for='attention'>Выделить</label>
-          <input 
-            type="checkbox" 
-            id='attention' 
+          <input
+            type="checkbox"
+            id='attention'
             v-model='attention'>
         </p>
       </div>
@@ -47,7 +47,7 @@
                   <td>{{ material.kol }}</td>
                 </tr>
               </table>
-              <ModalBaseMaterial 
+              <ModalBaseMaterial
                 :key='modalMaterialKey'
                 v-if='modalMaterialIsShow'
                 @unmount_material='unmount_material'
@@ -95,7 +95,7 @@
             </div>
 
             <h3 class="link_h3" @click='showTechProcess'>Технологический процес</h3>
-            <TechProcess 
+            <TechProcess
               v-if='techProcessIsShow'
               :key='techProcessKey'
               @unmount='unmount_tech_process'
@@ -108,7 +108,7 @@
         </div>
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control control-save" v-if="getRoleAssets && getRoleAssets.assets.detalAssets.writeSomeone">
-            <button 
+            <button
               class="btn-status"
               @click='exit'
               >Отменить</button>

@@ -3,8 +3,8 @@
     <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
     <div :class='destroyModalRight'>
       <div :style="hiddens" >
-        <TableNode  
-					v-if='izd' 
+        <TableNode
+					v-if='izd'
 					:izd='izd'
 					:css='"full"'
           :no_show_izd='no_show_izd'

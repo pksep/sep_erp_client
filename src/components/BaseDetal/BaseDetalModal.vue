@@ -21,13 +21,13 @@
                   </tr> 
                   <tr>
                     <td colspan="3">
-                      <Search 
+                      <Search
                         :placeholder="'Поиск по Артиклу'"
-                        @unmount='keySearchProduct' 
+                        @unmount='keySearchProduct'
                       />
                     </td>
                   </tr>
-                  <tr v-for='product in allProduct' 
+                  <tr v-for='product in allProduct'
                     :key='product'
                     class='td-row'
                     @click='e => setProduct(product, e.target.parentElement)'
@@ -58,13 +58,13 @@
                     </tr>
                   <tr>
                     <td colspan="2">
-                      <Search 
+                      <Search
                         :placeholder="'Поиск по Артиклу'"
-                        @unmount='keySearchCb' 
+                        @unmount='keySearchCb'
                       />
                     </td>
                   </tr>
-                  <tr v-for='cb in allCbed' 
+                  <tr v-for='cb in allCbed'
                     :key='cb'
                     class='td-row'
                     @click='e => setCbed(cb, e.target.parentElement)'
@@ -95,8 +95,8 @@
                       />
                     </td>
                   </tr>
-                  <tr 
-                    v-for='detal in allDetal()' 
+                  <tr
+                    v-for='detal in allDetal()'
                     :key='detal'
                     class='td-row'
                     @click='e => setDetals(detal, e.target.parentElement)'
@@ -115,7 +115,7 @@
             </div>
             <div class="btn-control">
               <p>
-                <button 
+                <button
                   class="btn-small btn-add"
                   @click='responsDetal'>
                     Выбрать
@@ -134,18 +134,18 @@
                 </tr>
                 <tr v-for='det of detalList' :key='det'>
                   <td class='td_kolvo'>
-                    <input 
-                      class='inputs-small' 
-                      type='text' 
+                    <input
+                      class='inputs-small'
+                      type='text'
                       :value='det.art'
                       @change='e => changeArt(e.target, det)'
                     >
                   </td>
                   <td>{{ det.det.name }}</td>
                   <td>
-                    <select  
-                      class='select-small' 
-                      @change='e => selecter(e.target, det)' 
+                    <select
+                      class='select-small'
+                      @change='e => selecter(e.target, det)'
                       v-model='det.ez'>
                         <option value='1' v-if="det.ez == 1 || det.ez"> шт</option> 
                         <option value='2' v-if="det.ez == 2 || det.ez"> л </option>
@@ -155,8 +155,8 @@
                     </select>   
                   </td>
                   <td class='td_kolvo'>
-                    <input class='inputs-small' 
-                      type='number' 
+                    <input class='inputs-small'
+                      type='number'
                       :value='det.kol'
                       @change='e => changeKolvo(e.target, det)'
                       >
@@ -169,10 +169,10 @@
 
             <div class="container__out-btn-control">
               <div class="btn-control out-btn-control wh_60p"  v-if='!get_one'>
-                <button 
-                  class="btn-status btn-black" 
-                  style="height: 0px;" 
-                  @click='returnDetalList' 
+                <button
+                  class="btn-status btn-black"
+                  style="height: 0px;"
+                  @click='returnDetalList'
                   v-if='detalList'>
                   Добавить выбранное</button>
               </div>
@@ -230,7 +230,8 @@ export default {
   components: {DetalModal, CbedModalInfo, ProductModalInfo},
   mixins: [MixModal],
   methods: {
-    ...mapActions(['getAllDetals', 
+    ...mapActions([
+      'getAllDetals', 
       'deleteDetelyId',
       'getAllProduct', 
       'getOneDetal',
