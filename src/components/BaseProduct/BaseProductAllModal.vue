@@ -419,10 +419,10 @@ table {
 .content-modal-right-menu {
 	animation: width 1s 1 ease;
 	height: 100vh;
-	width: 70%;
+	width: 80%;
 }
 .left-block-modal {
-	width: 30%;
+	width: 20%;
 	height: 10000px;
 	animation: width-right 1s 1 ease;
 }
@@ -437,7 +437,7 @@ table {
     width: 1%;
   }
   to {
-    width: 70%;
+    width: 80%;
   }
 }
 @keyframes width-right {
@@ -445,7 +445,7 @@ table {
 		width: 0%;
 	}
 	to {
-		width: 30%;
+		width: 20%;
 	}
 }
 @keyframes hidden-content {
@@ -464,7 +464,7 @@ table {
 }
 @keyframes width-replace {
 	from {
-		width: 30vw;
+		width: 20vw;
 	}
 	to {
 		width: 00vw;
@@ -472,7 +472,7 @@ table {
 }
 @keyframes width-right-replace {
 	from {
-		width: 70vw;
+		width: 80vw;
 	}
 	to {
 		width: 0vw;

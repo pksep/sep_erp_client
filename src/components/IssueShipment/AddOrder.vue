@@ -479,6 +479,8 @@ export default {
 		 * Добавляем СБ или Д
 		 */
 		async responseDetalCb(res, kolvo = 1) {
+			if (!res) return false;
+			
 			if (res && res.type == 'cbed') {
 				this.loader = true;
 				await parserListIzd(res.obj, kolvo, this);

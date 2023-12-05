@@ -595,10 +595,8 @@ export default {
   font-weight: bold;
   margin: 0;
 }
-.table_block{
-  display: flex;
-  height: 800px;
-  overflow: auto;
+.table-scroll {
+  max-height: 800px;
 } 
 .block {
   padding: 5px;
@@ -614,5 +612,23 @@ td {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+#tablebody {
+  max-height: 800px;
+  overflow-y: auto;
+  display: block;
+}
+.btn-control {
+  margin-top: 10px;
+}
+
+.table-scroll {
+  max-height: 800px;
+}
+
+#tablebody {
+  max-height: 800px;
+  overflow-y: auto;
+  display: block;
 }
 </style>

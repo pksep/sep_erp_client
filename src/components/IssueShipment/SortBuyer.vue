@@ -6,7 +6,7 @@
         @click='openBuyerModal'>Выбрать Покупателя: </button>
       <span>{{ set_buyer? sliceName(set_buyer.name) : 'все' }}</span>
     </p>
-    <BuyerModal 
+    <BuyerModal
       :key='buyer_key'
       v-if='buyer_show'
       @unmount='unmount_buyer'
