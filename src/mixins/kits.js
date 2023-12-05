@@ -15,13 +15,29 @@ export default {
       if (KOLVO_COLLECTED > 0) return statusKits[1]; // Выполняется
       if (KOLVO_COLLECTED >= kolvo_shipments) return statusKits[2]; // Готово
     },
+    /**
+     * 
+     * @param {*} param0 
+     * @returns Собрано/Осталось собрать/Передано/Осталось передать
+     */
     kitsVariables({ KOLVO_COLLECTED, KOLVO_SUBMITTED, kolvo_shipments }) {
-      const collected = KOLVO_COLLECTED; // Собрано
       const left_collected = moreMinusNum(kolvo_shipments - KOLVO_COLLECTED); // Осталось соборать
-      const submitted = KOLVO_SUBMITTED; // Передано
-      const left_submitted = moreMinusNum(kolvo_shipments - KOLVO_SUBMITTED); // Осталось передать
+      const left_submitted = moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED); // Осталось передать
 
-      return `${collected} | ${left_collected} | ${submitted} | ${left_submitted}`;
+      return `${KOLVO_COLLECTED} | ${left_collected} | ${KOLVO_SUBMITTED} | ${left_submitted}`;
+    },
+    /**
+     * 
+     * @param {*} param0 
+     * @returns Надо сбрать/Сборано/Осталось собрать/Передано/Осталось передать
+     */
+    kitsVariablesFull({ KOLVO_COLLECTED, KOLVO_SUBMITTED, kolvo_shipments }) {
+      const left_collected = moreMinusNum(kolvo_shipments - KOLVO_COLLECTED); // Осталось соборать
+       // Осталось передать
+       // = собранные - переданные 
+      const left_submitted = moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED);
+
+      return `${kolvo_shipments} | ${KOLVO_COLLECTED} | ${left_collected} | ${KOLVO_SUBMITTED} | ${left_submitted}`;
     }
 	}
 };

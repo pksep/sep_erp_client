@@ -14,7 +14,7 @@
 							<th>Заказано / Сделано / Осталось / Отгружено / Осталось</th>
 							<th>Дата план. Отгрузки</th>
               <th class="tooltip">Готовность к сборке
-                <span class="tooltiptext">Собрано / Осталось собрать / Передано / Осталось передать </span>
+                <span class="tooltiptext">Надо сбрать/Сборано/Осталось собрать/Передано/Осталось передать</span>
               </th>
 						</tr>
             <tr v-for="(item, inx) of sortingAssembly" :key="item.id">
@@ -26,7 +26,7 @@
               <td class="center">{{ returnFirstDate(item) }}</td>
               <td class="center">
                 <span>{{ item?.KOLVO_SUBMITTED > 0 ? `Да «${item.KOLVO_SUBMITTED}»` : 'Нет'  }}</span><br>
-                <span>{{ kitsVariables(item) }}</span>
+                <span>{{ kitsVariablesFull(item) }}</span>
               </td>
             </tr>
 						
