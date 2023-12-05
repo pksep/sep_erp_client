@@ -267,6 +267,3 @@ table th {
   }
 }
 </style>
-
-
-class="container__out-btn-control"

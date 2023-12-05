@@ -25,8 +25,16 @@
       </select>
     </div>
 
-    <h4>Сортировка по родителю по родителю: </h4>
-    <SelectObject @unmount="unmount_select_object" />
+    <div class="panel2">
+      <div>
+        <h4>Сортировка по родителю по родителю: </h4>
+        <SelectObject @unmount="unmount_select_object" />
+      </div>
+      <div class="btn-control">
+        <button class="btn" @click="openKitsPrint('assembly')">наборы на сборке</button>
+        <button class="btn" @click="openKitsPrint('sclad')">наборы на складе</button>
+      </div>
+    </div>
 
     <div class='table_block'> 
       <div>
@@ -249,6 +257,12 @@
       :key='productModalKey'
       v-if='parametrs_product'
     />
+    <KitsForPrint
+      :typeSortKits="typeSortKits"
+      :key="titleKitsPrintKey"
+      v-if="titleKitsPrintKey"
+      :assemblys="getAssembles"
+    />
 
     <Loader v-if='loader' />
 	</div>
@@ -270,6 +284,7 @@ import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { precentWorksAsOperation } from '@/js/operation';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import DescriptionModal from '@/components/DescriptionModal';
+import KitsForPrint from '@/components/Assembly/KitsForPrint';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import OperationModal from '@/components/Sclad/WorkingsOperations';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
@@ -316,7 +331,9 @@ export default {
       sort_readiness: 'any',
 
       hide_ths_print: ['th8', 'th9', 'th12', 'th14'],
-      starting_print: false
+      starting_print: false,
+      typeSortKits: '',
+      titleKitsPrintKey: null,
 		}
 	},
   mixins: [MixPrintTable],
@@ -339,7 +356,8 @@ export default {
     ShipmentList,
     CbedModalInfo,
     ProductModalInfo,
-    SelectObject
+    SelectObject,
+    KitsForPrint
   },
   watch: {
     sort_type: function(val) {
@@ -549,6 +567,10 @@ export default {
 			const wbout = XLSX.write(workbook, wopts);
 			const mediaType = "data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64," + wbout;
 			window.location.href = mediaType;
+    },
+    openKitsPrint(type) {
+      this.typeSortKits = type;
+      this.titleKitsPrintKey = random(1, 999);
     }
 	},
 	async mounted() {
@@ -587,5 +609,10 @@ export default {
 td {
   width: 100px;
   word-break: break-all;
+}
+.panel2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 </style>

@@ -124,53 +124,35 @@
                   :checked="showOrHiddenTh('th15')"
                   @change="thToggleShow('th15')">
 							</th>
-							<th id='th16'>Норма времени (общее на парт.), ч
+							<th id="th16">Дата исполнения
 								<input type="checkbox" id="checbox_th"
                   v-if="starting_print"
                   :checked="showOrHiddenTh('th16')"
                   @change="thToggleShow('th16')">
 							</th>
-							<th id='th17'>Дата исполнения
+							<th id="th17">Кол-во сделано
 								<input type="checkbox" id="checbox_th"
                   v-if="starting_print"
                   :checked="showOrHiddenTh('th17')"
                   @change="thToggleShow('th17')">
 							</th>
-							<th id='th18'>Исполнитель
+							<th id="th18">Исполнитель
 								<input type="checkbox" id="checbox_th"
                   v-if="starting_print"
                   :checked="showOrHiddenTh('th18')"
                   @change="thToggleShow('th18')">
 							</th>
-							<th id='th19'>Отработано, н. ч.
+							<th id="th19">Примечание
 								<input type="checkbox" id="checbox_th"
                   v-if="starting_print"
                   :checked="showOrHiddenTh('th19')"
                   @change="thToggleShow('th19')">
 							</th>
-							<th id='th20' class='success_operation'>Следующая операция
+							<th id='th20'>Отметка
 								<input type="checkbox" id="checbox_th"
                   v-if="starting_print"
                   :checked="showOrHiddenTh('th20')"
                   @change="thToggleShow('th20')">
-							</th>
-							<th id='th21'>Документы
-								<input type="checkbox" id="checbox_th"
-                  v-if="starting_print"
-                  :checked="showOrHiddenTh('th21')"
-                  @change="thToggleShow('th21')">
-							</th>
-							<th id='th22'>Примечание
-								<input type="checkbox" id="checbox_th"
-                  v-if="starting_print"
-                  :checked="showOrHiddenTh('th22')"
-                  @change="thToggleShow('th22')">
-							</th>
-							<th id='th23'>Отметка
-								<input type="checkbox" id="checbox_th"
-                  v-if="starting_print"
-                  :checked="showOrHiddenTh('th23')"
-                  @change="thToggleShow('th23')">
 							</th>
 						</tr>
 						<tr id='search_th'>
@@ -184,69 +166,67 @@
             </tr>
 					</tbody>
 					<tbody
-						v-if='getAssembles.length'>
+						v-for='(ass, inx) of getAssembles'
+						:key='ass'>
 						<tr
-							v-for='(ass, inx) of getAssembles'
-							:key='ass'
 							:class='ass.cbed.ban || ass.ban === true ? "delete_operation" : ""'
 							@click="setObject(ass)"
 						>
-							<td id='th1' class='center'>{{ inx + 1 }}</td>
-							<td id='th2' class="center">
+							<td :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th1' class='center'>{{ inx + 1 }}</td>
+							<td :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th2' class="center">
 								<img
 									v-if="ass?.ava_path?.path"
 									width="100" height="100" :src="pathCDN + ass?.ava_path?.path" alt="">
 								<img v-else width="100" height="100" src="@/assets/img/not_fount_img.jpg" alt="">
 							</td>
-							<td id='th3'>{{ ass.cbed ? ass.cbed.articl : 'Нет детали'}}</td>
+							<td :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th3'>{{ ass.cbed ? ass.cbed.articl : 'Нет детали'}}</td>
 							<td
 								id='th4'
 								class='td-row'
-								@click='openObject(ass.cbed, ass.type_izd)'>{{  ass.cbed ? ass.cbed.name : 'Нет детали' }}</td>
-							<td id='th5' class='center'>{{ variablesKit(ass) }}</td>
-							<td id='th6' class='center'>
+								:rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" @click='openObject(ass.cbed, ass.type_izd)'>{{  ass.cbed ? ass.cbed.name : 'Нет детали' }}</td>
+							<td :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th5' class='center'>{{ variablesKit(ass) }}</td>
+							<td :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th6' class='center'>
 								{{ returnDateShipments(ass) }}
 							</td> <!-- Актуальная дата -->
-							<td id='th7' class='center'>
+							<td :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th7' class='center'>
 								<img src="@/assets/img/link.jpg" v-if='ass.cbed' @click='returnShipmentsDateModal(ass)' class='link_img' atl='Показать' />
 							</td> <!-- Заказ -->
-							<td id='th8' class='center'>
+							<td :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th8' class='center'>
 								<p>{{ showOperationLength(ass) }}</p>  
 								<img src="@/assets/img/link.jpg" @click='openOperationPath(ass)' class='link_img' atl='Показать' />
 							</td> <!-- Операции -->
 							<td
-								id='th9'
+								:rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th9'
 								v-if='ass.kolvo_shipments - returnKolvoCreate(ass) <= 0'
 								class='success_operation center'>
 									{{ returnStatus(ass) }}</td>
 							<td
-								id='th9'
+								:rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th9'
 								v-else-if='returnKolvoCreate(ass) > 0'
 								class='process_operation center'>
 									{{ returnStatus(ass) }}</td>
 							<td
-								id='th9'
+								:rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th9'
 								v-else class='work_operation center'>
 									{{ returnStatus(ass) }}</td> <!-- Статус -->
-							<td id='th10' class='center'>{{ returnKolvoCreate(ass) }}</td> <!-- Сделано шт. -->
-							<td id='th11' class='center'>{{ returnFloor(ass.kolvo_shipments - returnKolvoCreate(ass)) }}</td> <!-- Осталось шт. -->
-							<td id='th12' v-if='!showNormTime'></td>
-							<td id='th13' class='center' v-if='showNormTime'>{{ getTime(ass).pt }}</td>
-							<td id='th14' class='center' v-if='showNormTime'>{{ getTime(ass).ht }}</td>
-							<td id='th15' class='center' v-if='showNormTime'>{{ getTime(ass).mt }}</td>
-							<td id='th16' class='center'>{{ manyIzdTime(ass, ass.kolvo_shipments)	}}</td>
-							<td id='th17' class='center'>{{ returnDateExist(ass) }}</td> <!-- Дата исполнения -->
-							<td id='th18' class='center'>{{ responsible(ass) }}</td> <!-- Исполнитель -->
-							<td id='th19' class='center'> {{ workingForMarks(ass, ass.marks) }} </td>
-							<td id='th20' class='center hover success_operation'
-								@click='openOperation(ass,  "after")'>{{ showOperation(ass,  "after") }}</td>
-							<td id='th21' class='center'>
-								<img src="@/assets/img/link.jpg" @click='openDocuments(ass.operation_id)' class='link_img' atl='Показать' />
+							<td :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th10' class='center'>{{ returnKolvoCreate(ass) }}</td> <!-- Сделано шт. -->
+							<td :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th11' class='center'>{{ returnFloor(ass.kolvo_shipments - returnKolvoCreate(ass)) }}</td> <!-- Осталось шт. -->
+							<td :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th12' v-if='!showNormTime'></td>
+							<td :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th13' class='center' v-if='showNormTime'>{{ getTime(ass).pt }}</td>
+							<td :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th14' class='center' v-if='showNormTime'>{{ getTime(ass).ht }}</td>
+							<td :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th15' class='center' v-if='showNormTime'>{{ getTime(ass).mt }}</td>
+							<td v-if="!ass?.marks?.length" :colspan="5" id='th16' class='center hover' @click='addMark(ass)'>
+								<unicon name="pen" fill="black" width='20' />
 							</td>
-							<td id='th22' class='center'>
+						</tr>
+						<tr v-for="mark of ass?.marks" :key="mark.id">
+							<td class="center" id='th17'>{{ mark.date_build }}</td>	<!-- Дата исполнения -->
+							<td class="center" id='th18'>{{ mark.kol }}</td>	<!-- Дата исполнения -->
+							<td class="center" id='th19'>{{ getUserById(mark.user_id) }}</td>	<!-- Дата исполнения -->
+							<td class="center" id='th20'>
 								<img src="@/assets/img/link.jpg" @click='openDescription(ass.description)' class='link_img' atl='Показать' />
-							</td>
-							<td id='th23' class='center hover' @click='addMark(ass)'>
+							</td>	<!-- Дата исполнения -->
+							<td id='th16' class='center hover' @click='addMark(ass)'>
 								<unicon name="pen" fill="black" width='20' />
 							</td>
 						</tr>
@@ -312,6 +292,7 @@ import * as XLSX from 'xlsx';
 import random from 'lodash';
 import print from 'print-js';
 import { PATH_TO_FILE_CDN } from '@/js/path';
+import { moreMinusNum } from '@/js/methods';
 import MixPrintTable from '@/mixins/print_table';
 import {  afterAndBeforeOperation,
 					OperationTime,
@@ -328,7 +309,6 @@ import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Assembly/OperationPathModal';
-import { moreMinusNum } from '../../js/methods';
 
 export default {
 	props: {
@@ -367,7 +347,7 @@ export default {
 			assemble_props: null,
 			keyOperationPathModal: null,
 
-			hide_ths_print: ['th7', 'th8', 'th22', 'th23', 'th24'],
+			hide_ths_print: ['th7', 'th8', 'th16'],
       starting_print: false
 		}
 	},
@@ -416,7 +396,8 @@ export default {
 			'sortMaterialStatus',
 			'filterAssemblByShipments',
 			'sortAssemply',
-			'breackFIlterAssembl'
+			'breackFIlterAssembl',
+			'addMarksForAssembly'
 		]),
 		async unmount_select_object(data) {
       if (!data) {
@@ -446,13 +427,15 @@ export default {
       else return showMessage('', 'Не удалось получить детали для выбранного объекта', 'e');
     },
 		unmount_marks(res) {
-			if (res == 'closed') return false;
+			if (res === 'closed') return false;
 			if (res) {
-				if (this.assembly_set && this.assembly_set.marks) {
+				if (this.assembly_set && this.assembly_set.marks)
 					this.assembly_set.marks.push(res);
-				}
+
+				console.log(res);
+				this.addMarksForAssembly(res);
 				showMessage('', 'Отметка о выполнении успешно создана', 's');
-			}	else 
+			}	else
 				showMessage('', 'Произошла ошибка при обработки запроса', 'e');
 		},
 		async unmount_get_all() {
@@ -630,11 +613,8 @@ export default {
 			const mark = this.findMarks(metal.operation_id, metal.marks);
 			if (!mark) return '-';
 
-			const user_id = mark.user_id;
-			for (const user of this.getUsers) {
-				if (user.id == user_id) return user.login;
-			}
-			return '-';
+			const user_login = this.getUserById(mark.user_id);
+			return user;
 		},
 		findMarks(operation_id, marks) {
 			let find = null;
@@ -685,6 +665,12 @@ export default {
 			const left_sub = moreMinusNum(kolvo_shipments - KOLVO_SUBMITTED);
 			 
 			return `${kolvo_shipments} | ${KOLVO_COLLECTED} | ${left_collect} | ${KOLVO_SUBMITTED} | ${left_sub}`;	
+		},
+		getUserById(user_Id) {
+			for (const user of this.getUsers) {
+				if (user.id == user_Id) return user.login;
+			}
+			return '-';
 		}
 	},
 	async mounted() {

@@ -301,6 +301,11 @@ export default {
             item.kit.kolvo_collected = kit.kolvo_collected;
         }
       }
+    },
+    addMarksForAssembly(state, newMarks) {
+      for (const item of state.assembles) {
+        if (item.id === newMarks.assemble_id) item.marks.push(newMarks);
+      }
     }
   }
 }
