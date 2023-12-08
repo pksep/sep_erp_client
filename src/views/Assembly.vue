@@ -613,22 +613,12 @@ td {
   justify-content: space-between;
   align-items: center;
 }
-#tablebody {
-  max-height: 800px;
-  overflow-y: auto;
-  display: block;
-}
 .btn-control {
   margin-top: 10px;
 }
 
 .table-scroll {
   max-height: 800px;
-}
-
-#tablebody {
-  max-height: 800px;
   overflow-y: auto;
-  display: block;
-}
+} 
 </style>

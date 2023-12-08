@@ -740,7 +740,7 @@ export default {
 				item.tech_process, item.operation_id, 'before');
 
 			if (!beforeOperation || !beforeOperation.id) continue;
-			// Получаем все марки для текузей операции
+			// Получаем все марки для текущей операции операции
 			const marks = await this.fetchMarksByOperation(beforeOperation.id);
 
 			if (marks && marks.length) {
