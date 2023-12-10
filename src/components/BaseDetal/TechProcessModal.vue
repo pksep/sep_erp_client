@@ -287,7 +287,9 @@ export default {
     },
     async saveTechProcess() {
       if (!this.formData) this.formData = new FormData();
-      if (isEmpty(this.allOperationNewList)) return 0;
+      if (isEmpty(this.allOperationNewList))
+        return showMessage('', 'Добавьте операции чтобы сохранить Тех Процесс', 'w');
+
       const operListBeforeDestroy = this.allOperationNewList;
 
       const operationList = [];
@@ -330,9 +332,9 @@ export default {
     },
     dragleaveOperation(position, inx) {
       if (this.screenY && position.screenY) {
-        if (this.screenY > position.screenY) 
+        if (this.screenY > position.screenY)
           this.movingOperation({inx, positionTo: 'top'});
-        if (this.screenY < position.screenY) 
+        if (this.screenY < position.screenY)
           this.movingOperation({inx, positionTo: 'bottom'});
       }
       this.screenY = 0;
@@ -356,6 +358,7 @@ export default {
     // если технологический процесс уже создан - получаем его
     if (this.$props.techProcessID) {
       this.fetchTechProcess(this.$props.techProcessID).then((res) => {
+        console.log("TechProcess: ",res);
 
         if (!res) return 0;
         if (res.operations)

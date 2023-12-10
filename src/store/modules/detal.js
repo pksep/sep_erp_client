@@ -172,6 +172,12 @@ export default {
       if (!res.ok) return false;
       return true;
     },
+    async fetchAllDetalOperation() {
+      const res = await Req(`api/detal/operation/include`);
+
+      if (!res.ok) return [];
+      return await res.json();
+    }
   },
   mutations: {
     reverseMidlevareDetal(state) {
