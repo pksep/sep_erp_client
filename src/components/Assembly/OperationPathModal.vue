@@ -36,7 +36,10 @@
           />
         </div>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control" style='position:fixed; bottom: 10px; width: 58%;'>
+          <div
+            class="btn-control out-btn-control"
+            style='position:fixed; bottom: 10px; width: 58%;'
+          >
             <button class="btn-status btn-black"
               style="height: 0px;">Печать</button>
             </div>

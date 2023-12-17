@@ -3,7 +3,7 @@
     <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
     <div :class='destroyModalRight'>
       <div :style="hiddens">
-        <h3>Производственный путь {{ ass ? 'Изделия' : 'детали' }}</h3>
+        <h3>Производственный путь Детали</h3>
         <div class="block"> 
 					<table v-if='metaloworking && shipments && props_izdeles'>
 						<tr>
@@ -68,7 +68,9 @@ import MixModal from '@/mixins/mixmodal';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
 
 export default { 
-  props: ['metaloworking', 'ass'],
+  props: {
+    metaloworking: {}
+  },
   data() {
     return {
       props_tp: null, 
@@ -84,12 +86,11 @@ export default {
     OperationTable,
   },
   async mounted() {
-    const work = this.$props.metaloworking || this.$props.ass;
+    const work = this.metaloworking;
     if (!work) return this.destroyModalF();
     
     this.props_tp = work.tech_process;
     this.props_izdeles = work;
-    console.log(this.props_izdeles);
 
     try {
       if (work?.detal)  {

@@ -3,11 +3,11 @@
     <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
     <div :class='destroyModalRight'>
       <div :style="hiddens" v-if="ass" :id="`tablebody${ass.id}`">
-        <h3>Накладная на комплектацию {{ type_izd === "cbed" ? "Сборки" : "Изделия" }} № от {{ dataReturn() }}</h3>
+        <h3>Накладная на комплектацию {{ ass?.type_izd === "cbed" ? "Сборки" : "Изделия" }} № от {{ dataReturn() }}</h3>
         
         <div class="header_waybill">
           <div>
-            <h3>Информация по {{ type_izd === "cbed" ? "Сборочной единице" : "Изделию" }}</h3>
+            <h3>Информация по {{ ass?.type_izd === "cbed" ? "Сборочной единице" : "Изделию" }}</h3>
               <div class="flex">
                 <div>
                   <table class="fix_height">
@@ -92,7 +92,7 @@
         </div>
 
         <div v-if='!miniLoader'>
-          <h3>Комплектация {{ type_izd === "cbed" ? "Сборочной единицы" : "Изделия" }}</h3>
+          <h3>Комплектация {{ ass?.type_izd === "cbed" ? "Сборочной единицы" : "Изделия" }}</h3>
           <h3>Сборки</h3>
           <div class="table-scroll">
             <table>
@@ -151,7 +151,7 @@
                 </td> <!-- Статус -->
                 <td class="center">{{ returnCreaterWork(cbed.assemble) }}</td>  <!-- Заказано/Сделано/Осталось/Отгружено/Осталось -->
                 <td class='center' id='operation'>
-                  <img src="@/assets/img/link.jpg" @click='openOperationPathAss(cbed)' class='link_img' atl='Показать' />
+                  <img src="@/assets/img/link.jpg" @click='openOperationPathAssembly(cbed)' class='link_img' atl='Показать' />
                 </td> <!-- Операции -->
                 <td
                   v-if="getOneWorks(cbed.assemble)?.status !== 'Проведено' &&
@@ -230,7 +230,7 @@
                 </td> <!-- Статус со склада --> 
                 <td class="center">{{ returnCreaterWork(det.metaloworking) }}</td>
                 <td class='center' id='operation'>
-                  <img src="@/assets/img/link.jpg" @click='openOperationPathMetal(det)' class='link_img' atl='Показать' />
+                  <img src="@/assets/img/link.jpg" @click='openOperationPathMetall(det)' class='link_img' atl='Показать' />
                 </td> <!-- Операции -->
                 <td 
                   v-if="getOneWorks(det.metaloworking)?.status !== 'Проведено' &&
@@ -332,8 +332,13 @@
                 <td class="center">{{ mat.quantity }}</td>  <!-- Кол-во -->
                 <td class="center">{{ morePlusNums(mat.quantity - mat.shipments_kolvo)  }}</td> <!-- Дефицит -->
                 <td class="center">{{ '-' }}</td>
-                <td :class="mat.deliveries_kolvo && morePlusNums(mat.quantity - (mat.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
-                  {{ mat.deliveries_kolvo && morePlusNums(mat.quantity - (mat.kolForIzd * me_kolvo)) > 0? trueStatus() : falseStatus()  }}</td>
+                <td :class="mat.deliveries_kolvo && morePlusNums(mat.quantity - (mat.kolForIzd * me_kolvo)) > 0 ?
+                    'success_operation center' : 'work_operation center' ">
+                  {{
+                    mat.deliveries_kolvo && morePlusNums(mat.quantity - (mat.kolForIzd * me_kolvo)) > 0 
+                      ? trueStatus() : falseStatus()
+                  }}
+                </td>
                 <td class="center">{{ mat.deliveries_kolvo }}</td>
                 <td class="center">{{ '-' }}</td>
                 <td class="center">{{ '' }}</td>
@@ -368,11 +373,16 @@
        </div>
     </div>
     <Loader v-if='loader'/>
-    <OperationPathModal
-      :ass='ass_props'
+    <OperationPathMetall
       :metaloworking='metal_props'
-      v-if="ass_props || metal_props"
-      :key='keyOperationPathModal'
+      v-if="metal_props"
+      :key='keyOperationPathMetall'
+    />
+
+    <OperationPathAssembly
+      :assemble='assembly_props'
+      v-if="assembly_props"
+      :key='keyOperationPathAssembly'
     />
     
     <ShipmentsModal
@@ -442,10 +452,10 @@ import { showMessage } from '@/js/';
 import { isArray, random } from 'lodash';
 import MixModal from '@/mixins/mixmodal';
 import { returnEzName } from '@/js/edizm';
+import { lessPlusNum } from '@/js/methods';
 import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { mapActions, mapGetters } from 'vuex';
-import { lessPlusNum } from '../../../js/methods';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import WorkerModal from '@/components/Sclad/WorkerModal';
@@ -456,8 +466,9 @@ import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import { returnShipmentsDate, returnStatus } from '@/js/operation';
 import ShipmentsOpen from '@/components/IssueShipment/ShipmentsModal';
 import ComingModal from '@/components/Sclad/ComingToSclad/ComingModal';
+import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
-import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
+import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
 
 export default {
   props: {
@@ -467,10 +478,6 @@ export default {
     type_open: {
       type: String,
       default: "see" // "see", "add"
-    },
-    type_izd: {
-      type: String,
-      default: "cbed"
     }
   },
   data() {
@@ -485,8 +492,9 @@ export default {
       loader: true,
       
       metal_props: null,
-      ass_props: null,
-      keyOperationPathModal: random(1, 999),
+      assembly_props: null,
+      keyOperationPathMetall: random(1, 999),
+      keyOperationPathAssembly: random(1, 999),
 
       izdForSchipment: null,
       shipmentKey: null,
@@ -545,7 +553,8 @@ export default {
     }
   },
   components: {
-    OperationPathModal,
+    OperationPathMetall,
+    OperationPathAssembly,
     ShipmentsModal,
     OpensFile,
     DescriptionModal,
@@ -610,26 +619,25 @@ export default {
     trueStatus() {
       return 'Заказано';
     },
-    openOperationPathAss(cbed) {
+    openOperationPathAssembly(cbed) {
       const ass = this.getOneWorks(cbed.assemble);
       if (!ass) return showMessage('', 'СБ не отправлена на сборку', 'i');
       if (ass?.cbed?.techProcesses) ass.tech_process = ass.cbed.techProcesses;
-      return this.openOperationPath(ass, 'ass');
-    },  
-    openOperationPathMetal(detal) {
+      
+      if (!work?.tech_process || !work?.tech_process?.operations)
+        return showMessage('', 'Нет Технологической операции!', 'w');
+    
+      this.assembly_props = ass;
+      this.keyOperationPathAssembly = random(1, 999);
+    },
+    openOperationPathMetall(detal) {
       const metal = this.getOneWorks(detal.metaloworking);
-
       if (!metal) return showMessage('', 'Деталь не отправлена на сборку', 'i');
       if (metal?.detal?.techProcesses) metal.tech_process = metal.detal.techProcesses;
-      return this.openOperationPath(metal, 'metal');
-    },  
-    openOperationPath(work, type = 'ass') { // ass | metal
       if (!work?.tech_process || !work?.tech_process?.operations)
         return showMessage('', 'Нет Технологической операции!', 'w');
 
-      if (type == 'ass') this.ass_props = work;
-      else this.metal_props = work;
-      this.keyOperationPathModal = random(1, 999);
+      this.keyOperationPathMetall = random(1, 999);
     },
     notNullWork(working) {
       const work = this.getOneWorks(working);

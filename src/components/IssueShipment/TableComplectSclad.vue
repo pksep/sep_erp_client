@@ -123,7 +123,7 @@ import ShipmentsModal from './ShipmentsModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapMutations, mapGetters, mapActions } from 'vuex';
 import DescriptionModal from '@/components/DescriptionModal';
-import AddWaybill from '@/components/Sclad/CompletCbed/AddWaybill';
+import AddWaybill from '@/components/Sclad/Complect/AddWaybill';
 
 export default {
 	props: {

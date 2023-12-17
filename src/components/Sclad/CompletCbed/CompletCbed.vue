@@ -5,207 +5,36 @@
     <SelectObject @unmount="unmount_select_object" />
 
     <div class='table_block'>
-      <ShipmentList
-        @unmount_set='toSetOrders'
-        :getShipments='getShipments'
-        @unmount_set_work='toSetOrdersAss'
-        @unmount_get_all="unmount_get_all"
-        :workings='assemblyWorkings'
-      />
-
-       <div class="table-scroll" style='margin-left: 5px;'>
-        <table>
-          <tr class='fixed_table_85'>
-            <th>№</th>
-            <th>Обозначение сборки</th>
-            <th>Наименование сборки</th>
-            <th>Заказано / Сделано / Осталось / Отгружено / Осталось</th>
-            <th>Дата план. отгрузки</th>
-            <th>Заказы</th>
-            <th>Ур. готовности комплектации</th>
-            <th class="tooltip">
-              Наборы
-              <span class="tooltiptext">
-                Собрано / Осталось / Передано / осталось
-              </span>
-            </th>
-            <th>Операции</th>
-            <th>Статус</th>
-            <th>Готовность в %</th>
-            <th>Док-ты</th>
-            <th>Время на изготовление</th>
-            <th>Примечание</th>
-          </tr>
-          <tr>
-            <th colspan="4">
-              <Search
-                :placeholder="'Поиск по Артиклу и Наименованию'"
-                @unmount='keySearch'
-              />
-            </th>
-            <th colspan="13"></th>
-          </tr>
-          <tr
-            v-for='(ass, inx) of getAssembles'
-            :key='ass'
-            @click="e => setTr(ass, e.target.parentElement)"
-            @dblclick="addWaybill()"
-            class='td-row'>
-            <td class="center">{{ inx + 1 }}</td>
-            <td class='center'>
-              {{ ass.cbed.articl }}</td>
-            <td class='center' @click='showInformIzdel(ass.cbed)'>
-              {{ ass.cbed.name }}</td>
-
-            <td class='center tooltip'>
-              {{ ass?.readinessVariables }}
-            </td>  <!-- Заказано / Сделано / Осталось / Отгружено/ Осталось  -->  
-            <td class='center'> <!-- Дата готовности --> 
-              {{ returnFirstDate(ass?.cbed?.shipments) == '-' ? returnFirstDate(ass?.workings) : returnFirstDate(ass?.cbed?.shipments) }}
-            </td>
-            <td class="center">
-              <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(ass?.cbed)' class='link_img' atl='Показать' />
-            </td> <!-- Заказы -->
-            <td class='center'>{{ precentComplect(ass) }}</td> <!-- Ур. готовности комплектации -->
-            <td class="center">
-              {{ kitsVariables(ass) }}
-            </td> <!-- Наборы -->
-            <td class='center' id='operation'>
-              <p>{{ showOperationLength(ass) }}</p>
-              <img src="@/assets/img/link.jpg" @click='openOperationPath(ass)' class='link_img' atl='Показать' />
-            </td> <!-- Операции -->
-
-            <td class="center">
-              {{ statusComplited(ass) }}
-            </td> <!-- Статус -->
-
-            <td
-              v-if="ass.status !== 'Проведено'"
-              :class='returnStatus(ass.status, precentWorks(ass)) + " tooltip center"'>
-              <span>{{ precentWorks(ass) }}</span>
-              <span class="tooltiptext">{{ ass.status }}</span>
-            </td>
-            <td v-else :class='returnStatus(ass.status) + " tooltip center"'>
-              <span class="tooltiptext">{{ ass.status }}</span>
-              <unicon name="check" fill="black" />
-            </td> <!-- Готовность -->
-            <td class='center' id='doc'>
-              <img src="@/assets/img/link.jpg" @click='openDocuments(ass)' class='link_img' atl='Показать' />
-            </td> <!-- Документы -->
-            <td class='hover center'>{{ ass?.timeComplite }}</td> <!-- Время на изготовление -->
-            <td class='center'>
-              <img src="@/assets/img/link.jpg" @click='openDescription(ass.description)' class='link_img' atl='Показать' />
-            </td> <!-- Примечание -->
-          </tr>
-        </table>
-      </div> 
+      <TableComplect />
     </div>
-    <AddWaybill
-      v-if='keyAddWaybill'
-      :key='keyAddWaybill'
-      :type_open='type_open'
-      :assembly='selectedAss'
-    />
-    <OpensFile
-      :parametrs='itemFiles'
-      v-if="itemFiles.length"
-      :key='keyWhenModalGenerateFileOpen'
-    />
-    <ShipmentsModal
-      v-if='shipmentKey'
-      :key='shipmentKey'
-      :izd='izdForSchipment'
-    />
-    <OperationPathModal
-      :ass='ass_props'
-      v-if="ass_props"
-      :key='keyOperationPathModal'
-    />
-    <DescriptionModal
-      v-if='description'
-      :key='descriptionKey'
-      :parametrs='description'
-    />
-    <CbedModalInfo
-      :id='parametrs_cbed'
-      :key='cbedModalKey'
-      v-if='parametrs_cbed'
-    />
     <Loader v-if='loader' />
 	</div>
 </template>
 <script>
-import { random } from 'lodash';
-import MixKits from '@/mixins/kits';
 import { showMessage } from '@/js/';
-import AddWaybill from './AddWaybill';
-import { eSelectSpan } from '@/js/methods';
-import { moreMinusNum } from '@/js/methods';
+import { mapActions, mapMutations } from 'vuex';
 import SelectObject from '@/components/SelectObject';
-import OpensFile from '@/components/FileBase/OpenFile';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
-import DescriptionModal from '@/components/DescriptionModal';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import { returnShipmentsDate, returnStatus } from '@/js/operation';
-import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
+import TableComplect from '@/components/Sclad/Complect/TableComplect';
 
 export default {
 	data() {
 		return{
-      keyAddWaybill: null,
-
-      assembles: [],
-      izdForSchipment: null,
-      shipmentKey: null,
-      loader: false,
-      keyWhenModalGenerateFileOpen: random(1, 999),
-      itemFiles: [],
-
-      selectedAss: null,
-      span: null,
-      type_open: 'open',
-      assemblyWorkings: [],
-      
-      keyOperationPathModal: false,
-      ass_props: null,
-      description: '',
-      descriptionKey: random(1, 999),
-
-      parametrs_cbed: null,
-      cbedModalKey: null
+      loader: false
 		}
 	},
-  mixins: [MixKits],
 	components: {
-    AddWaybill,
-    OpensFile,
-    ShipmentList,
-    ShipmentsModal,
-    OperationPathModal,
-    DescriptionModal,
-    CbedModalInfo,
-    SelectObject
+    SelectObject,
+    TableComplect
   },
-  computed: mapGetters([
-      'getShipments',
-      'getAssembles',
-      'getWorkings'
-    ]),
 	methods: {
     ...mapActions([
-      'fetchAllShipmentsAssemble',
-      'getOneCbEdField',
       'fetchAssemblePlan',
-      'getAllProductById',
-      'fetchAllWorkings',
       'getAllChildrensListProduct',
       'getAllChildrensListCbed',
+      'fetchAllShipmentsAssemble'
     ]),
     ...mapMutations([
       'filterAssemblByShipments',
-      'sortAssemply',
       'breackFIlterAssembl'
     ]),
     async unmount_select_object(data) {
@@ -235,97 +64,11 @@ export default {
         this.filterAssemblByShipments(children_cbeds);
       else return showMessage('', 'Не удалось получить детали для выбранного объекта', 'e');
     },
-    moreMinNull(num) {
-      return moreMinusNum(num);
-    },  
-    addWaybill(to = 'add') {
-      this.keyAddWaybill = random(1, 999);
-      this.type_open = to;
-    },
-    async unmount_get_all() {
-      this.loader = true;
-      await this.fetchAllShipmentsAssemble({ light: true });
-      this.loader = false;
-    },
-    toSetOrders(shipments) {
-      if (shipments.cbeds && shipments.cbeds.length)
-        this.filterAssemblByShipments(shipments.cbeds);
-    },
-    precentWorks(ass) {
-      return ass.precentCreated + '%';
-    },
-    toSetOrdersAss(work) {
-      if (!work.assemble || !work.assemble.length) return false;
-      const arr = [];
-      for (const item of work.assemble) {
-        if (item.cbed) arr.push(item.cbed);
-      }
-      this.filterAssemblByShipments(arr);
-    },
-    returnFirstDate(shipments, znach_return = 1) {
-      return returnShipmentsDate(shipments, znach_return);
-    },
-    showOperationLength(obj) {
-      return obj?.tech_process?.operations?.length || 0;
-    },
-    async returnShipmentsDateModal(izd) {
-      if (!izd.id) return false;
-      
-      this.izdForSchipment = { izd, type: 'cbed' };
-      this.shipmentKey = random(1, 999);
-    },
-    openOperationPath(ass) {
-      if (!ass.tech_process || !ass.tech_process.operations) return showMessage('', 'Нет Технологической операции!', 'w');
-      this.ass_props = ass;
-      this.keyOperationPathModal = random(1, 999);
-    },
-    returnStatus(status, precent = 0) {
-      return returnStatus(status, precent);
-    },
-    openDescription(description) {
-      this.description = description;
-      this.descriptionKey = random(1, 999);
-    },
-    showInformIzdel(cbed) {
-      if (!cbed || !cbed.id) return showMessage('', 'Ошибка при открытии подробной информации', 'w');
-      this.parametrs_cbed = cbed.id;
-      this.cbedModalKey = random(1, 999);
-		},
-    async openDocuments(ass) {
-      if (!ass?.cbed) return false;
-      if (ass.type_izd !== 'cbed') return false;
-
-      const cb = ass.type_izd == 'prod' ? 
-        await this.getAllProductById(ass.cbed.id) :
-        await this.getOneCbEdField({fields: 'documents', id: ass.cbed.id});
-
-      if (cb.documents && cb.documents.length) {
-        this.keyWhenModalGenerateFileOpen = random(1, 999);
-        this.itemFiles = cb.documents;
-      } else showMessage('', 'Документов нет', 'w');
-    },
-    setTr(ass, span) {
-      console.log(ass);
-      this.span = eSelectSpan(this.span, span);
-      this.selectedAss = ass;
-    },
-    keySearch(str) {
-      this.sortAssemply(str);
-    },
-    precentComplect(ass) {
-      if (!ass?.KOLVO_COLLECTED) return 0 + '%';
-
-      const result = (ass.KOLVO_COLLECTED / ass.kolvo_shipments) * 100;
-      return Math.ceil(result) + '%';
-    },
 	},
 	async mounted() {
     this.loader = true;
     await this.fetchAllShipmentsAssemble({ light: true });
     await this.fetchAssemblePlan('cbed');
-
-    await this.fetchAllWorkings();
-    this.assemblyWorkings = this.getWorkings.filter(el => el.type == 'ass');
     this.loader = false;
 	}
 }

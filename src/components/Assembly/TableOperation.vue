@@ -184,7 +184,9 @@
 								id='th4'
 								class='td-row'
 								:rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" @click='openObject(ass.cbed, ass.type_izd)'>{{  ass.cbed ? ass.cbed.name : 'Нет детали' }}</td>
-							<td :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th5' class='center'>{{ variablesKit(ass) }}</td>
+							<td :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th5' class='center'>
+								{{ variablesKit(ass) }}
+							</td> <!-- Кол-во, шт -->
 							<td :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th6' class='center'>
 								{{ returnDateShipments(ass) }}
 							</td> <!-- Актуальная дата -->
@@ -288,9 +290,9 @@
 </template>
 
 <script>
-import * as XLSX from 'xlsx';
 import random from 'lodash';
 import print from 'print-js';
+import * as XLSX from 'xlsx';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { moreMinusNum } from '@/js/methods';
 import MixPrintTable from '@/mixins/print_table';
@@ -671,6 +673,9 @@ export default {
 				if (user.id == user_Id) return user.login;
 			}
 			return '-';
+		},
+		openDeficitForObject({}) {
+
 		}
 	},
 	async mounted() {

@@ -112,11 +112,20 @@ function getBuyerFilter(_id) {
   if (buyer && buyer.length) return buyer[0].name;
   return 'На Склад';
 }
+/**
+ * Возвращаем 0 или больше нуля
+ * @param {*} num 
+ * @returns 
+ */
 function moreMinusNum(num) {
 	const result = num < 0 ? 0: num;
   return Number(result);
 }
-
+/**
+ * Возвращаем 0 или меньще нуля
+ * @param {*} num 
+ * @returns 
+ */
 function lessPlusNum(num) {
 	const result = num > 0 ? 0: num;
   return Number(result);

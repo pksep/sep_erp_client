@@ -25,7 +25,7 @@
       </select>
     </div>
 
-    <div class="panel2">
+    <!-- <div class="panel2">
       <div>
         <h4>Сортировка по родителю по родителю: </h4>
         <SelectObject @unmount="unmount_select_object" />
@@ -34,7 +34,7 @@
         <button class="btn" @click="openKitsPrint('assembly')">наборы на сборке</button>
         <button class="btn" @click="openKitsPrint('sclad')">наборы на складе</button>
       </div>
-    </div>
+    </div> -->
 
     <div class='table_block'> 
       <div>
@@ -113,7 +113,7 @@
               <span style="
                 font-size: 10px;
                 font-weight: normal;
-                ">Собрано|Передано
+                ">Кол-во на складе | Кол-во на сборке
               </span>
               <input type="checkbox" id="checbox_th"
                 v-if="starting_print"
@@ -193,8 +193,8 @@
                 <span
                   style="font-size: 12px;
                     font-weight: normal;"
-                >{{ assemble.KOLVO_COLLECTED }} | {{ assemble.KOLVO_SUBMITTED }}</span>
-            </td>
+                >{{ assemble.KOLVO_COLLECTED }} | {{ transmittedMinusAccepted(assemble) }}</span>
+            </td> <!-- Готовность к сборке -->
             <td class='center' id='th12'>
               <img src="@/assets/img/link.jpg" v-if='assemble.cbed' @click='openDocuments(assemble.cbed.id, assemble.type_izd)' class='link_img' atl='Показать' />
             </td>
@@ -571,6 +571,9 @@ export default {
     openKitsPrint(type) {
       this.typeSortKits = type;
       this.titleKitsPrintKey = random(1, 999);
+    },
+    transmittedMinusAccepted({ KOLVO_SUBMITTED, kolvo_create }) {
+      return moreMinusNum(KOLVO_SUBMITTED - kolvo_create);
     }
 	},
 	async mounted() {

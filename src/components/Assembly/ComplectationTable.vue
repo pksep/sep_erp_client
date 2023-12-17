@@ -50,10 +50,10 @@ export default {
 		...mapActions(['getOneCbEdById', 'getOneDetal', 'fetchGetOnePPM'])
 	},
 	async mounted() {
-		if(!this.izdel) return false;
+		if (!this.izdel) return false;
 		this.assemble_kolvo = this.izdel.assemble_kolvo;
 
-		if(this.izdel.listCbed) {
+		if (this.izdel.listCbed) {
 			try {
 				const cb = JSON.parse(this.izdel.listCbed)
 				for(let iz of cb) {
