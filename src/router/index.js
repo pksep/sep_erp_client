@@ -68,8 +68,8 @@ import DeficitMaterial from '@/components/Sclad/DeficitMaterial/DeficitMaterial'
 import DeficitCbed from '@/components/Sclad/DeficitCbed/DeficitCbed';
 import DeficitIzd from '@/components/Sclad/DeficitIzd/DeficitIzd';
 import OrderSuppliers from '@/components/Sclad/OrderSuppliers/OrderSuppliers';
-import CompletCbed from '@/components/Sclad/CompletCbed/CompletCbed';
-import CompletIzd from '@/components/Sclad/ComplectIzd/ComplectIzd';
+import CompletCbed from '@/components/Sclad/Complect/CompletCbed/CompletCbed';
+import CompletIzd from '@/components/Sclad/Complect/ComplectIzd/ComplectIzd';
 import IssueToPull from '@/components/Sclad/IssueToPull/IssueToPull';
 import OrderToWay from '@/components/Sclad/OrderToWay/IndexWay';
 import MovingOrder from '@/components/Sclad/MovingOrder/Index';

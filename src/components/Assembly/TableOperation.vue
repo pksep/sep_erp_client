@@ -674,9 +674,6 @@ export default {
 			}
 			return '-';
 		},
-		openDeficitForObject({}) {
-
-		}
 	},
 	async mounted() {
 		if (!this.type_operation_id)

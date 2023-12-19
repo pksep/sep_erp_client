@@ -26,6 +26,10 @@
 				<th>Ур. готовности к комплектации</th>
 				<th>Сделано, шт</th>
 				<th>Осталось, шт</th>
+        <th>Дата исполнения</th>
+        <th>Кол-во собрано</th>
+        <th>Исполнитель</th>
+        <th>Примечание</th>
 			</tr>
 			<tr>
 				<th colspan="4">
@@ -36,45 +40,64 @@
 				</th>
 				<th colspan="13"></th>
 			</tr>
-			<tr
-				v-for='(ass, inx) of getAssembles'
-				:key='ass'
-				@click="e => setTr(ass, e.target.parentElement)"
-				class='td-row'>
-				<td class="center">{{ inx + 1 }}</td>
-				<td class="center" @dblclick="addWaybill()">
-					<img
-						v-if="ass?.ava_path?.path"
-						width="100" height="100" :src="pathCDN + ass?.ava_path?.path" alt="">
-					<img v-else width="100" height="100" src="@/assets/img/not_fount_img.jpg" alt="">
-				</td>
-				<td class='center' @dblclick="addWaybill()">
-					{{ ass.cbed.articl }}</td>
-				<td class='center' @dblclick='showInformIzdel(ass.cbed)'>
-					{{ ass.cbed.name }}</td>
-				<td class='center tooltip'>
-					{{ variablesKit(ass) }}
-				</td>  <!-- Кол-во -->  
-				<td class='center'>
-					{{ returnFirstDate(ass?.cbed?.shipments) == '-' ? returnFirstDate(ass?.workings) : returnFirstDate(ass?.cbed?.shipments) }}
-				</td> <!-- Срок отгрузки--> 
-				<td class="center">
-					<img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(ass?.cbed)' class='link_img' atl='Показать' />
-				</td> <!-- Заказы -->
-				<td class='center' id='operation'>
-					<p>{{ showOperationLength(ass) }}</p>
-					<img src="@/assets/img/link.jpg" @click='openOperationPath(ass)' class='link_img' atl='Показать' />
-				</td> <!-- Операции -->
-				<td class="center">
-					{{ statusComplited(ass) }}
-				</td> <!-- Статус -->
-				<td class="center">
-					<img src="@/assets/img/link.jpg" @click='openDeficitForObject(ass)' class='link_img' atl='Показать' />
-				</td> <!-- Дефициты -->
-				<td class='center'>{{ precentComplect(ass) }}</td> <!-- Ур. готовности к комплектации -->
-				<td class="center">{{ ass?.KOLVO_COLLECTED }}</td> <!-- Сделано, шт -->
-				<td class="center">{{ leftToDo(ass) }}</td> <!-- Осталось, шт -->
-			</tr>
+			<tbody
+        v-for='(ass, inx) of getAssembles'
+        :key='ass'
+      >
+        <tr
+          @click="e => setTr(ass, e.target.parentElement)"
+          class='td-row'
+        >
+          <td :rowspan="ass?.actions_kits?.length ? ass?.actions_kits?.length + 2 : 1" class="center">{{ inx + 1 }}</td>
+          <td :rowspan="ass?.actions_kits?.length ? ass?.actions_kits?.length + 2 : 1" class="center" @dblclick="addWaybill()">
+            <img
+              v-if="ass?.ava_path?.path"
+              width="100" height="100" :src="pathCDN + ass?.ava_path?.path" alt="">
+            <img v-else width="100" height="100" src="@/assets/img/not_fount_img.jpg" alt="">
+          </td>
+          <td :rowspan="ass?.actions_kits?.length ? ass?.actions_kits?.length + 2 : 1" class='center' @dblclick="addWaybill()">
+            {{ ass.cbed.articl }}</td>
+          <td :rowspan="ass?.actions_kits?.length ? ass?.actions_kits?.length + 2 : 1" class='center' @dblclick='showInformIzdel(ass.cbed)'>
+            {{ ass.cbed.name }}</td>
+          <td :rowspan="ass?.actions_kits?.length ? ass?.actions_kits?.length + 2 : 1" class='center tooltip'>
+            {{ variablesKit(ass) }}
+          </td>  <!-- Кол-во -->  
+          <td :rowspan="ass?.actions_kits?.length ? ass?.actions_kits?.length + 2 : 1" class='center'>
+            {{ returnFirstDate(ass?.cbed?.shipments) == '-' ? returnFirstDate(ass?.workings) : returnFirstDate(ass?.cbed?.shipments) }}
+          </td> <!-- Срок отгрузки--> 
+          <td :rowspan="ass?.actions_kits?.length ? ass?.actions_kits?.length + 2 : 1" class="center">
+            <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(ass?.cbed)' class='link_img' atl='Показать' />
+          </td> <!-- Заказы -->
+          <td :rowspan="ass?.actions_kits?.length ? ass?.actions_kits?.length + 2 : 1" class='center' id='operation'>
+            <p>{{ showOperationLength(ass) }}</p>
+            <img src="@/assets/img/link.jpg" @click='openOperationPath(ass)' class='link_img' atl='Показать' />
+          </td> <!-- Операции -->
+          <td :rowspan="ass?.actions_kits?.length ? ass?.actions_kits?.length + 2 : 1" class="center">
+            {{ statusComplited(ass) }}
+          </td> <!-- Статус -->
+          <td :rowspan="ass?.actions_kits?.length ? ass?.actions_kits?.length + 2 : 1" class="center">
+            <img src="@/assets/img/link.jpg" @click='openDeficitForObject(ass)' class='link_img' atl='Показать' />
+          </td> <!-- Дефициты -->
+          <td :rowspan="ass?.actions_kits?.length ? ass?.actions_kits?.length + 2 : 1" class='center'>{{ precentComplect(ass) }}</td> <!-- Ур. готовности к комплектации -->
+          <td :rowspan="ass?.actions_kits?.length ? ass?.actions_kits?.length + 2 : 1" class="center">{{ ass?.KOLVO_COLLECTED }}</td> <!-- Сделано, шт -->
+          <td :rowspan="ass?.actions_kits?.length ? ass?.actions_kits?.length + 2 : 1" class="center">{{ leftToDo(ass) }}</td> <!-- Осталось, шт -->
+          <td v-if="!ass?.actions_kits?.length" :colspan="5" id='th16' class='center hover'>
+            Нет собранных наборов
+          </td>
+        </tr>
+        <tr v-for="kit of ass?.actions_kits" :key="kit.id">
+          <td class="center">{{ new Date(kit?.createdAt).toLocaleDateString("ru-RU") }}</td>	<!-- Дата исполнения -->
+          <td class="center">{{ pareseActions(kit) }}</td>	<!-- Кол-во собрано -->
+          <td class="center">{{ getUserById(kit?.responsible_id) }}</td>	<!-- Исполнитель  {{ getUserById(mark.user_id) }} -->
+          <td class="center">
+            <img
+              src="@/assets/img/link.jpg"
+              class='link_img' atl='Показать'
+              @click='openDescription(kit.action)'
+            /> <!-- Примечание -->
+          </td>	<!-- Дата исполнения -->
+        </tr>
+      </tbody>
 		</table>
 	</div>
 
@@ -124,7 +147,7 @@
 
 <script>
 import { random } from 'lodash';
-import MixKits from '@/mixins/kits';
+import Mixactions_kits from '@/mixins/kits';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { moreMinusNum } from '@/js/methods';
@@ -170,7 +193,7 @@ export default {
       keyDefKomplectObject: null,
 		}
 	},
-	mixins: [MixKits],
+	mixins: [Mixactions_kits],
 	components: {
     AddWaybill,
     OpensFile,
@@ -186,7 +209,8 @@ export default {
     ...mapGetters([
       'getShipments',
       'getAssembles',
-      'getWorkings'
+      'getWorkings',
+      'getUsers'
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
@@ -335,6 +359,20 @@ export default {
     },
     openDeficitForObject() {
       this.keyDefKomplectObject = random(1, 999);
+    },
+    getUserById(user_Id) {
+			for (const user of this.getUsers) {
+				if (user.id == user_Id) return user.login;
+			}
+			return '-';
+		},
+    pareseActions({ action }) {
+      if (!action) return 0;
+
+      const findNum = action.match(/\d+/);
+      if (findNum && findNum[0]) return findNum[0];
+
+      return 0;
     }
 	},
 	async mounted () {
