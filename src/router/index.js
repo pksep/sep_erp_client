@@ -87,7 +87,7 @@ import OrderComplite from '@/components/Sclad/OrderComplit/Index';
 import MetalloworkingSclad from '@/components/Sclad/MetalloworkingSclad/Index';
 import AssemblySclad from '@/components/Sclad/AssemblySclad/Index';
 import ComplectMetall from "@/components/Sclad/ComplectMetall/Index";
-import Complectkit from "@/components/Sclad/ComplectKit/Index";
+import Complectkit from "@/components/Sclad/Complect/ComplectKit/Index";
 import Revision from '@/components/Sclad/Revision/Index';
 import MovementObject from '@/components/Sclad/MovementObject/Index';
 import { ReqSse } from '../js/req';

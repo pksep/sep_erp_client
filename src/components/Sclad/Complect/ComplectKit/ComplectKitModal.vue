@@ -42,7 +42,7 @@
 						</p>
 						<p>
 							<strong>Изменить выбор: </strong>
-							<img src="@/assets/img/link.jpg" @click='selectUser(inx)' class='link_img' atl='Показать' v-if='!item?.kit?.user_responsible_get' />
+							<img src="@/assets/img/link.jpg" @click='selectUser(inx)' class='link_img' atl='Показать' v-if='!item?.kit?.receiving_user' />
 						</p>
 					</div>
 					<p>кол-во наборов для передачи (не более, чем скомплектовано, по умолчанию кол-во, равное кол-ву наборов):</p>
@@ -126,8 +126,8 @@ export default {
 			else this.assembles[this.selectUserIndex].fd = new FormData();
 		},
 		unmount_user(user) {
-			if (user) this.assembles[this.selectUserIndex].kit.responsible_get_id = user.id;
-			else this.assembles[this.selectUserIndex].kit.responsible_get_id = null;
+			if (user) this.assembles[this.selectUserIndex].kit.receiving_user_id = user.id;
+			else this.assembles[this.selectUserIndex].kit.receiving_user_id = null;
 		},
 		addDock(val, inx) {
 			if (!val?.target?.files) return null;
@@ -143,7 +143,7 @@ export default {
 		showUserInitial(kit) {
 			if (!kit) return 'Не выбран';
 			for (const item of this.getUsers) {
-				if (item.id === kit?.responsible_get_id)
+				if (item.id === kit?.receiving_user_id)
 					return item.login;
 			}
 
@@ -155,9 +155,9 @@ export default {
 			
 			const fd = this.assembles[inx]?.fd ? this.assembles[inx]?.fd : new FormData();
 
-			const { description, responsible_get_id } = this.assembles[inx]?.kit;
+			const { description, receiving_user_id } = this.assembles[inx]?.kit;
 			fd.append('description', description || '');
-			fd.append('responsible_get_id', responsible_get_id || 0);
+			fd.append('receiving_user_id', receiving_user_id || 0);
 			fd.append('id_kit', id);
 
 			this.loader = true;

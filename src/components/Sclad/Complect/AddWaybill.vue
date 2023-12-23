@@ -50,23 +50,39 @@
                     <th class='th_black'>№ Заказа</th>
                     <th class='th_black'>Дата</th>
                     <th class='th_black' style="width: 200px;">Заказчик</th>
-                    <th class="th_black">Вол-во</th>
+                    <th class="th_black">Кол-во</th>
+                    <th class="th_black">
+                      <unicon name="check" fill="royalblue" />
+                    </th>
                   </tr>
                   <tr
                     v-for="item of shipments_arr"
                     :key="item.id"
                     class="td-row"
-                    @click="openShipments(item.id)">
-                    <td class="center">{{ item.number_order }}</td>
-                    <td class="center">{{ item.date_order }}</td>
-                    <td class="center">{{ getBuyer(item?.buyerId) }}</td>
+                  >
+                    <td class="center" @click="openShipments(item.id)">{{ item.number_order }}</td>
+                    <td class="center" @click="openShipments(item.id)">{{ item.date_order }}</td>
+                    <td class="center" @click="openShipments(item.id)">{{ getBuyer(item?.buyerId) }}</td>
                     <td class="center">{{ item.kolvoIzd }}</td>
+                    <td class="center">
+                      <div v-if="hasShipments(item)" class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
+                        <p
+                          class="checkbox_block"
+                          @click='e => addShipments(item, e.target.closest(".checkbox_block"))'
+                        ></p>
+                      </div>
+                      <div v-else class='center_block checkbox_parent'>
+                        <p
+                          class="checkbox_block_select"
+                        ></p>
+                      </div>
+                    </td>
                   </tr>
                   <tr>
-                    <th colspan="4">Всего: {{ allKolvo }}</th>
+                    <th colspan="5">Всего: {{ allKolvo }}</th>
                   </tr>
                   <tr>
-                    <th colspan="4">Заказы склада</th>
+                    <th colspan="5">Заказы склада</th>
                   </tr>
                   <tr
                     v-for="item of sclad_arr"
@@ -79,7 +95,7 @@
                     <td class="center">{{ item?.count_shipments }}</td>
                   </tr>
                   <tr>
-                    <th colspan="4">Всего: {{ this.allKolvoSclad }}</th>
+                    <th colspan="5">Всего: {{ this.allKolvoSclad }}</th>
                   </tr>
                 </table>
 
@@ -453,6 +469,7 @@ import { isArray, random } from 'lodash';
 import MixModal from '@/mixins/mixmodal';
 import { returnEzName } from '@/js/edizm';
 import { lessPlusNum } from '@/js/methods';
+import { eSelectSpan } from '@/js/methods';
 import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { mapActions, mapGetters } from 'vuex';
@@ -533,7 +550,10 @@ export default {
       key_coming: null,
       modal_need_ship_key: 0,
       select_izd: null,
-      type_select_izd: 'detal'
+      type_select_izd: 'detal',
+
+      has_shipments_ids: [],
+      tr_shipments: null,
     }
   },
   mixins: [MixModal, MixShimentsForIzd],
@@ -696,9 +716,12 @@ export default {
     },
     async createComplectKit() {
       this.loader = true;
+      if (!shipments_ids.length) return showMessage('', 'Выберите заказ', 'i');
+      
       const res = await this.fetchCreateAssembleKit({
         kolvo_collected: this.me_kolvo,
         assemble_id: this.ass.id,
+        shipments_ids: JSON.stringify(this.has_shipments_ids)
       });
       this.loader = false;
 
@@ -799,6 +822,27 @@ export default {
           }
         }
       }
+    },
+    addShipments(item, e) {
+      e.classList.toggle('checkbox_block_select');
+      
+      if (this.has_shipments_ids.includes(item?.id)) {
+        this.has_shipments_ids = this.has_shipments_ids.filter(el => el != item.id);
+
+        return;
+      }
+      this.has_shipments_ids.push(item.id);
+    },
+    hasShipments(item) {
+      const { assembly_kits } = this.assembly;
+      for (const ak of assembly_kits) {
+        const { shipments } = ak;
+        for (const sh  of shipments) {
+          if (sh.id == item.id) return false;
+        }
+      }
+
+      return true;
     }
   },
   async mounted() {
@@ -811,7 +855,6 @@ export default {
       id: this.ass.cbed.id,
       type_izd: this.ass.type_izd
     });
-
     if (!ass) return this.destroyModalF();
 
     const { shipments } = 

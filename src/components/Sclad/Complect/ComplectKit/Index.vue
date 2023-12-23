@@ -50,6 +50,7 @@
           <tr
             v-for='(ass, inx) of getAssembles'
             :key='ass.id'
+            @click="selectObject(ass)"
             class='td-row'>
             <td>
               <div class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
@@ -78,7 +79,7 @@
 
             <td class="center">{{ ass?.kit?.date_to_work }}</td><!-- Дата передачи на производство --> 
             <td class="center">{{ ass?.kit?.kolvo_submitted }}</td><!-- Колво --> 
-            <td class="center">{{ showUserInitial(ass?.kit?.responsible_get_id) }}</td><!-- ФИО принимающего-->
+            <td class="center">{{ showUserInitial(ass?.kit?.receiving_user_id) }}</td><!-- ФИО принимающего-->
             <td class='center' id='doc'>
               <img src="@/assets/img/link.jpg" @click='openDocuments(ass)' class='link_img' atl='Показать' />
             </td> <!-- Документы -->
@@ -413,6 +414,9 @@ export default {
         return name.substring(0, 30) + '...';
 
       return name;
+    },
+    selectObject(ass) {
+      console.log(ass);
     }
   },
 	async mounted() {
