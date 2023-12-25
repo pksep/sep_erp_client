@@ -139,8 +139,8 @@
             <th id='th1'>{{ inx + 1 }}</th>
             <td class="center" id='th2'>
               <img
-                v-if="metalowork?.ava_path?.path"
-                width="100" height="100" :src="pathCDN + metalowork?.ava_path?.path" alt="">
+                v-if="metalowork?.detal?.ava_path"
+                width="100" height="100" :src="pathCDN + metalowork?.detal?.ava_path" alt="">
               <img v-else width="100" height="100" src="@/assets/img/not_fount_img.jpg" alt="">
             </td>
             <td id='th3' npo-copy npo-copy-content>{{ metalowork?.detal?.articl || "Нет детали" }}</td> <!-- Артикл Детали -->

@@ -240,9 +240,9 @@ export default {
   },
 	computed: {
 		ava() {
-			if (!this.assembly?.ava_path?.path) return false;
+			if (!this.assembly?.cbed?.ava_path) return false;
 
-			const reuslt = PATH_TO_FILE_CDN + this.assembly.ava_path.path;
+			const reuslt = PATH_TO_FILE_CDN + this.assembly?.cbed?.ava_path;
 			return reuslt;
 		}
 	},

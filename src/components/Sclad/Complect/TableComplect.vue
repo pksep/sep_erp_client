@@ -51,8 +51,8 @@
           <td :rowspan="ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1" class="center">{{ inx + 1 }}</td>
           <td :rowspan="ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1" class="center" @dblclick="addWaybill()">
             <img
-              v-if="ass?.ava_path?.path"
-              width="100" height="100" :src="pathCDN + ass?.ava_path?.path" alt="">
+              v-if="ass?.cbed?.ava_path"
+              width="100" height="100" :src="pathCDN + ass?.cbed?.ava_path" alt="">
             <img v-else width="100" height="100" src="@/assets/img/not_fount_img.jpg" alt="">
           </td>
           <td :rowspan="ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1" class='center' @dblclick="addWaybill()">

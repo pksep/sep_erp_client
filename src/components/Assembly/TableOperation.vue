@@ -175,8 +175,8 @@
 							<td :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th1' class='center'>{{ inx + 1 }}</td>
 							<td :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th2' class="center">
 								<img
-									v-if="ass?.ava_path?.path"
-									width="100" height="100" :src="pathCDN + ass?.ava_path?.path" alt="">
+									v-if="ass?.cbed?.ava_path"
+									width="100" height="100" :src="pathCDN + ass?.cbed?.ava_path" alt="">
 								<img v-else width="100" height="100" src="@/assets/img/not_fount_img.jpg" alt="">
 							</td>
 							<td :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1" id='th3'>{{ ass.cbed ? ass.cbed.articl : 'Нет детали'}}</td>

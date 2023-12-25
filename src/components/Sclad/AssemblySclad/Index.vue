@@ -57,8 +57,8 @@
             <td class="center" id='th1'>{{ inx + 1}}</td>
             <td class="center" id='th2'>
               <img
-                v-if="assemble?.ava_path?.path"
-                width="100" height="100" :src="pathCDN + assemble?.ava_path?.path" alt="">
+                v-if="assemble?.cbed?.ava_path"
+                width="100" height="100" :src="pathCDN + assemble?.cbed?.ava_path" alt="">
               <img v-else width="100" height="100" src="@/assets/img/not_fount_img.jpg" alt="">
             </td>
             <td class="center" id='th3'><strong>{{ assemble.type_izd == 'prod' ? 'Изд.' : 'СБ' }}</strong></td>

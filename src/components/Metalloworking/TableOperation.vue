@@ -220,8 +220,8 @@
 							<td class='center' id='th1'>{{ inx + 1 }}</td>
 							<td class="center" id='th2'>
 								<img
-									v-if="metal?.ava_path?.path"
-									width="100" height="100" :src="pathCDN + metal?.ava_path?.path" alt="">
+									v-if="metal?.detal?.ava_path"
+									width="100" height="100" :src="pathCDN + metal?.detal?.ava_path" alt="">
 								<img v-else width="100" height="100" src="@/assets/img/not_fount_img.jpg" alt="">
 							</td>
 							<td id='th3'>{{ metal.detal ? metal.detal.articl : 'Нет детали'}}</td>

@@ -19,24 +19,39 @@
       <div class="table-scroll" style='margin-left: 5px;'>
         <table>
           <tr class='fixed_table_85'>
-            <th>
+            <th rowspan="3">
               <unicon name="check" fill="royalblue" />
             </th>
-            <th>№</th>
-            <th>Тип</th>
-            <th>Обозначение</th>
-            <th>Наименование</th>
+            <th rowspan="3">№</th>
+            <th rowspan="3">Изображение</th>
+            <th rowspan="3">Тип</th>
+            <th rowspan="3">Обозначение</th>
+            <th rowspan="3">Наименование</th>
+            <th rowspan="3">Заказано / Сделано / Осталось / Отгружено / Осталось</th>
+            <th colspan="15">Наборы</th>
+          </tr>
+          <tr>
+            <th rowspan="2">Надо собрать</th>
+            <th rowspan="2">Собрано</th>
+            <th colspan="5">Инфо о сборке набора</th>
+
+            <th rowspan="2">Осталось собрать</th>
+            <th rowspan="2">Отгружено на сборку</th>
+            <th rowspan="2">Осталось отгрузить</th>
+            <th colspan="5">Инфо об отгрузки</th>
+          </tr>
+          <tr>
+            <th>Выделить</th>
             <th>Кол-во</th>
-            <th>Дата комплектаци</th>
-            <th>Исполнитель</th>
-            <th>Заказы</th>
-            <th>Статус</th>
-            <th>Дата передачи на производство</th>
+            <th>№ Набора</th>
+            <th>Сотрудник</th>
+            <th>Информация</th>
+
             <th>Кол-во</th>
-            <th>ФИО Принимающего</th>
-            <th>Док-ты</th>
-            <th>Примечание</th>
-            <th>Пометка о передаче на сборку</th>
+            <th>№ Набора</th>
+            <th>Дата</th>
+            <th>ФИО</th>
+            <th>Информация</th>
           </tr>
           <tr>
             <th colspan="7">
@@ -58,42 +73,43 @@
               </div>
             </td>
             <td class="center">{{ returnOffsetInx(inx) }}</td>
+            <td class="center">
+              <img
+                v-if="ass?.cbed?.ava_path"
+                width="100" height="100" :src="pathCDN + ass?.cbed?.ava_path" alt="">
+              <img v-else width="100" height="100" src="@/assets/img/not_fount_img.jpg" alt="">
+            </td>
             <td class="center">{{ ass.type_izd === 'cbed' ? 'Сб.' : 'Изд.' }}</td>
             <td class='center'>
               {{ ass.cbed?.articl }}</td><!-- Обозначение -->
             <td class='center' @click='showInformIzdel(ass.cbed)'>
               {{ ass.cbed?.name }}</td> <!-- Наиенование -->
+            <td class='center'>
+              {{ ass?.readinessVariables }}
+            </td> <!-- Кол-во -->
 
-            <td class='center'>
-              {{ ass?.kit?.kolvo_collected }}
-            </td> <!-- Кол-во --> 
-            <td class="center">{{ getReversDate(ass?.kit?.createdAt) }}</td> <!-- Дата комплектации --> 
+            <td class="center">{{ ass.kolvo_shipments }}</td> <!-- Надо собрать  -->
+            <td class="center">{{ ass?.KOLVO_COLLECTED }}</td> <!-- Собрано -->
+            <td class="center">{{ 0 }}</td> <!-- Выделить -->
+            <td class="center">{{ firstKits(ass).kolvo_collected }}</td> <!-- Кол-во -->
+            <td class="center">{{ formingNumberKits(ass) }}</td> <!-- № Набора -->
+            <td class="center">{{ showUserInitial(firstKits(ass).responsible_id) }}</td> <!-- Сотрудник -->
             <td class="center">
-              <p>{{ showUserInitial(ass?.kit?.responsible_id) }}</p>
-              <img src="@/assets/img/link.jpg" @click='selectUser(inx)' class='link_img' atl='Показать' />
-            </td><!-- ФИО Исполнитель -->
-            <td class="center">
-              <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(ass?.cbed, ass.type_izd)' class='link_img' atl='Показать' />
-            </td> <!-- Заказы -->
-            <td class='center'>{{ ass?.kit?.status }}</td> <!-- Статус -->
+              <img
+                src="@/assets/img/link.jpg"
+                class='link_img' atl='Показать'
+                @click='openDescription(firstKits(ass).description)'
+              />
+            </td> <!-- Информация -->
 
-            <td class="center">{{ ass?.kit?.date_to_work }}</td><!-- Дата передачи на производство --> 
-            <td class="center">{{ ass?.kit?.kolvo_submitted }}</td><!-- Колво --> 
-            <td class="center">{{ showUserInitial(ass?.kit?.receiving_user_id) }}</td><!-- ФИО принимающего-->
-            <td class='center' id='doc'>
-              <img src="@/assets/img/link.jpg" @click='openDocuments(ass)' class='link_img' atl='Показать' />
-            </td> <!-- Документы -->
-            <td class='center'>
-              <img src="@/assets/img/link.jpg" @click='openDescription(ass?.kit?.description)' class='link_img' atl='Показать' />
-            </td> <!-- Примечание -->
-            <td class='center'>
-              <div v-if='ass?.kit?.status !== "Собрано"'>
-                <unicon name="check" fill="royalblue" />
-              </div>
-              <div v-else>
-                <unicon name="times" fill="red" />
-              </div>
-            </td>
+            <td class="center">{{ needCollect(ass) }}</td> <!-- Осталось собрать -->
+            <td class="center">{{ ass.KOLVO_SUBMITTED }}</td> <!-- Отгружено на сборку -->
+            <td class="center">{{ leftSubmitted(ass) }}</td> <!-- Осталось отгрузить -->
+            <td class="center">{{ '-' }}</td> <!-- Кол-во -->
+            <td class="center">{{ '-' }}</td> <!-- № Набора -->
+            <td class="center">{{ '-' }}</td> <!-- Дата -->
+            <td class="center">{{ '-' }}</td> <!-- ФИО -->
+            <td class="center">{{ '-' }}</td> <!-- Информация -->
           </tr>
         </table>
       </div> 
@@ -159,6 +175,7 @@ import {
   getReversDate } from '@/js/';
   import { random } from 'lodash';
 import { moreMinusNum } from '@/js/methods';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import ComplectKitModal from './ComplectKitModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
@@ -211,12 +228,17 @@ export default {
     ComplectKitModal,
     ModalUsersList
   },
-  computed: mapGetters([
-    'getShipments',
-    'getAssembles',
-    'getWorkings',
-    'getUsers'
-  ]),
+  computed: {
+    ...mapGetters([
+      'getShipments',
+      'getAssembles',
+      'getWorkings',
+      'getUsers'
+    ]),
+    pathCDN() {
+      return PATH_TO_FILE_CDN;
+    }
+  },
 	methods: {
     ...mapActions([
       'fetchAllShipmentsAssemble',
@@ -417,6 +439,23 @@ export default {
     },
     selectObject(ass) {
       console.log(ass);
+    },
+    needCollect({ kolvo_shipments, KOLVO_COLLECTED }) {
+      return moreMinusNum(kolvo_shipments - KOLVO_COLLECTED);
+    },
+    firstKits({ assembly_kits }) {
+      const [kit] = assembly_kits;
+      return kit;
+    },
+    formingNumberKits({ assembly_kits }) {
+      const [kit] = assembly_kits;
+      if (!kit) return '-';
+      
+      const date = new Date(kit.createdAt).toLocaleDateString("ru-RU");
+      return `${kit.id}-${date}`
+    },
+    leftSubmitted({ KOLVO_SUBMITTED, KOLVO_COLLECTED }) {
+      return moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED);
     }
   },
 	async mounted() {
