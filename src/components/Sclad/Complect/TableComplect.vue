@@ -63,8 +63,8 @@
             {{ variablesKit(ass) }}
           </td>  <!-- Кол-во -->  
           <td :rowspan="ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1" class='center'>
-            {{ returnFirstDate(ass?.cbed?.shipments) == '-' ? returnFirstDate(ass?.workings) : returnFirstDate(ass?.cbed?.shipments) }}
-          </td> <!-- Срок отгрузки--> 
+            {{ returnFirstDate(ass) }}
+          </td> <!-- Срок отгрузки-->
           <td :rowspan="ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1" class="center">
             <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(ass?.cbed)' class='link_img' atl='Показать' />
           </td> <!-- Заказы -->
@@ -289,8 +289,10 @@ export default {
       }
       this.filterAssemblByShipments(arr);
     },
-    returnFirstDate(shipments, znach_return = 1) {
-      return returnShipmentsDate(shipments, znach_return);
+    returnFirstDate(ass) {
+      const { shipments } = ass?.cbed;
+  
+      return shipments && shipments.length ? shipments[0].date_shipments : '-';
     },
     showOperationLength(obj) {
       return obj?.tech_process?.operations?.length || 0;
