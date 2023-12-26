@@ -24,18 +24,7 @@
         <option value="no">Нет</option>
       </select>
     </div>
-
-    <!-- <div class="panel2">
-      <div>
-        <h4>Сортировка по родителю по родителю: </h4>
-        <SelectObject @unmount="unmount_select_object" />
-      </div>
-      <div class="btn-control">
-        <button class="btn" @click="openKitsPrint('assembly')">наборы на сборке</button>
-        <button class="btn" @click="openKitsPrint('sclad')">наборы на складе</button>
-      </div>
-    </div> -->
-
+    
     <div class='table_block'> 
       <div>
         <ShipmentList
