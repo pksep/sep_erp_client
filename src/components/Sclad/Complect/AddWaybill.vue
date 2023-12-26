@@ -145,7 +145,7 @@
                 </td>
                 <td class="center"
                   @dblclick="openCbed(cbed, 'waybill')"
-                  @click="openCbed(cbed)"
+                    @click="openCbed(cbed)"
                   npo-copy npo-copy-content>{{ cbed.articl }}</td>
                 <td class="center"
                   @dblclick="openCbed(cbed, 'waybill')"
@@ -737,9 +737,10 @@ export default {
       this.detalModalKey = random(1, 999);
     },
     /**
-     * type_open = 'information' | 'waybill'
+     *  type_open = 'information' | 'waybill'
      */
     openCbed(cbed, type_open = 'information') {
+      console.log(cbed)
       if (!cbed?.id) return false;
 
       if (type_open == 'information') {
@@ -835,6 +836,8 @@ export default {
     },
     hasShipments(item) {
       const { assembly_kits } = this.assembly;
+      if (!assembly_kits) return false;
+      
       for (const ak of assembly_kits) {
         const { shipments } = ak;
         for (const sh  of shipments) {
