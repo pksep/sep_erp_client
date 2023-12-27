@@ -554,6 +554,7 @@ export default {
 
       has_shipments_ids: [],
       tr_shipments: null,
+      shipments_arr: []
     }
   },
   mixins: [MixModal, MixShimentsForIzd],
@@ -715,7 +716,7 @@ export default {
       });
     },
     async createComplectKit() {
-      if (!this.has_shipments_ids.length) return showMessage('', 'Выберите заказ', 'i');
+      // if (!this.has_shipments_ids.length) return showMessage('', 'Выберите заказ', 'i');
       this.loader = true;
       
       const res = await this.fetchCreateAssembleKit({
