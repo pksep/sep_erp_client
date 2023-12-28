@@ -105,6 +105,18 @@ export default {
         body: JSON.stringify({...data})
       });
     },
+    /**
+     * 
+     * @param {*} ctx 
+     * @param {*} data : {
+     *  offset: number
+     *  status: string
+     *  date_rande: { start: date, end: date }
+     *  search_str: string | null
+     *  sort_kit_count: string
+     * }
+     * @returns 
+     */
     async fetchGetAllAssembleKit(ctx, data = {
       offset: 0,
       status: 'all',
@@ -112,7 +124,8 @@ export default {
         start: new Date(),
         end: new Date()
       },
-      search_str: null
+      search_str: null,
+      sort_kit_count: 'all'
     }) {
       const res = await Req(`api/assemble/complectkit/getall/`, {
         method: 'post',
@@ -127,6 +140,17 @@ export default {
 
       ctx.commit('allAssemble', result);
     },
+    /**
+     * 
+     * @param {*} ctx 
+     * @param {*} data : {
+     *  status: string
+     *  date_rande: { start: date, end: date }
+     *  search_str: string | null
+     *  sort_kit_count: string
+     * }
+     * @returns 
+     */
     async countAssembleKit(ctx, data = {
       status: 'Собрано',
       date_range: {

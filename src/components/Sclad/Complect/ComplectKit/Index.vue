@@ -1,6 +1,15 @@
 <template>
 	<div> 
 		<h3>Скомплектованные наборы</h3>
+    <div class="block">
+      <strong style='margin-left: 20px'>Фильтрация по наборам:</strong>
+      <select class='btn-small select-small' v-model='sort_kit_count'>
+        <option value="all">Все</option>
+        <option value="no_transfer">Не переданы на производство</option>
+        <option value="no_ship">Не отгружены полностью</option>
+      </select>
+    </div>
+
     <Pagination
 				:len="count_pagination"
         :key="count_pagination"
@@ -28,14 +37,16 @@
             <th rowspan="3">Обозначение</th>
             <th rowspan="3">Наименование</th>
             <th rowspan="3">Заказано / Сделано / Осталось / Отгружено / Осталось</th>
-            <th colspan="15">Наборы</th>
+            <th rowspan="3">Планируемая отгрузка</th>
+            <th colspan="16">Наборы</th>
           </tr>
           <tr>
             <th rowspan="2">Надо собрать</th>
             <th rowspan="2">Собрано</th>
-            <th colspan="5">Инфо о сборке набора</th>
+            <th colspan="6">Инфо о сборке набора</th>
 
             <th rowspan="2">Осталось собрать</th>
+            <th rowspan="2">На складе</th>
             <th rowspan="2">Отгружено на сборку</th>
             <th rowspan="2">Осталось отгрузить</th>
             <th colspan="5">Инфо об отгрузки</th>
@@ -86,7 +97,10 @@
               {{ ass.cbed?.name }}</td> <!-- Наиенование -->
             <td class='center'>
               {{ ass?.readinessVariables }}
-            </td> <!-- Кол-во -->
+            </td> <!-- Заказано / Сделано / Осталось / Отгружено / Осталось -->
+            <td class="center">
+              {{ returnFirstDate(ass) }}
+            </td> <!-- Планируемая отгрузка -->
 
             <td class="center">{{ ass.kolvo_shipments }}</td> <!-- Надо собрать  -->
             <td class="center">{{ ass?.KOLVO_COLLECTED }}</td> <!-- Собрано -->
@@ -103,6 +117,7 @@
             </td> <!-- Информация -->
 
             <td class="center">{{ needCollect(ass) }}</td> <!-- Осталось собрать -->
+            <td class="center">{{ ass.KOLVO_COLLECTED }}</td> <!-- На складе -->
             <td class="center">{{ ass.KOLVO_SUBMITTED }}</td> <!-- Отгружено на сборку -->
             <td class="center">{{ leftSubmitted(ass) }}</td> <!-- Осталось отгрузить -->
             <td class="center">{{ '-' }}</td> <!-- Кол-во -->
@@ -176,6 +191,7 @@ import {
   import { random } from 'lodash';
 import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
+import { returnStatus } from '@/js/operation';
 import ComplectKitModal from './ComplectKitModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
@@ -183,7 +199,6 @@ import { mapGetters, mapActions, mapMutations } from 'vuex';
 import DescriptionModal from '@/components/DescriptionModal';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import { returnShipmentsDate, returnStatus } from '@/js/operation';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 
 export default {
@@ -216,7 +231,9 @@ export default {
 
       val_status: 'Собрано',
       val_search_str: null,
-      val_change_offset: 0
+      val_change_offset: 0,
+
+      sort_kit_count: 'all'
 		}
 	},
 	components: {
@@ -227,6 +244,13 @@ export default {
     CbedModalInfo,
     ComplectKitModal,
     ModalUsersList
+  },
+  watch: {
+    sort_kit_count: async function() {
+      this.loader = true;
+      await this.updateData();
+      this.loader = false;
+    }
   },
   computed: {
     ...mapGetters([
@@ -342,8 +366,10 @@ export default {
       }
       this.filterAssemblByShipments(arr);
     },
-    returnFirstDate(shipments, znach_return = 1) {
-      return returnShipmentsDate(shipments, znach_return);
+    returnFirstDate(ass) {
+      const { shipments } = ass?.cbed;
+  
+      return shipments && shipments.length ? shipments[0].date_shipments : '-';
     },
     showOperationLength(obj) {
       return obj?.tech_process?.operations?.length || 0;
@@ -417,13 +443,15 @@ export default {
 
       this.count_pagination = await this.countAssembleKit({
         status: this.val_status,
-        search_str: this.val_search_str
+        search_str: this.val_search_str,
+        sort_kit_count: this.sort_kit_count
       });
 
       await this.fetchGetAllAssembleKit({
         offset: this.val_change_offset,
         status: this.val_status,
-        search_str: this.val_search_str
+        search_str: this.val_search_str,
+        sort_kit_count: this.sort_kit_count
       });
 
       this.new_request_for_table = random(1, 999);
