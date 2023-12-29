@@ -2,7 +2,7 @@
 	<div>
       <h3>Задачи от меня </h3>
       <div class="type-issue">
-        <span 
+        <span
           class='first_span'
           @click='issueMy(1)'>Новые</span> 
         <span @click='e => issueMy(2, e.target)'>В работе</span>
@@ -24,8 +24,8 @@
             <th>Выполнить до</th>
             <th>Статус</th>
           </tr>
-          <tr v-for='issue of getMyIssues' 
-            :key='issue' 
+          <tr v-for='issue of getMyIssues'
+            :key='issue'
             @click='showIssue(issue)'
             class='td-row'>
             <td class='center'>{{ issue.name.split('от')[0].slice(1, 2) }}</td>
@@ -33,20 +33,20 @@
             <td>{{ issue.sourse ? JSON.parse(issue.sourse).login : '' }}</td>
             <td>
               <select class="select-small">
-                <option v-for='us in issue.users' 
+                <option v-for='us in issue.users'
                   :value='us.id' :key='us'>{{ us.login }}</option>
               </select>
             </td>
             <td>
               <select class="select-small">
-                <option v-for='us in issue.controllers' 
+                <option v-for='us in issue.controllers'
                   :value='us.id' :key='us'>{{ us.login }}</option>
               </select>
             </td>
             <td>{{ issue.description }}</td>
             <td>
               <select class="select-small">
-                <option v-for='us in JSON.parse(issue.izdList)' 
+                <option v-for='us in JSON.parse(issue.izdList)'
                   :value='us.id' :key='us'>{{ us.name }}</option>
               </select>
             </td>
@@ -56,7 +56,7 @@
           </tr>
         </table>
       </div>
-			<AddIssue 
+			<AddIssue
 				v-if='showAddIssue'
 				:key='keyAddIssue'
 				@unmount='unmount_issue'

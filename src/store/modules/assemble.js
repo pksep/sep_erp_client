@@ -113,7 +113,8 @@ export default {
      *  status: string
      *  date_rande: { start: date, end: date }
      *  search_str: string | null
-     *  sort_kit_count: string
+     *  sort_kit_count: string,
+     *  responsible_user: number
      * }
      * @returns 
      */
@@ -125,7 +126,8 @@ export default {
         end: new Date()
       },
       search_str: null,
-      sort_kit_count: 'all'
+      sort_kit_count: 'all',
+      responsible_user: 0
     }) {
       const res = await Req(`api/assemble/complectkit/getall/`, {
         method: 'post',
@@ -148,6 +150,7 @@ export default {
      *  date_rande: { start: date, end: date }
      *  search_str: string | null
      *  sort_kit_count: string
+     *  responsible_user: number
      * }
      * @returns 
      */
@@ -157,7 +160,8 @@ export default {
 				start: new Date(),
 				end: new Date()
 			},
-      search_str: null
+      search_str: null,
+      responsible_user: number
     }) {
 			const res = await Req(`api/assemble/count_kit/`, {
         method: 'post',
@@ -305,14 +309,20 @@ export default {
         .filter_ass_readiness
         .filter(ass => {
           if (val === 'yes' && ass?.KOLVO_SUBMITTED >= ass.kolvo_shipments) 
-            return ass
+            return ass;
           if (val === 'no' && ass.kolvo_shipments >= ass?.KOLVO_SUBMITTED)
-            return ass
+            return ass;
       });
     },
-    kitUpdateResponsible(state, ass) {
-      state.assembles = state.assembles.filter(el => el.id !== ass.id);
-      state.assembles.push(ass);
+    kitUpdateResponsible(state, updKit) {
+      for (const item of state.assembles) {
+        if (item.id !== updKit?.assemble_id) continue;
+
+        item.assembly_kits = item.assembly_kits.map((kit) => {
+          if (kit.id === updKit.id) return updKit;
+          return kit;
+        });
+      }
     },
     changeAssemblyKit(state, kit) {
       if (kit.ban)

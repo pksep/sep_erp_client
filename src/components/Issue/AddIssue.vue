@@ -118,7 +118,7 @@
      </div>
 
     <ModalUsersList
-      v-if='showModalUser'
+      v-if='keyModalUser'
       :key='keyModalUser'
       :usersList='usersList'
       @unmount='responseUserList'
@@ -159,8 +159,7 @@ export default {
   props: ['parametrs', 'editIssue', 'is_me'],
   data() {
     return {
-      showModalUser: false,
-      keyModalUser: random(1, 999),
+      keyModalUser: 0,
 
       usersList: [],
       typeUserList: '',
@@ -250,8 +249,7 @@ export default {
         this.usersList = this.executorList;
       if (type == 'controller')
         this.usersList = this.controllerList;
-
-      this.showModalUser = true;
+      
       this.keyModalUser = random(1, 999);
     },
     responseUserList(addUser) {

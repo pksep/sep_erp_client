@@ -8,6 +8,17 @@
         <option value="no_transfer">Не переданы на производство</option>
         <option value="no_ship">Не отгружены полностью</option>
       </select>
+
+      <div class="filter-resp-body">
+        <div class="filter-resp">
+          <strong style='margin-left: 20px'>Фильтрация по сборщикам:</strong>
+          <img
+            src="@/assets/img/link.jpg"
+            @click='selectUser("filter_responsible")' class='link_img' atl='Показать'
+          />
+        </div>
+        <span>{{ responsible_user?.initial }}</span>
+      </div>
     </div>
 
     <Pagination
@@ -105,14 +116,14 @@
             <td class="center">{{ ass.kolvo_shipments }}</td> <!-- Надо собрать  -->
             <td class="center">{{ ass?.KOLVO_COLLECTED }}</td> <!-- Собрано -->
             <td class="center">{{ 0 }}</td> <!-- Выделить -->
-            <td class="center">{{ firstKits(ass).kolvo_collected }}</td> <!-- Кол-во -->
+            <td class="center">{{ firstKits(ass)?.kolvo_collected }}</td> <!-- Кол-во -->
             <td class="center">{{ formingNumberKits(ass) }}</td> <!-- № Набора -->
-            <td class="center">{{ showUserInitial(firstKits(ass).responsible_id) }}</td> <!-- Сотрудник -->
+            <td class="center">{{ showUserInitial(firstKits(ass)?.responsible_id) }}</td> <!-- Сотрудник -->
             <td class="center">
               <img
                 src="@/assets/img/link.jpg"
                 class='link_img' atl='Показать'
-                @click='openDescription(firstKits(ass).description)'
+                @click='openDescription(firstKits(ass)?.description)'
               />
             </td> <!-- Информация -->
 
@@ -226,6 +237,7 @@ export default {
       keyComplectKitModal: 0,
       keyModalUser: 0,
       selectUserIndex: 0,
+      type_open_user: 'set_for_kits', // filter_responsible
       selectOneAssKit: null,
       kolvo_uncomplit: 1,
 
@@ -233,7 +245,10 @@ export default {
       val_search_str: null,
       val_change_offset: 0,
 
-      sort_kit_count: 'all'
+      sort_kit_count: 'all',
+      sort_responsible_id: 0,
+
+      responsible_user: null,
 		}
 	},
 	components: {
@@ -289,10 +304,15 @@ export default {
       this.loader = false;
     },
     unmount_user(user) {
-      this.fetchUpdateAssembleKitResponsible({
-        id: this.getAssembles[this.selectUserIndex]?.kit?.id,
-        user_id: user?.id,
-      });
+      if (this.type_open_user === 'set_for_kits') {
+        this.fetchUpdateAssembleKitResponsible({
+          id: this.getAssembles[this.selectUserIndex]?.kit?.id,
+          user_id: user?.id,
+        });
+      }
+      if (this.type_open_user === 'filter_responsible') {
+        this.responsible_user = user; 
+      }
     },
     uncomplectPrepare() {
       if (!this.toProductionArr.length) {
@@ -323,6 +343,9 @@ export default {
         }
       }
       if (check) {
+        const [kit] = ass.assembly_kits;
+        ass.kit = kit;
+        
         this.selectOneAssKit = ass;
         ass.kolvo_uncomplit = ass?.kit?.kolvo_collected;
         this.toProductionArr.push(ass);
@@ -346,8 +369,15 @@ export default {
       if (!this.selectOneAssKit) return showMessage('', 'Выберите набор', 'i')
       this.keyComplectKitModal = random(1, 999);
     },
-    selectUser(inx) {
-      this.selectUserIndex = inx;
+    /**
+     * set_for_kits - Для выбора исполнителя для набора, передается с индексом 
+     * filter_responsible - пользователь по которому будут отсортированы наборы
+     */
+    selectUser(type_open = 'set_for_kits', inx = null) {
+      if (type_open === 'set_for_kits')
+        this.selectUserIndex = inx;
+
+      this.type_open_user = type_open;
       this.keyModalUser = random(1, 999);
     },
     getReversDate(str) {
@@ -444,14 +474,16 @@ export default {
       this.count_pagination = await this.countAssembleKit({
         status: this.val_status,
         search_str: this.val_search_str,
-        sort_kit_count: this.sort_kit_count
+        sort_kit_count: this.sort_kit_count,
+        responsible_id: this.responsible_user?.id
       });
 
       await this.fetchGetAllAssembleKit({
         offset: this.val_change_offset,
         status: this.val_status,
         search_str: this.val_search_str,
-        sort_kit_count: this.sort_kit_count
+        sort_kit_count: this.sort_kit_count,
+        responsible_id: this.responsible_user?.id
       });
 
       this.new_request_for_table = random(1, 999);
@@ -480,7 +512,7 @@ export default {
       if (!kit) return '-';
       
       const date = new Date(kit.createdAt).toLocaleDateString("ru-RU");
-      return `${kit.id}-${date}`
+      return `${kit?.number_order || kit.id}-${date}`
     },
     leftSubmitted({ KOLVO_SUBMITTED, KOLVO_COLLECTED }) {
       return moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED);
@@ -521,6 +553,8 @@ export default {
   align-items: center;
 }
 .block {
+  display: flex;
+  align-items: center;
   padding: 5px;
 }
 .block .btn {
@@ -530,5 +564,19 @@ export default {
   font-size: small;
   font-weight: bold;
   margin: 0;
+}
+.filter-resp-body {
+  display: flex;
+  flex-direction: column;
+}
+.filter-resp-body span {
+  padding-left: 20px;
+}
+.filter-resp {
+  display: flex;
+  align-items: center;
+}
+.filter-resp>img {
+  margin-left: 5px;
 }
 </style>

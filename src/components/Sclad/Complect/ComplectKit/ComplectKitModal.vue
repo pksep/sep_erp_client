@@ -54,16 +54,9 @@
 						<input name="id_add_files" id="id_add_files" type="file" style="display:none;" @change='e => addDock(e, inx)' />
 					</p>
 
-					<div>
-						<h3>Примечание</h3>
-						<textarea maxlength='250' v-model="item.kit.description"></textarea>
-					</div>
-
 					<div class="btn-control">
 						<button class="btn-small btn-add" @click='startToWokring(inx)'>ПРОВЕСТИ</button>
 					</div>
-					
-
 					<hr>
 
         </div>
@@ -73,7 +66,6 @@
 		</div>
 	</div>
 	
-
 	<ModalUsersList
 		v-if='keyModalUser'
 		:key='keyModalUser'
@@ -120,7 +112,6 @@ export default {
   },
   methods: { 
     ...mapActions(['getAllUsers', 'fetchUpdateAssembleKit']),
-    ...mapMutations(['']),
 		unmount_add_file(fd) {
 			if (fd?.formData) this.assembles[this.selectUserIndex].fd = fd.formData;
 			else this.assembles[this.selectUserIndex].fd = new FormData();
@@ -150,15 +141,15 @@ export default {
 			return 'Не выбран';
 		},
 		async startToWokring(inx) {
-			const id = this.assembles[inx]?.kit?.id;
-			if (!id) return showMessage('', 'Не удалось отправить данные', 'i');
+			const { kit } = this.assembles[inx];
+			if (!kit.id) return showMessage('', 'Не удалось отправить данные', 'i');
 			
 			const fd = this.assembles[inx]?.fd ? this.assembles[inx]?.fd : new FormData();
 
-			const { description, receiving_user_id } = this.assembles[inx]?.kit;
+			const { description, receiving_user_id } = kit;
 			fd.append('description', description || '');
 			fd.append('receiving_user_id', receiving_user_id || 0);
-			fd.append('id_kit', id);
+			fd.append('id_kit', kit.id);
 
 			this.loader = true;
 			const res = await this.fetchUpdateAssembleKit(fd);
@@ -166,12 +157,26 @@ export default {
 
 			if (res) return showMessage('', 'Сборочный набор изменен', 's');
 			else return showMessage('', 'Произошла ошибка при обновлении', 'e');
+		},
+		submitted({ assembly_kits }) {
+			return assembly_kits.reduce((acc, cur) => acc + cur.kolvo_submitted, 0)
+		},
+		collected({ assembly_kits }) {
+			return assembly_kits.reduce((acc, cur) => acc + cur.kolvo_collected, 0)
+		},
+		leftSubmitted({ assembly_kits }) {
+			return this.collected({ assembly_kits }) - this.submitted({ assembly_kits });
 		}
   },
   async mounted() {
 		this.loader = true;
-
-		this.assembles = this.arr;
+		
+		this.assembles = this.arr.map((item) => {
+			const [kit] = item.assembly_kits;
+			console.log(kit);
+			item.kit = kit;
+			return item;
+		});
 		await this.getAllUsers({ light: true, checked_caсhе: false });
 
     this.loader = false;
