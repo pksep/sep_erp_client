@@ -209,7 +209,8 @@ export default {
       for (const user of this.getUsers) {
         if (user.id == user_id) return user.login;
       }
-    }
+    },
+
 	},
 	async mounted() {
 		if (!this.tp) return 0;

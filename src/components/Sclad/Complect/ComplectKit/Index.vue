@@ -21,12 +21,12 @@
       </div>
     </div>
 
-    <Pagination
+    <!-- <Pagination
 				:len="count_pagination"
         :key="count_pagination"
 				style="margin-top: 10px;"
 				@unmount="unmount_pagination"
-			/>
+			/> -->
     <div class='table_block'>
       <ShipmentList
         @unmount_set='toSetOrders'
@@ -54,23 +54,21 @@
           <tr>
             <th rowspan="2">Надо собрать</th>
             <th rowspan="2">Собрано</th>
-            <th colspan="6">Инфо о сборке набора</th>
+            <th colspan="4">Инфо о сборке набора</th>
 
             <th rowspan="2">Осталось собрать</th>
             <th rowspan="2">На складе</th>
             <th rowspan="2">Отгружено на сборку</th>
             <th rowspan="2">Осталось отгрузить</th>
-            <th colspan="5">Инфо об отгрузки</th>
+            <th colspan="4">Инфо об отгрузки</th>
           </tr>
           <tr>
-            <th>Выделить</th>
             <th>Кол-во</th>
             <th>№ Набора</th>
             <th>Сотрудник</th>
             <th>Информация</th>
 
             <th>Кол-во</th>
-            <th>№ Набора</th>
             <th>Дата</th>
             <th>ФИО</th>
             <th>Информация</th>
@@ -82,80 +80,116 @@
                 @unmount='keySearch'
               />
             </th>
-            <th colspan="13"></th>
+            <th colspan="17"></th>
           </tr>
-          <tr
+          <tbody
             v-for='(ass, inx) of getAssembles'
             :key='ass.id'
-            @click="selectObject(ass)"
-            class='td-row'>
-            <td>
-              <div class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
-                <p class="checkbox_block" @click='e => toProduction(ass, e.target)'></p>
-              </div>
-            </td>
-            <td class="center">{{ returnOffsetInx(inx) }}</td>
-            <td class="center">
-              <img
-                v-if="ass?.cbed?.ava_path"
-                width="100" height="100" :src="pathCDN + ass?.cbed?.ava_path" alt="">
-              <img v-else width="100" height="100" src="@/assets/img/not_fount_img.jpg" alt="">
-            </td>
-            <td class="center">{{ ass.type_izd === 'cbed' ? 'Сб.' : 'Изд.' }}</td>
-            <td class='center'>
-              {{ ass.cbed?.articl }}</td><!-- Обозначение -->
-            <td class='center' @click='showInformIzdel(ass.cbed)'>
-              {{ ass.cbed?.name }}</td> <!-- Наиенование -->
-            <td class='center'>
-              {{ ass?.readinessVariables }}
-            </td> <!-- Заказано / Сделано / Осталось / Отгружено / Осталось -->
-            <td class="center">
-              {{ returnFirstDate(ass) }}
-            </td> <!-- Планируемая отгрузка -->
+          >
+            <tr
+              @click="selectObject(ass)"
+              class='td-row'>
+              <td
+                :rowspan="kitsLength(ass) + 1">
+                <div class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
+                  <p class="checkbox_block" @click='e => toProduction(ass, e.target)'></p>
+                </div>
+              </td>
+              <td
+                :rowspan="kitsLength(ass) + 1"
+                class="center">{{ returnOffsetInx(inx) }}</td>
+              <td
+                :rowspan="kitsLength(ass) + 1"
+                class="center">
+                <img
+                  v-if="ass?.cbed?.ava_path"
+                  width="100" height="100" :src="pathCDN + ass?.cbed?.ava_path" alt="">
+                <img v-else width="100" height="100" src="@/assets/img/not_fount_img.jpg" alt="">
+              </td>
+              <td
+                :rowspan="kitsLength(ass) + 1"
+                class="center">{{ ass.type_izd === 'cbed' ? 'Сб.' : 'Изд.' }}</td>
+              <td
+                :rowspan="kitsLength(ass) + 1"
+                class='center'>
+                {{ ass.cbed?.articl }}</td><!-- Обозначение -->
+              <td
+                :rowspan="kitsLength(ass) + 1"
+                class='center' @click='showInformIzdel(ass.cbed)'>
+                {{ ass.cbed?.name }}</td> <!-- Наиенование -->
+              <td
+                :rowspan="kitsLength(ass) + 1"
+                class='center'>
+                {{ ass?.readinessVariables }}
+              </td> <!-- Заказано / Сделано / Осталось / Отгружено / Осталось -->
+              <td
+                :rowspan="kitsLength(ass) + 1"
+                class="center">
+                {{ returnFirstDate(ass) }}
+              </td> <!-- Планируемая отгрузка -->
+              <td
+                :rowspan="kitsLength(ass) + 1"
+                class="center">{{ ass.kolvo_shipments }}</td> <!-- Надо собрать  -->
+              <td
+                :rowspan="kitsLength(ass) + 1"
+                class="center">{{ ass?.KOLVO_COLLECTED }}</td> <!-- Собрано -->
+            </tr>
 
-            <td class="center">{{ ass.kolvo_shipments }}</td> <!-- Надо собрать  -->
-            <td class="center">{{ ass?.KOLVO_COLLECTED }}</td> <!-- Собрано -->
-            <td class="center">{{ 0 }}</td> <!-- Выделить -->
-            <td class="center">{{ firstKits(ass)?.kolvo_collected }}</td> <!-- Кол-во -->
-            <td class="center">{{ formingNumberKits(ass) }}</td> <!-- № Набора -->
-            <td class="center">{{ showUserInitial(firstKits(ass)?.responsible_id) }}</td> <!-- Сотрудник -->
-            <td class="center">
-              <img
-                src="@/assets/img/link.jpg"
-                class='link_img' atl='Показать'
-                @click='openDescription(firstKits(ass)?.description)'
-              />
-            </td> <!-- Информация -->
+            <tr v-for="(kit, inx) of ass.assembly_kits" :key="kit.id">
+              <td class="center">{{ kit?.kolvo_collected }}</td> <!-- Кол-во -->
+              <td class="center">{{ kit?.number_order || new Date(kit?.createdAt).toLocaleDateString("ru-RU") }}</td> <!-- № Набора -->
+              <td class="center">{{ showUserInitial(kit?.responsible_id) }}</td> <!-- Сотрудник -->
+              <td class="center">
+                <img
+                  src="@/assets/img/link.jpg"
+                  class='link_img' atl='Показать'
+                  @click='openDescription(kit?.description)'
+                />
+              </td> <!-- Информация -->
 
-            <td class="center">{{ needCollect(ass) }}</td> <!-- Осталось собрать -->
-            <td class="center">{{ ass.KOLVO_COLLECTED }}</td> <!-- На складе -->
-            <td class="center">{{ ass.KOLVO_SUBMITTED }}</td> <!-- Отгружено на сборку -->
-            <td class="center">{{ leftSubmitted(ass) }}</td> <!-- Осталось отгрузить -->
-            <td class="center">{{ '-' }}</td> <!-- Кол-во -->
-            <td class="center">{{ '-' }}</td> <!-- № Набора -->
-            <td class="center">{{ '-' }}</td> <!-- Дата -->
-            <td class="center">{{ '-' }}</td> <!-- ФИО -->
-            <td class="center">{{ '-' }}</td> <!-- Информация -->
-          </tr>
+              <td class="center" v-if="inx === 0" :rowspan="kitsLength(ass) + 1">
+                {{ needCollect(ass) }}
+              </td> <!-- Осталось собрать -->
+              <td class="center" v-if="inx === 0" :rowspan="kitsLength(ass) + 1">
+                {{ ass.KOLVO_COLLECTED }}
+              </td>  <!-- На складе -->
+              <td class="center" v-if="inx === 0" :rowspan="kitsLength(ass) + 1">
+                {{ ass.KOLVO_SUBMITTED }}
+              </td>  <!-- Отгружено на сборку -->
+              <td class="center" v-if="inx === 0" :rowspan="kitsLength(ass) + 1">
+                {{ leftSubmitted(ass) }}
+              </td>  <!-- Осталось отгрузить -->
+
+              <td class="center" v-if="inx === 0" :rowspan="kitsLength(ass) + 1">
+                {{ '-' }}
+              </td>  <!-- Кол-во -->
+              <td
+                v-if="inx === 0" :rowspan="kitsLength(ass) + 1"
+                class="center">{{ '-' }}
+              </td> <!-- Дата -->
+              <td
+                v-if="inx === 0" :rowspan="kitsLength(ass) + 1"
+                class="center">{{ '-' }}
+              </td> <!-- ФИО -->
+               <td
+                v-if="inx === 0" :rowspan="kitsLength(ass) + 1"
+                class="center">
+                 <img
+                  src="@/assets/img/link.jpg"
+                  class='link_img' atl='Показать'
+                  @click='openDescription(kit?.description)'
+                  />
+                </td> <!-- Информация -->
+            </tr>
+          </tbody>
         </table>
+        
       </div> 
     </div>
 
     <div class="container__out-btn-control">
       <div class='btn-control out-btn-control wh_70p'>
-        <div v-if="selectOneAssKit" class="uncomplect_block"> 
-          <p><strong>Наименование: </strong>{{ cuteObjectName(selectOneAssKit?.cbed?.name) }}</p>
-          <div style="width: 40%;">
-            <input type="number"
-              :value="this.selectOneAssKit.kolvo_uncomplit"
-              :min="1"
-              :max="this.selectOneAssKit?.kit?.kolvo_collected">
-
-            <p>/ {{ this.selectOneAssKit.kolvo_uncomplit }}</p>
-
-            <button class="btn-small btn-del" @click="uncomplect">Разкомплектовать</button>
-          </div>
-        </div>
+        <button class="btn-small btn-del" @click="uncomplect">Разкомплектовать</button>
         <button class="btn-small btn-add" @click='start'>Передать на сборку</button>
       </div>
     </div>
@@ -191,6 +225,12 @@
       :get_one="true"
       @unmount='unmount_user'
     />
+    <UncomplectKitModal
+      v-if='keyModalUncomplect'
+      :key='keyModalUncomplect'
+      :arr="toProductionArr"
+      @unmount="unmount_uncomplect"
+    />
 
     <Loader v-if='loader' />
 	</div>
@@ -204,6 +244,7 @@ import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { returnStatus } from '@/js/operation';
 import ComplectKitModal from './ComplectKitModal';
+import UncomplectKitModal from './UncomplectKitModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
@@ -249,6 +290,7 @@ export default {
       sort_responsible_id: 0,
 
       responsible_user: null,
+      keyModalUncomplect: null,
 		}
 	},
 	components: {
@@ -258,7 +300,8 @@ export default {
     DescriptionModal,
     CbedModalInfo,
     ComplectKitModal,
-    ModalUsersList
+    ModalUsersList,
+    UncomplectKitModal
   },
   watch: {
     sort_kit_count: async function() {
@@ -292,6 +335,13 @@ export default {
     ...mapMutations([
       'filterAssemblByShipments',
     ]),
+    unmount_uncomplect() {
+      this.toProductionArr = [];
+      this.selectOneAssKit = null;
+
+      document.querySelectorAll(".checkbox_block_select")
+        .forEach(e => e.classList.remove('checkbox_block_select'));
+    },
     returnOffsetInx(inx) {
       return inx + (this.val_change_offset * 25) + 1;
     },
@@ -444,23 +494,7 @@ export default {
         return showMessage('', 'Выберите скомплектованный набор', 'w');
 
 
-      for (const item of this.toProductionArr) {
-        if (!item || !item?.kit?.id) continue;
-
-        const res = await this.fetchAssenblyKitBan({
-          kit_id: item.kit.id,
-          kolvo: this.selectOneAssKit.kolvo_uncomplit
-        });
-
-        if (!res) showMessage('', 'Произошла ошибка', 'e');
-        else showMessage('', `Комплект раскомплектован для ${item?.cbed?.name}`, 's');
-      }
-
-      this.toProductionArr = [];
-      this.selectOneAssKit = null;
-
-      document.querySelectorAll(".checkbox_block_select")
-        .forEach(e => e.classList.remove('checkbox_block_select'));
+      this.keyModalUncomplect = random(1, 999);
     },
     async unmount_pagination(el) {
 			this.loader = true;
@@ -507,16 +541,12 @@ export default {
       const [kit] = assembly_kits;
       return kit;
     },
-    formingNumberKits({ assembly_kits }) {
-      const [kit] = assembly_kits;
-      if (!kit) return '-';
-      
-      const date = new Date(kit.createdAt).toLocaleDateString("ru-RU");
-      return `${kit?.number_order || kit.id}-${date}`
-    },
     leftSubmitted({ KOLVO_SUBMITTED, KOLVO_COLLECTED }) {
       return moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED);
-    }
+    },
+    kitsLength(ass) {
+			return ass.assembly_kits?.length || 0;
+		}
   },
 	async mounted() {
     this.loader = true;
@@ -536,20 +566,6 @@ export default {
   width: 50px;
 }
 .btn-control  {
-  align-items: center;
-  justify-content: space-between;
-}
-.uncomplect_block {
-  display: flex;
-  font-size: 13px;
-  align-items: center;
-  width: 50%;
-}
-.uncomplect_block>div * {
-  margin-left: 5px;
-}
-.uncomplect_block>div {
-  display: flex;
   align-items: center;
 }
 .block {

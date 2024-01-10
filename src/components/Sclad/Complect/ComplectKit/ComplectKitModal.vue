@@ -18,33 +18,48 @@
 
 					<p>
 						<strong>Необходимо: </strong>
-						<span></span>
+						<span>{{ item?.KOLVO_COLLECTED }}</span>
 					</p>
 					<p>
 						<strong>Передано: </strong>
-						<span>{{ item?.kit?.kolvo_submitted }}</span>
+						<span>{{ item?.KOLVO_SUBMITTED }}</span>
 					</p>
 					<p>
 						<strong>Осталось: </strong>
-						<span>{{ item?.kit?.kolvo_collected - item?.kit?.kolvo_submitted }}</span>
-					</p>
-
-					<p>
-						<strong>Дата исполнения: </strong>
-						<span></span>
+						<span>{{ item?.KOLVO_COLLECTED - item?.KOLVO_SUBMITTED }}</span>
 					</p>
 
 					<h3>Поля для заполнения</h3>
-					<div class="flex">
-						<p>
-							<strong>Получатель: </strong>
-							<span>{{ showUserInitial(item?.kit) }}</span>
-						</p>
-						<p>
-							<strong>Изменить выбор: </strong>
-							<img src="@/assets/img/link.jpg" @click='selectUser(inx)' class='link_img' atl='Показать' v-if='!item?.kit?.receiving_user' />
-						</p>
-					</div>
+
+					<table>
+						<thead>
+							<td>№</td>
+							<td>№ Набора</td>
+							<td>Кол-во в наборе</td>
+							<td>Передано на сборку</td>
+							<td>Получатель</td>
+							<td>Выделить</td>
+						</thead>
+						<tbody>
+							<tr v-for="(kit, inxKit) of item.assembly_kits" :key="kit.id">
+								<td class="center">{{ inxKit + 1 }}</td>
+								<td class="cetner">{{ kit?.number_order || new Date(kit?.createdAt).toLocaleDateString("ru-RU") }}</td>
+								<td class="center">{{ kit.kolvo_collected }}</td>
+								<td class="center">{{ kit.kolvo_submitted }}</td>
+								<td class="center hover href" @click='selectUser(kit)'>
+									{{ showReceivingInitial(kit) }}
+								</td>
+								<td class="center">
+									<input
+										type="number"
+										:max="kit.kolvo_collected - kit.kolvo_submitted"
+										min="0"
+										:disabled="kit.kolvo_collected - kit.kolvo_submitted <= 0"
+										v-model="kit.setValue" />
+								</td>
+							</tr>
+						</tbody>
+					</table>
 					<p>кол-во наборов для передачи (не более, чем скомплектовано, по умолчанию кол-во, равное кол-ву наборов):</p>
 					<p>
 						<button class="btn-small">Распечатать накладную</button>
@@ -117,8 +132,8 @@ export default {
 			else this.assembles[this.selectUserIndex].fd = new FormData();
 		},
 		unmount_user(user) {
-			if (user) this.assembles[this.selectUserIndex].kit.receiving_user_id = user.id;
-			else this.assembles[this.selectUserIndex].kit.receiving_user_id = null;
+			if (user) this.selectKit.receiving_user_id = user.id;
+			else this.selectKit.receiving_user_id = null;
 		},
 		addDock(val, inx) {
 			if (!val?.target?.files) return null;
@@ -127,12 +142,13 @@ export default {
 			this.keyWhenModalGenerate = random(1, 999), 1000;
 			this.selectUserIndex = inx;
 		},
-		selectUser(inx) {
+		selectUser(kit) {
 			this.keyModalUser = random(1, 999);
-			this.selectUserIndex = inx;
+			this.selectKit = kit;
 		},
-		showUserInitial(kit) {
+		showReceivingInitial(kit) {
 			if (!kit) return 'Не выбран';
+
 			for (const item of this.getUsers) {
 				if (item.id === kit?.receiving_user_id)
 					return item.login;
@@ -141,40 +157,36 @@ export default {
 			return 'Не выбран';
 		},
 		async startToWokring(inx) {
-			const { kit } = this.assembles[inx];
-			if (!kit.id) return showMessage('', 'Не удалось отправить данные', 'i');
-			
 			const fd = this.assembles[inx]?.fd ? this.assembles[inx]?.fd : new FormData();
+			const { assembly_kits } = this.assembles[inx];
 
-			const { description, receiving_user_id } = kit;
-			fd.append('description', description || '');
-			fd.append('receiving_user_id', receiving_user_id || 0);
-			fd.append('id_kit', kit.id);
+			for (const kit of assembly_kits) {
+				const { description, receiving_user_id, setValue, id } = kit;
+				if (!setValue) continue;
 
-			this.loader = true;
-			const res = await this.fetchUpdateAssembleKit(fd);
-			this.loader = false;
+				fd.append('description', description || '');
+				fd.append('receiving_user_id', receiving_user_id || 0);
+				fd.append('id_kit', id);
+				fd.append('added_quantity', kit.setValue);
 
-			if (res) return showMessage('', 'Сборочный набор изменен', 's');
-			else return showMessage('', 'Произошла ошибка при обновлении', 'e');
+				this.loader = true;
+				const res = await this.fetchUpdateAssembleKit(fd);
+				this.loader = false;
+			
+				if (res) return showMessage('', 'Сборочный набор изменен', 's');
+				else return showMessage('', 'Произошла ошибка при обновлении', 'e');
+			}
 		},
-		submitted({ assembly_kits }) {
-			return assembly_kits.reduce((acc, cur) => acc + cur.kolvo_submitted, 0)
-		},
-		collected({ assembly_kits }) {
-			return assembly_kits.reduce((acc, cur) => acc + cur.kolvo_collected, 0)
-		},
-		leftSubmitted({ assembly_kits }) {
-			return this.collected({ assembly_kits }) - this.submitted({ assembly_kits });
-		}
   },
   async mounted() {
 		this.loader = true;
 		
 		this.assembles = this.arr.map((item) => {
-			const [kit] = item.assembly_kits;
-			console.log(kit);
-			item.kit = kit;
+			item.assembly_kits = item.assembly_kits.map((kit) => {
+				kit.setValue = 0;
+				return kit;
+			});
+
 			return item;
 		});
 		await this.getAllUsers({ light: true, checked_caсhе: false });

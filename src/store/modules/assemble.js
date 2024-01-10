@@ -203,8 +203,8 @@ export default {
     async fetchAsseblyByIzdId(ctx, { id, type_izd }) {
       return await Reqi(`api/assemble/byizd/${id}/${type_izd}`);
     },
-    async fetchAssenblyKitBan(ctx, { kit_id, kolvo }) {
-      const res = await Req(`api/assemble/uncomplect/${kit_id}/${kolvo}`, {
+    async fetchAssenblyKitBan(ctx, { kit_id, uncomplect_quntity }) {
+      const res = await Req(`api/assemble/uncomplect/${kit_id}/${uncomplect_quntity}`, {
         method: "delete"
       });
       if (!res) return false;

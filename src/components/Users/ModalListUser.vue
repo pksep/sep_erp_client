@@ -11,19 +11,14 @@
 							<th style='width:40%;'>Должность</th>
 							<th style='width:50%;'>Инициалы</th>
 						</tr>
-						<tr 
-							class="td-row" 
-							v-for="user in getUsers" 
+						<tr
+							class="td-row"
+							v-for="user in getUsers"
 							:key="user" @click="e => setUser(user, e.target.parentElement)"
-							>
+						>
 							<td class="tabel-td">{{ user.tabel }}</td>
 							<td>{{ user.role ? user.role.description : '' }}</td>
 							<td> {{ user.initial }}</td>
-						</tr>
-						<tr class="td-row"  v-for="iten in 70" :key="iten">
-							<td style='height: 10px;'></td> 
-							<td></td>
-							<td></td>
 						</tr>
 					</table> 
 				</div>
@@ -43,11 +38,11 @@
 				</div>
 
 				<div class="container__out-btn-control">
-					<div 
-						class="btn-control out-btn-control" 
+					<div
+						class="btn-control out-btn-control"
 						style='margin-top: 100px;'
 						v-if='!get_one'>
-					<button class="btn-status" 
+					<button class="btn-status"
 						@click='destroyModalF'>Отменить</button>
 							<button class="btn-status btn-black" @click='response'>Сохранить</button>
 					</div>
@@ -82,8 +77,8 @@ export default {
 			this.tr = eSelectSpan(this.tr, e);
 		},
 		response() {
-			this.$emit('unmount', this.userListArr)
-			this.destroyModalF()
+			this.$emit('unmount', this.userListArr);
+			this.destroyModalF();
 		},
 		addUserToList() {
 			if (!this.selectUser) return 0;
@@ -110,7 +105,7 @@ export default {
 			return this.destroyModalF();
 		},
 		deleteUser(user) {
-			this.userListArr = this.userListArr.filter(u => u.id != user.id)
+			this.userListArr = this.userListArr.filter(u => u.id != user.id);
 		}
   },
 	async mounted() {
