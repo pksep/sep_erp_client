@@ -25,7 +25,7 @@
 
 			<div>
 				<table id='tablebody'>
-					<tbody class='fixed_table_85'>
+					<tbody :class='css.tbody_header'>
 						<tr>
 							<th id='th1'>№
 								<input type="checkbox" id="checbox_th"
@@ -410,7 +410,11 @@ export default {
       metaloworking_props: null,
 
 			hide_ths_print: ['th7', 'th8', 'th11', 'th25', 'th26', 'th27'],
-      starting_print: false
+      starting_print: false,
+
+			css: {
+				tbody_header: 'fixed_table_85'
+			}
 		}
 	},
 	mixins: [MixPrintTable],
@@ -537,28 +541,33 @@ export default {
 			showMessage('', 'Заявка сформирована. Дождитесь загрузки.', 's');
 			window.open(`${PATH_TO_FILE_CDN}/${res.pathZip}`, '_blank');
 		},
-		printPage() {
+		async printPage() {
 			this.showZagParam = true;
 			this.showNormTime = true;
+			this.css.tbody_header = '';
 
-      print({
-        printable: 'tablebody', 
-        type: 'html',
-        targetStyles: ['*'],
-        documentTitle: "Операция: " + this.$props.name_operaiton,
+			await this.$nextTick();
+
+			print({
+				printable: 'tablebody', 
+				type: 'html',
+				targetStyles: ['*'],
+				documentTitle: "Операция: " + this.$props.name_operaiton,
 				ignoreElements: [...this.hide_ths_print, 'checbox_th', 'search_th'],
-        font_size: '10pt',
-				maxWidth: '10%'
-      });
-
-			this.starting_print = false;
+				font_size: '10pt',
+				maxWidth: '10%',
+				onLoadingEnd: () => {
+					this.css.tbody_header = 'fixed_table_85';
+					this.starting_print = false;
+				}
+			});
     },
 		uploadToExcel() {
 			let dt = new Date().toLocaleString('ru-RU').split(', ');
       dt = dt.join('_');
 
 			const tablebody = document.getElementById('tablebody');
-			let formatName = `Операция "${this.name_operaiton}" от ${dt}`;
+			const formatName = `Операция "${this.name_operaiton}" от ${dt}`;
 
 			const workbook = XLSX.utils.table_to_book(tablebody, {
 				sheet: 'sheet',
