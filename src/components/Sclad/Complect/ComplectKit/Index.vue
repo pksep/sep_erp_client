@@ -58,8 +58,8 @@
 
             <th rowspan="2">Осталось собрать</th>
             <th rowspan="2">На складе</th>
-            <th rowspan="2">Отгружено на сборку</th>
-            <th rowspan="2">Осталось отгрузить</th>
+            <th rowspan="2">Передано на сборку</th>
+            <th rowspan="2">Осталось передать</th>
             <th colspan="4">Инфо об отгрузки</th>
           </tr>
           <tr>
@@ -151,14 +151,14 @@
                 {{ needCollect(ass) }}
               </td> <!-- Осталось собрать -->
               <td class="center" v-if="inx === 0" :rowspan="kitsLength(ass) + 1">
-                {{ ass.KOLVO_COLLECTED }}
+                {{ collectedInSclad(ass) }}
               </td>  <!-- На складе -->
               <td class="center" v-if="inx === 0" :rowspan="kitsLength(ass) + 1">
                 {{ ass.KOLVO_SUBMITTED }}
-              </td>  <!-- Отгружено на сборку -->
+              </td>  <!-- Передано на сборку -->
               <td class="center" v-if="inx === 0" :rowspan="kitsLength(ass) + 1">
                 {{ leftSubmitted(ass) }}
-              </td>  <!-- Осталось отгрузить -->
+              </td>  <!-- Осталось передать -->
 
               <td class="center" v-if="inx === 0" :rowspan="kitsLength(ass) + 1">
                 {{ '-' }}
@@ -537,12 +537,16 @@ export default {
     needCollect({ kolvo_shipments, KOLVO_COLLECTED }) {
       return moreMinusNum(kolvo_shipments - KOLVO_COLLECTED);
     },
+    collectedInSclad({ KOLVO_COLLECTED, KOLVO_SUBMITTED }) {
+      return moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED);
+    },
     firstKits({ assembly_kits }) {
       const [kit] = assembly_kits;
       return kit;
     },
     leftSubmitted({ KOLVO_SUBMITTED, KOLVO_COLLECTED }) {
-      return moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED);
+      const left_submited = moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED);
+      return left_submited;
     },
     kitsLength(ass) {
 			return ass.assembly_kits?.length || 0;
