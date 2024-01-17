@@ -51,7 +51,7 @@
 		<tr>
 			<th colspan="4">Стандартные или покупные детали (Тип ПД)</th>
 		</tr>
-		<tr v-for='(material, inx) in listPokDet' 
+		<tr v-for='(material, inx) in listPokDet'
 			class='td-row'
 			@click='openMaterial(material.mat.id)'
 			:key='material.mat'>
@@ -70,7 +70,7 @@
 		<tr>
 			<th colspan="4">Расходные материалы (Тип РМ)</th>
 		</tr>
-		<tr v-for="(material, inx) in materialList" 
+		<tr v-for="(material, inx) in materialList"
 			class='td-row'
 			@click='openMaterial(material.mat.id)'
 			:key='material.mat'>
@@ -87,6 +87,11 @@
 			<td class='center'>{{ material.kol }}</td>
 		</tr>
 	</table>
+	<button
+		style='width: 98%;'
+		v-if='izd'
+		@click='openComplectModal'
+		class="btn">Полная спецификация</button>
 	<ModalCbed
 		:id='parametrs_cbed'
 		:key='cbedModalKey'
@@ -107,11 +112,6 @@
     :key='key_complect_modal'
     :parametrs='{type: type_izd, obj: izd}'
   />
-	<button
-		style='width: 98%;'
-		v-if='izd'
-		@click='openComplectModal'
-		class="btn">Полная спецификация</button>
 	</div>
 </template>
 <script>

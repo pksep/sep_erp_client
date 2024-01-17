@@ -1,10 +1,10 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
+    <div :class='destroyModalLeft' @click="destroyLocal()"></div>
     <div :class='destroyModalRight'>
       <div :style="hiddens" id="print_body">
         
-				<div v-if="izdel && assembly">
+				<div v-if="izdel">
 					<h3>
 						Дефициты на комплектацию
 						{{ assembly?.type_izd === 'cbed' ? 'Сборки' : 'Изделия' }}
@@ -27,7 +27,11 @@
 								<td class="center" npo-copy npo-copy-content>{{ izdel?.articl }}</td>
 								<td class="center" npo-copy npo-copy-content>{{ izdel?.name }}</td>
 								<td class="center">
-									{{ returnFirstDate(izdel?.shipments) == '-' ? returnFirstDate(izdel?.workings) : returnFirstDate(izdel?.shipments) }}
+									{{
+										returnFirstDate(izdel?.shipments) == '-'
+											? returnFirstDate(izdel?.workings)
+												: returnFirstDate(izdel?.shipments)
+									}}
 								</td>
 								<td class="center">
 									{{ leftToDo() }}
@@ -38,7 +42,7 @@
 
 					<h3>Комплектация</h3>
 
-					<table v-if='izdel && !loader' style='width: 100%;'>
+					<table v-if='!loader' style='width: 100%;'>
 						<tr class="fixed_table">
 							<th class="th_black" rowspan="2">Артикул</th>
 							<th class="th_black" rowspan="2">Наименование</th>
@@ -56,19 +60,24 @@
 							<th>В наборах</th>
 							<th>Место</th>
 						</tr>
-						<tr v-if="complect.cb.length">
+						<tr v-if="izdel.cbs.length">
 							<td colspan="12" class="center">
 								<h3>Сборки</h3>
 							</td>
 						</tr>
 						<tr
-							v-for='item of complect.cb'
+							v-for='item of izdel.cbs'
 							:key='item?.id'
 							class="td-row"
-							@click="setObject(item, 'cbed')"
 						>
-							<td>{{ item.art }}</td>
-							<td>{{ item.name }}</td>
+							<td
+								class="hover"
+								@dblclick="openDefitObj(item)"
+							>{{ item.art }}</td>
+							<td
+								class="hover"
+								@dblclick="setObject(item, 'cbed')"
+							>{{ item.name }}</td>
 							<td class='center'>ШТ</td>
 							<td class='center'>{{ item.kol }}</td>
 							<td class="center">{{ Number(izdel?.assemble_kolvo) * Number(item.kol) }}</td> <!-- Потребность -->
@@ -86,19 +95,21 @@
 								{{ getStatus(item.metalloworking_kolvo, item.deficit_by_sclad, item.detal_kolvo) ? trueStatus() : falseStatus()  }}
 							</td> <!-- Статус -->
 						</tr>
-						<tr v-if="complect.det.length">
+						<tr v-if="izdel.dets.length">
 							<td colspan="12" class="center">
 								<h3>Детали</h3>
 							</td>
 						</tr>
 						<tr
-							v-for='item of complect.det'
+							v-for='item of izdel.dets'
 							:key='item?.id'
 							class="td-row"
-							@click="setObject(item, 'detal')"
 						>
 							<td>{{ item.art }}</td>
-							<td>{{ item.name }}</td>
+							<td
+								class="hover"
+								@dblclick="setObject(item, 'detal')"
+							>{{ item.name }}</td>
 							<td class='center'>ШТ</td>
 							<td class='center'>{{ item.kol }}</td>
 							<td class="center">{{ Number(izdel?.assemble_kolvo) * Number(item.kol) }}</td> <!-- Потребность -->
@@ -116,19 +127,21 @@
 								{{ getStatus(item.assemble_kolvo, item.deficit_by_sclad, item.cbed_kolvo) ? trueStatus() : falseStatus()  }}
 							</td> <!-- Статус -->
 						</tr>
-						<tr v-if="complect.pd.length">
+						<tr v-if="izdel.pds.length">
 							<td colspan="12" class="center">
 								<h3>Покупные Детали</h3>
 							</td>
 						</tr>
 						<tr
-							v-for='item of complect.pd'
+							v-for='item of izdel.pds'
 							:key='item?.id'
 							class="td-row"
-							@click="setObject(item, 'pd')"
 						>
 							<td>{{ item.art }}</td>
-							<td>{{ item.name }}</td>
+							<td
+								class="hover"
+								@dblclick="setObject(item, 'pd')"
+							>{{ item.name }}</td>
 							<td class='center'>
 								<span v-if="item.ez == 1"> шт</span> 
 								<span v-if="item.ez == 2"> л </span>
@@ -154,19 +167,21 @@
 								}}
 							</td>
 						</tr>
-						<tr v-if="complect.mat.length">
+						<tr v-if="izdel.mats.length">
 							<td colspan="12" class="center">
 								<h3>Материалы</h3>
 							</td>
 						</tr>
 						<tr
-							v-for='item of complect.mat'
+							v-for='item of izdel.mats'
 							:key='item?.id'
 							class="td-row"
-							@click="setObject(item, 'mat')"
 						>
 							<td>{{ item.art }}</td>
-							<td>{{ item.name }}</td>
+							<td
+								class="hover"
+								@dblclick="setObject(item, 'mat')"
+							>{{ item.name }}</td>
 							<td class='center'>
 								<span v-if="item.ez == 1"> шт</span> 
 								<span v-if="item.ez == 2"> л </span>
@@ -206,17 +221,41 @@
         
        </div>
     </div>
-    </div>
+
+		<DetalModal
+      v-if='parametrs_detal'
+      :id='parametrs_detal'
+      :key='detalModalKey'
+		/>
+		<CbedModalInfo
+			v-if='parametrs_cbed'
+			:id='parametrs_cbed'
+			:key='cbedModalKey'
+		/>
+		<DeficitForObject
+			:assembly="selectAssembly"
+			:key="keyDefKomplectObject"
+			v-if='selectAssembly && keyDefKomplectObject && izdel'
+			:prevIzd="{
+				id: izdel.id,
+				type: assembly.type_izd
+			}"
+		/>
+	</div>
 </template>
 
 <script>
 import print from 'print-js';
+import { random } from 'lodash';
 import { mapActions } from 'vuex';
+import { showMessage } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
 import { lessPlusNum } from '@/js/methods';
 import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { returnShipmentsDate } from '@/js/operation';
+import CbedModalInfo from '@/components/CbEd/CbedModal';
+import DetalModal from '@/components/BaseDetal/DetalModal';
 import ComplectationCbed from '@/components/Assembly/ComplectationTable';
 
 export default {
@@ -224,18 +263,25 @@ export default {
     assembly: {
 			type: Object
 		},
+		prevIzd: {
+			example: {
+				id: Number,
+				type: String
+			}
+		}
   },
   data() {
     return {
 			izdel: null,
 			loader: true,
 
-			complect: {
-				cb: [],
-				det: [],
-				pd: [],
-				mat: []
-			}
+			parametrs_detal: null,
+			detalModalKey: null,
+			parametrs_cbed: null,
+			cbedModalKey: null,
+			
+			selectAssembly: null,
+			keyDefKomplectObject: null
     }
   },
 	computed: {
@@ -248,17 +294,34 @@ export default {
 	},
   mixins: [MixModal],
   components: {
-    ComplectationCbed
+		DetalModal,
+		CbedModalInfo,
+    ComplectationCbed,
   },
+	beforeCreate() {
+		this.$options.components.DeficitForObject = require(`@/components/Sclad/Complect/DeficitForObject`).refault;
+	},
   methods: {
-		...mapActions(['getOneCbEdById', 'getOneDetal', 'fetchGetOnePPM']),
+		...mapActions([
+			'getOneCbEdById',
+			'getOneDetal',
+			'fetchGetOnePPM',
+			'fetchAssembleById',
+			'getOneCbEdField',
+			'fetchIncludesProduct'
+		]),
 		async pushingComplect() {
+			this.izdel.cbs = [];
+			this.izdel.dets = [];
+			this.izdel.pds = [];
+			this.izdel.mats = [];
+
 			if (this.izdel.listCbed) {
 				const cb = JSON.parse(this.izdel.listCbed)
 				for(let iz of cb) {
 					const cbed = await this.getOneCbEdById(iz.cb.id)
 					if(!cbed) continue;
-					this.complect.cb.push({
+					this.izdel.cbs.push({
 						type: 'СБ',
 						art: iz.art,
 						name: iz.cb.name,
@@ -275,7 +338,7 @@ export default {
 					const detal = await this.getOneDetal(iz.det.id);
 					if (!detal) continue;
 
-					this.complect.det.push({
+					this.izdel.dets.push({
 						type: 'Д',
 						art: iz.art,
 						name: iz.det.name,
@@ -291,7 +354,8 @@ export default {
 				for (const iz of pd) {
 					const mat = await this.fetchGetOnePPM({id: iz.mat.id, light: true});
 					if(!mat) continue;
-					this.complect.pd.push({
+
+					this.izdel.pds.push({
 						type: 'ПД',
 						art: iz.art,
 						name: iz.mat.name,
@@ -309,7 +373,7 @@ export default {
 					const mat = await this.fetchGetOnePPM({id: iz.mat.id, light: true});
 					if (!mat) continue;
 
-					this.complect.mat.push({
+					this.izdel.mats.push({
 						type: 'РМ',
 						art: iz.art,
 						name: iz.mat.name,
@@ -322,7 +386,17 @@ export default {
 			}
 		},
 		setObject(obj, type) {
-			console.log(type, obj);
+			if (!obj.id) return;
+
+ 			console.log(type, obj);
+			if (type === 'detal') {
+				this.parametrs_detal = obj?.id;
+				this.detalModalKey = random(1, 999);
+			}
+			if (type === 'cbed') {
+				this.parametrs_cbed = obj?.id;
+				this.cbedModalKey = random(1, 999);
+			}
 		},
 		returnFirstDate(shipments, znach_return = 1) {
       return returnShipmentsDate(shipments, znach_return);
@@ -358,11 +432,50 @@ export default {
         ignoreElements: ['btnelement'],
       });
     },
+		async openDefitObj({ id: objId }, type = 'cbed') {
+			this.loader = true;
+			const { assemble } = type === 'cbed' ? await this.getOneCbEdField({
+				fields: 'assemble',
+				id: objId
+			}) : await this.fetchIncludesProduct({
+				include: ['assemble'],
+				id: objId
+			});
+			this.loader = false;
+
+			if (assemble?.length) {
+				const [{ id: assemblyId }] = assemble;
+				if (assemblyId) {
+					this.loader = true;
+					const assembly = await this.fetchAssembleById(assemblyId);
+					this.loader = false;
+
+					if (assembly) {
+						this.destroyModalF();
+
+						return setTimeout(() => {
+							this.selectAssembly = assembly;
+							this.keyDefKomplectObject = random(1, 999);
+						}, 1000);
+					}
+				}
+			}
+			showMessage('', 'Сборки не запущена в производство', 'w');
+		},
+		async destroyLocal() {
+			if (this.prevIzd) {
+				await this.openDefitObj(this.prevIzd, this.prevIzd.type);
+			} else {
+				return this.destroyModalF('unmount');
+			}
+		}
 	},
   async mounted() {
-		this.izdel = this.assembly?.cbed;
+		if (!this.assembly?.cbed)
+			return this.destroyModalF('unmount');
+
+		this.izdel = this.assembly.cbed;
 		
-    console.log(this.assembly);
 		try {
 			await this.pushingComplect();
 		} catch (err) {

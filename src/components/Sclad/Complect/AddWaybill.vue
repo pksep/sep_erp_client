@@ -471,7 +471,6 @@ import { isArray, random } from 'lodash';
 import MixModal from '@/mixins/mixmodal';
 import { returnEzName } from '@/js/edizm';
 import { lessPlusNum } from '@/js/methods';
-import { eSelectSpan } from '@/js/methods';
 import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { mapActions, mapGetters } from 'vuex';

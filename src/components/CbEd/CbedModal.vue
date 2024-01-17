@@ -14,10 +14,10 @@
               <strong class="title_span">Артикул: </strong><span npo-copy npo-copy-content>{{ selectedCbEd.articl }}</span>
             </p>
             <MediaSlider :width='"width: 93%;"' v-if='selectedCbEd.documents.length' :data='selectedCbEd.documents' :key='selectedCbEd.documents' />
-            <button 
+            <button
               style='width: 98%;'
-              class="btn" 
-              v-if='selectedCbEd' 
+              class="btn"
+              v-if='selectedCbEd'
               @click='$router.push({path: `/cbed/edit/false/${selectedCbEd.id}`})'>Полная информация</button>
             <div>
               <h3>Спецификация Сборочной единицы</h3>
