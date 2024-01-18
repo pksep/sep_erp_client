@@ -72,8 +72,14 @@
             <p>{{ showOperationLength(ass) }}</p>
             <img src="@/assets/img/link.jpg" @click='openOperationPath(ass)' class='link_img' atl='Показать' />
           </td> <!-- Операции -->
-          <td :rowspan="ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1" class="center">
-            {{ statusComplited(ass) }}
+          <td
+            :rowspan="ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1"
+            :class="returnStatus(ass.status, ass.precentCreated) + ' center'">
+            <p class="tooltip">
+              {{ ass.status }}
+              <small class="tooltiptext">{{ ass.precentCreated }}%</small>
+            </p>
+            
           </td> <!-- Статус -->
           <td :rowspan="ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1" class="center">
             <img src="@/assets/img/link.jpg" @click='openDeficitForObject(ass)' class='link_img' atl='Показать' />
@@ -153,6 +159,7 @@ import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import Mixassembly_kits from '@/mixins/kits';
 import { returnStatus } from '@/js/operation';
+import { statusWorkings } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
@@ -191,6 +198,7 @@ export default {
 			parametrs_product: null,
       
       keyDefKomplectObject: null,
+      statusWorkings: statusWorkings,
 		}
 	},
 	mixins: [Mixassembly_kits],
@@ -367,7 +375,12 @@ export default {
 				if (user.id == user_Id) return user.login;
 			}
 			return '-';
-		}
+		},
+    // returnStatus(status, precent = null) {
+    //   if (status == this.statusWorkings[1] || status == this.statusWorkings[4] || precent == '100%') return 'success_operation';
+    //   if (status == this.statusWorkings[0]) return 'work_operation';
+    //   return 'delete_operation';
+    // }
 	},
 	async mounted () {
 		this.loader = true;
