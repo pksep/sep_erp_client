@@ -72,6 +72,44 @@ export default {
       const result = await res.json();
       return result;
     },
+    /**
+     * 
+     * @param {*} ctx 
+     * @param {*} dto : {
+     *   id: number
+     *   light?: string
+     * }
+     * @returns 
+     */
+    async getById(ctx, dto) {
+      const res = await Req(`api/buyer/by_id/${dto.id}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      ctx.commit("setBuyerState", result);
+      return result;
+    },
+     /**
+     * 
+     * @param {*} ctx 
+     * @param {*} data 
+     * @example {include: ['documents'], id}
+     * @returns {documents: [], id}
+     */
+     async fetchIncludesBuyer(ctx, data) { 
+			const res = await Req(`api/buyer/getinclude/${data.id}/`, {
+				method: 'post',
+				headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+				body: JSON.stringify(data)
+			});
+			if (!res.ok) return false;
+
+			const result = res.json();
+			return result;
+		},
   },
   mutations: {
     setAllBuyer(state, result) {

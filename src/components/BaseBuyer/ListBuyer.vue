@@ -5,8 +5,8 @@
       <div :style="hiddens">
         <h3> Добавить покупателя </h3>
         <h4>База Покупателей</h4>
-        <TableBuyer 
-          :allBuyer='allBuyer' 
+        <TableBuyer
+          :allBuyer='allBuyer'
           @unmount='setBuyer'
           :attention='true'
           @unmount_attention='unmount_attention'
@@ -23,7 +23,7 @@
 </template>
 <script>
 import TableBuyer from './TableBuyer';
-import MixModal from '../../mixins/mixmodal';
+import MixModal from '@/mixins/mixmodal';
 import { mapGetters, mapActions} from 'vuex';
 
 export default {
@@ -35,7 +35,9 @@ export default {
   },
   mixins: [MixModal],
   computed: mapGetters(['allBuyer']),
-  components: {TableBuyer},
+  components: {
+    TableBuyer
+  },
   methods: {
     ...mapActions(['fetchAllBuyers']),
     setBuyer(buyer) {
@@ -58,64 +60,64 @@ export default {
 .inn_td {
   width: 30%;
 }
-  table {
-    width: 100%;
-  }
-  p {
-    display: flex;
-    flex-direction: column;
-  }
-  p input {
-    width: 90%;
-  }
-  p textarea {
-    width: 90%;
-  }
-  .right-menu-p>input {
-    width: 70%;
-  }
-  .main-fb-modal-block p {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-  }
-  .main-fb-modal-block {
-    display: flex;
-    flex-wrap: wrap;
-    width: 64%;
-    justify-content: space-between;
-  }
-  .main-fb-modal-block>p * {
-    margin-left: 10px;
-  }
-  .fb-img-block {
-    width: 36%;
-    float: left;
-    height: 190px;
-  }
-  .out-btn-control {
-    margin-top: 10px;
-  }
-  .span-type-files {
-    width: 100%;
-    display: flex;
-    height: 100%;
-    justify-content: center;
-    align-items: center;
-    font-size: 70px;
-    color: #606060;
-    background: #a4a4a4;
-  }
-  .imgShow-modal {
-    height: 100%;
-    width: 100%;
-  }
-  .imgShow-modal-div {
-    display: flex;
-    justify-content: center;
-    widows: 100%;
-    height: 100%;
-  }
+table {
+  width: 100%;
+}
+p {
+  display: flex;
+  flex-direction: column;
+}
+p input {
+  width: 90%;
+}
+p textarea {
+  width: 90%;
+}
+.right-menu-p>input {
+  width: 70%;
+}
+.main-fb-modal-block p {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.main-fb-modal-block {
+  display: flex;
+  flex-wrap: wrap;
+  width: 64%;
+  justify-content: space-between;
+}
+.main-fb-modal-block>p * {
+  margin-left: 10px;
+}
+.fb-img-block {
+  width: 36%;
+  float: left;
+  height: 190px;
+}
+.out-btn-control {
+  margin-top: 10px;
+}
+.span-type-files {
+  width: 100%;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  align-items: center;
+  font-size: 70px;
+  color: #606060;
+  background: #a4a4a4;
+}
+.imgShow-modal {
+  height: 100%;
+  width: 100%;
+}
+.imgShow-modal-div {
+  display: flex;
+  justify-content: center;
+  widows: 100%;
+  height: 100%;
+}
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
@@ -136,7 +138,7 @@ export default {
 .content-modal-right-menu>div {
   animation: hidden-content 1s 1 ease;
 }
-  @keyframes width {
+@keyframes width {
   from {
     width: 1vw;
   }

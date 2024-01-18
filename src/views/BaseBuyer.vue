@@ -175,14 +175,24 @@ export default {
     ...mapActions([
       'fetchAllBuyers', 
       'fetchBuyerBan', 
-      'getAllProduct'
+      'getAllProduct',
+      'fetchIncludesBuyer'
     ]),
     ...mapMutations([
       'setBuyerState', 
       'filterToAttentionBuyer',
       'filterBuyerToDate'
     ]),
-    setBuyer(buyer) {
+    async setBuyer(buyer) {
+      this.loader = true;
+      const { documents, shipments } = await this.fetchIncludesBuyer({
+        include: ['documents', 'shipments'],
+        id: buyer.id
+      });
+      buyer.documents = documents || [];
+      buyer.shipments = shipments || [];
+      this.loader = false;
+      
       this.setBuyerState(buyer);
       this.buyer = buyer;
       this.obj.name = buyer.name;
@@ -234,13 +244,13 @@ export default {
   async mounted() {
     this.loader = true;
 
-    await this.fetchAllBuyers();
+    await this.fetchAllBuyers(true);
     await this.getAllProduct({
       light: true
     });
 
     this.loader = false;
-}
+  }
 }
 </script>
 

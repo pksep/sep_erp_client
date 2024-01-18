@@ -1,6 +1,6 @@
 <template>
 	<div class="scroll-table">
-		<QuickFilter 
+		<QuickFilter
       v-if='attention'
       @attention='$emit("unmount_attention")'
       @date_first='$emit("sortToDate")'
@@ -15,14 +15,14 @@
 			</tr>
 			<tr>
 				<td colspan='2'>
-					<Search 
+					<Search
 						:placeholder='`Поиск по ${allBuyer.length} наименованиям`'
-						@unmount='keySearch' 
+						@unmount='keySearch'
 					/>
 				</td> 
 			</tr>
-			<tr v-for="buyer in allBuyer" 
-				:key="buyer" 
+			<tr v-for="buyer in allBuyer"
+				:key="buyer"
 				class="td-row"
 				@click="e => setBuyer(buyer, e.target.parentElement)">
 				<td>{{ buyer.inn }}</td>
@@ -36,7 +36,7 @@
 </template>
 <script>
 import {mapMutations} from 'vuex';
-import { eSelectSpan } from '../../js/methods';
+import { eSelectSpan } from '@/js/methods';
 
 export default {
 	props: ['allBuyer', 'attention', 'hide_filter_responsibil'],
