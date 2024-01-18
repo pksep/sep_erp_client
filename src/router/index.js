@@ -479,12 +479,6 @@ const routes = [
     path: '/dolznuser',
     name: 'Должности',
     component: DolznUser
-    // не подходит страница перезагружается
-    // children: [{
-    //   path: ':id',
-    //   name: 'addedizm',
-    //   component: AddEdizm
-    // }]
   },
   {
     path: '/libbarysetting',
@@ -532,7 +526,6 @@ const routes = [
     component: NotFound, 
   },
 ];
-  // addUserActionNotified
 
 const router = createRouter({
   history: createWebHistory(process.env.BASE_URL),
@@ -566,7 +559,6 @@ router.afterEach(async(to) => {
 
   const watchPaths = matchPathActNotified(to.path); // Очшиаем стейт и старый слушатель и активируем новый слушатель.
   if (watchPaths && watchPaths.length) {
-
     for (const wp of watchPaths) {
       const el = createWatchSSEvent(wp, store, users);
       if (el) eventSSEListeners.push(el);
@@ -581,18 +573,14 @@ function createWatchSSEvent(wp, store, users) {
   const el = ReqSse(wp);
 
   el.onmessage = ({ data }) => {
-    console.log("createWatchSSEvent: ", data)
     if (!data || typeof data !== 'string') return;
 
     try {
       const { message, user_id } = JSON.parse(data);
-      console.log("USERS: ", users)
       if (!user_id || !message) return;
 
       for (const item of users) {
         if (item.id != user_id) continue;
-
-        console.log("login: ", item.login)
 
         store.commit('addUserActionNotified', { message, login: item?.login });
         break;
@@ -606,7 +594,7 @@ function createWatchSSEvent(wp, store, users) {
 }
 
 /**
- * Если перешли по пути ... вешаем обработчик на ...
+ * Если перешли по пути ... подписываемся на события ...
  * @param {*} path 
  * @returns 
  */

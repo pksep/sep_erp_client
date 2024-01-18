@@ -1,22 +1,28 @@
 import { showMessage } from '@/js/';
 import PATH_TO_SERVER from '@/js/path';
 
-window.REQUEST_STATE = [];
-export default async function Req(path, options = {}) {
+function getAuthHeader() {
   let auth = null;
   if (localStorage.getItem('auth')) auth = JSON.parse(localStorage.getItem('auth'));
   if (!auth || !auth?.token) console.log("User not Authorized: ", auth);
 
-  const authHeade = {
+  const authHeader = {
     'Authorization': `Bearer ${auth?.token}`,
     'User_id': `${auth?.id}`,
   }
 
+  return authHeader;
+}
+
+window.REQUEST_STATE = [];
+export default async function Req(path, options = {}) {
+  const authHeader = getAuthHeader();
+
   options.headers = options.headers ? 
     new Headers({
       ...options.headers,
-      ...authHeade
-    }) : new Headers(authHeade);
+      ...authHeader
+    }) : new Headers(authHeader);
   
   const new_request = fetch(`${PATH_TO_SERVER}${path}`, options)
     .catch(err => {
