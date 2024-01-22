@@ -108,7 +108,6 @@ export default {
       this.komplect[idx].my_kolvo = value;
     },
     async start() {
-      this.loading = true;
       if (!this.$props.parametrs || !this.$props.parametrs.izd)
         return showMessage('', 'Сначала выберите изделие', 'w');
 
@@ -143,13 +142,13 @@ export default {
       if (!working.length)
         return showMessage('', 'Комплектация не определена', 'w');
 
-      const res = await this.fetchCreateWorking({ workers_complect: working, workers_data })
+      this.loading = true;
+      const res = await this.fetchCreateWorking({ workers_complect: working, workers_data });
+      this.loader = false;
       this.endResult(res);
         
     },
     async endResult(res) {
-      this.loading = false;
-
       if (!res) return showMessage('', 'Произошла ошибка...', 'e');
       showMessage('', `Заказ №${this.number_order} отправлен в производство`, 's');
 
