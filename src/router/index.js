@@ -158,9 +158,10 @@ const routes = [
     component: ComplectMetall
   },
   {
-    path: '/comlectkit',
+    path: '/complect_kit/:assembly_id',
     name: 'Скомплектованные наборы',
-    component: Complectkit
+    component: Complectkit,
+    props: true
   },
   {
     path: '/cuttingcircle',
@@ -631,7 +632,7 @@ const matchPathActNotified = (path) => {
     case '/complectizd':
       watchingPaths.push('api/assemble/sse-product-kit');
       break;
-    case '/comlectkit':
+    case '/complect_kit':
       watchingPaths.push('api/assemble/sse-complect-kit');
       break;
   }

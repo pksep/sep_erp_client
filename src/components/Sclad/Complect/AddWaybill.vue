@@ -22,12 +22,24 @@
                       <td class="center" npo-copy npo-copy-content>{{ ass?.cbed?.articl }}</td>
                       <td class="center" npo-copy npo-copy-content>{{ ass?.cbed?.name }}</td>
                       <td class="center">
-                        {{ returnFirstDate(ass?.cbed?.shipments) == '-' ? returnFirstDate(ass?.workings) : returnFirstDate(ass?.cbed?.shipments) }}
+                        {{
+                          returnFirstDate(ass?.cbed?.shipments) == '-'
+                            ? returnFirstDate(ass?.workings)
+                              : returnFirstDate(ass?.cbed?.shipments)
+                        }}
                       </td>
                       <td class="center">
                         {{ ass.kolvo_shipments }}
                       </td>
-                      <td class="center">{{ kit_collection }}</td>
+                      <td
+                        class="center"
+                        v-if="kit_collection"
+                      >
+                        <router-link :to="{ path: `/complect_kit/${ass.id}` }" target="_blank">
+                          <span class="href">{{ kit_collection }}</span>
+                        </router-link>
+                      </td>
+                      <td class="center" v-else>{{ kit_collection }}</td>
                     </tr>
                   </table>
 
@@ -65,11 +77,36 @@
                     <td class="center" @click="openShipments(item.id)">{{ getBuyer(item?.buyerId) }}</td>
                     <td class="center">{{ item.kolvoIzd }}</td>
                     <td class="center">
-                      <div v-if="hasShipments(item)" class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
+                      <div
+                        v-if="hasShipments(item)"
+                        class='center_block checkbox_parent'
+                        style='border: none; border-bottom: 1px solid #e4e4e4ce'
+                      >
+                        <p
+                          class="checkbox_block checkbox_block_shipments"
+                          @click='e => addShipments(item, e.target.closest(".checkbox_block"))'
+                        >
+                        </p>
+                      </div>
+                      <div v-else class='center_block checkbox_parent'>
+                        <p
+                          class="checkbox_block_select"
+                        ></p>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="center" colspan="4">Набор на склад </td>
+                    <td class="center">
+                      <div
+                        v-if="this.has_shipments_ids.length"
+                        class='center_block checkbox_parent'
+                        style='border: none; border-bottom: 1px solid #e4e4e4ce'>
                         <p
                           class="checkbox_block"
-                          @click='e => addShipments(item, e.target.closest(".checkbox_block"))'
-                        ></p>
+                          @click='e => addShipments(null, e.target.closest(".checkbox_block"))'
+                        >
+                        </p>
                       </div>
                       <div v-else class='center_block checkbox_parent'>
                         <p
@@ -828,6 +865,13 @@ export default {
     },
     addShipments(item, e) {
       e.classList.toggle('checkbox_block_select');
+
+      if (item === null) {
+        this.has_shipments_ids = [];
+        const checkboxedHTML = document.querySelectorAll('.checkbox_block_shipments');
+        checkboxedHTML.forEach(el => el.classList.remove('checkbox_block_select'));
+        return;
+      }
       
       if (this.has_shipments_ids.includes(item?.id)) {
         this.has_shipments_ids = this.has_shipments_ids.filter(el => el != item.id);
@@ -846,9 +890,9 @@ export default {
           if (sh.id == item.id) return false;
         }
       }
-
+      
       return true;
-    }
+    },
   },
   async mounted() {
     if (!this.type_open || !this.assembly || !this?.assembly?.cbed?.id)

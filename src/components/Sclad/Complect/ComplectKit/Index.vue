@@ -54,7 +54,7 @@
           <tr>
             <th rowspan="2">Надо собрать</th>
             <th rowspan="2">Собрано</th>
-            <th colspan="4">Инфо о сборке набора</th>
+            <th colspan="5">Инфо о сборке набора</th>
 
             <th rowspan="2">Осталось собрать</th>
             <th rowspan="2">На складе</th>
@@ -64,7 +64,8 @@
           </tr>
           <tr>
             <th>Кол-во</th>
-            <th>№ Набора</th>
+            <th>№ Заказа</th>
+            <th>№ Комплектации</th>
             <th>Сотрудник</th>
             <th>Информация</th>
 
@@ -137,6 +138,7 @@
 
             <tr v-for="(kit, inx) of ass.assembly_kits" :key="kit.id">
               <td class="center">{{ kit?.kolvo_collected }}</td> <!-- Кол-во -->
+              <td class="center">{{ numShipmentsKit(kit) }}</td> <!-- № Заказа -->
               <td class="center">{{ kit?.number_order || new Date(kit?.createdAt).toLocaleDateString("ru-RU") }}</td> <!-- № Набора -->
               <td class="center">{{ showUserInitial(kit?.responsible_id) }}</td> <!-- Сотрудник -->
               <td class="center">
@@ -189,6 +191,11 @@
 
     <div class="container__out-btn-control">
       <div class='btn-control out-btn-control wh_70p'>
+        <button class="btn-small" v-if="routerAssemblyId()">
+          <router-link to='/complect_kit/0'>
+            Показать все наборы
+          </router-link>
+        </button>
         <button class="btn-small btn-del" @click="uncomplect">Разкомплектовать</button>
         <button class="btn-small btn-add" @click='start'>Передать на сборку</button>
       </div>
@@ -321,10 +328,17 @@ export default {
       return PATH_TO_FILE_CDN;
     }
   },
+  watch: {
+    "$route.params.assembly_id": async function() {
+      this.loader = true;
+      await this.updateData();
+      this.loader = false;
+    }
+  },
 	methods: {
     ...mapActions([
       'fetchAllShipmentsAssemble',
-      'fetchGetAllAssembleKit',
+      'fetchGetAssembleKit',
       'fetchAllWorkings',
       'getOneCbEdField',
       'getAllUsers',
@@ -502,22 +516,30 @@ export default {
 			await this.updateData();
 			this.loader = false;
 		},
+    routerAssemblyId() {
+      return parseInt(this.$route.params.assembly_id);
+    },
     async updateData() {
       this.loader = true;
 
-      this.count_pagination = await this.countAssembleKit({
-        status: this.val_status,
-        search_str: this.val_search_str,
-        sort_kit_count: this.sort_kit_count,
-        responsible_id: this.responsible_user?.id
-      });
+      /**
+       * TODO: 
+       *  Реализовать функциональность подгрузки данных при скролле
+       */
+      // this.count_pagination = await this.countAssembleKit({
+      //   status: this.val_status,
+      //   search_str: this.val_search_str,
+      //   sort_kit_count: this.sort_kit_count,
+      //   responsible_id: this.responsible_user?.id
+      // });
 
-      await this.fetchGetAllAssembleKit({
+      await this.fetchGetAssembleKit({
         offset: this.val_change_offset,
         status: this.val_status,
         search_str: this.val_search_str,
         sort_kit_count: this.sort_kit_count,
-        responsible_id: this.responsible_user?.id
+        responsible_id: this.responsible_user?.id,
+        assembly_id: this.routerAssemblyId()
       });
 
       this.new_request_for_table = random(1, 999);
@@ -550,7 +572,12 @@ export default {
     },
     kitsLength(ass) {
 			return ass.assembly_kits?.length || 0;
-		}
+		},
+    numShipmentsKit({ shipments }) {
+      console.log(shipments);
+      if (!shipments?.length) return '-';
+      return shipments.map(el => el.number_order).join(', ');
+    }
   },
 	async mounted() {
     this.loader = true;
@@ -560,8 +587,9 @@ export default {
 
     await this.getAllUsers({ light: true, checked_caсhе: false });
     await this.fetchAllWorkings();
-    this.assemblyWorkings = this.getWorkings.filter(el => el.type == 'ass');
     this.loader = false;
+
+    this.assemblyWorkings = this.getWorkings.filter(el => el.type == 'ass');
 	}
 }
 </script>

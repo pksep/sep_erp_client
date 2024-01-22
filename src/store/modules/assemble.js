@@ -114,11 +114,12 @@ export default {
      *  date_rande: { start: date, end: date }
      *  search_str: string | null
      *  sort_kit_count: string,
-     *  responsible_user: number
+     *  responsible_user: number,
+     *  assembly_id: number
      * }
      * @returns 
      */
-    async fetchGetAllAssembleKit(ctx, data = {
+    async fetchGetAssembleKit(ctx, data = {
       offset: 0,
       status: 'all',
       date_range: {
@@ -127,7 +128,8 @@ export default {
       },
       search_str: null,
       sort_kit_count: 'all',
-      responsible_user: 0
+      responsible_user: 0,
+      assembly_id: 0
     }) {
       const res = await Req(`api/assemble/complectkit/getall/`, {
         method: 'post',
