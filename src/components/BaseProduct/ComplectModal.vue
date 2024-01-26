@@ -309,7 +309,7 @@ export default {
 			this.material_key = random(1, 999);
 			this.material_id = id;
 		},
-    sortDdetals() {
+    sortDetals() {
       this.detals = [];
 
       try {
@@ -385,7 +385,7 @@ export default {
 
     showMessage('', 'Загрузка фотографий...', 'i');
     setTimeout(() => {
-      this.sortDdetals();
+      this.sortDetals();
       this.loader = false;
     }, 3000);
     

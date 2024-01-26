@@ -6,8 +6,12 @@
         
 				<div v-if="izdel">
 					<h3>
-						Дефициты на комплектацию
+						Краткий Дефицит на комплектацию 
 						{{ assembly?.type_izd === 'cbed' ? 'Сборки' : 'Изделия' }}
+						<button
+							class="btn-small btn-add"
+							@click="openDeepDeficit"
+						>Сформировать полный дефицит на комплектацию</button>
 					</h3>
 
 					<div>
@@ -241,6 +245,11 @@
 				type: assembly.type_izd
 			}"
 		/>
+		<DeepDeficitForObject
+			:assembly="assembly"
+			v-if="keyDeepDeficitForObject"
+			:key="keyDeepDeficitForObject"
+		/>
 	</div>
 </template>
 
@@ -257,6 +266,7 @@ import { returnShipmentsDate } from '@/js/operation';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import ComplectationCbed from '@/components/Assembly/ComplectationTable';
+import DeepDeficitForObject from '@/components/Sclad/Complect/DeepDeficitForObject';
 
 export default {
   props: {
@@ -281,7 +291,8 @@ export default {
 			cbedModalKey: null,
 			
 			selectAssembly: null,
-			keyDefKomplectObject: null
+			keyDefKomplectObject: null,
+			keyDeepDeficitForObject: null
     }
   },
 	computed: {
@@ -297,6 +308,7 @@ export default {
 		DetalModal,
 		CbedModalInfo,
     ComplectationCbed,
+		DeepDeficitForObject
   },
 	beforeCreate() {
 		this.$options.components.DeficitForObject = require(`@/components/Sclad/Complect/DeficitForObject`).refault;
@@ -468,6 +480,9 @@ export default {
 			} else {
 				return this.destroyModalF('unmount');
 			}
+		},
+		openDeepDeficit() {
+			this.keyDeepDeficitForObject = random(1, 999);
 		}
 	},
   async mounted() {

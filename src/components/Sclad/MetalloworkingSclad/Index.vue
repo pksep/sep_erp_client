@@ -342,8 +342,12 @@ export default {
       this.loader = true;
       // Получить всех детей по выбранному объекту
       const { detals } = select_type == 'prod' ? 
-        await this.getAllChildrensListProduct(obj.id)
-        : await this.getAllChildrensListCbed(obj.id);
+        await this.getAllChildrensListProduct({
+					product_id: obj.id
+				})
+        : await this.getAllChildrensListCbed({
+					cbed_id: obj.id
+				});
       this.loader = false;
 
       if (detals)

@@ -51,11 +51,15 @@ export default {
       let children_cbeds = null;
       // Получить всех детей по выбранному объекту
       if (select_type == 'prod') {
-        const { cbeds } = await this.getAllChildrensListProduct(obj.id);
+        const { cbeds } = await this.getAllChildrensListProduct({
+					product_id: obj.id
+				});
         if (cbeds) children_cbeds = cbeds;
 
       } else if (select_type == 'cbed') {
-        const { cbeds } = await this.getAllChildrensListCbed(obj.id);
+        const { cbeds } = await this.getAllChildrensListCbed({
+					cbed_id: obj.id
+				});
         if (cbeds) children_cbeds = cbeds;
       }
       this.loader = false;

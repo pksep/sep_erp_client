@@ -151,7 +151,9 @@ export default {
     },
 
     async fetchDeleteProduct(ctx, id) {
-      const res = await Req(`api/product/${id}`, {method : 'delete'});
+      const res = await Req(`api/product/${id}`, {
+        method : 'DELETE'
+      });
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -172,8 +174,33 @@ export default {
       const result = await res.json();
       return result;
     },
-    async getAllChildrensListProduct(ctx, product_id) {
-      const res = await Reqi(`api/product/recursive_childrens/${product_id}`);
+    /**
+     * 
+     * @param {*} ctx 
+     * @param {*} data = {
+     * 	product_id: number;
+        is_appended_materials?: boolean;
+
+        attributes?: string[];
+        attributes_cbeds?: string[];
+        attributes_detals?: string[];
+        attributes_materials?: string[];
+
+        includes?: any[];
+        includes_cbeds?: any[];
+        includes_detals?: any[];
+        includes_materials?: any[];}
+     * @returns 
+     */
+    async getAllChildrensListProduct(ctx, data) {
+      const res = await Reqi(`api/product/recursive_childrens`, {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       return res;
     }
   },

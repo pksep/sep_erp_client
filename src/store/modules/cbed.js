@@ -160,9 +160,32 @@ export default {
       if (!res.ok) return [];
       return await res.json();
     },
+    /**
+     * 
+     * @param {*} ctx 
+     * @param {*} data : {
+        cbed_id: number;
+        is_appended_materials?: boolean;
 
-    async getAllChildrensListCbed(ctx, cbed_id) {
-      const res = await Reqi(`api/cbed/recursive_childrens/${cbed_id}`);
+        attributes?: string[];
+        attributes_detals?: string[];
+        attributes_materials?: string[];
+
+        includes?: any[];
+        includes_detals?: any[];
+        includes_materials?: any[];
+      }
+     * @returns 
+     */
+    async getAllChildrensListCbed(ctx, data) {
+      const res = await Reqi(`api/cbed/recursive_childrens/${cbed_id}`, {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       return res;
     }
 
