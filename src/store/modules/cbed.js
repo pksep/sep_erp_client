@@ -178,7 +178,7 @@ export default {
      * @returns 
      */
     async getAllChildrensListCbed(ctx, data) {
-      const res = await Reqi(`api/cbed/recursive_childrens/${cbed_id}`, {
+      const res = await Reqi(`api/cbed/recursive_childrens`, {
         method: 'POST',
         headers: {
           'Accept': 'application/json',
