@@ -141,7 +141,7 @@
                 <td>
                   <input type="number"
                     @change="e => editKol(inx, e.target.value, scladArr)"
-                    min='1' :value='prod.kol' :max="prod?.kolvo_shipments || prod.kol">
+                    min='1' :value='prod.kol' :max="getMaxValue(prod)">
                 </td> <!-- Кол-во/План приход -->
                 <td class="center">
                   <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(prod)' class='link_img' atl='Показать' />
@@ -799,6 +799,21 @@ export default {
       this.shipmentKey = random(1, 999);
 
       this.loader = false;
+    },
+    getMaxValue(work) {
+      const { type } = work;
+
+      if (type === 'cbed' || type === 'prod') {
+        const { KOLVO_COLLECTED, kolvo_create } = work;
+
+        if (!work.assembly_kits) return 0;
+
+        let kolvo_submitted = work.assembly_kits.reduce((sum, current) => sum += KOLVO_COLLECTED, 0);
+
+        return moreMinusNum(kolvo_submitted - kolvo_create);
+      }
+
+      return work.kolvo_shipments || work.kol
     }
   },
   async mounted() {
