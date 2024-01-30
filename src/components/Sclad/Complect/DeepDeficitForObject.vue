@@ -345,61 +345,52 @@ export default {
 					// });
 			// 	}
 			// }
-			if (this.izdel.listPokDet) {
-				const pd = JSON.parse(this.izdel.listPokDet)
-				for (const iz of pd) {
-					const mat = await this.fetchGetOnePPM({id: iz.mat.id, light: true});
-					if(!mat) continue;
 
-					this.izdel.pds.push({
-						type: 'ПД',
-						art: iz.art,
-						name: iz.mat.name,
-						kol: iz.kol,
-						ez: iz.ez,
-						deficit: mat.quantity - mat.shipments_kolvo,
-						...mat
-					});
-				}
-			}
-			if (this.izdel.materialList) {
-				const ml = JSON.parse(this.izdel.materialList);
+			// if (this.izdel.materialList) {
+			// 	const ml = JSON.parse(this.izdel.materialList);
 
-				for (const iz of ml) {
-					const mat = await this.fetchGetOnePPM({id: iz.mat.id, light: true});
-					if (!mat) continue;
+			// 	for (const iz of ml) {
+			// 		const mat = await this.fetchGetOnePPM({id: iz.mat.id, light: true});
+			// 		if (!mat) continue;
 
-					this.izdel.mats.push({
-						type: 'РМ',
-						art: iz.art,
-						name: iz.mat.name,
-						kol: iz.kol,
-						ez: iz.ez,
-						deficit: mat.quantity - mat.shipments_kolvo,
-						...mat
-					})
-				}
-			}
+			// 		this.izdel.mats.push({
+			// 			type: 'РМ',
+			// 			art: iz.art,
+			// 			name: iz.mat.name,
+			// 			kol: iz.kol,
+			// 			ez: iz.ez,
+			// 			deficit: mat.quantity - mat.shipments_kolvo,
+			// 			...mat
+			// 		})
+			// 	}
+			// }
 
 			const attributes_cbeds = ["id", "name", "articl", "deficit", "cbed_kolvo", "in_kit", "shipments_kolvo", "deficit_by_sclad", "assemble_kolvo"];
 			const attributes_detals = ["id", "name", "articl","deficit", "detal_kolvo", "in_kit", "shipments_kolvo", "deficit_by_sclad", "metalloworking_kolvo"];
-  		const attributes_materials = ["id", "name", "deficit", "quantity", "in_kit", "shipments_kolvo"];
+  		const attributes_materials = ["id", "name", "deficit", "quantity", "in_kit", "shipments_kolvo", "instance_type"];
+			const includes_detals = ["materials"];
 
-			const { detals, cbeds } = this.assembly.type_izd === 'prod' ?
+			const { detals, cbeds, materials } = this.assembly.type_izd === 'prod' ?
 				await this.getAllChildrensListProduct({
 					product_id: this.izdel.id,
+					is_appended_materials: true,
+					
 					attributes_cbeds: attributes_cbeds,
 					attributes_detals: attributes_detals,
 					attributes_materials: attributes_materials,
+
+					includes_detals: includes_detals
 				})
         :
 				await this.getAllChildrensListCbed({
 					cbed_id: this.izdel.id,
+					is_appended_materials: true,
+
 					attributes_detals: attributes_detals,
 					attributes_materials: attributes_materials,
-				});
 
-			console.log(detals, cbeds);
+					includes_detals: includes_detals
+				});
 
 			for (const detal of detals) {
 				this.izdel.dets.push({
@@ -420,6 +411,14 @@ export default {
 					...cbed
 				});
 			}
+
+			for (const mat of materials) {
+				if (mat.instance_type === 2) {
+					this.izdel.pds.push(mat);
+				}
+				else this.izdel.mats.push(mat);
+			}
+
 		},
 		setObject(obj, type) {
 			if (!obj.id) return;

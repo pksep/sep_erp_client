@@ -18,10 +18,11 @@
       </div>
     </div>
     <addEditMat
-      @unmount='unmount' 
-      :parametrs='parametrs' 
+      @unmount='unmount'
+      :parametrs='parametrs'
       v-if='showIs'
-      :key='keyModals' />
+      :key='keyModals'
+    />
   </div>
 </template>
 <script>
@@ -48,13 +49,17 @@ export default {
     'allPodTypeM',
     'getRoleAssets'
   ]), 
-  components: {addEditMat, TableMaterial},
+  components: {
+    addEditMat,
+    TableMaterial
+  },
   methods: {
-    ...mapActions(['getAllEdizm', 
-      'createTypeM', 
-      'getAllTypeMaterial', 
-      'updateTypeM', 
-      'removeMaterial', 
+    ...mapActions([
+      'getAllEdizm',
+      'createTypeM',
+      'getAllTypeMaterial',
+      'updateTypeM',
+      'removeMaterial',
       'createPodType', 
       'deletePodType',
       'updatePodMaterial',

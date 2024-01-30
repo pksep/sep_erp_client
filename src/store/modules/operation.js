@@ -48,7 +48,7 @@ export default {
     },
     /**
      * 
-     * @param {*} param0 
+     * @param {*} ctx 
      * @param {*} param1 {forWorking: 'ass' || 'metal'}
      * @returns 
      */

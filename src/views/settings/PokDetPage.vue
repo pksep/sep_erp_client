@@ -6,7 +6,8 @@
         :title='"Тип (Тип категория)"'
         :alltypeM="alltypeM"
         :type='"type"'
-        @clickMat="clickMat"/>
+        @clickMat="clickMat"
+      />
       <div class="btn-control"  v-if="getRoleAssets && getRoleAssets.assets.settingsAssets.edit">
         <button class="btn-add btn-small" @click='createEditMat("TYPE")'>Создать</button>
         <button class="btn-small"  @click='createEditMat("TYPE", "edit")'>Редактировать</button>
@@ -26,7 +27,8 @@
       @unmountUpdate='unmountUpdate'
       :parametrs='parametrs'
       v-if='showIs'
-      :key='keyModals' />
+      :key='keyModals'
+    />
   </div>
 </template>
 <script>
@@ -153,10 +155,3 @@ export default {
   }
 }
 </script>
-
-
-<style scoped>
-
-
-
-</style>
