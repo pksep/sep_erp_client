@@ -805,13 +805,15 @@ export default {
     getMaxValue({
       type,
       kolvo_create,
-      KOLVO_COLLECTED
+      KOLVO_COLLECTED,
+      kolvo_shipments,
+      kol
     }) {
       if (type == 'cbed' || type == 'prod') {
         return moreMinusNum(KOLVO_COLLECTED - kolvo_create);
       }
 
-      return work.kolvo_shipments || work.kol;
+      return kolvo_shipments || kol || 0;
     }
   },
   async mounted() {
