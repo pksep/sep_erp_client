@@ -44,6 +44,7 @@
 
 					<table v-if='!loader' style='width: 100%;'>
 						<tr class="fixed_table">
+							<th class="th_black" colspan="2">Принадлежность</th>
 							<th class="th_black" rowspan="2">Артикул</th>
 							<th class="th_black" rowspan="2">Наименование</th>
 							<th class="th_black" rowspan="2">Ед.</th>
@@ -53,6 +54,9 @@
 							<th class="th_black" rowspan="2">Статус</th>
 						</tr>
 						<tr>
+							<th>Наименование</th>
+							<th>Артикул</th>
+
 							<th>Свободное кол-во</th>
 							<th>Кол-во</th>
 							<th>Дефицит</th>
@@ -69,6 +73,8 @@
 							:key='item?.id'
 							class="td-row"
 						>
+							<td>{{ item.parent_name }}</td>
+							<td>{{ item.parent_articl }}</td>
 							<td
 								class="hover"
 							>{{ item.art }}</td>
@@ -102,6 +108,9 @@
 							:key='item?.id'
 							class="td-row"
 						>
+							<td>{{ item.parent_name }}</td>
+							<td>{{ item.parent_articl }}</td>
+
 							<td>{{ item.art }}</td>
 							<td
 								class="hover"
@@ -133,6 +142,9 @@
 							:key='item?.id'
 							class="td-row"
 						>
+							<td>{{ item.parent_name }}</td>
+							<td>{{ item.parent_articl }}</td>
+
 							<td>{{ item.art }}</td>
 							<td
 								class="hover"
@@ -172,6 +184,9 @@
 							:key='item?.id'
 							class="td-row"
 						>
+							<td>{{ item.parent_name }}</td>
+							<td>{{ item.parent_articl }}</td>
+							
 							<td>{{ item.art }}</td>
 							<td
 								class="hover"
@@ -374,6 +389,7 @@ export default {
 				await this.getAllChildrensListProduct({
 					product_id: this.izdel.id,
 					is_appended_materials: true,
+					is_appended_parent_attr: true,
 					
 					attributes_cbeds: attributes_cbeds,
 					attributes_detals: attributes_detals,
@@ -394,7 +410,6 @@ export default {
 
 			for (const detal of detals) {
 				this.izdel.dets.push({
-					type: 'Д',
 					art: detal.articl,
 					name: detal.name,
 					quantity: detal.detal_kolvo,
@@ -404,7 +419,6 @@ export default {
 
 			for (const cbed of cbeds) {
 				this.izdel.cbs.push({
-					type: 'СБ',
 					art: cbed.articl,
 					name: cbed.name,
 					quantity: cbed.cbed_kolvo,
