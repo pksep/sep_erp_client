@@ -225,7 +225,21 @@ export default {
       const blob = await res.blob();
 
       return blob;
-    }
+    },
+    /**
+     * @return {
+     *  KOLVO_COLLECTED: number,
+     *  KOLVO_SUBMITTED: number
+     * }}
+     */
+    async countValueKitByObj(ctx, {
+      izd_id,
+      izd_type
+    }) {
+      const result = await Reqi(`api/assemble/count_value_by_obj/${izd_id}/${izd_type}`);
+
+      return result;
+    } 
   },
   mutations: {
     allAssemble(state, result) { 

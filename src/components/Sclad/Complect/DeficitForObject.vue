@@ -53,6 +53,7 @@
 							<th class="th_black" rowspan="2">Ед.</th>
 							<th class="th_black" rowspan="2">Кол-во на ед.</th>
 							<th class="th_black" rowspan="2">Потребность</th>
+							<th class="th_black" rowspan="2">Собрано наборов</th>
 							<th class="th_black" rowspan="2">Общая потребность на склад</th>
 							<th class="th_black" colspan="5">На складе</th>
 							<th class="th_black" rowspan="2">Статус</th>
@@ -85,7 +86,8 @@
 							<td class='center'>ШТ</td>
 							<td class='center'>{{ item.kol }}</td>
 							<td class="center">{{ Number(izdel?.assemble_kolvo) * Number(item.kol) }}</td> <!-- Потребность -->
-							<td class='center'>{{ item.deficit }}</td> <!-- Обзая потребность на склад -->
+							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов -->
+							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
 							<td class="center">{{ item.deficit }}</td> <!-- Дефицит -->
@@ -117,7 +119,8 @@
 							<td class='center'>ШТ</td>
 							<td class='center'>{{ item.kol }}</td>
 							<td class="center">{{ Number(izdel?.assemble_kolvo) * Number(item.kol) }}</td> <!-- Потребность -->
-							<td class='center'>{{ item.deficit }}</td> <!-- Обзая потребность на склад -->
+							<th class="center"></th> <!-- Собрано наборов -->
+							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
 							<td class="center">{{ item.deficit }}</td> <!-- Дефицит -->
@@ -155,7 +158,8 @@
 							</td>
 							<td class='center'>{{ item.kol }}</td>
 							<td class="center">{{ Number(izdel?.assemble_kolvo) * Number(item.kol) }}</td> <!-- Потребность -->
-							<td class='center'>{{ item.deficit }}</td> <!-- Обзая потребность на склад -->
+							<th class="center"></th> <!-- Собрано наборов -->
+							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
 							<td class="center">{{ item.deficit }}</td> <!-- Дефицит -->
@@ -195,7 +199,8 @@
 							</td>
 							<td class='center'>{{ item.kol }}</td>
 							<td class="center">{{ Number(izdel?.assemble_kolvo) * Number(item.kol) }}</td> <!-- Потребность -->
-							<td class='center'>{{ item.deficit }}</td> <!-- Обзая потребность на склад -->
+							<th class="center"></th> <!-- Собрано наборов -->
+							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
 							<td class="center">{{ item.deficit }}</td> <!-- Дефицит -->
@@ -417,8 +422,8 @@ export default {
 			const result = moreMinusNum(this.assembly?.kolvo_shipments - this.assembly?.KOLVO_COLLECTED);
 			return result;
 		},
-		freeQuantity({ quantity, deficit }) {
-			return moreMinusNum(quantity - deficit);
+		freeQuantity({ quantity, in_kit }) {
+			return moreMinusNum(quantity - in_kit);
 		},
 		falseStatus() {
       return 'Не заказано';
@@ -483,7 +488,11 @@ export default {
 		},
 		openDeepDeficit() {
 			this.keyDeepDeficitForObject = random(1, 999);
-		}
+		},
+		commonNeeds({ deficit_by_sclad }) {
+			if (deficit_by_sclad === undefined) return 0;
+			return deficit_by_sclad > 0 ? deficit_by_sclad : -deficit_by_sclad;
+		},
 	},
   async mounted() {
 		if (!this.assembly?.cbed)

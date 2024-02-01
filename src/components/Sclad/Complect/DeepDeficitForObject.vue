@@ -48,7 +48,8 @@
 							<th class="th_black" rowspan="2">Артикул</th>
 							<th class="th_black" rowspan="2">Наименование</th>
 							<th class="th_black" rowspan="2">Ед.</th>
-							<!-- <th class="th_black" rowspan="2">Потребность</th> -->
+							<th class="th_black" rowspan="2">Потребность</th>
+							<th class="th_black" rowspan="2">Собрано наборов</th>
 							<th class="th_black" rowspan="2">Общая потребность на склад</th>
 							<th class="th_black" colspan="5">На складе</th>
 							<th class="th_black" rowspan="2">Статус</th>
@@ -83,8 +84,9 @@
 								@dblclick="setObject(item, 'cbed')"
 							>{{ item.name }}</td>
 							<td class='center'>ШТ</td>
-							<!-- <td class="center">{{ Number(izdel?.assemble_kolvo) * Number(item.kol) }}</td> Потребность -->
-							<td class='center'>{{ item.deficit }}</td> <!-- Обзая потребность на склад -->
+							<td class="center"></td> <!-- Потребность -->
+							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов -->
+							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
 							<td class="center">{{ item.deficit }}</td> <!-- Дефицит -->
@@ -98,6 +100,7 @@
 								{{ getStatus(item.metalloworking_kolvo, item.deficit_by_sclad, item.detal_kolvo) ? trueStatus() : falseStatus()  }}
 							</td> <!-- Статус -->
 						</tr>
+
 						<tr v-if="izdel.dets.length">
 							<td colspan="12" class="center">
 								<h3>Детали</h3>
@@ -117,8 +120,9 @@
 								@dblclick="setObject(item, 'detal')"
 							>{{ item.name }}</td>
 							<td class='center'>ШТ</td>
-							<!-- <td class="center">{{ Number(izdel?.assemble_kolvo) * Number(item.kol) }}</td> Потребность -->
-							<td class='center'>{{ item.deficit }}</td> <!-- Обзая потребность на склад -->
+							<td class="center"></td> <!-- Потребность -->
+							<th class="center"></th> <!-- Собрано наборов -->
+							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
 							<td class="center">{{ item.deficit }}</td> <!-- Дефицит -->
@@ -157,8 +161,9 @@
 								<span v-if="item.ez == 4"> м </span>
 								<span v-if="item.ez == 5"> м.куб</span>
 							</td>
-							<!--  <td class="center">{{ Number(izdel?.assemble_kolvo) * Number(item.kol) }}</td> Потребность -->
-							<td class='center'>{{ item.deficit }}</td> <!-- Обзая потребность на склад -->
+							<td class="center"></td> <!-- Потребность -->
+							<th class="center"></th> <!-- Собрано наборов -->
+							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
 							<td class="center">{{ item.deficit }}</td> <!-- Дефицит -->
@@ -199,8 +204,9 @@
 								<span v-if="item.ez == 4"> м </span>
 								<span v-if="item.ez == 5"> м.куб</span>
 							</td>
-							<!-- <td class="center">{{ Number(izdel?.assemble_kolvo) * Number(item.kol) }}</td> Потребность -->
-							<td class='center'>{{ item.deficit }}</td> <!-- Обзая потребность на склад -->
+							<td class="center"></td> <!-- Потребность -->
+							<th class="center"></th> <!-- Собрано наборов -->
+							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
 							<td class="center">{{ item.deficit }}</td> <!-- Дефицит -->
@@ -319,66 +325,14 @@ export default {
 			'getOneDetal',
 			'fetchGetOnePPM',
 			'getAllChildrensListProduct',
-			'getAllChildrensListCbed'
+			'getAllChildrensListCbed',
+			'countValueKitByObj'
 		]),
 		async pushingComplect() {
 			this.izdel.cbs = [];
 			this.izdel.dets = [];
 			this.izdel.pds = [];
 			this.izdel.mats = [];
-
-			// if (this.izdel.listCbed) {
-			// 	const cb = JSON.parse(this.izdel.listCbed)
-			// 	for(let iz of cb) {
-			// 		const cbed = await this.getOneCbEdById(iz.cb.id)
-			// 		if(!cbed) continue;
-			// 		this.izdel.cbs.push({
-			// 			type: 'СБ',
-			// 			art: iz.art,
-			// 			name: iz.cb.name,
-			// 			kol: iz.kol,
-			// 			ez: iz.ez,
-			// 			quantity: cbed.cbed_kolvo,
-			// 			...cbed
-			// 		});
-			// 	}
-			// }
-			// if (this.izdel.listDetal) {
-			// 	const det = JSON.parse(this.izdel.listDetal);
-			// 	for (const iz of det) {
-			// 		const detal = await this.getOneDetal(iz.det.id);
-			// 		if (!detal) continue;
-
-					// this.izdel.dets.push({
-					// 	type: 'Д',
-					// 	art: iz.art,
-					// 	name: iz.det.name,
-					// 	kol: iz.kol,
-					// 	ez: iz.ez,
-					// 	quantity: detal.detal_kolvo,
-					// 	...detal
-					// });
-			// 	}
-			// }
-
-			// if (this.izdel.materialList) {
-			// 	const ml = JSON.parse(this.izdel.materialList);
-
-			// 	for (const iz of ml) {
-			// 		const mat = await this.fetchGetOnePPM({id: iz.mat.id, light: true});
-			// 		if (!mat) continue;
-
-			// 		this.izdel.mats.push({
-			// 			type: 'РМ',
-			// 			art: iz.art,
-			// 			name: iz.mat.name,
-			// 			kol: iz.kol,
-			// 			ez: iz.ez,
-			// 			deficit: mat.quantity - mat.shipments_kolvo,
-			// 			...mat
-			// 		})
-			// 	}
-			// }
 
 			const attributes_cbeds = ["id", "name", "articl", "deficit", "cbed_kolvo", "in_kit", "shipments_kolvo", "deficit_by_sclad", "assemble_kolvo"];
 			const attributes_detals = ["id", "name", "articl","deficit", "detal_kolvo", "in_kit", "shipments_kolvo", "deficit_by_sclad", "metalloworking_kolvo"];
@@ -418,10 +372,22 @@ export default {
 			}
 
 			for (const cbed of cbeds) {
+				let KOLVO_COLLECTED = 0;
+				try {
+					const kits_values = await this.countValueKitByObj({
+						izd_id: cbed.id,
+						izd_type: 'cbed'
+					});
+					if (kits_values.KOLVO_COLLECTED) {
+						KOLVO_COLLECTED = kits_values.KOLVO_COLLECTED;
+					}
+				} catch (err) {}
+				
 				this.izdel.cbs.push({
 					art: cbed.articl,
 					name: cbed.name,
 					quantity: cbed.cbed_kolvo,
+					KOLVO_COLLECTED,
 					...cbed
 				});
 			}
@@ -454,8 +420,8 @@ export default {
 			const result = moreMinusNum(this.assembly?.kolvo_shipments - this.assembly?.KOLVO_COLLECTED);
 			return result;
 		},
-		freeQuantity({ quantity, deficit }) {
-			return moreMinusNum(quantity - deficit);
+		freeQuantity({ quantity, in_kit }) {
+			return moreMinusNum(quantity - in_kit);
 		},
 		falseStatus() {
       return 'Не заказано';
@@ -466,6 +432,10 @@ export default {
 		getStatus(workings, deficit_by_sclad, kolvo) {
       return (workings + kolvo) >= deficit_by_sclad;
     },
+		commonNeeds({ deficit_by_sclad }) {
+			if (deficit_by_sclad === undefined) return 0;
+			return deficit_by_sclad > 0 ? deficit_by_sclad : -deficit_by_sclad;
+		},
 		morePlusNums(nums) {
       return lessPlusNum(nums);
     },

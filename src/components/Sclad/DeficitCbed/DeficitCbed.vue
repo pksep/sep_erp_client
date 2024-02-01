@@ -96,7 +96,7 @@
               <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
             </td>
             <td class='center min_width-100'>{{ cbed.deficit }}</td> <!-- Дефицит -->
-            <td class="center min_width-100" @click="openNeedsShipmentsToSclad(cbed)"><a class="href">{{ cbed.deficit_by_sclad }}</a></td> <!-- Потребность по заказам на производство -->
+            <td class="center min_width-100" @click="openNeedsShipmentsToSclad(cbed)"><a class="href">{{ cbed.deficit_by_sclad }}</a></td> <!-- Потребность по заказам склада -->
             <td class='center min_width-100'>{{ cbed.cbed_kolvo }}</td> <!-- Остаток -->
             <td class='center min_width-100'>{{ cbed.remainder_after_coming - cbed.min_remaining }}</td> <!-- С учетом прихода Сб. и Изд. -->
             <td class='center min_width-100'>{{ cbed.min_remaining }}</td> <!-- Минимальный остаток -->
