@@ -227,6 +227,8 @@ export default {
       return blob;
     },
     /**
+     * @params izd_id : number
+     * @params izd_type : 'cbed' | 'prod'
      * @return {
      *  KOLVO_COLLECTED: number,
      *  KOLVO_SUBMITTED: number

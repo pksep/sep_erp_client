@@ -94,10 +94,10 @@
 							<td class="center">-</td>
 							<td
 								:class="
-									getStatus(item?.metalloworking_kolvo, item?.deficit_by_sclad, item?.detal_kolvo) ?
+									getStatus(item?.assemble_kolvo, item?.deficit_by_sclad, item?.cbed_kolvo) ?
 									'success_operation center' : 'work_operation center'"
 								>
-								{{ getStatus(item.metalloworking_kolvo, item.deficit_by_sclad, item.detal_kolvo) ? trueStatus() : falseStatus()  }}
+								{{ getStatus(item.assemble_kolvo, item.deficit_by_sclad, item.cbed_kolvo) ? trueStatus() : falseStatus()  }}
 							</td> <!-- Статус -->
 						</tr>
 
@@ -130,10 +130,10 @@
 							<td class="center">-</td>
 							<td
 								:class="
-									getStatus(item?.assemble_kolvo, item?.deficit_by_sclad, item?.cbed_kolvo) ?
+									getStatus(item?.metalloworking_kolvo, item?.deficit_by_sclad, item?.detal_kolvo) ?
 									'success_operation center' : 'work_operation center'"
 								>
-								{{ getStatus(item.assemble_kolvo, item.deficit_by_sclad, item.cbed_kolvo) ? trueStatus() : falseStatus()  }}
+								{{ getStatus(item.metalloworking_kolvo, item.deficit_by_sclad, item.detal_kolvo) ? trueStatus() : falseStatus()  }}
 							</td> <!-- Статус -->
 						</tr>
 						<tr v-if="izdel.pds.length">
