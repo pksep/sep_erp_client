@@ -84,13 +84,13 @@
 								@dblclick="setObject(item, 'cbed')"
 							>{{ item.name }}</td>
 							<td class='center'>ШТ</td>
-							<td class='center'>{{ item.kol }}</td>
-							<td class="center">{{ Number(izdel?.assemble_kolvo) * Number(item.kol) }}</td> <!-- Потребность -->
+							<td class='center'>{{ item.count_to_obj }}</td> <!-- Кол-во на ед. -->
+							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
 							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
-							<td class="center">{{ item.deficit }}</td> <!-- Дефицит -->
+							<td class="center">{{ getDeficit(item) }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
 							<td
@@ -117,13 +117,13 @@
 								@dblclick="setObject(item, 'detal')"
 							>{{ item.name }}</td>
 							<td class='center'>ШТ</td>
-							<td class='center'>{{ item.kol }}</td>
-							<td class="center">{{ Number(izdel?.assemble_kolvo) * Number(item.kol) }}</td> <!-- Потребность -->
+							<td class='center'>{{ item.count_to_obj }}</td> <!-- Кол-во на ед. -->
+							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
 							<th class="center"></th> <!-- Собрано наборов -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
-							<td class="center">{{ item.deficit }}</td> <!-- Дефицит -->
+							<td class="center">{{ getDeficit(item) }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
 							<td
@@ -156,13 +156,13 @@
 								<span v-if="item.ez == 4"> м </span>
 								<span v-if="item.ez == 5"> м.куб</span>
 							</td>
-							<td class='center'>{{ item.kol }}</td>
-							<td class="center">{{ Number(izdel?.assemble_kolvo) * Number(item.kol) }}</td> <!-- Потребность -->
+							<td class='center'>{{ item.count_to_obj }}</td> <!-- Кол-во на ед. -->
+							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
 							<th class="center"></th> <!-- Собрано наборов -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
-							<td class="center">{{ item.deficit }}</td> <!-- Дефицит -->
+							<td class="center">{{ getDeficit(item) }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
 							<td :class="item?.deliveries_kolvo && morePlusNums(item?.quantity - (item?.kolForIzd * Number(izdel?.assemble_kolvo) * Number(item.kol))) > 0 ?
@@ -197,13 +197,13 @@
 								<span v-if="item.ez == 4"> м </span>
 								<span v-if="item.ez == 5"> м.куб</span>
 							</td>
-							<td class='center'>{{ item.kol }}</td>
-							<td class="center">{{ Number(izdel?.assemble_kolvo) * Number(item.kol) }}</td> <!-- Потребность -->
+							<td class='center'>{{ item.count_to_obj }}</td> <!-- Кол-во на ед. -->
+							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
 							<th class="center"></th> <!-- Собрано наборов -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
-							<td class="center">{{ item.deficit }}</td> <!-- Дефицит -->
+							<td class="center">{{ getDeficit(item) }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
 							<td :class="item?.deliveries_kolvo && morePlusNums(item?.quantity - (item?.kolForIzd * Number(izdel?.assemble_kolvo) * Number(item?.kol))) > 0 ?
@@ -325,7 +325,8 @@ export default {
 			'fetchGetOnePPM',
 			'fetchAssembleById',
 			'getOneCbEdField',
-			'fetchIncludesProduct'
+			'fetchIncludesProduct',
+			'countValueKitByObj'
 		]),
 		async pushingComplect() {
 			this.izdel.cbs = [];
@@ -334,15 +335,23 @@ export default {
 			this.izdel.mats = [];
 
 			if (this.izdel.listCbed) {
-				const cb = JSON.parse(this.izdel.listCbed)
-				for(let iz of cb) {
-					const cbed = await this.getOneCbEdById(iz.cb.id)
-					if(!cbed) continue;
+				const cb = JSON.parse(this.izdel.listCbed);
+
+				for (let iz of cb) {
+					const cbed = await this.getOneCbEdById(iz.cb.id);
+					if (!cbed) continue;
+
+					const { KOLVO_COLLECTED } = await this.countValueKitByObj({
+						izd_id: cbed.id,
+						izd_type: 'cbed'
+					});
+					cbed.KOLVO_COLLECTED = KOLVO_COLLECTED;
+
 					this.izdel.cbs.push({
 						type: 'СБ',
 						art: iz.art,
 						name: iz.cb.name,
-						kol: iz.kol,
+						count_to_obj: iz.kol,
 						ez: iz.ez,
 						quantity: cbed.cbed_kolvo,
 						...cbed
@@ -359,7 +368,7 @@ export default {
 						type: 'Д',
 						art: iz.art,
 						name: iz.det.name,
-						kol: iz.kol,
+						count_to_obj: iz.kol,
 						ez: iz.ez,
 						quantity: detal.detal_kolvo,
 						...detal
@@ -376,7 +385,7 @@ export default {
 						type: 'ПД',
 						art: iz.art,
 						name: iz.mat.name,
-						kol: iz.kol,
+						count_to_obj: iz.kol,
 						ez: iz.ez,
 						deficit: mat.quantity - mat.shipments_kolvo,
 						...mat
@@ -394,7 +403,7 @@ export default {
 						type: 'РМ',
 						art: iz.art,
 						name: iz.mat.name,
-						kol: iz.kol,
+						count_to_obj: iz.kol,
 						ez: iz.ez,
 						deficit: mat.quantity - mat.shipments_kolvo,
 						...mat
@@ -493,6 +502,14 @@ export default {
 			if (deficit_by_sclad === undefined) return 0;
 			return deficit_by_sclad > 0 ? deficit_by_sclad : -deficit_by_sclad;
 		},
+		getDeficit(item) {
+			const part_count = this.freeQuantity(item) + (item?.KOLVO_COLLECTED || 0);
+			const part_needs = this.needs(item);
+			return moreMinusNum(part_count - part_needs);			
+		},
+		needs({ count_to_obj }) {
+			return this.izdel?.assemble_kolvo * count_to_obj;
+		}
 	},
   async mounted() {
 		if (!this.assembly?.cbed)

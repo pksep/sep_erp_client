@@ -84,12 +84,12 @@
 								@dblclick="setObject(item, 'cbed')"
 							>{{ item.name }}</td>
 							<td class='center'>ШТ</td>
-							<td class="center"></td> <!-- Потребность -->
+							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
 							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
-							<td class="center">{{ item.deficit }}</td> <!-- Дефицит -->
+							<td class="center">{{ getDeficit(item) }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
 							<td
@@ -120,12 +120,12 @@
 								@dblclick="setObject(item, 'detal')"
 							>{{ item.name }}</td>
 							<td class='center'>ШТ</td>
-							<td class="center"></td> <!-- Потребность -->
+							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
 							<th class="center"></th> <!-- Собрано наборов -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
-							<td class="center">{{ item.deficit }}</td> <!-- Дефицит -->
+							<td class="center">{{ getDeficit(item) }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
 							<td
@@ -161,12 +161,12 @@
 								<span v-if="item.ez == 4"> м </span>
 								<span v-if="item.ez == 5"> м.куб</span>
 							</td>
-							<td class="center"></td> <!-- Потребность -->
+							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
 							<th class="center"></th> <!-- Собрано наборов -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
-							<td class="center">{{ item.deficit }}</td> <!-- Дефицит -->
+							<td class="center">{{ getDeficit(item) }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
 							<td :class="item?.deliveries_kolvo && morePlusNums(item?.quantity - (item?.kolForIzd * Number(izdel?.assemble_kolvo) * Number(item.kol))) > 0 ?
@@ -204,12 +204,12 @@
 								<span v-if="item.ez == 4"> м </span>
 								<span v-if="item.ez == 5"> м.куб</span>
 							</td>
-							<td class="center"></td> <!-- Потребность -->
+							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
 							<th class="center"></th> <!-- Собрано наборов -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
-							<td class="center">{{ item.deficit }}</td> <!-- Дефицит -->
+							<td class="center">{{ getDeficit(item) }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
 							<td :class="item?.deliveries_kolvo && morePlusNums(item?.quantity - (item?.kolForIzd * Number(izdel?.assemble_kolvo) * Number(item?.kol))) > 0 ?
@@ -254,7 +254,6 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { mapActions } from 'vuex';
-import { showMessage } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
 import { lessPlusNum } from '@/js/methods';
 import { moreMinusNum } from '@/js/methods';
@@ -374,7 +373,6 @@ export default {
 			}
 
 			for (const cbed of cbeds) {
-				console.log(cbed);
 				const item = {
 					...cbed,
 					art: cbed.articl,
@@ -387,8 +385,6 @@ export default {
 					izd_type: 'cbed'
 				});
 				item.KOLVO_COLLECTED = KOLVO_COLLECTED;
-
-				console.log(item);
 				
 				this.izdel.cbs.push(item);
 			}
@@ -452,6 +448,14 @@ export default {
         ignoreElements: ['btnelement'],
       });
     },
+		getDeficit(item) {
+			const part_count = this.freeQuantity(item) + (item?.KOLVO_COLLECTED || 0);
+			const part_needs = this.needs(item);
+			return moreMinusNum(part_count - part_needs);			
+		},
+		needs({ count_to_obj }) {
+			return this.izdel?.assemble_kolvo * count_to_obj;
+		}
 	},
   async mounted() {
 		if (!this.assembly?.cbed)
