@@ -355,7 +355,9 @@ export default {
 				await this.getAllChildrensListCbed({
 					cbed_id: this.izdel.id,
 					is_appended_materials: true,
+					is_appended_parent_attr: true,
 
+					attributes: attributes_cbeds,
 					attributes_detals: attributes_detals,
 					attributes_materials: attributes_materials,
 
@@ -372,24 +374,23 @@ export default {
 			}
 
 			for (const cbed of cbeds) {
-				let KOLVO_COLLECTED = 0;
-				try {
-					const kits_values = await this.countValueKitByObj({
-						izd_id: cbed.id,
-						izd_type: 'cbed'
-					});
-					if (kits_values.KOLVO_COLLECTED) {
-						KOLVO_COLLECTED = kits_values.KOLVO_COLLECTED;
-					}
-				} catch (err) {}
-				
-				this.izdel.cbs.push({
+				console.log(cbed);
+				const item = {
+					...cbed,
 					art: cbed.articl,
 					name: cbed.name,
 					quantity: cbed.cbed_kolvo,
-					KOLVO_COLLECTED,
-					...cbed
+				};
+				
+				const { KOLVO_COLLECTED } = await this.countValueKitByObj({
+					izd_id: cbed.id,
+					izd_type: 'cbed'
 				});
+				item.KOLVO_COLLECTED = KOLVO_COLLECTED;
+
+				console.log(item);
+				
+				this.izdel.cbs.push(item);
 			}
 
 			for (const mat of materials) {
