@@ -451,7 +451,7 @@ export default {
 		getDeficit(item) {
 			const part_count = this.freeQuantity(item) + (item?.KOLVO_COLLECTED || 0);
 			const part_needs = this.needs(item);
-			return moreMinusNum(part_count - part_needs);			
+			return this.morePlusNums(part_count - part_needs);			
 		},
 		needs({ count_to_obj }) {
 			return this.izdel?.assemble_kolvo * count_to_obj;
