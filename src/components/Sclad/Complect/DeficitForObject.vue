@@ -90,7 +90,7 @@
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
-							<td class="center">{{ getDeficit(item) }}</td> <!-- Дефицит -->
+							<td class="center">{{ getDeficit(item, 'cbed') }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
 							<td
@@ -119,11 +119,11 @@
 							<td class='center'>ШТ</td>
 							<td class='center'>{{ item.count_to_obj }}</td> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center"></th> <!-- Собрано наборов -->
+							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
-							<td class="center">{{ getDeficit(item) }}</td> <!-- Дефицит -->
+							<td class="center">{{ getDeficit(item, 'detal') }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
 							<td
@@ -158,11 +158,11 @@
 							</td>
 							<td class='center'>{{ item.count_to_obj }}</td> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center"></th> <!-- Собрано наборов -->
+							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
-							<td class="center">{{ getDeficit(item) }}</td> <!-- Дефицит -->
+							<td class="center">{{ getDeficit(item, 'mat') }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
 							<td :class="item?.deliveries_kolvo && morePlusNums(item?.quantity - (item?.kolForIzd * Number(izdel?.assemble_kolvo) * Number(item.kol))) > 0 ?
@@ -199,11 +199,11 @@
 							</td>
 							<td class='center'>{{ item.count_to_obj }}</td> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center"></th> <!-- Собрано наборов -->
+							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
-							<td class="center">{{ getDeficit(item) }}</td> <!-- Дефицит -->
+							<td class="center">{{ getDeficit(item, 'mat') }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
 							<td :class="item?.deliveries_kolvo && morePlusNums(item?.quantity - (item?.kolForIzd * Number(izdel?.assemble_kolvo) * Number(item?.kol))) > 0 ?
@@ -364,6 +364,8 @@ export default {
 					const detal = await this.getOneDetal(iz.det.id);
 					if (!detal) continue;
 
+					detal.KOLVO_COLLECTED = this.assembly.KOLVO_COLLECTED;
+
 					this.izdel.dets.push({
 						type: 'Д',
 						art: iz.art,
@@ -380,6 +382,8 @@ export default {
 				for (const iz of pd) {
 					const mat = await this.fetchGetOnePPM({id: iz.mat.id, light: true});
 					if(!mat) continue;
+
+					mat.KOLVO_COLLECTED = this.assembly.KOLVO_COLLECTED;
 
 					this.izdel.pds.push({
 						type: 'ПД',
@@ -398,6 +402,8 @@ export default {
 				for (const iz of ml) {
 					const mat = await this.fetchGetOnePPM({id: iz.mat.id, light: true});
 					if (!mat) continue;
+
+					mat.KOLVO_COLLECTED = this.assembly.KOLVO_COLLECTED;
 
 					this.izdel.mats.push({
 						type: 'РМ',
@@ -502,8 +508,11 @@ export default {
 			if (deficit_by_sclad === undefined) return 0;
 			return deficit_by_sclad > 0 ? deficit_by_sclad : -deficit_by_sclad;
 		},
-		getDeficit(item) {
-			const part_count = this.freeQuantity(item) + (item?.KOLVO_COLLECTED || 0);
+		getDeficit(item, type) {
+			let part_count = this.freeQuantity(item) + (item?.KOLVO_COLLECTED || 0);
+			if (type !== 'cbed')
+				part_count = part_count * item.count_to_obj;
+
 			const part_needs = this.needs(item);
 			return this.morePlusNums(part_count - part_needs);
 		},

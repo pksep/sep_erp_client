@@ -56,16 +56,16 @@
                 <select
                   class='select-small'
                   @change='e => selecter(e.target, mat)'>
-                  <option :value='1' v-if='mat.mat.units_measurement[0].used'>шт</option>
-                  <option :value='2' v-if='mat.mat.units_measurement[1].used'>л</option>
-                  <option :value='3' v-if='mat.mat.units_measurement[2].used'>кг</option>
-                  <option :value='4' v-if='mat.mat.units_measurement[3].used'>м</option>
-                  <option :value='5' v-if='mat.mat.units_measurement[4].used'>м.куб</option>
+                  <option :value='1' v-if='mat.mat?.units_measurement[0]?.used'>шт</option>
+                  <option :value='2' v-if='mat.mat?.units_measurement[1]?.used'>л</option>
+                  <option :value='3' v-if='mat.mat?.units_measurement[2]?.used'>кг</option>
+                  <option :value='4' v-if='mat.mat?.units_measurement[3]?.used'>м</option>
+                  <option :value='5' v-if='mat.mat?.units_measurement[4]?.used'>м.куб</option>
                 </select>
               </td>
               <td class='td_kolvo' v-if='!matLightList'>
                 <input
-                class='inputs-small'
+                  class='inputs-small'
                   @change='e => changeKolvo(e.target, mat)'
                   type='number'
                   :value='mat.kol'>

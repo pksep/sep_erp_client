@@ -48,6 +48,7 @@
 							<th class="th_black" rowspan="2">Артикул</th>
 							<th class="th_black" rowspan="2">Наименование</th>
 							<th class="th_black" rowspan="2">Ед.</th>
+							<th class="th_black" rowspan="2">Кол-во на ед.</th>
 							<th class="th_black" rowspan="2">Потребность</th>
 							<th class="th_black" rowspan="2">Собрано наборов</th>
 							<th class="th_black" rowspan="2">Общая потребность на склад</th>
@@ -84,12 +85,13 @@
 								@dblclick="setObject(item, 'cbed')"
 							>{{ item.name }}</td>
 							<td class='center'>ШТ</td>
+							<th class="center">{{ item.count_to_obj }}</th> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
 							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
-							<td class="center">{{ getDeficit(item) }}</td> <!-- Дефицит -->
+							<td class="center">{{ getDeficit(item, 'cbed') }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
 							<td
@@ -120,12 +122,13 @@
 								@dblclick="setObject(item, 'detal')"
 							>{{ item.name }}</td>
 							<td class='center'>ШТ</td>
+							<th class="center">{{ item.count_to_obj }}</th> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center"></th> <!-- Собрано наборов -->
+							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
-							<td class="center">{{ getDeficit(item) }}</td> <!-- Дефицит -->
+							<td class="center">{{ getDeficit(item, 'detal') }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
 							<td
@@ -161,12 +164,13 @@
 								<span v-if="item.ez == 4"> м </span>
 								<span v-if="item.ez == 5"> м.куб</span>
 							</td>
+							<th class="center">{{ item.count_to_obj }}</th> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center"></th> <!-- Собрано наборов -->
+							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
-							<td class="center">{{ getDeficit(item) }}</td> <!-- Дефицит -->
+							<td class="center">{{ getDeficit(item, 'mat') }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
 							<td :class="item?.deliveries_kolvo && morePlusNums(item?.quantity - (item?.kolForIzd * Number(izdel?.assemble_kolvo) * Number(item.kol))) > 0 ?
@@ -204,12 +208,13 @@
 								<span v-if="item.ez == 4"> м </span>
 								<span v-if="item.ez == 5"> м.куб</span>
 							</td>
+							<th class="center">{{ item.count_to_obj }}</th> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center"></th> <!-- Собрано наборов -->
+							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
-							<td class="center">{{ getDeficit(item) }}</td> <!-- Дефицит -->
+							<td class="center">{{ getDeficit(item, 'mat') }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
 							<td :class="item?.deliveries_kolvo && morePlusNums(item?.quantity - (item?.kolForIzd * Number(izdel?.assemble_kolvo) * Number(item?.kol))) > 0 ?
@@ -363,15 +368,6 @@ export default {
 					includes_detals: includes_detals
 				});
 
-			for (const detal of detals) {
-				this.izdel.dets.push({
-					art: detal.articl,
-					name: detal.name,
-					quantity: detal.detal_kolvo,
-					...detal
-				});
-			}
-
 			for (const cbed of cbeds) {
 				const item = {
 					...cbed,
@@ -389,13 +385,46 @@ export default {
 				this.izdel.cbs.push(item);
 			}
 
-			for (const mat of materials) {
+			for (let detal of detals) {
+				detal = this.appendCollectedCountParent(detal);
+
+				this.izdel.dets.push({
+					art: detal.articl,
+					name: detal.name,
+					quantity: detal.detal_kolvo,
+					...detal
+				});
+			}
+
+			for (let mat of materials) {
+				mat = this.appendCollectedCountParent(mat);
+
 				if (mat.instance_type === 2) {
 					this.izdel.pds.push(mat);
 				}
 				else this.izdel.mats.push(mat);
 			}
 
+		},
+		appendCollectedCountParent(item) {
+			if (this.assembly.type_izd === 'cbed' && item.parent_type === 'cbed') {
+				if (item.parent_id === this.izdel.id) {
+					item.KOLVO_COLLECTED = this.assembly.KOLVO_COLLECTED;
+					return item;
+				}
+			}
+
+			if (item.parent_type === 'product') {
+				item.KOLVO_COLLECTED = this.assembly.KOLVO_COLLECTED;
+			} else if (item.parent_type === 'cbed') {
+				const find = this.izdel.cbs.find(el => el.id === item.parent_id);
+				if (find) item.KOLVO_COLLECTED = find.KOLVO_COLLECTED;
+			} else if (item.parent_type === 'detal') {
+				const find = this.izdel.dets.find(el => el.id === item.parent_id);
+				if (find) item.KOLVO_COLLECTED = find.KOLVO_COLLECTED;
+			}
+
+			return item;
 		},
 		setObject(obj, type) {
 			if (!obj.id) return;
@@ -448,13 +477,16 @@ export default {
         ignoreElements: ['btnelement'],
       });
     },
-		getDeficit(item) {
-			const part_count = this.freeQuantity(item) + (item?.KOLVO_COLLECTED || 0);
+		getDeficit(item, type) {
+			let part_count = this.freeQuantity(item) + (item?.KOLVO_COLLECTED || 0);
+			if (type !== 'cbed')
+				part_count = part_count * item.count_to_obj;
+
 			const part_needs = this.needs(item);
 			return this.morePlusNums(part_count - part_needs);			
 		},
-		needs({ count_to_obj }) {
-			return this.izdel?.assemble_kolvo * count_to_obj;
+		needs({ count_to_needs }) {
+			return this.izdel?.assemble_kolvo * count_to_needs;
 		}
 	},
   async mounted() {
