@@ -38,7 +38,7 @@
 									}}
 								</td>
 								<td class="center">
-									{{ leftToDo() }}
+									{{ leftToDoIzd() }}
 								</td>
 							</tr>
 						</table>
@@ -165,11 +165,11 @@
 							<td class="center">{{ getDeficit(item, 'mat') }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
-							<td :class="item?.deliveries_kolvo && morePlusNums(item?.quantity - (item?.kolForIzd * Number(izdel?.assemble_kolvo) * Number(item.kol))) > 0 ?
+							<td :class="item?.deliveries_kolvo && morePlusNums(item?.quantity - (item?.kolForIzd * leftToDoIzd() * Number(item.kol))) > 0 ?
 									'success_operation center' : 'work_operation center' ">
 								{{
 									item?.deliveries_kolvo &&
-										morePlusNums(item?.quantity - (item?.kolForIzd * Number(izdel?.assemble_kolvo) * Number(item?.kol))) > 0 
+										morePlusNums(item?.quantity - (item?.kolForIzd * leftToDoIzd() * Number(item?.kol))) > 0 
 										? trueStatus()
 											: falseStatus()
 								}}
@@ -206,11 +206,11 @@
 							<td class="center">{{ getDeficit(item, 'mat') }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
-							<td :class="item?.deliveries_kolvo && morePlusNums(item?.quantity - (item?.kolForIzd * Number(izdel?.assemble_kolvo) * Number(item?.kol))) > 0 ?
+							<td :class="item?.deliveries_kolvo && morePlusNums(item?.quantity - (item?.kolForIzd * leftToDoIzd() * Number(item?.kol))) > 0 ?
 									'success_operation center' : 'work_operation center' ">
 								{{
 									item?.deliveries_kolvo &&
-										morePlusNums(item?.quantity - (item?.kolForIzd * Number(izdel?.assemble_kolvo) * Number(item?.kol))) > 0 
+										morePlusNums(item?.quantity - (item?.kolForIzd * leftToDoIzd() * Number(item?.kol))) > 0 
 										? trueStatus()
 											: falseStatus()
 								}}
@@ -358,6 +358,7 @@ export default {
 					});
 				}
 			}
+
 			if (this.izdel.listDetal) {
 				const det = JSON.parse(this.izdel.listDetal);
 				for (const iz of det) {
@@ -433,9 +434,10 @@ export default {
 		returnFirstDate(shipments, znach_return = 1) {
       return returnShipmentsDate(shipments, znach_return);
     },
-		leftToDo() {
-			const result = moreMinusNum(this.assembly?.kolvo_shipments - this.assembly?.KOLVO_COLLECTED);
-			return result;
+		leftToDoIzd() {
+			const leftToFabric = this.assembly?.kolvo_shipments - this.assembly?.kolvo_create;
+			const newCollected = this.assembly?.KOLVO_COLLECTED - this.assembly?.kolvo_create;
+			return moreMinusNum(leftToFabric - newCollected);		
 		},
 		freeQuantity({ quantity, in_kit }) {
 			return moreMinusNum(quantity - in_kit);
@@ -517,7 +519,7 @@ export default {
 			return this.morePlusNums(part_count - part_needs);
 		},
 		needs({ count_to_obj }) {
-			return this.izdel?.assemble_kolvo * count_to_obj;
+			return this.leftToDoIzd() * count_to_obj;
 		}
 	},
   async mounted() {
