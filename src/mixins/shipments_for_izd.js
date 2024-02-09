@@ -1,4 +1,5 @@
 import { comparison } from '@/js/';
+import { moreMinusNum } from '@/js/methods';
 
 export default {
   data() {
@@ -7,7 +8,8 @@ export default {
       shipments_arr: [],
       
 			allKolvo: 0,
-			allKolvoSclad: 0
+			allKolvoSclad: 0,
+      allKolvoLeftToDo: 0
     }
   },
   methods: {
@@ -65,6 +67,10 @@ export default {
 
         this.sclad_arr.push(work);
         this.allKolvoSclad += Number(work.count_shipments);
+        
+        const countLeftToDo = moreMinusNum(work.count_shipments - work.count_create);
+        if (countLeftToDo)
+          this.allKolvoLeftToDo += countLeftToDo;
       }
 
     }

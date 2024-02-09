@@ -122,7 +122,7 @@ function moreMinusNum(num) {
   return Number(result);
 }
 /**
- * Возвращаем 0 или меньще нуля
+ * Возвращаем 0 или меньше нуля
  * @param {*} num 
  * @returns 
  */

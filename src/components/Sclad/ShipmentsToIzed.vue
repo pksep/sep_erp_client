@@ -32,7 +32,7 @@
         <span v-else>Заказов нет </span>
       </div>
       <div style="margin: 10px;">
-        <strong>Итого: {{ allKolvo }}</strong>
+        <strong>Всего: {{ allKolvo }}</strong>
       </div>
 
     <p>Заказы склада:</p>
@@ -58,7 +58,12 @@
       <span v-else>Заказов нет </span>
     </div>
     <div style="margin: 10px;">
-      <strong>Итого: {{ allKolvoSclad }}</strong>
+      <p>
+        <strong>Итого по заказам: {{ allKolvoSclad }}</strong>
+      </p>
+      <p>
+        <strong>Осталось сделать: {{ allKolvoLeftToDo }}</strong>
+      </p>
     </div>
 
     </div>

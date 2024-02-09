@@ -53,7 +53,7 @@ export default {
      * @example {include: ['documents'], id}
      * @returns 
      */
-    async fetchIncludesDetal(ctx, data) { 
+    async fetchIncludesDetal(ctx, data) {
 			const res = await Req(`api/detal/getinclude/${data.id}/`, {
 				method: 'post',
 				headers: {
