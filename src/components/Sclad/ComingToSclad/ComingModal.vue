@@ -706,15 +706,15 @@ export default {
       await this.fetchPushWaybillCreate(this.formData);
       this.loader = false;
 
-      this.loader = true;
-      this.description_loader = 'Обновление дефицитов';
-      const resultUpdateDeficits = await this.fetchUpdateAllDeficit();
-      this.description_loader = '';      
-      this.loader = false;
+      // this.loader = true;
+      // this.description_loader = 'Обновление дефицитов';
+      // const resultUpdateDeficits = await this.fetchUpdateAllDeficit();
+      // this.description_loader = '';      
+      // this.loader = false;
 
-      resultUpdateDeficits ?
-        showMessage('', 'Дефициты обновлены', 's') :
-          showMessage('', 'Произошла ошибка', 'e');
+      // resultUpdateDeficits ?
+      //   showMessage('', 'Дефициты обновлены', 's') :
+      //     showMessage('', 'Произошла ошибка', 'e');
       
       this.destroyModalF();
       this.$emit('unmount', {
