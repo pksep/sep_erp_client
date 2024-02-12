@@ -10,6 +10,13 @@ export default {
       const res = await Reqi(`api/actions/${type_object}/${object_id}`);
       return res;
     },
+    /**
+     * Получает все типы объектов по для которых пишутся действия пользователей
+     * @param {*} ctx 
+     */
+    async fetchActionTypesObject(ctx) {
+      return await Reqi(`api/actions/object-types`);
+    }
   },
   mutations: {
   }

@@ -47,6 +47,7 @@
             <th rowspan="3">Тип</th>
             <th rowspan="3">Обозначение</th>
             <th rowspan="3">Наименование</th>
+            <th rowspan="3">Заказано</th>
             <th rowspan="3">Планируемая отгрузка</th>
             <th colspan="16">Наборы</th>
           </tr>
@@ -117,6 +118,11 @@
                 :rowspan="kitsLength(ass) + 1"
                 class='center' @click='showInformIzdel(ass.cbed)'>
                 {{ ass.cbed?.name }}</td> <!-- Наиенование -->
+              <td
+                :rowspan="kitsLength(ass) + 1"
+                class="center">
+                {{ ass.kolvo_shipments }}
+              </td> <!-- Заказано -->
               <td
                 :rowspan="kitsLength(ass) + 1"
                 class="center">

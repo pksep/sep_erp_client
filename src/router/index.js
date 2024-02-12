@@ -40,6 +40,7 @@ import ResultWork from "@/views/ResultWork";
 import Issues from '@/views/Issues';
 import BaseInventary from '@/views/BaseInventary';
 import Archive from '@/views/Archive';
+import Actions from '@/views/Actions';
 
 // Components
 import AddMaterialBase from '@/components/MathZag/BaseMaterialAdd';
@@ -522,10 +523,15 @@ const routes = [
     component: MovementObject
   },
   {
-    path: "/:catchAll(.*)", 
+    path: '/:catchAll(.*)', 
     name: 'Страница не найдена', 
     component: NotFound, 
   },
+  {
+    path: '/actions',
+    name: 'Действия пользователей',
+    component: Actions
+  }
 ];
 
 const router = createRouter({
