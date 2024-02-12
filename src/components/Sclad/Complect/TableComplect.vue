@@ -14,10 +14,6 @@
 				<th>Изображение</th>
 				<th>Обозначение</th>
 				<th>Наименование</th>
-				<th class="tooltip">
-					Кол-во, шт
-					<p class="tooltiptext">Нужно собрать | Собрано | Осталось | Передано | Осталось</p>
-				</th>
 				<th>Срок отгрузки</th>
 				<th>Заказы</th>
 				<th>Операции</th>
@@ -59,9 +55,6 @@
             {{ ass.cbed.articl }}</td>
           <td :rowspan="ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1" class='center' @dblclick='showInformIzdel(ass.cbed)'>
             {{ ass.cbed.name }}</td>
-          <td :rowspan="ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1" class='center tooltip'>
-            {{ variablesKit(ass) }}
-          </td>  <!-- Кол-во -->  
           <td :rowspan="ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1" class='center'>
             {{ returnFirstDate(ass) }}
           </td> <!-- Срок отгрузки-->
@@ -362,12 +355,6 @@ export default {
       const result = (ass.KOLVO_COLLECTED / ass.kolvo_shipments) * 100;
       return Math.ceil(result) + '%';
     },
-    variablesKit({ KOLVO_COLLECTED, KOLVO_SUBMITTED, kolvo_shipments }) {
-			const left_collect= moreMinusNum(kolvo_shipments - KOLVO_COLLECTED);
-			const left_sub = moreMinusNum(kolvo_shipments - KOLVO_SUBMITTED);
-			 
-			return `${kolvo_shipments} | ${KOLVO_COLLECTED} | ${left_collect} | ${KOLVO_SUBMITTED} | ${left_sub}`;	
-		},
     leftToDo({ KOLVO_COLLECTED, kolvo_shipments }) {
       return moreMinusNum(kolvo_shipments - KOLVO_COLLECTED);
     },

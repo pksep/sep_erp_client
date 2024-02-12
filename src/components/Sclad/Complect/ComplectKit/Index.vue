@@ -47,7 +47,6 @@
             <th rowspan="3">Тип</th>
             <th rowspan="3">Обозначение</th>
             <th rowspan="3">Наименование</th>
-            <th rowspan="3">Заказано / Сделано / Осталось / Отгружено / Осталось</th>
             <th rowspan="3">Планируемая отгрузка</th>
             <th colspan="16">Наборы</th>
           </tr>
@@ -118,11 +117,6 @@
                 :rowspan="kitsLength(ass) + 1"
                 class='center' @click='showInformIzdel(ass.cbed)'>
                 {{ ass.cbed?.name }}</td> <!-- Наиенование -->
-              <td
-                :rowspan="kitsLength(ass) + 1"
-                class='center'>
-                {{ ass?.readinessVariables }}
-              </td> <!-- Заказано / Сделано / Осталось / Отгружено / Осталось -->
               <td
                 :rowspan="kitsLength(ass) + 1"
                 class="center">
