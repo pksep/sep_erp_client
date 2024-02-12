@@ -93,6 +93,9 @@
         <img src="@/assets/icons/Archive.png" alt="" class="icon-li">
         <span class="text-item">Архив</span>
       </li>
+      <li class="item-lu end-item">
+        <span class="text-item"></span>
+      </li>
     </ul>
   </div>
 </template>
@@ -149,8 +152,6 @@ export default {
   width: 200px;
   font-size: 12px;
   font-weight: bold;
-  user-select: none;
-  float: left;
   position: fixed;
   height: 100vh;
   z-index: 1;
@@ -162,5 +163,9 @@ ul {
   height: 100%;
   overflow: auto;
   padding-left: 0px;
+}
+.end-item {
+  height: 70px;
+  background: #00000066;
 }
 </style>

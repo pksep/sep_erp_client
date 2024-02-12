@@ -98,6 +98,12 @@
           <span>Сохранение баз данных, настроек, истории действий</span>
         </div>
       </router-link>
+      <router-link to="/savebasedata">
+        <div class="type-operation">
+          <span>17.</span>
+          <span>История действий</span>
+        </div>
+      </router-link>
     </div>
     <h3>Отображение</h3>
     <div v-if="!loader">
