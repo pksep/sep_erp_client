@@ -4,8 +4,7 @@
   <div :class='destroyModalRight'>
     <div :style="hiddens" >
       <div>
-        <h3>История изменений</h3> 
-        <span>{{ }}</span>   
+        <h3>История изменений</h3>
         <p>
           <span style='font-weight: bold;'>&nbsp;{{ name }}</span>
         </p>
@@ -20,7 +19,11 @@
             <td style='width: 25%;'>{{ parseDate(action.createdAt) }} </td>
             <td>{{ getInitial(action) }}
             </td>
-            <td style='width: 50%;'>{{ action.action }} </td>
+            <td
+              style='width: 50%;'
+              v-html="action.action"
+            >
+            </td>
           </tr>
         </table>
         <p v-else style="text-align: center;">Нет сохраненных действий пользователей.</p>
@@ -74,7 +77,9 @@ export default {
       type_object: this.type, object_id: this.object_id
     });
 
-    if (res) this.actions_arr = res;
+    if (res) {
+      this.actions_arr = res;
+    }
     this.loader = false;
   },
 }
