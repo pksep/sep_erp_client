@@ -262,7 +262,7 @@ import { parserListIzd } from './js/';
 import { checkedJsonList } from './js/';
 import PrintComplect from './PrintComplect';
 import { sliceName, eSelectSpan } from '@/js/methods';
-import DatePicterCustom from '@/components/DatePicter';
+import DatePicterCustom from '@/UI/DatePicter';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import HistoryActions from '@/components/HistoryAction';

@@ -156,7 +156,7 @@ import { statusWorkings } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import DescriptionModal from '@/components/DescriptionModal';
+import DescriptionModal from '@/UI/DescriptionModal';
 import AddWaybill from '@/components/Sclad/Complect/AddWaybill';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';

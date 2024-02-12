@@ -175,7 +175,7 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import { mapActions, mapGetters } from 'vuex';
 import {photoPreloadUrl, showMessage} from '@/js/';
 import OpensFile from '@/components/FileBase/OpenFile';
-import DatePicterCustom from '@/components/DatePicter';
+import DatePicterCustom from '@/UI/DatePicter';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 
 export default ({ 

@@ -53,7 +53,7 @@
 <script>
 import { random } from 'lodash';
 import MixShipments from '@/mixins/shipments';
-import DatePicterCustom from '@/components/DatePicter';
+import DatePicterCustom from '@/UI/DatePicter';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 
 export default {

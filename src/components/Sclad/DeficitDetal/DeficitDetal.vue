@@ -178,7 +178,7 @@ import { showMessage } from '@/js/';
 import { lessPlusNum } from '@/js/methods';
 import {mapGetters, mapActions, mapMutations} from 'vuex';
 import DetalModal from '@/components/BaseDetal/DetalModal';
-import DescriptionModal from '@/components/DescriptionModal';
+import DescriptionModal from '@/UI/DescriptionModal';
 import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
 import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import StartPraduction from '@/components/Sclad/StartProductionModal';

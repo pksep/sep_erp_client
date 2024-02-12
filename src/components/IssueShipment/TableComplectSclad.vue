@@ -122,7 +122,7 @@ import KomplectModal from './KomplectModal';
 import ShipmentsModal from './ShipmentsModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapMutations, mapGetters, mapActions } from 'vuex';
-import DescriptionModal from '@/components/DescriptionModal';
+import DescriptionModal from '@/UI/DescriptionModal';
 import AddWaybill from '@/components/Sclad/Complect/AddWaybill';
 
 export default {

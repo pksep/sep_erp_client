@@ -154,7 +154,7 @@ import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
-import PromptMiniModal from '@/components/PromptMiniModal';
+import PromptMiniModal from '@/UI/PromptMiniModal';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { showMessage } from '../../../js';

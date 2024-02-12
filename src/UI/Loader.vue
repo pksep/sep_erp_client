@@ -61,13 +61,17 @@
       </path>
     </svg>
 
-    <div class='btn_block' v-if='time > 15'>
-      <button class="btn-small" @click='reloadToHome'>
-        Обновить и уйти на главную
-      </button>
-      <button class="btn-small" @click='reload'>
-        Обновить страницу
-      </button>
+    <div>
+      <p class='p_desctiprion'>{{ description }}{{ description_append }}</p>  
+      
+      <div class='btn_block' v-if='time > 15'>
+        <button class="btn-small" @click='reloadToHome'>
+          Обновить и уйти на главную
+        </button>
+        <button class="btn-small" @click='reload'>
+          Обновить страницу
+        </button>
+      </div>
     </div>
 
   </div>
@@ -76,13 +80,21 @@
 
 <script>
 import { showMessage } from '@/js/';
-import { checlMinusTd } from '../workers/';
+import { checlMinusTd } from '../workers';
 
 export default {
+  props: {
+    description: {
+      type: String,
+      default: "Получение данных"
+    }
+  },
   data() {
     return {
       time: 0,
       id_interval: null,
+
+      description_append: '',
     }
   },
   watch: {
@@ -101,24 +113,31 @@ export default {
     },
     reloadToHome() {
       document.location.href = '/';
+    },
+    appendDesctiption() {
+      if (this.description_append.length == 1) this.description_append = '..';
+      else if (this.description_append.length == 2) this.description_append = '...';
+      else this.description_append = '.';
     }
   },
   beforeUnmount() {
     if (this.id_interval)
       clearInterval(this.id_interval);
-  },
-  unmounted() {
-    setTimeout(() => checlMinusTd(), 1000);
+
+    checlMinusTd();
   },
   async mounted() {
-    this.id_interval = setInterval(() => this.time++, 1000);
+    this.id_interval = setInterval(() => {
+      this.time++;
+      this.appendDesctiption();
+    }, 1000);
   }
 }
 </script>
 
 <style scoped>
 .svg-loader{
-  height: 10vmin;
+  height: 20vmin;
   padding: 3vmin 20vmin;
   vertical-align: top;
 }
@@ -126,8 +145,12 @@ export default {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100%;
-  width: 100%;
+  height: 100vh;
+  width: 100vw;
+  position: fixed;
+  top: 0;
+  left: 0;
+  background: rgba(212, 212, 212, 0.274);
   flex-direction: column;
 }
 .btn-small {
@@ -140,5 +163,9 @@ export default {
 }
 .btn_block * {
   margin-top: 10px;
+}
+.p_desctiprion {
+  font-size: 13px;
+  text-align: center;
 }
 </style>

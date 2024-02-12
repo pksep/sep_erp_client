@@ -74,7 +74,7 @@
 import { mapActions} from 'vuex';
 import { showMessage } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
-import DatePicterCustom from '@/components/DatePicter';
+import DatePicterCustom from '@/UI/DatePicter';
 
 export default {
   props: ['parametrs'],

@@ -27,7 +27,7 @@
 
 <script>
 import MixModal from '@/mixins/mixmodal';
-import DatePicterRange from '@/components/DatePicterRange';
+import DatePicterRange from '@/UI/DatePicterRange';
 
 export default {
   data() {

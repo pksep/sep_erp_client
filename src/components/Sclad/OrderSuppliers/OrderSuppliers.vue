@@ -230,7 +230,7 @@ import AddOrder from './AddOrder';
 import { comparison } from '@/js/';
 import WorkerModal from '../WorkerModal';
 import { eSelectSpan } from '@/js/methods';
-import DatePicterRange from '@/components/DatePicterRange';
+import DatePicterRange from '@/UI/DatePicterRange';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 
 export default {

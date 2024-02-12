@@ -51,7 +51,7 @@
 import { eSelectSpan } from '@/js/methods';
 import { mapGetters, mapMutations } from 'vuex';
 import MixRevision from '@/mixins/revision_table';
-import PromptMiniModal from '@/components/PromptMiniModal';
+import PromptMiniModal from '@/UI/PromptMiniModal';
 
 export default {
   data() {

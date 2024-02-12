@@ -87,8 +87,8 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import DatePicterRange from '@/components/DatePicterRange';
-import DescriptionModal from '@/components/DescriptionModal';
+import DatePicterRange from '@/UI/DatePicterRange';
+import DescriptionModal from '@/UI/DescriptionModal';
 import KomplectModal from '@/components/IssueShipment/KomplectModal';
 import Shipment from '@/components/Sclad/IssueToPull/ShComlitUpdateModal';
 

@@ -112,7 +112,7 @@
 <script> 
 import TableItems from './TableItems';
 import { eSelectSpan } from '@/js/methods';
-import DatePicterRange from '@/components/DatePicterRange';
+import DatePicterRange from '@/UI/DatePicterRange';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 
 export default {

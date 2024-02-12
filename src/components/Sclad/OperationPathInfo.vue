@@ -112,7 +112,7 @@ import { mapActions, mapGetters } from 'vuex';
 import { returnKolvoCreate } from '@/js/operation';
 import UpdateMark from '@/components/Sclad/MarkModal';
 import CreateMark from '@/components/Sclad/MarkModal';
-import DescriptionModal from '@/components/DescriptionModal';
+import DescriptionModal from '@/UI/DescriptionModal';
 import { worksHors, workingForMarks }  from '@/js/operation';
 
 export default {

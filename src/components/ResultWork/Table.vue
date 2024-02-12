@@ -83,7 +83,7 @@
 
 <script>
 import { OperationTime } from '@/js/operation';
-import DatePicterRange from '@/components/DatePicterRange';
+import DatePicterRange from '@/UI/DatePicterRange';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 
 export default {

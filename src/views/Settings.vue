@@ -98,7 +98,7 @@
           <span>Сохранение баз данных, настроек, истории действий</span>
         </div>
       </router-link>
-      <router-link to="/savebasedata">
+      <router-link to="/actions">
         <div class="type-operation">
           <span>17.</span>
           <span>История действий</span>

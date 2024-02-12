@@ -129,7 +129,7 @@ import { dateIncrementHors } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapMutations, mapGetters, mapActions } from 'vuex';
-import DescriptionModal from '@/components/DescriptionModal';
+import DescriptionModal from '@/UI/DescriptionModal';
 
 export default {
 	props: {

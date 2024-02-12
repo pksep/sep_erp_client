@@ -36,7 +36,7 @@
 </template>
 
 <script> 
-import DatePicterRange from '@/components/DatePicterRange';
+import DatePicterRange from '@/UI/DatePicterRange';
 export default {
 	data() {
 		return {

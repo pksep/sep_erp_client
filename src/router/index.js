@@ -56,7 +56,7 @@ import CreateProduct from '@/components/BaseProduct/CreateProduct';
 import EditProduct from '@/components/BaseProduct/EditProduct';
 import CreateBuyer from '@/components/BaseBuyer/AddBuyer';
 import EditBuyer from '@/components/BaseBuyer/EditBuyer';
-import NotFound from '@/components/NotFound';
+import NotFound from '@/UI/NotFound';
 import AddOrder from '@/components/IssueShipment/AddOrder';
 import OparationDetalAssembly from '@/components/Assembly/OperationAssemble';
 import OparationDetalMetalloworking from '@/components/Metalloworking/OperationMetall';

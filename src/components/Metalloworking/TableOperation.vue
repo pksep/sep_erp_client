@@ -361,13 +361,13 @@ import { 	afterAndBeforeOperation,
 					OperationTime,
 					returnKolvoCreate,
 					workingForMarks } from '@/js/operation';
-import SelectObject from '@/components/SelectObject';
+import SelectObject from '@/UI/SelectObject';
 import CreateMark from '@/components/Sclad/MarkModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { showMessage, dateIncrementHors } from '@/js/';
 import {mapGetters, mapActions, mapMutations} from 'vuex';
 import DetalModal from '@/components/BaseDetal/DetalModal';
-import DescriptionModal from '@/components/DescriptionModal';
+import DescriptionModal from '@/UI/DescriptionModal';
 import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
 import ProductListModal from '@/components/BaseProduct/ProductListModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';

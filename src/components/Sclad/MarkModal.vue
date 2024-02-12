@@ -105,7 +105,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/js';
 import MixModal from '@/mixins/mixmodal';
 import { mapActions, mapGetters } from 'vuex';
-import DatePicterCustom from '@/components/DatePicter';
+import DatePicterCustom from '@/UI/DatePicter';
 import HistoryActions from '@/components/HistoryAction';
 import { afterAndBeforeOperation, returnKolvoCreate } from '@/js/operation';
 

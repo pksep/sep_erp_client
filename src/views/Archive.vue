@@ -8,7 +8,8 @@
           @unmount='filterType'
           :arrData='arrData'
           :pos="'y'"
-          :default_item='false' />
+          :default_item='false'
+        />
       </div>
       <div class='table_content'>
         <TableIzd v-if='selectItem == 1' />

@@ -142,7 +142,7 @@ import random from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import TableBuyer from '@/components/BaseBuyer/TableBuyer';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import DescriptionModal from '@/components/DescriptionModal';
+import DescriptionModal from '@/UI/DescriptionModal';
 
 export default {
   data() {

@@ -55,7 +55,7 @@ import { mapActions, mapGetters } from 'vuex';
 import IssueMy from '@/components/Issue/IssueMy';
 import AddIssue from '@/components/Issue/AddIssue';
 import IssueForMe from '@/components/Issue/IssueForMe';
-import DatePicterRange from '@/components/DatePicterRange';
+import DatePicterRange from '@/UI/DatePicterRange';
 import IssueController from '@/components/Issue/IssueController';
 
 export default {

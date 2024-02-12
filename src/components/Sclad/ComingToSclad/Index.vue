@@ -126,9 +126,9 @@ import ComingModal from './ComingModal';
 import { eSelectSpan } from '@/js/methods';
 import UpdateComingModal from './UpComingModal';
 import OpensFile from '@/components/FileBase/OpenFile';
-import DatePicterRange from '@/components/DatePicterRange';
+import DatePicterRange from '@/UI/DatePicterRange';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import DescriptionModal from '@/components/DescriptionModal';
+import DescriptionModal from '@/UI/DescriptionModal';
 
 export default {
 	data() {

@@ -70,8 +70,8 @@
 <script>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import DatePicterRange from '@/components/DatePicterRange';
-import PromptMiniModal from '@/components/PromptMiniModal';
+import DatePicterRange from '@/UI/DatePicterRange';
+import PromptMiniModal from '@/UI/PromptMiniModal';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import SortBuyer from '@/components/IssueShipment/SortBuyer';
 import SortStatus from '@/components/IssueShipment/SortStatus';

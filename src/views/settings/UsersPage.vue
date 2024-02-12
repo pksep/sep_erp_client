@@ -179,7 +179,7 @@
 <script>
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import DatePicterRange from '@/components/DatePicterRange';
+import DatePicterRange from '@/UI/DatePicterRange';
 import { showMessage, dataFormat, timeFormat } from '@/js/';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 

@@ -50,8 +50,8 @@
 import { random } from 'lodash';
 import { showMessage } from '../../../js';
 import { mapActions, mapGetters } from 'vuex';
-import SelectObject from '@/components/SelectObject';
-import DatePicterRange from '@/components/DatePicterRange';
+import SelectObject from '@/UI/SelectObject';
+import DatePicterRange from '@/UI/DatePicterRange';
 import UpdateComingModal from '@/components/Sclad/ComingToSclad/UpComingModal';
 
 export default {

@@ -13,7 +13,7 @@
 <script>
 import { showMessage } from '@/js/';
 import { mapActions, mapMutations } from 'vuex';
-import SelectObject from '@/components/SelectObject';
+import SelectObject from '@/UI/SelectObject';
 import TableComplect from '@/components/Sclad/Complect/TableComplect';
 
 export default {

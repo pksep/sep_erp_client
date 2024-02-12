@@ -83,7 +83,7 @@
 import {random} from 'lodash';
 import AddMovind from './AddMovingModal';
 import {mapGetters, mapActions} from 'vuex';
-import DatePicterRange from '@/components/DatePicterRange';
+import DatePicterRange from '@/UI/DatePicterRange';
 export default {
 	data() {
 		return {

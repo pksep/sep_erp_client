@@ -59,7 +59,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import Shipment from './ShComlitModal';
-import DatePicterRange from '@/components/DatePicterRange';
+import DatePicterRange from '@/UI/DatePicterRange';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import SortBuyer from '@/components/IssueShipment/SortBuyer';
 import SortStatus from '@/components/IssueShipment/SortStatus';

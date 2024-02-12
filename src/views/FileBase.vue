@@ -65,7 +65,7 @@ import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
 import NodeTable from '@/components/FileBase/NodeTable';
 import FileWindow from '@/components/FileBase/FileWindow';
-import PromptMiniModal from '@/components/PromptMiniModal';
+import PromptMiniModal from '@/UI/PromptMiniModal';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 
 export default {

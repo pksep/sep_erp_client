@@ -154,7 +154,7 @@ import ShipmentsModal from  './ShipmentsToMaterial';
 import MaterialMixin from '@/mixins/materials_deficit';
 import MaterialParentModal from './MaterialParentModal';
 import { mapGetters, mapMutations, mapActions } from 'vuex';
-import DescriptionModal from '@/components/DescriptionModal';
+import DescriptionModal from '@/UI/DescriptionModal';
 
 export default {
   props: {

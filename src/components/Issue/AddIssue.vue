@@ -149,7 +149,7 @@ import {mapGetters, mapActions} from 'vuex';
 import MixModal from '../../mixins/mixmodal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { dataFormat, photoPreloadUrl } from '@/js/';
-import DatePicterCustom from '@/components/DatePicter';
+import DatePicterCustom from '@/UI/DatePicter';
 import OpensFile from '@/components/FileBase/OpenFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';

@@ -516,7 +516,7 @@ import CbedModalInfo from '@/components/CbEd/CbedModal';
 import WorkerModal from '@/components/Sclad/WorkerModal';
 import MixShimentsForIzd from '@/mixins/shipments_for_izd';
 import DetalModal from '@/components/BaseDetal/DetalModal';
-import DescriptionModal from '@/components/DescriptionModal';
+import DescriptionModal from '@/UI/DescriptionModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import { returnShipmentsDate, returnStatus } from '@/js/operation';
 import ShipmentsOpen from '@/components/IssueShipment/ShipmentsModal';

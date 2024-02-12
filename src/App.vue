@@ -32,14 +32,14 @@
 import '@/assets/style/style.css';
 import { showMessage } from '@/js/';
 import PATH_TO_SERVER from '@/js/path';
+import HeadersNav from '@/UI/HeaderNav';
 import * as DarkReader from 'darkreader';
 import Chat from '@/components/Chat/Index';
 import MenuItem from '@/components/MenuLeft';
-import HeadersNav from '@/components/HeaderNav';
 import Authorization from '@/views/Authorization';
 import NavigationPanel from '@/components/NavigationPanel';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import UserActionNotificationsVue from './components/UserActionNotifications.vue';
+import UserActionNotificationsVue from './UI/UserActionNotifications';
 
 export default {
   name: 'App',

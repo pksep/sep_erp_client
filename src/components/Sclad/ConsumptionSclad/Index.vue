@@ -92,7 +92,7 @@
 import { random } from 'lodash';
 import KomplectCon from './KomplectCon';
 import { eSelectSpan } from '@/js/methods';
-import DatePicterRange from '@/components/DatePicterRange';
+import DatePicterRange from '@/UI/DatePicterRange';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import ShComplit from '@/components/Sclad/IssueToPull/ShComlitUpdateModal';
 

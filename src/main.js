@@ -3,17 +3,17 @@ import store from './store';
 import router from './router';
 import { createApp } from 'vue';
 import Unicon from 'vue-unicons';
-import * as workers from './workers';
-import Loader from '@/components/Loader';
+import Loader from '@/UI/Loader';
 import Search from '@/UI/Search';
+import * as workers from './workers';
+import Pagination from '@/UI/Pagination';
+import MiniLoader from '@/UI/MiniLoader';
+import FileLoader from '@/UI/DragDropFile';
+import QuickFilter from '@/UI/QuickFilter';
 import { PATH_TO_SOCKET } from '@/js/path';
+import InformFolder from '@/UI/InformFolder';
 import Multiselect from '@vueform/multiselect';
-import Pagination from '@/components/Pagination';
-import MiniLoader from '@/components/MiniLoader';
-import FileLoader from '@/components/DragDropFile';
-import QuickFilter from '@/components/QuickFilter';
-import InformFolder from '@/components/InformFolder';
-import MiniNavigation from '@/components/MiniNavigation';
+import MiniNavigation from '@/UI/MiniNavigation';
 import { setupCalendar, Calendar, DatePicker } from 'v-calendar';
 
 import {

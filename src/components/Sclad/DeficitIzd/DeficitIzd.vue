@@ -162,7 +162,7 @@ import { showMessage, comparison } from '@/js/';
 import { lessPlusNum } from '../../../js/methods';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import { returnShipmentsDate } from '../../../js/operation';
-import DescriptionModal from '@/components/DescriptionModal';
+import DescriptionModal from '@/UI/DescriptionModal';
 import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import StartProduction from '@/components/Sclad/StartProductionModal';

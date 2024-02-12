@@ -287,7 +287,7 @@ import { random, toNumber } from 'lodash';
 import SelectTypeObject from './SelectTypeObject';
 import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
-import DatePicterCustom from '@/components/DatePicter';
+import DatePicterCustom from '@/UI/DatePicter';
 import { returnEzName } from '@/js/edizm';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
