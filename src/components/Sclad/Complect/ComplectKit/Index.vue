@@ -130,7 +130,7 @@
               </td> <!-- Планируемая отгрузка -->
               <td
                 :rowspan="kitsLength(ass) + 1"
-                class="center">{{ ass.kolvo_shipments }}</td> <!-- Надо собрать  -->
+                class="center">{{ needCollect(ass) }}</td> <!-- Надо собрать  -->
               <td
                 :rowspan="kitsLength(ass) + 1"
                 class="center">{{ ass?.KOLVO_COLLECTED }}</td> <!-- Собрано -->
