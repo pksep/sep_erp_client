@@ -29,7 +29,7 @@
       <div v-else-if='mousehover && getHistorySearch.length'
         class='show_history'
         @click='showHistoryPanel()'>
-        <p>Отобразить историю запросов</p>
+        <p>Показать историю запросов</p>
       </div>
 
     </div>
@@ -82,19 +82,25 @@ export default {
   text-align: center;
   cursor: pointer;
   padding: 1px;
-}
 
-.show_history:hover {
+  width: 100%;
+
   background: #cecece;
-  border-radius: 0 0 6px 6px;
+  border-radius: 6px;
+
+  position: absolute;
+  z-index: 2;
 }
 
 .search_history {
   background: white;
   width: 100%;
-  border-radius: 0 0 6px 6px;
+  border-radius: 6px;
   max-height: 120px;
   overflow: auto;
+
+  position: absolute;
+  z-index: 2;
 }
 
 .search_history>p {
@@ -135,7 +141,10 @@ input, button {
   width: 90%;
   background-color: #f8f8f8;
   border-radius: 6px;
+
+  position: static;
 }
+
 #cover:hover {
   box-shadow: 0 0 0 #cecece, 0 0 0 0 #ffffffeb;
 }
@@ -156,17 +165,23 @@ input[type="text"]:hover::placeholder {
   color: #03030352;
 }
 
+.tb {
+  position: sticky;
+}
+
 .tb>.finds {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
+
 .td {
   width: 90%;
   height: 25px;
   display: flex;
   align-items: center;
 }
+
 .td input {
   height: 100%;
 }

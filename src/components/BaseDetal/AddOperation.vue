@@ -408,7 +408,7 @@ export default {
         this.instrumentOsnList = JSON.parse(op.instrumentOsnList);
       if (op.eqList) this.eqList = JSON.parse(op.eqList);
 
-      // получать полностью всю операцию для отрисовки документов  
+      // получать полностью всю операцию для отрисовки документов
       const res = await this.fetchOneOperationById(op.id);
       this.documentsOperationList = res.documents;
 

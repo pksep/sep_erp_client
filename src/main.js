@@ -5,7 +5,7 @@ import { createApp } from 'vue';
 import Unicon from 'vue-unicons';
 import * as workers from './workers';
 import Loader from '@/components/Loader';
-import Search from '@/components/Search';
+import Search from '@/UI/Search';
 import { PATH_TO_SOCKET } from '@/js/path';
 import Multiselect from '@vueform/multiselect';
 import Pagination from '@/components/Pagination';

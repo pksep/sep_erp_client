@@ -34,7 +34,7 @@
                 @change='e => operations[inx].name = e.target.value'
               >
             </td>
-            <td class="checkeds"> 
+            <td class="checkeds">
               <input type="checkbox"
                 :value='operation.preTime'
                 :checked='operation.preTime'
@@ -99,7 +99,7 @@
           v-if='isCreate'>Создать</button>
         <button class="btn-small"
           ref='edit'
-          @click="editTO">Редактировать </button>
+          @click="editTO">Редактировать</button>
         <button class=" btn-small" @click='deleteTO'>Удалить</button>
       </div>
     </div>
