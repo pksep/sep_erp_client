@@ -56,7 +56,7 @@
             {{ ass.cbed.articl }}</td>
           <td :rowspan="ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1" class='center' @dblclick='showInformIzdel(ass.cbed)'>
             {{ ass.cbed.name }}</td>
-          <td class="center">
+          <td class="center" :rowspan="ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1">
             {{ ass.kolvo_shipments }}
           </td> <!-- Заказано -->
           <td :rowspan="ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1" class='center'>

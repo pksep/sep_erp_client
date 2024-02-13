@@ -418,7 +418,7 @@
             <button
               class="btn-status btn-black"
               @click='createComplectKit()'
-              v-if="is_can_completations"
+              v-if="!is_can_completations"
             >
               Скомплектовать в набор
             </button>
@@ -760,7 +760,7 @@ export default {
       const res = await this.fetchCreateAssembleKit({
         kolvo_collected: this.me_kolvo,
         assemble_id: this.ass.id,
-        shipments_ids: JSON.stringify(this.has_shipments_ids)
+        shipments_ids: this.has_shipments_ids
       });
       this.loader = false;
 

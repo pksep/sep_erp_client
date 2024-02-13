@@ -1,6 +1,6 @@
 <template>
 	<div>
-		<p :class='pos == "x" ? "pos_x menu_span" : "pos_y menu_span"'>
+		<div :class='pos == "x" ? "pos_x menu_span" : "pos_y menu_span"'>
 			<span class='td-row'
 				@click='e => clcikSpan(1, e.target)'
 				v-if='default_item'
@@ -10,7 +10,7 @@
 				:key='dat'
 				:class="!default_item && inx === 0 ? 'td-row td-row-all' : ''"
 				@click='e => clcikSpan(inx + 2, e.target)'>{{ dat }}</span>
-		</p>
+		</div>
 	</div>
 </template>
 

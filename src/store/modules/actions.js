@@ -6,8 +6,22 @@ export default {
   getters: {
   }, 
   actions: {
-    async fetchActionsByObject(ctx, { type_object, object_id }) {
-      const res = await Reqi(`api/actions/${type_object}/${object_id}`);
+    /**
+     * 
+     * @param {*} ctx 
+     * @param {*} data: { 
+     *    type_object?: string,
+     *    object_id?: string,
+     *    responsible_id?: number,
+     *    offset: number,
+     * }
+     * @returns 
+     */
+    async fetchActionsByObject(ctx, data) {
+      const res = await Reqi(`api/actions/get-by-params`, {
+        method: 'POST',
+        data: JSON.stringify(data)
+      });
       return res;
     },
     /**
@@ -16,7 +30,7 @@ export default {
      */
     async fetchActionTypesObject(ctx) {
       return await Reqi(`api/actions/object-types`);
-    }
+    },
   },
   mutations: {
   }

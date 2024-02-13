@@ -196,6 +196,15 @@ export default {
 
 			ctx.commit('deleteShipmentMutation', id);
 		},
+		/**
+		 * 
+		 * @param {*} ctx 
+		 * @param {*} data: {
+		 * 		id: number,
+		 *    includes: string[]
+		 * } 
+		 * @returns 
+		 */
 		async fetchIncludesFolderSh(ctx, data) { 
 			const res = await Req(`api/shipments/getinclude/${data.id}/`, {
 				method: 'post',
