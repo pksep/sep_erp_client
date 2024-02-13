@@ -17,7 +17,7 @@
 								<th class='th_black'>Обозначение сборки</th>
 								<th class='th_black'>Наименование сборки</th>
 								<th class='th_black'>Дата отгрузки</th>
-								<th class='th_black'>Необходимое кол-во <br/> (с учетом)</th>
+								<th class='th_black'>Необходимое кол-во <br/></th>
 							</tr>
 							<tr>
 								<td class="td_img">
@@ -40,6 +40,15 @@
 						</table>
 					</div>
 
+					<p style="font-size: 14px;">
+						<span style="color: red; font-size: 20px;">*</span>
+						Дефицит сборок = (Свободное кол-во + Собранные наборы) - Потребность
+					</p>
+					<p style="font-size: 14px;">
+						<span style="color: red; font-size: 20px;">*</span>
+						Дефицит деталей и материалов = (Свободное кол-во + Собранные наборы*кол-во на ед.) – Потребность
+					</p>
+
 					<h3>Комплектация</h3>
 
 					<table v-if='!loader' style='width: 100%;'>
@@ -55,7 +64,7 @@
 							<th class="th_black" colspan="5">На складе</th>
 							<th class="th_black" rowspan="2">Статус</th>
 						</tr>
-						<tr>
+						<tr class="fixed_table">
 							<th>Наименование</th>
 							<th>Артикул</th>
 
@@ -95,11 +104,9 @@
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
 							<td
-								:class="
-									getStatus(item?.assemble_kolvo, item?.deficit_by_sclad, item?.cbed_kolvo) ?
-									'success_operation center' : 'work_operation center'"
-								>
-								{{ getStatus(item.assemble_kolvo, item.deficit_by_sclad, item.cbed_kolvo) ? trueStatus() : falseStatus()  }}
+								:class="item?.assemble_kolvo ? 'success_operation center' : 'work_operation center'"
+							>
+								{{ item?.assemble_kolvo ? trueStatus() : falseStatus()  }}
 							</td> <!-- Статус -->
 						</tr>
 
@@ -132,11 +139,9 @@
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
 							<td
-								:class="
-									getStatus(item?.metalloworking_kolvo, item?.deficit_by_sclad, item?.detal_kolvo) ?
-									'success_operation center' : 'work_operation center'"
-								>
-								{{ getStatus(item.metalloworking_kolvo, item.deficit_by_sclad, item.detal_kolvo) ? trueStatus() : falseStatus()  }}
+								:class="item?.metalloworking_kolvo ?'success_operation center' : 'work_operation center'"
+							>
+								{{ item?.metalloworking_kolvo ? trueStatus() : falseStatus()  }}
 							</td> <!-- Статус -->
 						</tr>
 						<tr v-if="izdel.pds.length">
@@ -173,13 +178,10 @@
 							<td class="center">{{ getDeficit(item, 'mat') }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
-							<td :class="item?.deliveries_kolvo && morePlusNums(item?.quantity - (item?.kolForIzd * leftToDoIzd() * Number(item.kol))) > 0 ?
+							<td :class="item?.deliveries_kolvo ?
 									'success_operation center' : 'work_operation center' ">
 								{{
-									item?.deliveries_kolvo &&
-										morePlusNums(item?.quantity - (item?.kolForIzd * leftToDoIzd() * Number(item?.kol))) > 0 
-										? trueStatus()
-											: falseStatus()
+									item?.deliveries_kolvo ? trueStatus() : falseStatus()
 								}}
 							</td>
 						</tr>
@@ -217,13 +219,10 @@
 							<td class="center">{{ getDeficit(item, 'mat') }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
-							<td :class="item?.deliveries_kolvo && morePlusNums(item?.quantity - (item?.kolForIzd * leftToDoIzd() * Number(item?.kol))) > 0 ?
+							<td :class="item?.deliveries_kolvo > 0 ?
 									'success_operation center' : 'work_operation center' ">
 								{{
-									item?.deliveries_kolvo &&
-										morePlusNums(item?.quantity - (item?.kolForIzd * leftToDoIzd() * Number(item?.kol))) > 0 
-										? trueStatus()
-											: falseStatus()
+									item?.deliveries_kolvo ? trueStatus() : falseStatus()
 								}}
 							</td>
 						</tr>
@@ -340,7 +339,7 @@ export default {
 
 			const attributes_cbeds = ["id", "name", "articl", "deficit", "cbed_kolvo", "in_kit", "shipments_kolvo", "deficit_by_sclad", "assemble_kolvo"];
 			const attributes_detals = ["id", "name", "articl","deficit", "detal_kolvo", "in_kit", "shipments_kolvo", "deficit_by_sclad", "metalloworking_kolvo"];
-  		const attributes_materials = ["id", "name", "deficit", "quantity", "in_kit", "shipments_kolvo", "instance_type"];
+  		const attributes_materials = ["id", "name", "deficit", "quantity", "in_kit", "shipments_kolvo", "instance_type", "deliveries_kolvo"];
 			const includes_detals = ["materials"];
 
 			const { detals, cbeds, materials } = this.assembly.type_izd === 'prod' ?
@@ -386,7 +385,7 @@ export default {
 			}
 
 			for (let detal of detals) {
-				detal = this.appendCollectedCountParent(detal);
+				detal = this.appendCollectedCountParent(detal, 'det');
 
 				this.izdel.dets.push({
 					art: detal.articl,
@@ -397,7 +396,7 @@ export default {
 			}
 
 			for (let mat of materials) {
-				mat = this.appendCollectedCountParent(mat);
+				mat = this.appendCollectedCountParent(mat, 'mat');
 
 				if (mat.instance_type === 2) {
 					this.izdel.pds.push(mat);
@@ -406,25 +405,57 @@ export default {
 			}
 
 		},
-		appendCollectedCountParent(item) {
+		appendCollectedCountParent(item, type) {
 			if (this.assembly.type_izd === 'cbed' && item.parent_type === 'cbed') {
 				if (item.parent_id === this.izdel.id) {
-					item.KOLVO_COLLECTED = this.assembly.KOLVO_COLLECTED;
+					item.KOLVO_COLLECTED = this.leftToDoIzd();
 					return item;
 				}
 			}
 
 			if (item.parent_type === 'product') {
-				item.KOLVO_COLLECTED = this.assembly.KOLVO_COLLECTED;
+				item.KOLVO_COLLECTED = this.leftToDoIzd();
 			} else if (item.parent_type === 'cbed') {
 				const find = this.izdel.cbs.find(el => el.id === item.parent_id);
-				if (find) item.KOLVO_COLLECTED = find.KOLVO_COLLECTED;
+				if (find) {
+					// const needsInSpetification = this.findNeedInSpetification(
+					// 	find,
+					// 	type,
+					// 	item.id
+					// );
+					item.KOLVO_COLLECTED = find.KOLVO_COLLECTED;
+				}
 			} else if (item.parent_type === 'detal') {
 				const find = this.izdel.dets.find(el => el.id === item.parent_id);
-				if (find) item.KOLVO_COLLECTED = find.KOLVO_COLLECTED;
+				if (find) {
+					item.KOLVO_COLLECTED = item.KOLVO_COLLECTED ? (item.KOLVO_COLLECTED + find.KOLVO_COLLECTED) : find.KOLVO_COLLECTED;
+				}
 			}
 
 			return item;
+		},
+		/**
+		 * type = det | mat | cb
+		 */
+		findNeedInSpetification(parentObj, type, findId) {
+			try {
+				let parse = [];
+				if (type === 'det') {
+					parse = parentObj.listDetal ? JSON.parse(parentObj.listDetal) : [];
+				} else if (type === 'mat') {
+					if (parentObj.listPokDet) parse = JSON.parse(parentObj.listPokDet);
+					if (parentObj.materialList) parse = parse.concat(parentObj.materialList)
+				}
+
+				for (const item of parse) {
+					if (item[type].id === findId) return Number(item.kol);
+				}
+
+				return 0;
+			} catch(err) {
+				console.error(err);
+				return 0;
+			}
 		},
 		setObject(obj, type) {
 			if (!obj.id) return;
