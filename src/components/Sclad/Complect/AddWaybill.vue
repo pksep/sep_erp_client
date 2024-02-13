@@ -418,7 +418,7 @@
             <button
               class="btn-status btn-black"
               @click='createComplectKit()'
-              v-if="!is_can_completations"
+              v-if="is_can_completations"
             >
               Скомплектовать в набор
             </button>

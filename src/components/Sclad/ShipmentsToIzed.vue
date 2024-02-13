@@ -12,59 +12,62 @@
           {{ izd?.izd?.name }}</p>
         Артикул: <strong>{{ izdels?.articl }}</strong>
         <br><span class='title_block'>Заказы покупателей:</span>
-			<div class="block">
-				<table v-if='shipments_arr.length'>
-					<tr>
-						<th>№ Заказа</th>
-						<th>Дата Заказа</th>
-            <th>Планируемая дата отгрузки</th> 
-            <th>Кол-во Изделий на Заказ</th>
-					</tr>
-          <tr v-for='shipment of shipments_arr' :key="shipment?.id"
-            class='td-row'
-            @click="openShipments(shipment.id)">
-            <td>{{ shipment.number_order }}</td>
-            <td class='center'>{{ shipment.date_order }}</td>
-            <td class='center'>{{ shipment?.date_shipments }}</td>
-            <td class='center'>{{ shipment.kolvoIzd }}</td>
-          </tr>
-				</table>
-        <span v-else>Заказов нет </span>
-      </div>
-      <div style="margin: 10px;">
-        <strong>Всего: {{ allKolvo }}</strong>
-      </div>
-
-    <p>Заказы склада:</p>
-    <div class="block">
-      <table v-if='sclad_arr.length'>
-        <tr>
-          <th>№ Заказа</th>
-          <th>Дата Заказа</th>
-          <th>Планируемая дата отгрузки</th> 
-          <th>Кол-во Изделий на Заказ</th>
-          <th>Отгружено по заказу</th>
-        </tr>
-        <tr v-for='work of sclad_arr' :key="work.id"
-          @click="openScladShipments(work)"
-          class='td-row'>
-          <td>{{ work?.working?.number_order + "_" + work.id }}</td>
-          <td class='center'>{{ work?.working?.date_order }}</td>
-          <td class='center'>{{ returnShipmentsKolvo(shipments_arr) || work?.working?.date_shipments }}</td>
-          <td class='center'>{{ work.count_shipments }}</td>
-          <td class='center'>{{ work.count_create }}</td>
-        </tr>
-      </table>
-      <span v-else>Заказов нет </span>
-    </div>
-    <div style="margin: 10px;">
-      <p>
-        <strong>Итого по заказам: {{ allKolvoSclad }}</strong>
-      </p>
-      <p>
-        <strong>Осталось сделать: {{ allKolvoLeftToDo }}</strong>
-      </p>
-    </div>
+			
+        <div class="block">
+          <table v-if='shipments_arr.length'>
+            <tr>
+              <th>№ Заказа</th>
+              <th>Дата Заказа</th>
+              <th>Планируемая дата отгрузки</th> 
+              <th>Кол-во Изделий на Заказ</th>
+            </tr>
+            <tr v-for='shipment of shipments_arr' :key="shipment?.id"
+              class='td-row'
+              @click="openShipments(shipment.id)">
+              <td>{{ shipment.number_order }}</td>
+              <td class='center'>{{ shipment.date_order }}</td>
+              <td class='center'>{{ shipment?.date_shipments }}</td>
+              <td class='center'>{{ shipment.kolvoIzd }}</td>
+            </tr>
+          </table>
+          <span v-else>Заказов нет </span>
+        </div>
+        <div style="margin: 10px;">
+          <strong>Всего: {{ allKolvo }}</strong>
+        </div>
+        
+        <div v-if="!only_byer_order">
+          <p>Заказы склада:</p>
+          <div class="block">
+            <table v-if='sclad_arr.length'>
+              <tr>
+                <th>№ Заказа</th>
+                <th>Дата Заказа</th>
+                <th>Планируемая дата отгрузки</th> 
+                <th>Кол-во Изделий на Заказ</th>
+                <th>Отгружено по заказу</th>
+              </tr>
+              <tr v-for='work of sclad_arr' :key="work.id"
+                @click="openScladShipments(work)"
+                class='td-row'>
+                <td>{{ work?.working?.number_order + "_" + work.id }}</td>
+                <td class='center'>{{ work?.working?.date_order }}</td>
+                <td class='center'>{{ returnShipmentsKolvo(shipments_arr) || work?.working?.date_shipments }}</td>
+                <td class='center'>{{ work.count_shipments }}</td>
+                <td class='center'>{{ work.count_create }}</td>
+              </tr>
+            </table>
+            <span v-else>Заказов нет </span>
+          </div>
+          <div style="margin: 10px;">
+            <p>
+              <strong>Итого по заказам: {{ allKolvoSclad }}</strong>
+            </p>
+            <p>
+              <strong>Осталось сделать: {{ allKolvoLeftToDo }}</strong>
+            </p>
+          </div>
+        </div>
 
     </div>
   </div>
@@ -90,7 +93,10 @@ import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
 
 export default {
   props: {
-    izd: {}
+    izd: {},
+    only_byer_order: {
+      default: false
+    }
   },
   data() {
     return {

@@ -44,7 +44,7 @@
             <tr>
               <th colspan="7" class='min_width-120'>Изделие</th>
               <th rowspan="3" class='min_width-120'>Дефицит</th>
-              <th rowspan="3" class='min_width-120'>Дефицит по заказам покупателя </th>
+              <th rowspan="3" class='min_width-120'>Потребность по заказам покупателя </th>
               <th rowspan="3" class='min_width-120'>Остаток</th>
               <th rowspan="3" class='min_width-120'>Минимальный остаток</th>
               <th rowspan="3" class='min_width-120'>Рекомендуемый остаток</th>
@@ -98,7 +98,12 @@
                 <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
               </td><!-- Заказы -->
               <td class='center min_width-100'>{{ product.deficit }}</td> <!-- Дефицит -->
-              <td class='center min_width-100'>{{ (product.product_kolvo - product.shipments_kolvo) }}</td> <!-- Дефицит по Заказам покупател  -->
+              <td
+                class='center min_width-100 href'
+                @click="returnShipmentsDateModal(product)"
+              >
+                {{ product.shipments_kolvo }}
+              </td> <!-- Потребность по Заказам покупател  -->
               <td class='center min_width-100'>{{ product.product_kolvo }}</td> <!-- Остаток -->
               <td class='center min_width-100'>{{ product?.min_remaining }}</td> <!-- Минимальный остаток -->
               <td class='center min_width-100'>{{ product?.min_remaining * 3 }}</td> <!-- Рекомендуемый остаток -->
@@ -159,10 +164,10 @@
 <script>
 import { random } from 'lodash';
 import { showMessage, comparison } from '@/js/';
-import { lessPlusNum } from '../../../js/methods';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
-import { returnShipmentsDate } from '../../../js/operation';
+import { lessPlusNum } from '@/js/methods';
 import DescriptionModal from '@/UI/DescriptionModal';
+import { returnShipmentsDate } from '@/js/operation';
+import { mapGetters, mapActions, mapMutations } from 'vuex';
 import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import StartProduction from '@/components/Sclad/StartProductionModal';
@@ -362,7 +367,7 @@ export default {
         this.toProductionArr = [];
         document.querySelectorAll('#defizd_table .checkbox_block').forEach(el => el.classList.remove('checkbox_block_select'));
       }
-    },
+    }
   },
   async mounted() {
     this.loader = true;
