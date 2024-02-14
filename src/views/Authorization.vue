@@ -107,7 +107,7 @@ export default {
       this.getUsers.forEach((user) => {   
         if (user.tabel == this.selectTabel)
           this.selectLogin = user.login;
-      })
+      });
     },
     changeSelectUser() {
       this.getUsers.forEach((user) => {   

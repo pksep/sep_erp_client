@@ -34,15 +34,31 @@ export default {
         method: "post",
         body: JSON.stringify({...data})
       });
+
+      if (!res) return {
+        type: 'e',
+        message: 'Пользователь не авторизирован'
+      };
+
       const auth = await res.json();
 
-      if (auth && !auth.id)
-        return { type: 'e', message: auth.message}
+      if (auth && !auth.id) {
+        return {
+          type: 'e',
+          message: auth.message
+        }
+      }
       if (auth.id) {
         ctx.commit('updateAuth', {ctx, auth});
-        return { type: 's', message: 'Пользователь авторизован'}
+        return { 
+          type: 's',
+          message: 'Пользователь авторизован'
+        }
       }
-      return { type: 'e', message: 'Произошла ошибка при авторизации'}
+      return {
+        type: 'e',
+        message: 'Произошла ошибка при авторизации'
+      }
       
     }
   },
