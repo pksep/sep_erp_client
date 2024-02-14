@@ -53,7 +53,6 @@ export default {
 		async filterType(type) {
 			if (type === 1) {
 				this.paramsFindActions.type_object = null;
-				return;
 			} else {
 				const type_object = Object.keys(this.objectActionTypes)[type - 2];
 				this.paramsFindActions.type_object = type_object;
