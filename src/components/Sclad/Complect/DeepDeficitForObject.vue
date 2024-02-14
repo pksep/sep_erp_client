@@ -64,7 +64,7 @@
 							<th class="th_black" colspan="5">На складе</th>
 							<th class="th_black" rowspan="2">Статус</th>
 						</tr>
-						<tr class="fixed_table">
+						<tr class="fixed_table_30">
 							<th>Наименование</th>
 							<th>Артикул</th>
 
@@ -97,7 +97,10 @@
 							<th class="center">{{ item.count_to_obj }}</th> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
 							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов -->
-							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
+							<td
+								class='center href'
+								@click="openNeedsShipmentsToSclad(item, 'cbed')"
+							>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
 							<td class="center">{{ getDeficit(item, 'cbed') }}</td> <!-- Дефицит -->
@@ -132,7 +135,10 @@
 							<th class="center">{{ item.count_to_obj }}</th> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
 							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов -->
-							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
+							<td
+								class='center href'
+								@click="openNeedsShipmentsToSclad(item, 'detal')"
+							>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
 							<td class="center">{{ getDeficit(item, 'detal') }}</td> <!-- Дефицит -->
@@ -251,6 +257,12 @@
 			:id='parametrs_cbed'
 			:key='cbedModalKey'
 		/>
+		<ModalNeedShipmentsToSclad
+      :id="selectIzd?.id"
+      :key="modalNeedShipKey"
+      :type="typeSelectIzd"
+      v-if="modalNeedShipKey && selectIzd"
+    />
 	</div>
 </template>
 
@@ -266,6 +278,7 @@ import { returnShipmentsDate } from '@/js/operation';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import ComplectationCbed from '@/components/Assembly/ComplectationTable';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 
 export default {
   props: {
@@ -306,6 +319,10 @@ export default {
        */
       izd_detal_arr: [],
       detals: [],
+
+			selectIzd: null,
+			modalNeedShipKey: null,
+			typeSelectIzd: ''
     }
   },
 	computed: {
@@ -321,6 +338,7 @@ export default {
 		DetalModal,
 		CbedModalInfo,
     ComplectationCbed,
+		ModalNeedShipmentsToSclad
   },
   methods: {
 		...mapActions([
@@ -519,6 +537,17 @@ export default {
 		},
 		needs({ count_to_needs }) {
 			return this.leftToDoIzd() * count_to_needs;
+		},
+		/**
+		 * @param izd Detal | Cbed | Material
+		 * @param type 'cbed' or 'detal'
+		*/
+		openNeedsShipmentsToSclad(izd, type) {
+			console.log("type: ",type)
+			this.selectIzd = izd;
+			this.typeSelectIzd = type;
+
+      this.modalNeedShipKey = random(1, 999);
 		}
 	},
   async mounted() {

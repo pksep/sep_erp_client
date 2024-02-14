@@ -176,9 +176,9 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { lessPlusNum } from '@/js/methods';
+import DescriptionModal from '@/UI/DescriptionModal';
 import {mapGetters, mapActions, mapMutations} from 'vuex';
 import DetalModal from '@/components/BaseDetal/DetalModal';
-import DescriptionModal from '@/UI/DescriptionModal';
 import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
 import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import StartPraduction from '@/components/Sclad/StartProductionModal';
