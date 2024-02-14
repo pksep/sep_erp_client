@@ -17,7 +17,7 @@
           <tr class="td-row"
             v-for="user in knowGet ? getUsers : getUserBan"
             :key="user" @click="e => getUsersAllFolder(user, e.target.parentElement)"
-            >
+          >
             <td class="tabel-td">{{ user.tabel }}</td>
             <td>{{ user.role ? user.role.description : '' }}</td>
             <td class='center_align'>
@@ -140,8 +140,8 @@
       <div class="working-block">
         <h3>Объем выполненных работ</h3>
         <div class="result-work header_block">
-          <DatePicterRange 
-            @unmount='changeDatePicterRange'  
+          <DatePicterRange
+            @unmount='changeDatePicterRange'
           />
         </div>
         <div class="scroll-table" style="height: 190px; margin-left: 10px;">
@@ -236,6 +236,7 @@ export default {
     },
     userShow(user) {
       if (!user) return false;
+      
       this.roles = user.role ? user.role.description : '' ;
       this.initial = user.initial;
       this.tabel = user.tabel;

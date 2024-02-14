@@ -11,7 +11,7 @@ export default {
      * @param {*} ctx 
      * @param {*} data: { 
      *    type_object?: string,
-     *    object_id?: string,
+     *    id_object?: string,
      *    responsible_id?: number,
      *    offset: number,
      * }
@@ -20,7 +20,11 @@ export default {
     async fetchActionsByObject(ctx, data) {
       const res = await Reqi(`api/actions/get-by-params`, {
         method: 'POST',
-        data: JSON.stringify(data)
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
       });
       return res;
     },

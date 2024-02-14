@@ -11,7 +11,7 @@
 			/>
 
 			<TableAction
-				:actions="[]"
+				:actions="actions"
 				:typeObjects="objectActionTypes"
 			/>
 		</div>
@@ -31,6 +31,15 @@ export default {
 			objectActionTypes: [],
 			objectActionTypesValues: [],
 			loader: false,
+
+			paramsFindActions: {
+				type_object: null,
+				responsible_id: null,
+				id_object: null,
+				offset: 0
+			},
+
+			actions: []
 		}
 	},
 	components: {
@@ -38,20 +47,37 @@ export default {
 	},
 	methods: {
 		...mapActions([
-			'fetchActionTypesObject'
+			'fetchActionTypesObject',
+			'fetchActionsByObject'
 		]),
-		filterType(type) {
-			console.log(type)
+		async filterType(type) {
+			if (type === 1) {
+				this.paramsFindActions.type_object = null;
+				return;
+			} else {
+				const type_object = Object.keys(this.objectActionTypes)[type - 2];
+				this.paramsFindActions.type_object = type_object;
+			}
+
+			await this.fetchActions();
 		},
+		async fetchActions() {
+			try {
+				this.actions = await this.fetchActionsByObject(this.paramsFindActions);
+			} catch (err) {
+				console.error(err);
+			}
+		}
 	},
 	async mounted () {
 		this.loader = true;
 		const result = await this.fetchActionTypesObject();
+
 		if (result) {
-			console.log(result);
 			this.objectActionTypes = result;
 			this.objectActionTypesValues = Object.values(result);
 		}
+		await this.fetchActions();
 		this.loader = false;	
 	}
 }

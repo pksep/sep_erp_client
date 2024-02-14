@@ -17,7 +17,7 @@
           </tr>
           <tr v-for='action in actions_arr' :key='action.id'>
             <td style='width: 25%;'>{{ parseDate(action.createdAt) }} </td>
-            <td>{{ getInitial(action) }}
+            <td>{{ action?.user.login }}
             </td>
             <td
               style='width: 50%;'
@@ -35,9 +35,9 @@
 </div>
 </template>
 <script>
+import { mapActions } from 'vuex';
+import { parseDate } from '@/js/';
 import MixModal from '../mixins/mixmodal';
-import { parseDate } from '@/js/index.js';
-import { mapGetters, mapActions } from 'vuex';
 import translateTypeObject from '@/js/type_object';
 
 export default {
@@ -54,14 +54,8 @@ export default {
     }
   },
   mixins: [MixModal],
-  computed: mapGetters(['getUsers']),
   methods: {
-    ...mapActions(['getAllUsers', 'fetchActionsByObject']),
-    getInitial(action) {
-      for (const user of this.getUsers) {
-        if (user.id == action.responsible_id) return user.login;
-      }
-    },
+    ...mapActions(['fetchActionsByObject']),
     translateObjectType() {
       return translateTypeObject(this.type);
     },
@@ -71,11 +65,13 @@ export default {
   },
   async mounted() {
     this.loader = true;
-
-    await this.getAllUsers({ light: true, checked_caсhе: false });
-    const res = await this.fetchActionsByObject({
-      type_object: this.type, object_id: this.object_id
-    });
+    
+    const data = {
+      type_object: this.type,
+      id_object: this.object_id
+    };
+    
+    const res = await this.fetchActionsByObject(data);
 
     if (res) {
       this.actions_arr = res;

@@ -8,11 +8,19 @@
 				<th>Действие</th>
 			</thead>
 			<tbody>
-				<tr v-for="item of actions" :key="item.id">
-					<td class="center">{{ new Date(item).toLocaleString('ru-RU') }}</td>
-					<td class="center">{{  }}</td>
+				<tr
+					class="td-row"
+					v-for="item of actions"
+					:key="item.id"
+					@click="showAction(item)"
+				>
+					<td class="center">{{ new Date(item.createdAt).toLocaleString('ru-RU') }}</td>
+					<td class="center">{{ item?.user?.login }}</td>
 					<td class="center">{{ typeObjects(item) }}</td>
-					<td class="center" v-html="item.action"></td>
+					<td
+						class="center action-description"
+						v-html="item.action">
+					</td>
 				</tr>
 			</tbody>
 		</table>
@@ -31,22 +39,30 @@ export default {
 		}
 	},
 	methods: {
-		loginUser() {
-
-		},
 		typeObjects({ type_object }) {
 			return Object.assign(this.typeObjects)[type_object];
+		},
+		showAction(item) {
+			console.log(item);
 		}
 	}
 }
 </script>
 
-<style scoped>
+<style>
 .action-body {
 	width: 80%;
 }
 .action-body>table {
 	width: 100%;
 	margin-top: 0px;
+}
+.action-body>table * {
+	font-size: 16px;
+}
+.action-body .action-description>p {
+	margin: 0px !important;
+	padding: 0px;
+	text-align: start;
 }
 </style>

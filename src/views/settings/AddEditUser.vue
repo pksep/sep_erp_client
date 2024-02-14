@@ -60,7 +60,8 @@
             id="remote_work"
             type="checkbox"
             v-model="object.remote_work"
-            :checked="object.remote_work">
+            :checked="object.remote_work"
+          >
         </p>
     </div>
 
