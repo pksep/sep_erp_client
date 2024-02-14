@@ -50,7 +50,7 @@ export default {
      * 
      * @param {*} ctx 
      * @param {*} data 
-     * @example {include: ['documents'], id}
+     * @example {includes: ['documents'], id}
      * @returns 
      */
     async fetchIncludesDetal(ctx, data) {

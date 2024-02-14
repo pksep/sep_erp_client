@@ -93,7 +93,7 @@ export default {
      * 
      * @param {*} ctx 
      * @param {*} data 
-     * @example {include: ['documents'], id}
+     * @example {includes: ['documents'], id}
      * @returns {documents: [], id}
      */
      async fetchIncludesBuyer(ctx, data) { 

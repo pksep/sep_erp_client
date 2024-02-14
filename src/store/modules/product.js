@@ -41,7 +41,7 @@ export default {
      * 
      * @param {*} ctx 
      * @param {*} data 
-     * @example {include: ['documents'], id}
+     * @example {includes: ['documents'], id}
      * @returns {documents: [], id}
      */
      async fetchIncludesProduct(ctx, data) { 

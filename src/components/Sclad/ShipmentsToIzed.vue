@@ -140,7 +140,7 @@ export default {
     switch(type) {
       case 'detal':
         {
-          const { shipments, working_items } = await this.fetchIncludesDetal({ id: this.izdels?.id, include: ["shipments", "working_items"] });
+          const { shipments, working_items } = await this.fetchIncludesDetal({ id: this.izdels?.id, includes: ["shipments", "working_items"] });
           WI = working_items || [];
           this.shipments_arr = shipments || [];
         }
@@ -155,7 +155,7 @@ export default {
         break;
       case 'prod':
         {
-          const { shipments, working_items } = await this.fetchIncludesProduct({ id: this.izdels?.id, include: ["shipments", "working_items"] });
+          const { shipments, working_items } = await this.fetchIncludesProduct({ id: this.izdels?.id, includes: ["shipments", "working_items"] });
           WI = working_items || [];
           this.shipments_arr = shipments || [];
         }

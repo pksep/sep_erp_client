@@ -253,8 +253,7 @@ export default {
     ...mapActions([
       'fetchDeficitDetal',
       'fetchAllShipmentsNoStatus',
-      'fetchAllWorkings',
-      'fetchIncludesDetal'
+      'fetchAllWorkings'
     ]),
     ...mapMutations([
       'filterDetalToArticle',

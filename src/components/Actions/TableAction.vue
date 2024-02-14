@@ -1,5 +1,5 @@
 <template>
-	<div>
+	<div class="action-body">
 		<table>
 			<thead class="fixed_table_10">
 				<th>Дата и Время</th>
@@ -40,3 +40,13 @@ export default {
 	}
 }
 </script>
+
+<style scoped>
+.action-body {
+	width: 80%;
+}
+.action-body>table {
+	width: 100%;
+	margin-top: 0px;
+}
+</style>

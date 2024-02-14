@@ -485,7 +485,7 @@ export default {
     async openDocuments(id, type_izd) {
       this.loader = true;
       let obj = type_izd == 'cbed' ? await this.getOneCbEdField({fields: 'documents', id}) :
-        await this.fetchIncludesProduct({include: ['documents'], id});
+        await this.fetchIncludesProduct({includes: ['documents'], id});
       this.loader = false;
 
       if (!obj?.documents && !obj?.documents?.length)

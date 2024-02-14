@@ -790,9 +790,9 @@ export default {
       if (type == 'cbed')
         res = await this.getOneCbEdField({ fields: 'shipments', id});
       if (type == 'prod')
-        res = await this.fetchIncludesProduct({ include: ['shipments'], id });
+        res = await this.fetchIncludesProduct({ includes: ['shipments'], id });
 			if (type == 'met' || type == 'detal') {
-        res = await this.fetchIncludesDetal({ include: ['shipments'], id });
+        res = await this.fetchIncludesDetal({ includes: ['shipments'], id });
         if (type == 'met') type = 'detal';
       }
 

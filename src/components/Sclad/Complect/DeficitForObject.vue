@@ -472,7 +472,7 @@ export default {
 				fields: 'assemble',
 				id: objId
 			}) : await this.fetchIncludesProduct({
-				include: ['assemble'],
+				includes: ['assemble'],
 				id: objId
 			});
 			this.loader = false;

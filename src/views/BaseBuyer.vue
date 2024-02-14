@@ -186,7 +186,7 @@ export default {
     async setBuyer(buyer) {
       this.loader = true;
       const { documents, shipments } = await this.fetchIncludesBuyer({
-        include: ['documents', 'shipments'],
+        includes: ['documents', 'shipments'],
         id: buyer.id
       });
       buyer.documents = documents || [];

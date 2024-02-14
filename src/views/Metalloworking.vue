@@ -448,7 +448,7 @@ export default {
       this.loader = true;
       const res = await this.fetchIncludesDetal({
         id: detal.id,
-        include: ['documents']
+        includes: ['documents']
       });
       if (!res || !res.documents) return showMessage('', 'Нет документов', 'w');
       this.loader = false;

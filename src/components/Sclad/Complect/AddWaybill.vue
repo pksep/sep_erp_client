@@ -909,7 +909,7 @@ export default {
     const { shipments } = 
       this.ass.type_izd === 'cbed' ?
         await this.getOneCbEdField({ fields: 'shipments', id: this.ass.cbed.id })
-        : await this.fetchIncludesProduct({ include: ['shipments'], id: this.ass.cbed.id });
+        : await this.fetchIncludesProduct({ includes: ['shipments'], id: this.ass.cbed.id });
 
     if (shipments) {
       try {
