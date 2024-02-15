@@ -29,7 +29,8 @@
               <input
                 type='number'
                 v-model='count_shipments'
-                :min='0'/>
+                :min='0'
+              />
               <span class="tooltiptext" style='top: 10px; right: 100px;'>Количество не может быть меньще количества изделий задейственных в Технологических операциях</span>
             </p>
           </div>
@@ -78,7 +79,6 @@ export default {
         description : this.description,
         id: this.treatment.id,
       }
-
 
       const res = await this.fetchUpdateWorkerItem(data);
       res ? showMessage('', 'Успешно', 's') : showMessage('', 'Произошла ошибка при изменении', 'e');

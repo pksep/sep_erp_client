@@ -160,6 +160,8 @@ export default {
     const { techProcesses } = await this.getOneCbedTechProcess(this.$props.id);
     if (techProcesses) this.selectedCbEd.techProcesses = techProcesses;
 
+    console.log("this.selectedCbEd: ", this.selectedCbEd);
+
     this.loader = false;
     if (isEmpty(this.selectedCbEd)) return this.destroyModalF();
 

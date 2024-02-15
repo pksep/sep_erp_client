@@ -172,6 +172,30 @@ function returnDificit(izd, kol) {
   return lessPlusNum(kol - (izd.min_remaining + (izd.deficit_by_sclad || 0)));
 }
 
+/**
+ * Рекурсивно клонирует объект или массив 
+ * @param object 
+ * @returns 
+ */
+export function copyObject(object) {
+  const len = Object.keys(object).length;
+  let newObject;
+
+  if (len > 1000) {
+    // Обработка очень большого объекта
+    let chankObject = {};
+    let chankArray = [];
+    for (const key in object) {
+      let arrayStrings = JSON.stringify(object[key]);
+      if (Array.isArray(object)) chankArray.push(JSON.parse(arrayStrings));
+      else chankObject[key] = JSON.parse(arrayStrings);
+    }
+    newObject = Array.isArray(object) ? chankArray : chankObject;
+  } else newObject = JSON.parse(JSON.stringify(object));
+
+  return newObject;
+}
+
 export {
   eSelectSpan,
   posToDeliveries,

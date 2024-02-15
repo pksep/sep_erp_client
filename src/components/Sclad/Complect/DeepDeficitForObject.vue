@@ -53,13 +53,18 @@
 
 					<table v-if='!loader' style='width: 100%;'>
 						<tr class="fixed_table">
+							<th
+								class="th_black"
+								rowspan="2"
+								v-if="isPrintProcess"
+							>Выбрать для печати</th>
 							<th class="th_black" colspan="2">Принадлежность</th>
 							<th class="th_black" rowspan="2">Артикул</th>
 							<th class="th_black" rowspan="2">Наименование</th>
 							<th class="th_black" rowspan="2">Ед.</th>
 							<th class="th_black" rowspan="2">Кол-во на ед.</th>
 							<th class="th_black" rowspan="2">Потребность</th>
-							<th class="th_black" rowspan="2">Собрано наборов</th>
+							<th class="th_black" rowspan="2">Собрано наборов родителя</th>
 							<th class="th_black" rowspan="2">Общая потребность на склад</th>
 							<th class="th_black" colspan="5">На складе</th>
 							<th class="th_black" rowspan="2">Статус</th>
@@ -75,7 +80,7 @@
 							<th>Место</th>
 						</tr>
 						<tr v-if="izdel.cbs.length">
-							<td colspan="12" class="center">
+							<td colspan="15" class="center">
 								<h3>Сборки</h3>
 							</td>
 						</tr>
@@ -84,6 +89,16 @@
 							:key='item?.id'
 							class="td-row"
 						>
+							<td v-if="isPrintProcess">
+                <div
+									class='center_block checkbox_parent'
+									style='border: none; border-bottom: 1px solid #e4e4e4ce'>
+                  <p
+										:class="'checkbox_block checkbox_block_select'"
+										@click='e => isPrint(item, "cbs")'
+									></p>
+                </div>
+              </td>
 							<td>{{ item.parent_name }}</td>
 							<td>{{ item.parent_articl }}</td>
 							<td
@@ -96,7 +111,7 @@
 							<td class='center'>ШТ</td>
 							<th class="center">{{ item.count_to_obj }}</th> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов -->
+							<th class="center">{{ item?.KOLVO_COLLECTED_PARENT }}</th> <!-- Собрано наборов родителя -->
 							<td
 								class='center href'
 								@click="openNeedsShipmentsToSclad(item, 'cbed')"
@@ -114,7 +129,7 @@
 						</tr>
 
 						<tr v-if="izdel.dets.length">
-							<td colspan="12" class="center">
+							<td colspan="15" class="center">
 								<h3>Детали</h3>
 							</td>
 						</tr>
@@ -123,6 +138,16 @@
 							:key='item?.id'
 							class="td-row"
 						>
+							<td v-if="isPrintProcess">
+                <div
+									class='center_block checkbox_parent'
+									style='border: none; border-bottom: 1px solid #e4e4e4ce'>
+                  <p
+										:class="'checkbox_block checkbox_block_select'"
+										@click='e => isPrint(item, "dets")'
+									></p>
+                </div>
+              </td>
 							<td>{{ item.parent_name }}</td>
 							<td>{{ item.parent_articl }}</td>
 
@@ -134,7 +159,7 @@
 							<td class='center'>ШТ</td>
 							<th class="center">{{ item.count_to_obj }}</th> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов -->
+							<th class="center">{{ item?.KOLVO_COLLECTED_PARENT }}</th> <!-- Собрано наборов родителя -->
 							<td
 								class='center href'
 								@click="openNeedsShipmentsToSclad(item, 'detal')"
@@ -151,7 +176,7 @@
 							</td> <!-- Статус -->
 						</tr>
 						<tr v-if="izdel.pds.length">
-							<td colspan="12" class="center">
+							<td colspan="15" class="center">
 								<h3>Покупные Детали</h3>
 							</td>
 						</tr>
@@ -160,6 +185,16 @@
 							:key='item?.id'
 							class="td-row"
 						>
+							<td v-if="isPrintProcess">
+                <div
+									class='center_block checkbox_parent'
+									style='border: none; border-bottom: 1px solid #e4e4e4ce'>
+                  <p
+										:class="'checkbox_block checkbox_block_select'"
+										@click='e => isPrint(item, "pds")'
+									></p>
+                </div>
+              </td>
 							<td>{{ item.parent_name }}</td>
 							<td>{{ item.parent_articl }}</td>
 
@@ -177,7 +212,7 @@
 							</td>
 							<th class="center">{{ item.count_to_obj }}</th> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов -->
+							<th class="center">{{ item?.KOLVO_COLLECTED_PARENT }}</th> <!-- Собрано наборов родителя -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
@@ -192,7 +227,7 @@
 							</td>
 						</tr>
 						<tr v-if="izdel.mats.length">
-							<td colspan="12" class="center">
+							<td colspan="15" class="center">
 								<h3>Материалы</h3>
 							</td>
 						</tr>
@@ -201,6 +236,16 @@
 							:key='item?.id'
 							class="td-row"
 						>
+							<td v-if="isPrintProcess">
+                <div
+									class='center_block checkbox_parent'
+									style='border: none; border-bottom: 1px solid #e4e4e4ce'>
+                  <p
+										:class="'checkbox_block checkbox_block_select'"
+										@click='e => isPrint(item, "mats")'
+									></p>
+                </div>
+              </td>
 							<td>{{ item.parent_name }}</td>
 							<td>{{ item.parent_articl }}</td>
 							
@@ -218,7 +263,7 @@
 							</td>
 							<th class="center">{{ item.count_to_obj }}</th> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов -->
+							<th class="center">{{ item?.KOLVO_COLLECTED_PARENT }}</th> <!-- Собрано наборов родителя -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
@@ -240,7 +285,18 @@
 				<div class="container__out-btn-control">
           <div id='btnelement' class="btn-control out-btn-control wh_70p">
             <button class="btn-status" @click='destroyModalF'>Закрыть</button>
-            <button class="btn-status btn-black" @click='printInit()'>Вывести на печать</button>
+            <button
+							class="btn-status btn-black"
+							@click='printConfiguration()'
+							v-if="!isPrintProcess">Выбрать поля для печати</button>
+						<button
+							class="btn-status btn-black"
+							@click='printConfiguration(true)'
+							v-if="!isPrintProcess">Печатать дефицитов</button>
+						<button
+							class="btn-status btn-black"
+							v-if="isPrintProcess"
+							@click="printInit()">Печать</button>
           </div>
         </div>
         
@@ -322,7 +378,9 @@ export default {
 
 			selectIzd: null,
 			modalNeedShipKey: null,
-			typeSelectIzd: ''
+			typeSelectIzd: '',
+
+			isPrintProcess: false
     }
   },
 	computed: {
@@ -385,20 +443,22 @@ export default {
 					includes_detals: includes_detals
 				});
 
-			for (const cbed of cbeds) {
+			for (let cbed of cbeds) {
+				cbed = this.appendCollectedCountParent(cbed, 'cb');
+
 				const item = {
 					...cbed,
 					art: cbed.articl,
 					name: cbed.name,
 					quantity: cbed.cbed_kolvo,
 				};
-				
+
 				const { KOLVO_COLLECTED } = await this.countValueKitByObj({
 					izd_id: cbed.id,
 					izd_type: 'cbed'
 				});
 				item.KOLVO_COLLECTED = KOLVO_COLLECTED;
-				
+
 				this.izdel.cbs.push(item);
 			}
 
@@ -426,13 +486,13 @@ export default {
 		appendCollectedCountParent(item, type) {
 			if (this.assembly.type_izd === 'cbed' && item.parent_type === 'cbed') {
 				if (item.parent_id === this.izdel.id) {
-					item.KOLVO_COLLECTED = this.leftToDoIzd();
+					item.KOLVO_COLLECTED_PARENT = this.assembly.KOLVO_COLLECTED;
 					return item;
 				}
 			}
 
 			if (item.parent_type === 'product') {
-				item.KOLVO_COLLECTED = this.leftToDoIzd();
+				item.KOLVO_COLLECTED_PARENT = this.assembly.KOLVO_COLLECTED;
 			} else if (item.parent_type === 'cbed') {
 				const find = this.izdel.cbs.find(el => el.id === item.parent_id);
 				if (find) {
@@ -441,12 +501,14 @@ export default {
 					// 	type,
 					// 	item.id
 					// );
-					item.KOLVO_COLLECTED = find.KOLVO_COLLECTED;
+					item.KOLVO_COLLECTED_PARENT = find.KOLVO_COLLECTED;
 				}
 			} else if (item.parent_type === 'detal') {
 				const find = this.izdel.dets.find(el => el.id === item.parent_id);
 				if (find) {
-					item.KOLVO_COLLECTED = item.KOLVO_COLLECTED ? (item.KOLVO_COLLECTED + find.KOLVO_COLLECTED) : find.KOLVO_COLLECTED;
+					item.KOLVO_COLLECTED_PARENT = item.KOLVO_COLLECTED_PARENT ?
+						(item.KOLVO_COLLECTED_PARENT + find.KOLVO_COLLECTED_PARENT) :
+							find.KOLVO_COLLECTED_PARENT;
 				}
 			}
 
@@ -515,20 +577,39 @@ export default {
 		morePlusNums(nums) {
       return lessPlusNum(nums);
     },
-		printInit() {
-      print({
-        printable: 'print_body_deep_deficit',
-        style: 'td { color: red; }',
-        type: 'html',
-        targetStyles: ['*'],
-        documentTitle: 'Полный дефицит на комплектацию',
-        font_size: '10pt',
-        maxWidth: '100%',
-        ignoreElements: ['btnelement'],
-      });
+		printConfiguration(onlyDeficits = false) {
+			if (onlyDeficits) {
+				this.izdel.cbs = this.izdel.cbs.filter(el => (this.getDeficit(el, 'cbed') < 0));
+				this.izdel.dets = this.izdel.dets.filter(el => (this.getDeficit(el, 'detal') < 0));
+				this.izdel.pds = this.izdel.pds.filter(el => (this.getDeficit(el, 'mat') < 0));
+				this.izdel.mats = this.izdel.mats.filter(el => (this.getDeficit(el, 'mat') < 0));
+			}
+
+			this.isPrintProcess = true;
+    },
+		async printInit() {
+			print({
+				printable: 'print_body_deep_deficit',
+				style: 'td { color: red; }',
+				type: 'html',
+				targetStyles: ['*'],
+				documentTitle: 'Полный дефицит на комплектацию',
+				font_size: '10pt',
+				maxWidth: '100%',
+				ignoreElements: ['btnelement']
+			});
+
+			this.isPrintProcess = false;
+
+			this.loader = true;
+			await this.pushingComplect();
+			this.loader = false;
+		},
+		isPrint(izd, arrType) {
+      this.izdel[arrType] = this.izdel[arrType].filter(el => el.id !== izd.id);
     },
 		getDeficit(item, type) {
-			let part_count = this.freeQuantity(item) + (item?.KOLVO_COLLECTED || 0);
+			let part_count = this.freeQuantity(item) + (item?.KOLVO_COLLECTED_PARENT || 0);
 			if (type !== 'cbed')
 				part_count = part_count * item.count_to_obj;
 

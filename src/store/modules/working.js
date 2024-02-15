@@ -95,7 +95,6 @@ export default {
     async fetchWorkingByObject(ctx, { id_object, type_object }) {
       const res = await Req(`api/working/by_obj_id/${id_object}/${type_object}`);
       if (!res.ok) return false;
-      console.log(res)
 
       const result = await res.json();
       return result;

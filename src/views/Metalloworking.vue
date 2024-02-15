@@ -196,6 +196,7 @@
         @click='removeObject'>Удалить безвозвратно</button>
 
       <button class="btn-small" @click='exportToExcel'>Экспорт в EXCEL</button>
+      
       <button class="btn-small" v-if="!starting_print" @click='starting_print = true'>Выбрать столбцы для печати</button>
       <button class="btn-small" v-else @click='printPage'>Печать</button>
     </div>
@@ -414,16 +415,17 @@ export default {
     printPage() {
       this.showZagParam = true;
 
-      print({
-        printable: 'tablebody',
-        type: 'html',
-        targetStyles: ['*'],
-        documentTitle: 'Металлообработка',
-        ignoreElements: [...this.hide_ths_print, 'checbox_th', 'search_th'],
-        font_size: '10pt'
+      this.$nextTick(() => {
+        print({
+          printable: 'tablebody',
+          type: 'html',
+          targetStyles: ['*'],
+          documentTitle: 'Металлообработка',
+          ignoreElements: [...this.hide_ths_print, 'checbox_th', 'search_th'],
+          font_size: '10pt'
+        });
+        this.starting_print = false;
       });
-
-      this.starting_print = false;
     },
     toSetOrders(shipments) {
       this.filterMetaloworkingByShipments(shipments.detals);

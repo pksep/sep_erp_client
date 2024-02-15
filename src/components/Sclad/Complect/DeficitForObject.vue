@@ -53,7 +53,7 @@
 							<th class="th_black" rowspan="2">Ед.</th>
 							<th class="th_black" rowspan="2">Кол-во на ед.</th>
 							<th class="th_black" rowspan="2">Потребность</th>
-							<th class="th_black" rowspan="2">Собрано наборов</th>
+							<th class="th_black" rowspan="2">Собрано наборов родителя</th>
 							<th class="th_black" rowspan="2">Общая потребность на склад</th>
 							<th class="th_black" colspan="5">На складе</th>
 							<th class="th_black" rowspan="2">Статус</th>
@@ -66,7 +66,7 @@
 							<th>Место</th>
 						</tr>
 						<tr v-if="izdel.cbs.length">
-							<td colspan="12" class="center">
+							<td colspan="13" class="center">
 								<h3>Сборки</h3>
 							</td>
 						</tr>
@@ -86,7 +86,7 @@
 							<td class='center'>ШТ</td>
 							<td class='center'>{{ item.count_to_obj }}</td> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов -->
+							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов родителя -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
@@ -102,7 +102,7 @@
 							</td> <!-- Статус -->
 						</tr>
 						<tr v-if="izdel.dets.length">
-							<td colspan="12" class="center">
+							<td colspan="13" class="center">
 								<h3>Детали</h3>
 							</td>
 						</tr>
@@ -119,7 +119,7 @@
 							<td class='center'>ШТ</td>
 							<td class='center'>{{ item.count_to_obj }}</td> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов -->
+							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов родителя -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
@@ -135,7 +135,7 @@
 							</td> <!-- Статус -->
 						</tr>
 						<tr v-if="izdel.pds.length">
-							<td colspan="12" class="center">
+							<td colspan="13" class="center">
 								<h3>Покупные Детали</h3>
 							</td>
 						</tr>
@@ -158,7 +158,7 @@
 							</td>
 							<td class='center'>{{ item.count_to_obj }}</td> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов -->
+							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов родителя -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
@@ -176,7 +176,7 @@
 							</td>
 						</tr>
 						<tr v-if="izdel.mats.length">
-							<td colspan="12" class="center">
+							<td colspan="13" class="center">
 								<h3>Материалы</h3>
 							</td>
 						</tr>
@@ -199,7 +199,7 @@
 							</td>
 							<td class='center'>{{ item.count_to_obj }}</td> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов -->
+							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов родителя -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
@@ -251,7 +251,7 @@
 			}"
 		/>
 		<DeepDeficitForObject
-			:assembly="assembly"
+			:assembly="copyObject(assembly)"
 			v-if="keyDeepDeficitForObject"
 			:key="keyDeepDeficitForObject"
 		/>
@@ -264,9 +264,9 @@ import { random } from 'lodash';
 import { mapActions } from 'vuex';
 import { showMessage } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
-import { lessPlusNum } from '@/js/methods';
 import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
+import { lessPlusNum, copyObject } from '@/js/methods';
 import { returnShipmentsDate } from '@/js/operation';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
@@ -328,6 +328,9 @@ export default {
 			'fetchIncludesProduct',
 			'countValueKitByObj'
 		]),
+		copyObject(object) {
+			return copyObject(object)
+		},
 		async pushingComplect() {
 			this.izdel.cbs = [];
 			this.izdel.dets = [];

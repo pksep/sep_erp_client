@@ -108,7 +108,7 @@
                 :class='"td-row" + detal.ban === true ? "delete_operation" : ""'
                 @click='e => setDetals(detal, e.target.parentElement)'
                 @dblclick="infoDetal"
-                >
+              >
                 <td>{{ detal.articl }}</td>
                 <td>{{ detal.name }}
                   <span class='exclamation_item' v-if='detal.attention'>!</span></td>

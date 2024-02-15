@@ -204,9 +204,10 @@
       <button class="btn-small btn-del" v-if='isArchive'
         @click='removeObject'>Удалить безвозвратно</button>
 
+      <button class="btn-small" @click='exportToExcel'>Экспорт в EXCEL</button>
+      
       <button class="btn-small" v-if="!starting_print" @click='starting_print = true'>Выбрать столбцы для печати</button>
       <button class="btn-small" v-else @click='printPage'>Печать</button>
-      <button class="btn-small" @click='exportToExcel'>Экспорт в EXCEL</button>
     </div>
     <DescriptionModal
       v-if='descriptionKey'
