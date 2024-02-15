@@ -683,8 +683,8 @@ export default {
       if (!ass) return showMessage('', 'СБ не отправлена на сборку', 'i');
       if (ass?.cbed?.techProcesses) ass.tech_process = ass.cbed.techProcesses;
       
-      if (!work?.tech_process || !work?.tech_process?.operations)
-        return showMessage('', 'Нет Технологической операции!', 'w');
+      if (!ass?.tech_process?.operations)
+        return showMessage('', 'Нет операций в технологическом процессе!', 'w');
     
       this.assembly_props = ass;
       this.keyOperationPathAssembly = random(1, 999);
@@ -692,10 +692,13 @@ export default {
     openOperationPathMetall(detal) {
       const metal = this.getOneWorks(detal.metaloworking);
       if (!metal) return showMessage('', 'Деталь не отправлена на сборку', 'i');
-      if (metal?.detal?.techProcesses) metal.tech_process = metal.detal.techProcesses;
-      if (!work?.tech_process || !work?.tech_process?.operations)
-        return showMessage('', 'Нет Технологической операции!', 'w');
 
+      if (metal?.detal?.techProcesses) metal.tech_process = metal.detal.techProcesses;
+
+      if (!metal?.tech_process?.operations)
+        return showMessage('', 'Нет операций в технологическом процессе!', 'w');
+
+      this.metal_props = metal;
       this.keyOperationPathMetall = random(1, 999);
     },
     notNullWork(working) {
