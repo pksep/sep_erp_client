@@ -535,8 +535,14 @@ export default {
 			const part_needs = this.needs(item);
 			return this.morePlusNums(part_count - part_needs);			
 		},
-		needs({ count_to_needs }) {
-			return this.leftToDoIzd() * count_to_needs;
+		/**
+		 * Потребность это реальная потребность, т.е в данныый момент на объект родителя
+		 * 
+		 */
+		needs(item) {
+			const needToParent = this.leftToDoIzd() * item.count_to_needs;
+			const commonNeeds = this.commonNeeds(item);
+			return commonNeeds < needToParent ? commonNeeds : needToParent;
 		},
 		/**
 		 * @param izd Detal | Cbed | Material
