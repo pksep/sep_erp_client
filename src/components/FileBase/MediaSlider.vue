@@ -29,7 +29,7 @@ import { photoPreloadUrl } from '@/js/';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 
 export default {
-  // data = { name, path, (banned*) }
+  // data = { name, path, (ban*) }
   props: ['data', 'width', 'static', 'width_main'],
   data() {
     return {
@@ -66,16 +66,16 @@ export default {
   async mounted() {
     if (!this.$props.data) return 0;
 
-    // Принимает параметры name, path, (banned*)
+    // Принимает параметры name, path, (ban*)
     this.files = [];
     let ava;
     for (const file of this.$props.data) {
-      if (file.banned) continue;
+      if (file.ban) continue;
       if (file?.name?.indexOf('_archive_', 1) !== -1) continue;
       if (file?.path?.indexOf('_archive_', 1) !== -1) continue;
 
       photoPreloadUrl(file, res => {
-        if (!file.banned && (res.type == 'movi' || res.type == 'img')) {
+        if (!file.ban && (res.type == 'movi' || res.type == 'img')) {
           if (this.$props.static)
             this.files.push({ path: file.path, type: res.type, name: file.name });
           else

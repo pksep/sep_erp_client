@@ -129,7 +129,7 @@ export default {
       state.files = files;
     },
     banFiles(state, docs){
-      if (docs.banned) {
+      if (docs.ban) {
         state.banFiles.push(docs);
         state.noBanFiles = state.noBanFiles.filter(f => f.id != docs.id);
       } else {
@@ -142,13 +142,13 @@ export default {
       state.noBanFiles.push(file);
     },
     getNoBanFiles(state) {
-      state.noBanFiles = state.files.filter(f => !f.banned);
+      state.noBanFiles = state.files.filter(f => !f.ban);
     },
     getBannedFiles(state, files = []){
       if (files.length == 0)
-        state.banFiles = state.files.filter(f => f.banned);
+        state.banFiles = state.files.filter(f => f.ban);
       if (files.length)
-        state.banFiles = files.filter(f => f.banned);
+        state.banFiles = files.filter(f => f.ban);
     },
     addBannedFile(state, files) {
       state.banFiles = files;

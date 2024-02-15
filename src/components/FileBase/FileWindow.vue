@@ -2,7 +2,7 @@
   <div>
     <div class="type-issue">
       <span @click="e => getType('all', e.target)" ref="allFilesLink">Все {{`(${allFiles.length})`}}</span>
-      <span @click="e => getType('banned', e.target)">Архив {{`(${banFiles.length || ''})`}}</span>
+      <span @click="e => getType('ban', e.target)">Архив {{`(${banFiles.length || ''})`}}</span>
       <span @click="e => getType('dxf', e.target)">DXF</span>
       <span @click="e => getType('noInstans', e.target)">Неприсвоенные</span>
       <span @click="e => getType('NonType', e.target)">Без типа</span>
@@ -20,7 +20,7 @@
         @pushFile='getFilesToClick' 
         @dbPushFile='dbPushFile'
         @keySearch='keySearch'/>
-      <Tables v-if="nowType == 'banned'" 
+      <Tables v-if="nowType == 'ban'" 
         :documents='banFiles' 
         @pushFile='getFilesToClick'
         @dbPushFile='dbPushFile'
@@ -87,8 +87,8 @@ export default {
         case 'all':
           this.nowType = 'all';
           break;
-        case 'banned':
-          this.nowType = 'banned';
+        case 'ban':
+          this.nowType = 'ban';
           this.fetchBannedFiles();
           break;
         case 'МД':

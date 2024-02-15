@@ -27,8 +27,8 @@
           
           <Assign v-if='showMiniModal && itemFiles' :itemFiles='itemFiles'  @unmount='exitModalAttach' />
           <div class="btn-control">
-            <button class="btn-small" v-if='nowType == "banned"' @click='changeBanned'>Вернуть из архива</button>
-            <button class="btn-small" v-if='nowType != "banned"' @click='changeBanned'>В архив</button>
+            <button class="btn-small" v-if='nowType == "ban"' @click='changeBanned'>Вернуть из архива</button>
+            <button class="btn-small" v-if='nowType != "ban"' @click='changeBanned'>В архив</button>
           </div>
         </div>
       </div> 

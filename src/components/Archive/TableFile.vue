@@ -24,7 +24,7 @@
       :key="file"
       class="td-row"
       @click="e => setObject(file, e.target.parentElement)"
-      :class='file.banned ? "del_background" : ""'
+      :class='file.ban ? "del_background" : ""'
       :style='file.ava ? "background: orange;" :""'
       >
       <td class='center' style="width: 10px">{{ inx + 1 }}</td>

@@ -246,7 +246,7 @@ export default {
 
       if (all) {
         all.forEach(f => {
-          this.dataMedia.push({name: f.name, path: f.url, banned: f.banned});
+          this.dataMedia.push({name: f.name, path: f.url, ban: f.ban});
           this.randomDataMedia = random(10, 999);
         });
       }

@@ -143,7 +143,7 @@
 						</tr>
 						<tr v-for='fil of documents' :key='fil' class='td-row' @click='setDocs(fil)'>
 							<td
-								:class="fil.banned ? 'del_background' : ''"
+								:class="fil.ban ? 'del_background' : ''"
 								:style='fil.ava ? "background: orange; " : ""'>{{ fil.name }}</td>
 						</tr>
 					</table>
