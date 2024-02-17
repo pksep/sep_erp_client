@@ -74,6 +74,12 @@ export default {
 
       return result;
     },
+    /**
+     * Получаем полную Задачу склада МО по ID
+     * @param {*} _ 
+     * @param {*} id 
+     * @returns 
+     */
     async fetchMetaloworkingById(_, id) {
       const res = await Req(`api/metaloworking/${id}`);
 			if (!res.ok) return false;

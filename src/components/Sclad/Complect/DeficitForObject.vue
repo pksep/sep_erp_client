@@ -57,6 +57,8 @@
 							<th class="th_black" rowspan="2">Общая потребность на склад</th>
 							<th class="th_black" colspan="5">На складе</th>
 							<th class="th_black" rowspan="2">Статус</th>
+							<th class="th_black" rowspan="2">Заказано на производстве</th>
+							<th class="th_black" rowspan="2">Операции</th>
 						</tr>
 						<tr>
 							<th>Свободное кол-во</th>
@@ -66,7 +68,7 @@
 							<th>Место</th>
 						</tr>
 						<tr v-if="izdel.cbs.length">
-							<td colspan="13" class="center">
+							<td colspan="15" class="center">
 								<h3>Сборки</h3>
 							</td>
 						</tr>
@@ -86,7 +88,15 @@
 							<td class='center'>ШТ</td>
 							<td class='center'>{{ item.count_to_obj }}</td> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов родителя -->
+							<td
+								class="center"
+								v-if="item?.KOLVO_COLLECTED"
+							>
+								<router-link :to="{ path: `/complect_kit/${assembly.id}` }" target="_blank">
+									<strong class="href">{{ item?.KOLVO_COLLECTED }}</strong>
+								</router-link>
+							</td>
+							<th class="center" v-else>{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов родителя -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
@@ -94,15 +104,18 @@
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
 							<td
-								:class="
-									getStatus(item?.assemble_kolvo, item?.deficit_by_sclad, item?.cbed_kolvo) ?
-									'success_operation center' : 'work_operation center'"
+								:class="item?.assemble_kolvo ? 'success_operation center' : 'work_operation center'"
 								>
-								{{ getStatus(item.assemble_kolvo, item.deficit_by_sclad, item.cbed_kolvo) ? trueStatus() : falseStatus()  }}
+								{{ item?.assemble_kolvo ? trueStatus() : falseStatus()  }}
 							</td> <!-- Статус -->
+							<td class="center">{{ item?.assemble_kolvo }}</td> <!-- Заказано -->
+							<td class='center' id='operation'>
+								<img src="@/assets/img/link.jpg" @click='openOperationPathAssembly(item)' class='link_img' atl='Показать' />
+							</td> <!-- Операции -->
 						</tr>
+
 						<tr v-if="izdel.dets.length">
-							<td colspan="13" class="center">
+							<td colspan="15" class="center">
 								<h3>Детали</h3>
 							</td>
 						</tr>
@@ -119,23 +132,32 @@
 							<td class='center'>ШТ</td>
 							<td class='center'>{{ item.count_to_obj }}</td> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов родителя -->
+							<td
+								class="center"
+								v-if="item?.KOLVO_COLLECTED"
+							>
+								<router-link :to="{ path: `/complect_kit/${assembly.id}` }" target="_blank">
+									<strong class="href">{{ item?.KOLVO_COLLECTED }}</strong>
+								</router-link>
+							</td>
+							<th class="center" v-else>{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов родителя -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
 							<td class="center">{{ getDeficit(item, 'detal') }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
-							<td
-								:class="
-									getStatus(item?.metalloworking_kolvo, item?.deficit_by_sclad, item?.detal_kolvo) ?
-									'success_operation center' : 'work_operation center'"
-								>
-								{{ getStatus(item?.metalloworking_kolvo, item.deficit_by_sclad, item.detal_kolvo) ? trueStatus() : falseStatus()  }}
+							<td :class="item?.metalloworking_kolvo ? 'success_operation center' : 'work_operation center'"
+							>
+								{{ item?.metalloworking_kolvo ? trueStatus() : falseStatus()  }}
 							</td> <!-- Статус -->
+							<td class="center">{{ item?.metalloworking_kolvo }}</td> <!-- Заказано -->
+							<td class='center' id='operation'>
+								<img src="@/assets/img/link.jpg" @click='openOperationPathMetall(item)' class='link_img' atl='Показать' />
+							</td> <!-- Операции -->
 						</tr>
 						<tr v-if="izdel.pds.length">
-							<td colspan="13" class="center">
+							<td colspan="15" class="center">
 								<h3>Покупные Детали</h3>
 							</td>
 						</tr>
@@ -158,25 +180,31 @@
 							</td>
 							<td class='center'>{{ item.count_to_obj }}</td> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов родителя -->
+							<td
+								class="center"
+								v-if="item?.KOLVO_COLLECTED"
+							>
+								<router-link :to="{ path: `/complect_kit/${assembly.id}` }" target="_blank">
+									<strong class="href">{{ item?.KOLVO_COLLECTED }}</strong>
+								</router-link>
+							</td>
+							<th class="center" v-else>{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов родителя -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
 							<td class="center">{{ getDeficit(item, 'mat') }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
-							<td :class="item?.deliveries_kolvo && morePlusNums(item?.quantity - (item?.kolForIzd * leftToDoIzd() * Number(item.kol))) > 0 ?
-									'success_operation center' : 'work_operation center' ">
+							<td :class="item?.deliveries_kolvo ? 'success_operation center' : 'work_operation center' ">
 								{{
-									item?.deliveries_kolvo &&
-										morePlusNums(item?.quantity - (item?.kolForIzd * leftToDoIzd() * Number(item?.kol))) > 0 
-										? trueStatus()
-											: falseStatus()
+									item?.deliveries_kolvo ? trueStatus() : falseStatus()
 								}}
 							</td>
+							<td class="center">{{ item?.deliveries_kolvo }}</td> <!-- Заказано -->
+							<td class='center' id='operation'></td> <!-- Операции -->
 						</tr>
 						<tr v-if="izdel.mats.length">
-							<td colspan="13" class="center">
+							<td colspan="15" class="center">
 								<h3>Материалы</h3>
 							</td>
 						</tr>
@@ -199,22 +227,28 @@
 							</td>
 							<td class='center'>{{ item.count_to_obj }}</td> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center">{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов родителя -->
+							<td
+								class="center"
+								v-if="item?.KOLVO_COLLECTED"
+							>
+								<router-link :to="{ path: `/complect_kit/${assembly.id}` }" target="_blank">
+									<strong class="href">{{ item?.KOLVO_COLLECTED }}</strong>
+								</router-link>
+							</td>
+							<th class="center" v-else>{{ item?.KOLVO_COLLECTED }}</th> <!-- Собрано наборов родителя -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
 							<td class="center">{{ getDeficit(item, 'mat') }}</td> <!-- Дефицит -->
 							<td class="center">{{ item?.in_kit }}</td> <!-- В наборах -->
 							<td class="center">-</td>
-							<td :class="item?.deliveries_kolvo && morePlusNums(item?.quantity - (item?.kolForIzd * leftToDoIzd() * Number(item?.kol))) > 0 ?
-									'success_operation center' : 'work_operation center' ">
+							<td :class="item?.deliveries_kolvo ? 'success_operation center' : 'work_operation center' ">
 								{{
-									item?.deliveries_kolvo &&
-										morePlusNums(item?.quantity - (item?.kolForIzd * leftToDoIzd() * Number(item?.kol))) > 0 
-										? trueStatus()
-											: falseStatus()
+									item?.deliveries_kolvo ? trueStatus() : falseStatus()
 								}}
 							</td>
+							<td class="center">{{ item?.deliveries_kolvo }}</td> <!-- Заказано -->
+							<td class='center' id='operation'></td> <!-- Операции -->
 						</tr>
 					</table>
 				</div>
@@ -255,6 +289,17 @@
 			v-if="keyDeepDeficitForObject"
 			:key="keyDeepDeficitForObject"
 		/>
+		<OperationPathMetall
+      :metaloworking='metal_props'
+      v-if="metal_props"
+      :key='keyOperationPathMetall'
+    />
+
+    <OperationPathAssembly
+      :assemble='assembly_props'
+      v-if="assembly_props"
+      :key='keyOperationPathAssembly'
+    />
 	</div>
 </template>
 
@@ -266,12 +311,14 @@ import { showMessage } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
 import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import { lessPlusNum, copyObject } from '@/js/methods';
 import { returnShipmentsDate } from '@/js/operation';
+import { lessPlusNum, copyObject } from '@/js/methods';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import ComplectationCbed from '@/components/Assembly/ComplectationTable';
+import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import DeepDeficitForObject from '@/components/Sclad/Complect/DeepDeficitForObject';
+import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
 
 export default {
   props: {
@@ -297,7 +344,12 @@ export default {
 			
 			selectAssembly: null,
 			keyDefKomplectObject: null,
-			keyDeepDeficitForObject: null
+			keyDeepDeficitForObject: null,
+
+			assembly_props: null,
+			metal_props: null,
+			keyOperationPathMetall: null,
+			keyOperationPathAssembly: null
     }
   },
 	computed: {
@@ -313,7 +365,9 @@ export default {
 		DetalModal,
 		CbedModalInfo,
     ComplectationCbed,
-		DeepDeficitForObject
+		DeepDeficitForObject,
+		OperationPathAssembly,
+		OperationPathMetall
   },
 	beforeCreate() {
 		this.$options.components.DeficitForObject = require(`@/components/Sclad/Complect/DeficitForObject`).refault;
@@ -326,7 +380,10 @@ export default {
 			'fetchAssembleById',
 			'getOneCbEdField',
 			'fetchIncludesProduct',
-			'countValueKitByObj'
+			'countValueKitByObj',
+			'fetchIncludesDetal',
+			'fetchAssembleById',
+			'fetchMetaloworkingById'
 		]),
 		copyObject(object) {
 			return copyObject(object)
@@ -529,7 +586,44 @@ export default {
 			const needToParent = this.leftToDoIzd() * item.count_to_obj;
 			const commonNeeds = this.commonNeeds(item);
 			return commonNeeds < needToParent ? commonNeeds : needToParent;
-		}
+		},
+		async openOperationPathAssembly(cbed) {
+			this.loader = true;
+      const { assemble } = await this.getOneCbEdField({
+				fields: 'assemble',
+				id: cbed.id
+			});
+
+			if (assemble?.length) {
+				const fullAssebly = await this.fetchAssembleById(assemble[0].id);
+				if (fullAssebly?.cbed?.techProcesses)
+					fullAssebly.tech_process = fullAssebly.cbed.techProcesses;
+
+				this.assembly_props = fullAssebly;
+				this.keyOperationPathAssembly = random(1, 999);
+			} else {
+				showMessage('', 'СБ не отправлена на сборку', 'i');
+			}
+			this.loader = false;
+    },
+    async openOperationPathMetall(detal) {
+			this.loader = true;
+      const { metaloworking } = await this.fetchIncludesDetal({
+				id: detal.id, includes: ["metaloworking"]
+			});
+			
+			if (metaloworking?.length) {
+				const fullMO = await this.fetchMetaloworkingById(metaloworking[0].id);
+
+				if (fullMO?.detal?.techProcesses) fullMO.tech_process = fullMO.detal.techProcesses;
+
+				this.metal_props = fullMO;
+				this.keyOperationPathMetall = random(1, 999);
+			} else {
+				showMessage('', 'Деталь не отправлена на сборку', 'i');
+			}
+			this.loader = false;
+    },
 	},
   async mounted() {
 		if (!this.assembly?.cbed)

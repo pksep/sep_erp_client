@@ -68,6 +68,8 @@
 							<th class="th_black" rowspan="2">Общая потребность на склад</th>
 							<th class="th_black" colspan="5">На складе</th>
 							<th class="th_black" rowspan="2">Статус</th>
+							<th class="th_black" rowspan="2">Заказано</th>
+							<th class="th_black" rowspan="2">Операции</th>
 						</tr>
 						<tr class="fixed_table_30">
 							<th>Наименование</th>
@@ -111,7 +113,14 @@
 							<td class='center'>ШТ</td>
 							<th class="center">{{ item.count_to_obj }}</th> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center">{{ item?.KOLVO_COLLECTED_PARENT }}</th> <!-- Собрано наборов родителя -->
+							<td
+								class="center"
+								v-if="item?.KOLVO_COLLECTED_PARENT"
+								@click="openComplectInTab(item)"
+							>
+								<strong class="href">{{ item?.KOLVO_COLLECTED_PARENT }}</strong>
+							</td>
+							<th class="center" v-else>{{ item?.KOLVO_COLLECTED_PARENT }}</th> <!-- Собрано наборов родителя -->
 							<td
 								class='center href'
 								@click="openNeedsShipmentsToSclad(item, 'cbed')"
@@ -126,6 +135,10 @@
 							>
 								{{ item?.assemble_kolvo ? trueStatus() : falseStatus()  }}
 							</td> <!-- Статус -->
+							<td class="center">{{ item?.assemble_kolvo }}</td> <!-- Заказано -->
+							<td class='center' id='operation'>
+								<img src="@/assets/img/link.jpg" @click='openOperationPathAssembly(item)' class='link_img' atl='Показать' />
+							</td> <!-- Операции -->
 						</tr>
 
 						<tr v-if="izdel.dets.length">
@@ -159,7 +172,14 @@
 							<td class='center'>ШТ</td>
 							<th class="center">{{ item.count_to_obj }}</th> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center">{{ item?.KOLVO_COLLECTED_PARENT }}</th> <!-- Собрано наборов родителя -->
+							<td
+								class="center"
+								v-if="item?.KOLVO_COLLECTED_PARENT"
+								@click="openComplectInTab(item)"
+							>
+								<strong class="href">{{ item?.KOLVO_COLLECTED_PARENT }}</strong>
+							</td>
+							<th class="center" v-else>{{ item?.KOLVO_COLLECTED_PARENT }}</th> <!-- Собрано наборов родителя -->
 							<td
 								class='center href'
 								@click="openNeedsShipmentsToSclad(item, 'detal')"
@@ -174,6 +194,10 @@
 							>
 								{{ item?.metalloworking_kolvo ? trueStatus() : falseStatus()  }}
 							</td> <!-- Статус -->
+							<td class="center">{{ item?.metalloworking_kolvo }}</td> <!-- Заказано -->
+							<td class='center' id='operation'>
+								<img src="@/assets/img/link.jpg" @click='openOperationPathMetall(item)' class='link_img' atl='Показать' />
+							</td> <!-- Операции -->
 						</tr>
 						<tr v-if="izdel.pds.length">
 							<td colspan="15" class="center">
@@ -212,7 +236,14 @@
 							</td>
 							<th class="center">{{ item.count_to_obj }}</th> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center">{{ item?.KOLVO_COLLECTED_PARENT }}</th> <!-- Собрано наборов родителя -->
+							<td
+								class="center"
+								v-if="item?.KOLVO_COLLECTED_PARENT && item.parent_type != 'detal'"
+								@click="openComplectInTab(item)"
+							>
+								<strong class="href">{{ item?.KOLVO_COLLECTED_PARENT }}</strong>
+							</td>
+							<th class="center" v-else>{{ item?.KOLVO_COLLECTED_PARENT }}</th> <!-- Собрано наборов родителя -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
@@ -225,6 +256,8 @@
 									item?.deliveries_kolvo ? trueStatus() : falseStatus()
 								}}
 							</td>
+							<td class="center">{{ item?.deliveries_kolvo }}</td> <!-- Заказано -->
+							<td class='center' id='operation'></td> <!-- Операции -->
 						</tr>
 						<tr v-if="izdel.mats.length">
 							<td colspan="15" class="center">
@@ -263,7 +296,14 @@
 							</td>
 							<th class="center">{{ item.count_to_obj }}</th> <!-- Кол-во на ед. -->
 							<td class="center">{{ needs(item) }}</td> <!-- Потребность -->
-							<th class="center">{{ item?.KOLVO_COLLECTED_PARENT }}</th> <!-- Собрано наборов родителя -->
+							<td
+								class="center"
+								v-if="item?.KOLVO_COLLECTED_PARENT && item.parent_type != 'detal'"
+								@click="openComplectInTab(item)"
+							>
+								<strong class="href">{{ item?.KOLVO_COLLECTED_PARENT }}</strong>
+							</td>
+							<th class="center" v-else>{{ item?.KOLVO_COLLECTED_PARENT }}</th> <!-- Собрано наборов родителя -->
 							<td class='center'>{{ commonNeeds(item) }}</td> <!-- Общая потребность на склад -->
 							<td class='center'>{{ freeQuantity(item) }}</td> <!-- Свободное Кол-во -->
 							<td class='center'>{{ item.quantity }}</td> <!-- Кол-во -->
@@ -276,6 +316,8 @@
 									item?.deliveries_kolvo ? trueStatus() : falseStatus()
 								}}
 							</td>
+							<td class="center">{{ item?.deliveries_kolvo }}</td> <!-- Заказано -->
+							<td class='center' id='operation'></td> <!-- Операции -->
 						</tr>
 					</table>
 				</div>
@@ -319,6 +361,17 @@
       :type="typeSelectIzd"
       v-if="modalNeedShipKey && selectIzd"
     />
+		<OperationPathMetall
+      :metaloworking='metal_props'
+      v-if="metal_props"
+      :key='keyOperationPathMetall'
+    />
+
+    <OperationPathAssembly
+      :assemble='assembly_props'
+      v-if="assembly_props"
+      :key='keyOperationPathAssembly'
+    />
 	</div>
 </template>
 
@@ -326,6 +379,7 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { mapActions } from 'vuex';
+import { showMessage } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
 import { lessPlusNum } from '@/js/methods';
 import { moreMinusNum } from '@/js/methods';
@@ -334,7 +388,9 @@ import { returnShipmentsDate } from '@/js/operation';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import ComplectationCbed from '@/components/Assembly/ComplectationTable';
+import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
+import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
 
 export default {
   props: {
@@ -380,7 +436,12 @@ export default {
 			modalNeedShipKey: null,
 			typeSelectIzd: '',
 
-			isPrintProcess: false
+			isPrintProcess: false,
+
+			assembly_props: null,
+			metal_props: null,
+			keyOperationPathMetall: null,
+			keyOperationPathAssembly: null
     }
   },
 	computed: {
@@ -396,7 +457,9 @@ export default {
 		DetalModal,
 		CbedModalInfo,
     ComplectationCbed,
-		ModalNeedShipmentsToSclad
+		ModalNeedShipmentsToSclad,
+		OperationPathAssembly,
+		OperationPathMetall
   },
   methods: {
 		...mapActions([
@@ -405,7 +468,12 @@ export default {
 			'fetchGetOnePPM',
 			'getAllChildrensListProduct',
 			'getAllChildrensListCbed',
-			'countValueKitByObj'
+			'countValueKitByObj',
+			'getOneCbEdField',
+			'fetchIncludesDetal',
+			'fetchAssembleById',
+			'fetchMetaloworkingById',
+			'fetchIncludesProduct'
 		]),
 		async pushingComplect() {
 			this.izdel.cbs = [];
@@ -635,6 +703,65 @@ export default {
 			this.typeSelectIzd = type;
 
       this.modalNeedShipKey = random(1, 999);
+		},
+		async openOperationPathAssembly(cbed) {
+			this.loader = true;
+      const { assemble } = await this.getOneCbEdField({
+				fields: 'assemble',
+				id: cbed.id
+			});
+
+			if (assemble?.length) {
+				const fullAssebly = await this.fetchAssembleById(assemble[0].id);
+				if (fullAssebly?.cbed?.techProcesses)
+					fullAssebly.tech_process = fullAssebly.cbed.techProcesses;
+
+				this.assembly_props = fullAssebly;
+				this.keyOperationPathAssembly = random(1, 999);
+			} else {
+				showMessage('', 'СБ не отправлена на сборку', 'i');
+			}
+			this.loader = false;
+    },
+    async openOperationPathMetall(detal) {
+			this.loader = true;
+      const { metaloworking } = await this.fetchIncludesDetal({
+				id: detal.id, includes: ["metaloworking"]
+			});
+			
+			if (metaloworking?.length) {
+				const fullMO = await this.fetchMetaloworkingById(metaloworking[0].id);
+
+				if (fullMO?.detal?.techProcesses) fullMO.tech_process = fullMO.detal.techProcesses;
+
+				this.metal_props = fullMO;
+				this.keyOperationPathMetall = random(1, 999);
+			} else {
+				showMessage('', 'Деталь не отправлена на сборку', 'i');
+			}
+			this.loader = false;
+    },
+		async openComplectInTab({ parent_id, parent_type }) {
+			if (parent_type != 'cbed' && parent_type != 'product')
+				return showMessage('', 'Можно открыть только сборку или изделие', 'i');
+
+			this.loader = true;
+			const { assemble } = parent_type === 'cbed' ? await this.getOneCbEdField({
+				id: parent_id,
+				fields: 'assemble'
+			}) : await this.fetchIncludesProduct({
+				id: parent_id,
+				includes: ['assemble']
+			});
+
+			if (assemble?.length) {
+				const assemblyId = assemble[0].id;
+				window.open(`${window.location.origin}/complect_kit/${assemblyId}`);
+			} else {
+				showMessage('', 'Изделие не отправлено на сборку', 'i');
+			}
+
+			this.loader = false;
 		}
 	},
   async mounted() {

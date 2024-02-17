@@ -60,6 +60,12 @@ export default {
 			if (!res.ok) return false;
 			return true;
     },
+    /**
+     * Получаем сборку по ID
+     * @param {*} ctx 
+     * @param {*} id 
+     * @returns 
+     */
     async fetchAssembleById(ctx, id) { 
       const res = await Req(`api/assemble/${id}`);
 			if (!res.ok) return false;
