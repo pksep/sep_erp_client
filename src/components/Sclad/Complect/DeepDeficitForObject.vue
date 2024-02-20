@@ -10,7 +10,7 @@
 						{{ assembly?.type_izd === 'cbed' ? 'Сборки' : 'Изделия' }}
 					</h3>
 
-					<div>
+					<div class="header-izd-block">
 						<table class="fix_height">
 							<tr>
 								<th class="th_black">Изображение</th>
@@ -36,6 +36,48 @@
 								<td class="center">
 									{{ leftToDoIzd() }}
 								</td>
+							</tr>
+						</table>
+
+						<table>
+							<tr>
+								<th class='th_black'>№ Заказа</th>
+								<th class='th_black'>Дата</th>
+								<th class='th_black' style="width: 200px;">Заказчик</th>
+								<th class="th_black">Кол-во</th>
+							</tr>
+							
+							<tr
+								v-for="item of shipments_arr"
+								:key="item.id"
+								class="td-row"
+							>
+								<td class="center" @click="openShipments(item.id)">{{ item.number_order }}</td>
+								<td class="center" @click="openShipments(item.id)">{{ item.date_order }}</td>
+								<td class="center" @click="openShipments(item.id)">{{ getBuyer(item?.buyerId) }}</td>
+								<td class="center">{{ item.kolvoIzd }}</td>
+							</tr>
+
+							<tr>
+								<th colspan="5">Всего: {{ allKolvo }}</th>
+							</tr>
+
+							<tr>
+								<th colspan="5">Заказы склада</th>
+							</tr>
+
+							<tr
+								v-for="item of sclad_arr"
+								:key="item.id"
+								class="td-row"
+								@click="openScladShipments(item)">
+								<td class="center">№{{ item?.working?.number_order }}</td>
+								<td class="center">{{ item?.working?.date_shipments }}</td>
+								<td class="center">{{ "Склад" }}</td>
+								<td class="center">{{ item?.count_shipments }}</td>
+							</tr>
+							<tr>
+								<th colspan="5">Всего: {{ this.allKolvoSclad }}</th>
 							</tr>
 						</table>
 					</div>
@@ -70,6 +112,7 @@
 							<th class="th_black" rowspan="2">Статус</th>
 							<th class="th_black" rowspan="2">Заказано</th>
 							<th class="th_black" rowspan="2">Операции</th>
+							<th class="th_black" rowspan="2">% Готовности</th>
 						</tr>
 						<tr class="fixed_table_30">
 							<th>Наименование</th>
@@ -139,6 +182,7 @@
 							<td class='center' id='operation'>
 								<img src="@/assets/img/link.jpg" @click='openOperationPathAssembly(item)' class='link_img' atl='Показать' />
 							</td> <!-- Операции -->
+							<td class="center">{{ getPrecentDone(item, 'cbed') }}</td> <!-- % Готовности -->
 						</tr>
 
 						<tr v-if="izdel.dets.length">
@@ -198,7 +242,9 @@
 							<td class='center' id='operation'>
 								<img src="@/assets/img/link.jpg" @click='openOperationPathMetall(item)' class='link_img' atl='Показать' />
 							</td> <!-- Операции -->
+							<td class="center">{{ getPrecentDone(item, 'detal') }}</td> <!-- % Готовности -->
 						</tr>
+
 						<tr v-if="izdel.pds.length">
 							<td colspan="15" class="center">
 								<h3>Покупные Детали</h3>
@@ -258,7 +304,9 @@
 							</td>
 							<td class="center">{{ item?.deliveries_kolvo }}</td> <!-- Заказано -->
 							<td class='center' id='operation'></td> <!-- Операции -->
+							<td class="center"></td> <!-- % Готовности -->
 						</tr>
+
 						<tr v-if="izdel.mats.length">
 							<td colspan="15" class="center">
 								<h3>Материалы</h3>
@@ -318,6 +366,7 @@
 							</td>
 							<td class="center">{{ item?.deliveries_kolvo }}</td> <!-- Заказано -->
 							<td class='center' id='operation'></td> <!-- Операции -->
+							<td class="center"></td> <!-- % Готовности -->
 						</tr>
 					</table>
 				</div>
@@ -372,21 +421,37 @@
       v-if="assembly_props"
       :key='keyOperationPathAssembly'
     />
+
+		<ShipmentsOpen
+      :key='key_modal_shipments'
+      v-if='shipments_id'
+      :id_shipments='shipments_id'
+    />
+
+		<WorkerModal
+      :select_worker_id='select_worker_id'
+      v-if='select_worker_id'
+      :key='key_worker'
+    />
 	</div>
 </template>
 
 <script>
 import print from 'print-js';
 import { random } from 'lodash';
-import { mapActions } from 'vuex';
 import { showMessage } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
 import { lessPlusNum } from '@/js/methods';
 import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
+import { mapActions, mapGetters } from 'vuex';
 import { returnShipmentsDate } from '@/js/operation';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
+import WorkerModal from '@/components/Sclad/WorkerModal';
+import { precentWorksAsOperation } from '@/js/operation';
 import DetalModal from '@/components/BaseDetal/DetalModal';
+import MixShimentsForIzd from '@/mixins/shipments_for_izd';
+import ShipmentsOpen from '@/components/IssueShipment/ShipmentsModal';
 import ComplectationCbed from '@/components/Assembly/ComplectationTable';
 import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
@@ -441,10 +506,19 @@ export default {
 			assembly_props: null,
 			metal_props: null,
 			keyOperationPathMetall: null,
-			keyOperationPathAssembly: null
+			keyOperationPathAssembly: null,
+
+			key_modal_shipments: null,
+			shipments_id: null,
+
+			select_worker_id: null,
+			key_worker: null,
+
+			shipments_arr: [],
     }
   },
 	computed: {
+		...mapGetters(['allBuyer']),
 		ava() {
 			if (!this.assembly?.cbed?.ava_path) return false;
 
@@ -452,14 +526,16 @@ export default {
 			return reuslt;
 		}
 	},
-  mixins: [MixModal],
+  mixins: [MixModal, MixShimentsForIzd],
   components: {
 		DetalModal,
 		CbedModalInfo,
     ComplectationCbed,
 		ModalNeedShipmentsToSclad,
 		OperationPathAssembly,
-		OperationPathMetall
+		OperationPathMetall,
+		ShipmentsOpen,
+		WorkerModal
   },
   methods: {
 		...mapActions([
@@ -473,7 +549,10 @@ export default {
 			'fetchIncludesDetal',
 			'fetchAssembleById',
 			'fetchMetaloworkingById',
-			'fetchIncludesProduct'
+			'fetchIncludesProduct',
+			'fetchAllBuyers',
+			'fetchAllWorkings',
+			'fetchWorkingByObject'
 		]),
 		async pushingComplect() {
 			this.izdel.cbs = [];
@@ -514,6 +593,14 @@ export default {
 			for (let cbed of cbeds) {
 				cbed = this.appendCollectedCountParent(cbed, 'cb');
 
+				const { assemble } = await this.getOneCbEdField({
+					fields: 'assemble',
+					id: cbed.id
+				});
+
+				cbed.assemble = assemble?.length ? 
+					await this.fetchAssembleById(assemble[0].id) : null;
+
 				const item = {
 					...cbed,
 					art: cbed.articl,
@@ -532,6 +619,14 @@ export default {
 
 			for (let detal of detals) {
 				detal = this.appendCollectedCountParent(detal, 'det');
+
+				const { metaloworking } = await this.fetchIncludesDetal({
+					id: detal.id,
+					includes: ["metaloworking"]
+				});
+
+				detal.metaloworking = metaloworking?.length ? 
+					await this.fetchMetaloworkingById(metaloworking[0].id) : null
 
 				this.izdel.dets.push({
 					art: detal.articl,
@@ -706,15 +801,11 @@ export default {
 		},
 		async openOperationPathAssembly(cbed) {
 			this.loader = true;
-      const { assemble } = await this.getOneCbEdField({
-				fields: 'assemble',
-				id: cbed.id
-			});
+      const { assemble } = cbed;
 
-			if (assemble?.length) {
-				const fullAssebly = await this.fetchAssembleById(assemble[0].id);
-				if (fullAssebly?.cbed?.techProcesses)
-					fullAssebly.tech_process = fullAssebly.cbed.techProcesses;
+			if (assemble) {
+				if (assemble?.cbed?.techProcesses)
+					assemble.tech_process = assemble.cbed.techProcesses;
 
 				this.assembly_props = fullAssebly;
 				this.keyOperationPathAssembly = random(1, 999);
@@ -725,14 +816,11 @@ export default {
     },
     async openOperationPathMetall(detal) {
 			this.loader = true;
-      const { metaloworking } = await this.fetchIncludesDetal({
-				id: detal.id, includes: ["metaloworking"]
-			});
-			
-			if (metaloworking?.length) {
-				const fullMO = await this.fetchMetaloworkingById(metaloworking[0].id);
+      const { metaloworking } = detal;
 
-				if (fullMO?.detal?.techProcesses) fullMO.tech_process = fullMO.detal.techProcesses;
+			if (metaloworking) {
+				if (metaloworking?.detal?.techProcesses)
+					metaloworking.tech_process = metaloworking.detal.techProcesses;
 
 				this.metal_props = fullMO;
 				this.keyOperationPathMetall = random(1, 999);
@@ -762,7 +850,31 @@ export default {
 			}
 
 			this.loader = false;
-		}
+		},
+		/**
+		 * Получаем % готовности
+		 */
+		getPrecentDone(item, type) {
+			const sclad_issue = type == 'cbed' ? item.assemble : item.metaloworking;
+			if (!sclad_issue) return `0%`;
+
+			return precentWorksAsOperation(sclad_issue);
+		},
+		openShipments(_id) {
+      this.key_modal_shipments = random(1, 999);
+      this.shipments_id = _id;
+    },
+		getBuyer(buyerId) {
+      for (const item of this.allBuyer) {
+        if (item.id === buyerId) return item?.name;
+      }
+    },
+		openScladShipments(work) {
+      if (work?.id) return false;
+
+      this.select_worker_id = work.id;
+      this.key_worker = random(1, 999);
+    },
 	},
   async mounted() {
 		if (!this.assembly?.cbed)
@@ -773,7 +885,34 @@ export default {
 		try {
 			this.loader = true;
 			await this.pushingComplect();
+			await this.fetchAllBuyers(true);
+			await this.fetchAllWorkings();
+
+			const { shipments } = 
+				this.assembly.type_izd === 'cbed' ?
+					await this.getOneCbEdField({ fields: 'shipments', id: this.izdel.id })
+					: await this.fetchIncludesProduct({ includes: ['shipments'], id: this.izdel.id });
+
 			this.loader = false;
+
+			if (shipments) {
+        for (const item of shipments) {
+          if (this.assembly.type_izd === 'cbed')
+            item.kol = this.returnCountIzd(item, this.izdel, 'cbed', this.assembly.type_izd);
+
+          this.shipments_arr.push(item);
+        }
+    	}
+
+			const wokring = await this.fetchWorkingByObject({
+				id_object: this.izdel.id,
+				type_object: this.assembly.type_izd
+			});
+
+			const izd = { izd: this.izdel, type: this.assembly.type_izd };
+			this.counAllKolvoIzd(izd);
+			this.sortedShipmentsAndWorkings(izd, wokring);
+
 		} catch (err) {
 			console.error(err);
 		}
@@ -788,33 +927,46 @@ export default {
 	width: 125px;
 	height: 125px;
 }
+
 .header_block {
 	display: flex;
 	align-items: flex-start;
 }
+
 td>h3 {
 	margin: 5px;
 }
+
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
+
 .content-modal-right-menu-hidden>div {
   animation: hidden-content-replace 1s 1 ease;
 }
+
 .content-modal-right-menu {
   animation: width 1s 1 ease;
   width: 80vw;
 }
+
 .left-block-modal {
   width: 20vw;
   animation: width-right 1s 1 ease;
 }
+
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
+
 .content-modal-right-menu>div {
   animation: hidden-content 1s 1 ease;
 }
+
+.header-izd-block {
+	display: flex;
+}
+
 @keyframes width {
   from {
     width: 1vw;

@@ -176,7 +176,11 @@ export function returnKolvoCreate(oper, brakConsider = true) {
  */
 export function precentWorksAsOperation(work, brak = true) {
 	
-	const tp = work.tech_process;
+	let tp = work.tech_process ||
+		work['product']?.techProcesses ||
+		work['cbed']?.techProcesses ||
+		work['detal']?.techProcesses;
+
 	if (!tp || !tp.operations || !tp.operations.length) return '0%';
 	
 	let kolComplit = 0;
@@ -191,7 +195,8 @@ export function precentWorksAsOperation(work, brak = true) {
 			(kolComplit * 100 / kolDetalForOpetaion).toFixed(0);
 
 	const workPrecent = getPrecentNumber(work);
-	return workPrecent > precent ? workPrecent + '%' : precent;
+	const result = workPrecent > precent ? workPrecent : precent;
+	return `${result}%`;
 }
 
 /**

@@ -185,7 +185,13 @@
                 >{{ assemble.KOLVO_COLLECTED }} | {{ transmittedMinusAccepted(assemble) }}</span>
             </td> <!-- Готовность к сборке -->
             <td class='center' id='th12'>
-              <img src="@/assets/img/link.jpg" v-if='assemble.cbed' @click='openDocuments(assemble.cbed.id, assemble.type_izd)' class='link_img' atl='Показать' />
+              <img
+                src="@/assets/img/link.jpg"
+                v-if='assemble.cbed'
+                @click='openDocuments(assemble.cbed.id, assemble.type_izd)'
+                class='link_img'
+                atl='Показать'
+              />
             </td>
             <td class='hover center' id='th13'>{{ assemble?.timeComplite || 0 }}</td><!-- Время на изготовление -->
             <td class='center' id='th14'>
@@ -266,14 +272,14 @@ import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { moreMinusNum } from '../js/methods';
-import { statusWorkings } from '../js/operation';
-import MixPrintTable from '@/mixins/print_table';
 import SelectObject from '@/UI/SelectObject';
+import MixPrintTable from '@/mixins/print_table';
+import { statusWorkings } from '../js/operation';
+import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { precentWorksAsOperation } from '@/js/operation';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
-import DescriptionModal from '@/UI/DescriptionModal';
 import KitsForPrint from '@/components/Assembly/KitsForPrint';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import OperationModal from '@/components/Sclad/WorkingsOperations';
@@ -456,8 +462,8 @@ export default {
     moreMinNull(num) {
       return moreMinusNum(num);
     },  
-    precentWorks(metal) {
-      return precentWorksAsOperation(metal);
+    precentWorks(sclad_issue) {
+      return precentWorksAsOperation(sclad_issue);
     },
     returnStatus(status, precent = null) {
       if (status == this.statusWorkings[1] || status == this.statusWorkings[4] || precent == '100%') return 'success_operation';

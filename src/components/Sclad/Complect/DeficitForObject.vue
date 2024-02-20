@@ -59,6 +59,7 @@
 							<th class="th_black" rowspan="2">Статус</th>
 							<th class="th_black" rowspan="2">Заказано на производстве</th>
 							<th class="th_black" rowspan="2">Операции</th>
+							<th class="th_black" rowspan="2">% Готовности</th>
 						</tr>
 						<tr>
 							<th>Свободное кол-во</th>
@@ -112,6 +113,7 @@
 							<td class='center' id='operation'>
 								<img src="@/assets/img/link.jpg" @click='openOperationPathAssembly(item)' class='link_img' atl='Показать' />
 							</td> <!-- Операции -->
+							<td class="center">{{ getPrecentDone(item, 'cbed') }}</td> <!-- % Готовности -->
 						</tr>
 
 						<tr v-if="izdel.dets.length">
@@ -155,6 +157,7 @@
 							<td class='center' id='operation'>
 								<img src="@/assets/img/link.jpg" @click='openOperationPathMetall(item)' class='link_img' atl='Показать' />
 							</td> <!-- Операции -->
+							<td class="center">{{ getPrecentDone(item, 'detal') }}</td> <!-- % Готовности -->
 						</tr>
 						<tr v-if="izdel.pds.length">
 							<td colspan="15" class="center">
@@ -202,7 +205,9 @@
 							</td>
 							<td class="center">{{ item?.deliveries_kolvo }}</td> <!-- Заказано -->
 							<td class='center' id='operation'></td> <!-- Операции -->
+							<td class="center">{{  }}</td> <!-- % Готовности -->
 						</tr>
+
 						<tr v-if="izdel.mats.length">
 							<td colspan="15" class="center">
 								<h3>Материалы</h3>
@@ -249,6 +254,7 @@
 							</td>
 							<td class="center">{{ item?.deliveries_kolvo }}</td> <!-- Заказано -->
 							<td class='center' id='operation'></td> <!-- Операции -->
+							<td class="center"></td> <!-- % Готовности -->
 						</tr>
 					</table>
 				</div>
@@ -314,6 +320,7 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import { returnShipmentsDate } from '@/js/operation';
 import { lessPlusNum, copyObject } from '@/js/methods';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
+import { precentWorksAsOperation } from '@/js/operation';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import ComplectationCbed from '@/components/Assembly/ComplectationTable';
 import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
@@ -407,6 +414,14 @@ export default {
 					});
 					cbed.KOLVO_COLLECTED = KOLVO_COLLECTED;
 
+					const { assemble } = await this.getOneCbEdField({
+						fields: 'assemble',
+						id: cbed.id
+					});
+
+					cbed.assemble = assemble?.length ?
+						await this.fetchAssembleById(assemble[0].id) : null;
+
 					this.izdel.cbs.push({
 						type: 'СБ',
 						art: iz.art,
@@ -426,6 +441,14 @@ export default {
 					if (!detal) continue;
 
 					detal.KOLVO_COLLECTED = this.assembly.KOLVO_COLLECTED;
+
+					 const { metaloworking } = await this.fetchIncludesDetal({
+						id: detal.id,
+						includes: ["metaloworking"]
+					});
+
+					detal.metaloworking = metaloworking?.length ? 
+						await this.fetchMetaloworkingById(metaloworking[0].id) : null;
 
 					this.izdel.dets.push({
 						type: 'Д',
@@ -589,15 +612,11 @@ export default {
 		},
 		async openOperationPathAssembly(cbed) {
 			this.loader = true;
-      const { assemble } = await this.getOneCbEdField({
-				fields: 'assemble',
-				id: cbed.id
-			});
+      const { assemble } = cbed.assemble;
 
-			if (assemble?.length) {
-				const fullAssebly = await this.fetchAssembleById(assemble[0].id);
-				if (fullAssebly?.cbed?.techProcesses)
-					fullAssebly.tech_process = fullAssebly.cbed.techProcesses;
+			if (assemble) {
+				if (assemble?.cbed?.techProcesses)
+					assemble.tech_process = assemble.cbed.techProcesses;
 
 				this.assembly_props = fullAssebly;
 				this.keyOperationPathAssembly = random(1, 999);
@@ -608,14 +627,11 @@ export default {
     },
     async openOperationPathMetall(detal) {
 			this.loader = true;
-      const { metaloworking } = await this.fetchIncludesDetal({
-				id: detal.id, includes: ["metaloworking"]
-			});
+      const { metaloworking } = detal;
 			
-			if (metaloworking?.length) {
-				const fullMO = await this.fetchMetaloworkingById(metaloworking[0].id);
-
-				if (fullMO?.detal?.techProcesses) fullMO.tech_process = fullMO.detal.techProcesses;
+			if (metaloworking) {
+				if (metaloworking?.detal?.techProcesses)
+					metaloworking.tech_process = metaloworking.detal.techProcesses;
 
 				this.metal_props = fullMO;
 				this.keyOperationPathMetall = random(1, 999);
@@ -624,6 +640,16 @@ export default {
 			}
 			this.loader = false;
     },
+		/**
+		 * Получаем % готовности
+		 */
+		getPrecentDone(item, type) {
+			if (type === 'detal') console.log("DETAL: ", item);
+			const sclad_issue = type == 'cbed' ? item.assemble : item.metaloworking;
+			if (!sclad_issue) return `0%`;
+
+			return precentWorksAsOperation(sclad_issue);
+		},
 	},
   async mounted() {
 		if (!this.assembly?.cbed)
