@@ -68,7 +68,7 @@
                 :checked="showOrHiddenTh('th5')"
                 @change="thToggleShow('th5')">
             </th>
-            <th id='th6'>Заказано / Сделано / Осталось / Отгружено/ Осталось
+            <th id='th6'>Заказано
               <input type="checkbox" id="checbox_th"
                 v-if="starting_print"
                 :checked="showOrHiddenTh('th6')"
@@ -154,8 +154,8 @@
             <td npo-copy npo-copy-content id='th4'>{{ assemble?.cbed?.articl || 'Нет артикла' }}</td>
             <td npo-copy npo-copy-content id='th5'>{{ assemble?.cbed?.name || 'Нет наименования' }}</td>
             <td class='center tooltip' id='th6'>
-              {{ assemble?.readinessVariables }}
-            </td>  <!-- Заказано / Сделано / Осталось / Отгружено/ Осталось  -->            
+              {{ assemble.kolvo_shipments }}
+            </td>  <!-- Заказано  -->            
             <td class='center' id='th7'>
               {{ returnFirstDate(assemble) }}
             </td> <!-- Дата план. отгрузки -->

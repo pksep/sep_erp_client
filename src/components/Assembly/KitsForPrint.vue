@@ -11,7 +11,7 @@
 							<th>Тип</th>
 							<th>Артикул</th>
 							<th>Наименование</th>
-							<th>Заказано / Сделано / Осталось / Отгружено / Осталось</th>
+							<th>Заказано</th>
 							<th>Дата план. Отгрузки</th>
               <th class="tooltip">Готовность к сборке
                 <span class="tooltiptext">Надо сбрать/Сборано/Осталось собрать/Передано/Осталось передать</span>
@@ -22,7 +22,7 @@
               <td class="center">{{ item.type_izd == 'cbed' ? 'СБ' : 'Изд.' }}</td>
               <td class="center">{{ item?.cbed?.articl }}</td>
               <td class="center">{{ item.cbed?.name }}</td>
-              <td class="center">{{ item?.readinessVariables }}</td>
+              <td class="center">{{ item?.kolvo_shipments }}</td> <!-- Заказано -->
               <td class="center">{{ returnFirstDate(item) }}</td>
               <td class="center">
                 <span>{{ item?.KOLVO_SUBMITTED > 0 ? `Да «${item.KOLVO_SUBMITTED}»` : 'Нет'  }}</span><br>

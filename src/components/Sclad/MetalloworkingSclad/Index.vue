@@ -40,7 +40,7 @@
                   :checked="showOrHiddenTh('th4')"
                   @change="thToggleShow('th4')">
               </th>
-              <th id='th5'>Заказано / Сделано / Осталось / Отгружено/ Осталось 
+              <th id='th5'>Заказано
                 <input type="checkbox" id="checbox_th"
                   v-if="starting_print"
                   :checked="showOrHiddenTh('th5')"
@@ -128,8 +128,8 @@
             <td id='th4' @dblclick="showInformIzdel(metalowork?.detal.id)"
               npo-copy npo-copy-content>{{ metalowork?.detal?.name || "Нет детали" }}</td> <!-- Наименование Детали -->
             <td id='th5' class='center tooltip'>
-              {{ metalowork?.readinessVariables }}
-            </td>  <!-- Заказано / Сделано / Осталось / Отгружено/ Осталось  -->
+              {{ metalowork.kolvo_shipments }}
+            </td>  <!-- Заказано -->
             <td id='th6' class='center'>
               {{ returnFirstDate(metalowork) }}
             </td> <!-- Дата план отгрузки -->

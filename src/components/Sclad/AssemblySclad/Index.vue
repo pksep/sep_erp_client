@@ -21,7 +21,7 @@
             <th id='th3'>Тип</th>
             <th id='th4'>Артикул</th>
             <th id='th5'>Наименование</th>
-            <th id='th6'>Заказано / Сделано / Осталось / Отгружено/ Осталось </th>
+            <th id='th6'>Заказано</th>
             <th id='th7'>Дата план. отгрузки</th>
             <th id='th8'>Заказы</th>
             <th id='th9'>Потребность по заказам покупателя</th>
@@ -65,8 +65,8 @@
             <td npo-copy npo-copy-content id='th4'>{{ assemble?.cbed?.articl || 'Нет артикла' }}</td>
             <td npo-copy npo-copy-content id='th5'>{{ assemble?.cbed?.name || 'Нет наименования' }}</td>
             <td class='center tooltip' id='th6'>
-              {{ assemble?.readinessVariables }}
-            </td>  <!-- Заказано / Сделано / Осталось / Отгружено/ Осталось  -->            
+              {{ assemble.kolvo_shipments }}
+            </td>  <!-- Заказано -->            
             <td class='center' id='th7'>
               {{ returnFirstDate(assemble) }}
             </td> <!-- Дата план. отгрузки -->
