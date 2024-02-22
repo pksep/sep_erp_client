@@ -8,7 +8,7 @@ function getAuthHeader() {
 
   const authHeader = {
     'Authorization': `Bearer ${auth?.token}`,
-    'user_id': `${auth?.id}`,
+    'user-id': `${auth?.id}`,
   }
 
   return authHeader;
