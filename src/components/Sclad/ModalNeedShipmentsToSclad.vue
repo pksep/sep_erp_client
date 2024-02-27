@@ -121,7 +121,7 @@ export default {
 	mixins: [MixModal],
 	methods: {
 		...mapActions([
-			'fetchParentNeedToScladShipments'
+			'fetchNeedsByParents'
 		]),
 		getCountForIzd(izd) {
 			const prefix = this.type == 'detal' ? 'det' : 'cb';
@@ -149,7 +149,7 @@ export default {
 	async mounted() {
 		this.loader = true;
 
-		const data = await this.fetchParentNeedToScladShipments({
+		const data = await this.fetchNeedsByParents({
 			type: this.type, 
 			id: this.id
 		});

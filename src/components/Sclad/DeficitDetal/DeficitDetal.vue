@@ -97,7 +97,12 @@
               </td>
 
               <td class='center'>{{ detal.deficit }}</td> <!-- Дефицит -->
-              <td class="center min_width-100" @click="openNeedsShipmentsToSclad(detal)"><a class="href">{{ detal.deficit_by_sclad }}</a></td> <!-- Потребность по заказам склада -->
+              <td
+                class="center min_width-100"
+                @click="openNeedsShipmentsToSclad(detal)"
+              >
+                <a class="href">{{ detal.deficit_by_sclad }}</a>
+              </td> <!-- Потребность по заказам склада -->
               <td class='center'>{{ detal.detal_kolvo }}</td> <!-- Количество деталей -->
               <td class='center min_width-100'>{{ detal.remainder_after_coming - detal.min_remaining }}</td> <!-- С учетом прихода Сб. и Изд. -->
               <td class='center'>{{ detal.min_remaining }}</td> <!-- Минимальный остаток -->

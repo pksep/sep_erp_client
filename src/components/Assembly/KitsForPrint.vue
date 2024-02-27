@@ -25,7 +25,7 @@
               <td class="center">{{ item?.kolvo_shipments }}</td> <!-- Заказано -->
               <td class="center">{{ returnFirstDate(item) }}</td>
               <td class="center">
-                <span>{{ item?.KOLVO_SUBMITTED > 0 ? `Да «${item.KOLVO_SUBMITTED}»` : 'Нет'  }}</span><br>
+                <span>{{ item?.KOLVO_COLLECTED > 0 ? `Да «${item.KOLVO_SUBMITTED}»` : 'Нет'  }}</span><br>
                 <span>{{ kitsVariablesFull(item) }}</span>
               </td>
             </tr>

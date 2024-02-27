@@ -552,7 +552,8 @@ export default {
 			'fetchIncludesProduct',
 			'fetchAllBuyers',
 			'fetchAllWorkings',
-			'fetchWorkingByObject'
+			'fetchWorkingByObject',
+			'fetchNeedsByParent'
 		]),
 		async pushingComplect() {
 			this.izdel.cbs = [];
@@ -591,7 +592,7 @@ export default {
 				});
 
 			for (let cbed of cbeds) {
-				cbed = this.appendCollectedCountParent(cbed, 'cb');
+				cbed = await this.appendCollectedCountParent(cbed, 'cbed');
 
 				const { assemble } = await this.getOneCbEdField({
 					fields: 'assemble',
@@ -605,7 +606,7 @@ export default {
 					...cbed,
 					art: cbed.articl,
 					name: cbed.name,
-					quantity: cbed.cbed_kolvo,
+					quantity: cbed.cbed_kolvo
 				};
 
 				const { KOLVO_COLLECTED } = await this.countValueKitByObj({
@@ -618,7 +619,7 @@ export default {
 			}
 
 			for (let detal of detals) {
-				detal = this.appendCollectedCountParent(detal, 'det');
+				detal = await this.appendCollectedCountParent(detal, 'detal');
 
 				const { metaloworking } = await this.fetchIncludesDetal({
 					id: detal.id,
@@ -626,7 +627,7 @@ export default {
 				});
 
 				detal.metaloworking = metaloworking?.length ? 
-					await this.fetchMetaloworkingById(metaloworking[0].id) : null
+					await this.fetchMetaloworkingById(metaloworking[0].id) : null;
 
 				this.izdel.dets.push({
 					art: detal.articl,
@@ -637,7 +638,7 @@ export default {
 			}
 
 			for (let mat of materials) {
-				mat = this.appendCollectedCountParent(mat, 'mat');
+				mat = await this.appendCollectedCountParent(mat, 'mat');
 
 				if (mat.instance_type === 2) {
 					this.izdel.pds.push(mat);
@@ -646,25 +647,45 @@ export default {
 			}
 
 		},
-		appendCollectedCountParent(item, type) {
+		async appendCollectedCountParent(item, type) {
 			if (this.assembly.type_izd === 'cbed' && item.parent_type === 'cbed') {
 				if (item.parent_id === this.izdel.id) {
 					item.KOLVO_COLLECTED_PARENT = this.assembly.KOLVO_COLLECTED;
+					if (type === 'cbed' || type === 'detal') {
+						const { needs_by_parent_scald_orders } = await this.fetchNeedsByParent({
+							type,
+							id: item.id,
+							parent_id: this.izdel.id,
+							parent_type: this.assembly.type_izd,
+						});
+
+						item.count_to_needs = needs_by_parent_scald_orders;
+					}
 					return item;
 				}
 			}
 
 			if (item.parent_type === 'product') {
 				item.KOLVO_COLLECTED_PARENT = this.assembly.KOLVO_COLLECTED;
+				const { needs_by_parent_scald_orders } = await this.fetchNeedsByParent({
+					type,
+					id: item.id,
+					parent_id: this.izdel.id,
+					parent_type: this.assembly.type_izd,
+				});
+				item.count_to_needs = needs_by_parent_scald_orders;
 			} else if (item.parent_type === 'cbed') {
 				const find = this.izdel.cbs.find(el => el.id === item.parent_id);
 				if (find) {
-					// const needsInSpetification = this.findNeedInSpetification(
-					// 	find,
-					// 	type,
-					// 	item.id
-					// );
 					item.KOLVO_COLLECTED_PARENT = find.KOLVO_COLLECTED;
+
+					const { needs_by_parent_scald_orders } = await this.fetchNeedsByParent({
+						type,
+						id: item.id,
+						parent_id: item.parent_id,
+						parent_type: item.parent_type,
+					});
+					item.count_to_needs = needs_by_parent_scald_orders;
 				}
 			} else if (item.parent_type === 'detal') {
 				const find = this.izdel.dets.find(el => el.id === item.parent_id);
@@ -784,9 +805,10 @@ export default {
 		 * 
 		 */
 		needs(item) {
-			const needToParent = this.leftToDoIzd() * item.count_to_needs;
-			const commonNeeds = this.commonNeeds(item);
-			return commonNeeds < needToParent ? commonNeeds : needToParent;
+			// const needToParent = this.leftToDoIzd() * item.count_to_needs;
+			// const commonNeeds = this.commonNeeds(item);
+			// return commonNeeds < needToParent ? commonNeeds : needToParent;
+			return item.count_to_needs;
 		},
 		/**
 		 * @param izd Detal | Cbed | Material
@@ -807,7 +829,7 @@ export default {
 				if (assemble?.cbed?.techProcesses)
 					assemble.tech_process = assemble.cbed.techProcesses;
 
-				this.assembly_props = fullAssebly;
+				this.assembly_props = assemble;
 				this.keyOperationPathAssembly = random(1, 999);
 			} else {
 				showMessage('', 'СБ не отправлена на сборку', 'i');
@@ -822,7 +844,7 @@ export default {
 				if (metaloworking?.detal?.techProcesses)
 					metaloworking.tech_process = metaloworking.detal.techProcesses;
 
-				this.metal_props = fullMO;
+				this.metal_props = metaloworking;
 				this.keyOperationPathMetall = random(1, 999);
 			} else {
 				showMessage('', 'Деталь не отправлена на сборку', 'i');

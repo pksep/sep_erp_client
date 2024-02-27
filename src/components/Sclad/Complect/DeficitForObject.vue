@@ -390,7 +390,8 @@ export default {
 			'countValueKitByObj',
 			'fetchIncludesDetal',
 			'fetchAssembleById',
-			'fetchMetaloworkingById'
+			'fetchMetaloworkingById',
+			'fetchNeedsByParent'
 		]),
 		copyObject(object) {
 			return copyObject(object)
@@ -422,6 +423,13 @@ export default {
 					cbed.assemble = assemble?.length ?
 						await this.fetchAssembleById(assemble[0].id) : null;
 
+					const { needs_by_parent_scald_orders } = await this.fetchNeedsByParent({
+						type: 'cbed',
+						id: cbed.id,
+						parent_id: this.izdel.id,
+						parent_type: this.assembly.type_izd
+					});
+
 					this.izdel.cbs.push({
 						type: 'СБ',
 						art: iz.art,
@@ -429,7 +437,8 @@ export default {
 						count_to_obj: iz.kol,
 						ez: iz.ez,
 						quantity: cbed.cbed_kolvo,
-						...cbed
+						...cbed,
+						count_to_needs: needs_by_parent_scald_orders
 					});
 				}
 			}
@@ -449,6 +458,13 @@ export default {
 
 					detal.metaloworking = metaloworking?.length ? 
 						await this.fetchMetaloworkingById(metaloworking[0].id) : null;
+					
+					const { needs_by_parent_scald_orders } = await this.fetchNeedsByParent({
+						type: 'detal',
+						id: detal.id,
+						parent_id: this.izdel.id,
+						parent_type: this.assembly.type_izd
+					});
 
 					this.izdel.dets.push({
 						type: 'Д',
@@ -457,7 +473,8 @@ export default {
 						count_to_obj: iz.kol,
 						ez: iz.ez,
 						quantity: detal.detal_kolvo,
-						...detal
+						...detal,
+						count_to_needs: needs_by_parent_scald_orders
 					});
 				}
 			}
@@ -618,7 +635,7 @@ export default {
 				if (assemble?.cbed?.techProcesses)
 					assemble.tech_process = assemble.cbed.techProcesses;
 
-				this.assembly_props = fullAssebly;
+				this.assembly_props = assemble;
 				this.keyOperationPathAssembly = random(1, 999);
 			} else {
 				showMessage('', 'СБ не отправлена на сборку', 'i');
@@ -633,7 +650,7 @@ export default {
 				if (metaloworking?.detal?.techProcesses)
 					metaloworking.tech_process = metaloworking.detal.techProcesses;
 
-				this.metal_props = fullMO;
+				this.metal_props = metaloworking;
 				this.keyOperationPathMetall = random(1, 999);
 			} else {
 				showMessage('', 'Деталь не отправлена на сборку', 'i');
@@ -644,7 +661,6 @@ export default {
 		 * Получаем % готовности
 		 */
 		getPrecentDone(item, type) {
-			if (type === 'detal') console.log("DETAL: ", item);
 			const sclad_issue = type == 'cbed' ? item.assemble : item.metaloworking;
 			if (!sclad_issue) return `0%`;
 

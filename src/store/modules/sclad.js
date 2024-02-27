@@ -99,8 +99,39 @@ export default {
       commit('setRevision', result);
       return result;
     },
-    async fetchParentNeedToScladShipments(ctx, { type, id }) {
-      const res = await Reqi(`api/sclad/parent_need_to_sclad_shipments/${type}/${id}`);
+    /**
+     * Потребность по родителям
+     * @param {*} ctx 
+     * @param {*} {
+     *    type: string; cbed | detal
+     *    id: number; 
+     * } 
+     * @returns
+     */
+    async fetchNeedsByParents(ctx, { type, id }) {
+      const res = await Reqi(`api/sclad/needs_by_parents/${type}/${id}`);
+      return res;
+    },
+    /**
+     * Потребность по родителю
+     * @param {*} ctx 
+     * @param {*} data: {
+     *    type: string; cbed | detal
+     *    id: number; 
+     *    parent_id: number;
+     *    parent_type: cbed | detal
+     * } 
+     * @returns
+     */
+    async fetchNeedsByParent(ctx, data) {
+      const res = await Reqi(`api/sclad/needs_by_parent/`, {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       return res;
     },
     /**

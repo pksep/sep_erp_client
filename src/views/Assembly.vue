@@ -178,7 +178,7 @@
               <unicon name="check" fill="black" />
             </td> <!-- Готовность -->
             <td class='center' id='th11'>
-                {{ assemble?.KOLVO_SUBMITTED >= assemble.kolvo_shipments ? "Да" : "Нет" }} <br>
+                {{ assemble?.KOLVO_COLLECTED > assemble.kolvo_create ? "Да" : "Нет" }} <br>
                 <span
                   style="font-size: 12px;
                     font-weight: normal;"
