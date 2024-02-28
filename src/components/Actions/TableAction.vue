@@ -19,7 +19,7 @@
 					<td class="center">{{ typeObjects(item) }}</td>
 					<td
 						class="center action-description"
-						v-html="item.action">
+						v-html="formatForTable(item.action)">
 					</td>
 				</tr>
 			</tbody>
@@ -28,6 +28,8 @@
 </template>
 
 <script>
+import { formatForTable } from './js/methods';
+
 export default {
 	props: {
 		actions: Array,
@@ -44,6 +46,9 @@ export default {
 		},
 		showAction(item) {
 			console.log(item);
+		},
+		formatForTable(actions) {
+			return formatForTable(actions);
 		}
 	}
 }

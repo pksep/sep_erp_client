@@ -21,7 +21,7 @@
             </td>
             <td
               style='width: 50%;'
-              v-html="action.action"
+              v-html="formatForTable(action.action)"
             >
             </td>
           </tr>
@@ -39,6 +39,7 @@ import { mapActions } from 'vuex';
 import { parseDate } from '@/js/';
 import MixModal from '../mixins/mixmodal';
 import translateTypeObject from '@/js/type_object';
+import { formatForTable } from './Actions/js/methods';
 
 export default {
   props: {
@@ -61,6 +62,9 @@ export default {
     },
     parseDate(str) {
       return str && parseDate(new Date(str));
+    },
+    formatForTable(actions) {
+      return formatForTable(actions);
     }
   },
   async mounted() {
