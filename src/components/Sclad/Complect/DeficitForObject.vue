@@ -282,9 +282,9 @@
 			:key='cbedModalKey'
 		/>
 		<DeficitForObject
-			:assembly="selectAssembly"
+			:assemblyIdProps="selectAssemblyId"
 			:key="keyDefKomplectObject"
-			v-if='selectAssembly && keyDefKomplectObject && izdel'
+			v-if='selectAssemblyId && keyDefKomplectObject && izdel'
 			:prevIzd="{
 				id: izdel.id,
 				type: assembly.type_izd
@@ -329,8 +329,8 @@ import OperationPathMetall from '@/components/Metalloworking/OperationPathMetalo
 
 export default {
   props: {
-    assembly: {
-			type: Object
+    assemblyIdProps: {
+			type: Number
 		},
 		prevIzd: {
 			example: {
@@ -349,14 +349,16 @@ export default {
 			parametrs_cbed: null,
 			cbedModalKey: null,
 			
-			selectAssembly: null,
+			selectAssemblyId: null,
 			keyDefKomplectObject: null,
 			keyDeepDeficitForObject: null,
 
 			assembly_props: null,
 			metal_props: null,
 			keyOperationPathMetall: null,
-			keyOperationPathAssembly: null
+			keyOperationPathAssembly: null,
+
+			assembly: null
     }
   },
 	computed: {
@@ -377,7 +379,7 @@ export default {
 		OperationPathMetall
   },
 	beforeCreate() {
-		this.$options.components.DeficitForObject = require(`@/components/Sclad/Complect/DeficitForObject`).refault;
+		this.$options.components.DeficitForObject = require(`@/components/Sclad/Complect/DeficitForObject`).default;
 	},
   methods: {
 		...mapActions([
@@ -451,14 +453,16 @@ export default {
 
 					detal.KOLVO_COLLECTED = this.assembly.KOLVO_COLLECTED;
 
-					 const { metaloworking } = await this.fetchIncludesDetal({
+					const { metaloworking } = await this.fetchIncludesDetal({
 						id: detal.id,
 						includes: ["metaloworking"]
 					});
 
-					detal.metaloworking = metaloworking?.length ? 
-						await this.fetchMetaloworkingById(metaloworking[0].id) : null;
-					
+					detal.metaloworking = null; 
+					if (metaloworking?.length && metaloworking[0]?.id) {
+						detal.metaloworking = await this.fetchMetaloworkingById(metaloworking[0].id);
+					}
+
 					const { needs_by_parent_scald_orders } = await this.fetchNeedsByParent({
 						type: 'detal',
 						id: detal.id,
@@ -580,18 +584,12 @@ export default {
 			if (assemble?.length) {
 				const [{ id: assemblyId }] = assemble;
 				if (assemblyId) {
-					this.loader = true;
-					const assembly = await this.fetchAssembleById(assemblyId);
-					this.loader = false;
+					this.destroyModalF();
 
-					if (assembly) {
-						this.destroyModalF();
-
-						return setTimeout(() => {
-							this.selectAssembly = assembly;
-							this.keyDefKomplectObject = random(1, 999);
-						}, 1000);
-					}
+					return setTimeout(() => {
+						this.selectAssemblyId = assemblyId;
+						this.keyDefKomplectObject = random(1, 999);
+					}, 1000);
 				}
 			}
 			showMessage('', 'Сборки не запущена в производство', 'w');
@@ -620,7 +618,6 @@ export default {
 		},
 		/**
 		 * Потребность это реальная потребность, т.е в данныый момент на объект родителя
-		 * 
 		 */
 		needs(item) {
 			const needToParent = this.leftToDoIzd() * item.count_to_obj;
@@ -668,9 +665,16 @@ export default {
 		},
 	},
   async mounted() {
-		if (!this.assembly?.cbed)
-			return this.destroyModalF('unmount');
+		this.loader = true;
+		const assembly = await this.fetchAssembleById(this.assemblyIdProps);
+		this.loader = false;
 
+		if (!assembly || !assembly?.cbed) {
+			showMessage('', 'Сборка не найдена', 'i');
+			return this.destroyModalF('unmount');
+		}
+
+		this.assembly = assembly;
 		this.izdel = this.assembly.cbed;
 		
 		try {

@@ -178,10 +178,9 @@
               <unicon name="check" fill="black" />
             </td> <!-- Готовность -->
             <td class='center' id='th11'>
-                {{ assemble?.KOLVO_COLLECTED > assemble.kolvo_create ? "Да" : "Нет" }} <br>
+                {{ assemble?.KOLVO_COLLECTED > 0 ? "Да" : "Нет" }} <br>
                 <span
-                  style="font-size: 12px;
-                    font-weight: normal;"
+                  style="font-size: 12px; font-weight: normal;"
                 >{{ assemble.KOLVO_COLLECTED }} | {{ transmittedMinusAccepted(assemble) }}</span>
             </td> <!-- Готовность к сборке -->
             <td class='center' id='th12'>

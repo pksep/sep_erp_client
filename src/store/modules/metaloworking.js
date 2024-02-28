@@ -1,4 +1,4 @@
-import Req from '../../js/req';
+import Req, { Reqi } from '../../js/req';
 import { comparison, toFormatString } from '../../js/';
 import { sortDateShipmentsWorkings } from '../../js/methods';
 import { returnKolvoCreate } from '../../js/operation';
@@ -81,10 +81,8 @@ export default {
      * @returns 
      */
     async fetchMetaloworkingById(_, id) {
-      const res = await Req(`api/metaloworking/${id}`);
-			if (!res.ok) return false;
-      const result = await res.json();
-      return result;
+      const res = await Reqi(`api/metaloworking/${id}`);
+      return res;
     },
     async fetchMetalloworkingDelete({ commit }, id) {
       const res = await Req(`api/metaloworking/${id}`, {

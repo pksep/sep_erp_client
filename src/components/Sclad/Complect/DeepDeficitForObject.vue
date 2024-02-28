@@ -626,8 +626,10 @@ export default {
 					includes: ["metaloworking"]
 				});
 
-				detal.metaloworking = metaloworking?.length ? 
-					await this.fetchMetaloworkingById(metaloworking[0].id) : null;
+				detal.metaloworking = null;
+				alert();
+				if (metaloworking?.length && metaloworking[0]?.id) 
+					await this.fetchMetaloworkingById(metaloworking[0].id);
 
 				this.izdel.dets.push({
 					art: detal.articl,

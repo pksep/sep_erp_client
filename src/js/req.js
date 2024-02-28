@@ -45,9 +45,16 @@ export default async function Req(path, options = {}) {
   return result;
 }
 
+/**
+ * Возвращает обработанный, приведенный к json тип
+ * @param {*} path 
+ * @param {*} options 
+ * @returns 
+ */
 export async function Reqi(path, options = {}) {
   const res = await Req(path, options);
   if (!res.ok) return false;
+  if (res.headers.get("Content-Length") === "0" || res.status === 204) return null;
   const result = await res.json();
   return result;
 }

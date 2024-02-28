@@ -79,7 +79,7 @@
             
           </td> <!-- Статус -->
           <td :rowspan="ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1" class="center">
-            <img src="@/assets/img/link.jpg" @click='openDeficitForObject(ass)' class='link_img' atl='Показать' />
+            <img src="@/assets/img/link.jpg" @click='openDeficitForObject(assembly)' class='link_img' atl='Показать' />
           </td> <!-- Дефициты -->
           <td :rowspan="ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1" class='center'>{{ precentComplect(ass) }}</td> <!-- Ур. готовности к комплектации -->
           <td :rowspan="ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1" class="center">{{ ass?.KOLVO_COLLECTED }}</td> <!-- Сделано, шт -->
@@ -136,7 +136,7 @@
 		v-if='parametrs_cbed'
 	/>
 	<DeficitForObject
-		:assembly="selectedAss"
+		:assemblyIdProps="selectedAss.id"
 		:key="keyDefKomplectObject"
 		v-if='selectedAss && keyDefKomplectObject'
 	/>
@@ -157,10 +157,10 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import Mixassembly_kits from '@/mixins/kits';
 import { returnStatus } from '@/js/operation';
 import { statusWorkings } from '@/js/operation';
+import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import DescriptionModal from '@/UI/DescriptionModal';
 import AddWaybill from '@/components/Sclad/Complect/AddWaybill';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
@@ -346,7 +346,6 @@ export default {
       } else showMessage('', 'Документов нет', 'w');
     },
     setTr(ass, span) {
-      console.log(ass);
       this.span = eSelectSpan(this.span, span);
       this.selectedAss = ass;
     },
@@ -362,7 +361,8 @@ export default {
     leftToDo({ KOLVO_COLLECTED, kolvo_shipments }) {
       return moreMinusNum(kolvo_shipments - KOLVO_COLLECTED);
     },
-    openDeficitForObject() {
+    openDeficitForObject(assembly) {
+      this.selectedAss = assembly;
       this.keyDefKomplectObject = random(1, 999);
     },
     getUserById(user_Id) {
@@ -370,12 +370,7 @@ export default {
 				if (user.id == user_Id) return user.login;
 			}
 			return '-';
-		},
-    // returnStatus(status, precent = null) {
-    //   if (status == this.statusWorkings[1] || status == this.statusWorkings[4] || precent == '100%') return 'success_operation';
-    //   if (status == this.statusWorkings[0]) return 'work_operation';
-    //   return 'delete_operation';
-    // }
+		}
 	},
 	async mounted () {
 		this.loader = true;

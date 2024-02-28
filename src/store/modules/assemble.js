@@ -67,10 +67,7 @@ export default {
      * @returns 
      */
     async fetchAssembleById(ctx, id) { 
-      const res = await Req(`api/assemble/${id}`);
-			if (!res.ok) return false;
-
-      const result = await res.json();
+      const result = await Reqi(`api/assemble/${id}`);
       return result;
     },
     async fetchAssemblyDelete(ctx, id) {
