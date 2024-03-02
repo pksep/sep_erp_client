@@ -329,9 +329,9 @@ export default {
       state.assembles = state
         .filter_ass_readiness
         .filter(ass => {
-          if (val === 'yes' && ass?.KOLVO_SUBMITTED >= ass.kolvo_shipments) 
+          if (val === 'yes' && ass?.KOLVO_COLLECTED > 0) 
             return ass;
-          if (val === 'no' && ass.kolvo_shipments >= ass?.KOLVO_SUBMITTED)
+          if (val === 'no' && ass?.KOLVO_COLLECTED <= 0)
             return ass;
       });
     },

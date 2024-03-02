@@ -627,7 +627,6 @@ export default {
 				});
 
 				detal.metaloworking = null;
-				alert();
 				if (metaloworking?.length && metaloworking[0]?.id) 
 					await this.fetchMetaloworkingById(metaloworking[0].id);
 
@@ -817,7 +816,6 @@ export default {
 		 * @param type 'cbed' or 'detal'
 		*/
 		openNeedsShipmentsToSclad(izd, type) {
-			console.log("type: ",type)
 			this.selectIzd = izd;
 			this.typeSelectIzd = type;
 
