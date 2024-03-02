@@ -30,7 +30,7 @@
                 </span>
             </td>
           </tr>
-          <tr class="td-row"  v-for="iten in 70" :key="iten">
+          <tr class="td-row">
             <td style='height: 10px;'></td> 
             <td></td>
             <td></td>

@@ -79,43 +79,43 @@
               <th>Значение</th>
             </tr>
 
-            <tr v-if='material && material.length && JSON.parse(material.length).znach == "permanent" || this.obj.length_input'>
+            <tr v-if='material && material.length && material.length.znach == "permanent" || this.obj.length_input'>
               <td>Длина (Д)</td>
               <td>мм (миллиметр)</td>
               <td><input type="text" class="select-small" v-model.trim='obj.length_input'></td>
             </tr>
 
-            <tr v-if='material && material.width && JSON.parse(material.width).znach == "permanent" || this.obj.width_input'>
+            <tr v-if='material && material.width && material.width.znach == "permanent" || this.obj.width_input'>
               <td>Ширина (Ш)</td>
               <td>мм (миллиметр)</td>
               <td><input type="text" class="select-small" v-model.trim='obj.width_input'></td>
             </tr>
             
-            <tr v-if='material && material.height && JSON.parse(material.height).znach == "permanent" || this.obj.height_input'>
+            <tr v-if='material && material.height && material.height.znach == "permanent" || this.obj.height_input'>
               <td>Высота (В)</td>
               <td>мм (миллиметр)</td>
               <td><input type="text" class="select-small" v-model.trim='obj.height_input'></td>
             </tr>
           
-            <tr v-if='material && material.wallThickness &&  JSON.parse(material.wallThickness).znach == "permanent" || this.obj.wallThickness_input'>
+            <tr v-if='material && material.wallThickness &&  material.wallThickness.znach == "permanent" || this.obj.wallThickness_input'>
               <td>Толщина стенки (ТС)</td>
               <td>мм (миллиметр)</td>
               <td><input type="text" class="select-small" v-model.trim='obj.wallThickness_input'></td>
             </tr>
 
-            <tr v-if='material && material.outsideDiametr && JSON.parse(material.outsideDiametr).znach == "permanent" || this.obj.outsideDiametr_input'>
+            <tr v-if='material && material.outsideDiametr && material.outsideDiametr.znach == "permanent" || this.obj.outsideDiametr_input'>
               <td>Наружный Диаметр (НД)</td>
                 <td>мм (миллиметр)</td>
               <td><input type="text" class="select-small" v-model.trim='obj.outsideDiametr_input'></td>
             </tr>
            
-            <tr v-if='material && material.thickness && JSON.parse(material.thickness).znach == "permanent" || this.obj.thickness_input'>
+            <tr v-if='material && material.thickness && material.thickness.znach == "permanent" || this.obj.thickness_input'>
               <td>Толщина (Т)</td>
               <td>мм (миллиметр)</td>
               <td><input type="text" class="select-small" v-model.trim='obj.thickness_input'></td>
             </tr>
 
-            <tr v-if='material && material.areaCrossSectional && JSON.parse(material.areaCrossSectional).znach == "permanent" || this.obj.areaCrossSectional_input'>
+            <tr v-if='material && material.areaCrossSectional && material.areaCrossSectional.znach == "permanent" || this.obj.areaCrossSectional_input'>
               <td>Площадь сечения (ПС) </td>
               <td>
                 метр. кв.
@@ -123,7 +123,7 @@
               <td><input type="text" class="select-small" v-model.trim='obj.areaCrossSectional_input'></td>
             </tr>
 
-            <tr v-if='podMaterial && podMaterial.density && JSON.parse(podMaterial.density).znach || this.obj.density_input'>
+            <tr v-if='podMaterial && podMaterial.density && podMaterial.density.znach || this.obj.density_input'>
               <td>Плотность (П)</td>
               <td>
                 кг/м.куб.
@@ -166,11 +166,19 @@
     </div>
     <div class="content-right">
     </div>
-    <div class="edit-save-block block" v-if="getRoleAssets && getRoleAssets.assets.materialAssets.writeSomeone" >
-      <button class="btn-status" @click='exit'>Назад</button>
-      <button class="btn-status" @click='exit'>Отменить</button>
-      <button class="btn-status btn-black" @click="addItem" v-if="$route.params.type != 'edit'">Сохранить</button>
-      <button class="btn-status btn-black" @click="addItem(this.getOnePPT.id)" v-if="$route.params.type == 'edit'">Обновить</button>
+    <div class="edit-save-block block"
+      v-if="getRoleAssets && getRoleAssets.assets.materialAssets.writeSomeone"
+    >
+      <button class="btn-status"
+        @click='exit'>Назад</button>
+      <button class="btn-status" 
+        @click='exit'>Отменить</button>
+      <button class="btn-status btn-black"
+        @click="addItem"
+        v-if="$route.params.type != 'edit'">Сохранить</button>
+      <button class="btn-status btn-black"
+        @click="addItem(this.getOnePPT.id)"
+        v-if="$route.params.type == 'edit'">Обновить</button>
     </div>
     <ListProvider
       @unmount='pushProvider'
@@ -321,58 +329,58 @@ export default {
       this.formData.append('id', Number(id));
 
       if (this.providersId)
-        this.providersId = JSON.stringify(this.providersId);
+        this.providersId = this.providersId;
 
       if (this.material)
         this.formData.append('rootParentId', this.material.id);
       this.formData.append('podTypeId', this.podMaterial.id);
       this.formData.append('name', dat.name);
-      const length = JSON.stringify({
+      const length = {
         edizm: 7,
         znach: dat.length_input
-      });
+      };
       this.formData.append('length', length);
-      const width = JSON.stringify({
+      const width = {
         edizm: 7,
         znach: dat.width_input
-      });
+      };
       this.formData.append('width', width);
-      const height = JSON.stringify({
+      const height = {
         edizm: 7,
         znach: dat.height_input
-      });
+      };
       this.formData.append('height', height);
-      const wallThickness =  JSON.stringify({
+      const wallThickness =  {
         edizm: 7,
         znach: dat.wallThickness_input
-      });
+      };
       this.formData.append('wallThickness', wallThickness);
-      const outsideDiametr = JSON.stringify({
+      const outsideDiametr = {
         edizm: 7,
         znach: dat.outsideDiametr_input
-      });
+      };
       this.formData.append('outsideDiametr', outsideDiametr);
-      const thickness = JSON.stringify({
+      const thickness = {
         edizm: 7,
         znach: dat.thickness_input
-      });
+      };
       this.formData.append('thickness', thickness);
 
-      const areaCrossSectional =  JSON.stringify({
+      const areaCrossSectional = {
         edizm: 10,
         znach: dat.areaCrossSectional_input
-      });
+      };
       this.formData.append('areaCrossSectional', areaCrossSectional);
 
-      const density =  JSON.stringify({
+      const density = {
         edizm: 10,
         znach: dat.density_input
-      });
+      };
       
       this.formData.append('density', density);
       this.formData.append('deliveryTime', dat.deliveryTime_input);
 
-      this.formData.append('units_measurement', JSON.stringify(dat.units_measurement));
+      this.formData.append('units_measurement', dat.units_measurement);
       this.formData.append('providers', this.providersId);
       this.formData.append('description', dat.description);
       this.formData.append('attention', this.attention);
@@ -381,7 +389,7 @@ export default {
         for (const inx in this.arrFileGet) {
           new_array.push(this.arrFileGet[inx].id);
         }
-        this.formData.append('file_base', JSON.stringify(new_array));
+        this.formData.append('file_base', new_array);
       }
 
       this.createNewPodPodMaterial(this.formData).then(res => {
@@ -392,10 +400,10 @@ export default {
             showMessage('', 'Материал усешно создан. Перенаправление на главную страницу...', 's');
           }
         }
-        setTimeout(() => {
-          this.$router.push('/basematerial');
-          this.delitPathNavigate(this.$route.path);
-        }, 3000);
+        // setTimeout(() => {
+        //   this.$router.push('/basematerial');
+        //   this.delitPathNavigate(this.$route.path);
+        // }, 3000);
       })
     },
     async clickMat(mat, type) {
@@ -410,8 +418,8 @@ export default {
         const mats = await this.getOnePodType(mat.id);
         if (!mats) return 0;
         this.podMaterial = mats;
-        if (JSON.parse(this.podMaterial.density))
-          this.obj.density_input =  JSON.parse(this.podMaterial.density).znach;
+        if (this.podMaterial.density)
+          this.obj.density_input =  this.podMaterial.density.znach;
       
         if (this.material)
           this.obj.name = this.material.name + ' ' + this.podMaterial.name;
@@ -427,32 +435,32 @@ export default {
     },
     updateInputSelect(mat) {
       if (mat.length) {
-        this.obj.length_select = JSON.parse(mat.length).edizm.id;
-        this.obj.length_input = JSON.parse(mat.length).znach;
+        this.obj.length_select = mat.length.edizm.id;
+        this.obj.length_input = mat.length.znach;
       }
       if (mat.width) {
-        this.obj.width_select = JSON.parse(mat.width).edizm.id;
-        this.obj.width_input = JSON.parse(mat.width).znach;
+        this.obj.width_select = mat.width.edizm.id;
+        this.obj.width_input = mat.width.znach;
       }
       if (mat.height) {
-        this.obj.height_select = JSON.parse(mat.height).edizm.id;
-        this.obj.height_input = JSON.parse(mat.height).znach;
+        this.obj.height_select = mat.heigh.edizm.id;
+        this.obj.height_input = mat.height.znach;
       }
       if (mat.wallThickness) {
-        this.obj.wallThickness_select = JSON.parse(mat.wallThickness).edizm.id;
-        this.obj.wallThickness_input = JSON.parse(mat.wallThickness).znach;
+        this.obj.wallThickness_select = mat.wallThickness.edizm.id;
+        this.obj.wallThickness_input = mat.wallThickness.znach;
       }
       if (mat.outsideDiametr) {
-        this.obj.outsideDiametr_select = JSON.parse(mat.outsideDiametr).edizm.id;
-        this.obj.outsideDiametr_input = JSON.parse(mat.outsideDiametr).znach;
+        this.obj.outsideDiametr_select = mat.outsideDiametr.edizm.id;
+        this.obj.outsideDiametr_input = mat.outsideDiametr.znach;
       }
       if (mat.thickness) {
-        this.obj.thickness_select = JSON.parse(mat.thickness).edizm.id;
-        this.obj.thickness_input = JSON.parse(mat.thickness).znach;
+        this.obj.thickness_select = mat.thickness.edizm.id;
+        this.obj.thickness_input = mat.thickness.znach;
       }
       if (mat.areaCrossSectional) {
-        this.obj.areaCrossSectional_select = JSON.parse(mat.areaCrossSectional).edizm.id;
-        this.obj.areaCrossSectional_input = JSON.parse(mat.areaCrossSectional).znach;
+        this.obj.areaCrossSectional_select = mat.areaCrossSectional.edizm.id;
+        this.obj.areaCrossSectional_input = mat.areaCrossSectional.znach;
       }
     },
     editGetDataPPT() {
@@ -479,7 +487,7 @@ export default {
       
       if (this.getOnePPT.density) {
         this.obj.density_select = 10;
-        this.obj.density_input = JSON.parse(this.getOnePPT.density).znach;
+        this.obj.density_input = this.getOnePPT.density.znach;
       }
 
       this.providers = this.getOnePPT.providers;
@@ -524,18 +532,19 @@ export default {
       const material = await this.fetchGetOnePPM({ id: this.$route.params.id, light: true });
       this.loader = false;
       
+      
       if (!material) return this.exit();
 
       this.loader = true;
       const includes = await this.getIncludeForMaterial({
         id: material.id,
-        includes: "documents"
+        includes: ["documents"]
       });
       this.loader = false;
 
       if (includes?.documents) material.documents = includes.documents;
 
-      console.log(material);
+      console.log("mounted material: ", material)
       this.addOnePPTyep(material);
       this.editGetDataPPT();
     }

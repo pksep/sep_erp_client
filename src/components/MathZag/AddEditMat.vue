@@ -4,7 +4,7 @@
   <div :class='destroyModalRight'>
     <div :style="hiddens" >
       <div v-if="parametrs.mat == 'TYPE'">
-        <h3 >{{ titleapp }} типа материала (тип профиля заготовки)</h3>
+        <h3 >{{ titleApp }} типа материала (тип профиля заготовки)</h3>
         <div class="block">
           <p class='p_modal_name'> 
             <span>Наименование: </span>
@@ -19,7 +19,7 @@
             <th>Значение</th>
           </tr>
           <tr>
-            <td  @click='obj.length_permanent = ""'>Длина (Д)</td>
+            <td @click='obj.length_permanent = ""'>Длина (Д)</td>
             <td>мм</td>
             <td class="input_znach">
               <p>
@@ -38,11 +38,17 @@
             <td class="input_znach" >
               <p>
                 <span> Постоянное </span>
-                <input type="radio" value="permanent" v-model="obj.width_permanent">
+                <input
+                  type="radio"
+                  value="permanent"
+                  v-model="obj.width_permanent">
               </p>
               <p>
                 <span> Переменное </span>
-                <input type="radio" value="variable" v-model="obj.width_permanent">
+                <input
+                  type="radio"
+                  value="variable"
+                  v-model="obj.width_permanent">
               </p>
             </td>
           </tr>
@@ -52,11 +58,17 @@
             <td class="input_znach">
               <p>
                 <span> Постоянное </span>
-                <input type="radio"  value="permanent" v-model="obj.height_permanent">
+                <input
+                  type="radio"
+                  value="permanent"
+                  v-model="obj.height_permanent">
               </p>
               <p>
                 <span>  Переменное </span>
-                <input type="radio" value="variable" v-model="obj.height_permanent">
+                <input
+                  type="radio"
+                  value="variable"
+                  v-model="obj.height_permanent">
               </p>
             </td>
           </tr>
@@ -66,11 +78,17 @@
             <td class="input_znach">
               <p>
                 <span> Постоянное </span>
-                <input type="radio" value="permanent" v-model="obj.wallThickness_permanent">
+                <input
+                  type="radio"
+                  value="permanent"
+                  v-model="obj.wallThickness_permanent">
               </p>
               <p>
                 <span> Переменное </span>
-                <input type="radio" value="variable" v-model="obj.wallThickness_permanent">
+                <input
+                  type="radio"
+                  value="variable"
+                  v-model="obj.wallThickness_permanent">
               </p>
             </td>
           </tr>
@@ -80,11 +98,17 @@
             <td class="input_znach">
               <p>
                 <span> Постоянное </span>
-                <input type="radio" value="permanent" v-model="obj.outsideDiametr_permanent">
+                <input
+                  type="radio"
+                  value="permanent"
+                  v-model="obj.outsideDiametr_permanent">
               </p>
               <p>
                 <span> Переменное </span>
-                <input type="radio" value="variable" v-model="obj.outsideDiametr_permanent">
+                <input
+                  type="radio"
+                  value="variable"
+                  v-model="obj.outsideDiametr_permanent">
               </p>
             </td>
           </tr>
@@ -94,11 +118,17 @@
             <td class="input_znach">
               <p>
                 <span> Постоянное </span>
-                <input type="radio" value="permanent" v-model="obj.thickness_permanent">
+                <input
+                  type="radio"
+                  value="permanent"
+                  v-model="obj.thickness_permanent">
               </p>
               <p>
                 <span> Переменное </span>
-                <input type="radio" value="variable" v-model="obj.thickness_permanent">
+                <input
+                  type="radio"
+                  value="variable"
+                  v-model="obj.thickness_permanent">
               </p>
             </td>
           </tr>
@@ -108,11 +138,17 @@
             <td class="input_znach">
               <p>
                 <span> Постоянное </span>
-                <input type="radio" value="permanent" v-model="obj.areaCrossSectional_permanent">
+                <input
+                  type="radio"
+                  value="permanent"
+                  v-model="obj.areaCrossSectional_permanent">
               </p>
               <p>
                 <span> Переменное </span>
-                <input type="radio" value="variable" v-model="obj.areaCrossSectional_permanent">
+                <input
+                  type="radio"
+                  value="variable"
+                  v-model="obj.areaCrossSectional_permanent">
               </p>
             </td>
           </tr>
@@ -124,7 +160,7 @@
         </div>
       </div>
         <div v-if="parametrs.mat == 'PODTYPE'">
-        <h3>{{ titleapp }} подтипа (Материал заготовки) </h3>
+        <h3>{{ titleApp }} подтипа (Материал заготовки) </h3>
         <div class="block">
           <p class='p_modal_name'> 
             <span>Наименование: </span>
@@ -171,7 +207,8 @@ export default {
     return {
       inputs: '',
       inputs_short: '',
-      titleapp: 'Добавление',
+      titleApp: 'Добавление',
+
       obj: {
         length_permanent: '',
         width_permanent: '',
@@ -280,7 +317,7 @@ export default {
   mounted() {
     if (this.parametrs.type == 'create') return false;
 
-    this.titleapp = 'Редактирование';
+    this.titleApp = 'Редактирование';
     if (this.parametrs.mat == "TYPE") {
       let el = this.parametrs.element;
 

@@ -35,9 +35,12 @@
               @clickMat='clickMat' />
           </div>
           <div class="btn-control" style="margin-top: 10px;">
-            <button class="btn-small btn-add" @click="$router.push({path: `/material/add/create/0`}) ">Создать</button>
-            <button class="btn-small btn-add" @click='createCopy'>Создать копированием</button>
-            <button class="btn-small" @click="editMaterial">Редактировать</button>
+            <button class="btn-small btn-add"
+              @click="$router.push({path: `/material/add/create/0`}) ">Создать</button>
+            <button class="btn-small btn-add"
+              @click='createCopy'>Создать копированием</button>
+            <button class="btn-small"
+              @click="editMaterial">Редактировать</button>
           </div> 
           <div class="btn-control">
           <button class="btn-small" @click='banPPM'>В архив</button>
@@ -126,7 +129,6 @@ export default {
     },
     async clickMat(mat, type) {
       this.loader = true;
-      console.log("select material: ", mat);
       
       if (type == 'type') {
         this.material = mat;
@@ -146,7 +148,13 @@ export default {
 
         const includes = await this.getIncludeForMaterial({
           id: material.id,
-          includes: ['documents', 'detals', 'cbeds', 'products', 'providers']
+          includes: [
+            'documents',
+            'detals',
+            'cbeds',
+            'products',
+            'providers'
+          ]
         });
         this.podPodMaterial = material;
 
