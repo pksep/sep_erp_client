@@ -72,7 +72,7 @@
 
       </div>
     </div>
-    <div class="edit-save-block block" v-if="getRoleAssets && getRoleAssets.assets.buyerAssets.writeSomeone">
+    <div class="edit-save-block block">
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click='addbuyer'>Сохранить</button>
     </div>
@@ -126,7 +126,7 @@ export default {
       attention: false
     }
   },
-  computed: mapGetters(['getRoleAssets']),
+  computed: mapGetters(['getRoleAccesses']),
   components: {AddContact, OpensFile},
   methods: {
     ...mapActions(['addOneBuyer']),

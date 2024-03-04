@@ -4,15 +4,15 @@ export default {
   state: {
     auth: localStorage.getItem('auth') ? 
       JSON.parse(localStorage.getItem('auth')) : null,
-    roleAssets: localStorage.getItem('roleAssets') ? 
-      JSON.parse(localStorage.getItem('roleAssets')) : null,
+    roleAccesses: localStorage.getItem('roleAccesses') ? 
+      JSON.parse(localStorage.getItem('roleAccesses')) : null,
   },
   getters: { 
     getAuth(state) {
       return state.auth;
     },
-    getRoleAssets(state) {
-      return state.roleAssets;
+    getRoleAccesses(state) {
+      return state.roleAccesses;
     }
   }, 
   actions: {
@@ -64,21 +64,24 @@ export default {
   },
   mutations: {
     updateAuth(state, {ctx, auth}) {
-      if (!auth?.role || !auth?.role?.assets) return ctx.commit('unAuth');
-      ctx.commit('setRoleAssets', {...auth.role, assets: JSON.parse(auth.role.assets)});
+      if (!auth?.role || !auth?.role?.accesses) return ctx.commit('unAuth');
+      ctx.commit('setroleAccesses', {
+        ...auth.role,
+        accesses: auth.role.accesses
+      });
 
       state.auth = auth;
       localStorage.setItem('auth', JSON.stringify(auth));
     },
     unAuth(state) {
       state.auth = null;
-      state.roleAssets = null;
+      state.roleAccesses = null;
       localStorage.removeItem('auth');
-      localStorage.removeItem('roleAssets');
+      localStorage.removeItem('roleAccesses');
     },
-    setRoleAssets(state, role) {
-      state.roleAssets = role;
-      localStorage.setItem('roleAssets', JSON.stringify(state.roleAssets));
+    setroleAccesses(state, role) {
+      state.roleAccesses = role;
+      localStorage.setItem('roleAccesses', JSON.stringify(state.roleAccesses));
     },
   }
 }

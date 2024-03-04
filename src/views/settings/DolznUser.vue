@@ -7,8 +7,8 @@
           <th>№</th>
           <th class="width-350">Название должности</th>
         </tr>
-        <tr class="td-row" 
-          v-for="role in allRoles" 
+        <tr class="td-row"
+          v-for="role in allRoles"
           :key="role.id"
           @click="clickRole(role)"
         >
@@ -16,13 +16,17 @@
           <td>{{ role.description }}</td>
         </tr>
       </table>
-      <div class="btn-control" v-if="getRoleAssets && getRoleAssets.assets.settingsAssets.edit">
+      <div class="btn-control">
         <button class="btn-small btn-add" @click="addRole">Создать</button>
         <button class="btn-small" @click="editRole">Редактировать</button>
         <button class="btn-small" @click="delitRole">Удалить</button>
       </div>
     </div>
-    <AddRoles v-if="addPanel" :parametrs='parametrs' @unmount='unmountModalData' />
+    <AddRoles
+      v-if="addPanel"
+      :parametrs='parametrs'
+      @unmount='unmountModalData'
+    />
   </div>
 </template>
 
@@ -43,9 +47,14 @@ export default {
   components: {
     AddRoles
   },
-  computed: mapGetters(['allRoles', 'getRoleAssets']),
+  computed: mapGetters(['allRoles', 'getRoleAccesses']),
   methods: {
-    ...mapActions(['fetchRoles', 'removeRole', 'createRole', 'editRoleById']),
+    ...mapActions([
+      'fetchRoles',
+      'removeRole',
+      'createRole',
+      'editRoleById'
+    ]),
     addRole() {
       this.parametrs = { type: 'create'};
       this.addPanel = true;
@@ -68,13 +77,13 @@ export default {
 
       if (param.type == 'create') {
         this.createRole(param).then(mes => {
-          mes == 'error' ? 
+          mes == 'error' ?
             showMessage('', 'Не удалось добавить роль', 'e') :
               showMessage('', 'Новая роль добавлена', 's')
         })
       } else if (param.type == 'edit') {
         this.editRoleById(param).then(mes => {
-          mes == 'error' ? 
+          mes == 'error' ?
             showMessage('', 'Не удалось обновить роль', 'e') :
             showMessage('', 'Роль успешно обновлена', 's')
         })
@@ -85,10 +94,10 @@ export default {
       this.role = role;
     },
     delitRole() {
-      if(isEmpty(this.role)) return 0;
+      if (isEmpty(this.role)) return 0;
 
       this.removeRole(this.role.id).then(m => {
-        if(m == 'error')
+        if (m == 'error')
           return showMessage('', "Не получилось удалить роль", 'e');
       
         showMessage('', "Роль успешно удалена", 's');

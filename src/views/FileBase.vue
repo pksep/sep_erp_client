@@ -4,9 +4,13 @@
       <div class="left-div-bfp">
         <h3>База файлов</h3>
 
-        <FileWindow @getFilesToClick='getFilesToClick' @dbPushFile='dbPushFile' @changeEnv='changeEnv' />
+        <FileWindow
+          @getFilesToClick='getFilesToClick'
+          @dbPushFile='dbPushFile'
+          @changeEnv='changeEnv'
+        />
 
-        <div v-if="getRoleAssets && getRoleAssets.assets.basefileAssets.writeSomeone">
+        <div>
           <div style='height: 50px;'>
             <FileLoader @unmount='unmount'/>
           </div>
@@ -43,12 +47,14 @@
       v-if="isChangeFolderFile"
       @unmount='unmount'
       :return_files="push"
-      :key='keyWhenModalGenerate' />
+      :key='keyWhenModalGenerate'
+    />
     <OpensFile
       :parametrs='itemFiles'
       v-if="showModalOpenFile"
       @unmount='unmount'
-      :key='keyWhenModalGenerateFileOpen' />
+      :key='keyWhenModalGenerateFileOpen'
+    />
     <PromptMiniModal
       v-if="promtKeys"
       :text="'Открепить файл от всех объектов?'"
@@ -61,11 +67,11 @@
 import { random }  from 'lodash';
 import { showMessage } from '@/js/';
 import Assign from '@/components/FileBase/Assign';
+import PromptMiniModal from '@/UI/PromptMiniModal';
 import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
 import NodeTable from '@/components/FileBase/NodeTable';
 import FileWindow from '@/components/FileBase/FileWindow';
-import PromptMiniModal from '@/UI/PromptMiniModal';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 
 export default {
@@ -91,7 +97,7 @@ export default {
   },
   computed: {
     ...mapGetters([
-      'getRoleAssets'
+      'getRoleAccesses'
     ]),
   },
   components: {

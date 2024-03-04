@@ -137,7 +137,7 @@
           </div>
         </div>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control control-save" v-if="getRoleAssets && getRoleAssets.assets.productAssets.writeSomeone" >
+          <div class="btn-control out-btn-control control-save">
             <button
               class="btn-status"
               @click='exit'
@@ -338,7 +338,7 @@ export default {
       this.table_document_key = random(1, 999);
     }
   },
-  computed: mapGetters(['getUsers', 'getOneSelectProduct', 'getRoleAssets']),
+  computed: mapGetters(['getUsers', 'getOneSelectProduct', 'getRoleAccesses']),
   components: {
     ModalBaseMaterial, 
     TechProcess, 

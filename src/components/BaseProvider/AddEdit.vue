@@ -126,7 +126,7 @@
         </div>
       </div>
     </div>
-      <div class="edit-save-block block" v-if="getRoleAssets && getRoleAssets.assets.providerAssets.writeSomeone">
+      <div class="edit-save-block block">
         <button class="btn-status" @click="exit">Отменить</button>
         <button class="btn-status btn-black" @click='addProvider'>Сохранить</button>
       </div>
@@ -220,7 +220,7 @@ export default {
   },
   computed: mapGetters([
     'getSetProvider',
-    'getRoleAssets'
+    'getRoleAccesses'
   ]),
   components: {
     BaseTools,

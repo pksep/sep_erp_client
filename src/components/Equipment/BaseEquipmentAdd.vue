@@ -7,19 +7,19 @@
           <span> Наименование: </span>
           <input type="text" v-model.trim="obj.name">
           <label class='label' style='margin:3px;' for='attention'>Выделить</label>
-          <input 
+          <input
             style='width: 10px;'
-            type="checkbox" 
-            id='attention' 
+            type="checkbox"
+            id='attention'
             v-model='attention'>
         </p>
          <p class="name_p">
           <span> Ответственный: </span>
           <select class="select-small sle"  
             v-model='obj.responsible'>
-            <option 
-              v-for='user in getUsers' 
-              :key='user' 
+            <option
+              v-for='user in getUsers'
+              :key='user'
               :value='user.id'>{{ user.login }}</option>
             </select> 
         </p>
@@ -30,18 +30,22 @@
        <div>
          <h3>Выбор типа и подтипа</h3>
           <div>
-          <TableMaterial :title='"Тип (инструмента или оснастки)"' 
-            :alltypeM="allEquipmentType" 
-            :type='"T"' 
+          <TableMaterial
+            :title='"Тип (инструмента или оснастки)"'
+            :alltypeM="allEquipmentType"
+            :type='"T"'
             :width='"width-260"'
             @search='serhType'
-            @clickMat="clickEquipment"/>
-          <TableMaterial :title='"Подтип"' 
-            :alltypeM="allEquipmentPType" 
+            @clickMat="clickEquipment"
+          />
+          <TableMaterial
+            :title='"Подтип"'
+            :alltypeM="allEquipmentPType"
             :width='"width-260"'
-            :type="'PT'" 
+            :type="'PT'"
             @search='serhPType'
-            @clickMat="clickEquipmentPT"/>
+            @clickMat="clickEquipmentPT"
+          />
         </div>
        </div>
        <div>
@@ -86,24 +90,25 @@
             <input id="docsFileSelected" @change="e => addDock(e)" type="file" style="display:none;" required multiple>
         </div>
         <h3 @click="addInstrument" class="link_h3">Привязанный инструмент или оснастка</h3>
-        <AddFile :parametrs='docFiles' 
+        <AddFile
+          :parametrs='docFiles'
           :typeGetFile='"getfile"'
-          v-if="isChangeFolderFile" 
+          v-if="isChangeFolderFile"
           @unmount='file_unmount'
           :key='keyWhenModalGenerate'
-            />
+        />
       </div>
     </div>
-    <div class="edit-save-block block" v-if="getRoleAssets && getRoleAssets.assets.equipmentAssets.writeSomeone">
+    <div class="edit-save-block block">
         <button class="btn-status" @click='exit'>Отменить</button>
         <button class="btn-status btn-black" @click="addEquipment">Сохранить</button>
       </div>
-      <ListProvider  
-        @unmount='pushProvider' 
+      <ListProvider
+        @unmount='pushProvider'
         :key='keyWhenModalListProvider'
         v-if='showProvider'
-        />
-      <BaseTools 
+      />
+      <BaseTools
         :listInstrument='listInstrument'
         :key='instrumentKey'
         v-if='instrumentIsShow'
@@ -117,8 +122,8 @@ import { random }  from 'lodash';
 import { showMessage } from '@/js/';
 import AddFile from '@/components/FileBase/AddFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/MathZag/TableMaterial';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
+import TableMaterial from '@/components/MathZag/TableMaterial';
 import ListProvider from '@/components/BaseProvider/ListProvider';
 
 export default {
@@ -156,9 +161,14 @@ export default {
     'allEquipmentPType', 
     'allEdizm', 
     'getUsers',
-    'getRoleAssets'
+    'getRoleAccesses'
   ]),
-  components: {TableMaterial, AddFile, ListProvider, BaseTools},
+  components: {
+    TableMaterial,
+    AddFile,
+    ListProvider,
+    BaseTools
+  },
   methods: {
     ...mapActions([
       'fetchAllEquipmentType', 

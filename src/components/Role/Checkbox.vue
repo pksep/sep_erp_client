@@ -23,7 +23,7 @@ export default {
 	},
 	methods: {
 		changeRoleAssets () {
-			this.$emit('unmount_checked', !this.assets_field);
+			this.$emit('unmount_checked', !this.accesses_field);
 		}
 	}
 }

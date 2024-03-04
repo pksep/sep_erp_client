@@ -12,8 +12,8 @@
               <th>Полное название</th>
               <th>Размер</th>
             </tr>
-            <tr 
-              v-for='(db, inx) of getDB' 
+            <tr
+              v-for='(db, inx) of getDB'
               :key="db"
               class='td-row'
               @click='e => setDB(db, e.target.parentElement)'>
@@ -39,7 +39,7 @@
                 {{ select_db.date }}
               </span>
             </div>
-            <div  v-if="getRoleAssets && getRoleAssets.assets.settingsAssets.edit">
+            <div>
               <div>
                 Запустить 
               </div>
@@ -47,10 +47,10 @@
                 Уничтожить 
               </div>
             </div>
-            <unicon 
-              class='icons_import' 
-              name="import" 
-              fill="black" 
+            <unicon
+              class='icons_import'
+              name="import"
+              fill="black"
               width='25'
               @click='downloadDB()' />
           </div>
@@ -86,7 +86,7 @@ export default {
       tr: null
     }
   },
-  computed: mapGetters(['getRoleAssets', 'getDB']),
+  computed: mapGetters(['getRoleAccesses', 'getDB']),
   methods: {
     ...mapActions([
       'fetchDB', 

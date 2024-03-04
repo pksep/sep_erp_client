@@ -59,8 +59,8 @@ export default {
       if (res.status != 201) return 'error';
       ctx.dispatch('fetchRoles');
     },
-    async fetchUpdateAssetsRole(ctx, data) {
-      const res = await Req(`api/roles/assets`, {
+    async fetchUpdateAccessesRole(ctx, data) {
+      const res = await Req(`api/roles/accesses`, {
         method: 'post',
         headers: {
           'Accept': 'application/json',

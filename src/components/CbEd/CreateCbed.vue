@@ -7,16 +7,16 @@
           <span>Артикул: </span><input type="text" v-model.trim='obj.articl'>
           <span>Наименование: </span><input type="text" v-model.trim='obj.name'>
           <span>Ответственный: </span>
-            <select class="select-small sle"  
+            <select class="select-small sle"
               v-model='obj.responsible'>
-              <option v-for='user in getUsers' 
-                :key='user' 
+              <option v-for='user in getUsers'
+                :key='user'
                 :value='user.id'>{{ user.login }}</option>
             </select> 
           <label class='label' for='attention'>Выделить</label>
-          <input 
-            type="checkbox" 
-            id='attention' 
+          <input
+            type="checkbox"
+            id='attention'
             v-model='attention'
           >
         </p>
@@ -34,7 +34,7 @@
                 :type_izd='"cbed"'
               />
               <!-- Покупные Детали -->
-              <ModalBaseMaterial 
+              <ModalBaseMaterial
                 :key='modalMaterialKey'
                 v-if='modalMaterialIsShow'
                 @unmount_material='unmount_material'
@@ -42,15 +42,15 @@
                 :getOneMaterial='false'
                 :allMaterial='listMaterials'
               /> 
-              <BaseDetalModal 
+              <BaseDetalModal
                 v-if='showBFM'
                 :key='generateKeyBFM'
                 @responsDetal='responsDetal'
-                :getListDetal='true' 
+                :getListDetal='true'
                 :listDetal='listDetal'
                 />
               <div class="btn-control">
-                <select class="btn-add select-small" 
+                <select class="btn-add select-small"
                   v-model='select_model'
                   @change='changeSelected'>
                     <option value="1">Добавить</option>
@@ -79,7 +79,7 @@
               <button class="btn-small" @click='addFileModal' >Добавить из базы</button>
             </div>
             <h3 class="link_h3" @click='showTechProcess' style='margin-top: 50px'>Технологический процес</h3>
-            <TechProcess 
+            <TechProcess
               v-if='techProcessIsShow'
               :key='techProcessKey'
               :izd_type='"cbed"'
@@ -90,8 +90,8 @@
             <h3 class="link_h3">История изменений</h3>
           </div>
         </div>
-        <div class="btn-control out-btn-control control-save" v-if="getRoleAssets && getRoleAssets.assets.cbedAssets.writeSomeone" >
-          <button 
+        <div class="btn-control out-btn-control control-save">
+          <button
             class="btn-status"
             @click='exit'
             >Отменить</button>
@@ -115,21 +115,21 @@
               @click='selectParametrs = {par, inx}'
               >
             <td>
-              <input 
-                type="text" 
-                :value='par.name' 
+              <input
+                type="text"
+                :value='par.name'
                 class='inputs-small'
                 @change='e => changeParametrs(e.target.value, "name", inx)'></td>
             <td>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 :value='par.ez'
                 style="width: 50px; text-align:center;"
                 class='inputs-small small'
                 @change='e => changeParametrs(e.target.value, "ez", inx)'></td>
             <td>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 :value='par.znach'
                 style="width: 50px; text-align:center;"
                 class='inputs-small'
@@ -184,14 +184,14 @@
       </div>
       <h3 class="link_h3">Принадлежность</h3>
     </div>
-    <BaseCbedModal 
+    <BaseCbedModal
       v-if='showCbed'
       :key='generateKeyCbed'
       @responsCbed='responsCbed'
       :getListCbed='true'
       :listCbed='listCbed'
     />
-    <BaseFileModal 
+    <BaseFileModal
       v-if='showModalFile'
       :key='fileModalKey'
       :fileArrModal='documentsData'
@@ -265,7 +265,7 @@ export default {
       loader: false
     }
   },
-  computed: mapGetters(['getUsers', 'getRoleAssets']),
+  computed: mapGetters(['getUsers', 'getRoleAccesses']),
   components: {
     ModalBaseMaterial, 
     TechProcess, 

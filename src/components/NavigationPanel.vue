@@ -32,7 +32,7 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['getNav', 'getRoleAssets']),
+    ...mapGetters(['getNav', 'getRoleAccesses']),
   },
   methods: {
     ...mapMutations(['delitPathNavigate', 'pushPathNavigate', 'deleteAllNav']),
@@ -76,8 +76,8 @@ export default {
   },
   async mounted() {
     this.$router.beforeEach(async(to, from, next) => {
-      if (this.getRoleAssets) {
-        let assets = await assetsFunction(to.path, this.getRoleAssets.assets);
+      if (this.getRoleAccesses) {
+        const assets = await assetsFunction(to.path, this.getRoleAccesses.accesses);
         if (!assets) {
           next(false);
           return showMessage('', 'Недостаточно Прав!', 'w');

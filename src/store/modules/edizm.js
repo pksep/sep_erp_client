@@ -1,4 +1,4 @@
-import Req from '../../js/req';
+import Req, { Reqi } from '../../js/req';
 
 export default {
   state: {
@@ -15,13 +15,15 @@ export default {
   },
   actions: { 
     async getAllEdizm(ctx) {
-      let eType =  await Req(`api/settings/typeedizm`);
-      let edizm = await Req(`api/settings/edizm`);
-      eType = await eType.json();
-      edizm = await edizm.json();
+      const edizm = await Reqi(`api/settings/edizm`);
 
-      ctx.commit("updateTypeEdizm", eType);
       ctx.commit("updateEdizm", edizm);
+    },
+
+    async getAllTypeEdizm(ctx) {
+      const eType =  await Reqi(`api/settings/typeedizm`);
+      
+      ctx.commit("updateTypeEdizm", eType);
     },
 
     async createEdizm(ctx, edizm) {

@@ -25,7 +25,7 @@
         </tr>
       </table>
 
-      <div class="btn-control"  v-if="getRoleAssets && getRoleAssets.assets.settingsAssets.edit">
+      <div class="btn-control">
         <button class="btn-add btn-small">Обновить</button>
       </div>
 
@@ -40,7 +40,7 @@ export default {
 
       }
   },
-  computed: mapGetters(['getRoleAssets'])
+  computed: mapGetters(['getRoleAccesses'])
 }
 </script>
 <style scoped>

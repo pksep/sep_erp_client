@@ -132,7 +132,7 @@
           </div>
         </div>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control control-save" v-if="getRoleAssets && getRoleAssets.assets.productAssets.writeSomeone">
+          <div class="btn-control out-btn-control control-save">
             <button
               class="btn-status"
               @click='exit'
@@ -179,7 +179,7 @@
               @change='e => changeHaracteristic(e.target.value, "znach", inx)'></td>
           </tr>
         </table>
-        <div class="btn-control" v-if="getRoleAssets && getRoleAssets.assets.productAssets.writeSomeone">
+        <div class="btn-control">
           <button class="btn-add btn-small" @click='addHaracteristic'>Добавить</button>
           <button class="btn-small" @click='removeHaracteristic'>Удалить</button>
         </div>
@@ -285,7 +285,7 @@ export default {
 			}
     }
   },
-  computed: mapGetters(['getUsers', 'getRoleAssets']),
+  computed: mapGetters(['getUsers', 'getRoleAccesses']),
   components: {
     ModalBaseMaterial,
     TechProcess,

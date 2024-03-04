@@ -6,10 +6,10 @@
         <p class="name_p">
           <span> Наименование: </span><input type="text" v-model.trim="obj.name">
           <label class='label' style='margin:3px;' for='attention'>Выделить</label>
-          <input 
+          <input
             style='width: 10px;'
-            type="checkbox" 
-            id='attention' 
+            type="checkbox"
+            id='attention'
             v-model='attention'>
         </p>
         <p class="name_p">
@@ -17,9 +17,9 @@
           <select 
             class="select-small sle"  
             v-model='obj.responsible'>
-            <option 
-              v-for='user in getUsers' 
-              :key='user' 
+            <option
+              v-for='user in getUsers'
+              :key='user'
               :value='user.id'>{{ user.login }}</option>
           </select> 
         </p>
@@ -75,8 +75,8 @@
               <td>{{ prov.name }}</td>
             </tr>
           </table>
-          <ListProvider 
-            @unmount='pushProvider' 
+          <ListProvider
+            @unmount='pushProvider'
             :key='keyWhenModalListProvider'
             v-if='showProvider'
           />
@@ -88,9 +88,10 @@
             <label for="docsFileSelected">Перенесите сюда файлы или кликните для добавления с вашего компьютера.</label>
             <input id="docsFileSelected" @change="e => addDock(e)" type="file" style="display:none;" required multiple>
         </div>
-        <AddFile :parametrs='docFiles' 
+        <AddFile
+          :parametrs='docFiles'
           :typeGetFile='"getfile"'
-          v-if="isChangeFolderFile" 
+          v-if="isChangeFolderFile"
           @unmount='file_unmount'
           :key='keyWhenModalGenerate'
         />
@@ -112,16 +113,16 @@
         <h3 @click="addInstrument" class="link_h3">Привязанный инструмент или оснастка</h3>
       </div>
     </div>
-    <div class="edit-save-block block" v-if="getRoleAssets && getRoleAssets.assets.equipmentAssets.writeSomeone">
+    <div class="edit-save-block block">
       <button class="btn-status" @click='exit'>Отменить</button>
       <button class="btn-status btn-black" @click="saveEquipment">Сохранить</button>
     </div>
-    <OpensFile 
-      :parametrs='itemFiles' 
-      v-if="showFile" 
+    <OpensFile
+      :parametrs='itemFiles'
+      v-if="showFile"
       :key='keyWhenModalGenerateFileOpen'
     />
-    <BaseTools 
+    <BaseTools
       :listInstrument='listInstrument'
       :key='instrumentKey'
       v-if='instrumentIsShow'
@@ -185,8 +186,14 @@ export default {
     'allEdizm', 
     'equipment',
     'getUsers', 
-    'getRoleAssets']),
-  components: {TableMaterial, AddFile, OpensFile, ListProvider, BaseTools},
+    'getRoleAccesses']),
+  components: {
+    TableMaterial,
+    AddFile,
+    OpensFile,
+    ListProvider,
+    BaseTools
+  },
   methods: {
     ...mapActions([
       'fetchAllEquipmentType', 
@@ -320,7 +327,7 @@ export default {
   },
   async mounted() {
     if (!this.$route.params.id) 
-        return this.$router.push('/baseequipment');
+      return this.$router.push('/baseequipment');
 
     this.loader = true;
     await this.fetchOneEquipment(this.$route.params.id);

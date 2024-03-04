@@ -8,15 +8,20 @@
         :type='"type"'
         @clickMat="clickMat"
       />
-      <div class="btn-control"  v-if="getRoleAssets && getRoleAssets.assets.settingsAssets.edit">
+      <div class="btn-control" >
         <button class="btn-add btn-small" @click='createEditMat("TYPE")'>Создать</button>
         <button class="btn-small"  @click='createEditMat("TYPE", "edit")'>Редактировать</button>
         <button class="btn-small" @click='removeType'>Удалить</button>
       </div>
     </div>
     <div class="cont">
-      <TableMaterial :title='"Подтип (Материл)"' :alltypeM="allPodTypeM" :type="'podT'" @clickMat="clickMat"/>
-      <div class="btn-control"  v-if="getRoleAssets && getRoleAssets.assets.settingsAssets.edit">
+      <TableMaterial
+        :title='"Подтип (Материл)"'
+        :alltypeM="allPodTypeM"
+        :type="'podT'"
+        @clickMat="clickMat"
+      />
+      <div class="btn-control">
         <button class="btn-add btn-small" @click='createEditMat("PODTYPE")'>Создать</button>
         <button class="btn-small" @click="createEditMat('PODTYPE', 'edit')">Редактировать</button>
         <button class="btn-small" @click="removePodType">Удалить</button>
@@ -49,7 +54,7 @@ export default {
       podType: null
     }
   },
-  computed: mapGetters(['alltypeM', 'allPodTypeM', 'getRoleAssets']), 
+  computed: mapGetters(['alltypeM', 'allPodTypeM', 'getRoleAccesses']), 
   components: {addEditMat, TableMaterial},
   methods: {
     ...mapActions([

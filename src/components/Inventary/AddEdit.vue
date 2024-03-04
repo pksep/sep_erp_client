@@ -83,8 +83,8 @@
             <tr>
               <th>Наименование</th>
             </tr>
-            <tr class='td-row' 
-              v-for='doc of docFiles' 
+            <tr class='td-row'
+              v-for='doc of docFiles'
               :key="doc"
               @click='openDock(doc)'>
               <td >{{ doc.name }}</td>
@@ -92,24 +92,24 @@
           </table>
         </div>
          <div style='height: 50px;'>
-          <FileLoader 
+          <FileLoader
             :typeGetFile='"getfile"'
             @unmount='file_unmount'/>
         </div>
       </div>
     </div>
-    <div class="edit-save-block block" v-if="getRoleAssets && getRoleAssets.assets">
+    <div class="edit-save-block block">
       <button class="btn-status" @click='exit'>Отменить</button>
       <button class="btn-status btn-black" @click="create">Сохранить</button>
     </div>
-    <ListProvider  
-      @unmount='pushProvider' 
+    <ListProvider
+      @unmount='pushProvider'
       :key='keyWhenModalListProvider'
       v-if='showProvider'
       />
-      <OpensFile 
-        :parametrs='itemFiles'  
-        v-if="itemFiles" 
+      <OpensFile
+        :parametrs='itemFiles'
+        v-if="itemFiles"
         :key='keyWhenModalGenerateFileOpen'
       />
     <Loader v-if='loader' />
@@ -151,7 +151,7 @@ export default {
     }
   },
   computed: mapGetters([
-    'getRoleAssets', 
+    'getRoleAccesses', 
     'getTInventary', 
     'getPTInventary',
     'getOneInventary'

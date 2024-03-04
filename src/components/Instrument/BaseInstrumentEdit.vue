@@ -79,14 +79,18 @@
           </div>
         </div>
         <div style='height: 50px;'>
-          <FileLoader 
+          <FileLoader
             :typeGetFile='"getfile"'
             @unmount='file_unmount'
           />
         </div>
         <div>
           <h3>Документы</h3>
-          <MiniTableDocuments :arrFileGet='[...arrFileGet, ...documents]' @unmount='setDocs' :key='new Date().getTime()'/>
+          <MiniTableDocuments
+            :arrFileGet='[...arrFileGet, ...documents]'
+            @unmount='setDocs'
+            :key='new Date().getTime()'
+          />
           <div class="btn-control">
             <button class="btn-small" @click='addFileModal'>Добавить файл из базы</button>
             <button class="btn-small" @click='removeFile'>Удалить</button>
@@ -94,7 +98,7 @@
         </div>
       </div>
     </div>
-    <div class="edit-save-block block" v-if="getRoleAssets && getRoleAssets.assets.instrumentAssets.writeSomeone">
+    <div class="edit-save-block block">
       <button class="btn-status" @click='exit'>Отменить</button>
       <button class="btn-status btn-black" @click="addInstrument">Сохранить</button>
     </div>
@@ -156,7 +160,7 @@ export default {
     'allPTInstrument', 
     'allEdizm', 
     'getOneNameInstrument', 
-    'getRoleAssets'
+    'getRoleAccesses'
   ]),
   components: {
     TableMaterial,
@@ -294,7 +298,7 @@ export default {
   async mounted() {
     this.loader = true;
     await this.getAllEdizm();
-    if(!this.$route.params.id) return this.exit();
+    if (!this.$route.params.id) return this.exit();
     await this.fetchOneNameInstrument(this.$route.params.id);
     await this.checkedUpdate();
     this.loader = false;

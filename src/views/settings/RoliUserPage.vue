@@ -4,20 +4,20 @@
     <div class='header_block'> 
       <div> 
         <span class="span-role">Роль: </span>
-        <select 
-          name="sel" 
+        <select
+          name="sel"
           v-model='select_model'
           @change='e => select_model_change(e.target.value)'
           class="role-select">
           <option value='Выбрать роль' disabled>Выбрать роль</option>
-          <option 
-            v-for='role in allRoles' 
-            :key='role' 
+          <option
+            v-for='role in allRoles'
+            :key='role'
             :value='role.id'>{{ role.description }}</option>
         </select>
       </div>
 
-      <div v-if="getRoleAssets && getRoleAssets.assets.settingsAssets.edit">
+      <div>
         <button class="btn-add btn" @click='update' v-if="selectRole">Обновить
           <unicon name="history" fill="black" width='22' />
         </button>
@@ -35,7 +35,6 @@
 <script>
 import { showMessage } from '@/js/';
 import { mapActions, mapGetters } from 'vuex';
-// import Checkbox from "@/components/Role/Checkbox";
 
 export default {
   data() {
@@ -114,20 +113,20 @@ export default {
   components: {
     // Checkbox
   },
-  computed: mapGetters(['allRoles', 'getRoleAssets']),
+  computed: mapGetters(['allRoles', 'getRoleAccesses']),
   methods: {
-    ...mapActions(['fetchRoles', 'fetchUpdateAssetsRole']),
+    ...mapActions(['fetchRoles', 'fetchUpdateAccessesRole']),
     select_model_change(e) {
       for (const role of this.allRoles) {
         if (role.id == e) {
-          const assets = JSON.parse(role.assets);
+          const assets = JSON.parse(role.accesses);
           this.selectRole = {...role, assets };
           
           console.log(assets);
 
           this.allChange = true;
-            Object.keys(this.selectRole.assets).forEach((e) => {
-              if (this.selectRole.assets[e] == false) 
+            Object.keys(this.selectRole.accesses).forEach((e) => {
+              if (this.selectRole.accesses[e] == false) 
                 this.allChange = false;
 
               if (typeof assets[e] === 'boolean')
@@ -145,9 +144,9 @@ export default {
     update() {
       if (!this.selectRole) return 0;
       
-      this.fetchUpdateAssetsRole(JSON.stringify({
+      this.fetchUpdateAccessesRole(JSON.stringify({
         id: this.selectRole.id,
-        assets: this.selectRole.assets
+        accesses: this.selectRole.accesses
       })).then(res => {
         res ? showMessage('', 'Доступы обновлены, перезагрузите страницу чтобы изменения вступили в силу.', 's')
         :   showMessage('', 'Неудалось обновить доступы для роли.', 'e');
@@ -156,10 +155,10 @@ export default {
     allRasdel() {
       if (!this.selectRole) return 0;
       
-      Object.keys(this.selectRole.assets).forEach((e) => {
-        if (this.selectRole.assets[e] == true 
-          || this.selectRole.assets[e] == false) {
-          this.selectRole.assets[e] = this.allChange
+      Object.keys(this.selectRole.accesses).forEach((e) => {
+        if (this.selectRole.accesses[e] == true 
+          || this.selectRole.accesses[e] == false) {
+          this.selectRole.accesses[e] = this.allChange
         }
       });
     },

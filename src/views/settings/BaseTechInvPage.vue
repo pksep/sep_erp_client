@@ -3,14 +3,14 @@
     <h3>9. База непроизводственной техники и инвентаря (типы и подтипы)</h3>
     <div class="cont">
       <div class="cont scroll-table scrolls-type-490">
-        <TableMaterial 
-          :title='"Тип"' 
-          :alltypeM="getTInventary" 
-          :type='"T"' 
+        <TableMaterial
+          :title='"Тип"'
+          :alltypeM="getTInventary"
+          :type='"T"'
           @search='searchT'
           @clickMat="clickTInventary"/>
       </div>
-      <div class="btn-control"  v-if="getRoleAssets && getRoleAssets.assets.settingsAssets.edit">
+      <div class="btn-control">
         <button class="btn-add btn-small" @click='create("TYPE")'>Создать</button>
         <button class="btn-small" @click='edit("TYPE", "edit")'>Редактировать</button>
         <button class="btn-small" @click='remove("TYPE")'>Удалить</button>
@@ -18,20 +18,20 @@
     </div>
     <div class="cont">
       <div class="cont scroll-table scrolls-type-490">
-        <TableMaterial 
-          :title='"Подтип"' 
-          :alltypeM="getPTInventary" 
-          :type="'PT'" 
+        <TableMaterial
+          :title='"Подтип"'
+          :alltypeM="getPTInventary"
+          :type="'PT'"
           @search='searchTP'
           @clickMat="clickPTInventary"/>
       </div>
-      <div class="btn-control"  v-if="getRoleAssets && getRoleAssets.assets.settingsAssets.edit">
+      <div class="btn-control">
         <button class="btn-add btn-small" @click='create("PODTYPE")'>Создать</button>
         <button class="btn-small" @click="edit('PODTYPE', 'edit')">Редактировать</button>
         <button class="btn-small" @click="remove('PODTYPE')">Удалить</button>
       </div>
     </div>
-    <addEditInventary 
+    <addEditInventary
       :key='keyModalInventary'
       v-if='showModalInventary'
       :parametrs='parametrs'
@@ -56,7 +56,7 @@ export default {
     }
   },
   components: {TableMaterial, addEditInventary},
-  computed: mapGetters(['getRoleAssets', 'getTInventary', 'getPTInventary']),
+  computed: mapGetters(['getRoleAccesses', 'getTInventary', 'getPTInventary']),
   methods: {
     ...mapActions([
       'addNewTInventary',
@@ -75,59 +75,57 @@ export default {
       'searchPTInventary'
     ]), 
     unmount(res) {
-      if(!res)
-        return 0
-      if(res.type == "TYPE") {
-        if(res.action == 'edit') 
+      if (!res) return 0;
+
+      if (res.type == "TYPE") {
+        if (res.action == 'edit') 
           this.updateNewTInventary({
             id: this.inventaryT.id, 
             name: res.name
           })
-        if(res.action == 'create')
+        if (res.action == 'create')
           this.addNewTInventary({
             name: res.name
-          })
+          });
       }
-      if(res.type == "PODTYPE") {
-        if(res.action == 'create') {
-          if(!this.inventaryT) return 0
-          this.addNewPTInventary({name: res.name, inventary_type_id: this.inventaryT.id})
+      if (res.type == "PODTYPE") {
+        if (res.action == 'create') {
+          if (!this.inventaryT) return 0;
+          this.addNewPTInventary({name: res.name, inventary_type_id: this.inventaryT.id});
         }
-        if(res.action == 'edit')
-          this.updatePTInventary({id: this.inventaryPT.id, name: res.name})
+        if (res.action == 'edit')
+          this.updatePTInventary({id: this.inventaryPT.id, name: res.name});
       }
     },
     searchT(val) {
-      this.searchTInventary(val)
+      this.searchTInventary(val);
     },
     searchTP(val) {
-      this.searchPTInventary(val)
+      this.searchPTInventary(val);
     },
     clickTInventary(inventary) {
-      if(this.inventaryT && this.inventaryT.id == inventary.id)
-        return this.resetFilterTInventary()
-      this.inventaryT = inventary
-      this.filterPTByTInvetary(inventary)
+      if (this.inventaryT && this.inventaryT.id == inventary.id)
+        return this.resetFilterTInventary();
+      this.inventaryT = inventary;
+      this.filterPTByTInvetary(inventary);
     },
     clickPTInventary(inventary) {
       this.inventaryPT = inventary
     },
     create(inventary, type = 'create') {
-      if(inventary == 'PODTYPE') {
-        if(!this.inventaryT)
-          return 0
+      if (inventary == 'PODTYPE') {
+        if (!this.inventaryT) return 0;
         this.parametrs = { inventary, type, parent: this.inventaryT }
       }
-      if(inventary == 'TYPE') 
+      if (inventary == 'TYPE') 
         this.parametrs = { inventary, type }
   
-      this.keyModalInventary = random(2, 999)
-      this.showModalInventary = true
+      this.keyModalInventary = random(2, 999);
+      this.showModalInventary = true;
     },
     edit(inventary, type = 'edit') {
-      if(inventary == 'TYPE') {
-        if(!this.inventaryT)
-          return 0
+      if (inventary == 'TYPE') {
+        if (!this.inventaryT) return 0;
         this.parametrs = {
           inventary, 
           type,
@@ -135,9 +133,8 @@ export default {
         }
       }
 
-      if(inventary == 'PODTYPE') {
-        if(!this.inventaryPT)
-          return 0
+      if (inventary == 'PODTYPE') {
+        if (!this.inventaryPT) return 0;
         this.parametrs = {
           inventary, 
           type,
@@ -145,21 +142,21 @@ export default {
           data: { name: this.inventaryPT.name }
         }
       }
-      this.keyModalInventary = random(2, 999)
-      this.showModalInventary = true
+      this.keyModalInventary = random(2, 999);
+      this.showModalInventary = true;
     },
     remove(type) {
-      if(type == 'TYPE' && this.inventaryT) 
-        this.removeTInventary(this.inventaryT.id)
-      if(type == 'PODTYPE' && this.inventaryPT)
-        this.removePTInventary(this.inventaryPT.id)
+      if (type == 'TYPE' && this.inventaryT)
+        this.removeTInventary(this.inventaryT.id);
+      if (type == 'PODTYPE' && this.inventaryPT)
+        this.removePTInventary(this.inventaryPT.id);
     }
   },
   async mounted() {
     this.loader = true;
-    await this.fetchAllInventary()
-    await this.fetchAllPInventary()
-    this.loader = false
+    await this.fetchAllInventary();
+    await this.fetchAllPInventary();
+    this.loader = false;
   }
 }
 </script>

@@ -107,7 +107,7 @@
           </div>
         </div>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control control-save" v-if="getRoleAssets && getRoleAssets.assets.detalAssets.writeSomeone">
+          <div class="btn-control out-btn-control control-save">
             <button
               class="btn-status"
               @click='exit'
@@ -209,7 +209,7 @@ export default {
 			}
     }
   },
-  computed: mapGetters(['getUsers', 'getRoleAssets']),
+  computed: mapGetters(['getUsers', 'getRoleAccesses']),
   components: {ModalBaseMaterial, TechProcess, BaseFileModal, HaracteristicZag},
   methods: {
     ...mapActions(['createNewDetal', 'getAllUsers', 'getAllDetalsArticl']),

@@ -118,7 +118,7 @@
           </div>
         </div>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control control-save" v-if="getRoleAssets && getRoleAssets.assets.detalAssets.writeSomeone">
+          <div class="btn-control out-btn-control control-save">
             <button
               class="btn-status"
               @click='exit'
@@ -143,8 +143,13 @@
             :width_main='"width: 97%;"'
           />
         </div>
-        <TableDocument v-if='documentsData.length' :title='""' :documents='documentsData' :key='table_document_key'  />
-        <div class="btn-control" style='width: 100%;' v-if="getRoleAssets && getRoleAssets.assets.detalAssets.writeSomeone">
+        <TableDocument
+          v-if='documentsData.length'
+          :title='""'
+          :documents='documentsData'
+          :key='table_document_key'
+        />
+        <div class="btn-control" style='width: 100%;'>
           <button class="btn-small" @click='addFileModal'>Добавить из базы</button>
         </div>
         <div style='height: 50px;'>
@@ -257,7 +262,7 @@ export default {
       this.table_document_key = random(1, 999);
     }
   },
-  computed: mapGetters(['getOneSelectDetal', 'getUsers', 'getRoleAssets']),
+  computed: mapGetters(['getOneSelectDetal', 'getUsers', 'getRoleAccesses']),
   components: {
     BaseFileModal, 
     ModalBaseMaterial, 

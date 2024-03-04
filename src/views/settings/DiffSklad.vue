@@ -5,7 +5,7 @@
       <div>
         <span>Минимальный остаток: </span>
         <p>
-          <input type="text" 
+          <input type="text"
             v-model="minRemainder"
             @keyup="update"
           >
@@ -15,7 +15,7 @@
       <div>
         <span>Рекомендуемый остаток: </span>
         <p>
-          <input type="text"  
+          <input type="text"
             v-model="recommendedRemainder"
             @keyup="update"
           >
@@ -24,9 +24,9 @@
       </div>
     </div>
     <div class="container__out-btn-control">
-      <div 
-        class="btn-control out-btn-control" 
-        v-if='updateDeficit && getRoleAssets && getRoleAssets.assets.settingsAssets.edit' style='margin-top: 30px;'>
+      <div
+        class="btn-control out-btn-control"
+        v-if='updateDeficit' style='margin-top: 30px;'>
         <button
           class="btn-status btn-black"
           style="height: 0px;"
@@ -48,7 +48,7 @@ export default {
       updateDeficit: false
     }
   },
-  computed: mapGetters(['getDeficit', 'getRoleAssets']),
+  computed: mapGetters(['getDeficit', 'getRoleAccesses']),
   methods: {
     ...mapActions(['fetchDeficit', 'fetchUpdateDeficit']),
     update() {

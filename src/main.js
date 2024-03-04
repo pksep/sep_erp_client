@@ -5,6 +5,7 @@ import { createApp } from 'vue';
 import Unicon from 'vue-unicons';
 import Loader from '@/UI/Loader';
 import Search from '@/UI/Search';
+import i18n from './langs/config';
 import * as workers from './workers';
 import Pagination from '@/UI/Pagination';
 import MiniLoader from '@/UI/MiniLoader';
@@ -84,7 +85,23 @@ Unicon.add([
 
 console.log("PATH_TO_SOCKET: ", PATH_TO_SOCKET);
 
-createApp(App)
+const app = createApp(App);
+
+// Modificate Translit
+app.config.globalProperties.$tt = (mainKey, subKey = '') => {
+  const fullKey = subKey ? `${mainKey}.${subKey.toLowerCase()}` : mainKey
+  const translite = i18n.global.t(fullKey);
+  // ЧТОбы избежать бублежа слов для английского
+  if (translite === fullKey && subKey) {
+    return subKey;
+  }
+
+  return translite;
+}
+
+
+app
+  .use(i18n)
   .use(store)
   .use(router)
   .use(workers)
@@ -103,4 +120,5 @@ createApp(App)
   .use(Unicon, {
     height: 32,
     width: 32
-  }).mount('#app');
+  })
+  .mount('#app');

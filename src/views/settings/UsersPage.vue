@@ -37,7 +37,7 @@
           </tr>
         </table> 
       </div>
-      <div class="btn-control" v-if='getRoleAssets && !getRoleAssets.assets.usersListAssets.read'>
+      <div class="btn-control">
         <button
           @click="userBan"
           class='btn-small'>
@@ -55,7 +55,7 @@
       </div>
     </div>
 
-    <div class="inform-content" v-if='getRoleAssets && getRoleAssets.assets.usersListAssets.hideUserData'>
+    <div class="inform-content">
       <h3 class="initial-user">
         {{ initial }}
         <div>
@@ -215,7 +215,7 @@ export default {
     'getUsers', 
     'getUserBan', 
     'getSelectedUser', 
-    'getRoleAssets', 
+    'getRoleAccesses', 
     'getAuth'
   ]),
   components: {
@@ -266,8 +266,6 @@ export default {
     async userBan() {
       if (!this.id)
         return showMessage('Ошибка', 'Пользователь не выбран', 'w');
-      if (this.getRoleAssets && !this.getRoleAssets.assets.usersListAssets.writeSomeone) 
-        return showMessage('', 'Недостаточно прав', 'w');
 
       const mes = await this.banUserById(this.id);
       showMessage('', mes.message, mes.type);
@@ -278,18 +276,10 @@ export default {
     },
     editUser() {
       if (!this.getSelectedUser) return 0;
-      
-      if (this.getRoleAssets && this.getRoleAssets.assets.usersListAssets.writeSomeone)
-        this.$router.push({path: `/employee/edit/edit`});
-      else if (this.getRoleAssets && !this.getRoleAssets.assets.usersListAssets.writeSomeone && this.getRoleAssets.assets.usersListAssets.writeYour) 
-        if (this.getAuth && this.getAuth.id == this.getSelectedUser.id)
-          this.$router.push({path: `/employee/edit/edit`});
-      else
-        return showMessage('', 'Недостаточно прав', 'w');
+      this.$router.push({path: `/employee/edit/edit`});
     },
     addUser() {
-      if (this.getRoleAssets && this.getRoleAssets.assets.usersListAssets.writeSomeone)
-        this.$router.push({path: `/employee/edit/add`});
+      this.$router.push({path: `/employee/edit/add`});
     }
   },
   async mounted() {

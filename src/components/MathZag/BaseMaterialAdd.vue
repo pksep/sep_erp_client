@@ -166,12 +166,10 @@
     </div>
     <div class="content-right">
     </div>
-    <div class="edit-save-block block"
-      v-if="getRoleAssets && getRoleAssets.assets.materialAssets.writeSomeone"
-    >
+    <div class="edit-save-block block">
       <button class="btn-status"
         @click='exit'>Назад</button>
-      <button class="btn-status" 
+      <button class="btn-status"
         @click='exit'>Отменить</button>
       <button class="btn-status btn-black"
         @click="addItem"
@@ -273,7 +271,7 @@ export default {
       'allEdizm', 
       'getOnePPT', 
       'getLinkId', 
-      'getRoleAssets', 
+      'getRoleAccesses', 
     ]),
   },  
   methods: {

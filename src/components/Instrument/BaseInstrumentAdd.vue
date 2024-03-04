@@ -20,18 +20,18 @@
        <div>
          <h3>Выбор типа и подтипа</h3>
           <div>
-            <TableMaterial 
-              :title='"Тип (инструмента или оснастки)"' 
-              :alltypeM="allTInstrument" 
-              :type='"T"' 
+            <TableMaterial
+              :title='"Тип (инструмента или оснастки)"'
+              :alltypeM="allTInstrument"
+              :type='"T"'
               :width='"width-260"'
               @search='serhType'
               @clickMat="clickTInstrument"/>
-            <TableMaterial 
-              :title='"Подтип"' 
-              :alltypeM="allPTInstrument" 
+            <TableMaterial
+              :title='"Подтип"'
+              :alltypeM="allPTInstrument"
               :width='"width-260"'
-              :type="'PT'" 
+              :type="'PT'"
               @search='serhPType'
               @clickMat="clickPTInstrument"/>
         </div>
@@ -80,30 +80,34 @@
         <!-- Добавить файл из базы файлов -->
         <div>
 
-          <MiniTableDocuments :arrFileGet='[...arrFileGet, ...documents]' @unmount='setDocs' :key='new Date().getTime()'/>
+          <MiniTableDocuments
+            :arrFileGet='[...arrFileGet, ...documents]'
+            @unmount='setDocs'
+            :key='new Date().getTime()'
+          />
 
           <div class="btn-control" style='margin-top: 50px;'>
             <button class="btn-small" @click='addFileModal'>Добавить файл из базы</button>
           </div>
         </div>
         <div style='height: 50px;'>
-          <FileLoader 
+          <FileLoader
             :typeGetFile='"getfile"'
             @unmount='file_unmount'
           />
         </div>
       </div>
     </div>
-    <div class="edit-save-block block" v-if="getRoleAssets && getRoleAssets.assets.instrumentAssets.writeSomeone">
+    <div class="edit-save-block block">
       <button class="btn-status" @click='exit'>Отменить</button>
       <button class="btn-status btn-black" @click="addInstrument">Сохранить</button>
     </div>
-    <ListProvider  
-      @unmount='pushProvider' 
+    <ListProvider
+      @unmount='pushProvider'
       :key='keyWhenModalListProvider'
       v-if='showProvider'
-      />
-      <BaseFileModal 
+    />
+      <BaseFileModal
         v-if='showModalFile'
         :key='fileModalKey'
         :fileArrModal='arrFileGet'
@@ -153,7 +157,7 @@ export default {
     'allPTInstrument', 
     'allEdizm', 
     'getLinkIdInstrument', 
-    'getRoleAssets'
+    'getRoleAccesses'
   ]),
   components: {
     TableMaterial,
@@ -162,12 +166,14 @@ export default {
     MiniTableDocuments
   },
   methods: {
-    ...mapActions(['fetchAllInstruments', 
-      'getAllEdizm', 
+    ...mapActions([
+      'fetchAllInstruments',
+      'getAllEdizm',
       'addNameInstrument',
       'getPTInstrumentList'
     ]),
-    ...mapMutations(['filterAllpInstrument', 
+    ...mapMutations([
+      'filterAllpInstrument',
       'getInstansTools',
       'searchTypeInst',
       'searchPTInst',

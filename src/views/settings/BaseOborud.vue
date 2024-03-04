@@ -2,22 +2,26 @@
   <div class="main-dive">
     <h3>8. База Оборудования (типы и подтипы)</h3>
     <div class="cont">
-      <TableMaterial :title='"Тип"' 
-        :alltypeM="allEquipmentType" 
-        :type='"T"' 
-        @clickMat="clickEquipmentType"/>
-      <div class="btn-control" v-if="getRoleAssets && getRoleAssets.assets.settingsAssets.edit">
+      <TableMaterial
+        :title='"Тип"'
+        :alltypeM="allEquipmentType"
+        :type='"T"'
+        @clickMat="clickEquipmentType"
+      />
+      <div class="btn-control">
         <button class="btn-add btn-small" @click='create("TYPE")'>Создать</button>
         <button class="btn-small"  @click='edit("TYPE", "edit")'>Редактировать</button>
         <button class="btn-small" @click='remove("TYPE")'>Удалить</button>
       </div>
     </div>
     <div class="cont">
-      <TableMaterial :title='"Подтип"' 
-        :alltypeM="allEquipmentPType" 
-        :type="'PT'" 
-        @clickMat="clickEquipmentPType"/>
-      <div class="btn-control" v-if="getRoleAssets && getRoleAssets.assets.settingsAssets.edit">
+      <TableMaterial
+        :title='"Подтип"'
+        :alltypeM="allEquipmentPType"
+        :type="'PT'"
+        @clickMat="clickEquipmentPType"
+      />
+      <div class="btn-control">
         <button class="btn-add btn-small" @click='create("PODTYPE")'>Создать</button>
         <button class="btn-small" @click="edit('PODTYPE', 'edit')">Редактировать</button>
         <button class="btn-small" @click="remove('PODTYPE')">Удалить</button>
@@ -47,7 +51,7 @@ export default {
     } 
   },
   computed: mapGetters([
-    'allEquipmentType', 'allEquipmentPType', 'getRoleAssets'
+    'allEquipmentType', 'allEquipmentPType', 'getRoleAccesses'
     ]),
   components: {addEditEquipment, TableMaterial},
   methods: {
@@ -63,48 +67,45 @@ export default {
     ]),
     ...mapMutations(['filterAllPTEquipment']),
     unmount(res) {
-      if(!res)
-        return 0
-      if(res.type == "TYPE") {
-        if(res.action == 'edit')
-          this.updateEquipmentType({id: this.equipment.id, name: res.name})
-        if(res.action == 'create')
-          this.addEquipmentType({name: res.name})
+      if (!res) return 0;
+      if (res.type == "TYPE") {
+        if (res.action == 'edit')
+          this.updateEquipmentType({id: this.equipment.id, name: res.name});
+        if (res.action == 'create')
+          this.addEquipmentType({name: res.name});
       }
-      if(res.type == "PODTYPE") {
-        if(!this.equipment)
-          return 0
-        if(res.action == 'create')
-          this.createEquipmentPT({name: res.name, parentId: this.equipment.id})
-        if(res.action == 'edit')
-          this.updateEquipmentPType({id: this.equipmentPT.id, name: res.name})
+      if (res.type == "PODTYPE") {
+        if (!this.equipment) return 0;
+        if (res.action == 'create')
+          this.createEquipmentPT({name: res.name, parentId: this.equipment.id});
+        if (res.action == 'edit')
+          this.updateEquipmentPType({id: this.equipmentPT.id, name: res.name});
       }
     },
     clickEquipmentType(equipment) {
-      this.equipment = equipment
-      if(equipment.equipmentsPT)
-        this.filterAllPTEquipment(this.equipment)
+      this.equipment = equipment;
+      if (equipment.equipmentsPT)
+        this.filterAllPTEquipment(this.equipment);
     },
     clickEquipmentPType(equipmentPT) {
-      this.equipmentPT = equipmentPT
+      this.equipmentPT = equipmentPT;
     },
     create(equipment, type = 'create') {
-      if(equipment == 'PODTYPE') {
-        if(!this.equipment)
-          return 0
-        this.parametrs = { equipment, type, parent: this.equipment }
+      if (equipment == 'PODTYPE') {
+        if (!this.equipment) return 0;
+        this.parametrs = { equipment, type, parent: this.equipment };
       }
       
-      if(equipment == 'TYPE') 
-      this.parametrs = { equipment, type }
+      if (equipment == 'TYPE')
+        this.parametrs = { equipment, type }
   
-      this.keyModals = random(1, 999)
-      this.showIs = true
+      this.keyModals = random(1, 999);
+      this.showIs = true;
     },
     edit(equipment, type = 'edit') {
-      if(!this.equipment)
-        return 0
-      if(equipment == 'TYPE') {
+      if (!this.equipment) return 0;
+
+      if (equipment == 'TYPE') {
         this.parametrs = {
           equipment, 
           type,
@@ -112,9 +113,9 @@ export default {
         }
       }
 
-      if(equipment == 'PODTYPE') {
-        if(!this.equipmentPT)
-          return 0
+      if (equipment == 'PODTYPE') {
+        if (!this.equipmentPT) return 0;
+
         this.parametrs = {
           equipment, 
           type,
@@ -127,10 +128,10 @@ export default {
       this.showIs = true
     },
     remove(type) {
-      if(type == 'TYPE' && this.equipment) 
-        this.removeEquipmentType(this.equipment.id)
-      if(type == 'PODTYPE' && this.equipmentPT)
-        this.removeEquipmentPType(this.equipmentPT.id)
+      if (type == 'TYPE' && this.equipment) 
+        this.removeEquipmentType(this.equipment.id);
+      if (type == 'PODTYPE' && this.equipmentPT)
+        this.removeEquipmentPType(this.equipmentPT.id);
 
     }
   },

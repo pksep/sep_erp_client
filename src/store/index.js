@@ -25,6 +25,7 @@ import providers from './modules/providers';
 import equipment from './modules/equipment';
 import operation from './modules/operation';
 import shipments from './modules/shipments';
+import normHours from './modules/norm-hours';
 import navigation from './modules/navigation';
 import instruments from './modules/instruments';
 import techprocess from './modules/techprocess';
@@ -65,7 +66,8 @@ export default createStore({
     actions,
     movement_object,
     deficit,
-    notifications
+    notifications,
+    normHours
   }
 })
   

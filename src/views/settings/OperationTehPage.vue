@@ -90,7 +90,7 @@
           </tr>
         </table>
       </div>
-      <div class="btn-control"  v-if="getRoleAssets && getRoleAssets.assets.settingsAssets.edit">
+      <div class="btn-control">
         <button class="btn-small btn-add"
           @click='addOperation'
           v-if='!isCreate'>Добавить</button>
@@ -125,7 +125,7 @@ export default {
   },
   computed: mapGetters([
     'getTypeOperations',
-    'getRoleAssets',
+    'getRoleAccesses',
     'getUsers'
   ]),
   watch: {

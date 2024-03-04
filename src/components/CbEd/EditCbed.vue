@@ -103,7 +103,7 @@
           </div>
         </div>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control control-save"  v-if="getRoleAssets && getRoleAssets.assets.cbedAssets.writeSomeone">
+          <div class="btn-control out-btn-control control-save">
             <button
               class="btn-status"
               @click='exit'
@@ -331,7 +331,7 @@ export default {
   computed: mapGetters([
     'getUsers', 
     'getOneSelectCbEd', 
-    'getRoleAssets'
+    'getRoleAccesses'
   ]),
   components: {
     ModalBaseMaterial, 

@@ -8,15 +8,17 @@
           <th>Ед.</th>
           <th>Значение</th>
         </tr>
-        <tr class="td-row" v-if='norm_hors'>
-          <td>{{ norm_hors.name }}</td>
-          <td>{{ norm_hors.ez }}</td>
+        <tr class="td-row" v-if='norm_hours'>
+          <td>Стоимость норма-часа</td>
+          <td>руб.</td>
           <td>
-            <input style='width: 100px;' type="number" min='1' v-model='norm_hors.znach'>
+            <input style='width: 100px;' type="number" min='1' v-model='norm_hours.value'>
           </td>
         </tr>
       </table>
-      <div class="btn-control" style='margin-top: 10px;'  v-if="getRoleAssets && getRoleAssets.assets.settingsAssets.edit">
+      <div
+        class="btn-control" style='margin-top: 10px;'>
+
         <button class="btn-small btn-add" @click='update'>Сохранить</button>
       </div>
     </div>
@@ -24,44 +26,35 @@
 </template>
 
 <script>
-import Req from '@/js/req';
-import { mapGetters } from 'vuex';
+import { mapActions, mapGetters } from 'vuex';
 import { showMessage } from '@/js/';
 
 export default {
   data() {
     return{
-      norm_hors: null,
+      norm_hours: null,
     }
   },
-  computed: mapGetters(['getRoleAssets']),
+  computed: mapGetters([
+    'getRoleAccesses',
+    'getNormHours'
+  ]),
   methods: {
+    ...mapActions([
+      'fetchUpdateNormHours',
+      'fetchGetNormHourse'
+    ]),
     async update() {
-      const res = await Req(`api/settings/normhors`, {
-        method: 'post',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          znach: this.norm_hors.znach
-        })
-      });
+      const res = await this.fetchUpdateNormHours(this.norm_hours);
 
-      if (res.ok) showMessage('', 'Значение успешно обновлено', 's');
+      if (res) showMessage('', 'Значение успешно обновлено', 's');
       else showMessage('', 'Произошла ошибка при обновлении значения', 'e');
     }
   },
   async mounted() {
-    const res = await Req(`api/settings/normhors`);
-    if (res.ok) {
-      try {
-        const result = await res.json();
-        this.norm_hors = result[0];
-      } catch (e) {
-        console.error(e);
-      }
-    }
+    await this.fetchGetNormHourse();
+    this.norm_hours = this.getNormHours;
+    console.log("norm_hours: mounted: ", this.norm_hours)
   }
 }
 </script>

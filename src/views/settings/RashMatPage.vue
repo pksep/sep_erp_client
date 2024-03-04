@@ -2,27 +2,38 @@
   <div class="main-dive">
     <h3>5. Расходные материалы (типы и подтипы)</h3>
     <div class="cont">
-      <TableMaterial :title='"Тип (Категория)"' :alltypeM="alltypeM" :type='"type"' @clickMat="clickMat"/>
-      <div class="btn-control" v-if="getRoleAssets && getRoleAssets.assets.settingsAssets.edit">
+      <TableMaterial
+        :title='"Тип (Категория)"'
+        :alltypeM="alltypeM"
+        :type='"type"'
+        @clickMat="clickMat"
+      />
+      <div class="btn-control">
         <button class="btn-add btn-small" @click='createEditMat("TYPE")'>Создать</button>
         <button class="btn-small"  @click='createEditMat("TYPE", "edit")'>Редактировать</button>
         <button class="btn-small" @click='removeType'>Удалить</button>
       </div>
     </div>
     <div class="cont">
-      <TableMaterial :title='"Подтип (Материал)"' :alltypeM="allPodTypeM" :type="'podT'" @clickMat="clickMat"/>
-      <div class="btn-control" v-if="getRoleAssets && getRoleAssets.assets.settingsAssets.edit">
+      <TableMaterial
+        :title='"Подтип (Материал)"'
+        :alltypeM="allPodTypeM"
+        :type="'podT'"
+        @clickMat="clickMat"
+      />
+      <div class="btn-control">
         <button class="btn-add btn-small" @click='createEditMat("PODTYPE")'>Создать</button>
         <button class="btn-small" @click="createEditMat('PODTYPE', 'edit')">Редактировать</button>
         <button class="btn-small" @click="removePodType">Удалить</button>
       </div>
     </div>
     <addEditMat
-      @unmountAdd='unmountAdd' 
+      @unmountAdd='unmountAdd'
       @unmountUpdate='unmountUpdate'
-      :parametrs='parametrs' 
+      :parametrs='parametrs'
       v-if='showIs'
-      :key='keyModals' />
+      :key='keyModals'
+    />
   </div>
 </template>
 <script>
@@ -46,7 +57,7 @@ export default {
   computed: mapGetters([
     'alltypeM',
     'allPodTypeM',
-    'getRoleAssets'
+    'getRoleAccesses'
   ]), 
   components: {addEditMat, TableMaterial},
   methods: {
@@ -85,13 +96,13 @@ export default {
         this.updateTypeM({
           id: res.id,
           name: res.name
-        })
+        });
       }
       if (res.type == 'PODTYPE') {
         this.updatePodMaterial({
           id: res.id,
           name: res.name
-        })
+        });
       }
     },
     createEditMat(typeMat, type = 'create') {
@@ -149,10 +160,10 @@ export default {
     }
   },
   async mounted() {
-    this.throwInstans()
-    await this.getAllTypeMaterial()
-    await this.getAllPodTypeMaterial()
-    this.getInstansMaterial(3)
+    this.throwInstans();
+    await this.getAllTypeMaterial();
+    await this.getAllPodTypeMaterial();
+    this.getInstansMaterial(3);
   }
 }
 </script>

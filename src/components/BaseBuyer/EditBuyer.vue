@@ -9,10 +9,10 @@
       <span>КПП:</span>
       <input type="text" v-model="obj.cpp">
       <label class='label' style='margin:3px;' for='attention'>Выделить</label>
-      <input 
+      <input
         style='width: 10px;'
-        type="checkbox" 
-        id='attention' 
+        type="checkbox"
+        id='attention'
         v-model='attention'>
     </div> 
     <div class="main_content">
@@ -23,7 +23,11 @@
             <tr v-for="(rek, index) in obj.rekvisit" :key="rek">
               <th>{{ rek.name }}</th>
               <td class='td-row'>
-                <input type="text" class="rek" :value="rek.description" @change='e => changeRek(e.target.value, index)'>
+                <input
+                  type="text"
+                  class="rek"
+                  :value="rek.description"
+                  @change='e => changeRek(e.target.value, index)'>
               </td>
             </tr>
               
@@ -32,7 +36,11 @@
         <div>
           <h3>Контакты</h3>
           <table class="recvizits">
-            <tr class="td-row" v-for="(cont, index) in obj.contact" :key="cont" @click="getContact(cont, index)">
+            <tr class="td-row"
+              v-for="(cont, index) in obj.contact"
+              :key="cont"
+              @click="getContact(cont, index)"
+            >
               <th v-text='cont.initial'></th>
               <td v-text='cont.description'></td>
             </tr>
@@ -56,23 +64,24 @@
             <tr>
               <th>Файл</th>
             </tr>
-            <tr class="td-row" 
-            v-for="doc in obj.documents" 
-            :key="doc"
-            @click="clickDoc(doc)">
+            <tr class="td-row"
+              v-for="doc in obj.documents"
+              :key="doc"
+              @click="clickDoc(doc)">
               <td> {{ doc.name }} </td>
             </tr>
           </table>
           <div style='height: 50px;'>
-            <FileLoader 
+            <FileLoader
               :typeGetFile='"getfile"'
-              @unmount='file_unmount'/>
+              @unmount='file_unmount'
+            />
           </div>
         </div>
 
       </div>
     </div>
-    <div class="edit-save-block block"  v-if="getRoleAssets && getRoleAssets.assets.buyerAssets.writeSomeone">
+    <div class="edit-save-block block">
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click='addbuyer'>Сохранить</button>
     </div>
@@ -128,7 +137,7 @@ export default {
       id: null
       }
   },
-  computed: mapGetters(['getSetBuyer', 'getRoleAssets']),
+  computed: mapGetters(['getSetBuyer', 'getRoleAccesses']),
   components: {AddContact, OpensFile},
   methods: {
     ...mapActions(['updateOneBuyer']),

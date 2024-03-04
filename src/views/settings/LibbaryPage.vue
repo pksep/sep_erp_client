@@ -7,24 +7,24 @@
           <th>№</th>
           <th class="width-350">Наименование раздела</th>
         </tr>
-        <tr 
+        <tr
           class="td-row"
-          v-for='(chapt, inx) of getChapter' 
+          v-for='(chapt, inx) of getChapter'
           @click="selected(chapt)"
           :key="chapt">
           <td>{{ inx + 1 }}</td>
           <td>{{ chapt.name }}</td>
         </tr>
       </table>
-      <div class="btn-control" v-if="getRoleAssets && getRoleAssets.assets.settingsAssets.edit">
+      <div class="btn-control">
         <button class="btn-small btn-add" @click='create'>Создать</button>
         <button class="btn-small" @click='edit'>Редактировать</button>
         <button class="btn-small" @click='remove'>Удалить</button>
       </div>
     </div>
-    <AddEditModal 
-      :key='keyGenerateModal' 
-      v-if='showGenerateModal' 
+    <AddEditModal
+      :key='keyGenerateModal'
+      v-if='showGenerateModal'
       :type='type_open'
       :chapter='chapter_selected'
       @unmount='unmount_chapter'
@@ -49,7 +49,7 @@ export default {
       loader: false
     }
   },
-  computed: mapGetters(['getRoleAssets', 'getChapter']),
+  computed: mapGetters(['getRoleAccesses', 'getChapter']),
   components: {AddEditModal},
   methods: {
     ...mapActions(['getAllChapter', 'removeChapter']),
@@ -57,30 +57,30 @@ export default {
       this.getAllChapter()
     },
     create() {
-      this.keyGenerateModal = random(1, 999)
-      this.showGenerateModal = true
-      this.type_open = 'create'
+      this.keyGenerateModal = random(1, 999);
+      this.showGenerateModal = true;
+      this.type_open = 'create';
     },
     edit() {
-      if(!this.chapter_selected) return false
+      if (!this.chapter_selected) return false;
 
-      this.keyGenerateModal = random(1, 999)
-      this.showGenerateModal = true
-      this.type_open = 'edit'
+      this.keyGenerateModal = random(1, 999);
+      this.showGenerateModal = true;
+      this.type_open = 'edit';
     },
     remove() {
-     if(!this.chapter_selected) return false
+     if (!this.chapter_selected) return false;
 
-      this.removeChapter(this.chapter_selected.id)
+      this.removeChapter(this.chapter_selected.id);
     },
     selected(chapted) {
-      this.chapter_selected = chapted
+      this.chapter_selected = chapted;
     }
   },
   async mounted() {
-    this.loader = true
-    await this.getAllChapter()
-    this.loader = false
+    this.loader = true;
+    await this.getAllChapter();
+    this.loader = false;
   }
 }
 </script>

@@ -8,19 +8,26 @@
           <div >
             <h4>Библиотека документов </h4>
             <div>
-              <div class="span-type-files-pdf" 
-                v-if="docType.typename == 'docx'" >
-                <iframe id="viewer-frame-pdf" :src='`https://docs.google.com/viewer?url=${urlImg}&embedded=true`' 
-                  frameborder="0" 
+              <div class="span-type-files-pdf"
+                v-if="docType.typename == 'docx'"
+              >
+                <iframe
+                  id="viewer-frame-pdf"
+                  :src='`https://docs.google.com/viewer?url=${urlImg}&embedded=true`'
+                  frameborder="0"
                   scrolling="no"></iframe>
               </div>
-              <div class="span-type-files-pdf"
-                v-if='docType.typename == "pdf"'>
-                  <iframe id="viewer-frame-pdf" :src='urlImg' 
+              <div
+                class="span-type-files-pdf"
+                v-if='docType.typename == "pdf"'
+              >
+                  <iframe
+                    id="viewer-frame-pdf"
+                    :src='urlImg'
                     frameborder="0" 
                     scrolling="no"></iframe>
               </div>
-              <div class="fb-img-block" 
+              <div class="fb-img-block"
                 v-if="docType.type == 'doc' &&
                 docType.typename != 'pdf' &&
                 docType.typename != 'docx'">
@@ -54,15 +61,15 @@
                 </tr>
               </table>
               <div class="btn-control">
-                <button 
-                  class="btn-small" 
-                  v-if='parametrs.type_open_modal == "edit" && getRoleAssets && getRoleAssets.assets.basefileAssets.writeSomeone' 
+                <button
+                  class="btn-small"
+                  v-if='parametrs.type_open_modal == "edit"'
                   @click='e => edit(e.target)'>Редактировать</button>
-                <button 
-                  class="btn-small" 
+                <button
+                  class="btn-small"
                   v-if='docType.type == "img" || docType.typename == "pdf"'
                   @click="printDocument(urlImg, docType.typename)">На печать</button>
-                <button 
+                <button
                   class="btn-small"
                   v-if='file && file.length > 1'
                   @click='printAllDoc'>
@@ -121,10 +128,12 @@
                     </select>
                   </p>
                   <h3>Описание: </h3>
-                    <textarea 
-                      maxlength='250' 
-                      cols="30" 
-                      rows="10" v-model='description'></textarea>
+                    <textarea
+                      maxlength='250'
+                      cols="30"
+                      rows="10"
+                      v-model='description'
+                    ></textarea>
                 </div>
               </div>
             </div>
@@ -164,7 +173,7 @@ export default {
       id: null
     }
   },
-  computed: mapGetters(['getUsers', 'getRoleAssets']),
+  computed: mapGetters(['getUsers', 'getRoleAccesses']),
   mixins: [MixModal],
   methods: {
     ...mapActions([
