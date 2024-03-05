@@ -14,19 +14,19 @@
           <span>Единицы измерения</span>
         </div>
       </router-link>
-      <router-link to="/Materials">
+      <router-link to="/materials/1">
         <div class="type-operation">
           <span>3.</span>
           <span>Базы материалов. Мат., для заготовок</span>
         </div>
       </router-link>
-      <router-link to="/pokdet">
+      <router-link to="/materials/2">
         <div class="type-operation">
           <span>4.</span>
           <span>База материалов. Покупные детали</span>
         </div>
       </router-link>
-      <router-link to="/rashmat">
+      <router-link to="/materials/3">
         <div class="type-operation">
           <span>5.</span>
           <span>Базы материалов. Расходные материалы</span>

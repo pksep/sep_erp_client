@@ -1,6 +1,6 @@
 <template>
   <div class="main-dive">
-    <h3>3. Материалы (типы и подтипы)</h3>
+    <h3>{{ titlePage }}</h3>
     <div class="cont">
       <TableMaterial
         :title='"Тип (Тип профиля заготовки)"'
@@ -29,10 +29,12 @@
     </div>
     <AddEditMat
       @unmount='unmount'
-      :parametrs='parametrs'
-      v-if='showIs'
+      :typeObject='typeObject'
+      :material='selectInstance'
+      v-if='keyModals'
       :key='keyModals'
     />
+    <Loader v-if="loader" />
   </div>
 </template>
 <script>
@@ -44,17 +46,18 @@ import TableMaterial from '@/components/Materials/TableMaterial';
 export default {
   data() {
     return {
-      typeapp: 'create',
-      showIs: false,
-      keyModals: random(20, 999),
-      parametrs: {},
-      itemsSelect: null,
+      titlePage: '',
+      loader: false,
+      keyModals: null,
+
       material: null,
-      podType: null
+      podType: null,
+
+      typeObject: 'TYPE', // PODTYPE
+      selectInstance: null
     }
   },
   computed: mapGetters([
-    'allEdizm',
     'alltypeM',
     'allPodTypeM',
     'getRoleAccesses'
@@ -65,7 +68,6 @@ export default {
   },
   methods: {
     ...mapActions([
-      'getAllEdizm',
       'createTypeM',
       'getAllTypeMaterial',
       'updateTypeM',
@@ -75,60 +77,52 @@ export default {
       'updatePodMaterial',
       'getAllPodTypeMaterial'
     ]),
-    ...mapMutations(['getInstansMaterial', 'throwInstans']),
-    unmount(res) {
+    ...mapMutations([
+      'getInstansMaterial',
+      'throwInstans'
+    ]),
+    async unmount(res) {
+      console.log(res);
       if (!res) return 0;
-      if (res.type == 'create')
-        this.createTypeM(res.data);
-      if (res.type == 'edit')
-        this.updateTypeM(res.data);
-      if (res.type == 'createPodMaterial') {
-        this.createPodType({
-          density: res.data.density,
-          materialId: res.data.parentId,
-          name: res.data.name
-        })
+
+      const data = {
+        name: res.name
       }
-      if(res.type == 'editPodMaterial')
-        this.updatePodMaterial(res.data);
+
+      this.loader = true;
+      if (this.typeObject === 'TYPE') {
+        data.characteristics = res?.characteristics;
+
+        if (res?.material) {
+          data.id = res.material?.id;
+
+          await this.updateTypeM(data);
+        } else await this.createTypeM(data);
+      }
+
+      if (this.typeObject === 'PODTYPE') {
+        data.density = res.density;
+
+        if (res?.material) {
+          data.id = res.material?.id;
+
+          await this.updatePodMaterial(data);
+        } else await this.createPodType(res.data);
+      }
+
+      this.loader = false;
+
     },
-    createEditMat(typeMat, type = 'create') {
-      if (typeMat == 'TYPE' && type == 'create') {
-        this.parametrs = {
-          type,
-          mat: typeMat,
-          edizm: this.allEdizm
-        }
-      } else if (typeMat == 'TYPE' && type == 'edit') {
-        if (!this.material) return 0;
-
-        this.parametrs = { 
-          type,
-          mat: typeMat,
-          element: this.material,
-          edizm: this.allEdizm
-        }
+    createEditMat(typeMat, typeOpen = 'create') {
+      this.typeObject = typeMat;
+      if (typeOpen === 'create') this.selectInstance = null;
+      if (typeOpen === 'edit') {
+        if (typeMat === 'TYPE') this.selectInstance = this.material;
+        else if (typeMat === 'PODTYPE') this.selectInstance = this.podType;   
+        else this.selectInstance = null;
       }
 
-      if (typeMat == 'PODTYPE' && type == 'create') {
-        this.parametrs = {
-          type,
-          mat: typeMat,
-          edizm: this.allEdizm
-        }
-      }
-
-      if (typeMat == 'PODTYPE' && type == 'edit') {
-        if (!this.podType) return 0;
-        this.parametrs = {
-          type,
-          material: this.podType,
-          mat: typeMat,
-          edizm: this.allEdizm 
-        }
-      }
-      this.keyModals = random(20, 999);
-      this.showIs = true;
+      this.keyModals = random(1, 999);
     },
     clickMat(mat, type) {
       if (type == 'type') this.material = mat;
@@ -140,6 +134,7 @@ export default {
     },
     removeItem(type = 'TYPE') {
       if (!this.material) return 0;
+
       if (type == 'TYPE') {
         this.removeMaterial(this.material.id);
         this.material = null;
@@ -147,11 +142,20 @@ export default {
     }
   },
   async mounted() {
-    this.getAllEdizm();
+    this.titlePage = '';
+
+    const instance = Number(this.$route.params.instance);
+    console.log("this.$route.params: ", this.$route.params);
+    if ([1, 2, 3].includes(instance)) {
+      this.getInstansMaterial(instance);
+      if (instance == 1) this.titlePage = '3. Материалы (типы и подтипы)';
+      if (instance == 2) this.titlePage = '4. Покупные Детали (типы и подтипы)';
+      if (instance == 3) this.titlePage = '5. Расходные материалы (типы и подтипы)';      
+    }
+
     this.throwInstans();
     await this.getAllTypeMaterial();
     await this.getAllPodTypeMaterial();
-    this.getInstansMaterial(1);
   }
 }
 </script>

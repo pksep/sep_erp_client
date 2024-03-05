@@ -8,8 +8,6 @@ import settings from '@/views/Settings';
 import UsersPage from '@/views/settings/UsersPage';
 import EdizmPage from '@/views/settings/EdizmPage';
 import MaterialsPage from '@/views/settings/MaterialsPage';
-import PokDetPage from '@/views/settings/PokDetPage';
-import RashMatPage from '@/views/settings/RashMatPage';
 import OperationTehPage from '@/views/settings/OperationTehPage';
 import InstrOsnastPage from '@/views/settings/InstrOsnastPage';
 import BaseOborud from '@/views/settings/BaseOborud';
@@ -428,19 +426,9 @@ const routes = [
     component: EdizmPage
   },
   {
-    path: '/Materials',
+    path: '/materials/:instance',
     name: 'Материалы',
     component: MaterialsPage
-  },
-  {
-    path: '/pokdet',
-    name: 'Покупные Материалы',
-    component: PokDetPage
-  },
-  {
-    path: '/rashmat',
-    name: 'Расходные Материалы',
-    component: RashMatPage
   },
   {
     path: '/opertechproc',
