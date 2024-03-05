@@ -65,7 +65,7 @@
 import {random} from 'lodash';
 import MixModal from '../../mixins/mixmodal';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/MathZag/TableMaterial';
+import TableMaterial from '@/components/Materials/TableMaterial';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInformation';
 
 export default {

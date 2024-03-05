@@ -7,11 +7,12 @@
           <span> Наименование (Марка/типоразмер): </span>
           <input type="text" v-model.trim="obj.name">
           <label class='label' style='margin:3px;' for='attention'>Выделить</label>
-          <input 
+          <input
             style='width: 10px;'
-            type="checkbox" 
-            id='attention' 
-            v-model='attention'>
+            type="checkbox"
+            id='attention'
+            v-model='attention'
+          >
         </p>
       </div>
     </div>
@@ -20,16 +21,20 @@
        <div>
          <h3>Выбор типа и подтипа</h3>
           <div>
-          <TableMaterial :title='"Тип (инструмента или оснастки)"' 
-            :alltypeM="allTInstrument" 
-            :type='"T"' 
+          <TableMaterial
+            :title='"Тип (инструмента или оснастки)"'
+            :alltypeM="allTInstrument"
+            :type='"T"'
             :width='"width-260"'
-            @clickMat="clickTInstrument"/>
-          <TableMaterial :title='"Подтип"' 
-            :alltypeM="allPTInstrument" 
+            @clickMat="clickTInstrument"
+          />
+          <TableMaterial
+            :title='"Подтип"'
+            :alltypeM="allPTInstrument"
             :width='"width-260"'
-            :type="'PT'" 
-            @clickMat="clickPTInstrument"/>
+            :type="'PT'"
+            @clickMat="clickPTInstrument"
+          />
         </div>
        </div>
        <div>
@@ -69,8 +74,8 @@
               <td>{{ prov.name }}</td>
             </tr>
           </table>
-          <ListProvider 
-            @unmount='pushProvider' 
+          <ListProvider
+            @unmount='pushProvider'
             :key='keyWhenModalListProvider'
             v-if='showProvider'
           />
@@ -102,7 +107,7 @@
       <button class="btn-status" @click='exit'>Отменить</button>
       <button class="btn-status btn-black" @click="addInstrument">Сохранить</button>
     </div>
-    <BaseFileModal 
+    <BaseFileModal
       v-if='showModalFile'
       :key='fileModalKey'
       :fileArrModal='arrFileGet'
@@ -115,7 +120,7 @@
 import { showMessage } from '@/js/';
 import { isEmpty, random }  from 'lodash';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/MathZag/TableMaterial';
+import TableMaterial from '@/components/Materials/TableMaterial';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ListProvider from '@/components/BaseProvider/ListProvider';
@@ -156,10 +161,9 @@ export default {
       this.$router.push('/basetools')
   },
   computed: mapGetters([
-    'allTInstrument', 
-    'allPTInstrument', 
-    'allEdizm', 
-    'getOneNameInstrument', 
+    'allTInstrument',
+    'allPTInstrument',
+    'getOneNameInstrument',
     'getRoleAccesses'
   ]),
   components: {
@@ -170,16 +174,15 @@ export default {
   },
   methods: {
     ...mapActions([
-      'fetchAllInstruments', 
-      'getAllEdizm', 
-      'updateNameInstrument', 
+      'fetchAllInstruments',
+      'updateNameInstrument',
       'removeFileInstrument',
       'addNameInstrument',
       'fetchOneNameInstrument'
     ]),
     ...mapMutations([
-      'filterAllpInstrument', 
-      'filterAllInstrumentNyId', 
+      'filterAllpInstrument',
+      'filterAllInstrumentNyId',
       'delitPathNavigate'
     ]),
     unmount_filemodal(res) {
@@ -297,7 +300,6 @@ export default {
   },
   async mounted() {
     this.loader = true;
-    await this.getAllEdizm();
     if (!this.$route.params.id) return this.exit();
     await this.fetchOneNameInstrument(this.$route.params.id);
     await this.checkedUpdate();

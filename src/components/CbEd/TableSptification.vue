@@ -117,7 +117,7 @@
 <script>
 import { random } from 'lodash';
 import ComplectModal from '@/components/BaseProduct/ComplectModal';
-import MaterialInformation from '@/components/MathZag/MaterialInformation';
+import MaterialInformation from '@/components/Materials/MaterialInformation';
 
 export default {
 	props: ['listCbed', 'listDetal', 'listPokDet', 'materialList', 'izd', 'type_izd'],

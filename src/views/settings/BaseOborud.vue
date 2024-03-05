@@ -27,18 +27,19 @@
         <button class="btn-small" @click="remove('PODTYPE')">Удалить</button>
       </div>
     </div>
-    <addEditEquipment
-      @unmount='unmount' 
-      :parametrs='parametrs' 
+    <AddEditEquipment
+      @unmount='unmount'
+      :parametrs='parametrs'
       v-if='showIs'
-      :key='keyModals' />
+      :key='keyModals'
+    />
   </div>
 </template>
 <script>
 import { random } from 'lodash';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/MathZag/TableMaterial';
-import addEditEquipment from '@/components/Equipment/AddEditEquipment';
+import TableMaterial from '@/components/Materials/TableMaterial';
+import AddEditEquipment from '@/components/Equipment/AddEditEquipment';
 
 export default {
   data() {
@@ -53,7 +54,7 @@ export default {
   computed: mapGetters([
     'allEquipmentType', 'allEquipmentPType', 'getRoleAccesses'
     ]),
-  components: {addEditEquipment, TableMaterial},
+  components: {AddEditEquipment, TableMaterial},
   methods: {
     ...mapActions([
       'fetchAllEquipmentType', 

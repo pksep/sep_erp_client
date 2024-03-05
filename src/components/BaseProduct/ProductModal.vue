@@ -93,7 +93,7 @@
 import { mapActions } from 'vuex';
 import { random, isEmpty } from 'lodash';
 import MixModal from '../../mixins/mixmodal';
-import NodeParent from '@/components/MathZag/TableNode';
+import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import TechProcess from '@/components/BaseDetal/TechProcessModal';

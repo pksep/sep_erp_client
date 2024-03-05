@@ -37,9 +37,9 @@
 </template>
 <script>
 import { random } from 'lodash';
-import AddEditMat from '@/components/MathZag/AddEditMat';
+import AddEditMat from '@/components/Materials/AddEditMat';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/MathZag/TableMaterial';
+import TableMaterial from '@/components/Materials/TableMaterial';
 
 export default {
   data() {

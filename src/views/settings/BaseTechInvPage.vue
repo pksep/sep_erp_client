@@ -8,7 +8,8 @@
           :alltypeM="getTInventary"
           :type='"T"'
           @search='searchT'
-          @clickMat="clickTInventary"/>
+          @clickMat="clickTInventary"
+        />
       </div>
       <div class="btn-control">
         <button class="btn-add btn-small" @click='create("TYPE")'>Создать</button>
@@ -23,7 +24,8 @@
           :alltypeM="getPTInventary"
           :type="'PT'"
           @search='searchTP'
-          @clickMat="clickPTInventary"/>
+          @clickMat="clickPTInventary"
+        />
       </div>
       <div class="btn-control">
         <button class="btn-add btn-small" @click='create("PODTYPE")'>Создать</button>
@@ -31,7 +33,7 @@
         <button class="btn-small" @click="remove('PODTYPE')">Удалить</button>
       </div>
     </div>
-    <addEditInventary
+    <AddEditInventary
       :key='keyModalInventary'
       v-if='showModalInventary'
       :parametrs='parametrs'
@@ -42,8 +44,8 @@
 <script>
 import { random } from 'lodash';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/MathZag/TableMaterial';
-import addEditInventary from '@/components/Inventary/AddEditModal';
+import TableMaterial from '@/components/Materials/TableMaterial';
+import AddEditInventary from '@/components/Inventary/AddEditModal';
 
 export default {
   data() {
@@ -55,8 +57,12 @@ export default {
       parametrs: null
     }
   },
-  components: {TableMaterial, addEditInventary},
-  computed: mapGetters(['getRoleAccesses', 'getTInventary', 'getPTInventary']),
+  components: {TableMaterial, AddEditInventary},
+  computed: mapGetters([
+    'getRoleAccesses',
+    'getTInventary',
+    'getPTInventary'
+  ]),
   methods: {
     ...mapActions([
       'addNewTInventary',
@@ -127,7 +133,7 @@ export default {
       if (inventary == 'TYPE') {
         if (!this.inventaryT) return 0;
         this.parametrs = {
-          inventary, 
+          inventary,
           type,
           data: { name: this.inventaryT.name }
         }

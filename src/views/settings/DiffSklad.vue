@@ -67,7 +67,7 @@ export default {
         minRemainder: Number(this.minRemainder),
         recommendedRemainder: Number(this.recommendedRemainder),
         id: this.id
-      })
+      });
 
       this.updateDeficit = false;
     }

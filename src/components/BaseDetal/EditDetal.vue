@@ -183,12 +183,12 @@ import TechProcess from './TechProcessModal';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import HaracteristicZag from './HaracteristicZag';
 import HistoryActions from '@/components/HistoryAction';
-import NodeParent from '@/components/MathZag/TableNode';
+import NodeParent from '@/components/Materials/TableNode';
 import { mapActions, mapMutations, mapGetters } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
-import ModalBaseMaterial from '@/components/MathZag/ModalBaseMaterial';
+import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 
 export default {
   props: ['editAndCopt'],

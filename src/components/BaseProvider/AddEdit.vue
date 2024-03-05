@@ -171,7 +171,7 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import BaseEquipment from '@/components/Equipment/ModalBaseEquipment';
-import ModalBaseMaterial from '@/components/MathZag/ModalBaseMaterial';
+import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
 
 export default {

@@ -7,11 +7,12 @@
           <span> Наименование (Марка/типоразмер): </span>
           <input type="text" v-model.trim="obj.name">
           <label class='label' style='margin:3px;' for='attention'>Выделить</label>
-          <input 
+          <input
             style='width: 10px;'
-            type="checkbox" 
-            id='attention' 
-            v-model='attention'>
+            type="checkbox"
+            id='attention'
+            v-model='attention'
+          >
         </p>
       </div>
     </div> 
@@ -26,19 +27,25 @@
               :type='"T"'
               :width='"width-260"'
               @search='serhType'
-              @clickMat="clickTInstrument"/>
+              @clickMat="clickTInstrument"
+            />
             <TableMaterial
               :title='"Подтип"'
               :alltypeM="allPTInstrument"
               :width='"width-260"'
               :type="'PT'"
               @search='serhPType'
-              @clickMat="clickPTInstrument"/>
+              @clickMat="clickPTInstrument"
+            />
         </div>
        </div>
        <div>
          <h3>Описание / примечание</h3>
-         <textarea maxlength='250' cols="30" rows="10" v-model.trim="obj.description"></textarea>
+         <textarea
+          maxlength='250'
+          cols="30"
+          rows="10"
+          v-model.trim="obj.description"></textarea>
        </div>
        <h3> История изменений</h3>
        <h3>Принадлежность</h3>
@@ -120,7 +127,7 @@
 import { random }  from 'lodash';
 import { showMessage } from '@/js/';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/MathZag/TableMaterial';
+import TableMaterial from '@/components/Materials/TableMaterial';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ListProvider from '@/components/BaseProvider/ListProvider';
@@ -153,10 +160,9 @@ export default {
     }
   },
   computed: mapGetters([
-    'allTInstrument', 
-    'allPTInstrument', 
-    'allEdizm', 
-    'getLinkIdInstrument', 
+    'allTInstrument',
+    'allPTInstrument',
+    'getLinkIdInstrument',
     'getRoleAccesses'
   ]),
   components: {
@@ -168,7 +174,6 @@ export default {
   methods: {
     ...mapActions([
       'fetchAllInstruments',
-      'getAllEdizm',
       'addNameInstrument',
       'getPTInstrumentList'
     ]),
@@ -238,9 +243,9 @@ export default {
       this.PPTInstrument = PPTInstrument;
     },
     file_unmount(e) { 
-      if(!e) return 0
+      if (!e) return 0
       this.formData = e.formData
-      for(const fd of this.formData.getAll('document')) {
+      for (const fd of this.formData.getAll('document')) {
         this.documents.push(fd);
       }
     },
@@ -258,7 +263,6 @@ export default {
   async mounted() {
     this.loader = true;
     await this.fetchAllInstruments();
-    await this.getAllEdizm();
     this.getInstansTools(this.getLinkIdInstrument || 0);
     if (!this.getLinkIdInstrument) {
       await this.fetchAllInstruments();

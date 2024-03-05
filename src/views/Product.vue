@@ -152,7 +152,7 @@
 </template>
 <script>
 import { random, isEmpty } from 'lodash';
-import NodeParent from '@/components/MathZag/TableNode';
+import NodeParent from '@/components/Materials/TableNode';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { eSelectSpan, parseSpetification } from '@/js/methods';

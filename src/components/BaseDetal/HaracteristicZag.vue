@@ -180,7 +180,7 @@
 <script>
 import { random } from 'lodash';
 import { mapActions } from 'vuex';
-import ModalBaseMaterial from '@/components/MathZag/ModalBaseMaterial';
+import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { calcParams, changeHaracteristic, parseVariableFold } from '@/components/BaseDetal/js/';
 
 export default {

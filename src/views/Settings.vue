@@ -14,7 +14,7 @@
           <span>Единицы измерения</span>
         </div>
       </router-link>
-      <router-link to="/mathzag">
+      <router-link to="/Materials">
         <div class="type-operation">
           <span>3.</span>
           <span>Базы материалов. Мат., для заготовок</span>

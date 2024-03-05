@@ -29,14 +29,16 @@
               :title='"Тип (Тип профиля заготовки)"'
               :type='"type"'
               @search='searchTypeM'
-              @clickMat='clickMat' />
+              @clickMat='clickMat'
+            />
             <TableMaterial
               :width='"width-260"'
               :alltypeM='allPodTypeM'
               :title='"Подтип (Материал заготовки)"'
               :type='"podM"'
               @search='searchPT'
-              @clickMat='clickMat' />
+              @clickMat='clickMat'
+            />
           </div>
           <h3>Описание / Примечание</h3>
           <textarea maxlength='250' cols="30" rows="10" v-model='obj.description'></textarea>
@@ -79,59 +81,102 @@
               <th>Значение</th>
             </tr>
 
-            <tr v-if='material && material.length && material.length.znach == "permanent" || this.obj.length_input'>
+            <tr v-if='isShowCharacteristics("length")'>
               <td>Длина (Д)</td>
               <td>мм (миллиметр)</td>
-              <td><input type="text" class="select-small" v-model.trim='obj.length_input'></td>
+              <td>
+                <input
+                  type="text"
+                  class="select-small"
+                  v-model.trim='obj.characteristics["length"].znach'>
+              </td>
             </tr>
 
-            <tr v-if='material && material.width && material.width.znach == "permanent" || this.obj.width_input'>
+            <tr v-if='isShowCharacteristics("width.used")'>
               <td>Ширина (Ш)</td>
               <td>мм (миллиметр)</td>
-              <td><input type="text" class="select-small" v-model.trim='obj.width_input'></td>
+              <td>
+                <input
+                  type="text"
+                  class="select-small"
+                  v-model.trim='obj.characteristics.width.znach'>
+              </td>
             </tr>
             
-            <tr v-if='material && material.height && material.height.znach == "permanent" || this.obj.height_input'>
+            <tr v-if='isShowCharacteristics("height")'>
               <td>Высота (В)</td>
               <td>мм (миллиметр)</td>
-              <td><input type="text" class="select-small" v-model.trim='obj.height_input'></td>
+              <td>
+                <input
+                  type="text"
+                  class="select-small"
+                  v-model.trim='obj.characteristics.height.znach'>
+              </td>
             </tr>
           
-            <tr v-if='material && material.wallThickness &&  material.wallThickness.znach == "permanent" || this.obj.wallThickness_input'>
+            <tr v-if='isShowCharacteristics("wallThickness")'>
               <td>Толщина стенки (ТС)</td>
               <td>мм (миллиметр)</td>
-              <td><input type="text" class="select-small" v-model.trim='obj.wallThickness_input'></td>
+              <td>
+                <input
+                  type="text"
+                  class="select-small"
+                  v-model.trim='obj.characteristics.wallThickness.znach'>
+              </td>
             </tr>
 
-            <tr v-if='material && material.outsideDiametr && material.outsideDiametr.znach == "permanent" || this.obj.outsideDiametr_input'>
+            <tr v-if='isShowCharacteristics("outsideDiameter")'>
               <td>Наружный Диаметр (НД)</td>
-                <td>мм (миллиметр)</td>
-              <td><input type="text" class="select-small" v-model.trim='obj.outsideDiametr_input'></td>
+              <td>мм (миллиметр)</td>
+              <td>
+                <input
+                  type="text"
+                  class="select-small"
+                  v-model.trim='obj.characteristics.outsideDiameter.znach'>
+              </td>
             </tr>
            
-            <tr v-if='material && material.thickness && material.thickness.znach == "permanent" || this.obj.thickness_input'>
+            <tr v-if='isShowCharacteristics("thickness")'>
               <td>Толщина (Т)</td>
               <td>мм (миллиметр)</td>
-              <td><input type="text" class="select-small" v-model.trim='obj.thickness_input'></td>
+              <td>
+                <input
+                  type="text"
+                  class="select-small"
+                  v-model.trim='obj.characteristics.thickness.znach'>
+              </td>
             </tr>
 
-            <tr v-if='material && material.areaCrossSectional && material.areaCrossSectional.znach == "permanent" || this.obj.areaCrossSectional_input'>
+            <tr v-if='isShowCharacteristics("areaCrossSectional")'>
               <td>Площадь сечения (ПС) </td>
               <td>
                 метр. кв.
               </td>
-              <td><input type="text" class="select-small" v-model.trim='obj.areaCrossSectional_input'></td>
+              <td>
+                <input
+                  type="text"
+                  class="select-small"
+                  v-model.trim='obj.characteristics.areaCrossSectional.znach'>
+              </td>
             </tr>
 
-            <tr v-if='podMaterial && podMaterial.density && podMaterial.density.znach || this.obj.density_input'>
+            <tr v-if='isShowCharacteristics("density")'>
               <td>Плотность (П)</td>
               <td>
                 кг/м.куб.
               </td>
-              <td><input type="text" class="select-small" v-model.trim='obj.density_input'></td>
+              <td>
+                <input
+                  type="text"
+                  class="select-small"
+                  v-model.trim='obj.characteristics.density.znach'
+                >
+              </td>
             </tr>
           </table>
+
           <h3>Поставщики</h3>
+
           <table class="table_provider">
             <tr>
               <th style='width: 30px'><unicon name="glass-tea" fill="#ee0942d0" width='15' /></th>
@@ -153,10 +198,15 @@
          <div style="height: 50px; width:85%;">
             <FileLoader
               :typeGetFile='"getfile"'
-              @unmount='file_unmount'/>
+              @unmount='file_unmount'
+            />
           </div>
           <div>
-            <MiniTableDocuments :arrFileGet='arrFileGet' @unmount='setDocs' style='margin-top: 50px;' />
+            <MiniTableDocument
+              :arrFileGet='arrFileGet'
+              @unmount='setDocs'
+              style='margin-top: 50px;'
+            />
             <div class="btn-control" style='margin-top: 50px;'>
               <button class="btn-small" @click='addFileModal'>Добавить из базы</button>
             </div>
@@ -172,10 +222,10 @@
       <button class="btn-status"
         @click='exit'>Отменить</button>
       <button class="btn-status btn-black"
-        @click="addItem"
+        @click="save"
         v-if="$route.params.type != 'edit'">Сохранить</button>
       <button class="btn-status btn-black"
-        @click="addItem(this.getOnePPT.id)"
+        @click="save(this.getOnePPT.id)"
         v-if="$route.params.type == 'edit'">Обновить</button>
     </div>
     <ListProvider
@@ -202,7 +252,7 @@ import { showMessage } from '@/js/';
 import { random, isEmpty } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
-import TableMaterial from '@/components/MathZag/TableMaterial';
+import TableMaterial from '@/components/Materials/TableMaterial';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ListProvider from '@/components/BaseProvider/ListProvider';
@@ -210,7 +260,7 @@ import ListProvider from '@/components/BaseProvider/ListProvider';
 export default {
   data() {
     return {
-      material: null,
+      rootMaterial: null,
       podMaterial: null,
       arrFileGet: [],
       itemFiles: null, 
@@ -224,25 +274,7 @@ export default {
       attention: false,
       obj: {
         name: '',
-        deliveryTime_select: 'Выберите тип ЕИ',
-        deliveryTime_input: '',
         description: '',
-        length_select: 'Выберите тип ЕИ',
-        length_input: '',
-        width_select: 'Выберите тип ЕИ',
-        width_input: '',
-        height_select: 'Выберите тип ЕИ',
-        height_input: '',
-        wallThickness_select: 'Выберите тип ЕИ',
-        wallThickness_input: '',
-        outsideDiametr_select: 'Выберите тип ЕИ',
-        outsideDiametr_input: '',
-        thickness_select: 'Выберите тип ЕИ',
-        thickness_input: '',
-        areaCrossSectional_select: 'Выберите тип ЕИ',
-        areaCrossSectional_input: '',
-        density_select: 10,
-        density_input: '',
         rootParentId: null,
         units_measurement: [
           { units_type: 1, shipments: 0, delivery: 0, quantity: 0, price: 0, used: true, min_remaining: 0 },
@@ -250,7 +282,33 @@ export default {
           { units_type: 3, shipments: 0, delivery: 0, quantity: 0, price: 0, used: false, min_remaining: 0 },
           { units_type: 4, shipments: 0, delivery: 0, quantity: 0, price: 0, used: false, min_remaining: 0 },
           { units_type: 5, shipments: 0, delivery: 0, quantity: 0, price: 0, used: false, min_remaining: 0 }
-        ]
+        ],
+        characteristics: {
+          density: {
+            used: false, edizmId: 9, znach: 0, shortName: 'kg/m3'
+          },
+          length: {
+            used: false, edizmId: 6, znach: 0, shortName: 'mm' 
+          },
+          width: {
+            used: false, edizmId: 6, znach: 0, shortName: 'mm' 
+          },
+          height: {
+            used: false, edizmId: 6, znach: 0, shortName: 'mm' 
+          },
+          wallThickness: {
+            used: false, edizmId: 6, znach: 0, shortName: 'mm' 
+          },
+          outsideDiameter: { // last name = outsideDiametr
+            used: false, edizmId: 6, znach: 0, shortName: 'mm' 
+          },
+          thickness: {
+            used: false, edizmId: 6, znach: 0, shortName: 'mm' 
+          },
+          areaCrossSectional: {
+            used: false, edizmId: 8, znach: 0, shortName: 'm2'
+          }
+        }
       },
       click_short_t_pt: false,
       showModalFile: false,
@@ -268,7 +326,6 @@ export default {
     ...mapGetters([
       'alltypeM', 
       'allPodTypeM',
-      'allEdizm', 
       'getOnePPT', 
       'getLinkId', 
       'getRoleAccesses', 
@@ -277,8 +334,7 @@ export default {
   methods: {
     ...mapActions([
       'getAllTypeMaterial',
-      'getOnePodType', 
-      'getAllEdizm', 
+      'getOnePodType',
       'podMaterial',
       'createNewPodPodMaterial',
       'fetchGetOnePPM',
@@ -311,13 +367,13 @@ export default {
       if (!e) return 0;
       this.formData = e.formData;
     },
-    addItem(id = null) {
+    save(id = null) {
       if (this.$route.params.type != 'edit') {
         if (this.obj.name == '')
           return showMessage('', 'У материала должно быть имя', 'w');
         if (!this.podMaterial)
           return showMessage('', 'Выберите Подтип для материала', 'w');
-        if (!this.material)
+        if (!this.rootMaterial)
           return showMessage('', 'Выберите Тип для материала', 'w');
       }
       const dat = this.obj;
@@ -329,53 +385,13 @@ export default {
       if (this.providersId)
         this.providersId = this.providersId;
 
-      if (this.material)
-        this.formData.append('rootParentId', this.material.id);
+      if (this.rootMaterial)
+        this.formData.append('rootParentId', this.rootMaterial.id);
+
       this.formData.append('podTypeId', this.podMaterial.id);
       this.formData.append('name', dat.name);
-      const length = {
-        edizm: 7,
-        znach: dat.length_input
-      };
-      this.formData.append('length', length);
-      const width = {
-        edizm: 7,
-        znach: dat.width_input
-      };
-      this.formData.append('width', width);
-      const height = {
-        edizm: 7,
-        znach: dat.height_input
-      };
-      this.formData.append('height', height);
-      const wallThickness =  {
-        edizm: 7,
-        znach: dat.wallThickness_input
-      };
-      this.formData.append('wallThickness', wallThickness);
-      const outsideDiametr = {
-        edizm: 7,
-        znach: dat.outsideDiametr_input
-      };
-      this.formData.append('outsideDiametr', outsideDiametr);
-      const thickness = {
-        edizm: 7,
-        znach: dat.thickness_input
-      };
-      this.formData.append('thickness', thickness);
+      this.formData.append('characteristics', JSON.stringify(characteristics));
 
-      const areaCrossSectional = {
-        edizm: 10,
-        znach: dat.areaCrossSectional_input
-      };
-      this.formData.append('areaCrossSectional', areaCrossSectional);
-
-      const density = {
-        edizm: 10,
-        znach: dat.density_input
-      };
-      
-      this.formData.append('density', density);
       this.formData.append('deliveryTime', dat.deliveryTime_input);
 
       this.formData.append('units_measurement', dat.units_measurement);
@@ -406,21 +422,23 @@ export default {
     },
     async clickMat(mat, type) {
       if (type == 'type') {
-        this.material = mat;
+        this.rootMaterial = mat;
+        console.log(mat);
         this.setOneTypeMMytation(mat);
         if (mat.podMaterials && mat.instansMaterial != 1) 
           this.filterMatByPodType(mat.podMaterials);
-        this.obj.name = this.material.name;
+        this.obj.name = this.rootMaterial.name;
       }
       if (type == 'podM') {
         const mats = await this.getOnePodType(mat.id);
         if (!mats) return 0;
+
         this.podMaterial = mats;
         if (this.podMaterial.density)
-          this.obj.density_input =  this.podMaterial.density.znach;
+          this.obj.characteristics.density =  this.podMaterial.density;
       
-        if (this.material)
-          this.obj.name = this.material.name + ' ' + this.podMaterial.name;
+        if (this.rootMaterial)
+          this.obj.name = this.rootMaterial.name + ' ' + this.podMaterial.name;
         else {
           this.obj.name = '';
           this.obj.name = this.obj.name + ' ' + mats.name;
@@ -432,34 +450,7 @@ export default {
       this.providersId = this.providersId.filter(el => el.id != prov.id);
     },
     updateInputSelect(mat) {
-      if (mat.length) {
-        this.obj.length_select = mat.length.edizm.id;
-        this.obj.length_input = mat.length.znach;
-      }
-      if (mat.width) {
-        this.obj.width_select = mat.width.edizm.id;
-        this.obj.width_input = mat.width.znach;
-      }
-      if (mat.height) {
-        this.obj.height_select = mat.heigh.edizm.id;
-        this.obj.height_input = mat.height.znach;
-      }
-      if (mat.wallThickness) {
-        this.obj.wallThickness_select = mat.wallThickness.edizm.id;
-        this.obj.wallThickness_input = mat.wallThickness.znach;
-      }
-      if (mat.outsideDiametr) {
-        this.obj.outsideDiametr_select = mat.outsideDiametr.edizm.id;
-        this.obj.outsideDiametr_input = mat.outsideDiametr.znach;
-      }
-      if (mat.thickness) {
-        this.obj.thickness_select = mat.thickness.edizm.id;
-        this.obj.thickness_input = mat.thickness.znach;
-      }
-      if (mat.areaCrossSectional) {
-        this.obj.areaCrossSectional_select = mat.areaCrossSectional.edizm.id;
-        this.obj.areaCrossSectional_input = mat.areaCrossSectional.znach;
-      }
+      this.obj.characteristics = mat.characteristics;
     },
     editGetDataPPT() {
       this.updateInputSelect(this.getOnePPT);
@@ -469,8 +460,9 @@ export default {
         
       this.filterMaterialById(this.getOnePPT.material.id);
       this.filterPodMaterialById(this.getOnePPT.podMaterialId);
+
       this.podMaterial = this.getOnePPT.podMaterial;
-      this.material = this.getOnePPT.material;
+      this.rootMaterial = this.getOnePPT.rootMaterial;
       this.attention = this.getOnePPT.attention;
 
       this.obj.description = this.getOnePPT.description;
@@ -485,7 +477,7 @@ export default {
       
       if (this.getOnePPT.density) {
         this.obj.density_select = 10;
-        this.obj.density_input = this.getOnePPT.density.znach;
+        this.obj.characteristics.density = this.getOnePPT.density;
       }
 
       this.providers = this.getOnePPT.providers;
@@ -519,18 +511,14 @@ export default {
     exit() {
       this.$router.back();
       this.delitPathNavigate(this.$route.path);
-    }
-  },
-  async mounted() {
-    this.getAllEdizm();
-    if (this.$route.params.type == 'edit' || this.$route.params.type == 'copy') {
-      if (!this.$route.params.id) return this.exit();
-
+    },
+    async updateVariables() {
       this.loader = true;
-      const material = await this.fetchGetOnePPM({ id: this.$route.params.id, light: true });
+      const material = await this.fetchGetOnePPM({
+        id: this.$route.params.id,
+        light: true
+      });
       this.loader = false;
-      
-      
       if (!material) return this.exit();
 
       this.loader = true;
@@ -542,9 +530,27 @@ export default {
 
       if (includes?.documents) material.documents = includes.documents;
 
-      console.log("mounted material: ", material)
       this.addOnePPTyep(material);
       this.editGetDataPPT();
+      console.log("mounted material: ", material);
+    },
+    /**
+     * Показываем характеристику по ключу
+     */
+    isShowCharacteristics(key) {
+      const rootChars = this.rootMaterial?.characteristics &&
+        this.rootMaterial?.characteristics[key]?.znach === 'permanent';
+
+      const matChars = this.obj.characteristics &&
+        this.obj.characteristics[key]?.used;
+
+      return (rootChars || matChars) ? true : false;
+    }
+  },
+  async mounted() {
+    if (['edit', 'copy'].includes(this.$route.params.type)) {
+      if (!this.$route.params.id) return this.exit();
+      await this.updateVariables();
     }
   }
 }

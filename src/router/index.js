@@ -7,7 +7,7 @@ import WorkTable from '@/views/WorkTable';
 import settings from '@/views/Settings';
 import UsersPage from '@/views/settings/UsersPage';
 import EdizmPage from '@/views/settings/EdizmPage';
-import MatZagPage from '@/views/settings/MatZagPage';
+import MaterialsPage from '@/views/settings/MaterialsPage';
 import PokDetPage from '@/views/settings/PokDetPage';
 import RashMatPage from '@/views/settings/RashMatPage';
 import OperationTehPage from '@/views/settings/OperationTehPage';
@@ -43,7 +43,7 @@ import Archive from '@/views/Archive';
 import Actions from '@/views/Actions';
 
 // Components
-import AddMaterialBase from '@/components/MathZag/BaseMaterialAdd';
+import AddMaterialBase from '@/components/Materials/BaseMaterialAdd';
 import AddEditBaseProvider from '@/components/BaseProvider/AddEdit';
 import AddBaseInstrument from '@/components/Instrument/BaseInstrumentAdd';
 import EditBaseInstrument from '@/components/Instrument/BaseInstrumentEdit';
@@ -428,9 +428,9 @@ const routes = [
     component: EdizmPage
   },
   {
-    path: '/mathzag',
+    path: '/Materials',
     name: 'Материалы',
-    component: MatZagPage
+    component: MaterialsPage
   },
   {
     path: '/pokdet',

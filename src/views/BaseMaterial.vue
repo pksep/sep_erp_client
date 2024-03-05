@@ -64,9 +64,9 @@
 import random from 'lodash';
 import { showMessage } from '@/js/';
 import OpensFile from '@/components/FileBase/OpenFile';
-import TableNode from '@/components/MathZag/TableNode';
+import TableNode from '@/components/Materials/TableNode';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/MathZag/TableMaterial';
+import TableMaterial from '@/components/Materials/TableMaterial';
 
 export default {
   data() {

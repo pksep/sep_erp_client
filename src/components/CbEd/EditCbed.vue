@@ -247,7 +247,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import TableSpetification from './TableSptification';
 import HistoryActions from '@/components/HistoryAction';
-import NodeParent from '@/components/MathZag/TableNode';
+import NodeParent from '@/components/Materials/TableNode';
 import { mapActions, mapMutations, mapGetters } from 'vuex';
 import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
 import MediaSlider from '@/components/FileBase/MediaSlider';
@@ -255,7 +255,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
-import ModalBaseMaterial from '@/components/MathZag/ModalBaseMaterial';
+import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 
 export default {
   data() {

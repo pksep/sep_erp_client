@@ -148,7 +148,7 @@ import TechProcess from './TechProcessModal';
 import HaracteristicZag from './HaracteristicZag';
 import { mapActions, mapMutations, mapGetters } from 'vuex';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
-import ModalBaseMaterial from '@/components/MathZag/ModalBaseMaterial';
+import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 
 export default {
   data() {

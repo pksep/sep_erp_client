@@ -40,7 +40,7 @@
 <script>
 import { random } from 'lodash'
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/MathZag/TableMaterial';
+import TableMaterial from '@/components/Materials/TableMaterial';
 
 export default {
   props: ['listEquipment','get_one'],

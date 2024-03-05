@@ -18,7 +18,7 @@
 
 <script>
 import MixModal from '../../mixins/mixmodal';
-import TableNode from '@/components/MathZag/TableNode';
+import TableNode from '@/components/Materials/TableNode';
 
 export default {
   props: ['izd', 'no_show_izd', 'no_show_cb', 'no_show_det'],

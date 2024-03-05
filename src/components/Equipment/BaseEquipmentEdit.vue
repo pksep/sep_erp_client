@@ -138,7 +138,7 @@ import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
-import TableMaterial from '@/components/MathZag/TableMaterial';
+import TableMaterial from '@/components/Materials/TableMaterial';
 import ListProvider from '@/components/BaseProvider/ListProvider';
 
 export default {
@@ -181,12 +181,12 @@ export default {
       this.$router.push('/baseequipment');
   },
   computed: mapGetters([
-    'allEquipmentType', 
-    'allEquipmentPType', 
-    'allEdizm', 
+    'allEquipmentType',
+    'allEquipmentPType',
     'equipment',
     'getUsers', 
-    'getRoleAccesses']),
+    'getRoleAccesses'
+  ]),
   components: {
     TableMaterial,
     AddFile,
@@ -196,11 +196,10 @@ export default {
   },
   methods: {
     ...mapActions([
-      'fetchAllEquipmentType', 
-      'getAllEdizm', 
-      'updateEquipment', 
+      'fetchAllEquipmentType',
+      'updateEquipment',
       'removeFileEquipment',
-      'getAllUsers', 
+      'getAllUsers',
       'createEquipment',
       'fetchOneEquipment'
     ]),
@@ -219,7 +218,7 @@ export default {
       if (this.obj.name.length < 3)
         return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
       
-      if (!this.formData) 
+      if (!this.formData)
         this.formData = new FormData();
       
       if (this.providersId)
@@ -326,12 +325,11 @@ export default {
     }
   },
   async mounted() {
-    if (!this.$route.params.id) 
+    if (!this.$route.params.id)
       return this.$router.push('/baseequipment');
 
     this.loader = true;
     await this.fetchOneEquipment(this.$route.params.id);
-    await this.getAllEdizm();
     await this.checkedUpdate();
     await this.getAllUsers({ light: true, checked_caсhе: false });
     this.loader = false;

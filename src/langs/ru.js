@@ -1,5 +1,4 @@
 export default {
-  hello: 'Привет',
   views: {
     settings: {
       unitsOfMeasurement: 'Единицы измерения',

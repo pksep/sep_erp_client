@@ -251,7 +251,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import HistoryActions from '@/components/HistoryAction';
-import NodeParent from '@/components/MathZag/TableNode';
+import NodeParent from '@/components/Materials/TableNode';
 import { mapActions, mapMutations, mapGetters } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
@@ -260,7 +260,7 @@ import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import TableSpetification from '@/components/CbEd/TableSptification';
-import ModalBaseMaterial from '@/components/MathZag/ModalBaseMaterial';
+import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 
 export default {
   data() {

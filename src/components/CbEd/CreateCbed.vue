@@ -210,7 +210,7 @@ import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
 import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
-import ModalBaseMaterial from '@/components/MathZag/ModalBaseMaterial';
+import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 
 export default {
   data() {

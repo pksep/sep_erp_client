@@ -105,7 +105,7 @@ export default function accessesFunction (path, accesses) {
 	// 		return accesses.settingsaccesses.users
 	// 	case '/edizm':
 	// 		return accesses.settingsaccesses.edizm
-	// 	case '/mathzag':
+	// 	case '/Materials':
 	// 		return accesses.settingsaccesses.baseMat
 	// 	case '/pokdet':
 	// 		return accesses.settingsaccesses.basePokDet

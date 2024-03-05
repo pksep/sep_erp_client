@@ -102,8 +102,8 @@ import {random} from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import MixModal from '../../mixins/mixmodal';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/MathZag/TableMaterial';
-import MaterialInformation from '@/components/MathZag/MaterialInformation';
+import TableMaterial from '@/components/Materials/TableMaterial';
+import MaterialInformation from '@/components/Materials/MaterialInformation';
 
 export default {
   props: [

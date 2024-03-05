@@ -27,7 +27,7 @@
         <button class="btn-small" @click="remove('PODTYPE')">Удалить</button>
       </div>
     </div>
-    <addEditInstruent
+    <AddEditInstruent
       @unmount='unmount'
       :parametrs='parametrs'
       v-if='showIs'
@@ -39,8 +39,8 @@
 <script>
 import { random } from 'lodash';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/MathZag/TableMaterial';
-import addEditInstruent from '@/components/Instrument/AddEditInstrument';
+import TableMaterial from '@/components/Materials/TableMaterial';
+import AddEditInstruent from '@/components/Instrument/AddEditInstrument';
 
 export default {
   data() {
@@ -53,7 +53,7 @@ export default {
     }
   },
   computed: mapGetters(['allTInstrument', 'allPTInstrument', 'getRoleAccesses']),
-  components: {addEditInstruent, TableMaterial},
+  components: {AddEditInstruent, TableMaterial},
   methods: {
     ...mapActions([
       'addNewTInstrument', 

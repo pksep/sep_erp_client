@@ -123,7 +123,7 @@ import { showMessage } from '@/js/';
 import AddFile from '@/components/FileBase/AddFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
-import TableMaterial from '@/components/MathZag/TableMaterial';
+import TableMaterial from '@/components/Materials/TableMaterial';
 import ListProvider from '@/components/BaseProvider/ListProvider';
 
 export default {
@@ -157,9 +157,8 @@ export default {
     }
   },
   computed: mapGetters([
-    'allEquipmentType', 
-    'allEquipmentPType', 
-    'allEdizm', 
+    'allEquipmentType',
+    'allEquipmentPType',
     'getUsers',
     'getRoleAccesses'
   ]),
@@ -173,7 +172,6 @@ export default {
     ...mapActions([
       'fetchAllEquipmentType', 
       'getAllEquipmentPType',
-      'getAllEdizm', 
       'createEquipment',
       'getAllUsers'
       ]),
@@ -259,7 +257,6 @@ export default {
   async mounted() {
     this.loader = true;
     await this.fetchAllEquipmentType();
-    await this.getAllEdizm();
     await this.getAllUsers({ light: true, checked_caсhе: false });
     await this.getAllEquipmentPType();
     this.loader = false;

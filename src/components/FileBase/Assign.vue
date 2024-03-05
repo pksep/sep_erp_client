@@ -87,7 +87,7 @@ import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
 import ListProvider from '@/components/BaseProvider/ListProvider';
 import BaseInventary from '@/components/Inventary/ModalBaseInventary';
 import BaseEquipment from '@/components/Equipment/ModalBaseEquipment';
-import ModalBaseMaterial from '@/components/MathZag/ModalBaseMaterial';
+import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import BaseProductModal from '@/components/BaseProduct/AllProductModal';
 
 export default {

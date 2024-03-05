@@ -181,7 +181,7 @@ import MixModal from '@/mixins/mixmodal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import TableZag from '@/components/Metalloworking/TableZag';
 import { checkedJsonList } from '@/components/IssueShipment/js/index';
-import MaterialInformation from '@/components/MathZag/MaterialInformation';
+import MaterialInformation from '@/components/Materials/MaterialInformation';
 
 export default {
   props: {

@@ -145,9 +145,8 @@ export default {
       ctx.commit('deletePodMaterial', id)
     },
     async getOnePodType(ctx, id) {
-      const res = await Req(`api/settings/typematerialid/${id}`);
-      const result = await res.json();
-      if (!res.ok) return false;
+      const result = await Reqi(`api/settings/typematerialid/${id}`);
+      if (!result) return false;
 
       ctx.commit('setOneTypeMMytation', result);
       ctx.commit('addOnePodType', result);

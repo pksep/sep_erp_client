@@ -36,9 +36,7 @@
 import {mapGetters} from 'vuex';
 export default {
   data() {
-      return{
-
-      }
+    return {}
   },
   computed: mapGetters(['getRoleAccesses'])
 }

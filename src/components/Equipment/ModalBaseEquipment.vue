@@ -54,7 +54,7 @@ import { random } from 'lodash';
 import ModalInformation from './ModalInformation';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import MixModal from '../../mixins/mixmodal';
-import TableMaterial from '@/components/MathZag/TableMaterial';
+import TableMaterial from '@/components/Materials/TableMaterial';
 
 export default {
   props: ['listEquipment','get_one'],

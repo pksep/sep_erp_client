@@ -27,7 +27,7 @@
         <button class="btn-small" @click="removePodType">Удалить</button>
       </div>
     </div>
-    <addEditMat
+    <AddEditMat
       @unmountAdd='unmountAdd'
       @unmountUpdate='unmountUpdate'
       :parametrs='parametrs'
@@ -38,9 +38,9 @@
 </template>
 <script>
 import { random } from 'lodash';
-import addEditMat from '@/components/MathZag/AddEditPokMat';
+import AddEditMat from '@/components/Materials/AddEditPokMat';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/MathZag/TableMaterial';
+import TableMaterial from '@/components/Materials/TableMaterial';
 
 export default {
   data() {
@@ -59,7 +59,7 @@ export default {
     'allPodTypeM',
     'getRoleAccesses'
   ]), 
-  components: {addEditMat, TableMaterial},
+  components: {AddEditMat, TableMaterial},
   methods: {
     ...mapActions([
       'createTypeM', 

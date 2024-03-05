@@ -96,7 +96,7 @@ import { isEmpty, random } from 'lodash';
 import MixModal from '@/mixins/mixmodal';
 import D3Nodes from '@/components/D3Nodes';
 import TechProcess from './TechProcessModal';
-import NodeParent from '@/components/MathZag/TableNode';
+import NodeParent from '@/components/Materials/TableNode';
 import {mapGetters, mapMutations, mapActions } from 'vuex';
 import TableZag from '@/components/Metalloworking/TableZag';
 import MediaSlider from '@/components/FileBase/MediaSlider';
