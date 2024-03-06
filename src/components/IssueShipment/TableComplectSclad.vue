@@ -103,10 +103,10 @@
 			@unmount_shpment='unmount_shpment'
 		/>
 		<AddWaybill
-      v-if='keyAddWaybill && selectedAss'
+      v-if='keyAddWaybill && selectedAss?.id'
       :key='keyAddWaybill'
       :type_open='"open"'
-      :assembly='selectedAss'
+      :assemblyId='selectedAss?.id'
     />
 	</div>
 </template>

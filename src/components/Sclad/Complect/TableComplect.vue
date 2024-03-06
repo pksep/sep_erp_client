@@ -105,10 +105,10 @@
 	</div>
 
 	<AddWaybill
-		v-if='keyAddWaybill'
+		v-if='keyAddWaybill && selectedAss?.id'
 		:key='keyAddWaybill'
 		:type_open='type_open'
-		:assembly='selectedAss'
+		:assemblyId='selectedAss?.id'
 	/>
 	<OpensFile
 		:parametrs='itemFiles'

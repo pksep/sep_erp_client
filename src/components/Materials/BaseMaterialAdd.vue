@@ -244,6 +244,7 @@
       :fileArrModal='arrFileGet'
       @unmount='unmount_filemodal'
     />
+    <Loader v-if="loader" />
   </div>
 </template>
 
@@ -272,6 +273,8 @@ export default {
       keyWhenModalListProvider: random(10, 999),
       keyWhenModalGenerateFileOpen: random(1, 999),
       attention: false,
+      loader: false,
+
       obj: {
         name: '',
         description: '',
@@ -392,7 +395,7 @@ export default {
 
       // 3D печать Трубки, рукава гидравлические TEST
       Object.values(dat.characteristics).forEach(el => {
-        if (el.znach) el.used = true;
+        el.used = el.znach ? true : false;
         return el;
       });
       this.formData.append('characteristics', JSON.stringify(dat.characteristics));

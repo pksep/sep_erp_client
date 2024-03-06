@@ -169,7 +169,7 @@
                 <th>Дефицит</th>
                 <th>В наборах</th>
                 <th>Место</th>
-                <th>Заказано/<br />Сделано/<br />Осталось/<br />Отгружено/<br />Осталось</th>
+                <th>Заказано</th>
                 <th>Операции</th>
                 <th>Готовность в %</th>
                 <th>Заказы</th>
@@ -182,7 +182,7 @@
                 </td>
                 <td class="center"
                   @dblclick="openCbed(cbed, 'waybill')"
-                    @click="openCbed(cbed)"
+                  @click="openCbed(cbed)"
                   npo-copy npo-copy-content>{{ cbed.articl }}</td>
                 <td class="center"
                   @dblclick="openCbed(cbed, 'waybill')"
@@ -202,7 +202,7 @@
                 <td :class="getStatus(cbed.assemble_kolvo, cbed.deficit_by_sclad, cbed.cbed_kolvo) ? 'success_operation center' : 'work_operation center'">
                   {{ getStatus(cbed.assemble_kolvo, cbed.deficit_by_sclad, cbed.cbed_kolvo) ? trueStatus() : falseStatus()  }}
                 </td> <!-- Статус -->
-                <td class="center">{{ returnCreaterWork(cbed.assemble) }}</td>  <!-- Заказано/Сделано/Осталось/Отгружено/Осталось -->
+                <td class="center">{{ cbed.assemble_kolvo }}</td>  <!-- Заказано -->
                 <td class='center' id='operation'>
                   <img src="@/assets/img/link.jpg" @click='openOperationPathAssembly(cbed)' class='link_img' atl='Показать' />
                 </td> <!-- Операции -->
@@ -252,7 +252,7 @@
                 <th>Дефицит</th>
                 <th>В наборах</th>
                 <th>Место</th>
-                <th>Заказано/<br />Сделано/<br />Осталось/<br />Отгружено/<br />Осталось</th>
+                <th>Заказано</th>
                 <th>Операции</th>
                 <th>Готовность в %</th>
                 <th>Заказы</th>
@@ -281,7 +281,7 @@
                 <td :class="getStatus(det.metalloworking_kolvo, det.deficit_by_sclad, det.detal_kolvo) ? 'success_operation center' : 'work_operation center' ">
                   {{ getStatus(det.metalloworking_kolvo, det.deficit_by_sclad, det.detal_kolvo) ? trueStatus() : falseStatus()  }}
                 </td> <!-- Статус со склада --> 
-                <td class="center">{{ returnCreaterWork(det.metaloworking) }}</td>
+                <td class="center">{{ det.metalloworking_kolvo }}</td> <!-- Заказано -->
                 <td class='center' id='operation'>
                   <img src="@/assets/img/link.jpg" @click='openOperationPathMetall(det)' class='link_img' atl='Показать' />
                 </td> <!-- Операции -->
@@ -341,8 +341,9 @@
                 <td class="center">{{ returnDeficit(mat.kolForIzd * me_kolvo, mat.quantity) }}</td> <!-- Дефицит -->
                 <td class="center">{{ '-' }}</td>
                 <td :class="mat.deliveries_kolvo && morePlusNums(mat.quantity - (mat.kolForIzd * me_kolvo)) > 0? 'success_operation center' : 'work_operation center' ">
-                  {{ mat.deliveries_kolvo && morePlusNums(mat.quantity - (mat.kolForIzd * me_kolvo)) > 0? trueStatus() : falseStatus() }}</td>
-                <td class="center">{{ mat.deliveries_kolvo }}</td>
+                  {{ mat.deliveries_kolvo && morePlusNums(mat.quantity - (mat.kolForIzd * me_kolvo)) > 0? trueStatus() : falseStatus() }}
+                </td> <!-- Статус -->
+                <td class="center">{{ mat.deliveries_kolvo }}</td> <!-- Заказано у поставщиков -->
                 <td class="center">{{ '-' }}</td>
                 <td class="center">{{ '' }}</td>
                 <td class='center' id='doc'>
@@ -477,10 +478,10 @@
       :key='key_worker'
     />
     <AddWaybill
-      v-if='selected_assembly'
+      v-if='selected_assembly?.id'
       :key='keyAddWaybill'
       :type_open='type_open'
-      :assembly='selected_assembly'
+      :assemblyId='selected_assembly?.id'
     />
     <ComingModal
       :key='key_coming'
@@ -527,8 +528,8 @@ import OperationPathMetall from '@/components/Metalloworking/OperationPathMetalo
 
 export default {
   props: {
-    assembly: {
-      type: Object
+    assemblyId: {
+      type: Number
     },
     type_open: {
       type: String,
@@ -598,7 +599,7 @@ export default {
   mixins: [MixModal, MixShimentsForIzd],
   watch: {
     'me_kolvo': function (num) {
-      if (num > this.assembly.kolvo_shipments - this.kit_collection) {
+      if (num > this.ass.kolvo_shipments - this.kit_collection) {
         if (this.me_kolvo > 0) this.me_kolvo--;
         return showMessage("", "Скомплектованных наборов не может быть больше заказанных", "w");
       }
@@ -640,7 +641,8 @@ export default {
       'fetchAssembleKitByAssId',
       'fetchWorkingByObject',
       'getOneCbEdField',
-      'fetchIncludesProduct'
+      'fetchIncludesProduct',
+      'fetchAssembleById'
     ]),
     moreMinusNum(num) {
       return moreMinusNum(num);
@@ -782,7 +784,6 @@ export default {
      *  type_open = 'information' | 'waybill'
      */
     openCbed(cbed, type_open = 'information') {
-      console.log(cbed)
       if (!cbed?.id) return false;
 
       if (type_open == 'information') {
@@ -884,12 +885,13 @@ export default {
       this.has_shipments_ids.push(item.id);
     },
     hasShipments(item) {
-      const { assembly_kits } = this.assembly;
+      const { assembly_kits } = this.ass;
       if (!assembly_kits) return false;
       
       for (const ak of assembly_kits) {
         const { shipments } = ak;
-        for (const sh  of shipments) {
+        if (!shipments) continue;
+        for (const sh of shipments) {
           if (sh.id == item.id) return false;
         }
       }
@@ -898,22 +900,37 @@ export default {
     },
   },
   async mounted() {
-    if (!this.type_open || !this.assembly || !this?.assembly?.cbed?.id)
+    if (!this.type_open || !this.assemblyId) {
+      showMessage('', 'Произошла проблема при передачи данных', 'i');
       return this.destroyModalF();
+    }
+
+    this.loader = true;
+    const assembly = await this.fetchAssembleById(this.assemblyId);
+
+    if (!assembly) {
+      showMessage('', 'Не удалось получить сборку', 'i');
+      return this.destroyModalF();
+    }
+    this.loader = false;
     
-    this.ass = this.assembly;
+    this.ass = assembly;
 
     const ass = await this.fetchComplitAssembly({
       id: this.ass.cbed.id,
       type_izd: this.ass.type_izd
     });
-    if (!ass) return this.destroyModalF();
+    if (!ass) {
+      showMessage('', 'Сборка не запущена на производство', 'i');
+      return this.destroyModalF();
+    }
 
-    const { shipments } = 
+    const { shipments } =
       this.ass.type_izd === 'cbed' ?
         await this.getOneCbEdField({ fields: 'shipments', id: this.ass.cbed.id })
         : await this.fetchIncludesProduct({ includes: ['shipments'], id: this.ass.cbed.id });
 
+    this.ass.shipments
     if (shipments) {
       try {
         for (const item of shipments) {
@@ -963,7 +980,7 @@ export default {
     await this.fetchAllBuyers(true);
 
     const complitKits = await this.fetchAssembleKitByAssId(this.ass.id);
-    this.me_kolvo = this.assembly.kolvo_shipments;
+    this.me_kolvo = this.ass.kolvo_shipments;
     if (complitKits && isArray(complitKits)) {
       for (const item of complitKits)
         this.kit_collection += item.kolvo_collected;

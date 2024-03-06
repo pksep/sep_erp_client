@@ -2,7 +2,9 @@
 	<div> 
 		<h3>Комплектация сборок на план</h3>
     <h4>Сортировка по родителю по родителю: </h4>
-    <SelectObject @unmount="unmount_select_object" />
+    <SelectObject
+      @unmount="unmount_select_object"
+    />
 
     <div class='table_block'>
       <TableComplect />
@@ -12,8 +14,8 @@
 </template>
 <script>
 import { showMessage } from '@/js/';
-import { mapActions, mapMutations } from 'vuex';
 import SelectObject from '@/UI/SelectObject';
+import { mapActions, mapMutations } from 'vuex';
 import TableComplect from '@/components/Sclad/Complect/TableComplect';
 
 export default {
