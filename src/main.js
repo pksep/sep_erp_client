@@ -88,10 +88,10 @@ console.log('PATH_TO_SOCKET: ', PATH_TO_SOCKET);
 const app = createApp(App);
 
 // Modificate Translit
-app.config.globalProperties.$t = (mainKey, subKey = '') => {
+app.config.globalProperties.$tt = (mainKey, subKey = '') => {
   const fullKey = subKey ? `${mainKey}.${subKey.toLowerCase()}` : mainKey;
   const translite = i18n.global.t(fullKey);
-  // ЧТОбы избежать бублежа слов для английского
+  // ЧТОбы избежать дублежа слов для английского
   if (translite === fullKey && subKey) {
     return subKey;
   }

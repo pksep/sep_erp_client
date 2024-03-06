@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h3>{{ $t('workType.followUp') }}</h3>
+    <h3>{{ $tt('workType.followUp') }}</h3>
     <div class="type-issue">
       <span class="first_span" @click="issueControler(1)">Новые</span>
       <span @click="(e) => issueControler(2, e.target)">В работе</span>

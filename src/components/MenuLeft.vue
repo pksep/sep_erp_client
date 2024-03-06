@@ -6,28 +6,28 @@
         @click="(e) => toRouter('/product', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/Product.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.products') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.products') }}</span>
       </li>
       <li
         class="item-lu"
         @click="(e) => toRouter('/resultwork', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/Results.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.results') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.results') }}</span>
       </li>
       <li
         class="item-lu"
         @click="(e) => toRouter('/library', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/Library.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.library') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.library') }}</span>
       </li>
       <li
         class="item-lu"
         @click="(e) => toRouter('/issues', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/Personal.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.tasks') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.tasks') }}</span>
       </li>
       <li
         class="item-lu"
@@ -38,77 +38,77 @@
           alt=""
           class="icon-li"
         />
-        <span class="text-item">{{ $t('leftMenu.unitDatabase') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.unitDatabase') }}</span>
       </li>
       <li
         class="item-lu"
         @click="(e) => toRouter('/basedetals', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/PartsBase.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.partsDatabase') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.partsDatabase') }}</span>
       </li>
       <li
         class="item-lu"
         @click="(e) => toRouter('/basematerial', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/MaterialsBase.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.material') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.material') }}</span>
       </li>
       <li
         class="item-lu"
         @click="(e) => toRouter('/basetools', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/ToolsBase.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.equipment') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.equipment') }}</span>
       </li>
       <li
         class="item-lu"
         @click="(e) => toRouter('/baseequipment', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/EquipmentBase.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.base') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.base') }}</span>
       </li>
       <li
         class="item-lu"
         @click="(e) => toRouter('/inventary', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/OperationsBase.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.machinery') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.machinery') }}</span>
       </li>
       <li
         class="item-lu"
         @click="(e) => toRouter('/baseprovider', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.supplier') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.supplier') }}</span>
       </li>
       <li
         class="item-lu"
         @click="(e) => toRouter('/basebuyer', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.buyer') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.buyer') }}</span>
       </li>
       <li
         class="item-lu"
         @click="(e) => toRouter('/filebase', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/FilesBase.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.file') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.file') }}</span>
       </li>
       <li
         class="item-lu"
         @click="(e) => toRouter('/issueshipment', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/Planning.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.tasks') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.tasks') }}</span>
       </li>
       <li
         class="item-lu"
         @click="(e) => toRouter('/sclad', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/Warehouse.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.warehouse') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.warehouse') }}</span>
       </li>
       <li
         class="item-lu"
@@ -117,44 +117,44 @@
         "
       >
         <img src="@/assets/icons/Production.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.metalworking') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.metalworking') }}</span>
       </li>
       <li
         class="item-lu"
         @click="(e) => toRouter('/assembly', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/Аssembly.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.assembly') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.assembly') }}</span>
       </li>
       <li class="item-lu">
         <img src="@/assets/icons/Reject.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.scrap') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.scrap') }}</span>
       </li>
       <li class="item-lu">
         <img src="@/assets/icons/Recycle.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.waste') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.waste') }}</span>
       </li>
       <li class="item-lu">
         <img src="@/assets/icons/Refusal.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.writeOff') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.writeOff') }}</span>
       </li>
       <li class="item-lu">
         <img src="@/assets/icons/Reports.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.reports') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.reports') }}</span>
       </li>
       <li
         class="item-lu"
         @click="(e) => toRouter('/layot', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/Complaint.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.reclamation') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.reclamation') }}</span>
       </li>
       <li
         class="item-lu"
         @click="(e) => toRouter('/archive', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/Archive.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $t('leftMenu.archive') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.archive') }}</span>
       </li>
       <li class="item-lu end-item">
         <span class="text-item"></span>

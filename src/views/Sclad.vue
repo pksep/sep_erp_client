@@ -3,62 +3,62 @@
     <div class="left_control">
       <div class='first_container_left_block'>
         <div>
-          <h3>{{ $t('sclad.productWarehouse') }}</h3>
+          <h3>{{ $tt('sclad.productWarehouse') }}</h3>
           <div class="block">
-            <div class="type-operation" @click="$router.push('/deficitizd')">{{ $t('sclad.deficit') }}</div>
-            <div class="type-operation" @click="$router.push('/deficitcbed')">{{ $t('sclad.assemblies') }}</div>
-            <div class="type-operation" @click="$router.push('/deficitdetal')">{{ $t('sclad.partsDeficit') }}</div>
-            <div class="type-operation" @click="$router.push('/ostatokprod')">{{ $t('sclad.balances') }}</div>
-            <div class="type-operation" @click="$router.push('/revision')">{{ $t('sclad.revision') }}</div>
-            <div class="type-operation" @click="$router.push('/movement-object')">{{ $t('sclad.movement') }}</div>
+            <div class="type-operation" @click="$router.push('/deficitizd')">{{ $tt('sclad.deficit') }}</div>
+            <div class="type-operation" @click="$router.push('/deficitcbed')">{{ $tt('sclad.assemblies') }}</div>
+            <div class="type-operation" @click="$router.push('/deficitdetal')">{{ $tt('sclad.partsDeficit') }}</div>
+            <div class="type-operation" @click="$router.push('/ostatokprod')">{{ $tt('sclad.balances') }}</div>
+            <div class="type-operation" @click="$router.push('/revision')">{{ $tt('sclad.revision') }}</div>
+            <div class="type-operation" @click="$router.push('/movement-object')">{{ $tt('sclad.movement') }}</div>
           </div>
         </div>
         <div>
-          <h3>{{ $t('sclad.materialsWarehouse') }}</h3>
+          <h3>{{ $tt('sclad.materialsWarehouse') }}</h3>
           <div class="block">
-            <div class="type-operation" @click="$router.push('/deficitmaterial')">{{ $t('sclad.materialdeficit') }}
+            <div class="type-operation" @click="$router.push('/deficitmaterial')">{{ $tt('sclad.materialdeficit') }}
             </div>
-            <div class="type-operation" @click="$router.push('/ostatolmat')">{{ $t('sclad.balancesInStock') }}</div>
-            <div class="type-operation" @click="$router.push('/ordersuppliers')">{{ $t('sclad.suppliers') }}</div>
-            <div class="type-operation" @click="$router.push('/ordertoway')">{{ $t('sclad.transit') }}</div>
-            <div class="type-operation" @click="$router.push('/ordercomplit')">{{ $t('sclad.shipped') }}</div>
-            <div class="type-operation" @click="$router.push('/metalloworkingsclad')">{{ $t('sclad.metalworking') }}
+            <div class="type-operation" @click="$router.push('/ostatolmat')">{{ $tt('sclad.balancesInStock') }}</div>
+            <div class="type-operation" @click="$router.push('/ordersuppliers')">{{ $tt('sclad.suppliers') }}</div>
+            <div class="type-operation" @click="$router.push('/ordertoway')">{{ $tt('sclad.transit') }}</div>
+            <div class="type-operation" @click="$router.push('/ordercomplit')">{{ $tt('sclad.shipped') }}</div>
+            <div class="type-operation" @click="$router.push('/metalloworkingsclad')">{{ $tt('sclad.metalworking') }}
             </div>
-            <div class="type-operation" @click="$router.push('/assemblysclad')">{{ $t('sclad.stockOrder') }}</div>
+            <div class="type-operation" @click="$router.push('/assemblysclad')">{{ $tt('sclad.stockOrder') }}</div>
           </div>
         </div>
       </div>
       <div class="footer_left_container">
-        <div class="type-operation" @click="$router.push('/consumptionall')">{{ $t('sclad.consumption') }}</div>
-        <div class="type-operation" @click="$router.push('/comingsclad')">{{ $t('sclad.warehouse') }}</div>
-        <div class="type-operation" @click="$router.push('/consumptionsclad')">{{ $t('sclad.consumptionFromWarehouse')
+        <div class="type-operation" @click="$router.push('/consumptionall')">{{ $tt('sclad.consumption') }}</div>
+        <div class="type-operation" @click="$router.push('/comingsclad')">{{ $tt('sclad.warehouse') }}</div>
+        <div class="type-operation" @click="$router.push('/consumptionsclad')">{{ $tt('sclad.consumptionFromWarehouse')
           }}
         </div>
-        <div class="type-operation" @click="$router.push('/movingorder')">{{ $t('sclad.office') }}</div>
-        <div class="type-operation" @click="$router.push('/scladtrash')">{{ $t('sclad.wasteWarehouse') }}</div>
+        <div class="type-operation" @click="$router.push('/movingorder')">{{ $tt('sclad.office') }}</div>
+        <div class="type-operation" @click="$router.push('/scladtrash')">{{ $tt('sclad.wasteWarehouse') }}</div>
       </div>
     </div>
     <div class="right_control">
-      <h3>{{ $t('sclad.planRequirements') }}</h3>
+      <h3>{{ $tt('sclad.planRequirements') }}</h3>
       <div class="block">
-        <div class="type-operation" @click="$router.push('/issuetopull')">{{ $t('sclad.shipmentTasks') }}</div>
-        <div class="type-operation" @click="$router.push('/defmatplan')">{{ $t('sclad.shortageOnPlan') }}
+        <div class="type-operation" @click="$router.push('/issuetopull')">{{ $tt('sclad.shipmentTasks') }}</div>
+        <div class="type-operation" @click="$router.push('/defmatplan')">{{ $tt('sclad.shortageOnPlan') }}
         </div>
-        <div class="type-operation" @click="$router.push('/defmatplanass')">{{ $t('sclad.deficitPerPlan') }}</div>
+        <div class="type-operation" @click="$router.push('/defmatplanass')">{{ $tt('sclad.deficitPerPlan') }}</div>
 
-        <h3>{{ $t('sclad.metalworkingEquipment') }}</h3>
+        <h3>{{ $tt('sclad.metalworkingEquipment') }}</h3>
         <div class="small-width-div type-operation" @click="$router.push('/cuttingcircle')">{{
-            $t('sclad.profileCutting') }}</div>
-        <div class="small-width-div type-operation" @click="$router.push('/cuttinglist')">{{ $t('sclad.sheetCutting') }}
+            $tt('sclad.profileCutting') }}</div>
+        <div class="small-width-div type-operation" @click="$router.push('/cuttinglist')">{{ $tt('sclad.sheetCutting') }}
         </div>
         <div class="small-width-div type-operation" @click="$router.push('/complectmetall')">{{
-            $t('sclad.assemblyMetalworking') }}</div>
-        <h3>{{ $t('sclad.assemblyAndProduct') }}</h3>
+            $tt('sclad.assemblyMetalworking') }}</div>
+        <h3>{{ $tt('sclad.assemblyAndProduct') }}</h3>
         <div class="direction_flex">
-          <div class="type-operation" @click="$router.push('/completcbed')">{{ $t('sclad.kittingPerPlan') }}</div>
-          <div class="type-operation" @click="$router.push('/complectizd')">{{ $t('sclad.kittingToPlan') }}</div>
+          <div class="type-operation" @click="$router.push('/completcbed')">{{ $tt('sclad.kittingPerPlan') }}</div>
+          <div class="type-operation" @click="$router.push('/complectizd')">{{ $tt('sclad.kittingToPlan') }}</div>
         </div>
-        <div class="small-width-div type-operation" @click="$router.push('/complect_kit/0')">{{ $t('sclad.sets') }}
+        <div class="small-width-div type-operation" @click="$router.push('/complect_kit/0')">{{ $tt('sclad.sets') }}
         </div>
       </div>
     </div>

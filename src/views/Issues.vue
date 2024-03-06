@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h3>{{ $t('workType.objectives') }}</h3>
+    <h3>{{ $tt('workType.objectives') }}</h3>
     <div class="head_block">
       <div class="block">
         <DatePicterRange @unmount="changeDatePicterRange" />
@@ -14,7 +14,7 @@
     <IssueController v-if="!loader" />
 
     <div>
-      <h3>{{ $t('workType.companyWideTasks') }}</h3>
+      <h3>{{ $tt('workType.companyWideTasks') }}</h3>
       <div class="type-issue">
         <span class="first_span">Новые</span>
         <span>В работе</span>
