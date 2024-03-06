@@ -367,7 +367,7 @@ export default {
       if (!e) return 0;
       this.formData = e.formData;
     },
-    save(id = null) {
+    async save(id = null) {
       if (this.$route.params.type != 'edit') {
         if (this.obj.name == '')
           return showMessage('', 'У материала должно быть имя', 'w');
@@ -376,28 +376,32 @@ export default {
         if (!this.rootMaterial)
           return showMessage('', 'Выберите Тип для материала', 'w');
       }
+
       const dat = this.obj;
       
       if (!this.formData) this.formData = new FormData();
         
-      this.formData.append('id', Number(id));
+      id && this.formData.append('id', Number(id));
 
-      if (this.providersId)
-        this.providersId = this.providersId;
-
-      if (this.rootMaterial)
-        this.formData.append('rootParentId', this.rootMaterial.id);
+      this.rootMaterial && this.formData.append('rootParentId', this.rootMaterial.id);
 
       this.formData.append('podTypeId', this.podMaterial.id);
       this.formData.append('name', dat.name);
-      this.formData.append('characteristics', JSON.stringify(characteristics));
+
+      // 3D печать Трубки, рукава гидравлические TEST
+      Object.values(dat.characteristics).forEach(el => {
+        if (el.znach) el.used = true;
+        return el;
+      });
+      this.formData.append('characteristics', JSON.stringify(dat.characteristics));
 
       this.formData.append('deliveryTime', dat.deliveryTime_input);
 
-      this.formData.append('units_measurement', dat.units_measurement);
+      this.formData.append('units_measurement', JSON.stringify(dat.units_measurement));
       this.formData.append('providers', this.providersId);
       this.formData.append('description', dat.description);
       this.formData.append('attention', this.attention);
+
       if (this.arrFileGet.length) {
         const new_array = [];
         for (const inx in this.arrFileGet) {
@@ -406,19 +410,15 @@ export default {
         this.formData.append('file_base', new_array);
       }
 
-      this.createNewPodPodMaterial(this.formData).then(res => {
-        if (res) {
-          if (this.$route.params.type == "edit") {
-            showMessage('', 'Материал усешно обновлен. Перенаправление на главную страницу...', 's');
-          } else {
-            showMessage('', 'Материал усешно создан. Перенаправление на главную страницу...', 's');
-          }
-        }
-        // setTimeout(() => {
-        //   this.$router.push('/basematerial');
-        //   this.delitPathNavigate(this.$route.path);
-        // }, 3000);
-      })
+      this.loader = true;
+      const res = await this.createNewPodPodMaterial(this.formData);
+      this.loader = false;
+
+      res && showMessage('', 'Успешно!. Перенаправление на главную страницу...', 's');
+        setTimeout(() => {
+          this.$router.push('/basematerial');
+          this.delitPathNavigate(this.$route.path);
+        }, 3000);
     },
     async clickMat(mat, type) {
       if (type == 'type') {

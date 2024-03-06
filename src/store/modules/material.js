@@ -155,11 +155,7 @@ export default {
     async createNewPodPodMaterial(ctx, data) {
       const res = await Req(`api/settings/podpodtype/`, {
         method: 'post',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
+        body: data
       });
       if (!res.ok) return false;
 
