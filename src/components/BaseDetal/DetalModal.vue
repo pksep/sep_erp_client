@@ -13,7 +13,12 @@
         <p class='name_parg'>
           <strong class="title_span">Артикул: </strong><span npo-copy-content npo-copy>{{ getOneSelectDetal().articl }}</span>
         </p>
-        <MediaSlider :width='"width: 93%;"' v-if='getOneSelectDetal().documents && getOneSelectDetal().documents.length' :data='getOneSelectDetal().documents' :key='getOneSelectDetal().documents' />
+        <MediaSlider
+          :width='"width: 93%;"'
+          v-if='getOneSelectDetal().documents && getOneSelectDetal().documents.length'
+          :data='getOneSelectDetal().documents'
+          :key='getOneSelectDetal().documents'
+        />
         <div class="btn-control">
           <button
             style="width: 98%"
@@ -43,21 +48,31 @@
           </p>
           <p>
             <span>Характеристики заготовки:</span>
-            <TableZag :detal='getOneSelectDetal()' />
+            <TableZag
+              :detal='getOneSelectDetal()' 
+            />
           </p>
           <p>
             <span>Норма времени изготовления общая(н.ч.):</span>
             <span class="bold">{{ generateTime }}</span>
           </p>
         </div> 
-        <TableDocument :title='"Документы"' :documents='getOneSelectDetal().documents' :key='getOneSelectDetal().id'/>
+        <TableDocument
+          :title='"Документы"'
+          :documents='getOneSelectDetal().documents'
+          :key='getOneSelectDetal().id'
+        />
         <h3 class="link_h3" @click='showTechProcess' v-if='techProcess'>Технологический процес 
           <span style="font-size: 12px;">
             ({{ techProcess && techProcess?.operations ? techProcess.operations.length : '0' }} операции)</span></h3>
         <h3 v-else class="link_h3" @click="createTechProcess">Добавить технологический процесс</h3>
         <div>
           <h3>Описание / Примечание</h3>
-          <textarea maxlength='250' style="width: 90%; height: 120px;" :value='getOneSelectDetal().description'> </textarea>
+          <textarea
+            maxlength='250'
+            style="width: 90%; height: 120px;"
+            :value='getOneSelectDetal().description'
+          ></textarea>
         </div>
         <h3 class="link_h3" @click='showModalNode'>Принадлежность</h3>
         <NodeParent
@@ -97,7 +112,7 @@ import MixModal from '@/mixins/mixmodal';
 import D3Nodes from '@/components/D3Nodes';
 import TechProcess from './TechProcessModal';
 import NodeParent from '@/components/Materials/TableNode';
-import {mapGetters, mapMutations, mapActions } from 'vuex';
+import { mapGetters, mapMutations, mapActions } from 'vuex';
 import TableZag from '@/components/Metalloworking/TableZag';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';

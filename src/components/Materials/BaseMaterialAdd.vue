@@ -92,7 +92,7 @@
               </td>
             </tr>
 
-            <tr v-if='isShowCharacteristics("width.used")'>
+            <tr v-if='isShowCharacteristics("width")'>
               <td>Ширина (Ш)</td>
               <td>мм (миллиметр)</td>
               <td>
