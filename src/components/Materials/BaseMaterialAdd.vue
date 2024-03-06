@@ -539,7 +539,7 @@ export default {
      */
     isShowCharacteristics(key) {
       const rootChars = this.rootMaterial?.characteristics &&
-        this.rootMaterial?.characteristics[key]?.znach === 'permanent';
+        this.rootMaterial?.characteristics[key]?.znach === 'variable';
 
       const matChars = this.obj.characteristics &&
         this.obj.characteristics[key]?.used;
