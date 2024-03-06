@@ -59,7 +59,7 @@
                дн (дни)
               </td>
               <td>
-                <input type="text" class="select-small" v-model.trim='obj.deliveryTime_input'>
+                <input type="text" class="select-small" v-model.trim='obj.deliveryTime'>
               </td>
             </tr>
             <tr>
@@ -276,6 +276,8 @@ export default {
         name: '',
         description: '',
         rootParentId: null,
+        deliveryTime: 0,
+
         units_measurement: [
           { units_type: 1, shipments: 0, delivery: 0, quantity: 0, price: 0, used: true, min_remaining: 0 },
           { units_type: 2, shipments: 0, delivery: 0, quantity: 0, price: 0, used: false, min_remaining: 0 },
@@ -395,7 +397,7 @@ export default {
       });
       this.formData.append('characteristics', JSON.stringify(dat.characteristics));
 
-      this.formData.append('deliveryTime', dat.deliveryTime_input);
+      this.formData.append('deliveryTime', dat.deliveryTime);
 
       this.formData.append('units_measurement', JSON.stringify(dat.units_measurement));
       this.formData.append('providers', this.providersId);
@@ -421,9 +423,9 @@ export default {
         }, 3000);
     },
     async clickMat(mat, type) {
+      console.log(mat);
       if (type == 'type') {
         this.rootMaterial = mat;
-        console.log(mat);
         this.setOneTypeMMytation(mat);
         if (mat.podMaterials && mat.instansMaterial != 1) 
           this.filterMatByPodType(mat.podMaterials);
@@ -435,7 +437,7 @@ export default {
 
         this.podMaterial = mats;
         if (this.podMaterial.density)
-          this.obj.characteristics.density =  this.podMaterial.density;
+          this.obj.characteristics.density.znach = this.podMaterial.density;
       
         if (this.rootMaterial)
           this.obj.name = this.rootMaterial.name + ' ' + this.podMaterial.name;
@@ -467,18 +469,12 @@ export default {
 
       this.obj.description = this.getOnePPT.description;
       this.obj.name = this.getOnePPT.name;
-      if (this.getOnePPT.deliveryTime) {
-        this.obj.deliveryTime_select = 9;
-        this.obj.deliveryTime_input = this.getOnePPT.deliveryTime;
-      }
+
+      if (this.getOnePPT.deliveryTime)
+        this.obj.deliveryTime = this.getOnePPT.deliveryTime;
       
       if (this.getOnePPT.units_measurement)
         this.obj.units_measurement = this.getOnePPT.units_measurement;
-      
-      if (this.getOnePPT.density) {
-        this.obj.density_select = 10;
-        this.obj.characteristics.density = this.getOnePPT.density;
-      }
 
       this.providers = this.getOnePPT.providers;
       if (this.providers)
