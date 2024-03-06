@@ -37,6 +37,18 @@ npm run lint
 	* methods
 	* mounted
 * структура файла в компонентах ВСЕГДА:
+export default () => ({
+	port: process.env.PORT || 4527,
+	node_env: process.env.NODE_ENV || 'development',
+	http: {
+		log: {
+			host: process.env.HTTP_LOG_HOST || undefined,
+			port: process.env.HTTP_LOG_HOST || 4527,
+			path: process.env.HTTP_LOG_PATH || undefined
+		},
+		timeout: process.env.HTTP_TIMEOUT || 60000
+	}
+});
 	* html
 	* script
 	* css

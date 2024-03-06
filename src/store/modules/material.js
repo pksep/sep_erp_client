@@ -295,20 +295,20 @@ export default {
         }
 
         check = false
-        if(mat.podMaterial) {
-          for(let inx in state.podTypeM) {
-            if(state.podTypeM[inx].id == mat.podMaterial.id) {
+        if (mat.podMaterial) {
+          for (let inx in state.podTypeM) {
+            if (state.podTypeM[inx].id == mat.podMaterial.id) {
               check = true
-              if(state.podMaterial[inx] && state.podMaterial[inx].podPodMaterials && state.podMaterial[inx].podPodMaterials.length) 
+              if (state.podMaterial[inx] && state.podMaterial[inx].podPodMaterials && state.podMaterial[inx].podPodMaterials.length) 
                 state.podMaterial[inx].podPodMaterials.push(mat)
-              else if(state.podMaterial[inx])
+              else if (state.podMaterial[inx])
                 state.podMaterial[inx]['podPodMaterials'] = [mat]
             }
           }
-          if(!check) 
+          if (!check) 
             state.podTypeM.push({ ...mat.podMaterial, podPodMaterials: [mat]})        
             else check = false 
-          if(!state.podTypeM.length)
+          if (!state.podTypeM.length)
             state.podTypeM.push({ ...mat.podMaterial, podPodMaterials: [mat]})
         } 
       }
