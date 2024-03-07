@@ -3,12 +3,13 @@ import en from './en.js';
 import ru from './ru.js';
 
 const i18n = createI18n({
+  legacy: true,
   locale: 'ru',
-  fallbackLocale: 'ru',
+  fallbackLocale: 'en',
   messages: {
     en,
-    ru
-  }
+    ru,
+  },
 });
 
 export default i18n;

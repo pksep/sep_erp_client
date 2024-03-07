@@ -1,6 +1,6 @@
 <template>
 	<div>
-      <h3>Задачи от меня </h3>
+      <h3>{{ $tt('workType.tasksFromMe') }} </h3>
       <div class="type-issue">
         <span
           class='first_span'

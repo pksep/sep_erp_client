@@ -47,7 +47,7 @@ import {
   uniCircle,
   uniSlidersV,
   uniMessage,
-  uniPaperclip
+  uniPaperclip,
 } from 'vue-unicons/dist/icons';
 
 Unicon.add([
@@ -67,7 +67,7 @@ Unicon.add([
   uniHouseUserMonochrome,
   uniPlay,
   uniTrash,
-  uniSearchAlt, 
+  uniSearchAlt,
   uniCheck,
   uniBooks,
   uniExternalLinkAlt,
@@ -80,25 +80,24 @@ Unicon.add([
   uniCircle,
   uniSlidersV,
   uniMessage,
-  uniPaperclip
+  uniPaperclip,
 ]);
 
-console.log("PATH_TO_SOCKET: ", PATH_TO_SOCKET);
+console.log('PATH_TO_SOCKET: ', PATH_TO_SOCKET);
 
 const app = createApp(App);
 
 // Modificate Translit
 app.config.globalProperties.$tt = (mainKey, subKey = '') => {
-  const fullKey = subKey ? `${mainKey}.${subKey.toLowerCase()}` : mainKey
+  const fullKey = subKey ? `${mainKey}.${subKey.toLowerCase()}` : mainKey;
   const translite = i18n.global.t(fullKey);
-  // ЧТОбы избежать бублежа слов для английского
+  // ЧТОбы избежать дублежа слов для английского
   if (translite === fullKey && subKey) {
     return subKey;
   }
 
   return translite;
-}
-
+};
 
 app
   .use(i18n)
@@ -119,6 +118,6 @@ app
   .component('Pagination', Pagination)
   .use(Unicon, {
     height: 32,
-    width: 32
+    width: 32,
   })
   .mount('#app');

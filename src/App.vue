@@ -1,31 +1,34 @@
 <template>
-  <div @click='alwas'>
-    <img v-if="!is_prod" src="@/assets/img/test_server.png" alt="TEST SERVER!!!" class="test_server_logo">
+  <div @click="alwas">
+    <img
+      v-if="!is_prod"
+      src="@/assets/img/test_server.png"
+      alt="TEST SERVER!!!"
+      class="test_server_logo"
+    />
     <InformFolder
-      :title='getTitleInform'
-      :message='getMessageInform'
-      :type='getTypeInform'
-      :key='getKeyInform' />
-      
+      :title="getTitleInform"
+      :message="getMessageInform"
+      :type="getTypeInform"
+      :key="getKeyInform"
+    />
+
     <div id="nav" v-if="getAuth">
-      <HeadersNav @exit='exit' />
+      <HeadersNav @exit="exit" />
       <MenuItem />
       <NavigationPanel />
 
       <UserActionNotificationsVue />
-      
+
       <div class="container">
         <router-view />
         <Chat />
       </div>
-
-
     </div>
-    <div v-if="!getAuth" >
-      <Authorization  />
+    <div v-if="!getAuth">
+      <Authorization />
     </div>
     <div class="garland_image"></div>
-
   </div>
 </template>
 <script>
@@ -51,7 +54,7 @@ export default {
       io: null,
 
       is_prod: false,
-    }
+    };
   },
   components: {
     MenuItem,
@@ -59,30 +62,24 @@ export default {
     NavigationPanel,
     Authorization,
     UserActionNotificationsVue,
-    Chat
+    Chat,
   },
   computed: mapGetters([
     'getAuth',
     'getTitleInform',
     'getMessageInform',
     'getTypeInform',
-    'getKeyInform'
+    'getKeyInform',
   ]),
   methods: {
-    ...mapActions([
-      'fetchInactionHors',
-      'connectedWS'
-    ]),
-    ...mapMutations([
-      'unAuth',
-    ]),
+    ...mapActions(['fetchInactionHors', 'connectedWS']),
+    ...mapMutations(['unAuth']),
     exit() {
       this.unAuth();
       this.$router.push('/');
     },
     alwas() {
-      if (this.id_inaction_interval)
-        clearInterval(this.id_inaction_interval);
+      if (this.id_inaction_interval) clearInterval(this.id_inaction_interval);
 
       this.id_inaction_interval = setInterval((id) => {
         if (this.id_inaction_interval && this.id_inaction_interval == id) {
@@ -95,38 +92,37 @@ export default {
       if (localStorage.getItem('auth'))
         return JSON.parse(localStorage.getItem('auth'));
       return false;
-    }
+    },
   },
   async mounted() {
     this.is_prod = PATH_TO_SERVER === 'http://server.npoamotiv.ru/';
     const inaction = await this.fetchInactionHors();
-    if (inaction && inaction.inaction)
-      this.inaction = inaction.inaction;
-    
+    if (inaction && inaction.inaction) this.inaction = inaction.inaction;
+
     const user = this.getUserObject();
 
     if (user) {
       this.connectedWS(user.id);
       console.log('user: ', user);
-    } else return setTimeout(() => {
-      showMessage("", "Пользователь не авторизирован", "e");
-      this.exit();
-    }, 100);
+    } else
+      return setTimeout(() => {
+        showMessage('', 'Пользователь не авторизирован', 'e');
+        this.exit();
+      }, 100);
 
     if (localStorage.getItem('dark-mode')) {
       if (!DarkReader.isEnabled()) {
         DarkReader.enable({
           brightness: 90,
           contrast: 90,
-          sepia: 0
+          sepia: 0,
         });
       }
     } else {
-      if (DarkReader.isEnabled())
-        DarkReader.disable()
+      if (DarkReader.isEnabled()) DarkReader.disable();
     }
-  }
-}
+  },
+};
 </script>
 
 <style src="@vueform/multiselect/themes/default.css"></style>
@@ -134,7 +130,7 @@ export default {
 #app {
   font-family: Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: subpixel-antialiased; 
+  -moz-osx-font-smoothing: subpixel-antialiased;
   left: 0;
   top: 0;
 }
@@ -172,7 +168,7 @@ td {
   align-items: center;
 }
 .result-work * {
-  margin-left: 10px;    
+  margin-left: 10px;
 }
 button {
   cursor: pointer;
@@ -196,7 +192,7 @@ a {
 .width-350 {
   width: 350px;
 }
-.scrolls-type-490{
+.scrolls-type-490 {
   height: 490px !important;
 }
 .cont {
