@@ -98,9 +98,9 @@
   </div> 
 </template>
 <script>
-import {random} from 'lodash';
+import { random } from 'lodash';
+import MixModal from '@/mixins/mixmodal';
 import { eSelectSpan } from '@/js/methods';
-import MixModal from '../../mixins/mixmodal';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import MaterialInformation from '@/components/Materials/MaterialInformation';
@@ -208,7 +208,7 @@ export default {
       this.materialListId = this.materialListId.filter(mat => mat != id);
     },
     addMaterials() {
-      for (let mat in this.materialList) {
+      for (const mat in this.materialList) {
         if (!Number(this.materialList[mat].ez)) {
           let count = 1;
           for (let obj in this.materialList[mat].ez) {

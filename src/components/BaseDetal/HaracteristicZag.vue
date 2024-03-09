@@ -54,24 +54,20 @@
 			<tr>
 				<td>Материал заготовки</td>
 				<td class='center'>шт</td>
-				<td class='td_link center' @click='getMaterialForDetal' v-text='mat_zag.name || mat_zag' ></td>
+				<td
+					class='td_link center'
+					@click='getMaterialForDetal()'
+					v-text='mat_zag?.name || "Задать"'
+				></td>
 			</tr>
 			<tr>
 				<td>Материал заготовки(Заменитель)</td>
 				<td class='center'>шт</td>
-				<td class='td_link center' @click='getMaterialForDetal("zam")' v-text='mat_zag_zam.name || mat_zag_zam' ></td>
-			</tr>
-			<tr v-if="obj.diametr != null && obj.diametr !== ''">
-				<td>Диаметр (НД)</td>
-				<td class='center'>мм</td>
-				<td class='center'>
-					<input type="text"
-						@change='e => editHarZag(e.target.value, "diametr")'
-						style="width: 100px;"
-						class='inputs-small center'
-						v-model='obj.diametr' 
-						:disabled='isEdit.outsideDiametr'>
-				</td>
+				<td
+					class='td_link center'
+					@click='getMaterialForDetal(true)'
+					v-text='mat_zag_zam?.name || "Задать"'
+				></td>
 			</tr>
 			<tr v-if='obj.lengt != null && obj.lengt !== ""'>
 				<td>Длина (Д)</td>
@@ -82,43 +78,7 @@
 						style="width: 100px;"
 						class='inputs-small center'
 						v-model='obj.lengt'
-						:disabled='isEdit.length'>
-				</td>
-			</tr>
-			<tr v-if='obj.height != null && obj.height !== ""'>
-				<td>Высота (В)</td>
-				<td class='center'>мм</td>
-				<td class='center'>
-					<input type="text"
-						@change='e => editHarZag(e.target.value, "height")'
-						style="width: 100px;"
-						class='inputs-small center'
-						v-model='obj.height'
-						:disabled='isEdit.height'>
-				</td>
-			</tr>
-			<tr v-if='obj.thickness != null && obj.thickness !== ""'>
-				<td>Толщина (Т)</td>
-				<td class='center'>мм</td>
-				<td class='center'>
-					<input type="text"
-						@change='e => editHarZag(e.target.value, "thickness")'
-						style="width: 100px;"
-						class='inputs-small center'
-						v-model='obj.thickness'
-						:disabled='isEdit.thickness'>
-				</td>
-			</tr>
-			<tr v-if='obj.wallThickness != null && obj.wallThickness !== ""'>
-				<td>Толщина стенки (ТС)</td>
-				<td class='center'>мм</td>
-				<td class='center'>
-					<input type="text"
-						@change='e => editHarZag(e.target.value, "wallThickness")'
-						style="width: 100px;"
-						class='inputs-small center'
-						v-model='obj.wallThickness'
-						:disabled='isEdit.wallThickness'>
+						:disabled='isDisabled("length")'>
 				</td>
 			</tr>
 			<tr v-if='obj.width != null && obj.width !== ""'>
@@ -130,7 +90,55 @@
 						style="width: 100px;"
 						class='inputs-small center'
 						v-model='obj.width'
-						:disabled='isEdit.width'>
+						:disabled='isDisabled("width")'>
+				</td>
+			</tr>
+			<tr v-if='obj.height != null && obj.height !== ""'>
+				<td>Высота (В)</td>
+				<td class='center'>мм</td>
+				<td class='center'>
+					<input type="text"
+						@change='e => editHarZag(e.target.value, "height")'
+						style="width: 100px;"
+						class='inputs-small center'
+						v-model='obj.height'
+						:disabled='isDisabled("height")'>
+				</td>
+			</tr>
+			<tr v-if='obj.wallThickness != null && obj.wallThickness !== ""'>
+				<td>Толщина стенки (ТС)</td>
+				<td class='center'>мм</td>
+				<td class='center'>
+					<input type="text"
+						@change='e => editHarZag(e.target.value, "wallThickness")'
+						style="width: 100px;"
+						class='inputs-small center'
+						v-model='obj.wallThickness'
+						:disabled='isDisabled("wallThickness")'>
+				</td>
+			</tr>
+			<tr v-if="obj.diametr != null && obj.diametr !== ''">
+				<td>Диаметр (НД)</td>
+				<td class='center'>мм</td>
+				<td class='center'>
+					<input type="text"
+						@change='e => editHarZag(e.target.value, "diametr")'
+						style="width: 100px;"
+						class='inputs-small center'
+						v-model='obj.diametr' 
+						:disabled='isDisabled("outsideDiameter")'>
+				</td>
+			</tr>
+			<tr v-if='obj.thickness != null && obj.thickness !== ""'>
+				<td>Толщина (Т)</td>
+				<td class='center'>мм</td>
+				<td class='center'>
+					<input type="text"
+						@change='e => editHarZag(e.target.value, "thickness")'
+						style="width: 100px;"
+						class='inputs-small center'
+						v-model='obj.thickness'
+						:disabled='isDisabled("thickness")'>
 				</td>
 			</tr>
 			<tr v-if='obj.areaCS != null && obj.areaCS !== ""'>
@@ -142,7 +150,7 @@
 						style="width: 100px;"
 						class='inputs-small center'
 						v-model='obj.areaCS'
-						:disabled='isEdit.areaCrossSectional'>
+						:disabled='isDisabled("areaCrossSectional")'>
 				</td>
 			</tr>
 			<tr>
@@ -170,7 +178,7 @@
 		</table>
 		<ModalBaseMaterial
 			:key='modalMaterialKey'
-			v-if='modalMaterialIsShow'
+			v-if='modalMaterialKey'
 			@unmount_material='unmount_material'
 			:instanMaterial='1'
 			:getOneMaterial='true'
@@ -187,11 +195,15 @@ export default {
 	props: ['parametrs'],
 	data() {
 		return {
-			modalMaterialKey:  random(1, 999),
-			modalMaterialIsShow:  false,
-			mat_zag: 'Задать',
-			mat_zag_zam: 'Задать',
-			material: null,
+			modalMaterialKey: null,
+			mat_zag: null,
+			mat_zag_zam: null,
+			selectTypeMaterial: null,
+			getIsZagZam: false,
+
+			workpiece_characterization: {
+				
+			},
 
 			obj: {
         DxL: 'x',
@@ -210,12 +222,12 @@ export default {
         ],
       },
 			isEdit: {
-				outsideDiametr: false,
 				length: false,
-				height: false,
-				thickness: false,
-				wallThickness: false,
 				width: false,
+				height: false,
+				wallThickness: false,
+				thickness: false,
+				outsideDiameter: false,
 				areaCrossSectional: false
 			},
 			density: 0,
@@ -224,57 +236,39 @@ export default {
 	components: { ModalBaseMaterial },
 	methods: {
 		...mapActions(['getOneTypeMaterial']),
-		// ТОЛЬКО ПЕРЕМЕННЫЕ ЗНАЧЕНИЯ МОЖНО РЕДАКТИРОВАТЬ !!!
-		updateVariablesEdit(bools) {
-			try {
-				if (!this.material) return false;
+		unmount_material({ material }) {
+			if (this.getIsZagZam) {
+				this.mat_zag_zam = material;
+			} else {
+				this.mat_zag = material;
 
-				for(const item in this.isEdit) {
-					const haracter = JSON.parse(this.material[item]);
-					if (!haracter || !haracter.znach) 
-						this.isEdit[item] = bools;
-					else if (haracter.znach == 'permanent')
-						this.isEdit[item] = bools;
-					else this.isEdit[item] = !bools;
+				if (material) {
+					this.selectTypeMaterial = material.material;
+					this.calcParametr(material);
+					this.parseVariableFolder(material);
+				} else {
+					this.nullable(false, true);
 				}
-			} catch(err) {console.error(err)}
-
-		},
-		unmount_material(mat) {
-			if (!this.mat_zag) {
-				this.mat_zag = mat.material || 'Задать';
-				if (mat.material) {
-					this.material = mat.material;
-					this.calcParametr(mat.material);
-					this.parseVariableFolder(mat.material);
-				} else
-					this.nullable(true);
-			}
-			if (!this.mat_zag_zam) {
-				this.mat_zag_zam = mat.material || 'Задать';
-				this.emits();
-				if(!mat.material) this.nullable(false, true);
 			}
 
-			this.updateVariablesEdit(false);
-			return 0;
+			this.emits();
     },
-		getMaterialForDetal(t = '') {
-      this.modalMaterialKey = random(10, 999);
-      this.modalMaterialIsShow = true;
-      t == 'zam' ? this.mat_zag_zam = '' : this.mat_zag = ''
+		// ТОЛЬКО ПЕРЕМЕННЫЕ ЗНАЧЕНИЯ МОЖНО РЕДАКТИРОВАТЬ !!!
+		getMaterialForDetal(getIsZagZam = false ) {
+      this.modalMaterialKey = random(1, 999);
+			this.getIsZagZam = getIsZagZam;
     },
 		editHarZag(val, inx) {
 			if (!val) val = 0;
 			changeHaracteristic(val, inx, this);
 			this.emits();
 		},
-		calcParametr(m) {
-			calcParams(m, this);
+		calcParametr(material) {
+			calcParams(material, this);
 			this.emits();
 		},
-		parseVariableFolder(m) {
-			parseVariableFold(m, this);
+		parseVariableFolder(material) {
+			parseVariableFold(material, this);
 			this.emits();
 		},	
 		addHaracteristic() {
@@ -335,13 +329,17 @@ export default {
 					massZag: '',
 					trash: '',
 				});
-				this.mat_zag = 'Задать';
+				this.mat_zag = null;
 			}
 
-			if(zam) this.mat_zag_zam = 'Задать';
+			if (zam) this.mat_zag_zam = null;
 			this.emits();
-		}
-	}, 
+		},
+		isDisabled(field) {
+			if (!this.selectTypeMaterial || !field) return true;
+			return (this.selectTypeMaterial?.characteristics[field]?.znach === 'variable') ? false : true;
+		} 
+	},
 	async mounted() {
 		if (this.$props.parametrs && this.$props.parametrs.obj) {
 			this.updateObj(this.$props.parametrs.obj);
@@ -351,9 +349,7 @@ export default {
 			if (this.$props.parametrs.mat_zag) {
 				this.mat_zag = this.$props.parametrs.mat_zag;
 				if (this.mat_zag.materialsId)
-					this.material = await this.getOneTypeMaterial(this.mat_zag.materialsId);
-
-				this.updateVariablesEdit(true);
+					this.selectTypeMaterial = await this.getOneTypeMaterial(this.mat_zag.materialsId);
 			}
 			if (this.$props.parametrs.mat_zag_zam)
 				this.mat_zag_zam = this.$props.parametrs.mat_zag_zam;

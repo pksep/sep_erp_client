@@ -304,7 +304,7 @@ export default {
           wallThickness: {
             used: false, edizmId: 6, znach: 0, shortName: 'mm' 
           },
-          outsideDiameter: { // last name = outsideDiametr
+          outsideDiameter: {
             used: false, edizmId: 6, znach: 0, shortName: 'mm' 
           },
           thickness: {
