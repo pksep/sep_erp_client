@@ -91,6 +91,7 @@ import Revision from '@/components/Sclad/Revision/Index';
 import MovementObject from '@/components/Sclad/MovementObject/Index';
 import { ReqSse } from '../js/req';
 import accessesFunction from '../js/assets';
+import { showMessage } from '../js';
 
 //metalloworkingsclad
 const routes = [
@@ -542,7 +543,6 @@ router.beforeEach(() => {
   eventSSEListeners = [];
 });
 
-
 //ставим ограничения по доступу текущего юзера к определенным роутам
 router.beforeEach((to, from, next) => {
   const store = useStore();
@@ -551,9 +551,14 @@ router.beforeEach((to, from, next) => {
 
   if (Boolean(hasAccess)) {
     next();
+  } else {
+    showMessage(
+      'Ограниченный доступ',
+      'У вас нет доступа к данной странице',
+      'w',
+    );
   }
 });
-
 
 router.afterEach(async (to) => {
   nextTick(() => (document.title = to?.name || 'NPO Автоматив'));
