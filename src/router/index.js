@@ -32,9 +32,9 @@ import CbEd from '@/views/CbEd';
 import Product from '@/views/Product';
 import IssueShipment from '@/views/IssueShipment';
 import Assembly from '@/views/Assembly';
-import Metalloworking from '@/views/Metalloworking'; 
+import Metalloworking from '@/views/Metalloworking';
 import Library from '@/views/Library';
-import ResultWork from "@/views/ResultWork";
+import ResultWork from '@/views/ResultWork';
 import Issues from '@/views/Issues';
 import BaseInventary from '@/views/BaseInventary';
 import Archive from '@/views/Archive';
@@ -47,8 +47,8 @@ import AddBaseInstrument from '@/components/Instrument/BaseInstrumentAdd';
 import EditBaseInstrument from '@/components/Instrument/BaseInstrumentEdit';
 import AddBaseEquipment from '@/components/Equipment/BaseEquipmentAdd';
 import EditBaseEquipment from '@/components/Equipment/BaseEquipmentEdit';
-import AddDetal from '@/components/BaseDetal/AddDetal'; 
-import EditDetal from '@/components/BaseDetal/EditDetal'; 
+import AddDetal from '@/components/BaseDetal/AddDetal';
+import EditDetal from '@/components/BaseDetal/EditDetal';
 import CreateCbEd from '@/components/CbEd/CreateCbed';
 import EditCbEd from '@/components/CbEd/EditCbed';
 import CreateProduct from '@/components/BaseProduct/CreateProduct';
@@ -85,19 +85,20 @@ import ScladTrash from '@/components/Sclad/ScladTrash/Index';
 import OrderComplite from '@/components/Sclad/OrderComplit/Index';
 import MetalloworkingSclad from '@/components/Sclad/MetalloworkingSclad/Index';
 import AssemblySclad from '@/components/Sclad/AssemblySclad/Index';
-import ComplectMetall from "@/components/Sclad/ComplectMetall/Index";
-import Complectkit from "@/components/Sclad/Complect/ComplectKit/Index";
+import ComplectMetall from '@/components/Sclad/ComplectMetall/Index';
+import Complectkit from '@/components/Sclad/Complect/ComplectKit/Index';
 import Revision from '@/components/Sclad/Revision/Index';
 import MovementObject from '@/components/Sclad/MovementObject/Index';
 import { ReqSse } from '../js/req';
+import accessesFunction from '../js/assets';
 
 //metalloworkingsclad
-const routes = [ 
+const routes = [
   {
     path: '/inventary/:edit/',
     name: 'Редактировать Технику|Инвентарь',
     component: BaseInventaryEdit,
-    props: true
+    props: true,
   },
   {
     path: '/inventary/create/',
@@ -107,181 +108,181 @@ const routes = [
   {
     path: '/inventary',
     name: 'База Техники и Инвентаря',
-    component: BaseInventary
+    component: BaseInventary,
   },
   {
     path: '/archive',
     name: 'Архив',
-    component: Archive
+    component: Archive,
   },
   {
     path: '/metalloworking/operation-metall/:operation/:name_operation',
     name: 'Операции Металлообработки',
     component: OparationDetalMetalloworking,
-    props: true
+    props: true,
   },
   {
     path: '/assembly/operation-assemble/:operation/:name_operation',
     name: 'Операции сборки',
     component: OparationDetalAssembly,
-    props: true
+    props: true,
   },
   {
     path: '/scladtrash',
     name: 'Склад отходов',
-    component: ScladTrash
+    component: ScladTrash,
   },
   {
     path: '/comingsclad',
     name: 'Приход на склад',
-    component: ComingSclad
+    component: ComingSclad,
   },
   {
     path: '/consumptionsclad',
     name: 'Расход склада',
-    component: ConsumptionSclad
+    component: ConsumptionSclad,
   },
   {
     path: '/consumptionall',
     name: 'Расход всего',
-    component: ConsumptionAll
+    component: ConsumptionAll,
   },
   {
     path: '/cuttinglist',
     name: 'Резка листа',
-    component: CuttingList
+    component: CuttingList,
   },
   {
     path: '/complectmetall',
     name: 'Комплектация Металлообработки',
-    component: ComplectMetall
+    component: ComplectMetall,
   },
   {
     path: '/complect_kit/:assembly_id',
     name: 'Скомплектованные наборы',
     component: Complectkit,
-    props: true
+    props: true,
   },
   {
     path: '/cuttingcircle',
     name: 'Резка круга',
-    component: CuttingCircle
+    component: CuttingCircle,
   },
   {
     path: '/defmatplanass',
     name: 'Дефицит на сборку',
-    component: DefMatPlanAssembly
+    component: DefMatPlanAssembly,
   },
   {
     path: '/defmatplan',
     name: 'Дефицит на металлообработку',
-    component: DefMatPlan
+    component: DefMatPlan,
   },
   {
     path: '/ostatokprod',
     name: 'Остаток продукции',
-    component: OstatolProdCbDet
+    component: OstatolProdCbDet,
   },
   {
     path: '/ostatolmat',
     name: 'Остаток материалов',
-    component: OstatolMat
+    component: OstatolMat,
   },
   {
     path: '/movingorder',
     name: 'Перемещение',
-    component: MovingOrder 
+    component: MovingOrder,
   },
   {
     path: '/ordertoway',
     name: 'Заказано / в пути',
-    component: OrderToWay 
+    component: OrderToWay,
   },
   {
     path: '/issuetopull',
     name: 'Склад Задачи на отгрузку',
-    component: IssueToPull
+    component: IssueToPull,
   },
   {
     path: '/completcbed',
     name: 'Комплектация сборок ',
-    component: CompletCbed
+    component: CompletCbed,
   },
   {
     path: '/complectizd',
     name: 'Комплектация изделий ',
-    component: CompletIzd
+    component: CompletIzd,
   },
   {
     path: '/ordersuppliers',
     name: 'Заказы у поставщиков ',
-    component: OrderSuppliers
+    component: OrderSuppliers,
   },
   {
     path: '/issues',
     name: 'Задачи ',
-    component: Issues
+    component: Issues,
   },
   {
     path: '/resultwork',
     name: 'Результаты работ ',
-    component: ResultWork
+    component: ResultWork,
   },
   {
     path: '/library',
     name: 'Библиотека ',
-    component: Library
+    component: Library,
   },
   {
     path: '/metalloworking',
     name: 'Металлообработка',
-    component: Metalloworking
+    component: Metalloworking,
   },
   {
     path: '/assembly',
     name: 'Сборка',
-    component: Assembly
+    component: Assembly,
   },
   {
     path: '/addorder/:edit/:parent/:id',
     name: 'Добавить Заказ',
     component: AddOrder,
-    props: true
+    props: true,
   },
   {
     path: '/issueshipment',
     name: 'Задачи на отгрузку',
-    component: IssueShipment
+    component: IssueShipment,
   },
   {
     path: '/deficitcbed',
     name: 'Дефицит сборок',
-    component: DeficitCbed
+    component: DeficitCbed,
   },
   {
     path: '/deficitizd',
     name: 'Дефицит Изделий',
-    component: DeficitIzd
+    component: DeficitIzd,
   },
   {
     path: '/deficitmaterial',
     name: 'Дефицит материалов',
-    component: DeficitMaterial
+    component: DeficitMaterial,
   },
   {
     path: '/deficitdetal',
     name: 'Дефицит деталей',
-    component: DefcitDetal
+    component: DefcitDetal,
   },
   {
     path: '/buyer/edit',
     name: 'Редактировать покупателя',
-    component: EditBuyer
+    component: EditBuyer,
   },
   {
     path: '/buyer/create',
     name: 'Создать покупателя',
-    component: CreateBuyer
+    component: CreateBuyer,
   },
   {
     path: '/product/edit/:copy/:id',
@@ -291,240 +292,240 @@ const routes = [
   {
     path: '/cbed/edit/:copy/:id',
     name: 'Обновление',
-    component: EditCbEd
+    component: EditCbEd,
   },
   {
     path: '/createproduct',
     name: 'Создать изделие',
-    component: CreateProduct
+    component: CreateProduct,
   },
   {
     path: '/cbed/create',
     name: 'Создать Сборочную Ед.',
-    component: CreateCbEd
+    component: CreateCbEd,
   },
   {
     path: '/product',
     name: 'Продукция НПО Автомотив',
-    component: Product
+    component: Product,
   },
   {
     path: '/cbed',
     name: 'Сборочная Еденица',
-    component: CbEd
+    component: CbEd,
   },
   {
     path: '/sclad',
     name: 'Склад',
-    component: Sclad
+    component: Sclad,
   },
   {
     path: '/detal/edit/:editAndCopt/:id',
     name: 'Редактировать Деталь',
     component: EditDetal,
-    props: true
+    props: true,
   },
   {
     path: '/detal/add',
     name: 'Добавить деталь',
-    component: AddDetal
+    component: AddDetal,
   },
   {
     path: '/equipment/edit/:copy/:id',
     name: 'Редактировать/Копировать Оборудование',
     component: EditBaseEquipment,
-    props: true
+    props: true,
   },
   {
     path: '/equipment/add',
     name: 'Добавить Оборудование',
-    component: AddBaseEquipment
+    component: AddBaseEquipment,
   },
   {
     path: '/instrument/edit/:copy/:id',
     name: 'Редактировать инструмент',
     component: EditBaseInstrument,
-    props: true
+    props: true,
   },
   {
     path: '/instrument/add/:type',
     name: 'Добавить инструмент',
     component: AddBaseInstrument,
-    props: true
+    props: true,
   },
   {
     path: '/baseprovider/addedit/:type',
     name: 'Добавить/Редактировать Поставщика',
     component: AddEditBaseProvider,
-    props: true
+    props: true,
   },
   {
     path: '/',
     name: 'Главная',
-    component: WorkTable
+    component: WorkTable,
   },
   {
     path: '/material/add/:type/:id',
     name: 'Создать/Редактировать',
     component: AddMaterialBase,
-    props: true
+    props: true,
   },
   {
     path: '/basedetals',
     name: 'База Деталей',
-    component: BaseDetals
+    component: BaseDetals,
   },
   {
     path: '/baseequipment',
     name: 'База Оборудования',
-    component: BaseEquipment
+    component: BaseEquipment,
   },
   {
     path: '/basetools',
     name: 'База Инструмента',
-    component: BaseTools
+    component: BaseTools,
   },
   {
     path: '/baseprovider',
     name: 'База Поставщиков',
-    component: BaseProvider
+    component: BaseProvider,
   },
   {
     path: '/basebuyer',
     name: 'База Покупателей',
-    component: BaseBuyer
+    component: BaseBuyer,
   },
   {
     path: '/basematerial',
     name: 'База Материалов',
-    component: BaseMaterial
+    component: BaseMaterial,
   },
   {
     path: '/filebase',
     name: 'База Файлов',
-    component: FileBase
+    component: FileBase,
   },
   {
     path: '/settings',
     name: 'Настройки',
-    component: settings
+    component: settings,
   },
-  { 
+  {
     path: '/employee/edit/:title',
     name: 'Добавить Пользователя',
     component: AddEditUser,
-    props: true
+    props: true,
   },
   {
     path: '/employee',
     name: 'Пользователи',
-    component: UsersPage
+    component: UsersPage,
   },
   {
     path: '/edizm',
     name: 'Единицы измерений',
-    component: EdizmPage
+    component: EdizmPage,
   },
   {
     path: '/materials/:instance',
     name: 'Материалы',
-    component: MaterialsPage
+    component: MaterialsPage,
   },
   {
     path: '/opertechproc',
     name: 'Типы Операций',
-    component: OperationTehPage
+    component: OperationTehPage,
   },
   {
     path: '/instrosn',
     name: 'Инструмент и Оснастка',
-    component: InstrOsnastPage
+    component: InstrOsnastPage,
   },
   {
     path: '/baseoborud',
     name: 'Оборудование',
-    component: BaseOborud
+    component: BaseOborud,
   },
   {
     path: '/basetech',
     name: 'Техника и Инвентарь',
-    component: BaseTechInvPage
+    component: BaseTechInvPage,
   },
   {
     path: '/diffsklad',
     name: 'Дефицит',
-    component: DiffSklad
+    component: DiffSklad,
   },
   {
     path: '/uthetwtime',
     name: 'Учет Времени',
-    component: UthetWorkTimePage
+    component: UthetWorkTimePage,
   },
   {
     path: '/rolesuser',
     name: 'Роли',
-    component: RoliUserPage
+    component: RoliUserPage,
   },
   {
     path: '/dolznuser',
     name: 'Должности',
-    component: DolznUser
+    component: DolznUser,
   },
   {
     path: '/libbarysetting',
     name: 'Библиотека',
-    component: LibbaryPage
+    component: LibbaryPage,
   },
   {
     path: '/pricehors',
     name: 'Стоимость норма-часа',
-    component: PriceHorsPage
+    component: PriceHorsPage,
   },
   {
     path: '/savebasedata',
     name: 'База Данных',
-    component: SaveBaseData
+    component: SaveBaseData,
   },
   {
     path: '/ordercomplit',
     name: 'Отгруженные заказы',
-    component: OrderComplite
+    component: OrderComplite,
   },
   {
     path: '/metalloworkingsclad',
     name: 'Металлообработка склад',
-    component: MetalloworkingSclad
+    component: MetalloworkingSclad,
   },
   {
     path: '/assemblysclad',
     name: 'Сборка склад',
-    component: AssemblySclad
+    component: AssemblySclad,
   },
   {
-    path: "/revision",
+    path: '/revision',
     name: 'Ревизия',
-    component: Revision
+    component: Revision,
   },
   {
     path: '/movement-object',
     name: 'Движение Изд, СБ, Д',
-    component: MovementObject
+    component: MovementObject,
   },
   {
-    path: '/:catchAll(.*)', 
-    name: 'Страница не найдена', 
-    component: NotFound, 
+    path: '/:catchAll(.*)',
+    name: 'Страница не найдена',
+    component: NotFound,
   },
   {
     path: '/actions',
     name: 'Действия пользователей',
-    component: Actions
-  }
+    component: Actions,
+  },
 ];
 
 const router = createRouter({
   history: createWebHistory(process.env.BASE_URL),
-  routes
+  routes,
 });
 
 let eventSSEListeners = [];
@@ -541,16 +542,29 @@ router.beforeEach(() => {
   eventSSEListeners = [];
 });
 
-router.afterEach(async(to) => {
-  nextTick(() => 
-    document.title = to?.name || "NPO Автоматив"
-  );
-  
+
+//ставим ограничения по доступу текущего юзера к определенным роутам
+router.beforeEach((to, from, next) => {
+  const store = useStore();
+  const roleAccesses = store.getters.getRoleAccesses;
+  const hasAccess = accessesFunction(to.path, roleAccesses.accesses);
+
+  if (Boolean(hasAccess)) {
+    next();
+  }
+});
+
+
+router.afterEach(async (to) => {
+  nextTick(() => (document.title = to?.name || 'NPO Автоматив'));
+
   const store = useStore();
 
   if (!users.length)
-    users = await store.dispatch('getAllUsers', { light: true, checked_caсhе: true });
-  
+    users = await store.dispatch('getAllUsers', {
+      light: true,
+      checked_caсhе: true,
+    });
 
   const watchPaths = matchPathActNotified(to.path); // Очшиаем стейт и старый слушатель и активируем новый слушатель.
   if (watchPaths && watchPaths.length) {
@@ -590,13 +604,13 @@ function createWatchSSEvent(wp, store, users) {
 
 /**
  * Если перешли по пути ... подписываемся на события ...
- * @param {*} path 
- * @returns 
+ * @param {*} path
+ * @returns
  */
 const matchPathActNotified = (path) => {
   const watchingPaths = [];
 
-  switch(path) {
+  switch (path) {
     // ----- Deficits
     case '/deficitizd':
       watchingPaths.push('api/sclad/sse-deficit');
@@ -632,4 +646,4 @@ const matchPathActNotified = (path) => {
   }
 
   return watchingPaths;
-}
+};

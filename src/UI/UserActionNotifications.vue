@@ -1,4 +1,3 @@
-import { mapGetters } from 'vuex';
 <template>
   <div class='main' v-if='getUserActionNotified.length'>
 
