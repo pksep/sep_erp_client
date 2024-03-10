@@ -14,11 +14,22 @@
               <strong class="title_span">Артикул: </strong><span npo-copy npo-copy-content>{{ selectedCbEd.articl }}</span>
             </p>
             <MediaSlider :width='"width: 93%;"' v-if='selectedCbEd.documents.length' :data='selectedCbEd.documents' :key='selectedCbEd.documents' />
-            <button
-              style='width: 98%;'
-              class="btn"
-              v-if='selectedCbEd'
-              @click='$router.push({path: `/cbed/edit/false/${selectedCbEd.id}`})'>Полная информация</button>
+            <div class="btn-control">
+              <button
+                style='width: 98%;'
+                class="btn"
+                v-if='selectedCbEd'
+                @click='$router.push({path: `/cbed/edit/false/${selectedCbEd.id}`})'
+              >Полная информация</button>
+              <div @click="openDrafts">
+                <unicon
+                  name="share-alt"
+                  fill="gray"
+                  class="link_img"
+                  style="width: 50px; margin-top: 15px;"
+                />
+              </div>
+            </div>
             <div>
               <h3>Спецификация Сборочной единицы</h3>
               <TableSpetification
@@ -84,6 +95,7 @@
     :documents="selectedCbEd.documents"
     @unmount='unmount_tech_process'
   />
+  <Loader v-if="loader" />
 </template>
 <script>
 import { mapActions } from 'vuex';
@@ -99,6 +111,7 @@ export default {
   props: ['id'],
   data() {
     return {
+      loader: false,
       inputs: '',
       showProviders: false,
       keyProvidersModal: random(1, 999),
@@ -125,7 +138,11 @@ export default {
   },
   mixins: [MixModal],
   methods: {
-    ...mapActions(['getOneCbEdById', 'getOneCbedTechProcess']),
+    ...mapActions([
+      'getOneCbEdById',
+      'getOneCbedTechProcess',
+      'openDraftsCbed'
+    ]),
     unmount_tech_process(tp) {
       this.type_open_techprocess = null;
       if (tp && tp.id) {
@@ -149,6 +166,16 @@ export default {
 
       this.show_node_modal = !this.show_node_modal;
       this.key_node_modal = random(1, 999);
+    },
+    async openDrafts() {
+      console.log("openDrafts")
+      this.loader = true;
+      const result = await this.openDraftsCbed(this.selectedCbEd.id);
+      console.log("open drafts: ", result);
+      if (result) {
+        window.open(`http://localhost:8082/draft/${result}`);
+      }
+      this.loader = false;
     }
   },
   async mounted() {

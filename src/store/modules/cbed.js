@@ -24,6 +24,10 @@ export default {
     }
   },
   actions: {  
+    async openDraftsCbed(ctx, _id) {
+      const drafts = await Reqi(`api/cbed/drafts/${_id}`);
+      return drafts;
+    },
     async createNewCbEd(ctx, data) {
       if (!ctx.getters.getAuth) return 0;
 
