@@ -57,9 +57,6 @@ export async function Reqi(path, options = {}) {
 
   const contentLength = res.headers.get("Content-Length");
   const guard = contentLength === "0" || !contentLength || res.status === 204;
-  console.log("guard: ", guard);
-  console.log("contentLength: ", contentLength);
-  console.log("res: ", res, "res.bodyUsed: ", res.bodyUsed);
 
   if (guard) return null;
 
