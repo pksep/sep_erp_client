@@ -54,7 +54,13 @@ export default async function Req(path, options = {}) {
 export async function Reqi(path, options = {}) {
   const res = await Req(path, options);
   if (!res.ok) return false;
-  if (res.headers.get("Content-Length") === "0" || res.status === 204) return null;
+
+  const guard = (
+    res.headers.get("Content-Length") === "0" ||
+    res.status === 204);
+
+  if (guard) return null;
+  console.log("REQI: ", res);
   const result = await res.json();
   return result;
 }

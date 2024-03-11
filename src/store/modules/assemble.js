@@ -66,7 +66,7 @@ export default {
      * @param {*} id 
      * @returns 
      */
-    async fetchAssembleById(ctx, id) { 
+    async fetchAssembleById(ctx, id) {
       const result = await Reqi(`api/assemble/${id}`);
       return result;
     },
