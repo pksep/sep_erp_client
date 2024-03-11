@@ -63,7 +63,7 @@ export async function Reqi(path, options = {}) {
 
   if (guard) return null;
 
-  if (res.bodyUsed) {
+  if (!res.bodyUsed) {
     try {
       const result = await res.json();
       return result;
