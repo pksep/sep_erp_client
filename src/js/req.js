@@ -53,10 +53,12 @@ export default async function Req(path, options = {}) {
  */
 export async function Reqi(path, options = {}) {
   const res = await Req(path, options);
-  if (!res.ok) return false;
+  if (!res.ok) return null;
 
   const contentLength = res.headers.get("Content-Length");
   const guard = contentLength === "0" || !contentLength || res.status === 204;
+  console.log("guard: ", guard);
+  console.log("contentLength: ", contentLength);
 
   if (guard) return null;
 
