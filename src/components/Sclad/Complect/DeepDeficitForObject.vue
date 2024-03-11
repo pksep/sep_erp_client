@@ -433,6 +433,7 @@
       v-if='select_worker_id'
       :key='key_worker'
     />
+		<Loader v-if="loader" />
 	</div>
 </template>
 
@@ -915,8 +916,6 @@ export default {
 					await this.getOneCbEdField({ fields: 'shipments', id: this.izdel.id })
 					: await this.fetchIncludesProduct({ includes: ['shipments'], id: this.izdel.id });
 
-			this.loader = false;
-
 			if (shipments) {
         for (const item of shipments) {
           if (this.assembly.type_izd === 'cbed')
@@ -930,6 +929,8 @@ export default {
 				id_object: this.izdel.id,
 				type_object: this.assembly.type_izd
 			});
+
+			this.loader = false;
 
 			const izd = { izd: this.izdel, type: this.assembly.type_izd };
 			this.counAllKolvoIzd(izd);
