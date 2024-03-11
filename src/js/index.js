@@ -35,8 +35,10 @@ const getReversDate = (DAT) => {
 };
 
 const showMessage = (title, message, type = 'i') => {
-  const commit = store.commit;
-  commit('addUserActionNotified', { title, message, type });
+  if (message) {
+    const commit = store.commit;
+    commit('addUserActionNotified', { title, message, type });
+  }
 };
 
 /**
