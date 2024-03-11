@@ -55,14 +55,20 @@ export async function Reqi(path, options = {}) {
   const res = await Req(path, options);
   if (!res.ok) return false;
 
-  const guard = (
-    res.headers.get("Content-Length") === "0" ||
-    res.status === 204);
+  const contentLength = res.headers.get("Content-Length");
+  const guard = contentLength === "0" || !contentLength || res.status === 204;
 
   if (guard) return null;
-  console.log("REQI: ", res);
-  const result = await res.json();
-  return result;
+
+  if (res.bodyUsed) {
+    try {
+      const result = await res.json();
+      return result;
+     } catch (err) {
+      console.error("[Reqi]: Ошибка при преобразовании ответа в JSON", err, res);
+      return null;
+     }
+  }
 }
 
 window.watchRequest = (request) => {
