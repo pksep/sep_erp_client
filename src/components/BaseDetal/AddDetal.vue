@@ -91,7 +91,9 @@
               </table>
             </div>
             <div>
-              <HaracteristicZag @unmount_har_zam='unmount_har_zam'/>
+              <HaracteristicZag
+                @unmount_har_zam='unmount_har_zam'
+              />
             </div>
 
             <h3 class="link_h3" @click='showTechProcess'>Технологический процес</h3>
