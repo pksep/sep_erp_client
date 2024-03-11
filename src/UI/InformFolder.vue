@@ -1,70 +1,75 @@
 <template>
-  <div class='main' v-if='messages.length'>
-    <div v-for='(message, inx) of messages' :key='message' >
-      <div class="message-folder-block" :class="message.typeMessage">
+  <div class="main" v-if="messages.length">
+    <div v-for="(message, inx) of messages" :key="inx">
+      <div class="message-folder-block" :class="getMessageType(message.type)">
         <div>
           <span class="message-block-title">{{ message.title }}</span>
-          <div @click="destroyInformFolder(inx)">
+          <div @click="destroyInformFolder(message.id)">
             <unicon name="times" fill="black" width="25px" />
           </div>
         </div>
-        <p v-html='message.message'></p>
+        <p v-html="message.message"></p>
       </div>
     </div>
   </div>
 </template>
+
 <script>
 export default {
-  props: {
-    title: {},
-    message: {},
-    type: {}
-  },
   data() {
     return {
-      typeMessage: 'inform-message',
-      messages: []
-    }    
-  },
-  updated() {
-    setTimeout(() => this.messages.pop(), 7000);
+      messages: [],
+    };
   },
   methods: {
-    destroyInformFolder(inx) {
-    const new_arr = [];
-    for (let index in this.messages) 
-      if (index != inx) new_arr.push(this.messages[index]);
-    this.messages = new_arr;
+    destroyInformFolder(id) {
+      this.$store.commit('removeUserActionNotified', id);
+    },
+    getMessageType(type) {
+      switch (type) {
+        case 'w':
+          return 'warning-message';
+        case 'e':
+          return 'error-message';
+        case 's':
+          return 'success-message';
+        default:
+          return 'inform-message';
+      }
+    },
+    removeMessageAfterDelay(id) {
+      setTimeout(() => {
+        this.$store.commit('removeUserActionNotified', id);
+      }, 7000);
     },
   },
-  mounted() {
-    if (!this.typeMessage || !this.message) return false;
-    this.type == 'w' ?
-      this.typeMessage = 'warning-message' :
-      this.type == 'e' ?
-        this.typeMessage = 'error-message' :
-        this.type == 's' ?
-          this.typeMessage = 'success-message' :
-            this.typeMessage = 'inform-message';
-    
-    this.messages.push({
-      typeMessage: this.typeMessage,
-      title: this.title,
-      message: this.message
-    });
-  }
-}
+  computed: {
+    userActionNotified() {
+      return this.$store.getters.getUserActionNotified;
+    },
+  },
+  watch: {
+    userActionNotified: {
+      immediate: true,
+      handler(newVal) {
+        this.messages = newVal;
+        newVal.forEach((message) => {
+          this.removeMessageAfterDelay(message.id);
+        });
+      },
+    },
+  },
+};
 </script>
 
 <style scoped>
-.main{
+.main {
   z-index: 1111111;
   position: fixed;
   top: 20px;
   right: 20px;
 }
 .message-folder-block {
-  
   border-radius: 6px 6px 0px 0px;
   padding-left: 10px;
   margin-top: 10px;
@@ -75,15 +80,15 @@ export default {
   max-width: 610px;
   word-wrap: break-word;
 }
-.message-folder-block>div {
+.message-folder-block > div {
   display: flex;
   justify-content: space-between;
 }
-.message-folder-block>div>div{
+.message-folder-block > div > div {
   cursor: pointer;
   margin-right: 3px;
 }
-.message-folder-block span, 
+.message-folder-block span,
 .message-folder-block p {
   margin-right: 20px;
 }
@@ -109,7 +114,7 @@ export default {
   margin: 5px;
   margin-top: 13px;
 }
-.message-folder-block>span:last-child {
+.message-folder-block > span:last-child {
   margin-left: 5px;
 }
 </style>
