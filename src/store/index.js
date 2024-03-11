@@ -9,7 +9,7 @@ import edizm from './modules/edizm';
 import buyer from './modules/buyer';
 import sclad from './modules/sclad';
 import issue from './modules/issue';
-import global from './modules/global'
+import global from './modules/global';
 import socket from './modules/socket';
 import moving from './modules/moving';
 import deficit from './modules/deficit';
@@ -32,6 +32,7 @@ import techprocess from './modules/techprocess';
 import metaloworking from './modules/metaloworking';
 import notifications from './modules/notifications';
 import movement_object from './modules/movement_object';
+import sseNotified from './modules/sseNotifications';
 
 export default createStore({
   modules: {
@@ -67,7 +68,7 @@ export default createStore({
     movement_object,
     deficit,
     notifications,
-    normHours
-  }
-})
-  
+    normHours,
+    sseNotified,
+  },
+});

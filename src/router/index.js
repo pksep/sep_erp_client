@@ -90,6 +90,7 @@ import Complectkit from '@/components/Sclad/Complect/ComplectKit/Index';
 import Revision from '@/components/Sclad/Revision/Index';
 import MovementObject from '@/components/Sclad/MovementObject/Index';
 import { ReqSse } from '../js/req';
+import { v4 } from 'uuid';
 
 //metalloworkingsclad
 const routes = [
@@ -533,6 +534,7 @@ let users = [];
 router.beforeEach(() => {
   const store = useStore();
   store.commit('removeAllUserActionNotified');
+  store.commit('removeAllSseNotified');
 
   for (const el of eventSSEListeners) {
     el.close();
@@ -577,7 +579,11 @@ function createWatchSSEvent(wp, store, users) {
       for (const item of users) {
         if (item.id != user_id) continue;
 
-        store.commit('addUserActionNotified', { message, login: item?.login });
+        store.commit('addSSeNotified', {
+          message,
+          login: item?.login,
+          id: v4(),
+        });
         break;
       }
     } catch (err) {

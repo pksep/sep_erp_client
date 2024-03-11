@@ -1,7 +1,6 @@
-import { mapGetters } from 'vuex';
 <template>
-  <div class="main" v-if="getUserActionNotified.length">
-    <div v-for="(item, inx) of getUserActionNotified" :key="inx">
+  <div class="main" v-if="messages?.length">
+    <div v-for="(item, inx) of messages" :key="inx">
       <div class="message-folder-block">
         <div class="header">
           <div class="data">
@@ -10,7 +9,7 @@ import { mapGetters } from 'vuex';
             </small>
           </div>
           <div class="tools">
-            <span @click="destroyInformFolder(item)">
+            <span @click="destroyInformFolder(item.id)">
               <unicon name="times" fill="black" width="18px" />
             </span>
             <span @click="reloadPage(item)" style="margin-right: 10px">
@@ -31,19 +30,46 @@ import { mapGetters } from 'vuex';
   </div>
 </template>
 <script>
-import { mapGetters, mapMutations } from 'vuex';
+import { mapMutations } from 'vuex';
 
 export default {
-  computed: mapGetters(['getUserActionNotified']),
+  data() {
+    return {
+      messages: [],
+    };
+  },
+  watch: {
+    userActionNotified: {
+      immediate: true,
+      handler(newVal) {
+        this.messages = newVal;
+        newVal.forEach((message) => {
+          this.removeMessageAfterDelay(message.id);
+        });
+      },
+    },
+  },
+  computed: {
+    userActionNotified() {
+      return this.$store.getters.getSseNotified;
+    },
+  },
   methods: {
-    ...mapMutations(['removeUserActionNotified']),
+    ...mapMutations(['removeSseNotified']),
     destroyInformFolder({ id }) {
-      this.removeUserActionNotified(id);
+      this.removeSseNotified(id);
     },
     reloadPage() {
       this.$router.go(0);
     },
+    removeMessageAfterDelay(id) {
+      setTimeout(() => {
+        this.$store.commit('removeSseNotified', id);
+      }, 7000);
+    },
   },
+
+
 };
 </script>
 
@@ -67,15 +93,16 @@ export default {
   box-shadow: -1px -1px 5px -3px black;
 }
 
-.tools > span {
+.tools>span {
   cursor: pointer;
 }
+
 .tools {
   display: flex;
   flex-direction: row-reverse;
 }
 
-.body > p {
+.body>p {
   margin: 0px;
   padding: 0px;
   text-overflow: ellipsis;
