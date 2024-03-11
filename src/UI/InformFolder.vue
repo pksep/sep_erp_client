@@ -68,16 +68,19 @@ export default {
   position: fixed;
   top: 20px;
   right: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
 }
 .message-folder-block {
   border-radius: 6px 6px 0px 0px;
   padding-left: 10px;
   margin-top: 10px;
-  opacity: 0.8;
+  opacity: 0.8; 
   display: flex;
   flex-direction: column;
   width: max-content;
-  max-width: 610px;
+  max-width: 450px;
   word-wrap: break-word;
 }
 .message-folder-block > div {

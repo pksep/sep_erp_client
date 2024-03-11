@@ -541,6 +541,7 @@ router.beforeEach(() => {
   eventSSEListeners = [];
 });
 
+
 router.afterEach(async (to) => {
   nextTick(() => (document.title = to?.name || 'NPO Автоматив'));
 
