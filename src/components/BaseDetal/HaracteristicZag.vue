@@ -10,7 +10,7 @@
 			</tr>
 			<tr
 				class='tr_haracteristic td-row'
-				v-for='(har, inx) in obj.characteristic'
+				v-for='(har, inx) in characteristic'
 				:key='har'
 				@click='selectHaracteristicFunction(har, inx)'
 				>
@@ -206,22 +206,9 @@ export default {
 			selectTypeMaterial: null,
 			getIsZagZam: false,
 
-			obj: {
-        DxL: 'x',
-				diametr: '',
-				lengt: '',
-				height: '',
-				thickness: '',
-				wallThickness: '',
-				width: '',
-				areaCS: '',
-
-        massZag: '',
-        trash: '',
-				characteristic: [
-          { name: 'Масса детали', ez: 'кг', znach: 0}
-        ],
-      },
+      characteristic: [
+        { name: 'Масса детали', ez: 'кг', znach: 0}
+      ],
 
 			workpiece_characterization: {
 				dxl: {
@@ -247,13 +234,14 @@ export default {
 	watch: {
 		'workpiece_characterization': {
 			handler(newValue) {
-				console.log("newVALUE: ", newValue)
 				const mass = 
 					newValue.density * (newValue.areaCrossSectional * newValue.length);
 				
-				this.workpiece_characterization.mass = mass || null;
-				const trash = this.obj.characteristic[0].znach-mass;
+				this.workpiece_characterization.mass = mass || 0;
+				const trash = this.characteristic[0].znach - mass;
 				this.workpiece_characterization.trash = trash || 0;
+
+        this.emits();
 			},
 			deep: true
 		}
@@ -304,21 +292,24 @@ export default {
     },
     changeHaracteristic(val, inst, inx) {
       if (inst == 'name')
-        this.obj.characteristic[inx].name = val;
+        this.characteristic[inx].name = val;
       if (inst == 'ez')
-        this.obj.characteristic[inx].ez = val;
+        this.characteristic[inx].ez = val;
       if (inst == 'znach') {
-        this.obj.characteristic[inx].znach = val;
+        this.characteristic[inx].znach = val;
         if (inx == 0)
-          this.obj.trash = this.obj.characteristic[0].znach - this.obj.massZag;
+          this.workpiece_characterization.trash = Number(this.characteristic[0].znach) - this.workpiece_characterization.mass;
       }
 
 			this.emits();
     },
 		emits() {
-			this.obj['mat_zag'] = this.mat_zag;
-			this.obj['mat_zag_zam'] = this.mat_zag_zam;
-			this.$emit('unmount_har_zam', this.obj);
+			this.$emit('unmount_har_zam', {
+        workpiece_characterization: this.workpiece_characterization,
+        mat_zag: this.mat_zag,
+        mat_zag_zam: this.mat_zag_zam,
+        characteristic: this.characteristic
+      });
 		},
 		updateObj(data) {
 			this.workpiece_characterization = {
@@ -341,7 +332,6 @@ export default {
 		// ОБнуляет заготовку материала
 		nullable() {
 			this.updateObj(null);
-			this.mat_zag = null;
 			this.emits();
 		},
 		isDisabled(field) {
@@ -369,7 +359,7 @@ export default {
 
 		this.updateObj(this.parent);
 
-		this.obj.characteristic = this.parent.characteristic;
+		this.characteristic = this.parent.characteristic;
 		if (this.mat_zag_props) {
 			this.mat_zag = this.mat_zag_props;
 			if (this.mat_zag.materialsId)

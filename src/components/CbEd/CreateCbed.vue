@@ -284,7 +284,12 @@ export default {
     }
   },
   methods: {
-    ...mapActions(['createNewDetal', 'getAllUsers', 'createNewCbEd', 'getAllCbedArticl']),
+    ...mapActions([
+      'createNewDetal',
+      'getAllUsers',
+      'createNewCbEd',
+      'getAllCbedArticl'
+    ]),
     ...mapMutations(['delitPathNavigate']),
     unmount_articl(articl) {
       this.obj.articl = articl;

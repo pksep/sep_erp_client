@@ -19,9 +19,9 @@ const calcParams = ({
 	//  Чтобы узнать   нужно ПЛОТНОСТЬ * (ПЛОЩАДЬ СЕЧЕНИЯ * ДЛИНУ)
 	ctx.density = density.znach;
 	if (aCS.znach) {
-		ctx.workpiece_characterization.mass = density.znach * (aCS.znach * lengt.znach);
+		ctx.workpiece_characterization.mass = (density.znach * (aCS.znach * lengt.znach)) || 0;
 	}
-	ctx.workpiece_characterization.trash = ctx.obj.characteristic[0].znach-ctx.workpiece_characterization.mass;
+	ctx.workpiece_characterization.trash = ctx.characteristic[0].znach-ctx.workpiece_characterization.mass;
 
 	ctx.workpiece_characterization.outsideDiameter = oD.znach ? oD.znach : 0;
 	ctx.workpiece_characterization['length'] = lengt.znach ? lengt.znach : 0;
@@ -31,7 +31,6 @@ const calcParams = ({
 	ctx.workpiece_characterization.wallThickness = wallThickness.znach ? wallThickness.znach : 0;
 	ctx.workpiece_characterization.thickness = thickness.znach ? thickness.znach : 0;
 
-	console.log(ctx.workpiece_characterization)
 }
 
 export {

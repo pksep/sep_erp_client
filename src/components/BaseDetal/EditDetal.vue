@@ -302,9 +302,16 @@ export default {
     unmount_filemodal(res) {
       if (res) this.documentsData = res;
     },
-    unmount_har_zam(obj) {
-      this.mat_zag = obj.mat_zag;
-      this.mat_zag_zam = obj.mat_zag_zam;
+    unmount_har_zam({
+      workpiece_characterization,
+      characteristic,
+      mat_zag,
+      mat_zag_zam
+    }) {
+      this.mat_zag = mat_zag;
+      this.mat_zag_zam = mat_zag_zam;
+      this.obj.workpiece_characterization = workpiece_characterization;
+      this.obj.characteristic = characteristic;
     },
     file_unmount(e) { 
       if (!e) return 0;
@@ -345,7 +352,7 @@ export default {
       this.formData.append('description', this.obj.description);
       this.formData.append('parametrs', JSON.stringify(this.obj.parametrs));
       this.formData.append('characteristic', JSON.stringify(this.obj.characteristic));
-      this.formData.append('workpiece_characterization', this.obj.workpiece_characterization);
+      this.formData.append('workpiece_characterization', JSON.stringify(this.obj.workpiece_characterization));
 
       this.formData.append('attention', this.attention);
       this.formData.append('id', this.id);
@@ -370,7 +377,6 @@ export default {
           if (mat == this.materialList.length - 1) {
             this.formData.append('materialList', JSON.stringify(this.materialList));
             if (this.$props.editAndCopt == 'true') {
-              this.clearData();
               const res = await this.createNewDetal(this.formData);
               res && showMessage('', 'Деталь усешно создана. Перенаправление на главную страницу...', 's');
             } else {
@@ -381,7 +387,6 @@ export default {
         }
       } else {
         if (this.$props.editAndCopt == 'true') {
-          this.clearData()
           const res = await this.createNewDetal(this.formData);
           res && showMessage('', 'Деталь усешно создана. Перенаправление на главную страницу...', 's');
         } else {

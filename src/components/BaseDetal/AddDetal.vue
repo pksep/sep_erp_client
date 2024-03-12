@@ -168,26 +168,29 @@ export default {
         characteristic: [
           { name: 'Масса детали', ez: 'кг', znach: 0}
         ],
-        DxL: 'x',
-
-        diametr: '',
-				lengt: '',
-				height: '',
-				thickness: '',
-				wallThickness: '',
-				width: '',
-				areaCS: '',
-
-        massZag: '',
-        trash: ''
+        workpiece_characterization: {
+          dxl: {
+            d: 0,
+            l: 0
+          },
+          length: 0,
+          width: 0,
+          height: 0,
+          wallThickness: 0,
+          outsideDiameter: 0,
+          thickness: 0,
+          areaCrossSectional: 0,
+          mass: 0,
+          trash: 0,
+        }
       },
       showModalFile: false,
       fileModalKey: random(1, 999),
       formData: null,
       modalMaterialKey: random(10, 999),
       modalMaterialIsShow: false,
-      mat_zag: 'Задать', 
-      mat_zag_zam: 'Задать', 
+      mat_zag: null, 
+      mat_zag_zam: null, 
       materialList: [],
       documentsData: [],
       selectHaracteristic: null,
@@ -219,21 +222,16 @@ export default {
     unmount_filemodal(res) {
       if (res) this.documentsData = res;
     },
-    unmount_har_zam(obj) {
-      this.obj.DxL = obj.DxL;
-      this.obj.diametr = obj.diametr;
-      this.obj.lengt = obj.lengt;
-      this.obj.height = obj.height;
-      this.obj.thickness = obj.thickness;
-      this.obj.wallThickness = obj.wallThickness;
-      this.obj.width = obj.width;
-      this.obj.areaCS = obj.areaCS;
-      
-      this.obj.massZag = obj.massZag;
-      this.obj.trash = obj.trash;
-      this.obj.characteristic = obj.characteristic;
-      this.mat_zag = obj.mat_zag;
-      this.mat_zag_zam = obj.mat_zag_zam;
+    unmount_har_zam({
+      workpiece_characterization,
+      characteristic,
+      mat_zag,
+      mat_zag_zam
+    }) {
+      this.mat_zag = mat_zag;
+      this.mat_zag_zam = mat_zag_zam;
+      this.obj.workpiece_characterization = workpiece_characterization;
+      this.obj.characteristic = characteristic;
     },
     unmount_tech_process(tp) {
       if (tp?.id) {
@@ -262,10 +260,6 @@ export default {
       if (mat) this.materialList = mat.materialList;
     },
     async saveDetal() {
-      if (this.obj.diametr == '0' || this.obj.lengt == '0' || this.obj.height == '0' || this.obj.thickness == '0' || this.obj.wallThickness == '0' || this.obj.width == '0' || this.obj.areaCS == '0') {
-        return showMessage('', 'Заполните все поля для характеристик заготовки', 'w');
-      }
-      
       if (this.obj.name.length < 3) return 0;
       if (!this.formData) this.formData = new FormData();
 
@@ -276,18 +270,7 @@ export default {
       this.formData.append('description', this.obj.description);
       this.formData.append('parametrs', JSON.stringify(this.obj.parametrs));
       this.formData.append('characteristic', JSON.stringify(this.obj.characteristic));
-      this.formData.append('DxL', this.obj.DxL);
-
-      this.formData.append('diametr', this.obj.diametr);
-      this.formData.append('lengt', this.obj.lengt);
-      this.formData.append('height', this.obj.height);
-      this.formData.append('thickness', this.obj.thickness);
-      this.formData.append('wallThickness', this.obj.wallThickness);
-      this.formData.append('width', this.obj.width);
-      this.formData.append('areaCS', this.obj.areaCS);
-
-      this.formData.append('massZag', this.obj.massZag);
-      this.formData.append('trash', this.obj.trash);
+      this.formData.append('workpiece_characterization', JSON.stringify(this.obj.workpiece_characterization));
       this.formData.append('attention', this.attention);
 
       if (this.documentsData.length) {
@@ -298,10 +281,10 @@ export default {
         this.formData.append('file_base', JSON.stringify(new_array))
       }
 
-      this.formData.append('mat_zag', this.mat_zag != 'Задать' ?
+      this.formData.append('mat_zag', this.mat_zag ?
         this.mat_zag.id : null);
-      this.formData.append('mat_zag_zam', this.mat_zag_zam != 'Задать' ?
-         this.mat_zag_zam.id : null);
+      this.formData.append('mat_zag_zam', this.mat_zag_zam ?
+        this.mat_zag_zam.id : null);
 
       // Пробегаемся по материалам и добавляем нужные поля
       if (this.materialList.length > 0) {
