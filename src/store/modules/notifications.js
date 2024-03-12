@@ -1,4 +1,3 @@
-import { v4 } from 'uuid';
 export default {
   state: {
     user_action_notified: [],
@@ -10,20 +9,19 @@ export default {
   },
   mutations: {
     addUserActionNotified(state, action) {
-      if (state.user_action_notified.length >= 4) {
-        state.user_action_notified.shift();
-      }
-      if (
-        state.user_action_notified[state.user_action_notified.length - 1]
-          ?.message !== action.message
-      ) {
-        state.user_action_notified.push({
-          ...action,
-          id: v4(),
-        });
+      const existingIndex = state.user_action_notified.findIndex(
+        (item) => item.id === action.id,
+      );
+
+      if (existingIndex !== -1) {
+        state.user_action_notified[existingIndex] = { ...action };
+      } else {
+        if (state.user_action_notified.length >= 4) {
+          state.user_action_notified.shift();
+        }
+        state.user_action_notified.push({ ...action });
       }
     },
-
     removeUserActionNotified(state, _id) {
       state.user_action_notified = state.user_action_notified.filter(
         (item) => item.id !== _id,

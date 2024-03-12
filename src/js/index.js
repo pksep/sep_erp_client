@@ -1,4 +1,5 @@
 import store from '../store/';
+import { v4 } from 'uuid';
 
 const FORMAT_IMG = [
   'bmp',
@@ -34,10 +35,10 @@ const getReversDate = (DAT) => {
   return { date, time };
 };
 
-const showMessage = (title, message, type = 'i') => {
+const showMessage = (title, message, type = 'i', id = v4()) => {
   if (message) {
     const commit = store.commit;
-    commit('addUserActionNotified', { title, message, type });
+    commit('addUserActionNotified', { title, message, type, id });
   }
 };
 
