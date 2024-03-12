@@ -10,16 +10,13 @@ export default {
   },
   mutations: {
     addSSeNotified(state, action) {
-      console.log('sse notif ',state.sseNotified);
       if (state.sseNotified.length >= 4) {
-        // Удаляем самое старое уведомление
         state.sseNotified.shift();
       }
       if (
         state.sseNotified[state.sseNotified.length - 1]?.message !==
         action.message
       ) {
-        // Добавляем новое уведомление
         state.sseNotified.push({
           ...action,
           id: v4(),

@@ -11,14 +11,12 @@ export default {
   mutations: {
     addUserActionNotified(state, action) {
       if (state.user_action_notified.length >= 4) {
-        // Удаляем самое старое уведомление
         state.user_action_notified.shift();
       }
       if (
         state.user_action_notified[state.user_action_notified.length - 1]
           ?.message !== action.message
       ) {
-        // Добавляем новое уведомление
         state.user_action_notified.push({
           ...action,
           id: v4(),
