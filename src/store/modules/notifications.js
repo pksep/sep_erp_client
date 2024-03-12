@@ -9,19 +9,23 @@ export default {
   },
   mutations: {
     addUserActionNotified(state, action) {
+      const lastItem = state.user_action_notified.at(-1);
       const existingIndex = state.user_action_notified.findIndex(
         (item) => item.id === action.id,
       );
+      if (state.user_action_notified.length >= 4) {
+        state.user_action_notified.shift();
+      }
 
       if (existingIndex !== -1) {
         state.user_action_notified[existingIndex] = { ...action };
       } else {
-        if (state.user_action_notified.length >= 4) {
-          state.user_action_notified.shift();
+        if (action.message !== lastItem?.message) {
+          state.user_action_notified.push({ ...action });
         }
-        state.user_action_notified.push({ ...action });
       }
     },
+
     removeUserActionNotified(state, _id) {
       state.user_action_notified = state.user_action_notified.filter(
         (item) => item.id !== _id,
