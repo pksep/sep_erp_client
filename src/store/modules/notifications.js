@@ -19,7 +19,13 @@ export default {
         if (state.user_action_notified.length >= 4) {
           state.user_action_notified.shift();
         }
-        state.user_action_notified.push({ ...action });
+        if (
+          action.message !==
+          state.user_action_notified[state.user_action_notified.length - 1]
+            ?.message
+        ) {
+          state.user_action_notified.push({ ...action });
+        }
       }
     },
     removeUserActionNotified(state, _id) {
