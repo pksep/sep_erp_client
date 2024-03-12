@@ -101,7 +101,7 @@
         @click="(e) => toRouter('/issueshipment', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/Planning.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $tt('leftMenu.tasks') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.issueShipments') }}</span>
       </li>
       <li
         class="item-lu"
