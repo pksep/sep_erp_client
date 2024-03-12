@@ -21,6 +21,22 @@ export default {
       messages: [],
     };
   },
+  watch: {
+    userActionNotified: {
+      immediate: true,
+      handler(newVal) {
+        this.messages = newVal;
+        newVal.forEach((message) => {
+          this.removeMessageAfterDelay(message.id);
+        });
+      },
+    },
+  },
+  computed: {
+    userActionNotified() {
+      return this.$store.getters.getUserActionNotified;
+    },
+  },
   methods: {
     destroyInformFolder(id) {
       this.$store.commit('removeUserActionNotified', id);
@@ -43,22 +59,8 @@ export default {
       }, 7000);
     },
   },
-  computed: {
-    userActionNotified() {
-      return this.$store.getters.getUserActionNotified;
-    },
-  },
-  watch: {
-    userActionNotified: {
-      immediate: true,
-      handler(newVal) {
-        this.messages = newVal;
-        newVal.forEach((message) => {
-          this.removeMessageAfterDelay(message.id);
-        });
-      },
-    },
-  },
+
+
 };
 </script>
 
@@ -72,52 +74,62 @@ export default {
   flex-direction: column;
   align-items: flex-end;
 }
+
 .message-folder-block {
   border-radius: 6px 6px 0px 0px;
   padding-left: 10px;
   margin-top: 10px;
-  opacity: 0.8; 
+  opacity: 0.8;
   display: flex;
   flex-direction: column;
   width: max-content;
   max-width: 450px;
   word-wrap: break-word;
 }
-.message-folder-block > div {
+
+.message-folder-block>div {
   display: flex;
   justify-content: space-between;
 }
-.message-folder-block > div > div {
+
+.message-folder-block>div>div {
   cursor: pointer;
   margin-right: 3px;
 }
+
 .message-folder-block span,
 .message-folder-block p {
   margin-right: 20px;
 }
+
 .inform-message {
   border-bottom: 4px solid #0074d9;
   background: #d7dfe6;
 }
+
 .error-message {
   border-bottom: 4px solid #ee0000;
   background: #ffc2c2;
 }
+
 .warning-message {
   border-bottom: 4px solid #ffa700;
   background: #ffee63;
 }
+
 .success-message {
   border-bottom: 4px solid #2c9b00;
   background: #bdffa9;
 }
+
 .message-block-title {
   font-size: 20px;
   font-weight: bold;
   margin: 5px;
   margin-top: 13px;
 }
-.message-folder-block > span:last-child {
+
+.message-folder-block>span:last-child {
   margin-left: 5px;
 }
 </style>
