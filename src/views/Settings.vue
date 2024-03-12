@@ -4,11 +4,7 @@
     <div class="operation-block">
       <router-link
         to="/employee"
-        v-if="
-          getRoleAccesses.accesses.settings.childrens.employees
-            .changeEverything ||
-          getRoleAccesses.accesses.settings.childrens.employees.changeYour
-        "
+        v-if="getRoleAccesses.accesses.settings.childrens.employees.read"
       >
         <div class="type-operation">
           <span>1.</span>
@@ -23,11 +19,7 @@
       </router-link>
       <router-link
         to="/materials/1"
-        v-if="
-          getRoleAccesses.accesses.settings.childrens.material
-            .changeEverything ||
-          getRoleAccesses.accesses.settings.childrens.material.changeYour
-        "
+        v-if="getRoleAccesses.accesses.settings.childrens.material.read"
       >
         <div class="type-operation">
           <span>3.</span>
@@ -35,11 +27,7 @@
         </div>
       </router-link>
       <router-link
-        v-if="
-          getRoleAccesses.accesses.settings.childrens.material
-            .changeEverything ||
-          getRoleAccesses.accesses.settings.childrens.material.changeYour
-        "
+        v-if="getRoleAccesses.accesses.settings.childrens.material.read"
         to="/materials/2"
       >
         <div class="type-operation">
@@ -49,11 +37,7 @@
       </router-link>
       <router-link
         to="/materials/3"
-        v-if="
-          getRoleAccesses.accesses.settings.childrens.material
-            .changeEverything ||
-          getRoleAccesses.accesses.settings.childrens.material.changeYour
-        "
+        v-if="getRoleAccesses.accesses.settings.childrens.material.read"
       >
         <div class="type-operation">
           <span>5.</span>
@@ -62,11 +46,7 @@
       </router-link>
       <router-link
         to="/opertechproc"
-        v-if="
-          getRoleAccesses.accesses.settings.childrens.operations
-            .changeEverything ||
-          getRoleAccesses.accesses.settings.childrens.operations.changeYour
-        "
+        v-if="getRoleAccesses.accesses.settings.childrens.operations.read"
       >
         <div class="type-operation">
           <span>6.</span>
@@ -75,10 +55,7 @@
       </router-link>
       <router-link
         v-if="
-          getRoleAccesses.accesses.settings.childrens.toolsAndAccessories
-            .changeEverything ||
-          getRoleAccesses.accesses.settings.childrens.toolsAndAccessories
-            .changeYour
+          getRoleAccesses.accesses.settings.childrens.toolsAndAccessories.read
         "
         to="/instrosn"
       >
@@ -88,11 +65,7 @@
         </div>
       </router-link>
       <router-link
-        v-if="
-          getRoleAccesses.accesses.settings.childrens.equipment
-            .changeEverything ||
-          getRoleAccesses.accesses.settings.childrens.equipment.changeYour
-        "
+        v-if="getRoleAccesses.accesses.settings.childrens.equipment.read"
         to="/baseoborud"
       >
         <div class="type-operation">
@@ -104,9 +77,7 @@
         to="/basetech"
         v-if="
           getRoleAccesses.accesses.settings.childrens
-            .nonProductionEquipmentAndInventory.changeEverything ||
-          getRoleAccesses.accesses.settings.childrens
-            .nonProductionEquipmentAndInventory.changeYour
+            .nonProductionEquipmentAndInventory.read
         "
       >
         <div class="type-operation">
@@ -116,11 +87,7 @@
       </router-link>
       <router-link
         to="/diffsklad"
-        v-if="
-          getRoleAccesses.accesses.settings.childrens.deficit
-            .changeEverything ||
-          getRoleAccesses.accesses.settings.childrens.deficit.changeYour
-        "
+        v-if="getRoleAccesses.accesses.settings.childrens.deficit.readr"
       >
         <div class="type-operation">
           <span>10.</span>
@@ -129,11 +96,7 @@
       </router-link>
       <router-link
         to="/uthetwtime"
-        v-if="
-          getRoleAccesses.accesses.settings.childrens.timeTracking
-            .changeEverything ||
-          getRoleAccesses.accesses.settings.childrens.timeTracking.changeYour
-        "
+        v-if="getRoleAccesses.accesses.settings.childrens.timeTracking.read"
       >
         <div class="type-operation">
           <span>11.</span>
@@ -142,10 +105,7 @@
       </router-link>
       <router-link
         to="/rolesuser"
-        v-if="
-          getRoleAccesses.accesses.settings.childrens.roles.changeEverything ||
-          getRoleAccesses.accesses.settings.childrens.roles.changeYour
-        "
+        v-if="getRoleAccesses.accesses.settings.childrens.roles.read"
       >
         <div class="type-operation">
           <span>12.</span>
@@ -155,10 +115,7 @@
       <router-link
         to="/dolznuser"
         v-if="
-          getRoleAccesses.accesses.settings.childrens.positionEmployees
-            .changeEverything ||
-          getRoleAccesses.accesses.settings.childrens.positionEmployees
-            .changeYour
+          getRoleAccesses.accesses.settings.childrens.positionEmployees.read
         "
       >
         <div class="type-operation">
@@ -168,11 +125,7 @@
       </router-link>
       <router-link
         to="/libbarysetting"
-        v-if="
-          getRoleAccesses.accesses.settings.childrens.libraryChapter
-            .changeEverything ||
-          getRoleAccesses.accesses.settings.childrens.libraryChapter.changeYour
-        "
+        v-if="getRoleAccesses.accesses.settings.childrens.libraryChapter.read"
       >
         <div class="type-operation">
           <span>14.</span>
@@ -181,11 +134,7 @@
       </router-link>
       <router-link
         to="/pricehors"
-        v-if="
-          getRoleAccesses.accesses.settings.childrens.normHours
-            .changeEverything ||
-          getRoleAccesses.accesses.settings.childrens.normHours.changeYour
-        "
+        v-if="getRoleAccesses.accesses.settings.childrens.normHours.read"
       >
         <div class="type-operation">
           <span>15.</span>
