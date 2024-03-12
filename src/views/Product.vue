@@ -1,22 +1,36 @@
 <template>
-  <div class='main_product_block'>
-    <div class='block_product'>
+  <div class="main_product_block">
+    <div class="block_product">
       <h3>Изделия</h3>
       <div class="main_table_control">
-        <div class="scroll-table" >
+        <div class="scroll-table">
           <QuickFilter
-            @attention='sortToAttention'
-            @date_first='sortToDate'
-            @my_object='sortToMyObject'
+            @attention="sortToAttention"
+            @date_first="sortToDate"
+            @my_object="sortToMyObject"
           />
           <table class="table-base-detal">
             <tr>
-              <th style='font-size: 12px'>Кол-во: {{allProduct.length}}</th>
-              <th style='font-size: 12px'>Без операций: {{ сolNotOperation(allProduct, productOperation) }}</th>
-              <th style='font-size: 12px'><span class='hover tooltip' @click='sortOperationProduct'>Сортировать 
-                <span class='tooltiptext'>Показать {{  allProduct.length == productOperation.length ? "все" : 'без операций' }}</span></span></th>
+              <th style="font-size: 12px">Кол-во: {{ allProduct.length }}</th>
+              <th style="font-size: 12px">
+                Без операций:
+                {{ сolNotOperation(allProduct, productOperation) }}
+              </th>
+              <th style="font-size: 12px">
+                <span class="hover tooltip" @click="sortOperationProduct"
+                  >Сортировать
+                  <span class="tooltiptext"
+                    >Показать
+                    {{
+                      allProduct.length == productOperation.length
+                        ? 'все'
+                        : 'без операций'
+                    }}</span
+                  ></span
+                >
+              </th>
             </tr>
-            <tbody class='fixed_table_10'>
+            <tbody class="fixed_table_10">
               <tr>
                 <th colspan="3" scope="col">Изделие</th>
               </tr>
@@ -29,124 +43,198 @@
                 <td colspan="3">
                   <Search
                     :placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
-                    @unmount='keySearch'
+                    @unmount="keySearch"
                   />
                 </td>
               </tr>
             </tbody>
-            <tr v-for='product in allProduct'
-              :key='product'
-              class='td-row'
-              @click='e => setProduct(product, e.target.parentElement)'
-              >
+            <tr
+              v-for="product in allProduct"
+              :key="product"
+              class="td-row"
+              @click="(e) => setProduct(product, e.target.parentElement)"
+            >
               <td>{{ product.fabricNumber }}</td>
               <td>{{ product.articl }}</td>
-              <td>{{ product.name }}<span class='exclamation_item' v-if='product.attention'>!</span></td>
+              <td>
+                {{ product.name
+                }}<span class="exclamation_item" v-if="product.attention"
+                  >!</span
+                >
+              </td>
             </tr>
             <tr>
               <td></td>
               <td></td>
               <td></td>
             </tr>
-          </table> 
+          </table>
         </div>
       </div>
       <div class="btn-control">
         <p>
-          <button class="btn-small btn-add" @click='createProduct'>Создать</button>
-          <button class="btn-small btn-add" @click='createCopy'>Создать копированием</button>
-          <button class="btn-small" @click='editProduct'>Редактировать</button>
+          <button
+            class="btn-small btn-add"
+            @click="createProduct"
+            v-if="
+              getRoleAccesses.accesses.baseProduct.changeEverything ||
+              getRoleAccesses.accesses.baseProduct.changeYour
+            "
+          >
+            Создать
+          </button>
+          <button
+            class="btn-small btn-add"
+            @click="createCopy"
+            v-if="
+              getRoleAccesses.accesses.baseProduct.changeEverything ||
+              getRoleAccesses.accesses.baseProduct.changeYour
+            "
+          >
+            Создать копированием
+          </button>
+          <button
+            v-if="
+              getRoleAccesses.accesses.baseProduct.changeEverything ||
+              getRoleAccesses.accesses.baseProduct.changeYour
+            "
+            class="btn-small"
+            @click="editProduct"
+          >
+            Редактировать
+          </button>
         </p>
         <p>
-          <button class="btn-small" @click='deleteProduct'>В архив</button>
+          <button
+            class="btn-small"
+            v-if="
+              getRoleAccesses.accesses.baseProduct.changeEverything ||
+              getRoleAccesses.accesses.baseProduct.changeYour
+            "
+            @click="deleteProduct"
+          >
+            В архив
+          </button>
         </p>
       </div>
     </div>
-    
-    <div class="right_info_block" v-if='selecteProduct'>
+
+    <div class="right_info_block" v-if="selecteProduct">
       <h3>Краткая Информация о изделии</h3>
       <div class="block">
         <p>
           <span class="title_span">Наименование: </span>
-          <span style='font-weight:bold;'>{{ selecteProduct.name }}</span>
+          <span style="font-weight: bold">{{ selecteProduct.name }}</span>
         </p>
         <p>
           <span class="title_span">Артикул: </span>
-          <span style='font-weight:bold;'>{{ selecteProduct.articl }}</span>
+          <span style="font-weight: bold">{{ selecteProduct.articl }}</span>
         </p>
         <p>
           <span class="title_span">Ответственный: </span>
-          <span style='font-weight:bold;'>{{ selecteProduct.user ? selecteProduct.user.login : ''  }}</span>
+          <span style="font-weight: bold">{{
+            selecteProduct.user ? selecteProduct.user.login : ''
+          }}</span>
         </p>
-        <MediaSlider  v-if='selecteProduct.documents.length' :data='selecteProduct.documents' :key='selecteProduct.documents' />
+        <MediaSlider
+          v-if="selecteProduct.documents.length"
+          :data="selecteProduct.documents"
+          :key="selecteProduct.documents"
+        />
         <button
-          style='width: 98%;'
+          style="width: 98%"
           class="btn"
-          v-if='selectedCbEd'
-          @click='editProduct'>Полная информация</button>
+          v-if="selectedCbEd"
+          @click="editProduct"
+        >
+          Полная информация
+        </button>
         <div>
           <h3>Спецификация Изделия</h3>
           <TableSpetification
-            :listCbed='listCbed'
-            :listDetal='listDetal'
-            :listPokDet='listPokDet'
-            :materialList='materialList'
-            :izd='selecteProduct'
-            :type_izd='"izd"'
+            :listCbed="listCbed"
+            :listDetal="listDetal"
+            :listPokDet="listPokDet"
+            :materialList="materialList"
+            :izd="selecteProduct"
+            :type_izd="'izd'"
           />
         </div>
-        <div v-if='selecteProduct.characteristic'>
+        <div v-if="selecteProduct.characteristic">
           <h3>Характеристики</h3>
-          <p v-for='har in selecteProduct.characteristic' :key='har'>
+          <p v-for="har in selecteProduct.characteristic" :key="har">
             <span>{{ har?.name }}({{ har?.ez }}): </span>
-            <span style='font-weight:bold;'>{{ har?.znach }} </span>
+            <span style="font-weight: bold">{{ har?.znach }} </span>
           </p>
         </div>
-        <div v-if='selecteProduct.parametrs'>
+        <div v-if="selecteProduct.parametrs">
           <h3>Параметры</h3>
-          <p v-for='par in selecteProduct.parametrs' :key='par'>
-            <span>{{ par?.name }}({{par?.ez}}): </span>
-            <span style='font-weight:bold;'>{{ par?.znach }} </span>
+          <p v-for="par in selecteProduct.parametrs" :key="par">
+            <span>{{ par?.name }}({{ par?.ez }}): </span>
+            <span style="font-weight: bold">{{ par?.znach }} </span>
           </p>
         </div>
 
-        <h3 class="link_h3" @click='showTechProcess' v-if='selecteProduct?.techProcesses'>Технологический процес
-          <span style="font-size:12px;">
-            ({{ selecteProduct.techProcesses && selecteProduct.techProcesses.operations ? 
-              selecteProduct.techProcesses.operations.length : '0' }} операции)</span>
+        <h3
+          class="link_h3"
+          @click="showTechProcess"
+          v-if="selecteProduct?.techProcesses"
+        >
+          Технологический процес
+          <span style="font-size: 12px">
+            ({{
+              selecteProduct.techProcesses &&
+              selecteProduct.techProcesses.operations
+                ? selecteProduct.techProcesses.operations.length
+                : '0'
+            }}
+            операции)</span
+          >
         </h3>
-        <h3 v-else class="link_h3" @click="createTechProcess">Добавить технологический процесс</h3>
+        <h3 v-else class="link_h3" @click="createTechProcess">
+          Добавить технологический процесс
+        </h3>
 
         <div>
           <span>Описание / Примечание</span>
-          <textarea maxlength='250' style="width: 90%; height: 120px;" cols="30" rows="10" :value='selecteProduct.description'> </textarea>
+          <textarea
+            maxlength="250"
+            style="width: 90%; height: 120px"
+            cols="30"
+            rows="10"
+            :value="selecteProduct.description"
+          >
+          </textarea>
         </div>
-        
-        <TableDocument v-if='selecteProduct.documents.length'
-          :documents='selecteProduct.documents' :key='selecteProduct.id'/>
 
-        <h3 class="link_h3" @click='showModalNode'>Принадлежность</h3>
+        <TableDocument
+          v-if="selecteProduct.documents.length"
+          :documents="selecteProduct.documents"
+          :key="selecteProduct.id"
+        />
+
+        <h3 class="link_h3" @click="showModalNode">Принадлежность</h3>
         <NodeParent
-          v-if='selecteProduct && show_node_modal'
-          :izd='selecteProduct'
-          :key='key_node_modal'
-          :no_show_det='"true"'
-          :no_show_cb='"true"'
-          :css='"full"'
-          :title='" "'
-          />
+          v-if="selecteProduct && show_node_modal"
+          :izd="selecteProduct"
+          :key="key_node_modal"
+          :no_show_det="'true'"
+          :no_show_cb="'true'"
+          :css="'full'"
+          :title="' '"
+        />
       </div>
     </div>
-    <Loader v-if='loader' />
+    <Loader v-if="loader" />
     <TechProcess
-      v-if='techProcessKey'
-      :key='techProcessKey'
-      :type_open='type_open_techprocess'
-      :izd='selecteProduct'
-      :izd_type='"product"'
+      v-if="techProcessKey"
+      :key="techProcessKey"
+      :type_open="type_open_techprocess"
+      :izd="selecteProduct"
+      :izd_type="'product'"
       :documents="selecteProduct.documents"
-      @unmount='unmount_tech_process'
-      :techProcessID='this.selecteProduct?.techProcesses?.id'
+      @unmount="unmount_tech_process"
+      :techProcessID="this.selecteProduct?.techProcesses?.id"
     />
   </div>
 </template>
@@ -182,32 +270,34 @@ export default {
 
       productOperation: [],
 
-      loader: false
-    }
+      loader: false,
+
+    };
   },
-  computed: mapGetters(['allProduct', 'getAuth']),
+  computed: mapGetters(['allProduct', 'getAuth', 'getRoleAccesses']),
+
   components: {
-    TableDocument, 
-    MediaSlider, 
-    TechProcess, 
+    TableDocument,
+    MediaSlider,
+    TechProcess,
     TableSpetification,
-    NodeParent
+    NodeParent,
   },
   methods: {
     ...mapActions([
-      'getAllProduct', 
+      'getAllProduct',
       'getAllProductById',
       'fetchDeleteProduct',
       'fetchAllProductOperation',
-      'getOneProductTechProcess'
+      'getOneProductTechProcess',
     ]),
     ...mapMutations([
-      'setOneProduct', 
-      'searchProduct', 
+      'setOneProduct',
+      'searchProduct',
       'filterToAttentionProduct',
       'sortByNonOperationProduct',
       'filterProductToDate',
-      'filterProductToMyObject'
+      'filterProductToMyObject',
     ]),
     unmount_tech_process(tp) {
       this.type_open_techprocess = null;
@@ -239,11 +329,11 @@ export default {
       this.type_open_techprocess = 'create';
     },
     showModalNode() {
-      this.show_node_modal = !this.show_node_modal
-      this.key_node_modal = random(1, 999)
+      this.show_node_modal = !this.show_node_modal;
+      this.key_node_modal = random(1, 999);
     },
     parseSpetification(obj) {
-      const res = parseSpetification(obj)
+      const res = parseSpetification(obj);
       this.materialList = res.materialList;
       this.listPokDet = res.listPokDet;
       this.listDetal = res.listDetal;
@@ -261,15 +351,19 @@ export default {
     editProduct() {
       if (!this.selecteProduct) return 0;
 
-      this.$router.push({path: `/product/edit/false/${this.selecteProduct.id}`});
-    }, 
+      this.$router.push({
+        path: `/product/edit/false/${this.selecteProduct.id}`,
+      });
+    },
     createProduct() {
       this.$router.push('/createproduct');
     },
     createCopy() {
       if (!this.selecteProduct) return 0;
 
-      this.$router.push({path: `/product/edit/true/${this.selecteProduct.id}`});
+      this.$router.push({
+        path: `/product/edit/true/${this.selecteProduct.id}`,
+      });
     },
     keySearch(v) {
       this.searchProduct(String(v));
@@ -278,13 +372,13 @@ export default {
       if (!this.selecteProduct) return 0;
 
       this.fetchDeleteProduct(this.selecteProduct.id);
-    }, 
+    },
     сolNotOperation(arr_one, arr_two) {
       let counter = 0;
       for (const item of arr_one) {
         for (const id of arr_two) {
           if (item.id == id) counter++;
-        } 
+        }
       }
       return counter;
     },
@@ -301,7 +395,7 @@ export default {
       if (!this.selecteProduct.techProcesses) return false;
       this.techProcessID = this.selecteProduct.techProcesses.id;
       this.techProcessKey = random(1, 999);
-      this.type_open_techprocess = "create";
+      this.type_open_techprocess = 'create';
     },
   },
   async mounted() {
@@ -309,8 +403,8 @@ export default {
     await this.getAllProduct({ light: true });
     this.productOperation = await this.fetchAllProductOperation();
     this.loader = false;
-  }
-}
+  },
+};
 </script>
 
 <style scoped>
@@ -326,7 +420,7 @@ export default {
 }
 .tb-title {
   height: 50px;
-  text-align: center; 
+  text-align: center;
 }
 .btn-control {
   flex-direction: column;
@@ -354,5 +448,4 @@ td {
 .main_product_block {
   display: flex;
 }
-
 </style>

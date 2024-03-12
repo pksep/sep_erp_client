@@ -3,87 +3,147 @@
   <div class="main_content">
     <div class="body_table">
       <div>
-        <TableMaterial :title='"Тип"'
+        <TableMaterial
+          :title="'Тип'"
           :alltypeM="allEquipmentType"
-          :type='"T"'
-          @search='serhType'
-          @clickMat="clickEquipmentType"/>
-        <TableMaterial :title='"Подтип"'
+          :type="'T'"
+          @search="serhType"
+          @clickMat="clickEquipmentType"
+        />
+        <TableMaterial
+          :title="'Подтип'"
           :alltypeM="allEquipmentPType"
           :type="'PT'"
-          @search='serhPType'
-          @clickMat="clickEquipmentPType"/>
-        <TableMaterial :title='" Наименование (Марка / типоразмер)"' 
+          @search="serhPType"
+          @clickMat="clickEquipmentPType"
+        />
+        <TableMaterial
+          :title="' Наименование (Марка / типоразмер)'"
           :alltypeM="allEquipment"
           :type="'PPT'"
-          :attention='true'
-          @unmount_attention='unmount_attention'
-          @search='serhEq'
-          @sortToDate='sortToDate'
-          @sortToMyObject='sortToMyObject'
-          @clickMat="clickEquipment"/>
+          :attention="true"
+          @unmount_attention="unmount_attention"
+          @search="serhEq"
+          @sortToDate="sortToDate"
+          @sortToMyObject="sortToMyObject"
+          @clickMat="clickEquipment"
+        />
       </div>
-    <div class="btn-control btn-control-eq-w" style="margin-top: 10px;">
-        <button class="btn-small btn-add" @click="$router.push({path: '/equipment/add'})">Создать</button>
-        <button class="btn-small btn-add" @click='copyEquipment'>Создать копированием</button>
-        <button class="btn-small" @click='edit'>Редактировать</button>
-      </div>  
+      <div class="btn-control btn-control-eq-w" style="margin-top: 10px">
+        <button
+          class="btn-small btn-add"
+          @click="$router.push({ path: '/equipment/add' })"
+          v-if="
+            getRoleAccesses.accesses.baseEquipment.changeEverything ||
+            getRoleAccesses.accesses.baseEquipment.changeYour
+          "
+        >
+          Создать
+        </button>
+        <button
+          class="btn-small btn-add"
+          @click="copyEquipment"
+          v-if="
+            getRoleAccesses.accesses.baseEquipment.changeEverything ||
+            getRoleAccesses.accesses.baseEquipment.changeYour
+          "
+        >
+          Создать копированием
+        </button>
+        <button
+          class="btn-small"
+          @click="edit"
+          v-if="
+            getRoleAccesses.accesses.baseEquipment.changeEverything ||
+            getRoleAccesses.accesses.baseEquipment.changeYour
+          "
+        >
+          Редактировать
+        </button>
+      </div>
       <div class="btn-control btn-control-eq-w">
-        <button class="btn-small" @click="banned">В архив</button>
+        <button
+          class="btn-small"
+          @click="banned"
+          v-if="
+            getRoleAccesses.accesses.baseEquipment.changeEverything ||
+            getRoleAccesses.accesses.baseEquipment.changeYour
+          "
+        >
+          В архив
+        </button>
       </div>
     </div>
 
-
-    <div class="right_info_block" v-if='equipment.name'>
+    <div class="right_info_block" v-if="equipment.name">
       <div class="block">
         <h3>Краткая Информация об оборудовании</h3>
         <p>
-          <span class="title_span">Наименование: </span><span>{{ equipment.name }}</span>
+          <span class="title_span">Наименование: </span
+          ><span>{{ equipment.name }}</span>
         </p>
-        <MediaSlider v-if='equipment.documents.length' :data='equipment.documents' :key='equipment.documents' />
+        <MediaSlider
+          v-if="equipment.documents.length"
+          :data="equipment.documents"
+          :key="equipment.documents"
+        />
         <div>
           <span>Описание / Примечание</span>
-          <textarea maxlength='250' style="width: 90%; height: 120px;" cols="30" rows="10" :value='equipment.description'> </textarea>
+          <textarea
+            maxlength="250"
+            style="width: 90%; height: 120px"
+            cols="30"
+            rows="10"
+            :value="equipment.description"
+          >
+          </textarea>
         </div>
-         <div v-if='equipment.documents.length > 0'>
-            <h3>Документы</h3>
-            <table style="width: 100%;">
-              <tr>
-                <th>Файл</th>
-              </tr> 
-              <tr class="td-row" v-for='doc in equipment.documents' :key='doc' @click='setDocs(doc)'>
-                <td>{{ doc.name }}</td>
-              </tr>
-            </table>
-            <div class="btn-control">
-              <button class="btn-small" @click='openDock'>Открыть</button>
-            </div>
-            <OpensFile
-              :parametrs='itemFiles'
-              v-if="showFile"
-              :key='keyWhenModalGenerateFileOpen'
-            />
-        </div> 
-         <h3 @click="providershow" style='cursor:pointer;'>Поставищики {{ equipment.providers.length }}</h3>
-          <ShowProvider
-            :allProvider='equipment.providers'
-            :key='keyProvidersModal'
-            v-if='showProviders'
-          /> 
+        <div v-if="equipment.documents.length > 0">
+          <h3>Документы</h3>
+          <table style="width: 100%">
+            <tr>
+              <th>Файл</th>
+            </tr>
+            <tr
+              class="td-row"
+              v-for="doc in equipment.documents"
+              :key="doc"
+              @click="setDocs(doc)"
+            >
+              <td>{{ doc.name }}</td>
+            </tr>
+          </table>
+          <div class="btn-control">
+            <button class="btn-small" @click="openDock">Открыть</button>
+          </div>
+          <OpensFile
+            :parametrs="itemFiles"
+            v-if="showFile"
+            :key="keyWhenModalGenerateFileOpen"
+          />
+        </div>
+        <h3 @click="providershow" style="cursor: pointer">
+          Поставищики {{ equipment.providers.length }}
+        </h3>
+        <ShowProvider
+          :allProvider="equipment.providers"
+          :key="keyProvidersModal"
+          v-if="showProviders"
+        />
       </div>
     </div>
   </div>
 </template>
 
 <script>
-import {isEmpty, random} from 'lodash';
+import { isEmpty, random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
 
-export default { 
+export default {
   data() {
     return {
       equipmentT: null,
@@ -92,17 +152,18 @@ export default {
       showFile: false,
       showProviders: false,
       keyProvidersModal: random(1, 999),
-      keyWhenModalGenerateFileOpen: random(1, 999)
-    }
+      keyWhenModalGenerateFileOpen: random(1, 999),
+    };
   },
   computed: mapGetters([
-    'allEquipmentType', 
-    'allEquipmentPType', 
-    'allEquipment', 
+    'allEquipmentType',
+    'allEquipmentPType',
+    'allEquipment',
     'equipment',
-    'getAuth'
+    'getAuth',
+    'getRoleAccesses',
   ]),
-  components: {TableMaterial, OpensFile, ShowProvider, MediaSlider},
+  components: { TableMaterial, OpensFile, ShowProvider, MediaSlider },
   methods: {
     ...mapActions([
       'fetchAllEquipmentType',
@@ -110,7 +171,7 @@ export default {
       'fetchOneEquipment',
       'banEquipment',
       'getAllEquipmentPType',
-      'fetchAllEquipment'
+      'fetchAllEquipment',
     ]),
     ...mapMutations([
       'filterAllPTEquipment',
@@ -119,7 +180,7 @@ export default {
       'searchEq',
       'filterToAttentionEq',
       'filterEquipmentToDate',
-      'filterEquipmentToMyObject'
+      'filterEquipmentToMyObject',
     ]),
     unmount_attention() {
       this.filterToAttentionEq();
@@ -139,20 +200,20 @@ export default {
       this.getOneEquipmentPType(equipmentPT.id);
     },
     clickEquipment(eq) {
-      this.fetchOneEquipment(eq.id)
+      this.fetchOneEquipment(eq.id);
     },
     edit() {
       if (isEmpty(this.equipment)) return 0;
-      this.$router.push({path: `/equipment/edit/false/${this.equipment.id}`});
+      this.$router.push({ path: `/equipment/edit/false/${this.equipment.id}` });
     },
     copyEquipment() {
       if (isEmpty(this.equipment)) return 0;
-      this.$router.push({path: `/equipment/edit/true/${this.equipment.id}`});
+      this.$router.push({ path: `/equipment/edit/true/${this.equipment.id}` });
     },
     banned() {
-      if (isEmpty(this.equipment)) return 0; 
+      if (isEmpty(this.equipment)) return 0;
       this.banEquipment(this.equipment.id);
-    }, 
+    },
     setDocs(dc) {
       this.itemFiles = dc;
     },
@@ -175,14 +236,14 @@ export default {
     },
     serhEq(eq) {
       this.searchEq(eq);
-    }
+    },
   },
   async mounted() {
     this.fetchAllEquipmentType();
     this.getAllEquipmentPType();
     this.fetchAllEquipment(true);
-  }
-}
+  },
+};
 </script>
 
 <style scoped>
