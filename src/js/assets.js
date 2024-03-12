@@ -1,5 +1,4 @@
 export default function accessesFunction(path, accesses) {
-  console.log('accesses in function ', accesses);
 
   switch (path) {
     case '/':

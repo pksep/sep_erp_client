@@ -87,7 +87,7 @@
       </router-link>
       <router-link
         to="/diffsklad"
-        v-if="getRoleAccesses.accesses.settings.childrens.deficit.readr"
+        v-if="getRoleAccesses.accesses.settings.childrens.deficit.read"
       >
         <div class="type-operation">
           <span>10.</span>
