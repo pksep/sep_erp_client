@@ -412,7 +412,7 @@ export default {
         for (const inx in this.arrFileGet) {
           new_array.push(this.arrFileGet[inx].id);
         }
-        this.formData.append('file_base', new_array);
+        this.formData.append('file_base', JSON.stringify(new_array));
       }
 
       this.loader = true;
