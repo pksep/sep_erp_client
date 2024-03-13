@@ -93,7 +93,13 @@
               </table>
             </div>
             <div>
-              <HaracteristicZag @unmount_har_zam='unmount_har_zam' :parametrs='{obj, mat_zag, mat_zag_zam}' v-if='show_harater_zag'/>
+              <HaracteristicZag
+                v-if='show_harater_zag'
+                @unmount_har_zam='unmount_har_zam'
+                :parent="obj"
+                :mat_zag_props="mat_zag"
+                :mat_zag_zam_props="mat_zag_zam" 
+              />
             </div>
 
             <h3 class="link_h3" @click='showTechProcess'>Технологический процес <span style="font-size: 12px;">
@@ -207,18 +213,21 @@ export default {
         characteristic: [
           { name: 'Масса детали', ez: 'кг', znach: 0}
         ],
-        DxL: 'x',
-
-        diametr: '',
-				lengt: '',
-				height: '',
-				thickness: '',
-				wallThickness: '',
-				width: '',
-				areaCS: '',
-
-        massZag: '',
-        trash: ''
+        workpiece_characterization: {
+          dxl: {
+            d: 0,
+            l: 0
+          },
+          length: 0,
+          width: 0,
+          height: 0,
+          wallThickness: 0,
+          outsideDiameter: 0,
+          thickness: 0,
+          areaCrossSectional: 0,
+          mass: 0,
+          trash: 0,
+        }
       },
       showModalFile: false,
       fileModalKey: random(1, 999),
@@ -227,8 +236,8 @@ export default {
       formData: null,
       modalMaterialKey: random(10, 999),
       modalMaterialIsShow: false,
-      mat_zag: 'Задать', 
-      mat_zag_zam: 'Задать', 
+      mat_zag: null, 
+      mat_zag_zam: null, 
       materialList: [],
       selectHaracteristic: null,
       techProcessIsShow: false,
@@ -262,7 +271,11 @@ export default {
       this.table_document_key = random(1, 999);
     }
   },
-  computed: mapGetters(['getOneSelectDetal', 'getUsers', 'getRoleAccesses']),
+  computed: mapGetters([
+    'getOneSelectDetal',
+    'getUsers',
+    'getRoleAccesses'
+  ]),
   components: {
     BaseFileModal, 
     ModalBaseMaterial, 
@@ -282,25 +295,23 @@ export default {
       'getOneDetalTechProcess',
       'getOneDetal'
     ]),
-    ...mapMutations(['delitPathNavigate', 'addOneSelectDetal']),
+    ...mapMutations([
+      'delitPathNavigate',
+      'addOneSelectDetal'
+    ]),
     unmount_filemodal(res) {
       if (res) this.documentsData = res;
     },
-    unmount_har_zam(obj) {
-      this.obj.DxL = obj.DxL;
-      this.obj.diametr = obj.diametr;
-      this.obj.lengt = obj.lengt;
-      this.obj.height = obj.height;
-      this.obj.thickness = obj.thickness;
-      this.obj.wallThickness = obj.wallThickness;
-      this.obj.width = obj.width;
-      this.obj.areaCS = obj.areaCS;
-
-      this.obj.massZag = obj.massZag;
-      this.obj.trash = obj.trash;
-      this.obj.characteristic = obj.characteristic;
-      this.mat_zag = obj.mat_zag;
-      this.mat_zag_zam = obj.mat_zag_zam;
+    unmount_har_zam({
+      workpiece_characterization,
+      characteristic,
+      mat_zag,
+      mat_zag_zam
+    }) {
+      this.mat_zag = mat_zag;
+      this.mat_zag_zam = mat_zag_zam;
+      this.obj.workpiece_characterization = workpiece_characterization;
+      this.obj.characteristic = characteristic;
     },
     file_unmount(e) { 
       if (!e) return 0;
@@ -341,18 +352,8 @@ export default {
       this.formData.append('description', this.obj.description);
       this.formData.append('parametrs', JSON.stringify(this.obj.parametrs));
       this.formData.append('characteristic', JSON.stringify(this.obj.characteristic));
-      this.formData.append('DxL', this.obj.DxL);
+      this.formData.append('workpiece_characterization', JSON.stringify(this.obj.workpiece_characterization));
 
-      this.formData.append('diametr', this.obj.diametr);
-      this.formData.append('lengt', this.obj.lengt);
-      this.formData.append('height', this.obj.height);
-      this.formData.append('thickness', this.obj.thickness);
-      this.formData.append('wallThickness', this.obj.wallThickness);
-      this.formData.append('width', this.obj.width);
-      this.formData.append('areaCS', this.obj.areaCS);
-
-      this.formData.append('massZag', this.obj.massZag);
-      this.formData.append('trash', this.obj.trash);
       this.formData.append('attention', this.attention);
       this.formData.append('id', this.id);
 
@@ -364,10 +365,8 @@ export default {
         this.formData.append('file_base', JSON.stringify(new_array));
       }
 
-      this.formData.append('mat_zag', this.mat_zag != 'Задать' ?
-        this.mat_zag.id : '');
-      this.formData.append('mat_zag_zam', this.mat_zag_zam != 'Задать' ?
-         this.mat_zag_zam.id : '');
+      this.formData.append('mat_zag', this.mat_zag ? this.mat_zag.id : '');
+      this.formData.append('mat_zag_zam', this.mat_zag_zam ? this.mat_zag_zam.id : '');
 
       if (this.materialList.length > 0) {
         for (let mat = 0; mat < this.materialList.length; mat++) {
@@ -378,7 +377,6 @@ export default {
           if (mat == this.materialList.length - 1) {
             this.formData.append('materialList', JSON.stringify(this.materialList));
             if (this.$props.editAndCopt == 'true') {
-              this.clearData();
               const res = await this.createNewDetal(this.formData);
               res && showMessage('', 'Деталь усешно создана. Перенаправление на главную страницу...', 's');
             } else {
@@ -389,7 +387,6 @@ export default {
         }
       } else {
         if (this.$props.editAndCopt == 'true') {
-          this.clearData()
           const res = await this.createNewDetal(this.formData);
           res && showMessage('', 'Деталь усешно создана. Перенаправление на главную страницу...', 's');
         } else {
@@ -437,53 +434,42 @@ export default {
 
     this.loader = true;
     await this.getAllUsers({ light: true, checked_caсhе: false });
+    
+    const detal = this.getOneSelectDetal();
+    console.log("DETAL: ", detal);
         
-    this.obj.articl = this.getOneSelectDetal().articl;
-    this.obj.name = this.getOneSelectDetal().name;
-    this.obj.description = this.getOneSelectDetal().description;
-    this.obj.parametrs = JSON.parse(this.getOneSelectDetal().parametrs);
-    this.obj.DxL = this.getOneSelectDetal().DxL;
+    this.obj.articl = detal.articl;
+    this.obj.name = detal.name;
+    this.obj.description = detal.description;
+    this.obj.parametrs = JSON.parse(detal.parametrs);
+    this.obj.workpiece_characterization = detal.workpiece_characterization;
 
-    this.obj.diametr = this.getOneSelectDetal().diametr;
-    this.obj.lengt = this.getOneSelectDetal().lengt;
-    this.obj.height = this.getOneSelectDetal().height;
-    this.obj.thickness = this.getOneSelectDetal().thickness;
-    this.obj.wallThickness = this.getOneSelectDetal().wallThickness;
-    this.obj.width = this.getOneSelectDetal().width;
-    this.obj.areaCS = this.getOneSelectDetal().areaCS;
+    this.attention = detal.attention;
+    this.obj.characteristic = JSON.parse(detal.characteristic);
+    this.obj.responsible = detal.user ? detal.user.id : null;
 
-    this.obj.massZag = this.getOneSelectDetal().massZag;
-    this.obj.trash = this.getOneSelectDetal().trash;
-    this.attention = this.getOneSelectDetal().attention;
-    this.obj.characteristic = JSON.parse(this.getOneSelectDetal().characteristic);
-    this.obj.responsible = this.getOneSelectDetal().user ? 
-      this.getOneSelectDetal().user.id : null;
-    if (this.getOneSelectDetal().materials.length) {
-      this.getOneSelectDetal().materials.forEach(e => {
-        if (this.getOneSelectDetal().mat_zag && this.getOneSelectDetal().mat_zag == e.id)
-          this.mat_zag = e;
-        if (this.getOneSelectDetal().mat_zag_zam && this.getOneSelectDetal().mat_zag_zam == e.id)
-          this.mat_zag_zam = e;
-      })
-    }
+    detal.materials.forEach(e => {
+      if (detal?.mat_zag == e.id) this.mat_zag = e;
+      if (detal?.mat_zag_zam == e.id) this.mat_zag_zam = e;
+    });
 
-    const { techProcesses } = await this.getOneDetalTechProcess(this.getOneSelectDetal().id);
+    const { techProcesses } = await this.getOneDetalTechProcess(detal.id);
     if (techProcesses && this.$props.editAndCopt == 'false') {
       this.techProcessID = techProcesses.id;
       this.techProcesses = techProcesses;
     }
 
-    if (this.getOneSelectDetal().materialList && this.getOneSelectDetal().materialList.length)
-      this.materialList = JSON.parse(this.getOneSelectDetal().materialList);
+    if (detal.materialList && detal.materialList.length)
+      this.materialList = JSON.parse(detal.materialList);
 
-    this.id = this.getOneSelectDetal().id;
+    this.id = detal.id;
 
-    this.documentsData = this.getOneSelectDetal().documents;
-    this.getOneSelectDetal().documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_FILE_CDN+d.path}));
-    this.randomDataMedia = random(10, 999);
-    this.show_harater_zag = true;
+    this.documentsData = detal.documents;
+    detal.documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_FILE_CDN+d.path}));
+    this.randomDataMedia = random(1, 999);
 
     this.data_arr = await this.getAllDetalsArticl();
+    this.show_harater_zag = true;
     this.loader = false;
   }
 }

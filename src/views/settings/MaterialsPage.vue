@@ -88,11 +88,12 @@
       </div>
     </div>
     <AddEditMat
-      @unmount="unmount"
-      :typeObject="typeObject"
-      :material="selectInstance"
-      v-if="keyModals"
-      :key="keyModals"
+      @unmount='unmount'
+      :typeObject='typeObject'
+      :material='selectInstance'
+      v-if='keyModals'
+      :key='keyModals'
+      :instance='instance'
     />
     <Loader v-if="loader" />
   </div>
@@ -102,6 +103,7 @@ import { random } from 'lodash';
 import AddEditMat from '@/components/Materials/AddEditMat';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import TableMaterial from '@/components/Materials/TableMaterial';
+import { showMessage } from '../../js';
 
 export default {
   data() {
@@ -115,7 +117,8 @@ export default {
 
       typeObject: 'TYPE', // PODTYPE
       selectInstance: null,
-    };
+      instance: 1,
+    }
   },
   computed: mapGetters(['alltypeM', 'allPodTypeM', 'getRoleAccesses']),
   components: {
@@ -155,22 +158,32 @@ export default {
 
       if (this.typeObject === 'PODTYPE') {
         data.density = res.density;
+        data.instansMaterial = this.instance;
+        data.parentMaterialId = this.material.id;
 
         if (res?.material) {
           data.id = res.material?.id;
 
           await this.updatePodMaterial(data);
-        } else await this.createPodType(res.data);
+        } else await this.createPodType(data);
       }
 
       this.loader = false;
     },
     createEditMat(typeMat, typeOpen = 'create') {
       this.typeObject = typeMat;
-      if (typeOpen === 'create') this.selectInstance = null;
+      if (typeOpen === 'create') {
+        this.selectInstance = null;
+        if (typeMat === 'PODTYPE' && !this.material) {
+          return showMessage('', 'Сначала выберите тип', 'i')
+        }
+      }
+
       if (typeOpen === 'edit') {
         if (typeMat === 'TYPE') this.selectInstance = this.material;
-        else if (typeMat === 'PODTYPE') this.selectInstance = this.podType;
+        else if (typeMat === 'PODTYPE') {
+          this.selectInstance = this.podType;
+        }
         else this.selectInstance = null;
       }
 
@@ -205,6 +218,8 @@ export default {
       if (instance == 3)
         this.titlePage = '5. Расходные материалы (типы и подтипы)';
     }
+
+    this.instance = instance;
 
     this.throwInstans();
     await this.getAllTypeMaterial();

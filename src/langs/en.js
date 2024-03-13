@@ -18,7 +18,7 @@ export default {
     supplier: 'Supplier base',
     buyer: 'Buyer base',
     file: 'File database',
-    tasks: 'Shipping tasks',
+    issueShipments: 'Shipping tasks',
     warehouse: 'Warehouse',
     metalworking: 'Metalworking',
     assembly: 'Assembly',

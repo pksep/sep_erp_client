@@ -92,8 +92,8 @@ import MovementObject from '@/components/Sclad/MovementObject/Index';
 import { ReqSse } from '../js/req';
 import accessesFunction from '../js/assets';
 import { showMessage } from '../js';
+import { v4 } from 'uuid';
 
-//metalloworkingsclad
 const routes = [
   {
     path: '/inventary/:edit/',
@@ -535,6 +535,7 @@ let users = [];
 router.beforeEach(() => {
   const store = useStore();
   store.commit('removeAllUserActionNotified');
+  store.commit('removeAllSseNotified');
 
   for (const el of eventSSEListeners) {
     el.close();
@@ -543,7 +544,6 @@ router.beforeEach(() => {
   eventSSEListeners = [];
 });
 
-//ставим ограничения по доступу текущего юзера к определенным роутам
 router.beforeEach((to, from, next) => {
   const store = useStore();
   const roleAccesses = store.getters.getRoleAccesses;
@@ -599,7 +599,11 @@ function createWatchSSEvent(wp, store, users) {
       for (const item of users) {
         if (item.id != user_id) continue;
 
-        store.commit('addUserActionNotified', { message, login: item?.login });
+        store.commit('addSSeNotified', {
+          message,
+          login: item?.login,
+          id: v4(),
+        });
         break;
       }
     } catch (err) {

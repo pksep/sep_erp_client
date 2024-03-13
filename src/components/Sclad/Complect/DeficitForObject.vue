@@ -306,6 +306,7 @@
       v-if="assembly_props"
       :key='keyOperationPathAssembly'
     />
+		<Loader v-if="loader" />
 	</div>
 </template>
 
@@ -678,9 +679,11 @@ export default {
 		this.izdel = this.assembly.cbed;
 		
 		try {
+			this.loader = true;
 			await this.pushingComplect();
+			this.loader = false;
 		} catch (err) {
-			console.error(err);
+			console.error("err: ", err);
 		}
 
 		this.loader = false;

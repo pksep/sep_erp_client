@@ -71,7 +71,7 @@ export default {
     supplier: 'База поставщиков',
     buyer: 'База покупателей',
     file: 'База файлов',
-    tasks: 'Задачи на отгрузку',
+    issueShipments: 'Задачи на отгрузку',
     warehouse: 'Склад',
     metalworking: 'Металлообработка',
     assembly: 'Сборка',

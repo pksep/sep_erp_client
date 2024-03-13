@@ -1,53 +1,83 @@
 import store from '../store/';
-import { random } from 'lodash';
+import { v4 } from 'uuid';
 
-const FORMAT_IMG = ['bmp', 'gif', 'jpg', 'png', 'pds', 'tif', 'odg', 'jpeg', 'eps', 'pict', 'pcx', 'ico', 'webp'];
+const FORMAT_IMG = [
+  'bmp',
+  'gif',
+  'jpg',
+  'png',
+  'pds',
+  'tif',
+  'odg',
+  'jpeg',
+  'eps',
+  'pict',
+  'pcx',
+  'ico',
+  'webp',
+];
 const FORMAT_MOVI = ['mp4', 'webm', 'ogv'];
 
 /**
- * Обычную дату преобразует к читаемому виду 
- * @param {*} DAT 
+ * Обычную дату преобразует к читаемому виду
+ * @param {*} DAT
  * @returns {date: '29.11.2022', time: '16:39:16'}
  */
-const getReversDate = DAT =>  {
+const getReversDate = (DAT) => {
   if (!DAT) return 0;
 
-  const date = DAT.split('T')[0].replaceAll('-', '.').split('.').reverse().join('.');
+  const date = DAT.split('T')[0]
+    .replaceAll('-', '.')
+    .split('.')
+    .reverse()
+    .join('.');
   const time = DAT.split('T')[1].split('.')[0];
-  return { date, time }
-}
+  return { date, time };
+};
 
-const showMessage = (title, message, type = 'i') => {
-  const commit = store.commit;
+const showMessage = (title, message, type = 'i', id = v4()) => {
+  if (message) {
+    let messageType;
+    switch (type) {
+      case 'w':
+        messageType = 'Предупреждение';
+        break;
+      case 'e':
+        messageType = 'Ошибка';
+        break;
+      case 's':
+        messageType = 'Успешно';
+        break;
+      case 'i':
+      default:
+        messageType = 'Уведомление';
+        break;
+    }
+    const commit = store.commit;
+    commit('addUserActionNotified', {
+      title: title || messageType,
+      message,
+      type,
+      id,
+    });
+  }
+};
 
-  commit('setTitleInform', title);
-
-  if (!title && type == 's') 
-    commit('setTitleInform', 'Успешно');
-  else if (!title && type == 'e') 
-    commit('setTitleInform', 'Ошибка');
-  else if (!title && type == 'w') 
-    commit('setTitleInform', 'Предупреждение');
-  else if (!title) 
-    commit('setTitleInform', 'Уведомление');
-
-  commit('setMessageInform', message);
-  commit('setTypeInform', type);
-  commit('setKeyInform', random(1, 999));
-}
- 
 /**
- * Проверяет тип контента и формирует ссылку на предпросмотр 
- * @param {*} input 
- * @param {*} cb 
- * @param {*} checkTypes 
- * @returns 
+ * Проверяет тип контента и формирует ссылку на предпросмотр
+ * @param {*} input
+ * @param {*} cb
+ * @param {*} checkTypes
+ * @returns
  */
 const photoPreloadUrl = (input, cb, checkTypes = false) => {
-  if(!input || !input.name) return 0;
+  if (!input || !input.name) return 0;
 
-  let typeFile = input.name.split('.')[input.name.split('.').length - 1].toLowerCase();
-  if (typeFile.indexOf('_archive_v', 1) != -1) typeFile = typeFile.split('_archive_v')[0];
+  let typeFile = input.name
+    .split('.')
+    [input.name.split('.').length - 1].toLowerCase();
+  if (typeFile.indexOf('_archive_v', 1) != -1)
+    typeFile = typeFile.split('_archive_v')[0];
 
   let type;
   for (const imgType of FORMAT_IMG) {
@@ -57,47 +87,45 @@ const photoPreloadUrl = (input, cb, checkTypes = false) => {
     if (movi == typeFile) type = 'movi';
   }
 
-  if (type != 'img' && type != 'movi') 
+  if (type != 'img' && type != 'movi')
     return cb({ type: 'doc', typename: typeFile });
-  
+
   if (type == 'img' && checkTypes)
     return cb({ type: 'img', typename: typeFile });
-  if (type == 'movi' && checkTypes)
-    return cb({type, typename: typeFile});
-  if (type == 'movi')
-    return cb({type, typename: typeFile});
+  if (type == 'movi' && checkTypes) return cb({ type, typename: typeFile });
+  if (type == 'movi') return cb({ type, typename: typeFile });
 
   const reader = new FileReader();
-  reader.onload = function(e){
+  reader.onload = function (e) {
     if (e && e.target && e.target.result)
-      return cb({ type, url: e.target.result})
-  } 
-  reader.readAsDataURL(input)
-} 
+      return cb({ type, url: e.target.result });
+  };
+  reader.readAsDataURL(input);
+};
 
-const addNull = (str) => str.length <= 1 ? "0" + str : str
+const addNull = (str) => (str.length <= 1 ? '0' + str : str);
 
 /**
- * Приводим дату к формату 
- * new Date() => DD.MM.YYYY 
- * @param {*} dat 
- * @returns 
+ * Приводим дату к формату
+ * new Date() => DD.MM.YYYY
+ * @param {*} dat
+ * @returns
  */
 const dataFormat = (dat = new Date()) => {
   const Day = addNull(String(dat.getUTCDate()));
-  const Month = addNull((String(dat.getMonth() + 1)));
+  const Month = addNull(String(dat.getMonth() + 1));
   const Yeard = dat.getFullYear();
 
   const splitData = `${Day}.${Month}.${Yeard}`;
   return splitData;
-}
+};
 
 const timeFormat = (dat = new Date()) => {
   let Hours = addNull(String(dat.getHours()));
   let Minute = addNull(String(dat.getMinutes()));
-  let splitTime= `${Hours}:${Minute}`;
+  let splitTime = `${Hours}:${Minute}`;
   return splitTime;
-}
+};
 
 const parseDate = (dat = new Date()) => {
   const Year = dat.getFullYear();
@@ -107,12 +135,12 @@ const parseDate = (dat = new Date()) => {
   const Hours = addNull(String(dat.getHours()));
   const Minute = addNull(String(dat.getMinutes()));
   const Seconds = addNull(String(dat.getSeconds()));
-  const splitTime= `${Weekly}.${Mount}.${Year} ${Hours}:${Minute}:${Seconds}`;
+  const splitTime = `${Weekly}.${Mount}.${Year} ${Hours}:${Minute}:${Seconds}`;
 
   return splitTime;
-}
+};
 
-const dateIncrementHors = (date, hors) =>  {
+const dateIncrementHors = (date, hors) => {
   if (!date || date.split('.').length != 3) return '';
   let day = Number(date.split('.')[0]);
   let mount = Number(date.split('.')[1]);
@@ -125,9 +153,9 @@ const dateIncrementHors = (date, hors) =>  {
   let lastDay = day;
   day = day + iterationHors;
 
-  while(sumDay > endDayMount){
+  while (sumDay > endDayMount) {
     mount = mount + 1;
-    if(mount > 12) {
+    if (mount > 12) {
       mount = 1;
       year++;
     }
@@ -136,26 +164,25 @@ const dateIncrementHors = (date, hors) =>  {
     iterationHors = iterationHors - (endDayMount - lastDay);
     endDayMount = new Date(year, mount, 0).getDate();
     sumDay = day + iterationHors;
-    day = (iterationHors - 1) || 1;
-
+    day = iterationHors - 1 || 1;
   }
 
-  return { day, mount, year, iterationHors }
-}
+  return { day, mount, year, iterationHors };
+};
 
 /**
  *  Сравнения дат. типа: '10.03.2022'
  *  В зависимости от условия выдает тип Boolean.
- * @param {*} one_date 
- * @param {*} two_date 
- * @param {*} operation 
+ * @param {*} one_date
+ * @param {*} two_date
+ * @param {*} operation
  * @returns boolean
  */
 const comparison = (
-    one_date = new Date().toLocaleDateString('ru-RU'),
-    two_date = new Date().toLocaleDateString('ru-RU'),
-    operation = '==') => {
-
+  one_date = new Date().toLocaleDateString('ru-RU'),
+  two_date = new Date().toLocaleDateString('ru-RU'),
+  operation = '==',
+) => {
   const d1 = utfDate(one_date);
   const d2 = utfDate(two_date);
 
@@ -166,7 +193,7 @@ const comparison = (
   }
 
   let result;
-  switch(operation) {
+  switch (operation) {
     case '==':
       result = Date.parse(d1) == Date.parse(d2);
       break;
@@ -188,42 +215,45 @@ const comparison = (
   }
 
   return result;
-}
+};
 
 /**
  * Преобразует строку DD.MM.YYYY в формат даты new Date()
- * @param {*} date 
- * @returns 
+ * @param {*} date
+ * @returns
  */
 const toFormatString = (date) => {
-  if (!date || typeof date != "string") return '';
-  
+  if (!date || typeof date != 'string') return '';
+
   const spl = date?.split('.');
   return `${spl[2]}-${spl[1]}-${spl[0]}T10:20:30Z`;
-}
+};
 
-const dateDifference = (date_one = new Date().toLocaleString('ru-RU').split(',')[0], date_two) => {
+const dateDifference = (
+  date_one = new Date().toLocaleString('ru-RU').split(',')[0],
+  date_two,
+) => {
   if (!date_two) return 0;
 
   let date1 = new Date(toFormatString(date_one));
   let date2 = new Date(toFormatString(date_two));
-  const mat = Math.ceil(Math.abs(date2.getTime() - date1.getTime()) / (1000 * 3600 * 24));
-  return date2.getTime() < date1.getTime() ? -mat: mat;
-}
+  const mat = Math.ceil(
+    Math.abs(date2.getTime() - date1.getTime()) / (1000 * 3600 * 24),
+  );
+  return date2.getTime() < date1.getTime() ? -mat : mat;
+};
 
 const sortState = (arr, operation) => {
   for (let obj in arr) {
     for (let obj2 in arr) {
       if (operation == '<')
-        if (Date.parse(arr[obj].createdAt) <
-          Date.parse(arr[obj2].createdAt)) {
+        if (Date.parse(arr[obj].createdAt) < Date.parse(arr[obj2].createdAt)) {
           let detal = arr[obj2];
           arr[obj2] = arr[obj];
           arr[obj] = detal;
         }
       if (operation == '>')
-        if (Date.parse(arr[obj].createdAt) >
-          Date.parse(arr[obj2].createdAt)) {
+        if (Date.parse(arr[obj].createdAt) > Date.parse(arr[obj2].createdAt)) {
           const variabl = arr[obj2];
           arr[obj2] = arr[obj];
           arr[obj] = variabl;
@@ -232,32 +262,37 @@ const sortState = (arr, operation) => {
   }
 
   return operation == '<' ? '>' : '<';
-}
+};
 
 /**
  *  Сортирует Задачи на отгрузку по дате планируемой отгрузки
  *  по третьему параметру сортирует сверху вниз или наоборот
- * @param {*} noSortArr 
- * @param {*} field 
- * @param {*} firstIs 
- * @returns 
+ * @param {*} noSortArr
+ * @param {*} field
+ * @param {*} firstIs
+ * @returns
  */
-const differencesShipments = (noSortArr, field = 'date_shipments', firstIs = true) => {
+const differencesShipments = (
+  noSortArr,
+  field = 'date_shipments',
+  firstIs = true,
+) => {
   for (const ship of noSortArr) {
-    if (ship[field])
-      ship.difference = dateDifference(undefined, ship[field]);
+    if (ship[field]) ship.difference = dateDifference(undefined, ship[field]);
     else ship.difference = 0;
   }
-  const arr = noSortArr.sort((a, b) => firstIs ? a.difference - b.difference : b.difference - a.difference);
+  const arr = noSortArr.sort((a, b) =>
+    firstIs ? a.difference - b.difference : b.difference - a.difference,
+  );
   return arr;
-}
+};
 
 const shipmentsNull = (data) => {
   for (const item of data) {
     if (!item.number_order) continue;
     shipmentsNullOne(item.number_order);
   }
-}
+};
 
 const shipmentsNullOne = (item) => {
   if (!item) return item;
@@ -269,9 +304,9 @@ const shipmentsNullOne = (item) => {
     item = str[0] + str[1];
   }
   return item;
-}
+};
 
-export  {
+export {
   getReversDate,
   showMessage,
   photoPreloadUrl,
@@ -285,5 +320,5 @@ export  {
   shipmentsNull,
   shipmentsNullOne,
   toFormatString,
-  parseDate
-}
+  parseDate,
+};
