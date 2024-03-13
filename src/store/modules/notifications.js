@@ -24,9 +24,13 @@ export default {
           state.user_action_notified.push({ ...action });
         }
       }
+      setTimeout(() => {
+        this.commit('removeUserActionNotified', action.id);
+      }, 7000);
     },
 
     removeUserActionNotified(state, _id) {
+      console.log('id ', _id);
       state.user_action_notified = state.user_action_notified.filter(
         (item) => item.id !== _id,
       );

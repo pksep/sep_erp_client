@@ -26,9 +26,6 @@ export default {
       immediate: true,
       handler(newVal) {
         this.messages = newVal;
-        newVal.forEach((message) => {
-          this.removeMessageAfterDelay(message.id);
-        });
       },
     },
   },
@@ -53,14 +50,7 @@ export default {
           return 'inform-message';
       }
     },
-    removeMessageAfterDelay(id) {
-      setTimeout(() => {
-        this.$store.commit('removeUserActionNotified', id);
-      }, 7000);
-    },
   },
-
-
 };
 </script>
 
@@ -87,12 +77,12 @@ export default {
   word-wrap: break-word;
 }
 
-.message-folder-block>div {
+.message-folder-block > div {
   display: flex;
   justify-content: space-between;
 }
 
-.message-folder-block>div>div {
+.message-folder-block > div > div {
   cursor: pointer;
   margin-right: 3px;
 }
@@ -129,7 +119,7 @@ export default {
   margin-top: 13px;
 }
 
-.message-folder-block>span:last-child {
+.message-folder-block > span:last-child {
   margin-left: 5px;
 }
 </style>

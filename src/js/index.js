@@ -37,8 +37,29 @@ const getReversDate = (DAT) => {
 
 const showMessage = (title, message, type = 'i', id = v4()) => {
   if (message) {
+    let messageType;
+    switch (type) {
+      case 'w':
+        messageType = 'Предупреждение';
+        break;
+      case 'e':
+        messageType = 'Ошибка';
+        break;
+      case 's':
+        messageType = 'Успешно';
+        break;
+      case 'i':
+      default:
+        messageType = 'Уведомление';
+        break;
+    }
     const commit = store.commit;
-    commit('addUserActionNotified', { title, message, type, id });
+    commit('addUserActionNotified', {
+      title: title || messageType,
+      message,
+      type,
+      id,
+    });
   }
 };
 
