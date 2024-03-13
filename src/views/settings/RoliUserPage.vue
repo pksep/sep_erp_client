@@ -258,7 +258,6 @@ export default {
 
 .cont-role-user__item {
   margin: 10px;
-  /* width: 300px; */
 }
 
 .cont-role-user {

@@ -547,6 +547,9 @@ router.beforeEach(() => {
 router.beforeEach((to, from, next) => {
   const store = useStore();
   const roleAccesses = store.getters.getRoleAccesses;
+  if (!roleAccesses?.accesses) {
+    next();
+  }
   const hasAccess = accessesFunction(to.path, roleAccesses.accesses);
 
   if (Boolean(hasAccess)) {
