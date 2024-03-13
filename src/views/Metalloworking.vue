@@ -147,7 +147,7 @@
             <td id='th4' @dblclick="showInformIzdel(metalowork?.detal.id)"
               npo-copy npo-copy-content>{{ metalowork?.detal?.name || "Нет детали" }}</td> <!-- Наименование Детали -->
             <td id='th5' class='center'>
-              {{ metalowork.kolvo_shipments }}
+              {{ moreMinNull(metalowork.kolvo_shipments - metalowork.kolvo_create) }}
             </td>  <!-- Заказано -->
             <td id='th6' class='center'>
               {{ returnFirstDate(metalowork) }}

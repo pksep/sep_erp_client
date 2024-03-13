@@ -147,14 +147,15 @@
             <td class="center" id='th2'>
               <img
                 v-if="assemble?.cbed?.ava_path"
-                width="100" height="100" :src="pathCDN + assemble?.cbed?.ava_path" alt="">
+                width="100" height="100"
+                :src="pathCDN + assemble?.cbed?.ava_path" alt="">
               <img v-else width="100" height="100" src="@/assets/img/not_fount_img.jpg" alt="">
             </td>
             <td class="center" id='th3'><strong>{{ assemble.type_izd == 'prod' ? 'Изд.' : 'СБ' }}</strong></td>
             <td npo-copy npo-copy-content id='th4'>{{ assemble?.cbed?.articl || 'Нет артикла' }}</td>
             <td npo-copy npo-copy-content id='th5'>{{ assemble?.cbed?.name || 'Нет наименования' }}</td>
             <td class='center tooltip' id='th6'>
-              {{ assemble.kolvo_shipments }}
+              {{ moreMinNull(assemble.kolvo_shipments - assemble.kolvo_create) }}
             </td>  <!-- Заказано  -->            
             <td class='center' id='th7'>
               {{ returnFirstDate(assemble) }}
@@ -374,7 +375,8 @@ export default {
       'getAllChildrensListCbed',
       'getAllChildrensListProduct',
       
-      'fetchExportExcelAssembly'
+      'fetchExportExcelAssembly',
+      'fetchIncludesProduct'
     ]),
     ...mapMutations([
       'filterAssemblByShipments',
@@ -490,11 +492,12 @@ export default {
     },
     async openDocuments(id, type_izd) {
       this.loader = true;
-      let obj = type_izd == 'cbed' ? await this.getOneCbEdField({fields: 'documents', id}) :
-        await this.fetchIncludesProduct({includes: ['documents'], id});
+      const obj = type_izd == 'cbed' ?
+        await this.getOneCbEdField({fields: 'documents', id}) :
+          await this.fetchIncludesProduct({includes: ['documents'], id});
       this.loader = false;
 
-      if (!obj?.documents && !obj?.documents?.length)
+      if (!obj?.documents?.length)
         return showMessage('', 'Документов нет', 'w', this);
 
       this.keyWhenModalGenerateFileOpen = random(1, 999);
@@ -573,7 +576,7 @@ export default {
     },
     transmittedMinusAccepted({ KOLVO_SUBMITTED, kolvo_create }) {
       return moreMinusNum(KOLVO_SUBMITTED - kolvo_create);
-    }
+    },
 	},
 	async mounted() {
     this.loader = true;

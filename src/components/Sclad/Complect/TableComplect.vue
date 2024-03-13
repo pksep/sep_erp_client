@@ -57,7 +57,7 @@
           <td :rowspan="ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1" class='center' @dblclick='showInformIzdel(ass.cbed)'>
             {{ ass.cbed.name }}</td>
           <td class="center" :rowspan="ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1">
-            {{ ass.kolvo_shipments }}
+            {{ moreMinNull(ass.kolvo_shipments - ass.kolvo_create) }}
           </td> <!-- Заказано -->
           <td :rowspan="ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1" class='center'>
             {{ returnFirstDate(ass) }}

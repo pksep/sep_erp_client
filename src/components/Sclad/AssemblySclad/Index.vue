@@ -65,7 +65,7 @@
             <td npo-copy npo-copy-content id='th4'>{{ assemble?.cbed?.articl || 'Нет артикла' }}</td>
             <td npo-copy npo-copy-content id='th5'>{{ assemble?.cbed?.name || 'Нет наименования' }}</td>
             <td class='center tooltip' id='th6'>
-              {{ assemble.kolvo_shipments }}
+              {{ moreMinNull(assemble.kolvo_shipments - assemble.kolvo_create) }}
             </td>  <!-- Заказано -->            
             <td class='center' id='th7'>
               {{ returnFirstDate(assemble) }}
