@@ -188,9 +188,9 @@
 <script>
 import { random } from 'lodash';
 import { mapActions } from 'vuex';
-import { calcParams } from '@/components/BaseDetal/js/';
+import { showMessage } from '@/js';
+import { calculateHaracteristics } from '@/components/BaseDetal/js/';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
-import { showMessage } from '../../js';
 
 export default {
 	props: {
@@ -235,12 +235,12 @@ export default {
 		'workpiece_characterization': {
 			handler(newValue) {
 				const mass = 
-					newValue.density * (newValue.areaCrossSectional * newValue.length);
+					12 * (newValue.areaCrossSectional * newValue.length);
 				
 				this.workpiece_characterization.mass = mass || 0;
 				const trash = this.characteristic[0].znach - mass;
 				this.workpiece_characterization.trash = trash || 0;
-
+				console.log(this.workpiece_characterization);
         this.emits();
 			},
 			deep: true
@@ -272,7 +272,9 @@ export default {
 				return showMessage('', 'Не полный материал', 'i');
 			}
 
-			calcParams({
+			console.log(material.characteristics)
+
+			calculateHaracteristics({
 				...material.characteristics
 			}, this);
 			this.emits();
