@@ -38,7 +38,7 @@ export default {
   data() {
     return {}
   },
-  computed: mapGetters(['getRoleAccesses'])
+  computed: mapGetters([])
 }
 </script>
 <style scoped>

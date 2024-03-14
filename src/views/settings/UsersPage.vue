@@ -41,33 +41,21 @@
       </div>
       <div class="btn-control">
         <button
-          v-if="
-            getRoleAccesses.accesses.settings.childrens.employees
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.employees.changeYour
-          "
+          v-if="hasRoleAcess('settings', 'changeEverything', 'employees', true)"
           @click="userBan"
           class="btn-small"
         >
           {{ knowGet ? 'В архив' : 'В Активные' }}
         </button>
         <button
-          v-if="
-            getRoleAccesses.accesses.settings.childrens.employees
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.employees.changeYour
-          "
+          v-if="hasRoleAcess('settings', 'changeEverything', 'employees', true)"
           @click="editUser"
           class="btn-small"
         >
           Редактировать
         </button>
         <button
-          v-if="
-            getRoleAccesses.accesses.settings.childrens.employees
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.employees.changeYour
-          "
+          v-if="hasRoleAcess('settings', 'changeEverything', 'employees', true)"
           @click="addUser"
           class="btn-small btn-add"
         >
@@ -253,7 +241,7 @@ export default {
     'getUsers',
     'getUserBan',
     'getSelectedUser',
-    'getRoleAccesses',
+    'hasRoleAcess',
     'getAuth',
   ]),
   components: {

@@ -11,10 +11,12 @@
       <div class="btn-control">
         <button
           v-if="
-            getRoleAccesses.accesses.settings.childrens.toolsAndAccessories
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.toolsAndAccessories
-              .changeYour
+            hasRoleAcess(
+              'settings',
+              'changeEverything',
+              'toolsAndAccessories',
+              true,
+            )
           "
           class="btn-add btn-small"
           @click="create('TYPE')"
@@ -25,10 +27,12 @@
           class="btn-small"
           @click="edit('TYPE', 'edit')"
           v-if="
-            getRoleAccesses.accesses.settings.childrens.toolsAndAccessories
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.toolsAndAccessories
-              .changeYour
+            hasRoleAcess(
+              'settings',
+              'changeEverything',
+              'toolsAndAccessories',
+              true,
+            )
           "
         >
           Редактировать
@@ -37,10 +41,12 @@
           class="btn-small"
           @click="remove('TYPE')"
           v-if="
-            getRoleAccesses.accesses.settings.childrens.toolsAndAccessories
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.toolsAndAccessories
-              .changeYour
+            hasRoleAcess(
+              'settings',
+              'changeEverything',
+              'toolsAndAccessories',
+              true,
+            )
           "
         >
           Удалить
@@ -59,10 +65,12 @@
           class="btn-add btn-small"
           @click="create('PODTYPE')"
           v-if="
-            getRoleAccesses.accesses.settings.childrens.toolsAndAccessories
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.toolsAndAccessories
-              .changeYour
+            hasRoleAcess(
+              'settings',
+              'changeEverything',
+              'toolsAndAccessories',
+              true,
+            )
           "
         >
           Создать
@@ -71,10 +79,12 @@
           class="btn-small"
           @click="edit('PODTYPE', 'edit')"
           v-if="
-            getRoleAccesses.accesses.settings.childrens.toolsAndAccessories
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.toolsAndAccessories
-              .changeYour
+            hasRoleAcess(
+              'settings',
+              'changeEverything',
+              'toolsAndAccessories',
+              true,
+            )
           "
         >
           Редактировать
@@ -83,10 +93,12 @@
           class="btn-small"
           @click="remove('PODTYPE')"
           v-if="
-            getRoleAccesses.accesses.settings.childrens.toolsAndAccessories
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.toolsAndAccessories
-              .changeYour
+            hasRoleAcess(
+              'settings',
+              'changeEverything',
+              'toolsAndAccessories',
+              true,
+            )
           "
         >
           Удалить
@@ -118,11 +130,7 @@ export default {
       PTInstrument: null,
     };
   },
-  computed: mapGetters([
-    'allTInstrument',
-    'allPTInstrument',
-    'getRoleAccesses',
-  ]),
+  computed: mapGetters(['allTInstrument', 'allPTInstrument', 'hasRoleAcess']),
   components: { AddEditInstruent, TableMaterial },
   methods: {
     ...mapActions([

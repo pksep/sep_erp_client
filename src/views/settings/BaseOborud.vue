@@ -8,40 +8,26 @@
         :type="'T'"
         @clickMat="clickEquipmentType"
       />
+
       <div class="btn-control">
         <button
           class="btn-add btn-small"
           @click="create('TYPE')"
-          v-if="
-            getRoleAccesses.accesses.settings.childrens.equipment
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.equipment
-              .changeYour
-          "
+          v-if="hasRoleAcess('settings', 'changeEverything', 'equipment', true)"
         >
           Создать
         </button>
         <button
           class="btn-small"
           @click="edit('TYPE', 'edit')"
-          v-if="
-            getRoleAccesses.accesses.settings.childrens.equipment
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.equipment
-              .changeYour
-          "
+          v-if="hasRoleAcess('settings', 'changeEverything', 'equipment', true)"
         >
           Редактировать
         </button>
         <button
           class="btn-small"
           @click="remove('TYPE')"
-          v-if="
-            getRoleAccesses.accesses.settings.childrens.equipment
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.equipment
-              .changeYour
-          "
+          v-if="hasRoleAcess('settings', 'changeEverything', 'equipment', true)"
         >
           Удалить
         </button>
@@ -58,36 +44,21 @@
         <button
           class="btn-add btn-small"
           @click="create('PODTYPE')"
-          v-if="
-            getRoleAccesses.accesses.settings.childrens.equipment
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.equipment
-              .changeYour
-          "
+          v-if="hasRoleAcess('settings', 'changeEverything', 'equipment', true)"
         >
           Создать
         </button>
         <button
           class="btn-small"
           @click="edit('PODTYPE', 'edit')"
-          v-if="
-            getRoleAccesses.accesses.settings.childrens.equipment
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.equipment
-              .changeYour
-          "
+          v-if="hasRoleAcess('settings', 'changeEverything', 'equipment', true)"
         >
           Редактировать
         </button>
         <button
           class="btn-small"
           @click="remove('PODTYPE')"
-          v-if="
-            getRoleAccesses.accesses.settings.childrens.equipment
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.equipment
-              .changeYour
-          "
+          v-if="hasRoleAcess('settings', 'changeEverything', 'equipment', true)"
         >
           Удалить
         </button>
@@ -120,7 +91,7 @@ export default {
   computed: mapGetters([
     'allEquipmentType',
     'allEquipmentPType',
-    'getRoleAccesses',
+    'hasRoleAcess',
   ]),
   components: { AddEditEquipment, TableMaterial },
   methods: {

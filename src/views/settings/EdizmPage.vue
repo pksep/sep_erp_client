@@ -61,7 +61,7 @@ export default {
       itemsSelect: null
     }
   },
-  computed: mapGetters(['allEdizm', 'allTypeEdizm', 'getRoleAccesses']),
+  computed: mapGetters(['allEdizm', 'allTypeEdizm']),
   components: {AddEdizm},
   methods: {
     ...mapActions([

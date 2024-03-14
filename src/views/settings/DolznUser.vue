@@ -22,10 +22,12 @@
           class="btn-small btn-add"
           @click="addRole"
           v-if="
-            getRoleAccesses.accesses.settings.childrens.positionEmployees
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.positionEmployees
-              .changeYour
+            hasRoleAcess(
+              'settings',
+              'changeEverything',
+              'positionEmployees',
+              true,
+            )
           "
         >
           Создать
@@ -34,10 +36,12 @@
           class="btn-small"
           @click="editRole"
           v-if="
-            getRoleAccesses.accesses.settings.childrens.positionEmployees
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.positionEmployees
-              .changeYour
+            hasRoleAcess(
+              'settings',
+              'changeEverything',
+              'positionEmployees',
+              true,
+            )
           "
         >
           Редактировать
@@ -46,10 +50,12 @@
           class="btn-small"
           @click="delitRole"
           v-if="
-            getRoleAccesses.accesses.settings.childrens.positionEmployees
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.positionEmployees
-              .changeYour
+            hasRoleAcess(
+              'settings',
+              'changeEverything',
+              'positionEmployees',
+              true,
+            )
           "
         >
           Удалить
@@ -81,7 +87,7 @@ export default {
   components: {
     AddRoles,
   },
-  computed: mapGetters(['allRoles', 'getRoleAccesses']),
+  computed: mapGetters(['allRoles', 'hasRoleAcess']),
   methods: {
     ...mapActions(['fetchRoles', 'removeRole', 'createRole', 'editRoleById']),
     addRole() {

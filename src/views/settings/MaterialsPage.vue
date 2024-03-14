@@ -10,11 +10,7 @@
       />
       <div class="btn-control">
         <button
-          v-if="
-            getRoleAccesses.accesses.settings.childrens.material
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.material.changeYour
-          "
+          v-if="hasRoleAcess('settings', 'changeEverything', 'material', true)"
           class="btn-add btn-small"
           @click="createEditMat('TYPE')"
         >
@@ -23,22 +19,14 @@
         <button
           class="btn-small"
           @click="createEditMat('TYPE', 'edit')"
-          v-if="
-            getRoleAccesses.accesses.settings.childrens.material
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.material.changeYour
-          "
+          v-if="hasRoleAcess('settings', 'changeEverything', 'material', true)"
         >
           Редактировать
         </button>
         <button
           class="btn-small"
           @click="removeItem('TYPE')"
-          v-if="
-            getRoleAccesses.accesses.settings.childrens.material
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.material.changeYour
-          "
+          v-if="hasRoleAcess('settings', 'changeEverything', 'material', true)"
         >
           Удалить
         </button>
@@ -55,45 +43,33 @@
         <button
           class="btn-add btn-small"
           @click="createEditMat('PODTYPE')"
-          v-if="
-            getRoleAccesses.accesses.settings.childrens.material
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.material.changeYour
-          "
+          v-if="hasRoleAcess('settings', 'changeEverything', 'material', true)"
         >
           Создать
         </button>
         <button
           class="btn-small"
           @click="createEditMat('PODTYPE', 'edit')"
-          v-if="
-            getRoleAccesses.accesses.settings.childrens.material
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.material.changeYour
-          "
+          v-if="hasRoleAcess('settings', 'changeEverything', 'material', true)"
         >
           Редактировать
         </button>
         <button
           class="btn-small"
           @click="removePodType"
-          v-if="
-            getRoleAccesses.accesses.settings.childrens.material
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.material.changeYour
-          "
+          v-if="hasRoleAcess('settings', 'changeEverything', 'material', true)"
         >
           Удалить
         </button>
       </div>
     </div>
     <AddEditMat
-      @unmount='unmount'
-      :typeObject='typeObject'
-      :material='selectInstance'
-      v-if='keyModals'
-      :key='keyModals'
-      :instance='instance'
+      @unmount="unmount"
+      :typeObject="typeObject"
+      :material="selectInstance"
+      v-if="keyModals"
+      :key="keyModals"
+      :instance="instance"
     />
     <Loader v-if="loader" />
   </div>
@@ -118,9 +94,9 @@ export default {
       typeObject: 'TYPE', // PODTYPE
       selectInstance: null,
       instance: 1,
-    }
+    };
   },
-  computed: mapGetters(['alltypeM', 'allPodTypeM', 'getRoleAccesses']),
+  computed: mapGetters(['alltypeM', 'allPodTypeM', 'hasRoleAcess']),
   components: {
     AddEditMat,
     TableMaterial,
@@ -175,7 +151,7 @@ export default {
       if (typeOpen === 'create') {
         this.selectInstance = null;
         if (typeMat === 'PODTYPE' && !this.material) {
-          return showMessage('', 'Сначала выберите тип', 'i')
+          return showMessage('', 'Сначала выберите тип', 'i');
         }
       }
 
@@ -183,8 +159,7 @@ export default {
         if (typeMat === 'TYPE') this.selectInstance = this.material;
         else if (typeMat === 'PODTYPE') {
           this.selectInstance = this.podType;
-        }
-        else this.selectInstance = null;
+        } else this.selectInstance = null;
       }
 
       this.keyModals = random(1, 999);

@@ -22,10 +22,7 @@
           class="btn-small btn-add"
           @click="create"
           v-if="
-            getRoleAccesses.accesses.settings.childrens.libraryChapter
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.libraryChapter
-              .changeYour
+            hasRoleAcess('settings', 'changeEverything', 'libraryChapter', true)
           "
         >
           Создать
@@ -34,10 +31,7 @@
           class="btn-small"
           @click="edit"
           v-if="
-            getRoleAccesses.accesses.settings.childrens.libraryChapter
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.libraryChapter
-              .changeYour
+            hasRoleAcess('settings', 'changeEverything', 'libraryChapter', true)
           "
         >
           Редактировать
@@ -46,10 +40,7 @@
           class="btn-small"
           @click="remove"
           v-if="
-            getRoleAccesses.accesses.settings.childrens.libraryChapter
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.libraryChapter
-              .changeYour
+            hasRoleAcess('settings', 'changeEverything', 'libraryChapter', true)
           "
         >
           Удалить
@@ -83,7 +74,7 @@ export default {
       loader: false,
     };
   },
-  computed: mapGetters(['getRoleAccesses', 'getChapter']),
+  computed: mapGetters(['hasRoleAcess', 'getChapter']),
   components: { AddEditModal },
   methods: {
     ...mapActions(['getAllChapter', 'removeChapter']),

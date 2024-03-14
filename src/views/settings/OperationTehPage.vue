@@ -109,10 +109,7 @@
           class="btn-small btn-add"
           @click="addOperation"
           v-if="
-            (getRoleAccesses.accesses.settings.childrens.operations
-              .changeEverything ||
-              getRoleAccesses.accesses.settings.childrens.operations
-                .changeYour) &&
+            hasRoleAcess('settings', 'changeEverything', 'operations', true) &&
             !isCreate
           "
         >
@@ -122,10 +119,7 @@
           class="btn-small btn-add"
           @click="saveOperation"
           v-if="
-            (getRoleAccesses.accesses.settings.childrens.operations
-              .changeEverything ||
-              getRoleAccesses.accesses.settings.childrens.operations
-                .changeYour) &&
+            hasRoleAcess('settings', 'changeEverything', 'operations', true) &&
             isCreate
           "
         >
@@ -136,9 +130,7 @@
           ref="edit"
           @click="editTO"
           v-if="
-            getRoleAccesses.accesses.settings.childrens.operations
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.operations.changeYour
+            hasRoleAcess('settings', 'changeEverything', 'operations', true)
           "
         >
           Редактировать
@@ -147,9 +139,7 @@
           class="btn-small"
           @click="deleteTO"
           v-if="
-            getRoleAccesses.accesses.settings.childrens.operations
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.operations.changeYour
+            hasRoleAcess('settings', 'changeEverything', 'operations', true)
           "
         >
           Удалить
@@ -176,7 +166,7 @@ export default {
       optionsUsers: [],
     };
   },
-  computed: mapGetters(['getTypeOperations', 'getRoleAccesses', 'getUsers']),
+  computed: mapGetters(['getTypeOperations', 'hasRoleAcess', 'getUsers']),
   watch: {
     value(newVal) {
       console.log(newVal);

@@ -16,10 +16,12 @@
           class="btn-add btn-small"
           @click="create('TYPE')"
           v-if="
-            getRoleAccesses.accesses.settings.childrens.nonProductionEquipmentAndInventory
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.nonProductionEquipmentAndInventory
-              .changeYour
+            hasRoleAcess(
+              'settings',
+              'changeEverything',
+              'nonProductionEquipmentAndInventory',
+              true,
+            )
           "
         >
           Создать
@@ -28,10 +30,12 @@
           class="btn-small"
           @click="edit('TYPE', 'edit')"
           v-if="
-            getRoleAccesses.accesses.settings.childrens.nonProductionEquipmentAndInventory
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.nonProductionEquipmentAndInventory
-              .changeYour
+            hasRoleAcess(
+              'settings',
+              'changeEverything',
+              'nonProductionEquipmentAndInventory',
+              true,
+            )
           "
         >
           Редактировать
@@ -40,10 +44,12 @@
           class="btn-small"
           @click="remove('TYPE')"
           v-if="
-            getRoleAccesses.accesses.settings.childrens.nonProductionEquipmentAndInventory
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.nonProductionEquipmentAndInventory
-              .changeYour
+            hasRoleAcess(
+              'settings',
+              'changeEverything',
+              'nonProductionEquipmentAndInventory',
+              true,
+            )
           "
         >
           Удалить
@@ -65,10 +71,12 @@
           class="btn-add btn-small"
           @click="create('PODTYPE')"
           v-if="
-            getRoleAccesses.accesses.settings.childrens.nonProductionEquipmentAndInventory
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.nonProductionEquipmentAndInventory
-              .changeYour
+            hasRoleAcess(
+              'settings',
+              'changeEverything',
+              'nonProductionEquipmentAndInventory',
+              true,
+            )
           "
         >
           Создать
@@ -77,10 +85,12 @@
           class="btn-small"
           @click="edit('PODTYPE', 'edit')"
           v-if="
-            getRoleAccesses.accesses.settings.childrens.nonProductionEquipmentAndInventory
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.nonProductionEquipmentAndInventory
-              .changeYour
+            hasRoleAcess(
+              'settings',
+              'changeEverything',
+              'nonProductionEquipmentAndInventory',
+              true,
+            )
           "
         >
           Редактировать
@@ -89,10 +99,12 @@
           class="btn-small"
           @click="remove('PODTYPE')"
           v-if="
-            getRoleAccesses.accesses.settings.childrens.nonProductionEquipmentAndInventory
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.nonProductionEquipmentAndInventory
-              .changeYour
+            hasRoleAcess(
+              'settings',
+              'changeEverything',
+              'nonProductionEquipmentAndInventory',
+              true,
+            )
           "
         >
           Удалить
@@ -124,7 +136,7 @@ export default {
     };
   },
   components: { TableMaterial, AddEditInventary },
-  computed: mapGetters(['getRoleAccesses', 'getTInventary', 'getPTInventary']),
+  computed: mapGetters([, 'getTInventary', 'getPTInventary', 'hasRoleAcess']),
   methods: {
     ...mapActions([
       'addNewTInventary',

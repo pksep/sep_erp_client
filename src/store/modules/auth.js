@@ -2,72 +2,91 @@ import Req from '../../js/req';
 
 export default {
   state: {
-    auth: localStorage.getItem('auth') ? 
-      JSON.parse(localStorage.getItem('auth')) : null,
-    roleAccesses: localStorage.getItem('roleAccesses') ? 
-      JSON.parse(localStorage.getItem('roleAccesses')) : null,
+    auth: localStorage.getItem('auth')
+      ? JSON.parse(localStorage.getItem('auth'))
+      : null,
+    roleAccesses: localStorage.getItem('roleAccesses')
+      ? JSON.parse(localStorage.getItem('roleAccesses'))
+      : null,
   },
-  getters: { 
+  getters: {
     getAuth(state) {
       return state.auth;
     },
     getRoleAccesses(state) {
       return state.roleAccesses;
-    }
-  }, 
+    },
+    hasRoleAcess:
+      (state) =>
+      (relativeItem, acessType, childItem, isChild = false) => {
+        console.log(relativeItem, acessType, childItem, isChild);
+        if (isChild) {
+          console.log(
+            state.roleAccesses.accesses[relativeItem].childrens[childItem][
+              acessType
+            ],
+          );
+          return state.roleAccesses.accesses[relativeItem].childrens[childItem][
+            acessType
+          ];
+        } else {
+          return state.roleAccesses.accesses[relativeItem][acessType];
+        }
+      },
+  },
   actions: {
     /**
-     * 
-     * @param {*} ctx 
+     *
+     * @param {*} ctx
      * @param {*} data {
      *  login: string,
      *  password: string
-     * } 
-     * @returns 
+     * }
+     * @returns
      */
     async loginAuth(ctx, data) {
       const res = await Req(`api/auth/login`, {
         headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json'
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
         },
-        method: "post",
-        body: JSON.stringify({...data})
+        method: 'post',
+        body: JSON.stringify({ ...data }),
       });
 
-      if (!res) return {
-        type: 'e',
-        message: 'Пользователь не авторизирован'
-      };
+      if (!res)
+        return {
+          type: 'e',
+          message: 'Пользователь не авторизирован',
+        };
 
       const auth = await res.json();
 
       if (auth && !auth.id) {
         return {
           type: 'e',
-          message: auth.message
-        }
+          message: auth.message,
+        };
       }
       if (auth.id) {
-        ctx.commit('updateAuth', {ctx, auth});
-        return { 
+        ctx.commit('updateAuth', { ctx, auth });
+        return {
           type: 's',
-          message: 'Пользователь авторизован'
-        }
+          message: 'Пользователь авторизован',
+        };
       }
       return {
         type: 'e',
-        message: 'Произошла ошибка при авторизации'
-      }
-      
-    }
+        message: 'Произошла ошибка при авторизации',
+      };
+    },
   },
   mutations: {
-    updateAuth(state, {ctx, auth}) {
+    updateAuth(state, { ctx, auth }) {
       if (!auth?.role || !auth?.role?.accesses) return ctx.commit('unAuth');
       ctx.commit('setroleAccesses', {
         ...auth.role,
-        accesses: auth.role.accesses
+        accesses: auth.role.accesses,
       });
 
       state.auth = auth;
@@ -83,5 +102,5 @@ export default {
       state.roleAccesses = role;
       localStorage.setItem('roleAccesses', JSON.stringify(state.roleAccesses));
     },
-  }
-}
+  },
+};

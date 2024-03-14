@@ -26,10 +26,9 @@
           class="btn-small btn-add"
           @click="update"
           v-if="
-            getRoleAccesses.accesses.settings.childrens.normHours
-              .changeEverything ||
-            getRoleAccesses.accesses.settings.childrens.normHours.changeYour
+            hasRoleAcess('settings', 'changeEverything', 'normHours', true)
           "
+         
         >
           Сохранить
         </button>
@@ -48,7 +47,7 @@ export default {
       norm_hours: null,
     };
   },
-  computed: mapGetters(['getRoleAccesses', 'getNormHours']),
+  computed: mapGetters(['hasRoleAcess', 'getNormHours']),
   methods: {
     ...mapActions(['fetchUpdateNormHours', 'fetchGetNormHourse']),
     async update() {
