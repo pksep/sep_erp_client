@@ -1,3 +1,5 @@
+import { moreMinusNum } from '@/js/methods';
+
 /**
  * Получаем материал и парсим параметры 
  * @param {*} m
@@ -23,7 +25,7 @@ const calculateHaracteristics = ({
 		ctx.workpiece_characterization.mass = mass || 0;
 	}
 	const trash = ctx.characteristic[0].znach-ctx.workpiece_characterization.mass;
-	ctx.workpiece_characterization.trash = trash || 0;
+	ctx.workpiece_characterization.trash = moreMinusNum(trash) || 0;
 
 	ctx.workpiece_characterization.outsideDiameter = oD.znach ? oD.znach : 0;
 	ctx.workpiece_characterization['length'] = lengt.znach ? lengt.znach : 0;

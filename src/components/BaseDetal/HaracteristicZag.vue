@@ -153,6 +153,18 @@
 						:disabled='isDisabled("areaCrossSectional")'>
 				</td>
 			</tr>
+			<tr v-if="table_key && isShowHaracteristics('areaCrossSectional')">
+				<td>Плотность (П)</td>
+				<td class='center'>кг/м.куб</td>
+				<td class='center'>
+					<input
+						type="number"
+						style="width: 100px;"
+						class='inputs-small center'
+						v-model='workpiece_characterization.density'
+						:disabled='true'>
+				</td>
+			</tr>
 			<tr>
 				<td>Расчетная масса заготовки</td>
 				<td class='center'>кг</td>
@@ -189,6 +201,7 @@
 import { random } from 'lodash';
 import { mapActions } from 'vuex';
 import { showMessage } from '@/js';
+import { moreMinusNum } from '@/js/methods';
 import { calculateHaracteristics } from '@/components/BaseDetal/js/';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 
@@ -239,7 +252,7 @@ export default {
 				
 				this.workpiece_characterization.mass = mass || 0;
 				const trash = this.characteristic[0].znach - mass;
-				this.workpiece_characterization.trash = trash || 0;
+				this.workpiece_characterization.trash = moreMinusNum(trash) || 0;
 				console.log(this.workpiece_characterization);
         this.emits();
 			},
