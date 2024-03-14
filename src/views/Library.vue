@@ -10,12 +10,7 @@
     <div class="table_block">
       <div class="table-scroll">
         <table style="width: 300px">
-          <tr
-            class="td-row"
-            v-for="chapt of getChapter"
-            :key="chapt"
-            @click="(e) => setChapter(chapt, e.target)"
-          >
+          <tr class="td-row" v-for="chapt of getChapter" :key="chapt" @click="(e) => setChapter(chapt, e.target)">
             <th>{{ chapt.name }}</th>
           </tr>
         </table>
@@ -31,12 +26,8 @@
               <th>Загрузил</th>
               <th>Просмотреть или перейти</th>
             </tr>
-            <tr
-              v-for="link of getLinks"
-              :key="link"
-              class="td-row"
-              @click="(e) => setLinks(link, e.target.parentElement)"
-            >
+            <tr v-for="link of getLinks" :key="link" class="td-row"
+              @click="(e) => setLinks(link, e.target.parentElement)">
               <td>{{ link.name }}</td>
               <td class="center">
                 {{ link.is_link ? 'WWW' : getFormat(link) }}
@@ -50,70 +41,34 @@
               <td v-if="link.is_link">
                 <a :href="link.link" class="active">{{ link.link }}</a>
               </td>
-              <td
-                class="active"
-                style="cursor: pointer"
-                @click="openDocuments(link.documents)"
-                v-else
-              >
+              <td class="active" style="cursor: pointer" @click="openDocuments(link.documents)" v-else>
                 {{ 'Посмотреть' }}
               </td>
             </tr>
           </table>
         </div>
         <div class="btn-control">
-          <button
-            class="btn-small"
-            v-if="select_link && select_link.responsible_id == getAuth.id"
-            @click="toBan"
-          >
+          <button class="btn-small" v-if="select_link && select_link.responsible_id == getAuth.id" @click="toBan">
             В архив
           </button>
           <!-- <button class="btn-small" v-if='select_link'>Забрать себе</button> -->
-          <button
-            class="btn-small"
-            @click="editFileLink"
-            v-if="
-              (getRoleAccesses.accesses.issueShipments.changeEverything ||
-                getRoleAccesses.accesses.issueShipments.changeYour) &&
-              select_link
-            "
-          >
+          <button class="btn-small" @click="editFileLink"
+            v-if="hasRoleAcess('library', 'changeEverything') && select_link">
             Редактировать
           </button>
-          <button
-            v-if="
-              getRoleAccesses.accesses.issueShipments.changeEverything ||
-              getRoleAccesses.accesses.issueShipments.changeYour
-            "
-            class="btn-small"
-            @click="addFileLink"
-          >
+          <button v-if="hasRoleAcess('library', 'changeEverything')" class="btn-small" @click="addFileLink">
             Добавить файл или ссылку
           </button>
-          <button
-            v-if="select_link && !select_link.is_link"
-            class="btn-small btn-add"
-            @click="saveDocunment"
-          >
+          <button v-if="select_link && !select_link.is_link" class="btn-small btn-add" @click="saveDocunment">
             Скачать
           </button>
         </div>
       </div>
     </div>
     <Loader v-if="loader" />
-    <AddFileLink
-      :key="keyLinlFile"
-      v-if="showLinkFile"
-      :select_chapter="select_chapter"
-      :type_open="type_open"
-      :links="select_link"
-    />
-    <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles"
-      :key="keyWhenModalGenerateFileOpen"
-    />
+    <AddFileLink :key="keyLinlFile" v-if="showLinkFile" :select_chapter="select_chapter" :type_open="type_open"
+      :links="select_link" />
+    <OpensFile :parametrs="itemFiles" v-if="itemFiles" :key="keyWhenModalGenerateFileOpen" />
   </div>
 </template>
 <script>
@@ -142,7 +97,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(['getChapter', 'getLinks', 'getAuth','getRoleAccesses']),
+    ...mapGetters(['getChapter', 'getLinks', 'getAuth', 'hasRoleAcess']),
   },
   components: { AddFileLink, OpensFile },
   methods: {
@@ -240,15 +195,19 @@ export default {
 .table_block {
   display: flex;
 }
+
 .block {
   padding: 5px;
 }
+
 .block .btn {
   margin: 0px;
 }
+
 .block * {
   margin-left: 5px;
 }
+
 .block input {
   width: 90px;
 }

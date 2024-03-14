@@ -3,71 +3,27 @@
   <div class="main_content">
     <div class="body_table">
       <div>
-        <TableMaterial
-          :title="'Тип'"
-          :alltypeM="getTInventary"
-          :type="'T'"
-          @search="searchT"
-          @clickMat="clickTInventary"
-        />
-        <TableMaterial
-          :title="'Подтип'"
-          :alltypeM="getPTInventary"
-          :type="'PT'"
-          @search="searchTP"
-          @clickMat="clickPTInventary"
-        />
-        <TableMaterial
-          :title="' Наименование'"
-          :alltypeM="getInventary"
-          :type="'PPT'"
-          :attention="true"
-          @unmount_attention="unmount_attention"
-          @search="search"
-          @clickMat="clickInventary"
-        />
+        <TableMaterial :title="'Тип'" :alltypeM="getTInventary" :type="'T'" @search="searchT"
+          @clickMat="clickTInventary" />
+        <TableMaterial :title="'Подтип'" :alltypeM="getPTInventary" :type="'PT'" @search="searchTP"
+          @clickMat="clickPTInventary" />
+        <TableMaterial :title="' Наименование'" :alltypeM="getInventary" :type="'PPT'" :attention="true"
+          @unmount_attention="unmount_attention" @search="search" @clickMat="clickInventary" />
       </div>
       <div class="btn-control btn-control-tools-w" style="margin-top: 10px">
-        <button
-          class="btn-small btn-add"
-          @click="$router.push({ path: '/inventary/create/' })"
-          v-if="
-            getRoleAccesses.accesses.baseTech.changeEverything ||
-            getRoleAccesses.accesses.baseTech.changeYour
-          "
-        >
+        <button class="btn-small btn-add" @click="$router.push({ path: '/inventary/create/' })"
+          v-if="hasRoleAcess('baseTech', 'changeEverything')">
           Создать
         </button>
-        <button
-          class="btn-small btn-add"
-          @click="copy"
-          v-if="
-            getRoleAccesses.accesses.baseTech.changeEverything ||
-            getRoleAccesses.accesses.baseTech.changeYour
-          "
-        >
+        <button class="btn-small btn-add" @click="copy" v-if="hasRoleAcess('baseTech', 'changeEverything')">
           Создать копированием
         </button>
-        <button
-          class="btn-small"
-          @click="edit"
-          v-if="
-            getRoleAccesses.accesses.baseTech.changeEverything ||
-            getRoleAccesses.accesses.baseTech.changeYour
-          "
-        >
+        <button class="btn-small" @click="edit" v-if="hasRoleAcess('baseTech', 'changeEverything')">
           Редактировать
         </button>
       </div>
       <div class="btn-control btn-control-tools-w">
-        <button
-          v-if="
-            getRoleAccesses.accesses.baseTech.changeEverything ||
-            getRoleAccesses.accesses.baseTech.changeYour
-          "
-          class="btn-small"
-          @click="banned"
-        >
+        <button v-if="hasRoleAcess('baseTech', 'changeEverything')" class="btn-small" @click="banned">
           В архив
         </button>
       </div>
@@ -77,23 +33,14 @@
       <div class="block">
         <h3>Краткая Информация</h3>
         <p>
-          <span class="title_span">Наименование: </span
-          ><span>{{ getOneInventary.name }}</span>
+          <span class="title_span">Наименование: </span><span>{{ getOneInventary.name }}</span>
         </p>
-        <MediaSlider
-          v-if="getOneInventary.documents.length"
-          :data="getOneInventary.documents"
-          :key="getOneInventary.documents"
-        />
+        <MediaSlider v-if="getOneInventary.documents.length" :data="getOneInventary.documents"
+          :key="getOneInventary.documents" />
         <div>
           <span>Описание / Примечание</span>
-          <textarea
-            maxlength="250"
-            style="width: 90%; height: 120px"
-            cols="30"
-            rows="10"
-            :value="getOneInventary.description"
-          >
+          <textarea maxlength="250" style="width: 90%; height: 120px" cols="30" rows="10"
+            :value="getOneInventary.description">
           </textarea>
         </div>
         <div v-if="getOneInventary.documents.length > 0">
@@ -102,32 +49,19 @@
             <tr>
               <th>Файл</th>
             </tr>
-            <tr
-              class="td-row"
-              v-for="doc in getOneInventary.documents"
-              :key="doc"
-              @click="setDocs(doc)"
-            >
+            <tr class="td-row" v-for="doc in getOneInventary.documents" :key="doc" @click="setDocs(doc)">
               <td>{{ doc.name }}</td>
             </tr>
           </table>
           <div class="btn-control">
             <button class="btn-small" @click="openDock">Открыть</button>
           </div>
-          <OpensFile
-            :parametrs="itemFiles"
-            v-if="showFile"
-            :key="keyWhenModalGenerateFileOpen"
-          />
+          <OpensFile :parametrs="itemFiles" v-if="showFile" :key="keyWhenModalGenerateFileOpen" />
         </div>
         <h3 @click="providershow" style="cursor: pointer">
           Поставищики {{ getOneInventary.providers.length }}
         </h3>
-        <ShowProvider
-          :allProvider="getOneInventary.providers"
-          :key="keyProvidersModal"
-          v-if="showProviders"
-        />
+        <ShowProvider :allProvider="getOneInventary.providers" :key="keyProvidersModal" v-if="showProviders" />
       </div>
     </div>
     <Loader v-if="loader" />
@@ -163,7 +97,7 @@ export default {
     'getPTInventary',
     'getInventary',
     'getOneInventary',
-    'getRoleAccesses',
+    'hasRoleAcess',
   ]),
   components: {
     TableMaterial,
@@ -266,19 +200,23 @@ export default {
   font-size: 13px;
   color: #009fff;
 }
+
 .main_content {
   width: 1600px;
   display: flex;
   flex-direction: row;
 }
+
 .body_table {
   width: 1150px;
   display: flex;
   flex-direction: column;
 }
+
 .right_info_block {
   width: 450px;
 }
+
 .btn-control-tools-w {
   width: 1100px;
 }

@@ -3,73 +3,29 @@
   <div class="main_content">
     <div class="body_table">
       <div>
-        <TableMaterial
-          :title="'Тип'"
-          :alltypeM="allEquipmentType"
-          :type="'T'"
-          @search="serhType"
-          @clickMat="clickEquipmentType"
-        />
-        <TableMaterial
-          :title="'Подтип'"
-          :alltypeM="allEquipmentPType"
-          :type="'PT'"
-          @search="serhPType"
-          @clickMat="clickEquipmentPType"
-        />
-        <TableMaterial
-          :title="' Наименование (Марка / типоразмер)'"
-          :alltypeM="allEquipment"
-          :type="'PPT'"
-          :attention="true"
-          @unmount_attention="unmount_attention"
-          @search="serhEq"
-          @sortToDate="sortToDate"
-          @sortToMyObject="sortToMyObject"
-          @clickMat="clickEquipment"
-        />
+        <TableMaterial :title="'Тип'" :alltypeM="allEquipmentType" :type="'T'" @search="serhType"
+          @clickMat="clickEquipmentType" />
+        <TableMaterial :title="'Подтип'" :alltypeM="allEquipmentPType" :type="'PT'" @search="serhPType"
+          @clickMat="clickEquipmentPType" />
+        <TableMaterial :title="' Наименование (Марка / типоразмер)'" :alltypeM="allEquipment" :type="'PPT'"
+          :attention="true" @unmount_attention="unmount_attention" @search="serhEq" @sortToDate="sortToDate"
+          @sortToMyObject="sortToMyObject" @clickMat="clickEquipment" />
       </div>
       <div class="btn-control btn-control-eq-w" style="margin-top: 10px">
-        <button
-          class="btn-small btn-add"
-          @click="$router.push({ path: '/equipment/add' })"
-          v-if="
-            getRoleAccesses.accesses.baseEquipment.changeEverything ||
-            getRoleAccesses.accesses.baseEquipment.changeYour
-          "
-        >
+        <button class="btn-small btn-add" @click="$router.push({ path: '/equipment/add' })"
+          v-if="hasRoleAcess('baseEquipment', 'changeEverything')">
           Создать
         </button>
-        <button
-          class="btn-small btn-add"
-          @click="copyEquipment"
-          v-if="
-            getRoleAccesses.accesses.baseEquipment.changeEverything ||
-            getRoleAccesses.accesses.baseEquipment.changeYour
-          "
-        >
+        <button class="btn-small btn-add" @click="copyEquipment"
+          v-if="hasRoleAcess('baseEquipment', 'changeEverything')">
           Создать копированием
         </button>
-        <button
-          class="btn-small"
-          @click="edit"
-          v-if="
-            getRoleAccesses.accesses.baseEquipment.changeEverything ||
-            getRoleAccesses.accesses.baseEquipment.changeYour
-          "
-        >
+        <button class="btn-small" @click="edit" v-if="hasRoleAcess('baseEquipment', 'changeEverything')">
           Редактировать
         </button>
       </div>
       <div class="btn-control btn-control-eq-w">
-        <button
-          class="btn-small"
-          @click="banned"
-          v-if="
-            getRoleAccesses.accesses.baseEquipment.changeEverything ||
-            getRoleAccesses.accesses.baseEquipment.changeYour
-          "
-        >
+        <button class="btn-small" @click="banned" v-if="hasRoleAcess('baseEquipment', 'changeEverything')">
           В архив
         </button>
       </div>
@@ -79,23 +35,13 @@
       <div class="block">
         <h3>Краткая Информация об оборудовании</h3>
         <p>
-          <span class="title_span">Наименование: </span
-          ><span>{{ equipment.name }}</span>
+          <span class="title_span">Наименование: </span><span>{{ equipment.name }}</span>
         </p>
-        <MediaSlider
-          v-if="equipment.documents.length"
-          :data="equipment.documents"
-          :key="equipment.documents"
-        />
+        <MediaSlider v-if="equipment.documents.length" :data="equipment.documents" :key="equipment.documents" />
         <div>
           <span>Описание / Примечание</span>
-          <textarea
-            maxlength="250"
-            style="width: 90%; height: 120px"
-            cols="30"
-            rows="10"
-            :value="equipment.description"
-          >
+          <textarea maxlength="250" style="width: 90%; height: 120px" cols="30" rows="10"
+            :value="equipment.description">
           </textarea>
         </div>
         <div v-if="equipment.documents.length > 0">
@@ -104,32 +50,19 @@
             <tr>
               <th>Файл</th>
             </tr>
-            <tr
-              class="td-row"
-              v-for="doc in equipment.documents"
-              :key="doc"
-              @click="setDocs(doc)"
-            >
+            <tr class="td-row" v-for="doc in equipment.documents" :key="doc" @click="setDocs(doc)">
               <td>{{ doc.name }}</td>
             </tr>
           </table>
           <div class="btn-control">
             <button class="btn-small" @click="openDock">Открыть</button>
           </div>
-          <OpensFile
-            :parametrs="itemFiles"
-            v-if="showFile"
-            :key="keyWhenModalGenerateFileOpen"
-          />
+          <OpensFile :parametrs="itemFiles" v-if="showFile" :key="keyWhenModalGenerateFileOpen" />
         </div>
         <h3 @click="providershow" style="cursor: pointer">
           Поставищики {{ equipment.providers.length }}
         </h3>
-        <ShowProvider
-          :allProvider="equipment.providers"
-          :key="keyProvidersModal"
-          v-if="showProviders"
-        />
+        <ShowProvider :allProvider="equipment.providers" :key="keyProvidersModal" v-if="showProviders" />
       </div>
     </div>
   </div>
@@ -161,7 +94,7 @@ export default {
     'allEquipment',
     'equipment',
     'getAuth',
-    'getRoleAccesses',
+    'hasRoleAcess',
   ]),
   components: { TableMaterial, OpensFile, ShowProvider, MediaSlider },
   methods: {
@@ -252,19 +185,23 @@ export default {
   font-size: 13px;
   color: #009fff;
 }
+
 .main_content {
   width: 1600px;
   display: flex;
   flex-direction: row;
 }
+
 .body_table {
   width: 1150px;
   display: flex;
   flex-direction: column;
 }
+
 .right_info_block {
   width: 450px;
 }
+
 .btn-control-eq-w {
   width: 1100px;
 }

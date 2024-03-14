@@ -24,193 +24,98 @@
 
     <div class="table_block">
       <div>
-        <ShipmentList
-          @unmount_set="toSetOrders"
-          @unmount_get_all="unmount_get_all"
-          @unmount_set_work="toSetOrdersAss"
-          :getShipments="getShipments"
-          :workings="assemblyWorkings"
-        />
+        <ShipmentList @unmount_set="toSetOrders" @unmount_get_all="unmount_get_all" @unmount_set_work="toSetOrdersAss"
+          :getShipments="getShipments" :workings="assemblyWorkings" />
       </div>
       <div class="table-scroll" style="margin-left: 5px">
         <table id="tablebody">
           <tr class="fixed_table">
             <th id="th1">
               №
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="starting_print"
-                :checked="showOrHiddenTh('th1')"
-                @change="thToggleShow('th1')"
-              />
+              <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th1')"
+                @change="thToggleShow('th1')" />
             </th>
             <th id="th2">
               Изображение
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="starting_print"
-                :checked="showOrHiddenTh('th2')"
-                @change="thToggleShow('th2')"
-              />
+              <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th2')"
+                @change="thToggleShow('th2')" />
             </th>
             <th id="th3">
               Тип
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="starting_print"
-                :checked="showOrHiddenTh('th3')"
-                @change="thToggleShow('th3')"
-              />
+              <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th3')"
+                @change="thToggleShow('th3')" />
             </th>
             <th id="th4">
               Артикул
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="starting_print"
-                :checked="showOrHiddenTh('th4')"
-                @change="thToggleShow('th4')"
-              />
+              <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th4')"
+                @change="thToggleShow('th4')" />
             </th>
             <th id="th5">
               Наименование
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="starting_print"
-                :checked="showOrHiddenTh('th5')"
-                @change="thToggleShow('th5')"
-              />
+              <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th5')"
+                @change="thToggleShow('th5')" />
             </th>
             <th id="th6">
               Заказано
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="starting_print"
-                :checked="showOrHiddenTh('th6')"
-                @change="thToggleShow('th6')"
-              />
+              <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th6')"
+                @change="thToggleShow('th6')" />
             </th>
             <th id="th7">
               Дата план. отгрузки
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="starting_print"
-                :checked="showOrHiddenTh('th7')"
-                @change="thToggleShow('th7')"
-              />
+              <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th7')"
+                @change="thToggleShow('th7')" />
             </th>
             <th id="th8">
               Заказы
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="starting_print"
-                :checked="showOrHiddenTh('th8')"
-                @change="thToggleShow('th8')"
-              />
+              <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th8')"
+                @change="thToggleShow('th8')" />
             </th>
             <th id="th9">
               Операции
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="starting_print"
-                :checked="showOrHiddenTh('th9')"
-                @change="thToggleShow('th9')"
-              />
+              <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th9')"
+                @change="thToggleShow('th9')" />
             </th>
             <th id="th10">
               Готовность
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="starting_print"
-                :checked="showOrHiddenTh('th10')"
-                @change="thToggleShow('th10')"
-              />
+              <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th10')"
+                @change="thToggleShow('th10')" />
             </th>
             <th id="th11">
               Готовность к сборке
-              <span style="font-size: 10px; font-weight: normal"
-                >Кол-во на складе | Кол-во на сборке
+              <span style="font-size: 10px; font-weight: normal">Кол-во на складе | Кол-во на сборке
               </span>
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="starting_print"
-                :checked="showOrHiddenTh('th11')"
-                @change="thToggleShow('th11')"
-              />
+              <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th11')"
+                @change="thToggleShow('th11')" />
             </th>
             <th id="th12">
               Документы
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="starting_print"
-                :checked="showOrHiddenTh('th12')"
-                @change="thToggleShow('th12')"
-              />
+              <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th12')"
+                @change="thToggleShow('th12')" />
             </th>
             <th id="th13">
               Время на сборку, ч
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="starting_print"
-                :checked="showOrHiddenTh('th13')"
-                @change="thToggleShow('th13')"
-              />
+              <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th13')"
+                @change="thToggleShow('th13')" />
             </th>
             <th id="th14">
               Примечание
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="starting_print"
-                :checked="showOrHiddenTh('th14')"
-                @change="thToggleShow('th14')"
-              />
+              <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th14')"
+                @change="thToggleShow('th14')" />
             </th>
           </tr>
           <tr id="search_th">
             <th colspan="5">
-              <Search
-                :placeholder="'Поиск по Артиклу и Наименованию'"
-                @unmount="keySearch"
-              />
+              <Search :placeholder="'Поиск по Артиклу и Наименованию'" @unmount="keySearch" />
             </th>
             <th colspan="13"></th>
           </tr>
-          <tr
-            v-for="(assemble, inx) of getAssembles"
-            :key="assemble"
-            @click="(e) => setObject(assemble, e.target.parentElement)"
-            @dblclick="openIzd(assemble)"
-            class="td-row"
-          >
+          <tr v-for="(assemble, inx) of getAssembles" :key="assemble"
+            @click="(e) => setObject(assemble, e.target.parentElement)" @dblclick="openIzd(assemble)" class="td-row">
             <td class="center" id="th1">{{ inx + 1 }}</td>
             <td class="center" id="th2">
-              <img
-                v-if="assemble?.cbed?.ava_path"
-                width="100"
-                height="100"
-                :src="pathCDN + assemble?.cbed?.ava_path"
-                alt=""
-              />
-              <img
-                v-else
-                width="100"
-                height="100"
-                src="@/assets/img/not_fount_img.jpg"
-                alt=""
-              />
+              <img v-if="assemble?.cbed?.ava_path" width="100" height="100" :src="pathCDN + assemble?.cbed?.ava_path"
+                alt="" />
+              <img v-else width="100" height="100" src="@/assets/img/not_fount_img.jpg" alt="" />
             </td>
             <td class="center" id="th3">
               <strong>{{ assemble.type_izd == 'prod' ? 'Изд.' : 'СБ' }}</strong>
@@ -230,162 +135,83 @@
             </td>
             <!-- Дата план. отгрузки -->
             <td class="center" id="th8">
-              <img
-                src="@/assets/img/link.jpg"
-                @click="
-                  returnShipmentsDateModal(assemble?.cbed, assemble.type_izd)
-                "
-                class="link_img"
-                atl="Показать"
-              />
+              <img src="@/assets/img/link.jpg" @click="
+      returnShipmentsDateModal(assemble?.cbed, assemble.type_izd)
+      " class="link_img" atl="Показать" />
             </td>
             <!-- Заказы -->
             <td class="center" id="th9">
               <p>{{ showOperationLength(assemble) }}</p>
-              <img
-                src="@/assets/img/link.jpg"
-                @click="openOperationPath(assemble)"
-                class="link_img"
-                atl="Показать"
-              />
+              <img src="@/assets/img/link.jpg" @click="openOperationPath(assemble)" class="link_img" atl="Показать" />
             </td>
             <!-- Операции -->
-            <td
-              id="th10"
-              v-if="assemble.status !== 'Проведено'"
-              :class="
-                returnStatus(assemble.status, precentWorks(assemble)) +
-                ' tooltip center'
-              "
-            >
+            <td id="th10" v-if="assemble.status !== 'Проведено'" :class="returnStatus(assemble.status, precentWorks(assemble)) +
+      ' tooltip center'
+      ">
               <span>{{ precentWorks(assemble) }}</span>
               <span class="tooltiptext">{{ assemble.status }}</span>
             </td>
-            <td
-              v-else
-              :class="returnStatus(assemble.status) + ' tooltip center'"
-              id="th10"
-            >
+            <td v-else :class="returnStatus(assemble.status) + ' tooltip center'" id="th10">
               <span class="tooltiptext">{{ assemble.status }}</span>
               <unicon name="check" fill="black" />
             </td>
             <!-- Готовность -->
             <td class="center" id="th11">
               {{ assemble?.KOLVO_COLLECTED > 0 ? 'Да' : 'Нет' }} <br />
-              <span style="font-size: 12px; font-weight: normal"
-                >{{ assemble.KOLVO_COLLECTED }} |
-                {{ transmittedMinusAccepted(assemble) }}</span
-              >
+              <span style="font-size: 12px; font-weight: normal">{{ assemble.KOLVO_COLLECTED }} |
+                {{ transmittedMinusAccepted(assemble) }}</span>
             </td>
             <!-- Готовность к сборке -->
             <td class="center" id="th12">
-              <img
-                src="@/assets/img/link.jpg"
-                v-if="assemble.cbed"
-                @click="openDocuments(assemble.cbed.id, assemble.type_izd)"
-                class="link_img"
-                atl="Показать"
-              />
+              <img src="@/assets/img/link.jpg" v-if="assemble.cbed"
+                @click="openDocuments(assemble.cbed.id, assemble.type_izd)" class="link_img" atl="Показать" />
             </td>
             <td class="hover center" id="th13">
               {{ assemble?.timeComplite || 0 }}
             </td>
             <!-- Время на изготовление -->
             <td class="center" id="th14">
-              <img
-                src="@/assets/img/link.jpg"
-                @click="openDescription(assemble.description)"
-                class="link_img"
-                atl="Показать"
-              />
+              <img src="@/assets/img/link.jpg" @click="openDescription(assemble.description)" class="link_img"
+                atl="Показать" />
             </td>
           </tr>
         </table>
       </div>
     </div>
     <div class="btn-control">
-      <button class="btn-small btn-del"  v-if="
-          (getRoleAccesses.accesses.assembly.changeEverything ||
-            getRoleAccesses.accesses.assembly.changeYour) &&
-          !isArchive
-        " @click="removeObject">
+      <button class="btn-small btn-del" v-if="hasRoleAcess('accesses', 'changeEverything') && !isArchive"
+        @click="removeObject">
         Переместить в архив
       </button>
 
-      <button
-        class="btn-small btn-add"
-        v-if="
-          (getRoleAccesses.accesses.assembly.changeEverything ||
-            getRoleAccesses.accesses.assembly.changeYour) &&
-          isArchive
-        "
-        @click="combackArchive"
-      >
+      <button class="btn-small btn-add" v-if="hasRoleAcess('accesses', 'changeEverything') && isArchive"
+        @click="combackArchive">
         Вернуть из Архива
       </button>
-      <button
-        class="btn-small btn-del"
-        v-if="
-          (getRoleAccesses.accesses.assembly.changeEverything ||
-            getRoleAccesses.accesses.assembly.changeYour) &&
-          isArchive
-        "
-        @click="removeObject"
-      >
+      <button class="btn-small btn-del" v-if="hasRoleAcess('accesses', 'changeEverything') && isArchive"
+        @click="removeObject">
         Удалить безвозвратно
       </button>
 
       <button class="btn-small" @click="exportToExcel">Экспорт в EXCEL</button>
 
-      <button
-        class="btn-small"
-        v-if="!starting_print"
-        @click="starting_print = true"
-      >
+      <button class="btn-small" v-if="!starting_print" @click="starting_print = true">
         Выбрать столбцы для печати
       </button>
       <button class="btn-small" v-else @click="printPage">Печать</button>
     </div>
-    <DescriptionModal
-      v-if="descriptionKey"
-      :key="descriptionKey"
-      :parametrs="description"
-    />
-    <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles.length"
-      :key="keyWhenModalGenerateFileOpen"
-    />
-    <OperationPathModal
-      :assemble="assemble_props"
-      v-if="keyOperationPathModal"
-      :key="keyOperationPathModal"
-    />
-    <OperationModal
-      :key="key_operation_m"
-      v-if="key_operation_m && arr_for_operations_modal.length"
-      :working_arr="arr_for_operations_modal"
-      :is_type="'cb'"
-    />
+    <DescriptionModal v-if="descriptionKey" :key="descriptionKey" :parametrs="description" />
+    <OpensFile :parametrs="itemFiles" v-if="itemFiles.length" :key="keyWhenModalGenerateFileOpen" />
+    <OperationPathModal :assemble="assemble_props" v-if="keyOperationPathModal" :key="keyOperationPathModal" />
+    <OperationModal :key="key_operation_m" v-if="key_operation_m && arr_for_operations_modal.length"
+      :working_arr="arr_for_operations_modal" :is_type="'cb'" />
 
-    <ShipmentsModal
-      v-if="shipmentKey"
-      :key="shipmentKey"
-      :izd="izdForSchipment"
-    />
+    <ShipmentsModal v-if="shipmentKey" :key="shipmentKey" :izd="izdForSchipment" />
 
     <CbedModalInfo :id="open_cbed" :key="cbedModalKey" v-if="open_cbed" />
-    <ProductModalInfo
-      :id="parametrs_product"
-      :key="productModalKey"
-      v-if="parametrs_product"
-    />
-    <KitsForPrint
-      :typeSortKits="typeSortKits"
-      :key="titleKitsPrintKey"
-      v-if="titleKitsPrintKey"
-      :assemblys="getAssembles"
-    />
+    <ProductModalInfo :id="parametrs_product" :key="productModalKey" v-if="parametrs_product" />
+    <KitsForPrint :typeSortKits="typeSortKits" :key="titleKitsPrintKey" v-if="titleKitsPrintKey"
+      :assemblys="getAssembles" />
 
     <Loader v-if="loader" />
   </div>
@@ -465,7 +291,7 @@ export default {
       'getShipments',
       'getAssembles',
       'getWorkings',
-      'getRoleAccesses',
+      'hasRoleAcess',
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
@@ -730,33 +556,40 @@ export default {
 };
 </script>
 <style scoped>
-.table_block > div:first-child {
+.table_block>div:first-child {
   display: flex;
   margin-top: 10px;
 }
-#operation > p {
+
+#operation>p {
   font-size: small;
   font-weight: bold;
   margin: 0;
 }
+
 .table-scroll {
   max-height: 800px;
 }
+
 .block {
   padding: 5px;
 }
+
 .block .btn {
   margin: 0px;
 }
+
 td {
   width: 100px;
   word-break: break-all;
 }
+
 .panel2 {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
+
 .btn-control {
   margin-top: 10px;
 }

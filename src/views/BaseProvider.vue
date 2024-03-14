@@ -5,44 +5,18 @@
         <div>
           <h3>База поставщиков</h3>
           <div class="table-scroll">
-            <TableProvider
-              :allProvider="allProvider"
-              @unmount="setProvider"
-              :attention="true"
-              @sortToDate="sortToDate"
-              :hide_filter_responsibil="true"
-              @unmount_attention="unmount_attention"
-            />
+            <TableProvider :allProvider="allProvider" @unmount="setProvider" :attention="true" @sortToDate="sortToDate"
+              :hide_filter_responsibil="true" @unmount_attention="unmount_attention" />
           </div>
           <div class="btn-control">
-            <button
-              v-if="
-                getRoleAccesses.accesses.baseProvider.changeEverything ||
-                getRoleAccesses.accesses.baseProvider.changeYour
-              "
-              class="btn-small btn-add"
-              @click="$router.push({ path: '/baseprovider/addedit/add' })"
-            >
+            <button v-if="hasRoleAcess('baseProvider', 'changeEverything')" class="btn-small btn-add"
+              @click="$router.push({ path: '/baseprovider/addedit/add' })">
               Создать
             </button>
-            <button
-              class="btn-small"
-              @click="editProvider"
-              v-if="
-                getRoleAccesses.accesses.baseProvider.changeEverything ||
-                getRoleAccesses.accesses.baseProvider.changeYour
-              "
-            >
+            <button class="btn-small" @click="editProvider" v-if="hasRoleAcess('baseProvider', 'changeEverything')">
               Редактировать
             </button>
-            <button
-              class="btn-small"
-              @click="banProvider"
-              v-if="
-                getRoleAccesses.accesses.baseProvider.changeEverything ||
-                getRoleAccesses.accesses.baseProvider.changeYour
-              "
-            >
+            <button class="btn-small" @click="banProvider" v-if="hasRoleAcess('baseProvider', 'changeEverything')">
               В архив
             </button>
           </div>
@@ -105,12 +79,7 @@
                       <tr>
                         <th>Файл</th>
                       </tr>
-                      <tr
-                        class="td-row"
-                        v-for="doc in obj.documents"
-                        :key="doc"
-                        @click="clickDoc(doc)"
-                      >
+                      <tr class="td-row" v-for="doc in obj.documents" :key="doc" @click="clickDoc(doc)">
                         <td>{{ doc.name }}</td>
                       </tr>
                     </table>
@@ -118,20 +87,13 @@
                 </div>
                 <div>
                   <h3>Поставляемый материал</h3>
-                  <TableMaterialFilter
-                    :id_product="id_product"
-                    :key="table_key"
-                    :is_empty="is_empty"
-                  />
+                  <TableMaterialFilter :id_product="id_product" :key="table_key" :is_empty="is_empty" />
                 </div>
               </div>
             </div>
             <div>
               <h3>Поставки поставщиков</h3>
-              <div
-                class="scroll-table"
-                v-if="provider.deliveries && provider.deliveries.length"
-              >
+              <div class="scroll-table" v-if="provider.deliveries && provider.deliveries.length">
                 <table>
                   <tr>
                     <th>№ Заказа</th>
@@ -142,12 +104,7 @@
                     <th>Статус</th>
                     <th>Подробнее</th>
                   </tr>
-                  <tr
-                    v-for="deliv in provider.deliveries"
-                    :key="deliv"
-                    @click="openDeliveries(deliv)"
-                    class="td-row"
-                  >
+                  <tr v-for="deliv in provider.deliveries" :key="deliv" @click="openDeliveries(deliv)" class="td-row">
                     <td>{{ deliv.id }}</td>
                     <td>{{ deliv.date_create }}</td>
                     <td>{{ deliv.number_check }}</td>
@@ -165,33 +122,23 @@
                             <th>Сумма, руб (за шт.)</th>
                             <th>Примечание</th>
                           </tr>
-                          <tr
-                            v-for="material of detals_order"
-                            :key="material"
-                            class="td-row"
-                          >
+                          <tr v-for="material of detals_order" :key="material" class="td-row">
                             <td>{{ material.art }}</td>
                             <td>{{ material.name }}</td>
                             <td v-html="material.ez"></td>
                             <td>{{ material.kol }}</td>
                             <td class="tooltip">
                               {{ material.sum }}
-                              <span class="tooltiptext toltip_position_two"
-                                >Общая сумма:
+                              <span class="tooltiptext toltip_position_two">Общая сумма:
                                 {{
-                                  Number(material.kol) * Number(material.sum)
-                                }}</span
-                              >
+              Number(material.kol) * Number(material.sum)
+            }}</span>
                             </td>
                             <td>{{ material.description }}</td>
                           </tr>
                         </table>
                       </div>
-                      <img
-                        src="@/assets/img/link.jpg"
-                        class="link_img"
-                        atl="Показать"
-                      />
+                      <img src="@/assets/img/link.jpg" class="link_img" atl="Показать" />
                     </td>
                   </tr>
                 </table>
@@ -210,17 +157,8 @@
       </div>
     </div>
     <router-view></router-view>
-    <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles"
-      :key="keyWhenModalGenerateFileOpen"
-    />
-    <AddOrder
-      :key="keyDelivModal"
-      v-if="param_deliv"
-      :only_view="true"
-      :order_parametr="param_deliv"
-    />
+    <OpensFile :parametrs="itemFiles" v-if="itemFiles" :key="keyWhenModalGenerateFileOpen" />
+    <AddOrder :key="keyDelivModal" v-if="param_deliv" :only_view="true" :order_parametr="param_deliv" />
     <Loader v-if="loader" />
   </div>
 </template>
@@ -266,7 +204,7 @@ export default {
     'getMaterialProvider',
     'getMaterialTProvider',
     'getMaterialPTProvider',
-    'getRoleAccesses',
+    'hasRoleAcess',
   ]),
   components: {
     OpensFile,
@@ -370,94 +308,117 @@ export default {
 .scroll-table {
   width: 100%;
 }
+
 .toltip_position {
   position: absolute;
   right: 200px;
 }
+
 .toltip_position_two {
   margin: 30px;
 }
+
 .content {
   margin-right: 100px;
 }
+
 .table_rek {
   width: 420px;
 }
+
 .table-filter-bproveder th {
   width: 158px;
 }
+
 .left-block-bprovider {
   width: 528px;
   float: left;
   display: flex;
   flex-direction: column;
 }
+
 .table-scroll {
   max-height: 700px;
   overflow: auto;
 }
+
 .left-block-bprovider .btn-control {
   margin-top: 20px;
 }
+
 .right-block-bprovider {
   margin-left: 20px;
   width: 1030px;
 }
+
 .block {
   display: flex;
   flex-direction: column;
 }
+
 .flex-box-main {
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
 }
+
 .first-block-description p {
   margin-left: 5px;
   float: left;
   width: 30%;
 }
+
 .first-block-description input {
   width: 150px;
 }
+
 textarea {
   height: 90px;
   width: 99%;
   border: 1px solid #d3d3d3;
   border-radius: 4px;
 }
+
 .block-d-r {
   display: flex;
   flex-wrap: wrap;
   padding: 10px;
 }
-.block-d-r > div > div {
+
+.block-d-r>div>div {
   margin: 5px;
   margin-top: 10px;
   margin-left: 5px;
 }
-.block-d-r > div {
+
+.block-d-r>div {
   width: 50%;
 }
+
 .block-d-r th {
   text-align: start;
 }
+
 .btn-black {
   width: max-content;
   height: 45px;
 }
+
 .endgroup {
   display: flex;
   justify-content: flex-end;
   margin-top: 20px;
   align-items: flex-end;
 }
+
 .provider_table {
   width: 520px;
 }
+
 th {
   height: 10px;
 }
+
 table * {
   user-select: none;
 }

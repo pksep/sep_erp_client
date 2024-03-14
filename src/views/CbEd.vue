@@ -16,15 +16,13 @@
                     {{ сolNotOperation(allProduct, productOperation) }}
                   </th>
                   <th style="font-size: 12px">
-                    <span class="hover tooltip" @click="sortOperationProduct"
-                      >Сортировать
-                      <span class="tooltiptext"
-                        >Показать
+                    <span class="hover tooltip" @click="sortOperationProduct">Сортировать
+                      <span class="tooltiptext">Показать
                         {{
-                          allProduct.length == productOperation.length
-                            ? 'все'
-                            : 'без операций'
-                        }}
+                      allProduct.length == productOperation.length
+                        ? 'все'
+                        : 'без операций'
+                    }}
                       </span>
                     </span>
                   </th>
@@ -40,20 +38,12 @@
                   </tr>
                   <tr>
                     <td colspan="3">
-                      <Search
-                        :placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
-                        @unmount="keySearchProduct"
-                      />
+                      <Search :placeholder="'Поиск по Артиклу, Наименованию и Номеру'" @unmount="keySearchProduct" />
                     </td>
                   </tr>
                 </tbody>
-                <tr
-                  v-for="product in allProduct"
-                  :key="product"
-                  class="td-row"
-                  @click="(e) => setProduct(product, e.target.parentElement)"
-                  @dblclick="infoModalProduct(product)"
-                >
+                <tr v-for="product in allProduct" :key="product" class="td-row"
+                  @click="(e) => setProduct(product, e.target.parentElement)" @dblclick="infoModalProduct(product)">
                   <td>{{ product.fabricNumber }}</td>
                   <td>{{ product.articl }}</td>
                   <td>{{ product.name }}</td>
@@ -67,45 +57,22 @@
             </div>
             <div class="btn-control">
               <p>
-                <button
-                  class="btn-small btn-add"
-                  @click="createProduct"
-                  v-if="
-                    getRoleAccesses.accesses.baseCbed.changeEverything ||
-                    getRoleAccesses.accesses.baseCbed.changeYour
-                  "
-                >
+                <button class="btn-small btn-add" @click="createProduct"
+                  v-if="hasRoleAcess('baseCbed', 'changeEverything')">
                   Создать
                 </button>
-                <button
-                  class="btn-small btn-add"
-                  @click="createCopyProduct"
-                  v-if="
-                    getRoleAccesses.accesses.baseCbed.changeEverything ||
-                    getRoleAccesses.accesses.baseCbed.changeYour
-                  "
-                >
+                <button class="btn-small btn-add" @click="createCopyProduct"
+                  v-if="hasRoleAcess('baseCbed', 'changeEverything')">
                   Создать копированием
                 </button>
-                <button
-                  class="btn-small"
-                  @click="editProduct"
-                  v-if="
-                    getRoleAccesses.accesses.baseCbed.changeEverything ||
-                    getRoleAccesses.accesses.baseCbed.changeYour
-                  "
-                >
+                <button class="btn-small" @click="editProduct" v-if="hasRoleAcess('baseCbed', 'changeEverything')">
                   Редактировать
                 </button>
               </p>
             </div>
           </div>
           <div class="scroll-table">
-            <QuickFilter
-              @attention="sortToAttention"
-              @date_first="sortToDate"
-              @my_object="sortToMyObject"
-            />
+            <QuickFilter @attention="sortToAttention" @date_first="sortToDate" @my_object="sortToMyObject" />
             <table class="table-base-detal">
               <tr>
                 <th style="font-size: 12px">Кол-во: {{ allCbed.length }}</th>
@@ -113,17 +80,13 @@
                   Без операций: {{ сolNotOperation(allCbed, cbedOperation) }}
                 </th>
                 <th style="font-size: 12px">
-                  <span class="hover tooltip" @click="sortOperationCbed"
-                    >Сортировать
-                    <span class="tooltiptext"
-                      >Показать
+                  <span class="hover tooltip" @click="sortOperationCbed">Сортировать
+                    <span class="tooltiptext">Показать
                       {{
-                        allCbed.length == cbedOperation.length
-                          ? 'все'
-                          : 'без операций'
-                      }}</span
-                    ></span
-                  >
+                      allCbed.length == cbedOperation.length
+                        ? 'все'
+                        : 'без операций'
+                    }}</span></span>
                 </th>
               </tr>
               <tbody class="fixed_table_10">
@@ -137,19 +100,11 @@
                 </tr>
                 <tr>
                   <td colspan="3">
-                    <Search
-                      :placeholder="'Поиск по Артиклу Артиклу и Наименованию'"
-                      @unmount="keySearch"
-                    />
+                    <Search :placeholder="'Поиск по Артиклу Артиклу и Наименованию'" @unmount="keySearch" />
                   </td>
                 </tr>
               </tbody>
-              <tr
-                v-for="cb in allCbed"
-                :key="cb"
-                class="td-row"
-                @click="(e) => setCbed(cb, e.target.parentElement)"
-              >
+              <tr v-for="cb in allCbed" :key="cb" class="td-row" @click="(e) => setCbed(cb, e.target.parentElement)">
                 <td>{{ cb.articl }}</td>
                 <td>
                   {{ cb.name }}
@@ -169,46 +124,18 @@
         </div>
         <div class="btn-control">
           <p>
-            <button
-              class="btn-small btn-add"
-              @click="create"
-              v-if="
-                getRoleAccesses.accesses.baseCbed.changeEverything ||
-                getRoleAccesses.accesses.baseCbed.changeYour
-              "
-            >
+            <button class="btn-small btn-add" @click="create" v-if="hasRoleAcess('baseCbed', 'changeEverything')">
               Создать
             </button>
-            <button
-              class="btn-small btn-add"
-              @click="createCopy"
-              v-if="
-                getRoleAccesses.accesses.baseCbed.changeEverything ||
-                getRoleAccesses.accesses.baseCbed.changeYour
-              "
-            >
+            <button class="btn-small btn-add" @click="createCopy" v-if="hasRoleAcess('baseCbed', 'changeEverything')">
               Создать копированием
             </button>
-            <button
-              class="btn-small"
-              @click="editCbEd"
-              v-if="
-                getRoleAccesses.accesses.baseCbed.changeEverything ||
-                getRoleAccesses.accesses.baseCbed.changeYour
-              "
-            >
+            <button class="btn-small" @click="editCbEd" v-if="hasRoleAcess('baseCbed', 'changeEverything')">
               Редактировать
             </button>
           </p>
           <p>
-            <button
-              class="btn-small"
-              @click="deleteCbEd"
-              v-if="
-                getRoleAccesses.accesses.baseCbed.changeEverything ||
-                getRoleAccesses.accesses.baseCbed.changeYour
-              "
-            >
+            <button class="btn-small" @click="deleteCbEd" v-if="hasRoleAcess('baseCbed', 'changeEverything')">
               В архив
             </button>
           </p>
@@ -220,36 +147,20 @@
       <h3>Краткая Информация о сборочной единице</h3>
       <div class="block">
         <p>
-          <span class="title_span">Наименование: </span
-          ><span style="font-weight: bold">{{ selectedCbEd.name }}</span>
+          <span class="title_span">Наименование: </span><span style="font-weight: bold">{{ selectedCbEd.name }}</span>
         </p>
         <p>
-          <span class="title_span">Артикул: </span
-          ><span style="font-weight: bold">{{ selectedCbEd.articl }}</span>
+          <span class="title_span">Артикул: </span><span style="font-weight: bold">{{ selectedCbEd.articl }}</span>
         </p>
-        <MediaSlider
-          v-if="selectedCbEd.documents.length"
-          :data="selectedCbEd.documents"
-          :key="selectedCbEd.documents"
-        />
-        <button
-          style="width: 98%"
-          class="btn"
-          v-if="selectedCbEd"
-          @click="editCbEd"
-        >
+        <MediaSlider v-if="selectedCbEd.documents.length" :data="selectedCbEd.documents"
+          :key="selectedCbEd.documents" />
+        <button style="width: 98%" class="btn" v-if="selectedCbEd" @click="editCbEd">
           Полная информация
         </button>
         <div>
           <h3>Спецификация Сборочной единицы</h3>
-          <TableSpetification
-            :listCbed="listCbed"
-            :listDetal="listDetal"
-            :listPokDet="listPokDet"
-            :materialList="materialList"
-            :izd="selectedCbEd"
-            :type_izd="'cbed'"
-          />
+          <TableSpetification :listCbed="listCbed" :listDetal="listDetal" :listPokDet="listPokDet"
+            :materialList="materialList" :izd="selectedCbEd" :type_izd="'cbed'" />
         </div>
         <div v-if="selectedCbEd.characteristic">
           <h3>Характеристики</h3>
@@ -267,48 +178,22 @@
         </div>
         <div>
           <h3>Описание / Примечание</h3>
-          <textarea
-            maxlength="250"
-            style="width: 90%; height: 120px"
-            :value="selectedCbEd.description"
-          >
+          <textarea maxlength="250" style="width: 90%; height: 120px" :value="selectedCbEd.description">
           </textarea>
         </div>
-        <h3
-          class="link_h3"
-          @click="showTechProcess"
-          v-if="selectedCbEd.techProcesses"
-        >
+        <h3 class="link_h3" @click="showTechProcess" v-if="selectedCbEd.techProcesses">
           Технологический процес
         </h3>
-        <TableDocument
-          v-if="selectedCbEd.documents.length"
-          :key="selectedCbEd.id"
-          :documents="selectedCbEd.documents"
-        />
+        <TableDocument v-if="selectedCbEd.documents.length" :key="selectedCbEd.id"
+          :documents="selectedCbEd.documents" />
         <h3 class="link_h3" @click="showModalNode">Принадлежность</h3>
-        <NodeParent
-          v-if="selectedCbEd && show_node_modal"
-          :izd="selectedCbEd"
-          :key="key_node_modal"
-          :no_show_det="'true'"
-          :css="'full'"
-          :title="' '"
-        />
+        <NodeParent v-if="selectedCbEd && show_node_modal" :izd="selectedCbEd" :key="key_node_modal"
+          :no_show_det="'true'" :css="'full'" :title="' '" />
       </div>
     </div>
     <Loader v-if="loader" />
-    <TechProcess
-      v-if="techProcessIsShow"
-      :key="techProcessKey"
-      :izd_type="'cbed'"
-      :techProcessID="techProcessID"
-    />
-    <ProductModalInfo
-      :id="parametrs_product"
-      :key="productModalKey"
-      v-if="parametrs_product"
-    />
+    <TechProcess v-if="techProcessIsShow" :key="techProcessKey" :izd_type="'cbed'" :techProcessID="techProcessID" />
+    <ProductModalInfo :id="parametrs_product" :key="productModalKey" v-if="parametrs_product" />
   </div>
 </template>
 
@@ -353,7 +238,7 @@ export default {
       loader: false,
     };
   },
-  computed: mapGetters(['allCbed', 'allProduct', 'getAuth', 'getRoleAccesses']),
+  computed: mapGetters(['allCbed', 'allProduct', 'getAuth', 'hasRoleAcess']),
   components: {
     MediaSlider,
     TechProcess,
@@ -527,37 +412,47 @@ export default {
   float: left;
   width: 470px;
 }
+
 .main {
   width: fit-content;
 }
+
 td {
   height: 10px;
 }
+
 .scroll-table {
   height: 700px;
 }
+
 .tb-title {
   height: 50px;
   text-align: center;
 }
+
 .btn-control {
   flex-direction: column;
   align-items: flex-end;
 }
+
 .btn-control button {
   margin: 2px;
 }
+
 table {
   font-size: 14px;
 }
+
 .main_table_control {
   display: flex;
 }
+
 .right_info_block {
   width: 450px;
   margin-top: 20px;
   margin-left: 10px;
 }
+
 .main_cbed {
   display: flex;
 }
