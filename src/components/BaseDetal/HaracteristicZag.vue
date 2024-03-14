@@ -248,10 +248,10 @@ export default {
 		'workpiece_characterization': {
 			handler(newValue) {
 				const mass = 
-					12 * (newValue.areaCrossSectional * newValue.length);
+					newValue.density * (newValue.areaCrossSectional * newValue.length);
 				
 				this.workpiece_characterization.mass = mass || 0;
-				const trash = this.characteristic[0].znach - mass;
+				const trash = mass - Number(this.characteristic[0].znach) || 0;
 				this.workpiece_characterization.trash = moreMinusNum(trash) || 0;
 				console.log(this.workpiece_characterization);
         this.emits();
