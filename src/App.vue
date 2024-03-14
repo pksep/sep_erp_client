@@ -1,17 +1,7 @@
 <template>
   <div @click="alwas">
-    <img
-      v-if="!is_prod"
-      src="@/assets/img/test_server.png"
-      alt="TEST SERVER!!!"
-      class="test_server_logo"
-    />
-    <InformFolder
-      :title="getTitleInform"
-      :message="getMessageInform"
-      :type="getTypeInform"
-      :key="getKeyInform"
-    />
+    <img v-if="!is_prod" src="@/assets/img/test_server.png" alt="TEST SERVER!!!" class="test_server_logo" />
+    <InformFolder :title="getTitleInform" :message="getMessageInform" :type="getTypeInform" :key="getKeyInform" />
 
     <div id="nav" v-if="getAuth">
       <HeadersNav @exit="exit" />
@@ -94,21 +84,27 @@ export default {
       return false;
     },
   },
-  async mounted() {
+  async created() {
     this.is_prod = PATH_TO_SERVER === 'http://server.npoamotiv.ru/';
-    const inaction = await this.fetchInactionHors();
-    if (inaction && inaction.inaction) this.inaction = inaction.inaction;
 
     const user = this.getUserObject();
 
     if (user) {
       this.connectedWS(user.id);
-      console.log('user: ', user);
-    } else
+      await this.$store.dispatch('loadRoleAccesses');
+    } else {
       return setTimeout(() => {
         showMessage('', 'Пользователь не авторизирован', 'e');
         this.exit();
       }, 100);
+    }
+  },
+  async mounted() {
+    const inaction = await this.fetchInactionHors();
+    if (inaction && inaction.inaction) this.inaction = inaction.inaction;
+
+
+
 
     if (localStorage.getItem('dark-mode')) {
       if (!DarkReader.isEnabled()) {
@@ -134,31 +130,38 @@ export default {
   left: 0;
   top: 0;
 }
+
 body {
   margin: 0px;
 }
+
 h3 {
   font-weight: unset;
   font-size: 21px;
 }
+
 .operation-block {
   display: flex;
   flex-wrap: wrap;
 }
+
 table {
   border: 1px solid #d3d3d3;
   border-collapse: collapse;
   margin-top: 10px;
   font-size: 16px;
 }
+
 th {
   border: 1px solid #d3d3d3;
   padding: 6px !important;
 }
+
 td {
   border: 1px solid #d3d3d3;
   padding: 5px;
 }
+
 .result-work {
   margin: 10px;
   border: 1px solid #d3d3d3;
@@ -167,9 +170,11 @@ td {
   display: flex;
   align-items: center;
 }
+
 .result-work * {
   margin-left: 10px;
 }
+
 button {
   cursor: pointer;
   height: 25px;
@@ -177,32 +182,40 @@ button {
   border-radius: 5px;
   border: 1px solid #d3d3d3;
 }
+
 .calendar-input {
   width: 100px;
   height: 22px;
 }
+
 .input-periud {
   width: 40px;
   height: 22px;
 }
+
 a {
   text-decoration: none;
   color: #000 !important;
 }
+
 .width-350 {
   width: 350px;
 }
+
 .scrolls-type-490 {
   height: 490px !important;
 }
+
 .cont {
   float: left;
 }
+
 .block {
   border: 1px solid #d3d3d3;
   border-radius: 4px;
   padding: 8px;
 }
+
 input {
   border-radius: 5px;
   border: 1px solid #d3d3d3;

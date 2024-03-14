@@ -19,13 +19,7 @@ export default {
     hasRoleAcess:
       (state) =>
       (relativeItem, acessType, childItem, isChild = false) => {
-        console.log(relativeItem, acessType, childItem, isChild);
         if (isChild) {
-          console.log(
-            state.roleAccesses.accesses[relativeItem].childrens[childItem][
-              acessType
-            ],
-          );
           return state.roleAccesses.accesses[relativeItem].childrens[childItem][
             acessType
           ];
@@ -79,6 +73,13 @@ export default {
         type: 'e',
         message: 'Произошла ошибка при авторизации',
       };
+    },
+    async loadRoleAccesses(ctx) {
+      if (ctx.state.auth && ctx.state.auth.role && ctx.state.auth.role.id) {
+        const res = await Req(`api/roles/one/${ctx.state.auth.role.id}`);
+        const result = await res.json();
+        ctx.commit('setroleAccesses', result);
+      }
     },
   },
   mutations: {
