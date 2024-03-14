@@ -39,7 +39,7 @@
       />
       <Tables
         v-if="nowType == 'typesFile'"
-        :documents="arrFileGet"
+        :documents="filesByParams"
         @pushFile="getFilesToClick"
         @dbPushFile="dbPushFile"
         @keySearch="keySearch"
@@ -61,7 +61,7 @@ export default {
       searchToArr: [],
       nowFileType: '',
       searchFileType: '',
-
+      currentParam: '',
       loader: false,
       isScrolling: false,
       currentPage: 1,
@@ -73,14 +73,21 @@ export default {
       'banFiles',
       'allFilesCount',
       'bannedFilesCount',
+      'filesByParamsCount',
+      'filesByParams',
     ]),
   },
   components: {
     Tables,
   },
   methods: {
-    ...mapActions(['fetchFiles', 'fetchBannedFiles']),
-    ...mapMutations(['searchToFiles', 'searchToBanFiles', 'cleaerAllFiles']),
+    ...mapActions(['fetchFiles', 'fetchBannedFiles', 'fetchFilesByParams']),
+    ...mapMutations([
+      'searchToFiles',
+      'searchToBanFiles',
+      'cleaerAllFiles',
+      'searchToFilesBuParams',
+    ]),
     getFilesToClick(file) {
       this.$emit('getFilesToClick', file);
     },
@@ -98,80 +105,79 @@ export default {
       switch (types) {
         case 'all':
           this.nowType = 'all';
-          this.fetchFiles(this.currentPage);
+          this.fetchFiles({ currentPage: this.currentPage });
           break;
         case 'ban':
           this.nowType = 'ban';
-
-          this.fetchBannedFiles(this.currentPage);
+          this.fetchBannedFiles({ currentPage: this.currentPage });
           break;
         case 'МД':
           this.nowType = 'typesFile';
-          if (id)
-            return (this.arrFileGet = this.arrFileGet.filter(
-              (f) => f.id != id,
-            ));
-          this.arrFileGet = this.allFiles.filter((f) => f.type == 'МД');
+          this.currentParam = 'md';
+          this.fetchFilesByParams({
+            currentPage: this.currentPage,
+            currentParam: this.currentParam,
+          });
           break;
         case 'КД':
           this.nowType = 'typesFile';
-          if (id)
-            return (this.arrFileGet = this.arrFileGet.filter(
-              (f) => f.id != id,
-            ));
-          this.arrFileGet = this.allFiles.filter((f) => f.type == 'КД');
+          this.currentParam = 'kd';
+          this.fetchFilesByParams({
+            currentPage: this.currentPage,
+            currentParam: this.currentParam,
+          });
           break;
         case 'ЧЖ':
           this.nowType = 'typesFile';
-          if (id)
-            return (this.arrFileGet = this.arrFileGet.filter(
-              (f) => f.id != id,
-            ));
-          this.arrFileGet = this.allFiles.filter((f) => f.type == 'ЧЖ');
+          this.currentParam = 'chz';
+          this.fetchFilesByParams({
+            currentPage: this.currentPage,
+            currentParam: this.currentParam,
+          });
           break;
         case 'СД':
           this.nowType = 'typesFile';
-          if (id)
-            return (this.arrFileGet = this.arrFileGet.filter(
-              (f) => f.id != id,
-            ));
-          this.arrFileGet = this.allFiles.filter((f) => f.type == 'СД');
+          this.currentParam = 'cd';
+          this.fetchFilesByParams({
+            currentPage: this.currentPage,
+            currentParam: this.currentParam,
+          });
           break;
         case 'noInstans':
           this.nowType = 'typesFile';
-          this.arrFileGet = this.allFiles.filter((f) => f.nameInstans == '');
+          this.currentParam = 'noInstans';
+          this.fetchFilesByParams({
+            currentPage: this.currentPage,
+            currentParam: this.currentParam,
+          });
           break;
         case 'dxf':
           this.nowType = 'typesFile';
-          for (const f of this.allFiles) {
-            if (
-              f.name.split('.')[f.name.split('.').length - 1].toLowerCase() ==
-                'dxf' ||
-              f.type == 'DXF'
-            )
-              this.arrFileGet.push(f);
-          }
+          this.currentParam = 'dxf';
+          this.fetchFilesByParams({
+            currentPage: this.currentPage,
+            currentParam: this.currentParam,
+          });
           break;
         case 'NonType':
           this.nowType = 'typesFile';
-          if (id) this.arrFileGet = this.arrFileGet.filter((f) => f.id != id);
-          else this.arrFileGet = this.allFiles.filter((f) => f.type == '');
+          this.currentParam = 'nonType';
+          this.fetchFilesByParams({
+            currentPage: this.currentPage,
+            currentParam: this.currentParam,
+          });
+          // this.nowType = 'typesFile';
+          // if (id) this.arrFileGet = this.arrFileGet.filter((f) => f.id != id);
+          // else this.arrFileGet = this.allFiles.filter((f) => f.type == '');
           break;
       }
       this.$emit('changeEnv', { nowType: this.nowType });
     },
     keySearch(str) {
       if (this.nowType == 'all') this.searchToFiles(String(str));
-      if (!this.searchToArr.length) {
-        this.searchToArr = this.arrFileGet;
-        this.searchFileType = this.nowFileType;
+      else {
+        this.searchToFilesBuParams(String(str));
       }
-
-      this.arrFileGet = this.searchToArr;
-      this.arrFileGet = this.arrFileGet.filter(
-        (file) =>
-          file.name.slice(0, str.length).toLowerCase() == str.toLowerCase(),
-      );
     },
     keyBanSearch(str) {
       this.searchToBanFiles(str);
@@ -199,6 +205,10 @@ export default {
           fetchFunction = this.fetchBannedFiles;
           comparisonCount = this.bannedFilesCount;
           break;
+        case 'typesFile':
+          fetchFunction = this.fetchFilesByParams;
+          comparisonCount = this.filesByParamsCount;
+          break;
         default:
           this.isScrolling = false;
           return;
@@ -210,7 +220,10 @@ export default {
       ) {
         setTimeout(() => {
           this.currentPage++;
-          fetchFunction(this.currentPage).then(() => {
+          fetchFunction({
+            currentPage: this.currentPage,
+            currentParam: this.currentParam,
+          }).then(() => {
             this.scrollUp(currentScrollTop);
             this.isScrolling = false;
           });
@@ -228,7 +241,7 @@ export default {
     this.targetLink = this.$refs.allFilesLink;
     this.loader = true;
     this.getType('all');
-    await this.fetchFiles(this.currentPage);
+    await this.fetchFiles({ currentPage: this.currentPage });
 
     this.loader = false;
 
