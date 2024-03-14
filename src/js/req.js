@@ -25,7 +25,7 @@ export default async function Req(path, options = {}) {
     }) : new Headers(authHeader);
 
   if (options.query) {
-    path = `${path}?` + new URLSearchParams(...options.query).toString();
+    path = `${path}?` + new URLSearchParams(options.query).toString();
     delete options.query;
   }
   
