@@ -34,7 +34,9 @@ export default {
   },
   actions: {
     async fetchFiles(ctx, page) {
-      const res = await Req(`api/documents?page=${page.currentPage}`);
+      const res = await Req(`api/documents/${page.currentPage}`, {
+        query: { page: page.currentPage },
+      });
       if (!res.ok) return false;
       const result = await res.json();
       ctx.commit('updateFiles', result);
@@ -48,9 +50,9 @@ export default {
     },
 
     async fetchBannedFiles(ctx, page) {
-      const res = await Req(
-        `api/documents/banned/all?page=${page.currentPage}`,
-      );
+      const res = await Req(`api/documents/banned/all/${page.currentPage}`, {
+        query: { page },
+      });
       if (!res.ok) return false;
       const result = await res.json();
       ctx.commit('getBannedFiles', result);
@@ -58,7 +60,13 @@ export default {
 
     async fetchFilesByParams(ctx, info) {
       const res = await Req(
-        `api/documents/param?page=${info.currentPage}&param=${info.currentParam}`,
+        `api/documents/param/${info.currentPage}/${info.currentParam}`,
+        {
+          query: {
+            page: info.currentPage,
+            param: info.currentParam,
+          },
+        },
       );
       const result = await res.json();
       ctx.commit('updateFilesByParam', result);

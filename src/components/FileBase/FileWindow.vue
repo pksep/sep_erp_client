@@ -7,7 +7,7 @@
       <span @click="(e) => getType('ban', e.target)"
         >Архив {{ `(${bannedFilesCount || ''})` }}</span
       >
-      <span @click="(e) => getType('dxf', e.target)">DXF</span>
+      <span @click="(e) => getType('DXF', e.target)">DXF</span>
       <span @click="(e) => getType('noInstans', e.target)">Неприсвоенные</span>
       <span @click="(e) => getType('NonType', e.target)">Без типа</span>
     </div>
@@ -111,38 +111,6 @@ export default {
           this.nowType = 'ban';
           this.fetchBannedFiles({ currentPage: this.currentPage });
           break;
-        case 'МД':
-          this.nowType = 'typesFile';
-          this.currentParam = 'md';
-          this.fetchFilesByParams({
-            currentPage: this.currentPage,
-            currentParam: this.currentParam,
-          });
-          break;
-        case 'КД':
-          this.nowType = 'typesFile';
-          this.currentParam = 'kd';
-          this.fetchFilesByParams({
-            currentPage: this.currentPage,
-            currentParam: this.currentParam,
-          });
-          break;
-        case 'ЧЖ':
-          this.nowType = 'typesFile';
-          this.currentParam = 'chz';
-          this.fetchFilesByParams({
-            currentPage: this.currentPage,
-            currentParam: this.currentParam,
-          });
-          break;
-        case 'СД':
-          this.nowType = 'typesFile';
-          this.currentParam = 'cd';
-          this.fetchFilesByParams({
-            currentPage: this.currentPage,
-            currentParam: this.currentParam,
-          });
-          break;
         case 'noInstans':
           this.nowType = 'typesFile';
           this.currentParam = 'noInstans';
@@ -151,24 +119,21 @@ export default {
             currentParam: this.currentParam,
           });
           break;
-        case 'dxf':
+        case 'NonType':
           this.nowType = 'typesFile';
-          this.currentParam = 'dxf';
+          this.currentParam = 'NonType';
           this.fetchFilesByParams({
             currentPage: this.currentPage,
             currentParam: this.currentParam,
           });
           break;
-        case 'NonType':
+        default:
           this.nowType = 'typesFile';
-          this.currentParam = 'nonType';
+          this.currentParam = types;
           this.fetchFilesByParams({
             currentPage: this.currentPage,
             currentParam: this.currentParam,
           });
-          // this.nowType = 'typesFile';
-          // if (id) this.arrFileGet = this.arrFileGet.filter((f) => f.id != id);
-          // else this.arrFileGet = this.allFiles.filter((f) => f.type == '');
           break;
       }
       this.$emit('changeEnv', { nowType: this.nowType });
@@ -213,24 +178,22 @@ export default {
           this.isScrolling = false;
           return;
       }
-
-      if (
+      const shoouldFetchFiles =
         scrollBottom < scrollBlock.clientHeight * 0.1 &&
-        comparisonCount > this.allFiles.length
-      ) {
-        setTimeout(() => {
-          this.currentPage++;
-          fetchFunction({
-            currentPage: this.currentPage,
-            currentParam: this.currentParam,
-          }).then(() => {
-            this.scrollUp(currentScrollTop);
-            this.isScrolling = false;
-          });
-        }, 200);
-      } else {
-        this.isScrolling = false;
-      }
+        comparisonCount > this.allFiles.length;
+
+      shoouldFetchFiles
+        ? setTimeout(() => {
+            this.currentPage++;
+            fetchFunction({
+              currentPage: this.currentPage,
+              currentParam: this.currentParam,
+            }).then(() => {
+              this.scrollUp(currentScrollTop);
+              this.isScrolling = false;
+            });
+          }, 200)
+        : (this.isScrolling = false);
     },
     scrollUp(savedScrollTop) {
       const scrollBlock = this.$el.querySelector('.scroll-table');
