@@ -106,9 +106,10 @@ export default {
       if (this.typeObject === 'PODTYPE') {
         data.density = res.density;
         data.instansMaterial = this.instance;
-        data.parentMaterialId = this.material.id;
+        data.parentMaterialId = this.material?.id;
 
         if (res?.material) {
+          data.parentMaterialId = null;
           data.id = res.material?.id;
 
           await this.updatePodMaterial(data);
