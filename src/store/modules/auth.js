@@ -5,9 +5,7 @@ export default {
     auth: localStorage.getItem('auth')
       ? JSON.parse(localStorage.getItem('auth'))
       : null,
-    roleAccesses: localStorage.getItem('roleAccesses')
-      ? JSON.parse(localStorage.getItem('roleAccesses'))
-      : null,
+    roleAccesses: null,
   },
   getters: {
     getAuth(state) {
@@ -24,7 +22,7 @@ export default {
             acessType
           ];
         } else {
-          return state.roleAccesses.accesses[relativeItem][acessType];
+          return state.roleAccesses?.accesses[relativeItem][acessType];
         }
       },
   },
@@ -97,11 +95,9 @@ export default {
       state.auth = null;
       state.roleAccesses = null;
       localStorage.removeItem('auth');
-      localStorage.removeItem('roleAccesses');
     },
     setroleAccesses(state, role) {
       state.roleAccesses = role;
-      localStorage.setItem('roleAccesses', JSON.stringify(state.roleAccesses));
     },
   },
 };
