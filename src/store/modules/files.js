@@ -34,9 +34,12 @@ export default {
   },
   actions: {
     async fetchFiles(ctx, page) {
-      const res = await Req(`api/documents/${page.currentPage}`, {
-        query: { page: page.currentPage },
-      });
+      const res = await Req(
+        `api/documents/${page.currentPage}${page.searchString ? `?searchString=${page.searchString}` : ''}`,
+        {
+          query: { page: page.currentPage },
+        },
+      );
       if (!res.ok) return false;
       const result = await res.json();
       ctx.commit('updateFiles', result);
@@ -50,9 +53,12 @@ export default {
     },
 
     async fetchBannedFiles(ctx, page) {
-      const res = await Req(`api/documents/banned/all/${page.currentPage}`, {
-        query: { page },
-      });
+      const res = await Req(
+        `api/documents/banned/all/${page.currentPage}${page.searchString ? `?searchString=${page.searchString}` : ''}`,
+        {
+          query: { page },
+        },
+      );
       if (!res.ok) return false;
       const result = await res.json();
       ctx.commit('getBannedFiles', result);
@@ -60,11 +66,12 @@ export default {
 
     async fetchFilesByParams(ctx, info) {
       const res = await Req(
-        `api/documents/param/${info.currentPage}/${info.currentParam}`,
+        `api/documents/param/${info.currentPage}/${info.currentParam}${info.searchString ? `?searchString=${info.searchString}` : ''}`,
         {
           query: {
             page: info.currentPage,
             param: info.currentParam,
+            searchString: info.searchString,
           },
         },
       );
@@ -159,6 +166,15 @@ export default {
         body: JSON.stringify(data),
       });
     },
+    searchToFilesBuParams(ctx, data) {
+      ctx.dispatch('fetchFilesByParams', data);
+    },
+    searchToFiles(ctx, data) {
+      ctx.dispatch('fetchFiles', data);
+    },
+    searchToBanFiles(ctx, data) {
+      ctx.dispatch('fetchBannedFiles', data);
+    },
   },
   mutations: {
     cleaerAllFiles(state) {
@@ -195,17 +211,6 @@ export default {
     },
     addBannedFile(state, files) {
       state.banFiles = files;
-    },
-    searchToFiles(state, str) {
-      state.files = state.files.filter((link) => link.name.includes(str));
-    },
-    searchToFilesBuParams(state, str) {
-      state.filesByParams = state.filesByParams.filter((link) =>
-        link.name.includes(str),
-      );
-    },
-    searchToBanFiles(state, str) {
-      state.banFiles = state.banFiles.filter((link) => link.name.includes(str));
     },
   },
 };

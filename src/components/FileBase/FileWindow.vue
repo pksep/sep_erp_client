@@ -26,6 +26,7 @@
       <Tables
         v-if="nowType == 'all'"
         :documents="allFiles"
+        search_data=""
         @pushFile="getFilesToClick"
         @dbPushFile="dbPushFile"
         @keySearch="keySearch"
@@ -33,12 +34,14 @@
       <Tables
         v-if="nowType == 'ban'"
         :documents="banFiles"
+        search_data=""
         @pushFile="getFilesToClick"
         @dbPushFile="dbPushFile"
         @keySearch="keyBanSearch"
       />
       <Tables
         v-if="nowType == 'typesFile'"
+        search_data=""
         :documents="filesByParams"
         @pushFile="getFilesToClick"
         @dbPushFile="dbPushFile"
@@ -55,6 +58,7 @@ import { mapGetters, mapActions, mapMutations } from 'vuex';
 export default {
   data() {
     return {
+      searchData: '',
       targetLink: null,
       nowType: 'all',
       arrFileGet: [],
@@ -81,13 +85,15 @@ export default {
     Tables,
   },
   methods: {
-    ...mapActions(['fetchFiles', 'fetchBannedFiles', 'fetchFilesByParams']),
-    ...mapMutations([
+    ...mapActions([
+      'fetchFiles',
+      'fetchBannedFiles',
+      'fetchFilesByParams',
+      'searchToFilesBuParams',
       'searchToFiles',
       'searchToBanFiles',
-      'cleaerAllFiles',
-      'searchToFilesBuParams',
     ]),
+    ...mapMutations([, 'cleaerAllFiles']),
     getFilesToClick(file) {
       this.$emit('getFilesToClick', file);
     },
@@ -96,6 +102,7 @@ export default {
     },
     getType(types, e = this.targetLink, id = null) {
       this.cleaerAllFiles();
+      this.searchData = '';
       if (this.targetLink) this.targetLink.style.color = 'black';
 
       this.targetLink = e;
@@ -105,11 +112,17 @@ export default {
       switch (types) {
         case 'all':
           this.nowType = 'all';
-          this.fetchFiles({ currentPage: this.currentPage });
+          this.fetchFiles({
+            currentPage: this.currentPage,
+            searchString: this.searchData,
+          });
           break;
         case 'ban':
           this.nowType = 'ban';
-          this.fetchBannedFiles({ currentPage: this.currentPage });
+          this.fetchBannedFiles({
+            currentPage: this.currentPage,
+            searchString: this.searchData,
+          });
           break;
         case 'noInstans':
           this.nowType = 'typesFile';
@@ -139,13 +152,28 @@ export default {
       this.$emit('changeEnv', { nowType: this.nowType });
     },
     keySearch(str) {
-      if (this.nowType == 'all') this.searchToFiles(String(str));
+      this.cleaerAllFiles();
+      this.searchData = str;
+      if (this.nowType == 'all')
+        this.searchToFiles({
+          searchString: this.searchData,
+          currentPage: this.currentPage,
+        });
       else {
-        this.searchToFilesBuParams(String(str));
+        this.searchToFilesBuParams({
+          searchString: this.searchData,
+          currentPage: this.currentPage,
+          currentParam: this.currentParam,
+        });
       }
     },
     keyBanSearch(str) {
-      this.searchToBanFiles(str);
+      this.cleaerAllFiles();
+      this.searchData = str;
+      this.searchToBanFiles({
+        searchString: this.searchData,
+        currentPage: this.currentPage,
+      });
     },
     handleScroll(event) {
       if (this.isScrolling) return;
@@ -160,19 +188,23 @@ export default {
 
       let fetchFunction;
       let comparisonCount;
+      let currentArray;
 
       switch (this.nowType) {
         case 'all':
           fetchFunction = this.fetchFiles;
           comparisonCount = this.allFilesCount;
+          currentArray = this.allFiles;
           break;
         case 'ban':
           fetchFunction = this.fetchBannedFiles;
           comparisonCount = this.bannedFilesCount;
+          currentArray = this.banFiles;
           break;
         case 'typesFile':
           fetchFunction = this.fetchFilesByParams;
           comparisonCount = this.filesByParamsCount;
+          currentArray = this.filesByParams;
           break;
         default:
           this.isScrolling = false;
@@ -180,14 +212,14 @@ export default {
       }
       const shoouldFetchFiles =
         scrollBottom < scrollBlock.clientHeight * 0.1 &&
-        comparisonCount > this.allFiles.length;
-
+        comparisonCount > currentArray.length;
       shoouldFetchFiles
         ? setTimeout(() => {
             this.currentPage++;
             fetchFunction({
               currentPage: this.currentPage,
               currentParam: this.currentParam,
+              searchString: this.searchData,
             }).then(() => {
               this.scrollUp(currentScrollTop);
               this.isScrolling = false;
@@ -204,7 +236,10 @@ export default {
     this.targetLink = this.$refs.allFilesLink;
     this.loader = true;
     this.getType('all');
-    await this.fetchFiles({ currentPage: this.currentPage });
+    await this.fetchFiles({
+      currentPage: this.currentPage,
+      searchString: this.searchData,
+    });
 
     this.loader = false;
 
