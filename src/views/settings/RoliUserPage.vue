@@ -4,14 +4,18 @@
     <div class="header_block">
       <div>
         <span class="span-role">Роль: </span>
+
         <select
           name="sel"
           v-model="select_model"
           @change="(e) => select_model_change(e.target.value)"
           class="role-select"
         >
-          <option value="Выбрать роль" disabled>Выбрать роль</option>
-          <option v-for="role in allRoles" :key="role" :value="role.id">
+          <option
+            v-for="(role, index) in allRoles"
+            :key="role"
+            :value="role.id"
+          >
             {{ role.description }}
           </option>
         </select>
@@ -113,7 +117,7 @@ import CustomCheckBox from '@/UI/Checkbox.vue';
 export default {
   data() {
     return {
-      select_model: 'Выбрать роль',
+      select_model: null,
       selectRole: null,
       allChange: true,
 
@@ -253,6 +257,8 @@ export default {
   async mounted() {
     this.loader = true;
     await this.fetchRoles();
+    this.select_model_change(this.allRoles[0].id);
+    this.select_model = this.allRoles[0].id;
     this.loader = false;
   },
 };
