@@ -13,13 +13,17 @@
                   {{ сolNotOperation(allProduct, productOperation) }}
                 </th>
                 <th style="font-size: 12px">
-                  <span class="hover tooltip" @click="sortOperationProduct">Сортировать
-                    <span class="tooltiptext">Показать
+                  <span class="hover tooltip" @click="sortOperationProduct"
+                    >Сортировать
+                    <span class="tooltiptext"
+                      >Показать
                       {{
-                  allProduct.length == productOperation.length
-                    ? 'все'
-                    : 'без операций'
-                }}</span></span>
+                        allProduct.length == productOperation.length
+                          ? 'все'
+                          : 'без операций'
+                      }}</span
+                    ></span
+                  >
                 </th>
               </tr>
               <tbody class="fixed_table_10">
@@ -33,29 +37,38 @@
                 </tr>
                 <tr>
                   <td colspan="3">
-                    <Search :placeholder="'Поиск по Артиклу, Наименованию и Номеру'" @unmount="keySearchProduct" />
+                    <Search
+                      :placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
+                      @unmount="keySearchProduct"
+                    />
                   </td>
                 </tr>
               </tbody>
-              <tr v-for="product in allProduct" :key="product" class="td-row"
-                @click="(e) => setProduct(product, e.target.parentElement)" @dblclick="infoModalProduct(product)">
+              <tr
+                v-for="product in allProduct"
+                :key="product"
+                class="td-row"
+                @click="(e) => setProduct(product, e.target.parentElement)"
+                @dblclick="infoModalProduct(product)"
+              >
                 <td>{{ product.fabricNumber }}</td>
                 <td>{{ product.articl }}</td>
                 <td>{{ product.name }}</td>
               </tr>
             </table>
           </div>
-          <div class="btn-control">
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+          >
             <p>
-              <button class="btn-small btn-add" @click="createProduct"
-                v-if="hasRoleAcess('baseDetal', 'changeEverything')">
+              <button class="btn-small btn-add" @click="createProduct">
                 Создать
               </button>
-              <button class="btn-small btn-confirm" @click="createCopyProduct"
-                v-if="hasRoleAcess('baseDetal', 'changeEverything')">
+              <button class="btn-small btn-confirm" @click="createCopyProduct">
                 Создать копированием
               </button>
-              <button class="btn-small" @click="editProduct" v-if="hasRoleAcess('baseDetal', 'changeEverything')">
+              <button class="btn-small" @click="editProduct">
                 Редактировать
               </button>
             </p>
@@ -70,13 +83,17 @@
                   Без операций: {{ сolNotOperation(allCbed, cbedOperation) }}
                 </th>
                 <th style="font-size: 12px">
-                  <span class="hover tooltip" @click="sortOperationCbed">Сортировать
-                    <span class="tooltiptext">Показать
+                  <span class="hover tooltip" @click="sortOperationCbed"
+                    >Сортировать
+                    <span class="tooltiptext"
+                      >Показать
                       {{
-                  allCbed.length == cbedOperation.length
-                    ? 'все'
-                    : 'без операций'
-                }}</span></span>
+                        allCbed.length == cbedOperation.length
+                          ? 'все'
+                          : 'без операций'
+                      }}</span
+                    ></span
+                  >
                 </th>
               </tr>
               <tbody class="fixed_table_10">
@@ -90,12 +107,20 @@
                 </tr>
                 <tr>
                   <td colspan="3">
-                    <Search :placeholder="'Поиск по Артиклу и Наименованию'" @unmount="keySearchCb" />
+                    <Search
+                      :placeholder="'Поиск по Артиклу и Наименованию'"
+                      @unmount="keySearchCb"
+                    />
                   </td>
                 </tr>
               </tbody>
-              <tr v-for="cb in allCbed" :key="cb" class="td-row" @click="(e) => setCbed(cb, e.target.parentElement)"
-                @dblclick="infoModalCbed(cb)">
+              <tr
+                v-for="cb in allCbed"
+                :key="cb"
+                class="td-row"
+                @click="(e) => setCbed(cb, e.target.parentElement)"
+                @dblclick="infoModalCbed(cb)"
+              >
                 <td>{{ cb.articl }}</td>
                 <td>{{ cb.name }}</td>
                 <td class="center">
@@ -104,25 +129,28 @@
               </tr>
             </table>
           </div>
-          <div class="btn-control">
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+          >
             <p>
-              <button class="btn-small btn-add" @click="createCbed"
-                v-if="hasRoleAcess('baseDetal', 'changeEverything')">
+              <button class="btn-small btn-add" @click="createCbed">
                 Создать
               </button>
-              <button v-if="hasRoleAcess('baseDetal', 'changeEverything')" class="btn-small btn-confirm"
-                @click="createCopyCbed">
+              <button class="btn-small btn-confirm" @click="createCopyCbed">
                 Создать копированием
               </button>
-              <button class="btn-small" @click="editCbEd" v-if="hasRoleAcess('baseDetal', 'changeEverything')">
-                Редактировать
-              </button>
+              <button class="btn-small" @click="editCbEd">Редактировать</button>
             </p>
           </div>
         </div>
         <div>
           <div class="scroll-table">
-            <QuickFilter @attention="sortToAttention" @date_first="sortToDate" @my_object="sortToMyObject" />
+            <QuickFilter
+              @attention="sortToAttention"
+              @date_first="sortToDate"
+              @my_object="sortToMyObject"
+            />
             <table class="table-base-detal">
               <tr>
                 <th style="font-size: 12px">Кол-во: {{ allDetal().length }}</th>
@@ -131,13 +159,17 @@
                   {{ сolNotOperation(allDetal(), detalOperation) }}
                 </th>
                 <th style="font-size: 12px">
-                  <span class="hover tooltip" @click="sortOperationDetal">Сортировать
-                    <span class="tooltiptext">Показать
+                  <span class="hover tooltip" @click="sortOperationDetal"
+                    >Сортировать
+                    <span class="tooltiptext"
+                      >Показать
                       {{
-                  allDetal().length == detalOperation.length
-                    ? 'все'
-                    : 'без операций'
-                }}</span></span>
+                        allDetal().length == detalOperation.length
+                          ? 'все'
+                          : 'без операций'
+                      }}</span
+                    ></span
+                  >
                 </th>
               </tr>
               <tbody class="fixed_table_10">
@@ -151,12 +183,20 @@
                 </tr>
                 <tr>
                   <td colspan="3">
-                    <Search :placeholder="'Поиск по Артиклу и Наименованию'" @unmount="keySearch" />
+                    <Search
+                      :placeholder="'Поиск по Артиклу и Наименованию'"
+                      @unmount="keySearch"
+                    />
                   </td>
                 </tr>
               </tbody>
-              <tr v-for="detal in allDetal()" :key="detal" class="td-row"
-                @click="(e) => setDetals(detal, e.target.parentElement)" @dblclick="infoDetal">
+              <tr
+                v-for="detal in allDetal()"
+                :key="detal"
+                class="td-row"
+                @click="(e) => setDetals(detal, e.target.parentElement)"
+                @dblclick="infoDetal"
+              >
                 <td>{{ detal.articl }}</td>
                 <td>
                   {{ detal.name }}
@@ -168,32 +208,46 @@
               </tr>
             </table>
           </div>
-          <div class="btn-control">
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+          >
             <p>
-              <button v-if="hasRoleAcess('baseDetal', 'changeEverything')" class="btn-small btn-add"
-                @click="$router.push('/detal/add')">
+              <button
+                class="btn-small btn-add"
+                @click="$router.push('/detal/add')"
+              >
                 Создать
               </button>
-              <button v-if="hasRoleAcess('baseDetal', 'changeEverything')" class="btn-small btn-confirm"
-                @click="createCopy">
+              <button class="btn-small btn-confirm" @click="createCopy">
                 Создать копированием
               </button>
-              <button v-if="hasRoleAcess('baseDetal', 'changeEverything')" class="btn-small" @click="editDetal">
+              <button class="btn-small" @click="editDetal">
                 Редактировать
               </button>
             </p>
             <p>
-              <button class="btn-small" @click="deleteDetal" v-if="hasRoleAcess('baseDetal', 'changeEverything')">
-                В архив
-              </button>
+              <button class="btn-small" @click="deleteDetal">В архив</button>
             </p>
           </div>
         </div>
       </div>
     </div>
-    <DetalModal :key="detalModalKey" v-if="parametrs_detal" :id="parametrs_detal" />
-    <CbedModalInfo :id="parametrs_cbed" :key="cbedModalKey" v-if="parametrs_cbed" />
-    <ProductModalInfo :id="parametrs_product" :key="productModalKey" v-if="parametrs_product" />
+    <DetalModal
+      :key="detalModalKey"
+      v-if="parametrs_detal"
+      :id="parametrs_detal"
+    />
+    <CbedModalInfo
+      :id="parametrs_cbed"
+      :key="cbedModalKey"
+      v-if="parametrs_cbed"
+    />
+    <ProductModalInfo
+      :id="parametrs_product"
+      :key="productModalKey"
+      v-if="parametrs_product"
+    />
     <Loader v-if="loader" />
   </div>
 </template>

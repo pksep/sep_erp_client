@@ -2,41 +2,65 @@
   <div>
     <h3>Задачи на отгрузку</h3>
     <div class="block header_block">
-      <DatePicterRange @unmount="unmount_datepicter_range" v-if="key_data_pickter" :set_ranges="range" />
+      <DatePicterRange
+        @unmount="unmount_datepicter_range"
+        v-if="key_data_pickter"
+        :set_ranges="range"
+      />
 
       <strong style="margin-left: 10px">Фильтр по статусу: </strong>
       <SortStatus :key="status_sort_key" @unmount="unmount_sort_status" />
       <SortBuyer :key="sort_buyer_key" @unmount="unmount_sort_buyer" />
     </div>
     <div>
-      <Pagination :len="count_pagination" style="margin-top: 10px" @unmount="unmount_pagination" />
+      <Pagination
+        :len="count_pagination"
+        style="margin-top: 10px"
+        @unmount="unmount_pagination"
+      />
       <div style="width: fit-content">
-        <TableShipments :is_print="is_print" :shipmentsArr="getShipments" v-if="!loader" :key="new_request_for_table"
-          :pagination_offset="val_change_offset" @unmount="unmount_table_shipments"
-          @unmount_search="unmount_table_search" />
+        <TableShipments
+          :is_print="is_print"
+          :shipmentsArr="getShipments"
+          v-if="!loader"
+          :key="new_request_for_table"
+          :pagination_offset="val_change_offset"
+          @unmount="unmount_table_shipments"
+          @unmount_search="unmount_table_search"
+        />
       </div>
     </div>
 
     <div class="container__out-btn-control">
-      <div class="btn-control out-btn-control wh_80p">
-        <button class="btn-small btn-del" @click="() => (promtKeys = random(1, 999))"
-          v-if="hasRoleAcess('issueShipments', 'changeEverything')">
+      <div
+        class="btn-control out-btn-control wh_80p"
+        v-if="hasRoleAcess('issueShipments', 'changeEverything')"
+      >
+        <button
+          class="btn-small btn-del"
+          @click="() => (promtKeys = random(1, 999))"
+        >
           В Архив
         </button>
         <button class="btn-small" @click="printPage">Печать</button>
         <button class="btn-small" @click="clearFiltersF">
           Сбросить все фильтры
         </button>
-        <button class="btn-small" @click="edit" v-if="hasRoleAcess('issueShipments', 'changeEverything')">
-          Изменить
-        </button>
-        <button class="btn-small btn-add" @click="$router.push(`/addorder/false/false/${0}`)"
-          v-if="hasRoleAcess('issueShipments', 'changeEverything')">
+        <button class="btn-small" @click="edit">Изменить</button>
+        <button
+          class="btn-small btn-add"
+          @click="$router.push(`/addorder/false/false/${0}`)"
+        >
           Создать заказ
         </button>
       </div>
     </div>
-    <PromptMiniModal v-if="promtKeys" :text="'Перенести в архив?'" :key="promtKeys" @unmount="unmount_promt" />
+    <PromptMiniModal
+      v-if="promtKeys"
+      :text="'Перенести в архив?'"
+      :key="promtKeys"
+      @unmount="unmount_promt"
+    />
     <Loader v-if="loader" />
   </div>
 </template>

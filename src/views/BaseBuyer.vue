@@ -5,19 +5,22 @@
         <div>
           <h3>База Покупателей</h3>
           <div class="table-scroll">
-            <TableBuyer :allBuyer="allBuyer" @unmount="setBuyer" :attention="true" @sortToDate="sortToDate"
-              :hide_filter_responsibil="true" @unmount_attention="unmount_attention" />
+            <TableBuyer
+              :allBuyer="allBuyer"
+              @unmount="setBuyer"
+              :attention="true"
+              @sortToDate="sortToDate"
+              :hide_filter_responsibil="true"
+              @unmount_attention="unmount_attention"
+            />
           </div>
-          <div class="btn-control">
-            <button class="btn-small btn-add" @click="create" v-if="hasRoleAcess('baseBuyer', 'changeEverything')">
-              Создать
-            </button>
-            <button class="btn-small" @click="edit" v-if="hasRoleAcess('baseBuyer', 'changeEverything')">
-              Редактировать
-            </button>
-            <button class="btn-small" @click="ban" v-if="hasRoleAcess('baseBuyer', 'changeEverything')">
-              В архив
-            </button>
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseBuyer', 'changeEverything')"
+          >
+            <button class="btn-small btn-add" @click="create">Создать</button>
+            <button class="btn-small" @click="edit">Редактировать</button>
+            <button class="btn-small" @click="ban">В архив</button>
           </div>
         </div>
       </div>
@@ -65,7 +68,12 @@
                       <tr>
                         <th>Файл</th>
                       </tr>
-                      <tr class="td-row" v-for="doc in obj.documents" :key="doc" @click="clickDoc(doc)">
+                      <tr
+                        class="td-row"
+                        v-for="doc in obj.documents"
+                        :key="doc"
+                        @click="clickDoc(doc)"
+                      >
                         <td>{{ doc.name }}</td>
                       </tr>
                     </table>
@@ -76,7 +84,10 @@
             </div>
             <div>
               <h3>Заказы покупателя</h3>
-              <div class="scroll-table" v-if="buyer.shipments && buyer.shipments.length">
+              <div
+                class="scroll-table"
+                v-if="buyer.shipments && buyer.shipments.length"
+              >
                 <table>
                   <tr>
                     <th>№ Заказа</th>
@@ -88,7 +99,11 @@
                     <th>Примечание</th>
                     <th>Статус</th>
                   </tr>
-                  <tr v-for="shipments in buyer.shipments" :key="shipments" class="td-row">
+                  <tr
+                    v-for="shipments in buyer.shipments"
+                    :key="shipments"
+                    class="td-row"
+                  >
                     <td>{{ shipments.number_order }}</td>
                     <td>{{ shipments.date_order }}</td>
                     <td>{{ returnNameProduct(shipments.productId) }}</td>
@@ -96,8 +111,12 @@
                     <td>{{ shipments.base }}</td>
                     <td>{{ shipments.date_shipments }}</td>
                     <td class="center">
-                      <img src="@/assets/img/link.jpg" @click="openDescription(shipments.description)" class="link_img"
-                        atl="Показать" />
+                      <img
+                        src="@/assets/img/link.jpg"
+                        @click="openDescription(shipments.description)"
+                        class="link_img"
+                        atl="Показать"
+                      />
                     </td>
                     <td>{{ shipments.status }}</td>
                   </tr>
@@ -117,8 +136,16 @@
       </div>
     </div>
     <router-view></router-view>
-    <OpensFile :parametrs="itemFiles" v-if="itemFiles" :key="keyWhenModalGenerateFileOpen" />
-    <DescriptionModal v-if="descriptionKey" :key="descriptionKey" :parametrs="description" />
+    <OpensFile
+      :parametrs="itemFiles"
+      v-if="itemFiles"
+      :key="keyWhenModalGenerateFileOpen"
+    />
+    <DescriptionModal
+      v-if="descriptionKey"
+      :key="descriptionKey"
+      :parametrs="description"
+    />
     <Loader v-if="loader" />
   </div>
 </template>
@@ -305,13 +332,13 @@ textarea {
   padding: 10px;
 }
 
-.block-d-r>div>div {
+.block-d-r > div > div {
   margin: 5px;
   margin-top: 10px;
   margin-left: 5px;
 }
 
-.block-d-r>div {
+.block-d-r > div {
   width: 50%;
 }
 

@@ -1,7 +1,17 @@
 <template>
   <div @click="alwas">
-    <img v-if="!is_prod" src="@/assets/img/test_server.png" alt="TEST SERVER!!!" class="test_server_logo" />
-    <InformFolder :title="getTitleInform" :message="getMessageInform" :type="getTypeInform" :key="getKeyInform" />
+    <img
+      v-if="!is_prod"
+      src="@/assets/img/test_server.png"
+      alt="TEST SERVER!!!"
+      class="test_server_logo"
+    />
+    <InformFolder
+      :title="getTitleInform"
+      :message="getMessageInform"
+      :type="getTypeInform"
+      :key="getKeyInform"
+    />
 
     <div id="nav" v-if="getAuth">
       <HeadersNav @exit="exit" />
@@ -62,7 +72,7 @@ export default {
     'getKeyInform',
   ]),
   methods: {
-    ...mapActions(['fetchInactionHors', 'connectedWS']),
+    ...mapActions(['fetchInactionHors', 'connectedWS', 'loadRoleAccesses']),
     ...mapMutations(['unAuth']),
     exit() {
       this.unAuth();
@@ -91,7 +101,7 @@ export default {
 
     if (user) {
       this.connectedWS(user.id);
-      await this.$store.dispatch('loadRoleAccesses');
+      await this.loadRoleAccesses();
     } else {
       return setTimeout(() => {
         showMessage('', 'Пользователь не авторизирован', 'e');
@@ -102,9 +112,6 @@ export default {
   async mounted() {
     const inaction = await this.fetchInactionHors();
     if (inaction && inaction.inaction) this.inaction = inaction.inaction;
-
-
-
 
     if (localStorage.getItem('dark-mode')) {
       if (!DarkReader.isEnabled()) {

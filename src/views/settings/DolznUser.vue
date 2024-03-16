@@ -17,49 +17,20 @@
           <td>{{ role.description }}</td>
         </tr>
       </table>
-      <div class="btn-control">
-        <button
-          class="btn-small btn-add"
-          @click="addRole"
-          v-if="
-            hasRoleAcess(
-              'settings',
-              'changeEverything',
-              'positionEmployees',
-              true,
-            )
-          "
-        >
-          Создать
-        </button>
-        <button
-          class="btn-small"
-          @click="editRole"
-          v-if="
-            hasRoleAcess(
-              'settings',
-              'changeEverything',
-              'positionEmployees',
-              true,
-            )
-          "
-        >
-          Редактировать
-        </button>
-        <button
-          class="btn-small"
-          @click="delitRole"
-          v-if="
-            hasRoleAcess(
-              'settings',
-              'changeEverything',
-              'positionEmployees',
-              true,
-            )
-          "
-        >
-          Удалить
-        </button>
+      <div
+        class="btn-control"
+        v-if="
+          hasRoleAcess(
+            'settings',
+            'changeEverything',
+            'positionEmployees',
+            true,
+          )
+        "
+      >
+        <button class="btn-small btn-add" @click="addRole">Создать</button>
+        <button class="btn-small" @click="editRole">Редактировать</button>
+        <button class="btn-small" @click="delitRole">Удалить</button>
       </div>
     </div>
     <AddRoles

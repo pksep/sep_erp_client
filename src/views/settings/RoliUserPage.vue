@@ -75,11 +75,11 @@
                 <p>Читать</p>
                 <CustomCheckBox
                   :defaultValue="
-                    selectRole.accesses[item].childrens[childrenItem].read
+                    selectRole.accesses[item].childrens[childrenItem]?.read
                   "
                   :changeValue="updateAccess"
                   accessType="read"
-                  :item="childrenItem"
+                  :item="item"
                   :childrenItem="childrenItem"
                 />
               </div>
@@ -123,63 +123,63 @@ export default {
       arrRolesArea: {
         default: {
           title: 'Доступные разделы',
-          children: [],
+          childrens: [],
         },
         productAssets: {
           title: 'Продукция НПО Автомотив',
-          children: [],
+          childrens: [],
         },
         cbedAssets: {
           title: 'База Сборочных Едениц',
-          children: [],
+          childrens: [],
         },
         detalAssets: {
           title: 'База Деталей',
-          children: [],
+          childrens: [],
         },
         materialAssets: {
           title: 'База Материалов',
-          children: [],
+          childrens: [],
         },
         equipmentAssets: {
           title: 'База Оборудования',
-          children: [],
+          childrens: [],
         },
         instrumentAssets: {
           title: 'База Инструмента',
-          children: [],
+          childrens: [],
         },
         providerAssets: {
           title: 'База Поставщиков',
-          children: [],
+          childrens: [],
         },
         buyerAssets: {
           title: 'База Покупателей',
-          children: [],
+          childrens: [],
         },
         basefileAssets: {
           title: 'База Файлов',
-          children: [],
+          childrens: [],
         },
         userWorkingAssets: {
           title: 'Задачи на отгрузку',
-          children: [],
+          childrens: [],
         },
         costPriceAssets: {
           title: 'Склад',
-          children: [],
+          childrens: [],
         },
         usersListAssets: {
           title: 'Сотрудники',
-          children: [],
+          childrens: [],
         },
         techProcessAssets: {
           title: '',
-          children: [],
+          childrens: [],
         },
         settingsAssets: {
           title: 'Настройки',
-          children: [],
+          childrens: [],
         },
       },
     };

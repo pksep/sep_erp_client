@@ -104,46 +104,28 @@
           </tr>
         </table>
       </div>
-      <div class="btn-control">
+      <div
+        class="btn-control"
+        v-if="hasRoleAcess('settings', 'changeEverything', 'operations', true)"
+      >
         <button
           class="btn-small btn-add"
           @click="addOperation"
-          v-if="
-            hasRoleAcess('settings', 'changeEverything', 'operations', true) &&
-            !isCreate
-          "
+          v-if="!isCreate"
         >
           Добавить
         </button>
         <button
           class="btn-small btn-add"
           @click="saveOperation"
-          v-if="
-            hasRoleAcess('settings', 'changeEverything', 'operations', true) &&
-            isCreate
-          "
+          v-if="isCreate"
         >
           Создать
         </button>
-        <button
-          class="btn-small"
-          ref="edit"
-          @click="editTO"
-          v-if="
-            hasRoleAcess('settings', 'changeEverything', 'operations', true)
-          "
-        >
+        <button class="btn-small" ref="edit" @click="editTO">
           Редактировать
         </button>
-        <button
-          class="btn-small"
-          @click="deleteTO"
-          v-if="
-            hasRoleAcess('settings', 'changeEverything', 'operations', true)
-          "
-        >
-          Удалить
-        </button>
+        <button class="btn-small" @click="deleteTO">Удалить</button>
       </div>
     </div>
   </div>

@@ -4,14 +4,23 @@
       <div class="left-div-bfp">
         <h3>База файлов</h3>
 
-        <FileWindow @getFilesToClick="getFilesToClick" @dbPushFile="dbPushFile" @changeEnv="changeEnv" />
+        <FileWindow
+          @getFilesToClick="getFilesToClick"
+          @dbPushFile="dbPushFile"
+          @changeEnv="changeEnv"
+        />
 
         <div>
           <div style="height: 50px">
             <FileLoader @unmount="unmount" />
           </div>
           <div class="btn-control">
-            <select class="select-small" v-model="changeType" @change="changeTypeF">
+            <select
+              class="select-small"
+              v-model="changeType"
+              @change="changeTypeF"
+              v-if="hasRoleAcess('baseFile', 'changeEverything')"
+            >
               <option value="Изменить тип">Изменить тип</option>
               <option value="МД">Медиа (тип МД)</option>
               <option value="КД">Конструкторская документация (тип КД)</option>
@@ -19,23 +28,36 @@
               <option value="СД">Сопутствующие документы (тип СД)</option>
               <option value="DXF">Резка листа (тип DXF)</option>
             </select>
-            <button class="btn-small" @click="this.showMiniModal = !this.showMiniModal"
-              v-if="hasRoleAcess('baseFile', 'changeEverything')">
+            <button
+              class="btn-small"
+              @click="this.showMiniModal = !this.showMiniModal"
+            >
               Присвоить к...
             </button>
-            <button class="btn-small" @click="editFile" v-if="hasRoleAcess('baseFile', 'changeEverything')">
-              Редактировать
-            </button>
+            <button class="btn-small" @click="editFile">Редактировать</button>
           </div>
 
-          <Assign v-if="showMiniModal && itemFiles" :itemFiles="itemFiles" @unmount="exitModalAttach" />
-          <div class="btn-control">
-            <button v-if="hasRoleAcess('baseFile', 'changeEverything') && nowType === 'ban'" class="btn-small"
-              @click="changeBanned">
+          <Assign
+            v-if="showMiniModal && itemFiles"
+            :itemFiles="itemFiles"
+            @unmount="exitModalAttach"
+          />
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseFile', 'changeEverything')"
+          >
+            <button
+              v-if="nowType === 'ban'"
+              class="btn-small"
+              @click="changeBanned"
+            >
               Вернуть из архива
             </button>
-            <button class="btn-small" v-if="hasRoleAcess('baseFile', 'changeEverything') && nowType !== 'ban'"
-              @click="changeBanned">
+            <button
+              class="btn-small"
+              v-if="nowType !== 'ban'"
+              @click="changeBanned"
+            >
               В архив
             </button>
           </div>
@@ -43,11 +65,25 @@
       </div>
       <NodeTable :key="nodeTableKey" v-if="itemFiles" :file="itemFiles" />
     </div>
-    <AddFile :parametrs="docFiles" v-if="isChangeFolderFile" @unmount="unmount" :return_files="push"
-      :key="keyWhenModalGenerate" />
-    <OpensFile :parametrs="itemFiles" v-if="showModalOpenFile" @unmount="unmount" :key="keyWhenModalGenerateFileOpen" />
-    <PromptMiniModal v-if="promtKeys" :text="'Открепить файл от всех объектов?'" :key="promtKeys"
-      @unmount="unmount_promt" />
+    <AddFile
+      :parametrs="docFiles"
+      v-if="isChangeFolderFile"
+      @unmount="unmount"
+      :return_files="push"
+      :key="keyWhenModalGenerate"
+    />
+    <OpensFile
+      :parametrs="itemFiles"
+      v-if="showModalOpenFile"
+      @unmount="unmount"
+      :key="keyWhenModalGenerateFileOpen"
+    />
+    <PromptMiniModal
+      v-if="promtKeys"
+      :text="'Открепить файл от всех объектов?'"
+      :key="promtKeys"
+      @unmount="unmount_promt"
+    />
   </div>
 </template>
 <script>

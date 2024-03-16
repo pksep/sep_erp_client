@@ -21,17 +21,12 @@
           </td>
         </tr>
       </table>
-      <div class="btn-control" style="margin-top: 10px">
-        <button
-          class="btn-small btn-add"
-          @click="update"
-          v-if="
-            hasRoleAcess('settings', 'changeEverything', 'normHours', true)
-          "
-         
-        >
-          Сохранить
-        </button>
+      <div
+        class="btn-control"
+        style="margin-top: 10px"
+        v-if="hasRoleAcess('settings', 'changeEverything', 'normHours', true)"
+      >
+        <button class="btn-small btn-add" @click="update">Сохранить</button>
       </div>
     </div>
   </div>

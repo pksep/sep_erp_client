@@ -4,47 +4,90 @@
       <div class="left-div-bfp">
         <h3>База материалов</h3>
         <div class="type-issue">
-          <span ref="all" class="active" @click="(e) => instansMaterial(0, e.target)">Все</span>
-          <span @click="(e) => instansMaterial(1, e.target)">Материалы для деталей</span>
-          <span @click="(e) => instansMaterial(2, e.target)">Покупные детали</span>
-          <span @click="(e) => instansMaterial(3, e.target)">Расходные материалы</span>
+          <span
+            ref="all"
+            class="active"
+            @click="(e) => instansMaterial(0, e.target)"
+            >Все</span
+          >
+          <span @click="(e) => instansMaterial(1, e.target)"
+            >Материалы для деталей</span
+          >
+          <span @click="(e) => instansMaterial(2, e.target)"
+            >Покупные детали</span
+          >
+          <span @click="(e) => instansMaterial(3, e.target)"
+            >Расходные материалы</span
+          >
         </div>
         <div class="cont">
           <div>
-            <TableMaterial :alltypeM="alltypeM" :title="instansLet != 0 && instansLet != 1
-              ? 'Тип (Категория)'
-              : 'Тип (Тип профиля заготовки)'
-            " :type="'type'" @search="searchTypeM" @clickMat="clickMat" />
-            <TableMaterial :alltypeM="allPodTypeM" :title="instansLet != 0 && instansLet != 1
-              ? 'Подтип (Материал)'
-              : 'Подтип (Материал заготовки)'
-            " :type="'podM'" @search="searchPT" @clickMat="clickMat" />
-            <TableMaterial :alltypeM="getOnePodMaterial" :title="'Наименование (Марка / типоразмер)'" :type="'podPM'"
-              :attention="true" @unmount_attention="unmount_attention" @sortToDate="sortToDate"
-              :hide_filter_responsibil="true" @search="searchM" @clickMat="clickMat" />
+            <TableMaterial
+              :alltypeM="alltypeM"
+              :title="
+                instansLet != 0 && instansLet != 1
+                  ? 'Тип (Категория)'
+                  : 'Тип (Тип профиля заготовки)'
+              "
+              :type="'type'"
+              @search="searchTypeM"
+              @clickMat="clickMat"
+            />
+            <TableMaterial
+              :alltypeM="allPodTypeM"
+              :title="
+                instansLet != 0 && instansLet != 1
+                  ? 'Подтип (Материал)'
+                  : 'Подтип (Материал заготовки)'
+              "
+              :type="'podM'"
+              @search="searchPT"
+              @clickMat="clickMat"
+            />
+            <TableMaterial
+              :alltypeM="getOnePodMaterial"
+              :title="'Наименование (Марка / типоразмер)'"
+              :type="'podPM'"
+              :attention="true"
+              @unmount_attention="unmount_attention"
+              @sortToDate="sortToDate"
+              :hide_filter_responsibil="true"
+              @search="searchM"
+              @clickMat="clickMat"
+            />
           </div>
-          <div class="btn-control" style="margin-top: 10px">
-            <button v-if="hasRoleAcess('baseMaterial', 'changeEverything')" class="btn-small btn-add"
-              @click="$router.push({ path: `/material/add/create/0` })">
+          <div
+            class="btn-control"
+            style="margin-top: 10px"
+            v-if="hasRoleAcess('baseMaterial', 'changeEverything')"
+          >
+            <button
+              class="btn-small btn-add"
+              @click="$router.push({ path: `/material/add/create/0` })"
+            >
               Создать
             </button>
-            <button v-if="hasRoleAcess('baseMaterial', 'changeEverything')" class="btn-small btn-add"
-              @click="createCopy">
+            <button class="btn-small btn-add" @click="createCopy">
               Создать копированием
             </button>
-            <button v-if="hasRoleAcess('baseMaterial', 'changeEverything')" class="btn-small" @click="editMaterial">
+            <button class="btn-small" @click="editMaterial">
               Редактировать
             </button>
           </div>
-          <div class="btn-control">
-            <button class="btn-small" @click="banPPM" v-if="hasRoleAcess('baseMaterial', 'changeEverything')">
-              В архив
-            </button>
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseMaterial', 'changeEverything')"
+          >
+            <button class="btn-small" @click="banPPM">В архив</button>
           </div>
         </div>
       </div>
       <TableNode v-if="this.podPodMaterial" :izd="podPodMaterial" />
-      <OpensFile :parametrs="itemFiles" v-if="itemFiles != null" :key="keyWhenModalGenerateFileOpen" />
+      <OpensFile
+        :parametrs="itemFiles"
+        v-if="itemFiles != null"
+        :key="keyWhenModalGenerateFileOpen"
+      />
       <Loader v-if="loader" />
     </div>
   </div>

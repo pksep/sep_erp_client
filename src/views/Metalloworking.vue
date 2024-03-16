@@ -15,8 +15,13 @@
 
     <div class="table_block">
       <div>
-        <ShipmentList @unmount_set="toSetOrders" @unmount_set_work="toSetOrdersMetal" @unmount_get_all="unmount_get_all"
-          :getShipments="getShipments" :workings="metalloworkingsWorkings" />
+        <ShipmentList
+          @unmount_set="toSetOrders"
+          @unmount_set_work="toSetOrdersMetal"
+          @unmount_get_all="unmount_get_all"
+          :getShipments="getShipments"
+          :workings="metalloworkingsWorkings"
+        />
       </div>
       <div class="table-scroll" style="margin-left: 5px">
         <table id="tablebody">
@@ -24,42 +29,86 @@
             <tr>
               <th id="th1">
                 №
-                <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th1')"
-                  @change="thToggleShow('th1')" />
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="starting_print"
+                  :checked="showOrHiddenTh('th1')"
+                  @change="thToggleShow('th1')"
+                />
               </th>
               <th id="th2">
                 Изображение
-                <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th2')"
-                  @change="thToggleShow('th2')" />
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="starting_print"
+                  :checked="showOrHiddenTh('th2')"
+                  @change="thToggleShow('th2')"
+                />
               </th>
               <th id="th3">
                 Артикул Детали
-                <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th3')"
-                  @change="thToggleShow('th3')" />
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="starting_print"
+                  :checked="showOrHiddenTh('th3')"
+                  @change="thToggleShow('th3')"
+                />
               </th>
               <th id="th4">
                 Нимаенование Деталь
-                <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th4')"
-                  @change="thToggleShow('th4')" />
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="starting_print"
+                  :checked="showOrHiddenTh('th4')"
+                  @change="thToggleShow('th4')"
+                />
               </th>
               <th id="th5">
                 Заказано
-                <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th5')"
-                  @change="thToggleShow('th5')" />
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="starting_print"
+                  :checked="showOrHiddenTh('th5')"
+                  @change="thToggleShow('th5')"
+                />
               </th>
               <th id="th6">
                 Дата план. отгрузки
-                <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th6')"
-                  @change="thToggleShow('th6')" />
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="starting_print"
+                  :checked="showOrHiddenTh('th6')"
+                  @change="thToggleShow('th6')"
+                />
               </th>
               <th id="th7">
                 Заказы
-                <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th7')"
-                  @change="thToggleShow('th7')" />
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="starting_print"
+                  :checked="showOrHiddenTh('th7')"
+                  @change="thToggleShow('th7')"
+                />
               </th>
-              <th id="th8" class="th_showZagParam" @click="showZagParam = !showZagParam">
-                <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th8')"
-                  @change="thToggleShow('th8')" />
+              <th
+                id="th8"
+                class="th_showZagParam"
+                @click="showZagParam = !showZagParam"
+              >
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="starting_print"
+                  :checked="showOrHiddenTh('th8')"
+                  @change="thToggleShow('th8')"
+                />
                 <p v-if="showZagParam">Параметры Заготовки</p>
                 <p v-else class="showZagParam tooltip">
                   <span class="tooltiptext">Показать параметры Заготовки</span>
@@ -67,63 +116,122 @@
               </th>
               <th id="th9">
                 Материал
-                <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th9')"
-                  @change="thToggleShow('th9')" />
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="starting_print"
+                  :checked="showOrHiddenTh('th9')"
+                  @change="thToggleShow('th9')"
+                />
               </th>
               <th id="th10">
                 Операции
-                <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th10')"
-                  @change="thToggleShow('th10')" />
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="starting_print"
+                  :checked="showOrHiddenTh('th10')"
+                  @change="thToggleShow('th10')"
+                />
               </th>
               <th id="th11">
                 Готовность
-                <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th11')"
-                  @change="thToggleShow('th11')" />
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="starting_print"
+                  :checked="showOrHiddenTh('th11')"
+                  @change="thToggleShow('th11')"
+                />
               </th>
               <th id="th12">
                 Документы
-                <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th12')"
-                  @change="thToggleShow('th12')" />
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="starting_print"
+                  :checked="showOrHiddenTh('th12')"
+                  @change="thToggleShow('th12')"
+                />
               </th>
               <th id="th13">
                 Время на изг-е, ч
-                <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th13')"
-                  @change="thToggleShow('th13')" />
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="starting_print"
+                  :checked="showOrHiddenTh('th13')"
+                  @change="thToggleShow('th13')"
+                />
               </th>
               <th id="th14">
                 Отходы (стружка), кг
-                <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th14')"
-                  @change="thToggleShow('th14')" />
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="starting_print"
+                  :checked="showOrHiddenTh('th14')"
+                  @change="thToggleShow('th14')"
+                />
               </th>
               <th id="th15">
                 Прим.
-                <input type="checkbox" id="checbox_th" v-if="starting_print" :checked="showOrHiddenTh('th15')"
-                  @change="thToggleShow('th15')" />
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="starting_print"
+                  :checked="showOrHiddenTh('th15')"
+                  @change="thToggleShow('th15')"
+                />
               </th>
             </tr>
             <tr id="search_th">
               <th colspan="4">
-                <Search :placeholder="'Поиск по Артиклу, Наименованию и Заготовки'" @unmount="keySearch" />
+                <Search
+                  :placeholder="'Поиск по Артиклу, Наименованию и Заготовки'"
+                  @unmount="keySearch"
+                />
               </th>
               <th colspan="13"></th>
             </tr>
           </tbody>
-          <tr v-for="(metalowork, inx) of getMetaloworkings" :key="metalowork"
-            @click="(e) => setObject(metalowork, e.target.parentElement)" :class="metalowork?.detal.ban === true
-        ? 'delete_operation td-row'
-        : 'td-row'
-      ">
+          <tr
+            v-for="(metalowork, inx) of getMetaloworkings"
+            :key="metalowork"
+            @click="(e) => setObject(metalowork, e.target.parentElement)"
+            :class="
+              metalowork?.detal.ban === true
+                ? 'delete_operation td-row'
+                : 'td-row'
+            "
+          >
             <th id="th1">{{ inx + 1 }}</th>
             <td class="center" id="th2">
-              <img v-if="metalowork?.detal?.ava_path" width="100" height="100"
-                :src="pathCDN + metalowork?.detal?.ava_path" alt="" />
-              <img v-else width="100" height="100" src="@/assets/img/not_fount_img.jpg" alt="" />
+              <img
+                v-if="metalowork?.detal?.ava_path"
+                width="100"
+                height="100"
+                :src="pathCDN + metalowork?.detal?.ava_path"
+                alt=""
+              />
+              <img
+                v-else
+                width="100"
+                height="100"
+                src="@/assets/img/not_fount_img.jpg"
+                alt=""
+              />
             </td>
             <td id="th3" npo-copy npo-copy-content>
               {{ metalowork?.detal?.articl || 'Нет детали' }}
             </td>
             <!-- Артикл Детали -->
-            <td id="th4" @dblclick="showInformIzdel(metalowork?.detal.id)" npo-copy npo-copy-content>
+            <td
+              id="th4"
+              @dblclick="showInformIzdel(metalowork?.detal.id)"
+              npo-copy
+              npo-copy-content
+            >
               {{ metalowork?.detal?.name || 'Нет детали' }}
             </td>
             <!-- Наименование Детали -->
@@ -136,8 +244,12 @@
             </td>
             <!-- Дата план отгрузки -->
             <td id="th7" class="center">
-              <img src="@/assets/img/link.jpg" @click="returnShipmentsDateModal(metalowork?.detal, metalowork)"
-                class="link_img" atl="Показать" />
+              <img
+                src="@/assets/img/link.jpg"
+                @click="returnShipmentsDateModal(metalowork?.detal, metalowork)"
+                class="link_img"
+                atl="Показать"
+              />
             </td>
             <!-- Заказы -->
             <td id="th8" class="params_td" v-if="showZagParam">
@@ -146,30 +258,49 @@
             <td id="th8" v-else></td>
             <td id="th9">
               {{
-      metalowork.detal && metalowork.detal.mat_za_obj
-        ? metalowork.detal.mat_za_obj.name
-        : 'Нет заготовки'
-    }}
+                metalowork.detal && metalowork.detal.mat_za_obj
+                  ? metalowork.detal.mat_za_obj.name
+                  : 'Нет заготовки'
+              }}
             </td>
             <td class="center" id="th10">
               <p>{{ showOperationLength(metalowork) }}</p>
-              <img src="@/assets/img/link.jpg" @click="openOperationPath(metalowork)" class="link_img" atl="Показать" />
+              <img
+                src="@/assets/img/link.jpg"
+                @click="openOperationPath(metalowork)"
+                class="link_img"
+                atl="Показать"
+              />
             </td>
             <!-- Операции -->
-            <td id="th11" v-if="metalowork.status !== 'Проведено'" :class="returnStatus(metalowork.status, precentWorks(metalowork)) +
-      ' tooltip center'
-      ">
+            <td
+              id="th11"
+              v-if="metalowork.status !== 'Проведено'"
+              :class="
+                returnStatus(metalowork.status, precentWorks(metalowork)) +
+                ' tooltip center'
+              "
+            >
               <span>{{ precentWorks(metalowork) }}</span>
               <span class="tooltiptext">{{ metalowork.status }}</span>
             </td>
-            <td id="th11" v-else :class="returnStatus(metalowork.status) + ' tooltip center'">
+            <td
+              id="th11"
+              v-else
+              :class="returnStatus(metalowork.status) + ' tooltip center'"
+            >
               <span class="tooltiptext">{{ metalowork.status }}</span>
               <unicon name="check" fill="black" />
             </td>
             <!-- Готовность -->
             <td class="center" id="th12">
-              <img src="@/assets/img/link.jpg" v-if="metalowork.detal" @click="openDocuments(metalowork.detal)"
-                class="link_img" atl="Показать" />
+              <img
+                src="@/assets/img/link.jpg"
+                v-if="metalowork.detal"
+                @click="openDocuments(metalowork.detal)"
+                class="link_img"
+                atl="Показать"
+              />
             </td>
             <!-- Документы -->
             <td id="th13" class="hover center">
@@ -178,48 +309,83 @@
             <!-- Время на изготовление -->
             <td id="th14" class="center">
               {{
-      metalowork.detal?.trash
-        ? Number(metalowork.detal.trash)?.toFixed(3)
-        : 'Нет детали'
-    }}
+                metalowork.detal?.trash
+                  ? Number(metalowork.detal.trash)?.toFixed(3)
+                  : 'Нет детали'
+              }}
             </td>
             <td id="th15" class="center">
-              <img src="@/assets/img/link.jpg" @click="openDescription(metalowork.description)" class="link_img"
-                atl="Показать" />
+              <img
+                src="@/assets/img/link.jpg"
+                @click="openDescription(metalowork.description)"
+                class="link_img"
+                atl="Показать"
+              />
             </td>
           </tr>
         </table>
       </div>
     </div>
-    <div class="btn-control">
-      <button v-if="hasRoleAcess('metalloworking', 'changeEverything') && !isArchive" class="btn-small btn-del"
-        @click="removeObject">
+    <div
+      class="btn-control"
+      v-if="hasRoleAcess('metalloworking', 'changeEverything')"
+    >
+      <button v-if="!isArchive" class="btn-small btn-del" @click="removeObject">
         Переместить в архив
       </button>
-      <button class="btn-small btn-add" v-if="hasRoleAcess('metalloworking', 'changeEverything') && isArchive"
-        @click="combackArchive">
+      <button
+        class="btn-small btn-add"
+        v-if="isArchive"
+        @click="combackArchive"
+      >
         Вернуть из Архива
       </button>
-      <button class="btn-small btn-del" v-if="hasRoleAcess('metalloworking', 'changeEverything') && isArchive"
-        @click="removeObject">
+      <button class="btn-small btn-del" v-if="isArchive" @click="removeObject">
         Удалить безвозвратно
       </button>
 
       <button class="btn-small" @click="exportToExcel">Экспорт в EXCEL</button>
 
-      <button class="btn-small" v-if="!starting_print" @click="starting_print = true">
+      <button
+        class="btn-small"
+        v-if="!starting_print"
+        @click="starting_print = true"
+      >
         Выбрать столбцы для печати
       </button>
       <button class="btn-small" v-else @click="printPage">Печать</button>
     </div>
-    <DescriptionModal v-if="description" :key="descriptionKey" :parametrs="description" />
-    <OpensFile :parametrs="itemFiles" v-if="itemFiles.length" :key="keyWhenModalGenerateFileOpen" />
-    <OperationPathModal :metaloworking="metaloworking_props" v-if="keyOperationPathModal"
-      :key="keyOperationPathModal" />
-    <OperationModal :key="key_operation_m" v-if="key_operation_m && arr_for_operations_modal.length"
-      :working_arr="arr_for_operations_modal" :is_type="'det'" />
-    <ShipmentsModal v-if="shipmentKey" :key="shipmentKey" :izd="izdForSchipment" />
-    <DetalModal :key="detalModalKey" v-if="parametrs_detal" :id="parametrs_detal" />
+    <DescriptionModal
+      v-if="description"
+      :key="descriptionKey"
+      :parametrs="description"
+    />
+    <OpensFile
+      :parametrs="itemFiles"
+      v-if="itemFiles.length"
+      :key="keyWhenModalGenerateFileOpen"
+    />
+    <OperationPathModal
+      :metaloworking="metaloworking_props"
+      v-if="keyOperationPathModal"
+      :key="keyOperationPathModal"
+    />
+    <OperationModal
+      :key="key_operation_m"
+      v-if="key_operation_m && arr_for_operations_modal.length"
+      :working_arr="arr_for_operations_modal"
+      :is_type="'det'"
+    />
+    <ShipmentsModal
+      v-if="shipmentKey"
+      :key="shipmentKey"
+      :izd="izdForSchipment"
+    />
+    <DetalModal
+      :key="detalModalKey"
+      v-if="parametrs_detal"
+      :id="parametrs_detal"
+    />
 
     <Loader v-if="loader" />
   </div>
@@ -341,11 +507,11 @@ export default {
       const { detals } =
         select_type == 'prod'
           ? await this.getAllChildrensListProduct({
-            product_id: obj.id,
-          })
+              product_id: obj.id,
+            })
           : await this.getAllChildrensListCbed({
-            cbed_id: obj.id,
-          });
+              cbed_id: obj.id,
+            });
 
       this.loader = false;
 
@@ -548,12 +714,12 @@ export default {
   height: 800px;
 }
 
-.table_block>div:first-child {
+.table_block > div:first-child {
   display: flex;
   margin-top: 10px;
 }
 
-#operation>p {
+#operation > p {
   font-size: small;
   font-weight: bold;
   margin: 0;
@@ -582,7 +748,7 @@ td {
   width: fit-content;
 }
 
-.sort_span>label {
+.sort_span > label {
   color: black;
   margin: 0px;
 }

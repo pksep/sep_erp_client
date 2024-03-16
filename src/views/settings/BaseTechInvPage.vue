@@ -13,8 +13,6 @@
       </div>
       <div class="btn-control">
         <button
-          class="btn-add btn-small"
-          @click="create('TYPE')"
           v-if="
             hasRoleAcess(
               'settings',
@@ -23,37 +21,15 @@
               true,
             )
           "
+          class="btn-add btn-small"
+          @click="create('TYPE')"
         >
           Создать
         </button>
-        <button
-          class="btn-small"
-          @click="edit('TYPE', 'edit')"
-          v-if="
-            hasRoleAcess(
-              'settings',
-              'changeEverything',
-              'nonProductionEquipmentAndInventory',
-              true,
-            )
-          "
-        >
+        <button class="btn-small" @click="edit('TYPE', 'edit')">
           Редактировать
         </button>
-        <button
-          class="btn-small"
-          @click="remove('TYPE')"
-          v-if="
-            hasRoleAcess(
-              'settings',
-              'changeEverything',
-              'nonProductionEquipmentAndInventory',
-              true,
-            )
-          "
-        >
-          Удалить
-        </button>
+        <button class="btn-small" @click="remove('TYPE')">Удалить</button>
       </div>
     </div>
     <div class="cont">
@@ -66,49 +42,24 @@
           @clickMat="clickPTInventary"
         />
       </div>
-      <div class="btn-control">
-        <button
-          class="btn-add btn-small"
-          @click="create('PODTYPE')"
-          v-if="
-            hasRoleAcess(
-              'settings',
-              'changeEverything',
-              'nonProductionEquipmentAndInventory',
-              true,
-            )
-          "
-        >
+      <div
+        class="btn-control"
+        v-if="
+          hasRoleAcess(
+            'settings',
+            'changeEverything',
+            'nonProductionEquipmentAndInventory',
+            true,
+          )
+        "
+      >
+        <button class="btn-add btn-small" @click="create('PODTYPE')">
           Создать
         </button>
-        <button
-          class="btn-small"
-          @click="edit('PODTYPE', 'edit')"
-          v-if="
-            hasRoleAcess(
-              'settings',
-              'changeEverything',
-              'nonProductionEquipmentAndInventory',
-              true,
-            )
-          "
-        >
+        <button class="btn-small" @click="edit('PODTYPE', 'edit')">
           Редактировать
         </button>
-        <button
-          class="btn-small"
-          @click="remove('PODTYPE')"
-          v-if="
-            hasRoleAcess(
-              'settings',
-              'changeEverything',
-              'nonProductionEquipmentAndInventory',
-              true,
-            )
-          "
-        >
-          Удалить
-        </button>
+        <button class="btn-small" @click="remove('PODTYPE')">Удалить</button>
       </div>
     </div>
     <AddEditInventary

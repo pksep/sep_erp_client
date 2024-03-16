@@ -17,34 +17,15 @@
           <td>{{ chapt.name }}</td>
         </tr>
       </table>
-      <div class="btn-control">
-        <button
-          class="btn-small btn-add"
-          @click="create"
-          v-if="
-            hasRoleAcess('settings', 'changeEverything', 'libraryChapter', true)
-          "
-        >
-          Создать
-        </button>
-        <button
-          class="btn-small"
-          @click="edit"
-          v-if="
-            hasRoleAcess('settings', 'changeEverything', 'libraryChapter', true)
-          "
-        >
-          Редактировать
-        </button>
-        <button
-          class="btn-small"
-          @click="remove"
-          v-if="
-            hasRoleAcess('settings', 'changeEverything', 'libraryChapter', true)
-          "
-        >
-          Удалить
-        </button>
+      <div
+        class="btn-control"
+        v-if="
+          hasRoleAcess('settings', 'changeEverything', 'libraryChapter', true)
+        "
+      >
+        <button class="btn-small btn-add" @click="create">Создать</button>
+        <button class="btn-small" @click="edit">Редактировать</button>
+        <button class="btn-small" @click="remove">Удалить</button>
       </div>
     </div>
     <AddEditModal

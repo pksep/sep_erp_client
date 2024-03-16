@@ -8,28 +8,17 @@
         :type="'type'"
         @clickMat="clickMat"
       />
-      <div class="btn-control">
-        <button
-          v-if="hasRoleAcess('settings', 'changeEverything', 'material', true)"
-          class="btn-add btn-small"
-          @click="createEditMat('TYPE')"
-        >
+      <div
+        class="btn-control"
+        v-if="hasRoleAcess('settings', 'changeEverything', 'material', true)"
+      >
+        <button class="btn-add btn-small" @click="createEditMat('TYPE')">
           Создать
         </button>
-        <button
-          class="btn-small"
-          @click="createEditMat('TYPE', 'edit')"
-          v-if="hasRoleAcess('settings', 'changeEverything', 'material', true)"
-        >
+        <button class="btn-small" @click="createEditMat('TYPE', 'edit')">
           Редактировать
         </button>
-        <button
-          class="btn-small"
-          @click="removeItem('TYPE')"
-          v-if="hasRoleAcess('settings', 'changeEverything', 'material', true)"
-        >
-          Удалить
-        </button>
+        <button class="btn-small" @click="removeItem('TYPE')">Удалить</button>
       </div>
     </div>
     <div class="cont">
@@ -39,28 +28,17 @@
         :type="'podT'"
         @clickMat="clickMat"
       />
-      <div class="btn-control">
-        <button
-          class="btn-add btn-small"
-          @click="createEditMat('PODTYPE')"
-          v-if="hasRoleAcess('settings', 'changeEverything', 'material', true)"
-        >
+      <div
+        class="btn-control"
+        v-if="hasRoleAcess('settings', 'changeEverything', 'material', true)"
+      >
+        <button class="btn-add btn-small" @click="createEditMat('PODTYPE')">
           Создать
         </button>
-        <button
-          class="btn-small"
-          @click="createEditMat('PODTYPE', 'edit')"
-          v-if="hasRoleAcess('settings', 'changeEverything', 'material', true)"
-        >
+        <button class="btn-small" @click="createEditMat('PODTYPE', 'edit')">
           Редактировать
         </button>
-        <button
-          class="btn-small"
-          @click="removePodType"
-          v-if="hasRoleAcess('settings', 'changeEverything', 'material', true)"
-        >
-          Удалить
-        </button>
+        <button class="btn-small" @click="removePodType">Удалить</button>
       </div>
     </div>
     <AddEditMat
