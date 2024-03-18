@@ -23,7 +23,7 @@
               <option value="Изменить тип">Изменить тип</option>
               <option value="МД">Медиа (тип МД)</option>
               <option value="КД">Конструкторская документация (тип КД)</option>
-              <option value="ЧЖ">Чертижи (тип ЧЖ)</option>
+              <option value="ЧЖ">Чертежи (тип ЧЖ)</option>
               <option value="СД">Сопутствующие документы (тип СД)</option>
               <option value="DXF">Резка листа (тип DXF)</option>
             </select>

@@ -16,7 +16,7 @@
       <span @click="(e) => getType('КД', e.target)"
         >Конструкторская документация (тип КД)</span
       >
-      <span @click="(e) => getType('ЧЖ', e.target)">Чертижи (тип ЧЖ)</span>
+      <span @click="(e) => getType('ЧЖ', e.target)">Чертежи (тип ЧЖ)</span>
       <span @click="(e) => getType('СД', e.target)"
         >Сопутствующие документы (тип СД)</span
       >
