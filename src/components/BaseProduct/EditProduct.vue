@@ -566,7 +566,8 @@ export default {
       this.obj.parametrs.push({ name: '', ez: '', znach: '' });
     },
     removeHaracteristic() {
-      if (this.selectHaracteristic.inx < 2) return false;
+      if (this.selectHaracteristic?.inx < 2 || !this.selectHaracteristic?.inx)
+        return false;
       if (this.selectHaracteristic) {
         this.obj.characteristic.splice(this.selectHaracteristic.inx, 1);
         this.selectHaracteristic = null;

@@ -195,7 +195,7 @@
             <th>Наименование</th>
             <th>ЕИ</th>
             <th>Значение</th>
-          </tr>
+          </tr> 
           <tr
             class="tr_haracteristic td-row"
             v-for="(har, inx) in obj.characteristic"
@@ -537,13 +537,16 @@ export default {
       this.obj.parametrs.push({ name: '', ez: '', znach: '' });
     },
     removeHaracteristic() {
-      if (this.selectHaracteristic) {
+      if (
+        this.selectHaracteristic?.inx !== 0 &&
+        this.selectHaracteristic?.inx !== 1
+      ) {
         this.obj.characteristic.splice(this.selectHaracteristic.inx, 1);
         this.selectHaracteristic = null;
       }
     },
     removeParametrs() {
-      if (this.selectParametrs) {
+      if (this.selectParametrs !== null) {
         this.obj.parametrs.splice(this.selectParametrs.inx, 1);
         this.selectParametrs = null;
       }
