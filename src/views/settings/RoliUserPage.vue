@@ -11,11 +11,7 @@
           @change="(e) => select_model_change(e.target.value)"
           class="role-select"
         >
-          <option
-            v-for="(role, index) in allRoles"
-            :key="role"
-            :value="role.id"
-          >
+          <option v-for="role in allRoles" :key="role" :value="role.id">
             {{ role.description }}
           </option>
         </select>
@@ -40,7 +36,6 @@
         <div class="cont-role-user__item-block">
           <div class="cont-role-user__item-subblock">
             <p>Читать</p>
-
             <CustomCheckBox
               :defaultValue="selectRole.accesses[item]?.read"
               :changeValue="updateAccess"
@@ -113,85 +108,21 @@
 import { showMessage } from '@/js/';
 import { mapActions, mapGetters } from 'vuex';
 import CustomCheckBox from '@/UI/Checkbox.vue';
-
+import { reactive } from 'vue';
 export default {
   data() {
     return {
-      select_model: null,
-      selectRole: null,
-      allChange: true,
+      select_model: reactive(null),
+      selectRole: reactive(null),
 
       loader: false,
       assetsList: [],
-
-      arrRolesArea: {
-        default: {
-          title: 'Доступные разделы',
-          childrens: [],
-        },
-        productAssets: {
-          title: 'Продукция НПО Автомотив',
-          childrens: [],
-        },
-        cbedAssets: {
-          title: 'База Сборочных Едениц',
-          childrens: [],
-        },
-        detalAssets: {
-          title: 'База Деталей',
-          childrens: [],
-        },
-        materialAssets: {
-          title: 'База Материалов',
-          childrens: [],
-        },
-        equipmentAssets: {
-          title: 'База Оборудования',
-          childrens: [],
-        },
-        instrumentAssets: {
-          title: 'База Инструмента',
-          childrens: [],
-        },
-        providerAssets: {
-          title: 'База Поставщиков',
-          childrens: [],
-        },
-        buyerAssets: {
-          title: 'База Покупателей',
-          childrens: [],
-        },
-        basefileAssets: {
-          title: 'База Файлов',
-          childrens: [],
-        },
-        userWorkingAssets: {
-          title: 'Задачи на отгрузку',
-          childrens: [],
-        },
-        costPriceAssets: {
-          title: 'Склад',
-          childrens: [],
-        },
-        usersListAssets: {
-          title: 'Сотрудники',
-          childrens: [],
-        },
-        techProcessAssets: {
-          title: '',
-          childrens: [],
-        },
-        settingsAssets: {
-          title: 'Настройки',
-          childrens: [],
-        },
-      },
     };
   },
   components: {
     CustomCheckBox,
   },
-  computed: mapGetters(['allRoles']),
+  computed: mapGetters(['allRoles', 'getAuth']),
   methods: {
     ...mapActions(['fetchRoles', 'fetchUpdateAccessesRole']),
     updateAccess(accessType, item, newValue, childrenItem = null) {
@@ -206,30 +137,19 @@ export default {
     select_model_change(e) {
       for (const role of this.allRoles) {
         if (role.id == e) {
+          this.select_model = role.id;
           const assets = role.accesses;
           this.selectRole = { ...role, assets };
-          this.allChange = true;
-          Object.keys(this.selectRole.accesses).forEach((e) => {
-            if (this.selectRole.accesses[e] == false) this.allChange = false;
-
-            if (typeof assets[e] === 'boolean')
-              this.arrRolesArea.default.children.push(assets[e]);
-            else if (typeof assets[e] === 'object') {
-              if (this.arrRolesArea[e]) {
-                this.arrRolesArea[e]?.children.push(assets[e]);
-              }
-            }
-          });
         }
       }
     },
     update() {
       if (!this.selectRole) return 0;
-
       this.fetchUpdateAccessesRole(
         JSON.stringify({
           id: this.selectRole.id,
           accesses: this.selectRole.accesses,
+          user_id: this.getAuth.id,
         }),
       ).then((res) => {
         res
@@ -241,24 +161,11 @@ export default {
           : showMessage('', 'Неудалось обновить доступы для роли.', 'e');
       });
     },
-    allRasdel() {
-      if (!this.selectRole) return 0;
-
-      Object.keys(this.selectRole.accesses).forEach((e) => {
-        if (
-          this.selectRole.accesses[e] == true ||
-          this.selectRole.accesses[e] == false
-        ) {
-          this.selectRole.accesses[e] = this.allChange;
-        }
-      });
-    },
   },
   async mounted() {
     this.loader = true;
     await this.fetchRoles();
     this.select_model_change(this.allRoles[0].id);
-    this.select_model = this.allRoles[0].id;
     this.loader = false;
   },
 };

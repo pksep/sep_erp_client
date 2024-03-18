@@ -16,8 +16,8 @@ export default {
     accessType: String,
     item: String,
     childrenItem: {
-      default: null
-    }
+      default: null,
+    },
   },
   emits: ['accepted'],
   data() {
@@ -27,9 +27,19 @@ export default {
   },
   methods: {
     handleCheckboxClick() {
-      this.changes = !this.changes
-      this.changeValue(this.accessType, this.item, this.changes, this.childrenItem)
-    }
+      this.changes = !this.changes;
+      this.changeValue(
+        this.accessType,
+        this.item,
+        this.changes,
+        this.childrenItem,
+      );
+    },
+  },
+  watch: {
+    defaultValue(newVal) {
+      this.changes = newVal;
+    },
   },
   mounted() {
     this.changes = this.defaultValue;
