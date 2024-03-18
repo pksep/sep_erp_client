@@ -121,7 +121,7 @@
               <td
                 :rowspan="kitsLength(ass) + 1"
                 class="center">
-                {{ ass.kolvo_shipments }}
+                {{ moreMinNull(ass.kolvo_shipments - ass.kolvo_create) }}
               </td> <!-- Заказано -->
               <td
                 :rowspan="kitsLength(ass) + 1"
