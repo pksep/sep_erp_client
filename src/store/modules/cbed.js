@@ -108,13 +108,13 @@ export default {
 
     async updateCbed(ctx, data) {
       if (!ctx.getters.getAuth) return 0;
-
+      
       const res = await Req(`api/cbed/update`, {
         method :  'post',
         body   :  data
       });
       if (!res.ok) return false;
-
+      
       const result = await res.json();
       ctx.commit('updateCbedMutation', result);
       return result;
@@ -226,9 +226,9 @@ export default {
       state.cbed = cbed;
     },
     updateCbedMutation(state, cbed) {
-      for (let inx in state.cbed) {
-        if (state.cbed[inx].id == cbed.id) state.cbed[inx] = cbed;
-      }
+      state.cbed = state.cbed.map((el) => {
+        return (cbed.id === el.id) ? cbed : el;
+      });
     },
     setOneCbed(state, cbed) {
       state.select_cbed = cbed;

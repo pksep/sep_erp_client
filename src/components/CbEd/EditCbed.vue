@@ -411,24 +411,38 @@ export default {
       if (this.listCbed.length)
         this.formData.append('listCbed', JSON.stringify(this.listCbed));
 
-      for (let mat = 0; mat < this.listPokDet.length; mat++) {
-        this.listPokDet[mat].mat = {
-          id: this.listPokDet[mat].mat.id,
-          name: this.listPokDet[mat].mat.name,
-          kol: this.listPokDet[mat].mat.kol
+      this.listPokDet = this.listPokDet.map((item) => {
+        return {
+          kol: item.kol,
+          ez: item.ez,
+          art: item.art,
+          mat: {
+            id: item.mat.id,
+            name: item.mat.name,
+          }
         }
-        if (mat == this.listPokDet.length - 1)
-          this.formData.append('listPokDet', JSON.stringify(this.listPokDet));
+      });
+
+      if (this.listPokDet.length) {
+        this.formData.append('listPokDet', JSON.stringify(this.listPokDet));
       }
 
-      for (let mat = 0; mat < this.materialList.length; mat++) {
-        this.materialList[mat].mat = {
-          id: this.materialList[mat].mat.id,
-          name: this.materialList[mat].mat.name,
+      this.materialList = this.materialList.map((item) => {
+        return {
+          kol: item.kol,
+          ez: item.ez,
+          art: item.art,
+          mat: {
+            id: item.mat.id,
+            name: item.mat.name,
+          }
         }
-        if(mat == this.materialList.length - 1)
-          this.formData.append('materialList', JSON.stringify(this.materialList));
+      });
+
+      if (this.materialList.length) {
+        this.formData.append('materialList', JSON.stringify(this.materialList));
       }
+
 
       if (this.documentsData.length) {
         const new_array = [];
