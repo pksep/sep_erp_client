@@ -1,18 +1,29 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3> Добавить покупателя </h3>
+        <h3>Добавить покупателя</h3>
         <h4>База покупателя</h4>
-        <TableBuyer :allBuyer='allBuyer' @unmount='unmount_table_buyer' :hide_filter_responsibil='true'/>
+        <TableBuyer
+          :allBuyer="allBuyer"
+          @unmount="unmount_table_buyer"
+          :hide_filter_responsibil="true"
+        />
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control">
-            <button class="btn-status" @click="destroyModalF('unmount')">Отменить</button>
-            <button class="btn-status btn-black" @click="responseBuyer" >Добавить</button>
+          <div
+            class="btn-control out-btn-control"
+            v-if="hasRoleAcess('baseBuyer', 'changeEverything')"
+          >
+            <button class="btn-status" @click="destroyModalF('unmount')">
+              Отменить
+            </button>
+            <button class="btn-status btn-black" @click="responseBuyer">
+              Добавить
+            </button>
           </div>
         </div>
-      </div> 
+      </div>
     </div>
   </div>
 </template>
@@ -26,10 +37,10 @@ export default {
   data() {
     return {
       buyer: null,
-    }
+    };
   },
   mixins: [MixModal],
-  computed: mapGetters(['allBuyer']),
+  computed: mapGetters(['allBuyer', 'hasRoleAcess']),
   components: { TableBuyer },
   methods: {
     ...mapActions(['fetchAllBuyers']),
@@ -39,15 +50,15 @@ export default {
     responseBuyer() {
       this.$emit('unmount', this.buyer);
       return this.destroyModalF();
-    }
+    },
   },
   async mounted() {
     this.fetchAllBuyers(true);
   },
-}
+};
 </script>
 <style scoped>
-.tr-select{
+.tr-select {
   background-color: #d3d3d3;
 }
 .inn_td {
@@ -66,7 +77,7 @@ p input {
 p textarea {
   width: 90%;
 }
-.right-menu-p>input {
+.right-menu-p > input {
   width: 70%;
 }
 .main-fb-modal-block p {
@@ -80,7 +91,7 @@ p textarea {
   width: 64%;
   justify-content: space-between;
 }
-.main-fb-modal-block>p * {
+.main-fb-modal-block > p * {
   margin-left: 10px;
 }
 .fb-img-block {
@@ -114,7 +125,7 @@ p textarea {
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 .content-modal-right-menu {
@@ -128,7 +139,7 @@ p textarea {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
 @keyframes width {

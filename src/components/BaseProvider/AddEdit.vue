@@ -36,7 +36,7 @@
               <td v-text='cont.description'></td>
             </tr>
           </table>
-          <div class="btn-control">
+          <div class="btn-control"   v-if="hasRoleAcess('baseProvider', 'changeEverything')">
             <button class="btn-small" @click="delContact" v-if="contact">Удалить</button>
             <button class="btn-small" @click="editContact" v-if="contact">Редактировать</button>
             <button class="btn-small btn-add" @click="addContact">Добавить</button>
@@ -126,7 +126,7 @@
         </div>
       </div>
     </div>
-      <div class="edit-save-block block">
+      <div class="edit-save-block block"   v-if="hasRoleAcess('baseProvider', 'changeEverything')">
         <button class="btn-status" @click="exit">Отменить</button>
         <button class="btn-status btn-black" @click='addProvider'>Сохранить</button>
       </div>
@@ -220,7 +220,8 @@ export default {
   },
   computed: mapGetters([
     'getSetProvider',
-    'getRoleAccesses'
+    'getRoleAccesses',
+    'hasRoleAcess',
   ]),
   components: {
     BaseTools,

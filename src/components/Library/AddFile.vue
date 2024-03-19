@@ -1,59 +1,82 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3> {{ type_open == 'create' ? "Добавление" : "Редактирование" }} файла</h3>
+        <h3>
+          {{ type_open == 'create' ? 'Добавление' : 'Редактирование' }} файла
+        </h3>
 
         <div class="block">
           <div class="block">
             <p>
               <span>Имя {{ is_link ? 'ссылки' : 'файла' }}</span>
-              <input type="text" v-model='name'>
+              <input type="text" v-model="name" />
               <label for="link">Ссылка:</label>
-              <input type="checkbox" id="link" v-model='is_link'>
+              <input type="checkbox" id="link" v-model="is_link" />
             </p>
-            <p v-if='is_link'>
+            <p v-if="is_link">
               <span>Ссылка</span>
-              <input type="text" v-model='link'>
+              <input type="text" v-model="link" />
             </p>
           </div>
-          <div style='height: 50px;' v-if='!is_link'>
-            <FileLoader 
-              :typeGetFile='"getfile"' 
-              @unmount='file_unmount' 
-              :is_one="true"/>
+          <div style="height: 50px" v-if="!is_link">
+            <FileLoader
+              :typeGetFile="'getfile'"
+              @unmount="file_unmount"
+              :is_one="true"
+            />
           </div>
-          <div v-if='document' style='margin-top: 50px; display: flex; justify-content: center; flex-direction: column;'>
-            <h3>Прикрепленный файл: </h3>
-            <table style='width:96%;'>
+          <div
+            v-if="document"
+            style="
+              margin-top: 50px;
+              display: flex;
+              justify-content: center;
+              flex-direction: column;
+            "
+          >
+            <h3>Прикрепленный файл:</h3>
+            <table style="width: 96%">
               <tr>
                 <th>Наименование файла</th>
               </tr>
-              <tr @click='openDocuments' class='td-row'>
+              <tr @click="openDocuments" class="td-row">
                 <td>{{ document.name }}</td>
               </tr>
             </table>
           </div>
-          <div style='margin-top: 50px;'>
+          <div style="margin-top: 50px">
             <h3>Описание</h3>
-            <textarea maxlength='250' rows="6" v-model='description' ></textarea>
+            <textarea maxlength="250" rows="6" v-model="description"></textarea>
           </div>
         </div>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control">
-            <button class="btn-status" @click='destroyModalF'>Отменить</button>
-            <button class="btn-status btn-black" @click='loadToServer' v-if='type_open == "create"'>Сохранить</button>
-            <button class="btn-status btn-black" @click='editFileLink' v-else>Обновить</button>
+          <div
+            class="btn-control out-btn-control"
+            v-if="hasRoleAcess('issueShipments', 'changeEverything')"
+          >
+            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status btn-black"
+              @click="loadToServer"
+              v-if="type_open == 'create'"
+            >
+              Сохранить
+            </button>
+            <button class="btn-status btn-black" @click="editFileLink" v-else>
+              Обновить
+            </button>
           </div>
         </div>
+      </div>
     </div>
-    </div>
-    <OpensFile 
-      :parametrs='document' 
+    <OpensFile
+      :parametrs="document"
       v-if="isShowFileModal"
-      :key='keyWhenModalGenerateFileOpen' />
-  </div> 
+      :key="keyWhenModalGenerateFileOpen"
+    />
+  </div>
 </template>
 <script>
 import { random } from 'lodash';
@@ -74,11 +97,11 @@ export default {
       document: null,
       isShowFileModal: false,
       keyWhenModalGenerateFileOpen: random(10, 999),
-    }
+    };
   },
   mixins: [MixModal],
   computed: {
-    ...mapGetters(['getAuth']),
+    ...mapGetters(['getAuth', 'hasRoleAcess']),
   },
   components: { OpensFile },
   methods: {
@@ -97,8 +120,7 @@ export default {
       this.appendFormData();
       if (!this.id) return false;
       this.formData.append('id', this.id);
-      this.updateFileLink(this.formData)
-        .then(() => this.destroyModalF());
+      this.updateFileLink(this.formData).then(() => this.destroyModalF());
     },
     appendFormData() {
       if (!this.getAuth.id) return false;
@@ -121,16 +143,16 @@ export default {
       if (lin.documents && lin.documents.length)
         this.document = lin.documents[0];
     },
-    file_unmount(e) { 
+    file_unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
     },
   },
   async mounted() {
-    if (this.$props.type_open == "edit" && this.$props.links)
+    if (this.$props.type_open == 'edit' && this.$props.links)
       this.updateVariable();
-  }
-}
+  },
+};
 </script>
 
 <style scoped>
@@ -148,13 +170,13 @@ p {
 p * {
   margin-left: 10px;
 }
-input[type=text] {
+input[type='text'] {
   width: 50%;
 }
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 .content-modal-right-menu {
@@ -170,7 +192,7 @@ input[type=text] {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
 @keyframes width {

@@ -1,38 +1,51 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Добавить поставку</h3>
         <TableObjects @unmount="unmount_table" />
 
-        <div v-if='position_list.length'>
-          <table style='width: 90%'>
+        <div v-if="position_list.length">
+          <table style="width: 90%">
             <tr>
               <th>Выбранное</th>
               <th>Тип</th>
               <th>Кол-во, м</th>
-              <th
-                style='cursor: pointer;'
-                @click="allItemsDel">
-                <unicon name="glass-tea" fill="#ee0942d0" width='20' />
-              </th> 
+              <th style="cursor: pointer" @click="allItemsDel">
+                <unicon name="glass-tea" fill="#ee0942d0" width="20" />
+              </th>
             </tr>
-            <tr v-for='pos of position_list' :key='pos'>
+            <tr v-for="pos of position_list" :key="pos">
               <td>{{ pos.name }}</td>
               <td>{{ returnTypePosition(pos.type) }}</td>
               <td class="center">{{ pos.kol }}</td>
-              <td class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
-                <p class="checkbox_block_del" @click='delProd(pos)'></p>
+              <td
+                class="center_block checkbox_parent"
+                style="border: none; border-bottom: 1px solid #e4e4e4ce"
+              >
+                <p class="checkbox_block_del" @click="delProd(pos)"></p>
               </td>
             </tr>
           </table>
         </div>
 
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control">
-            <button class="btn-status" @click='destroyModalF'>Отменить</button>
-            <button class="btn-status btn-black" @click="pushMaterial">Добавить выбранное</button>
+          <div
+            class="btn-control out-btn-control"
+            v-if="
+              hasRoleAcess(
+                'sclad',
+                'changeEverything',
+                'receiptsWarehouseForSuppliersAndProduction',
+                true,
+              )
+            "
+          >
+            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button class="btn-status btn-black" @click="pushMaterial">
+              Добавить выбранное
+            </button>
           </div>
         </div>
       </div>
@@ -43,17 +56,19 @@
 import MixModal from '../../../mixins/mixmodal';
 import { returnTypePosition } from '@/js/methods';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
+import { mapGetters } from 'vuex';
 
 export default {
   data() {
     return {
       position_list: [],
 
-      loader: false
-    }
+      loader: false,
+    };
   },
+  computed: mapGetters(['hasRoleAcess']),
   components: {
-    TableObjects
+    TableObjects,
   },
   mixins: [MixModal],
   methods: {
@@ -63,7 +78,7 @@ export default {
       const { obj, type } = data;
 
       let check = true;
-			for (const mat of this.position_list) {
+      for (const mat of this.position_list) {
         if (mat.obj.id == obj.id && mat.type == type) check = false;
       }
       // units_measurement
@@ -71,8 +86,8 @@ export default {
         this.position_list.push({
           kol: 1,
           name: obj.name,
-          obj: obj, 
-          type: type
+          obj: obj,
+          type: type,
         });
       else check = true;
     },
@@ -82,7 +97,8 @@ export default {
     delProd(mat) {
       const arr = [];
       for (const item of this.position_list) {
-        if ((item.obj.id == mat.obj.id) && (item.obj.type == mat.obj.type)) continue;
+        if (item.obj.id == mat.obj.id && item.obj.type == mat.obj.type)
+          continue;
         arr.push(item);
       }
       this.position_list = arr;
@@ -93,9 +109,9 @@ export default {
     pushMaterial() {
       this.$emit('unmount', this.position_list);
       this.destroyModalF();
-    }
+    },
   },
-}
+};
 </script>
 
 <style scoped>
@@ -118,7 +134,7 @@ table {
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 .content-modal-right-menu {
@@ -132,7 +148,7 @@ table {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
 @keyframes width {

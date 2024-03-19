@@ -1,38 +1,38 @@
 <template>
   <div>
     <h3>Остатки продукции, сборок и деталей на складе</h3>
-    <div class='main'>
+    <div class="main">
       <div class="main_table_control">
         <div>
-          <div class="scroll-table" >
+          <div class="scroll-table">
             <table class="table-base-detal">
-              <tbody class='fixed_table_10'>
+              <tbody class="fixed_table_10">
                 <tr>
                   <th colspan="5" scope="col">Изделие</th>
-                </tr> 
+                </tr>
                 <tr>
                   <th>Заводской номер</th>
                   <th>Артикул</th>
                   <th>Наименование</th>
                   <th>Остаток на складе</th>
-                  <th style='width: 50px;'>План. приход</th>
-                </tr> 
-              <tr>
-                <td colspan="5">
-                  <Search
-                    :placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
-                    @unmount='keySearchProduct'
-                  />
-                </td>
-              </tr>
+                  <th style="width: 50px">План. приход</th>
+                </tr>
+                <tr>
+                  <td colspan="5">
+                    <Search
+                      :placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
+                      @unmount="keySearchProduct"
+                    />
+                  </td>
+                </tr>
               </tbody>
               <tr
-                v-for='product in allProduct'
-                :key='product'
-                class='td-row'
-                @click='e => setProduct(product, e.target.parentElement)'
+                v-for="product in allProduct"
+                :key="product"
+                class="td-row"
+                @click="(e) => setProduct(product, e.target.parentElement)"
                 @dblclick="infoModalProduct(product)"
-                >
+              >
                 <td>{{ product.fabricNumber }}</td>
                 <td>{{ product.articl }}</td>
                 <td>{{ product.name }}</td>
@@ -43,9 +43,9 @@
           </div>
         </div>
         <div>
-          <div class="scroll-table" >
+          <div class="scroll-table">
             <table class="table-base-detal">
-              <tbody class='fixed_table_10'>
+              <tbody class="fixed_table_10">
                 <tr>
                   <th colspan="5" scope="col">Сборочная единица (Тип СБ)</th>
                 </tr>
@@ -60,19 +60,21 @@
                   <td colspan="5">
                     <Search
                       :placeholder="'Поиск по Артиклу и Наименованию'"
-                      @unmount='keySearchCb'
+                      @unmount="keySearchCb"
                     />
                   </td>
                 </tr>
               </tbody>
-              <tr v-for='cb in allCbed'
-                :key='cb'
-                class='td-row'
-                @click='e => setCbed(cb, e.target.parentElement)'
-                @dblclick="infoModalCbed(cb)">
+              <tr
+                v-for="cb in allCbed"
+                :key="cb"
+                class="td-row"
+                @click="(e) => setCbed(cb, e.target.parentElement)"
+                @dblclick="infoModalCbed(cb)"
+              >
                 <td>{{ cb.articl }}</td>
                 <td>{{ cb.name }}</td>
-                <td class="center">{{ cb.cbed_kolvo  }}</td>
+                <td class="center">{{ cb.cbed_kolvo }}</td>
                 <td class="center">{{ cb.assemble_kolvo }}</td>
                 <td class="center">{{ cb.in_kit }}</td>
               </tr>
@@ -82,7 +84,7 @@
         <div>
           <div class="scroll-table">
             <table class="table-base-detal">
-              <tbody class='fixed_table_10'>
+              <tbody class="fixed_table_10">
                 <tr>
                   <th colspan="5" scope="col">Деталь (Тип Д)</th>
                 </tr>
@@ -97,21 +99,23 @@
                   <td colspan="5">
                     <Search
                       :placeholder="'Поиск по Артиклу и Наименованию'"
-                      @unmount='keySearch'
+                      @unmount="keySearch"
                     />
                   </td>
                 </tr>
               </tbody>
               <tr
-                v-for='detal in allDetal()'
-                :key='detal'
-                :class='"td-row" + detal.ban === true ? "delete_operation" : ""'
-                @click='e => setDetals(detal, e.target.parentElement)'
+                v-for="detal in allDetal()"
+                :key="detal"
+                :class="'td-row' + detal.ban === true ? 'delete_operation' : ''"
+                @click="(e) => setDetals(detal, e.target.parentElement)"
                 @dblclick="infoDetal"
               >
                 <td>{{ detal.articl }}</td>
-                <td>{{ detal.name }}
-                  <span class='exclamation_item' v-if='detal.attention'>!</span></td>
+                <td>
+                  {{ detal.name }}
+                  <span class="exclamation_item" v-if="detal.attention">!</span>
+                </td>
                 <td class="center">{{ detal.detal_kolvo }}</td>
                 <td class="center">{{ detal.metalloworking_kolvo }}</td>
                 <td class="center">{{ detal.in_kit }}</td>
@@ -122,31 +126,37 @@
       </div>
 
       <div class="btn-control">
-        <button class="btn-small btn-del" @click="confirmResetInSets">Обнулить "В наборах"</button>
+        <button
+          class="btn-small btn-del"
+          @click="confirmResetInSets"
+          v-if="hasRoleAcess('sclad', 'changeEverything', 'residuals', true)"
+        >
+          Обнулить "В наборах"
+        </button>
       </div>
     </div>
     <DetalModal
-      :key='detalModalKey'
-      v-if='parametrs_detal'
-      :id='parametrs_detal'
+      :key="detalModalKey"
+      v-if="parametrs_detal"
+      :id="parametrs_detal"
     />
     <CbedModalInfo
-      :id='parametrs_cbed'
-      :key='cbedModalKey'
-      v-if='parametrs_cbed'
+      :id="parametrs_cbed"
+      :key="cbedModalKey"
+      v-if="parametrs_cbed"
     />
     <ProductModalInfo
-      :id='parametrs_product'
-      :key='productModalKey'
-      v-if='parametrs_product'
+      :id="parametrs_product"
+      :key="productModalKey"
+      v-if="parametrs_product"
     />
     <PromptMiniModal
       :text="'Обнулить В наборах для всего ?'"
-      v-if='key_show_confirm_modal'
+      v-if="key_show_confirm_modal"
       :key="key_show_confirm_modal"
-      @unmount='resetInSets'
+      @unmount="resetInSets"
     />
-    <Loader v-if='loader' />
+    <Loader v-if="loader" />
   </div>
 </template>
 <script>
@@ -178,10 +188,10 @@ export default {
 
       key_show_confirm_modal: 0,
 
-      loader: false
-    }
+      loader: false,
+    };
   },
-  computed: mapGetters(['allDetal', 'allCbed', 'allProduct']),
+  computed: mapGetters(['allDetal', 'allCbed', 'allProduct', 'hasRoleAcess']),
   components: { DetalModal, CbedModalInfo, ProductModalInfo, PromptMiniModal },
   methods: {
     ...mapActions([
@@ -190,7 +200,7 @@ export default {
       'getOneCbEdById',
       'getOneDetal',
       'getOneCbEdBelongs',
-      'fetchResetInSets'
+      'fetchResetInSets',
     ]),
     ...mapMutations([
       'filterDetalToArticle',
@@ -206,8 +216,7 @@ export default {
 
       'resetInKitsCbed',
       'resetInKitsDetal',
-      'resetInKitsProduct'
-
+      'resetInKitsProduct',
     ]),
     confirmResetInSets() {
       this.key_show_confirm_modal = random(1, 999);
@@ -256,7 +265,7 @@ export default {
       if (this.selectedCbEd && this.selectedCbEd.id == cbed.id) {
         this.clearFilterDetalByProduct();
         e.classList.remove('td-row-all');
-        return this.selectedCbEd = null;
+        return (this.selectedCbEd = null);
       }
 
       const res = await this.getOneCbEdById(cbed.id);
@@ -310,8 +319,8 @@ export default {
     await this.fetchRemains('detal');
 
     this.loader = false;
-  }
-}
+  },
+};
 </script>
 
 <style scoped>
@@ -344,5 +353,4 @@ table {
 .main_table_control {
   display: flex;
 }
-
 </style>

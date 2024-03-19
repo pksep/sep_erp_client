@@ -1,167 +1,268 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3>Создать приход. Накладная № 
-          {{ parametrs + 1 }} от 
-          {{ new Date().toLocaleString('ru-RU').split(',')[0] }} 
+        <h3>
+          Создать приход. Накладная № {{ parametrs + 1 }} от
+          {{ new Date().toLocaleString('ru-RU').split(',')[0] }}
         </h3>
 
         <SelectTypeComing
-          :typeComing='typeComing'
+          :typeComing="typeComing"
           :key="typeComing"
-          @unmount='e => typeComing = e'
+          @unmount="(e) => (typeComing = e)"
         />
 
         <div class="block header_block">
           <div>
             <span>Поставщик:</span>
-            <p v-if='!sclad'>
-              <input type="text" :value='provider ? provider.name : ""' >
-              <button class="btn-small" @click='addProvider'>Выбрать</button>
+            <p v-if="!sclad">
+              <input type="text" :value="provider ? provider.name : ''" />
+              <button class="btn-small" @click="addProvider">Выбрать</button>
             </p>
-            <p v-else style='font-weight: bold;'>{{ typeComing }}</p>
+            <p v-else style="font-weight: bold">{{ typeComing }}</p>
           </div>
 
           <button class="btn" @click="typeComing = ''">Изменить выбор</button>
         </div>
 
         <div>
-          <h3>Потенциальные от {{ typeComing }} </h3>
+          <h3>Потенциальные от {{ typeComing }}</h3>
           <div v-if="typeComing === 'Поставщики'">
             <div class="table-scroll">
-            <table>
-              <tr>
-                <th
-                  style='cursor: pointer;'
-                  @click='allItemsAdd("provider", product)'>
-                  <unicon name="check" fill="royalblue" width='20' />
-                </th> 
-                <th>Артикул</th>
-                <th>Тип</th>
-                <th>Наименование</th>
-                <th>ЕИ</th>
-                <th>Кол-во</th>
-                <th>Стоимость за ед., руб</th>
-                <th>Сумма, руб</th>
-              </tr>
-              <tr
-                v-for='(prod, inx) of product' :key='prod'
-                class='td-row'>
-                <td class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
-                  <p class="checkbox_block" @click='delProd(prod, selected_products, product)'></p>
-                </td>
-                <td contenteditable="true" @keyup="e => editArt(inx, e.target.innerText, product)">
-                  {{ prod.art }}
-                </td>
-                <td>{{ returnTypePosition(prod.type) }}</td>
-                <td>{{ prod.name }}</td>
-                <td class="center">
-                  <select class="select-small" v-model="prod.units_type" v-if="prod?.units_measurement">
-                    <option
-                      v-for="item of prod.units_measurement"
-                      :key="item"
-                      :value="item.units_type">{{ returnEzName(item.units_type) }}</option>
-                  </select>
-                  <span v-else :value='prod.units_type' v-text='returnEzName(prod.units_type)'></span>
-                </td> <!-- ЕИ -->
-                <td>
-                  <input type="number"
-                    @change="e => editKol(inx, e.target.value, product)"
-                    min='1' :value='prod.kol'>
-                </td>
-                <td
-                  class='tooltip'>
-                  <input type="number"
-                    @change="e => editSum(inx, e.target.value)"
-                    min='1' :value='prod.sum'>
-                  <span class="tooltiptext" contenteditable="false">{{ Number(prod.kol) * Number(prod.sum)  }}</span>
-                </td> <!-- Стоимость за ед., руб -->
-                <td class='center'>{{ prod.kol * prod.sum }}</td> <!-- Сумма, руб --> 
-              </tr>
-            </table>
+              <table>
+                <tr>
+                  <th
+                    style="cursor: pointer"
+                    @click="allItemsAdd('provider', product)"
+                  >
+                    <unicon name="check" fill="royalblue" width="20" />
+                  </th>
+                  <th>Артикул</th>
+                  <th>Тип</th>
+                  <th>Наименование</th>
+                  <th>ЕИ</th>
+                  <th>Кол-во</th>
+                  <th>Стоимость за ед., руб</th>
+                  <th>Сумма, руб</th>
+                </tr>
+                <tr v-for="(prod, inx) of product" :key="prod" class="td-row">
+                  <td
+                    class="center_block checkbox_parent"
+                    style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                  >
+                    <p
+                      class="checkbox_block"
+                      @click="delProd(prod, selected_products, product)"
+                    ></p>
+                  </td>
+                  <td
+                    contenteditable="true"
+                    @keyup="(e) => editArt(inx, e.target.innerText, product)"
+                  >
+                    {{ prod.art }}
+                  </td>
+                  <td>{{ returnTypePosition(prod.type) }}</td>
+                  <td>{{ prod.name }}</td>
+                  <td class="center">
+                    <select
+                      class="select-small"
+                      v-model="prod.units_type"
+                      v-if="prod?.units_measurement"
+                    >
+                      <option
+                        v-for="item of prod.units_measurement"
+                        :key="item"
+                        :value="item.units_type"
+                      >
+                        {{ returnEzName(item.units_type) }}
+                      </option>
+                    </select>
+                    <span
+                      v-else
+                      :value="prod.units_type"
+                      v-text="returnEzName(prod.units_type)"
+                    ></span>
+                  </td>
+                  <!-- ЕИ -->
+                  <td>
+                    <input
+                      type="number"
+                      @change="(e) => editKol(inx, e.target.value, product)"
+                      min="1"
+                      :value="prod.kol"
+                    />
+                  </td>
+                  <td class="tooltip">
+                    <input
+                      type="number"
+                      @change="(e) => editSum(inx, e.target.value)"
+                      min="1"
+                      :value="prod.sum"
+                    />
+                    <span class="tooltiptext" contenteditable="false">{{
+                      Number(prod.kol) * Number(prod.sum)
+                    }}</span>
+                  </td>
+                  <!-- Стоимость за ед., руб -->
+                  <td class="center">{{ prod.kol * prod.sum }}</td>
+                  <!-- Сумма, руб -->
+                </tr>
+              </table>
             </div>
-            <div class="btn-control">
-              <button
-                class="btn-small" @click='newPosition'> Создать новый </button>
+            <div
+              class="btn-control"
+              v-if="
+                hasRoleAcess(
+                  'sclad',
+                  'changeEverything',
+                  'receiptsWarehouseForSuppliersAndProduction',
+                  true,
+                )
+              "
+            >
+              <button class="btn-small" @click="newPosition">
+                Создать новый
+              </button>
             </div>
           </div>
-          
+
           <!-- Металл и Сборка -->
           <div v-if="typeComing !== 'Поставщики'">
             <div class="table-scroll">
-            <table>
-              <tbody class='fixed_table_10'>
-                <tr>
-                  <th
-                    style="cursor: pointer;"
-                    @click='allItemsAdd("sclad", scladArr)'>
-                    <unicon name="check" fill="royalblue" width='20' />
-                  </th> 
-                  <th>Артикул</th>
-                  <th>Наименование</th>
-                  <th>Заказано/Сделано/Осталось</th>
-                  <th>ЕИ</th>
-                  <th>Тип</th>
-                  <th>Кол-во/План приход</th>
-                  <th>Заказы</th>
-                  <th>Процент готовности</th>
-                  <th>План. дата прихода</th>
-                </tr>
-                <tr id='search'>
-                  <th colspan="10">
-                    <Search
-                      :placeholder="'Поиск по Артиклу и Наименованию'"
-                      @unmount='keySearch'
+              <table>
+                <tbody class="fixed_table_10">
+                  <tr>
+                    <th
+                      style="cursor: pointer"
+                      @click="allItemsAdd('sclad', scladArr)"
+                    >
+                      <unicon name="check" fill="royalblue" width="20" />
+                    </th>
+                    <th>Артикул</th>
+                    <th>Наименование</th>
+                    <th>Заказано/Сделано/Осталось</th>
+                    <th>ЕИ</th>
+                    <th>Тип</th>
+                    <th>Кол-во/План приход</th>
+                    <th>Заказы</th>
+                    <th>Процент готовности</th>
+                    <th>План. дата прихода</th>
+                  </tr>
+                  <tr id="search">
+                    <th colspan="10">
+                      <Search
+                        :placeholder="'Поиск по Артиклу и Наименованию'"
+                        @unmount="keySearch"
+                      />
+                    </th>
+                  </tr>
+                </tbody>
+                <tr
+                  v-for="(prod, inx) of scladArr"
+                  :key="prod"
+                  :class="
+                    'td-row' + prod.ban === true ? 'delete_operation' : ''
+                  "
+                  @click="showProd(prod)"
+                >
+                  <td
+                    class="center_block checkbox_parent"
+                    style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                  >
+                    <p
+                      class="checkbox_block"
+                      @click="delProd(prod, scladArrSelected, scladArr)"
+                    ></p>
+                  </td>
+                  <td
+                    contenteditable="true"
+                    @keyup="(e) => editArt(inx, e.target.innerText, scladArr)"
+                  >
+                    {{ prod.art }}
+                  </td>
+                  <td
+                    class="td-row"
+                    @click="showInformIzdel(prod.id, prod.type)"
+                  >
+                    {{ prod.name }}
+                  </td>
+                  <td class="center">
+                    {{ prod.kolvo_shipments }} | {{ prod.kolvo_create }} |
+                    {{
+                      moreMinNull(prod.kolvo_shipments - prod.kolvo_create || 0)
+                    }}
+                  </td>
+                  <td class="center">шт</td>
+                  <!-- ЕИ -->
+                  <td class="center">
+                    {{
+                      prod.type == 'cbed'
+                        ? 'СБ'
+                        : prod.type == 'prod'
+                          ? 'Изд.'
+                          : prod.type == 'met' || prod.type == 'detal'
+                            ? 'Д'
+                            : '-'
+                    }}
+                  </td>
+                  <td>
+                    <input
+                      type="number"
+                      @change="(e) => editKol(inx, e.target.value, scladArr)"
+                      min="0"
+                      :value="prod.kol"
+                      :max="getMaxValue(prod)"
                     />
-                  </th>
+                  </td>
+                  <!-- Кол-во/План приход -->
+                  <td class="center">
+                    <img
+                      src="@/assets/img/link.jpg"
+                      @click="returnShipmentsDateModal(prod)"
+                      class="link_img"
+                      atl="Показать"
+                    />
+                  </td>
+                  <!-- Заказы -->
+                  <td
+                    :class="
+                      returnStatus(prod?.status, prod?.precentCreated) +
+                      ' tooltip center'
+                    "
+                  >
+                    {{ prod?.precent || 0 }} %
+                  </td>
+                  <td class="center">{{ prod.date }}</td>
                 </tr>
-              </tbody>
-              <tr
-                v-for='(prod, inx) of scladArr' :key='prod'
-                :class='"td-row"  + prod.ban === true ? "delete_operation" : ""'
-                @click='showProd(prod)'>
-                <td class='center_block checkbox_parent' style="border: none; border-bottom: 1px solid #e4e4e4ce">
-                  <p class="checkbox_block" @click='delProd(prod, scladArrSelected, scladArr)'></p>
-                </td>
-                <td contenteditable="true" @keyup="e => editArt(inx, e.target.innerText, scladArr)">
-                  {{ prod.art }}
-                </td>
-                <td class='td-row' @click='showInformIzdel(prod.id, prod.type)'>{{ prod.name }}</td>
-                <td class='center'>
-                  {{ prod.kolvo_shipments }} |
-                  {{ prod.kolvo_create }} |
-                  {{ moreMinNull(prod.kolvo_shipments - prod.kolvo_create || 0) }}
-                </td>
-                <td class='center'>шт</td> <!-- ЕИ -->
-                <td class="center">{{
-                  prod.type == 'cbed' ? 'СБ' : prod.type == 'prod' ? 'Изд.' : prod.type == 'met' || prod.type == 'detal' ? 'Д' : '-'   
-                }}</td>
-                <td>
-                  <input type="number"
-                    @change="e => editKol(inx, e.target.value, scladArr)"
-                    min='0' :value='prod.kol' :max="getMaxValue(prod)">
-                </td> <!-- Кол-во/План приход -->
-                <td class="center">
-                  <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(prod)' class='link_img' atl='Показать' />
-                </td> <!-- Заказы -->
-                <td :class='returnStatus(prod?.status, prod?.precentCreated ) + " tooltip center"'>
-                  {{ prod?.precent || 0 }} %
-                </td>
-                <td class='center'>{{ prod.date }}</td>
-              </tr>
-            </table>
+              </table>
             </div>
-            <div class="btn-control" v-if="typeComing === 'Сборка'">
-              <button
-                class="btn-small" @click='openIzdModal'>Добавить Изделие</button>
-              <button
-                class="btn-small" @click='openCbedModal'>Добавить Сборку</button>
+            <div
+              class="btn-control"
+              v-if="
+                hasRoleAcess(
+                  'sclad',
+                  'changeEverything',
+                  'receiptsWarehouseForSuppliersAndProduction',
+                  true,
+                ) && typeComing === 'Сборка'
+              "
+            >
+              <button class="btn-small" @click="openIzdModal">
+                Добавить Изделие
+              </button>
+              <button class="btn-small" @click="openCbedModal">
+                Добавить Сборку
+              </button>
             </div>
-            <div class="btn-control" v-else-if="typeComing === 'Металлообработка'">
-              <button
-                class="btn-small" @click="openDetalModal">Добавить Деталь из базы</button>
+            <div
+              class="btn-control"
+              v-else-if="typeComing === 'Металлообработка'"
+            >
+              <button class="btn-small" @click="openDetalModal">
+                Добавить Деталь из базы
+              </button>
             </div>
           </div>
         </div>
@@ -170,13 +271,14 @@
         <div>
           <h3>Выбранные позиции</h3>
           <div class="table-scroll">
-            <table v-if="typeComing === 'Поставщики'" >
+            <table v-if="typeComing === 'Поставщики'">
               <tr>
                 <th
-                  style="cursor: pointer;"
-                  @click="allItemsDel('provider', selected_products)">
-                  <unicon name="glass-tea" fill="#ee0942d0" width='20' />
-                </th> 
+                  style="cursor: pointer"
+                  @click="allItemsDel('provider', selected_products)"
+                >
+                  <unicon name="glass-tea" fill="#ee0942d0" width="20" />
+                </th>
                 <th>Артикул</th>
                 <th>Тип</th>
                 <th>Наименование</th>
@@ -185,133 +287,255 @@
                 <th>Стоимость за ед., руб</th>
                 <th>Сумма, руб</th>
               </tr>
-              <tr
-                v-for='prod of selected_products' :key='prod'
-                class='td-row'>
-                <td class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
-                  <p class="checkbox_block_del" @click='delProd(prod, product, selected_products)'></p>
+              <tr v-for="prod of selected_products" :key="prod" class="td-row">
+                <td
+                  class="center_block checkbox_parent"
+                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                >
+                  <p
+                    class="checkbox_block_del"
+                    @click="delProd(prod, product, selected_products)"
+                  ></p>
                 </td>
                 <td>{{ prod.art }}</td>
                 <td>{{ returnTypePosition(prod.type) }}</td>
                 <td>{{ prod.name }}</td>
                 <td class="center">
-                  <span :value='prod.units_type' v-text='returnEzName(prod.units_type)'></span>
+                  <span
+                    :value="prod.units_type"
+                    v-text="returnEzName(prod.units_type)"
+                  ></span>
                 </td>
-                <td class='center'>{{ prod.kol }}</td>
-                <td class='center'>{{ prod.sum }}</td>
-                <td class='center'>{{ prod.kol * prod.sum }}</td>
+                <td class="center">{{ prod.kol }}</td>
+                <td class="center">{{ prod.sum }}</td>
+                <td class="center">{{ prod.kol * prod.sum }}</td>
               </tr>
             </table>
 
             <table v-else>
               <tr>
                 <th
-                  style="cursor: pointer;"
-                  @click="allItemsDel('sclad', scladArrSelected)">
-                  <unicon name="glass-tea" fill="#ee0942d0" width='20' />
-                </th> 
+                  style="cursor: pointer"
+                  @click="allItemsDel('sclad', scladArrSelected)"
+                >
+                  <unicon name="glass-tea" fill="#ee0942d0" width="20" />
+                </th>
                 <th>Артикул</th>
                 <th>Наименование</th>
                 <th>ЕИ</th>
                 <th>Кол-во</th>
                 <th>План. дата прихода</th>
               </tr>
-              <tr
-                v-for='prod of scladArrSelected' :key='prod'
-                class='td-row'>
-                <td class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
-                  <p class="checkbox_block_del" @click='delProd(prod, scladArr, scladArrSelected)'></p>
+              <tr v-for="prod of scladArrSelected" :key="prod" class="td-row">
+                <td
+                  class="center_block checkbox_parent"
+                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                >
+                  <p
+                    class="checkbox_block_del"
+                    @click="delProd(prod, scladArr, scladArrSelected)"
+                  ></p>
                 </td>
                 <td>{{ prod.art }}</td>
                 <td>{{ prod.name }}</td>
                 <td class="center">шт</td>
-                <td class='center'>{{ prod.kol }}</td>
-                <td class='center'>{{ prod.date }}</td>
+                <td class="center">{{ prod.kol }}</td>
+                <td class="center">{{ prod.date }}</td>
               </tr>
             </table>
           </div>
           <h3>Примечание</h3>
-          <textarea maxlength='250' class='textarea' v-model='description'></textarea>
+          <textarea
+            maxlength="250"
+            class="textarea"
+            v-model="description"
+          ></textarea>
         </div>
 
-        <div class="block" style='padding: 5px;'>
-          <p style="margin: 5px;">
-            <label for="docsFileSelected" class='btn-small btn-file'>Прикрепить документ</label>
-            <input id="docsFileSelected" @change="e => addDock(e)" type="file" style="display:none;" required multiple>
-            <span class='active' style='margin-left: 5px;'> {{ document }}</span>
+        <div class="block" style="padding: 5px">
+          <p style="margin: 5px">
+            <label for="docsFileSelected" class="btn-small btn-file"
+              >Прикрепить документ</label
+            >
+            <input
+              id="docsFileSelected"
+              @change="(e) => addDock(e)"
+              type="file"
+              style="display: none"
+              required
+              multiple
+            />
+            <span class="active" style="margin-left: 5px"> {{ document }}</span>
           </p>
         </div>
 
-        <div class="container__out-btn-control">
+        <div
+          class="container__out-btn-control"
+          v-if="
+            hasRoleAcess(
+              'sclad',
+              'changeEverything',
+              'receiptsWarehouseForSuppliersAndProduction',
+              true,
+            )
+          "
+        >
           <div class="btn-control out-btn-control">
-            <button class="btn-status" @click='destroyModalF'>Отменить</button>
+            <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button class="btn-status">Печать</button>
-            <button class="btn-status btn-black" @click='pushToServer'>Создать приход</button>
+            <button class="btn-status btn-black" @click="pushToServer">
+              Создать приход
+            </button>
           </div>
         </div>
       </div>
     </div>
     <AddFile
-      :parametrs='docFiles'
-      v-if="isChangeFolderFile"
-      @unmount='unmount'
-      :typeGetFile='"getfile"'
-      :key='keyWhenModalGenerate' />
+      :parametrs="docFiles"
+      v-if="
+        isChangeFolderFile &&
+        hasRoleAcess(
+          'sclad',
+          'changeEverything',
+          'receiptsWarehouseForSuppliersAndProduction',
+          true,
+        )
+      "
+      @unmount="unmount"
+      :typeGetFile="'getfile'"
+      :key="keyWhenModalGenerate"
+    />
 
     <ProviderList
-      :key='key_provider_modal'
-      v-if='key_provider_modal'
-      :allProvider='allProvider'
-      :getProvider='true'
-      @unmount='unmount_provider'
+      :key="key_provider_modal"
+      v-if="
+        key_provider_modal &&
+        hasRoleAcess(
+          'sclad',
+          'changeEverything',
+          'receiptsWarehouseForSuppliersAndProduction',
+          true,
+        )
+      "
+      :allProvider="allProvider"
+      :getProvider="true"
+      @unmount="unmount_provider"
     />
 
     <AddPosition
-      :key='key_position'
-      v-if='show_position'
-      @unmount='unmount_position'
+      :key="key_position"
+      v-if="
+        show_position &&
+        hasRoleAcess(
+          'sclad',
+          'changeEverything',
+          'receiptsWarehouseForSuppliersAndProduction',
+          true,
+        )
+      "
+      @unmount="unmount_position"
     />
     <BaseDetalModal
-      :key='detalModalKey'
-      v-if='detalModalIs'
-      :getListDetal='scladArr'
-      @responsDetal='unmount_product'
+      :key="detalModalKey"
+      v-if="
+        detalModalIs &&
+        hasRoleAcess(
+          'sclad',
+          'changeEverything',
+          'receiptsWarehouseForSuppliersAndProduction',
+          true,
+        )
+      "
+      :getListDetal="scladArr"
+      @responsDetal="unmount_product"
     />
     <BaseCbedModal
-      :key='cbedModalKey'
-      v-if='cbedModalIs'
-      :getListCbed='scladArr'
-      @responsCbed='unmount_product'
+      :key="cbedModalKey"
+      v-if="
+        cbedModalIs &&
+        hasRoleAcess(
+          'sclad',
+          'changeEverything',
+          'receiptsWarehouseForSuppliersAndProduction',
+          true,
+        )
+      "
+      :getListCbed="scladArr"
+      @responsCbed="unmount_product"
     />
     <BaseProductModal
-      :key='izdModalKey'
-      v-if='izdModalIs'
-      :getListCbed='scladArr'
-      @unmount='prod => unmount_product([prod], "prod")'
+      :key="izdModalKey"
+      v-if="
+        izdModalIs &&
+        hasRoleAcess(
+          'sclad',
+          'changeEverything',
+          'receiptsWarehouseForSuppliersAndProduction',
+          true,
+        )
+      "
+      :getListCbed="scladArr"
+      @unmount="(prod) => unmount_product([prod], 'prod')"
     />
 
     <DetalModal
-      :key='detalModalKey'
-      v-if='parametrs_detal'
-      :id='parametrs_detal'
+      :key="detalModalKey"
+      v-if="
+        parametrs_detal &&
+        hasRoleAcess(
+          'sclad',
+          'changeEverything',
+          'receiptsWarehouseForSuppliersAndProduction',
+          true,
+        )
+      "
+      :id="parametrs_detal"
     />
     <CbedModalInfo
-      :id='parametrs_cbed'
-      :key='cbedModalKey'
-      v-if='parametrs_cbed'
+      :id="parametrs_cbed"
+      :key="cbedModalKey"
+      v-if="
+        parametrs_cbed &&
+        hasRoleAcess(
+          'sclad',
+          'changeEverything',
+          'receiptsWarehouseForSuppliersAndProduction',
+          true,
+        )
+      "
     />
     <ProductModalInfo
-      :id='parametrs_product'
-      :key='productModalKey'
-      v-if='parametrs_product'
+      :id="parametrs_product"
+      :key="productModalKey"
+      v-if="
+        parametrs_product &&
+        hasRoleAcess(
+          'sclad',
+          'changeEverything',
+          'receiptsWarehouseForSuppliersAndProduction',
+          true,
+        )
+      "
     />
 
     <ShipmentsModal
-      v-if='shipmentKey'
-      :key='shipmentKey'
-      :izd='izdForSchipment'
+      v-if="shipmentKey"
+      :acess="
+        hasRoleAcess(
+          'sclad',
+          'changeEverything',
+          'receiptsWarehouseForSuppliersAndProduction',
+          true,
+        )
+      "
+      :key="shipmentKey"
+      :izd="izdForSchipment"
     />
-    <Loader v-if='loader' :key="description_loader" :description='description_loader' />
+    <Loader
+      v-if="loader"
+      :key="description_loader"
+      :description="description_loader"
+    />
   </div>
 </template>
 <script>
@@ -344,15 +568,15 @@ export default {
     },
     serch_in_array_detals: {
       type: Array,
-      default: () => []
+      default: () => [],
     },
     serch_in_array_cbeds: {
       type: Array,
-      default: () => []
+      default: () => [],
     },
     serch_in_array_materials: {
       type: Array,
-      default: () => []
+      default: () => [],
     },
   },
   data() {
@@ -362,10 +586,10 @@ export default {
       keyWhenModalGenerate: random(1, 999),
       isChangeFolderFile: false,
       document: '',
-      formData: new FormData,
+      formData: new FormData(),
 
       key_position: random(1, 999),
-      show_position: false, 
+      show_position: false,
 
       key_provider_modal: null,
       allProvider: [],
@@ -401,14 +625,14 @@ export default {
 
       izdForSchipment: null,
       shipmentKey: null,
-
-    }
+    };
   },
   computed: {
     ...mapGetters([
       'getAllDeliveries',
       'getMetaloworkings',
       'getAssembles',
+      'hasRoleAcess',
     ]),
   },
   mixins: [MixModal],
@@ -425,11 +649,10 @@ export default {
     ProductModalInfo,
 
     ShipmentsModal,
-    SelectTypeComing
-
+    SelectTypeComing,
   },
   watch: {
-    typeComing: function(news) {
+    typeComing: function (news) {
       if (news !== 'Поставщики') this.sclad = true;
       else this.sclad = false;
       this.scladArr = [];
@@ -444,16 +667,14 @@ export default {
           this.formingMetatall();
           this.loader = false;
         });
-      }
-      else if (news === 'Сборка') {
+      } else if (news === 'Сборка') {
         this.loader = true;
         this.fetchAssNoComing().then(() => {
           this.formingAss();
           this.loader = false;
-        })
-      } else
-        this.editVariable();
-    }
+        });
+      } else this.editVariable();
+    },
   },
   methods: {
     ...mapActions([
@@ -466,11 +687,9 @@ export default {
       'getOneCbEdField',
       'fetchIncludesDetal',
       'fetchIncludesProduct',
-      'fetchUpdateAllDeficit'
+      'fetchUpdateAllDeficit',
     ]),
-    ...mapMutations([
-      'sortMetalloworkignByPrecent'
-    ]),
+    ...mapMutations(['sortMetalloworkignByPrecent']),
     unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
@@ -486,17 +705,20 @@ export default {
 
         for (const item of product) {
           if (item.type == 'mat') {
-            const material = await this.fetchGetOnePPM({ id: item.id, light: true });
+            const material = await this.fetchGetOnePPM({
+              id: item.id,
+              light: true,
+            });
             material.type = item.type;
             const new_item = posToDeliveries(material, this.product);
             if (new_item) this.product.push(new_item);
           }
         }
-      } 
+      }
     },
     unmount_position(position_list) {
       if (!position_list) return false;
-      
+
       for (const item of position_list) {
         const position = item.obj;
         position.type = item.type;
@@ -525,7 +747,7 @@ export default {
           number_order: '-',
           type: typeProd || type,
           ban: obj.ban,
-        });  
+        });
       }
     },
     showProd(prod) {
@@ -535,7 +757,8 @@ export default {
       this.sortMetalloworkignByPrecent();
 
       for (const item of this.getMetaloworkings) {
-        if (!item?.detal?.articl || !item?.detal?.name || !item?.detal?.id) continue;
+        if (!item?.detal?.articl || !item?.detal?.name || !item?.detal?.id)
+          continue;
 
         if (this.serch_in_array_detals.length) {
           let find = false;
@@ -550,7 +773,7 @@ export default {
           art: item?.detal?.articl,
           name: item?.detal?.name,
           id: item?.detal?.id,
-          kol: (item.kolvo_shipments - item.kolvo_create) || 1,
+          kol: item.kolvo_shipments - item.kolvo_create || 1,
           ez: 1,
           description: '',
           sum: 0,
@@ -562,7 +785,7 @@ export default {
           precent: item.precentCreated,
           status: item.status,
           kolvo_shipments: item.kolvo_shipments,
-          kolvo_create: item.kolvo_create
+          kolvo_create: item.kolvo_create,
         });
       }
     },
@@ -578,7 +801,7 @@ export default {
         }
 
         const KOLVO_SUBMITTED = item?.KOLVO_SUBMITTED || 0; // 1
-        const remain = (item.kolvo_shipments - item.kolvo_create); // 4
+        const remain = item.kolvo_shipments - item.kolvo_create; // 4
         const diff = KOLVO_SUBMITTED - item.kolvo_create;
 
         let kol;
@@ -595,7 +818,7 @@ export default {
           description: '',
           sum: 0,
           date: returnShipmentsDate(item?.cbed?.shipments, 1),
-          number_order: item.number_order ||  '-',
+          number_order: item.number_order || '-',
           worker_id: item.id,
           type: item.type_izd == 'cbed' ? 'cbed' : 'prod',
           ban: item?.cbed?.ban,
@@ -604,7 +827,7 @@ export default {
           kolvo_shipments: item.kolvo_shipments,
           kolvo_create: item.kolvo_create,
           KOLVO_COLLECTED: item.KOLVO_COLLECTED,
-          KOLVO_SUBMITTED: item.KOLVO_SUBMITTED
+          KOLVO_SUBMITTED: item.KOLVO_SUBMITTED,
         });
       }
     },
@@ -615,13 +838,12 @@ export default {
       return returnStatus(status, precent);
     },
     keySearch(str) {
-      if (!this.middleware_sclad.length)
-        this.middleware_sclad = this.scladArr;
-      
-      this.scladArr = this.middleware_sclad.filter(el => 
-        String(el.art)
-        .slice(0, String(str).length) == String(str) || 
-        ((el.name.toLowerCase()).indexOf(str.toLowerCase(), 0) != -1)
+      if (!this.middleware_sclad.length) this.middleware_sclad = this.scladArr;
+
+      this.scladArr = this.middleware_sclad.filter(
+        (el) =>
+          String(el.art).slice(0, String(str).length) == String(str) ||
+          el.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1,
       );
     },
     openDetalModal() {
@@ -642,14 +864,13 @@ export default {
       this.izdModalKey = random(1, 999);
       this.izdModalIs = true;
     },
-    returnEzName (ez) {
+    returnEzName(ez) {
       return returnEzName(ez);
     },
-    addDock (val) {
-      if (!val?.target?.files)
-        return this.docFiles = [];
+    addDock(val) {
+      if (!val?.target?.files) return (this.docFiles = []);
 
-      [...val.target.files].forEach(el => this.docFiles = [el]);
+      [...val.target.files].forEach((el) => (this.docFiles = [el]));
       this.keyWhenModalGenerate = random(10, 999);
       this.isChangeFolderFile = true;
     },
@@ -663,14 +884,13 @@ export default {
       let is_find = false;
 
       for (const dev of this.getAllDeliveries) {
-
         for (const prov of this.allProvider) {
           if (prov.id != dev.provider.id) continue;
           if (!prov.product?.length) continue;
 
           prov.product = prov.product.concat(dev.delivery_position_list);
           is_find = true;
-          
+
           break;
         }
 
@@ -678,16 +898,16 @@ export default {
 
         this.allProvider.push({
           ...dev.provider,
-          product: dev.delivery_position_list
+          product: dev.delivery_position_list,
         });
       }
-
     },
     returnTypePosition(type) {
       return returnTypePosition(type)[0];
     },
     async pushToServer() {
-      if (!this.provider && !this.sclad) return showMessage('', 'Выберите поставщика!', 'w');
+      if (!this.provider && !this.sclad)
+        return showMessage('', 'Выберите поставщика!', 'w');
       // if (!this.formData.get('docs') && !this.formData.get('document'))
       //   return showMessage('', 'Обязательно прикрепите документ!', 'w');
       if (!this.selected_products.length && !this.scladArrSelected.length)
@@ -696,9 +916,11 @@ export default {
       this.formData.append('provider_id', this.provider?.id || null);
       this.formData.append('sclad', this.sclad);
       this.formData.append('description', this.description);
-      this.formData.append('product_list', 
-        this.sclad ? JSON.stringify(this.scladArrSelected) :  
-          JSON.stringify(this.selected_products)
+      this.formData.append(
+        'product_list',
+        this.sclad
+          ? JSON.stringify(this.scladArrSelected)
+          : JSON.stringify(this.selected_products),
       );
       this.formData.append('typeComing', this.typeComing);
 
@@ -709,18 +931,18 @@ export default {
       // this.loader = true;
       // this.description_loader = 'Обновление дефицитов';
       // const resultUpdateDeficits = await this.fetchUpdateAllDeficit();
-      // this.description_loader = '';      
+      // this.description_loader = '';
       // this.loader = false;
 
       // resultUpdateDeficits ?
       //   showMessage('', 'Дефициты обновлены', 's') :
       //     showMessage('', 'Произошла ошибка', 'e');
-      
+
       this.destroyModalF();
       this.$emit('unmount', {
         selected_works: this.scladArrSelected,
         selected_products: this.selected_products,
-        type_coming: this.typeComing
+        type_coming: this.typeComing,
       });
     },
     delProd(prod, arr, select_arr) {
@@ -732,18 +954,19 @@ export default {
     },
     allItemsAdd(type, arr) {
       for (const prod of arr) {
-        type == 'provider' ?
-          this.selected_products.push(prod) : this.scladArrSelected.push(prod);
+        type == 'provider'
+          ? this.selected_products.push(prod)
+          : this.scladArrSelected.push(prod);
       }
-      type == 'provider' ? this.product = [] : this.scladArr = [];
+      type == 'provider' ? (this.product = []) : (this.scladArr = []);
     },
     allItemsDel(type, arr) {
       for (const prod of arr) {
-        type == 'provider' ?
-          this.product.push(prod) : this.scladArr.push(prod);
+        type == 'provider' ? this.product.push(prod) : this.scladArr.push(prod);
       }
-      type == 'provider' ? 
-        this.selected_products = [] : this.scladArrSelected = [];
+      type == 'provider'
+        ? (this.selected_products = [])
+        : (this.scladArrSelected = []);
     },
     newPosition() {
       this.key_position = random(1, 999);
@@ -754,7 +977,7 @@ export default {
     },
     editKol(inx, val, arr) {
       let check = toNumber(val);
-      if (!check) return arr[inx].kol = 0;
+      if (!check) return (arr[inx].kol = 0);
 
       arr[inx].kol = toNumber(val);
     },
@@ -762,59 +985,54 @@ export default {
       this.product[inx].sum = val;
     },
     showInformIzdel(id, type) {
-			if (type == 'cbed') {
-				if (id) {
-					this.parametrs_cbed = id;
-					this.cbedModalKey = random(1, 999);
-				}
-			}
+      if (type == 'cbed') {
+        if (id) {
+          this.parametrs_cbed = id;
+          this.cbedModalKey = random(1, 999);
+        }
+      }
       if (type == 'prod') {
-				if (id) {
-					this.parametrs_product = id;
-					this.productModalKey = random(1, 999);
-				}
-			}
-			if (type == 'met' || type == 'detal') {
-				if (id) {
-					this.parametrs_detal = id;
-					this.detalModalKey = random(1, 999);
-				}
-			}
-		},
+        if (id) {
+          this.parametrs_product = id;
+          this.productModalKey = random(1, 999);
+        }
+      }
+      if (type == 'met' || type == 'detal') {
+        if (id) {
+          this.parametrs_detal = id;
+          this.detalModalKey = random(1, 999);
+        }
+      }
+    },
     async returnShipmentsDateModal(prod) {
       this.loader = true;
       let { type, id } = prod;
       let res = null;
-      if (!id || !type) return showMessage('', 'Не удалось получить заказы #1', 'i'); 
+      if (!id || !type)
+        return showMessage('', 'Не удалось получить заказы #1', 'i');
 
       if (type == 'cbed')
-        res = await this.getOneCbEdField({ fields: 'shipments', id});
+        res = await this.getOneCbEdField({ fields: 'shipments', id });
       if (type == 'prod')
         res = await this.fetchIncludesProduct({ includes: ['shipments'], id });
-			if (type == 'met' || type == 'detal') {
+      if (type == 'met' || type == 'detal') {
         res = await this.fetchIncludesDetal({ includes: ['shipments'], id });
         if (type == 'met') type = 'detal';
       }
 
-      const izd = { izd: prod, ...res};
+      const izd = { izd: prod, ...res };
       this.izdForSchipment = { izd, type: type };
       this.shipmentKey = random(1, 999);
 
       this.loader = false;
     },
-    getMaxValue({
-      type,
-      kolvo_create,
-      KOLVO_COLLECTED,
-      kolvo_shipments,
-      kol
-    }) {
+    getMaxValue({ type, kolvo_create, KOLVO_COLLECTED, kolvo_shipments, kol }) {
       if (type == 'cbed' || type == 'prod') {
         return moreMinusNum(KOLVO_COLLECTED - kolvo_create);
       }
 
       return kolvo_shipments || kol || 0;
-    }
+    },
   },
   async mounted() {
     this.loader = true;
@@ -823,7 +1041,7 @@ export default {
     await this.fetchAllWorkings();
     this.loader = false;
   },
-}
+};
 </script>
 
 <style scoped>
@@ -850,7 +1068,7 @@ label {
 .header_block input[type='checkbox'] {
   width: max-content;
 }
-.btn-file{
+.btn-file {
   color: black;
   background: #d3d3d3;
   padding: 6px;
@@ -858,13 +1076,13 @@ label {
   font-size: 16px;
   cursor: pointer;
 }
-.header_block>div>p>input {
+.header_block > div > p > input {
   width: 80%;
 }
-.header_block>div>p {
+.header_block > div > p {
   width: 74%;
 }
-.header_block>div {
+.header_block > div {
   display: flex;
   width: 74%;
   align-items: center;
@@ -877,12 +1095,12 @@ table {
   width: 100%;
 }
 .two_header * {
-  margin:4px;
+  margin: 4px;
 }
-.two_header input{
-  width:23%;
+.two_header input {
+  width: 23%;
 }
-.two_header  p {
+.two_header p {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -890,7 +1108,7 @@ table {
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 .content-modal-right-menu {
@@ -904,7 +1122,7 @@ table {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
 @keyframes width {

@@ -1,23 +1,35 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3>Создать контакт </h3>
+        <h3>Создать контакт</h3>
         <div class="block">
           <p>
             <span>Инициалы ФИО</span>
-            <input type="text" v-model="initial">
+            <input type="text" v-model="initial" />
           </p>
           <p>
             <span>Описаниее, информация для связи: </span>
-            <textarea  maxlength='250' cols="30" rows="10" v-model='description'></textarea>
+            <textarea
+              maxlength="250"
+              cols="30"
+              rows="10"
+              v-model="description"
+            ></textarea>
           </p>
         </div>
-        <div class="container__out-btn-control">
+        <div
+          class="container__out-btn-control"
+          v-if="hasRoleAcess('baseProvider', 'changeEverything')"
+        >
           <div class="btn-control out-btn-control">
-            <button class="btn-status" @click="destroyModalF('unmount')">Отменить</button>
-            <button class="btn-status btn-black" @click="addContact" >Добавить контакт</button>
+            <button class="btn-status" @click="destroyModalF('unmount')">
+              Отменить
+            </button>
+            <button class="btn-status btn-black" @click="addContact">
+              Добавить контакт
+            </button>
           </div>
         </div>
       </div>
@@ -27,6 +39,7 @@
 
 <script>
 import MixModal from '@/mixins/mixmodal';
+import { mapGetters } from 'vuex';
 
 export default {
   props: ['parametrs'],
@@ -37,19 +50,20 @@ export default {
       hiddens: 'opacity: 1;',
       typeDocs: ['МД', 'КД', 'ЧЖ', 'СД'],
       initial: '',
-      description: ''
-    }
+      description: '',
+    };
   },
+  computed: mapGetters(['hasRoleAcess']),
   mixins: [MixModal],
   methods: {
     addContact() {
       if (this.initial.length < 1) return 0;
       this.$emit('unmount', {
         initial: this.initial,
-        description: this.description
-      })
+        description: this.description,
+      });
       this.destroyModalF();
-    }
+    },
   },
   async mounted() {
     if (this.$props.parametrs) {
@@ -57,7 +71,7 @@ export default {
       this.description = this.$props.parametrs.cont.description;
     }
   },
-}
+};
 </script>
 
 <style scoped>
@@ -71,7 +85,7 @@ p input {
 p textarea {
   width: 90%;
 }
-.right-menu-p>input {
+.right-menu-p > input {
   width: 70%;
 }
 .main-fb-modal-block p {
@@ -85,7 +99,7 @@ p textarea {
   width: 64%;
   justify-content: space-between;
 }
-.main-fb-modal-block>p * {
+.main-fb-modal-block > p * {
   margin-left: 10px;
 }
 .fb-img-block {
@@ -123,7 +137,7 @@ p textarea {
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 .content-modal-right-menu {
@@ -137,7 +151,7 @@ p textarea {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
 @keyframes width {

@@ -1,9 +1,9 @@
 <template>
-	<div> 
-		<h3>Скомплектованные наборы</h3>
+  <div>
+    <h3>Скомплектованные наборы</h3>
     <div class="block">
-      <strong style='margin-left: 20px'>Фильтрация по наборам:</strong>
-      <select class='btn-small select-small' v-model='sort_kit_count'>
+      <strong style="margin-left: 20px">Фильтрация по наборам:</strong>
+      <select class="btn-small select-small" v-model="sort_kit_count">
         <option value="all">Все</option>
         <option value="no_transfer">Не переданы на производство</option>
         <option value="no_ship">Не отгружены полностью</option>
@@ -11,10 +11,12 @@
 
       <div class="filter-resp-body">
         <div class="filter-resp">
-          <strong style='margin-left: 20px'>Фильтрация по сборщикам:</strong>
+          <strong style="margin-left: 20px">Фильтрация по сборщикам:</strong>
           <img
             src="@/assets/img/link.jpg"
-            @click='selectUser("filter_responsible")' class='link_img' atl='Показать'
+            @click="selectUser('filter_responsible')"
+            class="link_img"
+            atl="Показать"
           />
         </div>
         <span>{{ responsible_user?.initial }}</span>
@@ -27,18 +29,18 @@
 				style="margin-top: 10px;"
 				@unmount="unmount_pagination"
 			/> -->
-    <div class='table_block'>
+    <div class="table_block">
       <ShipmentList
-        @unmount_set='toSetOrders'
-        :getShipments='getShipments'
-        @unmount_set_work='toSetOrdersAss'
+        @unmount_set="toSetOrders"
+        :getShipments="getShipments"
+        @unmount_set_work="toSetOrdersAss"
         @unmount_get_all="unmount_get_all"
-        :workings='assemblyWorkings'
+        :workings="assemblyWorkings"
       />
 
-      <div class="table-scroll" style='margin-left: 5px;'>
+      <div class="table-scroll" style="margin-left: 5px">
         <table>
-          <tr class='fixed_table_85'>
+          <tr class="fixed_table_85">
             <th rowspan="3">
               <unicon name="check" fill="royalblue" />
             </th>
@@ -78,175 +80,238 @@
             <th colspan="7">
               <Search
                 :placeholder="'Поиск по Артиклу и Наименованию'"
-                @unmount='keySearch'
+                @unmount="keySearch"
               />
             </th>
             <th colspan="17"></th>
           </tr>
-          <tbody
-            v-for='(ass, inx) of getAssembles'
-            :key='ass.id'
-          >
-            <tr
-              @click="selectObject(ass)"
-              class='td-row'>
-              <td
-                :rowspan="kitsLength(ass) + 1">
-                <div class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
-                  <p class="checkbox_block" @click='e => toProduction(ass, e.target)'></p>
+          <tbody v-for="(ass, inx) of getAssembles" :key="ass.id">
+            <tr @click="selectObject(ass)" class="td-row">
+              <td :rowspan="kitsLength(ass) + 1">
+                <div
+                  class="center_block checkbox_parent"
+                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                >
+                  <p
+                    class="checkbox_block"
+                    @click="(e) => toProduction(ass, e.target)"
+                  ></p>
                 </div>
               </td>
-              <td
-                :rowspan="kitsLength(ass) + 1"
-                class="center">{{ returnOffsetInx(inx) }}</td>
-              <td
-                :rowspan="kitsLength(ass) + 1"
-                class="center">
+              <td :rowspan="kitsLength(ass) + 1" class="center">
+                {{ returnOffsetInx(inx) }}
+              </td>
+              <td :rowspan="kitsLength(ass) + 1" class="center">
                 <img
                   v-if="ass?.cbed?.ava_path"
-                  width="100" height="100" :src="pathCDN + ass?.cbed?.ava_path" alt="">
-                <img v-else width="100" height="100" src="@/assets/img/not_fount_img.jpg" alt="">
+                  width="100"
+                  height="100"
+                  :src="pathCDN + ass?.cbed?.ava_path"
+                  alt=""
+                />
+                <img
+                  v-else
+                  width="100"
+                  height="100"
+                  src="@/assets/img/not_fount_img.jpg"
+                  alt=""
+                />
               </td>
+              <td :rowspan="kitsLength(ass) + 1" class="center">
+                {{ ass.type_izd === 'cbed' ? 'Сб.' : 'Изд.' }}
+              </td>
+              <td :rowspan="kitsLength(ass) + 1" class="center">
+                {{ ass.cbed?.articl }}
+              </td>
+              <!-- Обозначение -->
               <td
                 :rowspan="kitsLength(ass) + 1"
-                class="center">{{ ass.type_izd === 'cbed' ? 'Сб.' : 'Изд.' }}</td>
-              <td
-                :rowspan="kitsLength(ass) + 1"
-                class='center'>
-                {{ ass.cbed?.articl }}</td><!-- Обозначение -->
-              <td
-                :rowspan="kitsLength(ass) + 1"
-                class='center' @click='showInformIzdel(ass.cbed)'>
-                {{ ass.cbed?.name }}</td> <!-- Наиенование -->
-              <td
-                :rowspan="kitsLength(ass) + 1"
-                class="center">
+                class="center"
+                @click="showInformIzdel(ass.cbed)"
+              >
+                {{ ass.cbed?.name }}
+              </td>
+              <!-- Наиенование -->
+              <td :rowspan="kitsLength(ass) + 1" class="center">
                 {{ ass.kolvo_shipments }}
-              </td> <!-- Заказано -->
-              <td
-                :rowspan="kitsLength(ass) + 1"
-                class="center">
+              </td>
+              <!-- Заказано -->
+              <td :rowspan="kitsLength(ass) + 1" class="center">
                 {{ returnFirstDate(ass) }}
-              </td> <!-- Планируемая отгрузка -->
-              <td
-                :rowspan="kitsLength(ass) + 1"
-                class="center">{{ needCollect (ass) }}</td> <!-- Надо собрать  -->
-              <td
-                :rowspan="kitsLength(ass) + 1"
-                class="center">{{ ass?.KOLVO_COLLECTED }}</td> <!-- Собрано -->
+              </td>
+              <!-- Планируемая отгрузка -->
+              <td :rowspan="kitsLength(ass) + 1" class="center">
+                {{ needCollect(ass) }}
+              </td>
+              <!-- Надо собрать  -->
+              <td :rowspan="kitsLength(ass) + 1" class="center">
+                {{ ass?.KOLVO_COLLECTED }}
+              </td>
+              <!-- Собрано -->
             </tr>
 
             <tr v-for="(kit, inx) of ass.assembly_kits" :key="kit.id">
-              <td class="center">{{ kit?.kolvo_collected }}</td> <!-- Кол-во -->
-              <td class="center">{{ numShipmentsKit(kit) }}</td> <!-- № Заказа -->
-              <td class="center">{{ kit?.number_order || new Date(kit?.createdAt).toLocaleDateString("ru-RU") }}</td> <!-- № Набора -->
-              <td class="center">{{ showUserInitial(kit?.responsible_id) }}</td> <!-- Сотрудник -->
+              <td class="center">{{ kit?.kolvo_collected }}</td>
+              <!-- Кол-во -->
+              <td class="center">{{ numShipmentsKit(kit) }}</td>
+              <!-- № Заказа -->
+              <td class="center">
+                {{
+                  kit?.number_order ||
+                  new Date(kit?.createdAt).toLocaleDateString('ru-RU')
+                }}
+              </td>
+              <!-- № Набора -->
+              <td class="center">{{ showUserInitial(kit?.responsible_id) }}</td>
+              <!-- Сотрудник -->
               <td class="center">
                 <img
                   src="@/assets/img/link.jpg"
-                  class='link_img' atl='Показать'
-                  @click='openDescription(kit?.description)'
+                  class="link_img"
+                  atl="Показать"
+                  @click="openDescription(kit?.description)"
                 />
-              </td> <!-- Информация -->
+              </td>
+              <!-- Информация -->
 
-              <td class="center" v-if="inx === 0" :rowspan="kitsLength(ass) + 1">
+              <td
+                class="center"
+                v-if="inx === 0"
+                :rowspan="kitsLength(ass) + 1"
+              >
                 {{ needCollect(ass) }}
-              </td> <!-- Осталось собрать -->
-              <td class="center" v-if="inx === 0" :rowspan="kitsLength(ass) + 1">
+              </td>
+              <!-- Осталось собрать -->
+              <td
+                class="center"
+                v-if="inx === 0"
+                :rowspan="kitsLength(ass) + 1"
+              >
                 {{ collectedInSclad(ass) }}
-              </td>  <!-- На складе -->
-              <td class="center" v-if="inx === 0" :rowspan="kitsLength(ass) + 1">
+              </td>
+              <!-- На складе -->
+              <td
+                class="center"
+                v-if="inx === 0"
+                :rowspan="kitsLength(ass) + 1"
+              >
                 {{ ass.KOLVO_SUBMITTED }}
-              </td>  <!-- Передано на сборку -->
-              <td class="center" v-if="inx === 0" :rowspan="kitsLength(ass) + 1">
+              </td>
+              <!-- Передано на сборку -->
+              <td
+                class="center"
+                v-if="inx === 0"
+                :rowspan="kitsLength(ass) + 1"
+              >
                 {{ leftSubmitted(ass) }}
-              </td>  <!-- Осталось передать -->
+              </td>
+              <!-- Осталось передать -->
 
-              <td class="center" v-if="inx === 0" :rowspan="kitsLength(ass) + 1">
+              <td
+                class="center"
+                v-if="inx === 0"
+                :rowspan="kitsLength(ass) + 1"
+              >
                 {{ '-' }}
-              </td>  <!-- Кол-во -->
+              </td>
+              <!-- Кол-во -->
               <td
-                v-if="inx === 0" :rowspan="kitsLength(ass) + 1"
-                class="center">{{ '-' }}
-              </td> <!-- Дата -->
+                v-if="inx === 0"
+                :rowspan="kitsLength(ass) + 1"
+                class="center"
+              >
+                {{ '-' }}
+              </td>
+              <!-- Дата -->
               <td
-                v-if="inx === 0" :rowspan="kitsLength(ass) + 1"
-                class="center">{{ '-' }}
-              </td> <!-- ФИО -->
-               <td
-                v-if="inx === 0" :rowspan="kitsLength(ass) + 1"
-                class="center">
-                 <img
+                v-if="inx === 0"
+                :rowspan="kitsLength(ass) + 1"
+                class="center"
+              >
+                {{ '-' }}
+              </td>
+              <!-- ФИО -->
+              <td
+                v-if="inx === 0"
+                :rowspan="kitsLength(ass) + 1"
+                class="center"
+              >
+                <img
                   src="@/assets/img/link.jpg"
-                  class='link_img' atl='Показать'
-                  @click='openDescription(kit?.description)'
-                  />
-                </td> <!-- Информация -->
+                  class="link_img"
+                  atl="Показать"
+                  @click="openDescription(kit?.description)"
+                />
+              </td>
+              <!-- Информация -->
             </tr>
           </tbody>
         </table>
-        
-      </div> 
+      </div>
     </div>
 
     <div class="container__out-btn-control">
-      <div class='btn-control out-btn-control wh_70p'>
+      <div
+        class="btn-control out-btn-control wh_70p"
+        v-if="hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)"
+      >
         <button class="btn-small" v-if="routerAssemblyId()">
-          <router-link to='/complect_kit/0'>
-            Показать все наборы
-          </router-link>
+          <router-link to="/complect_kit/0"> Показать все наборы </router-link>
         </button>
-        <button class="btn-small btn-del" @click="uncomplect">Разкомплектовать</button>
-        <button class="btn-small btn-add" @click='start'>Передать на сборку</button>
+        <button class="btn-small btn-del" @click="uncomplect">
+          Разкомплектовать
+        </button>
+        <button class="btn-small btn-add" @click="start">
+          Передать на сборку
+        </button>
       </div>
     </div>
 
     <OpensFile
-      :parametrs='itemFiles'
+      :parametrs="itemFiles"
       v-if="itemFiles.length"
-      :key='keyWhenModalGenerateFileOpen'
+      :key="keyWhenModalGenerateFileOpen"
     />
     <ShipmentsModal
-      v-if='shipmentKey'
-      :key='shipmentKey'
-      :izd='izdForSchipment'
+      v-if="shipmentKey"
+      :key="shipmentKey"
+      :izd="izdForSchipment"
+      :acess="hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)"
     />
     <DescriptionModal
-      v-if='description'
-      :key='descriptionKey'
-      :parametrs='description'
+      v-if="description"
+      :key="descriptionKey"
+      :parametrs="description"
     />
     <CbedModalInfo
-      :id='parametrs_cbed'
-      :key='cbedModalKey'
-      v-if='parametrs_cbed'
+      :id="parametrs_cbed"
+      :key="cbedModalKey"
+      v-if="parametrs_cbed"
     />
     <ComplectKitModal
-      v-if='keyComplectKitModal'
+      v-if="keyComplectKitModal"
       :key="keyComplectKitModal"
       :arr="toProductionArr"
     />
     <ModalUsersList
-      v-if='keyModalUser'
-      :key='keyModalUser'
+      v-if="keyModalUser"
+      :key="keyModalUser"
       :get_one="true"
-      @unmount='unmount_user'
+      @unmount="unmount_user"
     />
     <UncomplectKitModal
-      v-if='keyModalUncomplect'
-      :key='keyModalUncomplect'
+      v-if="keyModalUncomplect"
+      :key="keyModalUncomplect"
       :arr="toProductionArr"
       @unmount="unmount_uncomplect"
     />
 
-    <Loader v-if='loader' />
-	</div>
+    <Loader v-if="loader" />
+  </div>
 </template>
 <script>
-import {
-  showMessage,
-  getReversDate } from '@/js/';
-  import { random } from 'lodash';
+import { showMessage, getReversDate } from '@/js/';
+import { random } from 'lodash';
 import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { returnStatus } from '@/js/operation';
@@ -261,8 +326,8 @@ import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 
 export default {
-	data() {
-		return{
+  data() {
+    return {
       izdForSchipment: null,
       shipmentKey: null,
       loader: false,
@@ -272,7 +337,7 @@ export default {
       span: null,
       type_open: 'open',
       assemblyWorkings: [],
-      
+
       description: '',
       descriptionKey: random(1, 999),
 
@@ -298,9 +363,9 @@ export default {
 
       responsible_user: null,
       keyModalUncomplect: null,
-		}
-	},
-	components: {
+    };
+  },
+  components: {
     OpensFile,
     ShipmentList,
     ShipmentsModal,
@@ -308,34 +373,35 @@ export default {
     CbedModalInfo,
     ComplectKitModal,
     ModalUsersList,
-    UncomplectKitModal
+    UncomplectKitModal,
   },
   watch: {
-    sort_kit_count: async function() {
+    sort_kit_count: async function () {
       this.loader = true;
       await this.updateData();
       this.loader = false;
-    }
+    },
   },
   computed: {
     ...mapGetters([
       'getShipments',
       'getAssembles',
       'getWorkings',
-      'getUsers'
+      'getUsers',
+      'hasRoleAcess',
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
-    }
+    },
   },
   watch: {
-    "$route.params.assembly_id": async function() {
+    '$route.params.assembly_id': async function () {
       this.loader = true;
       await this.updateData();
       this.loader = false;
-    }
+    },
   },
-	methods: {
+  methods: {
     ...mapActions([
       'fetchAllShipmentsAssemble',
       'fetchGetAssembleKit',
@@ -344,27 +410,26 @@ export default {
       'getAllUsers',
       'fetchUpdateAssembleKitResponsible',
       'fetchAssenblyKitBan',
-      'countAssembleKit'
+      'countAssembleKit',
     ]),
-    ...mapMutations([
-      'filterAssemblByShipments',
-    ]),
+    ...mapMutations(['filterAssemblByShipments']),
     unmount_uncomplect() {
       this.toProductionArr = [];
       this.selectOneAssKit = null;
 
-      document.querySelectorAll(".checkbox_block_select")
-        .forEach(e => e.classList.remove('checkbox_block_select'));
+      document
+        .querySelectorAll('.checkbox_block_select')
+        .forEach((e) => e.classList.remove('checkbox_block_select'));
     },
     returnOffsetInx(inx) {
-      return inx + (this.val_change_offset * 25) + 1;
+      return inx + this.val_change_offset * 25 + 1;
     },
     moreMinNull(num) {
       return moreMinusNum(num);
     },
     async unmount_get_all() {
       this.loader = true;
-      await this.fetchAllShipmentsAssemble({sort: undefined, light: true});
+      await this.fetchAllShipmentsAssemble({ sort: undefined, light: true });
       this.loader = false;
     },
     unmount_user(user) {
@@ -375,7 +440,7 @@ export default {
         });
       }
       if (this.type_open_user === 'filter_responsible') {
-        this.responsible_user = user; 
+        this.responsible_user = user;
       }
     },
     uncomplectPrepare() {
@@ -385,31 +450,33 @@ export default {
         return false;
       }
 
-      this.selectOneAssKit = this.toProductionArr[this.toProductionArr.length - 1];
+      this.selectOneAssKit =
+        this.toProductionArr[this.toProductionArr.length - 1];
     },
     toProduction(ass, e = null) {
       if (e) {
         if (e.classList.contains('checkbox_block_select')) {
           this.span = null;
-          e.classList.remove('checkbox_block_select')
-        } else 
-          e.classList.add('checkbox_block_select');
+          e.classList.remove('checkbox_block_select');
+        } else e.classList.add('checkbox_block_select');
       }
 
       console.log(ass);
 
       let check = true;
-      // Проверяем на дублирование 
+      // Проверяем на дублирование
       for (const izdd of this.toProductionArr) {
         if (izdd?.id == ass?.id) {
-          this.toProductionArr = this.toProductionArr.filter(iz => iz.id != ass.id);
+          this.toProductionArr = this.toProductionArr.filter(
+            (iz) => iz.id != ass.id,
+          );
           check = false;
         }
       }
       if (check) {
         const [kit] = ass.assembly_kits;
         ass.kit = kit;
-        
+
         this.selectOneAssKit = ass;
         ass.kolvo_uncomplit = ass?.kit?.kolvo_collected;
         this.toProductionArr.push(ass);
@@ -418,34 +485,33 @@ export default {
       this.uncomplectPrepare();
     },
     showUserInitial(user_id) {
-			if (!user_id) return 'Не выбран';
-			for (const item of this.getUsers) {
-				if (item.id == user_id) return item.login;
-			}
+      if (!user_id) return 'Не выбран';
+      for (const item of this.getUsers) {
+        if (item.id == user_id) return item.login;
+      }
 
-			return 'Не выбран';
-		},
+      return 'Не выбран';
+    },
     toSetOrders(shipments) {
       if (shipments.cbeds && shipments.cbeds.length)
         this.filterAssemblByShipments(shipments.cbeds);
     },
     start() {
-      if (!this.selectOneAssKit) return showMessage('', 'Выберите набор', 'i')
+      if (!this.selectOneAssKit) return showMessage('', 'Выберите набор', 'i');
       this.keyComplectKitModal = random(1, 999);
     },
     /**
-     * set_for_kits - Для выбора исполнителя для набора, передается с индексом 
+     * set_for_kits - Для выбора исполнителя для набора, передается с индексом
      * filter_responsible - пользователь по которому будут отсортированы наборы
      */
     selectUser(type_open = 'set_for_kits', inx = null) {
-      if (type_open === 'set_for_kits')
-        this.selectUserIndex = inx;
+      if (type_open === 'set_for_kits') this.selectUserIndex = inx;
 
       this.type_open_user = type_open;
       this.keyModalUser = random(1, 999);
     },
     getReversDate(str) {
-      if (!str) return "";
+      if (!str) return '';
       const dt = getReversDate(str);
       return dt.date;
     },
@@ -462,7 +528,7 @@ export default {
     },
     returnFirstDate(ass) {
       const { shipments } = ass?.cbed;
-  
+
       return shipments && shipments.length ? shipments[0].date_shipments : '-';
     },
     showOperationLength(obj) {
@@ -482,17 +548,22 @@ export default {
       this.descriptionKey = random(1, 999);
     },
     showInformIzdel(cbed) {
-      if (!cbed || !cbed.id) return showMessage('', 'Ошибка при открытии подробной информации', 'w');
+      if (!cbed || !cbed.id)
+        return showMessage('', 'Ошибка при открытии подробной информации', 'w');
       this.parametrs_cbed = cbed.id;
       this.cbedModalKey = random(1, 999);
-		},
+    },
     async openDocuments(ass) {
       if (!ass?.cbed) return false;
       if (ass.type_izd !== 'cbed') return false;
 
-      const cb = ass.type_izd == 'prod' ? 
-        await this.getAllProductById(ass.cbed.id) :
-        await this.getOneCbEdField({fields: 'documents', id: ass.cbed.id});
+      const cb =
+        ass.type_izd == 'prod'
+          ? await this.getAllProductById(ass.cbed.id)
+          : await this.getOneCbEdField({
+              fields: 'documents',
+              id: ass.cbed.id,
+            });
 
       if (cb.documents && cb.documents.length) {
         this.keyWhenModalGenerateFileOpen = random(1, 999);
@@ -507,15 +578,14 @@ export default {
       if (!this.toProductionArr.length)
         return showMessage('', 'Выберите скомплектованный набор', 'w');
 
-
       this.keyModalUncomplect = random(1, 999);
     },
     async unmount_pagination(el) {
-			this.loader = true;
-			this.val_change_offset = el;
-			await this.updateData();
-			this.loader = false;
-		},
+      this.loader = true;
+      this.val_change_offset = el;
+      await this.updateData();
+      this.loader = false;
+    },
     routerAssemblyId() {
       return parseInt(this.$route.params.assembly_id);
     },
@@ -523,7 +593,7 @@ export default {
       this.loader = true;
 
       /**
-       * TODO: 
+       * TODO:
        *  Реализовать функциональность подгрузки данных при скролле
        */
       // this.count_pagination = await this.countAssembleKit({
@@ -539,7 +609,7 @@ export default {
         search_str: this.val_search_str,
         sort_kit_count: this.sort_kit_count,
         responsible_id: this.responsible_user?.id,
-        assembly_id: this.routerAssemblyId()
+        assembly_id: this.routerAssemblyId(),
       });
 
       this.new_request_for_table = random(1, 999);
@@ -548,8 +618,7 @@ export default {
     cuteObjectName(name) {
       if (!name) return '';
 
-      if (name.length > 30)
-        return name.substring(0, 30) + '...';
+      if (name.length > 30) return name.substring(0, 30) + '...';
 
       return name;
     },
@@ -571,15 +640,15 @@ export default {
       return left_submited;
     },
     kitsLength(ass) {
-			return ass.assembly_kits?.length || 0;
-		},
+      return ass.assembly_kits?.length || 0;
+    },
     numShipmentsKit({ shipments }) {
       console.log(shipments);
       if (!shipments?.length) return '-';
-      return shipments.map(el => el.number_order).join(', ');
-    }
+      return shipments.map((el) => el.number_order).join(', ');
+    },
   },
-	async mounted() {
+  async mounted() {
     this.loader = true;
     await this.fetchAllShipmentsAssemble({ light: true });
 
@@ -589,15 +658,15 @@ export default {
     await this.fetchAllWorkings();
     this.loader = false;
 
-    this.assemblyWorkings = this.getWorkings.filter(el => el.type == 'ass');
-	}
-}
+    this.assemblyWorkings = this.getWorkings.filter((el) => el.type == 'ass');
+  },
+};
 </script>
 <style scoped>
 .btn-control input {
   width: 50px;
 }
-.btn-control  {
+.btn-control {
   align-items: center;
 }
 .block {
@@ -608,7 +677,7 @@ export default {
 .block .btn {
   margin: 0px;
 }
-#operation>p {
+#operation > p {
   font-size: small;
   font-weight: bold;
   margin: 0;
@@ -624,7 +693,7 @@ export default {
   display: flex;
   align-items: center;
 }
-.filter-resp>img {
+.filter-resp > img {
   margin-left: 5px;
 }
 </style>

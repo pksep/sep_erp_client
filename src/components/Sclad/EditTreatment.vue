@@ -1,22 +1,30 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Редактирование заказа склада</h3>
-        
+
         <div class="block two_header">
           <div>
-           <p>
-            <span>№ Заказа: </span>
-            <span>{{ treatment?.id || '-' }}</span>
-           </p>
+            <p>
+              <span>№ Заказа: </span>
+              <span>{{ treatment?.id || '-' }}</span>
+            </p>
 
             <p>
-              <span>{{ type_treatment === 'detal' ? 'Деталь:' : 'Сборка:' }}</span>
-              <span v-if='treatment?.detal?.name'>{{ treatment.detal?.name }}</span>
-              <span v-else-if='treatment?.cbed?.name'>{{ treatment.cbed?.name }}</span>
-              <span v-else-if='treatment?.product?.name'>{{ treatment.product?.name }}</span>
+              <span>{{
+                type_treatment === 'detal' ? 'Деталь:' : 'Сборка:'
+              }}</span>
+              <span v-if="treatment?.detal?.name">{{
+                treatment.detal?.name
+              }}</span>
+              <span v-else-if="treatment?.cbed?.name">{{
+                treatment.cbed?.name
+              }}</span>
+              <span v-else-if="treatment?.product?.name">{{
+                treatment.product?.name
+              }}</span>
             </p>
           </div>
           <div>
@@ -24,68 +32,77 @@
               <span>Количество готовых:</span>
               <span>{{ treatment?.count_create }}</span>
             </p>
-            <p class='tooltip'>
+            <p class="tooltip">
               <span>Количество заказанных:</span>
-              <input
-                type='number'
-                v-model='count_shipments'
-                :min='0'
-              />
-              <span class="tooltiptext" style='top: 10px; right: 100px;'>Количество не может быть меньще количества изделий задейственных в Технологических операциях</span>
+              <input type="number" v-model="count_shipments" :min="0" />
+              <span class="tooltiptext" style="top: 10px; right: 100px"
+                >Количество не может быть меньще количества изделий
+                задейственных в Технологических операциях</span
+              >
             </p>
           </div>
         </div>
 
-        <h3>Примечание: </h3>
-        <textarea maxlength='250' v-model="description"></textarea>
+        <h3>Примечание:</h3>
+        <textarea maxlength="250" v-model="description"></textarea>
 
-        <div class="btn-control out-btn-control" >
-          <button class="btn-status" @click='destroyModalF'>Отменить</button>
-          <button class="btn-status btn-black" @click='save'>Сохранить</button>
+        <div
+          class="btn-control out-btn-control"
+          v-if="
+            hasRoleAcess(
+              'sclad',
+              'changeEverything',
+              'stockOrderAssembly',
+              true,
+            )
+          "
+        >
+          <button class="btn-status" @click="destroyModalF">Отменить</button>
+          <button class="btn-status btn-black" @click="save">Сохранить</button>
         </div>
       </div>
     </div>
-
   </div>
 </template>
 <script>
-import { mapActions } from 'vuex';
+import { mapActions, mapGetters } from 'vuex';
 import { showMessage } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
 
 export default {
   props: {
     treatment: {
-      type: Object
+      type: Object,
     },
     type_treatment: {
-      type: String
+      type: String,
     },
   },
   data() {
     return {
       count_shipments: 0,
       description: '',
-    }
+    };
   },
+  computed: mapGetters(['hasRoleAcess']),
   mixins: [MixModal],
   methods: {
-    ...mapActions([
-      'fetchUpdateWorkerItem',
-    ]),
+    ...mapActions(['fetchUpdateWorkerItem']),
     async save() {
       const data = {
-        count_shipments : this.count_shipments,
-        description : this.description,
+        count_shipments: this.count_shipments,
+        description: this.description,
         id: this.treatment.id,
-      }
+      };
 
       const res = await this.fetchUpdateWorkerItem(data);
-      res ? showMessage('', 'Успешно', 's') : showMessage('', 'Произошла ошибка при изменении', 'e');
+      res
+        ? showMessage('', 'Успешно', 's')
+        : showMessage('', 'Произошла ошибка при изменении', 'e');
 
       this.$emit('unmount_treatment', this.treatment.id);
       return this.destroyModalF();
-    }
+    },
   },
   async mounted() {
     if (!this.treatment) return this.destroyModalF();
@@ -94,7 +111,7 @@ export default {
     this.count_shipments = this.treatment.count_shipments;
     this.description = this.treatment.description;
   },
-}
+};
 </script>
 
 <style scoped>
@@ -106,7 +123,7 @@ textarea {
   width: 48%;
   height: 120px;
 }
-.btn-file{
+.btn-file {
   color: black;
   background: #d3d3d3;
   padding: 6px;
@@ -121,23 +138,23 @@ table {
   width: 100%;
 }
 .two_header * {
-  margin:4px;
+  margin: 4px;
 }
-.two_header input{
-  width:23%;
+.two_header input {
+  width: 23%;
 }
-.two_header  div {
+.two_header div {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-.two_header  div>p {
+.two_header div > p {
   width: 50%;
 }
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 .content-modal-right-menu {
@@ -151,7 +168,7 @@ table {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
 @keyframes width {

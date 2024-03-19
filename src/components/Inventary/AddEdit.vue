@@ -1,47 +1,65 @@
 <template>
   <div>
     <div>
-      <h3> Добавить технику/инвентарь </h3>
+      <h3>Добавить технику/инвентарь</h3>
       <div class="block block_name">
         <p class="name_p">
           <span> Наименование: </span>
-          <input type="text" v-model.trim="obj.name">
-          <label class='label' style='margin:3px;' for='attention'>Выделить</label>
-          <input 
-            style='width: 10px;'
-            type="checkbox" 
-            id='attention' 
-            v-model='attention'>
+          <input type="text" v-model.trim="obj.name" />
+          <label class="label" style="margin: 3px" for="attention"
+            >Выделить</label
+          >
+          <input
+            style="width: 10px"
+            type="checkbox"
+            id="attention"
+            v-model="attention"
+          />
         </p>
       </div>
     </div>
     <div class="main_contents">
       <div class="left_content">
-       <div>
-         <h3>Выбор типа и подтипа <span class='btn-change-type' v-if='$route.params.edit != "create"' @click='changeTypeForEdit'>Изменить тип и подтип</span></h3>
-          <div class='table_main'>
-            <TableMaterial 
-              :title='"Тип"'
-              :width='"width-300"'
-              :alltypeM="getTInventary" 
-              :type='"T"'  
-              @search='searchT'
-              @clickMat="clickTInventary"/>
-            <TableMaterial 
-              :title='"Подтип"' 
-              :width='"width-300"'
-              :alltypeM="getPTInventary" 
-              :type="'PT'" 
-              @search='searchTP'
-              @clickMat="clickPTInventary"/>
+        <div>
+          <h3>
+            Выбор типа и подтипа
+            <span
+              class="btn-change-type"
+              v-if="$route.params.edit != 'create'"
+              @click="changeTypeForEdit"
+              >Изменить тип и подтип</span
+            >
+          </h3>
+          <div class="table_main">
+            <TableMaterial
+              :title="'Тип'"
+              :width="'width-300'"
+              :alltypeM="getTInventary"
+              :type="'T'"
+              @search="searchT"
+              @clickMat="clickTInventary"
+            />
+            <TableMaterial
+              :title="'Подтип'"
+              :width="'width-300'"
+              :alltypeM="getPTInventary"
+              :type="'PT'"
+              @search="searchTP"
+              @clickMat="clickPTInventary"
+            />
+          </div>
         </div>
-       </div>
-       <div>
-         <h3>Описание / примечание</h3>
-         <textarea maxlength='250' cols="30" rows="10" v-model.trim="obj.description"></textarea>
-       </div>
-       <h3>История изменений</h3>
-       <h3>Принадлежность</h3>
+        <div>
+          <h3>Описание / примечание</h3>
+          <textarea
+            maxlength="250"
+            cols="30"
+            rows="10"
+            v-model.trim="obj.description"
+          ></textarea>
+        </div>
+        <h3>История изменений</h3>
+        <h3>Принадлежность</h3>
       </div>
       <div class="right_content">
         <div>
@@ -49,15 +67,15 @@
           <div class="block inputs_block">
             <p>
               <span>Срок поставки в днях: </span>
-              <input type="text" v-model.trim="obj.deliveryTime">
+              <input type="text" v-model.trim="obj.deliveryTime" />
             </p>
             <p>
               <span>Среднестатистическое мес. потребление: </span>
-               <input type="text" v-model.trim="obj.mountUsed">
+              <input type="text" v-model.trim="obj.mountUsed" />
             </p>
             <p>
               <span>Мин. остаток на складе: </span>
-              <input type="text" v-model.trim="obj.min_remaining">
+              <input type="text" v-model.trim="obj.min_remaining" />
             </p>
           </div>
         </div>
@@ -68,56 +86,61 @@
               <th>ИНН</th>
               <th>Наименование</th>
             </tr>
-            <tr v-for='prov in providers' :key='prov'>
+            <tr v-for="prov in providers" :key="prov">
               <td>{{ prov.inn }}</td>
               <td>{{ prov.name }}</td>
             </tr>
           </table>
           <div class="btn-control">
-            <button class="btn-small btn-add" @click="addProvider">Добавить из базы</button>
+            <button class="btn-small btn-add" @click="addProvider">
+              Добавить из базы
+            </button>
           </div>
         </div>
-        <div v-if='docFiles.length'>
+        <div v-if="docFiles.length">
           <h3>Файлы</h3>
-          <table style='width: 100%'>
+          <table style="width: 100%">
             <tr>
               <th>Наименование</th>
             </tr>
-            <tr class='td-row'
-              v-for='doc of docFiles'
+            <tr
+              class="td-row"
+              v-for="doc of docFiles"
               :key="doc"
-              @click='openDock(doc)'>
-              <td >{{ doc.name }}</td>
+              @click="openDock(doc)"
+            >
+              <td>{{ doc.name }}</td>
             </tr>
           </table>
         </div>
-         <div style='height: 50px;'>
-          <FileLoader
-            :typeGetFile='"getfile"'
-            @unmount='file_unmount'/>
+        <div style="height: 50px">
+          <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
         </div>
       </div>
     </div>
-    <div class="edit-save-block block">
-      <button class="btn-status" @click='exit'>Отменить</button>
+    <div
+      class="edit-save-block block"
+      v-if="hasRoleAcess('baseTech', 'changeEverything')"
+    >
+      <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="create">Сохранить</button>
     </div>
     <ListProvider
-      @unmount='pushProvider'
-      :key='keyWhenModalListProvider'
-      v-if='showProvider'
-      />
-      <OpensFile
-        :parametrs='itemFiles'
-        v-if="itemFiles"
-        :key='keyWhenModalGenerateFileOpen'
-      />
-    <Loader v-if='loader' />
+      @unmount="pushProvider"
+      :key="keyWhenModalListProvider"
+      v-if="showProvider"
+    />
+    <OpensFile
+      :parametrs="itemFiles"
+      v-if="itemFiles"
+      :key="keyWhenModalGenerateFileOpen"
+    />
+    <Loader v-if="loader" />
   </div>
 </template>
 <script>
 import { showMessage } from '@/js/';
-import { isEmpty, random }  from 'lodash';
+import { isEmpty, random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import TableMaterial from '@/components/Materials/TableMaterial';
@@ -140,32 +163,33 @@ export default {
         mountUsed: 0,
         min_remaining: 0,
         description: '',
-        id: null
+        id: null,
       },
 
       loader: false,
 
       itemFiles: null,
       keyWhenModalGenerateFileOpen: random(1, 999),
-      attention: false
-    }
+      attention: false,
+    };
   },
   computed: mapGetters([
-    'getRoleAccesses', 
-    'getTInventary', 
+    'getRoleAccesses',
+    'getTInventary',
     'getPTInventary',
-    'getOneInventary'
+    'getOneInventary',
+    'hasRoleAcess',
   ]),
-  components: {TableMaterial, ListProvider, OpensFile},
+  components: { TableMaterial, ListProvider, OpensFile },
   methods: {
     ...mapActions([
       'fetchAllInventary',
       'fetchAllPInventary',
       'createNewInventary',
-      'fetchUpdateInventary'
+      'fetchUpdateInventary',
     ]),
     ...mapMutations([
-      'filterPTByTInvetary', 
+      'filterPTByTInvetary',
       'resetFilterTInventary',
       'searchTInventary',
       'searchPTInventary',
@@ -178,10 +202,8 @@ export default {
     async create() {
       if (this.obj.name.length < 1)
         return showMessage('', 'Укажите наименование', 'w');
-      if (!this.inventaryT)
-        return showMessage('', 'Выберите тип', 'w');
-      if (!this.inventaryPT)
-        return showMessage('', 'Выберите подтип', 'w');
+      if (!this.inventaryT) return showMessage('', 'Выберите тип', 'w');
+      if (!this.inventaryPT) return showMessage('', 'Выберите подтип', 'w');
       const fd = this.formData;
 
       fd.append('name', this.obj.name);
@@ -196,16 +218,24 @@ export default {
 
       if (this.$route.params.edit == 'edit') {
         fd.append('id', this.obj.id);
-        
+
         await this.fetchUpdateInventary(fd);
         setTimeout(() => this.exit(), 3000);
-        return showMessage('', 'Успешно обновлено. Перенаправление на главную страницу...', 's');
+        return showMessage(
+          '',
+          'Успешно обновлено. Перенаправление на главную страницу...',
+          's',
+        );
       }
 
       if (this.$route.params.edit != 'edit') {
         await this.createNewInventary(fd);
         setTimeout(() => this.exit(), 3000);
-        return showMessage('', 'Успешно создан. Перенаправление на главную страницу...', 's');
+        return showMessage(
+          '',
+          'Успешно создан. Перенаправление на главную страницу...',
+          's',
+        );
       }
     },
     updateVariable() {
@@ -222,36 +252,36 @@ export default {
 
       this.filterByTypeInventary(this.inventaryT.id);
       this.filterByPTypeInventary(this.inventaryPT.id);
-      
+
       this.providers = inv.providers;
       for (const prov of this.providers) {
-        this.providersId.push({id: prov.id});
+        this.providersId.push({ id: prov.id });
       }
-      if (this.$route.params.edit == 'edit')
-        this.docFiles = inv.documents;
+      if (this.$route.params.edit == 'edit') this.docFiles = inv.documents;
     },
     addProvider() {
       this.showProvider = true;
       this.keyWhenModalListProvider = random(10, 999);
     },
-    pushProvider(provider) { 
+    pushProvider(provider) {
       if (!provider) return 0;
       this.providers.push(provider);
-      this.providersId.push({id: provider.id});
+      this.providersId.push({ id: provider.id });
     },
     addInstrument() {
       if (!this.inventaryT)
-        return showMessage('', 'Выберите Подтип', 'w', this)
-      if (!this.inventaryPT)
-        return showMessage('', 'Выберите тип', 'w', this)
+        return showMessage('', 'Выберите Подтип', 'w', this);
+      if (!this.inventaryPT) return showMessage('', 'Выберите тип', 'w', this);
       if (this.obj.name.length < 3)
-        return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
+        return showMessage(
+          '',
+          'Наименование должно быть длинее 3-символов',
+          'w',
+        );
 
-      if (!this.formData)
-        this.formData = new FormData();
+      if (!this.formData) this.formData = new FormData();
 
-      if (this.providersId)
-        this.providersId = JSON.stringify(this.providersId);
+      if (this.providersId) this.providersId = JSON.stringify(this.providersId);
 
       this.formData.append('rootParentId', this.TInstrument.id);
       this.formData.append('name', this.obj.name);
@@ -262,7 +292,7 @@ export default {
       this.formData.append('parentId', this.PTInstrument.id);
       this.formData.append('providers', this.providersId);
       this.addNameInstrument(this.formData);
-      
+
       this.exit();
     },
     searchT(val) {
@@ -281,12 +311,12 @@ export default {
     clickPTInventary(inventary) {
       this.inventaryPT = inventary;
     },
-    file_unmount(e) { 
+    file_unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
     },
     exit() {
-      this.$router.push("/inventary");
+      this.$router.push('/inventary');
       this.delitPathNavigate(this.$route.path);
     },
     openDock(files) {
@@ -303,17 +333,17 @@ export default {
     await this.fetchAllInventary();
     await this.fetchAllPInventary();
 
-    if (this.$route.params.edit 
-        && (this.$route.params.edit == 'copy' 
-        || this.$route.params.edit == 'edit')) {
-      if (isEmpty(this.getOneInventary))
-        return this.exit();
-      
+    if (
+      this.$route.params.edit &&
+      (this.$route.params.edit == 'copy' || this.$route.params.edit == 'edit')
+    ) {
+      if (isEmpty(this.getOneInventary)) return this.exit();
+
       this.updateVariable();
     }
     this.loader = false;
-  }
-}
+  },
+};
 </script>
 <style>
 .table_main {
@@ -322,7 +352,7 @@ export default {
 .instr_select {
   width: 210px;
 }
-.name_p{
+.name_p {
   display: flex;
   align-items: center;
 }
@@ -336,7 +366,7 @@ export default {
   width: 1200px;
   padding: 5px;
 }
-.width-260{
+.width-260 {
   width: 260px;
 }
 .main_contents {

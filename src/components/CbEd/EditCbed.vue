@@ -1,131 +1,146 @@
 <template>
-  <div class='main_block_content'>
+  <div class="main_block_content">
     <div class="left_content">
       <h3>Редактировать сборочную единицу</h3>
       <div class="block title_block">
         <p>
-          <span>Артикул: </span><input type="text" v-model.trim='obj.articl'>
-          <span>Наименование: </span><input type="text" v-model.trim='obj.name'>
+          <span>Артикул: </span><input type="text" v-model.trim="obj.articl" />
+          <span>Наименование: </span
+          ><input type="text" v-model.trim="obj.name" />
           <span>Ответственный: </span>
-          <select
-            class="select-small sle"
-            v-model='obj.responsible'>
-            <option
-              v-for='user in getUsers'
-              :key='user'
-              :value='user.id'>{{ user.login }}</option>
+          <select class="select-small sle" v-model="obj.responsible">
+            <option v-for="user in getUsers" :key="user" :value="user.id">
+              {{ user.login }}
+            </option>
           </select>
-          <label class='label' for='attention'>Выделить</label>
-          <input
-            type="checkbox"
-            id='attention'
-            v-model='attention'>
+          <label class="label" for="attention">Выделить</label>
+          <input type="checkbox" id="attention" v-model="attention" />
         </p>
       </div>
-        <div class="content_left_block">
-          <div class="content_left_block_left">
-            <div>
-              <h3>Комплектация </h3>
-              <TableSpetification
-                :listCbed='listCbed'
-                :listDetal='listDetal'
-                :listPokDet='listPokDet'
-                :materialList='materialList'
-                :izd='getOneSelectCbEd'
-                :type_izd='"cbed"'
-              />
-              <!-- Покупные Детали -->
-              <ModalBaseMaterial
-                :key='modalMaterialKey'
-                v-if='modalMaterialIsShow'
-                @unmount_material='unmount_material'
-                :instanMaterial='instanMaterial'
-                :getOneMaterial='false'
-                :allMaterial='listMaterials'
-              /> 
-              <BaseDetalModal
-                v-if='showBFM'
-                :key='generateKeyBFM'
-                @responsDetal='responsDetal'
-                :getListDetal='true'
-                :listDetal='listDetal'
-                />
-              <div class="btn-control">
-                <select class="btn-add select-small" 
-                  v-model='select_model'
-                  @change='changeSelected'>
-                    <option value="1">Добавить</option>
-                    <option value="2">Сборочную единицу (тип СБ)</option>
-                    <option value="3">Деталь (тип Д)</option>
-                    <option value="4">Стандартную или покупную деталь (тип ПД)</option>
-                    <option value="5" >Расходный материал (тип РМ)</option>
-                </select>
-              </div>
-            </div>
-          </div>
-          <div class="content_left_block_right">
-            <div>
-              <h3>Описание / Примечание</h3>
-              <textarea maxlength='250' class='textarea' v-model.trim='obj.description' cols="30" rows="10"></textarea>
-            </div>
-            <div>
-              <TableDocument
-                v-if='documentsData.length'
-                :title='""'
-                :key='table_document_key'
-                :documents='documentsData'/>
-            </div>
-            <div>
-            <h3>Документы</h3>
-            <div style='height: 50px;'>
-              <FileLoader
-                :typeGetFile='"getfile"'
-                @unmount='file_unmount'
-              />
-            </div>
-            <div class="btn-control" style='margin-top: 20px;'>
-              <button class="btn-small" @click='addFileModal'>Добавить из базы</button>
-            </div>
-            </div>
-            <h3 class="link_h3" @click='showTechProcess' style="margin-top: 50px;">Технологический процес
-              <span style="font-size:12px;">
-              ({{ techProcesses && techProcesses?.operations ? techProcesses.operations.length : '0' }} операции)</span>
-            </h3>
-            <TechProcess
-              v-if='techProcessIsShow'
-              :key='techProcessKey'
-              :izd_type='"cbed"'
-              @unmount='unmount_tech_process'
-              :techProcessID='techProcesses?.id'
+      <div class="content_left_block">
+        <div class="content_left_block_left">
+          <div>
+            <h3>Комплектация</h3>
+            <TableSpetification
+              :listCbed="listCbed"
+              :listDetal="listDetal"
+              :listPokDet="listPokDet"
+              :materialList="materialList"
+              :izd="getOneSelectCbEd"
+              :type_izd="'cbed'"
             />
-            <h3 class="link_h3">Себестоимость</h3>
-            <h3 class="link_h3" @click='historyAction()'>История изменений</h3>
+            <!-- Покупные Детали -->
+            <ModalBaseMaterial
+              :key="modalMaterialKey"
+              v-if="modalMaterialIsShow"
+              @unmount_material="unmount_material"
+              :instanMaterial="instanMaterial"
+              :getOneMaterial="false"
+              :allMaterial="listMaterials"
+            />
+            <BaseDetalModal
+              v-if="showBFM"
+              :key="generateKeyBFM"
+              @responsDetal="responsDetal"
+              :getListDetal="true"
+              :listDetal="listDetal"
+            />
+            <div class="btn-control">
+              <select
+                class="btn-add select-small"
+                v-model="select_model"
+                @change="changeSelected"
+              >
+                <option value="1">Добавить</option>
+                <option value="2">Сборочную единицу (тип СБ)</option>
+                <option value="3">Деталь (тип Д)</option>
+                <option value="4">
+                  Стандартную или покупную деталь (тип ПД)
+                </option>
+                <option value="5">Расходный материал (тип РМ)</option>
+              </select>
+            </div>
           </div>
         </div>
-        <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control control-save">
-            <button
-              class="btn-status"
-              @click='exit'
-              >Отменить</button>
-            <button class="btn-status btn-black"
-              style="height: 0px;"
-              @click='saveCbed'
-              >{{$route.params.copy == "false" ? 'Обновить ' : 'Добавить'}}</button>
+        <div class="content_left_block_right">
+          <div>
+            <h3>Описание / Примечание</h3>
+            <textarea
+              maxlength="250"
+              class="textarea"
+              v-model.trim="obj.description"
+              cols="30"
+              rows="10"
+            ></textarea>
           </div>
+          <div>
+            <TableDocument
+              v-if="documentsData.length"
+              :title="''"
+              :key="table_document_key"
+              :documents="documentsData"
+            />
+          </div>
+          <div>
+            <h3>Документы</h3>
+            <div style="height: 50px">
+              <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
+            </div>
+            <div class="btn-control" style="margin-top: 20px">
+              <button class="btn-small" @click="addFileModal">
+                Добавить из базы
+              </button>
+            </div>
+          </div>
+          <h3 class="link_h3" @click="showTechProcess" style="margin-top: 50px">
+            Технологический процес
+            <span style="font-size: 12px">
+              ({{
+                techProcesses && techProcesses?.operations
+                  ? techProcesses.operations.length
+                  : '0'
+              }}
+              операции)</span
+            >
+          </h3>
+          <TechProcess
+            v-if="techProcessIsShow"
+            :key="techProcessKey"
+            :izd_type="'cbed'"
+            @unmount="unmount_tech_process"
+            :techProcessID="techProcesses?.id"
+          />
+          <h3 class="link_h3">Себестоимость</h3>
+          <h3 class="link_h3" @click="historyAction()">История изменений</h3>
         </div>
       </div>
+      <div
+        class="container__out-btn-control"
+        v-if="hasRoleAcess('baseCbed', 'changeEverything')"
+      >
+        <div class="btn-control out-btn-control control-save">
+          <button class="btn-status" @click="exit">Отменить</button>
+          <button
+            class="btn-status btn-black"
+            style="height: 0px"
+            @click="saveCbed"
+          >
+            {{ $route.params.copy == 'false' ? 'Обновить ' : 'Добавить' }}
+          </button>
+        </div>
+      </div>
+    </div>
 
     <div class="right_content">
-      <div v-if='documentsData.length'>
+      <div v-if="documentsData.length">
         <h3>Медиа файлы</h3>
         <MediaSlider
-          v-if='documentsData.length'
-          :data='documentsData'
-          :key='randomDataMedia'
-          :width='"width: 30%;"'
-          :width_main='"width: 97%;"'
-          />
+          v-if="documentsData.length"
+          :data="documentsData"
+          :key="randomDataMedia"
+          :width="'width: 30%;'"
+          :width_main="'width: 97%;'"
+        />
       </div>
       <div>
         <h3>Параметры</h3>
@@ -135,36 +150,48 @@
             <th>ЕИ</th>
             <th>Значение</th>
           </tr>
-          <tr class='tr_haracteristic td-row'
-            v-for='(par, inx) in obj.parametrs'
-            :key='par'
-            @click='selectParametrs = {par, inx}'>
+          <tr
+            class="tr_haracteristic td-row"
+            v-for="(par, inx) in obj.parametrs"
+            :key="par"
+            @click="selectParametrs = { par, inx }"
+          >
             <td>
               <input
                 type="text"
-                :value='par.name'
-                class='inputs-small'
-                @change='e => changeParametrs(e.target.value, "name", inx)'></td>
+                :value="par.name"
+                class="inputs-small"
+                @change="(e) => changeParametrs(e.target.value, 'name', inx)"
+              />
+            </td>
             <td>
               <input
                 type="text"
-                :value='par.ez'
-                style="width: 50px; text-align:center;"
-                class='inputs-small small'
-                @change='e => changeParametrs(e.target.value, "ez", inx)'></td>
+                :value="par.ez"
+                style="width: 50px; text-align: center"
+                class="inputs-small small"
+                @change="(e) => changeParametrs(e.target.value, 'ez', inx)"
+              />
+            </td>
             <td>
               <input
                 type="text"
-                :value='par.znach'
-                style="width: 50px; text-align:center;"
-                class='inputs-small'
-                @change='e => changeParametrs(e.target.value, "znach", inx)'></td>
+                :value="par.znach"
+                style="width: 50px; text-align: center"
+                class="inputs-small"
+                @change="(e) => changeParametrs(e.target.value, 'znach', inx)"
+              />
+            </td>
           </tr>
         </table>
-        <div class="btn-control" >
-          <button class="btn-add btn-small" 
-            @click='addParametrs'>Добавить</button>
-          <button class="btn-small" @click='removeParametrs'>Удалить</button>
+        <div
+          class="btn-control"
+          v-if="hasRoleAcess('baseCbed', 'changeEverything')"
+        >
+          <button class="btn-add btn-small" @click="addParametrs">
+            Добавить
+          </button>
+          <button class="btn-small" @click="removeParametrs">Удалить</button>
         </div>
       </div>
       <div>
@@ -176,70 +203,87 @@
             <th>Значение</th>
           </tr>
           <tr
-            class='tr_haracteristic td-row'
-            v-for='(har, inx) in obj.characteristic'
-            :key='har'
-            @click='selectHaracteristic = {har, inx}'
-            >
+            class="tr_haracteristic td-row"
+            v-for="(har, inx) in obj.characteristic"
+            :key="har"
+            @click="selectHaracteristic = { har, inx }"
+          >
             <td>
               <input
                 type="text"
-                :value='har.name'
-                class='inputs-small'
-                @change='e => changeHaracteristic(e.target.value, "name", inx)'></td>
+                :value="har.name"
+                class="inputs-small"
+                @change="
+                  (e) => changeHaracteristic(e.target.value, 'name', inx)
+                "
+              />
+            </td>
             <td>
               <input
                 type="text"
-                :value='har.ez'
-                style="width: 50px; text-align:center;"
-                class='inputs-small small'
-                @change='e => changeHaracteristic(e.target.value, "ez", inx)'></td>
+                :value="har.ez"
+                style="width: 50px; text-align: center"
+                class="inputs-small small"
+                @change="(e) => changeHaracteristic(e.target.value, 'ez', inx)"
+              />
+            </td>
             <td>
               <input
                 type="text"
-                :value='har.znach'
-                style="width: 50px; text-align:center;"
-                class='inputs-small'
-                @change='e => changeHaracteristic(e.target.value, "znach", inx)'></td>
+                :value="har.znach"
+                style="width: 50px; text-align: center"
+                class="inputs-small"
+                @change="
+                  (e) => changeHaracteristic(e.target.value, 'znach', inx)
+                "
+              />
+            </td>
           </tr>
         </table>
-        <div class="btn-control">
-          <button class="btn-add btn-small" @click='addHaracteristic'>Добавить</button>
-          <button class="btn-small" @click='removeHaracteristic'>Удалить</button>
+        <div
+          class="btn-control"
+          v-if="hasRoleAcess('baseCbed', 'changeEverything')"
+        >
+          <button class="btn-add btn-small" @click="addHaracteristic">
+            Добавить
+          </button>
+          <button class="btn-small" @click="removeHaracteristic">
+            Удалить
+          </button>
         </div>
       </div>
-      <h3 class="link_h3" @click='showModalNode'>Принадлежность</h3>
+      <h3 class="link_h3" @click="showModalNode">Принадлежность</h3>
       <NodeParent
-        v-if='getOneSelectCbEd && show_node_modal'
-        :izd='getOneSelectCbEd'
-        :key='key_node_modal'
-        :no_show_det='"true"'
-        :css='"full"'
-        :title='" "'
-        />
+        v-if="getOneSelectCbEd && show_node_modal"
+        :izd="getOneSelectCbEd"
+        :key="key_node_modal"
+        :no_show_det="'true'"
+        :css="'full'"
+        :title="' '"
+      />
     </div>
     <BaseCbedModal
-      v-if='showCbed'
-      :key='generateKeyCbed'
-      @responsCbed='responsCbed'
-      :getListCbed='true'
-      :listCbed='listCbed'
+      v-if="showCbed"
+      :key="generateKeyCbed"
+      @responsCbed="responsCbed"
+      :getListCbed="true"
+      :listCbed="listCbed"
     />
     <HistoryActions
-      v-if='action_modal_key'
-      :key='action_modal_key'
-      :type='"cbed"'
-      :object_id='getOneSelectCbEd.id'
+      v-if="action_modal_key"
+      :key="action_modal_key"
+      :type="'cbed'"
+      :object_id="getOneSelectCbEd.id"
       :name="`Артикул: ${obj.articl}, Наименование: ${obj.name}`"
     />
     <BaseFileModal
-      v-if='showModalFile'
-      :key='fileModalKey'
-      :fileArrModal='documentsData'
-      @unmount='unmount_filemodal'
-      :search='this.obj.articl'
+      v-if="showModalFile"
+      :key="fileModalKey"
+      :fileArrModal="documentsData"
+      @unmount="unmount_filemodal"
+      :search="this.obj.articl"
     />
-    <Loader v-if='loader' />
+    <Loader v-if="loader" />
   </div>
 </template>
 <script>
@@ -265,12 +309,8 @@ export default {
         name: '',
         responsible: '',
         description: '',
-        parametrs: [
-          { name: 'Норма времени на сборку', ez: 'ч', znach: 0}
-        ],
-        characteristic: [
-          { name: 'Масса детали', ez: 'кг', znach: 0}
-        ],
+        parametrs: [{ name: 'Норма времени на сборку', ez: 'ч', znach: 0 }],
+        characteristic: [{ name: 'Масса детали', ez: 'кг', znach: 0 }],
       },
       attention: false,
       docFiles: [],
@@ -296,8 +336,8 @@ export default {
       select_model: 1,
 
       showBFM: false,
-      generateKeyBFM: random (1, 999),
-      show_node_modal: false, 
+      generateKeyBFM: random(1, 999),
+      show_node_modal: false,
       key_node_modal: random(1, 999),
 
       id: null,
@@ -314,51 +354,53 @@ export default {
       loader: false,
 
       action_modal_key: null,
-    }
+    };
   },
   watch: {
     'obj.articl': function (val, last_val) {
       if (!last_val) return false;
       for (const art of this.data_arr) {
-				if (art.articl?.toLowerCase() == val?.trim()?.toLowerCase()) 
-					return showMessage('', 'Объект с такими характеристиками уже существует', 'w');
-			}
+        if (art.articl?.toLowerCase() == val?.trim()?.toLowerCase())
+          return showMessage(
+            '',
+            'Объект с такими характеристиками уже существует',
+            'w',
+          );
+      }
     },
     'documentsData.length': function () {
-      this.table_document_key = random(1, 999)
-    }
+      this.table_document_key = random(1, 999);
+    },
   },
   computed: mapGetters([
-    'getUsers', 
-    'getOneSelectCbEd', 
-    'getRoleAccesses'
+    'getUsers',
+    'getOneSelectCbEd',
+    'getRoleAccesses',
+    'hasRoleAcess',
   ]),
   components: {
-    ModalBaseMaterial, 
-    TechProcess, 
-    BaseDetalModal, 
+    ModalBaseMaterial,
+    TechProcess,
+    BaseDetalModal,
     MediaSlider,
-    BaseCbedModal, 
+    BaseCbedModal,
     BaseFileModal,
     TableSpetification,
     TableDocument,
     NodeParent,
-    HistoryActions
+    HistoryActions,
   },
   methods: {
-    ...mapActions([ 
-      'getAllUsers', 
-      'createNewCbEd', 
-      'updateCbed', 
+    ...mapActions([
+      'getAllUsers',
+      'createNewCbEd',
+      'updateCbed',
       'getAllCbedArticl',
       'getOneCbEdField',
       'getOneCbedTechProcess',
-      'getOneCbEdById'
+      'getOneCbEdById',
     ]),
-    ...mapMutations([
-      'delitPathNavigate',
-      'setOneCbed'
-    ]),
+    ...mapMutations(['delitPathNavigate', 'setOneCbed']),
     unmount_filemodal(res) {
       if (res) this.documentsData = res;
     },
@@ -368,14 +410,17 @@ export default {
       localStorage.setItem('tpID', tp.id);
       if (tp.opers.length) {
         this.obj.parametrs[0].znach = 0;
-        tp.opers.forEach(op => {
-          this.obj.parametrs[0].znach = 
-            Number(this.obj.parametrs[0].znach) + (Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime));
-        })
-        this.obj.parametrs[0].znach = (this.obj.parametrs[0].znach / 60).toFixed(2);
+        tp.opers.forEach((op) => {
+          this.obj.parametrs[0].znach =
+            Number(this.obj.parametrs[0].znach) +
+            (Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime));
+        });
+        this.obj.parametrs[0].znach = (
+          this.obj.parametrs[0].znach / 60
+        ).toFixed(2);
       }
     },
-    file_unmount(e) { 
+    file_unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
       for (const fd of this.formData.getAll('document')) {
@@ -383,17 +428,19 @@ export default {
       }
     },
     unmount_material(mat) {
-      if (this.instanMaterial == 2)
-        this.listPokDet = mat.materialList;
-      if (this.instanMaterial == 3)
-        this.materialList = mat.materialList;
+      if (this.instanMaterial == 2) this.listPokDet = mat.materialList;
+      if (this.instanMaterial == 3) this.materialList = mat.materialList;
     },
     historyAction() {
       this.action_modal_key = random(1, 888);
     },
     saveCbed() {
-      if (this.obj.name.length < 3) 
-        return showMessage('', 'Наименование должно быть длинее или равно 2-м символам', 'w');
+      if (this.obj.name.length < 3)
+        return showMessage(
+          '',
+          'Наименование должно быть длинее или равно 2-м символам',
+          'w',
+        );
 
       if (!this.formData) this.formData = new FormData();
 
@@ -403,7 +450,10 @@ export default {
       this.formData.append('responsible', this.obj.responsible);
       this.formData.append('description', this.obj.description);
       this.formData.append('parametrs', JSON.stringify(this.obj.parametrs));
-      this.formData.append('characteristic', JSON.stringify(this.obj.characteristic));
+      this.formData.append(
+        'characteristic',
+        JSON.stringify(this.obj.characteristic),
+      );
       this.formData.append('attention', this.attention);
 
       if (this.listDetal.length)
@@ -415,8 +465,8 @@ export default {
         this.listPokDet[mat].mat = {
           id: this.listPokDet[mat].mat.id,
           name: this.listPokDet[mat].mat.name,
-          kol: this.listPokDet[mat].mat.kol
-        }
+          kol: this.listPokDet[mat].mat.kol,
+        };
         if (mat == this.listPokDet.length - 1)
           this.formData.append('listPokDet', JSON.stringify(this.listPokDet));
       }
@@ -425,9 +475,12 @@ export default {
         this.materialList[mat].mat = {
           id: this.materialList[mat].mat.id,
           name: this.materialList[mat].mat.name,
-        }
-        if(mat == this.materialList.length - 1)
-          this.formData.append('materialList', JSON.stringify(this.materialList));
+        };
+        if (mat == this.materialList.length - 1)
+          this.formData.append(
+            'materialList',
+            JSON.stringify(this.materialList),
+          );
       }
 
       if (this.documentsData.length) {
@@ -441,13 +494,21 @@ export default {
       if (this.$route.params.copy == 'false') {
         this.formData.append('id', this.id);
         this.updateCbed(this.formData);
-        showMessage('', 'Сборочная единица усешно Обновлена. Перенаправление на главную страницу...', 's');
+        showMessage(
+          '',
+          'Сборочная единица усешно Обновлена. Перенаправление на главную страницу...',
+          's',
+        );
       } else {
-        showMessage('', 'Сборочная единица усешно Создана. Перенаправление на главную страницу...', 's');
+        showMessage(
+          '',
+          'Сборочная единица усешно Создана. Перенаправление на главную страницу...',
+          's',
+        );
         this.createNewCbEd(this.formData);
       }
 
-      setTimeout(() =>  {
+      setTimeout(() => {
         this.$router.back();
         this.delitPathNavigate(this.$route.path);
       }, 3000);
@@ -484,10 +545,10 @@ export default {
       this.listCbed = res;
     },
     addHaracteristic() {
-      this.obj.characteristic.push({name: '', ez: '', znach: ''});
+      this.obj.characteristic.push({ name: '', ez: '', znach: '' });
     },
     addParametrs() {
-      this.obj.parametrs.push({name: '', ez: '', znach: ''});
+      this.obj.parametrs.push({ name: '', ez: '', znach: '' });
     },
     removeHaracteristic() {
       if (this.selectHaracteristic) {
@@ -515,7 +576,7 @@ export default {
       this.techProcessIsShow = true;
       this.techProcessKey = random(1, 999);
     },
-    exit(){
+    exit() {
       this.$router.back();
       this.delitPathNavigate(this.$route.path);
     },
@@ -526,18 +587,30 @@ export default {
       this.obj.responsible = this.getOneSelectCbEd.responsibleId;
       this.obj.description = this.getOneSelectCbEd.description;
       this.obj.parametrs = JSON.parse(this.getOneSelectCbEd.parametrs);
-      this.obj.characteristic = JSON.parse(this.getOneSelectCbEd.characteristic);
-      this.materialList = this.getOneSelectCbEd.materialList ? JSON.parse(this.getOneSelectCbEd.materialList) : [];
-      this.listPokDet = this.getOneSelectCbEd.listPokDet ? JSON.parse(this.getOneSelectCbEd.listPokDet) : [];
-      this.listDetal = this.getOneSelectCbEd.listDetal ? JSON.parse(this.getOneSelectCbEd.listDetal) : [];
-      this.listCbed = this.getOneSelectCbEd.listCbed ? JSON.parse(this.getOneSelectCbEd.listCbed) : [];
+      this.obj.characteristic = JSON.parse(
+        this.getOneSelectCbEd.characteristic,
+      );
+      this.materialList = this.getOneSelectCbEd.materialList
+        ? JSON.parse(this.getOneSelectCbEd.materialList)
+        : [];
+      this.listPokDet = this.getOneSelectCbEd.listPokDet
+        ? JSON.parse(this.getOneSelectCbEd.listPokDet)
+        : [];
+      this.listDetal = this.getOneSelectCbEd.listDetal
+        ? JSON.parse(this.getOneSelectCbEd.listDetal)
+        : [];
+      this.listCbed = this.getOneSelectCbEd.listCbed
+        ? JSON.parse(this.getOneSelectCbEd.listCbed)
+        : [];
 
       if (this.$route.params.copy == 'false') {
         this.documentsData = this.getOneSelectCbEd.documents;
         this.randomDataMedia = random(10, 999);
         this.id = this.getOneSelectCbEd.id;
 
-        const { techProcesses } = await this.getOneCbedTechProcess(this.getOneSelectCbEd.id);
+        const { techProcesses } = await this.getOneCbedTechProcess(
+          this.getOneSelectCbEd.id,
+        );
         if (techProcesses) this.techProcesses = techProcesses;
       }
     },
@@ -547,30 +620,34 @@ export default {
     },
     showModalNode() {
       if (!this.getOneSelectCbEd) return false;
-      if (typeof this.getOneSelectCbEd.cbed == 'string') 
+      if (typeof this.getOneSelectCbEd.cbed == 'string')
         this.getOneSelectCbEd.cbed = JSON.parse(this.getOneSelectCbEd.cbed);
       this.show_node_modal = !this.show_node_modal;
       this.key_node_modal = random(1, 999);
-    }
+    },
   },
   async mounted() {
-    if (!this.$route.params?.id)
-      return this.$router.back();
-    
+    if (!this.$route.params?.id) return this.$router.back();
+
     const res = await this.getOneCbEdById(this.$route.params.id);
     this.setOneCbed(res);
 
     this.loader = true;
     await this.getAllUsers({ light: true, checked_caсhе: false });
     this.data_arr = await this.getAllCbedArticl();
-    let izd_products = await this.getOneCbEdField({fields: 'products', id: this.getOneSelectCbEd.id});
-    !izd_products ? izd_products = [] : izd_products = izd_products.products;
+    let izd_products = await this.getOneCbEdField({
+      fields: 'products',
+      id: this.getOneSelectCbEd.id,
+    });
+    !izd_products
+      ? (izd_products = [])
+      : (izd_products = izd_products.products);
     this.getOneSelectCbEd.products = izd_products;
-    
+
     await this.updateForEdit();
     this.loader = false;
-  }
-}
+  },
+};
 </script>
 
 <style scoped>
@@ -583,9 +660,9 @@ export default {
   margin-top: -21px;
   user-select: none;
 }
-.control-save{
-  width: 60%; 
-  position:fixed; 
+.control-save {
+  width: 60%;
+  position: fixed;
   bottom: 10px;
   background-color: white;
 }
@@ -598,7 +675,7 @@ export default {
 .td_center {
   text-align: center;
 }
-.title_block{
+.title_block {
   width: 98%;
   display: flex;
   justify-content: space-between;
@@ -606,10 +683,10 @@ export default {
 .title_block p * {
   margin-left: 5px;
 }
-.title_block input[type='text']{
+.title_block input[type='text'] {
   width: 190px;
 }
-.title_block  {
+.title_block {
   height: 47px;
   display: flex;
   align-items: center;
@@ -618,16 +695,16 @@ export default {
   width: 100%;
   display: flex;
 }
-.content_left_block>div {
+.content_left_block > div {
   margin: 10px;
 }
 .tables_bf th {
-  width: 100%
+  width: 100%;
 }
 .content_left_block_left {
   width: 50%;
 }
-.content_left_block_right{
+.content_left_block_right {
   width: 50%;
 }
 .left_content {

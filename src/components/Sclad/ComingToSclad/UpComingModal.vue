@@ -1,26 +1,30 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3>Накладная
-          {{ waybill?.name }} 
+        <h3>
+          Накладная
+          {{ waybill?.name }}
         </h3>
         <div class="block header_block">
           <div>
             <span>Поставщик:</span>
-            <p v-if='!sclad'>
-              <input type="text" :value='waybill?.provider ? waybill.provider.name : ""' >
+            <p v-if="!sclad">
+              <input
+                type="text"
+                :value="waybill?.provider ? waybill.provider.name : ''"
+              />
             </p>
-            <p v-else style='font-weight: bold;'>{{ typeComing  }}</p>
+            <p v-else style="font-weight: bold">{{ typeComing }}</p>
           </div>
         </div>
 
-         <!-- Выбранные позиции -->
+        <!-- Выбранные позиции -->
         <div>
           <h3>Выбранные позиции</h3>
           <div class="table-scroll">
-            <table v-if="typeComing === 'Постащики'" >
+            <table v-if="typeComing === 'Постащики'">
               <tr>
                 <th>Артикул</th>
                 <th>Тип</th>
@@ -30,18 +34,16 @@
                 <th>Стоимость за ед., руб</th>
                 <th>Сумма, руб</th>
               </tr>
-              <tr 
-                v-for='prod of selected_products' :key='prod'
-                class='td-row'>
+              <tr v-for="prod of selected_products" :key="prod" class="td-row">
                 <td>{{ prod.art }}</td>
                 <td>{{ returnTypePosition(prod.type) }}</td>
                 <td>{{ prod.name }}</td>
-                <td class='center'>
-                  <span :value='prod.ez' v-text='returnEzName(prod.ez)'></span>
+                <td class="center">
+                  <span :value="prod.ez" v-text="returnEzName(prod.ez)"></span>
                 </td>
-                <td class='center'>{{ prod.kol }}</td>
-                <td class='center'>{{ prod.sum }}</td>
-                <td class='center'>{{ prod.kol * prod.sum }}</td>
+                <td class="center">{{ prod.kol }}</td>
+                <td class="center">{{ prod.sum }}</td>
+                <td class="center">{{ prod.kol * prod.sum }}</td>
               </tr>
             </table>
 
@@ -53,32 +55,57 @@
                 <th>Кол-во</th>
                 <th>План. дата прихода</th>
               </tr>
-              <tr 
-                v-for='(prod, inx) of scladArrSelected' :key='prod'
-                class='td-row'>
+              <tr
+                v-for="(prod, inx) of scladArrSelected"
+                :key="prod"
+                class="td-row"
+              >
                 <td>{{ prod.art }}</td>
                 <td>{{ prod.name }}</td>
-                <td class='center'>шт</td>
-                <td class='center'>
-                  <input type="number" 
-                    @change="e => editKol(inx, e.target.value, scladArrSelected)"
-                    min='1' :value='prod.kol'>
+                <td class="center">шт</td>
+                <td class="center">
+                  <input
+                    type="number"
+                    @change="
+                      (e) => editKol(inx, e.target.value, scladArrSelected)
+                    "
+                    min="1"
+                    :value="prod.kol"
+                  />
                 </td>
-                <td class='center'>{{ prod.date }}</td>
+                <td class="center">{{ prod.date }}</td>
               </tr>
             </table>
           </div>
           <h3>Примечание</h3>
-          <textarea maxlength='250' class='textarea' v-model='description'></textarea>
+          <textarea
+            maxlength="250"
+            class="textarea"
+            v-model="description"
+          ></textarea>
         </div>
 
-
-        <div class="block" style='padding: 5px;'>
-          <MediaSlider :width='"width: 93%;"' v-if='waybill?.documents && waybill.documents.length' :data='waybill.documents' :key='waybill.documents' />
+        <div class="block" style="padding: 5px">
+          <MediaSlider
+            :width="'width: 93%;'"
+            v-if="waybill?.documents && waybill.documents.length"
+            :data="waybill.documents"
+            :key="waybill.documents"
+          />
         </div>
 
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control">
+          <div
+            class="btn-control out-btn-control"
+            v-if="
+              hasRoleAcess(
+                'sclad',
+                'changeEverything',
+                'receiptsWarehouseForSuppliersAndProduction',
+                true,
+              )
+            "
+          >
             <!-- <button class="btn-status-del" @click='delitComing'>Удалить</button> -->
             <button class="btn-status">Печать</button>
             <!-- <button class="btn-status btn-black" @click='updateComing'>Обновить приход</button> -->
@@ -86,24 +113,25 @@
         </div>
       </div>
     </div>
-    <AddFile 
-      :parametrs='docFiles' 
-      v-if="isChangeFolderFile" 
-      @unmount='unmount'
-      :typeGetFile='"getfile"'
-      :key='keyWhenModalGenerate' />
-    <ProviderList 
-      :key='key_provider_modal'
-      v-if='allProvider.length'
-      :allProvider='allProvider'
-      :getProvider='true'
-      @unmount='unmount_provider'
+    <AddFile
+      :parametrs="docFiles"
+      v-if="isChangeFolderFile"
+      @unmount="unmount"
+      :typeGetFile="'getfile'"
+      :key="keyWhenModalGenerate"
     />
-    <Loader v-if='loader' />
+    <ProviderList
+      :key="key_provider_modal"
+      v-if="allProvider.length"
+      :allProvider="allProvider"
+      :getProvider="true"
+      @unmount="unmount_provider"
+    />
+    <Loader v-if="loader" />
   </div>
 </template>
 <script>
-import { mapActions } from 'vuex';
+import { mapActions, mapGetters } from 'vuex';
 import { showMessage } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
 import { random, toNumber } from 'lodash';
@@ -116,7 +144,7 @@ import ProviderList from '@/components/BaseProvider/ProviderModal';
 export default {
   props: {
     order: {},
-    waybill_id: Number
+    waybill_id: Number,
   },
   data() {
     return {
@@ -142,25 +170,25 @@ export default {
 
       loader: false,
       typeComing: 'Постащики',
-    }
+    };
   },
   mixins: [MixModal],
+  computed: mapGetters(['hasRoleAcess']),
   components: {
     AddFile,
     ProviderList,
-    MediaSlider
+    MediaSlider,
   },
   methods: {
     ...mapActions([
       'fetchPushWaybillUpdate',
       'deleteComingById',
-      'fetchWaybillById'
+      'fetchWaybillById',
     ]),
     unmount(e) {
       if (!e) return 0;
       this.fd = e.formData;
-      if (this.fd.get('document'))
-        this.document = this.fd.get('document').name;
+      if (this.fd.get('document')) this.document = this.fd.get('document').name;
     },
     unmount_provider(provider) {
       if (provider && provider.product) {
@@ -168,7 +196,7 @@ export default {
         this.product = provider.product;
       }
     },
-    returnEzName (ez) {
+    returnEzName(ez) {
       return returnEzName(ez);
     },
     editVariable() {
@@ -177,9 +205,8 @@ export default {
       this.description = this.waybill.description;
       try {
         const pars = JSON.parse(this.waybill.product);
-        if (this.sclad)
-          this.scladArrSelected = pars;
-      } catch(err) {
+        if (this.sclad) this.scladArrSelected = pars;
+      } catch (err) {
         return this.destroyModalF();
       }
     },
@@ -190,15 +217,21 @@ export default {
       if (!this.selected_products.length && !this.scladArrSelected.length)
         return showMessage('', 'Нельзя сохранить без выбранных позиций', 'w');
       if (!this.waybill.id)
-        return showMessage('', 'Произошла ошибка - перезагрузите страницу', 'w');
+        return showMessage(
+          '',
+          'Произошла ошибка - перезагрузите страницу',
+          'w',
+        );
       this.loader = true;
 
       const fd = {
         order_id: this.waybill.id,
         description: this.description,
-        product_list: this.sclad ? this.scladArrSelected : this.selected_products,
-        type_сoming: this.typeComing
-      }
+        product_list: this.sclad
+          ? this.scladArrSelected
+          : this.selected_products,
+        type_сoming: this.typeComing,
+      };
 
       await this.fetchPushWaybillUpdate(fd);
       this.loader = false;
@@ -206,11 +239,12 @@ export default {
       this.destroyModalF();
     },
     async delitComing() {
-      if (!this.waybill.id) return showMessage('', 'Произошла ошибка при удалении Отгрузки', 'e');
+      if (!this.waybill.id)
+        return showMessage('', 'Произошла ошибка при удалении Отгрузки', 'e');
       this.loader = true;
       const res = await this.deleteComingById(this.waybill.id);
       this.loader = false;
-      
+
       if (!res)
         return showMessage('', 'Произошла ошибка при удалении Отгрузки', 'e');
 
@@ -220,7 +254,7 @@ export default {
     },
     editKol(inx, val, arr) {
       const check = toNumber(val);
-      if (!check) return arr[inx].kol = 1;
+      if (!check) return (arr[inx].kol = 1);
 
       arr[inx].kol = toNumber(val);
     },
@@ -238,15 +272,18 @@ export default {
       this.loader = false;
 
       if (!waybill) this.destroyModalF();
-      console.log("waybill: ", waybill);
+      console.log('waybill: ', waybill);
       this.waybill = waybill;
     }
     this.loader = false;
 
-    showMessage('', 'Обновление кол-ва при обновлении или удалении Накладной работает только с деталями.')
+    showMessage(
+      '',
+      'Обновление кол-ва при обновлении или удалении Накладной работает только с деталями.',
+    );
     this.editVariable();
-  }
-}
+  },
+};
 </script>
 
 <style scoped>
@@ -273,7 +310,7 @@ label {
 .header_block input[type='checkbox'] {
   width: max-content;
 }
-.btn-file{
+.btn-file {
   color: black;
   background: #d3d3d3;
   padding: 6px;
@@ -281,13 +318,13 @@ label {
   font-size: 16px;
   cursor: pointer;
 }
-.header_block>div>p>input {
+.header_block > div > p > input {
   width: 80%;
 }
-.header_block>div>p {
+.header_block > div > p {
   width: 74%;
 }
-.header_block>div {
+.header_block > div {
   display: flex;
   width: 74%;
   align-items: center;
@@ -300,12 +337,12 @@ table {
   width: 100%;
 }
 .two_header * {
-  margin:4px;
+  margin: 4px;
 }
-.two_header input{
-  width:23%;
+.two_header input {
+  width: 23%;
 }
-.two_header  p {
+.two_header p {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -313,7 +350,7 @@ table {
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 .content-modal-right-menu {
@@ -327,7 +364,7 @@ table {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
 @keyframes width {

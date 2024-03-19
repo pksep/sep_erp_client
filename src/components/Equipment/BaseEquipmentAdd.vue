@@ -1,59 +1,65 @@
 <template>
   <div>
     <div>
-      <h3> Создать оборудование </h3>
+      <h3>Создать оборудование</h3>
       <div class="block block_name">
         <p class="name_p">
           <span> Наименование: </span>
-          <input type="text" v-model.trim="obj.name">
-          <label class='label' style='margin:3px;' for='attention'>Выделить</label>
+          <input type="text" v-model.trim="obj.name" />
+          <label class="label" style="margin: 3px" for="attention"
+            >Выделить</label
+          >
           <input
-            style='width: 10px;'
+            style="width: 10px"
             type="checkbox"
-            id='attention'
-            v-model='attention'>
+            id="attention"
+            v-model="attention"
+          />
         </p>
-         <p class="name_p">
+        <p class="name_p">
           <span> Ответственный: </span>
-          <select class="select-small sle"  
-            v-model='obj.responsible'>
-            <option
-              v-for='user in getUsers'
-              :key='user'
-              :value='user.id'>{{ user.login }}</option>
-            </select> 
+          <select class="select-small sle" v-model="obj.responsible">
+            <option v-for="user in getUsers" :key="user" :value="user.id">
+              {{ user.login }}
+            </option>
+          </select>
         </p>
       </div>
     </div>
     <div class="main_contents">
-      <div class="left_content"> 
-       <div>
-         <h3>Выбор типа и подтипа</h3>
+      <div class="left_content">
+        <div>
+          <h3>Выбор типа и подтипа</h3>
           <div>
-          <TableMaterial
-            :title='"Тип (инструмента или оснастки)"'
-            :alltypeM="allEquipmentType"
-            :type='"T"'
-            :width='"width-260"'
-            @search='serhType'
-            @clickMat="clickEquipment"
-          />
-          <TableMaterial
-            :title='"Подтип"'
-            :alltypeM="allEquipmentPType"
-            :width='"width-260"'
-            :type="'PT'"
-            @search='serhPType'
-            @clickMat="clickEquipmentPT"
-          />
+            <TableMaterial
+              :title="'Тип (инструмента или оснастки)'"
+              :alltypeM="allEquipmentType"
+              :type="'T'"
+              :width="'width-260'"
+              @search="serhType"
+              @clickMat="clickEquipment"
+            />
+            <TableMaterial
+              :title="'Подтип'"
+              :alltypeM="allEquipmentPType"
+              :width="'width-260'"
+              :type="'PT'"
+              @search="serhPType"
+              @clickMat="clickEquipmentPT"
+            />
+          </div>
         </div>
-       </div>
-       <div>
-         <h3>Описание / примечание</h3>
-         <textarea maxlength='250' cols="30" rows="10" v-model.trim="obj.description"></textarea>
-       </div>
-       <h3> История изменений</h3>
-       <h3>Принадлежность</h3>
+        <div>
+          <h3>Описание / примечание</h3>
+          <textarea
+            maxlength="250"
+            cols="30"
+            rows="10"
+            v-model.trim="obj.description"
+          ></textarea>
+        </div>
+        <h3>История изменений</h3>
+        <h3>Принадлежность</h3>
       </div>
       <div class="right_content">
         <div>
@@ -61,11 +67,11 @@
           <div class="block inputs_block">
             <p>
               <span>Срок поставки в днях: </span>
-               <input type="text" v-model.trim="obj.deliveryTime">
+              <input type="text" v-model.trim="obj.deliveryTime" />
             </p>
             <p>
               <span>Инвентарный №: </span>
-               <input type="text" v-model.trim="obj.invNymber">
+              <input type="text" v-model.trim="obj.invNymber" />
             </p>
           </div>
         </div>
@@ -76,49 +82,71 @@
               <th>ИНН</th>
               <th>Наименование</th>
             </tr>
-            <tr v-for='prov in providers' :key='prov'>
+            <tr v-for="prov in providers" :key="prov">
               <td>{{ prov.inn }}</td>
               <td>{{ prov.name }}</td>
             </tr>
           </table>
-          <div class="btn-control">
-            <button class="btn-small btn-add" @click="addProvider">Добавить из базы</button>
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
+          >
+            <button class="btn-small btn-add" @click="addProvider">
+              Добавить из базы
+            </button>
           </div>
         </div>
-         <div class="pointer-files-to-add">
-            <label for="docsFileSelected">Перенесите сюда файлы или кликните для добавления с вашего компьютера.</label>
-            <input id="docsFileSelected" @change="e => addDock(e)" type="file" style="display:none;" required multiple>
+        <div class="pointer-files-to-add">
+          <label for="docsFileSelected"
+            >Перенесите сюда файлы или кликните для добавления с вашего
+            компьютера.</label
+          >
+          <input
+            id="docsFileSelected"
+            @change="(e) => addDock(e)"
+            type="file"
+            style="display: none"
+            required
+            multiple
+          />
         </div>
-        <h3 @click="addInstrument" class="link_h3">Привязанный инструмент или оснастка</h3>
+        <h3 @click="addInstrument" class="link_h3">
+          Привязанный инструмент или оснастка
+        </h3>
         <AddFile
-          :parametrs='docFiles'
-          :typeGetFile='"getfile"'
+          :parametrs="docFiles"
+          :typeGetFile="'getfile'"
           v-if="isChangeFolderFile"
-          @unmount='file_unmount'
-          :key='keyWhenModalGenerate'
+          @unmount="file_unmount"
+          :key="keyWhenModalGenerate"
         />
       </div>
     </div>
-    <div class="edit-save-block block">
-        <button class="btn-status" @click='exit'>Отменить</button>
-        <button class="btn-status btn-black" @click="addEquipment">Сохранить</button>
-      </div>
-      <ListProvider
-        @unmount='pushProvider'
-        :key='keyWhenModalListProvider'
-        v-if='showProvider'
-      />
-      <BaseTools
-        :listInstrument='listInstrument'
-        :key='instrumentKey'
-        v-if='instrumentIsShow'
-        @unmount_instrument='unmount_instrument'
-      />
-      <Loader v-if='loader' />
+    <div
+      class="edit-save-block block"
+      v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
+    >
+      <button class="btn-status" @click="exit">Отменить</button>
+      <button class="btn-status btn-black" @click="addEquipment">
+        Сохранить
+      </button>
+    </div>
+    <ListProvider
+      @unmount="pushProvider"
+      :key="keyWhenModalListProvider"
+      v-if="showProvider"
+    />
+    <BaseTools
+      :listInstrument="listInstrument"
+      :key="instrumentKey"
+      v-if="instrumentIsShow"
+      @unmount_instrument="unmount_instrument"
+    />
+    <Loader v-if="loader" />
   </div>
 </template>
 <script>
-import { random }  from 'lodash';
+import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import AddFile from '@/components/FileBase/AddFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
@@ -146,67 +174,69 @@ export default {
         parentId: null,
         deliveryTime: '',
         invNymber: '',
-        description: '', 
+        description: '',
         responsible: '',
-        instrumentIdList: []
+        instrumentIdList: [],
       },
       listInstrument: null,
 
       loader: false,
-      attention: false
-    }
+      attention: false,
+    };
   },
   computed: mapGetters([
     'allEquipmentType',
     'allEquipmentPType',
     'getUsers',
-    'getRoleAccesses'
+    'getRoleAccesses',
+    'hasRoleAcess',
   ]),
   components: {
     TableMaterial,
     AddFile,
     ListProvider,
-    BaseTools
+    BaseTools,
   },
   methods: {
     ...mapActions([
-      'fetchAllEquipmentType', 
+      'fetchAllEquipmentType',
       'getAllEquipmentPType',
       'createEquipment',
-      'getAllUsers'
-      ]),
-    ...mapMutations([ 
+      'getAllUsers',
+    ]),
+    ...mapMutations([
       'filterAllPTEquipment',
       'searchTypeEq',
       'searchPTypeEq',
-      'delitPathNavigate'
-      ]),
+      'delitPathNavigate',
+    ]),
     addProvider() {
       this.showProvider = true;
       this.keyWhenModalListProvider = random(10, 999);
     },
-    pushProvider(provider) { 
+    pushProvider(provider) {
       if (!provider) return 0;
       this.providers.push(provider);
-      this.providersId.push({id: provider.id});
+      this.providersId.push({ id: provider.id });
     },
     addInstrument() {
       this.instrumentKey = random(10, 999);
       this.instrumentIsShow = true;
     },
     addEquipment() {
-      if (!this.equipmentPT)
-        return showMessage('', 'Выберите Подтип', 'w');
-      if (!this.equipmentT)
-        return showMessage('', 'Выберите тип', 'w');
+      if (!this.equipmentPT) return showMessage('', 'Выберите Подтип', 'w');
+      if (!this.equipmentT) return showMessage('', 'Выберите тип', 'w');
       if (this.obj.name.length < 3)
-        return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
-      
+        return showMessage(
+          '',
+          'Наименование должно быть длинее 3-символов',
+          'w',
+        );
+
       if (!this.formData) this.formData = new FormData();
       this.obj.parentId = this.equipmentPT.id;
 
-      if (this.providersId)
-        this.providersId = JSON.stringify(this.providersId);
+      if (this.providersId) this.providersId = JSON.stringify(this.providersId);
       this.formData.append('name', this.obj.name);
       this.formData.append('deliveryTime', this.obj.deliveryTime);
       this.formData.append('invNymber', this.obj.invNymber);
@@ -214,7 +244,10 @@ export default {
       this.formData.append('parentId', this.obj.parentId);
       this.formData.append('providers', this.providersId);
       this.formData.append('responsible', this.obj.responsible);
-      this.formData.append('instrumentIdList', JSON.stringify(this.obj.instrumentIdList));
+      this.formData.append(
+        'instrumentIdList',
+        JSON.stringify(this.obj.instrumentIdList),
+      );
       this.formData.append('rootParentId', this.equipmentT.id);
       this.formData.append('attention', this.attention);
       this.createEquipment(this.formData);
@@ -229,13 +262,13 @@ export default {
     },
     addDock(val) {
       if (!val?.target?.files) return null;
-      [...val.target.files].forEach(f => {
-        this.docFiles.push(f)
+      [...val.target.files].forEach((f) => {
+        this.docFiles.push(f);
       });
       this.keyWhenModalGenerate = random(10, 999);
       this.isChangeFolderFile = true;
     },
-    file_unmount(e) { 
+    file_unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
     },
@@ -252,7 +285,7 @@ export default {
     exit() {
       this.$router.push('/baseequipment');
       this.delitPathNavigate(this.$route.path);
-    }
+    },
   },
   async mounted() {
     this.loader = true;
@@ -260,8 +293,8 @@ export default {
     await this.getAllUsers({ light: true, checked_caсhе: false });
     await this.getAllEquipmentPType();
     this.loader = false;
-  }
-}
+  },
+};
 </script>
 <style>
 .sle {
@@ -273,7 +306,7 @@ export default {
 .instr_select {
   width: 210px;
 }
-.name_p{
+.name_p {
   display: flex;
   align-items: center;
   margin-left: 10px;
@@ -288,7 +321,7 @@ export default {
   width: 1200px;
   padding: 5px;
 }
-.width-260{
+.width-260 {
   width: 260px;
 }
 .main_contents {

@@ -531,6 +531,7 @@ const router = createRouter({
 
 let eventSSEListeners = [];
 let users = [];
+let rolesLoaded = false;
 
 router.beforeEach(() => {
   const store = useStore();
@@ -544,14 +545,21 @@ router.beforeEach(() => {
   eventSSEListeners = [];
 });
 
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
   const store = useStore();
-  const roleAccesses = store.getters.getRoleAccesses;
-  if (!roleAccesses?.accesses) {
-    next();
-  }
-  const hasAccess = accessesFunction(to.path, roleAccesses.accesses);
 
+  if (!rolesLoaded) {
+    await store.dispatch('loadRoleAccesses');
+    rolesLoaded = true;
+  }
+
+  const roleAccesses = store.getters.getRoleAccesses;
+
+  if (!roleAccesses?.accesses) {
+    return;
+  }
+  console.log(roleAccesses.accesses, 'acesses');
+  const hasAccess = accessesFunction(to.path, roleAccesses.accesses);
   if (Boolean(hasAccess)) {
     next();
   } else {

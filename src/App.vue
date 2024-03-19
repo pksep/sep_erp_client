@@ -101,7 +101,6 @@ export default {
 
     if (user) {
       this.connectedWS(user.id);
-      await this.loadRoleAccesses();
     } else {
       return setTimeout(() => {
         showMessage('', 'Пользователь не авторизирован', 'e');

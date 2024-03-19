@@ -1,54 +1,57 @@
 <template>
   <div>
     <div>
-      <h3> Создать инструмент или оснастку </h3>
+      <h3>Создать инструмент или оснастку</h3>
       <div class="block block_name">
         <p class="name_p">
           <span> Наименование (Марка/типоразмер): </span>
-          <input type="text" v-model.trim="obj.name">
-          <label class='label' style='margin:3px;' for='attention'>Выделить</label>
-          <input
-            style='width: 10px;'
-            type="checkbox"
-            id='attention'
-            v-model='attention'
+          <input type="text" v-model.trim="obj.name" />
+          <label class="label" style="margin: 3px" for="attention"
+            >Выделить</label
           >
+          <input
+            style="width: 10px"
+            type="checkbox"
+            id="attention"
+            v-model="attention"
+          />
         </p>
       </div>
-    </div> 
+    </div>
     <div class="main_contents">
       <div class="left_content">
-       <div>
-         <h3>Выбор типа и подтипа</h3>
+        <div>
+          <h3>Выбор типа и подтипа</h3>
           <div>
             <TableMaterial
-              :title='"Тип (инструмента или оснастки)"'
+              :title="'Тип (инструмента или оснастки)'"
               :alltypeM="allTInstrument"
-              :type='"T"'
-              :width='"width-260"'
-              @search='serhType'
+              :type="'T'"
+              :width="'width-260'"
+              @search="serhType"
               @clickMat="clickTInstrument"
             />
             <TableMaterial
-              :title='"Подтип"'
+              :title="'Подтип'"
               :alltypeM="allPTInstrument"
-              :width='"width-260"'
+              :width="'width-260'"
               :type="'PT'"
-              @search='serhPType'
+              @search="serhPType"
               @clickMat="clickPTInstrument"
             />
+          </div>
         </div>
-       </div>
-       <div>
-         <h3>Описание / примечание</h3>
-         <textarea
-          maxlength='250'
-          cols="30"
-          rows="10"
-          v-model.trim="obj.description"></textarea>
-       </div>
-       <h3> История изменений</h3>
-       <h3>Принадлежность</h3>
+        <div>
+          <h3>Описание / примечание</h3>
+          <textarea
+            maxlength="250"
+            cols="30"
+            rows="10"
+            v-model.trim="obj.description"
+          ></textarea>
+        </div>
+        <h3>История изменений</h3>
+        <h3>Принадлежность</h3>
       </div>
       <div class="right_content">
         <div>
@@ -56,15 +59,15 @@
           <div class="block inputs_block">
             <p>
               <span>Срок поставки в днях: </span>
-               <input type="text" v-model.trim="obj.deliveryTime">
+              <input type="text" v-model.trim="obj.deliveryTime" />
             </p>
             <p>
               <span>Среднестатистическое мес. потребление: </span>
-               <input type="text" v-model.trim="obj.mountUsed">
+              <input type="text" v-model.trim="obj.mountUsed" />
             </p>
             <p>
               <span>Мин. остаток на складе: </span>
-               <input type="text" v-model.trim="obj.min_remaining">
+              <input type="text" v-model.trim="obj.min_remaining" />
             </p>
           </div>
         </div>
@@ -75,56 +78,58 @@
               <th>ИНН</th>
               <th>Наименование</th>
             </tr>
-            <tr v-for='prov in providers' :key='prov'>
+            <tr v-for="prov in providers" :key="prov">
               <td>{{ prov.inn }}</td>
               <td>{{ prov.name }}</td>
             </tr>
           </table>
           <div class="btn-control">
-            <button class="btn-small btn-add" @click="addProvider">Добавить из базы</button>
+            <button class="btn-small btn-add" @click="addProvider">
+              Добавить из базы
+            </button>
           </div>
         </div>
         <!-- Добавить файл из базы файлов -->
         <div>
-
           <MiniTableDocuments
-            :arrFileGet='[...arrFileGet, ...documents]'
-            @unmount='setDocs'
-            :key='new Date().getTime()'
+            :arrFileGet="[...arrFileGet, ...documents]"
+            @unmount="setDocs"
+            :key="new Date().getTime()"
           />
 
-          <div class="btn-control" style='margin-top: 50px;'>
-            <button class="btn-small" @click='addFileModal'>Добавить файл из базы</button>
+          <div class="btn-control" style="margin-top: 50px">
+            <button class="btn-small" @click="addFileModal">
+              Добавить файл из базы
+            </button>
           </div>
         </div>
-        <div style='height: 50px;'>
-          <FileLoader
-            :typeGetFile='"getfile"'
-            @unmount='file_unmount'
-          />
+        <div style="height: 50px">
+          <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
         </div>
       </div>
     </div>
-    <div class="edit-save-block block">
-      <button class="btn-status" @click='exit'>Отменить</button>
-      <button class="btn-status btn-black" @click="addInstrument">Сохранить</button>
+    <div class="edit-save-block block" v-if="hasRoleAcess('baseTools', 'changeEverything')">
+      <button class="btn-status" @click="exit">Отменить</button>
+      <button class="btn-status btn-black" @click="addInstrument">
+        Сохранить
+      </button>
     </div>
     <ListProvider
-      @unmount='pushProvider'
-      :key='keyWhenModalListProvider'
-      v-if='showProvider'
+      @unmount="pushProvider"
+      :key="keyWhenModalListProvider"
+      v-if="showProvider"
     />
-      <BaseFileModal
-        v-if='showModalFile'
-        :key='fileModalKey'
-        :fileArrModal='arrFileGet'
-        @unmount='unmount_filemodal'
-      />
-    <Loader v-if='loader' />
+    <BaseFileModal
+      v-if="showModalFile"
+      :key="fileModalKey"
+      :fileArrModal="arrFileGet"
+      @unmount="unmount_filemodal"
+    />
+    <Loader v-if="loader" />
   </div>
 </template>
 <script>
-import { random }  from 'lodash';
+import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import TableMaterial from '@/components/Materials/TableMaterial';
@@ -149,33 +154,33 @@ export default {
         deliveryTime: '',
         mountUsed: '',
         min_remaining: '',
-        description: ''
+        description: '',
       },
       fileModalKey: random(1, 999),
       showModalFile: false,
       arrFileGet: [],
 
       loader: false,
-      attention: false
-    }
+      attention: false,
+    };
   },
   computed: mapGetters([
     'allTInstrument',
     'allPTInstrument',
     'getLinkIdInstrument',
-    'getRoleAccesses'
+    'hasRoleAcess',
   ]),
   components: {
     TableMaterial,
     ListProvider,
     BaseFileModal,
-    MiniTableDocuments
+    MiniTableDocuments,
   },
   methods: {
     ...mapActions([
       'fetchAllInstruments',
       'addNameInstrument',
-      'getPTInstrumentList'
+      'getPTInstrumentList',
     ]),
     ...mapMutations([
       'filterAllpInstrument',
@@ -191,27 +196,28 @@ export default {
       this.showProvider = true;
       this.keyWhenModalListProvider = random(10, 999);
     },
-    pushProvider(provider) { 
+    pushProvider(provider) {
       if (!provider) return 0;
       this.providers.push(provider);
-      this.providersId.push({id: provider.id})
+      this.providersId.push({ id: provider.id });
     },
     addFileModal() {
       this.fileModalKey = random(1, 999);
       this.showModalFile = true;
     },
     addInstrument() {
-      if (!this.PTInstrument)
-        return showMessage('', 'Выберите Подтип', 'w');
-      if (!this.TInstrument)
-        return showMessage('', 'Выберите тип', 'w');
+      if (!this.PTInstrument) return showMessage('', 'Выберите Подтип', 'w');
+      if (!this.TInstrument) return showMessage('', 'Выберите тип', 'w');
       if (this.obj.name.length < 3)
-        return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
+        return showMessage(
+          '',
+          'Наименование должно быть длинее 3-символов',
+          'w',
+        );
 
       if (!this.formData) this.formData = new FormData();
 
-      if (this.providersId)
-        this.providersId = JSON.stringify(this.providersId);
+      if (this.providersId) this.providersId = JSON.stringify(this.providersId);
 
       this.formData.append('rootParentId', this.TInstrument.id);
       this.formData.append('name', this.obj.name);
@@ -224,11 +230,11 @@ export default {
       this.formData.append('attention', this.attention);
 
       if (this.arrFileGet.length) {
-        const file_arr = this.arrFileGet.map(el => el.id);
+        const file_arr = this.arrFileGet.map((el) => el.id);
         this.formData.append('documents_base', JSON.stringify(file_arr));
       }
       this.addNameInstrument(this.formData);
-      
+
       this.exit();
     },
     // ADD FILE and SET INSTRUMENT TO TABLE
@@ -242,9 +248,9 @@ export default {
     clickPPTInstrument(PPTInstrument) {
       this.PPTInstrument = PPTInstrument;
     },
-    file_unmount(e) { 
-      if (!e) return 0
-      this.formData = e.formData
+    file_unmount(e) {
+      if (!e) return 0;
+      this.formData = e.formData;
       for (const fd of this.formData.getAll('document')) {
         this.documents.push(fd);
       }
@@ -256,9 +262,9 @@ export default {
       this.searchPTInst(inst);
     },
     exit() {
-      this.$router.push("/basetools");
+      this.$router.push('/basetools');
       this.delitPathNavigate(this.$route.path);
-    }
+    },
   },
   async mounted() {
     this.loader = true;
@@ -269,28 +275,28 @@ export default {
       await this.getPTInstrumentList();
     }
     this.loader = false;
-  }
-}
+  },
+};
 </script>
 <style>
 .instr_select {
   width: 210px;
 }
-.name_p{
+.name_p {
   display: flex;
   align-items: center;
 }
 .name_p * {
   margin-left: 5px;
 }
-.name_p input[type='text']{
+.name_p input[type='text'] {
   width: 370px;
 }
 .block_name {
   width: 1200px;
   padding: 5px;
 }
-.width-260{
+.width-260 {
   width: 260px;
 }
 .main_contents {

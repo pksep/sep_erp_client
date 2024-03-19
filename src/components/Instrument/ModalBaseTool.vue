@@ -1,68 +1,109 @@
 <template>
-<div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+  <div class="right-menu-modal">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3 v-if='typeInstrument == 3'>Добавление меритального инструмента</h3>
-        <h3 v-else-if='typeInstrument == 2'>Добавление оснастки</h3>
+        <h3 v-if="typeInstrument == 3">Добавление меритального инструмента</h3>
+        <h3 v-else-if="typeInstrument == 2">Добавление оснастки</h3>
         <h3 v-else>Добавление инструмента</h3>
         <div class="type-issue">
-          <span ref="all" class='active' @click='e => instansTools(0, e.target)'>Все</span>
-          <span ref="ins" @click='e => instansTools(1, e.target)'>Инструмент</span>
-          <span ref="osn" @click='e => instansTools(2, e.target)'>Оснастка</span>
-          <span ref="mer" @click='e => instansTools(3, e.target)'>Мерительный инструмент</span>
+          <span
+            ref="all"
+            class="active"
+            @click="(e) => instansTools(0, e.target)"
+            >Все</span
+          >
+          <span ref="ins" @click="(e) => instansTools(1, e.target)"
+            >Инструмент</span
+          >
+          <span ref="osn" @click="(e) => instansTools(2, e.target)"
+            >Оснастка</span
+          >
+          <span ref="mer" @click="(e) => instansTools(3, e.target)"
+            >Мерительный инструмент</span
+          >
         </div>
         <div class="body_table_instr">
-          <TableMaterial :title='"Тип (инструмента или оснастки)"' 
-            :alltypeM="allTInstrument" 
-            :type='"T"' 
-            @search='serhType'
-            @clickMat="clickTInstrument"/>
-          <TableMaterial :title='"Подтип"' 
-            :alltypeM="allPTInstrument" 
-            :type="'PT'" 
-            @search='serhPType'
-            @clickMat="clickPTInstrument"/>
-          <TableMaterial :title='" Наименование (Марка / типоразмер)"' 
-            :alltypeM="allPPTInstrument" 
-            :type="'PPT'" 
-            @search='serhName'
+          <TableMaterial
+            :title="'Тип (инструмента или оснастки)'"
+            :alltypeM="allTInstrument"
+            :type="'T'"
+            @search="serhType"
+            @clickMat="clickTInstrument"
+          />
+          <TableMaterial
+            :title="'Подтип'"
+            :alltypeM="allPTInstrument"
+            :type="'PT'"
+            @search="serhPType"
+            @clickMat="clickPTInstrument"
+          />
+          <TableMaterial
+            :title="' Наименование (Марка / типоразмер)'"
+            :alltypeM="allPPTInstrument"
+            :type="'PPT'"
+            @search="serhName"
             @clickMat="clickPPTInstrument"
-            @dbClickMat='dbClickPPTInstrument'/>
+            @dbClickMat="dbClickPPTInstrument"
+          />
         </div>
-          <div class="btn-control body_table_instr">
-            <button class="btn-small btn-add" v-if='!get_one' @click='addInstrumentToList'>Выбрать</button>
-            <button class="btn-small btn-add" v-if='get_one' @click='returnOneInstrument'>Выбрать</button>
+        <div
+          class="btn-control body_table_instr"
+          v-if="hasRoleAcess('baseTools', 'changeEverything')"
+        >
+          <button
+            class="btn-small btn-add"
+            v-if="!get_one"
+            @click="addInstrumentToList"
+          >
+            Выбрать
+          </button>
+          <button
+            class="btn-small btn-add"
+            v-if="get_one"
+            @click="returnOneInstrument"
+          >
+            Выбрать
+          </button>
         </div>
-        <div v-if='instrumentList.length > 0'>
+        <div v-if="instrumentList.length > 0">
           <table>
             <tr>
               <th>Выбранное</th>
               <th>Действие</th>
             </tr>
-            <tr v-for='instr of instrumentList' :key='instr'>
+            <tr v-for="instr of instrumentList" :key="instr">
               <td>{{ instr.name }}</td>
-              <td class='delete_span' @click='delInstr(instr.id)'>удалить</td>
+              <td class="delete_span" @click="delInstr(instr.id)">удалить</td>
             </tr>
           </table>
         </div>
-        <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control" v-if='!get_one'>
-            <button class="btn-status" @click='destroyModalF'>Отменить</button>
-            <button class="btn-status btn-black" style="height: 0px;" @click='addInstruement'>Добавить выбранное</button>
+        <div
+          class="container__out-btn-control"
+          v-if="hasRoleAcess('baseTools', 'changeEverything')"
+        >
+          <div class="btn-control out-btn-control" v-if="!get_one">
+            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status btn-black"
+              style="height: 0px"
+              @click="addInstruement"
+            >
+              Добавить выбранное
+            </button>
           </div>
         </div>
       </div>
     </div>
-    <ModalInstrumentInformation 
-      v-if='showModalInformation' 
-      :key='keyModalInformation' 
-      :id='PPTInstrument.id'
+    <ModalInstrumentInformation
+      v-if="showModalInformation"
+      :key="keyModalInformation"
+      :id="PPTInstrument.id"
     />
-</div> 
+  </div>
 </template>
 <script>
-import {random} from 'lodash';
+import { random } from 'lodash';
 import MixModal from '../../mixins/mixmodal';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import TableMaterial from '@/components/Materials/TableMaterial';
@@ -80,31 +121,32 @@ export default {
       span: null,
 
       instrumentList: [],
-      instrumentListId: []
-    }
+      instrumentListId: [],
+    };
   },
   computed: mapGetters([
-    'allTInstrument', 
-    'allPTInstrument', 
-    'allPPTInstrument', 
-    'getOneNameInstrument'
+    'allTInstrument',
+    'allPTInstrument',
+    'allPPTInstrument',
+    'getOneNameInstrument',
+    'hasRoleAcess',
   ]),
-  components: {TableMaterial, ModalInstrumentInformation},
+  components: { TableMaterial, ModalInstrumentInformation },
   mixins: [MixModal],
   methods: {
     ...mapActions([
-      'fetchAllInstruments', 
-      'getAllPTInstances', 
-      'banNameInstrument', 
-      'getPTInstrumentList', 
-      'getAllNameInstrument'
+      'fetchAllInstruments',
+      'getAllPTInstances',
+      'banNameInstrument',
+      'getPTInstrumentList',
+      'getAllNameInstrument',
     ]),
-  ...mapMutations([
-      'filterAllpInstrument', 
+    ...mapMutations([
+      'filterAllpInstrument',
       'getInstansTools',
       'searchTypeInst',
       'searchPTInst',
-      'searchNameInst'
+      'searchNameInst',
     ]),
     destroyModalF() {
       this.showModalInformation = false;
@@ -126,11 +168,11 @@ export default {
     },
     addInstrumentToList() {
       if (!this.PPTInstrument) return 0;
-      
-      let add = true
+
+      let add = true;
       if (this.instrumentList.length > 0) {
         for (const inst of this.instrumentList) {
-          if (inst.id == this.PPTInstrument.id) add=false;
+          if (inst.id == this.PPTInstrument.id) add = false;
         }
       }
       if (add) {
@@ -144,21 +186,22 @@ export default {
       return this.destroyModalF();
     },
     delInstr(id) {
-      this.instrumentList = this.instrumentList.filter(inst => inst.id != id);
-      this.instrumentListId = this.instrumentListId.filter(inst => inst != id);
+      this.instrumentList = this.instrumentList.filter((inst) => inst.id != id);
+      this.instrumentListId = this.instrumentListId.filter(
+        (inst) => inst != id,
+      );
     },
     addInstruement() {
       this.destroyModalF();
       this.$emit('unmount_instrument', {
         instrumentListId: this.instrumentListId,
         instrumentList: this.instrumentList,
-      })
+      });
     },
     instansTools(tools, span) {
       this.getInstansTools(tools);
 
-      if (!this.span)
-        this.span = (this.$refs.all);
+      if (!this.span) this.span = this.$refs.all;
       this.span.classList.remove('active');
       span.classList.add('active');
       this.span = span;
@@ -171,7 +214,7 @@ export default {
     },
     serhName(inst) {
       this.searchNameInst(inst);
-    }
+    },
   },
   async mounted() {
     await this.fetchAllInstruments();
@@ -191,10 +234,10 @@ export default {
       this.instrumentList = this.$props.listInstrument;
       this.$props.listInstrument.forEach((el) => {
         this.instrumentListId.push(el.id);
-      })
+      });
     }
-  }
-}
+  },
+};
 </script>
 
 <style scoped>
@@ -202,20 +245,20 @@ export default {
   font-size: 11px;
   cursor: pointer;
   display: flex;
-  justify-content:center;
-  align-items:center;
+  justify-content: center;
+  align-items: center;
   color: rgb(211, 102, 102);
   border: none;
   font-weight: bold;
 }
-.delete_span:hover{
+.delete_span:hover {
   color: rgb(184, 52, 52);
 }
 .body_table_instr {
   width: 1150px;
-  display: flex;  
+  display: flex;
 }
-.table_rek{
+.table_rek {
   width: 420px;
 }
 .table-filter-bproveder th {
@@ -260,19 +303,19 @@ textarea {
   flex-wrap: wrap;
   padding: 10px;
 }
-.block-d-r>div>div {
+.block-d-r > div > div {
   margin: 5px;
   margin-top: 10px;
   margin-left: 5px;
 }
-.block-d-r>div {
+.block-d-r > div {
   width: 50%;
 }
 .block-d-r th {
   text-align: start;
 }
 .btn-black {
-  width:max-content;
+  width: max-content;
   height: 45px;
 }
 .endgroup {
@@ -296,7 +339,7 @@ textarea {
   width: 64%;
   justify-content: space-between;
 }
-.main-fb-modal-block>p * {
+.main-fb-modal-block > p * {
   margin-left: 10px;
 }
 .fb-img-block {
@@ -334,7 +377,7 @@ textarea {
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 .content-modal-right-menu {
@@ -350,7 +393,7 @@ textarea {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
 @keyframes width {

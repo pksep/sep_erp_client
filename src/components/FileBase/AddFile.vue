@@ -1,40 +1,61 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3 v-if="parametrs.length > 1"> Добавление документов всего: {{ parametrs.length }} шт</h3>
-        <h3 v-else> Добавление документа </h3>
+        <h3 v-if="parametrs.length > 1">
+          Добавление документов всего: {{ parametrs.length }} шт
+        </h3>
+        <h3 v-else>Добавление документа</h3>
         <div class="block scroll-table">
-          <div
-            v-for="(file, index) of arrItemsFile"
-            :key="file">
-            <h4>Файл {{index + 1}}</h4>
-            <div class='main_info'>
+          <div v-for="(file, index) of arrItemsFile" :key="file">
+            <h4>Файл {{ index + 1 }}</h4>
+            <div class="main_info">
               <div class="fb-img-block">
-                <span class="span-type-files" v-if='file.typefile != "img"'>.{{ file.typename }}</span>
+                <span class="span-type-files" v-if="file.typefile != 'img'"
+                  >.{{ file.typename }}</span
+                >
                 <div class="imgShow-modal-div" v-if="file.typefile == 'img'">
-                  <img class="imgShow-modal" :src="file.url" alt="">
+                  <img class="imgShow-modal" :src="file.url" alt="" />
                 </div>
               </div>
               <div class="main-fb-modal-block">
                 <div>
                   <span>Файл: </span>
-                  <div class='tooltip'>
+                  <div class="tooltip">
                     <input
                       type="text"
-                      :placeholder='file.name'
-                      :class='returnZnachName(file.name) && !file.newVersion ? "succsess_border" : "del_border"' >
-                    <span class='tooltiptext' v-if='returnNamesExist(file.name).length'>
+                      :placeholder="file.name"
+                      :class="
+                        returnZnachName(file.name) && !file.newVersion
+                          ? 'succsess_border'
+                          : 'del_border'
+                      "
+                    />
+                    <span
+                      class="tooltiptext"
+                      v-if="returnNamesExist(file.name).length"
+                    >
                       <strong>Список похожих файлов: </strong>
-                      <span v-for='(name, inx) of returnNamesExist(file.name)' :key='name'>{{ inx + 1 + ' . ' + name }}</span>  
-                    </span>  
+                      <span
+                        v-for="(name, inx) of returnNamesExist(file.name)"
+                        :key="name"
+                        >{{ inx + 1 + ' . ' + name }}</span
+                      >
+                    </span>
                   </div>
                   <span>Тип:</span>
-                  <select class="select-small" @change='e=>fileRead(e.target.value, "TypeDocument", index)'>
-                    <option value="" >Изменить тип</option>
+                  <select
+                    class="select-small"
+                    @change="
+                      (e) => fileRead(e.target.value, 'TypeDocument', index)
+                    "
+                  >
+                    <option value="">Изменить тип</option>
                     <option value="МД">Медиа (тип МД)</option>
-                    <option value="КД">Конструкторская документация (тип КД)</option>
+                    <option value="КД">
+                      Конструкторская документация (тип КД)
+                    </option>
                     <option value="ЧЖ">Чертижи (тип ЧЖ)</option>
                     <option value="СД">Сопутствующие документы (тип СД)</option>
                     <option value="DXF">Резка листа (тип DXF)</option>
@@ -44,38 +65,89 @@
                   <span>Переименовать: </span>
                   <input
                     type="text"
-                    :value='file.name.slice(0, file.name.length - 1 - file.name.split(".")[file.name.split(".").length - 1].length)'
-                    @change='e =>fileRead(e.target.value, "NameDocument" , index)'>
-                    <p v-if='!returnZnachName(file.name)'>
-                      <label for='newVersion' class='newVersion_label'>Новая версия</label>
-                      <input
-                        type="checkbox"
-                        id='newVersion'
-                        :value='file.newVersion'
-                        @click='e=>fileRead(!file.newVersion, "newVersion", index)'>
-                    </p>
+                    :value="
+                      file.name.slice(
+                        0,
+                        file.name.length -
+                          1 -
+                          file.name.split('.')[file.name.split('.').length - 1]
+                            .length,
+                      )
+                    "
+                    @change="
+                      (e) => fileRead(e.target.value, 'NameDocument', index)
+                    "
+                  />
+                  <p v-if="!returnZnachName(file.name)">
+                    <label for="newVersion" class="newVersion_label"
+                      >Новая версия</label
+                    >
+                    <input
+                      type="checkbox"
+                      id="newVersion"
+                      :value="file.newVersion"
+                      @click="
+                        (e) => fileRead(!file.newVersion, 'newVersion', index)
+                      "
+                    />
+                  </p>
                 </div>
                 <p>
-                  <span>Версия: </span><input type="text" disabled placeholder="1" @change='e=>fileRead(e.target.value, "VersionDocument", index)'>
+                  <span>Версия: </span
+                  ><input
+                    type="text"
+                    disabled
+                    placeholder="1"
+                    @change="
+                      (e) => fileRead(e.target.value, 'VersionDocument', index)
+                    "
+                  />
                   <span>
-                    <label class='label' for="base">Главный: </label>
+                    <label class="label" for="base">Главный: </label>
                     <span>
-                      <input id='base' type="checkbox" @change='e => fileRead(!file.ava, "ava", index)'>
+                      <input
+                        id="base"
+                        type="checkbox"
+                        @change="(e) => fileRead(!file.ava, 'ava', index)"
+                      />
                     </span>
                   </span>
                 </p>
                 <p class="right-menu-p">
-                  <span>Примечание: </span><input type="text" placeholder="Описание файла" @change='e=>fileRead(e.target.value, "DescriptionDocument", index)'>
+                  <span>Примечание: </span
+                  ><input
+                    type="text"
+                    placeholder="Описание файла"
+                    @change="
+                      (e) =>
+                        fileRead(e.target.value, 'DescriptionDocument', index)
+                    "
+                  />
                 </p>
               </div>
             </div>
           </div>
         </div>
-        <div class="container__out-btn-control">
+        <div
+          class="container__out-btn-control"
+          v-if="hasRoleAcess('baseFile', 'changeEverything')"
+        >
           <div class="btn-control out-btn-control">
-            <button class="btn-status" @click='destroyModalF'>Отменить</button>
-            <button class="btn-status btn-black" @click='addFiles("getfile")' v-if='typeGetFile == "getfile"'>Загрузить файлы</button>
-            <button class="btn-status btn-black" @click='addFiles' v-if='typeGetFile !== "getfile"'>Загрузить все файлы</button>
+            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status btn-black"
+              @click="addFiles('getfile')"
+              v-if="typeGetFile == 'getfile'"
+            >
+              Загрузить файлы
+            </button>
+            <button
+              class="btn-status btn-black"
+              @click="addFiles"
+              v-if="typeGetFile !== 'getfile'"
+            >
+              Загрузить все файлы
+            </button>
           </div>
         </div>
       </div>
@@ -95,7 +167,7 @@
     :key='keyWhenModalGenerate'
   />
  */
-import { mapActions } from 'vuex';
+import { mapActions, mapGetters } from 'vuex';
 import { photoPreloadUrl } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
 
@@ -110,9 +182,10 @@ export default {
       docType: '',
       arrItemsFile: [],
 
-      data_names: []
-    }
+      data_names: [],
+    };
   },
+  computed: mapGetters(['hasRoleAcess']),
   mixins: [MixModal],
   methods: {
     ...mapActions(['pushDocuments', 'fetchFilesNames']),
@@ -129,14 +202,14 @@ export default {
           name: doc.NameDocument,
           nameInstans: '',
           newVersion: doc.newVersion,
-          ava: doc.ava
+          ava: doc.ava,
         });
       }
       formData.append('docs', JSON.stringify(dataArr));
 
       if (getFormData == 'getfile') {
         this.$emit('unmount', {
-          formData
+          formData,
         });
 
         this.destroyModalF();
@@ -147,7 +220,7 @@ export default {
       this.$emit('unmount', {
         files: res,
         type: 'w',
-        message: 'Файлы переданы на сервер для обработки'
+        message: 'Файлы переданы на сервер для обработки',
       });
       this.destroyModalF();
     },
@@ -156,7 +229,8 @@ export default {
     },
     returnZnachName(file_name) {
       for (const name of this.data_names) {
-        if (name.name?.toLocaleLowerCase() == file_name.toLocaleLowerCase()) return false;
+        if (name.name?.toLocaleLowerCase() == file_name.toLocaleLowerCase())
+          return false;
       }
       return true;
     },
@@ -169,10 +243,9 @@ export default {
     },
   },
   async mounted() {
-    
     if (this.parametrs.type == 'create') {
       return 0;
-    } else  {
+    } else {
       this.titleapp = 'Редактирование';
       this.inputs = this.parametrs.description;
       this.inputs_short = this.parametrs.value;
@@ -185,12 +258,12 @@ export default {
           arr[index].TypeDocument = '';
           arr[index].VersionDocument = 1;
           arr[index].DescriptionDocument = '';
-          arr[index].url = res.url ;
+          arr[index].url = res.url;
           arr[index].NameDocument = '';
           arr[index].newVersion = false;
           arr[index].typefile = res.type;
           this.arrItemsFile.push(...[arr[index]]);
-        } else { 
+        } else {
           arr[index].TypeDocument = '';
           arr[index].VersionDocument = 1;
           arr[index].DescriptionDocument = '';
@@ -200,11 +273,11 @@ export default {
           arr[index].typefile = res.type;
           this.arrItemsFile.push(...[arr[index]]);
         }
-      }) 
+      });
     });
     this.data_names = await this.fetchFilesNames();
   },
-}
+};
 </script>
 
 <style scoped>
@@ -225,10 +298,11 @@ export default {
   flex-direction: column;
   align-items: flex-start;
 }
-.right-menu-p>input {
+.right-menu-p > input {
   width: 70%;
 }
-.main-fb-modal-block p, .main-fb-modal-block div {
+.main-fb-modal-block p,
+.main-fb-modal-block div {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -239,7 +313,8 @@ export default {
   width: 64%;
   justify-content: space-between;
 }
-.main-fb-modal-block>p *, .main-fb-modal-block>div * {
+.main-fb-modal-block > p *,
+.main-fb-modal-block > div * {
   margin-left: 10px;
 }
 .fb-img-block {
@@ -277,7 +352,7 @@ export default {
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 .content-modal-right-menu {
@@ -292,7 +367,7 @@ export default {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
 @keyframes width {
