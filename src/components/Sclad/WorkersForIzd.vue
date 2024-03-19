@@ -55,7 +55,8 @@ export default {
 	props: {
 		metall: [],
 		ass: [],
-		izd: null
+		izd: null,
+		acess:false
 	},
 	data() {
 		return {
@@ -75,7 +76,7 @@ export default {
 			'fetchWorkingItemDelete'
 		]),
 		async delPos(pos) {
-			if (!pos?.id) return false;
+			if (!pos?.id ||!this.acess) return false;
 			this.loader = true;
 			
 			let res= await this.fetchWorkingItemDelete(pos.id);
@@ -87,6 +88,7 @@ export default {
 			} else showMessage('', 'Произошла ошибка', 'e');
 		},
 		async changeKolShipments(val, inx) {
+			if (!this.acess) return false;
 			this.loader = true;
 
 			setTimeout(async() => {

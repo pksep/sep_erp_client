@@ -297,7 +297,17 @@
       </div>
     </div>
     <div class="container__out-btn-control">
-      <div class="btn-control out-btn-control wh_70p">
+      <div
+        class="btn-control out-btn-control wh_70p"
+        v-if="
+          hasRoleAcess(
+            'sclad',
+            'changeEverything',
+            'stockOrderMetalworking',
+            true,
+          )
+        "
+      >
         <button
           class="btn-small"
           v-if="!starting_print"
@@ -343,8 +353,9 @@
       :id="parametrs_detal"
     />
     <WorkersForIzd
-      v-if="WorkersForIzdKey && WorkersForIzdIzd"
-      :acess="
+      v-if="
+        WorkersForIzdKey &&
+        WorkersForIzdIzd &&
         hasRoleAcess(
           'sclad',
           'changeEverything',

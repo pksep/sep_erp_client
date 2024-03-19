@@ -8,50 +8,54 @@
           v-if="key_data_pickter"
           :set_ranges="range"
         />
-        <strong style="margin-left: 10px;">Фильтр по статусу: </strong>
-        <SortStatus
-          :key="status_sort_key"
-          @unmount="unmount_sort_status"
-        />
-        <SortBuyer
-          :key="sort_buyer_key"
-          @unmount="unmount_sort_buyer"
-        />
+        <strong style="margin-left: 10px">Фильтр по статусу: </strong>
+        <SortStatus :key="status_sort_key" @unmount="unmount_sort_status" />
+        <SortBuyer :key="sort_buyer_key" @unmount="unmount_sort_buyer" />
       </div>
     </div>
     <div>
       <Pagination
-				:len="count_pagination"
-				style="margin-top: 10px;"
-				@unmount="unmount_pagination"
-			/>
-      <div style='width: fit-content;'>
-				<TableShipmentsSclad
-          :is_print='is_print'
-          :key='new_request_for_table'
-					:shipmentsArr='getShipments'
-          :shipment_sclad='true'
-          @unmount_sh_complit='unmount_sh_complit'
-					@unmount='unmount_table_shipments'
+        :len="count_pagination"
+        style="margin-top: 10px"
+        @unmount="unmount_pagination"
+      />
+      <div style="width: fit-content">
+        <TableShipmentsSclad
+          :is_print="is_print"
+          :key="new_request_for_table"
+          :shipmentsArr="getShipments"
+          :shipment_sclad="true"
+          @unmount_sh_complit="unmount_sh_complit"
+          @unmount="unmount_table_shipments"
           @unmount_search="unmount_table_search"
         />
       </div>
       <div class="container__out-btn-control">
-        <div class='btn-control out-btn-control wh_70p'>
-          <button class="btn-small" @click='printPage'> Печать </button>
-          <button class="btn-small" @click='clearFiltersF'>Сбросить все фильтры</button>
-          <button class="btn-small btn-add" @click='openShipment'>Отгрузить</button>
+        <div class="btn-control out-btn-control wh_70p">
+          <button class="btn-small" @click="printPage">Печать</button>
+          <button class="btn-small" @click="clearFiltersF">
+            Сбросить все фильтры
+          </button>
+          <button
+            v-if="
+              hasRoleAcess('sclad', 'changeEverything', 'shippingTasks', true)
+            "
+            class="btn-small btn-add"
+            @click="openShipment"
+          >
+            Отгрузить
+          </button>
         </div>
       </div>
     </div>
     <Shipment
-      v-if='showShipmentModal && select_shipments'
-      :key='shipmentKey'
-      :is_change_komplit='true'
-      :shipments_id='select_shipments.id'
-      @unmount='unmount_sh_complit'
+      v-if="showShipmentModal && select_shipments"
+      :key="shipmentKey"
+      :is_change_komplit="true"
+      :shipments_id="select_shipments.id"
+      @unmount="unmount_sh_complit"
     />
-    <Loader v-if='loader' />
+    <Loader v-if="loader" />
   </div>
 </template>
 
@@ -73,14 +77,14 @@ export default {
       select_shipments: null,
       loader: false,
 
-			tr: null,
+      tr: null,
       is_print: false,
       sort_buyer_key: random(1, 999),
       status_sort_key: random(1, 999),
       status: '',
 
       key_data_pickter: 0,
-			range: null,
+      range: null,
 
       count_pagination: 0,
       val_change_offset: 0,
@@ -88,16 +92,16 @@ export default {
       val_sort_status: 'Просрочено,Заказано',
       val_search_str: null,
       new_request_for_table: 0,
-    }
+    };
   },
   components: {
     DatePicterRange,
     Shipment,
     TableShipmentsSclad,
     SortStatus,
-    SortBuyer
+    SortBuyer,
   },
-  computed: mapGetters(['getShipments']),
+  computed: mapGetters(['getShipments', 'hasRoleAcess']),
   methods: {
     ...mapActions(['fetchAllShipmentsPagination', 'fetchShipmentsStatusCount']),
     ...mapMutations(['clearFilters']),
@@ -105,49 +109,49 @@ export default {
       this.select_shipments = sh;
     },
     async unmount_datepicter_range(range) {
-			this.key_data_pickter = random(1, 999);
-			this.range = range;
-			
-			await this.updateData();
+      this.key_data_pickter = random(1, 999);
+      this.range = range;
+
+      await this.updateData();
     },
     async unmount_sort_status(val) {
-			this.val_sort_status = val;
-			await this.updateData();
-		},
-		async unmount_sort_buyer(num) {
-			this.val_sort_buyer_id = num;
-			await this.updateData();
-		},
+      this.val_sort_status = val;
+      await this.updateData();
+    },
+    async unmount_sort_buyer(num) {
+      this.val_sort_buyer_id = num;
+      await this.updateData();
+    },
     async unmount_table_search(str) {
-			this.val_search_str = str ? str : null;
-			await this.updateData();
-		},
+      this.val_search_str = str ? str : null;
+      await this.updateData();
+    },
     async unmount_pagination(el) {
-			this.loader = true;
+      this.loader = true;
 
-			this.val_change_offset = el;
-			await this.updateData();
+      this.val_change_offset = el;
+      await this.updateData();
 
-			this.status_sort_key = random(1, 999);
-			this.new_request_for_table = random(1, 999);
-			this.key_data_pickter = random(1, 999);
+      this.status_sort_key = random(1, 999);
+      this.new_request_for_table = random(1, 999);
+      this.key_data_pickter = random(1, 999);
 
-			this.loader = false;
-		},
+      this.loader = false;
+    },
     openShipment() {
       if (!this.select_shipments || !this.select_shipments.id)
         return showMessage('', 'Для начала выберите задачу', 'w');
-      
+
       this.showShipmentModal = true;
       this.shipmentKey = random(1, 999);
     },
     printPage() {
-			this.is_print = true;
-			setTimeout(() => this.is_print = false);
-		},
+      this.is_print = true;
+      setTimeout(() => (this.is_print = false));
+    },
     async unmount_sh_complit(result = false) {
       if (!result) return false;
-      
+
       this.loader = true;
       await this.updateData();
       this.status = 'Отгружено';
@@ -160,26 +164,25 @@ export default {
       await this.unmount_sh_complit();
     },
     async updateData() {
-			this.loader = true;
+      this.loader = true;
 
-			this.count_pagination = await 
-				this.fetchShipmentsStatusCount({
-					status: this.val_sort_status,
-					date_range: this.range,
-					buyer_id: this.val_sort_buyer_id,
-					search_str: this.val_search_str,
-			});
+      this.count_pagination = await this.fetchShipmentsStatusCount({
+        status: this.val_sort_status,
+        date_range: this.range,
+        buyer_id: this.val_sort_buyer_id,
+        search_str: this.val_search_str,
+      });
 
-			await this.fetchAllShipmentsPagination({
-				offset: this.val_change_offset,
-				status: this.val_sort_status,
-				date_range: this.range,
-				buyer_id: this.val_sort_buyer_id,
-				search_str: this.val_search_str,
-			});
+      await this.fetchAllShipmentsPagination({
+        offset: this.val_change_offset,
+        status: this.val_sort_status,
+        date_range: this.range,
+        buyer_id: this.val_sort_buyer_id,
+        search_str: this.val_search_str,
+      });
 
-			this.loader = false;
-		}
+      this.loader = false;
+    },
   },
   async mounted() {
     this.loader = true;
@@ -190,8 +193,8 @@ export default {
     this.key_data_pickter = random(1, 999);
     this.new_request_for_table = random(1, 999);
     this.loader = false;
-  }
-}
+  },
+};
 </script>
 
 <style scoped>
@@ -209,7 +212,7 @@ export default {
 }
 .kol {
   width: 30px;
-  justify-content:center;
+  justify-content: center;
   align-items: center;
   display: flex;
 }

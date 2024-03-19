@@ -225,7 +225,11 @@
       v-if="parametrs_product"
     />
     <WorkersForIzd
-      v-if="WorkersForIzdKey && WorkersForIzdIzd"
+      v-if="
+        WorkersForIzdKey &&
+        WorkersForIzdIzd &&
+        hasRoleAcess('sclad', 'changeEverything', 'stockOrderAssembly', true)
+      "
       :acess="
         hasRoleAcess('sclad', 'changeEverything', 'stockOrderAssembly', true)
       "

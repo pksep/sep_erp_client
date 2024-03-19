@@ -72,7 +72,7 @@
 				<td v-if='shipments.status == enumShipments[3]' class='delete_operation center'>{{ shipments.status  }}</td>
 				<td>{{ shipments.date_shipments }}</td>
 				<td>{{ shipments?.sh_complit?.date_shipments_fakt }}</td>
-				<td class='center fix_size' v-if='!description_show'>
+				<td class='center fix_size' v-if='!description_show' >
 					<img src="@/assets/img/link.jpg" @click='openDescription(shipments.description)' class='link_img' atl='Показать' />
 				</td>
 				<td v-else>{{ shipments.description }}</td>
