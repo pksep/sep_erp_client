@@ -1,5 +1,4 @@
 export default function accessesFunction(path, accesses) {
-
   switch (path) {
     case '/':
       return true;
@@ -10,7 +9,7 @@ export default function accessesFunction(path, accesses) {
       return accesses.baseProduct.changeEverything;
     // FILEBASE
     case '/filebase':
-      return accesses.baseFile.read && accesses.baseFile.changeEverything;
+      return accesses.baseFile.read;
     // BASEMATERIAL
     case '/basematerial' || '/material/add/copy':
       return accesses.baseMaterial.read;

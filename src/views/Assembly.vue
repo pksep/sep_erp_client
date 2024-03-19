@@ -305,7 +305,7 @@
     </div>
     <div
       class="btn-control"
-      v-if="hasRoleAcess('accesses', 'changeEverything')"
+      v-if="hasRoleAcess('assembly', 'changeEverything')"
     >
       <button class="btn-small btn-del" v-if="!isArchive" @click="removeObject">
         Переместить в архив
@@ -555,8 +555,7 @@ export default {
       this.isArchive = !this.isArchive;
       this.fetchAssemble(this.isArchive);
     },
-    setObject(obj, e) {
-      console.log(obj);
+    setObject(obj, e) { 
       this.span = eSelectSpan(this.span, e);
       this.selectAssembly = obj;
     },

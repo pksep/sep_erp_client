@@ -1,9 +1,7 @@
 <template>
   <div>
     <h3>
-      {{
-        $route.params.title == 'edit' ? 'Редактировать' : 'Добавить'
-      }}
+      {{ $route.params.title == 'edit' ? 'Редактировать' : 'Добавить' }}
       сотрудника
     </h3>
 
@@ -115,7 +113,12 @@
               ></td>
             </tr>
           </table>
-          <div class="btn-control">
+          <div
+            class="btn-control"
+            v-if="
+              hasRoleAcess('settings', 'changeEverything', 'employees', true)
+            "
+          >
             <button class="btn-small btn-add" @click="saveContact">
               Сохранить
             </button>
@@ -162,7 +165,13 @@
               @unmount="file_unmount"
             />
           </div>
-          <div class="btn-control" style="margin-top: 100px">
+          <div
+            class="btn-control"
+            style="margin-top: 100px"
+            v-if="
+              hasRoleAcess('settings', 'changeEverything', 'employees', true)
+            "
+          >
             <button
               class="btn-small"
               @click="delitFilesDoc"
@@ -220,7 +229,10 @@
       </div>
     </div>
 
-    <div class="edit-save-block block">
+    <div
+      class="edit-save-block block"
+      v-if="hasRoleAcess('settings', 'changeEverything', 'employees', true)"
+    >
       <button
         class="btn-status"
         v-if="$route.params.title == 'edit'"
@@ -294,7 +306,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(['allRoles', 'getSelectedUser']),
+    ...mapGetters(['allRoles', 'getSelectedUser', 'hasRoleAcess']),
   },
   components: {
     OpensFile,

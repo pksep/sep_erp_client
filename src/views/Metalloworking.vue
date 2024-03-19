@@ -567,8 +567,7 @@ export default {
       this.isArchive = !this.isArchive;
       this.fetchMetaloworking(this.isArchive);
     },
-    setObject(obj, e) {
-      console.log(obj);
+    setObject(obj, e) { 
       this.span = eSelectSpan(this.span, e);
       this.selectMetalloworking = obj;
     },

@@ -328,7 +328,13 @@
         <MiniLoader v-else />
 
         <div class="container__out-btn-control">
-          <div id="btnelement" class="btn-control out-btn-control wh_70p">
+          <div
+            id="btnelement"
+            class="btn-control out-btn-control wh_70p"
+            v-if="
+              hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)
+            "
+          >
             <button class="btn-status" @click="destroyModalF">Закрыть</button>
             <button class="btn-status btn-black" @click="printInit()">
               Вывести на печать
@@ -380,7 +386,7 @@
 <script>
 import print from 'print-js';
 import { random } from 'lodash';
-import { mapActions } from 'vuex';
+import { mapActions, mapGetters } from 'vuex';
 import { showMessage } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
 import { moreMinusNum } from '@/js/methods';
@@ -430,11 +436,12 @@ export default {
     };
   },
   computed: {
+    ...mapGetters(['hasRoleAcess']),
     ava() {
       if (!this.assembly?.cbed?.ava_path) return false;
 
-      const reuslt = PATH_TO_FILE_CDN + this.assembly?.cbed?.ava_path;
-      return reuslt;
+      const result = PATH_TO_FILE_CDN + this.assembly?.cbed?.ava_path;
+      return result;
     },
   },
   mixins: [MixModal],

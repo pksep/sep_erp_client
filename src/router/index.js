@@ -558,7 +558,7 @@ router.beforeEach(async (to, from, next) => {
   if (!roleAccesses?.accesses) {
     return;
   }
-  console.log(roleAccesses.accesses, 'acesses');
+  console.log('acesses', roleAccesses);
   const hasAccess = accessesFunction(to.path, roleAccesses.accesses);
   if (Boolean(hasAccess)) {
     next();
