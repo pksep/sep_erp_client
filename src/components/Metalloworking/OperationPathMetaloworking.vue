@@ -22,7 +22,7 @@
 							<td>{{ props_izdeles.detal?.name || ''}}</td>
 							<td>{{ props_izdeles.detal?.articl || ''}}</td>
 							<td>{{ props_izdeles.kolvo_all }}</td>
-							<td class='center'>{{ 0 }}</td>
+							<td class='center'>{{ 0 }}</td>   
 						</tr>
 					</table>
 
@@ -242,7 +242,7 @@ table th {
 .content-modal-right-menu {
   animation: width 1s 1 ease;
 
-  width: 60%;
+  width: 80%;
 }
 .left-block-modal {
   width: 40%;
@@ -259,7 +259,7 @@ table th {
     width: 1vw;
   }
   to {
-    width: 60%;
+    width: 80%;
   }
 }
 @keyframes width-right {

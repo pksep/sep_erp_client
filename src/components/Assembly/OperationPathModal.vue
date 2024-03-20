@@ -200,7 +200,7 @@ table th {
 }
 .content-modal-right-menu {
   animation: width 1s 1 ease;
-  width: 60%;
+  width: 80%;
 }
 .left-block-modal {
   width: 40%;
@@ -217,7 +217,7 @@ table th {
     width: 1vw;
   }
   to {
-    width: 60%;
+    width: 80%;
   }
 }
 @keyframes width-right {
