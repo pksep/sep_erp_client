@@ -35,9 +35,12 @@ export default {
   actions: {
     async fetchFiles(ctx, page) {
       const res = await Req(
-        `api/documents/${page.currentPage}${page.searchString ? `?searchString=${page.searchString}` : ''}`,
+        `api/documents/all/${page.currentPage}/${page.searchString || ''}`,
         {
-          query: { page: page.currentPage },
+          query: {
+            page: page.currentPage,
+            searchString: page.searchString || '',
+          },
         },
       );
       if (!res.ok) return false;
@@ -54,9 +57,9 @@ export default {
 
     async fetchBannedFiles(ctx, page) {
       const res = await Req(
-        `api/documents/banned/all/${page.currentPage}${page.searchString ? `?searchString=${page.searchString}` : ''}`,
+        `api/documents/banned/all/${page.currentPage}/${page.searchString || ''}`,
         {
-          query: { page },
+          query: { page, searchString: page.searchString || '' },
         },
       );
       if (!res.ok) return false;
@@ -66,7 +69,7 @@ export default {
 
     async fetchFilesByParams(ctx, info) {
       const res = await Req(
-        `api/documents/param/${info.currentPage}/${info.currentParam}${info.searchString ? `?searchString=${info.searchString}` : ''}`,
+        `api/documents/param/${info.currentPage}/${info.currentParam}/${info.searchString || ''}`,
         {
           query: {
             page: info.currentPage,
