@@ -301,7 +301,7 @@ export default {
         responsible: '',
         description: '',
         parametrs: [{ name: 'Норма времени на сборку', ez: 'ч', znach: 0 }],
-        characteristic: [{ name: 'Масса детали', ez: 'кг', znach: 0 }],
+        characteristic: [{ name: 'Масса', ez: 'кг', znach: 0 }],
       },
       attention: false,
       docFiles: [],

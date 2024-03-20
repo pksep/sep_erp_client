@@ -228,7 +228,7 @@ export default {
           helperTime: { ez: 'ч', znach: '' },
           mainTime: { ez: 'ч', znach: '' },
         },
-        characteristic: [{ name: 'Масса детали', ez: 'кг', znach: 0 }],
+        characteristic: [{ name: 'Масса', ez: 'кг', znach: 0 }],
         workpiece_characterization: {
           dxl: {
             d: 0,
