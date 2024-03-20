@@ -152,7 +152,6 @@ export default {
       loader: false,
       parametrs: 0,
       key_up_coming: null,
-
 		}
 	},
   computed: mapGetters(['getAllWaybills']),
@@ -161,7 +160,7 @@ export default {
     OpensFile,
     DescriptionModal,
     ComingModal,
-    UpdateComingModal
+    UpdateComingModal,
   },
 	methods: {
     ...mapActions(['fetchWaybill']),

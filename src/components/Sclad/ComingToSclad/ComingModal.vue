@@ -49,10 +49,17 @@
               <tr
                 v-for='(prod, inx) of product' :key='prod'
                 class='td-row'>
-                <td class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
-                  <p class="checkbox_block" @click='delProd(prod, selected_products, product)'></p>
+                <td
+                  class='center_block checkbox_parent'
+                  style='border: none; border-bottom: 1px solid #e4e4e4ce'>
+                  <p
+                    class="checkbox_block"
+                    @click='toggleSelect(prod, selected_products, product)'
+                  ></p>
                 </td>
-                <td contenteditable="true" @keyup="e => editArt(inx, e.target.innerText, product)">
+                <td
+                  contenteditable="true"
+                  @keyup="e => editArt(inx, e.target.innerText, product)">
                   {{ prod.art }}
                 </td>
                 <td>{{ returnTypePosition(prod.type) }}</td>
@@ -69,7 +76,8 @@
                 <td>
                   <input type="number"
                     @change="e => editKol(inx, e.target.value, product)"
-                    min='1' :value='prod.kol'>
+                    min='1'
+                    :value='prod.kol'>
                 </td>
                 <td
                   class='tooltip'>
@@ -120,14 +128,19 @@
               </tbody>
               <tr
                 v-for='(prod, inx) of scladArr' :key='prod'
-                :class='"td-row"  + prod.ban === true ? "delete_operation" : ""'
+                :class='"td-row" + prod.ban === true ? "delete_operation" : ""'
                 @click='showProd(prod)'>
-                <td class='center_block checkbox_parent' style="border: none; border-bottom: 1px solid #e4e4e4ce">
-                  <p class="checkbox_block" @click='delProd(prod, scladArrSelected, scladArr)'></p>
+                <td
+                  class='center_block checkbox_parent'
+                  style="border: none; border-bottom: 1px solid #e4e4e4ce">
+                  <p
+                    class="checkbox_block"
+                    @click='toggleSelect(prod, scladArrSelected, scladArr)'>
+                  </p>
                 </td>
-                <td contenteditable="true" @keyup="e => editArt(inx, e.target.innerText, scladArr)">
+                <td contenteditable="true">
                   {{ prod.art }}
-                </td>
+                </td> <!-- Артикул -->
                 <td class='td-row' @click='showInformIzdel(prod.id, prod.type)'>{{ prod.name }}</td>
                 <td class='center'>
                   {{ prod.kolvo_shipments }} |
@@ -189,7 +202,7 @@
                 v-for='prod of selected_products' :key='prod'
                 class='td-row'>
                 <td class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
-                  <p class="checkbox_block_del" @click='delProd(prod, product, selected_products)'></p>
+                  <p class="checkbox_block_del" @click='toggleSelect(prod, product, selected_products)'></p>
                 </td>
                 <td>{{ prod.art }}</td>
                 <td>{{ returnTypePosition(prod.type) }}</td>
@@ -220,7 +233,7 @@
                 v-for='prod of scladArrSelected' :key='prod'
                 class='td-row'>
                 <td class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
-                  <p class="checkbox_block_del" @click='delProd(prod, scladArr, scladArrSelected)'></p>
+                  <p class="checkbox_block_del" @click='toggleSelect(prod, scladArr, scladArrSelected)'></p>
                 </td>
                 <td>{{ prod.art }}</td>
                 <td>{{ prod.name }}</td>
@@ -311,18 +324,30 @@
       :key='shipmentKey'
       :izd='izdForSchipment'
     />
-    <Loader v-if='loader' :key="description_loader" :description='description_loader' />
+    
+    <KitsList
+      v-if="selectAssembly?.worker_id && kitsListKey"
+      :assemblyId="selectAssembly?.worker_id"
+      :key="kitsListKey"
+      @unmount="unmount_kits_list"
+    />
+    <Loader
+      v-if='loader'
+      :key="description_loader"
+      :description='description_loader'
+    />
   </div>
 </template>
 <script>
+import KitsList from './KitsList';
 import { showMessage } from '@/js/';
 import AddPosition from './NewPosition';
 import MixModal from '@/mixins/mixmodal';
 import { random, toNumber } from 'lodash';
 import { returnEzName } from '@/js/edizm';
-import { moreMinusNum } from '../../../js/methods';
+import { moreMinusNum } from '@/js/methods';
+import { returnStatus } from '@/js/operation';
 import AddFile from '@/components/FileBase/AddFile';
-import { returnStatus } from '../../../js/operation';
 import { returnShipmentsDate } from '@/js/operation';
 import SelectTypeComing from '../SelectTypeComing.vue';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
@@ -402,6 +427,8 @@ export default {
       izdForSchipment: null,
       shipmentKey: null,
 
+      kitsListKey: null,
+      selectAssembly: null,
     }
   },
   computed: {
@@ -425,8 +452,9 @@ export default {
     ProductModalInfo,
 
     ShipmentsModal,
-    SelectTypeComing
+    SelectTypeComing,
 
+    KitsList
   },
   watch: {
     typeComing: function(news) {
@@ -471,6 +499,32 @@ export default {
     ...mapMutations([
       'sortMetalloworkignByPrecent'
     ]),
+    unmount_kits_list(data) {
+      console.log("unmount_kits_list: ", data);
+      if (!data?.length) {
+        return showMessage('', 'Нельзя отгрузить сборку не указав комплектации', 'i');
+      }
+
+      let count = 0;
+      this.selectAssembly.kitsIds = data.map(el => {
+        count += Number(el?.kolvo_collected) || 0;
+        return el.id;
+      });
+
+      for (let inx in this.scladArr) {
+        const isFind = (
+          this.scladArr[inx].id == this.selectAssembly.id
+            && this.scladArr[inx].art == this.selectAssembly.art);
+
+        if (isFind) {
+          this.selectAssembly.kol = count;       
+          this.scladArrSelected.push(this.selectAssembly);
+          this.scladArr.splice(inx, 1);
+        }
+      }
+
+      this.selectAssembly = 0;
+    },
     unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
@@ -723,17 +777,29 @@ export default {
         type_coming: this.typeComing
       });
     },
-    delProd(prod, arr, select_arr) {
+    toggleSelect(prod, arr, select_arr) {
+      const isAssembly = ['cbed', 'prod'].includes(prod?.type) && prod.worker_id;
+      if (isAssembly) {
+        this.selectAssembly = prod;
+        this.kitsListKey = random(1, 999);
+        return;
+      }
+
       arr.push(prod);
+
       for (let inx in select_arr) {
-        if (select_arr[inx].id == prod.id && select_arr[inx].art == prod.art)
-          select_arr.splice(inx, 1);
+        const isFind = (select_arr[inx].id == prod.id && select_arr[inx].art == prod.art);
+        if (isFind) select_arr.splice(inx, 1);
       }
     },
     allItemsAdd(type, arr) {
       for (const prod of arr) {
-        type == 'provider' ?
-          this.selected_products.push(prod) : this.scladArrSelected.push(prod);
+        if (type === 'provider') {
+          this.selected_products.push(prod) 
+          continue; 
+        }
+
+        this.scladArrSelected.push(prod);
       }
       type == 'provider' ? this.product = [] : this.scladArr = [];
     },
