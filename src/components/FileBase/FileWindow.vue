@@ -2,11 +2,9 @@
   <div>
     <div class="type-issue">
       <span @click="(e) => getType('all', e.target)" ref="allFilesLink"
-        >Все {{ `(${allFilesCount})` }}</span
-      >
-      <span @click="(e) => getType('ban', e.target)"
-        >Архив {{ `(${bannedFilesCount || ''})` }}</span
-      >
+        >Все
+      </span>
+      <span @click="(e) => getType('ban', e.target)">Архив </span>
       <span @click="(e) => getType('DXF', e.target)">DXF</span>
       <span @click="(e) => getType('noInstans', e.target)">Неприсвоенные</span>
       <span @click="(e) => getType('NonType', e.target)">Без типа</span>
@@ -24,25 +22,8 @@
 
     <div class="scroll-table" style="height: 600px">
       <Tables
-        v-if="nowType == 'all'"
-        :documents="allFiles"
-        search_data=""
-        @pushFile="getFilesToClick"
-        @dbPushFile="dbPushFile"
-        @keySearch="keySearch"
-      />
-      <Tables
-        v-if="nowType == 'ban'"
-        :documents="banFiles"
-        search_data=""
-        @pushFile="getFilesToClick"
-        @dbPushFile="dbPushFile"
-        @keySearch="keyBanSearch"
-      />
-      <Tables
-        v-if="nowType == 'typesFile'"
-        search_data=""
         :documents="filesByParams"
+        search_data=""
         @pushFile="getFilesToClick"
         @dbPushFile="dbPushFile"
         @keySearch="keySearch"
@@ -53,6 +34,7 @@
 </template>
 <script>
 import Tables from '@/components/FileBase/Tables';
+import { handleScroll } from '@/js/pagination';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 
 export default {
@@ -75,8 +57,6 @@ export default {
     ...mapGetters([
       'allFiles',
       'banFiles',
-      'allFilesCount',
-      'bannedFilesCount',
       'filesByParamsCount',
       'filesByParams',
     ]),
@@ -100,7 +80,8 @@ export default {
     dbPushFile(file) {
       this.$emit('dbPushFile', file);
     },
-    getType(types, e = this.targetLink, id = null) {
+    getType(types, e = this.targetLink) {
+      this.loader = true;
       this.cleaerAllFiles();
       this.searchData = '';
       if (this.targetLink) this.targetLink.style.color = 'black';
@@ -112,143 +93,91 @@ export default {
       switch (types) {
         case 'all':
           this.nowType = 'all';
-          this.fetchFiles({
-            currentPage: this.currentPage,
-            searchString: this.searchData,
-          });
+          this.currentParam = 'all';
           break;
         case 'ban':
           this.nowType = 'ban';
-          this.fetchBannedFiles({
-            currentPage: this.currentPage,
-            searchString: this.searchData,
-          });
+          this.currentParam = 'ban';
           break;
         case 'noInstans':
           this.nowType = 'typesFile';
           this.currentParam = 'noInstans';
-          this.fetchFilesByParams({
-            currentPage: this.currentPage,
-            currentParam: this.currentParam,
-          });
           break;
         case 'NonType':
           this.nowType = 'typesFile';
           this.currentParam = 'NonType';
-          this.fetchFilesByParams({
-            currentPage: this.currentPage,
-            currentParam: this.currentParam,
-          });
+
           break;
         default:
           this.nowType = 'typesFile';
           this.currentParam = types;
-          this.fetchFilesByParams({
-            currentPage: this.currentPage,
-            currentParam: this.currentParam,
-          });
           break;
       }
+      this.fetchFilesByParams({
+        ban: this.nowType === 'ban' ? true : false,
+        currentPage: this.currentPage,
+        currentParam: this.currentParam,
+        searchString: this.searchData,
+      }).then(() => {
+        this.loader = false;
+      });
       this.$emit('changeEnv', { nowType: this.nowType });
     },
     keySearch(str) {
       this.cleaerAllFiles();
       this.searchData = str;
-      if (this.nowType == 'all')
-        this.searchToFiles({
-          searchString: this.searchData,
-          currentPage: this.currentPage,
-        });
-      else {
-        this.searchToFilesBuParams({
-          searchString: this.searchData,
-          currentPage: this.currentPage,
-          currentParam: this.currentParam,
-        });
-      }
-    },
-    keyBanSearch(str) {
-      this.cleaerAllFiles();
-      this.searchData = str;
-      this.searchToBanFiles({
+
+      this.fetchFilesByParams({
+        ban: this.nowType === 'ban' ? true : false,
         searchString: this.searchData,
         currentPage: this.currentPage,
+        currentParam: this.currentParam,
       });
     },
-    handleScroll(event) {
-      if (this.isScrolling) return;
-      this.isScrolling = true;
-
-      const scrollBlock = event.target;
-      const scrollBottom =
-        scrollBlock.scrollHeight -
-        scrollBlock.scrollTop -
-        scrollBlock.clientHeight;
-      const currentScrollTop = scrollBlock.scrollTop;
-
-      let fetchFunction;
-      let comparisonCount;
-      let currentArray;
-
-      switch (this.nowType) {
-        case 'all':
-          fetchFunction = this.fetchFiles;
-          comparisonCount = this.allFilesCount;
-          currentArray = this.allFiles;
-          break;
-        case 'ban':
-          fetchFunction = this.fetchBannedFiles;
-          comparisonCount = this.bannedFilesCount;
-          currentArray = this.banFiles;
-          break;
-        case 'typesFile':
-          fetchFunction = this.fetchFilesByParams;
-          comparisonCount = this.filesByParamsCount;
-          currentArray = this.filesByParams;
-          break;
-        default:
-          this.isScrolling = false;
-          return;
-      }
-      const shoouldFetchFiles =
-        scrollBottom < scrollBlock.clientHeight * 0.1 &&
-        comparisonCount > currentArray.length;
-      shoouldFetchFiles
-        ? setTimeout(() => {
-            this.currentPage++;
-            fetchFunction({
-              currentPage: this.currentPage,
-              currentParam: this.currentParam,
-              searchString: this.searchData,
-            }).then(() => {
-              this.scrollUp(currentScrollTop);
-              this.isScrolling = false;
-            });
-          }, 200)
-        : (this.isScrolling = false);
+    paginationFetch() {
+      this.currentPage++;
+      return this.fetchFilesByParams({
+        ban: this.nowType === 'ban' ? true : false,
+        currentPage: this.currentPage,
+        currentParam: this.currentParam,
+        searchString: this.searchData,
+      });
     },
-    scrollUp(savedScrollTop) {
-      const scrollBlock = this.$el.querySelector('.scroll-table');
-      scrollBlock.scrollTop = savedScrollTop;
+    changeScroll(parametr) {
+      this.isScrolling = parametr;
+    },
+    callPagination(event) {
+      handleScroll(
+        event,
+        this.paginationFetch,
+        this.filesByParamsCount,
+        this.filesByParams.length,
+        this.changeScroll,
+        this.isScrolling,
+        '.scroll-table',
+        this.$el,
+      );
     },
   },
   async mounted() {
     this.targetLink = this.$refs.allFilesLink;
     this.loader = true;
     this.getType('all');
-    await this.fetchFiles({
+    this.fetchFilesByParams({
+      ban: this.nowType === 'ban' ? true : false,
       currentPage: this.currentPage,
+      currentParam: this.currentParam,
       searchString: this.searchData,
     });
 
     this.loader = false;
 
     const scrollBlock = this.$el.querySelector('.scroll-table');
-    scrollBlock.addEventListener('scroll', this.handleScroll);
+    scrollBlock.addEventListener('scroll', this.callPagination);
   },
   beforeDestroy() {
     const scrollBlock = this.$el.querySelector('.scroll-table');
-    scrollBlock.removeEventListener('scroll', this.handleScroll);
+    scrollBlock.removeEventListener('scroll', this.callPagination);
   },
 };
 </script>

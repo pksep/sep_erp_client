@@ -22,32 +22,12 @@ export default {
     banFiles(state) {
       return state.banFiles;
     },
-    allFilesCount(state) {
-      return state.count;
-    },
+
     filesByParamsCount(state) {
       return state.filesByParamCount;
     },
-    bannedFilesCount(state) {
-      return state.bannedFilesCount;
-    },
   },
   actions: {
-    async fetchFiles(ctx, page) {
-      const res = await Req(
-        `api/documents/all/${page.currentPage}/${page.searchString || ''}`,
-        {
-          query: {
-            page: page.currentPage,
-            searchString: page.searchString || '',
-          },
-        },
-      );
-      if (!res.ok) return false;
-      const result = await res.json();
-      ctx.commit('updateFiles', result);
-    },
-
     async fetchFilesArchive(ctx) {
       const res = await Req(`api/documents/archive`);
       if (!res.ok) return false;
@@ -55,21 +35,9 @@ export default {
       ctx.commit('addBannedFile', result);
     },
 
-    async fetchBannedFiles(ctx, page) {
-      const res = await Req(
-        `api/documents/banned/all/${page.currentPage}/${page.searchString || ''}`,
-        {
-          query: { page, searchString: page.searchString || '' },
-        },
-      );
-      if (!res.ok) return false;
-      const result = await res.json();
-      ctx.commit('getBannedFiles', result);
-    },
-
     async fetchFilesByParams(ctx, info) {
       const res = await Req(
-        `api/documents/param/${info.currentPage}/${info.currentParam}/${info.searchString || ''}`,
+        `api/documents/param/${info.currentPage}/${info.ban}${'/' + info.currentParam}${'/' + info.searchString || ''}`,
         {
           query: {
             page: info.currentPage,
@@ -168,15 +136,6 @@ export default {
         method: 'PUT',
         body: JSON.stringify(data),
       });
-    },
-    searchToFilesBuParams(ctx, data) {
-      ctx.dispatch('fetchFilesByParams', data);
-    },
-    searchToFiles(ctx, data) {
-      ctx.dispatch('fetchFiles', data);
-    },
-    searchToBanFiles(ctx, data) {
-      ctx.dispatch('fetchBannedFiles', data);
     },
   },
   mutations: {
