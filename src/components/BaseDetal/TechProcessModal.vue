@@ -222,10 +222,7 @@
           </div>
         </div>
 
-        <div
-          class="btn-control out-btn-control wh_60p"
-          v-if="hasRoleAcess('baseDetal', 'changeEverything')"
-        >
+        <div class="btn-control out-btn-control wh_60p">
           <button class="btn-status" @click="deleteStorage(true)">
             Отменить
           </button>
@@ -233,6 +230,7 @@
             Печать технологического процесса
           </button>
           <button
+            v-if="hasRoleAcess('baseDetal', 'changeEverything')"
             class="btn-status btn-black"
             style="height: 0px"
             @click="saveTechProcess"

@@ -328,13 +328,7 @@
         <MiniLoader v-else />
 
         <div class="container__out-btn-control">
-          <div
-            id="btnelement"
-            class="btn-control out-btn-control wh_70p"
-            v-if="
-              hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)
-            "
-          >
+          <div id="btnelement" class="btn-control out-btn-control wh_70p">
             <button class="btn-status" @click="destroyModalF">Закрыть</button>
             <button class="btn-status btn-black" @click="printInit()">
               Вывести на печать

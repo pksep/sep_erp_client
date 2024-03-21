@@ -28,7 +28,7 @@
         <div class="container__out-btn-control">
           <div
             class="btn-control out-btn-control"
-            v-if="hasRoleAcess('baseTech', 'changeEverything')"
+            v-if="hasRoleAcess('settings', 'changeEverything','nonProductionEquipmentAndInventory',true)"
           >
             <button
               class="btn-status btn-black"

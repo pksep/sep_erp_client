@@ -95,17 +95,7 @@
         </div>
 
         <div class="container__out-btn-control">
-          <div
-            class="btn-control out-btn-control"
-            v-if="
-              hasRoleAcess(
-                'sclad',
-                'changeEverything',
-                'receiptsWarehouseForSuppliersAndProduction',
-                true,
-              )
-            "
-          >
+          <div class="btn-control out-btn-control">
             <!-- <button class="btn-status-del" @click='delitComing'>Удалить</button> -->
             <button class="btn-status">Печать</button>
             <!-- <button class="btn-status btn-black" @click='updateComing'>Обновить приход</button> -->

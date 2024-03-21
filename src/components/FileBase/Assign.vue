@@ -1,6 +1,6 @@
 <template>
   <div class="mini_modal_background"></div>
-  <div class="mini-modal"  v-if="hasRoleAcess('baseFile', 'changeEverything')">
+  <div class="mini-modal" v-if="hasRoleAcess('baseFile', 'changeEverything')">
     <div class="cross" @click="exitModal">
       <span>Присвоить</span>
       <unicon name="times" fill="gray" />

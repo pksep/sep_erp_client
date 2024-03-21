@@ -47,7 +47,10 @@
                   </tr>
                 </table>
               </div>
-              <div class="btn-control" v-if="hasRoleAcess('baseDetal', 'changeEverything')">
+              <div
+                class="btn-control"
+                v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+              >
                 <button clas="btn-small" @click="eqList = []">Сбросить</button>
                 <button class="btn-add btn-small" @click="addEquipment">
                   Добавить
@@ -69,7 +72,10 @@
                   </tr>
                 </table>
               </div>
-              <div class="btn-control" v-if="hasRoleAcess('baseDetal', 'changeEverything')">
+              <div
+                class="btn-control"
+                v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+              >
                 <button clas="btn-small" @click="instrumentOsnList = []">
                   Сбросить
                 </button>
@@ -95,7 +101,10 @@
                   </tr>
                 </table>
               </div>
-              <div class="btn-control" v-if="hasRoleAcess('baseDetal', 'changeEverything')">
+              <div
+                class="btn-control"
+                v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+              >
                 <button clas="btn-small" @click="instrumentList = []">
                   Сбросить
                 </button>
@@ -119,7 +128,10 @@
                   </tr>
                 </table>
               </div>
-              <div class="btn-control" v-if="hasRoleAcess('baseDetal', 'changeEverything')">
+              <div
+                class="btn-control"
+                v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+              >
                 <button clas="btn-small" @click="instrumentMerList = []">
                   Сбросить
                 </button>
@@ -164,7 +176,11 @@
                 <td>{{ doc.name }}</td>
               </tr>
             </table>
-            <div class="btn-control" style="width: 100%" v-if="hasRoleAcess('baseDetal', 'changeEverything')">
+            <div
+              class="btn-control"
+              style="width: 100%"
+              v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+            >
               <button class="btn-small" @click="openDock">Открыть</button>
               <button class="btn-small">Удалить</button>
               <button class="btn-small">Добавить из базы</button>
@@ -203,12 +219,13 @@
         </div>
 
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_60p" v-if="hasRoleAcess('baseDetal', 'changeEverything')">
+          <div class="btn-control out-btn-control wh_60p">
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button class="btn-status" @click="destroyModalF">
               Печать технологического процесса
             </button>
             <button
+              v-if="hasRoleAcess('baseDetal', 'changeEverything')"
               class="btn-status btn-black"
               style="height: 0px"
               @click="saveOperation"
@@ -301,7 +318,7 @@ export default {
       id: null,
     };
   },
-  computed: mapGetters(['getTypeOperations']),
+  computed: mapGetters(['getTypeOperations', 'hasRoleAcess']),
   mixins: [MixModal],
   components: { AddFile, MediaSlider, BaseTools, BaseEquipment, OpensFile },
   methods: {
@@ -310,7 +327,6 @@ export default {
       'updateOperation',
       'fetchOneOperationById',
       'getAllTypeOperations',
-      'hasRoleAcess',
     ]),
     saveOperation() {
       if (!this.formData) this.formData = new FormData();

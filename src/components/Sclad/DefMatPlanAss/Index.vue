@@ -9,7 +9,12 @@
           @unmount_clear="unmount_clear"
           :getShipments="getShipments"
           :acess="
-            hasRoleAcess('sclad', 'changeEverything', 'materialDeficitOnPlanAssembly', true)
+            hasRoleAcess(
+              'sclad',
+              'changeEverything',
+              'materialDeficitOnPlanAssembly',
+              true,
+            )
           "
         />
       </div>
@@ -19,17 +24,7 @@
         <TableMaterial :type_view="'def'" :sortByWorkings="'ass'" />
       </div>
     </div>
-    <div
-      class="btn-control"
-      v-if="
-        hasRoleAcess(
-          'sclad',
-          'changeEverything',
-          'materialDeficitOnPlanAssembly',
-          true,
-        )
-      "
-    >
+    <div class="btn-control">
       <button class="btn-small">Выгрузка в Excel</button>
       <button class="btn-small">Печать отчета</button>
     </div>

@@ -27,7 +27,7 @@
               :data="getOneSelectDetal().documents"
               :key="getOneSelectDetal().documents"
             />
-            <div class="btn-control" v-if="hasRoleAcess('baseDetal', 'changeEverything')">
+            <div class="btn-control">
               <button
                 style="width: 98%"
                 v-if="getOneSelectDetal()"

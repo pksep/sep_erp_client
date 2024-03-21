@@ -72,12 +72,13 @@
           </tr>
         </table>
       </div>
-      <div
-        class="btn-control"
-        v-if="hasRoleAcess('sclad', 'changeEverything', 'relocation', true)"
-      >
+      <div class="btn-control">
         <button class="btn-small" @click="editOrder">Печать</button>
-        <button class="btn-small btn-add" @click="newMoving">
+        <button
+          v-if="hasRoleAcess('sclad', 'changeEverything', 'relocation', true)"
+          class="btn-small btn-add"
+          @click="newMoving"
+        >
           Создать перемещение
         </button>
       </div>

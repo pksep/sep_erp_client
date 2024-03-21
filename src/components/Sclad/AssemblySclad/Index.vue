@@ -177,12 +177,7 @@
       </div>
     </div>
     <div class="container__out-btn-control">
-      <div
-        class="btn-control out-btn-control wh_70p"
-        v-if="
-          hasRoleAcess('sclad', 'changeEverything', 'stockOrderAssembly', true)
-        "
-      >
+      <div class="btn-control out-btn-control wh_70p">
         <button
           class="btn-small"
           v-if="!starting_print"

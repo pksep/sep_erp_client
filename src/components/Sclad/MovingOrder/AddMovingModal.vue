@@ -107,13 +107,24 @@
         </div>
 
         <div class="container__out-btn-control">
-          <div
-            class="btn-control out-btn-control"
-            v-if="hasRoleAcess('sclad', 'changeEverything', 'relocation', true)"
-          >
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
+          <div class="btn-control out-btn-control">
+            <button
+              v-if="
+                hasRoleAcess('sclad', 'changeEverything', 'relocation', true)
+              "
+              class="btn-status"
+              @click="destroyModalF"
+            >
+              Отменить
+            </button>
             <button class="btn-status" @click="destroyModalF">Печать</button>
-            <button class="btn-status btn-black" @click="save">
+            <button
+              class="btn-status btn-black"
+              @click="save"
+              v-if="
+                hasRoleAcess('sclad', 'changeEverything', 'relocation', true)
+              "
+            >
               Создать перемещение
             </button>
           </div>

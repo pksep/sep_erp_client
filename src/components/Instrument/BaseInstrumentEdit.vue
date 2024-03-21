@@ -86,7 +86,10 @@
             :key="keyWhenModalListProvider"
             v-if="showProvider"
           />
-          <div class="btn-control">
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseTools', 'changeEverything')"
+          >
             <button class="btn-small btn-add" @click="addProvider">
               Добавить из базы
             </button>

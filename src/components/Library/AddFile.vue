@@ -54,7 +54,7 @@
         <div class="container__out-btn-control">
           <div
             class="btn-control out-btn-control"
-            v-if="hasRoleAcess('issueShipments', 'changeEverything')"
+            v-if="hasRoleAcess('library', 'changeEverything')"
           >
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button

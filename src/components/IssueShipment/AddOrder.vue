@@ -205,7 +205,11 @@
         </div>
         <div style="height: 50px">
           <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
-          <div class="btn-control" style="margin-top: 20px">
+          <div
+            class="btn-control"
+            style="margin-top: 20px"
+            v-if="hasRoleAcess('issueShipments', 'changeEverything')"
+          >
             <button class="btn-small" @click="addFileModal">
               Добавить из базы
             </button>
@@ -231,10 +235,7 @@
     />
 
     <div class="container__out-btn-control">
-      <div
-        class="btn-control out-btn-control"
-        v-if="hasRoleAcess('issueShipments', 'changeEverything')"
-      >
+      <div class="btn-control out-btn-control">
         <button class="btn-status" style="height: 0px" @click="printPage()">
           Печать
         </button>
@@ -242,6 +243,7 @@
           Отменить
         </button>
         <button
+          v-if="hasRoleAcess('issueShipments', 'changeEverything')"
           class="btn-status"
           style="height: 0px"
           @click="addNewPositionProduct"
@@ -249,6 +251,7 @@
           Добавить новое изделие к заказу
         </button>
         <button
+          v-if="hasRoleAcess('issueShipments', 'changeEverything')"
           class="btn-status btn-black"
           style="height: 0px"
           @click="save_order"

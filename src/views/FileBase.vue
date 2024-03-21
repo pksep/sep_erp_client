@@ -19,7 +19,6 @@
               class="select-small"
               v-model="changeType"
               @change="changeTypeF"
-              v-if="hasRoleAcess('baseFile', 'changeEverything')"
             >
               <option value="Изменить тип">Изменить тип</option>
               <option value="МД">Медиа (тип МД)</option>
@@ -34,7 +33,13 @@
             >
               Присвоить к...
             </button>
-            <button class="btn-small" @click="editFile">Редактировать</button>
+            <button
+              class="btn-small"
+              @click="editFile"
+              v-if="hasRoleAcess('baseFile', 'changeEverything')"
+            >
+              Редактировать
+            </button>
           </div>
 
           <Assign

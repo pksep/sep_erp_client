@@ -118,10 +118,7 @@
               </table>
             </div>
           </div>
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseDetal', 'changeEverything')"
-          >
+          <div class="btn-control">
             <p>
               <button class="btn-small btn-add" @click="responsDetal">
                 Выбрать

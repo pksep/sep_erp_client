@@ -446,9 +446,7 @@
           <div
             id="btnelement"
             class="btn-control out-btn-control wh_70p"
-            v-if="
-              hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)
-            "
+            
           >
             <button class="btn-status" @click="destroyModalF">Закрыть</button>
             <button

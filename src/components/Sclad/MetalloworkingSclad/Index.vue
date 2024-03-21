@@ -297,17 +297,7 @@
       </div>
     </div>
     <div class="container__out-btn-control">
-      <div
-        class="btn-control out-btn-control wh_70p"
-        v-if="
-          hasRoleAcess(
-            'sclad',
-            'changeEverything',
-            'stockOrderMetalworking',
-            true,
-          )
-        "
-      >
+      <div class="btn-control out-btn-control wh_70p">
         <button
           class="btn-small"
           v-if="!starting_print"
@@ -319,7 +309,18 @@
         <button class="btn-small" @click="exportToExcel">
           Экспорт в EXCEL
         </button>
-        <button class="btn-small btn-del" @click="toArchive">
+        <button
+          v-if="
+            hasRoleAcess(
+              'sclad',
+              'changeEverything',
+              'stockOrderMetalworking',
+              true,
+            )
+          "
+          class="btn-small btn-del"
+          @click="toArchive"
+        >
           Переместить в архив
         </button>
       </div>

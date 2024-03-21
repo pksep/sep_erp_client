@@ -138,10 +138,7 @@
               </button>
             </div>
           </div>
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('issueShipments', 'changeEverything')"
-          >
+          <div class="btn-control">
             <button
               class="btn-small btn-add"
               @click="printPage('tablebody_select')"

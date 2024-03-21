@@ -29,7 +29,14 @@
         </div>
         <div
           class="btn-control body_table_instr"
-          v-if="hasRoleAcess('baseTech', 'changeEverything')"
+          v-if="
+            hasRoleAcess(
+              'settings',
+              'changeEverything',
+              'nonProductionEquipmentAndInventory',
+              true,
+            )
+          "
         >
           <button
             class="btn-small btn-add"
@@ -49,7 +56,14 @@
         <div class="container__out-btn-control">
           <div
             class="btn-control out-btn-control"
-            v-if="hasRoleAcess('baseTech', 'changeEverything') && !get_one"
+            v-if="
+              hasRoleAcess(
+                'settings',
+                'changeEverything',
+                'nonProductionEquipmentAndInventory',
+                true,
+              ) && !get_one
+            "
           >
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button
@@ -94,6 +108,7 @@ export default {
     'getPTInventary',
     'getInventary',
     'getOneInventary',
+    'hasRoleAcess',
   ]),
   components: { TableMaterial },
   methods: {

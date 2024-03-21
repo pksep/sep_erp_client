@@ -14,14 +14,19 @@
       Операций не найдено
     </div>
 
-    <div
-      class="btn-control"
-      v-if="
-        hasRoleAcess('sclad', 'changeEverything', 'circleProfileCutting', true)
-      "
-    >
+    <div class="btn-control">
       <button class="btn-small">Печать задания</button>
-      <button class="btn-small btn-add">
+      <button
+        class="btn-small btn-add"
+        v-if="
+          hasRoleAcess(
+            'sclad',
+            'changeEverything',
+            'circleProfileCutting',
+            true,
+          )
+        "
+      >
         Создать накладную на передачу заготовок на металлообработку
       </button>
     </div>

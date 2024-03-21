@@ -18,14 +18,7 @@
               <input type="text" :value="provider ? provider.name : ''" />
               <button
                 class="btn-small"
-                v-if="
-                  hasRoleAcess(
-                    'sclad',
-                    'changeEverything',
-                    'orderingSuppliers',
-                    true,
-                  )
-                "
+                 
                 @click="addProvider"
               >
                 Выбрать
@@ -35,14 +28,7 @@
           </div>
           <button
             class="btn"
-            v-if="
-              hasRoleAcess(
-                'sclad',
-                'changeEverything',
-                'orderingSuppliers',
-                true,
-              )
-            "
+             
             @click="typeComing = ''"
           >
             Изменить выбор
