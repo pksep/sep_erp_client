@@ -43,9 +43,6 @@ export default {
       searchData: '',
       targetLink: null,
       nowType: 'all',
-      arrFileGet: [],
-      searchToArr: [],
-      nowFileType: '',
       searchFileType: '',
       currentParam: '',
       loader: false,
@@ -54,25 +51,13 @@ export default {
     };
   },
   computed: {
-    ...mapGetters([
-      'allFiles',
-      'banFiles',
-      'filesByParamsCount',
-      'filesByParams',
-    ]),
+    ...mapGetters(['filesByParamsCount', 'filesByParams']),
   },
   components: {
     Tables,
   },
   methods: {
-    ...mapActions([
-      'fetchFiles',
-      'fetchBannedFiles',
-      'fetchFilesByParams',
-      'searchToFilesBuParams',
-      'searchToFiles',
-      'searchToBanFiles',
-    ]),
+    ...mapActions(['fetchFilesByParams', 'searchToFiles']),
     ...mapMutations([, 'cleaerAllFiles']),
     getFilesToClick(file) {
       this.$emit('getFilesToClick', file);
@@ -87,7 +72,7 @@ export default {
       if (this.targetLink) this.targetLink.style.color = 'black';
 
       this.targetLink = e;
-      if (this.nowType == 'typesFile') this.nowFileType = types;
+
       this.targetLink.style.color = '#0c40dd';
       this.currentPage = 1;
       switch (types) {

@@ -13,14 +13,8 @@ export default {
     filesByParamCount: 0,
   },
   getters: {
-    allFiles(state) {
-      return state.files;
-    },
     filesByParams(state) {
       return state.filesByParams;
-    },
-    banFiles(state) {
-      return state.banFiles;
     },
 
     filesByParamsCount(state) {
@@ -37,14 +31,7 @@ export default {
 
     async fetchFilesByParams(ctx, info) {
       const res = await Req(
-        `api/documents/param/${info.currentPage}/${info.ban}${'/' + info.currentParam}${'/' + info.searchString || ''}`,
-        {
-          query: {
-            page: info.currentPage,
-            param: info.currentParam,
-            searchString: info.searchString,
-          },
-        },
+        `api/documents/param/${info.currentPage}/${info.ban}/${info.currentParam}/${info.searchString || ''}`,
       );
       const result = await res.json();
       ctx.commit('updateFilesByParam', result);
@@ -140,9 +127,6 @@ export default {
   },
   mutations: {
     cleaerAllFiles(state) {
-      state.files = [];
-      state.banFiles = [];
-      state.noBanFiles = [];
       state.filesByParams = [];
     },
     updateFiles(state, files) {
