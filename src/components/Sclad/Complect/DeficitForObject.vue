@@ -342,6 +342,7 @@
       v-if="parametrs_detal"
       :id="parametrs_detal"
       :key="detalModalKey"
+      :acess="hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)"
     />
     <CbedModalInfo
       v-if="parametrs_cbed"
@@ -600,8 +601,7 @@ export default {
     },
     setObject(obj, type) {
       if (!obj.id) return;
-
-      console.log(type, obj);
+ 
       if (type === 'detal') {
         this.parametrs_detal = obj?.id;
         this.detalModalKey = random(1, 999);

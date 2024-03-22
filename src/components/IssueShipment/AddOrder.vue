@@ -284,6 +284,7 @@
     />
     <DetalModal
       :key="detalModalKey"
+      :acess="hasRoleAcess('issueShipments', 'changeEverything')"
       v-if="parametrs_detal"
       :id="parametrs_detal"
     />

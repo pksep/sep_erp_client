@@ -352,6 +352,14 @@
       :key="detalModalKey"
       v-if="parametrs_detal"
       :id="parametrs_detal"
+      :acess="
+        hasRoleAcess(
+          'sclad',
+          'changeEverything',
+          'stockOrderMetalworking',
+          true,
+        )
+      "
     />
     <WorkersForIzd
       v-if="

@@ -33,7 +33,7 @@
                 v-if="getOneSelectDetal()"
                 @click="
                   $router.push({
-                    path: `/detal/edit/false/${getOneSelectDetal()?.id}`,
+                    path: `/detal/edit/${acess}/${getOneSelectDetal()?.id}`,
                   })
                 "
                 class="btn bold"
@@ -142,6 +142,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 export default {
   props: {
     id: Number,
+    acess: false,
   },
   data() {
     return {

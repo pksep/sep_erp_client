@@ -163,7 +163,7 @@ export default {
     },
     // ---------- END WAYBILL ----------
     async fetchAllProviderMaterialById(ctx, id) {
-      const res = await Req(`api/settings/materialprovider/${id}`);
+      const res = await Req(`api/material/materialprovider/${id}`);
       if (!res.ok) return false;
 
       const result = await res.json();

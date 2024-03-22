@@ -443,11 +443,7 @@
         <MiniLoader v-else />
 
         <div class="container__out-btn-control">
-          <div
-            id="btnelement"
-            class="btn-control out-btn-control wh_70p"
-            
-          >
+          <div id="btnelement" class="btn-control out-btn-control wh_70p">
             <button class="btn-status" @click="destroyModalF">Закрыть</button>
             <button
               class="btn-status btn-black"
@@ -478,6 +474,7 @@
     <DetalModal
       v-if="parametrs_detal"
       :id="parametrs_detal"
+      :acess="hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)"
       :key="detalModalKey"
     />
     <CbedModalInfo
@@ -838,8 +835,7 @@ export default {
     },
     setObject(obj, type) {
       if (!obj.id) return;
-
-      console.log(type, obj);
+ 
       if (type === 'detal') {
         this.parametrs_detal = obj?.id;
         this.detalModalKey = random(1, 999);

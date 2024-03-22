@@ -235,6 +235,7 @@
     </div>
     <DetalModal
       :key="detalModalKey"
+      :acess="hasRoleAcess('baseDetal', 'changeEverything')"
       v-if="parametrs_detal"
       :id="parametrs_detal"
     />
@@ -423,11 +424,15 @@ export default {
     createCopyCbed() {
       if (!this.selectedCbEd?.id) return 0;
 
-      this.$router.push({ path: `/cbed/edit/true/${this.selectedCbEd?.id}` });
+      this.$router.push({
+        path: `/cbed/edit/true/${this.selectedCbEd?.id}/${hasRoleAcess('baseDetal', 'changeEverything')}`,
+      });
     },
     editCbEd() {
       if (!this.selectedCbEd) return 0;
-      this.$router.push({ path: `/cbed/edit/false/${this.selectedCbEd?.id}` });
+      this.$router.push({
+        path: `/cbed/edit/false/${this.selectedCbEd?.id}/${hasRoleAcess('baseDetal', 'changeEverything')}`,
+      });
     },
     keySearch(v) {
       this.filterDetalToArticle(String(v));

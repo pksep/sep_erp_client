@@ -165,6 +165,7 @@
           <DetalModal
             :key="detalModalKey"
             v-if="parametrs_detal"
+            :acess="hasRoleAcess('issueShipments', 'changeEverything')"
             :id="parametrs_detal"
           />
           <CbedModalInfo

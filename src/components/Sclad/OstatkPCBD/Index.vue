@@ -137,6 +137,7 @@
     </div>
     <DetalModal
       :key="detalModalKey"
+      :acess="hasRoleAcess('sclad', 'changeEverything', 'residuals', true)"
       v-if="parametrs_detal"
       :id="parametrs_detal"
     />

@@ -795,6 +795,7 @@
       v-if="parametrs_detal"
       :key="detalModalKey"
       :id="parametrs_detal"
+      :acess="hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)"
     />
     <CbedModalInfo
       v-if="parametrs_cbed"

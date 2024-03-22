@@ -383,6 +383,7 @@
     />
     <DetalModal
       :key="detalModalKey"
+      :acess="hasRoleAcess('metalloworking', 'changeEverything')"
       v-if="parametrs_detal"
       :id="parametrs_detal"
     />
@@ -567,7 +568,7 @@ export default {
       this.isArchive = !this.isArchive;
       this.fetchMetaloworking(this.isArchive);
     },
-    setObject(obj, e) { 
+    setObject(obj, e) {
       this.span = eSelectSpan(this.span, e);
       this.selectMetalloworking = obj;
     },

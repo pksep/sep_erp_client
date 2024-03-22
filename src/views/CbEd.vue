@@ -395,7 +395,9 @@ export default {
     editCbEd() {
       if (!this.selectedCbEd) return 0;
 
-      this.$router.push({ path: `/cbed/edit/false/${this.selectedCbEd?.id}` });
+      this.$router.push({
+        path: `/cbed/edit/false/${this.selectedCbEd?.id}/${hasRoleAcess('baseCbed', 'changeEverything')}`,
+      });
     },
     create() {
       this.$router.push({ path: '/cbed/create' });
@@ -403,7 +405,9 @@ export default {
     createCopy() {
       if (!this.selectedCbEd) return 0;
 
-      this.$router.push({ path: `/cbed/edit/true/${this.selectedCbEd?.id}` });
+      this.$router.push({
+        path: `/cbed/edit/true/${this.selectedCbEd?.id}/${hasRoleAcess('baseCbed', 'changeEverything')}`,
+      });
     },
     createProduct() {
       this.$router.push('/createproduct');

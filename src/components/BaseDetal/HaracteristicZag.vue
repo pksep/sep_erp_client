@@ -42,10 +42,7 @@
           </td>
         </tr>
       </table>
-      <div
-        class="btn-control"
-        v-if="hasRoleAcess('baseDetal', 'changeEverything')"
-      >
+      <div class="btn-control" v-if="acess">
         <button class="btn-add btn-small" @click="addHaracteristic">
           Добавить
         </button>
@@ -216,6 +213,7 @@ export default {
     parent: {},
     mat_zag_props: {},
     mat_zag_zam_props: {},
+    acess: false,
   },
   data() {
     return {

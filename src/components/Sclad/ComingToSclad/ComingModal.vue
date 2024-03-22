@@ -480,8 +480,7 @@
 
     <DetalModal
       :key="detalModalKey"
-      v-if="
-        parametrs_detal &&
+      :acess="
         hasRoleAcess(
           'sclad',
           'changeEverything',
@@ -489,6 +488,7 @@
           true,
         )
       "
+      v-if="parametrs_detal"
       :id="parametrs_detal"
     />
     <CbedModalInfo

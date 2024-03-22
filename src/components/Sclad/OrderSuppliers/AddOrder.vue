@@ -380,6 +380,7 @@
       v-if="parametrs_object && detal_modal_key"
       :id="parametrs_object"
       :key="detal_modal_key"
+      :acess="hasRoleAcess('sclad', 'changeEverything', 'orderingSuppliers', true)"
     />
     <ShipmentsModal
       v-if="shipments_key"

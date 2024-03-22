@@ -195,6 +195,7 @@
       :key="detalModalKey"
       v-if="parametrs_detal"
       :id="parametrs_detal"
+      :acess="hasRoleAcess('baseDetal', 'changeEverything')"
     />
     <CbedModalInfo
       :id="parametrs_cbed"

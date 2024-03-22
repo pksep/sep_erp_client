@@ -53,10 +53,7 @@
               :getOneMaterial="false"
               :allMaterial="materialList"
             />
-            <div
-              class="btn-control"
-              v-if="hasRoleAcess('baseDetal', 'changeEverything')"
-            >
+            <div class="btn-control" v-if="editAndCopt === 'true'">
               <button class="btn-small btn-add" @click="addPokMat">
                 Добавить
               </button>
@@ -106,6 +103,7 @@
             <HaracteristicZag
               v-if="show_harater_zag"
               @unmount_har_zam="unmount_har_zam"
+              :acess="editAndCopt === 'true'"
               :parent="obj"
               :mat_zag_props="mat_zag"
               :mat_zag_zam_props="mat_zag_zam"
@@ -142,10 +140,7 @@
           />
         </div>
       </div>
-      <div
-        class="container__out-btn-control"
-        v-if="hasRoleAcess('baseDetal', 'changeEverything')"
-      >
+      <div class="container__out-btn-control" v-if="editAndCopt === 'true'">
         <div class="btn-control out-btn-control control-save">
           <button class="btn-status" @click="exit">Отменить</button>
           <button
@@ -221,7 +216,7 @@ import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 
 export default {
-  props: ['editAndCopt'],
+  props: ['editAndCopt', 'acess'],
   data() {
     return {
       obj: {
@@ -297,12 +292,7 @@ export default {
       this.table_document_key = random(1, 999);
     },
   },
-  computed: mapGetters([
-    'getOneSelectDetal',
-    'getUsers',
-    'getRoleAccesses',
-    'hasRoleAcess',
-  ]),
+  computed: mapGetters(['getOneSelectDetal', 'getUsers', 'getRoleAccesses']),
   components: {
     BaseFileModal,
     ModalBaseMaterial,

@@ -281,6 +281,7 @@
     />
     <DetalModal
       :key="detalModalKey"
+      :acess="hasRoleAcess('sclad', 'changeEverything', 'deficitDetal', true)"
       v-if="parametrs_detal"
       :id="parametrs_detal"
     />
