@@ -170,6 +170,28 @@ const dateIncrementHors = (date, hors) => {
   return { day, mount, year, iterationHors };
 };
 
+const formatTime = (time) => {
+  const date = new Date(time);
+
+  const formattedDate =
+    date.getFullYear() +
+    '-' +
+    ('0' + (date.getMonth() + 1)).slice(-2) +
+    '-' +
+    ('0' + date.getDate()).slice(-2) +
+    ' ' +
+    ('0' + date.getHours()).slice(-2) +
+    ':' +
+    ('0' + date.getMinutes()).slice(-2) +
+    ':' +
+    ('0' + date.getSeconds()).slice(-2) +
+    '.' +
+    ('00' + date.getMilliseconds()).slice(-3) +
+    (date.getTimezoneOffset() > 0 ? '-' : '+') +
+    ('0' + Math.abs(date.getTimezoneOffset() / 60)).slice(-2);
+  return formattedDate;
+};
+
 /**
  *  Сравнения дат. типа: '10.03.2022'
  *  В зависимости от условия выдает тип Boolean.
@@ -313,6 +335,7 @@ export {
   dataFormat,
   timeFormat,
   dateIncrementHors,
+  formatTime,
   comparison,
   dateDifference,
   differencesShipments,

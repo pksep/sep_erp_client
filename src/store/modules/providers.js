@@ -1,5 +1,5 @@
 import Req, { Reqi } from '../../js/req';
-import { sortState, comparison } from '@/js/';
+import { sortState, comparison, formatTime } from '@/js/';
 
 export default {
   state: {
@@ -13,6 +13,7 @@ export default {
 
     deliveries: [],
     waybills: [],
+    waybillsCount: 0,
     waybills_sort: [],
 
     material: [],
@@ -37,8 +38,12 @@ export default {
     getAllDeliveries(state) {
       return state.deliveries;
     },
+
     getAllWaybills(state) {
       return state.waybills;
+    },
+    getAllWaybillsCount(state) {
+      return state.waybillsCount;
     },
 
     getMaterialProvider(state) {
@@ -148,8 +153,10 @@ export default {
       if (!res.ok) return false;
       return coming_id;
     },
-    async fetchWaybill(ctx) {
-      const res = await Req(`api/waybill`);
+    async fetchWaybill(ctx, data) {
+      const res = await Req(
+        `api/waybill/${data.currentPage}/${formatTime(data.start)}/${formatTime(data.end)}/${data.searchString}`,
+      );
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -169,6 +176,7 @@ export default {
       ctx.commit('materialForProvider', result);
       return result;
     },
+
     async attachFileToProvider(ctx, data) {
       const res = await Req(
         `api/provider/files/${data.provider_id}/${data.file_id}`,
@@ -181,11 +189,11 @@ export default {
   },
   mutations: {
     setAllWaybill(state, result) {
-      state.waybills = result.sort((a, b) => {
-        const aa = new Date(a.createdAt).getTime();
-        const bb = new Date(b.createdAt).getTime();
-        return bb - aa;
-      });
+      state.waybills = state.waybills.concat(...result.rows);
+      state.waybillsCount = result.count;
+    },
+    clearWaybill(state) {
+      state.waybills = [];
     },
     setAllDeliveries(state, result) {
       state.deliveries = result;
