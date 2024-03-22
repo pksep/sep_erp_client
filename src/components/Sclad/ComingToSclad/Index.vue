@@ -208,20 +208,13 @@ export default {
       this.loader = true;
       if (res && res?.action_type && res.action_type == 'del')
         this.removeWaybillById(res.id);
-      this.currentPage = 1;
-      this.clearWaybill();
-      await this.fetchWaybill({
-        searchString: this.searchStr,
-        currentPage: this.currentPage,
-        start: this.range.end,
-        end: this.range.start,
-      });
       this.loader = false;
     },
     unmount_description() {
       this.description = '';
     },
     keySearch(str) {
+      this.loader = true;
       this.clearWaybill();
       this.searchStr = str;
       this.currentPage = 1;
@@ -232,6 +225,7 @@ export default {
         start: this.range.end,
         end: this.range.start,
       });
+      this.loader = false;
     },
     addOrder() {
       this.showAddOrder = true;
@@ -272,6 +266,7 @@ export default {
       this.order_parametr = this.order;
     },
     changeDatePicterRange(range) {
+      this.loader = true;
       this.clearWaybill();
       this.range = range;
       this.currentPage = 1;
@@ -282,6 +277,7 @@ export default {
         start: this.range.end,
         end: this.range.start,
       });
+      this.loader = false;
     },
     paginationFetch() {
       this.currentPage++;
