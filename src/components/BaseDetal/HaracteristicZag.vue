@@ -247,9 +247,7 @@ export default {
       table_key: null,
     };
   },
-  computed: mapGetters([ 
-    'hasRoleAcess',
-  ]),
+  computed: mapGetters(['hasRoleAcess']),
   components: { ModalBaseMaterial },
   watch: {
     workpiece_characterization: {
@@ -301,12 +299,12 @@ export default {
       this.emits();
     },
     addHaracteristic() {
-      this.obj.characteristic.push({ name: '', ez: '', znach: '' });
+      this.characteristic.push({ name: '', ez: '', znach: '' });
     },
     removeHaracteristic() {
-      if (this.selectHaracteristic.inx == 0) return false;
+      if (this.selectHaracteristic?.inx == 0) return false;
       if (this.selectHaracteristic) {
-        this.obj.characteristic.splice(this.selectHaracteristic.inx, 1);
+        this.characteristic.splice(this.selectHaracteristic.inx, 1);
         this.selectHaracteristic = null;
       }
     },

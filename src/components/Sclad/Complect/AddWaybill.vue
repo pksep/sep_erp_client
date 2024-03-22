@@ -708,7 +708,7 @@
             id="btnelement"
             class="btn-control out-btn-control wh_70p"
             v-if="
-              hasRoleAcess('sclad', 'changeEverything', 'completeSets', true) &&
+              // hasRoleAcess('sclad', 'changeEverything', 'completeSets', true) &&
               type_open != 'see'
             "
           >
@@ -716,24 +716,44 @@
             <button class="btn-status btn-black" @click="printInit()">
               Вывести на печать
             </button>
-            <button class="btn-status btn-black" @click="createWaybill">
+            <button
+              class="btn-status btn-black"
+              @click="createWaybill"
+              v-if="
+                hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)
+              "
+            >
               Создать приход
             </button>
             <button
               class="btn-status btn-black"
               @click="createComplectKit()"
-              v-if="is_can_completations"
+              v-if="
+                hasRoleAcess(
+                  'sclad',
+                  'changeEverything',
+                  'completeSets',
+                  true,
+                ) && is_can_completations
+              "
             >
               Скомплектовать в набор
             </button>
             <p
+              v-if="
+                hasRoleAcess(
+                  'sclad',
+                  'changeEverything',
+                  'completeSets',
+                  true,
+                ) && !is_can_completations
+              "
               style="
                 color: red;
                 font-weight: bold;
                 font-size: 14px;
                 width: 350px;
               "
-              v-else
             >
               Вы не можете скомплектовать набор из-за недостатка комплектующих
             </p>
