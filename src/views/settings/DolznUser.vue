@@ -58,11 +58,11 @@ export default {
   components: {
     AddRoles,
   },
-  computed: mapGetters(['allRoles', 'hasRoleAcess']),
+  computed: mapGetters(['allRoles', 'hasRoleAcess', 'getAuth']),
   methods: {
     ...mapActions(['fetchRoles', 'removeRole', 'createRole', 'editRoleById']),
     addRole() {
-      this.parametrs = { type: 'create' };
+      this.parametrs = { type: 'create', userId: this.getAuth.id };
       this.addPanel = true;
     },
     editRole() {
@@ -74,6 +74,7 @@ export default {
         id: this.role.id,
         value: this.role.value,
         description: this.role.description,
+        userId: this.getAuth.id,
       };
       this.addPanel = true;
     },
@@ -101,12 +102,14 @@ export default {
     delitRole() {
       if (isEmpty(this.role)) return 0;
 
-      this.removeRole(this.role.id).then((m) => {
-        if (m == 'error')
-          return showMessage('', 'Не получилось удалить роль', 'e');
+      this.removeRole({ id: this.role.id, userId: this.getAuth.id }).then(
+        (m) => {
+          if (m == 'error')
+            return showMessage('', 'Не получилось удалить роль', 'e');
 
-        showMessage('', 'Роль успешно удалена', 's');
-      });
+          showMessage('', 'Роль успешно удалена', 's');
+        },
+      );
     },
   },
   async mounted() {
