@@ -441,11 +441,11 @@ export default {
     this.obj.articl = detal.articl;
     this.obj.name = detal.name;
     this.obj.description = detal.description;
-    this.obj.parametrs = JSON.parse(detal.parametrs);
+    this.obj.parametrs = detal.parametrs;
     this.obj.workpiece_characterization = detal.workpiece_characterization;
 
     this.attention = detal.attention;
-    this.obj.characteristic = JSON.parse(detal.characteristic);
+    this.obj.characteristic = detal.characteristic;
     this.obj.responsible = detal.user ? detal.user.id : null;
 
     detal.materials.forEach(e => {

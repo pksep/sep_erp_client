@@ -539,8 +539,8 @@ export default {
       this.obj.articl = this.getOneSelectCbEd.articl;
       this.obj.responsible = this.getOneSelectCbEd.responsibleId;
       this.obj.description = this.getOneSelectCbEd.description;
-      this.obj.parametrs = JSON.parse(this.getOneSelectCbEd.parametrs);
-      this.obj.characteristic = JSON.parse(this.getOneSelectCbEd.characteristic);
+      this.obj.parametrs = this.getOneSelectCbEd.parametrs;
+      this.obj.characteristic = this.getOneSelectCbEd.characteristic;
       this.materialList = this.getOneSelectCbEd.materialList ? JSON.parse(this.getOneSelectCbEd.materialList) : [];
       this.listPokDet = this.getOneSelectCbEd.listPokDet ? JSON.parse(this.getOneSelectCbEd.listPokDet) : [];
       this.listDetal = this.getOneSelectCbEd.listDetal ? JSON.parse(this.getOneSelectCbEd.listDetal) : [];
