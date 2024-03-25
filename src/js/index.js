@@ -170,6 +170,12 @@ const dateIncrementHors = (date, hors) => {
   return { day, mount, year, iterationHors };
 };
 
+/*
+приведение даты из формата 
+Wed Mar 20 2024 12:12:19 GMT+0300 (Moscow Standard Time)
+к 2024-03-20 12:12:19.000+03
+*/
+
 const formatTime = (time) => {
   const date = new Date(time);
 

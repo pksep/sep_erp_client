@@ -3,7 +3,10 @@
     <h3>Приход на склад от поставщика и производства</h3>
     <div>
       <div class="block header_block">
-        <DatePicterRange @unmount="changeDatePicterRange" v-if="!loader" />
+        <DatePicterRange 
+          @unmount="changeDatePicterRange"
+          v-if="!loader"
+        />
       </div>
     </div>
     <div style="width: fit-content">
@@ -269,6 +272,7 @@ export default {
       this.loader = true;
       this.clearWaybill();
       this.range = range;
+      this.searchStr = '';
       this.currentPage = 1;
 
       this.fetchWaybill({

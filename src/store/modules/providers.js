@@ -154,9 +154,14 @@ export default {
       return coming_id;
     },
     async fetchWaybill(ctx, data) {
-      const res = await Req(
-        `api/waybill/${data.currentPage}/${formatTime(data.start)}/${formatTime(data.end)}/${data.searchString}`,
-      );
+      const res = await Req(`api/waybill`, {
+        query: {
+          page: data.currentPage,
+          start: formatTime(data.start),
+          end: formatTime(data.end),
+          searchString: data.searchString,
+        },
+      });
       if (!res.ok) return false;
 
       const result = await res.json();
