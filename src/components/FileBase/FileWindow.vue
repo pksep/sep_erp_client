@@ -7,7 +7,7 @@
       <span @click="(e) => getType('ban', e.target)">Архив </span>
       <span @click="(e) => getType('DXF', e.target)">DXF</span>
       <span @click="(e) => getType('noInstans', e.target)">Неприсвоенные</span>
-      <span @click="(e) => getType('NonType', e.target)">Без типа</span>
+      <span @click="(e) => getType('nonType', e.target)">Без типа</span>
     </div>
     <div class="type-issue">
       <span @click="(e) => getType('МД', e.target)">Медиа (тип МД)</span>
@@ -65,7 +65,7 @@ export default {
     dbPushFile(file) {
       this.$emit('dbPushFile', file);
     },
-    getType(types, e = this.targetLink) {
+    async getType(types, e = this.targetLink) {
       this.loader = true;
       this.cleaerAllFiles();
       this.searchData = '';
@@ -88,9 +88,9 @@ export default {
           this.nowType = 'typesFile';
           this.currentParam = 'noInstans';
           break;
-        case 'NonType':
+        case 'nonType':
           this.nowType = 'typesFile';
-          this.currentParam = 'NonType';
+          this.currentParam = 'nonType';
 
           break;
         default:
@@ -98,35 +98,36 @@ export default {
           this.currentParam = types;
           break;
       }
-      this.fetchFilesByParams({
+      await this.fetchFilesByParams({
         ban: this.nowType === 'ban' ? true : false,
         currentPage: this.currentPage,
         currentParam: this.currentParam,
         searchString: this.searchData,
-      }).then(() => {
-        this.loader = false;
       });
+      this.loader = false;
+
       this.$emit('changeEnv', { nowType: this.nowType });
     },
-    keySearch(str) {
+    async keySearch(str) {
       this.cleaerAllFiles();
       this.searchData = str;
 
-      this.fetchFilesByParams({
+      await this.fetchFilesByParams({
         ban: this.nowType === 'ban' ? true : false,
         searchString: this.searchData,
         currentPage: this.currentPage,
         currentParam: this.currentParam,
       });
     },
-    paginationFetch() {
+    async paginationFetch() {
       this.currentPage++;
-      return this.fetchFilesByParams({
+      const res = await this.fetchFilesByParams({
         ban: this.nowType === 'ban' ? true : false,
         currentPage: this.currentPage,
         currentParam: this.currentParam,
         searchString: this.searchData,
       });
+      return res;
     },
     changeScroll(parametr) {
       this.isScrolling = parametr;
@@ -148,7 +149,7 @@ export default {
     this.targetLink = this.$refs.allFilesLink;
     this.loader = true;
     this.getType('all');
-    this.fetchFilesByParams({
+    await this.fetchFilesByParams({
       ban: this.nowType === 'ban' ? true : false,
       currentPage: this.currentPage,
       currentParam: this.currentParam,

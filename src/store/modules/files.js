@@ -3,12 +3,8 @@ import Req from '../../js/req';
 export default {
   state: {
     files: [],
-    noBanFiles: [],
     banFiles: [],
     filesByParams: [],
-    filterFiles: [],
-    filterBanFiles: [],
-    count: 0,
     bannedFilesCount: 0,
     filesByParamCount: 0,
   },
@@ -29,10 +25,15 @@ export default {
       ctx.commit('addBannedFile', result);
     },
 
-    async fetchFilesByParams(ctx, info) {
-      const res = await Req(
-        `api/documents/param/${info.currentPage}/${info.ban}/${info.currentParam}/${info.searchString || ''}`,
-      );
+    async fetchFilesByParams(ctx, data) {
+      const res = await Req(`api/documents/param`, {
+        query: {
+          page: data.currentPage,
+          ban: data.ban,
+          param: data.currentParam,
+          searchString: data.searchString || '',
+        },
+      });
       const result = await res.json();
       ctx.commit('updateFilesByParam', result);
     },
@@ -129,32 +130,21 @@ export default {
     cleaerAllFiles(state) {
       state.filesByParams = [];
     },
-    updateFiles(state, files) {
-      state.files = state.files.concat(files.rows);
-      state.count = files.count;
-    },
+
     updateFilesByParam(state, files) {
       state.filesByParams = state.filesByParams.concat(files.rows);
       state.filesByParamCount = files.count;
     },
-    banFiles(state, docs) {
-      if (docs.ban) {
-        state.banFiles.push(docs);
-        state.noBanFiles = state.noBanFiles.filter((f) => f.id != docs.id);
-      } else {
-        state.noBanFiles.push(docs);
-        state.banFiles = state.banFiles.filter((f) => f.id != docs.id);
-      }
-    },
+
     pushFilesMutation(state, file) {
-      state.files.push(file);
-      state.noBanFiles.push(file);
+      state.filesByParams.unshift(file);
     },
 
     getBannedFiles(state, files) {
       state.banFiles = state.banFiles.concat(files.rows);
       state.bannedFilesCount = files.count;
     },
+
     addBannedFile(state, files) {
       state.banFiles = files;
     },
