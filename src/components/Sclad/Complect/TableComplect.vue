@@ -358,8 +358,17 @@ export default {
       const result = (ass.KOLVO_COLLECTED / ass.kolvo_shipments) * 100;
       return Math.ceil(result) + '%';
     },
-    leftToDo({ KOLVO_COLLECTED, kolvo_shipments }) {
-      return moreMinusNum(kolvo_shipments - KOLVO_COLLECTED);
+    /**
+     * Осталось собрать
+     */
+    leftToDo({
+      KOLVO_COLLECTED,
+      kolvo_shipments,
+      kolvo_create
+    }) { 
+      const actualShipments = moreMinusNum(kolvo_shipments - kolvo_create);
+      const actualCollected = moreMinusNum(KOLVO_COLLECTED - kolvo_create);
+      return moreMinusNum(actualShipments - actualCollected);
     },
     openDeficitForObject(assembly) {
       this.selectedAss = assembly;
