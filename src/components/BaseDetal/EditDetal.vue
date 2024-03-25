@@ -1,5 +1,5 @@
 <template>
-  <div class="main_block_content">
+  <div class='main_block_content'>
     <div class="left_content">
       <h3>{{ $route.name }}</h3>
       <div class="block title_block">
