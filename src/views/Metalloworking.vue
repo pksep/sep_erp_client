@@ -181,9 +181,14 @@
               <img src="@/assets/img/link.jpg" v-if='metalowork.detal' @click='openDocuments(metalowork.detal)' class='link_img' atl='Показать' />
             </td> <!-- Документы -->
             <td id='th13' class='hover center'>{{ metalowork?.timeComplite }}</td> <!-- Время на изготовление -->
-            <td id='th14' class='center'>{{ metalowork.detal?.trash ? Number(metalowork.detal.trash)?.toFixed(3) : 'Нет детали' }}</td>
+            <td id='th14' class='center'>{{ Number(metalowork.detal?.workpiece_characterization?.trash)?.toFixed(3) || 'Нет детали' }}</td>
             <td id='th15' class='center'>
-              <img src="@/assets/img/link.jpg" @click='openDescription(metalowork.description)' class='link_img' atl='Показать' />
+              <img
+                src="@/assets/img/link.jpg"
+                @click='openDescription(metalowork.description)'
+                class='link_img'
+                atl='Показать'
+              />
             </td>
           </tr>
         </table>

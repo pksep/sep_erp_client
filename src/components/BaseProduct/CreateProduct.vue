@@ -256,7 +256,6 @@ export default {
       selectParametrs: null,
       
       techProcessKey: null,
-      inputMassZag: 0,
       variableDensity: 0,
       techProcessID: localStorage.getItem('tpID') || null,
       tp: null,

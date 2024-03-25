@@ -350,7 +350,6 @@ export default {
 
       techProcessKey: null,
       type_open_techprocess: 'edit',
-      inputMassZag: 0,
       variableDensity: 0,
       techProcesses: null,
 
