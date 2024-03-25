@@ -1,139 +1,157 @@
 <template>
-  <div class='main_block_content'>
+  <div class="main_block_content">
     <div class="left_content">
       <h3>{{ $route.name }}</h3>
       <div class="block title_block">
         <p>
-          <span>Артикул: </span><input type="text" v-model.trim='obj.articl'>
-          <span>Наименование: </span><input type="text" v-model.trim='obj.name'>
+          <span>Артикул: </span><input type="text" v-model.trim="obj.articl" />
+          <span>Наименование: </span
+          ><input type="text" v-model.trim="obj.name" />
           <span>Ответственный: </span>
-          <select
-            class="select-small sle"
-            v-model='obj.responsible'>
-            <option v-for='user in getUsers' 
-              :key='user'
-              :value='user.id'>{{ user.login }}</option>
+          <select class="select-small sle" v-model="obj.responsible">
+            <option v-for="user in getUsers" :key="user" :value="user.id">
+              {{ user.login }}
+            </option>
           </select>
-          <label class='label' for='attention'>Выделить</label>
-          <input
-            type="checkbox"
-            id='attention'
-            v-model='attention'>
+          <label class="label" for="attention">Выделить</label>
+          <input type="checkbox" id="attention" v-model="attention" />
         </p>
       </div>
 
-        <div class="content_left_block">
-          <div class="content_left_block_left">
-            <div>
-              <h3>Комплектация </h3>
-              <table class="tables_bf" >
-                <tr>
-                  <th>Артикул</th>
-                  <th>Наименование</th>
-                  <th>Ед.</th>
-                  <th>Кол-вл</th>
-                </tr>
-                <tr>
-                  <th colspan="4">Расходные материалы (Тип РМ)</th>
-                </tr>
-                <tr v-for='material in materialList' :key='material.mat'>
-                  <td>{{ material.art }} </td>
-                  <td>{{ material.mat.name }}</td>
-                  <td> 
-                    <span v-if="material.ez == 1"> шт</span> 
-                    <span v-if="material.ez == 2"> л </span>
-                    <span v-if="material.ez == 3"> кг</span> 
-                    <span v-if="material.ez == 4"> м </span>
-                    <span v-if="material.ez == 5"> м.куб</span>
-                  </td>
-                  <td>{{ material.kol }}</td>
-                </tr>
-              </table>
-              <ModalBaseMaterial
-                :key='modalMaterialKey'
-                v-if='modalMaterialIsShow'
-                @unmount_material='unmount_material'
-                :instanMaterial='3'
-                :getOneMaterial='false'
-                :allMaterial='materialList'
-              />
-              <div class="btn-control">
-                <button class="btn-small btn-add" @click='addPokMat'>Добавить</button>
-              </div>
-            </div>
-            <div>
-              <h3>Описание / Примечание</h3>
-              <textarea maxlength='250' class='textarea' v-model.trim='obj.description' cols="30" rows="10"></textarea>
+      <div class="content_left_block">
+        <div class="content_left_block_left">
+          <div>
+            <h3>Комплектация</h3>
+            <table class="tables_bf">
+              <tr>
+                <th>Артикул</th>
+                <th>Наименование</th>
+                <th>Ед.</th>
+                <th>Кол-вл</th>
+              </tr>
+              <tr>
+                <th colspan="4">Расходные материалы (Тип РМ)</th>
+              </tr>
+              <tr v-for="material in materialList" :key="material.mat">
+                <td>{{ material.art }}</td>
+                <td>{{ material.mat.name }}</td>
+                <td>
+                  <span v-if="material.ez == 1"> шт</span>
+                  <span v-if="material.ez == 2"> л </span>
+                  <span v-if="material.ez == 3"> кг</span>
+                  <span v-if="material.ez == 4"> м </span>
+                  <span v-if="material.ez == 5"> м.куб</span>
+                </td>
+                <td>{{ material.kol }}</td>
+              </tr>
+            </table>
+            <ModalBaseMaterial
+              :key="modalMaterialKey"
+              v-if="modalMaterialIsShow"
+              @unmount_material="unmount_material"
+              :instanMaterial="3"
+              :getOneMaterial="false"
+              :allMaterial="materialList"
+            />
+            <div class="btn-control">
+              <button class="btn-small btn-add" @click="addPokMat">
+                Добавить
+              </button>
             </div>
           </div>
-          <div class="content_left_block_right">
-            <div>
-              <h3>Параметры детали</h3>
-              <table class="tables_bf">  
-                <tr>
-                  <th>Наименование</th>
-                  <th>ЕИ</th>
-                  <th>Значение</th>
-                </tr>
-                <tr>
-                  <td>Норма времени подготовительная (учитывается только один раз при изготовлении партии)</td>
-                  <td class='td_center'>{{ obj.parametrs.preTime.ez }}</td>
-                  <td class='td_center'>{{ obj.parametrs.preTime.znach }}</td>
-                </tr>
-                <tr>
-                  <td>Норма времени вспомогателная</td>
-                  <td class='td_center'>{{ obj.parametrs.helperTime.ez }}</td>
-                  <td class='td_center'>{{ obj.parametrs.helperTime.znach }}</td>
-                </tr>
-                <tr>
-                  <td>Норма времени основная</td>
-                  <td class='td_center'>{{ obj.parametrs.mainTime.ez }}</td>
-                  <td class='td_center'>{{ obj.parametrs.mainTime.znach }}</td>
-                </tr>
-              </table>
-            </div>
-            <div>
-              <HaracteristicZag
-                v-if='show_harater_zag'
-                @unmount_har_zam='unmount_har_zam'
-                :parent="obj"
-                :mat_zag_props="mat_zag"
-                :mat_zag_zam_props="mat_zag_zam" 
-              />
-            </div>
-
-            <h3 class="link_h3" @click='showTechProcess'>Технологический процес <span style="font-size: 12px;">
-              ({{ techProcesses && techProcesses?.operations ? techProcesses.operations.length : '0' }} операции)</span></h3>
-            <TechProcess
-              v-if='techProcessIsShow'
-              :key='techProcessKey'
-              @unmount='unmount_tech_process'
-              :techProcessID='techProcessID'
-            />
-            <h3 class="link_h3">Себестоимость</h3>
-            <h3 class="link_h3" @click='historyAction'>История изменений</h3>
-            <h3 class="link_h3" @click='showModalNode'>Принадлежность</h3>
-            <NodeParent
-              v-if='getOneSelectDetal() && show_node_modal'
-              :izd='getOneSelectDetal()'
-              :key='key_node_modal'
-              :no_show_det='"true"'
-              :css='"full"'
-              :title='" "'
-            />
+          <div>
+            <h3>Описание / Примечание</h3>
+            <textarea
+              maxlength="250"
+              class="textarea"
+              v-model.trim="obj.description"
+              cols="30"
+              rows="10"
+            ></textarea>
           </div>
         </div>
-        <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control control-save">
-            <button
-              class="btn-status"
-              @click='exit'
-              >Отменить</button>
-            <button class="btn-status btn-black" 
-              style="height: 0px;" @click='saveDetal'>Сохранить</button>
+        <div class="content_left_block_right">
+          <div>
+            <h3>Параметры детали</h3>
+            <table class="tables_bf">
+              <tr>
+                <th>Наименование</th>
+                <th>ЕИ</th>
+                <th>Значение</th>
+              </tr>
+              <tr>
+                <td>
+                  Норма времени подготовительная (учитывается только один раз
+                  при изготовлении партии)
+                </td>
+                <td class="td_center">{{ obj.parametrs.preTime.ez }}</td>
+                <td class="td_center">{{ obj.parametrs.preTime.znach }}</td>
+              </tr>
+              <tr>
+                <td>Норма времени вспомогателная</td>
+                <td class="td_center">{{ obj.parametrs.helperTime.ez }}</td>
+                <td class="td_center">{{ obj.parametrs.helperTime.znach }}</td>
+              </tr>
+              <tr>
+                <td>Норма времени основная</td>
+                <td class="td_center">{{ obj.parametrs.mainTime.ez }}</td>
+                <td class="td_center">{{ obj.parametrs.mainTime.znach }}</td>
+              </tr>
+            </table>
           </div>
+          <div>
+            <HaracteristicZag
+              v-if="show_harater_zag"
+              @unmount_har_zam="unmount_har_zam"
+              :parent="obj"
+              :mat_zag_props="mat_zag"
+              :mat_zag_zam_props="mat_zag_zam"
+            />
+          </div>
+
+          <h3 class="link_h3" @click="showTechProcess">
+            Технологический процес
+            <span style="font-size: 12px">
+              ({{
+                techProcesses && techProcesses?.operations
+                  ? techProcesses.operations.length
+                  : '0'
+              }}
+              операции)</span
+            >
+          </h3>
+          <TechProcess
+            v-if="techProcessIsShow"
+            :key="techProcessKey"
+            @unmount="unmount_tech_process"
+            :techProcessID="techProcessID"
+          />
+          <h3 class="link_h3">Себестоимость</h3>
+          <h3 class="link_h3" @click="historyAction">История изменений</h3>
+          <h3 class="link_h3" @click="showModalNode">Принадлежность</h3>
+          <NodeParent
+            v-if="getOneSelectDetal() && show_node_modal"
+            :izd="getOneSelectDetal()"
+            :key="key_node_modal"
+            :no_show_det="'true'"
+            :css="'full'"
+            :title="' '"
+          />
         </div>
       </div>
+      <div class="container__out-btn-control">
+        <div class="btn-control out-btn-control control-save">
+          <button class="btn-status" @click="exit">Отменить</button>
+          <button
+            class="btn-status btn-black"
+            style="height: 0px"
+            @click="saveDetal"
+          >
+            Сохранить
+          </button>
+        </div>
+      </div>
+    </div>
 
     <div class="right_content">
       <div>
@@ -141,45 +159,45 @@
         <div class="slider">
           <h3>Фото и видео</h3>
           <MediaSlider
-            v-if='dataMedia'
-            :static='true'
-            :data='dataMedia'
-            :key='randomDataMedia'
-            :width='"width: 30%;"'
-            :width_main='"width: 97%;"'
+            v-if="dataMedia"
+            :static="true"
+            :data="dataMedia"
+            :key="randomDataMedia"
+            :width="'width: 30%;'"
+            :width_main="'width: 97%;'"
           />
         </div>
         <TableDocument
-          v-if='documentsData.length'
-          :title='""'
-          :documents='documentsData'
-          :key='table_document_key'
+          v-if="documentsData.length"
+          :title="''"
+          :documents="documentsData"
+          :key="table_document_key"
         />
-        <div class="btn-control" style='width: 100%;'>
-          <button class="btn-small" @click='addFileModal'>Добавить из базы</button>
+        <div class="btn-control" style="width: 100%">
+          <button class="btn-small" @click="addFileModal">
+            Добавить из базы
+          </button>
         </div>
-        <div style='height: 50px;'>
-          <FileLoader
-            :typeGetFile='"getfile"'
-            @unmount='file_unmount'/>
+        <div style="height: 50px">
+          <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
         </div>
       </div>
     </div>
     <HistoryActions
-      v-if='action_modal_key'
-      :key='action_modal_key'
-      :type='"detal"'
-      :object_id='getOneSelectDetal().id'
+      v-if="action_modal_key"
+      :key="action_modal_key"
+      :type="'detal'"
+      :object_id="getOneSelectDetal().id"
       :name="`Артикул: ${obj.articl}, Наименование: ${obj.name}`"
     />
     <BaseFileModal
-      v-if='showModalFile'
-      :key='fileModalKey'
-      :fileArrModal='documentsData'
-      @unmount='unmount_filemodal'
-      :search='getOneSelectDetal().articl'
+      v-if="showModalFile"
+      :key="fileModalKey"
+      :fileArrModal="documentsData"
+      @unmount="unmount_filemodal"
+      :search="getOneSelectDetal().articl"
     />
-    <Loader v-if='loader' /> 
+    <Loader v-if="loader" />
   </div>
 </template>
 <script>
@@ -206,17 +224,15 @@ export default {
         responsible: '',
         description: '',
         parametrs: {
-          preTime: {ez: 'ч', znach: ''},
-          helperTime: {ez: 'ч', znach: ''},
-          mainTime: {ez: 'ч', znach: ''}
+          preTime: { ez: 'ч', znach: '' },
+          helperTime: { ez: 'ч', znach: '' },
+          mainTime: { ez: 'ч', znach: '' },
         },
-        characteristic: [
-          { name: 'Масса детали', ez: 'кг', znach: 0}
-        ],
+        characteristic: [{ name: 'Масса детали', ez: 'кг', znach: 0 }],
         workpiece_characterization: {
           dxl: {
             d: 0,
-            l: 0
+            l: 0,
           },
           length: 0,
           width: 0,
@@ -227,17 +243,17 @@ export default {
           areaCrossSectional: 0,
           mass: 0,
           trash: 0,
-        }
+        },
       },
       showModalFile: false,
       fileModalKey: random(1, 999),
-      show_node_modal: false, 
+      show_node_modal: false,
       key_node_modal: random(1, 999),
       formData: null,
       modalMaterialKey: random(10, 999),
       modalMaterialIsShow: false,
-      mat_zag: null, 
-      mat_zag_zam: null, 
+      mat_zag: null,
+      mat_zag_zam: null,
       materialList: [],
       selectHaracteristic: null,
       techProcessIsShow: false,
@@ -256,31 +272,31 @@ export default {
 
       data_arr: [],
       loader: false,
-      show_harater_zag: false
-    }
+      show_harater_zag: false,
+    };
   },
   watch: {
     'obj.articl': function (val, last_val) {
       if (!last_val) return false;
       for (const art of this.data_arr) {
-				if (art.articl?.toLowerCase() == val?.trim()?.toLowerCase()) 
-					return showMessage('', 'Объект с такими характеристиками уже существует', 'w');
-			}
+        if (art.articl?.toLowerCase() == val?.trim()?.toLowerCase())
+          return showMessage(
+            '',
+            'Объект с такими характеристиками уже существует',
+            'w',
+          );
+      }
     },
     'documentsData.length': function () {
       this.table_document_key = random(1, 999);
-    }
+    },
   },
-  computed: mapGetters([
-    'getOneSelectDetal',
-    'getUsers',
-    'getRoleAccesses'
-  ]),
+  computed: mapGetters(['getOneSelectDetal', 'getUsers', 'getRoleAccesses']),
   components: {
-    BaseFileModal, 
-    ModalBaseMaterial, 
-    TechProcess, 
-    MediaSlider, 
+    BaseFileModal,
+    ModalBaseMaterial,
+    TechProcess,
+    MediaSlider,
     HaracteristicZag,
     TableDocument,
     HistoryActions,
@@ -288,17 +304,14 @@ export default {
   },
   methods: {
     ...mapActions([
-      'fetchUpdateDetal', 
-      'getAllUsers', 
+      'fetchUpdateDetal',
+      'getAllUsers',
       'createNewDetal',
       'getAllDetalsArticl',
       'getOneDetalTechProcess',
-      'getOneDetal'
+      'getOneDetal',
     ]),
-    ...mapMutations([
-      'delitPathNavigate',
-      'addOneSelectDetal'
-    ]),
+    ...mapMutations(['delitPathNavigate', 'addOneSelectDetal']),
     unmount_filemodal(res) {
       if (res) this.documentsData = res;
     },
@@ -306,14 +319,14 @@ export default {
       workpiece_characterization,
       characteristic,
       mat_zag,
-      mat_zag_zam
+      mat_zag_zam,
     }) {
       this.mat_zag = mat_zag;
       this.mat_zag_zam = mat_zag_zam;
       this.obj.workpiece_characterization = workpiece_characterization;
       this.obj.characteristic = characteristic;
     },
-    file_unmount(e) { 
+    file_unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
     },
@@ -328,19 +341,40 @@ export default {
         this.obj.parametrs.preTime.znach = 0;
         this.obj.parametrs.helperTime.znach = 0;
         this.obj.parametrs.mainTime.znach = 0;
-        tp.opers.forEach(op => {
-          this.obj.parametrs.preTime.znach = Number(this.obj.parametrs.preTime.znach) + Number(op.preTime);
-          this.obj.parametrs.helperTime.znach = Number(this.obj.parametrs.helperTime.znach) + Number(op.helperTime);
-          this.obj.parametrs.mainTime.znach = Number(this.obj.parametrs.mainTime.znach) + Number(op.mainTime);
-        })
-        this.obj.parametrs.preTime.znach = (this.obj.parametrs.preTime.znach / 60).toFixed(2);
-        this.obj.parametrs.helperTime.znach = (this.obj.parametrs.helperTime.znach / 60).toFixed(2);
-        this.obj.parametrs.mainTime.znach = (this.obj.parametrs.mainTime.znach / 60).toFixed(2);
+        tp.opers.forEach((op) => {
+          this.obj.parametrs.preTime.znach =
+            Number(this.obj.parametrs.preTime.znach) + Number(op.preTime);
+          this.obj.parametrs.helperTime.znach =
+            Number(this.obj.parametrs.helperTime.znach) + Number(op.helperTime);
+          this.obj.parametrs.mainTime.znach =
+            Number(this.obj.parametrs.mainTime.znach) + Number(op.mainTime);
+        });
+        this.obj.parametrs.preTime.znach = (
+          this.obj.parametrs.preTime.znach / 60
+        ).toFixed(2);
+        this.obj.parametrs.helperTime.znach = (
+          this.obj.parametrs.helperTime.znach / 60
+        ).toFixed(2);
+        this.obj.parametrs.mainTime.znach = (
+          this.obj.parametrs.mainTime.znach / 60
+        ).toFixed(2);
       }
     },
     async saveDetal() {
-      if (this.obj.diametr == '0' || this.obj.lengt == '0' || this.obj.height == '0' || this.obj.thickness == '0' || this.obj.wallThickness == '0' || this.obj.width == '0' || this.obj.areaCS == '0') {
-        return showMessage('', 'Заполните все поля для характеристик заготовки', 'w');
+      if (
+        this.obj.diametr == '0' ||
+        this.obj.lengt == '0' ||
+        this.obj.height == '0' ||
+        this.obj.thickness == '0' ||
+        this.obj.wallThickness == '0' ||
+        this.obj.width == '0' ||
+        this.obj.areaCS == '0'
+      ) {
+        return showMessage(
+          '',
+          'Заполните все поля для характеристик заготовки',
+          'w',
+        );
       }
       if (this.obj.name.length < 3) return 0;
       if (!this.formData) this.formData = new FormData();
@@ -351,8 +385,14 @@ export default {
       this.formData.append('responsible', this.obj.responsible);
       this.formData.append('description', this.obj.description);
       this.formData.append('parametrs', JSON.stringify(this.obj.parametrs));
-      this.formData.append('characteristic', JSON.stringify(this.obj.characteristic));
-      this.formData.append('workpiece_characterization', JSON.stringify(this.obj.workpiece_characterization));
+      this.formData.append(
+        'characteristic',
+        JSON.stringify(this.obj.characteristic),
+      );
+      this.formData.append(
+        'workpiece_characterization',
+        JSON.stringify(this.obj.workpiece_characterization),
+      );
 
       this.formData.append('attention', this.attention);
       this.formData.append('id', this.id);
@@ -366,39 +406,65 @@ export default {
       }
 
       this.formData.append('mat_zag', this.mat_zag ? this.mat_zag.id : '');
-      this.formData.append('mat_zag_zam', this.mat_zag_zam ? this.mat_zag_zam.id : '');
+      this.formData.append(
+        'mat_zag_zam',
+        this.mat_zag_zam ? this.mat_zag_zam.id : '',
+      );
 
       if (this.materialList.length > 0) {
         for (let mat = 0; mat < this.materialList.length; mat++) {
           this.materialList[mat].mat = {
             id: this.materialList[mat].mat.id,
             name: this.materialList[mat].mat.name,
-          }
+          };
           if (mat == this.materialList.length - 1) {
-            this.formData.append('materialList', JSON.stringify(this.materialList));
+            this.formData.append(
+              'materialList',
+              JSON.stringify(this.materialList),
+            );
             if (this.$props.editAndCopt == 'true') {
               const res = await this.createNewDetal(this.formData);
-              res && showMessage('', 'Деталь усешно создана. Перенаправление на главную страницу...', 's');
+              res &&
+                showMessage(
+                  '',
+                  'Деталь усешно создана. Перенаправление на главную страницу...',
+                  's',
+                );
             } else {
               const res = await this.fetchUpdateDetal(this.formData);
-              res && showMessage('', 'Деталь усешно обновлена. Перенаправление на главную страницу...', 's');
+              res &&
+                showMessage(
+                  '',
+                  'Деталь усешно обновлена. Перенаправление на главную страницу...',
+                  's',
+                );
             }
           }
         }
       } else {
         if (this.$props.editAndCopt == 'true') {
           const res = await this.createNewDetal(this.formData);
-          res && showMessage('', 'Деталь усешно создана. Перенаправление на главную страницу...', 's');
+          res &&
+            showMessage(
+              '',
+              'Деталь усешно создана. Перенаправление на главную страницу...',
+              's',
+            );
         } else {
           const res = await this.fetchUpdateDetal(this.formData);
-          res && showMessage('', 'Деталь усешно обновлена. Перенаправление на главную страницу...', 's');
+          res &&
+            showMessage(
+              '',
+              'Деталь усешно обновлена. Перенаправление на главную страницу...',
+              's',
+            );
         }
       }
 
       this.clearData();
     },
     clearData() {
-      setTimeout(() =>  this.$router.push('/basedetals'), 3000);
+      setTimeout(() => this.$router.push('/basedetals'), 3000);
       this.delitPathNavigate(this.$route.path);
     },
     addPokMat() {
@@ -409,8 +475,8 @@ export default {
       this.techProcessIsShow = true;
       this.techProcessKey = random(1, 999);
     },
-    exit(){
-      this.$router.push("/basedetals");
+    exit() {
+      this.$router.push('/basedetals');
       this.delitPathNavigate(this.$route.path);
     },
     historyAction() {
@@ -423,21 +489,20 @@ export default {
     showModalNode() {
       this.show_node_modal = !this.show_node_modal;
       this.key_node_modal = random(1, 999);
-    }
+    },
   },
   async mounted() {
-    if (!this.$route.params?.id)
-      return this.$router.back();
+    if (!this.$route.params?.id) return this.$router.back();
 
     const res = await this.getOneDetal(this.$route.params.id);
     this.addOneSelectDetal(res);
 
     this.loader = true;
     await this.getAllUsers({ light: true, checked_caсhе: false });
-    
+
     const detal = this.getOneSelectDetal();
-    console.log("DETAL: ", detal);
-        
+    console.log('DETAL: ', detal);
+
     this.obj.articl = detal.articl;
     this.obj.name = detal.name;
     this.obj.description = detal.description;
@@ -445,10 +510,10 @@ export default {
     this.obj.workpiece_characterization = detal.workpiece_characterization;
 
     this.attention = detal.attention;
-    this.obj.characteristic = JSON.parse(detal.characteristic);
+    this.obj.characteristic = detal.characteristic;
     this.obj.responsible = detal.user ? detal.user.id : null;
 
-    detal.materials.forEach(e => {
+    detal.materials.forEach((e) => {
       if (detal?.mat_zag == e.id) this.mat_zag = e;
       if (detal?.mat_zag_zam == e.id) this.mat_zag_zam = e;
     });
@@ -465,14 +530,16 @@ export default {
     this.id = detal.id;
 
     this.documentsData = detal.documents;
-    detal.documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_FILE_CDN+d.path}));
+    detal.documents.forEach((d) =>
+      this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path }),
+    );
     this.randomDataMedia = random(1, 999);
 
     this.data_arr = await this.getAllDetalsArticl();
     this.show_harater_zag = true;
     this.loader = false;
-  }
-}
+  },
+};
 </script>
 
 <style scoped>
@@ -482,7 +549,7 @@ export default {
 select {
   width: 100px;
 }
-.right_content>div {
+.right_content > div {
   margin-top: 100px;
 }
 .absolute_znach {
@@ -491,9 +558,9 @@ select {
   margin-top: -21px;
   user-select: none;
 }
-.control-save{
-  width: 60%; 
-  position:fixed; 
+.control-save {
+  width: 60%;
+  position: fixed;
   bottom: 10px;
   background-color: white;
 }
@@ -506,7 +573,7 @@ select {
 .td_center {
   text-align: center;
 }
-.title_block{
+.title_block {
   width: 100%;
   display: flex;
   justify-content: space-between;
@@ -514,23 +581,23 @@ select {
 .title_block p * {
   margin-left: 5px;
 }
-.title_block input[type='text']{
+.title_block input[type='text'] {
   width: 190px;
 }
 .content_left_block {
   width: 100%;
   display: flex;
 }
-.content_left_block>div {
+.content_left_block > div {
   margin: 10px;
 }
 .tables_bf th {
-  width: 100%
+  width: 100%;
 }
 .content_left_block_left {
   width: 50%;
 }
-.content_left_block_right{
+.content_left_block_right {
   width: 50%;
 }
 .left_content {

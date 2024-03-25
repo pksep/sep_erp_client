@@ -240,7 +240,9 @@
 								<img src="@/assets/img/link.jpg"  v-if='metal.detal' @click='showParents(metal.detal)' class='link_img' atl='Показать' />
 							</td> <!-- Принадлежность -->
 							<td id='th9' class='params_td' v-if='showZagParam'>
-								<TbodyZag :detal='metal.detal' />
+								<TableZag
+									:detal='characteristics.detal?.workpiece_characterization'
+								/>
 							</td> <!-- Заготовка -->
 							<td id='th9' v-else></td>
 							<td id='th10'>{{ metal?.detal?.mat_za_obj?.name || 'Нет заготовки' }}</td> <!-- Заготовка --> 
@@ -354,7 +356,7 @@
 import random from 'lodash';
 import * as XLSX from 'xlsx';
 import print from 'print-js';
-import TbodyZag from './TableZag';
+import TableZag from './TableZag';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MixPrintTable from '@/mixins/print_table';
 import { 	afterAndBeforeOperation, 
@@ -431,7 +433,7 @@ export default {
 	},
 	components: {
 		OpensFile,
-		TbodyZag,
+		TableZag,
 		DescriptionModal,
 		DetalModal,
 		CreateMark,

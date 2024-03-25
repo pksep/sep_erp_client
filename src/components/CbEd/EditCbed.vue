@@ -195,7 +195,7 @@
             <th>Наименование</th>
             <th>ЕИ</th>
             <th>Значение</th>
-          </tr>
+          </tr> 
           <tr
             class="tr_haracteristic td-row"
             v-for="(har, inx) in obj.characteristic"
@@ -301,7 +301,7 @@ export default {
         responsible: '',
         description: '',
         parametrs: [{ name: 'Норма времени на сборку', ez: 'ч', znach: 0 }],
-        characteristic: [{ name: 'Масса детали', ez: 'кг', znach: 0 }],
+        characteristic: [{ name: 'Масса', ez: 'кг', znach: 0 }],
       },
       attention: false,
       docFiles: [],
@@ -455,8 +455,8 @@ export default {
           mat: {
             id: item.mat.id,
             name: item.mat.name,
-          },
-        };
+          }
+        }
       });
 
       if (this.listPokDet.length) {
@@ -471,13 +471,14 @@ export default {
           mat: {
             id: item.mat.id,
             name: item.mat.name,
-          },
-        };
+          }
+        }
       });
 
       if (this.materialList.length) {
         this.formData.append('materialList', JSON.stringify(this.materialList));
       }
+
 
       if (this.documentsData.length) {
         const new_array = [];
@@ -547,13 +548,16 @@ export default {
       this.obj.parametrs.push({ name: '', ez: '', znach: '' });
     },
     removeHaracteristic() {
-      if (this.selectHaracteristic) {
+      if (
+        this.selectHaracteristic?.inx !== 0 &&
+        this.selectHaracteristic?.inx !== 1
+      ) {
         this.obj.characteristic.splice(this.selectHaracteristic.inx, 1);
         this.selectHaracteristic = null;
       }
     },
     removeParametrs() {
-      if (this.selectParametrs) {
+      if (this.selectParametrs !== null) {
         this.obj.parametrs.splice(this.selectParametrs.inx, 1);
         this.selectParametrs = null;
       }
@@ -583,9 +587,7 @@ export default {
       this.obj.responsible = this.getOneSelectCbEd.responsibleId;
       this.obj.description = this.getOneSelectCbEd.description;
       this.obj.parametrs = this.getOneSelectCbEd.parametrs;
-      this.obj.characteristic = JSON.parse(
-        this.getOneSelectCbEd.characteristic,
-      );
+      this.obj.characteristic = this.getOneSelectCbEd.characteristic;
       this.materialList = this.getOneSelectCbEd.materialList
         ? JSON.parse(this.getOneSelectCbEd.materialList)
         : [];
