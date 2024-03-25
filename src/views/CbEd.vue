@@ -277,8 +277,8 @@ export default {
       this.show_node_modal = false;
 
       const res = await this.getOneCbEdById(cbed.id);
-      console.log("res: ", res)
       if (!res) return false;
+      
       this.selectedCbEd = res;
       this.parseSpetification(res);
       this.setOneCbed(res);
