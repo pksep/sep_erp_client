@@ -156,7 +156,9 @@
               <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(metalowork?.detal, metalowork)' class='link_img' atl='Показать' />
             </td> <!-- Заказы -->
             <td id='th8' class='params_td' v-if='showZagParam'>
-              <TbodyZag :detal='metalowork.detal' />
+              <TableZag
+                :detal='metalowork.detal?.workpiece_characterization'
+              />
             </td>
             <td id='th8' v-else></td>
             <td id='th9'>{{ metalowork.detal && metalowork.detal.mat_za_obj ?  metalowork.detal.mat_za_obj.name : 'Нет заготовки' }}</td>
@@ -243,14 +245,14 @@ import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { moreMinusNum } from '../js/methods';
-import MixPrintTable from '@/mixins/print_table';
 import SelectObject from '@/UI/SelectObject';
+import MixPrintTable from '@/mixins/print_table';
+import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { statusWorkings, returnStatus } from '../js/operation';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
-import TbodyZag from '@/components/Metalloworking/TableZag';
-import DescriptionModal from '@/UI/DescriptionModal';
+import TableZag from '@/components/Metalloworking/TableZag';
+import { statusWorkings, returnStatus } from '../js/operation';
 import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
 import OperationModal from '@/components/Sclad/WorkingsOperations';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
@@ -307,7 +309,7 @@ export default {
 	components: {
     DescriptionModal,
     OpensFile,
-    TbodyZag,
+    TableZag,
     OperationPathModal,
     OperationModal, 
     ShipmentsModal,
