@@ -19,14 +19,14 @@ export default {
       return true;
     },
     async removeRole(ctx, data) {
-      const res = await Req(`api/roles/${data.id}/${data.userId}`, {
+      const res = await Req(`api/roles/${data.id}`, {
         method: 'delete',
       });
 
       if (res.status != 200) return 'error';
       ctx.commit('filterById', data.id);
     },
-    async createRole(ctx, param) { 
+    async createRole(ctx, param) {
       const res = await Req(`api/roles/`, {
         method: 'post',
         headers: {
@@ -36,7 +36,6 @@ export default {
         body: JSON.stringify({
           description: param.dolzn,
           value: param.short_dolzn,
-          userId: param.userId,
         }),
       });
 
@@ -54,7 +53,6 @@ export default {
           id: param.id,
           description: param.dolzn,
           value: param.short_dolzn,
-          userId: param.userId,
         }),
       });
 

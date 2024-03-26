@@ -40,8 +40,6 @@
         </div>
       </div>
     </div>
-
-    {{ parametrs.userId }}
   </div>
 </template>
 <script>
@@ -67,7 +65,6 @@ export default {
             type: 'create',
             dolzn: this.inputs,
             short_dolzn: this.inputs_short.toUpperCase(),
-            userId: this.parametrs.userId,
           });
         } else if (this.parametrs.type == 'edit') {
           this.$emit('unmount', {
@@ -75,7 +72,6 @@ export default {
             id: this.parametrs.id,
             dolzn: this.inputs,
             short_dolzn: this.inputs_short.toUpperCase(),
-            userId: this.parametrs.userId,
           });
         }
         this.destroyModalF();
