@@ -35,7 +35,7 @@
         :getShipments="getShipments"
         @unmount_set_work="toSetOrdersAss"
         @unmount_get_all="unmount_get_all"
-        :workings="assemblyWorkings"
+        :workings="getWorkings"
       />
 
       <div class="table-scroll" style="margin-left: 5px">
@@ -320,11 +320,15 @@ import DescriptionModal from '@/UI/DescriptionModal';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
+import { handleScroll } from '@/js/pagination';
 
 export default {
   data() {
     return {
       currentPage: 1,
+
+      currentPageShipments: 1,
+      isShipmentsScroll: false,
 
       izdForSchipment: null,
       shipmentKey: null,
@@ -334,7 +338,6 @@ export default {
 
       span: null,
       type_open: 'open',
-      assemblyWorkings: [],
 
       description: '',
       descriptionKey: random(1, 999),
@@ -381,7 +384,14 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(['getShipments', 'getAssembles', 'getWorkings', 'getUsers']),
+    ...mapGetters([
+      'getShipments',
+      'getAssembles',
+      'getWorkings',
+      'getUsers',
+      'getShipmentsCount',
+      'getWorkingsCount',
+    ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
     },
@@ -395,14 +405,15 @@ export default {
   },
   methods: {
     ...mapActions([
-      'fetchAllShipmentsAssemble',
+      'fetchAllShipmentsAssemblePagination',
       'fetchGetAssembleKit',
-      'fetchAllWorkings',
+      'fetchAllWorkingsPagination',
       'getOneCbEdField',
       'getAllUsers',
       'fetchUpdateAssembleKitResponsible',
       'fetchAssenblyKitBan',
       'countAssembleKit',
+      'fetchAllShipmentsAssemble',
     ]),
     ...mapMutations(['filterAssemblByShipments']),
     unmount_uncomplect() {
@@ -421,7 +432,12 @@ export default {
     },
     async unmount_get_all() {
       this.loader = true;
-      await this.fetchAllShipmentsAssemble({ sort: undefined, light: true });
+      this.currentPageShipments = 1;
+      await this.fetchAllShipmentsAssemblePagination({
+        sort: undefined,
+        light: true,
+        currentPage: this.currentPageShipments,
+      });
       this.loader = false;
     },
     unmount_user(user) {
@@ -452,8 +468,6 @@ export default {
           e.classList.remove('checkbox_block_select');
         } else e.classList.add('checkbox_block_select');
       }
-
-      console.log(ass);
 
       let check = true;
       // Проверяем на дублирование
@@ -638,22 +652,58 @@ export default {
       return ass.assembly_kits?.length || 0;
     },
     numShipmentsKit({ shipments }) {
-      console.log(shipments);
       if (!shipments?.length) return '-';
       return shipments.map((el) => el.number_order).join(', ');
+    },
+
+    async paginationFetch() {
+      this.currentPageShipments++;
+      const res = await this.fetchAllShipmentsAssemblePagination({
+        light: true,
+        currentPage: this.currentPageShipments,
+      });
+      await this.fetchAllWorkingsPagination({
+        currentPage: this.currentPageShipments,
+      });
+      return res;
+    },
+    changeScrollShipments(parametr) {
+      this.isShipmentsScroll = parametr;
+    },
+    callPagination(event) {
+      handleScroll(
+        event,
+        this.paginationFetch,
+        this.getShipmentsCount + this.getWorkingsCount,
+        this.getShipments.length + this.getWorkings.length,
+        this.changeScrollShipments,
+        this.isShipmentsScroll,
+        '.shipment_container',
+        this.$el,
+      );
     },
   },
   async mounted() {
     this.loader = true;
-    await this.fetchAllShipmentsAssemble({ light: true });
+    await this.fetchAllShipmentsAssemblePagination({
+      light: true,
+      currentPage: this.currentPageShipments,
+    });
 
     await this.updateData();
 
     await this.getAllUsers({ light: true, checked_caсhе: false });
-    await this.fetchAllWorkings();
+    await this.fetchAllWorkingsPagination({
+      currentPage: this.currentPageShipments,
+    });
     this.loader = false;
 
-    this.assemblyWorkings = this.getWorkings.filter((el) => el.type == 'ass');
+    const scrollBlock = this.$el.querySelector('.shipment_container');
+    scrollBlock.addEventListener('scroll', this.callPagination);
+  },
+  beforeDestroy() {
+    const scrollBlock = this.$el.querySelector('.shipment_container');
+    scrollBlock.removeEventListener('scroll', this.callPagination);
   },
 };
 </script>

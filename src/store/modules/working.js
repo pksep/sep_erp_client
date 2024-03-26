@@ -10,17 +10,32 @@ import { differencesShipments } from '@/js/';
 export default {
   state: {
     workings: [],
+    workingsCount: 1,
 
-    middleware_workings: []
+    middleware_workings: [],
   },
   getters: {
     getWorkings(state) {
       return state.workings;
-    }
+    },
+    getWorkingsCount(state) {
+      return state.workingsCount;
+    },
   },
-  actions: { 
+  actions: {
     async fetchAllWorkings(ctx, archive = false) {
       const res = await Req(`api/working/all/${archive}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      ctx.commit('addAllWorkings', result);
+    },
+    async fetchAllWorkingsPagination(ctx, { archive = false, currentPage }) {
+      const res = await Req(`api/working/pagination/${archive}`, {
+        query: {
+          page: currentPage,
+        },
+      });
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -31,16 +46,16 @@ export default {
       if (!res.ok) return false;
 
       const result = await res.json();
-      return result;  
+      return result;
     },
     async fetchBannedWorkers(ctx, _id) {
       const res = await Req(`api/working/banned/${_id}`, {
-        method: 'delete'
+        method: 'delete',
       });
       if (!res.ok) return false;
 
       const result = await res.json();
-      return result;  
+      return result;
     },
     /**
      * 
@@ -62,18 +77,18 @@ export default {
      * }
      * @returns 
      */
-    async fetchCreateWorking(ctx, data) { 
+    async fetchCreateWorking(ctx, data) {
       const res = await Req(`api/working/`, {
-				headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json'
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
         },
-        method: "post",
-        body: JSON.stringify(data)
-			});
-			
-			if (!res.ok) return false; 
-			return true;
+        method: 'post',
+        body: JSON.stringify(data),
+      });
+
+      if (!res.ok) return false;
+      return true;
     },
     async fetchOneWorking(ctx, _id) {
       const res = await Req(`api/working/one/${_id}`);
@@ -84,16 +99,18 @@ export default {
       return result;
     },
     /**
-     * 
-     * @param {*} ctx 
+     *
+     * @param {*} ctx
      * @param {
      *  id_object: number,
      *  type_object: 'cbed' | 'prod' | 'detal'
-     * }  
-     * @returns 
+     * }
+     * @returns
      */
     async fetchWorkingByObject(ctx, { id_object, type_object }) {
-      const res = await Req(`api/working/by_obj_id/${id_object}/${type_object}`);
+      const res = await Req(
+        `api/working/by_obj_id/${id_object}/${type_object}`,
+      );
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -108,48 +125,56 @@ export default {
     },
     async fetchUpdateWorkerItem(ctx, data) {
       return await Reqi(`api/working/items`, {
-				headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json'
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
         },
-        method: "PUT",
-        body: JSON.stringify(data)
-			});
-    }
+        method: 'PUT',
+        body: JSON.stringify(data),
+      });
+    },
   },
-  mutations: { 
-   addAllWorkings(state, workings) {
-      state.workings = differencesShipments(workings, 'date_order', false);
-   },
-   addOneWorking(state, working) {
-      state.workings.push(working);
-   },
-   deleteOneWorkign(state, _id) {
-      state.workings = state.workings.filter(el => el.id != _id);
-   },
-   filterToSearchWorkings(state, str) {
-    if (!state.middleware_workings.length) 
-      state.middleware_workings = state.workings;
-
-    if (!str) return state.workings = state.middleware_workings;
-
-    state.workings = state.middleware_workings.filter((its) => {
-
-      let is_find = false;
-      if (its?.items) {
-        for (const item of its.items) {
-          const obj = item?.detal || item?.cbed || item?.product;
-          if (!obj) continue;
-          
-          const find = obj.articl?.slice(0, str.length).toLowerCase() == str.toLowerCase() || 
-            ((obj.name.toLowerCase()).indexOf(str.toLowerCase(), 0) != -1);
-          
-          if (find) is_find = true;
-        }
+  mutations: {
+    addAllWorkings(state, workings) {
+      if (workings?.rows) {
+        state.workings = state.workings.concat(
+          differencesShipments(workings.rows, 'date_order', false),
+        );
+        state.workingsCount = workings.count;
+      } else {
+        state.workings = differencesShipments(workings, 'date_order', false);
       }
+    },
+    addOneWorking(state, working) {
+      state.workings.push(working);
+    },
+    deleteOneWorkign(state, _id) {
+      state.workings = state.workings.filter((el) => el.id != _id);
+    },
+    filterToSearchWorkings(state, str) {
+      if (!state.middleware_workings.length)
+        state.middleware_workings = state.workings;
 
-      return is_find;
-    });
-   }
-  }
-}
+      if (!str) return (state.workings = state.middleware_workings);
+
+      state.workings = state.middleware_workings.filter((its) => {
+        let is_find = false;
+        if (its?.items) {
+          for (const item of its.items) {
+            const obj = item?.detal || item?.cbed || item?.product;
+            if (!obj) continue;
+
+            const find =
+              obj.articl?.slice(0, str.length).toLowerCase() ==
+                str.toLowerCase() ||
+              obj.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1;
+
+            if (find) is_find = true;
+          }
+        }
+
+        return is_find;
+      });
+    },
+  },
+};
