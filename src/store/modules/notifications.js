@@ -24,6 +24,9 @@ export default {
           state.user_action_notified.push({ ...action });
         }
       }
+      setTimeout(() => {
+        this.commit('removeUserActionNotified', action.id);
+      }, 7000);
     },
 
     removeUserActionNotified(state, _id) {

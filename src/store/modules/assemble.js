@@ -182,10 +182,7 @@ export default {
 			return result;
 		},
     async fetchAssembleKitByAssId(ctx, assembly_id) {
-      const res = await Req(`api/assemble/complectkit/getbyassembly/${assembly_id}`);
-      if (!res.ok) return false;
-      const result = await res.json();
-
+      const result = await Reqi(`api/assemble/complectkit/getbyassembly/${assembly_id}`);
       return result;
     },
     async fetchUpdateAssembleKitResponsible(ctx, data) {

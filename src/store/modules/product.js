@@ -169,7 +169,7 @@ export default {
       return result;
     },    
     async fetchAllProductOperation() {
-      const res = await Req(`api/product/operation`);
+      const res = await Req(`api/product/operation`); 
       if (!res.ok) return [];
       const result = await res.json();
       return result;

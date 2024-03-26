@@ -147,7 +147,7 @@
             <td id='th4' @dblclick="showInformIzdel(metalowork?.detal.id)"
               npo-copy npo-copy-content>{{ metalowork?.detal?.name || "Нет детали" }}</td> <!-- Наименование Детали -->
             <td id='th5' class='center'>
-              {{ metalowork.kolvo_shipments }}
+              {{ moreMinNull(metalowork.kolvo_shipments - metalowork.kolvo_create) }}
             </td>  <!-- Заказано -->
             <td id='th6' class='center'>
               {{ returnFirstDate(metalowork) }}
@@ -156,7 +156,9 @@
               <img src="@/assets/img/link.jpg" @click='returnShipmentsDateModal(metalowork?.detal, metalowork)' class='link_img' atl='Показать' />
             </td> <!-- Заказы -->
             <td id='th8' class='params_td' v-if='showZagParam'>
-              <TbodyZag :detal='metalowork.detal' />
+              <TableZag
+                :detal='metalowork.detal?.workpiece_characterization'
+              />
             </td>
             <td id='th8' v-else></td>
             <td id='th9'>{{ metalowork.detal && metalowork.detal.mat_za_obj ?  metalowork.detal.mat_za_obj.name : 'Нет заготовки' }}</td>
@@ -179,9 +181,14 @@
               <img src="@/assets/img/link.jpg" v-if='metalowork.detal' @click='openDocuments(metalowork.detal)' class='link_img' atl='Показать' />
             </td> <!-- Документы -->
             <td id='th13' class='hover center'>{{ metalowork?.timeComplite }}</td> <!-- Время на изготовление -->
-            <td id='th14' class='center'>{{ metalowork.detal?.trash ? Number(metalowork.detal.trash)?.toFixed(3) : 'Нет детали' }}</td>
+            <td id='th14' class='center'>{{ Number(metalowork.detal?.workpiece_characterization?.trash)?.toFixed(3) || 'Нет детали' }}</td>
             <td id='th15' class='center'>
-              <img src="@/assets/img/link.jpg" @click='openDescription(metalowork.description)' class='link_img' atl='Показать' />
+              <img
+                src="@/assets/img/link.jpg"
+                @click='openDescription(metalowork.description)'
+                class='link_img'
+                atl='Показать'
+              />
             </td>
           </tr>
         </table>
@@ -243,14 +250,14 @@ import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { moreMinusNum } from '../js/methods';
-import MixPrintTable from '@/mixins/print_table';
 import SelectObject from '@/UI/SelectObject';
+import MixPrintTable from '@/mixins/print_table';
+import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { statusWorkings, returnStatus } from '../js/operation';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
-import TbodyZag from '@/components/Metalloworking/TableZag';
-import DescriptionModal from '@/UI/DescriptionModal';
+import TableZag from '@/components/Metalloworking/TableZag';
+import { statusWorkings, returnStatus } from '../js/operation';
 import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
 import OperationModal from '@/components/Sclad/WorkingsOperations';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
@@ -307,7 +314,7 @@ export default {
 	components: {
     DescriptionModal,
     OpensFile,
-    TbodyZag,
+    TableZag,
     OperationPathModal,
     OperationModal, 
     ShipmentsModal,

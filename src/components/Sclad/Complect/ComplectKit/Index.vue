@@ -121,7 +121,7 @@
               <td
                 :rowspan="kitsLength(ass) + 1"
                 class="center">
-                {{ ass.kolvo_shipments }}
+                {{ moreMinNull(ass.kolvo_shipments - ass.kolvo_create) }}
               </td> <!-- Заказано -->
               <td
                 :rowspan="kitsLength(ass) + 1"
@@ -130,7 +130,7 @@
               </td> <!-- Планируемая отгрузка -->
               <td
                 :rowspan="kitsLength(ass) + 1"
-                class="center">{{ needCollect (ass) }}</td> <!-- Надо собрать  -->
+                class="center">{{ needCollect(ass) }}</td> <!-- Надо собрать  -->
               <td
                 :rowspan="kitsLength(ass) + 1"
                 class="center">{{ ass?.KOLVO_COLLECTED }}</td> <!-- Собрано -->
@@ -556,8 +556,14 @@ export default {
     selectObject(ass) {
       console.log(ass);
     },
-    needCollect({ kolvo_shipments, KOLVO_COLLECTED }) {
-      return moreMinusNum(kolvo_shipments - KOLVO_COLLECTED);
+    needCollect({
+      KOLVO_COLLECTED,
+      kolvo_shipments,
+      kolvo_create
+    }) {
+      const actualShipments = moreMinusNum(kolvo_shipments - kolvo_create);
+      const actualCollected = moreMinusNum(KOLVO_COLLECTED - kolvo_create);
+      return moreMinusNum(actualShipments - actualCollected);
     },
     collectedInSclad({ KOLVO_COLLECTED, KOLVO_SUBMITTED }) {
       return moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED);

@@ -11,187 +11,192 @@
             <input type="text" v-model.trim='objectName'>
           </p>
         </div>
-        <h4>Характеристики</h4>
-        <table style="width: 100%;">
-          <tr>
-            <th>Наименование</th>
-            <th>ЕИ</th>
-            <th>Значение</th>
-          </tr>
-          <tr>
-            <td @click='characteristics["length"].znach = ""'>Длина (Д)</td>
-            <td>мм</td>
-            <td class="input_znach">
-              <p>
-                <span> Постоянное </span>
-                <input
-                  type="radio"
-                  value="permanent"
-                  v-model="characteristics['length'].znach">
-              </p>
-              <p>
-                <span> Переменное </span>
-                <input
-                  type="radio" 
-                  value="variable"
-                  v-model="characteristics['length'].znach"
-                >
-              </p>
-            </td>
-          </tr>
-          <tr>
-            <td @click='characteristics.width.znach = ""'>Ширина (Ш)</td>
-            <td>мм</td>
-            <td class="input_znach" >
-              <p>
-                <span> Постоянное </span>
-                <input
-                  type="radio"
-                  value="permanent"
-                  v-model="characteristics.width.znach">
-              </p>
-              <p>
-                <span> Переменное </span>
-                <input
-                  type="radio"
-                  value="variable"
-                  v-model="characteristics.width.znach">
-              </p>
-            </td>
-          </tr>
-          <tr>
-            <td @click='characteristics.height.znach = ""'>Высота (В)</td>
-            <td>мм</td>
-            <td class="input_znach">
-              <p>
-                <span> Постоянное </span>
-                <input
-                  type="radio"
-                  value="permanent"
-                  v-model="characteristics.height.znach">
-              </p>
-              <p>
-                <span>  Переменное </span>
-                <input
-                  type="radio"
-                  value="variable"
-                  v-model="characteristics.height.znach">
-              </p>
-            </td>
-          </tr>
-          <tr>
-            <td @click='characteristics.wallThickness.znach = ""'>Толщина стенки (ТС)</td>
-            <td>мм</td>
-            <td class="input_znach">
-              <p>
-                <span> Постоянное </span>
-                <input
-                  type="radio"
-                  value="permanent"
-                  v-model="characteristics.wallThickness.znach">
-              </p>
-              <p>
-                <span> Переменное </span>
-                <input
-                  type="radio"
-                  value="variable"
-                  v-model="characteristics.wallThickness.znach">
-              </p>
-            </td>
-          </tr>
-          <tr>
-            <td @click='characteristics.outsideDiameter.znach = ""'>Наружный Диаметр (НД)</td>
-            <td>мм</td>
-            <td class="input_znach">
-              <p>
-                <span> Постоянное </span>
-                <input
-                  type="radio"
-                  value="permanent"
-                  v-model="characteristics.outsideDiameter.znach">
-              </p>
-              <p>
-                <span> Переменное </span>
-                <input
-                  type="radio"
-                  value="variable"
-                  v-model="characteristics.outsideDiameter.znach">
-              </p>
-            </td>
-          </tr>
-          <tr>
-            <td @click='characteristics.thickness.znach = ""'>Толщина (Т) </td>
-            <td>мм</td>
-            <td class="input_znach">
-              <p>
-                <span> Постоянное </span>
-                <input
-                  type="radio"
-                  value="permanent"
-                  v-model="characteristics.thickness.znach">
-              </p>
-              <p>
-                <span> Переменное </span>
-                <input
-                  type="radio"
-                  value="variable"
-                  v-model="characteristics.thickness.znach">
-              </p>
-            </td>
-          </tr>
-          <tr>
-            <td @click='characteristics.areaCrossSectional.znach = ""'>Площадь сечения (ПС)</td>
-            <td>м.кв</td>
-            <td class="input_znach">
-              <p>
-                <span> Постоянное </span>
-                <input
-                  type="radio"
-                  value="permanent"
-                  v-model="characteristics.areaCrossSectional.znach">
-              </p>
-              <p>
-                <span> Переменное </span>
-                <input
-                  type="radio"
-                  value="variable"
-                  v-model="characteristics.areaCrossSectional.znach">
-              </p>
-            </td>
-          </tr>
-        </table>
-        <span class='snoska'>* Для сброса выбранного кликните на наименование характеристики</span>
+        
+        <div v-if="instance === 1">
+          <h4>Характеристики</h4>
+          <table style="width: 100%;">
+            <tr>
+              <th>Наименование</th>
+              <th>ЕИ</th>
+              <th>Значение</th>
+            </tr>
+            <tr>
+              <td @click='characteristics["length"].znach = ""'>Длина (Д)</td>
+              <td>мм</td>
+              <td class="input_znach">
+                <p>
+                  <span> Постоянное </span>
+                  <input
+                    type="radio"
+                    value="permanent"
+                    v-model="characteristics['length'].znach">
+                </p>
+                <p>
+                  <span> Переменное </span>
+                  <input
+                    type="radio" 
+                    value="variable"
+                    v-model="characteristics['length'].znach"
+                  >
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td @click='characteristics.width.znach = ""'>Ширина (Ш)</td>
+              <td>мм</td>
+              <td class="input_znach" >
+                <p>
+                  <span> Постоянное </span>
+                  <input
+                    type="radio"
+                    value="permanent"
+                    v-model="characteristics.width.znach">
+                </p>
+                <p>
+                  <span> Переменное </span>
+                  <input
+                    type="radio"
+                    value="variable"
+                    v-model="characteristics.width.znach">
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td @click='characteristics.height.znach = ""'>Высота (В)</td>
+              <td>мм</td>
+              <td class="input_znach">
+                <p>
+                  <span> Постоянное </span>
+                  <input
+                    type="radio"
+                    value="permanent"
+                    v-model="characteristics.height.znach">
+                </p>
+                <p>
+                  <span>  Переменное </span>
+                  <input
+                    type="radio"
+                    value="variable"
+                    v-model="characteristics.height.znach">
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td @click='characteristics.wallThickness.znach = ""'>Толщина стенки (ТС)</td>
+              <td>мм</td>
+              <td class="input_znach">
+                <p>
+                  <span> Постоянное </span>
+                  <input
+                    type="radio"
+                    value="permanent"
+                    v-model="characteristics.wallThickness.znach">
+                </p>
+                <p>
+                  <span> Переменное </span>
+                  <input
+                    type="radio"
+                    value="variable"
+                    v-model="characteristics.wallThickness.znach">
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td @click='characteristics.outsideDiameter.znach = ""'>Наружный Диаметр (НД)</td>
+              <td>мм</td>
+              <td class="input_znach">
+                <p>
+                  <span> Постоянное </span>
+                  <input
+                    type="radio"
+                    value="permanent"
+                    v-model="characteristics.outsideDiameter.znach">
+                </p>
+                <p>
+                  <span> Переменное </span>
+                  <input
+                    type="radio"
+                    value="variable"
+                    v-model="characteristics.outsideDiameter.znach">
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td @click='characteristics.thickness.znach = ""'>Толщина (Т) </td>
+              <td>мм</td>
+              <td class="input_znach">
+                <p>
+                  <span> Постоянное </span>
+                  <input
+                    type="radio"
+                    value="permanent"
+                    v-model="characteristics.thickness.znach">
+                </p>
+                <p>
+                  <span> Переменное </span>
+                  <input
+                    type="radio"
+                    value="variable"
+                    v-model="characteristics.thickness.znach">
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td @click='characteristics.areaCrossSectional.znach = ""'>Площадь сечения (ПС)</td>
+              <td>м.кв</td>
+              <td class="input_znach">
+                <p>
+                  <span> Постоянное </span>
+                  <input
+                    type="radio"
+                    value="permanent"
+                    v-model="characteristics.areaCrossSectional.znach">
+                </p>
+                <p>
+                  <span> Переменное </span>
+                  <input
+                    type="radio"
+                    value="variable"
+                    v-model="characteristics.areaCrossSectional.znach">
+                </p>
+              </td>
+            </tr>
+          </table>
+          <span class='snoska'>* Для сброса выбранного кликните на наименование характеристики</span>
+        </div>
       </div>
 
       <div v-if="typeObject == 'PODTYPE'">
-        <h3>{{ material ? 'Редактирование' : 'Создание' }}} подтипа (Материал заготовки) </h3>
+        <h3>{{ material ? 'Редактирование' : 'Создание' }} подтипа (Материал заготовки) </h3>
         <div class="block">
           <p class='p_modal_name'> 
             <span>Наименование: </span>
             <input type="text" v-model.trim='objectName'>
           </p>
         </div>
-        <h4>Характеристики</h4>
-        <table style="width: 100%;">
-          <tr>
-            <th>Наименование</th>
-            <th>ЕИ</th>
-            <th>Значение</th>
-          </tr>
-          <tr>
-            <td>Плотность</td>
-            <td>кг/м.куб</td>
-            <td class="input_znach">
-              <input
-                style='border: none; width: 97%; height: 100%'
-                type="number"
-                :min="0"
-                v-model="density"
-              >
-            </td>
-          </tr>     
-        </table>
-        <span class='snoska'>* Для сброса выбранного кликните на наименование характеристики</span>
+        <div v-if="instance === 1">
+          <h4>Характеристики</h4>
+          <table style="width: 100%;">
+            <tr>
+              <th>Наименование</th>
+              <th>ЕИ</th>
+              <th>Значение</th>
+            </tr>
+            <tr>
+              <td>Плотность</td>
+              <td>кг/м.куб</td>
+              <td class="input_znach">
+                <input
+                  style='border: none; width: 97%; height: 100%'
+                  type="number"
+                  :min="0"
+                  v-model="density"
+                >
+              </td>
+            </tr>     
+          </table>
+          <span class='snoska'>* Для сброса выбранного кликните на наименование характеристики</span>
+        </div>
       </div>
 
       <div class="btn-control out-btn-control">
@@ -216,6 +221,9 @@ export default {
       type: String,
     },
     material: {},
+    instance: {
+      type: Number
+    }
   },
   data() {
     return {
@@ -284,7 +292,7 @@ export default {
   font-size: small;
 }
 .right-menu-p>input {
-    width: 70%;
+  width: 70%;
 }
 .input_znach {
   display: flex;

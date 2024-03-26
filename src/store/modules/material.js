@@ -1,6 +1,6 @@
 
-import Req, { Reqi } from '../../js/req';
 import { sortState } from '@/js/index';
+import Req, { Reqi } from '@/js/req';
 
 export default {
   state: {
@@ -48,28 +48,28 @@ export default {
   },
   actions: {
     async getAllTypeMaterial(ctx) {
-      const res =  await Req(`api/settings/material`);
+      const res =  await Req(`api/material/material`);
       const result = await res.json();
 
       await ctx.commit("getTypeMaterial", result);
       return result;
     },
     async getOneTypeMaterial(ctx, _id) {
-      const res =  await Req(`api/settings/materials/one/${_id}`);
+      const res =  await Req(`api/material/materials/one/${_id}`);
       if (!res.ok) return false;
       const result = await res.json();
 
       return result;
     },
     async getAllPodTypeMaterial(ctx, instans = 'all') {
-      const res = await Req(`api/settings/typematerial/${instans}`);
+      const res = await Req(`api/material/typematerial/${instans}`);
       const result = await res.json();
 
       await ctx.commit('filterMatByPodType', result);
       return result;
     },
     async createTypeM(ctx, material) {
-      const res = await Req(`api/settings/material`, {
+      const res = await Req(`api/material/material`, {
         method: 'post',
         headers: {
           'Accept': 'application/json',
@@ -84,7 +84,7 @@ export default {
       ctx.commit('addTypeMaterial', result);
     },
     async createPodType(ctx, pod_type) {
-      const res = await Req(`api/settings/podtype`, {
+      const res = await Req(`api/material/podtype`, {
         method: 'post',
         headers: {
           'Accept': 'application/json',
@@ -100,7 +100,7 @@ export default {
       ctx.commit('createPodType', result);
     },
     async removeMaterial(ctx, id) {
-      const res =  await Req(`api/settings/material/${id}`, {
+      const res =  await Req(`api/material/material/${id}`, {
         method: 'delete'
       });
       if(!res.ok) return false;
@@ -108,7 +108,7 @@ export default {
       ctx.commit('deleteMaterial', id);
     },
     async updateTypeM(ctx, material) {
-      const res = await Req(`api/settings/material/update`, {
+      const res = await Req(`api/material/material/update`, {
         method: 'post',
         headers: {
           'Accept': 'application/json',
@@ -123,7 +123,7 @@ export default {
       ctx.commit('updateMaterial', result);
     },
     async updatePodMaterial(ctx, podM) {
-      const res = await Req(`api/settings/podtype/update`, {
+      const res = await Req(`api/material/podtype/update`, {
         method: 'post',
         headers: {
           'Accept': 'application/json',
@@ -138,14 +138,14 @@ export default {
       ctx.commit('updatePodMaterial', {result, matId: podM.parentId});
     },
     async deletePodType(ctx, id) {
-      const res = await Req(`api/settings/podtype/${id}`, {
+      const res = await Req(`api/material/podtype/${id}`, {
         method: 'delete'
       });
       if (!res.ok) return false;
       ctx.commit('deletePodMaterial', id)
     },
     async getOnePodType(ctx, id) {
-      const result = await Reqi(`api/settings/typematerialid/${id}`);
+      const result = await Reqi(`api/material/typematerialid/${id}`);
       if (!result) return false;
 
       ctx.commit('setOneTypeMMytation', result);
@@ -153,7 +153,7 @@ export default {
       return result;
     },
     async createNewPodPodMaterial(ctx, data) {
-      const res = await Req(`api/settings/podpodtype/`, {
+      const res = await Req(`api/material/podpodtype/`, {
         method: 'post',
         body: data
       });
@@ -163,14 +163,14 @@ export default {
       return true;
     },
     async removePPM(ctx, id) {
-      const res =  await Req(`api/settings/podpodtype/${id}`, {
+      const res =  await Req(`api/material/podpodtype/${id}`, {
         method: 'delete'
       });
       if (!res.ok) return false;
       ctx.dispatch('getAllTypeMaterial');
     },
     async bannedPPM(ctx, id) {
-      const res =  await Req(`api/settings/podpodtype/${id}`);
+      const res =  await Req(`api/material/podpodtype/${id}`);
       if (!res.ok) return false;
 
       ctx.commit('bannedPPM', id);
@@ -184,7 +184,7 @@ export default {
      * @returns 
      */
     async fetchGetOnePPM(ctx, data) {
-      const res = await Req(`api/settings/podpodtype/get/${data.id}/${data.light}`);
+      const res = await Req(`api/material/podpodtype/get/${data.id}/${data.light}`);
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -192,14 +192,14 @@ export default {
       return result;
     },
     async fetchGetAllPPM(ctx) {
-      const res = await Req(`api/settings/podpodtype`);
+      const res = await Req(`api/material/podpodtype`);
       if (!res.ok) return false;
       const result = await res.json();
       ctx.commit('pushAllPPT', result);
       return result;
     },
     async fetchGetArchivePPM(ctx) {
-      const res = await Req(`api/settings/podpodtype/archive/`);
+      const res = await Req(`api/material/podpodtype/archive/`);
       if (!res.ok) return false;
       const result = await res.json();
       
@@ -207,7 +207,7 @@ export default {
       return result;
     },
     async fetchPPMNoLight(ctx) {
-      const res = await Req(`api/settings/materials/podtypematerial`);
+      const res = await Req(`api/material/materials/podtypematerial`);
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -215,7 +215,7 @@ export default {
       return result;
     },
     async fetchAllProviderMaterial(ctx) {
-      const res = await Req(`api/settings/materialprovider`);
+      const res = await Req(`api/material/materialprovider`);
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -223,7 +223,7 @@ export default {
       return result;
     },
     async fetchAllProviderMaterialById(ctx, id) {
-      const res = await Req(`api/settings/materialprovider/${id}`);
+      const res = await Req(`api/material/materialprovider/${id}`);
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -231,7 +231,7 @@ export default {
       return result;
     },
     async fetchGetAllShipmentsPPM(ctx) {
-      const res = await Req(`api/settings/materialshipment`);
+      const res = await Req(`api/material/materialshipment`);
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -243,7 +243,7 @@ export default {
       return result;
     },
     async attachFileToMaterial(ctx, data) {
-      return await Reqi(`api/settings/files/${data.mat_id}/${data.file_id}`);
+      return await Reqi(`api/material/files/${data.mat_id}/${data.file_id}`);
     },
     /**
      * 
@@ -258,7 +258,7 @@ export default {
      * }
      */
     async getIncludeForMaterial(ctx, data) {
-      return await Reqi(`api/settings/material/include`,{
+      return await Reqi(`api/material/material/include`,{
         method: 'POST',
         body: JSON.stringify(data),
         headers: {

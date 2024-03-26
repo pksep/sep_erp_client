@@ -1,10 +1,12 @@
+import { moreMinusNum } from '@/js/methods';
+
 /**
  * Получаем материал и парсим параметры 
  * @param {*} m
  * 1. Получить переменные поля если они есть для отображения 
  * 2. Отобразить поля в хараетеристики (доп поле) 
  */
-const calcParams = ({
+const calculateHaracteristics = ({
 	outsideDiameter: oD,
 	length: lengt,
 	areaCrossSectional: aCS,
@@ -16,12 +18,14 @@ const calcParams = ({
 }, ctx) => {
 	ctx.workpiece_characterization.dxl.d = oD.znach;
 	ctx.workpiece_characterization.dxl.l = lengt.znach;
-	//  Чтобы узнать   нужно ПЛОТНОСТЬ * (ПЛОЩАДЬ СЕЧЕНИЯ * ДЛИНУ)
-	ctx.density = density.znach;
+	//  Чтобы узнать массу нужно ПЛОТНОСТЬ * (ПЛОЩАДЬ СЕЧЕНИЯ * ДЛИНУ)
+	ctx.workpiece_characterization.density = density.znach;
 	if (aCS.znach) {
-		ctx.workpiece_characterization.mass = (density.znach * (aCS.znach * lengt.znach)) || 0;
+		const mass = (density.znach * (aCS.znach * lengt.znach));
+		ctx.workpiece_characterization.mass = mass || 0;
 	}
-	ctx.workpiece_characterization.trash = ctx.characteristic[0].znach-ctx.workpiece_characterization.mass;
+	const trash = ctx.workpiece_characterization.mass-Number(ctx.characteristic[0].znach) || 0;
+	ctx.workpiece_characterization.trash = moreMinusNum(trash) || 0;
 
 	ctx.workpiece_characterization.outsideDiameter = oD.znach ? oD.znach : 0;
 	ctx.workpiece_characterization['length'] = lengt.znach ? lengt.znach : 0;
@@ -34,5 +38,5 @@ const calcParams = ({
 }
 
 export {
-	calcParams	
+	calculateHaracteristics	
 }
