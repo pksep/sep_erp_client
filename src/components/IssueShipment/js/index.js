@@ -66,8 +66,8 @@ async function checkedJsonList(izd, ctx, firstCalled = false) {
 							mat_true = true;
 							material_find = material;
 							list_detals[det].det.zag = material;
-							LEN = (Number(res.lengt) / 1000) || 0;
-							MASS = Number(res?.massZag || 0);
+							LEN = (Number(res?.workpiece_characterization?.length) / 1000) || 0;
+							MASS = Number(res?.workpiece_characterization?.mass || 0);
 						}
 					}
 					if (mat_true) {
@@ -177,7 +177,7 @@ async function pushElement(elements, list_pars, type, ctx, firstCalled = false) 
 					ava_path = await ctx.$store.dispatch('fetchDetalAva', element.id);
 					const detalFolder = await ctx.$store.dispatch('fetchIncludesAttributesDetal', {
 						id: element.id,
-						attributes: ['lengt', 'width', 'height', 'wallThickness', 'diametr', 'thickness', 'areaCS']
+						attributes: ['id', 'workpiece_characterization']
 					});
 					if (detalFolder) Object.assign(element, detalFolder);
 				}
@@ -188,7 +188,10 @@ async function pushElement(elements, list_pars, type, ctx, firstCalled = false) 
 			if (ava_path) ava_path = `${ava_path?.path ? PATH_TO_FILE_CDN+ava_path.path : ''}`;
 
 			if (type == 'material') {
-				const res = await ctx.$store.dispatch("fetchGetOnePPM", {id: element.id, light: true});
+				const res = await ctx.$store.dispatch("fetchGetOnePPM", {
+					id: element.id,
+					light: true
+				});
 				element['podMaterial'] = res?.podMaterial || null;
 				element['material'] = res?.material || null;
 				const check_dublecate = checkDublecate(arr, element);

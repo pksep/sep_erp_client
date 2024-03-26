@@ -81,7 +81,10 @@
                 <td class='min_width-120'>{{ obj.obj.name }}</td>
                 <td> {{ obj?.obj?.zag?.name }} </td>
                 <td class='center'>
-                  <TableZag :detal='obj.obj' :key='obj.obj.id' />
+                  <TableZag
+                    :characteristics='obj.obj?.workpiece_characterization'
+                    :key='obj.obj.id'
+                  />
                 </td>
                 <td class='center'> {{obj.kol}} </td>
               </tr>
