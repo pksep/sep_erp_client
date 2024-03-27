@@ -154,7 +154,7 @@
         </div>
         <div v-if='selectedCbEd.parametrs'>
           <h3>Параметры</h3>
-          <p v-for='par in JSON.parse(selectedCbEd.parametrs)' :key='par'>
+          <p v-for='par in selectedCbEd.parametrs' :key='par'>
             <span>{{ par.name }}({{par.ez}}): </span>
             <span style='font-weight:bold;'>{{ par.znach }} </span>
           </p>
@@ -258,7 +258,7 @@ export default {
       'searchCbed', 
       'searchProduct', 
       'getAllCbEdByProduct',
-      'clearFilterCbedByProduct', 
+      'clearFilterCbedByProduct',
       'filterToAttentionCbed',
       'setOneProduct',
       'sortByNonOperationProduct',

@@ -1,5 +1,5 @@
 <template>
-  <div class="main_block_content">
+  <div class='main_block_content'>
     <div class="left_content">
       <h3>{{ $route.name }}</h3>
       <div class="block title_block">
@@ -228,7 +228,7 @@ export default {
           helperTime: { ez: 'ч', znach: '' },
           mainTime: { ez: 'ч', znach: '' },
         },
-        characteristic: [{ name: 'Масса', ez: 'кг', znach: 0 }],
+        characteristic: [{ name: 'Масса детали', ez: 'кг', znach: 0 }],
         workpiece_characterization: {
           dxl: {
             d: 0,
@@ -333,7 +333,8 @@ export default {
       if (mat) this.materialList = mat.materialList;
     },
     unmount_tech_process(tp) {
-      if (tp?.id) return false;
+      if (!tp?.id) return false;
+
       this.techProcessID = tp.id;
       localStorage.setItem('tpID', this.techProcessID);
       if (tp.opers.length) {
@@ -490,7 +491,7 @@ export default {
     this.obj.articl = detal.articl;
     this.obj.name = detal.name;
     this.obj.description = detal.description;
-    this.obj.parametrs = JSON.parse(detal.parametrs);
+    this.obj.parametrs = detal.parametrs;
     this.obj.workpiece_characterization = detal.workpiece_characterization;
 
     this.attention = detal.attention;
