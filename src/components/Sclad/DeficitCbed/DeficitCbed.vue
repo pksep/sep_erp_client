@@ -101,11 +101,11 @@
             <td class='center min_width-100'>{{ cbed.remainder_after_coming - cbed.min_remaining }}</td> <!-- С учетом прихода Сб. и Изд. -->
             <td class='center min_width-100'>{{ cbed.min_remaining }}</td> <!-- Минимальный остаток -->
             <td class='center min_width-100'>{{ cbed?.min_remaining * 3 }}</td> <!-- Рекомендуемый остаток -->
-            <td class='center min_width-100'>{{ cbed.parametrs ? cbed.parametrs[0].znach : '' }}</td> <!-- Норма времени на одну единицу (сборка+изготовл.) -->
+            <td class='center min_width-100'>{{ (cbed.parametrs[0].znach || 0) }}</td> <!-- Норма времени на одну единицу (сборка+изготовл.) -->
             <td class='center min_width-100' contenteditable="true" @keyup='e => alt(e.target)'>{{ cbed?.my_kolvo || cbed.min_remaining * 3  }}</td> 
-            <td class='center min_width-100'>{{ cbed.parametrs ? 
-              Number(cbed.parametrs)[0].znach * cbed.shipments_kolvo
-              : '' }}</td> <!-- Общее время выполения на сборку  -->
+            <td class='center min_width-100'>
+              {{ cbed.parametrs ? (Number(cbed.parametrs[0]).znach * cbed.shipments_kolvo) || 0  : '' }}
+            </td> <!-- Общее время выполения на сборку  -->
             <td class='center min_width-100'>{{ cbed.assemble_kolvo }}</td> <!-- Заказано на производстве -->
             <td class='center min_width-100'>{{ cbed.assemble_kolvo + cbed.cbed_kolvo - cbed.deficit_by_sclad }}</td> <!-- Реальный остаток с учетом -->
             <td class='center min_width-100'>{{  }}</td> <!-- Уровень компленктации -->
@@ -313,16 +313,16 @@ export default {
     async returnShipmentsDateModal(izd) {
       if (!izd.id) return false;
 
-      this.izdForSchipment = {izd, type: 'cbed'};
+      this.izdForSchipment = {
+        izd,
+        type: 'cbed'
+      };
       this.shipmentKey = random(1, 999);
     },
     getTimming(param, kol = 1) {
       if (!param) return 0;
-      try {
-        const pars = JSON.parse(param);
-        if(pars) 
-          return (Number(pars.preTime.znach) + ((Number(pars.helperTime.znach) + Number(pars.mainTime.znach)) * kol)).toFixed(2);
-      } catch(e) { console.error(e); }
+      console.log("param: ", param)
+      return (Number(param.preTime.znach) + ((Number(param.helperTime.znach) + Number(param.mainTime.znach)) * kol)).toFixed(2);
     },
     toProduction(izd, e) {
       e.classList.toggle('checkbox_block_select');
