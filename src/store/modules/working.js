@@ -30,10 +30,11 @@ export default {
       const result = await res.json();
       ctx.commit('addAllWorkings', result);
     },
-    async fetchAllWorkingsPagination(ctx, { archive = false, currentPage }) {
+    async fetchAllWorkingsPagination(ctx, { archive = false, currentPage,searchString }) {
       const res = await Req(`api/working/pagination/${archive}`, {
         query: {
           page: currentPage,
+          searchString
         },
       });
       if (!res.ok) return false;
@@ -135,6 +136,9 @@ export default {
     },
   },
   mutations: {
+    clearWorkings(state) {
+      state.workings = [];
+    },
     addAllWorkings(state, workings) {
       if (workings?.rows) {
         state.workings = state.workings.concat(

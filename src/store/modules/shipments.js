@@ -266,11 +266,12 @@ export default {
 
     async fetchAllShipmentsAssemblePagination(
       ctx,
-      { light = false, currentPage },
+      { light = false, currentPage, searchString },
     ) {
       const res = await Req(`api/shipments/assemble/pagination/${light}`, {
         query: {
           page: currentPage,
+          searchString,
         },
       });
       if (!res.ok) return false;
@@ -296,7 +297,10 @@ export default {
     },
   },
   mutations: {
-    allShipments(state, result) { 
+    clearShipments(state) {
+      state.shipments = [];
+    },
+    allShipments(state, result) {
       if (result?.rows) {
         state.shipments = state.shipments.concat(
           differencesShipments(result.rows),
@@ -305,7 +309,7 @@ export default {
       } else {
         state.shipments = differencesShipments(result);
       }
-      shipmentsNull(state.shipments); 
+      shipmentsNull(state.shipments);
     },
     pushAddShipments(state, result) {
       state.shipments = result;

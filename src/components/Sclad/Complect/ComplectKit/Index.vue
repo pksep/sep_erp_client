@@ -30,6 +30,7 @@
         @unmount_set_work="toSetOrdersAss"
         @unmount_get_all="unmount_get_all"
         :workings="getWorkings"
+        :keySearch="keySearchShipment"
       />
 
       <div class="table-scroll table-scroll__listener" style="margin-left: 5px">
@@ -320,6 +321,7 @@ export default {
     return {
       currentPage: 1,
       isAssembleScroll: false,
+      serchDataShipment: '',
 
       currentPageShipments: 1,
       isShipmentsScroll: false,
@@ -414,7 +416,12 @@ export default {
       'countAssembleKit',
       'fetchAllShipmentsAssemble',
     ]),
-    ...mapMutations(['filterAssemblByShipments', 'clearAssemble']),
+    ...mapMutations([
+      'filterAssemblByShipments',
+      'clearAssemble',
+      'clearShipments',
+      'clearWorkings',
+    ]),
     unmount_uncomplect() {
       this.toProductionArr = [];
       this.selectOneAssKit = null;
@@ -429,12 +436,32 @@ export default {
     moreMinNull(num) {
       return moreMinusNum(num);
     },
+
+    async keySearchShipment(str) {
+      this.serchDataShipment = str;
+      this.currentPageShipments = 1;
+      this.clearShipments();
+      this.clearWorkings();
+      this.loader = true;
+      await this.fetchAllShipmentsAssemblePagination({
+        light: true,
+        currentPage: this.currentPageShipments,
+        searchString: this.serchDataShipment,
+      });
+      await this.fetchAllWorkingsPagination({
+        currentPage: this.currentPageShipments,
+        searchString: this.serchDataShipment,
+      });
+      this.loader = false;
+    },
+
     async unmount_get_all() {
       this.loader = true;
       this.currentPageShipments = 1;
       await this.fetchAllShipmentsAssemblePagination({
         sort: undefined,
         light: true,
+        searchString: this.serchDataShipment,
         currentPage: this.currentPageShipments,
       });
       this.loader = false;
@@ -653,10 +680,12 @@ export default {
     async paginationFetch() {
       this.currentPageShipments++;
       const res = await this.fetchAllShipmentsAssemblePagination({
+        searchString: this.serchDataShipment,
         light: true,
         currentPage: this.currentPageShipments,
       });
       await this.fetchAllWorkingsPagination({
+        searchString: this.serchDataShipment,
         currentPage: this.currentPageShipments,
       });
       return res;
@@ -702,6 +731,7 @@ export default {
   async mounted() {
     this.loader = true;
     await this.fetchAllShipmentsAssemblePagination({
+      searchString: this.serchDataShipment,
       light: true,
       currentPage: this.currentPageShipments,
     });
@@ -711,6 +741,7 @@ export default {
 
     await this.getAllUsers({ light: true, checked_caсhе: false });
     await this.fetchAllWorkingsPagination({
+      searchString: this.serchDataShipment,
       currentPage: this.currentPageShipments,
     });
     this.loader = false;
