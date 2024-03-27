@@ -468,7 +468,7 @@ export default {
       });
       this.loader = false;
     },
-    unmount_user(user) {
+    async unmount_user(user) {
       if (this.type_open_user === 'set_for_kits') {
         this.fetchUpdateAssembleKitResponsible({
           id: this.getAssembles[this.selectUserIndex]?.kit?.id,
@@ -476,8 +476,12 @@ export default {
         });
       }
       if (this.type_open_user === 'filter_responsible') {
+        this.loader = true;
+        this.clearAssemble();
+        this.currentPage = 1;
         this.responsible_user = user;
-        console.log(user, 'lalas');
+        await this.updateData();
+        this.loader = false;
       }
     },
     uncomplectPrepare() {
