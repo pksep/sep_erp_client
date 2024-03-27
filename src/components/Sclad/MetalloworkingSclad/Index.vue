@@ -140,7 +140,7 @@
             <td id='th9' class="center">{{ returnDificit(metalowork?.detal) }}</td> <!-- Дефицит с уч. мин. остатка -->
             <td id='th10' class="center">{{ metalowork?.detal?.detal_kolvo }}</td> <!-- Кол-во на складе -->
             <td id='th11' class='center'>
-              <p>{{ showOperationLength(metalowork) }}</p>  
+              <p>{{ showOperationLength(metalowork) }}</p>
               <img src="@/assets/img/link.jpg" @click='openOperationPath(metalowork)' class='link_img' atl='Показать' />
             </td> <!-- Операции -->
             <td
