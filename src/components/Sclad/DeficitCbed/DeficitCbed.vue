@@ -101,10 +101,10 @@
             <td class='center min_width-100'>{{ cbed.remainder_after_coming - cbed.min_remaining }}</td> <!-- С учетом прихода Сб. и Изд. -->
             <td class='center min_width-100'>{{ cbed.min_remaining }}</td> <!-- Минимальный остаток -->
             <td class='center min_width-100'>{{ cbed?.min_remaining * 3 }}</td> <!-- Рекомендуемый остаток -->
-            <td class='center min_width-100'>{{ cbed.parametrs ? JSON.parse(cbed.parametrs)[0].znach : '' }}</td> <!-- Норма времени на одну единицу (сборка+изготовл.) -->
+            <td class='center min_width-100'>{{ cbed.parametrs ? cbed.parametrs[0].znach : '' }}</td> <!-- Норма времени на одну единицу (сборка+изготовл.) -->
             <td class='center min_width-100' contenteditable="true" @keyup='e => alt(e.target)'>{{ cbed?.my_kolvo || cbed.min_remaining * 3  }}</td> 
             <td class='center min_width-100'>{{ cbed.parametrs ? 
-              Number(JSON.parse(cbed.parametrs)[0].znach) * cbed.shipments_kolvo
+              Number(cbed.parametrs)[0].znach * cbed.shipments_kolvo
               : '' }}</td> <!-- Общее время выполения на сборку  -->
             <td class='center min_width-100'>{{ cbed.assemble_kolvo }}</td> <!-- Заказано на производстве -->
             <td class='center min_width-100'>{{ cbed.assemble_kolvo + cbed.cbed_kolvo - cbed.deficit_by_sclad }}</td> <!-- Реальный остаток с учетом -->

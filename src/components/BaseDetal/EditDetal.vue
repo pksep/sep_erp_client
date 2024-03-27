@@ -333,7 +333,8 @@ export default {
       if (mat) this.materialList = mat.materialList;
     },
     unmount_tech_process(tp) {
-      if (tp?.id) return false;
+      if (!tp?.id) return false;
+
       this.techProcessID = tp.id;
       localStorage.setItem('tpID', this.techProcessID);
       if (tp.opers.length) {

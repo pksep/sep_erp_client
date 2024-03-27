@@ -391,6 +391,7 @@ export default {
     },
     unmount_tech_process(tp) {
       if (!tp?.id) return false;
+      
       this.techProcesses = tp;
       localStorage.setItem('tpID', tp.id);
       if (tp.opers.length) {
