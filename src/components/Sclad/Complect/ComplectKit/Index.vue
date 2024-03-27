@@ -23,12 +23,6 @@
       </div>
     </div>
 
-    <!-- <Pagination
-				:len="count_pagination"
-        :key="count_pagination"
-				style="margin-top: 10px;"
-				@unmount="unmount_pagination"
-			/> -->
     <div class="table_block">
       <ShipmentList
         @unmount_set="toSetOrders"
@@ -38,7 +32,7 @@
         :workings="getWorkings"
       />
 
-      <div class="table-scroll" style="margin-left: 5px">
+      <div class="table-scroll table-scroll__listener" style="margin-left: 5px">
         <table>
           <tr class="fixed_table_85">
             <th rowspan="3">
@@ -53,18 +47,17 @@
             <th rowspan="3">Планируемая отгрузка</th>
             <th colspan="16">Наборы</th>
           </tr>
-          <tr>
+          <tr class="fixed_table_85-1">
             <th rowspan="2">Надо собрать</th>
             <th rowspan="2">Собрано</th>
             <th colspan="5">Инфо о сборке набора</th>
-
             <th rowspan="2">Осталось собрать</th>
             <th rowspan="2">На складе</th>
             <th rowspan="2">Передано на сборку</th>
             <th rowspan="2">Осталось передать</th>
             <th colspan="4">Инфо об отгрузки</th>
           </tr>
-          <tr>
+          <tr class="fixed_table_85-2">
             <th>Кол-во</th>
             <th>№ Заказа</th>
             <th>№ Комплектации</th>
@@ -326,6 +319,7 @@ export default {
   data() {
     return {
       currentPage: 1,
+      isAssembleScroll: false,
 
       currentPageShipments: 1,
       isShipmentsScroll: false,
@@ -356,7 +350,7 @@ export default {
       kolvo_uncomplit: 1,
 
       val_status: 'Собрано',
-      val_search_str: null,
+      val_search_str: '',
       val_change_offset: 0,
 
       sort_kit_count: 'all',
@@ -379,6 +373,8 @@ export default {
   watch: {
     sort_kit_count: async function () {
       this.loader = true;
+      this.clearAssemble();
+      this.currentPage = 1;
       await this.updateData();
       this.loader = false;
     },
@@ -391,6 +387,7 @@ export default {
       'getUsers',
       'getShipmentsCount',
       'getWorkingsCount',
+      'getAssemblesCount',
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
@@ -399,6 +396,8 @@ export default {
   watch: {
     '$route.params.assembly_id': async function () {
       this.loader = true;
+      this.clearAssemble();
+      this.currentPage = 1;
       await this.updateData();
       this.loader = false;
     },
@@ -415,7 +414,7 @@ export default {
       'countAssembleKit',
       'fetchAllShipmentsAssemble',
     ]),
-    ...mapMutations(['filterAssemblByShipments']),
+    ...mapMutations(['filterAssemblByShipments', 'clearAssemble']),
     unmount_uncomplect() {
       this.toProductionArr = [];
       this.selectOneAssKit = null;
@@ -578,6 +577,8 @@ export default {
     },
     async keySearch(str) {
       this.val_search_str = str;
+      this.clearAssemble();
+      this.currentPage = 1;
       await this.updateData();
     },
     async uncomplect() {
@@ -589,29 +590,21 @@ export default {
     async unmount_pagination(el) {
       this.loader = true;
       this.val_change_offset = el;
+      this.clearAssemble();
+      this.currentPage = 1;
       await this.updateData();
       this.loader = false;
     },
     routerAssemblyId() {
       return parseInt(this.$route.params.assembly_id);
     },
+
     async updateData() {
       this.loader = true;
 
-      /**
-       * TODO:
-       *  Реализовать функциональность подгрузки данных при скролле
-       */
-      // this.count_pagination = await this.countAssembleKit({
-      //   status: this.val_status,
-      //   search_str: this.val_search_str,
-      //   sort_kit_count: this.sort_kit_count,
-      //   responsible_id: this.responsible_user?.id
-      // });
-
       await this.fetchGetAssembleKit({
         currentPage: this.currentPage,
-        offset: this.val_change_offset,
+        offset: 0,
         status: this.val_status,
         search_str: this.val_search_str,
         sort_kit_count: this.sort_kit_count,
@@ -622,6 +615,7 @@ export default {
       this.new_request_for_table = random(1, 999);
       this.loader = false;
     },
+
     cuteObjectName(name) {
       if (!name) return '';
 
@@ -682,6 +676,28 @@ export default {
         this.$el,
       );
     },
+
+    async paginationAssembleFetch() {
+      this.currentPage++;
+      console.log(this.currentPage);
+      const res = await this.updateData();
+      return res;
+    },
+    changeScrollAssemble(parametr) {
+      this.isAssembleScroll = parametr;
+    },
+    callPaginationAssmeble(event) {
+      handleScroll(
+        event,
+        this.paginationAssembleFetch,
+        this.getAssemblesCount,
+        this.getAssembles.length,
+        this.changeScrollAssemble,
+        this.isAssembleScroll,
+        '.table-scroll__listener',
+        this.$el,
+      );
+    },
   },
   async mounted() {
     this.loader = true;
@@ -689,7 +705,8 @@ export default {
       light: true,
       currentPage: this.currentPageShipments,
     });
-
+    this.clearAssemble();
+    this.currentPage = 1;
     await this.updateData();
 
     await this.getAllUsers({ light: true, checked_caсhе: false });
@@ -700,14 +717,46 @@ export default {
 
     const scrollBlock = this.$el.querySelector('.shipment_container');
     scrollBlock.addEventListener('scroll', this.callPagination);
+    this.$el
+      .querySelector('.table-scroll__listener')
+      .addEventListener('scroll', this.callPaginationAssmeble);
   },
   beforeDestroy() {
     const scrollBlock = this.$el.querySelector('.shipment_container');
     scrollBlock.removeEventListener('scroll', this.callPagination);
+
+    this.$el
+      .querySelector('.table-scroll__listener')
+      .removeEventListener('scroll', this.callPaginationAssmeble);
   },
 };
 </script>
 <style scoped>
+.fixed_table_85-1,
+.fixed_table_85-2,
+.fixed_table_85 {
+  height: 100%;
+  position: sticky;
+  background: #b6b6b6;
+}
+
+.fixed_table_85 {
+  top: 0;
+}
+
+.fixed_table_85-1 {
+  top: 30px;
+}
+
+.fixed_table_85-2 {
+  top: 60px;
+}
+
+.table-scroll__listener {
+  overflow: scroll;
+  height: 75vh;
+}
+
 .btn-control input {
   width: 50px;
 }
