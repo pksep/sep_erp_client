@@ -373,7 +373,16 @@ export default {
     UncomplectKitModal,
   },
   watch: {
-    sort_kit_count: async function () {
+    sort_kit_count: async function (newValue, oldValue) {
+      if (newValue !== oldValue) { 
+        this.loader = true;
+        this.clearAssemble();
+        this.currentPage = 1;
+        await this.updateData();
+        this.loader = false;
+      }
+    },
+    '$route.params.assembly_id': async function () {
       this.loader = true;
       this.clearAssemble();
       this.currentPage = 1;
@@ -381,6 +390,7 @@ export default {
       this.loader = false;
     },
   },
+
   computed: {
     ...mapGetters([
       'getShipments',
@@ -395,15 +405,7 @@ export default {
       return PATH_TO_FILE_CDN;
     },
   },
-  watch: {
-    '$route.params.assembly_id': async function () {
-      this.loader = true;
-      this.clearAssemble();
-      this.currentPage = 1;
-      await this.updateData();
-      this.loader = false;
-    },
-  },
+
   methods: {
     ...mapActions([
       'fetchAllShipmentsAssemblePagination',
