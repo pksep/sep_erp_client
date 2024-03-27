@@ -374,7 +374,7 @@ export default {
   },
   watch: {
     sort_kit_count: async function (newValue, oldValue) {
-      if (newValue !== oldValue) { 
+      if (newValue !== oldValue) {
         this.loader = true;
         this.clearAssemble();
         this.currentPage = 1;
@@ -477,6 +477,7 @@ export default {
       }
       if (this.type_open_user === 'filter_responsible') {
         this.responsible_user = user;
+        console.log(user, 'lalas');
       }
     },
     uncomplectPrepare() {
@@ -710,7 +711,6 @@ export default {
 
     async paginationAssembleFetch() {
       this.currentPage++;
-      console.log(this.currentPage);
       const res = await this.updateData();
       return res;
     },
