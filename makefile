@@ -9,4 +9,5 @@ deploy:
 	git pull
 	git status
 	npm i --legacy-peer-deps
+	npm run build
 	make deploy-end
