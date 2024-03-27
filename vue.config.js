@@ -4,4 +4,5 @@ module.exports = {
 		allowedHosts: 'all',
 		open: true
 	},
+	outputDir: 'build',
 }

@@ -245,7 +245,6 @@ export default {
 
       techProcessIsShow: false,
       techProcessKey: random(10, 999),
-      inputMassZag: 0,
       variableDensity: 0,
       techProcessID: localStorage.getItem('tpID') || null,
       documentsData: [],

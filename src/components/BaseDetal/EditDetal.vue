@@ -258,7 +258,6 @@ export default {
       selectHaracteristic: null,
       techProcessIsShow: false,
       techProcessKey: random(10, 999),
-      inputMassZag: 0,
       techProcessID: localStorage.getItem('tpID') || null,
       techProcesses: null,
       id: null,
@@ -361,21 +360,6 @@ export default {
       }
     },
     async saveDetal() {
-      if (
-        this.obj.diametr == '0' ||
-        this.obj.lengt == '0' ||
-        this.obj.height == '0' ||
-        this.obj.thickness == '0' ||
-        this.obj.wallThickness == '0' ||
-        this.obj.width == '0' ||
-        this.obj.areaCS == '0'
-      ) {
-        return showMessage(
-          '',
-          'Заполните все поля для характеристик заготовки',
-          'w',
-        );
-      }
       if (this.obj.name.length < 3) return 0;
       if (!this.formData) this.formData = new FormData();
 

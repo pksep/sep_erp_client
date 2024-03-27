@@ -40,11 +40,11 @@
 						<tr>
 							<td>{{ metaloworking.detal?.mat_za_obj?.name || '' }}</td>
 							<td>{{ metaloworking.detal?.mat_za_obj?.material?.name || '' }}</td>
-							<td class='center'>{{ metaloworking.detal.DxL || '' }}</td>
-              <td class='center'>{{ metaloworking.detal.massZag || '' }}</td> 
+							<td class='center'>{{ characteristic.dxl ? (characteristic.dxl.d + 'x' + characteristic.dxl?.l) : '' }}</td>
+              <td class='center'>{{ characteristic.mass || '' }}</td> 
 							<td class='center'>{{ mass_detal }}</td>
-							<td class='center'>{{ metaloworking.detal ? (Number(metaloworking.detal.trash) * metaloworking.kolvo_shipments)?.toFixed(3) : ''}}</td>
-							<td class='center'>{{ metaloworking.detal ? (Number(metaloworking.detal.trash) * metaloworking.kolvo_shipments)?.toFixed(3) : '' }}</td>
+							<td class='center'>{{ metaloworking.detal ? (Number(characteristic.trash) * metaloworking.kolvo_shipments)?.toFixed(3) : ''}}</td>
+							<td class='center'>{{ metaloworking.detal ? (Number(characteristic.trash) * metaloworking.kolvo_shipments)?.toFixed(3) : '' }}</td>
 						</tr>
 					</table>
         </div>
@@ -84,6 +84,12 @@ export default {
   mixins: [MixModal],
   components: {
     OperationTable,
+  },
+  computed: {
+    characteristic() {
+      if (!this.metaloworking.detal?.workpiece_characterization) return '';
+      return this.metaloworking.detal?.workpiece_characterization;
+    }
   },
   async mounted() {
     const work = this.metaloworking;
