@@ -244,8 +244,7 @@ export default {
     } 
   },
   mutations: {
-    allAssemble(state, result) { 
-      state.assembles = [];
+    allAssemble(state, result) {  
       const arr = [];
 
       for (const ass of result) {
