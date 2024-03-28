@@ -81,9 +81,7 @@
         </tr>
 
         <tr
-          v-for="mark of operation.marks
-            ? operation.marks.filter((mark) => !mark.brak)
-            : []"
+          v-for="mark of operation.marks"
           :key="mark"
           :class="returnStatusMarks(mark) + ' td-row'"
         >

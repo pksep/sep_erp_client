@@ -94,6 +94,9 @@
             <button class="btn-status btn-black" @click="fethUpdate" v-else>
               Обновить Отметку
             </button>
+            <button class="btn-status btn-black" @click="deleteMark">
+              В архив
+            </button>
           </div>
         </div>
       </div>
@@ -162,6 +165,7 @@ export default {
       'fetchCreateMarks',
       'fetchOneMark',
       'fetchUpdateMarks',
+      'fetchBanMarks',
     ]),
     change_date_picter(date) {
       this.date = date;
@@ -193,6 +197,17 @@ export default {
       const res = await this.fetchCreateMarks(data);
       this.$emit('unmount', res);
       this.destroyModalF();
+    },
+    async deleteMark() {
+      if (!this.$props.mark_id) return showMessage('', 'Произошла ошибка', 'e');
+      this.loader = true;
+      await this.fetchBanMarks(this.$props.mark_id);
+      this.loader = false;
+      if (!res)
+        return showMessage('', 'Не получилось перенести отметку в архив', 'e');
+      showMessage('', 'Отметка успешно отправлена в архив', 's');
+      this.$emit('unmount', res);
+      return this.destroyModalF();
     },
     async fethUpdate() {
       if (!this.$props.mark_id) return showMessage('', 'Произошла ошибка', 'e');
