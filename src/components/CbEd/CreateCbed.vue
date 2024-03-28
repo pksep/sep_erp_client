@@ -245,7 +245,6 @@ export default {
 
       techProcessIsShow: false,
       techProcessKey: random(10, 999),
-      inputMassZag: 0,
       variableDensity: 0,
       techProcessID: localStorage.getItem('tpID') || null,
       documentsData: [],
@@ -309,6 +308,7 @@ export default {
     },
     unmount_tech_process(tp) {
       if (!tp?.id) return false;
+      
       this.techProcessID = tp.id;
       localStorage.setItem('tpID', this.techProcessID);
       if (tp.opers.length) {
