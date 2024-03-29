@@ -19,32 +19,40 @@
 			</tr>
 			<tbody v-for='(operation, inx) of operation_list' :key='operation'>
 				<tr :class="operation?.ban ? 'del_background' : ''">
-					<td :rowspan='operation.marks ? operation.marks.length + 1 : 1'>{{ inx + 1 }}</td>
-					<td :rowspan='operation.marks ? operation.marks.length + 1 : 1'>{{ operation.full_name }}</td>
+					<td :rowspan='operation.marks ? operation.marks.length + 1 : 1'>{{ inx + 1 }}</td> <!-- № -->
+					<td :rowspan='operation.marks ? operation.marks.length + 1 : 1'>
+						{{ operation.full_name }}
+					</td> <!-- Операции -->
 					<td
 						:rowspan='operation.marks ? operation.marks.length + 1 : 1'
-						class='center'>{{ worksHors(operation) }}</td>
+						class='center'>{{ worksHors(operation) }}
+					</td>
 					<td
 						:rowspan='operation.marks ? operation.marks.length + 1 : 1'
-						class='center'>{{ worksHors(operation, izdeles.shipments_kolvo)  }}</td>
+						class='center'>{{ worksHors(operation, izdeles.shipments_kolvo)  }}
+					</td> <!--Норма времени, итого -->
 					<td :rowspan='operation.marks ? operation.marks.length + 1 : 1' class='center'>
-						{{ workingForMarks(operation, operation.marks) }}</td>
+						{{ workingForMarks(operation, operation.marks) }}
+					</td> <!-- Выполнено в н/ч -->
 					<td
 						:rowspan='operation.marks ? operation.marks.length + 1 : 1'
 						v-if='returnStatus(operation)'
-						class='success_operation'
-						>Готово</td>
+						class='success_operation'>Готово
+					</td>
 					<td
 						:rowspan='operation.marks ? operation.marks.length + 1 : 1'
 						v-else
 						class='work_operation'
-						>В процессе</td>
+						>В процессе
+					</td> <!-- Статус -->
 					<td
 						:rowspan='operation.marks ? operation.marks.length + 1 : 1'
-						class='center'>{{ returnKolvoCreateMark(operation, false) }}</td>
+						class='center'>{{ returnKolvoCreateMark(operation, false) }}
+					</td> <!-- Сделано, шт -->
 					<td
 						:rowspan='operation.marks ? operation.marks.length + 1 : 1'
-						class='center'>{{ returnKolvoBefore(operation) }}</td>
+						class='center'>{{ returnKolvoBefore(operation) }}
+					</td> <!-- Осталось сделать, шт. -->
 					<td
 						class="center marks_done"
 						v-if="!operation?.marks.length"
@@ -71,14 +79,16 @@
 							src="@/assets/img/link.jpg"
 							@click='openDescription(mark.description)'
 							class='link_img'
-							atl='Показать' />
+							atl='Показать'
+						/>
 					</td>
 					<td class="center">
 						<img
 							src="@/assets/img/link.jpg"
 							@click='addMark(operation)'
 							class='link_img'
-							atl='Показать' />
+							atl='Показать'
+						/>
 					</td>
 				</tr>
 
@@ -114,6 +124,7 @@ import UpdateMark from '@/components/Sclad/MarkModal';
 import CreateMark from '@/components/Sclad/MarkModal';
 import DescriptionModal from '@/UI/DescriptionModal';
 import { worksHors, workingForMarks }  from '@/js/operation';
+import { moreMinusNum } from '../../js/methods';
 
 export default {
 	props: {
@@ -171,7 +182,6 @@ export default {
 				operation_id: operation.id,
 				mark: operation.marks
 			}
-			console.log(operation);
 			this.mark_key = random(1, 999);
 			this.mark_data = obj;
 		},
@@ -199,8 +209,11 @@ export default {
      return workingForMarks(operation, marks);
     },
     returnKolvoBefore(oper) {
+			const kolvo_shipments = moreMinusNum(this.izdeles.kolvo_shipments - this.izdeles.kolvo_create);
+			console.log("kolvo_shipments: ", kolvo_shipments);
+
       const create = this.returnKolvoCreateMark(oper, false);
-      return this.izdeles.kolvo_shipments - create < 0 ? 0 : this.izdeles.kolvo_shipments - create;
+      return kolvo_shipments - create < 0 ? 0 : kolvo_shipments - create;
     },
     returnKolvoCreateMark(oper, brak = true) {
       return returnKolvoCreate(oper, brak);
