@@ -142,7 +142,6 @@ import TableDocument from '@/components/FileBase/TableDocument';
 export default {
   props: {
     id: Number,
-    acess: false,
   },
   data() {
     return {
@@ -171,7 +170,7 @@ export default {
       d3_key: null,
     };
   },
-  computed: mapGetters(['getOneSelectDetal', 'hasRoleAcess']),
+  computed: mapGetters(['getOneSelectDetal']),
   mixins: [MixModal],
   components: {
     TableDocument,
