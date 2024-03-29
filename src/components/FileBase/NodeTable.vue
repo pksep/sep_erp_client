@@ -1,8 +1,7 @@
 <template>
   <div class="right-div-bfp">
     <h3>Принадлежность</h3>
-    <div class="block scroll-table node_item">
-      {{ console.log(file) }}
+    <div class="block scroll-table node_item"> 
       <h3 class="link_h3" @click="showIzd = !showIzd">
         Изделие {{ file.products ? file.products.length : '' }}
       </h3>
