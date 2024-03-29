@@ -211,6 +211,7 @@ export default {
     },
     async unmount_tech_process(tp) {
       if (!tp?.id) return false;
+      
       await this.setDetal(this.$props.id);
       this.type_open_techprocess = null;
       if (tp && tp.id) {
@@ -245,7 +246,7 @@ export default {
       if (element.id == this.getOneSelectDetal().mat_zag)
         this.mat_zag = element;
     });
-    const prs = JSON.parse(this.getOneSelectDetal().parametrs);
+    const prs = this.getOneSelectDetal().parametrs;
     this.generateTime =
       Number(prs.preTime.znach) +
       Number(prs.helperTime.znach) +

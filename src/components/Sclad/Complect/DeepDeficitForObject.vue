@@ -823,34 +823,28 @@ export default {
       this.modalNeedShipKey = random(1, 999);
 		},
 		async openOperationPathAssembly(cbed) {
-			this.loader = true;
       const { assemble } = cbed;
 
-			if (assemble) {
-				if (assemble?.cbed?.techProcesses)
-					assemble.tech_process = assemble.cbed.techProcesses;
+			if (!assemble)
+				return showMessage('', 'СБ не отправлена на сборку', 'i');
 
-				this.assembly_props = assemble;
-				this.keyOperationPathAssembly = random(1, 999);
-			} else {
-				showMessage('', 'СБ не отправлена на сборку', 'i');
-			}
-			this.loader = false;
+			if (assemble?.cbed?.techProcesses)
+				assemble.tech_process = assemble.cbed.techProcesses;
+
+			this.assembly_props = assemble;
+			this.keyOperationPathAssembly = random(1, 999);
     },
     async openOperationPathMetall(detal) {
-			this.loader = true;
       const { metaloworking } = detal;
 
-			if (metaloworking) {
-				if (metaloworking?.detal?.techProcesses)
-					metaloworking.tech_process = metaloworking.detal.techProcesses;
+			if (metaloworking)
+				return showMessage('', 'Деталь не отправлена на сборку', 'i');
+			
+			if (metaloworking?.detal?.techProcesses)
+				metaloworking.tech_process = metaloworking.detal.techProcesses;
 
-				this.metal_props = metaloworking;
-				this.keyOperationPathMetall = random(1, 999);
-			} else {
-				showMessage('', 'Деталь не отправлена на сборку', 'i');
-			}
-			this.loader = false;
+			this.metal_props = metaloworking;
+			this.keyOperationPathMetall = random(1, 999);
     },
 		async openComplectInTab({ parent_id, parent_type }) {
 			if (parent_type != 'cbed' && parent_type != 'product')
