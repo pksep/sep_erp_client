@@ -6,7 +6,7 @@
       </span>
       <span @click="(e) => getType('ban', e.target)">Архив </span>
       <span @click="(e) => getType('DXF', e.target)">DXF</span>
-      <span @click="(e) => getType('noInstans', e.target)">Неприсвоенные</span>
+      <span @click="(e) => getType('noTies', e.target)">Без связи</span>
       <span @click="(e) => getType('nonType', e.target)">Без типа</span>
     </div>
     <div class="type-issue">
@@ -84,14 +84,9 @@ export default {
           this.nowType = 'ban';
           this.currentParam = 'ban';
           break;
-        case 'noInstans':
-          this.nowType = 'typesFile';
-          this.currentParam = 'noInstans';
-          break;
         case 'nonType':
           this.nowType = 'typesFile';
           this.currentParam = 'nonType';
-
           break;
         default:
           this.nowType = 'typesFile';

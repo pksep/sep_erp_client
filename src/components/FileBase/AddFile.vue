@@ -196,7 +196,6 @@ export default {
           version: doc.VersionDocument,
           description: doc.DescriptionDocument,
           name: doc.NameDocument,
-          nameInstans: '',
           newVersion: doc.newVersion,
           ava: doc.ava,
         });
