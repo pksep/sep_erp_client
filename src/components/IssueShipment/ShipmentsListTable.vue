@@ -128,6 +128,12 @@ export default {
   props: {
     getShipments: [],
     workings: [],
+    keySearch: {
+      type: Function,
+      default: (str) => {
+        this.searchShipments(String(str));
+      },
+    },
   },
   data() {
     return {
@@ -160,9 +166,6 @@ export default {
     },
     mouseLeave() {
       this.miniData = false;
-    },
-    keySearch(str) {
-      this.searchShipments(String(str));
     },
     async tooltipInfo(order) {
       this.miniData = true;

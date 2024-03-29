@@ -4,7 +4,7 @@ import { differencesShipments, comparison, shipmentsNull } from '@/js/';
 export default {
   state: {
     shipments: [],
-	shipmentsCount:0,
+    shipmentsCount: 0,
 
     shipments_parents: [],
 
@@ -23,9 +23,9 @@ export default {
     getShipments(state) {
       return state.shipments;
     },
-	getShipmentsCount(state) {
-		return state.shipmentsCount;
-	  },
+    getShipmentsCount(state) {
+      return state.shipmentsCount;
+    },
     getOneShipments(state) {
       return state.one_shipments;
     },
@@ -296,6 +296,9 @@ export default {
     },
   },
   mutations: {
+    clearShipments(state) {
+      state.shipments = [];
+    },
     allShipments(state, result) {
       if (result?.rows) {
         state.shipments = state.shipments.concat(

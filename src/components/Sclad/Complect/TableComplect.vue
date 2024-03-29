@@ -6,6 +6,7 @@
       @unmount_set_work="toSetOrdersAss"
       @unmount_get_all="unmount_get_all"
       :workings="assemblyWorkings"
+      :keySearch="keySearchAssembly"
     />
 
     <div class="table-scroll" style="margin-left: 5px">
@@ -298,6 +299,9 @@ export default {
       keyAddWaybill: null,
 
       assembles: [],
+      assemblesSearchString: '',
+      assemblesCurrentPage: 1,
+
       izdForSchipment: null,
       shipmentKey: null,
       loader: false,
@@ -358,6 +362,9 @@ export default {
       'getAllChildrensListCbed',
     ]),
     ...mapMutations([
+      'clearShipments',
+      'clearWorkings',
+      'clearAssemble',
       'filterAssemblByShipments',
       'sortAssemply',
       'breackFIlterAssembl',
@@ -405,11 +412,15 @@ export default {
     },
     async unmount_get_all() {
       this.loader = true;
-      await this.fetchAllShipmentsAssemblePagination({
-        light: true,
-        currentPage: this.currentPage,
-        searchString: this.searchString,
-      });
+      this.clearShipments();
+      this.clearAssemble();
+      this.clearWorkings();
+      this.currentPage = 1;
+      this.searchString = '';
+      this.assemblesCurrentPage = 1;
+      this.assemblesSearchString = '';
+      await this.updateAssembleWorkings();
+      await this.updateAssemble();
       this.loader = false;
     },
     toSetOrders(shipments) {
@@ -486,8 +497,17 @@ export default {
       this.span = eSelectSpan(this.span, span);
       this.selectedAss = ass;
     },
-    keySearch(str) {
-      this.sortAssemply(str);
+    async keySearch(str) {
+      this.assemblesSearchString = str;
+      await this.updateAssemble();
+    },
+    async keySearchAssembly(str) {
+      this.loader = true;
+      this.searchString = str;
+      this.clearWorkings();
+      this.clearAssemble();
+      await this.updateAssembleWorkings();
+      this.loader = false;
     },
     precentComplect(ass) {
       if (!ass?.KOLVO_COLLECTED) return 0 + '%';
@@ -513,10 +533,8 @@ export default {
       }
       return '-';
     },
-
-    async paginationFetch() {
-      this.currentPage++;
-      const res = await this.fetchAllShipmentsAssemblePagination({
+    async updateAssembleWorkings() {
+      await this.fetchAllShipmentsAssemblePagination({
         currentPage: this.currentPage,
         searchString: this.searchString,
         light: true,
@@ -525,6 +543,19 @@ export default {
         currentPage: this.currentPage,
         searchString: this.searchString,
       });
+    },
+
+    async updateAssemble() {
+      await this.fetchAssemblePlan({
+        type: 'cbed',
+        page: this.assemblesCurrentPage,
+        searchString: this.assemblesSearchString,
+      });
+    },
+
+    async paginationFetch() {
+      this.currentPage++;
+      const res = await this.updateAssembleWorkings();
       return res;
     },
     changeScrollShipments(parametr) {
@@ -545,18 +576,10 @@ export default {
   },
   async mounted() {
     this.loader = true;
-    await this.fetchAllShipmentsAssemblePagination({
-      light: true,
-      currentPage: this.currentPage,
-      searchString: this.searchString,
-    });
-    await this.fetchAllWorkingsPagination({
-      currentPage: this.currentPage,
-      searchString: this.searchString,
-    });
-
+    await this.updateAssembleWorkings();
+    await this.updateAssemble();
     this.loader = false;
-    const scrollBlock = this.$el.querySelector('.shipment_container'); 
+    const scrollBlock = this.$el.querySelector('.shipment_container');
     console.log(scrollBlock);
     scrollBlock.addEventListener('scroll', this.callPagination);
 
