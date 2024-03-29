@@ -303,27 +303,32 @@
         </table>
       </div>
     </div>
-    <div
-      class="btn-control"
-      v-if="hasRoleAcess('assembly', 'changeEverything')"
-    >
-      <button class="btn-small btn-del" v-if="!isArchive" @click="removeObject">
-        Переместить в архив
-      </button>
+    <div class="btn-control">
+      <div v-if="hasRoleAcess('assembly', 'changeEverything')">
+        <button
+          class="btn-small btn-del"
+          v-if="!isArchive"
+          @click="removeObject"
+        >
+          Переместить в архив
+        </button>
 
-      <button
-        class="btn-small btn-add"
-        v-if="isArchive"
-        @click="combackArchive"
-      >
-        Вернуть из Архива
-      </button>
-      <button class="btn-small btn-del" v-if="isArchive" @click="removeObject">
-        Удалить безвозвратно
-      </button>
-
+        <button
+          class="btn-small btn-add"
+          v-if="isArchive"
+          @click="combackArchive"
+        >
+          Вернуть из Архива
+        </button>
+        <button
+          class="btn-small btn-del"
+          v-if="isArchive"
+          @click="removeObject"
+        >
+          Удалить безвозвратно
+        </button>
+      </div>
       <button class="btn-small" @click="exportToExcel">Экспорт в EXCEL</button>
-
       <button
         class="btn-small"
         v-if="!starting_print"
@@ -555,7 +560,7 @@ export default {
       this.isArchive = !this.isArchive;
       this.fetchAssemble(this.isArchive);
     },
-    setObject(obj, e) { 
+    setObject(obj, e) {
       this.span = eSelectSpan(this.span, e);
       this.selectAssembly = obj;
     },

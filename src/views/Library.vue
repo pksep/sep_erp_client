@@ -61,23 +61,23 @@
             </tr>
           </table>
         </div>
-        <div
-          class="btn-control"
-          v-if="hasRoleAcess('library', 'changeEverything')"
-        >
-          <button
-            class="btn-small"
-            v-if="select_link && select_link.responsible_id == getAuth.id"
-            @click="toBan"
-          >
-            В архив
-          </button>
-          <button class="btn-small" @click="editFileLink" v-if="select_link">
-            Редактировать
-          </button>
-          <button class="btn-small" @click="addFileLink">
-            Добавить файл или ссылку
-          </button>
+        <div class="btn-control">
+          <div v-if="hasRoleAcess('library', 'changeEverything')">
+            <button
+              class="btn-small"
+              v-if="select_link && select_link.responsible_id == getAuth.id"
+              @click="toBan"
+            >
+              В архив
+            </button>
+            <button class="btn-small" @click="editFileLink" v-if="select_link">
+              Редактировать
+            </button>
+            <button class="btn-small" @click="addFileLink">
+              Добавить файл или ссылку
+            </button>
+          </div>
+
           <button
             v-if="select_link && !select_link.is_link"
             class="btn-small btn-add"

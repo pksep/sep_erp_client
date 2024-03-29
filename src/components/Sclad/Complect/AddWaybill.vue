@@ -707,38 +707,29 @@
           <div
             id="btnelement"
             class="btn-control out-btn-control wh_70p"
-            v-if="
-              // hasRoleAcess('sclad', 'changeEverything', 'completeSets', true) &&
-              type_open != 'see'
-            "
+            v-if="type_open != 'see'"
           >
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button class="btn-status btn-black" @click="printInit()">
               Вывести на печать
             </button>
-            <button
-              class="btn-status btn-black"
-              @click="createWaybill"
+            <div
               v-if="
                 hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)
               "
             >
-              Создать приход
-            </button>
-            <button
-              class="btn-status btn-black"
-              @click="createComplectKit()"
-              v-if="
-                hasRoleAcess(
-                  'sclad',
-                  'changeEverything',
-                  'completeSets',
-                  true,
-                ) && is_can_completations
-              "
-            >
-              Скомплектовать в набор
-            </button>
+              <button class="btn-status btn-black" @click="createWaybill">
+                Создать приход
+              </button>
+              <button
+                class="btn-status btn-black"
+                @click="createComplectKit()"
+                v-if="is_can_completations"
+              >
+                Скомплектовать в набор
+              </button>
+            </div>
+
             <p
               v-if="
                 hasRoleAcess(

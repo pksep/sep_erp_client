@@ -461,8 +461,12 @@
           </tbody>
         </table>
 
-        <div class="btn-control"   v-if="assembly('baseBuyer', 'changeEverything')">
-          <button class="btn-small" @click="shapeBid">
+        <div class="btn-control">
+          <button
+            class="btn-small"
+            @click="shapeBid"
+            v-if="assembly('baseBuyer', 'changeEverything')"
+          >
             Сформировать заявку
           </button>
           <button

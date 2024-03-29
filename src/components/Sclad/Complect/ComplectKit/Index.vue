@@ -22,13 +22,7 @@
         <span>{{ responsible_user?.initial }}</span>
       </div>
     </div>
-
-    <!-- <Pagination
-				:len="count_pagination"
-        :key="count_pagination"
-				style="margin-top: 10px;"
-				@unmount="unmount_pagination"
-			/> -->
+ 
     <div class="table_block">
       <ShipmentList
         @unmount_set="toSetOrders"

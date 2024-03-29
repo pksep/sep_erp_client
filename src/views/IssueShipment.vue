@@ -32,26 +32,25 @@
     </div>
 
     <div class="container__out-btn-control">
-      <div
-        class="btn-control out-btn-control wh_80p"
-        v-if="hasRoleAcess('issueShipments', 'changeEverything')"
-      >
-        <button
-          class="btn-small btn-del"
-          @click="() => (promtKeys = random(1, 999))"
-        >
-          В Архив
-        </button>
+      <div class="btn-control out-btn-control wh_80p">
+        <div v-if="hasRoleAcess('issueShipments', 'changeEverything')">
+          <button
+            class="btn-small btn-del"
+            @click="() => (promtKeys = random(1, 999))"
+          >
+            В Архив</button
+          ><button class="btn-small" @click="edit">Изменить</button>
+          <button
+            class="btn-small btn-add"
+            @click="$router.push(`/addorder/false/false/${0}`)"
+          >
+            Создать заказ
+          </button>
+        </div>
+
         <button class="btn-small" @click="printPage">Печать</button>
         <button class="btn-small" @click="clearFiltersF">
           Сбросить все фильтры
-        </button>
-        <button class="btn-small" @click="edit">Изменить</button>
-        <button
-          class="btn-small btn-add"
-          @click="$router.push(`/addorder/false/false/${0}`)"
-        >
-          Создать заказ
         </button>
       </div>
     </div>

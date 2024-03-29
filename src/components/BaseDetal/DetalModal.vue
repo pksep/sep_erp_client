@@ -33,7 +33,7 @@
                 v-if="getOneSelectDetal()"
                 @click="
                   $router.push({
-                    path: `/detal/edit/${acess}/${getOneSelectDetal()?.id}`,
+                    path: `/detal/edit/false/${getOneSelectDetal()?.id}`,
                   })
                 "
                 class="btn bold"
@@ -53,7 +53,7 @@
               <p>
                 <span>Масса(кг):</span>
                 <span class="bold">{{
-                  JSON.parse(getOneSelectDetal().characteristic)[0].znach
+                  getOneSelectDetal().characteristic[0].znach
                 }}</span>
               </p>
               <p>
@@ -240,7 +240,7 @@ export default {
       if (element.id == this.getOneSelectDetal().mat_zag)
         this.mat_zag = element;
     });
-    const prs = JSON.parse(this.getOneSelectDetal().parametrs);
+    const prs = this.getOneSelectDetal().parametrs;
     this.generateTime =
       Number(prs.preTime.znach) +
       Number(prs.helperTime.znach) +

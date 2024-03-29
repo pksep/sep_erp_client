@@ -69,13 +69,13 @@
                   </td>
                 </tr>
               </table>
-              <div
-                class="btn-control"
-                v-if="hasRoleAcess('baseFile', 'changeEverything')"
-              >
+              <div class="btn-control">
                 <button
                   class="btn-small"
-                  v-if="parametrs.type_open_modal == 'edit'"
+                  v-if="
+                    hasRoleAcess('baseFile', 'changeEverything') &&
+                    parametrs.type_open_modal == 'edit'
+                  "
                   @click="(e) => edit(e.target)"
                 >
                   Редактировать

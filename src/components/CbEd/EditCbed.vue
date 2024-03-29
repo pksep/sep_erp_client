@@ -86,7 +86,11 @@
             <div style="height: 50px">
               <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
             </div>
-            <div class="btn-control" style="margin-top: 20px">
+            <div
+              class="btn-control"
+              style="margin-top: 20px"
+              v-if="$route.params.acess === 'true'"
+            >
               <button class="btn-small" @click="addFileModal">
                 Добавить из базы
               </button>
@@ -575,13 +579,11 @@ export default {
       this.obj.articl = this.getOneSelectCbEd.articl;
       this.obj.responsible = this.getOneSelectCbEd.responsibleId;
       this.obj.description = this.getOneSelectCbEd.description;
-      this.obj.parametrs = JSON.parse(this.getOneSelectCbEd.parametrs);
-      this.obj.characteristic = JSON.parse(
-        this.getOneSelectCbEd.characteristic,
-      );
-      this.materialList = this.getOneSelectCbEd.materialList
-        ? JSON.parse(this.getOneSelectCbEd.materialList)
-        : [];
+      this.obj.parametrs = this.getOneSelectCbEd.parametrs;
+      (this.obj.characteristic = this.getOneSelectCbEd.characteristic),
+        (this.materialList = this.getOneSelectCbEd.materialList
+          ? JSON.parse(this.getOneSelectCbEd.materialList)
+          : []);
       this.listPokDet = this.getOneSelectCbEd.listPokDet
         ? JSON.parse(this.getOneSelectCbEd.listPokDet)
         : [];

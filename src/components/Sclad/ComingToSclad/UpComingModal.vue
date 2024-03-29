@@ -95,10 +95,8 @@
         </div>
 
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control">
-            <!-- <button class="btn-status-del" @click='delitComing'>Удалить</button> -->
-            <button class="btn-status">Печать</button>
-            <!-- <button class="btn-status btn-black" @click='updateComing'>Обновить приход</button> -->
+          <div class="btn-control out-btn-control"> 
+            <button class="btn-status">Печать</button> 
           </div>
         </div>
       </div>
@@ -162,8 +160,7 @@ export default {
       typeComing: 'Постащики',
     };
   },
-  mixins: [MixModal],
-  computed: mapGetters(['hasRoleAcess']),
+  mixins: [MixModal], 
   components: {
     AddFile,
     ProviderList,

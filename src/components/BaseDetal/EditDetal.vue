@@ -53,7 +53,10 @@
               :getOneMaterial="false"
               :allMaterial="materialList"
             />
-            <div class="btn-control" v-if="editAndCopt === 'true'">
+            <div
+              class="btn-control"
+              v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+            >
               <button class="btn-small btn-add" @click="addPokMat">
                 Добавить
               </button>
@@ -103,7 +106,6 @@
             <HaracteristicZag
               v-if="show_harater_zag"
               @unmount_har_zam="unmount_har_zam"
-              :acess="editAndCopt === 'true'"
               :parent="obj"
               :mat_zag_props="mat_zag"
               :mat_zag_zam_props="mat_zag_zam"
@@ -140,8 +142,11 @@
           />
         </div>
       </div>
-      <div class="container__out-btn-control" v-if="editAndCopt === 'true'">
-        <div class="btn-control out-btn-control control-save">
+      <div class="container__out-btn-control">
+        <div
+          class="btn-control out-btn-control control-save"
+          v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+        >
           <button class="btn-status" @click="exit">Отменить</button>
           <button
             class="btn-status btn-black"
@@ -216,7 +221,7 @@ import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 
 export default {
-  props: ['editAndCopt', 'acess'],
+  props: ['editAndCopt'],
   data() {
     return {
       obj: {
@@ -259,7 +264,6 @@ export default {
       selectHaracteristic: null,
       techProcessIsShow: false,
       techProcessKey: random(10, 999),
-      inputMassZag: 0,
       techProcessID: localStorage.getItem('tpID') || null,
       techProcesses: null,
       id: null,
@@ -292,7 +296,7 @@ export default {
       this.table_document_key = random(1, 999);
     },
   },
-  computed: mapGetters(['getOneSelectDetal', 'getUsers', 'getRoleAccesses']),
+  computed: mapGetters(['getOneSelectDetal', 'getUsers', 'hasRoleAcess']),
   components: {
     BaseFileModal,
     ModalBaseMaterial,
@@ -335,7 +339,8 @@ export default {
       if (mat) this.materialList = mat.materialList;
     },
     unmount_tech_process(tp) {
-      if (tp?.id) return false;
+      if (!tp?.id) return false;
+
       this.techProcessID = tp.id;
       localStorage.setItem('tpID', this.techProcessID);
       if (tp.opers.length) {
@@ -362,21 +367,6 @@ export default {
       }
     },
     async saveDetal() {
-      if (
-        this.obj.diametr == '0' ||
-        this.obj.lengt == '0' ||
-        this.obj.height == '0' ||
-        this.obj.thickness == '0' ||
-        this.obj.wallThickness == '0' ||
-        this.obj.width == '0' ||
-        this.obj.areaCS == '0'
-      ) {
-        return showMessage(
-          '',
-          'Заполните все поля для характеристик заготовки',
-          'w',
-        );
-      }
       if (this.obj.name.length < 3) return 0;
       if (!this.formData) this.formData = new FormData();
 
@@ -507,11 +497,11 @@ export default {
     this.obj.articl = detal.articl;
     this.obj.name = detal.name;
     this.obj.description = detal.description;
-    this.obj.parametrs = JSON.parse(detal.parametrs);
+    this.obj.parametrs = detal.parametrs;
     this.obj.workpiece_characterization = detal.workpiece_characterization;
 
     this.attention = detal.attention;
-    this.obj.characteristic = JSON.parse(detal.characteristic);
+    this.obj.characteristic = detal.characteristic;
     this.obj.responsible = detal.user ? detal.user.id : null;
 
     detal.materials.forEach((e) => {

@@ -408,8 +408,7 @@ export default {
   },
   computed: mapGetters([
     'getUsers',
-    'getOneSelectProduct',
-    'getRoleAccesses',
+    'getOneSelectProduct', 
     'hasRoleAcess',
   ]),
   components: {

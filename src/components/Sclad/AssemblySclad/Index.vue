@@ -189,7 +189,18 @@
         <button class="btn-small" @click="exportToExcel">
           Экспорт в EXCEL
         </button>
-        <button class="btn-small btn-del" @click="toArchive">
+        <button
+          class="btn-small btn-del"
+          v-if="
+            hasRoleAcess(
+              'sclad',
+              'changeEverything',
+              'stockOrderAssembly',
+              true,
+            )
+          "
+          @click="toArchive"
+        >
           Переместить в архив
         </button>
       </div>

@@ -509,7 +509,11 @@
         </table>
 
         <div class="btn-control">
-          <button class="btn-small" @click="shapeBid">
+          <button
+            v-if="hasRoleAcess('metalloworking', 'changeEverything')"
+            class="btn-small"
+            @click="shapeBid"
+          >
             Сформировать заявку
           </button>
           <button
@@ -560,7 +564,7 @@
     <DetalModal
       :key="detalModalKey"
       v-if="parametrs_detal"
-      :acess="hasRoleAcess('metalloworking','changeEverything')"
+      :acess="hasRoleAcess('metalloworking', 'changeEverything')"
       :id="parametrs_detal"
     />
     <OperationPathModal
@@ -734,7 +738,7 @@ export default {
       await this.fetchAllShipmentsMetaloworking({ light: true });
       this.loader = false;
     },
-    setMetalloworking(metall) { 
+    setMetalloworking(metall) {
       this.metallowokingSet = metall;
     },
     toSetOrdersMetal(work) {

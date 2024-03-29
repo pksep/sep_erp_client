@@ -326,23 +326,30 @@
         </table>
       </div>
     </div>
-    <div
-      class="btn-control"
-      v-if="hasRoleAcess('metalloworking', 'changeEverything')"
-    >
-      <button v-if="!isArchive" class="btn-small btn-del" @click="removeObject">
-        Переместить в архив
-      </button>
-      <button
-        class="btn-small btn-add"
-        v-if="isArchive"
-        @click="combackArchive"
-      >
-        Вернуть из Архива
-      </button>
-      <button class="btn-small btn-del" v-if="isArchive" @click="removeObject">
-        Удалить безвозвратно
-      </button>
+    <div class="btn-control">
+      <div v-if="hasRoleAcess('metalloworking', 'changeEverything')">
+        <button
+          v-if="!isArchive"
+          class="btn-small btn-del"
+          @click="removeObject"
+        >
+          Переместить в архив
+        </button>
+        <button
+          class="btn-small btn-add"
+          v-if="isArchive"
+          @click="combackArchive"
+        >
+          Вернуть из Архива
+        </button>
+        <button
+          class="btn-small btn-del"
+          v-if="isArchive"
+          @click="removeObject"
+        >
+          Удалить безвозвратно
+        </button>
+      </div>
 
       <button class="btn-small" @click="exportToExcel">Экспорт в EXCEL</button>
 

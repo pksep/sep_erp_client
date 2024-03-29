@@ -61,7 +61,7 @@ export default {
     TableMaterial,
     TableRevision,
   },
-  computed: mapGetters(['getAuth', 'getRevisions', 'hasRoleAcess']),
+  computed: mapGetters(['getAuth', 'getRevisions']),
   methods: {
     ...mapActions(['fetchRemains', 'putRemains', 'fetchHistoryRevision']),
     async unmount_table(data) {

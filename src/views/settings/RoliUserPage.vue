@@ -18,7 +18,14 @@
       </div>
 
       <div>
-        <button class="btn-add btn" @click="update" v-if="selectRole">
+        <button
+          class="btn-add btn"
+          @click="update"
+          v-if="
+            hasRoleAcess('settings', 'changeEverything', 'roles', true) &&
+            selectRole
+          "
+        >
           Обновить
           <unicon name="history" fill="black" width="22" />
         </button>
@@ -122,7 +129,7 @@ export default {
   components: {
     CustomCheckBox,
   },
-  computed: mapGetters(['allRoles', 'getAuth']),
+  computed: mapGetters(['allRoles', 'getAuth', 'hasRoleAcess']),
   methods: {
     ...mapActions(['fetchRoles', 'fetchUpdateAccessesRole']),
     updateAccess(accessType, item, newValue, childrenItem = null) {

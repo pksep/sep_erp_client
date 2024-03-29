@@ -84,10 +84,7 @@
         <textarea maxlength="250" v-model="description"></textarea>
 
         <div class="container__out-btn-control">
-          <div
-            class="btn-control out-btn-control"
-            v-if="hasRoleAcess('marks', 'changeEverything')"
-          >
+          <div class="btn-control out-btn-control" v-if="acess === 'true'">
             <button class="btn-status" @click="historyActions" v-if="update">
               История изменений
             </button>
@@ -148,7 +145,7 @@ export default {
       action_modal_key: null,
     };
   },
-  computed: mapGetters(['getUsers', 'getTypeOperations', 'hasRoleAcess']),
+  computed: mapGetters(['getUsers', 'getTypeOperations']),
   components: { DatePicterCustom, HistoryActions },
   mixins: [MixModal],
   methods: {

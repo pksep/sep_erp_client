@@ -68,7 +68,13 @@
         <span class="span_db">Бездействие пользователя макс.мин: </span>
         <input type="number" min="1" v-model="inaction" />
         <br />
-        <button class="btn blues" @click="saveInaction">Сохранить</button>
+        <button
+          v-if="hasRoleAcess('settings', 'changeEverything', 'backup', true)"
+          class="btn blues"
+          @click="saveInaction"
+        >
+          Сохранить
+        </button>
       </div>
     </div>
     <Loader v-if="loader" />
@@ -92,7 +98,7 @@ export default {
       tr: null,
     };
   },
-  computed: mapGetters([, 'getDB']),
+  computed: mapGetters([, 'getDB', 'hasRoleAcess']),
   methods: {
     ...mapActions([
       'fetchDB',

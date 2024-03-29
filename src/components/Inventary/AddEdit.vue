@@ -91,7 +91,17 @@
               <td>{{ prov.name }}</td>
             </tr>
           </table>
-          <div class="btn-control" v-if="hasRoleAcess('settings', 'changeEverything','nonProductionEquipmentAndInventory',true)">
+          <div
+            class="btn-control"
+            v-if="
+              hasRoleAcess(
+                'settings',
+                'changeEverything',
+                'nonProductionEquipmentAndInventory',
+                true,
+              )
+            "
+          >
             <button class="btn-small btn-add" @click="addProvider">
               Добавить из базы
             </button>
@@ -120,7 +130,14 @@
     </div>
     <div
       class="edit-save-block block"
-      v-if="hasRoleAcess('settings', 'changeEverything','nonProductionEquipmentAndInventory',true)"
+      v-if="
+        hasRoleAcess(
+          'settings',
+          'changeEverything',
+          'nonProductionEquipmentAndInventory',
+          true,
+        )
+      "
     >
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="create">Сохранить</button>

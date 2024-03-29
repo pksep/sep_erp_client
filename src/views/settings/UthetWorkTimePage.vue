@@ -45,7 +45,12 @@
         </tr>
       </table>
 
-      <div class="btn-control">
+      <div
+        class="btn-control"
+        v-if="
+          hasRoleAcess('settings', 'changeEverything', 'timeTracking', true)
+        "
+      >
         <button class="btn-add btn-small">Обновить</button>
       </div>
     </div>
@@ -57,7 +62,7 @@ export default {
   data() {
     return {};
   },
-  computed: mapGetters([]),
+  computed: mapGetters(['hasRoleAcess']),
 };
 </script>
 <style scoped>

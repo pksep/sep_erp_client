@@ -14,7 +14,10 @@
           <div style="height: 50px">
             <FileLoader @unmount="unmount" />
           </div>
-          <div class="btn-control">
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseFile', 'changeEverything')"
+          >
             <select
               class="select-small"
               v-model="changeType"
@@ -33,13 +36,7 @@
             >
               Присвоить к...
             </button>
-            <button
-              class="btn-small"
-              @click="editFile"
-              v-if="hasRoleAcess('baseFile', 'changeEverything')"
-            >
-              Редактировать
-            </button>
+            <button class="btn-small" @click="editFile">Редактировать</button>
           </div>
 
           <Assign

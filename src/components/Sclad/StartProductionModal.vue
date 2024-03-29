@@ -63,7 +63,10 @@
           </table>
         </div>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_30p" v-if="acess">
+          <div
+            class="btn-control out-btn-control wh_30p"
+            v-if="acess === 'true'"
+          >
             <button class="btn-status" @click="destroyModalF">Отмена</button>
             <button
               class="btn-status btn-black"

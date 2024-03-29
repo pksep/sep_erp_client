@@ -1,56 +1,84 @@
 <template>
-<div class="right-menu-modal informat">
-  <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-  <div :class='destroyModalRight'>
-    <div :style="hiddens" > 
-
-      <div class="right_info_block" v-if='getOneNameInstrument && getOneNameInstrument.name'>
-        <div class="block">
-          <h3>Краткая Информация об инструменте или оснастки</h3>
-          <p class='name_parg'>
-          <span class="title_span">Наименование: </span><span>{{ getOneNameInstrument.name }}</span>
-          </p>
-          <MediaSlider :width='"width: 93%;"' v-if='getOneNameInstrument.documents.length' :data='getOneNameInstrument.documents' :key='getOneNameInstrument.documents' />
-          <button 
-            style='width: 98%;'
-            v-if='getOneNameInstrument' 
-            @click='$router.push({path: `/instrument/edit/false/${getOneNameInstrument.id}`})'
-            class="btn">Полная Информация</button>
-          <div>
-            <span>Описание / Примечание</span>
-            <textarea maxlength='250' style="width: 90%; height: 120px;" cols="30" rows="10" :value='getOneNameInstrument.description'> </textarea>
-          </div>
-          <div v-if='getOneNameInstrument.documents.length > 0'>
-            <h3>Документы</h3>
-            <table style="width: 100%;">
-              <tr>
-                <th>Файл</th>
-              </tr>
-              <tr class="td-row" v-for='doc in getOneNameInstrument.documents' :key='doc' @click='setDocs(doc)'>
-                <td>{{ doc.name }}</td>
-              </tr>
-            </table>
-            <div class="btn-control">
-            <button class="btn-small" @click='openDock'>Открыть</button>
+  <div class="right-menu-modal informat">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
+        <div
+          class="right_info_block"
+          v-if="getOneNameInstrument && getOneNameInstrument.name"
+        >
+          <div class="block">
+            <h3>Краткая Информация об инструменте или оснастки</h3>
+            <p class="name_parg">
+              <span class="title_span">Наименование: </span
+              ><span>{{ getOneNameInstrument.name }}</span>
+            </p>
+            <MediaSlider
+              :width="'width: 93%;'"
+              v-if="getOneNameInstrument.documents.length"
+              :data="getOneNameInstrument.documents"
+              :key="getOneNameInstrument.documents"
+            />
+            <button
+              style="width: 98%"
+              v-if="getOneNameInstrument"
+              @click="
+                $router.push({
+                  path: `/instrument/edit/false/${getOneNameInstrument.id}`,
+                })
+              "
+              class="btn"
+            >
+              Полная Информация
+            </button>
+            <div>
+              <span>Описание / Примечание</span>
+              <textarea
+                maxlength="250"
+                style="width: 90%; height: 120px"
+                cols="30"
+                rows="10"
+                :value="getOneNameInstrument.description"
+              >
+              </textarea>
             </div>
-            <OpensFile 
-              :parametrs='itemFiles' 
-              v-if="showFile" 
-              :key='keyWhenModalGenerateFileOpen'
+            <div v-if="getOneNameInstrument.documents.length > 0">
+              <h3>Документы</h3>
+              <table style="width: 100%">
+                <tr>
+                  <th>Файл</th>
+                </tr>
+                <tr
+                  class="td-row"
+                  v-for="doc in getOneNameInstrument.documents"
+                  :key="doc"
+                  @click="setDocs(doc)"
+                >
+                  <td>{{ doc.name }}</td>
+                </tr>
+              </table>
+              <div class="btn-control">
+                <button class="btn-small" @click="openDock">Открыть</button>
+              </div>
+              <OpensFile
+                :parametrs="itemFiles"
+                v-if="showFile"
+                :key="keyWhenModalGenerateFileOpen"
+              />
+            </div>
+            <h3 @click="providershow" style="cursor: pointer">
+              Поставищики {{ getOneNameInstrument.providers.length }}
+            </h3>
+            <ShowProvider
+              :allProvider="getOneNameInstrument.providers"
+              :key="keyProvidersModal"
+              v-if="showProviders"
             />
           </div>
-          <h3 @click="providershow" style='cursor:pointer;'>Поставищики {{ getOneNameInstrument.providers.length }}</h3>
-            <ShowProvider
-              :allProvider='getOneNameInstrument.providers' 
-              :key='keyProvidersModal'
-              v-if='showProviders'
-            />
         </div>
       </div>
-
     </div>
   </div>
-</div>
 </template>
 <script>
 import { isEmpty, random } from 'lodash';
@@ -70,24 +98,22 @@ export default {
       showProviders: false,
       keyProvidersModal: random(1, 999),
       keyWhenModalGenerateFileOpen: random(1, 999),
-    }
+    };
   },
   computed: mapGetters([
-    'allTInstrument', 
-    'allPTInstrument', 
-    'allPPTInstrument', 
-    'getOneNameInstrument'
+    'allTInstrument',
+    'allPTInstrument',
+    'allPPTInstrument',
+    'getOneNameInstrument',
   ]),
-  components: { 
+  components: {
     OpensFile,
     ShowProvider,
-    MediaSlider
+    MediaSlider,
   },
   mixins: [MixModal],
   methods: {
-    ...mapActions([
-      'fetchOneNameInstrument'
-    ]),
+    ...mapActions(['fetchOneNameInstrument']),
     setDocs(dc) {
       this.itemFiles = dc;
     },
@@ -101,16 +127,16 @@ export default {
         this.keyProvidersModal = random(1, 999);
         this.showProviders = true;
       }
-    }
+    },
   },
   async mounted() {
     if (!this.$props.id) return this.destroyModalF();
     await this.fetchOneNameInstrument(this.$props.id);
   },
-}
+};
 </script>
 <style scoped>
-.right-menu-p>input {
+.right-menu-p > input {
   width: 70%;
 }
 .input_znach {
@@ -127,7 +153,7 @@ export default {
   margin: 0;
   width: 100%;
 }
-.select-small{
+.select-small {
   font-size: 14px;
   padding: 5px;
   font-weight: bolder;
@@ -143,12 +169,12 @@ export default {
   width: 76%;
 }
 .select-small {
-  width : 100%;
+  width: 100%;
   height: 100%;
   margin: 0;
   border: none;
 }
-.p-types{
+.p-types {
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;

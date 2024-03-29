@@ -244,7 +244,11 @@
               <td>{{ prov.name }}</td>
             </tr>
           </table>
-          <div class="btn-control" style="width: 84%">
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseMaterial', 'changeEverything')"
+            style="width: 84%"
+          >
             <button class="btn-small btn-add" @click="addProvider">
               Добавить из базы
             </button>
@@ -259,7 +263,11 @@
               @unmount="setDocs"
               style="margin-top: 50px"
             />
-            <div class="btn-control" style="margin-top: 50px">
+            <div
+              class="btn-control"
+              v-if="hasRoleAcess('baseMaterial', 'changeEverything')"
+              style="margin-top: 50px"
+            >
               <button class="btn-small" @click="addFileModal">
                 Добавить из базы
               </button>

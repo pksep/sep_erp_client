@@ -7,18 +7,19 @@
           <th>Краткая запись</th>
           <th>Полная запись</th>
         </tr>
-        <tbody v-for='type in allTypeEdizm' :key="type.id">
+        <tbody v-for="type in allTypeEdizm" :key="type.id">
           <tr>
             <th colspan="2" scope="colgroup">
               {{ $tt('typeUnits', type.name) }}
             </th>
           </tr>
-          <tr v-for='edizm in type.edizm'
+          <tr
+            v-for="edizm in type.edizm"
             :key="edizm"
-            @click='selectItems(edizm)'
-            class='td-row'
-            >
-            <td>{{  $tt('unitDefignation', edizm.name) }}</td>
+            @click="selectItems(edizm)"
+            class="td-row"
+          >
+            <td>{{ $tt('unitDefignation', edizm.name) }}</td>
             <td>{{ $tt('unitDefignation', edizm.short_name) }}</td>
           </tr>
           <tr>
@@ -28,25 +29,26 @@
         </tbody>
       </table>
 
-      <div v-if="false"
-        class="btn-control">
-        <button class="btn-add btn-small" @click='addEdizm("create")'>Создать</button>
-        <button class="btn-small" @click='addEdizm("edit")'>Редактировать</button>
-        <button class="btn-small" @click='delitEdizm'>Удалить</button>
+      <div class="btn-control">
+        <button class="btn-add btn-small" @click="addEdizm('create')">
+          Создать
+        </button>
+        <button class="btn-small" @click="addEdizm('edit')">
+          Редактировать
+        </button>
+        <button class="btn-small" @click="delitEdizm">Удалить</button>
       </div>
     </div>
     <AddEdizm
-      @unmount='unmount'
-      :parametrs='parametrs' 
-      v-if='showIs'
-      :key='keyModals'
+      @unmount="unmount"
+      :parametrs="parametrs"
+      v-if="showIs"
+      :key="keyModals"
     />
   </div>
 </template>
 
-
 <script>
-
 import { random } from 'lodash';
 import { mapGetters, mapActions } from 'vuex';
 import AddEdizm from '@/components/Edizm/AddEdizm';
@@ -58,38 +60,38 @@ export default {
       showIs: false,
       keyModals: random(20, 999),
       parametrs: {},
-      itemsSelect: null
-    }
+      itemsSelect: null,
+    };
   },
   computed: mapGetters(['allEdizm', 'allTypeEdizm']),
-  components: {AddEdizm},
+  components: { AddEdizm },
   methods: {
     ...mapActions([
       'getAllTypeEdizm',
       'createEdizm',
       'removeEdizm',
-      'updateEdizm'
+      'updateEdizm',
     ]),
     addEdizm(tip) {
-      this.keyModals = random(20, 999)
-      this.showIs = true
+      this.keyModals = random(20, 999);
+      this.showIs = true;
       if (tip == 'create') {
         this.parametrs = {
-        type: tip,
-        typeE: this.allTypeEdizm
-      }
+          type: tip,
+          typeE: this.allTypeEdizm,
+        };
         return 0;
       }
       if (tip == 'edit' && this.itemsSelect) {
         this.parametrs = {
           type: tip,
-          obj: this.itemsSelect
-        }
+          obj: this.itemsSelect,
+        };
       }
     },
     unmount(res) {
       if (!res) return 0;
-      
+
       if (res.type == 'create') {
         this.createEdizm(res);
       }
@@ -103,14 +105,14 @@ export default {
     delitEdizm() {
       if (!this.itemsSelect) return 0;
       this.removeEdizm(this.itemsSelect.id);
-    }
+    },
   },
   async mounted() {
     await this.getAllTypeEdizm();
-  }
-}
+  },
+};
 </script>
-<style >
+<style>
 .cont {
   width: max-content;
 }

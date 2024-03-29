@@ -115,19 +115,20 @@
           </tr>
         </table>
       </div>
-      <div
-        class="btn-control"
-        v-if="
-          hasRoleAcess(
-            'sclad',
-            'changeEverything',
-            'receiptsWarehouseForSuppliersAndProduction',
-            true,
-          )
-        "
-      >
+      <div class="btn-control">
         <button class="btn-small">Печать</button>
-        <button class="btn-small btn-add" @click="startComing">
+        <button
+          class="btn-small btn-add"
+          v-if="
+            hasRoleAcess(
+              'sclad',
+              'changeEverything',
+              'receiptsWarehouseForSuppliersAndProduction',
+              true,
+            )
+          "
+          @click="startComing"
+        >
           Создать Приход
         </button>
       </div>
