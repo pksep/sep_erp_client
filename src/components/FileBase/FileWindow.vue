@@ -57,8 +57,8 @@ export default {
     Tables,
   },
   methods: {
-    ...mapActions(['fetchFilesByParams', 'searchToFiles']),
-    ...mapMutations([, 'cleaerAllFiles']),
+    ...mapActions(['fetchFilesByParams']),
+    ...mapMutations(['cleaerAllFiles']),
     getFilesToClick(file) {
       this.$emit('getFilesToClick', file);
     },
