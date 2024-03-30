@@ -66,6 +66,7 @@ export default {
       this.$emit('dbPushFile', file);
     },
     async getType(types, e = this.targetLink) {
+      if (this.currentParam === types) return;
       this.loader = true;
       this.cleaerAllFiles();
       this.searchData = '';
@@ -84,30 +85,26 @@ export default {
           this.nowType = 'ban';
           this.currentParam = 'ban';
           break;
-        case 'nonType':
-          this.nowType = 'typesFile';
-          this.currentParam = 'nonType';
-          break;
         default:
           this.nowType = 'typesFile';
           this.currentParam = types;
           break;
       }
-      await this.fetchFilesByParams({
-        ban: this.nowType === 'ban' ? true : false,
-        currentPage: this.currentPage,
-        currentParam: this.currentParam,
-        searchString: this.searchData,
-      });
-      this.loader = false;
-
       this.$emit('changeEnv', { nowType: this.nowType });
+      await this.fetchFiles();
+      this.loader = false;
     },
     async keySearch(str) {
+      if (str === this.searchData) return;
+      this.loader = true;
       this.cleaerAllFiles();
       this.searchData = str;
 
-      await this.fetchFilesByParams({
+      await this.fetchFiles();
+      this.loader = false;
+    },
+    async fetchFiles() {
+      this.fetchFilesByParams({
         ban: this.nowType === 'ban' ? true : false,
         searchString: this.searchData,
         currentPage: this.currentPage,
@@ -115,13 +112,10 @@ export default {
       });
     },
     async paginationFetch() {
+      this.loader = true;
       this.currentPage++;
-      const res = await this.fetchFilesByParams({
-        ban: this.nowType === 'ban' ? true : false,
-        currentPage: this.currentPage,
-        currentParam: this.currentParam,
-        searchString: this.searchData,
-      });
+      const res = await this.fetchFiles();
+      this.loader = false;
       return res;
     },
     changeScroll(parametr) {
@@ -144,13 +138,7 @@ export default {
     this.targetLink = this.$refs.allFilesLink;
     this.loader = true;
     this.getType('all');
-    await this.fetchFilesByParams({
-      ban: this.nowType === 'ban' ? true : false,
-      currentPage: this.currentPage,
-      currentParam: this.currentParam,
-      searchString: this.searchData,
-    });
-
+    await this.fetchFiles();
     this.loader = false;
 
     const scrollBlock = this.$el.querySelector('.scroll-table');

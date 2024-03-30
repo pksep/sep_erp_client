@@ -5,7 +5,6 @@ export default {
     files: [],
     banFiles: [],
     filesByParams: [],
-    bannedFilesCount: 0,
     filesByParamCount: 0,
   },
   getters: {
@@ -18,20 +17,13 @@ export default {
     },
   },
   actions: {
-    async fetchFilesArchive(ctx) {
-      const res = await Req(`api/documents/archive`);
-      if (!res.ok) return false;
-      const result = await res.json();
-      ctx.commit('addBannedFile', result);
-    },
-
     async fetchFilesByParams(ctx, data) {
       const res = await Req(`api/documents/param`, {
         query: {
           page: data.currentPage,
           ban: data.ban,
           param: data.currentParam,
-          searchString: data.searchString || '',
+          searchString: data.searchString,
         },
       });
       const result = await res.json();
@@ -97,8 +89,7 @@ export default {
           type: 'e',
           message: 'Произошла ошика при изменении типа файла',
         };
-
-      ctx.dispatch('fetchFiles');
+ 
       return { type: 's', message: 'Тип успешно изменен' };
     },
 
@@ -138,15 +129,6 @@ export default {
 
     pushFilesMutation(state, file) {
       state.filesByParams.unshift(file);
-    },
-
-    getBannedFiles(state, files) {
-      state.banFiles = state.banFiles.concat(files.rows);
-      state.bannedFilesCount = files.count;
-    },
-
-    addBannedFile(state, files) {
-      state.banFiles = files;
     },
   },
 };
