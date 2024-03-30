@@ -12,10 +12,9 @@ const router = createRouter({
 
 router.beforeEach(async (to, from, next) => {
   const store = useStore();
+  await store.dispatch('loadRoleAccesses');
 
   isAuth(to, from, next, store);
-
-  await store.dispatch('loadRoleAccesses');
   await routesAcesses(to, from, next, store);
 });
 

@@ -17,13 +17,15 @@ export default {
     hasRoleAcess:
       (state) =>
       (relativeItem, acessType, childItem, isChild = false) => {
-        if (isChild) {
-          return state.roleAccesses.accesses[relativeItem].childrens[childItem][
-            acessType
-          ];
-        } else {
-          return state.roleAccesses?.accesses[relativeItem][acessType];
-        }
+        return isChild ?
+          state
+            .roleAccesses
+            .accesses[relativeItem]
+            ?.childrens[childItem][acessType]
+        :
+          state
+            .roleAccesses
+            ?.accesses[relativeItem][acessType]
       },
   },
   actions: {
