@@ -7,6 +7,7 @@ import accessesFunction from '../js/assets';
 import { showMessage } from '../js';
 import { v4 } from 'uuid';
 import { routes } from './routes';
+import routesAcesses from './modules/role-acesses';
 
 const router = createRouter({
   history: createWebHistory(process.env.BASE_URL),
@@ -31,28 +32,7 @@ router.beforeEach(() => {
 
 router.beforeEach(async (to, from, next) => {
   const store = useStore();
-
-  if (!rolesLoaded) {
-    await store.dispatch('loadRoleAccesses');
-    rolesLoaded = true;
-  }
-
-  const roleAccesses = store.getters.getRoleAccesses;
-
-  if (!roleAccesses?.accesses) {
-    return;
-  }
-  console.log('acesses', roleAccesses);
-  const hasAccess = accessesFunction(to.path, roleAccesses.accesses);
-  if (Boolean(hasAccess)) {
-    next();
-  } else {
-    showMessage(
-      'Ограниченный доступ',
-      'У вас нет доступа к данной странице',
-      'w',
-    );
-  }
+  await routesAcesses(to, from, next,store);
 });
 
 router.afterEach(async (to) => {
