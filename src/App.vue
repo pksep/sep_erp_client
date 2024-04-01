@@ -14,7 +14,7 @@
     />
 
     <div id="nav" v-if="getAuth">
-      <HeadersNav @exit="exit" />
+      <HeadersNav @exit="unAuth" />
       <MenuItem />
       <NavigationPanel />
 
@@ -33,12 +33,12 @@
 </template>
 <script>
 import '@/assets/style/style.css';
-import { mapGetters } from 'vuex';
 import PATH_TO_SERVER from '@/js/path';
 import HeadersNav from '@/UI/HeaderNav';
 import * as DarkReader from 'darkreader';
 import Chat from '@/components/Chat/Index';
 import MenuItem from '@/components/MenuLeft';
+import { mapGetters, mapMutations } from 'vuex';
 import Authorization from '@/views/Authorization';
 import NavigationPanel from '@/components/NavigationPanel';
 import UserActionNotificationsVue from './UI/UserActionNotifications';
@@ -70,6 +70,9 @@ export default {
     'getTypeInform',
     'getKeyInform',
   ]),
+  methods: {
+    ...mapMutations(['unAuth'])
+  },
   async created() {
     this.is_prod = PATH_TO_SERVER === 'http://server.npoamotiv.ru/';
   },

@@ -1,3 +1,4 @@
+import { showMessage } from '../../js';
 
 export function isAuth(to, from, next, { commit }) {
   try {

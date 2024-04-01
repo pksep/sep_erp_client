@@ -1,16 +1,19 @@
 import { v4 } from "uuid";
 import { ReqSse } from "../../js/req";
 
-export class sseRouterEvents {
+export class RouterSseEvents {
   #eventSSEListeners;
   #store;
   #watchingPaths;
   #users;
 
-  constructor(store) {
-    this.#store = store;
+  constructor() {
     this.#eventSSEListeners = [];
     this.#watchingPaths = [];
+  }
+
+  setStore(store) {
+    this.#store = store;
   }
 
   async getUsersForListener() {
@@ -31,9 +34,9 @@ export class sseRouterEvents {
   }
 
   updateListener(path) {
-    this.matchPathActNotified(path);
+    this.#matchPathActNotified(path);
     for (const wp of this.#watchingPaths) {
-      const el = this.createWatchSSEvent(wp);
+      const el = this.#createWatchSSEvent(wp);
       if (el) this.#eventSSEListeners.push(el);
     }
   }
@@ -43,7 +46,7 @@ export class sseRouterEvents {
    * @param {*} path
    * @returns
    */
-  matchPathActNotified(path) {
+  #matchPathActNotified(path) {
     this.#watchingPaths.length = 0;
 
     switch (path) {
@@ -82,7 +85,7 @@ export class sseRouterEvents {
     }
   }
 
-  createWatchSSEvent(wp) {
+  #createWatchSSEvent(wp) {
     if (!wp) return null;
     const el = ReqSse(wp);
   
