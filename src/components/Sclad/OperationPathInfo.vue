@@ -147,6 +147,7 @@ import UpdateMark from '@/components/Sclad/MarkModal';
 import CreateMark from '@/components/Sclad/MarkModal';
 import DescriptionModal from '@/UI/DescriptionModal';
 import { worksHors, workingForMarks } from '@/js/operation';
+import { moreMinusNum } from '../../js/methods';
 
 export default {
   props: {
@@ -233,6 +234,9 @@ export default {
       return workingForMarks(operation, marks);
     },
     returnKolvoBefore(oper) {
+			const kolvo_shipments = moreMinusNum(this.izdeles.kolvo_shipments - this.izdeles.kolvo_create);
+			console.log("kolvo_shipments: ", kolvo_shipments);
+
       const create = this.returnKolvoCreateMark(oper, false);
       return this.izdeles.kolvo_shipments - create < 0
         ? 0
