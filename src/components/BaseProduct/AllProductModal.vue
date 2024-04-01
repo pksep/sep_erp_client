@@ -80,10 +80,10 @@ export default {
   },
   mixins: [MixModal],
   components: { ProductModalInfo },
-  computed: mapGetters(['allProduct']),
+  computed: mapGetters(['allProduct', 'hasRoleAcess']),
   methods: {
     ...mapActions(['getAllProduct', 'getAllProductById']),
-    ...mapMutations(['searchProduct', 'hasRoleAcess']),
+    ...mapMutations(['searchProduct']),
     setProduct(product, e) {
       this.selecteProduct = product;
       if (this.tr) this.tr.classList.remove('td-row-all');

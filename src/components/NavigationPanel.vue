@@ -3,19 +3,35 @@
     <span
       class="home-link tooltip"
       @dblclick="clearAllNav"
-      @click='$router.push("/")'
+      @click="$router.push('/')"
+    >
+      <span class="tooltiptext"
+        >Кликните 2 раза чтобы очистить все вкладки</span
       >
-      <span class="tooltiptext">Кликните 2 раза чтобы очистить все вкладки</span>
-        <unicon name="house-user" fill="black" icon-style="monochrome"/>
-      </span>
-    
-    <div v-for='(nav, inx) in getNav' :key='nav' :class='inx == 0 ? "links link_gradient" : "links"'>
-      <span class='span_name active-span' v-if='inx == 0' ref='firstSpan'
-        @click='e => pushNavigate(e.target, nav.path)'>{{ nav.name }}</span>
-      <span class='span_name' v-if='inx != 0'
-        @click='e => pushNavigate(e.target, nav.path)'>{{ nav.name }}</span>
-      <span class='delit'
-        @click='delPuth(nav)'><unicon name="minus-square-full" fill="red" width='16' /></span>
+      <unicon name="house-user" fill="black" icon-style="monochrome" />
+    </span>
+
+    <div
+      v-for="(nav, inx) in getNav"
+      :key="nav"
+      :class="inx == 0 ? 'links link_gradient' : 'links'"
+    >
+      <span
+        class="span_name active-span"
+        v-if="inx == 0"
+        ref="firstSpan"
+        @click="(e) => pushNavigate(e.target, nav.path)"
+        >{{ nav.name }}</span
+      >
+      <span
+        class="span_name"
+        v-if="inx != 0"
+        @click="(e) => pushNavigate(e.target, nav.path)"
+        >{{ nav.name }}</span
+      >
+      <span class="delit" @click="delPuth(nav)"
+        ><unicon name="minus-square-full" fill="red" width="16"
+      /></span>
     </div>
   </div>
 </template>
@@ -29,20 +45,19 @@ export default {
     return {
       span: null,
       toClick: false,
-    }
+    };
   },
   computed: {
     ...mapGetters(['getNav', 'getRoleAccesses']),
   },
   methods: {
     ...mapMutations(['delitPathNavigate', 'pushPathNavigate', 'deleteAllNav']),
-    pushNavigate(span, path){
-      if (this.span)
-        this.span.classList.remove('active-span');
-      
+    pushNavigate(span, path) {
+      if (this.span) this.span.classList.remove('active-span');
+
       if (this.span && this.span.parentElement)
         this.span.parentElement.classList.remove('link_gradient');
-          
+
       this.span = span;
       this.$refs.firstSpan.parentElement.classList.remove('link_gradient');
       this.$refs.firstSpan.classList.remove('active-span');
@@ -55,8 +70,7 @@ export default {
       this.deleteAllNav();
     },
     unactiveClass() {
-      if (this.span)
-        this.span.classList.remove('active-span');
+      if (this.span) this.span.classList.remove('active-span');
 
       if (this.span && this.span.parentElement)
         this.span.parentElement.classList.remove('link_gradient');
@@ -68,34 +82,33 @@ export default {
       if (this.getNav.length < 2) this.$router.push('/');
 
       this.delitPathNavigate(nav.path);
-      if (this.getNav.length > 0) 
-        this.$router.push(this.getNav[0].path);
+      if (this.getNav.length > 0) this.$router.push(this.getNav[0].path);
       else this.$router.push('/');
-        
     },
   },
   async mounted() {
-    this.$router.beforeEach(async(to, from, next) => {
+    this.$router.beforeEach(async (to, from, next) => {
       if (this.getRoleAccesses) {
-        const assets = await assetsFunction(to.path, this.getRoleAccesses.accesses);
+        const assets = await assetsFunction(
+          to.path,
+          this.getRoleAccesses.accesses,
+        );
         if (!assets) {
           next(false);
           return showMessage('', 'Недостаточно Прав!', 'w');
         } else next();
-      }  else next();
+      } else next();
 
       if (!this.toClick) {
         this.pushPathNavigate(to);
         this.unactiveClass();
       }
       this.toClick = false;
-    })
-
-  }
-}
+    });
+  },
+};
 </script>
 <style>
-
 .active-span {
   border-bottom: 2px solid #141414;
 }
@@ -112,7 +125,7 @@ export default {
   background: #515151;
   z-index: 5;
 }
-.rout-nav>span:hover {
+.rout-nav > span:hover {
   cursor: pointer;
   box-shadow: 11px 3px 10px 1px #e3e3e3;
   border-radius: 30px;

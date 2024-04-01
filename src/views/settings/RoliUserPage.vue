@@ -129,7 +129,7 @@ export default {
   components: {
     CustomCheckBox,
   },
-  computed: mapGetters(['allRoles', 'getAuth', 'hasRoleAcess']),
+  computed: mapGetters(['allRoles', 'hasRoleAcess']),
   methods: {
     ...mapActions(['fetchRoles', 'fetchUpdateAccessesRole']),
     updateAccess(accessType, item, newValue, childrenItem = null) {
@@ -138,6 +138,14 @@ export default {
           newValue;
       } else {
         this.selectRole.accesses[item][accessType] = newValue;
+        if (this.selectRole.accesses[item]?.childrens) {
+          for (let childItem of Object.keys(
+            this.selectRole.accesses[item].childrens,
+          )) {
+            this.selectRole.accesses[item].childrens[childItem][accessType] =
+              newValue;
+          }
+        }
       }
     },
 
@@ -156,15 +164,10 @@ export default {
         JSON.stringify({
           id: this.selectRole.id,
           accesses: this.selectRole.accesses,
-          user_id: this.getAuth.id,
         }),
       ).then((res) => {
         res
-          ? showMessage(
-              '',
-              'Доступы обновлены, перезагрузите страницу чтобы изменения вступили в силу.',
-              's',
-            )
+          ? window.location.reload()
           : showMessage('', 'Неудалось обновить доступы для роли.', 'e');
       });
     },

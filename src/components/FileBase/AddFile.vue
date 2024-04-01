@@ -167,9 +167,10 @@
     :key='keyWhenModalGenerate'
   />
  */
-import { mapActions, mapGetters } from 'vuex';
+
 import { photoPreloadUrl } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
+import { mapActions, mapGetters } from 'vuex';
 
 export default {
   props: ['parametrs', 'typeGetFile'],

@@ -87,7 +87,7 @@
   </div>
 </template>
 <script>
-import { mapActions, mapGetters } from 'vuex';
+import { mapActions } from 'vuex';
 import { showMessage } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
 import DatePicterCustom from '@/UI/DatePicter';

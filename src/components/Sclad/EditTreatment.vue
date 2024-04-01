@@ -65,9 +65,9 @@
   </div>
 </template>
 <script>
-import { mapActions, mapGetters } from 'vuex';
 import { showMessage } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
+import { mapActions, mapGetters } from 'vuex';
 
 export default {
   props: {

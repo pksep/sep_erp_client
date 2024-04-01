@@ -216,11 +216,11 @@
 </template>
 <script>
 import { random } from 'lodash';
+import { mapGetters } from 'vuex';
 import { eSelectSpan } from '@/js/methods';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import EquipmentModal from '@/components/Equipment/ModalInformation';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
-import { mapGetters } from 'vuex';
 
 export default {
   props: ['file'],

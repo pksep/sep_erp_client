@@ -277,26 +277,25 @@
       </div>
     </div>
     <div class="content-right"></div>
-    <div
-      class="edit-save-block block"
-      v-if="hasRoleAcess('baseMaterial', 'changeEverything')"
-    >
+    <div class="edit-save-block block">
       <button class="btn-status" @click="exit">Назад</button>
       <button class="btn-status" @click="exit">Отменить</button>
-      <button
-        class="btn-status btn-black"
-        @click="save"
-        v-if="$route.params.type != 'edit'"
-      >
-        Сохранить
-      </button>
-      <button
-        class="btn-status btn-black"
-        @click="save(this.getOnePPT.id)"
-        v-if="$route.params.type == 'edit'"
-      >
-        Обновить
-      </button>
+      <div v-if="hasRoleAcess('baseMaterial', 'changeEverything')">
+        <button
+          class="btn-status btn-black"
+          @click="save"
+          v-if="$route.params.type != 'edit'"
+        >
+          Сохранить
+        </button>
+        <button
+          class="btn-status btn-black"
+          @click="save(this.getOnePPT.id)"
+          v-if="$route.params.type == 'edit'"
+        >
+          Обновить
+        </button>
+      </div>
     </div>
     <ListProvider
       @unmount="pushProvider"
@@ -466,8 +465,7 @@ export default {
       'alltypeM',
       'allPodTypeM',
       'getOnePPT',
-      'getLinkId',
-      'getRoleAccesses',
+      'getLinkId', 
       'hasRoleAcess',
     ]),
   },

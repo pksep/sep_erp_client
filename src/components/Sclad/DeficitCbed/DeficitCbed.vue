@@ -150,7 +150,7 @@
             <td class="center min_width-100">{{ cbed?.min_remaining * 3 }}</td>
             <!-- Рекомендуемый остаток -->
             <td class="center min_width-100">
-              {{ cbed.parametrs ? JSON.parse(cbed.parametrs)[0].znach : '' }}
+              {{ cbed.parametrs ? cbed.parametrs[0].znach : '' }}
             </td>
             <!-- Норма времени на одну единицу (сборка+изготовл.) -->
             <td
@@ -163,8 +163,7 @@
             <td class="center min_width-100">
               {{
                 cbed.parametrs
-                  ? Number(JSON.parse(cbed.parametrs)[0].znach) *
-                    cbed.shipments_kolvo
+                  ? Number(cbed.parametrs[0].znach) * cbed.shipments_kolvo
                   : ''
               }}
             </td>

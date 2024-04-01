@@ -3,16 +3,17 @@
     <div :class="destroyModalLeft" @click="destroyLocal()"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens" id="print_body">
-        <div
-          v-if="
-            hasRoleAcess('sclad', 'changeEverything', 'completeSets', true) &&
-            izdel
-          "
-        >
+        <div v-if="izdel">
           <h3>
             Краткий Дефицит на комплектацию
             {{ assembly?.type_izd === 'cbed' ? 'Сборки' : 'Изделия' }}
-            <button class="btn-small btn-add" @click="openDeepDeficit">
+            <button
+              v-if="
+                hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)
+              "
+              class="btn-small btn-add"
+              @click="openDeepDeficit"
+            >
               Сформировать полный дефицит на комплектацию
             </button>
           </h3>
@@ -601,7 +602,7 @@ export default {
     },
     setObject(obj, type) {
       if (!obj.id) return;
- 
+
       if (type === 'detal') {
         this.parametrs_detal = obj?.id;
         this.detalModalKey = random(1, 999);

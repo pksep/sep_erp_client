@@ -224,7 +224,6 @@ export default {
     'allEquipmentPType',
     'equipment',
     'getUsers',
-    'getRoleAccesses',
     'hasRoleAcess',
   ]),
   components: {

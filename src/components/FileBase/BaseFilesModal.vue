@@ -12,7 +12,10 @@
               @dbPushFile="dbPushFile"
             />
 
-            <div class="btn-control wh_100p">
+            <div
+              class="btn-control wh_100p"
+              v-if="hasRoleAcess('baseFile', 'changeEverything')"
+            >
               <button class="btn-small btn-add" @click="addFile">
                 Выбрать
               </button>

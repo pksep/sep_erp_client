@@ -181,8 +181,7 @@ export default {
   computed: mapGetters([
     'allTInstrument',
     'allPTInstrument',
-    'getOneNameInstrument',
-    'getRoleAccesses',
+    'getOneNameInstrument', 
     'hasRoleAcess',
   ]),
   components: {

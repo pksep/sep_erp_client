@@ -203,7 +203,7 @@
 </template>
 <script>
 import { random } from 'lodash';
-import { mapActions, mapGetters } from 'vuex';
+import { mapActions } from 'vuex';
 import { calcParams } from '@/components/BaseDetal/js/';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { showMessage } from '../../js';
@@ -245,7 +245,6 @@ export default {
       table_key: null,
     };
   },
-  computed: mapGetters(['hasRoleAcess']),
   components: { ModalBaseMaterial },
   watch: {
     workpiece_characterization: {

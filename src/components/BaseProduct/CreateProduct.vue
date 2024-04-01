@@ -356,7 +356,7 @@ export default {
       }
     },
   },
-  computed: mapGetters(['getUsers', 'getRoleAccesses', 'hasRoleAcess']),
+  computed: mapGetters(['getUsers', 'hasRoleAcess']),
   components: {
     ModalBaseMaterial,
     TechProcess,

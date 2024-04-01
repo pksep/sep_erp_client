@@ -95,8 +95,8 @@
         </div>
 
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control"> 
-            <button class="btn-status">Печать</button> 
+          <div class="btn-control out-btn-control">
+            <button class="btn-status">Печать</button>
           </div>
         </div>
       </div>
@@ -119,7 +119,7 @@
   </div>
 </template>
 <script>
-import { mapActions, mapGetters } from 'vuex';
+import { mapActions } from 'vuex';
 import { showMessage } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
 import { random, toNumber } from 'lodash';
@@ -160,7 +160,7 @@ export default {
       typeComing: 'Постащики',
     };
   },
-  mixins: [MixModal], 
+  mixins: [MixModal],
   components: {
     AddFile,
     ProviderList,

@@ -53,10 +53,10 @@
   </div>
 </template>
 <script scoped>
+import { mapGetters } from 'vuex';
 import MixModal from '../../../mixins/mixmodal';
 import { returnTypePosition } from '@/js/methods';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
-import { mapGetters } from 'vuex';
 
 export default {
   data() {

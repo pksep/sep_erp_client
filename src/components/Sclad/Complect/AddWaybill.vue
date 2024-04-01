@@ -728,26 +728,18 @@
               >
                 Скомплектовать в набор
               </button>
+              <p
+                v-else
+                style="
+                  color: red;
+                  font-weight: bold;
+                  font-size: 14px;
+                  width: 350px;
+                "
+              >
+                Вы не можете скомплектовать набор из-за недостатка комплектующих
+              </p>
             </div>
-
-            <p
-              v-if="
-                hasRoleAcess(
-                  'sclad',
-                  'changeEverything',
-                  'completeSets',
-                  true,
-                ) && !is_can_completations
-              "
-              style="
-                color: red;
-                font-weight: bold;
-                font-size: 14px;
-                width: 350px;
-              "
-            >
-              Вы не можете скомплектовать набор из-за недостатка комплектующих
-            </p>
           </div>
         </div>
       </div>

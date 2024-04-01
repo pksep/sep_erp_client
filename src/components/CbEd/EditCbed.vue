@@ -370,7 +370,7 @@ export default {
       this.table_document_key = random(1, 999);
     },
   },
-  computed: mapGetters(['getUsers', 'getOneSelectCbEd', 'getRoleAccesses']),
+  computed: mapGetters(['getUsers', 'getOneSelectCbEd']),
   components: {
     ModalBaseMaterial,
     TechProcess,

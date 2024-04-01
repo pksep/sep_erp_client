@@ -187,8 +187,7 @@ export default {
   computed: mapGetters([
     'allEquipmentType',
     'allEquipmentPType',
-    'getUsers',
-    'getRoleAccesses',
+    'getUsers', 
     'hasRoleAcess',
   ]),
   components: {

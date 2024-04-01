@@ -73,11 +73,11 @@
 </template>
 <script>
 import { random } from 'lodash';
+import { mapGetters } from 'vuex';
 import MixModal from '@/mixins/mixmodal';
 import PrintComplet from './PrintComplect';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
-import { mapGetters } from 'vuex';
 
 export default {
   props: {

@@ -1,25 +1,29 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3>{{ is_type == 'cb' ? "Сборочные единицы" : 'Детали' }} по операциям</h3>
+        <h3>
+          {{ is_type == 'cb' ? 'Сборочные единицы' : 'Детали' }} по операциям
+        </h3>
         <span>Всего: {{ operation_stack.length }}</span>
-				<div class="operation-block">
-					<div
-						class="type-operation"
-						v-for='oper of operation_stack'
-						:key='oper'
-            @click='showOperation(oper)'>
-						<span>{{ oper.id }}.</span>
-						<span>{{ oper.name }} <span>({{ oper.couns_working }})</span></span>
-					</div>
-				</div>
-
+        <div class="operation-block">
+          <div
+            class="type-operation"
+            v-for="oper of operation_stack"
+            :key="oper"
+            @click="showOperation(oper)"
+          >
+            <span>{{ oper.id }}.</span>
+            <span
+              >{{ oper.name }} <span>({{ oper.couns_working }})</span></span
+            >
+          </div>
+        </div>
       </div>
     </div>
     <Loader v-if="loader" />
-  </div> 
+  </div>
 </template>
 
 <script>
@@ -33,28 +37,28 @@ export default {
     },
     is_type: String,
     working_arr: {
-      default: () => []
-    }
+      default: () => [],
+    },
   },
   data() {
     return {
       operation_stack: [],
       loader: false,
-    }
+    };
   },
   mixins: [MixModal],
-  computed: mapGetters([
-    'getTypeOperations',
-  ]),
+  computed: mapGetters(['getTypeOperations']),
   methods: {
     ...mapActions(['getAllTypeOperationsStatic']),
     showOperation(oper) {
       if (this.is_type == 'cb')
-        this.$router
-          .replace({path: `/assembly/operation-assemble/${oper.id}/${oper.name}`});
+        this.$router.replace({
+          path: `/assembly/operation-assemble/${oper.id}/${oper.name}`,
+        });
       if (this.is_type == 'det')
-        this.$router
-        .replace({path: `/metalloworking/operation-metall/${oper.id}/${oper.name}`});
+        this.$router.replace({
+          path: `/metalloworking/operation-metall/${oper.id}/${oper.name}`,
+        });
     },
     filterOperation() {
       for (const item of this.working_arr) {
@@ -92,24 +96,23 @@ export default {
   async mounted() {
     this.loader = true;
     await this.getAllTypeOperationsStatic({
-      forWorking: this.is_type == 'det' ? 'metal' : 'ass'
+      forWorking: this.is_type == 'det' ? 'metal' : 'ass',
     });
     this.loader = false;
     console.log(this.working_arr);
 
     if (this.working_arr.length) this.filterOperation();
     else if (this.parametrs.length) this.operation_stack = this.parametrs;
-    else
-      this.operation_stack = this.getTypeOperations;
-  }
-}
+    else this.operation_stack = this.getTypeOperations;
+  },
+};
 </script>
 
 <style scoped>
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 .content-modal-right-menu {
@@ -125,7 +128,7 @@ export default {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
 @keyframes width {

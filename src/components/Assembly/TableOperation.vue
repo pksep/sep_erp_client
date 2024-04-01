@@ -465,7 +465,7 @@
           <button
             class="btn-small"
             @click="shapeBid"
-            v-if="assembly('baseBuyer', 'changeEverything')"
+            v-if="hasRoleAcess('baseBuyer', 'changeEverything')"
           >
             Сформировать заявку
           </button>

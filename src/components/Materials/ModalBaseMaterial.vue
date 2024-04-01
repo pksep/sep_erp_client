@@ -53,7 +53,12 @@
             @dbClickMat="openMaterial"
           />
         </div>
-        <div class="btn-control body_table_instr" v-if="!getOneMaterial">
+        <div
+          class="btn-control body_table_instr"
+          v-if="
+            hasRoleAcess('baseMaterial', 'changeEverything') && !getOneMaterial
+          "
+        >
           <button class="btn-small btn-add" @click="addMaterialToList">
             Выбрать
           </button>
