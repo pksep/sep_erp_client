@@ -94,9 +94,6 @@
             <button class="btn-status btn-black" @click="fethUpdate" v-else>
               Обновить Отметку
             </button>
-            <button class="btn-status btn-black" @click="deleteMark">
-              В архив
-            </button>
           </div>
         </div>
       </div>
@@ -125,9 +122,7 @@ export default {
     'parametrs',
     'type_izd',
     'mark_id',
-    'update',
-    'kolvoToCreate',
-    'kolvoCreated',
+    'update', 
   ],
   data() {
     return {
@@ -164,8 +159,7 @@ export default {
       'getAllTypeOperations',
       'fetchCreateMarks',
       'fetchOneMark',
-      'fetchUpdateMarks',
-      'fetchBanMarks',
+      'fetchUpdateMarks', 
     ]),
     change_date_picter(date) {
       this.date = date;
@@ -178,7 +172,7 @@ export default {
       if (this.obj_max_det < this.kol)
         return showMessage(
           '',
-          `Вы указали слишком большое кол-во выполненных\n 
+          `Вы указали слишком большое кол-во выполненных\n
 						Максимальное кол-во выполненных не может быть более: ${this.obj_max_det}`,
           'w',
         );
@@ -198,17 +192,7 @@ export default {
       this.$emit('unmount', res);
       this.destroyModalF();
     },
-    async deleteMark() {
-      if (!this.$props.mark_id) return showMessage('', 'Произошла ошибка', 'e');
-      this.loader = true;
-      await this.fetchBanMarks(this.$props.mark_id);
-      this.loader = false;
-      if (!res)
-        return showMessage('', 'Не получилось перенести отметку в архив', 'e');
-      showMessage('', 'Отметка успешно отправлена в архив', 's');
-      this.$emit('unmount', res);
-      return this.destroyModalF();
-    },
+
     async fethUpdate() {
       if (!this.$props.mark_id) return showMessage('', 'Произошла ошибка', 'e');
 
@@ -299,16 +283,14 @@ export default {
         this.metaloworking_id = izd.id;
       }
 
-      //   if (izd.kolvo_create > returnKolvoCreate(izd)) {
-      //     this.obj_max_det = izd.kolvo_shipments - izd.kolvo_create;
-      //     this.obj_kolvo_create_in_operation = izd.kolvo_create;
-      //   } else {
-      //     this.obj_max_det = izd.kolvo_shipments - returnKolvoCreate(izd);
-      //     this.obj_kolvo_create_in_operation = returnKolvoCreate(izd);
-      //   }
-
-      this.obj_max_det = this.$props.kolvoToCreate || 0;
-      this.obj_kolvo_create_in_operation = this.$props.kolvoCreated || 0;
+        if (izd.kolvo_create > returnKolvoCreate(izd)) {
+          this.obj_max_det = izd.kolvo_shipments - izd.kolvo_create;
+          this.obj_kolvo_create_in_operation = izd.kolvo_create;
+        } else {
+          this.obj_max_det = izd.kolvo_shipments - returnKolvoCreate(izd);
+          this.obj_kolvo_create_in_operation = returnKolvoCreate(izd);
+        }
+ 
 
       this.obj_kolvo_all = izd.kolvo_shipments;
       this.operation_id = izd.operation_id;
