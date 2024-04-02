@@ -63,9 +63,9 @@
             </div>
             <div v-if="selectedCbEd.parametrs">
               <h3>Параметры</h3>
-              <p v-for="par in JSON.parse(selectedCbEd.parametrs)" :key="par">
-                <span>{{ par.name }}({{ par.ez }}): </span>
-                <span style="font-weight: bold">{{ par.znach }} </span>
+              <p v-for='par in selectedCbEd.parametrs' :key='par'>
+                <span>{{ par.name }}({{par.ez}}): </span>
+                <span style='font-weight:bold;'>{{ par.znach }} </span>
               </p>
             </div>
             <div>
@@ -178,10 +178,10 @@ export default {
     ]),
     unmount_tech_process(tp) {
       this.type_open_techprocess = null;
-      if (tp && tp.id) {
-        this.selectedCbEd.techProcesses = tp;
-        this.selectedCbEd.techProcesses.operations = tp.opers;
-      }
+      if (!tp?.id) return false;
+      
+      this.selectedCbEd.techProcesses = tp;
+      this.selectedCbEd.techProcesses.operations = tp.opers;
     },
     createTechProcess() {
       this.techProcessIsShow = true;

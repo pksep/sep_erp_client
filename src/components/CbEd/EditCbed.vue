@@ -391,6 +391,7 @@ export default {
     },
     unmount_tech_process(tp) {
       if (!tp?.id) return false;
+      
       this.techProcesses = tp;
       localStorage.setItem('tpID', tp.id);
       if (tp.opers.length) {
@@ -585,7 +586,7 @@ export default {
       this.obj.articl = this.getOneSelectCbEd.articl;
       this.obj.responsible = this.getOneSelectCbEd.responsibleId;
       this.obj.description = this.getOneSelectCbEd.description;
-      this.obj.parametrs = JSON.parse(this.getOneSelectCbEd.parametrs);
+      this.obj.parametrs = this.getOneSelectCbEd.parametrs;
       this.obj.characteristic = this.getOneSelectCbEd.characteristic;
       this.materialList = this.getOneSelectCbEd.materialList
         ? JSON.parse(this.getOneSelectCbEd.materialList)

@@ -74,14 +74,18 @@
                   :checked="showOrHiddenTh('th8')"
                   @change="thToggleShow('th8')">
 							</th>
-							<th id='th9' class='th_showZagParam' @click='showZagParam = !showZagParam'>
-								<input type="checkbox" id="checbox_th"
+							<th id='th9'
+								class='th_showZagParam'
+								@click='showZagParam = !showZagParam'>
+								<input
+									type="checkbox"
+									id="checbox_th"
                   v-if="starting_print"
                   :checked="showOrHiddenTh('th9')"
                   @change="thToggleShow('th9')">
 
 								<p v-if='showZagParam' >Парам. Заготовки</p>
-								<p v-else class='showZagParam tooltip'>>
+								<p v-else class='showZagParam tooltip'>
 									<span class='tooltiptext'>Показать Норма времени</span>
 								</p>
 							</th>
@@ -241,7 +245,7 @@
 							</td> <!-- Принадлежность -->
 							<td id='th9' class='params_td' v-if='showZagParam'>
 								<TableZag
-									:detal='characteristics.detal?.workpiece_characterization'
+									:characteristics='metal?.detal?.workpiece_characterization'
 								/>
 							</td> <!-- Заготовка -->
 							<td id='th9' v-else></td>
@@ -282,7 +286,7 @@
 							<td id='th20' class='center'>{{ manyIzdTime(metal, metal.kolvo_shipments)	}}</td>
 							<td id='th21' class='center'>{{ returnDateExist(metal) }}</td> <!-- Дата исполнения -->
 							<td id='th22' class='center'>{{ responsible(metal) }}</td> <!-- Исполнитель -->
-							<td id='th23' class='center'> {{ workingForMarks(metal, metal.marks) }} </td>
+							<td id='th23' class='center'>{{ workingForMarks(metal, metal.marks) }} </td>
 							<td id='th24' class='center hover success_operation'
 								@click='openOperation(metal,  "after")'>{{ showOperation(metal,  "after") }}</td>
 							<td class='center' id='th25'>
@@ -610,7 +614,8 @@ export default {
 			window.location.href = mediaType;
 		},
 		openDetal(detal) {
-			if (!detal || !detal.id) return showMessage('', 'Нет детали!', 'w');
+			if (!detal?.id) return showMessage('', 'Нет детали!', 'w');
+
 			this.parametrs_detal = detal.id;
       this.detalModalKey = random(1, 999);
 		},
@@ -639,9 +644,9 @@ export default {
       this.descriptionKey = random(1, 999);
       this.description = description;
     },
-		getTime(operation) {
-			if (!operation) return showMessage('', 'Нет операций', 'w');
-			const ot = new OperationTime(operation);
+		getTime(metal) {
+			if (!metal) return showMessage('', 'Нет операций', 'w');
+			const ot = new OperationTime(metal);
 			return ot;
 		},
 		manyIzdTime(operation, kol_create_detal) {

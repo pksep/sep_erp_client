@@ -157,7 +157,7 @@
             </td> <!-- Заказы -->
             <td id='th8' class='params_td' v-if='showZagParam'>
               <TableZag
-                :detal='metalowork.detal?.workpiece_characterization'
+                :characteristics='metalowork.detal?.workpiece_characterization'
               />
             </td>
             <td id='th8' v-else></td>
