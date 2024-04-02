@@ -21,16 +21,23 @@
         </div>
         <span>{{ responsible_user?.initial }}</span>
       </div>
+      <div class="filter-resp-body">
+        <div class="filter-resp">
+          <strong style="margin-left: 20px">Сбросить все фильтры:</strong>
+          <img
+            src="@/assets/img/link.jpg"
+            @click="clearAssembleFilters"
+            class="link_img"
+            atl="очистить фильтры"
+          />
+        </div>
+      </div>
     </div>
 
     <div class="table_block">
       <ShipmentList
-        @unmount_set="toSetOrders"
-        :getShipments="getShipments"
         @unmount_set_work="toSetOrdersAss"
-        @unmount_get_all="unmount_get_all"
-        :workings="getWorkings"
-        :keySearch="keySearchShipment"
+        @unmount_set="toSetOrders"
       />
 
       <div class="table-scroll table-scroll__listener" style="margin-left: 5px">
@@ -321,10 +328,7 @@ export default {
     return {
       currentPage: 1,
       isAssembleScroll: false,
-      serchDataShipment: '',
-
-      currentPageShipments: 1,
-      isShipmentsScroll: false,
+      cbedsIds: [],
 
       izdForSchipment: null,
       shipmentKey: null,
@@ -341,8 +345,6 @@ export default {
       parametrs_cbed: null,
       cbedModalKey: null,
 
-      count_pagination: 0,
-
       toProductionArr: [],
       keyComplectKitModal: 0,
       keyModalUser: 0,
@@ -356,7 +358,6 @@ export default {
       val_change_offset: 0,
 
       sort_kit_count: 'all',
-      sort_responsible_id: 0,
 
       responsible_user: null,
       keyModalUncomplect: null,
@@ -392,15 +393,7 @@ export default {
   },
 
   computed: {
-    ...mapGetters([
-      'getShipments',
-      'getAssembles',
-      'getWorkings',
-      'getUsers',
-      'getShipmentsCount',
-      'getWorkingsCount',
-      'getAssemblesCount',
-    ]),
+    ...mapGetters(['getAssembles', 'getUsers', 'getAssemblesCount']),
     pathCDN() {
       return PATH_TO_FILE_CDN;
     },
@@ -408,22 +401,46 @@ export default {
 
   methods: {
     ...mapActions([
-      'fetchAllShipmentsAssemblePagination',
       'fetchGetAssembleKit',
-      'fetchAllWorkingsPagination',
       'getOneCbEdField',
       'getAllUsers',
       'fetchUpdateAssembleKitResponsible',
-      'fetchAssenblyKitBan',
-      'countAssembleKit',
-      'fetchAllShipmentsAssemble',
     ]),
-    ...mapMutations([
-      'filterAssemblByShipments',
-      'clearAssemble',
-      'clearShipments',
-      'clearWorkings',
-    ]),
+    ...mapMutations(['clearAssemble']),
+    async clearAssembleFilters() {
+      this.clearAssemble();
+      this.responsible_user = null;
+      this.sort_kit_count = 'all';
+      this.val_search_str = '';
+      this.currentPage = 1;
+      this.cbedsIds = [];
+      await this.updateData();
+      this.loader = false;
+    },
+    async toSetOrdersAss(work) {
+      this.loader = true;
+      if (!work.assemble || !work.assemble.length) return false;
+      const arr = [];
+      for (const item of work.assemble) {
+        if (item.cbed) arr.push(item.cbed);
+      }
+      this.cbedsIds = arr.map((cbed) => cbed.id);
+      this.clearAssemble();
+      this.currentPage = 1;
+      await this.updateData();
+      this.loader = false;
+      this.cbedsIds = [];
+    },
+    async toSetOrders(shipments) {
+      this.loader = true;
+
+      this.cbedsIds = shipments.cbeds.map((cbed) => cbed.id);
+      this.clearAssemble();
+      this.currentPage = 1;
+      await this.updateData();
+      this.loader = false;
+      this.cbedsIds = [];
+    },
     unmount_uncomplect() {
       this.toProductionArr = [];
       this.selectOneAssKit = null;
@@ -439,35 +456,6 @@ export default {
       return moreMinusNum(num);
     },
 
-    async keySearchShipment(str) {
-      this.serchDataShipment = str;
-      this.currentPageShipments = 1;
-      this.clearShipments();
-      this.clearWorkings();
-      this.loader = true;
-      await this.fetchAllShipmentsAssemblePagination({
-        light: true,
-        currentPage: this.currentPageShipments,
-        searchString: this.serchDataShipment,
-      });
-      await this.fetchAllWorkingsPagination({
-        currentPage: this.currentPageShipments,
-        searchString: this.serchDataShipment,
-      });
-      this.loader = false;
-    },
-
-    async unmount_get_all() {
-      this.loader = true;
-      this.currentPageShipments = 1;
-      await this.fetchAllShipmentsAssemblePagination({
-        sort: undefined,
-        light: true,
-        searchString: this.serchDataShipment,
-        currentPage: this.currentPageShipments,
-      });
-      this.loader = false;
-    },
     async unmount_user(user) {
       if (this.type_open_user === 'set_for_kits') {
         this.fetchUpdateAssembleKitResponsible({
@@ -531,10 +519,6 @@ export default {
 
       return 'Не выбран';
     },
-    toSetOrders(shipments) {
-      if (shipments.cbeds && shipments.cbeds.length)
-        this.filterAssemblByShipments(shipments.cbeds);
-    },
     start() {
       if (!this.selectOneAssKit) return showMessage('', 'Выберите набор', 'i');
       this.keyComplectKitModal = random(1, 999);
@@ -557,14 +541,7 @@ export default {
     precentWorks(ass) {
       return ass.precentCreated + '%';
     },
-    toSetOrdersAss(work) {
-      if (!work.assemble || !work.assemble.length) return false;
-      const arr = [];
-      for (const item of work.assemble) {
-        if (item.cbed) arr.push(item.cbed);
-      }
-      this.filterAssemblByShipments(arr);
-    },
+
     returnFirstDate(ass) {
       const { shipments } = ass?.cbed;
 
@@ -644,6 +621,7 @@ export default {
         sort_kit_count: this.sort_kit_count,
         responsible_id: this.responsible_user?.id,
         assembly_id: this.routerAssemblyId(),
+        cbeds_ids: this.cbedsIds,
       });
 
       this.new_request_for_table = random(1, 999);
@@ -684,35 +662,6 @@ export default {
       return shipments.map((el) => el.number_order).join(', ');
     },
 
-    async paginationFetch() {
-      this.currentPageShipments++;
-      const res = await this.fetchAllShipmentsAssemblePagination({
-        searchString: this.serchDataShipment,
-        light: true,
-        currentPage: this.currentPageShipments,
-      });
-      await this.fetchAllWorkingsPagination({
-        searchString: this.serchDataShipment,
-        currentPage: this.currentPageShipments,
-      });
-      return res;
-    },
-    changeScrollShipments(parametr) {
-      this.isShipmentsScroll = parametr;
-    },
-    callPagination(event) {
-      handleScroll(
-        event,
-        this.paginationFetch,
-        this.getShipmentsCount + this.getWorkingsCount,
-        this.getShipments.length + this.getWorkings.length,
-        this.changeScrollShipments,
-        this.isShipmentsScroll,
-        '.shipment_container',
-        this.$el,
-      );
-    },
-
     async paginationAssembleFetch() {
       this.currentPage++;
       const res = await this.updateData();
@@ -736,32 +685,20 @@ export default {
   },
   async mounted() {
     this.loader = true;
-    await this.fetchAllShipmentsAssemblePagination({
-      searchString: this.serchDataShipment,
-      light: true,
-      currentPage: this.currentPageShipments,
-    });
+
     this.clearAssemble();
     this.currentPage = 1;
     await this.updateData();
 
     await this.getAllUsers({ light: true, checked_caсhе: false });
-    await this.fetchAllWorkingsPagination({
-      searchString: this.serchDataShipment,
-      currentPage: this.currentPageShipments,
-    });
+
     this.loader = false;
 
-    const scrollBlock = this.$el.querySelector('.shipment_container');
-    scrollBlock.addEventListener('scroll', this.callPagination);
     this.$el
       .querySelector('.table-scroll__listener')
       .addEventListener('scroll', this.callPaginationAssmeble);
   },
   beforeDestroy() {
-    const scrollBlock = this.$el.querySelector('.shipment_container');
-    scrollBlock.removeEventListener('scroll', this.callPagination);
-
     this.$el
       .querySelector('.table-scroll__listener')
       .removeEventListener('scroll', this.callPaginationAssmeble);

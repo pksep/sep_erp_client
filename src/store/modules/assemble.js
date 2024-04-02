@@ -129,7 +129,7 @@ export default {
     async fetchGetAssembleKit(
       ctx,
       data = {
-        currentPage:1,
+        currentPage: 1,
         offset: 0,
         status: 'all',
         date_range: {
@@ -140,9 +140,9 @@ export default {
         sort_kit_count: 'all',
         responsible_user: 0,
         assembly_id: 0,
+        cbeds_ids: [],
       },
     ) {
-      console.log(data);
       const res = await Req(`api/assemble/complectkit/getall/`, {
         method: 'post',
         headers: {
@@ -262,13 +262,14 @@ export default {
     },
   },
   mutations: {
-    clearAssemble(state){
-      state.assembles=[]
+    clearAssemble(state) {
+      state.assembles = [];
     },
     allAssemble(state, result) {
       const arr = [];
-      state.assembleCount = result.count;
-      for (const ass of result.rows) {
+      state.assembleCount = result?.count || 0;
+
+      for (const ass of result?.rows ? result.rows : result) {
         ass.tech_process = [];
         if ((ass.cbed && ass.cbed?.techProcesses) || []) {
           ass.tech_process = ass.cbed?.techProcesses || [];
