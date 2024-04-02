@@ -89,7 +89,7 @@
             <div
               class="btn-control"
               style="margin-top: 20px"
-              v-if="$route.params.acess === 'true'"
+              v-if="hasRoleAcess('baseCbed', 'changeEverything')"
             >
               <button class="btn-small" @click="addFileModal">
                 Добавить из базы
@@ -120,7 +120,7 @@
       </div>
       <div
         class="container__out-btn-control"
-        v-if="$route.params.acess === 'true'"
+        v-if="hasRoleAcess('baseCbed', 'changeEverything')"
       >
         <div class="btn-control out-btn-control control-save">
           <button class="btn-status" @click="exit">Отменить</button>
@@ -188,7 +188,10 @@
             </td>
           </tr>
         </table>
-        <div class="btn-control" v-if="$route.params.acess === 'true'">
+        <div
+          class="btn-control"
+          v-if="hasRoleAcess('baseCbed', 'changeEverything')"
+        >
           <button class="btn-add btn-small" @click="addParametrs">
             Добавить
           </button>
@@ -241,7 +244,10 @@
             </td>
           </tr>
         </table>
-        <div class="btn-control" v-if="$route.params.acess === 'true'">
+        <div
+          class="btn-control"
+          v-if="hasRoleAcess('baseCbed', 'changeEverything')"
+        >
           <button class="btn-add btn-small" @click="addHaracteristic">
             Добавить
           </button>
@@ -370,7 +376,7 @@ export default {
       this.table_document_key = random(1, 999);
     },
   },
-  computed: mapGetters(['getUsers', 'getOneSelectCbEd']),
+  computed: mapGetters(['getUsers', 'getOneSelectCbEd','hasRoleAcess']),
   components: {
     ModalBaseMaterial,
     TechProcess,

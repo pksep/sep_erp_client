@@ -283,7 +283,7 @@ export const routes = [
     component: EditProduct,
   },
   {
-    path: '/cbed/edit/:copy/:id/:acess',
+    path: '/cbed/edit/:copy/:id',
     name: 'Обновление',
     component: EditCbEd,
   },

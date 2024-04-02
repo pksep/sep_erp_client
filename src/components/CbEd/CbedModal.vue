@@ -27,7 +27,7 @@
                 v-if="selectedCbEd"
                 @click="
                   $router.push({
-                    path: `/cbed/edit/false/${selectedCbEd.id}/${hasRoleAcess('baseCbed', 'changeEverything')}`,
+                    path: `/cbed/edit/false/${selectedCbEd.id}`,
                   })
                 "
               >
@@ -136,7 +136,7 @@
   <Loader v-if="loader" />
 </template>
 <script>
-import { mapActions, mapGetters } from 'vuex';
+import { mapActions } from 'vuex';
 import { isEmpty, random } from 'lodash';
 import MixModal from '../../mixins/mixmodal';
 import TableSpetification from './TableSptification';
@@ -174,7 +174,7 @@ export default {
     TableDocument,
     NodeParent,
   },
-  computed: mapGetters(['hasRoleAcess']),
+
   mixins: [MixModal],
   methods: {
     ...mapActions([
