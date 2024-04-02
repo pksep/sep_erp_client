@@ -102,7 +102,7 @@ export default function accessesFunction(path, accesses) {
     case '/cbed':
       return accesses.baseCbed.read;
     case '/cbed/edit/true' || '/cbed/edit/false' || '/cbed/create':
-      return accesses.baseCbed.changeEverything;
+      return accesses.baseCbed.read;
     // ISSUE SHIPMENTS
     case '/issueshipment':
       return accesses.issueShipments.read;
