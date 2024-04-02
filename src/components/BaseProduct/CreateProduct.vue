@@ -256,7 +256,6 @@ export default {
       selectParametrs: null,
       
       techProcessKey: null,
-      inputMassZag: 0,
       variableDensity: 0,
       techProcessID: localStorage.getItem('tpID') || null,
       tp: null,
@@ -303,6 +302,7 @@ export default {
     ...mapMutations(['delitPathNavigate']),
     unmount_tech_process(tp) {
       if (!tp?.id) return false;
+      
       this.techProcessID = tp.id;
       this.tp = tp;
       localStorage.setItem('tpID', this.techProcessID);

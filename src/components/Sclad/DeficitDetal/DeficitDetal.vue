@@ -108,9 +108,9 @@
               <td class='center'>{{ detal.min_remaining }}</td> <!-- Минимальный остаток -->
               <td class='center'>{{ detal.min_remaining * 3 }}</td> <!-- Рекомендуемый остаток -->
               <td class='center'>{{ returnZnachCPU(detal) }}</td> <!-- ЧПУ --->
-              <td class='center'>{{ detal.parametrs ? JSON.parse(detal.parametrs).preTime.znach || 0 : 0 }}</td> <!-- Норма времени (подготовительное) -->
-              <td class='center'>{{ detal.parametrs ? JSON.parse(detal.parametrs).helperTime.znach || 0 : 0 }}</td><!-- Норма времени (вспомогательное) -->
-              <td class='center'>{{ detal.parametrs ? JSON.parse(detal.parametrs).mainTime.znach || 0 : 0 }}</td><!-- Норма времени (основное) -->
+              <td class='center'>{{ detal.parametrs ? detal.parametrs.preTime.znach || 0 : 0 }}</td> <!-- Норма времени (подготовительное) -->
+              <td class='center'>{{ detal.parametrs ? detal.parametrs.helperTime.znach || 0 : 0 }}</td><!-- Норма времени (вспомогательное) -->
+              <td class='center'>{{ detal.parametrs ? detal.parametrs.mainTime.znach || 0 : 0 }}</td><!-- Норма времени (основное) -->
               <td class='center'>{{ getTimming(detal.parametrs, detal.shipments_kolvo) }}</td><!-- Норма времени (общее на парт.) -->
               <td class='center' contenteditable="true" @keyup='e => alt(e.target)'>
                 {{ detal?.my_kolvo || detal.min_remaining * 3  }}
