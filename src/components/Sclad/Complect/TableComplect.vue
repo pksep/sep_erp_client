@@ -296,6 +296,7 @@ export default {
     return {
       keyAddWaybill: null,
 
+      filterId: null,
       isScrolling: false,
       assemblesSearchString: '',
       assemblesCurrentPage: 1,
@@ -381,7 +382,6 @@ export default {
         if (cbeds) children_cbeds = cbeds;
       }
       this.loader = false;
-
       if (children_cbeds) this.filterAssemblByShipments(children_cbeds);
       else
         return showMessage(
@@ -397,12 +397,18 @@ export default {
       this.keyAddWaybill = random(1, 999);
       this.type_open = to;
     },
-    toSetOrders(shipments) {
+    async toSetOrders(shipments) {
       let arr = [];
 
-      if (this.selectedAss?.type_izd === 'cbed') arr = shipments?.cbeds;
-      else arr = [shipments?.product];
-      if (arr?.length) this.filterAssemblByShipments(arr);
+      if (this.selectedAss?.type_izd === 'cbed')
+        arr = shipments?.cbeds.map((cbed) => cbed.id);
+      else arr = [shipments?.product.id];
+      if (arr?.length) {
+        this.filterId = arr[0];
+        this.clearAssemble();
+        await this.updateAssemble();
+        this.filterId = [];
+      }
     },
     precentWorks(ass) {
       return ass.precentCreated + '%';
@@ -509,6 +515,7 @@ export default {
         type: this.type,
         page: this.assemblesCurrentPage,
         searchString: this.assemblesSearchString,
+        id: this.filterId,
       });
     },
 

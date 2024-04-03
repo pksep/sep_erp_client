@@ -31,12 +31,13 @@ export default {
       const result = await res.json();
       ctx.commit('allAssemble', result);
     },
-    async fetchAssemblePlan(ctx, data) { 
+    async fetchAssemblePlan(ctx, data) {
       const res = await Req(`api/assemble/asstoplan`, {
         query: {
           type: data.type,
           page: data.page,
           searchString: data.searchString,
+          id: data.id,
         },
       });
       if (!res.ok) return false;
@@ -315,7 +316,6 @@ export default {
       }
       if (state.filter_assembl.length == 0)
         state.filter_assembl = state.assembles;
-
       state.assembles = sortDateShipmentsWorkings(new_arr, 'cbed');
     },
     breackFIlterAssembl(state) {

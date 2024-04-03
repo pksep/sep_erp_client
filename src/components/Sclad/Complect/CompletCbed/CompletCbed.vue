@@ -54,7 +54,7 @@ export default {
         if (cbeds) children_cbeds = cbeds;
       }
       this.loader = false;
-
+      console.log('hi', children_cbeds);
       if (children_cbeds) this.filterAssemblByShipments(children_cbeds);
       else
         return showMessage(
