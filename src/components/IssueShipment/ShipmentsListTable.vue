@@ -167,7 +167,7 @@ export default {
       'fetchAllIzdToShipments',
       'fetchIncludesFolderSh',
       'fetchAllShipmentsAssemblePagination',
-      'fetchAllWorkingsPagination', 
+      'fetchAllWorkingsPagination',
     ]),
     ...mapMutations([
       'breackFIlterAssembl',
@@ -224,8 +224,7 @@ export default {
         this.breackFIlterMetal();
         this.breackFIlterAssembl();
       }
-      this.span_ship = eSelectSpan(this.span_ship, e, 'checkbox_block_select');
-
+      this.span_ship = eSelectSpan(this.span_ship, e, 'checkbox_block_select'); 
       this.$emit('unmount_set_work', work);
     },
 
@@ -242,6 +241,7 @@ export default {
       this.breackFIlterMetal();
       this.breackFIlterAssembl();
       this.keySearch('');
+      this.$emit('clear_sets');
     },
     async keySearch(str) {
       this.serchDataShipment = str;

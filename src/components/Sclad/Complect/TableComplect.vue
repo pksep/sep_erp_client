@@ -3,6 +3,7 @@
     <ShipmentList
       @unmount_set="toSetOrders"
       @unmount_set_work="toSetOrdersAss"
+      @clear_sets="clearFilter"
     />
 
     <div class="table-scroll table-scroll__listener" style="margin-left: 5px">
@@ -296,7 +297,7 @@ export default {
     return {
       keyAddWaybill: null,
 
-      filterId: null,
+      filterIds: [],
       isScrolling: false,
       assemblesSearchString: '',
       assemblesCurrentPage: 1,
@@ -348,48 +349,9 @@ export default {
       'getOneCbEdField',
       'fetchAssemblePlan',
       'getAllProductById',
-      'getAllChildrensListProduct',
-      'getAllChildrensListCbed',
     ]),
-    ...mapMutations([
-      'clearAssemble',
-      'filterAssemblByShipments',
-      'sortAssemply',
-      'breackFIlterAssembl',
-    ]),
-    async unmount_select_object(data) {
-      if (!data) {
-        this.loader = true;
-        this.breackFIlterAssembl();
-        this.loader = false;
-        return null;
-      }
-      const { select_type, obj } = data;
+    ...mapMutations(['clearAssemble', 'sortAssemply', 'breackFIlterAssembl']),
 
-      this.loader = true;
-
-      let children_cbeds = null;
-      // Получить всех детей по выбранному объекту
-      if (select_type == 'prod') {
-        const { cbeds } = await this.getAllChildrensListProduct({
-          product_id: obj.id,
-        });
-        if (cbeds) children_cbeds = cbeds;
-      } else if (select_type == 'cbed') {
-        const { cbeds } = await this.getAllChildrensListCbed({
-          cbed_id: obj.id,
-        });
-        if (cbeds) children_cbeds = cbeds;
-      }
-      this.loader = false;
-      if (children_cbeds) this.filterAssemblByShipments(children_cbeds);
-      else
-        return showMessage(
-          '',
-          'Не удалось получить детали для выбранного объекта',
-          'e',
-        );
-    },
     moreMinNull(num) {
       return moreMinusNum(num);
     },
@@ -404,22 +366,31 @@ export default {
         arr = shipments?.cbeds.map((cbed) => cbed.id);
       else arr = [shipments?.product.id];
       if (arr?.length) {
-        this.filterId = arr[0];
+        this.filterIds = arr;
         this.clearAssemble();
         await this.updateAssemble();
-        this.filterId = null;
       }
+    },
+    async clearFilter() {
+      this.loader = true;
+      this.filterIds = [];
+      this.assemblesSearchString = '';
+      this.assemblesCurrentPage = 1;
+      await this.updateAssemble();
+      this.loader = false;
     },
     precentWorks(ass) {
       return ass.precentCreated + '%';
     },
-    toSetOrdersAss(work) {
+    async toSetOrdersAss(work) {
       if (!work.assemble || !work.assemble.length) return false;
       const arr = [];
       for (const item of work.assemble) {
-        if (item.cbed) arr.push(item.cbed);
+        if (item.cbed) arr.push(item.cbed.id);
       }
-      this.filterAssemblByShipments(arr);
+      this.filterIds = arr;
+      this.clearAssemble();
+      await this.updateAssemble();
     },
     returnFirstDate(ass) {
       const { shipments } = ass?.cbed;
@@ -515,7 +486,7 @@ export default {
         type: this.type,
         page: this.assemblesCurrentPage,
         searchString: this.assemblesSearchString,
-        id: this.filterId,
+        id: JSON.stringify(this.filterIds),
       });
     },
 
