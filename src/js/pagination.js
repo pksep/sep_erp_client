@@ -23,7 +23,7 @@ const handleScroll = (
 
   const shoouldFetchFiles =
     scrollBottom < scrollBlock.clientHeight * 0.1 &&
-    filesCount > allFilesLength;
+    filesCount > allFilesLength; 
   shoouldFetchFiles
     ? setTimeout(() => {
         fetchFunction().then(() => {

@@ -6,10 +6,14 @@ export default {
     assembles: [],
     filter_assembl: [],
     filter_ass_readiness: [],
+    assembleCount: 0,
   },
   getters: {
     getAssembles(state) {
       return state.assembles;
+    },
+    getAssemblesCount(state) {
+      return state.assembleCount;
     },
   },
   actions: {
@@ -131,6 +135,7 @@ export default {
     async fetchGetAssembleKit(
       ctx,
       data = {
+        currentPage: 1,
         offset: 0,
         status: 'all',
         date_range: {
@@ -141,6 +146,7 @@ export default {
         sort_kit_count: 'all',
         responsible_user: 0,
         assembly_id: 0,
+        cbeds_ids: [],
       },
     ) {
       const res = await Req(`api/assemble/complectkit/getall/`, {
@@ -267,16 +273,19 @@ export default {
     },
     allAssemble(state, result) {
       const arr = [];
+      state.assembleCount = result?.count || 0;
 
-      for (const ass of result) {
+      for (const ass of result?.rows ? result.rows : result) {
         ass.tech_process = [];
         if ((ass.cbed && ass.cbed?.techProcesses) || []) {
           ass.tech_process = ass.cbed?.techProcesses || [];
         }
         arr.push(ass);
       }
-
-      state.assembles = arr;
+      if (!arr.length) {
+        state.assembleCount = state.assembles.length;
+      }
+      state.assembles = state.assembles.concat(arr);
     },
     deleteAssemble(state, id) {
       state.assembles = state.assembles.filter((ass) => ass.id != id);

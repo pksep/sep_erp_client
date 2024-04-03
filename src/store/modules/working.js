@@ -30,14 +30,11 @@ export default {
       const result = await res.json();
       ctx.commit('addAllWorkings', result);
     },
-    async fetchAllWorkingsPagination(
-      ctx,
-      { archive = false, currentPage, searchString },
-    ) {
+    async fetchAllWorkingsPagination(ctx, { archive = false, currentPage,searchString }) {
       const res = await Req(`api/working/pagination/${archive}`, {
         query: {
           page: currentPage,
-          searchString,
+          searchString
         },
       });
       if (!res.ok) return false;

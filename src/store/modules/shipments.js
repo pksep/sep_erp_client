@@ -5,7 +5,6 @@ export default {
   state: {
     shipments: [],
     shipmentsCount: 0,
-
     shipments_parents: [],
 
     sh_complits: [],
@@ -20,11 +19,11 @@ export default {
     one_shipments: {},
   },
   getters: {
-    getShipments(state) {
-      return state.shipments;
-    },
     getShipmentsCount(state) {
       return state.shipmentsCount;
+    },
+    getShipments(state) {
+      return state.shipments;
     },
     getOneShipments(state) {
       return state.one_shipments;
@@ -255,6 +254,7 @@ export default {
       const result = await res.json();
       return result;
     },
+
     async fetchAllShipmentsAssemble(ctx, { light = false }) {
       const res = await Req(`api/shipments/assemble/${light}`);
       if (!res.ok) return false;
@@ -263,6 +263,7 @@ export default {
       ctx.commit('allShipments', result);
       return result;
     },
+
     async fetchAllShipmentsAssemblePagination(
       ctx,
       { light = false, currentPage, searchString },

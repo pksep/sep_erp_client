@@ -111,7 +111,12 @@
 							</td> <!-- Статус -->
 							<td class="center">{{ item?.assemble_kolvo }}</td> <!-- Заказано -->
 							<td class='center' id='operation'>
-								<img src="@/assets/img/link.jpg" @click='openOperationPathAssembly(item)' class='link_img' atl='Показать' />
+								<img
+									src="@/assets/img/link.jpg"
+									@click='openOperationPathAssembly(item)'
+									class='link_img'
+									atl='Показать'
+								/>
 							</td> <!-- Операции -->
 							<td class="center">{{ getPrecentDone(item, 'cbed') }}</td> <!-- % Готовности -->
 						</tr>
@@ -155,7 +160,12 @@
 							</td> <!-- Статус -->
 							<td class="center">{{ item?.metalloworking_kolvo }}</td> <!-- Заказано -->
 							<td class='center' id='operation'>
-								<img src="@/assets/img/link.jpg" @click='openOperationPathMetall(item)' class='link_img' atl='Показать' />
+								<img
+									src="@/assets/img/link.jpg"
+									@click='openOperationPathMetall(item)'
+									class='link_img'
+									atl='Показать'
+								/>
 							</td> <!-- Операции -->
 							<td class="center">{{ getPrecentDone(item, 'detal') }}</td> <!-- % Готовности -->
 						</tr>
@@ -626,34 +636,26 @@ export default {
 			return commonNeeds < needToParent ? commonNeeds : needToParent;
 		},
 		async openOperationPathAssembly(cbed) {
-			this.loader = true;
-      const { assemble } = cbed.assemble;
-
-			if (assemble) {
-				if (assemble?.cbed?.techProcesses)
+      const { assemble } = cbed;
+			if (!assemble)
+				return showMessage('', 'СБ не отправлена на сборку', 'i');;
+			
+			if (assemble?.cbed?.techProcesses)
 					assemble.tech_process = assemble.cbed.techProcesses;
 
 				this.assembly_props = assemble;
 				this.keyOperationPathAssembly = random(1, 999);
-			} else {
-				showMessage('', 'СБ не отправлена на сборку', 'i');
-			}
-			this.loader = false;
     },
     async openOperationPathMetall(detal) {
-			this.loader = true;
-      const { metaloworking } = detal;
+			 const { metaloworking } = detal;
+			if (!metaloworking) 
+				return showMessage('', 'Деталь не отправлена на сборку', 'i');
 			
-			if (metaloworking) {
-				if (metaloworking?.detal?.techProcesses)
-					metaloworking.tech_process = metaloworking.detal.techProcesses;
+			if (metaloworking?.detal?.techProcesses)
+				metaloworking.tech_process = metaloworking.detal.techProcesses;
 
-				this.metal_props = metaloworking;
-				this.keyOperationPathMetall = random(1, 999);
-			} else {
-				showMessage('', 'Деталь не отправлена на сборку', 'i');
-			}
-			this.loader = false;
+			this.metal_props = metaloworking;
+			this.keyOperationPathMetall = random(1, 999);
     },
 		/**
 		 * Получаем % готовности
