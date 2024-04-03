@@ -31,12 +31,12 @@ export default {
       const result = await res.json();
       ctx.commit('allAssemble', result);
     },
-    async fetchAssemblePlan(ctx, { type = 'cbed', page, searchString }) {
+    async fetchAssemblePlan(ctx, data) { 
       const res = await Req(`api/assemble/asstoplan`, {
         query: {
-          type,
-          page,
-          searchString,
+          type: data.type,
+          page: data.page,
+          searchString: data.searchString,
         },
       });
       if (!res.ok) return false;

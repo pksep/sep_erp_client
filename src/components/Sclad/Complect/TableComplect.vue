@@ -2,11 +2,7 @@
   <div class="table_block">
     <ShipmentList
       @unmount_set="toSetOrders"
-      :getShipments="getShipments"
       @unmount_set_work="toSetOrdersAss"
-      @unmount_get_all="unmount_get_all"
-      :workings="assemblyWorkings"
-      :keySearch="keySearchAssembly"
     />
 
     <div class="table-scroll" style="margin-left: 5px">
@@ -290,12 +286,14 @@ import DeficitForObject from '@/components/Sclad/Complect/DeficitForObject';
 import { handleScroll } from '@/js/pagination';
 
 export default {
+  props: {
+    type: {
+      type: String,
+      default: 'all',
+    },
+  },
   data() {
     return {
-      currentPage: 1,
-      searchString: '',
-      isShipmentsScroll: false,
-
       keyAddWaybill: null,
 
       assembles: [],
@@ -339,31 +337,20 @@ export default {
     ProductModalInfo,
   },
   computed: {
-    ...mapGetters([
-      'getShipments',
-      'getShipmentsCount',
-      'getAssembles',
-      'getWorkings',
-      'getWorkingsCount',
-      'getUsers',
-    ]),
+    ...mapGetters(['getAssembles', 'getUsers']),
     pathCDN() {
       return PATH_TO_FILE_CDN;
     },
   },
   methods: {
     ...mapActions([
-      'fetchAllShipmentsAssemblePagination',
       'getOneCbEdField',
       'fetchAssemblePlan',
       'getAllProductById',
-      'fetchAllWorkingsPagination',
       'getAllChildrensListProduct',
       'getAllChildrensListCbed',
     ]),
     ...mapMutations([
-      'clearShipments',
-      'clearWorkings',
       'clearAssemble',
       'filterAssemblByShipments',
       'sortAssemply',
@@ -409,19 +396,6 @@ export default {
     addWaybill(to = 'add') {
       this.keyAddWaybill = random(1, 999);
       this.type_open = to;
-    },
-    async unmount_get_all() {
-      this.loader = true;
-      this.clearShipments();
-      this.clearAssemble();
-      this.clearWorkings();
-      this.currentPage = 1;
-      this.searchString = '';
-      this.assemblesCurrentPage = 1;
-      this.assemblesSearchString = '';
-      await this.updateAssembleWorkings();
-      await this.updateAssemble();
-      this.loader = false;
     },
     toSetOrders(shipments) {
       let arr = [];
@@ -498,17 +472,12 @@ export default {
       this.selectedAss = ass;
     },
     async keySearch(str) {
+      this.loader = true;
       this.assemblesSearchString = str;
       await this.updateAssemble();
-    },
-    async keySearchAssembly(str) {
-      this.loader = true;
-      this.searchString = str;
-      this.clearWorkings();
-      this.clearAssemble();
-      await this.updateAssembleWorkings();
       this.loader = false;
     },
+
     precentComplect(ass) {
       if (!ass?.KOLVO_COLLECTED) return 0 + '%';
 
@@ -533,64 +502,26 @@ export default {
       }
       return '-';
     },
-    async updateAssembleWorkings() {
-      await this.fetchAllShipmentsAssemblePagination({
-        currentPage: this.currentPage,
-        searchString: this.searchString,
-        light: true,
-      });
-      await this.fetchAllWorkingsPagination({
-        currentPage: this.currentPage,
-        searchString: this.searchString,
-      });
-    },
 
-    async updateAssemble() {
+    async updateAssemble() { 
       await this.fetchAssemblePlan({
-        type: 'cbed',
+        type: this.type,
         page: this.assemblesCurrentPage,
         searchString: this.assemblesSearchString,
       });
     },
-
-    async paginationFetch() {
-      this.currentPage++;
-      const res = await this.updateAssembleWorkings();
-      return res;
-    },
-    changeScrollShipments(parametr) {
-      this.isShipmentsScroll = parametr;
-    },
-    callPagination(event) {
-      handleScroll(
-        event,
-        this.paginationFetch,
-        this.getShipmentsCount + this.getWorkingsCount,
-        this.getShipments.length + this.getWorkings.length,
-        this.changeScrollShipments,
-        this.isShipmentsScroll,
-        '.shipment_container',
-        this.$el,
-      );
-    },
   },
   async mounted() {
     this.loader = true;
-    await this.updateAssembleWorkings();
+    this.clearAssemble();
     await this.updateAssemble();
     this.loader = false;
-    const scrollBlock = this.$el.querySelector('.shipment_container');
-    console.log(scrollBlock);
-    scrollBlock.addEventListener('scroll', this.callPagination);
 
     // this.$el
     //   .querySelector('.table-scroll__listener')
     //   .addEventListener('scroll', this.callPaginationAssmeble);
   },
   beforeDestroy() {
-    const scrollBlock = this.$el.querySelector('.shipment_container');
-    scrollBlock.removeEventListener('scroll', this.callPagination);
-
     // this.$el
     //   .querySelector('.table-scroll__listener')
     //   .removeEventListener('scroll', this.callPaginationAssmeble);
