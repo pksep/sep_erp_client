@@ -407,7 +407,7 @@ export default {
         this.filterId = arr[0];
         this.clearAssemble();
         await this.updateAssemble();
-        this.filterId = [];
+        this.filterId = null;
       }
     },
     precentWorks(ass) {
