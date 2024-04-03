@@ -1,11 +1,11 @@
 <template>
   <div>
     <h3>Комплектация сборок на план</h3>
-    <h4>Сортировка по родителю по родителю:</h4>
+    <h4>Сортировка по родителю:</h4>
     <SelectObject @unmount="unmount_select_object" />
 
     <div class="table_block">
-      <TableComplect type="cbed"/>
+      <TableComplect type="cbed" />
     </div>
     <Loader v-if="loader" />
   </div>
@@ -27,10 +27,7 @@ export default {
     TableComplect,
   },
   methods: {
-    ...mapActions([ 
-      'getAllChildrensListProduct',
-      'getAllChildrensListCbed', 
-    ]),
+    ...mapActions(['getAllChildrensListProduct', 'getAllChildrensListCbed']),
     ...mapMutations(['filterAssemblByShipments', 'breackFIlterAssembl']),
     async unmount_select_object(data) {
       if (!data) {

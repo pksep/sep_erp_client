@@ -5,7 +5,7 @@
       @unmount_set_work="toSetOrdersAss"
     />
 
-    <div class="table-scroll" style="margin-left: 5px">
+    <div class="table-scroll table-scroll__listener" style="margin-left: 5px">
       <table>
         <tr class="fixed_table_85">
           <th>№</th>
@@ -296,7 +296,7 @@ export default {
     return {
       keyAddWaybill: null,
 
-      assembles: [],
+      isScrolling: false,
       assemblesSearchString: '',
       assemblesCurrentPage: 1,
 
@@ -337,7 +337,7 @@ export default {
     ProductModalInfo,
   },
   computed: {
-    ...mapGetters(['getAssembles', 'getUsers']),
+    ...mapGetters(['getAssembles', 'getUsers', 'getAssemblesCount']),
     pathCDN() {
       return PATH_TO_FILE_CDN;
     },
@@ -474,6 +474,7 @@ export default {
     async keySearch(str) {
       this.loader = true;
       this.assemblesSearchString = str;
+      this.clearAssemble();
       await this.updateAssemble();
       this.loader = false;
     },
@@ -503,12 +504,33 @@ export default {
       return '-';
     },
 
-    async updateAssemble() { 
+    async updateAssemble() {
       await this.fetchAssemblePlan({
         type: this.type,
         page: this.assemblesCurrentPage,
         searchString: this.assemblesSearchString,
       });
+    },
+
+    async paginationFetch() {
+      this.assemblesCurrentPage++;
+      const res = await this.updateAssemble();
+      return res;
+    },
+    changeScroll(parametr) {
+      this.isScrolling = parametr;
+    },
+    callPagination(event) {
+      handleScroll(
+        event,
+        this.paginationFetch,
+        this.getAssemblesCount,
+        this.getAssembles.length,
+        this.changeScroll,
+        this.isScrolling,
+        '.table-scroll__listener',
+        this.$el,
+      );
     },
   },
   async mounted() {
@@ -517,14 +539,26 @@ export default {
     await this.updateAssemble();
     this.loader = false;
 
-    // this.$el
-    //   .querySelector('.table-scroll__listener')
-    //   .addEventListener('scroll', this.callPaginationAssmeble);
+    this.$el
+      .querySelector('.table-scroll__listener')
+      .addEventListener('scroll', this.callPagination);
   },
   beforeDestroy() {
-    // this.$el
-    //   .querySelector('.table-scroll__listener')
-    //   .removeEventListener('scroll', this.callPaginationAssmeble);
+    this.$el
+      .querySelector('.table-scroll__listener')
+      .removeEventListener('scroll', this.callPagination);
   },
 };
 </script>
+
+<style scoped>
+.table-scroll__listener {
+  overflow-y: scroll;
+  max-height: 75vh;
+}
+.fixed_table_85 {
+  position: sticky;
+  top: 0px;
+  background: #b6b6b6;
+}
+</style>
