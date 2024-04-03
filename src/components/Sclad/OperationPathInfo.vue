@@ -1,7 +1,8 @@
 <template>
   <div v-if="operation_list.length">
     <h3>Детали операций</h3>
-    <table class="table-end">
+    <MiniLoader v-if="loader" />
+    <table class="table-end" v-else>
       <tr class="fixed_table">
         <th>№</th>
         <th>Операции</th>
@@ -19,18 +20,11 @@
       </tr>
       <tbody
         v-for="(operation, inx) of operation_list"
-        :key="operation"
-        @click="activeSelectedOperation(operation)"
+        :key="operation.id"
+        @click='e => setOperation(operation, e.target.parentElement)'
       >
         <tr
-          :class="
-            operation?.ban
-              ? 'del_background'
-              : '' +
-                (operation.id === selectedOperationId
-                  ? ' active-operation'
-                  : ' operation')
-          "
+          :class="operation?.ban ? 'del_background' : '' + 'td-row'"
         >
           <td :rowspan="operation.marks ? operation.marks.length + 1 : 1">
             {{ inx + 1 }}
@@ -87,12 +81,8 @@
         <tr
           v-for="mark of operation.marks"
           :key="mark"
-          @click.stop="activeSelectedMark(mark)"
-          :class="
-            returnStatusMarks(mark) +
-            ' td-row' +
-            (mark.id === selectedMarkId ? ' active-mark' : ' mark')
-          "
+          @click.stop='e => setMark(mark, e.target.parentElement)'
+          :class="returnStatusMarks(mark) + ' td-row'"
         >
           <td class="center">
             {{ mark.date_build }}
@@ -153,19 +143,12 @@ import CreateMark from '@/components/Sclad/MarkModal';
 import DescriptionModal from '@/UI/DescriptionModal';
 import { worksHors, workingForMarks } from '@/js/operation';
 import { showMessage } from '../../js';
+import { eSelectSpan } from '../../js/methods';
 
 export default {
   props: {
     tp: {},
     izdeles: {},
-    setSelectedMark: {
-      type: Function,
-      default: () => {},
-    },
-    setSelectedOperation: {
-      type: Function,
-      default: () => {},
-    },
   },
   data() {
     return {
@@ -181,8 +164,11 @@ export default {
 
       type_izd: 'det',
       set_operation: null,
-      selectedMarkId: null,
-      selectedOperationId: null,
+
+      tr_operation: null,
+      tr_mark: null,
+
+      loader: false,
     };
   },
   components: {
@@ -193,14 +179,6 @@ export default {
   computed: mapGetters(['getUsers']),
   methods: {
     ...mapActions(['getAllUsers', 'fetchBanMarks']),
-    activeSelectedMark(mark) {
-      this.selectedMarkId = mark.id;
-      this.setSelectedMark(mark);
-    },
-    activeSelectedOperation(operation) {
-      this.selectedOperationId = operation.id;
-      this.setSelectedOperation(operation);
-    },
     unmount_marks_update(res) {
       if (!res || res == 'closed') return false;
       for (const oper of this.operation_list) {
@@ -213,14 +191,6 @@ export default {
           }
         }
       }
-    },
-    async deleteMark(markId) { 
-      if (!markId) return showMessage('', 'Произошла ошибка', 'e');
-      const res = await this.fetchBanMarks(markId);
-
-      res
-        ? showMessage('', 'Отметка успешно отправлена в архив', 's')
-        : showMessage('', 'Не получилось перенести отметку в архив', 'e');
     },
     unmount_marks_create(result) {
       if (!result || result == 'closed') return false;
@@ -239,6 +209,16 @@ export default {
       };
       this.mark_key = random(1, 999);
       this.mark_data = obj;
+    },
+    async deleteMarkChild(markId) {
+      this.loader = true;
+      const res = await this.fetchBanMarks(markId);
+      this.loader = false;
+      if (!res) {
+        return showMessage('', 'Не получилось перенести отметку в архив', 'e');
+      }
+
+      showMessage('', 'Отметка успешно отправлена в архив', 's');
     },
     returnStatus(oper) {
       const creater = this.returnKolvoCreateMark(oper, false);
@@ -278,6 +258,14 @@ export default {
         if (user.id == user_id) return user.login;
       }
     },
+    setOperation(operation, e) {
+      this.$emit('unmount_operation', operation);
+      this.tr_operation = eSelectSpan(this.tr_operation, e);
+    },
+    setMark(mark, e) {
+      this.$emit('unmount_mark', mark);
+      this.tr_mark = eSelectSpan(this.tr_mark, e);
+    }
   },
   async mounted() {
     if (!this.tp) return 0;
@@ -295,7 +283,6 @@ export default {
 .marks_done > span:hover {
   color: #797979;
 }
-.active-operation,
 .active-mark {
   background-color: #b3b3b3;
 }
@@ -309,7 +296,6 @@ export default {
 .mark {
   cursor: pointer;
 }
-.operation:hover,
 .mark:hover {
   background-color: #e7e7e7;
 }

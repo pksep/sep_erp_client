@@ -27,9 +27,9 @@
 
         <div class="pb_100">
           <OperationTable
-            ref="addMark"
-            :setSelectedMark="setSelectedMark"
-            :setSelectedOperation="setSelectedOperation"
+            ref="operationTable"
+            @unmount_mark="unmount_select_mark"
+            @unmount_operation="unmount_select_operation"
             :tp="props_tp"
             :izdeles="props_izdeles"
             v-if="props_tp"
@@ -72,6 +72,7 @@ import { mapActions } from 'vuex';
 import MixModal from '@/mixins/mixmodal';
 import ComplectationCbed from './ComplectationTable';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
+import { showMessage } from '../../js';
 
 export default {
   props: {
@@ -90,30 +91,42 @@ export default {
 
       markSelected: null,
       selectedOperation: null,
+      loader: false,
     };
   },
   components: { OperationTable, ComplectationCbed },
   mixins: [MixModal],
   methods: {
-    ...mapActions(['fetchAllShipmentsById', 'fetchBanMarks']),
-
-    addMarkChild() {
-      if (!this.selectedOperation?.id) return;
-      this.$refs.addMark.addMark(this.selectedOperation);
-    },
-    setSelectedOperation(operation) {
+    ...mapActions(['fetchAllShipmentsById']),
+    unmount_select_operation(operation) {
+      console.log("unmount_select_operation: ", operation)
       if (!operation.id) return;
+      
       this.markSelected = null;
       this.selectedOperation = operation;
     },
-    setSelectedMark(mark) {
+    unmount_select_mark(mark) {
+      console.log("unmount_select_mark: ", mark)
       if (!mark.id) return;
+
       this.selectedOperation = null;
       this.markSelected = mark;
     },
-    async deleteMarkChild() { 
-      if (!this.markSelected?.id) return; 
-      this.$refs.addMark.deleteMark(this.markSelected.id);
+    deleteMarkChild() {
+      if (!this.markSelected?.id)
+        return showMessage('', 'Отметка выполнения не выбрана', 'w');
+
+      this.$refs.operationTable.deleteMarkChild(this.markSelected.id);
+
+      if (this.markSelected?.oper_id && this.props_tp) {
+        const parentOperation = this.props_tp?.operations.find(oper => oper.id === this.markSelected.oper_id);        
+        if (parentOperation?.marks)
+          parentOperation.marks = parentOperation.marks?.filter(mark => mark.id !== this.markSelected.id);
+      }
+    },
+    addMarkChild() {
+      if (!this.selectedOperation?.id) return;
+      this.$refs.operationTable.addMark(this.selectedOperation);
     },
   },
   async mounted() {

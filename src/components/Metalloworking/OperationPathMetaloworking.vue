@@ -76,9 +76,9 @@
         </div>
         <div class="operation_table">
           <OperationTable
-            ref="addMark"
-            :setSelectedMark="setSelectedMark"
-            :setSelectedOperation="setSelectedOperation"
+            ref="operationTable"
+            @unmount_mark="unmount_select_mark"
+            @unmount_operation="unmount_select_operation"
             :tp="props_tp"
             :izdeles="props_izdeles"
             v-if="props_tp && props_izdeles"
@@ -102,10 +102,11 @@
             style="height: 0px"
             @click="addMarkChild"
           >
-            Добавить Отметку
+            Добавить Отметку для выбранной операции
           </button>
         </div>
       </div>
+    <Loader v-if="loader" />
     </div>
   </div>
 </template>
@@ -113,6 +114,7 @@
 import MixModal from '@/mixins/mixmodal';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
 import { mapActions } from 'vuex';
+import { showMessage } from '../../js';
 
 export default {
   props: {
@@ -128,6 +130,8 @@ export default {
       mass_detal: 0,
       markSelected: null,
       selectedOperation: null,
+
+      loader: false
     };
   },
   mixins: [MixModal],
@@ -141,25 +145,34 @@ export default {
     },
   },
   methods: {
-    ...mapActions(['fetchBanMarks']),
-    addMarkChild() {
-      if (!this.selectedOperation?.id) return;
-      this.$refs.addMark.addMark(this.selectedOperation);
-    },
-    setSelectedOperation(operation) {
+    unmount_select_operation(operation) {
       if (!operation.id) return;
+      
       this.markSelected = null;
       this.selectedOperation = operation;
     },
-    setSelectedMark(mark) {
+    unmount_select_mark(mark) {
       if (!mark.id) return;
+
       this.selectedOperation = null;
       this.markSelected = mark;
     },
-    async deleteMarkChild() {
-      if (!this.markSelected?.id) return; 
-      this.$refs.addMark.deleteMark(this.markSelected.id);
+    addMarkChild() {
+      if (!this.selectedOperation?.id) return;
+      this.$refs.operationTable.addMark(this.selectedOperation);
     },
+    deleteMarkChild() {
+      if (!this.markSelected?.id)
+        return showMessage('', 'Отметка выполнения не выбрана', 'w');
+
+      this.$refs.operationTable.deleteMarkChild(this.markSelected.id);
+
+      if (this.markSelected?.oper_id && this.props_tp) {
+        const parentOperation = this.props_tp?.operations.find(oper => oper.id === this.markSelected.oper_id);        
+        if (parentOperation?.marks)
+          parentOperation.marks = parentOperation.marks?.filter(mark => mark.id !== this.markSelected.id);
+      }
+    }
   },
   async mounted() {
     const work = this.metaloworking;
