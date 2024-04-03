@@ -195,6 +195,17 @@
             <button class="btn-small btn-add" @click="addProvider">Добавить из базы</button>
           </div>
           <h3>Документы</h3>
+					<div class="slider">
+						<h3>Фото и видео</h3>
+						<MediaSlider
+							v-if="dataMedia.length"
+							:static="true"
+							:data="dataMedia"
+							:key="dataMedia.length"
+							:width="'width: 30%;'"
+							:width_main="'width: 97%;'"
+						/>
+					</div>
          <div style="height: 50px; width:85%;">
             <FileLoader
               :typeGetFile='"getfile"'
@@ -206,6 +217,7 @@
               :arrFileGet='arrFileGet'
               @unmount='setDocs'
               style='margin-top: 50px;'
+							:key="arrFileGet.length"
             />
             <div class="btn-control" style='margin-top: 50px;'>
               <button class="btn-small" @click='addFileModal'>Добавить из базы</button>
@@ -254,9 +266,11 @@ import { random, isEmpty } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import TableMaterial from '@/components/Materials/TableMaterial';
-import MiniTableDocuments from '@/components/FileBase/MiniTable';
+import MiniTableDocument from '@/components/FileBase/MiniTable';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ListProvider from '@/components/BaseProvider/ListProvider';
+import MediaSlider from '@/components/FileBase/MediaSlider';
+import { PATH_TO_FILE_CDN } from '@/js/path.js';
 
 export default {
   data() {
@@ -274,7 +288,8 @@ export default {
       keyWhenModalGenerateFileOpen: random(1, 999),
       attention: false,
       loader: false,
-
+      dataMedia: [],
+			documentsData: [],
       obj: {
         name: '',
         description: '',
@@ -325,7 +340,8 @@ export default {
     ListProvider,
     OpensFile,
     BaseFileModal,
-    MiniTableDocuments
+    MiniTableDocument,
+		MediaSlider
   },
   computed: {
     ...mapGetters([
@@ -483,8 +499,14 @@ export default {
       if (this.providers)
         this.providers.forEach(provider => this.providersId.push({id: provider.id}));
       if (this.$route.params.type == 'edit') {
-        if (this.getOnePPT.documents) this.arrFileGet = this.getOnePPT.documents;
-      }      
+        if (this.getOnePPT.documents) {
+					this.arrFileGet = this.getOnePPT.documents;
+					this.arrFileGet.forEach((d) =>
+					this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path }),
+				);
+
+      }
+		}   
     },
     changeTypeForEdit() {
       this.getAllTypeMaterial();
