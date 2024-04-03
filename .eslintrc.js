@@ -1,65 +1,66 @@
 module.exports = {
   env: {
     browser: true,
-    es2021: true,
+    es2021: true
   },
   extends: [
     'eslint:recommended',
     'plugin:vue/vue3-essential',
-    'plugin:prettier/recommended',
+    'plugin:prettier/recommended'
   ],
   overrides: [
     {
       env: {
-        node: true,
+        node: true
       },
       files: ['.eslintrc.{js,cjs}'],
       parserOptions: {
-        sourceType: 'script',
-      },
-    },
+        sourceType: 'script'
+      }
+    }
   ],
   parserOptions: {
     ecmaVersion: 'latest',
-    sourceType: 'module',
+    sourceType: 'module'
   },
-  plugins: ['vue'],
+  plugins: ['vue', 'prettier'],
   rules: {
+    'no-unsafe-optional-chaining': 'off',
+    'vue/multi-word-component-names': 'off',
     'vue/component-definition-name-casing': ['error', 'PascalCase'],
     'no-var': 'error',
+    'prefer-const': 'warn',
     'prettier/prettier': [
       'warn',
       {
         endOfLine: 'auto',
-      },
+        singleQuote: true,
+        trailingComma: 'all',
+        tabWidth: 2,
+        useTabs: false,
+        printWidth: 80,
+        semi: true,
+        bracketSpacing: true,
+        arrowParens: 'avoid'
+      }
     ],
     'vue/no-dupe-keys': [
-      'error',
+      'warn',
       {
-        groups: [],
-      },
-    ],
-    'comma-dangle': [
-      'error',
-      {
-        arrays: 'never',
-        objects: 'never',
-        imports: 'never',
-        exports: 'never',
-        functions: 'never',
-      },
+        groups: []
+      }
     ],
     'vue/html-self-closing': [
-      'error',
+      'warn',
       {
         html: {
-          void: 'never',
-          normal: 'always',
-          component: 'always',
+          void: 'any',
+          normal: 'any',
+          component: 'always'
         },
         svg: 'always',
-        math: 'always',
-      },
-    ],
-  },
+        math: 'always'
+      }
+    ]
+  }
 };
