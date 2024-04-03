@@ -195,7 +195,9 @@ export default {
   mutations: {
     setAllWaybill(state, result) {
       state.waybills = state.waybills.concat(...result.rows);
-      state.waybillsCount = result.count;
+      state.waybillsCount = result.rows.length
+        ? result.count
+        : state.waybills.length;
     },
     clearWaybill(state) {
       state.waybills = [];
@@ -207,7 +209,7 @@ export default {
       state.providers = result;
     },
     removeProvider(state, id) {
-      state.providers = state.providers.filter((provider) => provider.id != id);
+      state.providers = state.providers.filter(provider => provider.id != id);
     },
     setProviderState(state, provider) {
       state.oneProvider = provider;
@@ -232,7 +234,7 @@ export default {
       for (const mat of material) {
         let check = false;
         if (mat.material) {
-          for (let inx in state.materialT) {
+          for (const inx in state.materialT) {
             if (state.materialT[inx].id == mat.material.id) {
               check = true;
               state.materialT[inx].podPodMaterials.push(mat);
@@ -247,7 +249,7 @@ export default {
 
         check = false;
         if (mat.podMaterial) {
-          for (let inx in state.materialPT) {
+          for (const inx in state.materialPT) {
             if (state.materialPT[inx].id == mat.podMaterial.id) {
               check = true;
               if (
@@ -278,7 +280,7 @@ export default {
 
       if (!tm) return;
       state.material = state.material.filter(
-        (t) => t.name.slice(0, tm.length).toLowerCase() == tm.toLowerCase(),
+        t => t.name.slice(0, tm.length).toLowerCase() == tm.toLowerCase(),
       );
     },
     searchProviderTMaterial(state, tm) {
@@ -287,7 +289,7 @@ export default {
 
       if (!tm) return;
       state.materialT = state.materialT.filter(
-        (t) => t.name.slice(0, tm.length).toLowerCase() == tm.toLowerCase(),
+        t => t.name.slice(0, tm.length).toLowerCase() == tm.toLowerCase(),
       );
     },
     searchProviderPTMaterial(state, tm) {
@@ -296,7 +298,7 @@ export default {
       state.materialPT = state.sMaterialPT;
       if (!tm) return;
       state.materialPT = state.materialPT.filter(
-        (t) => t.name.slice(0, tm.length).toLowerCase() == tm.toLowerCase(),
+        t => t.name.slice(0, tm.length).toLowerCase() == tm.toLowerCase(),
       );
     },
     clearMaterialCurrentProducts(state) {
@@ -315,7 +317,7 @@ export default {
       if (!tm) return;
 
       state.providers = state.providers.filter(
-        (t) =>
+        t =>
           String(t.inn).slice(0, String(tm).length) == String(tm) ||
           t.name.toLowerCase().indexOf(tm.toLowerCase(), 0) != -1,
       );
@@ -327,7 +329,7 @@ export default {
         state.providers = state.tmp_attention;
         return (state.tmp_attention = []);
       }
-      state.providers = state.providers.filter((detal) => detal.attention);
+      state.providers = state.providers.filter(detal => detal.attention);
     },
     filterProviderToDate(state) {
       state.date_is = sortState(state.providers, state.date_is);
@@ -339,7 +341,7 @@ export default {
 
       const start = new Date(range.start).toLocaleDateString('ru-RU');
       const end = new Date(range.end).toLocaleDateString('ru-RU');
-      state.waybills = state.middleware_date_waylbill.filter((el) => {
+      state.waybills = state.middleware_date_waylbill.filter(el => {
         const dates = new Date(el.createdAt)
           .toLocaleString('ru-RU')
           .split(',')[0];
@@ -352,9 +354,9 @@ export default {
       });
     },
     removeWaybillById(state, id) {
-      state.waybills = state.waybills.filter((el) => el.id != id);
+      state.waybills = state.waybills.filter(el => el.id != id);
       state.middleware_date_waylbill = state.middleware_date_waylbill.filter(
-        (el) => el.id != id,
+        el => el.id != id,
       );
     },
     findArticlNamesWaybils(state, str) {
@@ -362,10 +364,10 @@ export default {
 
       state.waybills = state.waybills_sort;
 
-      state.waybills = state.waybills.filter((way) => {
+      state.waybills = state.waybills.filter(way => {
         const el = JSON.parse(way.product);
         let find = false;
-        for (let inx in el) {
+        for (const inx in el) {
           find =
             el[inx]?.art.slice(0, str.length).toLowerCase() ==
               str.toLowerCase() ||

@@ -3,10 +3,7 @@
     <h3>Приход на склад от поставщика и производства</h3>
     <div>
       <div class="block header_block">
-        <DatePicterRange 
-          @unmount="changeDatePicterRange"
-          v-if="!loader"
-        />
+        <DatePicterRange @unmount="changeDatePicterRange" v-if="!loader" />
       </div>
     </div>
     <div style="width: fit-content">
@@ -37,7 +34,7 @@
           <tr
             class="td-row"
             v-for="(waybill, inx) of getAllWaybills"
-            @dblclick="(e) => selectOrder(waybill, e.target.parentElement)"
+            @dblclick="e => selectOrder(waybill, e.target.parentElement)"
             :key="waybill"
           >
             <td class="center">{{ inx + 1 }}</td>
@@ -189,7 +186,7 @@ export default {
 
       loader: false,
       parametrs: 0,
-      key_up_coming: null,
+      key_up_coming: null
     };
   },
   computed: mapGetters(['getAllWaybills', 'getAllWaybillsCount']),
@@ -198,15 +195,11 @@ export default {
     OpensFile,
     DescriptionModal,
     ComingModal,
-    UpdateComingModal,
+    UpdateComingModal
   },
   methods: {
     ...mapActions(['fetchWaybill']),
-    ...mapMutations([
-      'removeWaybillById',
-      'findArticlNamesWaybils',
-      'clearWaybill',
-    ]),
+    ...mapMutations(['removeWaybillById', 'clearWaybill']),
     async unmount_waybill(res) {
       this.loader = true;
       if (res && res?.action_type && res.action_type == 'del')
@@ -221,13 +214,7 @@ export default {
       this.clearWaybill();
       this.searchStr = str;
       this.currentPage = 1;
-
-      this.fetchWaybill({
-        searchString: this.searchStr,
-        currentPage: this.currentPage,
-        start: this.range.end,
-        end: this.range.start,
-      });
+      this.getWaybills();
       this.loader = false;
     },
     addOrder() {
@@ -274,23 +261,21 @@ export default {
       this.range = range;
       this.searchStr = '';
       this.currentPage = 1;
-
-      this.fetchWaybill({
-        searchString: this.searchStr,
-        currentPage: this.currentPage,
-        start: this.range.end,
-        end: this.range.start,
-      });
+      this.getWaybills();
       this.loader = false;
     },
-    paginationFetch() {
-      this.currentPage++;
-      return this.fetchWaybill({
+    async getWaybills() {
+      await this.fetchWaybill({
         searchString: this.searchStr,
         currentPage: this.currentPage,
         start: this.range.end,
-        end: this.range.start,
+        end: this.range.start
       });
+    },
+    async paginationFetch() {
+      this.currentPage++;
+      const res = await this.getWaybills();
+      return res;
     },
     changeScroll(parametr) {
       this.isScrolling = parametr;
@@ -304,7 +289,7 @@ export default {
         this.changeScroll,
         this.isScrolling,
         '.table-scroll',
-        this.$el,
+        this.$el
       );
     },
     openCheck(documents) {
@@ -320,16 +305,16 @@ export default {
       this.parametrs = this.getAllWaybills.length;
       this.key_coming = random(1, 999);
       this.show_coming = true;
-    },
+    }
   },
   async mounted() {
     const scrollBlock = this.$el.querySelector('.table-scroll');
     scrollBlock.addEventListener('scroll', this.callPagination);
   },
-  beforeDestroy() {
+  beforeUnmount() {
     const scrollBlock = this.$el.querySelector('.table-scroll');
     scrollBlock.removeEventListener('scroll', this.callPagination);
-  },
+  }
 };
 </script>
 

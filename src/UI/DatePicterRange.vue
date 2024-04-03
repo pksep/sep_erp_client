@@ -27,18 +27,18 @@ import { comparison, dataFormat } from '../js';
 export default {
   props: {
     set_ranges: {
-      default: null,
-    },
+      default: null
+    }
   },
   data() {
     return {
       masks: {
-        input: 'DD.MM.YYYY',
+        input: 'DD.MM.YYYY'
       },
       range: {
         end: new Date(),
-        start: new Date(),
-      },
+        start: new Date()
+      }
     };
   },
 
@@ -49,12 +49,12 @@ export default {
 
       this.range = {
         end: new Date(),
-        start: date40YearsAgo,
+        start: date40YearsAgo
       };
 
       this.range.start = date40YearsAgo;
       this.$emit('unmount', this.range);
-    },
+    }
   },
   updated() {
     if (this.set_ranges) {
@@ -62,7 +62,7 @@ export default {
       if (
         comparison(
           dataFormat(this.range.start),
-          dataFormat(this.set_ranges.start),
+          dataFormat(this.set_ranges.start)
         ) &&
         comparison(dataFormat(this.range.end), dataFormat(this.set_ranges.end))
       )
@@ -73,7 +73,7 @@ export default {
   },
   mounted() {
     this.$emit('unmount', this.range);
-  },
+  }
 };
 </script>
 
