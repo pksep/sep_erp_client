@@ -256,13 +256,18 @@ export default {
       this.order_parametr = this.order;
     },
     changeDatePicterRange(range) {
-      this.loader = true;
-      this.clearWaybill();
-      this.range = range;
-      this.searchStr = '';
-      this.currentPage = 1;
-      this.getWaybills();
-      this.loader = false;
+      if (
+        range.end.toString() !== this.range?.end.toString() ||
+        range.start.toString() !== this.range?.start.toString()
+      ) {
+        this.loader = true;
+        this.clearWaybill();
+        this.range = range;
+        this.searchStr = '';
+        this.currentPage = 1;
+        this.getWaybills();
+        this.loader = false;
+      }
     },
     async getWaybills() {
       await this.fetchWaybill({

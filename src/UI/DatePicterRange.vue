@@ -51,8 +51,8 @@ export default {
         end: new Date(),
         start: date40YearsAgo
       };
-
-      this.range.start = date40YearsAgo;
+    },
+    handleDateChange() {
       this.$emit('unmount', this.range);
     }
   },
@@ -69,6 +69,12 @@ export default {
         return false;
 
       this.range = this.set_ranges;
+    }
+  },
+  watch: {
+    range: {
+      handler: 'handleDateChange',
+      deep: true
     }
   },
   mounted() {
