@@ -1,5 +1,5 @@
 import Req, { Reqi } from '../../js/req';
-import { sortState, comparison, formatTime } from '@/js/';
+import { sortState, comparison } from '@/js/';
 
 export default {
   state: {
@@ -26,7 +26,7 @@ export default {
 
     middleware_date_waylbill: [],
 
-    date_is: '<',
+    date_is: '<'
   },
   getters: {
     allProvider(state) {
@@ -54,7 +54,7 @@ export default {
     },
     getMaterialPTProvider(state) {
       return state.materialPT;
-    },
+    }
   },
   actions: {
     async fetchGetProviders(ctx) {
@@ -76,7 +76,7 @@ export default {
     async addOneProvider(ctx, provider) {
       const res = await Req(`api/provider`, {
         method: 'POST',
-        body: provider,
+        body: provider
       });
       if (!res.ok) return false;
 
@@ -92,7 +92,7 @@ export default {
     async fetchNewDeliveries(ctx, data) {
       const res = await Req(`api/deliveries`, {
         method: 'POST',
-        body: data,
+        body: data
       });
       if (!res.ok) return false;
       return true;
@@ -108,7 +108,7 @@ export default {
     async updateDeliveries(ctx, data) {
       const res = await Req(`api/deliveries/update`, {
         method: 'POST',
-        body: data,
+        body: data
       });
       if (!res.ok) return false;
       return true;
@@ -125,7 +125,7 @@ export default {
     async fetchPushWaybillCreate(ctx, data) {
       const res = await Req(`api/waybill/create`, {
         method: 'POST',
-        body: data,
+        body: data
       });
       if (!res.ok) return false;
 
@@ -136,10 +136,10 @@ export default {
       const res = await Req(`api/waybill/update`, {
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
         method: 'PUT',
-        body: JSON.stringify(data),
+        body: JSON.stringify(data)
       });
       if (!res.ok) return false;
 
@@ -148,7 +148,7 @@ export default {
     },
     async deleteComingById(ctx, coming_id) {
       const res = await Req(`api/waybill/${coming_id}`, {
-        method: 'delete',
+        method: 'delete'
       });
       if (!res.ok) return false;
       return coming_id;
@@ -157,10 +157,10 @@ export default {
       const res = await Req(`api/waybill`, {
         query: {
           page: data.currentPage,
-          start: formatTime(data.start),
-          end: formatTime(data.end),
-          searchString: data.searchString,
-        },
+          start: data.start,
+          end: data.end,
+          searchString: data.searchString
+        }
       });
       if (!res.ok) return false;
 
@@ -184,13 +184,13 @@ export default {
 
     async attachFileToProvider(ctx, data) {
       const res = await Req(
-        `api/provider/files/${data.provider_id}/${data.file_id}`,
+        `api/provider/files/${data.provider_id}/${data.file_id}`
       );
       if (!res.ok) return false;
 
       const result = await res.json();
       return result;
-    },
+    }
   },
   mutations: {
     setAllWaybill(state, result) {
@@ -263,13 +263,13 @@ export default {
           if (!check)
             state.materialPT.push({
               ...mat.podMaterial,
-              podPodMaterials: [mat],
+              podPodMaterials: [mat]
             });
           else check = false;
           if (!state.materialPT.length)
             state.materialPT.push({
               ...mat.podMaterial,
-              podPodMaterials: [mat],
+              podPodMaterials: [mat]
             });
         }
       }
@@ -280,7 +280,7 @@ export default {
 
       if (!tm) return;
       state.material = state.material.filter(
-        t => t.name.slice(0, tm.length).toLowerCase() == tm.toLowerCase(),
+        t => t.name.slice(0, tm.length).toLowerCase() == tm.toLowerCase()
       );
     },
     searchProviderTMaterial(state, tm) {
@@ -289,7 +289,7 @@ export default {
 
       if (!tm) return;
       state.materialT = state.materialT.filter(
-        t => t.name.slice(0, tm.length).toLowerCase() == tm.toLowerCase(),
+        t => t.name.slice(0, tm.length).toLowerCase() == tm.toLowerCase()
       );
     },
     searchProviderPTMaterial(state, tm) {
@@ -298,7 +298,7 @@ export default {
       state.materialPT = state.sMaterialPT;
       if (!tm) return;
       state.materialPT = state.materialPT.filter(
-        t => t.name.slice(0, tm.length).toLowerCase() == tm.toLowerCase(),
+        t => t.name.slice(0, tm.length).toLowerCase() == tm.toLowerCase()
       );
     },
     clearMaterialCurrentProducts(state) {
@@ -319,7 +319,7 @@ export default {
       state.providers = state.providers.filter(
         t =>
           String(t.inn).slice(0, String(tm).length) == String(tm) ||
-          t.name.toLowerCase().indexOf(tm.toLowerCase(), 0) != -1,
+          t.name.toLowerCase().indexOf(tm.toLowerCase(), 0) != -1
       );
     },
     filterToAttentionProvider(state) {
@@ -356,7 +356,7 @@ export default {
     removeWaybillById(state, id) {
       state.waybills = state.waybills.filter(el => el.id != id);
       state.middleware_date_waylbill = state.middleware_date_waylbill.filter(
-        el => el.id != id,
+        el => el.id != id
       );
     },
     findArticlNamesWaybils(state, str) {
@@ -375,6 +375,6 @@ export default {
           if (inx == el.length - 1 || find) return find;
         }
       });
-    },
-  },
+    }
+  }
 };
