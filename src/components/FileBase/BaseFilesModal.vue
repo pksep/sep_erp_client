@@ -87,6 +87,7 @@ export default {
         if (file.id == this.itemFiles.id) change = false;
       }
       if (change) this.modalArrFiles.push(this.itemFiles);
+      console.log(this.modalArrFiles, 'modal docs');
     },
     delFile(id) {
       this.modalArrFiles = this.modalArrFiles.filter(file => file.id != id);

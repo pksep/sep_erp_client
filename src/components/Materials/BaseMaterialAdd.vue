@@ -206,6 +206,9 @@
               :width_main="'width: 97%;'" />
           </div>
           <div style="height: 50px; width:85%; margin: 0 auto;">
+            <!-- <FileLoader
+              :typeGetFile='"getfile"'
+              @unmount='file_unmount' /> -->
             <FileLoader
               :typeGetFile='"getfile"'
               @unmount='file_unmount' />
@@ -368,6 +371,8 @@ export default {
     ]),
     unmount_filemodal(res) {
       if (res) this.arrFileGet = res;
+      this.refreshArrayFiles();
+      console.log(this.arrFileGet, 'this.arrFileGet');
     },
     pushProvider(provider) {
       if (!provider) return 0;
@@ -495,11 +500,17 @@ export default {
       if (this.$route.params.type == 'edit') {
         if (this.getOnePPT.documents) {
           this.arrFileGet = this.getOnePPT.documents;
-          this.arrFileGet.forEach((d) =>
-            this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path }),
-          );
+          // this.arrFileGet.forEach((d) =>
+          //   this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path }),
+          // );
+          this.refreshArrayFiles();
         }
       }
+    },
+    refreshArrayFiles() {
+      this.arrFileGet.forEach((d) =>
+        this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path }),
+      );
     },
     changeTypeForEdit() {
       this.getAllTypeMaterial();
@@ -546,7 +557,7 @@ export default {
 
       this.addOnePPTyep(material);
       this.editGetDataPPT();
-      console.log("mounted material: ", material);
+      // console.log("mounted material: ", material);
     },
     /**
      * Показываем характеристику по ключу
