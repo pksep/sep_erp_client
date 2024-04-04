@@ -45,18 +45,14 @@ export default {
         this.span.parentElement.classList.remove('link_gradient');
 
       this.span = span;
-      console.log(this.$refs, 'refs');
+
       this.$refs.firstSpan.forEach(span => {
-        console.log(span, 'span');
         span.parentElement.classList.remove("link_gradient")
         span.classList.remove("active-span");
       })
-      // this.$refs.firstSpan.parentElement.classList.remove('link_gradient');
-      // this.$refs.firstSpan.classList.remove('active-span');
 
       this.span.parentElement.classList.add('link_gradient');
       this.toClick = true;
-      console.log(path, 'path');
       this.$router.push(path);
     },
     clearAllNav() {
