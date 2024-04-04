@@ -5,7 +5,7 @@
     <SelectObject @unmount="unmount_select_object" />
 
     <div class="table_block">
-      <TableComplect type="cbed" />
+      <TableComplect type="cbed" :parentType="parentType" />
     </div>
     <Loader v-if="loader" />
   </div>
@@ -20,6 +20,7 @@ export default {
   data() {
     return {
       loader: false,
+      parentType: null,
     };
   },
   components: {
@@ -33,11 +34,17 @@ export default {
       if (!data) {
         this.loader = true;
         this.breackFIlterAssembl();
+        this.parentType = null;
         this.loader = false;
-        return null;
+        return;
       }
-      const { select_type, obj } = data;
+      console.log('hello', data);
 
+      const { select_type, obj } = data;
+      this.parentType = {
+        parent_id: obj.id,
+        parent_type: select_type,
+      };
       this.loader = true;
 
       let children_cbeds = null;

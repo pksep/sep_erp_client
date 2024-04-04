@@ -33,12 +33,12 @@ export default {
     },
     async fetchAssemblePlan(ctx, data) {
       const res = await Req(`api/assemble/asstoplan`, {
-        query: {
-          type: data.type,
-          page: data.page,
-          searchString: data.searchString,
-          id: data.id,
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
         },
+        method: 'post',
+        body: JSON.stringify(data),
       });
       if (!res.ok) return false;
 

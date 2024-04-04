@@ -292,10 +292,17 @@ export default {
       type: String,
       default: 'all',
     },
+    parentType: {
+      type: Object,
+      default: null,
+    },
   },
   data() {
     return {
       keyAddWaybill: null,
+
+      cbed_ids: [],
+      product_id: null,
 
       filterIds: [],
       isScrolling: false,
@@ -327,6 +334,11 @@ export default {
     };
   },
   mixins: [Mixassembly_kits],
+  watch: {
+    parentType() {
+      this.clearFilter();
+    },
+  },
   components: {
     AddWaybill,
     OpensFile,
@@ -361,19 +373,18 @@ export default {
     },
     async toSetOrders(shipments) {
       let arr = [];
-
       if (this.selectedAss?.type_izd === 'cbed')
-        arr = shipments?.cbeds.map((cbed) => cbed.id);
-      else arr = [shipments?.product.id];
+        this.cbed_ids = shipments?.cbeds.map((cbed) => cbed.id);
+      else product_id = shipments?.product.id;
       if (arr?.length) {
-        this.filterIds = arr;
         this.clearAssemble();
         await this.updateAssemble();
       }
     },
     async clearFilter() {
       this.loader = true;
-      this.filterIds = [];
+      this.cbed_ids = [];
+      this.product_id = null;
       this.assemblesSearchString = '';
       this.assemblesCurrentPage = 1;
       await this.updateAssemble();
@@ -388,7 +399,7 @@ export default {
       for (const item of work.assemble) {
         if (item.cbed) arr.push(item.cbed.id);
       }
-      this.filterIds = arr;
+      this.cbed_ids = arr;
       this.clearAssemble();
       await this.updateAssemble();
     },
@@ -487,6 +498,11 @@ export default {
         page: this.assemblesCurrentPage,
         searchString: this.assemblesSearchString,
         id: JSON.stringify(this.filterIds),
+        byParent: this.parentType,
+        byShipments: {
+          cbed_ids: this.cbed_ids,
+          product_id: this.product_id,
+        },
       });
     },
 
