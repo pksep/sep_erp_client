@@ -334,8 +334,7 @@ export default {
     filterProviderToDate(state) {
       state.date_is = sortState(state.providers, state.date_is);
     },
-    filterComingData(state, range) {
-      console.log(range);
+    filterComingData(state, range) { 
       if (!state.middleware_date_waylbill.length)
         state.middleware_date_waylbill = state.waybills;
 
