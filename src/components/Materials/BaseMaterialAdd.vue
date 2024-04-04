@@ -206,9 +206,6 @@
               :width_main="'width: 97%;'" />
           </div>
           <div style="height: 50px; width:85%; margin: 0 auto;">
-            <!-- <FileLoader
-              :typeGetFile='"getfile"'
-              @unmount='file_unmount' /> -->
             <FileLoader
               :typeGetFile='"getfile"'
               @unmount='file_unmount' />
@@ -286,6 +283,7 @@ export default {
       attention: false,
       loader: false,
       dataMedia: [],
+      dataDownloadDocuments: [],
 
       obj: {
         name: '',
@@ -371,7 +369,7 @@ export default {
     ]),
     unmount_filemodal(res) {
       if (res) this.arrFileGet = res;
-      this.refreshArrayFiles();
+      this.refreshArrayFiles(res);
       console.log(this.arrFileGet, 'this.arrFileGet');
     },
     pushProvider(provider) {
@@ -386,6 +384,8 @@ export default {
     file_unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
+      let form = this.formData;
+      this.refreshArrayFiles(...form);
     },
     async save(id = null) {
       if (this.$route.params.type != 'edit') {
@@ -431,9 +431,9 @@ export default {
       }
 
       this.loader = true;
+      console.log(this.formData, 'async FOOORM');
       const res = await this.createNewPodPodMaterial(this.formData);
       this.loader = false;
-
       res && showMessage('', 'Успешно!. Перенаправление на главную страницу...', 's');
       setTimeout(() => {
         this.$router.push('/basematerial');
@@ -500,17 +500,9 @@ export default {
       if (this.$route.params.type == 'edit') {
         if (this.getOnePPT.documents) {
           this.arrFileGet = this.getOnePPT.documents;
-          // this.arrFileGet.forEach((d) =>
-          //   this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path }),
-          // );
           this.refreshArrayFiles();
         }
       }
-    },
-    refreshArrayFiles() {
-      this.arrFileGet.forEach((d) =>
-        this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path }),
-      );
     },
     changeTypeForEdit() {
       this.getAllTypeMaterial();
@@ -570,7 +562,22 @@ export default {
         this.obj.characteristics[key]?.used;
 
       return (rootChars || matChars) ? true : false;
-    }
+    },
+    // Обновление массива данных для слайдера и таблицы с наименованием файлов
+    refreshArrayFiles(res) {
+      if (res) {
+        this.dataDownloadDocuments.push(res);
+        console.log(this.dataDownloadDocuments, 'data');
+        this.arrFileGet.push(...res);
+        this.arrFileGet.forEach((d) =>
+        this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.url }),
+      );
+        console.log(this.arrFileGet, '111111111');
+      }
+      this.arrFileGet.forEach((d) =>
+        this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path }),
+      );
+    },
   },
   async mounted() {
     if (['edit', 'copy'].includes(this.$route.params.type)) {
