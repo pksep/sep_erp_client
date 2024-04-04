@@ -7,15 +7,15 @@
         <h3>Скомплектованные наборы</h3>
         <table v-if="kits.length" style="width: 100%;">
           <thead class="fixed_table">
-            <th
-              style='cursor: pointer;'
-              @click='allItemsAdd("provider", product)'>
+            <th tyle='cursor: pointer;'>
               <unicon name="check" fill="royalblue" width='20' />
             </th> 
             <th>№</th>
             <th>Номер заказа</th>
             <th>Собрано</th>
+            <th>Отгружено по набору</th>
             <th>Сотрудник</th>
+            <th>Кол-во на отгрузку</th>
           </thead>
           <tr v-for="(item, inx) in kits" :key="inx">
             <td
@@ -27,13 +27,33 @@
               ></p>
             </td>
             <td class="center">{{ inx + 1 }}</td>
-            <td class="center">{{ item?.number_order }}</td>
-            <td class="center">{{ item?.kolvo_collected }}</td>
-            <td class="center">{{ item?.user }}</td>
+            <td class="center">{{ item.number_order }}</td>
+            <td class="center">{{ item.kolvo_collected }}</td>
+            <td class="center">{{ item.quantity_received }}</td>
+            <td class="center">{{ item.user }}</td>
+            <td class="center">
+              {{ item.count_to_received }} из
+              {{ item.kolvo_collected - item.quantity_received }}
+              <br />
+              <input
+                :disabled="isDisabled(item)"
+                type="number"
+                :max="item.kolvo_collected - item.quantity_received"
+                :min="1"
+                v-model='item.count_to_received'
+              />
+            </td>
+          </tr>
+          <tr>
+            <th
+              colspan="8"
+              style="text-align: start;">
+            Итого: {{ maxSelectReceived() }}
+          </th>
           </tr>
         </table>
         <p v-else>Скомплектованные наборы отсутствуют</p>
-        <div class="btn-control out-btn-control">
+        <div class="btn-control out-btn-control wh_20p">
           <button
             class="btn-status"
             @click="destroyModalF('unmount')">Отменить</button>
@@ -50,7 +70,7 @@
 import { mapActions } from 'vuex';
 import { showMessage } from '@/js';
 import MixModal from '@/mixins/mixmodal';
-import { eSelectSpan } from '@/js/methods';
+import { moreMinusNum } from '../../../js/methods';
 
 export default {
   props: {
@@ -75,9 +95,18 @@ export default {
       'getAllUsers'
     ]),
     toggleKits(item, e) {
-      this.span_ship = eSelectSpan(this.span_ship, e, 'checkbox_block_select');
-      this.selectKits = this.selectKits.filter(el => el.id !== item.id);
-      this.selectKits.push(item);
+      if (e.classList)
+        e.classList.toggle('checkbox_block_select');
+
+
+      const findKit = this.selectKits.find(el => el.id === item.id);
+      if (findKit) {
+        findKit.count_to_received = 0;
+        this.selectKits = this.selectKits.filter(el => el.id !== item.id);
+      } else {
+        item.count_to_received = moreMinusNum(item.kolvo_collected - item.quantity_received);
+        this.selectKits.push(item);
+      }
     },
     push() {
       this.$emit('unmount', this.selectKits);
@@ -87,6 +116,12 @@ export default {
       this.loader = false;
       showMessage('', message, 'i');
       this.destroyModalF();
+    },
+    maxSelectReceived() {
+      return this.kits.reduce((acc, cur) => acc + cur.count_to_received, 0);
+    },
+    isDisabled(kit) {
+      return this.selectKits.find(el => el.id === kit.id) ? false : true;
     }
   },
   async mounted() {
@@ -105,6 +140,7 @@ export default {
     });
     if (users) {
       for (const kit of sorted) {
+        kit.count_to_received = 0;
         kit.user = 'Неизвестен';
 
         for (const item of users) {

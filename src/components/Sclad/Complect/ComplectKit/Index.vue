@@ -49,18 +49,18 @@
             <th rowspan="3">Наименование</th>
             <th rowspan="3">Заказано</th>
             <th rowspan="3">Планируемая отгрузка</th>
-            <th colspan="16">Наборы</th>
+            <th colspan="17">Наборы</th>
           </tr>
           <tr>
             <th rowspan="2">Надо собрать</th>
             <th rowspan="2">Собрано</th>
-            <th colspan="5">Инфо о сборке набора</th>
+            <th colspan="6">Инфо о сборке набора</th>
 
             <th rowspan="2">Осталось собрать</th>
             <th rowspan="2">На складе</th>
             <th rowspan="2">Передано на сборку</th>
             <th rowspan="2">Осталось передать</th>
-            <th colspan="4">Инфо об отгрузки</th>
+            <th colspan="4">Инфо об отгрузке</th>
           </tr>
           <tr>
             <th>Кол-во</th>
@@ -68,6 +68,7 @@
             <th>№ Комплектации</th>
             <th>Сотрудник</th>
             <th>Информация</th>
+            <th>Отгружено по набору</th>
 
             <th>Кол-во</th>
             <th>Дата</th>
@@ -148,6 +149,7 @@
                   @click='openDescription(kit?.description)'
                 />
               </td> <!-- Информация -->
+              <td class="center">{{ kit.quantity_received }}</td> <!-- Отгружено по набору -->
 
               <td class="center" v-if="inx === 0" :rowspan="kitsLength(ass) + 1">
                 {{ needCollect(ass) }}
