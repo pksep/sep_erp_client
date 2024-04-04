@@ -1,9 +1,10 @@
 <template>
   <div class="table_block">
     <ShipmentList
-      @unmount_set="toSetOrders"
-      @unmount_set_work="toSetOrdersAss"
+      @unmount_set="toUnmountSetOrders"
+      @unmount_set_work="toUnmountSetOrdersAss"
       @clear_sets="clearFilter"
+      ref="shipmentListRef"
     />
 
     <div class="table-scroll table-scroll__listener" style="margin-left: 5px">
@@ -301,8 +302,11 @@ export default {
     return {
       keyAddWaybill: null,
 
+      parentTypeFromProp: null,
       cbed_ids: [],
+      cbed_ids_workers: [],
       product_id: null,
+      product_ids: [],
 
       filterIds: [],
       isScrolling: false,
@@ -335,8 +339,10 @@ export default {
   },
   mixins: [Mixassembly_kits],
   watch: {
-    parentType() {
+    parentType(newParentType) {
+      this.parentTypeFromProp = newParentType;
       this.clearFilter();
+      this.$refs.shipmentListRef.clearFilter();
     },
   },
   components: {
@@ -362,7 +368,12 @@ export default {
       'fetchAssemblePlan',
       'getAllProductById',
     ]),
-    ...mapMutations(['clearAssemble', 'sortAssemply', 'breackFIlterAssembl']),
+    ...mapMutations([
+      'clearAssemble',
+      'sortAssemply',
+      'breackFIlterAssembl',
+      'breackFIlterMetal',
+    ]),
 
     moreMinNull(num) {
       return moreMinusNum(num);
@@ -371,19 +382,25 @@ export default {
       this.keyAddWaybill = random(1, 999);
       this.type_open = to;
     },
-    async toSetOrders(shipments) {
-      let arr = [];
-      if (this.selectedAss?.type_izd === 'cbed')
-        this.cbed_ids = shipments?.cbeds.map((cbed) => cbed.id);
-      else product_id = shipments?.product.id;
-      if (arr?.length) {
-        this.clearAssemble();
-        await this.updateAssemble();
-      }
+    async toUnmountSetOrders(shipments) {
+      this.loader = true;
+      this.breackFIlterAssembl();
+      this.cbed_ids = shipments.cbed_ids;
+      this.product_id = shipments.product_id;
+      this.cbed_ids_workers = [];
+      this.product_ids = [];
+      this.clearAssemble();
+      this.$emit('unmount_clear_selected_object');
+      this.parentTypeFromProp = null;
+      await this.updateAssemble();
+
+      this.loader = false;
     },
     async clearFilter() {
       this.loader = true;
       this.cbed_ids = [];
+      this.cbed_ids_workers = [];
+      this.product_ids = [];
       this.product_id = null;
       this.assemblesSearchString = '';
       this.assemblesCurrentPage = 1;
@@ -393,19 +410,19 @@ export default {
     precentWorks(ass) {
       return ass.precentCreated + '%';
     },
-    async toSetOrdersAss(work) {
-      if (!work.assemble || !work.assemble.length) return false;
-      const arr = [];
-      for (const item of work.assemble) {
-        if (item.cbed) arr.push(item.cbed.id);
-      }
-      this.cbed_ids = arr;
+    async toUnmountSetOrdersAss(work) {
+      this.loader = true;
+      this.cbed_ids_workers = work.cbed_ids;
+      this.product_ids = work.product_ids;
+      this.product_id = null;
+      this.$emit('unmount_clear_selected_object');
       this.clearAssemble();
+      this.parentTypeFromProp = null;
       await this.updateAssemble();
+      this.loader = false;
     },
     returnFirstDate(ass) {
       const { shipments } = ass?.cbed;
-
       return shipments && shipments.length ? shipments[0].date_shipments : '-';
     },
     showOperationLength(obj) {
@@ -498,10 +515,14 @@ export default {
         page: this.assemblesCurrentPage,
         searchString: this.assemblesSearchString,
         id: JSON.stringify(this.filterIds),
-        byParent: this.parentType,
+        byParent: this.parentTypeFromProp,
         byShipments: {
           cbed_ids: this.cbed_ids,
           product_id: this.product_id,
+        },
+        byWorkers: {
+          cbed_ids: this.cbed_ids_workers,
+          product_ids: this.product_ids,
         },
       });
     },
