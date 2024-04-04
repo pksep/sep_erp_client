@@ -22,7 +22,7 @@
       <h3>Выбор типа и подипа <span v-if='$route.params.type == "edit"' class='btn-change-type'
           @click='changeTypeForEdit'>Изменить тип и подтип</span></h3>
       <div class='main-content-block'>
-        <!-- <div class="left-block">
+        <div class="left-block">
           <div>
             <TableMaterial
               :width='"width-260"'
@@ -43,7 +43,7 @@
           <textarea maxlength='250' cols="30" rows="10" v-model='obj.description'></textarea>
           <h3>История изменений</h3>
           <h3>Принадлежность</h3>
-        </div> -->
+        </div>
         <div class='right-block'>
           <h3>Параметры</h3>
           <table>
@@ -283,7 +283,6 @@ export default {
       attention: false,
       loader: false,
       dataMedia: [],
-      dataDownloadDocuments: [],
 
       obj: {
         name: '',
@@ -369,8 +368,9 @@ export default {
     ]),
     unmount_filemodal(res) {
       if (res) this.arrFileGet = res;
-      this.refreshArrayFiles(res);
-      console.log(this.arrFileGet, 'this.arrFileGet');
+      this.arrFileGet.forEach((d) =>
+        this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path })
+      );
     },
     pushProvider(provider) {
       if (!provider) return 0;
@@ -384,8 +384,15 @@ export default {
     file_unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
-      let form = this.formData;
-      this.refreshArrayFiles(...form);
+      const form = this.formData;
+      const file = form.get('document');
+      const obj = {
+        path: file.url,
+        type: 'img',
+        name: file.name,
+      };
+      this.arrFileGet.push(file);
+      this.dataMedia.push(obj);
     },
     async save(id = null) {
       if (this.$route.params.type != 'edit') {
@@ -431,7 +438,7 @@ export default {
       }
 
       this.loader = true;
-      console.log(this.formData, 'async FOOORM');
+
       const res = await this.createNewPodPodMaterial(this.formData);
       this.loader = false;
       res && showMessage('', 'Успешно!. Перенаправление на главную страницу...', 's');
@@ -500,7 +507,10 @@ export default {
       if (this.$route.params.type == 'edit') {
         if (this.getOnePPT.documents) {
           this.arrFileGet = this.getOnePPT.documents;
-          this.refreshArrayFiles();
+
+          this.arrFileGet.forEach((d) =>
+            this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path }),
+          );
         }
       }
     },
@@ -549,7 +559,7 @@ export default {
 
       this.addOnePPTyep(material);
       this.editGetDataPPT();
-      // console.log("mounted material: ", material);
+      console.log("mounted material: ", material);
     },
     /**
      * Показываем характеристику по ключу
@@ -562,21 +572,6 @@ export default {
         this.obj.characteristics[key]?.used;
 
       return (rootChars || matChars) ? true : false;
-    },
-    // Обновление массива данных для слайдера и таблицы с наименованием файлов
-    refreshArrayFiles(res) {
-      if (res) {
-        this.dataDownloadDocuments.push(res);
-        console.log(this.dataDownloadDocuments, 'data');
-        this.arrFileGet.push(...res);
-        this.arrFileGet.forEach((d) =>
-        this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.url }),
-      );
-        console.log(this.arrFileGet, '111111111');
-      }
-      this.arrFileGet.forEach((d) =>
-        this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path }),
-      );
     },
   },
   async mounted() {
