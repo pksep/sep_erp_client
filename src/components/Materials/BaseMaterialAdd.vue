@@ -386,13 +386,14 @@ export default {
       this.formData = e.formData;
       const form = this.formData;
       const file = form.get('document');
-      const obj = {
+      this.arrFileGet.push(file);
+
+      const sliderData = {
         path: file.url,
-        type: 'img',
+        type: file.typefile,
         name: file.name,
       };
-      this.arrFileGet.push(file);
-      this.dataMedia.push(obj);
+      this.dataMedia.push(sliderData);
     },
     async save(id = null) {
       if (this.$route.params.type != 'edit') {
