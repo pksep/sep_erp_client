@@ -68,7 +68,7 @@
                   v-for="(obj, inx) of list_cbed_detal"
                   :key="obj"
                   class="td-row"
-                  @click="(e) => selectTr(inx, e.target.parentElement)"
+                  @click="e => selectTr(inx, e.target.parentElement)"
                 >
                   <td class="center">{{ inx + 1 }}</td>
                   <td>{{ obj.obj?.articl }}</td>
@@ -215,13 +215,14 @@ import DetalModal from '@/components/BaseDetal/DetalModal';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import Shipment from '@/components/Sclad/IssueToPull/ShComlitModal';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
+import TableKomplect from '@/components/IssueShipment/TableKomplect';
 
 export default {
   props: {
     id_shipments: {},
     shipment_sclad: {
-      type: Boolean,
-    },
+      type: Boolean
+    }
   },
   data() {
     return {
@@ -252,12 +253,11 @@ export default {
       loader: false,
       selected_sh: [],
       print_click: false,
-      action_modal_key: null,
+      action_modal_key: null
     };
   },
   beforeCreate() {
-    this.$options.components.TableShipments =
-      require('@/components/IssueShipment/TableKomplect').default;
+    this.$options.components.TableShipments = TableKomplect;
   },
   mixins: [MixShipments, MixModal],
   computed: mapGetters(['getOneShipments', 'hasRoleAcess']),
@@ -270,7 +270,7 @@ export default {
     ShComplit,
     ComplectIzd,
     ShipmentsHeader,
-    HistoryActions,
+    HistoryActions
   },
   methods: {
     ...mapActions(['fetchAllBuyers']),
@@ -287,7 +287,7 @@ export default {
       this.selected_sh.push(sh);
     },
     unmount_sh_remove(sh) {
-      this.selected_sh = this.selected_sh.filter((el) => el.id != sh.id);
+      this.selected_sh = this.selected_sh.filter(el => el.id != sh.id);
     },
     async unmount_sh_complit(is_true) {
       this.loader = true;
@@ -308,7 +308,7 @@ export default {
           documentTitle: 'Комплектация заказа',
           ignoreElements: ['complect', 'check', 'description'],
           font_size: '10pt',
-          maxWidth: '10%',
+          maxWidth: '10%'
         });
       });
       setTimeout(() => (this.print_click = false), 1000);
@@ -344,7 +344,7 @@ export default {
     openShipment() {
       this.showShipmentModal = true;
       this.shipmentKey = random(1, 999);
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -357,7 +357,7 @@ export default {
     }
 
     this.loader = false;
-  },
+  }
 };
 </script>
 

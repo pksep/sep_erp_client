@@ -130,7 +130,7 @@ export default {
       showFile: false,
       showProviders: false,
       keyProvidersModal: random(1, 999),
-      keyWhenModalGenerateFileOpen: random(1, 999),
+      keyWhenModalGenerateFileOpen: random(1, 999)
     };
   },
   computed: mapGetters([
@@ -139,7 +139,7 @@ export default {
     'allEquipment',
     'equipment',
     'getAuth',
-    'hasRoleAcess',
+    'hasRoleAcess'
   ]),
   components: { TableMaterial, OpensFile, ShowProvider, MediaSlider },
   methods: {
@@ -149,7 +149,7 @@ export default {
       'fetchOneEquipment',
       'banEquipment',
       'getAllEquipmentPType',
-      'fetchAllEquipment',
+      'fetchAllEquipment'
     ]),
     ...mapMutations([
       'filterAllPTEquipment',
@@ -158,7 +158,7 @@ export default {
       'searchEq',
       'filterToAttentionEq',
       'filterEquipmentToDate',
-      'filterEquipmentToMyObject',
+      'filterEquipmentToMyObject'
     ]),
     unmount_attention() {
       this.filterToAttentionEq();
@@ -214,13 +214,13 @@ export default {
     },
     serhEq(eq) {
       this.searchEq(eq);
-    },
+    }
   },
   async mounted() {
     this.fetchAllEquipmentType();
     this.getAllEquipmentPType();
     this.fetchAllEquipment(true);
-  },
+  }
 };
 </script>
 

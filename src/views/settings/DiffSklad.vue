@@ -44,7 +44,7 @@ export default {
       recommendedRemainder: 0,
       id: null,
 
-      updateDeficit: false,
+      updateDeficit: false
     };
   },
   computed: mapGetters(['getDeficit', 'hasRoleAcess']),
@@ -69,11 +69,11 @@ export default {
       this.fetchUpdateDeficit({
         minRemainder: Number(this.minRemainder),
         recommendedRemainder: Number(this.recommendedRemainder),
-        id: this.id,
+        id: this.id
       });
 
       this.updateDeficit = false;
-    },
+    }
   },
   async mounted() {
     await this.fetchDeficit();
@@ -82,7 +82,7 @@ export default {
       this.recommendedRemainder = this.getDeficit[0].recommendedRemainder;
       this.id = this.getDeficit[0].id;
     }
-  },
+  }
 };
 </script>
 

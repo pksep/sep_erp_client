@@ -141,7 +141,7 @@ export default {
       showBFInventary: false,
       //User
       generateKeyBFUser: random(1, 999),
-      showBFUser: false,
+      showBFUser: false
     };
   },
   computed: mapGetters(['hasRoleAcess']),
@@ -155,7 +155,7 @@ export default {
     ListProvider,
     ListBuyer,
     BaseInventary,
-    ModalUsersList,
+    ModalUsersList
   },
   methods: {
     ...mapActions([
@@ -168,7 +168,7 @@ export default {
       'attachFileToProvider',
       'attachFileToBuyer',
       'attachFileToInventary',
-      'attachFileToUser',
+      'attachFileToUser'
     ]),
     addingFileToDetal() {
       this.generateKeyBFM = random(5, 999);
@@ -214,78 +214,78 @@ export default {
       if (!detal || !this.itemFiles.id) return 0;
       this.setDetalForFile({
         id_detal: detal.id,
-        id_document: this.itemFiles.id,
+        id_document: this.itemFiles.id
       }).then(() => showMessage('', 'Файл успешно прекреплен', 's'));
     },
     responsCbed(cbed) {
       if (!cbed || !this.itemFiles.id) return 0;
       this.attachFileToCbed({
         cbed_id: cbed.id,
-        file_id: this.itemFiles.id,
+        file_id: this.itemFiles.id
       }).then(() => showMessage('', 'Файл успешно прекреплен', 's'));
     },
     responsProduct(product) {
       if (!product || !this.itemFiles.id) return 0;
       this.attachFileToProduct({
         product_id: product.id,
-        file_id: this.itemFiles.id,
+        file_id: this.itemFiles.id
       }).then(() => showMessage('', 'Файл успешно прекреплен', 's'));
     },
     responsEquipment(eq) {
       if (!eq || !this.itemFiles.id) return 0;
       this.attachFileToEquipment({
         eq_id: eq.id,
-        file_id: this.itemFiles.id,
+        file_id: this.itemFiles.id
       }).then(() => showMessage('', 'Файл успешно прекреплен', 's'));
     },
     responsTools(tools) {
       if (!tools || !this.itemFiles.id) return 0;
       this.attachFileToInstrument({
         instr_id: tools.id,
-        file_id: this.itemFiles.id,
+        file_id: this.itemFiles.id
       }).then(() => showMessage('', 'Файл успешно прекреплен', 's'));
     },
     responsMaterials(mat) {
       if (!mat.material || !this.itemFiles.id) return 0;
       this.attachFileToMaterial({
         mat_id: mat.material.id,
-        file_id: this.itemFiles.id,
+        file_id: this.itemFiles.id
       }).then(() => showMessage('', 'Файл успешно прекреплен', 's'));
     },
     responsProvider(provider) {
       if (!provider || !this.itemFiles.id) return 0;
       this.attachFileToProvider({
         provider_id: provider.id,
-        file_id: this.itemFiles.id,
+        file_id: this.itemFiles.id
       }).then(() => showMessage('', 'Файл успешно прекреплен', 's'));
     },
     responsBuyer(buyer) {
       if (!buyer || !this.itemFiles.id) return 0;
       this.attachFileToBuyer({
         buyer_id: buyer.id,
-        file_id: this.itemFiles.id,
+        file_id: this.itemFiles.id
       }).then(() => showMessage('', 'Файл успешно прекреплен', 's'));
     },
     responsInventary(inventary) {
       if (!inventary || !this.itemFiles.id) return 0;
       this.attachFileToInventary({
         inventary_id: inventary.id,
-        file_id: this.itemFiles.id,
+        file_id: this.itemFiles.id
       }).then(() => showMessage('', 'Файл успешно прекреплен', 's'));
     },
     responsUser(user) {
       if (!user || !this.itemFiles.id) return 0;
       this.attachFileToUser({
         user_id: user.id,
-        file_id: this.itemFiles.id,
+        file_id: this.itemFiles.id
       }).then(() => showMessage('', 'Файл успешно прекреплен', 's'));
     },
     exitModal() {
       this.$emit('unmount', false);
-    },
+    }
   },
   async mounted() {
     if (!this.$props.itemFiles) return false;
-  },
+  }
 };
 </script>

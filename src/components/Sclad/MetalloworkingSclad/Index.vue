@@ -176,7 +176,7 @@
           <tr
             v-for="(metalowork, inx) of getMetaloworkings"
             :key="metalowork"
-            @click="(e) => setObject(metalowork, e.target.parentElement)"
+            @click="e => setObject(metalowork, e.target.parentElement)"
             :class="
               metalowork?.detal.ban === true
                 ? 'delete_operation td-row'
@@ -288,7 +288,7 @@
               >
                 <p
                   class="checkbox_block"
-                  @click="(e) => selectItem(e.currentTarget, metalowork)"
+                  @click="e => selectItem(e.currentTarget, metalowork)"
                 ></p>
               </div>
             </td>
@@ -315,7 +315,7 @@
               'sclad',
               'changeEverything',
               'stockOrderMetalworking',
-              true,
+              true
             )
           "
           class="btn-small btn-del"
@@ -344,7 +344,7 @@
           'sclad',
           'changeEverything',
           'stockOrderMetalworking',
-          true,
+          true
         )
       "
     />
@@ -357,7 +357,7 @@
           'sclad',
           'changeEverything',
           'stockOrderMetalworking',
-          true,
+          true
         )
       "
     />
@@ -369,7 +369,7 @@
           'sclad',
           'changeEverything',
           'stockOrderMetalworking',
-          true,
+          true
         )
       "
       :metall="WorkersForIzdArr"
@@ -393,7 +393,7 @@
           'sclad',
           'changeEverything',
           'stockOrderMetalworking',
-          true,
+          true
         )
       "
     />
@@ -461,7 +461,7 @@ export default {
       showOperationPathModal: false,
 
       hide_ths_print: ['th7', 'th11', 'th13', 'th14'],
-      starting_print: false,
+      starting_print: false
     };
   },
   mixins: [MixPrintTable],
@@ -471,11 +471,11 @@ export default {
       'getMetaloworkings',
       'ShipmentList',
       'getWorkings',
-      'hasRoleAcess',
+      'hasRoleAcess'
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
-    },
+    }
   },
   components: {
     DescriptionModal,
@@ -486,7 +486,7 @@ export default {
     WorkersForIzd,
     PromptMiniModal,
     OperationPathModal,
-    SelectObject,
+    SelectObject
   },
   methods: {
     ...mapActions([
@@ -500,12 +500,12 @@ export default {
       'getAllChildrensListProduct',
       'getAllChildrensListCbed',
 
-      'fetchExportExcelMetalloworking',
+      'fetchExportExcelMetalloworking'
     ]),
     ...mapMutations([
       'filterMetaloworkingByShipments',
       'sortMetallZag',
-      'breackFIlterMetal',
+      'breackFIlterMetal'
     ]),
     async unmount_get_all() {
       this.loader = true;
@@ -526,10 +526,10 @@ export default {
       const { detals } =
         select_type == 'prod'
           ? await this.getAllChildrensListProduct({
-              product_id: obj.id,
+              product_id: obj.id
             })
           : await this.getAllChildrensListCbed({
-              cbed_id: obj.id,
+              cbed_id: obj.id
             });
       this.loader = false;
 
@@ -538,7 +538,7 @@ export default {
         return showMessage(
           '',
           'Не удалось получить детали для выбранного объекта',
-          'e',
+          'e'
         );
     },
     async unmount_promt(isOk) {
@@ -567,7 +567,7 @@ export default {
       if (actions === 'add') this.seleciton_tr = this.getMetaloworkings;
       else this.seleciton_tr = [];
 
-      items_td.forEach((el) => {
+      items_td.forEach(el => {
         if (actions === 'add') el.classList.add('checkbox_block_select');
         else el.classList.remove('checkbox_block_select');
       });
@@ -615,7 +615,7 @@ export default {
           return showMessage(
             '',
             'Металлообработку не удалось вернуть из архива',
-            's',
+            's'
           );
         });
     },
@@ -641,7 +641,7 @@ export default {
         targetStyles: ['*'],
         documentTitle: 'Металлообработка',
         ignoreElements: [...this.hide_ths_print, 'search_th', 'checbox_th'],
-        font_size: '10pt',
+        font_size: '10pt'
       });
 
       this.starting_print = false;
@@ -685,7 +685,7 @@ export default {
     selectItem(el, obj) {
       el.classList.toggle('checkbox_block_select');
 
-      this.seleciton_tr = this.seleciton_tr.filter((el) => el.id !== obj);
+      this.seleciton_tr = this.seleciton_tr.filter(el => el.id !== obj);
 
       let find = false;
       for (const item of this.seleciton_tr) {
@@ -693,7 +693,7 @@ export default {
       }
 
       if (find)
-        this.seleciton_tr = this.seleciton_tr.filter((el) => el.id !== obj);
+        this.seleciton_tr = this.seleciton_tr.filter(el => el.id !== obj);
       else if (!find || !this.seleciton_tr.length) this.seleciton_tr.push(obj);
     },
     toArchive() {
@@ -708,7 +708,7 @@ export default {
       this.metaloworking_props = metalowork;
       this.keyOperationPathModal = random(1, 999);
       this.showOperationPathModal = true;
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -717,10 +717,10 @@ export default {
 
     await this.fetchAllWorkings();
     this.metalloworkingsWorkings = this.getWorkings.filter(
-      (el) => el.type == 'metall',
+      el => el.type == 'metall'
     );
     this.loader = false;
-  },
+  }
 };
 </script>
 <style scoped>

@@ -24,7 +24,7 @@
               v-if="getOneNameInstrument"
               @click="
                 $router.push({
-                  path: `/instrument/edit/false/${getOneNameInstrument.id}`,
+                  path: `/instrument/edit/false/${getOneNameInstrument.id}`
                 })
               "
               class="btn"
@@ -97,19 +97,19 @@ export default {
       showFile: false,
       showProviders: false,
       keyProvidersModal: random(1, 999),
-      keyWhenModalGenerateFileOpen: random(1, 999),
+      keyWhenModalGenerateFileOpen: random(1, 999)
     };
   },
   computed: mapGetters([
     'allTInstrument',
     'allPTInstrument',
     'allPPTInstrument',
-    'getOneNameInstrument',
+    'getOneNameInstrument'
   ]),
   components: {
     OpensFile,
     ShowProvider,
-    MediaSlider,
+    MediaSlider
   },
   mixins: [MixModal],
   methods: {
@@ -127,12 +127,12 @@ export default {
         this.keyProvidersModal = random(1, 999);
         this.showProviders = true;
       }
-    },
+    }
   },
   async mounted() {
     if (!this.$props.id) return this.destroyModalF();
     await this.fetchOneNameInstrument(this.$props.id);
-  },
+  }
 };
 </script>
 <style scoped>

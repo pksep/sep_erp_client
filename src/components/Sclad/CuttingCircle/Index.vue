@@ -23,7 +23,7 @@
             'sclad',
             'changeEverything',
             'circleProfileCutting',
-            true,
+            true
           )
         "
       >
@@ -45,13 +45,13 @@ export default {
       type_operation_id: null,
       showTableOperation: false,
 
-      loader: false,
+      loader: false
     };
   },
   components: { OpPgMetalloworking },
   computed: mapGetters(['getTypeOperations', 'hasRoleAcess']),
   methods: {
-    ...mapActions(['getAllTypeOperations']),
+    ...mapActions(['getAllTypeOperations'])
   },
   async mounted() {
     // Получить все операции найти тип с отметкой и тогда показать
@@ -67,6 +67,6 @@ export default {
       }
     }
     this.loader = false;
-  },
+  }
 };
 </script>

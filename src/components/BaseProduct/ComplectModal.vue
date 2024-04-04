@@ -213,10 +213,12 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import TableZag from '@/components/Metalloworking/TableZag';
 import { checkedJsonList } from '@/components/IssueShipment/js/index';
 import MaterialInformation from '@/components/Materials/MaterialInformation';
+import DetalModal from '@/components/BaseDetal/DetalModal.vue';
+import CbedModalInfo from '@/components/CbEd/CbedModal.vue';
 
 export default {
   props: {
-    parametrs: {},
+    parametrs: {}
   },
   data() {
     return {
@@ -233,7 +235,7 @@ export default {
       material_arr: {
         one: [],
         two: [],
-        free: [],
+        free: []
       },
       izd_cbed_arr: [],
       /**
@@ -249,25 +251,23 @@ export default {
       detals: [],
       loader_key: random(1, 999),
 
-      ava_path: '',
+      ava_path: ''
     };
   },
   computed: mapGetters(['hasRoleAcess']),
   components: {
     MaterialInformation,
-    TableZag,
+    TableZag
   },
   mixins: [MixModal],
   beforeCreate() {
-    this.$options.components.DetalModal =
-      require('@/components/BaseDetal/DetalModal').default;
-    this.$options.components.CbedModalInfo =
-      require('@/components/CbEd/CbedModal').default;
+    this.$options.components.DetalModal = DetalModal;
+    this.$options.components.CbedModalInfo = CbedModalInfo;
   },
   watch: {
     'list_cbed_detal.length': function () {
       this.concatArrs();
-    },
+    }
   },
   methods: {
     ...mapActions(['getOneCbEdField', 'fetchProductAva', 'fetchCbedAva']),
@@ -279,15 +279,13 @@ export default {
         ignoreElements: ['button'],
         documentTitle:
           'Комплектация для "' + this.parametrs?.obj?.name + '"' || '-',
-        font_size: '10pt',
+        font_size: '10pt'
       });
     },
     concatArrs() {
-      this.izd_cbed_arr = this.list_cbed_detal.filter(
-        (el) => el.type == 'cbed',
-      );
+      this.izd_cbed_arr = this.list_cbed_detal.filter(el => el.type == 'cbed');
       this.izd_detal_arr = this.list_cbed_detal.filter(
-        (el) => el.type == 'detal',
+        el => el.type == 'detal'
       );
       this.funConcatMaterial();
     },
@@ -313,7 +311,7 @@ export default {
     },
     pushAndCheck(arr, item) {
       let check = true;
-      for (let inx in arr) {
+      for (const inx in arr) {
         if (arr[inx].name == item?.obj?.material?.name || '') {
           arr[inx].material.push(item);
           check = false;
@@ -322,7 +320,7 @@ export default {
       if (check) {
         arr.push({
           name: item?.obj?.material?.name || '',
-          material: [item],
+          material: [item]
         });
       } else check = true;
     },
@@ -367,13 +365,13 @@ export default {
               if (parsDetal.det.id == det.obj.id) {
                 det.CB = {
                   ava_path: item.ava_path,
-                  articl: item.obj.articl,
+                  articl: item.obj.articl
                 };
                 det.kol = Number(parsDetal.kol) * Number(item.kol);
               }
             }
 
-            const find = this.detals.find((el) => el.obj.id === det.obj.id);
+            const find = this.detals.find(el => el.obj.id === det.obj.id);
             if (!find) this.detals.push(det);
           }
         }
@@ -385,19 +383,19 @@ export default {
           ? JSON.parse(this.parametrs.obj.listDetal)
           : [];
         for (const item of this.detals) {
-          const find = pars.find((el) => el.det.id == item.obj.id);
+          const find = pars.find(el => el.det.id == item.obj.id);
 
           if (find) {
             item.CB = {
               ava_path: this.ava_path,
-              articl: this.parametrs.obj.articl,
+              articl: this.parametrs.obj.articl
             };
           }
         }
       } catch (err) {
         console.error(err);
       }
-    },
+    }
   },
   async mounted() {
     if (isEmpty(this.parametrs)) return this.destroyModalF('unmount');
@@ -419,12 +417,12 @@ export default {
         // Получаем сборку
         let izd_detals = await this.getOneCbEdField({
           fields: 'detals',
-          id: obj.id,
+          id: obj.id
         });
         !izd_detals ? (izd_detals = []) : (izd_detals = izd_detals.detals);
         let izd_materials = await this.getOneCbEdField({
           fields: 'materials',
-          id: obj.id,
+          id: obj.id
         });
         !izd_materials
           ? (izd_materials = [])
@@ -442,7 +440,7 @@ export default {
     }, 3000);
 
     this.loader_key = random(1, 999);
-  },
+  }
 };
 </script>
 

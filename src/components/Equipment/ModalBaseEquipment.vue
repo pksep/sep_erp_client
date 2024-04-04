@@ -101,7 +101,7 @@ export default {
       keyModalInformation: random(1, 999),
 
       equipmentList: [],
-      equipmentListId: [],
+      equipmentListId: []
     };
   },
   mixins: [MixModal],
@@ -110,7 +110,7 @@ export default {
     'allEquipmentPType',
     'allEquipment',
     'equipment',
-    'hasRoleAcess',
+    'hasRoleAcess'
   ]),
   components: { TableMaterial, ModalInformation },
   methods: {
@@ -120,13 +120,13 @@ export default {
       'fetchOneEquipment',
       'banEquipment',
       'getAllEquipmentPType',
-      'fetchAllEquipment',
+      'fetchAllEquipment'
     ]),
     ...mapMutations([
       'filterAllPTEquipment',
       'searchTypeEq',
       'searchPTypeEq',
-      'searchEq',
+      'searchEq'
     ]),
     clickEquipmentType(equipment) {
       this.equipmentT = equipment;
@@ -163,14 +163,14 @@ export default {
       return this.destroyModalF();
     },
     delEQ(id) {
-      this.equipmentList = this.equipmentList.filter((eq) => eq.id != id);
-      this.equipmentListId = this.equipmentListId.filter((eq) => eq != id);
+      this.equipmentList = this.equipmentList.filter(eq => eq.id != id);
+      this.equipmentListId = this.equipmentListId.filter(eq => eq != id);
     },
     addEquipment() {
       this.destroyModalF();
       this.$emit('unmount_eq', {
         equipmentListId: this.equipmentListId,
-        equipmentList: this.equipmentList,
+        equipmentList: this.equipmentList
       });
     },
     serhType(eq) {
@@ -181,7 +181,7 @@ export default {
     },
     serhEq(eq) {
       this.searchEq(eq);
-    },
+    }
   },
   async mounted() {
     this.fetchAllEquipmentType();
@@ -189,11 +189,9 @@ export default {
     this.fetchAllEquipment(true);
     if (this.$props.listEquipment) {
       this.equipmentList = this.$props.listEquipment;
-      this.$props.listEquipment.forEach((el) =>
-        this.equipmentListId.push(el.id),
-      );
+      this.$props.listEquipment.forEach(el => this.equipmentListId.push(el.id));
     }
-  },
+  }
 };
 </script>
 

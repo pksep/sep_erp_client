@@ -42,7 +42,7 @@ import { mapGetters } from 'vuex';
 
 export default {
   props: {
-    obj: {},
+    obj: {}
   },
   computed: mapGetters(['hasRoleAcess']),
   methods: {
@@ -51,8 +51,8 @@ export default {
     },
     changes(type) {
       this.$emit('unmount_change_har', type);
-    },
-  },
+    }
+  }
 };
 </script>
 

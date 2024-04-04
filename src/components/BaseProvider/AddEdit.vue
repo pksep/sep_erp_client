@@ -1,9 +1,7 @@
 <template>
   <div>
     <h3>
-      {{
-        this.$route.params.type == 'edit' ? 'Редактировать' : 'Создать'
-      }}
+      {{ this.$route.params.type == 'edit' ? 'Редактировать' : 'Создать' }}
       поставщика
     </h3>
     <div class="block">
@@ -33,7 +31,7 @@
                   type="text"
                   class="rek"
                   :value="rek.description"
-                  @change="(e) => changeRek(e.target.value, index)"
+                  @change="e => changeRek(e.target.value, index)"
                 />
               </td>
             </tr>
@@ -225,10 +223,10 @@ export default {
           { name: 'Юр. адрес', description: '' },
           { name: 'Телефон', description: '' },
           { name: 'Сайт', description: '' },
-          { name: 'Эл.почта', description: '' },
+          { name: 'Эл.почта', description: '' }
         ],
         materials: [],
-        documents: [],
+        documents: []
       },
       keyModal: random(1, 999),
       isShow: false,
@@ -252,7 +250,7 @@ export default {
       instrumentMerIsShow: false,
       eqKey: random(1, 999),
       eqIsShow: false,
-      attention: false,
+      attention: false
     };
   },
   computed: mapGetters(['getSetProvider', 'hasRoleAcess']),
@@ -262,7 +260,7 @@ export default {
     AddContact,
     ModalBaseMaterial,
     OpensFile,
-    TableMaterialFilter,
+    TableMaterialFilter
   },
   methods: {
     ...mapActions(['addOneProvider']),
@@ -276,7 +274,7 @@ export default {
     unmount_material(res) {
       if (res.materialList) {
         this.obj.materials = [];
-        for (let e of res.materialList) {
+        for (const e of res.materialList) {
           this.obj.materials.push(e.mat.id);
         }
         this.materialList = res.materialList;
@@ -306,7 +304,7 @@ export default {
     delContact() {
       if (!this.contact) return 0;
       this.obj.contact = this.obj.contact.filter(
-        (a, index) => index != this.contact.index,
+        (a, index) => index != this.contact.index
       );
     },
     editContact() {
@@ -325,9 +323,9 @@ export default {
       if (!this.formData) this.formData = new FormData();
 
       this.formData.append('name', this.obj.name);
-      let rekvisit = JSON.stringify(this.obj.rekvisit);
+      const rekvisit = JSON.stringify(this.obj.rekvisit);
       this.formData.append('rekvisit', rekvisit);
-      let contact = JSON.stringify(this.obj.contact);
+      const contact = JSON.stringify(this.obj.contact);
       this.formData.append('contacts', contact);
       this.formData.append('inn', this.obj.inn);
       this.formData.append('cpp', this.obj.cpp);
@@ -338,7 +336,7 @@ export default {
       this.formData.append('toolListId', JSON.stringify(this.toolListId));
       this.formData.append(
         'equipmentListId',
-        JSON.stringify(this.equipmentListId),
+        JSON.stringify(this.equipmentListId)
       );
 
       this.addOneProvider(this.formData);
@@ -351,7 +349,7 @@ export default {
         e.formData.getAll('document') &&
         e.formData.getAll('document').length
       ) {
-        for (let doc of e.formData.getAll('document')) {
+        for (const doc of e.formData.getAll('document')) {
           this.obj.documents.push(doc);
         }
       }
@@ -377,20 +375,20 @@ export default {
     addEquipment() {
       this.eqIsShow = true;
       this.eqKey = random(10, 999);
-    },
+    }
   },
   async mounted() {
     if (this.$route.params.type == 'edit') {
       if (isEmpty(this.getSetProvider)) this.$router.push('/baseprovider');
 
-      let provider = this.getSetProvider;
+      const provider = this.getSetProvider;
       if (provider.equipments && provider.equipments.length) {
         this.equipmentList = provider.equipments;
-        this.equipmentListId = provider.equipments.map((eq) => eq.id);
+        this.equipmentListId = provider.equipments.map(eq => eq.id);
       }
       if (provider.nameInstans && provider.nameInstans.length) {
         this.toolList = provider.nameInstans;
-        this.toolListId = provider.nameInstans.map((tool) => tool.id);
+        this.toolListId = provider.nameInstans.map(tool => tool.id);
       }
       this.materials = provider.materials;
       this.obj.id = provider.id;
@@ -407,7 +405,7 @@ export default {
 
       if (provider.materials.length) this.id_product = provider.id;
     }
-  },
+  }
 };
 </script>
 

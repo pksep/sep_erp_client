@@ -81,7 +81,7 @@
                 id="id_add_files"
                 type="file"
                 style="display: none"
-                @change="(e) => addDock(e, inx)"
+                @change="e => addDock(e, inx)"
               />
             </p>
 
@@ -128,7 +128,7 @@ import ModalUsersList from '@/components/Users/ModalListUser';
 
 export default {
   props: {
-    arr: [],
+    arr: []
   },
   data() {
     return {
@@ -137,14 +137,14 @@ export default {
       selectUserIndex: 0,
       assembles: [],
       docFiles: [],
-      keyWhenModalGenerate: 0,
+      keyWhenModalGenerate: 0
     };
   },
   computed: mapGetters(['getUsers', 'hasRoleAcess']),
   mixins: [MixModal],
   components: {
     ModalUsersList,
-    AddFile,
+    AddFile
   },
   methods: {
     ...mapActions(['getAllUsers', 'fetchUpdateAssembleKit']),
@@ -158,7 +158,7 @@ export default {
     },
     addDock(val, inx) {
       if (!val?.target?.files) return null;
-      [...val.target.files].forEach((f) => this.docFiles.push(f));
+      [...val.target.files].forEach(f => this.docFiles.push(f));
 
       (this.keyWhenModalGenerate = random(1, 999)), 1000;
       this.selectUserIndex = inx;
@@ -198,13 +198,13 @@ export default {
         if (res) return showMessage('', 'Сборочный набор изменен', 's');
         else return showMessage('', 'Произошла ошибка при обновлении', 'e');
       }
-    },
+    }
   },
   async mounted() {
     this.loader = true;
 
-    this.assembles = this.arr.map((item) => {
-      item.assembly_kits = item.assembly_kits.map((kit) => {
+    this.assembles = this.arr.map(item => {
+      item.assembly_kits = item.assembly_kits.map(kit => {
         kit.setValue = 0;
         return kit;
       });
@@ -214,7 +214,7 @@ export default {
     await this.getAllUsers({ light: true, checked_caсhе: false });
 
     this.loader = false;
-  },
+  }
 };
 </script>
 

@@ -20,7 +20,7 @@
             class="td-row"
             v-for="user in knowGet ? getUsers : getUserBan"
             :key="user"
-            @click="(e) => getUsersAllFolder(user, e.target.parentElement)"
+            @click="e => getUsersAllFolder(user, e.target.parentElement)"
           >
             <td class="tabel-td">{{ user.tabel }}</td>
             <td>{{ user.role ? user.role.description : '' }}</td>
@@ -221,7 +221,7 @@ export default {
 
       span: null,
 
-      loader: false,
+      loader: false
     };
   },
   computed: mapGetters([
@@ -229,10 +229,10 @@ export default {
     'getUserBan',
     'getSelectedUser',
     'hasRoleAcess',
-    'getAuth',
+    'getAuth'
   ]),
   components: {
-    DatePicterRange,
+    DatePicterRange
   },
   methods: {
     ...mapActions(['getAllUsers', 'banUserById', 'getUserById']),
@@ -289,7 +289,7 @@ export default {
     },
     addUser() {
       this.$router.push({ path: `/employee/edit/add` });
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -301,7 +301,7 @@ export default {
     }
 
     this.loader = false;
-  },
+  }
 };
 </script>
 

@@ -190,13 +190,13 @@ export default {
         parametrs: {
           preTime: { ez: 'ч', znach: '' },
           helperTime: { ez: 'ч', znach: '' },
-          mainTime: { ez: 'ч', znach: '' },
+          mainTime: { ez: 'ч', znach: '' }
         },
         characteristic: [{ name: 'Масса детали', ez: 'кг', znach: 0 }],
         workpiece_characterization: {
           dxl: {
             d: 0,
-            l: 0,
+            l: 0
           },
           length: 0,
           width: 0,
@@ -206,8 +206,8 @@ export default {
           thickness: 0,
           areaCrossSectional: 0,
           mass: 0,
-          trash: 0,
-        },
+          trash: 0
+        }
       },
       showModalFile: false,
       fileModalKey: random(1, 999),
@@ -227,7 +227,7 @@ export default {
       attention: false,
 
       data_arr: [],
-      loader: false,
+      loader: false
     };
   },
   watch: {
@@ -238,17 +238,17 @@ export default {
           return showMessage(
             '',
             'Объект с такими характеристиками уже существует',
-            'w',
+            'w'
           );
       }
-    },
+    }
   },
   computed: mapGetters(['getUsers', 'hasRoleAcess']),
   components: {
     ModalBaseMaterial,
     TechProcess,
     BaseFileModal,
-    HaracteristicZag,
+    HaracteristicZag
   },
   methods: {
     ...mapActions(['createNewDetal', 'getAllUsers', 'getAllDetalsArticl']),
@@ -260,7 +260,7 @@ export default {
       workpiece_characterization,
       characteristic,
       mat_zag,
-      mat_zag_zam,
+      mat_zag_zam
     }) {
       this.mat_zag = mat_zag;
       this.mat_zag_zam = mat_zag_zam;
@@ -275,7 +275,7 @@ export default {
           this.obj.parametrs.preTime.znach = 0;
           this.obj.parametrs.helperTime.znach = 0;
           this.obj.parametrs.mainTime.znach = 0;
-          tp.opers.forEach((op) => {
+          tp.opers.forEach(op => {
             this.obj.parametrs.preTime.znach =
               Number(this.obj.parametrs.preTime.znach) + Number(op.preTime);
             this.obj.parametrs.helperTime.znach =
@@ -315,17 +315,17 @@ export default {
       this.formData.append('parametrs', JSON.stringify(this.obj.parametrs));
       this.formData.append(
         'characteristic',
-        JSON.stringify(this.obj.characteristic),
+        JSON.stringify(this.obj.characteristic)
       );
       this.formData.append(
         'workpiece_characterization',
-        JSON.stringify(this.obj.workpiece_characterization),
+        JSON.stringify(this.obj.workpiece_characterization)
       );
       this.formData.append('attention', this.attention);
 
       if (this.documentsData.length) {
         const new_array = [];
-        for (let inx in this.documentsData) {
+        for (const inx in this.documentsData) {
           new_array.push(this.documentsData[inx].id);
         }
         this.formData.append('file_base', JSON.stringify(new_array));
@@ -334,7 +334,7 @@ export default {
       this.formData.append('mat_zag', this.mat_zag ? this.mat_zag.id : null);
       this.formData.append(
         'mat_zag_zam',
-        this.mat_zag_zam ? this.mat_zag_zam.id : null,
+        this.mat_zag_zam ? this.mat_zag_zam.id : null
       );
 
       // Пробегаемся по материалам и добавляем нужные поля
@@ -342,12 +342,12 @@ export default {
         for (let mat = 0; mat < this.materialList.length; mat++) {
           this.materialList[mat].mat = {
             id: this.materialList[mat].mat.id,
-            name: this.materialList[mat].mat.name,
+            name: this.materialList[mat].mat.name
           };
           if (mat == this.materialList.length - 1)
             this.formData.append(
               'materialList',
-              JSON.stringify(this.materialList),
+              JSON.stringify(this.materialList)
             );
         }
       }
@@ -360,7 +360,7 @@ export default {
         showMessage(
           '',
           'Деталь усешно создана. Перенаправление на главную страницу...',
-          's',
+          's'
         );
       else showMessage('', 'Произошла ошибка при создании детали...', 'e');
 
@@ -384,14 +384,14 @@ export default {
     addFileModal() {
       this.fileModalKey = random(1, 999);
       this.showModalFile = true;
-    },
+    }
   },
   async mounted() {
     this.loader = true;
     await this.getAllUsers({ light: true, checked_caсhе: false });
     this.data_arr = await this.getAllDetalsArticl();
     this.loader = false;
-  },
+  }
 };
 </script>
 

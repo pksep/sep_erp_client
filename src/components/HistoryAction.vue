@@ -1,38 +1,38 @@
 <template>
-<div class="right-menu-modal">
-  <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-  <div :class='destroyModalRight'>
-    <div :style="hiddens" >
-      <div>
-        <h3>История изменений</h3>
-        <p>
-          <span style='font-weight: bold;'>&nbsp;{{ name }}</span>
-        </p>
+  <div class="right-menu-modal">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
+        <div>
+          <h3>История изменений</h3>
+          <p>
+            <span style="font-weight: bold">&nbsp;{{ name }}</span>
+          </p>
 
-        <table v-if="actions_arr.length">
-          <tr>
-            <th>Дата</th>
-            <th>Пользователь</th>
-            <th>Дейстие</th>
-          </tr>
-          <tr v-for='action in actions_arr' :key='action.id'>
-            <td style='width: 25%;'>{{ parseDate(action.createdAt) }} </td>
-            <td>{{ action?.user.login }}
-            </td>
-            <td
-              style='width: 50%;'
-              v-html="formatForTable(action.action)"
-            >
-            </td>
-          </tr>
-        </table>
-        <p v-else style="text-align: center;">Нет сохраненных действий пользователей.</p>
+          <table v-if="actions_arr.length">
+            <tr>
+              <th>Дата</th>
+              <th>Пользователь</th>
+              <th>Дейстие</th>
+            </tr>
+            <tr v-for="action in actions_arr" :key="action.id">
+              <td style="width: 25%">{{ parseDate(action.createdAt) }}</td>
+              <td>{{ action?.user.login }}</td>
+              <td
+                style="width: 50%"
+                v-html="formatForTable(action.action)"
+              ></td>
+            </tr>
+          </table>
+          <p v-else style="text-align: center">
+            Нет сохраненных действий пользователей.
+          </p>
 
-        <MiniLoader v-if="loader" />
+          <MiniLoader v-if="loader" />
+        </div>
       </div>
     </div>
   </div>
-</div>
 </template>
 <script>
 import { mapActions } from 'vuex';
@@ -45,14 +45,14 @@ export default {
   props: {
     type: String,
     object_id: Number,
-    name: String,
+    name: String
   },
   data() {
     return {
       actions_arr: [],
-      translate_type: "",
-      loader: false,
-    }
+      translate_type: '',
+      loader: false
+    };
   },
   mixins: [MixModal],
   methods: {
@@ -69,20 +69,20 @@ export default {
   },
   async mounted() {
     this.loader = true;
-    
+
     const data = {
       type_object: this.type,
       id_object: this.object_id
     };
-    
+
     const res = await this.fetchActionsByObject(data);
 
     if (res) {
       this.actions_arr = res;
     }
     this.loader = false;
-  },
-}
+  }
+};
 </script>
 
 <style scoped>

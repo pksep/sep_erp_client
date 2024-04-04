@@ -106,10 +106,10 @@
                       <p
                         class="checkbox_block checkbox_block_shipments"
                         @click="
-                          (e) =>
+                          e =>
                             addShipments(
                               item,
-                              e.target.closest('.checkbox_block'),
+                              e.target.closest('.checkbox_block')
                             )
                         "
                       ></p>
@@ -130,10 +130,10 @@
                       <p
                         class="checkbox_block"
                         @click="
-                          (e) =>
+                          e =>
                             addShipments(
                               null,
-                              e.target.closest('.checkbox_block'),
+                              e.target.closest('.checkbox_block')
                             )
                         "
                       ></p>
@@ -274,7 +274,7 @@
                     getStatus(
                       cbed.assemble_kolvo,
                       cbed.deficit_by_sclad,
-                      cbed.cbed_kolvo,
+                      cbed.cbed_kolvo
                     )
                       ? 'success_operation center'
                       : 'work_operation center'
@@ -284,7 +284,7 @@
                     getStatus(
                       cbed.assemble_kolvo,
                       cbed.deficit_by_sclad,
-                      cbed.cbed_kolvo,
+                      cbed.cbed_kolvo
                     )
                       ? trueStatus()
                       : falseStatus()
@@ -310,7 +310,7 @@
                   :class="
                     returnStatus(
                       getOneWorks(cbed.assemble)?.status,
-                      precentWorks(getOneWorks(cbed.assemble)),
+                      precentWorks(getOneWorks(cbed.assemble))
                     ) + ' tooltip center'
                   "
                 >
@@ -451,7 +451,7 @@
                     getStatus(
                       det.metalloworking_kolvo,
                       det.deficit_by_sclad,
-                      det.detal_kolvo,
+                      det.detal_kolvo
                     )
                       ? 'success_operation center'
                       : 'work_operation center'
@@ -461,7 +461,7 @@
                     getStatus(
                       det.metalloworking_kolvo,
                       det.deficit_by_sclad,
-                      det.detal_kolvo,
+                      det.detal_kolvo
                     )
                       ? trueStatus()
                       : falseStatus()
@@ -488,7 +488,7 @@
                   :class="
                     returnStatus(
                       getOneWorks(det.metaloworking)?.status,
-                      precentWorks(getOneWorks(det.metaloworking)),
+                      precentWorks(getOneWorks(det.metaloworking))
                     ) + ' tooltip center'
                   "
                 >
@@ -844,16 +844,17 @@ import ComingModal from '@/components/Sclad/ComingToSclad/ComingModal';
 import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
+import AddWaybill from './AddWaybill';
 
 export default {
   props: {
     assemblyId: {
-      type: Number,
+      type: Number
     },
     type_open: {
       type: String,
-      default: 'see', // "see", "add"
-    },
+      default: 'see' // "see", "add"
+    }
   },
   data() {
     return {
@@ -912,7 +913,7 @@ export default {
 
       has_shipments_ids: [],
       tr_shipments: null,
-      shipments_arr: [],
+      shipments_arr: []
     };
   },
   mixins: [MixModal, MixShimentsForIzd],
@@ -923,7 +924,7 @@ export default {
         return showMessage(
           '',
           'Скомплектованных наборов не может быть больше заказанных',
-          'w',
+          'w'
         );
       }
       this.is_all_kompillet = true;
@@ -933,7 +934,7 @@ export default {
         this.watchCountsForComplit();
         setTimeout(() => (this.miniLoader = false), 1000);
       }, 1000);
-    },
+    }
   },
   components: {
     OperationPathMetall,
@@ -946,10 +947,10 @@ export default {
     ShipmentsOpen,
     WorkerModal,
     ComingModal,
-    ModalNeedShipmentsToSclad,
+    ModalNeedShipmentsToSclad
   },
   beforeCreate() {
-    this.$options.components.AddWaybill = require('./AddWaybill').default;
+    this.$options.components.AddWaybill = AddWaybill;
   },
   computed: mapGetters(['allBuyer', 'hasRoleAcess']),
   methods: {
@@ -965,7 +966,7 @@ export default {
       'fetchWorkingByObject',
       'getOneCbEdField',
       'fetchIncludesProduct',
-      'fetchAssembleById',
+      'fetchAssembleById'
     ]),
     moreMinusNum(num) {
       return moreMinusNum(num);
@@ -1080,7 +1081,7 @@ export default {
         documentTitle: 'Комплектация сборки',
         font_size: '10pt',
         maxWidth: '100%',
-        ignoreElements: ['btnelement'],
+        ignoreElements: ['btnelement']
       });
     },
     async createComplectKit() {
@@ -1090,7 +1091,7 @@ export default {
       const res = await this.fetchCreateAssembleKit({
         kolvo_collected: this.me_kolvo,
         assemble_id: this.ass.id,
-        shipments_ids: this.has_shipments_ids,
+        shipments_ids: this.has_shipments_ids
       });
       this.loader = false;
 
@@ -1200,17 +1201,17 @@ export default {
       if (item === null) {
         this.has_shipments_ids = [];
         const checkboxedHTML = document.querySelectorAll(
-          '.checkbox_block_shipments',
+          '.checkbox_block_shipments'
         );
-        checkboxedHTML.forEach((el) =>
-          el.classList.remove('checkbox_block_select'),
+        checkboxedHTML.forEach(el =>
+          el.classList.remove('checkbox_block_select')
         );
         return;
       }
 
       if (this.has_shipments_ids.includes(item?.id)) {
         this.has_shipments_ids = this.has_shipments_ids.filter(
-          (el) => el != item.id,
+          el => el != item.id
         );
 
         return;
@@ -1230,7 +1231,7 @@ export default {
       }
 
       return true;
-    },
+    }
   },
   async mounted() {
     if (!this.type_open || !this.assemblyId) {
@@ -1251,7 +1252,7 @@ export default {
 
     const ass = await this.fetchComplitAssembly({
       id: this.ass.cbed.id,
-      type_izd: this.ass.type_izd,
+      type_izd: this.ass.type_izd
     });
     if (!ass) {
       showMessage('', 'Сборка не запущена на производство', 'i');
@@ -1262,11 +1263,11 @@ export default {
       this.ass.type_izd === 'cbed'
         ? await this.getOneCbEdField({
             fields: 'shipments',
-            id: this.ass.cbed.id,
+            id: this.ass.cbed.id
           })
         : await this.fetchIncludesProduct({
             includes: ['shipments'],
-            id: this.ass.cbed.id,
+            id: this.ass.cbed.id
           });
 
     this.ass.shipments;
@@ -1278,7 +1279,7 @@ export default {
               item,
               this.ass.cbed,
               'cbed',
-              this.ass.type_izd,
+              this.ass.type_izd
             );
 
           this.shipments_arr.push(item);
@@ -1316,7 +1317,7 @@ export default {
     // Нужно получить все сборки которые только есть у объекта.
     const wokring = await this.fetchWorkingByObject({
       id_object: this.ass.cbed_id,
-      type_object: this.ass.type_izd,
+      type_object: this.ass.type_izd
     });
 
     const izd = { izd: this.ass.cbed, type: this.ass.type_izd };
@@ -1337,7 +1338,7 @@ export default {
     this.watchCountsForComplit();
 
     this.loader = false;
-  },
+  }
 };
 </script>
 

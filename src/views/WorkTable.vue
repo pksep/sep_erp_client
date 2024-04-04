@@ -43,11 +43,11 @@ export default {
       srokList: ['Срочно', 'Нормально', 'Отложено', 'На контроль'],
       loader: true,
 
-      isWorker: 1, // 1 - metall, 2 - ass
+      isWorker: 1 // 1 - metall, 2 - ass
     };
   },
   components: {
-    IssueForMe,
+    IssueForMe
   },
   computed: mapGetters(['getAuth', 'getTypeOperations']),
   methods: {
@@ -73,11 +73,11 @@ export default {
 
       this.loader = true;
       await this.getAllTypeOperationsStatic({
-        forWorking: this.isWorker == 1 ? 'metal' : 'ass',
+        forWorking: this.isWorker == 1 ? 'metal' : 'ass'
       });
 
       this.loader = false;
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -85,11 +85,11 @@ export default {
       await this.fetchIssueList(this.getAuth.id);
 
     await this.getAllTypeOperationsStatic({
-      forWorking: 'metal',
+      forWorking: 'metal'
     });
     // await this.fetchResultWorkMetall();
     this.loader = false;
-  },
+  }
 };
 </script>
 

@@ -63,13 +63,13 @@ export default {
       parametrs: null,
       keyModals: random(20, 999),
       equipment: null,
-      equipmentPT: null,
+      equipmentPT: null
     };
   },
   computed: mapGetters([
     'allEquipmentType',
     'allEquipmentPType',
-    'hasRoleAcess',
+    'hasRoleAcess'
   ]),
   components: { AddEditEquipment, TableMaterial },
   methods: {
@@ -81,7 +81,7 @@ export default {
       'createEquipmentPT',
       'updateEquipmentPType',
       'removeEquipmentPType',
-      'getAllEquipmentPType',
+      'getAllEquipmentPType'
     ]),
     ...mapMutations(['filterAllPTEquipment']),
     unmount(res) {
@@ -96,12 +96,12 @@ export default {
         if (res.action == 'create')
           this.createEquipmentPT({
             name: res.name,
-            parentId: this.equipment.id,
+            parentId: this.equipment.id
           });
         if (res.action == 'edit')
           this.updateEquipmentPType({
             id: this.equipmentPT.id,
-            name: res.name,
+            name: res.name
           });
       }
     },
@@ -130,7 +130,7 @@ export default {
         this.parametrs = {
           equipment,
           type,
-          data: { name: this.equipment.name },
+          data: { name: this.equipment.name }
         };
       }
 
@@ -141,7 +141,7 @@ export default {
           equipment,
           type,
           parent: this.equipment,
-          data: { name: this.equipmentPT.name },
+          data: { name: this.equipmentPT.name }
         };
       }
 
@@ -153,11 +153,11 @@ export default {
         this.removeEquipmentType(this.equipment.id);
       if (type == 'PODTYPE' && this.equipmentPT)
         this.removeEquipmentPType(this.equipmentPT.id);
-    },
+    }
   },
   async mounted() {
     this.fetchAllEquipmentType();
     this.getAllEquipmentPType();
-  },
+  }
 };
 </script>

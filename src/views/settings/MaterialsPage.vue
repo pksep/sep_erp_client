@@ -71,13 +71,13 @@ export default {
 
       typeObject: 'TYPE', // PODTYPE
       selectInstance: null,
-      instance: 1,
+      instance: 1
     };
   },
   computed: mapGetters(['alltypeM', 'allPodTypeM', 'hasRoleAcess']),
   components: {
     AddEditMat,
-    TableMaterial,
+    TableMaterial
   },
   methods: {
     ...mapActions([
@@ -88,7 +88,7 @@ export default {
       'createPodType',
       'deletePodType',
       'updatePodMaterial',
-      'getAllPodTypeMaterial',
+      'getAllPodTypeMaterial'
     ]),
     ...mapMutations(['getInstansMaterial', 'throwInstans']),
     async unmount(res) {
@@ -96,7 +96,7 @@ export default {
       if (!res) return 0;
 
       const data = {
-        name: res.name,
+        name: res.name
       };
 
       this.loader = true;
@@ -157,7 +157,7 @@ export default {
         this.removeMaterial(this.material.id);
         this.material = null;
       }
-    },
+    }
   },
   async mounted() {
     this.titlePage = '';
@@ -177,7 +177,7 @@ export default {
     this.throwInstans();
     await this.getAllTypeMaterial();
     await this.getAllPodTypeMaterial();
-  },
+  }
 };
 </script>
 

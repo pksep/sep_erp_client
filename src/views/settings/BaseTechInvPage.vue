@@ -18,7 +18,7 @@
               'settings',
               'changeEverything',
               'nonProductionEquipmentAndInventory',
-              true,
+              true
             )
           "
           class="btn-add btn-small"
@@ -49,7 +49,7 @@
             'settings',
             'changeEverything',
             'nonProductionEquipmentAndInventory',
-            true,
+            true
           )
         "
       >
@@ -83,11 +83,11 @@ export default {
       showModalInventary: false,
       inventaryT: null,
       inventaryPT: null,
-      parametrs: null,
+      parametrs: null
     };
   },
   components: { TableMaterial, AddEditInventary },
-  computed: mapGetters([, 'getTInventary', 'getPTInventary', 'hasRoleAcess']),
+  computed: mapGetters(['getTInventary', 'getPTInventary', 'hasRoleAcess']),
   methods: {
     ...mapActions([
       'addNewTInventary',
@@ -97,13 +97,13 @@ export default {
       'addNewPTInventary',
       'updatePTInventary',
       'fetchAllPInventary',
-      'removePTInventary',
+      'removePTInventary'
     ]),
     ...mapMutations([
       'filterPTByTInvetary',
       'resetFilterTInventary',
       'searchTInventary',
-      'searchPTInventary',
+      'searchPTInventary'
     ]),
     unmount(res) {
       if (!res) return 0;
@@ -112,11 +112,11 @@ export default {
         if (res.action == 'edit')
           this.updateNewTInventary({
             id: this.inventaryT.id,
-            name: res.name,
+            name: res.name
           });
         if (res.action == 'create')
           this.addNewTInventary({
-            name: res.name,
+            name: res.name
           });
       }
       if (res.type == 'PODTYPE') {
@@ -124,7 +124,7 @@ export default {
           if (!this.inventaryT) return 0;
           this.addNewPTInventary({
             name: res.name,
-            inventary_type_id: this.inventaryT.id,
+            inventary_type_id: this.inventaryT.id
           });
         }
         if (res.action == 'edit')
@@ -162,7 +162,7 @@ export default {
         this.parametrs = {
           inventary,
           type,
-          data: { name: this.inventaryT.name },
+          data: { name: this.inventaryT.name }
         };
       }
 
@@ -172,7 +172,7 @@ export default {
           inventary,
           type,
           parent: this.inventaryT,
-          data: { name: this.inventaryPT.name },
+          data: { name: this.inventaryPT.name }
         };
       }
       this.keyModalInventary = random(2, 999);
@@ -183,13 +183,13 @@ export default {
         this.removeTInventary(this.inventaryT.id);
       if (type == 'PODTYPE' && this.inventaryPT)
         this.removePTInventary(this.inventaryPT.id);
-    },
+    }
   },
   async mounted() {
     this.loader = true;
     await this.fetchAllInventary();
     await this.fetchAllPInventary();
     this.loader = false;
-  },
+  }
 };
 </script>

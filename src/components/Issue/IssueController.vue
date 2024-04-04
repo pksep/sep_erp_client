@@ -3,10 +3,10 @@
     <h3>{{ $tt('workType.followUp') }}</h3>
     <div class="type-issue">
       <span class="first_span" @click="issueControler(1)">Новые</span>
-      <span @click="(e) => issueControler(2, e.target)">В работе</span>
-      <span @click="(e) => issueControler(3, e.target)">Просроченные</span>
-      <span @click="(e) => issueControler(4, e.target)">Выполненные</span>
-      <span @click="(e) => issueControler(0, e.target)">Все</span>
+      <span @click="e => issueControler(2, e.target)">В работе</span>
+      <span @click="e => issueControler(3, e.target)">Просроченные</span>
+      <span @click="e => issueControler(4, e.target)">Выполненные</span>
+      <span @click="e => issueControler(0, e.target)">Все</span>
     </div>
     <div class="table-scroll" style="margin-left: 5px">
       <table>
@@ -79,7 +79,7 @@ export default {
       showAddIssue: false,
       keyAddIssue: random(1, 999),
       selectedIssue: null,
-      srokList: ['Срочно', 'Нормально', 'Отложено', 'На контроль'],
+      srokList: ['Срочно', 'Нормально', 'Отложено', 'На контроль']
     };
   },
   computed: mapGetters(['getMyController']),
@@ -109,10 +109,10 @@ export default {
     issueControler(instans = 0, e = null) {
       this.filterIssueControllerMe(instans);
       this.span_is_me = eSelectSpan(this.span_is_me, e, 'active');
-    },
+    }
   },
   async mounted() {
     this.issueControler(1);
-  },
+  }
 };
 </script>

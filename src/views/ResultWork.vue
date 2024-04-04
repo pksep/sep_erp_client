@@ -1,19 +1,15 @@
 <template>
-	<div>
-		<h3>Результаты работы</h3>
+  <div>
+    <h3>Результаты работы</h3>
     <div class="type-issue">
       <span>По сотрудникам</span>
       <span>По оборудованию</span>
     </div>
-  
-    <TableResultWorkers
-      v-if='!loader'
-      :metall='getMetaloworkings'
-    />
+
+    <TableResultWorkers v-if="!loader" :metall="getMetaloworkings" />
 
     <Loader v-if="loader" />
-
-	</div>
+  </div>
 </template>
 
 <script>
@@ -21,22 +17,22 @@ import { mapActions, mapGetters } from 'vuex';
 import TableResultWorkers from '@/components/ResultWork/Table';
 
 export default {
-	data() {
-		return{
-      loader: true,
-		}
-	},
+  data() {
+    return {
+      loader: true
+    };
+  },
   computed: mapGetters(['getMetaloworkings']),
-	components: { TableResultWorkers },
-	methods: {
-    ...mapActions(['fetchResultWorkMetall']),
-	},
-	async mounted() {
+  components: { TableResultWorkers },
+  methods: {
+    ...mapActions(['fetchResultWorkMetall'])
+  },
+  async mounted() {
     this.loader = true;
     await this.fetchResultWorkMetall();
     this.loader = false;
-	}
-}
+  }
+};
 </script>
 <style scoped>
 .block {
@@ -48,7 +44,7 @@ export default {
 .block * {
   margin-left: 5px;
 }
-.block  input {
+.block input {
   width: 90px;
 }
 </style>

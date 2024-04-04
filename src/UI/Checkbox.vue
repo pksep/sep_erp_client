@@ -10,19 +10,19 @@
 export default {
   props: {
     defaultValue: {
-      default: false,
+      default: false
     },
     changeValue: Function,
     accessType: String,
     item: String,
     childrenItem: {
-      default: null,
-    },
+      default: null
+    }
   },
   emits: ['accepted'],
   data() {
     return {
-      changes: false,
+      changes: false
     };
   },
   methods: {
@@ -32,18 +32,18 @@ export default {
         this.accessType,
         this.item,
         this.changes,
-        this.childrenItem,
+        this.childrenItem
       );
-    },
+    }
   },
   watch: {
     defaultValue(newVal) {
       this.changes = newVal;
-    },
+    }
   },
   mounted() {
     this.changes = this.defaultValue;
-  },
+  }
 };
 </script>
 

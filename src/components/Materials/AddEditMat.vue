@@ -253,12 +253,12 @@ import { mapGetters } from 'vuex';
 export default {
   props: {
     typeObject: {
-      type: String,
+      type: String
     },
     material: {},
     instance: {
-      type: Number,
-    },
+      type: Number
+    }
   },
   data() {
     return {
@@ -268,40 +268,40 @@ export default {
         length: {
           edizmId: 6,
           znach: null,
-          shortName: 'mm',
+          shortName: 'mm'
         },
         width: {
           edizmId: 6,
           znach: null,
-          shortName: 'mm',
+          shortName: 'mm'
         },
         height: {
           edizmId: 6,
           znach: null,
-          shortName: 'mm',
+          shortName: 'mm'
         },
         wallThickness: {
           edizmId: 6,
           znach: null,
-          shortName: 'mm',
+          shortName: 'mm'
         },
         outsideDiameter: {
           edizmId: 6,
           znach: null,
-          shortName: 'mm',
+          shortName: 'mm'
         },
         thickness: {
           edizmId: 6,
           znach: null,
-          shortName: 'mm',
+          shortName: 'mm'
         },
         areaCrossSectional: {
           edizmId: 8,
           znach: 'permanent',
-          shortName: 'm2',
-        },
+          shortName: 'm2'
+        }
       },
-      density: null,
+      density: null
     };
   },
   computed: mapGetters(['hasRoleAcess']),
@@ -317,11 +317,11 @@ export default {
         name: this.objectName,
         density: this.density,
         characteristics: this.characteristics,
-        material: this.material,
+        material: this.material
       });
 
       return this.destroyModalF();
-    },
+    }
   },
   mounted() {
     if (!this.material) return false;
@@ -331,7 +331,7 @@ export default {
       this.characteristics = this.material.characteristics;
 
     if (this.typeObject == 'PODTYPE') this.density = this.material.density;
-  },
+  }
 };
 </script>
 

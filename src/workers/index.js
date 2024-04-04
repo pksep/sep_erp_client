@@ -17,7 +17,7 @@ function copyBufer() {
   const copys = document.querySelectorAll('*[npo-copy]');
   if (!copys) return false;
 
-  copys.forEach((item) => {
+  copys.forEach(item => {
     item.addEventListener('click', () => {
       const { innerText } = item;
 

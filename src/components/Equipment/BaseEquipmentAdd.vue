@@ -103,7 +103,7 @@
           >
           <input
             id="docsFileSelected"
-            @change="(e) => addDock(e)"
+            @change="e => addDock(e)"
             type="file"
             style="display: none"
             required
@@ -176,38 +176,38 @@ export default {
         invNymber: '',
         description: '',
         responsible: '',
-        instrumentIdList: [],
+        instrumentIdList: []
       },
       listInstrument: null,
 
       loader: false,
-      attention: false,
+      attention: false
     };
   },
   computed: mapGetters([
     'allEquipmentType',
     'allEquipmentPType',
-    'getUsers', 
-    'hasRoleAcess',
+    'getUsers',
+    'hasRoleAcess'
   ]),
   components: {
     TableMaterial,
     AddFile,
     ListProvider,
-    BaseTools,
+    BaseTools
   },
   methods: {
     ...mapActions([
       'fetchAllEquipmentType',
       'getAllEquipmentPType',
       'createEquipment',
-      'getAllUsers',
+      'getAllUsers'
     ]),
     ...mapMutations([
       'filterAllPTEquipment',
       'searchTypeEq',
       'searchPTypeEq',
-      'delitPathNavigate',
+      'delitPathNavigate'
     ]),
     addProvider() {
       this.showProvider = true;
@@ -229,7 +229,7 @@ export default {
         return showMessage(
           '',
           'Наименование должно быть длинее 3-символов',
-          'w',
+          'w'
         );
 
       if (!this.formData) this.formData = new FormData();
@@ -245,7 +245,7 @@ export default {
       this.formData.append('responsible', this.obj.responsible);
       this.formData.append(
         'instrumentIdList',
-        JSON.stringify(this.obj.instrumentIdList),
+        JSON.stringify(this.obj.instrumentIdList)
       );
       this.formData.append('rootParentId', this.equipmentT.id);
       this.formData.append('attention', this.attention);
@@ -261,7 +261,7 @@ export default {
     },
     addDock(val) {
       if (!val?.target?.files) return null;
-      [...val.target.files].forEach((f) => {
+      [...val.target.files].forEach(f => {
         this.docFiles.push(f);
       });
       this.keyWhenModalGenerate = random(10, 999);
@@ -284,7 +284,7 @@ export default {
     exit() {
       this.$router.push('/baseequipment');
       this.delitPathNavigate(this.$route.path);
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -292,7 +292,7 @@ export default {
     await this.getAllUsers({ light: true, checked_caсhе: false });
     await this.getAllEquipmentPType();
     this.loader = false;
-  },
+  }
 };
 </script>
 <style>

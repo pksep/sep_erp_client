@@ -57,7 +57,7 @@
           <tr
             v-for="(assemble, inx) of getAssembles"
             :key="assemble"
-            @click="(e) => setObject(assemble, e.target.parentElement)"
+            @click="e => setObject(assemble, e.target.parentElement)"
             @dblclick="openIzd(assemble)"
             class="td-row"
           >
@@ -168,7 +168,7 @@
               >
                 <p
                   class="checkbox_block"
-                  @click="(e) => selectItem(e.currentTarget, assemble)"
+                  @click="e => selectItem(e.currentTarget, assemble)"
                 ></p>
               </div>
             </td>
@@ -196,7 +196,7 @@
               'sclad',
               'changeEverything',
               'stockOrderAssembly',
-              true,
+              true
             )
           "
           @click="toArchive"
@@ -329,7 +329,7 @@ export default {
       assemble_props: null,
 
       hide_ths_print: ['th8', 'th9', 'th12', 'th14'],
-      starting_print: false,
+      starting_print: false
     };
   },
   mixins: [MixPrintTable],
@@ -338,11 +338,11 @@ export default {
       'getShipments',
       'getAssembles',
       'getWorkings',
-      'hasRoleAcess',
+      'hasRoleAcess'
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
-    },
+    }
   },
   components: {
     DescriptionModal,
@@ -354,12 +354,12 @@ export default {
     WorkersForIzd,
     PromptMiniModal,
     OperationPathModal,
-    SelectObject,
+    SelectObject
   },
   watch: {
     sort_type: function (val) {
       this.sortAssemblyType(val);
-    },
+    }
   },
   methods: {
     ...mapActions([
@@ -371,13 +371,13 @@ export default {
       'fetchAllWorkings',
       'getAllChildrensListProduct',
       'getAllChildrensListCbed',
-      'fetchExportExcelAssembly',
+      'fetchExportExcelAssembly'
     ]),
     ...mapMutations([
       'filterAssemblByShipments',
       'sortAssemply',
       'sortAssemblyType',
-      'breackFIlterAssembl',
+      'breackFIlterAssembl'
     ]),
     async combackArchive() {
       if (!this.selectAssembly)
@@ -402,12 +402,12 @@ export default {
       // Получить всех детей по выбранному объекту
       if (select_type == 'prod') {
         const { cbeds } = await this.getAllChildrensListProduct({
-          product_id: obj.id,
+          product_id: obj.id
         });
         if (cbeds) children_cbeds = cbeds;
       } else if (select_type == 'cbed') {
         const { cbeds } = await this.getAllChildrensListCbed({
-          cbed_id: obj.id,
+          cbed_id: obj.id
         });
         if (cbeds) children_cbeds = cbeds;
       }
@@ -418,7 +418,7 @@ export default {
         return showMessage(
           '',
           'Не удалось получить детали для выбранного объекта',
-          'e',
+          'e'
         );
     },
     async unmount_get_all() {
@@ -446,7 +446,7 @@ export default {
       if (actions === 'add') this.seleciton_tr = this.getAssembles;
       else this.seleciton_tr = [];
 
-      items_td.forEach((el) => {
+      items_td.forEach(el => {
         if (actions === 'add') el.classList.add('checkbox_block_select');
         else el.classList.remove('checkbox_block_select');
       });
@@ -496,7 +496,7 @@ export default {
         targetStyles: ['*'],
         documentTitle: 'Сборка',
         ignoreElements: [...this.hide_ths_print, 'checbox_th', 'search_th'],
-        font_size: '10pt',
+        font_size: '10pt'
       });
 
       this.starting_print = false;
@@ -554,7 +554,7 @@ export default {
     },
     async openDocuments(id, type_izd) {
       this.loader = true;
-      let obj =
+      const obj =
         type_izd == 'cbed'
           ? await this.getOneCbEdField({ fields: 'documents', id })
           : await this.fetchIncludesProduct({ includes: ['documents'], id });
@@ -586,7 +586,7 @@ export default {
     selectItem(el, obj) {
       el.classList.toggle('checkbox_block_select');
 
-      this.seleciton_tr = this.seleciton_tr.filter((el) => el.id !== obj);
+      this.seleciton_tr = this.seleciton_tr.filter(el => el.id !== obj);
 
       let find = false;
       for (const item of this.seleciton_tr) {
@@ -594,7 +594,7 @@ export default {
       }
 
       if (find)
-        this.seleciton_tr = this.seleciton_tr.filter((el) => el.id !== obj);
+        this.seleciton_tr = this.seleciton_tr.filter(el => el.id !== obj);
       else if (!find || !this.seleciton_tr.length) this.seleciton_tr.push(obj);
     },
     toArchive() {
@@ -605,12 +605,12 @@ export default {
         return showMessage(
           '',
           'Нет Технологической операции или операций! ',
-          'w',
+          'w'
         );
       this.assemble_props = assemble;
       this.keyOperationPathModal = random(1, 999);
       this.showOperationPathModal = true;
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -618,9 +618,9 @@ export default {
     await this.fetchAssemble();
 
     await this.fetchAllWorkings();
-    this.assemblyWorkings = this.getWorkings.filter((el) => el.type == 'ass');
+    this.assemblyWorkings = this.getWorkings.filter(el => el.type == 'ass');
     this.loader = false;
-  },
+  }
 };
 </script>
 <style scoped>

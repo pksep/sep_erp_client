@@ -21,9 +21,9 @@
             :key="operation"
             class="td-row"
             draggable="true"
-            @dragstart="(e) => dragstartOperation(e)"
-            @dragleave="(e) => dragleaveOperation(e, inx)"
-            @click="(e) => selectTr(e.target, operation)"
+            @dragstart="e => dragstartOperation(e)"
+            @dragleave="e => dragleaveOperation(e, inx)"
+            @click="e => selectTr(e.target, operation)"
           >
             <td>{{ inx + 1 }}</td>
             <td>
@@ -49,9 +49,7 @@
                 v-if="operation.eqList"
                 class="select-small operation_select"
                 v-model="operation.eqID"
-                @change="
-                  (e) => changeOperation(e.target.value, operation, 'eq')
-                "
+                @change="e => changeOperation(e.target.value, operation, 'eq')"
               >
                 <option
                   v-for="eq in JSON.parse(operation.eqList)"
@@ -69,7 +67,7 @@
                 class="select-small operation_select"
                 v-model="operation.instrumentID"
                 @change="
-                  (e) => changeOperation(e.target.value, operation, 'inst')
+                  e => changeOperation(e.target.value, operation, 'inst')
                 "
               >
                 <option
@@ -87,9 +85,7 @@
                 v-if="operation.instrumentOsnList"
                 class="select-small operation_select"
                 v-model="operation.instrumentOsnID"
-                @change="
-                  (e) => changeOperation(e.target.value, operation, 'osn')
-                "
+                @change="e => changeOperation(e.target.value, operation, 'osn')"
               >
                 <option
                   v-for="inst in JSON.parse(operation.instrumentOsnList)"
@@ -106,9 +102,7 @@
                 v-if="operation.instrumentMerList"
                 class="select-small operation_select"
                 v-model="operation.instrumentMerID"
-                @change="
-                  (e) => changeOperation(e.target.value, operation, 'mer')
-                "
+                @change="e => changeOperation(e.target.value, operation, 'mer')"
               >
                 <option
                   v-for="inst in JSON.parse(operation.instrumentMerList)"
@@ -184,7 +178,7 @@
               >
               <input
                 id="docsFileSelected"
-                @change="(e) => addDock(e)"
+                @change="e => addDock(e)"
                 type="file"
                 style="display: none"
                 required
@@ -285,13 +279,13 @@ export default {
       itemFiles: null,
       showFile: false,
       keyWhenModalGenerateFileOpen: random(10, 999),
-      screenY: 0,
+      screenY: 0
     };
   },
   computed: mapGetters([
     'allOperationNewList',
     'getTypeOperations',
-    'hasRoleAcess',
+    'hasRoleAcess'
   ]),
   components: { AddFile, AddOperation, MediaSlider, OpensFile },
   mixins: [MixModal],
@@ -301,16 +295,16 @@ export default {
       'banOperation',
       'createTechProcess',
       'fetchTechProcess',
-      'getAllTypeOperations',
+      'getAllTypeOperations'
     ]),
     ...mapMutations([
       'allOperationMutations',
       'removeOperationStorage',
-      'movingOperation',
+      'movingOperation'
     ]),
     addDock(val) {
       if (!val?.target?.files) return null;
-      [...val.target.files].forEach((f) => {
+      [...val.target.files].forEach(f => {
         this.docFiles.push(f);
       });
       this.keyWhenModalGenerate = random(10, 999);
@@ -322,7 +316,7 @@ export default {
       const all = this.formData.getAll('document');
 
       if (all) {
-        all.forEach((f) => {
+        all.forEach(f => {
           this.dataMedia.push({ name: f.name, path: f.url, ban: f.ban });
           this.randomDataMedia = random(10, 999);
         });
@@ -358,7 +352,7 @@ export default {
         instrumentID,
         instrumentMerID,
         instrumentOsnID,
-        id: operation.id,
+        id: operation.id
       });
     },
     bannedOperation() {
@@ -372,7 +366,7 @@ export default {
         return showMessage(
           '',
           'Добавьте операции чтобы сохранить Тех Процесс',
-          'w',
+          'w'
         );
 
       const operListBeforeDestroy = this.allOperationNewList;
@@ -398,12 +392,12 @@ export default {
         return showMessage(
           '',
           'Не удалось обновить Технологический процесс',
-          'e',
+          'e'
         );
       this.$emit('unmount', {
         id: res.id,
         opers: operListBeforeDestroy,
-        operations: operListBeforeDestroy,
+        operations: operListBeforeDestroy
       });
       showMessage('', 'Удалось обновить Технологический процесс', 's');
       return this.destroyModalF();
@@ -432,7 +426,7 @@ export default {
           this.movingOperation({ inx, positionTo: 'bottom' });
       }
       this.screenY = 0;
-    },
+    }
   },
   async mounted() {
     await this.getAllTypeOperations();
@@ -442,13 +436,13 @@ export default {
       for (const doc of this.$props.documents) {
         photoPreloadUrl(
           { name: doc.path },
-          (respons) => {
+          respons => {
             if (respons.type == 'img') this.documentsData.push(doc);
           },
-          true,
+          true
         );
       }
-      this.documentsData.forEach((d) => {
+      this.documentsData.forEach(d => {
         this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path });
       });
     }
@@ -456,7 +450,7 @@ export default {
     // если технологический процесс уже создан - получаем его
     if (this.$props.techProcessID) {
       this.fetchTechProcess(this.$props.techProcessID)
-        .then((res) => {
+        .then(res => {
           console.log('TechProcess: ', res);
 
           if (!res) return 0;
@@ -474,21 +468,21 @@ export default {
           for (const doc of document_izd) {
             photoPreloadUrl(
               { name: doc.path },
-              (respons) => {
+              respons => {
                 if (respons.type == 'img') this.documentsData.push(doc);
               },
-              true,
+              true
             );
           }
 
-          this.documentsData.forEach((d) => {
+          this.documentsData.forEach(d => {
             this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path });
           });
           this.randomDataMedia = random(10, 999);
         })
         .catch(() => this.removeOperationStorage());
     }
-  },
+  }
 };
 </script>
 <style scoped>

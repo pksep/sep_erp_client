@@ -165,7 +165,7 @@
                 type="text"
                 :value="par.name"
                 class="inputs-small"
-                @change="(e) => changeParametrs(e.target.value, 'name', inx)"
+                @change="e => changeParametrs(e.target.value, 'name', inx)"
               />
             </td>
             <td>
@@ -174,7 +174,7 @@
                 :value="par.ez"
                 style="width: 50px; text-align: center"
                 class="inputs-small small"
-                @change="(e) => changeParametrs(e.target.value, 'ez', inx)"
+                @change="e => changeParametrs(e.target.value, 'ez', inx)"
               />
             </td>
             <td>
@@ -183,7 +183,7 @@
                 :value="par.znach"
                 style="width: 50px; text-align: center"
                 class="inputs-small"
-                @change="(e) => changeParametrs(e.target.value, 'znach', inx)"
+                @change="e => changeParametrs(e.target.value, 'znach', inx)"
               />
             </td>
           </tr>
@@ -217,9 +217,7 @@
                 type="text"
                 :value="har.name"
                 class="inputs-small"
-                @change="
-                  (e) => changeHaracteristic(e.target.value, 'name', inx)
-                "
+                @change="e => changeHaracteristic(e.target.value, 'name', inx)"
               />
             </td>
             <td>
@@ -228,7 +226,7 @@
                 :value="har.ez"
                 style="width: 50px; text-align: center"
                 class="inputs-small small"
-                @change="(e) => changeHaracteristic(e.target.value, 'ez', inx)"
+                @change="e => changeHaracteristic(e.target.value, 'ez', inx)"
               />
             </td>
             <td>
@@ -237,9 +235,7 @@
                 :value="har.znach"
                 style="width: 50px; text-align: center"
                 class="inputs-small"
-                @change="
-                  (e) => changeHaracteristic(e.target.value, 'znach', inx)
-                "
+                @change="e => changeHaracteristic(e.target.value, 'znach', inx)"
               />
             </td>
           </tr>
@@ -314,7 +310,7 @@ export default {
         responsible: '',
         description: '',
         parametrs: [{ name: 'Норма времени на сборку', ez: 'ч', znach: 0 }],
-        characteristic: [{ name: 'Масса детали', ez: 'кг', znach: 0 }],
+        characteristic: [{ name: 'Масса детали', ez: 'кг', znach: 0 }]
       },
       attention: false,
       docFiles: [],
@@ -357,7 +353,7 @@ export default {
       data_arr: [],
       loader: false,
 
-      action_modal_key: null,
+      action_modal_key: null
     };
   },
   watch: {
@@ -368,15 +364,15 @@ export default {
           return showMessage(
             '',
             'Объект с такими характеристиками уже существует',
-            'w',
+            'w'
           );
       }
     },
     'documentsData.length': function () {
       this.table_document_key = random(1, 999);
-    },
+    }
   },
-  computed: mapGetters(['getUsers', 'getOneSelectCbEd','hasRoleAcess']),
+  computed: mapGetters(['getUsers', 'getOneSelectCbEd', 'hasRoleAcess']),
   components: {
     ModalBaseMaterial,
     TechProcess,
@@ -387,7 +383,7 @@ export default {
     TableSpetification,
     TableDocument,
     NodeParent,
-    HistoryActions,
+    HistoryActions
   },
   methods: {
     ...mapActions([
@@ -397,7 +393,7 @@ export default {
       'getAllCbedArticl',
       'getOneCbEdField',
       'getOneCbedTechProcess',
-      'getOneCbEdById',
+      'getOneCbEdById'
     ]),
     ...mapMutations(['delitPathNavigate', 'setOneCbed']),
     unmount_filemodal(res) {
@@ -409,7 +405,7 @@ export default {
       localStorage.setItem('tpID', tp.id);
       if (tp.opers.length) {
         this.obj.parametrs[0].znach = 0;
-        tp.opers.forEach((op) => {
+        tp.opers.forEach(op => {
           this.obj.parametrs[0].znach =
             Number(this.obj.parametrs[0].znach) +
             (Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime));
@@ -438,7 +434,7 @@ export default {
         return showMessage(
           '',
           'Наименование должно быть длинее или равно 2-м символам',
-          'w',
+          'w'
         );
 
       if (!this.formData) this.formData = new FormData();
@@ -451,7 +447,7 @@ export default {
       this.formData.append('parametrs', JSON.stringify(this.obj.parametrs));
       this.formData.append(
         'characteristic',
-        JSON.stringify(this.obj.characteristic),
+        JSON.stringify(this.obj.characteristic)
       );
       this.formData.append('attention', this.attention);
 
@@ -464,7 +460,7 @@ export default {
         this.listPokDet[mat].mat = {
           id: this.listPokDet[mat].mat.id,
           name: this.listPokDet[mat].mat.name,
-          kol: this.listPokDet[mat].mat.kol,
+          kol: this.listPokDet[mat].mat.kol
         };
         if (mat == this.listPokDet.length - 1)
           this.formData.append('listPokDet', JSON.stringify(this.listPokDet));
@@ -473,18 +469,18 @@ export default {
       for (let mat = 0; mat < this.materialList.length; mat++) {
         this.materialList[mat].mat = {
           id: this.materialList[mat].mat.id,
-          name: this.materialList[mat].mat.name,
+          name: this.materialList[mat].mat.name
         };
         if (mat == this.materialList.length - 1)
           this.formData.append(
             'materialList',
-            JSON.stringify(this.materialList),
+            JSON.stringify(this.materialList)
           );
       }
 
       if (this.documentsData.length) {
         const new_array = [];
-        for (let inx in this.documentsData) {
+        for (const inx in this.documentsData) {
           new_array.push(this.documentsData[inx].id);
         }
         this.formData.append('file_base', JSON.stringify(new_array));
@@ -496,13 +492,13 @@ export default {
         showMessage(
           '',
           'Сборочная единица усешно Обновлена. Перенаправление на главную страницу...',
-          's',
+          's'
         );
       } else {
         showMessage(
           '',
           'Сборочная единица усешно Создана. Перенаправление на главную страницу...',
-          's',
+          's'
         );
         this.createNewCbEd(this.formData);
       }
@@ -606,7 +602,7 @@ export default {
         this.id = this.getOneSelectCbEd.id;
 
         const { techProcesses } = await this.getOneCbedTechProcess(
-          this.getOneSelectCbEd.id,
+          this.getOneSelectCbEd.id
         );
         if (techProcesses) this.techProcesses = techProcesses;
       }
@@ -621,7 +617,7 @@ export default {
         this.getOneSelectCbEd.cbed = JSON.parse(this.getOneSelectCbEd.cbed);
       this.show_node_modal = !this.show_node_modal;
       this.key_node_modal = random(1, 999);
-    },
+    }
   },
   async mounted() {
     if (!this.$route.params?.id) return this.$router.back();
@@ -634,7 +630,7 @@ export default {
     this.data_arr = await this.getAllCbedArticl();
     let izd_products = await this.getOneCbEdField({
       fields: 'products',
-      id: this.getOneSelectCbEd.id,
+      id: this.getOneSelectCbEd.id
     });
     !izd_products
       ? (izd_products = [])
@@ -643,7 +639,7 @@ export default {
 
     await this.updateForEdit();
     this.loader = false;
-  },
+  }
 };
 </script>
 

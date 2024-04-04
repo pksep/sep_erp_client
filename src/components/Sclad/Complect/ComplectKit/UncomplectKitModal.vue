@@ -80,12 +80,12 @@ import MixModal from '@/mixins/mixmodal';
 
 export default {
   props: {
-    arr: [],
+    arr: []
   },
   data() {
     return {
       loader: false,
-      assembles: [],
+      assembles: []
     };
   },
   mixins: [MixModal],
@@ -102,24 +102,24 @@ export default {
         this.loader = true;
         const res = await this.fetchAssenblyKitBan({
           kit_id: id,
-          uncomplect_quntity: uncomplectQuntity,
+          uncomplect_quntity: uncomplectQuntity
         });
         this.loader = false;
 
-        this.assembles = this.assembles.filter((a) => assembly_id != a.id);
+        this.assembles = this.assembles.filter(a => assembly_id != a.id);
 
         if (res) showMessage('', 'Сборочный набор изменен', 's');
         else showMessage('', 'Произошла ошибка при обновлении', 'e');
 
         if (this.assembles.length <= 0) return this.destroyModalF();
       }
-    },
+    }
   },
   async mounted() {
     this.loader = true;
 
-    this.assembles = this.arr.map((item) => {
-      item.assembly_kits = item.assembly_kits.map((kit) => {
+    this.assembles = this.arr.map(item => {
+      item.assembly_kits = item.assembly_kits.map(kit => {
         kit.uncomplectQuntity = kit.kolvo_collected;
         return kit;
       });
@@ -128,7 +128,7 @@ export default {
     });
 
     this.loader = false;
-  },
+  }
 };
 </script>
 

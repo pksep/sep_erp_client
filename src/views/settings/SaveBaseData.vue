@@ -18,7 +18,7 @@
               v-for="(db, inx) of getDB"
               :key="db"
               class="td-row"
-              @click="(e) => setDB(db, e.target.parentElement)"
+              @click="e => setDB(db, e.target.parentElement)"
             >
               <td class="center">{{ inx + 1 }}</td>
               <td>{{ db.date }}</td>
@@ -95,17 +95,17 @@ export default {
 
       inaction: 0,
 
-      tr: null,
+      tr: null
     };
   },
-  computed: mapGetters([, 'getDB', 'hasRoleAcess']),
+  computed: mapGetters(['getDB', 'hasRoleAcess']),
   methods: {
     ...mapActions([
       'fetchDB',
       'fetchAddDB',
       'fetchDropDB',
       'fetchInactionHors',
-      'fetchChangeInaction',
+      'fetchChangeInaction'
     ]),
     downloadDB() {
       if (!this.select_db)
@@ -138,14 +138,14 @@ export default {
       const res = await this.fetchChangeInaction(this.inaction);
       if (res) showMessage('', 'Часы бездействия успешно обновлены', 's');
       else showMessage('', 'Произошла ошибка при обновлении часов', 'e');
-    },
+    }
   },
   async mounted() {
     this.loader = true;
     const res = await this.fetchInactionHors();
     if (res) this.inaction = res.inaction;
     this.fetchAllDump();
-  },
+  }
 };
 </script>
 

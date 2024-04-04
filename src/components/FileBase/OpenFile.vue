@@ -76,7 +76,7 @@
                     hasRoleAcess('baseFile', 'changeEverything') &&
                     parametrs.type_open_modal == 'edit'
                   "
-                  @click="(e) => edit(e.target)"
+                  @click="e => edit(e.target)"
                 >
                   Редактировать
                 </button>
@@ -231,7 +231,7 @@ export default {
       type_document: '',
       responsible_user_id: 0,
       name: '',
-      id: null,
+      id: null
     };
   },
   computed: mapGetters(['getUsers', 'hasRoleAcess']),
@@ -257,10 +257,10 @@ export default {
       if (!file) return 0;
       photoPreloadUrl(
         file,
-        (res) => {
+        res => {
           this.docType = { ...res };
         },
-        true,
+        true
       );
       this.urlImg = PATH_TO_FILE_CDN + file.path;
     },
@@ -284,7 +284,7 @@ export default {
       print({
         printable: image,
         type: tp == 'pdf' ? 'pdf' : 'image',
-        imageStyle: 'max-height: 95vh; margin-bottom: 10px;',
+        imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
       });
     },
     printAllDoc() {
@@ -293,11 +293,11 @@ export default {
       for (const doc of this.file) {
         photoPreloadUrl(
           { name: doc.path },
-          (res) => {
+          res => {
             if (res.type == 'img')
               array_img.push(`${PATH_TO_FILE_CDN}${doc.path}`);
           },
-          true,
+          true
         );
       }
 
@@ -306,7 +306,7 @@ export default {
       print({
         printable: array_img,
         type: 'image',
-        imageStyle: 'max-height: 95vh; margin-bottom: 10px;',
+        imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
       });
     },
     async update() {
@@ -316,7 +316,7 @@ export default {
         type: this.type_document,
         responsible_user_id: this.responsible_user_id,
         id: this.id,
-        description: this.description,
+        description: this.description
       };
 
       const res = await this.updateDataFile(data);
@@ -325,15 +325,15 @@ export default {
           this.destroyModalF();
           this.$emit('unmount', {
             message: 'Документ успено обновлен',
-            type: 's',
+            type: 's'
           });
         }, 1000);
       } else
         this.$emit('unmount', {
           message: 'Произошла ошибка при обновлении документа',
-          type: 'e',
+          type: 'e'
         });
-    },
+    }
   },
   async mounted() {
     this.getAllUsers({ light: true, checked_caсhе: false });
@@ -361,7 +361,7 @@ export default {
     else this.file.push(file);
 
     this.showDocs(this.file[0]);
-  },
+  }
 };
 </script>
 

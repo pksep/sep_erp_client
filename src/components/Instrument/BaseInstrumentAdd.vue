@@ -164,40 +164,40 @@ export default {
         deliveryTime: '',
         mountUsed: '',
         min_remaining: '',
-        description: '',
+        description: ''
       },
       fileModalKey: random(1, 999),
       showModalFile: false,
       arrFileGet: [],
 
       loader: false,
-      attention: false,
+      attention: false
     };
   },
   computed: mapGetters([
     'allTInstrument',
     'allPTInstrument',
     'getLinkIdInstrument',
-    'hasRoleAcess',
+    'hasRoleAcess'
   ]),
   components: {
     TableMaterial,
     ListProvider,
     BaseFileModal,
-    MiniTableDocuments,
+    MiniTableDocuments
   },
   methods: {
     ...mapActions([
       'fetchAllInstruments',
       'addNameInstrument',
-      'getPTInstrumentList',
+      'getPTInstrumentList'
     ]),
     ...mapMutations([
       'filterAllpInstrument',
       'getInstansTools',
       'searchTypeInst',
       'searchPTInst',
-      'delitPathNavigate',
+      'delitPathNavigate'
     ]),
     unmount_filemodal(res) {
       if (res) this.arrFileGet = res;
@@ -222,7 +222,7 @@ export default {
         return showMessage(
           '',
           'Наименование должно быть длинее 3-символов',
-          'w',
+          'w'
         );
 
       if (!this.formData) this.formData = new FormData();
@@ -240,7 +240,7 @@ export default {
       this.formData.append('attention', this.attention);
 
       if (this.arrFileGet.length) {
-        const file_arr = this.arrFileGet.map((el) => el.id);
+        const file_arr = this.arrFileGet.map(el => el.id);
         this.formData.append('documents_base', JSON.stringify(file_arr));
       }
       this.addNameInstrument(this.formData);
@@ -274,7 +274,7 @@ export default {
     exit() {
       this.$router.push('/basetools');
       this.delitPathNavigate(this.$route.path);
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -285,7 +285,7 @@ export default {
       await this.getPTInstrumentList();
     }
     this.loader = false;
-  },
+  }
 };
 </script>
 <style>

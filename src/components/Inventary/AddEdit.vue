@@ -98,7 +98,7 @@
                 'settings',
                 'changeEverything',
                 'nonProductionEquipmentAndInventory',
-                true,
+                true
               )
             "
           >
@@ -135,7 +135,7 @@
           'settings',
           'changeEverything',
           'nonProductionEquipmentAndInventory',
-          true,
+          true
         )
       "
     >
@@ -180,14 +180,14 @@ export default {
         mountUsed: 0,
         min_remaining: 0,
         description: '',
-        id: null,
+        id: null
       },
 
       loader: false,
 
       itemFiles: null,
       keyWhenModalGenerateFileOpen: random(1, 999),
-      attention: false,
+      attention: false
     };
   },
   computed: mapGetters([
@@ -195,7 +195,7 @@ export default {
     'getTInventary',
     'getPTInventary',
     'getOneInventary',
-    'hasRoleAcess',
+    'hasRoleAcess'
   ]),
   components: { TableMaterial, ListProvider, OpensFile },
   methods: {
@@ -203,7 +203,7 @@ export default {
       'fetchAllInventary',
       'fetchAllPInventary',
       'createNewInventary',
-      'fetchUpdateInventary',
+      'fetchUpdateInventary'
     ]),
     ...mapMutations([
       'filterPTByTInvetary',
@@ -214,7 +214,7 @@ export default {
       'filterByTypeInventary',
       'filterByPTypeInventary',
       'clearFilterTypeInventary',
-      'clearFilterPTypeInventary',
+      'clearFilterPTypeInventary'
     ]),
     async create() {
       if (this.obj.name.length < 1)
@@ -241,7 +241,7 @@ export default {
         return showMessage(
           '',
           'Успешно обновлено. Перенаправление на главную страницу...',
-          's',
+          's'
         );
       }
 
@@ -251,7 +251,7 @@ export default {
         return showMessage(
           '',
           'Успешно создан. Перенаправление на главную страницу...',
-          's',
+          's'
         );
       }
     },
@@ -293,7 +293,7 @@ export default {
         return showMessage(
           '',
           'Наименование должно быть длинее 3-символов',
-          'w',
+          'w'
         );
 
       if (!this.formData) this.formData = new FormData();
@@ -343,7 +343,7 @@ export default {
     changeTypeForEdit() {
       this.clearFilterTypeInventary();
       this.clearFilterPTypeInventary();
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -359,7 +359,7 @@ export default {
       this.updateVariable();
     }
     this.loader = false;
-  },
+  }
 };
 </script>
 <style>

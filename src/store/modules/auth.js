@@ -5,7 +5,7 @@ export default {
     auth: localStorage.getItem('auth')
       ? JSON.parse(localStorage.getItem('auth'))
       : null,
-    roleAccesses: null,
+    roleAccesses: null
   },
   getters: {
     getAuth(state) {
@@ -15,18 +15,14 @@ export default {
       return state.roleAccesses;
     },
     hasRoleAcess:
-      (state) =>
+      state =>
       (relativeItem, acessType, childItem, isChild = false) => {
-        return isChild ?
-          state
-            .roleAccesses
-            .accesses[relativeItem]
-            ?.childrens[childItem][acessType]
-        :
-          state
-            .roleAccesses
-            ?.accesses[relativeItem][acessType]
-      },
+        return isChild
+          ? state.roleAccesses.accesses[relativeItem]?.childrens[childItem][
+              acessType
+            ]
+          : state.roleAccesses?.accesses[relativeItem][acessType];
+      }
   },
   actions: {
     /**
@@ -42,16 +38,16 @@ export default {
       const res = await Req(`api/auth/login`, {
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
         method: 'post',
-        body: JSON.stringify({ ...data }),
+        body: JSON.stringify({ ...data })
       });
 
       if (!res)
         return {
           type: 'e',
-          message: 'Пользователь не авторизирован',
+          message: 'Пользователь не авторизирован'
         };
 
       const auth = await res.json();
@@ -59,19 +55,19 @@ export default {
       if (auth && !auth.id) {
         return {
           type: 'e',
-          message: auth.message,
+          message: auth.message
         };
       }
       if (auth.id) {
         ctx.commit('updateAuth', { ctx, auth });
         return {
           type: 's',
-          message: 'Пользователь авторизован',
+          message: 'Пользователь авторизован'
         };
       }
       return {
         type: 'e',
-        message: 'Произошла ошибка при авторизации',
+        message: 'Произошла ошибка при авторизации'
       };
     },
     async loadRoleAccesses(ctx) {
@@ -80,14 +76,14 @@ export default {
         const result = await res.json();
         ctx.commit('setroleAccesses', result);
       }
-    },
+    }
   },
   mutations: {
     updateAuth(state, { ctx, auth }) {
       if (!auth?.role || !auth?.role?.accesses) return ctx.commit('unAuth');
       ctx.commit('setroleAccesses', {
         ...auth.role,
-        accesses: auth.role.accesses,
+        accesses: auth.role.accesses
       });
 
       state.auth = auth;
@@ -100,6 +96,6 @@ export default {
     },
     setroleAccesses(state, role) {
       state.roleAccesses = role;
-    },
-  },
+    }
+  }
 };

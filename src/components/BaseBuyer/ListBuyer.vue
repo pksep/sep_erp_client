@@ -37,13 +37,13 @@ export default {
   props: ['parametrs'],
   data() {
     return {
-      buyer: null,
+      buyer: null
     };
   },
   mixins: [MixModal],
   computed: mapGetters(['allBuyer', 'hasRoleAcess']),
   components: {
-    TableBuyer,
+    TableBuyer
   },
   methods: {
     ...mapActions(['fetchAllBuyers']),
@@ -53,11 +53,11 @@ export default {
     addBuyer() {
       this.$emit('unmount', this.buyer);
       this.destroyModalF();
-    },
+    }
   },
   async mounted() {
     this.fetchAllBuyers(true);
-  },
+  }
 };
 </script>
 <style scoped>

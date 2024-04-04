@@ -1,37 +1,38 @@
 <template>
-  <div id="cover"
-    @mousemove="showhistory"
-    @mouseleave="hidehistory"
-  >
+  <div id="cover" @mousemove="showhistory" @mouseleave="hidehistory">
     <div class="tb">
       <!-- finds -->
       <div class="finds">
         <div class="td">
-        <input
-          type="text"
-          :placeholder="placeholder"
-          required
-          v-model='input'
-          @keyup.enter="e => key(e.target.value)"
-        >
+          <input
+            type="text"
+            :placeholder="placeholder"
+            required
+            v-model="input"
+            @keyup.enter="e => key(e.target.value)"
+          />
         </div>
-        <div class="icon"  @click='key(input)'>
-          <unicon name="search-alt" fill='gray'/>
+        <div class="icon" @click="key(input)">
+          <unicon name="search-alt" fill="gray" />
         </div>
       </div>
       <!-- END finds -->
       <div class="search_history" v-if="show_history_bar">
-        <p v-for="item of getHistorySearch" :key="item"
-          @click='showHistoryPanel(item)'>
+        <p
+          v-for="item of getHistorySearch"
+          :key="item"
+          @click="showHistoryPanel(item)"
+        >
           {{ item }}
         </p>
       </div>
-      <div v-else-if='mousehover && getHistorySearch.length'
-        class='show_history'
-        @click='showHistoryPanel()'>
+      <div
+        v-else-if="mousehover && getHistorySearch.length"
+        class="show_history"
+        @click="showHistoryPanel()"
+      >
         <p>Показать историю запросов</p>
       </div>
-
     </div>
   </div>
 </template>
@@ -45,7 +46,7 @@ export default {
       input: '',
       show_history_bar: false,
       mousehover: false
-    }
+    };
   },
   computed: mapGetters(['getHistorySearch']),
   methods: {
@@ -64,13 +65,12 @@ export default {
     showHistoryPanel(val = null) {
       this.show_history_bar = !this.show_history_bar;
       if (val) this.key(val);
-    },
+    }
   },
   async mounted() {
-    if (this.$props.search_data)
-      this.input = this.$props.search_data;
+    if (this.$props.search_data) this.input = this.$props.search_data;
   }
-}
+};
 </script>
 
 <style scoped>
@@ -103,16 +103,16 @@ export default {
   z-index: 2;
 }
 
-.search_history>p {
+.search_history > p {
   cursor: pointer;
   padding: 5px 1px 5px 5px;
 }
 
-.search_history>p:last-child {
+.search_history > p:last-child {
   border-radius: 0 0 6px 6px;
 }
 
-.search_history>p:hover {
+.search_history > p:hover {
   background: #cecece;
 }
 
@@ -128,7 +128,8 @@ export default {
   cursor: pointer;
 }
 
-input, button {
+input,
+button {
   color: rgb(61, 61, 61);
   padding: 0;
   padding-left: 4px;
@@ -146,22 +147,24 @@ input, button {
 }
 
 #cover:hover {
-  box-shadow: 0 0 0 #cecece, 0 0 0 0 #ffffffeb;
+  box-shadow:
+    0 0 0 #cecece,
+    0 0 0 0 #ffffffeb;
 }
 
-input[type="text"] {
+input[type='text'] {
   width: 90%;
   font-size: 13px;
   line-height: 1;
 }
 
-input[type="text"]::placeholder {
+input[type='text']::placeholder {
   color: #d4d4d4;
   font-size: 12px;
   font-weight: bold;
 }
 
-input[type="text"]:hover::placeholder {
+input[type='text']:hover::placeholder {
   color: #03030352;
 }
 
@@ -169,7 +172,7 @@ input[type="text"]:hover::placeholder {
   position: sticky;
 }
 
-.tb>.finds {
+.tb > .finds {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -185,5 +188,4 @@ input[type="text"]:hover::placeholder {
 .td input {
   height: 100%;
 }
-
 </style>

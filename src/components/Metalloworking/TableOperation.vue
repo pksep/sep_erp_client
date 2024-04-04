@@ -588,7 +588,7 @@ import {
   afterAndBeforeOperation,
   OperationTime,
   returnKolvoCreate,
-  workingForMarks,
+  workingForMarks
 } from '@/js/operation';
 import SelectObject from '@/UI/SelectObject';
 import CreateMark from '@/components/Sclad/MarkModal';
@@ -640,8 +640,8 @@ export default {
       starting_print: false,
 
       css: {
-        tbody_header: 'fixed_table_85',
-      },
+        tbody_header: 'fixed_table_85'
+      }
     };
   },
   mixins: [MixPrintTable],
@@ -651,11 +651,11 @@ export default {
       'getUsers',
       'getShipments',
       'hasRoleAcess',
-      'getWorkings',
+      'getWorkings'
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
-    },
+    }
   },
   components: {
     OpensFile,
@@ -667,12 +667,12 @@ export default {
     ProductListModal,
     ShipmentList,
     SelectObject,
-    OperationPathModal,
+    OperationPathModal
   },
   watch: {
     selectStatusOperation: function (val) {
       this.sortMaterialStatus(val);
-    },
+    }
   },
   methods: {
     ...mapActions([
@@ -686,13 +686,13 @@ export default {
       'fetchAllWorkings',
 
       'getAllChildrensListCbed',
-      'getAllChildrensListProduct',
+      'getAllChildrensListProduct'
     ]),
     ...mapMutations([
       'sortMaterialStatus',
       'filterMetaloworkingByShipments',
       'sortMetallZag',
-      'breackFIlterMetal',
+      'breackFIlterMetal'
     ]),
     unmount_marks(res) {
       if (res == 'closed') return false;
@@ -718,10 +718,10 @@ export default {
       const { detals } =
         select_type == 'prod'
           ? await this.getAllChildrensListProduct({
-              product_id: obj.id,
+              product_id: obj.id
             })
           : await this.getAllChildrensListCbed({
-              cbed_id: obj.id,
+              cbed_id: obj.id
             });
       this.loader = false;
 
@@ -730,7 +730,7 @@ export default {
         return showMessage(
           '',
           'Не удалось получить детали для выбранного объекта',
-          'e',
+          'e'
         );
     },
     async unmount_get_all() {
@@ -763,11 +763,11 @@ export default {
     },
     // Формируем заявку в архиве
     async shapeBid() {
-      const data = this.getMetaloworkings.map((el) => {
+      const data = this.getMetaloworkings.map(el => {
         return {
           name: el?.detal?.name || null,
           id: el?.detal?.id || null,
-          kilvo: el.kolvo_shipments || 0,
+          kilvo: el.kolvo_shipments || 0
         };
       });
 
@@ -797,7 +797,7 @@ export default {
         onLoadingEnd: () => {
           this.css.tbody_header = 'fixed_table_85';
           this.starting_print = false;
-        },
+        }
       });
     },
     uploadToExcel() {
@@ -808,7 +808,7 @@ export default {
       const formatName = `Операция "${this.name_operaiton}" от ${dt}`;
 
       const workbook = XLSX.utils.table_to_book(tablebody, {
-        sheet: 'sheet',
+        sheet: 'sheet'
       });
 
       const wscols = Array.from({ length: 16 }, (_, inx) => {
@@ -835,7 +835,7 @@ export default {
       const wopts = {
         bookType: 'xlsx',
         bookSST: false,
-        type: 'base64',
+        type: 'base64'
       };
       const wbout = XLSX.write(workbook, wopts);
       const mediaType =
@@ -853,7 +853,7 @@ export default {
       return afterAndBeforeOperation(
         metal.tech_process,
         metal.operation_id,
-        type,
+        type
       ).full_name;
     },
     openOperation(metal, type) {
@@ -863,17 +863,17 @@ export default {
       const operation = afterAndBeforeOperation(
         metal.tech_process,
         metal.operation_id,
-        type,
+        type
       );
       if (operation.full_name == 'Нет' || !operation.tOperationId)
         return showMessage('', 'Нет операций', 'w');
       window.open(
-        `${window.location.origin}/metalloworking/operation-metall/${operation.tOperationId}/${operation.full_name}`,
+        `${window.location.origin}/metalloworking/operation-metall/${operation.tOperationId}/${operation.full_name}`
       );
     },
     openDocuments(id) {
       if (!id) return false;
-      this.fetchOneOperationById(id).then((res) => {
+      this.fetchOneOperationById(id).then(res => {
         if (res.documents && res.documents.length) {
           this.keyWhenModalGenerateFileOpen = random(1, 999);
           this.itemFiles = res.documents;
@@ -959,7 +959,7 @@ export default {
     },
     // return 1 из 13
     beforeOperationCount(metal) {
-      const its = this.beforesOperations.filter((item) => item.id == metal.id);
+      const its = this.beforesOperations.filter(item => item.id == metal.id);
       if (!its[0]) return false;
 
       const str = `${its[0].beforeCreateCount} из ${metal.kolvo_shipments}`;
@@ -967,7 +967,7 @@ export default {
     },
     // return true || false
     statusBeforeOperation(metal, before_name) {
-      const its = this.beforesOperations.filter((item) => item.id == metal.id);
+      const its = this.beforesOperations.filter(item => item.id == metal.id);
       if (!its[0] || its[0].beforeName != before_name) return false;
 
       if (its[0].beforeCreateCount >= metal.kolvo_shipments) return true;
@@ -982,14 +982,14 @@ export default {
 
       this.metaloworking_props = metalowork;
       this.keyOperationPathModal = random(1, 999);
-    },
+    }
   },
   async mounted() {
     if (!this.$props.type_operation_id) return this.$router.back();
 
     this.loader = true;
     await this.fetchAllMetalloworkingTypeOperation(
-      this.$props.type_operation_id,
+      this.$props.type_operation_id
     );
     await this.getAllUsers({ light: true, checked_caсhе: false });
     await this.fetchAllWorkings();
@@ -1000,7 +1000,7 @@ export default {
       const beforeOperation = afterAndBeforeOperation(
         item.tech_process,
         item.operation_id,
-        'before',
+        'before'
       );
 
       if (!beforeOperation || !beforeOperation.id) continue;
@@ -1018,10 +1018,10 @@ export default {
     }
 
     this.metalloworkingsWorkings = this.getWorkings.filter(
-      (el) => el.type == 'metall',
+      el => el.type == 'metall'
     );
     this.loader = false;
-  },
+  }
 };
 </script>
 

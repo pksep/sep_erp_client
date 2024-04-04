@@ -25,7 +25,7 @@
             class="td-row"
             v-for="(operation, inx) in operations"
             :key="operation"
-            @click="(e) => selectedF(operation, e.target.parentElement)"
+            @click="e => selectedF(operation, e.target.parentElement)"
           >
             <td>{{ inx + 1 }}</td>
             <td>
@@ -34,7 +34,7 @@
                 class="name_input"
                 :value="operation.name"
                 style="font-size: 16px"
-                @change="(e) => (operations[inx].name = e.target.value)"
+                @change="e => (operations[inx].name = e.target.value)"
               />
             </td>
             <td class="checkeds">
@@ -96,7 +96,7 @@
                 :options="optionsUsers"
                 mode="multiple"
                 :close-on-select="false"
-              ></multiselect>
+              />
               <p class="tooltiptext">
                 {{ returnUsersLogin(operation.users) }}
               </p>
@@ -145,14 +145,14 @@ export default {
       span: null,
       loader: false,
 
-      optionsUsers: [],
+      optionsUsers: []
     };
   },
   computed: mapGetters(['getTypeOperations', 'hasRoleAcess', 'getUsers']),
   watch: {
     value(newVal) {
       console.log(newVal);
-    },
+    }
   },
   methods: {
     ...mapActions([
@@ -160,7 +160,7 @@ export default {
       'getAllTypeOperations',
       'deleteTypeOperation',
       'updateTypeOperation',
-      'getAllUsers',
+      'getAllUsers'
     ]),
     addOperation() {
       this.operations.push({
@@ -170,7 +170,7 @@ export default {
         mainTime: false,
         cpu: false,
         square: false,
-        list: false,
+        list: false
       });
       this.isCreate = true;
     },
@@ -193,7 +193,7 @@ export default {
     returnUsersLogin(users) {
       let str = '\n';
       if (!users?.length) return str;
-      users.forEach((el) => {
+      users.forEach(el => {
         for (const item of this.optionsUsers) {
           if (el == item.value) str += `\n\t${item.label}, `;
         }
@@ -204,9 +204,7 @@ export default {
       if (!this.selected) return 0;
 
       this.deleteTypeOperation(this.selected.id);
-      this.operations = this.operations.filter(
-        (op) => op.id != this.selected.id,
-      );
+      this.operations = this.operations.filter(op => op.id != this.selected.id);
     },
     editTO() {
       if (!this.selected && !this.selected.id) return 0;
@@ -214,7 +212,7 @@ export default {
       this.updateTypeOperation(this.selected);
       this.$refs.edit.classList.remove('btn-add');
       this.$refs.edit.innerText = ' Редактировать';
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -223,18 +221,18 @@ export default {
     if (this.getTypeOperations) this.operations = this.getTypeOperations;
 
     for (const el of this.operations) {
-      el.users = el.users.map((user) => user.id);
+      el.users = el.users.map(user => user.id);
     }
 
-    this.getUsers.forEach((element) => {
+    this.getUsers.forEach(element => {
       this.optionsUsers.push({
         value: element.id,
-        label: `${element.tabel + ' ' + element.login + ' ' + element.role.description}`,
+        label: `${element.tabel + ' ' + element.login + ' ' + element.role.description}`
       });
     });
 
     this.loader = false;
-  },
+  }
 };
 </script>
 

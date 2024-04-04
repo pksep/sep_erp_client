@@ -28,7 +28,7 @@
                   type="text"
                   class="rek"
                   :value="rek.description"
-                  @change="(e) => changeRek(e.target.value, index)"
+                  @change="e => changeRek(e.target.value, index)"
                 />
               </td>
             </tr>
@@ -136,9 +136,9 @@ export default {
           { name: 'Юр. адрес', description: '' },
           { name: 'Телефон', description: '' },
           { name: 'Сайт', description: '' },
-          { name: 'Эл.почта', description: '' },
+          { name: 'Эл.почта', description: '' }
         ],
-        documents: [],
+        documents: []
       },
       keyModal: random(1, 2213),
       isShow: false,
@@ -149,7 +149,7 @@ export default {
       itemFiles: null,
       keyWhenModalGenerateFileOpen: random(10, 999),
 
-      attention: false,
+      attention: false
     };
   },
   computed: mapGetters(['getRoleAccesses', 'hasRoleAcess']),
@@ -174,7 +174,7 @@ export default {
     delContact() {
       if (!this.contact) return 0;
       this.obj.contact = this.obj.contact.filter(
-        (a, index) => index != this.contact.index,
+        (a, index) => index != this.contact.index
       );
     },
     editContact() {
@@ -206,8 +206,8 @@ export default {
         showMessage(
           '',
           'Покупатель успешно создан. Перенаправление на главную страницу...',
-          's',
-        ),
+          's'
+        )
       );
       setTimeout(() => {
         this.$router.push('/basebuyer');
@@ -235,8 +235,8 @@ export default {
     exit() {
       this.$router.push('/basebuyer');
       this.delitPathNavigate(this.$route.path);
-    },
-  },
+    }
+  }
 };
 </script>
 <style scoped>

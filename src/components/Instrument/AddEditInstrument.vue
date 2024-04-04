@@ -94,7 +94,7 @@ export default {
     return {
       titleapp: 'Добавление',
       inputs: '',
-      instans: 1,
+      instans: 1
     };
   },
   mixins: [MixModal],
@@ -113,7 +113,7 @@ export default {
         type: this.parametrs.instrument,
         action: 'create',
         name: this.inputs,
-        instans: this.instans,
+        instans: this.instans
       });
       this.destroyModalF();
     },
@@ -123,11 +123,11 @@ export default {
         type: this.parametrs.instrument,
         action: 'edit',
         name: this.inputs,
-        instans: this.instans,
+        instans: this.instans
       });
       this.destroyModalF();
-    },
-  },
+    }
+  }
 };
 </script>
 <style scoped>

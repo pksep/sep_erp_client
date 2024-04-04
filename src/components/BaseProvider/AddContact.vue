@@ -50,7 +50,7 @@ export default {
       hiddens: 'opacity: 1;',
       typeDocs: ['МД', 'КД', 'ЧЖ', 'СД'],
       initial: '',
-      description: '',
+      description: ''
     };
   },
   computed: mapGetters(['hasRoleAcess']),
@@ -60,17 +60,17 @@ export default {
       if (this.initial.length < 1) return 0;
       this.$emit('unmount', {
         initial: this.initial,
-        description: this.description,
+        description: this.description
       });
       this.destroyModalF();
-    },
+    }
   },
   async mounted() {
     if (this.$props.parametrs) {
       this.initial = this.$props.parametrs.cont.initial;
       this.description = this.$props.parametrs.cont.description;
     }
-  },
+  }
 };
 </script>
 

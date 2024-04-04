@@ -110,9 +110,13 @@ export default {
   props: {
     izd: {},
     only_byer_order: {
-      default: false,
+      type: Boolean,
+      default: false
     },
-    acess: false,
+    acess: {
+      type: Boolean,
+      default: false
+    }
   },
   data() {
     return {
@@ -122,7 +126,7 @@ export default {
       select_worker_id: null,
       key_worker: random(1, 999),
 
-      izdels: null,
+      izdels: null
     };
   },
   components: { ShipmentsModal, WorkerModal },
@@ -131,7 +135,7 @@ export default {
     ...mapActions([
       'fetchIncludesDetal',
       'fetchIncludesProduct',
-      'getOneCbEdField',
+      'getOneCbEdField'
     ]),
     openShipments(id) {
       this.key_modal_shipments = random(1, 999);
@@ -146,7 +150,7 @@ export default {
       for (const item of shipments) {
         if (item.date_shipments) return item.date_shipments;
       }
-    },
+    }
   },
   async mounted() {
     const { type } = this.izd;
@@ -158,7 +162,7 @@ export default {
         {
           const { shipments, working_items } = await this.fetchIncludesDetal({
             id: this.izdels?.id,
-            includes: ['shipments', 'working_items'],
+            includes: ['shipments', 'working_items']
           });
           WI = working_items || [];
           this.shipments_arr = shipments || [];
@@ -168,11 +172,11 @@ export default {
         {
           const { shipments } = await this.getOneCbEdField({
             id: this.izdels?.id,
-            fields: 'shipments',
+            fields: 'shipments'
           });
           const { working_items } = await this.getOneCbEdField({
             id: this.izdels?.id,
-            fields: 'working_items',
+            fields: 'working_items'
           });
           WI = working_items || [];
           this.shipments_arr = shipments || [];
@@ -182,7 +186,7 @@ export default {
         {
           const { shipments, working_items } = await this.fetchIncludesProduct({
             id: this.izdels?.id,
-            includes: ['shipments', 'working_items'],
+            includes: ['shipments', 'working_items']
           });
           WI = working_items || [];
           this.shipments_arr = shipments || [];
@@ -194,7 +198,7 @@ export default {
 
     this.counAllKolvoIzd(this.izd);
     this.sortedShipmentsAndWorkings(this.izd, WI);
-  },
+  }
 };
 </script>
 

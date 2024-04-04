@@ -5,8 +5,9 @@ export default {
     type_inform: '',
     key_inform: 999,
 
-    historySearch: localStorage.getItem('historySearch') ? 
-      JSON.parse(localStorage.getItem('historySearch')) : []
+    historySearch: localStorage.getItem('historySearch')
+      ? JSON.parse(localStorage.getItem('historySearch'))
+      : []
   },
   getters: {
     getTitleInform(state) {
@@ -40,14 +41,17 @@ export default {
     },
     addHistorySearch(state, search_item) {
       if (search_item) {
-        if (state.historySearch.length && state.historySearch[0] == search_item) return;
+        if (state.historySearch.length && state.historySearch[0] == search_item)
+          return;
         state.historySearch.unshift(search_item);
       }
 
-      if (state.historySearch.length > 20)
-        state.historySearch.pop();
+      if (state.historySearch.length > 20) state.historySearch.pop();
 
-      localStorage.setItem('historySearch', JSON.stringify(state.historySearch));
+      localStorage.setItem(
+        'historySearch',
+        JSON.stringify(state.historySearch)
+      );
     }
   }
-}
+};

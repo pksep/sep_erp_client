@@ -51,13 +51,13 @@ import MixModal from '@/mixins/mixmodal';
 
 export default {
   props: {
-    sh: Object,
+    sh: Object
   },
   data() {
     return {
       detal: [],
       cbed: [],
-      loader: true,
+      loader: true
     };
   },
   mixins: [MixModal],
@@ -79,7 +79,7 @@ export default {
       console.error(err);
     }
     this.loader = false;
-  },
+  }
 };
 </script>
 

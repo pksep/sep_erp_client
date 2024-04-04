@@ -56,7 +56,7 @@
                 <input
                   type="number"
                   v-model="izd.my_kolvo"
-                  @change="(e) => changeKolvo(idx, e.target.value)"
+                  @change="e => changeKolvo(idx, e.target.value)"
                 />
               </td>
             </tr>
@@ -103,18 +103,18 @@ export default {
 
       komplect: [],
       loading: false,
-      description_loader: '',
+      description_loader: ''
     };
   },
   components: {
-    DatePicterCustom,
+    DatePicterCustom
   },
   mixins: [MixModal],
   methods: {
     ...mapActions([
       'fetchCreateWorking',
       'fetchWorkingsCount',
-      'fetchUpdateAllDeficit',
+      'fetchUpdateAllDeficit'
     ]),
     change_date_shipments(date) {
       this.date_shipments = date;
@@ -125,7 +125,7 @@ export default {
           '',
           '',
           'Указанное количество неверно, для запуска в производство',
-          'w',
+          'w'
         );
       this.komplect[idx].my_kolvo = value;
     },
@@ -138,7 +138,7 @@ export default {
         number_order: this.number_order,
         description: this.description,
         date_shipments: this.date_shipments,
-        type: this.$props.parametrs.type,
+        type: this.$props.parametrs.type
       };
       const data = {};
       const working = [];
@@ -154,12 +154,12 @@ export default {
         ) {
           working.push({
             ...data,
-            object_id: komplect.id,
+            object_id: komplect.id
           });
         } else if (this.$props.parametrs.type == 'detal') {
           working.push({
             ...data,
-            object_id: komplect.id,
+            object_id: komplect.id
           });
         }
       }
@@ -170,7 +170,7 @@ export default {
       this.loading = true;
       const res = await this.fetchCreateWorking({
         workers_complect: working,
-        workers_data,
+        workers_data
       });
       this.loader = false;
       this.endResult(res);
@@ -180,7 +180,7 @@ export default {
       showMessage(
         '',
         `Заказ №${this.number_order} отправлен в производство`,
-        's',
+        's'
       );
 
       showMessage('', 'Запускаем процесс перерасчета дефицитов', 'i');
@@ -196,7 +196,7 @@ export default {
         : showMessage('', 'Произошла ошибка', 'e');
 
       this.destroyModalF('unmount', true);
-    },
+    }
   },
   async mounted() {
     if (!this.$props.parametrs) return this.destroyModalF();
@@ -211,7 +211,7 @@ export default {
       this.date_order.slice(this.date_order.length - 2) +
       '-' +
       (count.count + 1);
-  },
+  }
 };
 </script>
 

@@ -34,7 +34,7 @@
           <tr
             class="td-row"
             v-for="(waybill, inx) of getAllWaybills"
-            @dblclick="(e) => selectOrder(waybill, e.target.parentElement)"
+            @dblclick="e => selectOrder(waybill, e.target.parentElement)"
             :key="waybill"
           >
             <td class="center">{{ inx + 1 }}</td>
@@ -124,7 +124,7 @@
               'sclad',
               'changeEverything',
               'receiptsWarehouseForSuppliersAndProduction',
-              true,
+              true
             )
           "
           @click="startComing"
@@ -191,7 +191,7 @@ export default {
 
       loader: false,
       parametrs: 0,
-      key_up_coming: null,
+      key_up_coming: null
     };
   },
   computed: mapGetters(['getAllWaybills', 'hasRoleAcess']),
@@ -200,14 +200,14 @@ export default {
     OpensFile,
     DescriptionModal,
     ComingModal,
-    UpdateComingModal,
+    UpdateComingModal
   },
   methods: {
     ...mapActions(['fetchWaybill']),
     ...mapMutations([
       'filterComingData',
       'removeWaybillById',
-      'findArticlNamesWaybils',
+      'findArticlNamesWaybils'
     ]),
     async unmount_waybill(res) {
       this.loader = true;
@@ -276,13 +276,13 @@ export default {
       this.parametrs = this.getAllWaybills.length;
       this.key_coming = random(1, 999);
       this.show_coming = true;
-    },
+    }
   },
   async mounted() {
     this.loader = true;
     await this.fetchWaybill();
     this.loader = false;
-  },
+  }
 };
 </script>
 

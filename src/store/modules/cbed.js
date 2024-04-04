@@ -1,4 +1,3 @@
-
 import Req, { Reqi } from '../../js/req';
 import { sortState } from '@/js/index';
 
@@ -10,20 +9,20 @@ export default {
     select_cbed: {},
 
     tmp_attention: [],
-    tmp_operation: [], 
+    tmp_operation: [],
     tmp_responsible: [],
 
     date_is: '<'
-  }, 
-  getters: { 
+  },
+  getters: {
     allCbed(state) {
       return state.cbed;
-    }, 
+    },
     getOneSelectCbEd(state) {
       return state.select_cbed;
     }
   },
-  actions: {  
+  actions: {
     async openDraftsCbed(ctx, _id) {
       const drafts = await Reqi(`api/cbed/drafts/${_id}`);
       return drafts;
@@ -32,8 +31,8 @@ export default {
       if (!ctx.getters.getAuth) return 0;
 
       const res = await Req(`api/cbed`, {
-        method :  'post',
-        body   :  data
+        method: 'post',
+        body: data
       });
       if (!res.ok) return false;
 
@@ -78,8 +77,8 @@ export default {
 
     /**
      * using
-     * @param {*} ctx 
-     * @param {*} data 
+     * @param {*} ctx
+     * @param {*} data
      * @example {fields: 'documents', id}
      * @returns { documents: [], id }
      */
@@ -110,8 +109,8 @@ export default {
       if (!ctx.getters.getAuth) return 0;
 
       const res = await Req(`api/cbed/update`, {
-        method :  'post',
-        body   :  data
+        method: 'post',
+        body: data
       });
       if (!res.ok) return false;
 
@@ -124,19 +123,19 @@ export default {
       if (!ctx.getters.getAuth) return 0;
 
       const res = await Req(`api/cbed/${id}`, {
-        method :  'delete'
+        method: 'delete'
       });
       if (!res.ok) return false;
       ctx.commit('deleteCbedByIdMutation', id);
-    }, 
+    },
 
     /**
      *  Получаем тех процесс и отсортированные операции
-     * @param {*} ctx 
-     * @param {*} id 
+     * @param {*} ctx
+     * @param {*} id
      * @returns { id: Number, techProcesses: { ..., operations: []} }
      */
-     async getOneCbedTechProcess(ctx, id) {
+    async getOneCbedTechProcess(ctx, id) {
       const res = await Req(`api/cbed/tech_by_id_cbed/${id}`);
       if (!res.ok) return false;
       const result = await res.json();
@@ -152,7 +151,9 @@ export default {
     },
 
     async getOneCbEdSpetification(ctx, data) {
-      const res = await Req(`api/cbed/one/spetification/${data.id}/${data.is_full}`);
+      const res = await Req(
+        `api/cbed/one/spetification/${data.id}/${data.is_full}`
+      );
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -185,14 +186,13 @@ export default {
       const res = await Reqi(`api/cbed/recursive_childrens`, {
         method: 'POST',
         headers: {
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
         body: JSON.stringify(data)
       });
       return res;
     }
-
   },
   mutations: {
     reverseMidlevareCbed(state) {
@@ -215,8 +215,7 @@ export default {
           for (const item of state.middleware_state) {
             if (item.id == cb.id) state.cbed.push(item);
           }
-        }
-        else check = false;
+        } else check = false;
       }
     },
     addOneCbed(state, cbed) {
@@ -226,7 +225,7 @@ export default {
       state.cbed = cbed;
     },
     updateCbedMutation(state, cbed) {
-      for (let inx in state.cbed) {
+      for (const inx in state.cbed) {
         if (state.cbed[inx].id == cbed.id) state.cbed[inx] = cbed;
       }
     },
@@ -237,36 +236,35 @@ export default {
       state.cbed = state.cbed.filter(cb => cb.id != id);
     },
     searchCbed(state, str) {
-      if (!state.filterCbed.length)
-        state.filterCbed = state.cbed;
-      
+      if (!state.filterCbed.length) state.filterCbed = state.cbed;
+
       state.cbed = state.filterCbed;
- 
-      state.cbed = state.cbed.filter(prod => 
-        prod.articl.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
-        ((prod.name.toLowerCase()).indexOf(str.toLowerCase(), 0) != -1)
+
+      state.cbed = state.cbed.filter(
+        prod =>
+          prod.articl.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
+          prod.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
       );
     },
     getAllCbEdByProduct(state, product) {
-      if (!state.middleware_state.length)
-        state.middleware_state = state.cbed;
+      if (!state.middleware_state.length) state.middleware_state = state.cbed;
 
       state.cbed = state.middleware_state;
 
       const newCB = [];
-      for (const cb of state.cbed){
-        for(const prod of product.cbeds) {
+      for (const cb of state.cbed) {
+        for (const prod of product.cbeds) {
           let pars = null;
           try {
-            if(product.listCbed)
-              pars = JSON.parse(product.listCbed);
-          } catch (e) {console.error(e)}
+            if (product.listCbed) pars = JSON.parse(product.listCbed);
+          } catch (e) {
+            console.error(e);
+          }
           if (prod.id == cb.id) {
             const cbed_new = cb;
             if (pars) {
               for (const uu of pars) {
-                if (uu.cb.id == cb.id)
-                  cbed_new['kolvo_for_product'] = uu.kol;
+                if (uu.cb.id == cb.id) cbed_new['kolvo_for_product'] = uu.kol;
               }
             }
             newCB.push(cbed_new);
@@ -277,17 +275,15 @@ export default {
     },
     clearFilterCbedByProduct(state) {
       state.cbed = state.middleware_state.map(e => {
-        if (e.kolvo_for_product)
-          e.kolvo_for_product = 0;
+        if (e.kolvo_for_product) e.kolvo_for_product = 0;
         return e;
-      })
+      });
     },
     filterToAttentionCbed(state) {
-      if (state.tmp_attention.length == 0)
-        state.tmp_attention = state.cbed;
+      if (state.tmp_attention.length == 0) state.tmp_attention = state.cbed;
       else {
         state.cbed = state.tmp_attention;
-        return state.tmp_attention  = [];
+        return (state.tmp_attention = []);
       }
       state.cbed = state.cbed.filter(detal => detal.attention);
     },
@@ -298,16 +294,15 @@ export default {
       if (state.tmp_responsible.length == 0) state.tmp_responsible = state.cbed;
       else {
         state.cbed = state.tmp_responsible;
-        return state.tmp_responsible = [];
+        return (state.tmp_responsible = []);
       }
       state.cbed = state.cbed.filter(cbed => cbed.responsibleId == user_id);
     },
     sortByNonOperationCbed(state, arr_operation) {
-      if (state.tmp_operation.length == 0)
-        state.tmp_operation = state.cbed;
+      if (state.tmp_operation.length == 0) state.tmp_operation = state.cbed;
 
-      if (arr_operation.length == state.cbed.length) 
-        return state.cbed = state.tmp_operation;
+      if (arr_operation.length == state.cbed.length)
+        return (state.cbed = state.tmp_operation);
 
       state.cbed = [];
       for (const id of arr_operation) {
@@ -324,12 +319,15 @@ export default {
       if (status == 'Все') return false;
 
       state.cbed = state.cbed.filter(el => {
-        if (status == "Заказано" && isShipments(el)) return el;
-        else if (status == "Не заказано" && !isShipments(el)) return el;
+        if (status == 'Заказано' && isShipments(el)) return el;
+        else if (status == 'Не заказано' && !isShipments(el)) return el;
       });
 
       function isShipments(izd) {
-        return ((izd.cbed_kolvo + izd.assemble_kolvo) - izd.deficit_by_sclad) >= izd.min_remaining;
+        return (
+          izd.cbed_kolvo + izd.assemble_kolvo - izd.deficit_by_sclad >=
+          izd.min_remaining
+        );
       }
     },
     changeDeficitCbed(state, props) {
@@ -337,12 +335,13 @@ export default {
         state.middleware_state = state.cbed;
 
       state.cbed = state.middleware_state;
-      if (props.status == 'Все') return false; 
-      
+      if (props.status == 'Все') return false;
+
       state.cbed = state.cbed.filter(el => {
-        if (props.status == "Общий" && el.deficit < 0) return el;
-        if (props.status == "По заказам покупателя" && el.shipments_kolvo > 0) return el;
-      })
+        if (props.status == 'Общий' && el.deficit < 0) return el;
+        if (props.status == 'По заказам покупателя' && el.shipments_kolvo > 0)
+          return el;
+      });
 
       state.cbed = state.cbed.sort((a, b) => a - b);
     },
@@ -353,4 +352,4 @@ export default {
       });
     }
   }
-}
+};

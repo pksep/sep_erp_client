@@ -33,7 +33,7 @@
                   v-for="product in allProduct"
                   :key="product"
                   class="td-row"
-                  @click="(e) => setProduct(product, e.target.parentElement)"
+                  @click="e => setProduct(product, e.target.parentElement)"
                   @dblclick="infoModalProduct(product)"
                 >
                   <td>{{ product.fabricNumber }}</td>
@@ -73,7 +73,7 @@
                   v-for="cb in allCbed"
                   :key="cb"
                   class="td-row"
-                  @click="(e) => setCbed(cb, e.target.parentElement)"
+                  @click="e => setCbed(cb, e.target.parentElement)"
                   @dblclick="infoModalCbed(cb)"
                 >
                   <td>{{ cb.articl }}</td>
@@ -104,7 +104,7 @@
                   v-for="detal in allDetal()"
                   :key="detal"
                   class="td-row"
-                  @click="(e) => setDetals(detal, e.target.parentElement)"
+                  @click="e => setDetals(detal, e.target.parentElement)"
                   @dblclick="infoDetal(detal)"
                 >
                   <td>{{ detal.articl }}</td>
@@ -141,14 +141,14 @@
                     class="inputs-small"
                     type="text"
                     :value="det.art"
-                    @change="(e) => changeArt(e.target, det)"
+                    @change="e => changeArt(e.target, det)"
                   />
                 </td>
                 <td>{{ det.det.name }}</td>
                 <td>
                   <select
                     class="select-small"
-                    @change="(e) => selecter(e.target, det)"
+                    @change="e => selecter(e.target, det)"
                     v-model="det.ez"
                   >
                     <option value="1" v-if="det.ez == 1 || det.ez">шт</option>
@@ -165,7 +165,7 @@
                     class="inputs-small"
                     type="number"
                     :value="det.kol"
-                    @change="(e) => changeKolvo(e.target, det)"
+                    @change="e => changeKolvo(e.target, det)"
                   />
                 </td>
                 <td class="delete_span" @click="delDet(det.det.id)">удалить</td>
@@ -236,7 +236,7 @@ export default {
       parametrs_product: null,
       productModalKey: random(1, 999),
 
-      detalList: [],
+      detalList: []
     };
   },
   computed: mapGetters(['allDetal', 'allCbed', 'allProduct', 'hasRoleAcess']),
@@ -250,7 +250,7 @@ export default {
       'getOneDetal',
       'getAllCbed',
       'getAllProductById',
-      'getOneCbEdById',
+      'getOneCbEdById'
     ]),
     ...mapMutations([
       'filterDetalToArticle',
@@ -259,7 +259,7 @@ export default {
       'clearFilterDetalByProduct',
       'getAllDetalByProduct',
       'clearFilterCbedByProduct',
-      'getAllCbEdByProduct',
+      'getAllCbEdByProduct'
     ]),
     async setDetals(detal, e) {
       const res = await this.getOneDetal(detal.id);
@@ -348,10 +348,10 @@ export default {
             art: this.selectedDetal.articl,
             det: {
               name: this.selectedDetal.name,
-              id: this.selectedDetal.id,
+              id: this.selectedDetal.id
             },
             kol: 1,
-            ez: 1,
+            ez: 1
           });
         }
         return 0;
@@ -373,15 +373,15 @@ export default {
       det.ez = val.value;
     },
     delDet(id) {
-      this.detalList = this.detalList.filter((det) => det.det.id != id);
-    },
+      this.detalList = this.detalList.filter(det => det.det.id != id);
+    }
   },
   async mounted() {
     this.getAllProduct({ light: true });
     this.getAllCbed({ light: true });
     this.getAllDetals({ light: true });
     if (this.$props.listDetal) this.detalList = this.$props.listDetal;
-  },
+  }
 };
 </script>
 <style scoped>

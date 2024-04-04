@@ -1,52 +1,72 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Производственный путь Детали</h3>
-        <div class="block"> 
-					<table v-if='metaloworking && shipments && props_izdeles'>
-						<tr>
-							<th>№ Заказа</th>
-							<th>Срок отгрузки</th>
-							<th>Изделие</th>
+        <div class="block">
+          <table v-if="metaloworking && shipments && props_izdeles">
+            <tr>
+              <th>№ Заказа</th>
+              <th>Срок отгрузки</th>
+              <th>Изделие</th>
               <th>Деталь</th>
-							<th>Артикул</th>
-							<th>Кол-во, шт</th>
-							<th>Готовность %</th> 
-						</tr>
-						<tr>
-							<td>{{ props_izdeles.shipments?.number_order || '' }}</td>
-							<td>{{ props_izdeles.shipments?.date_shipments || '' }}</td>
-							<td>{{ props_izdeles.product?.name || '' }}</td>
-							<td>{{ props_izdeles.detal?.name || ''}}</td>
-							<td>{{ props_izdeles.detal?.articl || ''}}</td>
-							<td>{{ props_izdeles.kolvo_all }}</td>
-							<td class='center'>{{ 0 }}</td>
-						</tr>
-					</table>
+              <th>Артикул</th>
+              <th>Кол-во, шт</th>
+              <th>Готовность %</th>
+            </tr>
+            <tr>
+              <td>{{ props_izdeles.shipments?.number_order || '' }}</td>
+              <td>{{ props_izdeles.shipments?.date_shipments || '' }}</td>
+              <td>{{ props_izdeles.product?.name || '' }}</td>
+              <td>{{ props_izdeles.detal?.name || '' }}</td>
+              <td>{{ props_izdeles.detal?.articl || '' }}</td>
+              <td>{{ props_izdeles.kolvo_all }}</td>
+              <td class="center">{{ 0 }}</td>
+            </tr>
+          </table>
 
-          <table v-if='metaloworking'>
-						<tr>
-							<th>Материал</th>
-							<th>Тип заготовки</th>
-							<th>Габариты заготовки, мм</th>
+          <table v-if="metaloworking">
+            <tr>
+              <th>Материал</th>
+              <th>Тип заготовки</th>
+              <th>Габариты заготовки, мм</th>
               <!-- Масса заготовки = масса детали + отходы -->
-							<th>Масса заготовки, кг</th>
-							<th>Масса детали, кг</th>
-							<th>Норма расхода итого</th>
-							<th>Кол-во отходов, кг</th>
-						</tr>
-						<tr>
-							<td>{{ metaloworking.detal?.mat_za_obj?.name || '' }}</td>
-							<td>{{ metaloworking.detal?.mat_za_obj?.material?.name || '' }}</td>
-							<td class='center'>{{ metaloworking.detal.DxL || '' }}</td>
-              <td class='center'>{{ metaloworking.detal.massZag || '' }}</td> 
-							<td class='center'>{{ mass_detal }}</td>
-							<td class='center'>{{ metaloworking.detal ? (Number(metaloworking.detal.trash) * metaloworking.kolvo_shipments)?.toFixed(3) : ''}}</td>
-							<td class='center'>{{ metaloworking.detal ? (Number(metaloworking.detal.trash) * metaloworking.kolvo_shipments)?.toFixed(3) : '' }}</td>
-						</tr>
-					</table>
+              <th>Масса заготовки, кг</th>
+              <th>Масса детали, кг</th>
+              <th>Норма расхода итого</th>
+              <th>Кол-во отходов, кг</th>
+            </tr>
+            <tr>
+              <td>{{ metaloworking.detal?.mat_za_obj?.name || '' }}</td>
+              <td>
+                {{ metaloworking.detal?.mat_za_obj?.material?.name || '' }}
+              </td>
+              <td class="center">{{ metaloworking.detal.DxL || '' }}</td>
+              <td class="center">{{ metaloworking.detal.massZag || '' }}</td>
+              <td class="center">{{ mass_detal }}</td>
+              <td class="center">
+                {{
+                  metaloworking.detal
+                    ? (
+                        Number(metaloworking.detal.trash) *
+                        metaloworking.kolvo_shipments
+                      )?.toFixed(3)
+                    : ''
+                }}
+              </td>
+              <td class="center">
+                {{
+                  metaloworking.detal
+                    ? (
+                        Number(metaloworking.detal.trash) *
+                        metaloworking.kolvo_shipments
+                      )?.toFixed(3)
+                    : ''
+                }}
+              </td>
+            </tr>
+          </table>
         </div>
         <div class="operation_table">
           <OperationTable
@@ -55,10 +75,11 @@
             v-if="props_tp && props_izdeles"
           />
         </div>
-				<div class="btn-control out-btn-control">
-					<button class="btn-status btn-black"
-						style="height: 0px;">Печать</button>
-				</div>
+        <div class="btn-control out-btn-control">
+          <button class="btn-status btn-black" style="height: 0px">
+            Печать
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -67,36 +88,36 @@
 import MixModal from '@/mixins/mixmodal';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
 
-export default { 
+export default {
   props: {
     metaloworking: {}
   },
   data() {
     return {
-      props_tp: null, 
+      props_tp: null,
       props_izdeles: null,
 
-			shipments: null,
-			komplect: [],
+      shipments: null,
+      komplect: [],
       mass_detal: 0
-    }
+    };
   },
   mixins: [MixModal],
   components: {
-    OperationTable,
+    OperationTable
   },
   async mounted() {
     const work = this.metaloworking;
     if (!work) return this.destroyModalF();
-    
+
     this.props_tp = work.tech_process;
     this.props_izdeles = work;
 
     try {
-      if (work?.detal)  {
+      if (work?.detal) {
         const izd = work.detal;
         this.mass_detal = izd.characteristic[0].znach;
-        
+
         if (izd.materialList) {
           const mat = JSON.parse(izd.materialList);
           for (const m of mat) {
@@ -105,16 +126,16 @@ export default {
               art: m.art,
               name: m.mat.name,
               kol: m.kol,
-              ez: m.ez,
+              ez: m.ez
             });
           }
-      }
+        }
       }
     } catch (e) {
       console.error(e);
     }
   }
-}
+};
 </script>
 
 <style scoped>
@@ -142,7 +163,7 @@ export default {
   width: 100%;
   height: 100%;
 }
-.abnf{
+.abnf {
   padding: 10px;
   cursor: pointer;
 }
@@ -163,7 +184,7 @@ export default {
 .left-block p span {
   padding: 2px;
 }
-.right-block{ 
+.right-block {
   width: 60%;
   display: flex;
   justify-content: flex-end;
@@ -190,7 +211,7 @@ h4 {
   width: 100%;
   justify-content: space-between;
 }
-.main-fb-modal-block>p * {
+.main-fb-modal-block > p * {
   margin-left: 10px;
 }
 .fb-img-block {
@@ -203,11 +224,11 @@ h4 {
 }
 .out-btn-control {
   margin-top: 10px;
-  position:fixed;
+  position: fixed;
   bottom: 10px;
   width: 58%;
 }
-table{
+table {
   width: 100%;
 }
 table th {
@@ -236,7 +257,7 @@ table th {
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 .content-modal-right-menu {
@@ -251,7 +272,7 @@ table th {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
 @keyframes width {

@@ -36,7 +36,7 @@ export default {
   props: ['parametrs'],
   data() {
     return {
-      buyer: null,
+      buyer: null
     };
   },
   mixins: [MixModal],
@@ -50,11 +50,11 @@ export default {
     responseBuyer() {
       this.$emit('unmount', this.buyer);
       return this.destroyModalF();
-    },
+    }
   },
   async mounted() {
     this.fetchAllBuyers(true);
-  },
+  }
 };
 </script>
 <style scoped>

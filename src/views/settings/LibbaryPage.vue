@@ -52,7 +52,7 @@ export default {
       chapter_selected: null,
       type_open: 'create',
 
-      loader: false,
+      loader: false
     };
   },
   computed: mapGetters(['hasRoleAcess', 'getChapter']),
@@ -81,12 +81,12 @@ export default {
     },
     selected(chapted) {
       this.chapter_selected = chapted;
-    },
+    }
   },
   async mounted() {
     this.loader = true;
     await this.getAllChapter();
     this.loader = false;
-  },
+  }
 };
 </script>

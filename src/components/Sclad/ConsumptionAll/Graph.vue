@@ -1,28 +1,23 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>График потребления</h3>
-     
-      
-      <div class='head_block'>
-        <span>Для: </span>
-        <span style='font-weight: bold;'>Круг</span>
-        <span style='font-weight: bold;'>Сталь</span>
-        <span style='font-weight: bold;'>Круг</span>
-      </div>
 
-      <div class="block header_block">
-        <DatePicterRange 
-          @unmount='changeDatePicterRange'  
-        />
-      </div>
+        <div class="head_block">
+          <span>Для: </span>
+          <span style="font-weight: bold">Круг</span>
+          <span style="font-weight: bold">Сталь</span>
+          <span style="font-weight: bold">Круг</span>
+        </div>
 
-
+        <div class="block header_block">
+          <DatePicterRange @unmount="changeDatePicterRange" />
+        </div>
       </div>
     </div>
-  </div> 
+  </div>
 </template>
 
 <script>
@@ -31,17 +26,16 @@ import DatePicterRange from '@/UI/DatePicterRange';
 
 export default {
   data() {
-    return {
-    }
+    return {};
   },
-  components: {DatePicterRange},
+  components: { DatePicterRange },
   mixins: [MixModal],
   methods: {
     changeDatePicterRange(val) {
-      console.log(val)
+      console.log(val);
     }
-  },
-}
+  }
+};
 </script>
 
 <style scoped>
@@ -51,7 +45,7 @@ export default {
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 .content-modal-right-menu {
@@ -67,7 +61,7 @@ export default {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
 @keyframes width {

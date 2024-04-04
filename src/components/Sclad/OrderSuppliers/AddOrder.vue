@@ -8,7 +8,7 @@
         <SelectTypeObject
           :typeComing="typeComing"
           :key="typeComing"
-          @unmount="(e) => (typeComing = e)"
+          @unmount="e => (typeComing = e)"
         />
 
         <div class="block header_block">
@@ -16,23 +16,11 @@
             <span>Поставщик: </span>
             <p v-if="typeComing == 'Поставщики'">
               <input type="text" :value="provider ? provider.name : ''" />
-              <button
-                class="btn-small"
-                 
-                @click="addProvider"
-              >
-                Выбрать
-              </button>
+              <button class="btn-small" @click="addProvider">Выбрать</button>
             </p>
             <p v-else style="font-weight: bold">{{ typeComing }}</p>
           </div>
-          <button
-            class="btn"
-             
-            @click="typeComing = ''"
-          >
-            Изменить выбор
-          </button>
+          <button class="btn" @click="typeComing = ''">Изменить выбор</button>
         </div>
 
         <!-- Приход от поставщиков -->
@@ -63,7 +51,7 @@
               >
               <input
                 id="docsFileSelected"
-                @change="(e) => addDock(e)"
+                @change="e => addDock(e)"
                 type="file"
                 style="display: none"
                 required
@@ -85,7 +73,7 @@
                 'sclad',
                 'changeEverything',
                 'orderingSuppliers',
-                true,
+                true
               ) && !only_view
             "
           >
@@ -111,7 +99,7 @@
                 'sclad',
                 'changeEverything',
                 'orderingSuppliers',
-                true,
+                true
               ) && !only_view
             "
           >
@@ -140,7 +128,7 @@
                   @click="setSelected(pos)"
                 >
                   <td
-                    @keyup="(e) => editArt(inx, e.target.innerText)"
+                    @keyup="e => editArt(inx, e.target.innerText)"
                     contenteditable="true"
                   >
                     {{ pos.art }}
@@ -167,7 +155,7 @@
                     ></span>
                   </td>
                   <td
-                    @keyup="(e) => editKol(inx, e.target.innerText)"
+                    @keyup="e => editKol(inx, e.target.innerText)"
                     @click="editKol(inx, null)"
                     contenteditable="true"
                   >
@@ -176,7 +164,7 @@
                   <td class="tooltip">
                     <input
                       type="number"
-                      @change="(e) => editSum(inx, e.target.value)"
+                      @change="e => editSum(inx, e.target.value)"
                       @click="editSum(inx, null)"
                       min="0"
                       :value="pos.sum"
@@ -186,7 +174,7 @@
                     }}</span>
                   </td>
                   <td
-                    @keyup="(e) => editDescription(inx, e.target.innerText)"
+                    @keyup="e => editDescription(inx, e.target.innerText)"
                     contenteditable="true"
                   >
                     {{ pos.description }}
@@ -202,7 +190,7 @@
                   'sclad',
                   'changeEverything',
                   'orderingSuppliers',
-                  true,
+                  true
                 ) && !only_view
               "
             >
@@ -263,7 +251,7 @@
                 >
                   <p
                     class="checkbox_block"
-                    @click="(el) => addObjectToScad(obj, el.target)"
+                    @click="el => addObjectToScad(obj, el.target)"
                   ></p>
                 </td>
                 <td class="center">{{ inx + 1 }}</td>
@@ -303,7 +291,7 @@
                   <input
                     class="min_width-50"
                     type="number"
-                    @change="(el) => changeCountForObject(el.target.value, obj)"
+                    @change="el => changeCountForObject(el.target.value, obj)"
                   />
                 </td>
                 <!-- Свое кол-во -->
@@ -329,7 +317,7 @@
                 'sclad',
                 'changeEverything',
                 'orderingSuppliers',
-                true,
+                true
               ) && !only_view
             "
           >
@@ -380,7 +368,9 @@
       v-if="parametrs_object && detal_modal_key"
       :id="parametrs_object"
       :key="detal_modal_key"
-      :acess="hasRoleAcess('sclad', 'changeEverything', 'orderingSuppliers', true)"
+      :acess="
+        hasRoleAcess('sclad', 'changeEverything', 'orderingSuppliers', true)
+      "
     />
     <ShipmentsModal
       v-if="shipments_key"
@@ -466,7 +456,7 @@ export default {
       paremetrs_for_start_production: null,
       production_modal_key: null,
 
-      loader: false,
+      loader: false
     };
   },
   watch: {
@@ -478,14 +468,14 @@ export default {
       if (news === 'Детали') await this.fetchRemains('detal');
 
       this.loader = false;
-    },
+    }
   },
   computed: mapGetters([
     'getOnePodMaterial',
     'allDetal',
     'allCbed',
     'allProduct',
-    'hasRoleAcess',
+    'hasRoleAcess'
   ]),
   components: {
     DatePicterCustom,
@@ -500,7 +490,7 @@ export default {
     ProductModalInfo,
     ShipmentsModal,
     StartPraduction,
-    SelectTypeObject,
+    SelectTypeObject
   },
   mixins: [MixModal],
   methods: {
@@ -512,14 +502,14 @@ export default {
       'getAllTypeMaterial',
       'getAllPodTypeMaterial',
 
-      'fetchRemains',
+      'fetchRemains'
     ]),
     ...mapMutations([
       'clearCascheMaterial',
 
       'searchProduct',
       'searchCbed',
-      'filterDetalToArticle',
+      'filterDetalToArticle'
     ]),
     unmount_table(obj) {
       this.selected_material = obj.obj;
@@ -560,26 +550,26 @@ export default {
     addObjectToScad(obj, el) {
       if (el.classList.contains('checkbox_block_select')) {
         this.select_sclad_object = this.select_sclad_object.filter(
-          (el) => el.id !== obj.id,
+          el => el.id !== obj.id
         );
       } else
         this.select_sclad_object.push({
           ...obj,
-          my_kolvo: obj?.my_kolvo || 0,
+          my_kolvo: obj?.my_kolvo || 0
         });
 
       el.classList.toggle('checkbox_block_select');
     },
     unmount_start_production() {
       const allSelectElements = document.querySelectorAll(
-        '#production_table .checkbox_block_select',
+        '#production_table .checkbox_block_select'
       );
-      allSelectElements.forEach((el) =>
-        el.classList.remove('checkbox_block_select'),
+      allSelectElements.forEach(el =>
+        el.classList.remove('checkbox_block_select')
       );
 
-      let type = this.getRypeObject();
-      this.select_sclad_object.forEach((el) => {
+      const type = this.getRypeObject();
+      this.select_sclad_object.forEach(el => {
         if (type == 'detal')
           el.metalloworking_kolvo += Number(el?.my_kolvo) || 0;
         else el.assemble_kolvo += Number(el?.my_kolvo) || 0;
@@ -600,7 +590,7 @@ export default {
     },
     addDock(val) {
       if (!val?.target?.files) return null;
-      [...val.target.files].forEach((f) => {
+      [...val.target.files].forEach(f => {
         this.docFiles.push(f);
       });
 
@@ -618,7 +608,7 @@ export default {
     pushMaterial() {
       const new_position = posToDeliveries(
         this.selected_material,
-        this.position_lists,
+        this.position_lists
       );
       this.selected_material = null;
 
@@ -647,8 +637,7 @@ export default {
       this.count = 0;
       if (this.position_lists.length) {
         this.position_lists.forEach(
-          (s) =>
-            (this.count = Number(this.count) + Number(s.sum) * Number(s.kol)),
+          s => (this.count = Number(this.count) + Number(s.sum) * Number(s.kol))
         );
       }
     },
@@ -663,7 +652,7 @@ export default {
     clearToSelect() {
       if (!this.select_m) return 0;
       this.position_lists = this.position_lists.filter(
-        (e) => e.id != this.select_m.id,
+        e => e.id != this.select_m.id
       );
     },
     setSelected(material) {
@@ -683,7 +672,7 @@ export default {
       return type;
     },
     showShipments(izd) {
-      let type = this.getRypeObject();
+      const type = this.getRypeObject();
 
       this.izd_for_shipments = { izd, type };
       this.shipments_key = random(1, 999);
@@ -694,12 +683,12 @@ export default {
           return showMessage(
             '',
             'Сначала выберите объекты для запуска в производство',
-            'i',
+            'i'
           );
 
         this.paremetrs_for_start_production = {
           izd: this.select_sclad_object,
-          type: this.getRypeObject(),
+          type: this.getRypeObject()
         };
 
         this.production_modal_key = random(1, 999);
@@ -719,7 +708,7 @@ export default {
       this.formData.append('count', this.count);
       this.formData.append(
         'delivery_position_list',
-        JSON.stringify(this.position_lists),
+        JSON.stringify(this.position_lists)
       );
       this.formData.append('date_shipments', this.date_shipments);
       this.formData.append('description', this.description);
@@ -732,7 +721,7 @@ export default {
           return showMessage(
             '',
             'Произошла ошибка при обновлении поставки',
-            'e',
+            'e'
           );
       } else {
         res = await this.fetchNewDeliveries(this.formData);
@@ -788,14 +777,14 @@ export default {
         this.detal_modal_key = random(1, 999);
         this.parametrs_object = izd.id;
       }
-    },
+    }
   },
   async mounted() {
     this.fetchGetAllDeficitPPM();
 
     if (this.$props.order_parametr)
       this.editVariables(this.$props.order_parametr);
-  },
+  }
 };
 </script>
 

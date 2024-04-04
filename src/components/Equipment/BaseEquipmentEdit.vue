@@ -106,7 +106,7 @@
           >
           <input
             id="docsFileSelected"
-            @change="(e) => addDock(e)"
+            @change="e => addDock(e)"
             type="file"
             style="display: none"
             required
@@ -209,11 +209,11 @@ export default {
         description: '',
         responsible: '',
         id: null,
-        instrumentIdList: [],
+        instrumentIdList: []
       },
 
       loader: false,
-      attention: false,
+      attention: false
     };
   },
   updated() {
@@ -224,14 +224,14 @@ export default {
     'allEquipmentPType',
     'equipment',
     'getUsers',
-    'hasRoleAcess',
+    'hasRoleAcess'
   ]),
   components: {
     TableMaterial,
     AddFile,
     OpensFile,
     ListProvider,
-    BaseTools,
+    BaseTools
   },
   methods: {
     ...mapActions([
@@ -240,12 +240,12 @@ export default {
       'removeFileEquipment',
       'getAllUsers',
       'createEquipment',
-      'fetchOneEquipment',
+      'fetchOneEquipment'
     ]),
     ...mapMutations([
       'filterAllPTEquipment',
       'filterAllEquipmentById',
-      'delitPathNavigate',
+      'delitPathNavigate'
     ]),
     saveEquipment() {
       if (this.$route.params.copy == 'false' && !this.obj.id) return 0;
@@ -257,7 +257,7 @@ export default {
         return showMessage(
           '',
           'Наименование должно быть длинее 3-символов',
-          'w',
+          'w'
         );
 
       if (!this.formData) this.formData = new FormData();
@@ -272,7 +272,7 @@ export default {
       this.formData.append('providers', this.providersId);
       this.formData.append(
         'instrumentIdList',
-        JSON.stringify(this.obj.instrumentIdList),
+        JSON.stringify(this.obj.instrumentIdList)
       );
       this.formData.append('attention', this.attention);
       if (this.$route.params.copy == 'false') {
@@ -322,7 +322,7 @@ export default {
         this.obj.parentId = this.equipment.equipmentPTypeId;
         this.filterAllEquipmentById({
           type: this.equipment.rootParentId,
-          pType: this.equipment.equipmentPTypeId,
+          pType: this.equipment.equipmentPTypeId
         });
       }
 
@@ -334,7 +334,7 @@ export default {
       this.documents = this.equipment.documents;
       this.providers = this.equipment.providers;
       this.attention = this.equipment.attention;
-      this.providers.forEach((provider) => {
+      this.providers.forEach(provider => {
         this.providersId.push({ id: provider.id });
       });
 
@@ -349,7 +349,7 @@ export default {
     },
     addDock(val) {
       if (!val?.target?.files) return null;
-      [...val.target.files].forEach((f) => {
+      [...val.target.files].forEach(f => {
         this.docFiles.push(f);
       });
       this.keyWhenModalGenerate = random(10, 999);
@@ -366,7 +366,7 @@ export default {
     exit() {
       this.$router.push('/baseequipment');
       this.delitPathNavigate(this.$route.path);
-    },
+    }
   },
   async mounted() {
     if (!this.$route.params.id) return this.$router.push('/baseequipment');
@@ -376,7 +376,7 @@ export default {
     await this.checkedUpdate();
     await this.getAllUsers({ light: true, checked_caсhе: false });
     this.loader = false;
-  },
+  }
 };
 </script>
 

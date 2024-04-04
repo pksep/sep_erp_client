@@ -142,7 +142,7 @@ export default {
       operation_id: null,
       user_optaions: [],
 
-      action_modal_key: null,
+      action_modal_key: null
     };
   },
   computed: mapGetters(['getUsers', 'getTypeOperations']),
@@ -154,7 +154,7 @@ export default {
       'getAllTypeOperations',
       'fetchCreateMarks',
       'fetchOneMark',
-      'fetchUpdateMarks',
+      'fetchUpdateMarks'
     ]),
     change_date_picter(date) {
       this.date = date;
@@ -169,7 +169,7 @@ export default {
           '',
           `Вы указали слишком большое кол-во выполненных\n 
 						Максимальное кол-во выполненных не может быть более: ${this.obj_max_det}`,
-          'w',
+          'w'
         );
 
       const data = {
@@ -180,7 +180,7 @@ export default {
         oper_id: this.operation_id,
         assemble_id: this.assemble_id,
         description: this.description,
-        metaloworking_id: this.metaloworking_id,
+        metaloworking_id: this.metaloworking_id
       };
 
       const res = await this.fetchCreateMarks(data);
@@ -195,7 +195,7 @@ export default {
         kol: this.kol,
         date_build: this.date,
         description: this.description,
-        user_id: this.user_id,
+        user_id: this.user_id
       });
       this.loader = false;
       if (!res) return showMessage('', 'Не получилось обновить отметку', 'e');
@@ -224,7 +224,7 @@ export default {
       this.brak = mark.brak;
 
       this.user_optaions = this.getUsers;
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -290,7 +290,7 @@ export default {
       if (this.obj_max_det <= 0) this.min_det = 0;
     }
     this.loader = false;
-  },
+  }
 };
 </script>
 

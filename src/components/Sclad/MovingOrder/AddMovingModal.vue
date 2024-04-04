@@ -63,7 +63,7 @@
               >
                 <p
                   class="checkbox_block"
-                  @click="(e) => toElements(prod, e.target)"
+                  @click="e => toElements(prod, e.target)"
                 ></p>
               </td>
               <td>Продукция</td>
@@ -72,10 +72,7 @@
               <td>{{ prod.name }}</td>
               <td class="center">шт</td>
               <td class="center">{{ prod.product_kolvo }}</td>
-              <td
-                contenteditable="true"
-                @keyup="(e) => editMove(inx, e.target)"
-              >
+              <td contenteditable="true" @keyup="e => editMove(inx, e.target)">
                 {{ prod.movind_kolvo }}
               </td>
             </tr>
@@ -96,7 +93,7 @@
             type="file"
             id="file"
             hidden
-            @change="(e) => addDock(e.target)"
+            @change="e => addDock(e.target)"
           />
           <label for="file" class="btn-small append_file"
             >Прикрепить файл</label
@@ -168,14 +165,14 @@ export default {
       from_is_to: '',
 
       all_product: [],
-      new_arr_product: [],
+      new_arr_product: []
     };
   },
   mixins: [MixModal],
   computed: mapGetters(['getOnePodMaterial', 'allProduct', 'hasRoleAcess']),
   components: {
     AddFile,
-    ModalUsersList,
+    ModalUsersList
   },
   methods: {
     ...mapActions(['fetchCreateMoving', 'getAllProduct']),
@@ -202,7 +199,7 @@ export default {
       this.formData = e.formData;
     },
     addDock(val) {
-      val.files.forEach((f) => {
+      val.files.forEach(f => {
         this.docFiles.push(f);
       });
       this.keyWhenModalGenerate = random(10, 999);
@@ -217,7 +214,7 @@ export default {
     editMove(inx, e) {
       if (!Number(e.innerText)) return false;
       this.all_product[inx].movind_kolvo = Number(e.innerText);
-      for (let prod in this.new_arr_product) {
+      for (const prod in this.new_arr_product) {
         if (this.new_arr_product[prod].id == this.all_product[inx].id)
           this.new_arr_product[prod].movind_kolvo = Number(e.innerText);
       }
@@ -227,21 +224,21 @@ export default {
       for (const nap of this.new_arr_product) {
         if (nap.id == prod.id) {
           this.new_arr_product = this.new_arr_product.filter(
-            (p) => p.id !== prod.id,
+            p => p.id !== prod.id
           );
           return false;
         }
       }
       this.new_arr_product.push(prod);
-    },
+    }
   },
   async mounted() {
     await this.getAllProduct();
     this.all_product = this.allProduct;
-    for (let prod in this.all_product) {
+    for (const prod in this.all_product) {
       this.all_product[prod].movind_kolvo = 0;
     }
-  },
+  }
 };
 </script>
 

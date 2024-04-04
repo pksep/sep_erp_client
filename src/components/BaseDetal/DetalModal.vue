@@ -33,7 +33,7 @@
                 v-if="getOneSelectDetal()"
                 @click="
                   $router.push({
-                    path: `/detal/edit/false/${getOneSelectDetal()?.id}`,
+                    path: `/detal/edit/false/${getOneSelectDetal()?.id}`
                   })
                 "
                 class="btn bold"
@@ -141,7 +141,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 
 export default {
   props: {
-    id: Number,
+    id: Number
   },
   data() {
     return {
@@ -167,7 +167,7 @@ export default {
       listDetal: [],
       listCbed: [],
 
-      d3_key: null,
+      d3_key: null
     };
   },
   computed: mapGetters(['getOneSelectDetal']),
@@ -178,7 +178,7 @@ export default {
     TechProcess,
     NodeParent,
     TableZag,
-    D3Nodes,
+    D3Nodes
   },
   methods: {
     ...mapActions(['getOneDetal', 'getOneDetalTechProcess']),
@@ -213,7 +213,7 @@ export default {
       }
 
       if (!tp.id || !tp.opers.length) return false;
-      tp.opers.forEach((op) => {
+      tp.opers.forEach(op => {
         this.generateTime =
           Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime);
       });
@@ -229,13 +229,13 @@ export default {
       this.addOneSelectDetal(getDetal);
 
       this.loader = false;
-    },
+    }
   },
   async mounted() {
     if (!this.id) return this.destroyModalF();
     await this.setDetal(this.id);
 
-    this.getOneSelectDetal().materials.forEach((element) => {
+    this.getOneSelectDetal().materials.forEach(element => {
       if (element.id == this.getOneSelectDetal().mat_zag)
         this.mat_zag = element;
     });
@@ -251,7 +251,7 @@ export default {
     if (techProcesses) this.techProcess = techProcesses;
 
     this.loader = false;
-  },
+  }
 };
 </script>
 

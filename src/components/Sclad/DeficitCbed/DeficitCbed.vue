@@ -101,7 +101,7 @@
               >
                 <p
                   class="checkbox_block"
-                  @click="(e) => toProduction(cbed, e.target)"
+                  @click="e => toProduction(cbed, e.target)"
                 ></p>
               </div>
             </td>
@@ -156,7 +156,7 @@
             <td
               class="center min_width-100"
               contenteditable="true"
-              @keyup="(e) => alt(e.target)"
+              @keyup="e => alt(e.target)"
             >
               {{ cbed?.my_kolvo || cbed.min_remaining * 3 }}
             </td>
@@ -301,14 +301,14 @@ export default {
       statusWorkings: ['Все', 'Заказано', 'Не заказано'],
       enumDeficit: ['Все', 'Общий', 'По заказам покупателя'],
 
-      modal_need_ship_key: null,
+      modal_need_ship_key: null
     };
   },
   computed: mapGetters([
     'getWorkings',
     'allCbed',
     'getShipments',
-    'hasRoleAcess',
+    'hasRoleAcess'
   ]),
   components: {
     StartProduction,
@@ -317,7 +317,7 @@ export default {
     ShipmentsModal,
     CbedModalInfo,
     ShipmentList,
-    ModalNeedShipmentsToSclad,
+    ModalNeedShipmentsToSclad
   },
   watch: {
     selectEnumStatus: function (val) {
@@ -325,25 +325,25 @@ export default {
     },
     selectEnumDeficit: function (val) {
       this.changeDeficitCbed({ status: val });
-    },
+    }
   },
   methods: {
     ...mapActions([
       'fetchDeficitCbed',
       'fetchAllShipmentsNoStatus',
       'fetchAllWorkings',
-      'getOneCbEdField',
+      'getOneCbEdField'
     ]),
     ...mapMutations([
       'searchCbed',
       'cbedToShipmentsSort',
       'reverseMidlevareCbed',
       'changeStatusDeficitCbed',
-      'changeDeficitCbed',
+      'changeDeficitCbed'
     ]),
     unmount_start_production(data) {
       if (!data) return;
-      this.toProductionArr.forEach((el) => {
+      this.toProductionArr.forEach(el => {
         el.assemble_kolvo += Number(el?.my_kolvo) || 0;
       });
     },
@@ -371,7 +371,7 @@ export default {
         return showMessage('', 'Для начала выберите СБ и заказ', 'w');
       this.parametrs = {
         izd: this.toProductionArr,
-        type: 'cbed',
+        type: 'cbed'
       };
       this.startProductionModalKey = random(1, 999);
     },
@@ -425,7 +425,7 @@ export default {
       for (const izdd of this.toProductionArr) {
         if (izdd.id == izd.id) {
           this.toProductionArr = this.toProductionArr.filter(
-            (iz) => iz.id != izd.id,
+            iz => iz.id != izd.id
           );
           check = false;
         }
@@ -440,7 +440,7 @@ export default {
         return showMessage(
           '',
           'Для начала выберите Изделие, иначе данные не сохранятся!',
-          'w',
+          'w'
         );
       this.select_izd.my_kolvo = e.innerText;
     },
@@ -449,12 +449,12 @@ export default {
         this.toProductionArr = this.allCbed;
         document
           .querySelectorAll('#defcb_table .checkbox_block')
-          .forEach((el) => el.classList.add('checkbox_block_select'));
+          .forEach(el => el.classList.add('checkbox_block_select'));
       } else {
         this.toProductionArr = [];
         document
           .querySelectorAll('#defcb_table .checkbox_block')
-          .forEach((el) => el.classList.remove('checkbox_block_select'));
+          .forEach(el => el.classList.remove('checkbox_block_select'));
       }
     },
     showInformIzdel(id) {
@@ -477,7 +477,7 @@ export default {
         return showMessage('', 'Сборка не выбрана', 'w');
 
       this.modal_need_ship_key = random(1, 999);
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -486,9 +486,9 @@ export default {
     await this.fetchAllShipmentsNoStatus();
 
     await this.fetchAllWorkings();
-    this.assemblyWorkings = this.getWorkings.filter((el) => el.type == 'ass');
+    this.assemblyWorkings = this.getWorkings.filter(el => el.type == 'ass');
     this.loader = false;
-  },
+  }
 };
 </script>
 <style scoped>

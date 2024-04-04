@@ -192,7 +192,7 @@
         </div>
       </div>
     </div>
-    <router-view></router-view>
+    <router-view />
     <OpensFile
       :parametrs="itemFiles"
       v-if="itemFiles"
@@ -227,7 +227,7 @@ export default {
         description: '',
         contact: [],
         rekvisit: [],
-        documents: [],
+        documents: []
       },
       materials: [],
       provider: null,
@@ -241,7 +241,7 @@ export default {
       param_deliv: null,
 
       loader: false,
-      detals_order: [],
+      detals_order: []
     };
   },
   computed: mapGetters([
@@ -249,21 +249,21 @@ export default {
     'getMaterialProvider',
     'getMaterialTProvider',
     'getMaterialPTProvider',
-    'hasRoleAcess',
+    'hasRoleAcess'
   ]),
   components: {
     OpensFile,
     TableMaterial,
     TableMaterialFilter,
     TableProvider,
-    AddOrder,
+    AddOrder
   },
   methods: {
     ...mapActions([
       'fetchGetProviders',
       'fetchProviderBan',
       'materialForProvider',
-      'fetchAllProviderMaterial',
+      'fetchAllProviderMaterial'
     ]),
     ...mapMutations([
       'filterByMaterial',
@@ -271,7 +271,7 @@ export default {
       'setProviderState',
       'clearCascheMaterial',
       'filterToAttentionProvider',
-      'filterProviderToDate',
+      'filterProviderToDate'
     ]),
     unmount_table_material(providers) {
       this.filterByMaterial(providers);
@@ -338,14 +338,14 @@ export default {
           console.error(e);
         }
       }
-    },
+    }
   },
   async mounted() {
     this.loader = true;
     this.clearCascheMaterial();
     await this.fetchGetProviders();
     this.loader = false;
-  },
+  }
 };
 </script>
 

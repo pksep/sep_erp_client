@@ -86,9 +86,9 @@ import KomplectModal from '@/components/IssueShipment/KomplectModal';
 export default {
   props: {
     sh_complit_id: {
-      type: Number,
+      type: Number
     },
-    ship: {},
+    ship: {}
   },
   data() {
     return {
@@ -125,20 +125,20 @@ export default {
       lastFormData: null,
       documentsData: [],
       table_document_key: random(10, 999),
-      date_shipments_fakt: new Date().toLocaleDateString('ru-RU'),
+      date_shipments_fakt: new Date().toLocaleDateString('ru-RU')
     };
   },
   computed: mapGetters(['hasRoleAcess']),
   components: {
     KomplectModal,
     OpensFile,
-    TableDocument,
+    TableDocument
   },
   methods: {
     ...mapActions([
       'fetchShComplitById',
       'fetchDocumentsShipments',
-      'fetchCreateShUpdate',
+      'fetchCreateShUpdate'
     ]),
     file_unmount(e) {
       if (!e) return 0;
@@ -188,7 +188,7 @@ export default {
           }
         }
       } else showMessage('', 'Документов нет', 'w');
-    },
+    }
   },
   async mounted() {
     try {
@@ -199,7 +199,7 @@ export default {
     } catch (err) {
       console.error(err);
     }
-  },
+  }
 };
 </script>
 

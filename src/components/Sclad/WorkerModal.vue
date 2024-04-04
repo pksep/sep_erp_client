@@ -108,12 +108,15 @@ import TreatmentEdit from '@/components/Sclad/EditTreatment';
 export default {
   props: {
     select_worker_id: {
-      type: Number,
+      type: Number
     },
     type_open: {
-      type: String,
+      type: String
     },
-    acess: false,
+    acess: {
+      type: Boolean,
+      default: false
+    }
   },
   data() {
     return {
@@ -129,7 +132,7 @@ export default {
       type_treatment: null,
       treatment: null,
       treatment_key: random(1, 999),
-      loader: false,
+      loader: false
     };
   },
 
@@ -139,7 +142,7 @@ export default {
     ...mapActions([
       'fetchBannedWorkers',
       'fetchWorkingItemDelete',
-      'fetchOneWorking',
+      'fetchOneWorking'
     ]),
     ...mapMutations(['deleteOneWorkign']),
     unmount_treatment() {
@@ -151,7 +154,7 @@ export default {
       if (this.acess) {
         const res = await this.fetchWorkingItemDelete(pos.id);
         if (res) {
-          this.komplect = this.komplect.filter((el) => el.id !== pos.id);
+          this.komplect = this.komplect.filter(el => el.id !== pos.id);
           return showMessage('', 'Металлообработка перенесана в архив', 's');
         } else showMessage('', 'Произошла ошибка', 'e');
       } else {
@@ -187,7 +190,7 @@ export default {
       if (this.middeware_komplect.length == 0)
         this.middeware_komplect = this.komplect;
 
-      this.komplect = this.middeware_komplect.filter((work) => {
+      this.komplect = this.middeware_komplect.filter(work => {
         let izd = null;
 
         if (work.type == 'detal') {
@@ -203,7 +206,7 @@ export default {
           izd.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
         );
       });
-    },
+    }
   },
   async mounted() {
     if (!this.select_worker_id) return this.destroyModalF();
@@ -217,7 +220,7 @@ export default {
 
     console.log('res: ', res);
     this.init();
-  },
+  }
 };
 </script>
 

@@ -3,66 +3,69 @@ import { moreMinusNum, sortDateShipments } from '@/js/methods';
 
 export default {
   state: {
-    deficit: [],
+    deficit: []
   },
-  getters: { 
+  getters: {
     getDeficit(state) {
       return state.deficit;
-    },
-  }, 
+    }
+  },
   actions: {
-    async fetchDeficit(ctx) { 
+    async fetchDeficit(ctx) {
       const res = await Req(`api/deficits/table_deficit`);
-      if (!res.ok) return false; 
-      
+      if (!res.ok) return false;
+
       const result = await res.json();
       ctx.commit('setDeficit', result);
       return result;
     },
     async fetchUpdateDeficit(ctx, data) {
       return await Req(`api/sclad/deficits/table_deficit`, {
-        method: "post",
+        method: 'post',
         headers: {
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({...data})
+        body: JSON.stringify({ ...data })
       });
     },
     async fetchDeficitProducts(ctx) {
       const result = await Reqi(`api/deficits/products`);
       if (!result) return false;
 
-      ctx.commit("sortDeficit", { result, type: 'product', ctx });
+      ctx.commit('sortDeficit', { result, type: 'product', ctx });
       return true;
     },
     async fetchDeficitCbed(ctx) {
       const result = await Reqi(`api/deficits/cbeds`);
       if (!result) return false;
 
-      ctx.commit("sortDeficit", { result, type: 'cbed', ctx });
+      ctx.commit('sortDeficit', { result, type: 'cbed', ctx });
       return true;
     },
     async fetchDeficitDetal(ctx) {
       const result = await Reqi(`api/deficits/detals`);
       if (!result) return false;
 
-      ctx.commit("sortDeficit", { result, type: 'detal', ctx });
+      ctx.commit('sortDeficit', { result, type: 'detal', ctx });
       return true;
     },
     /**
      * Получаем все дефицитные материалы с учетом фильтров
      * working = all (Все дефициты) | metall (Дефициты для материалов в МО) | ass (Дефициты для материалов в Сборке)
-     * @param {*} ctx 
-     * @returns 
+     * @param {*} ctx
+     * @returns
      */
-    async fetchGetAllDeficitPPM(ctx, data = {
-      working: 'all'
-    }) {
+    async fetchGetAllDeficitPPM(
+      ctx,
+      data = {
+        working: 'all'
+      }
+    ) {
       const res = await Req(`api/deficits/materialdeficit`, {
         method: 'POST',
         headers: {
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
@@ -75,13 +78,15 @@ export default {
       return result;
     },
     /**
-     * 
-     * @param {*} ctx 
-     * @param {*} data { id: shipments.id, type: 'cbed' | 'detal' } 
-     * @returns 
+     *
+     * @param {*} ctx
+     * @param {*} data { id: shipments.id, type: 'cbed' | 'detal' }
+     * @returns
      */
     async fetchMaterialToShipments(ctx, data) {
-      const res = await Req(`api/deficits/materialdeficit/shipments/${data.id}/${data.type}`);
+      const res = await Req(
+        `api/deficits/materialdeficit/shipments/${data.id}/${data.type}`
+      );
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -118,27 +123,29 @@ export default {
       if (type == 'detal') {
         prefix_kolvo = 'detal_kolvo';
         prefix_working = 'metalloworking_kolvo';
-      } else if (type === 'cbed'){
+      } else if (type === 'cbed') {
         prefix_kolvo = 'cbed_kolvo';
       } else prefix_kolvo = 'product_kolvo';
-      
-      for (let item of result) {
-        const shipments_kolvo = type == 'product' ? Number(item.shipments_kolvo) : 0;
-        const deficit_by_sclad = type == 'product' ? 0 : Number(item.deficit_by_sclad);
 
-        item.my_kolvo = 
-          moreMinusNum(
-            ((item.min_remaining * 3) + shipments_kolvo + deficit_by_sclad) - 
-              (item[prefix_kolvo] + item[prefix_working] ));
+      for (const item of result) {
+        const shipments_kolvo =
+          type == 'product' ? Number(item.shipments_kolvo) : 0;
+        const deficit_by_sclad =
+          type == 'product' ? 0 : Number(item.deficit_by_sclad);
+
+        item.my_kolvo = moreMinusNum(
+          item.min_remaining * 3 +
+            shipments_kolvo +
+            deficit_by_sclad -
+            (item[prefix_kolvo] + item[prefix_working])
+        );
       }
 
       const sort = sortDateShipments(result);
 
-      if (type == 'detal')
-        ctx.commit("setDetalMutation", sort);
-      else if (type === 'cbed')
-        ctx.commit("addAllCbed", sort);
-      else ctx.commit("addAllProduct", sort);
+      if (type == 'detal') ctx.commit('setDetalMutation', sort);
+      else if (type === 'cbed') ctx.commit('addAllCbed', sort);
+      else ctx.commit('addAllProduct', sort);
     }
   }
-}
+};

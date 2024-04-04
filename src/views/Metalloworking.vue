@@ -198,7 +198,7 @@
           <tr
             v-for="(metalowork, inx) of getMetaloworkings"
             :key="metalowork"
-            @click="(e) => setObject(metalowork, e.target.parentElement)"
+            @click="e => setObject(metalowork, e.target.parentElement)"
             :class="
               metalowork?.detal.ban === true
                 ? 'delete_operation td-row'
@@ -452,7 +452,7 @@ export default {
       arr_for_operations_modal: [],
 
       hide_ths_print: ['th7', 'th10', 'th12', 'th15'],
-      starting_print: false,
+      starting_print: false
     };
   },
   computed: {
@@ -461,11 +461,11 @@ export default {
       'getMetaloworkings',
       'ShipmentList',
       'getWorkings',
-      'hasRoleAcess',
+      'hasRoleAcess'
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
-    },
+    }
   },
   mixins: [MixPrintTable],
   components: {
@@ -477,7 +477,7 @@ export default {
     ShipmentsModal,
     ShipmentList,
     DetalModal,
-    SelectObject,
+    SelectObject
   },
   methods: {
     ...mapActions([
@@ -489,12 +489,12 @@ export default {
       'fetchIncludesDetal',
       'getAllChildrensListCbed',
       'getAllChildrensListProduct',
-      'fetchExportExcelMetalloworking',
+      'fetchExportExcelMetalloworking'
     ]),
     ...mapMutations([
       'filterMetaloworkingByShipments',
       'breackFIlterMetal',
-      'sortMetallZag',
+      'sortMetallZag'
     ]),
     async unmount_get_all() {
       this.loader = true;
@@ -515,10 +515,10 @@ export default {
       const { detals } =
         select_type == 'prod'
           ? await this.getAllChildrensListProduct({
-              product_id: obj.id,
+              product_id: obj.id
             })
           : await this.getAllChildrensListCbed({
-              cbed_id: obj.id,
+              cbed_id: obj.id
             });
 
       this.loader = false;
@@ -528,7 +528,7 @@ export default {
         return showMessage(
           '',
           'Не удалось получить детали для выбранного объекта',
-          'e',
+          'e'
         );
     },
     moreMinNull(num) {
@@ -567,7 +567,7 @@ export default {
           return showMessage(
             '',
             'Металлообработку не удалось вернуть из архива',
-            's',
+            's'
           );
         });
     },
@@ -595,7 +595,7 @@ export default {
           targetStyles: ['*'],
           documentTitle: 'Металлообработка',
           ignoreElements: [...this.hide_ths_print, 'checbox_th', 'search_th'],
-          font_size: '10pt',
+          font_size: '10pt'
         });
         this.starting_print = false;
       });
@@ -623,7 +623,7 @@ export default {
       this.loader = true;
       const res = await this.fetchIncludesDetal({
         id: detal.id,
-        includes: ['documents'],
+        includes: ['documents']
       });
       if (!res || !res.documents) return showMessage('', 'Нет документов', 'w');
       this.loader = false;
@@ -662,10 +662,10 @@ export default {
       dt = dt.join('_');
 
       const tablebody = document.getElementById('tablebody');
-      let formatName = `Металлообработка от ${dt}`;
+      const formatName = `Металлообработка от ${dt}`;
 
       const workbook = XLSX.utils.table_to_book(tablebody, {
-        sheet: 'sheet',
+        sheet: 'sheet'
       });
 
       const wscols = Array.from({ length: 16 }, (_, inx) => {
@@ -690,14 +690,14 @@ export default {
       const wopts = {
         bookType: 'xlsx',
         bookSST: false,
-        type: 'base64',
+        type: 'base64'
       };
       const wbout = XLSX.write(workbook, wopts);
       const mediaType =
         'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
         wbout;
       window.location.href = mediaType;
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -708,10 +708,10 @@ export default {
 
     await this.fetchAllWorkings();
     this.metalloworkingsWorkings = this.getWorkings.filter(
-      (el) => el.type == 'metall',
+      el => el.type == 'metall'
     );
     this.loader = false;
-  },
+  }
 };
 </script>
 <style scoped>

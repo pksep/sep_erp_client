@@ -60,7 +60,7 @@ export default {
       showIs: false,
       keyModals: random(20, 999),
       parametrs: {},
-      itemsSelect: null,
+      itemsSelect: null
     };
   },
   computed: mapGetters(['allEdizm', 'allTypeEdizm']),
@@ -70,7 +70,7 @@ export default {
       'getAllTypeEdizm',
       'createEdizm',
       'removeEdizm',
-      'updateEdizm',
+      'updateEdizm'
     ]),
     addEdizm(tip) {
       this.keyModals = random(20, 999);
@@ -78,14 +78,14 @@ export default {
       if (tip == 'create') {
         this.parametrs = {
           type: tip,
-          typeE: this.allTypeEdizm,
+          typeE: this.allTypeEdizm
         };
         return 0;
       }
       if (tip == 'edit' && this.itemsSelect) {
         this.parametrs = {
           type: tip,
-          obj: this.itemsSelect,
+          obj: this.itemsSelect
         };
       }
     },
@@ -105,11 +105,11 @@ export default {
     delitEdizm() {
       if (!this.itemsSelect) return 0;
       this.removeEdizm(this.itemsSelect.id);
-    },
+    }
   },
   async mounted() {
     await this.getAllTypeEdizm();
-  },
+  }
 };
 </script>
 <style>

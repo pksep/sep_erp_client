@@ -69,6 +69,6 @@ export default createStore({
     deficit,
     notifications,
     normHours,
-    sseNotified,
-  },
+    sseNotified
+  }
 });

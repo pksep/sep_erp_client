@@ -36,7 +36,7 @@
                   v-if="change_complect || is_change_komplit"
                   type="number"
                   style="width: 35px"
-                  @change="(e) => changeKolIzd(inx, e.target)"
+                  @change="e => changeKolIzd(inx, e.target)"
                   v-model="izd.kol"
                   min="1"
                 />
@@ -84,7 +84,7 @@ export default {
     parametrs: {},
     change_complect: {},
     is_change_komplit: {},
-    shipments: {},
+    shipments: {}
   },
   data() {
     return {
@@ -94,13 +94,13 @@ export default {
       parametrs_detal: null,
       detalModalKey: random(1, 999),
 
-      print_show: false,
+      print_show: false
     };
   },
   components: {
     CbedModalInfo,
     DetalModal,
-    PrintComplet,
+    PrintComplet
   },
   computed: mapGetters(['hasRoleAcess']),
   mixins: [MixModal],
@@ -129,12 +129,12 @@ export default {
     },
     delitComplect(obj) {
       this.komplect = this.komplect.filter(
-        (el) => el.obj.id != obj.obj.id && el.type == obj.type,
+        el => el.obj.id != obj.obj.id && el.type == obj.type
       );
     },
     changeKolIzd(inx, el) {
       this.komplect[inx].kol = Number(el.value);
-    },
+    }
   },
   mounted() {
     if (!this.parametrs) return this.destroyModalF();
@@ -148,7 +148,7 @@ export default {
       console.error(e);
       return this.destroyModalF();
     }
-  },
+  }
 };
 </script>
 

@@ -3,8 +3,8 @@ export default {
     return {
       destroyModalLeft: 'left-block-modal',
       destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'display: none;',
-    }
+      hiddens: 'display: none;'
+    };
   },
   methods: {
     destroyModalF(methodsName = '', ...params) {
@@ -12,17 +12,17 @@ export default {
       this.destroyModalRight = 'content-modal-right-menu-hidden';
       this.hiddens = 'display: none;';
 
-			try {
+      try {
         this.$emit(methodsName, ...params);
         this.loader = false;
-      } catch(err) {
+      } catch (err) {
         console.error(err, 'mixmodal');
       }
-		},
+    }
   },
-  mounted () {
+  mounted() {
     this.destroyModalLeft = 'left-block-modal';
     this.destroyModalRight = 'content-modal-right-menu';
     this.hiddens = 'opacity: 1;';
   }
-}
+};

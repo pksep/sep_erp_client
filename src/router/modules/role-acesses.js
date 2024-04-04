@@ -16,12 +16,12 @@ const routesAcesses = async (to, from, next, store) => {
   }
   console.log('acesses', roleAccesses);
   const hasAccess = accessesFunction(to.path, roleAccesses.accesses);
-  
-  if (!Boolean(hasAccess)) {
+
+  if (!hasAccess) {
     showMessage(
       'Ограниченный доступ',
       'У вас нет доступа к данной странице',
-      'w',
+      'w'
     );
     next(from.path);
   }

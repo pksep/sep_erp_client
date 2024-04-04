@@ -33,17 +33,17 @@ import { mapActions, mapGetters } from 'vuex';
 export default {
   props: {
     parametrs: {
-      default: () => [],
+      default: () => []
     },
     is_type: String,
     working_arr: {
-      default: () => [],
-    },
+      default: () => []
+    }
   },
   data() {
     return {
       operation_stack: [],
-      loader: false,
+      loader: false
     };
   },
   mixins: [MixModal],
@@ -53,11 +53,11 @@ export default {
     showOperation(oper) {
       if (this.is_type == 'cb')
         this.$router.replace({
-          path: `/assembly/operation-assemble/${oper.id}/${oper.name}`,
+          path: `/assembly/operation-assemble/${oper.id}/${oper.name}`
         });
       if (this.is_type == 'det')
         this.$router.replace({
-          path: `/metalloworking/operation-metall/${oper.id}/${oper.name}`,
+          path: `/metalloworking/operation-metall/${oper.id}/${oper.name}`
         });
     },
     filterOperation() {
@@ -82,21 +82,21 @@ export default {
     },
     operationFilter() {
       if (!this.operation_stack.length) return false;
-      for (let inx in this.operation_stack) {
-        for (let j in this.operation_stack) {
+      for (const inx in this.operation_stack) {
+        for (const j in this.operation_stack) {
           if (this.operation_stack[inx].id < this.operation_stack[j].id) {
-            let variabl = this.operation_stack[inx];
+            const variabl = this.operation_stack[inx];
             this.operation_stack[inx] = this.operation_stack[j];
             this.operation_stack[j] = variabl;
           }
         }
       }
-    },
+    }
   },
   async mounted() {
     this.loader = true;
     await this.getAllTypeOperationsStatic({
-      forWorking: this.is_type == 'det' ? 'metal' : 'ass',
+      forWorking: this.is_type == 'det' ? 'metal' : 'ass'
     });
     this.loader = false;
     console.log(this.working_arr);
@@ -104,7 +104,7 @@ export default {
     if (this.working_arr.length) this.filterOperation();
     else if (this.parametrs.length) this.operation_stack = this.parametrs;
     else this.operation_stack = this.getTypeOperations;
-  },
+  }
 };
 </script>
 

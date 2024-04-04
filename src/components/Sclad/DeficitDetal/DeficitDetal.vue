@@ -113,7 +113,7 @@
                 >
                   <p
                     class="checkbox_block"
-                    @click="(e) => toProduction(detal, e.target)"
+                    @click="e => toProduction(detal, e.target)"
                   ></p>
                 </div>
               </td>
@@ -189,7 +189,7 @@
               <td
                 class="center"
                 contenteditable="true"
-                @keyup="(e) => alt(e.target)"
+                @keyup="e => alt(e.target)"
               >
                 {{ detal?.my_kolvo || detal.min_remaining * 3 }}
               </td>
@@ -256,7 +256,7 @@
                     'sclad',
                     'changeEverything',
                     'deficitDetal',
-                    true,
+                    true
                   )
                 "
               >
@@ -357,14 +357,14 @@ export default {
       metalloworkingsWorkings: [],
 
       shipmentKey: null,
-      modal_need_ship_key: null,
+      modal_need_ship_key: null
     };
   },
   computed: mapGetters([
     'allDetal',
     'getShipments',
     'getWorkings',
-    'hasRoleAcess',
+    'hasRoleAcess'
   ]),
   components: {
     StartPraduction,
@@ -373,7 +373,7 @@ export default {
     ShipmentList,
     ShipmentsModal,
     TechProcess,
-    ModalNeedShipmentsToSclad,
+    ModalNeedShipmentsToSclad
   },
   watch: {
     selectEnumStatus: function (val) {
@@ -381,20 +381,20 @@ export default {
     },
     selectEnumDeficit: function (val) {
       this.changeDeficitDetal({ status: val });
-    },
+    }
   },
   methods: {
     ...mapActions([
       'fetchDeficitDetal',
       'fetchAllShipmentsNoStatus',
-      'fetchAllWorkings',
+      'fetchAllWorkings'
     ]),
     ...mapMutations([
       'filterDetalToArticle',
       'detalToShipmentsSort',
       'reverseMidlevareDetal',
       'changeStatusDeficitDetal',
-      'changeDeficitDetal',
+      'changeDeficitDetal'
     ]),
     async unmount_clear() {
       this.loader = true;
@@ -405,7 +405,7 @@ export default {
     },
     unmount_start_production(data) {
       if (!data) return;
-      this.toProductionArr.forEach((el) => {
+      this.toProductionArr.forEach(el => {
         el.metalloworking_kolvo += Number(el?.my_kolvo) || 0;
       });
     },
@@ -451,7 +451,7 @@ export default {
         return showMessage('', 'Для начала выберите Д и заказ', 'w');
       this.parametrs = {
         izd: this.toProductionArr,
-        type: 'detal',
+        type: 'detal'
       };
       this.startProductionModalKey = random(1, 999);
     },
@@ -461,7 +461,7 @@ export default {
       for (const izdd of this.toProductionArr) {
         if (izdd.id == izd.id) {
           this.toProductionArr = this.toProductionArr.filter(
-            (iz) => iz.id != izd.id,
+            iz => iz.id != izd.id
           );
           check = false;
         }
@@ -476,12 +476,12 @@ export default {
         this.toProductionArr = this.allDetal();
         document
           .querySelectorAll('#defdet_table .checkbox_block')
-          .forEach((el) => el.classList.add('checkbox_block_select'));
+          .forEach(el => el.classList.add('checkbox_block_select'));
       } else {
         this.toProductionArr = [];
         document
           .querySelectorAll('#defdet_table .checkbox_block')
-          .forEach((el) => el.classList.remove('checkbox_block_select'));
+          .forEach(el => el.classList.remove('checkbox_block_select'));
       }
     },
     getTimming(param, kol = 1) {
@@ -507,7 +507,7 @@ export default {
         return showMessage(
           '',
           'Для начала выберите Деталь, иначе данные не сохранятся!',
-          'w',
+          'w'
         );
       this.select_izd.my_kolvo = Number(e.innerText);
     },
@@ -531,7 +531,7 @@ export default {
         return showMessage('', 'Деталь не выбрана', 'w');
 
       this.modal_need_ship_key = random(1, 999);
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -542,9 +542,9 @@ export default {
 
     await this.fetchAllWorkings();
     this.metalloworkingsWorkings = this.getWorkings.filter(
-      (el) => el.type == 'metall',
+      el => el.type == 'metall'
     );
-  },
+  }
 };
 </script>
 

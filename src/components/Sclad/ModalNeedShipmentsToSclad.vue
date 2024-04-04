@@ -100,7 +100,10 @@ export default {
   props: {
     type: String,
     id: Number,
-    acess: false,
+    acess: {
+      type: Boolean,
+      default: false
+    }
   },
   data() {
     return {
@@ -117,13 +120,13 @@ export default {
       cbed_info_key: null,
       product_info_key: null,
 
-      modal_info_props_id: 0,
+      modal_info_props_id: 0
     };
   },
   components: {
     ShipmentsModal,
     CbedModalInfo,
-    ProductModalInfo,
+    ProductModalInfo
   },
   mixins: [MixModal],
   methods: {
@@ -147,14 +150,14 @@ export default {
 
       if (type == 'prod') this.product_info_key = random(1, 999);
       else if (type == 'cbed') this.cbed_info_key = random(1, 999);
-    },
+    }
   },
   async mounted() {
     this.loader = true;
 
     const data = await this.fetchNeedsByParents({
       type: this.type,
-      id: this.id,
+      id: this.id
     });
     if (!data) {
       showMessage('', 'Произошла ошибка', 'e');
@@ -184,7 +187,7 @@ export default {
     }
 
     this.loader = false;
-  },
+  }
 };
 </script>
 

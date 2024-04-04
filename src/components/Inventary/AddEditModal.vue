@@ -33,7 +33,7 @@
                 'settings',
                 'changeEverything',
                 'nonProductionEquipmentAndInventory',
-                true,
+                true
               )
             "
           >
@@ -69,7 +69,7 @@ export default {
       destroyModalRight: 'content-modal-right-menu',
       hiddens: 'display: none;',
       titleapp: 'Добавление',
-      inputs: '',
+      inputs: ''
     };
   },
   computed: mapGetters(['hasRoleAcess']),
@@ -92,7 +92,7 @@ export default {
       this.$emit('unmount', {
         type: this.parametrs.inventary,
         action: 'create',
-        name: this.inputs,
+        name: this.inputs
       });
       this.destroyModalF();
     },
@@ -101,11 +101,11 @@ export default {
       this.$emit('unmount', {
         type: this.parametrs.inventary,
         action: 'edit',
-        name: this.inputs,
+        name: this.inputs
       });
       this.destroyModalF();
-    },
-  },
+    }
+  }
 };
 </script>
 

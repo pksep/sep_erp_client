@@ -96,12 +96,12 @@ export default {
       id: '',
       document: null,
       isShowFileModal: false,
-      keyWhenModalGenerateFileOpen: random(10, 999),
+      keyWhenModalGenerateFileOpen: random(10, 999)
     };
   },
   mixins: [MixModal],
   computed: {
-    ...mapGetters(['getAuth', 'hasRoleAcess']),
+    ...mapGetters(['getAuth', 'hasRoleAcess'])
   },
   components: { OpensFile },
   methods: {
@@ -146,12 +146,12 @@ export default {
     file_unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
-    },
+    }
   },
   async mounted() {
     if (this.$props.type_open == 'edit' && this.$props.links)
       this.updateVariable();
-  },
+  }
 };
 </script>
 

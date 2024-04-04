@@ -14,7 +14,7 @@
         'От Поставщика',
         'Только Сборки',
         'Только Металлообработка',
-        !arhives ? 'Архив' : 'Не Архив',
+        !arhives ? 'Архив' : 'Не Архив'
       ]"
     />
 
@@ -43,7 +43,7 @@
             <tr
               class="td-row"
               v-if="show_dev"
-              @click="(e) => selectOrder(order, e.target.parentElement)"
+              @click="e => selectOrder(order, e.target.parentElement)"
             >
               <td class="center">П{{ order.name }}</td>
               <td class="center">
@@ -280,7 +280,9 @@
     <WorkerModal
       :select_worker_id="select_worker_id"
       v-if="show_worker && select_worker_id"
-      :acess="hasRoleAcess('sclad', 'changeEverything', 'orderingSuppliers', true)"
+      :acess="
+        hasRoleAcess('sclad', 'changeEverything', 'orderingSuppliers', true)
+      "
       :key="key_worker"
       @unmount_working="unmount_working"
     />
@@ -327,7 +329,7 @@ export default {
       middleware_metal: [],
       middleware_delivery: [],
 
-      update_mini_nav: 0,
+      update_mini_nav: 0
     };
   },
   computed: mapGetters([
@@ -335,12 +337,12 @@ export default {
     'getAssembles',
     'getMetaloworkings',
     'getWorkings',
-    'hasRoleAcess',
+    'hasRoleAcess'
   ]),
   components: {
     AddOrder,
     DatePicterRange,
-    WorkerModal,
+    WorkerModal
   },
   methods: {
     ...mapActions([
@@ -348,7 +350,7 @@ export default {
       'fetchAssemble',
       'fetchMetaloworking',
       'fetchAllWorkings',
-      'fetchOneWorking',
+      'fetchOneWorking'
     ]),
     ...mapMutations(['deleteOneWorkign', 'filterToSearchWorkings']),
     unmount_order() {
@@ -443,10 +445,10 @@ export default {
     },
     sortWorkers() {
       this.assembles = this.getWorkings.filter(
-        (el) => el?.type && el.type == 'ass' && el.ban == this.arhives,
+        el => el?.type && el.type == 'ass' && el.ban == this.arhives
       );
       this.metalloworkings = this.getWorkings.filter(
-        (el) => el?.type && el.type == 'metall' && el.ban == this.arhives,
+        el => el?.type && el.type == 'metall' && el.ban == this.arhives
       );
     },
     keySearch(str) {
@@ -479,7 +481,7 @@ export default {
 
       if (!str) return (this.assembles = this.middleware_ass);
 
-      this.assembles = this.middleware_ass.filter((its) => {
+      this.assembles = this.middleware_ass.filter(its => {
         let is_find = false;
         if (!its?.items) return is_find;
 
@@ -504,7 +506,7 @@ export default {
 
       if (!str) return (this.metalloworkings = this.middleware_metal);
 
-      this.metalloworkings = this.middleware_metal.filter((its) => {
+      this.metalloworkings = this.middleware_metal.filter(its => {
         let is_find = false;
         if (!its?.items) return is_find;
 
@@ -522,7 +524,7 @@ export default {
 
         return is_find;
       });
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -532,7 +534,7 @@ export default {
     this.sortWorkers();
 
     this.loader = false;
-  },
+  }
 };
 </script>
 

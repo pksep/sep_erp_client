@@ -51,7 +51,7 @@
                   v-for="product in allProduct"
                   :key="product"
                   class="td-row"
-                  @click="(e) => setProduct(product, e.target.parentElement)"
+                  @click="e => setProduct(product, e.target.parentElement)"
                   @dblclick="infoModalProduct(product)"
                 >
                   <td>{{ product.fabricNumber }}</td>
@@ -130,7 +130,7 @@
                 v-for="cb in allCbed"
                 :key="cb"
                 class="td-row"
-                @click="(e) => setCbed(cb, e.target.parentElement)"
+                @click="e => setCbed(cb, e.target.parentElement)"
               >
                 <td>{{ cb.articl }}</td>
                 <td>
@@ -301,7 +301,7 @@ export default {
       productOperation: [],
       cbedOperation: [],
 
-      loader: false,
+      loader: false
     };
   },
   computed: mapGetters(['allCbed', 'allProduct', 'getAuth', 'hasRoleAcess']),
@@ -311,7 +311,7 @@ export default {
     TableSpetification,
     ProductModalInfo,
     TableDocument,
-    NodeParent,
+    NodeParent
   },
   methods: {
     ...mapActions([
@@ -321,7 +321,7 @@ export default {
       'getAllProductById',
       'getOneCbEdById',
       'fetchAllProductOperation',
-      'fetchAllCbedOperation',
+      'fetchAllCbedOperation'
     ]),
     ...mapMutations([
       'setOneCbed',
@@ -334,7 +334,7 @@ export default {
       'sortByNonOperationProduct',
       'sortByNonOperationCbed',
       'filterCbedToDate',
-      'filterCbedToMyObject',
+      'filterCbedToMyObject'
     ]),
     showModalNode() {
       if (!this.selectedCbEd) return false;
@@ -396,7 +396,7 @@ export default {
       if (!this.selectedCbEd) return 0;
 
       this.$router.push({
-        path: `/cbed/edit/false/${this.selectedCbEd?.id}/${hasRoleAcess('baseCbed', 'changeEverything')}`,
+        path: `/cbed/edit/false/${this.selectedCbEd?.id}`
       });
     },
     create() {
@@ -406,7 +406,7 @@ export default {
       if (!this.selectedCbEd) return 0;
 
       this.$router.push({
-        path: `/cbed/edit/true/${this.selectedCbEd?.id}/${hasRoleAcess('baseCbed', 'changeEverything')}`,
+        path: `/cbed/edit/true/${this.selectedCbEd?.id}`
       });
     },
     createProduct() {
@@ -416,14 +416,14 @@ export default {
       if (!this.selecteProduct) return 0;
 
       this.$router.push({
-        path: `/product/edit/true/${this.selecteProduct?.id}`,
+        path: `/product/edit/true/${this.selecteProduct?.id}`
       });
     },
     editProduct() {
       if (!this.selecteProduct) return 0;
 
       this.$router.push({
-        path: `/product/edit/false/${this.selecteProduct?.id}`,
+        path: `/product/edit/false/${this.selecteProduct?.id}`
       });
     },
     keySearch(v) {
@@ -463,7 +463,7 @@ export default {
       this.techProcessID = this.selectedCbEd.techProcesses.id;
       this.techProcessIsShow = true;
       this.techProcessKey = random(1, 999);
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -473,7 +473,7 @@ export default {
     this.productOperation = await this.fetchAllProductOperation();
     this.cbedOperation = await this.fetchAllCbedOperation();
     this.loader = false;
-  },
+  }
 };
 </script>
 

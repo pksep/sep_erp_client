@@ -27,7 +27,7 @@
               'settings',
               'changeEverything',
               'positionEmployees',
-              true,
+              true
             )
           "
         >
@@ -52,7 +52,7 @@ export default {
     return {
       inputs: '',
       inputs_short: '',
-      titleapp: 'Добавление',
+      titleapp: 'Добавление'
     };
   },
   computed: mapGetters(['hasRoleAcess']),
@@ -64,24 +64,24 @@ export default {
           this.$emit('unmount', {
             type: 'create',
             dolzn: this.inputs,
-            short_dolzn: this.inputs_short.toUpperCase(),
+            short_dolzn: this.inputs_short.toUpperCase()
           });
         } else if (this.parametrs.type == 'edit') {
           this.$emit('unmount', {
             type: 'edit',
             id: this.parametrs.id,
             dolzn: this.inputs,
-            short_dolzn: this.inputs_short.toUpperCase(),
+            short_dolzn: this.inputs_short.toUpperCase()
           });
         }
         this.destroyModalF();
       } else {
         this.$emit('unmount', {
           type: 'error',
-          message: 'Слишком короткое наименование',
+          message: 'Слишком короткое наименование'
         });
       }
-    },
+    }
   },
   mounted() {
     if (this.parametrs.type == 'create') return 0;
@@ -89,7 +89,7 @@ export default {
     this.titleapp = 'Редактирование';
     this.inputs = this.parametrs.description;
     this.inputs_short = this.parametrs.value;
-  },
+  }
 };
 </script>
 

@@ -28,7 +28,7 @@
                   type="text"
                   class="rek"
                   :value="rek.description"
-                  @change="(e) => changeRek(e.target.value, index)"
+                  @change="e => changeRek(e.target.value, index)"
                 />
               </td>
             </tr>
@@ -136,9 +136,9 @@ export default {
           { name: 'Юр. адрес', description: '' },
           { name: 'Телефон', description: '' },
           { name: 'Сайт', description: '' },
-          { name: 'Эл.почта', description: '' },
+          { name: 'Эл.почта', description: '' }
         ],
-        documents: [],
+        documents: []
       },
       keyModal: random(1, 2213),
       isShow: false,
@@ -151,7 +151,7 @@ export default {
 
       attention: false,
 
-      id: null,
+      id: null
     };
   },
   computed: mapGetters(['getSetBuyer', 'getRoleAccesses', 'hasRoleAcess']),
@@ -176,7 +176,7 @@ export default {
     delContact() {
       if (!this.contact) return 0;
       this.obj.contact = this.obj.contact.filter(
-        (a, index) => index != this.contact.index,
+        (a, index) => index != this.contact.index
       );
     },
     editContact() {
@@ -210,8 +210,8 @@ export default {
         showMessage(
           '',
           'Покупатель успешно обновлен. Перенаправление на главную страницу...',
-          's',
-        ),
+          's'
+        )
       );
       setTimeout(() => {
         this.$router.push('/basebuyer');
@@ -253,13 +253,13 @@ export default {
     exit() {
       this.$router.push('/basebuyer');
       this.delitPathNavigate(this.$route.path);
-    },
+    }
   },
   async mounted() {
     if (isEmpty(this.getSetBuyer)) return this.$router.push('/basebuyer');
 
     this.setBuyer(this.getSetBuyer);
-  },
+  }
 };
 </script>
 <style scoped>

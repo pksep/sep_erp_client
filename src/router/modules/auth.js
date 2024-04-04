@@ -6,15 +6,15 @@ export function isAuth(to, from, next, { commit }) {
 
     if (!auth) {
       commit('unAuth');
-      
-      if ((to.path !== from.path)) {
+
+      if (to.path !== from.path) {
         showMessage('', 'Пользователь не авторизирован', 'e');
         next('/');
       }
     }
 
     next();
-  } catch(err) {
+  } catch (err) {
     console.error(err);
   }
 }

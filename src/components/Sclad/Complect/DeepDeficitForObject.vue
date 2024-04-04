@@ -146,7 +146,7 @@
                 >
                   <p
                     :class="'checkbox_block checkbox_block_select'"
-                    @click="(e) => isPrint(item, 'cbs')"
+                    @click="e => isPrint(item, 'cbs')"
                   ></p>
                 </div>
               </td>
@@ -224,7 +224,7 @@
                 >
                   <p
                     :class="'checkbox_block checkbox_block_select'"
-                    @click="(e) => isPrint(item, 'dets')"
+                    @click="e => isPrint(item, 'dets')"
                   ></p>
                 </div>
               </td>
@@ -303,7 +303,7 @@
                 >
                   <p
                     :class="'checkbox_block checkbox_block_select'"
-                    @click="(e) => isPrint(item, 'pds')"
+                    @click="e => isPrint(item, 'pds')"
                   ></p>
                 </div>
               </td>
@@ -377,7 +377,7 @@
                 >
                   <p
                     :class="'checkbox_block checkbox_block_select'"
-                    @click="(e) => isPrint(item, 'mats')"
+                    @click="e => isPrint(item, 'mats')"
                   ></p>
                 </div>
               </td>
@@ -532,7 +532,6 @@ import { precentWorksAsOperation } from '@/js/operation';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import MixShimentsForIzd from '@/mixins/shipments_for_izd';
 import ShipmentsOpen from '@/components/IssueShipment/ShipmentsModal';
-import ComplectationCbed from '@/components/Assembly/ComplectationTable';
 import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
@@ -540,14 +539,14 @@ import OperationPathMetall from '@/components/Metalloworking/OperationPathMetalo
 export default {
   props: {
     assembly: {
-      type: Object,
+      type: Object
     },
     prevIzd: {
       example: {
         id: Number,
-        type: String,
-      },
-    },
+        type: String
+      }
+    }
   },
   data() {
     return {
@@ -562,7 +561,7 @@ export default {
       material_arr: {
         one: [],
         two: [],
-        free: [],
+        free: []
       },
       izd_cbed_arr: [],
       /**
@@ -594,7 +593,7 @@ export default {
       select_worker_id: null,
       key_worker: null,
 
-      shipments_arr: [],
+      shipments_arr: []
     };
   },
   computed: {
@@ -604,18 +603,17 @@ export default {
 
       const reuslt = PATH_TO_FILE_CDN + this.assembly?.cbed?.ava_path;
       return reuslt;
-    },
+    }
   },
   mixins: [MixModal, MixShimentsForIzd],
   components: {
     DetalModal,
     CbedModalInfo,
-    ComplectationCbed,
     ModalNeedShipmentsToSclad,
     OperationPathAssembly,
     OperationPathMetall,
     ShipmentsOpen,
-    WorkerModal,
+    WorkerModal
   },
   methods: {
     ...mapActions([
@@ -633,7 +631,7 @@ export default {
       'fetchAllBuyers',
       'fetchAllWorkings',
       'fetchWorkingByObject',
-      'fetchNeedsByParent',
+      'fetchNeedsByParent'
     ]),
     async pushingComplect() {
       this.izdel.cbs = [];
@@ -650,7 +648,7 @@ export default {
         'in_kit',
         'shipments_kolvo',
         'deficit_by_sclad',
-        'assemble_kolvo',
+        'assemble_kolvo'
       ];
       const attributes_detals = [
         'id',
@@ -661,7 +659,7 @@ export default {
         'in_kit',
         'shipments_kolvo',
         'deficit_by_sclad',
-        'metalloworking_kolvo',
+        'metalloworking_kolvo'
       ];
       const attributes_materials = [
         'id',
@@ -671,7 +669,7 @@ export default {
         'in_kit',
         'shipments_kolvo',
         'instance_type',
-        'deliveries_kolvo',
+        'deliveries_kolvo'
       ];
       const includes_detals = ['materials'];
 
@@ -686,7 +684,7 @@ export default {
               attributes_detals: attributes_detals,
               attributes_materials: attributes_materials,
 
-              includes_detals: includes_detals,
+              includes_detals: includes_detals
             })
           : await this.getAllChildrensListCbed({
               cbed_id: this.izdel.id,
@@ -697,7 +695,7 @@ export default {
               attributes_detals: attributes_detals,
               attributes_materials: attributes_materials,
 
-              includes_detals: includes_detals,
+              includes_detals: includes_detals
             });
 
       for (let cbed of cbeds) {
@@ -705,7 +703,7 @@ export default {
 
         const { assemble } = await this.getOneCbEdField({
           fields: 'assemble',
-          id: cbed.id,
+          id: cbed.id
         });
 
         cbed.assemble = assemble?.length
@@ -716,12 +714,12 @@ export default {
           ...cbed,
           art: cbed.articl,
           name: cbed.name,
-          quantity: cbed.cbed_kolvo,
+          quantity: cbed.cbed_kolvo
         };
 
         const { KOLVO_COLLECTED } = await this.countValueKitByObj({
           izd_id: cbed.id,
-          izd_type: 'cbed',
+          izd_type: 'cbed'
         });
         item.KOLVO_COLLECTED = KOLVO_COLLECTED;
 
@@ -733,7 +731,7 @@ export default {
 
         const { metaloworking } = await this.fetchIncludesDetal({
           id: detal.id,
-          includes: ['metaloworking'],
+          includes: ['metaloworking']
         });
 
         detal.metaloworking = null;
@@ -744,7 +742,7 @@ export default {
           art: detal.articl,
           name: detal.name,
           quantity: detal.detal_kolvo,
-          ...detal,
+          ...detal
         });
       }
 
@@ -766,7 +764,7 @@ export default {
                 type,
                 id: item.id,
                 parent_id: this.izdel.id,
-                parent_type: this.assembly.type_izd,
+                parent_type: this.assembly.type_izd
               });
 
             item.count_to_needs = needs_by_parent_scald_orders;
@@ -781,11 +779,11 @@ export default {
           type,
           id: item.id,
           parent_id: this.izdel.id,
-          parent_type: this.assembly.type_izd,
+          parent_type: this.assembly.type_izd
         });
         item.count_to_needs = needs_by_parent_scald_orders;
       } else if (item.parent_type === 'cbed') {
-        const find = this.izdel.cbs.find((el) => el.id === item.parent_id);
+        const find = this.izdel.cbs.find(el => el.id === item.parent_id);
         if (find) {
           item.KOLVO_COLLECTED_PARENT = find.KOLVO_COLLECTED;
 
@@ -794,12 +792,12 @@ export default {
               type,
               id: item.id,
               parent_id: item.parent_id,
-              parent_type: item.parent_type,
+              parent_type: item.parent_type
             });
           item.count_to_needs = needs_by_parent_scald_orders;
         }
       } else if (item.parent_type === 'detal') {
-        const find = this.izdel.dets.find((el) => el.id === item.parent_id);
+        const find = this.izdel.dets.find(el => el.id === item.parent_id);
         if (find) {
           item.KOLVO_COLLECTED_PARENT = item.KOLVO_COLLECTED_PARENT
             ? item.KOLVO_COLLECTED_PARENT + find.KOLVO_COLLECTED_PARENT
@@ -835,7 +833,7 @@ export default {
     },
     setObject(obj, type) {
       if (!obj.id) return;
- 
+
       if (type === 'detal') {
         this.parametrs_detal = obj?.id;
         this.detalModalKey = random(1, 999);
@@ -877,16 +875,16 @@ export default {
     printConfiguration(onlyDeficits = false) {
       if (onlyDeficits) {
         this.izdel.cbs = this.izdel.cbs.filter(
-          (el) => this.getDeficit(el, 'cbed') < 0,
+          el => this.getDeficit(el, 'cbed') < 0
         );
         this.izdel.dets = this.izdel.dets.filter(
-          (el) => this.getDeficit(el, 'detal') < 0,
+          el => this.getDeficit(el, 'detal') < 0
         );
         this.izdel.pds = this.izdel.pds.filter(
-          (el) => this.getDeficit(el, 'mat') < 0,
+          el => this.getDeficit(el, 'mat') < 0
         );
         this.izdel.mats = this.izdel.mats.filter(
-          (el) => this.getDeficit(el, 'mat') < 0,
+          el => this.getDeficit(el, 'mat') < 0
         );
       }
 
@@ -901,7 +899,7 @@ export default {
         documentTitle: 'Полный дефицит на комплектацию',
         font_size: '10pt',
         maxWidth: '100%',
-        ignoreElements: ['btnelement'],
+        ignoreElements: ['btnelement']
       });
 
       this.isPrintProcess = false;
@@ -911,9 +909,7 @@ export default {
       this.loader = false;
     },
     isPrint(izd, arrType) {
-      this.izdel[arrType] = this.izdel[arrType].filter(
-        (el) => el.id !== izd.id,
-      );
+      this.izdel[arrType] = this.izdel[arrType].filter(el => el.id !== izd.id);
     },
     getDeficit(item, type) {
       let part_count =
@@ -982,11 +978,11 @@ export default {
         parent_type === 'cbed'
           ? await this.getOneCbEdField({
               id: parent_id,
-              fields: 'assemble',
+              fields: 'assemble'
             })
           : await this.fetchIncludesProduct({
               id: parent_id,
-              includes: ['assemble'],
+              includes: ['assemble']
             });
 
       if (assemble?.length) {
@@ -1021,7 +1017,7 @@ export default {
 
       this.select_worker_id = work.id;
       this.key_worker = random(1, 999);
-    },
+    }
   },
   async mounted() {
     if (!this.assembly?.cbed) return this.destroyModalF('unmount');
@@ -1038,11 +1034,11 @@ export default {
         this.assembly.type_izd === 'cbed'
           ? await this.getOneCbEdField({
               fields: 'shipments',
-              id: this.izdel.id,
+              id: this.izdel.id
             })
           : await this.fetchIncludesProduct({
               includes: ['shipments'],
-              id: this.izdel.id,
+              id: this.izdel.id
             });
 
       if (shipments) {
@@ -1052,7 +1048,7 @@ export default {
               item,
               this.izdel,
               'cbed',
-              this.assembly.type_izd,
+              this.assembly.type_izd
             );
 
           this.shipments_arr.push(item);
@@ -1061,7 +1057,7 @@ export default {
 
       const wokring = await this.fetchWorkingByObject({
         id_object: this.izdel.id,
-        type_object: this.assembly.type_izd,
+        type_object: this.assembly.type_izd
       });
 
       this.loader = false;
@@ -1074,7 +1070,7 @@ export default {
     }
 
     this.loader = false;
-  },
+  }
 };
 </script>
 

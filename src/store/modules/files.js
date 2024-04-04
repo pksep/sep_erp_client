@@ -17,7 +17,7 @@ export default {
       return state.banFiles.reverse();
     }
   },
-  actions: { 
+  actions: {
     async fetchFiles(ctx) {
       const res = await Req(`api/documents`);
       if (!res.ok) return false;
@@ -34,11 +34,12 @@ export default {
     },
 
     async fetchBannedFiles(ctx) {
-      const res = await Req(`api/documents/banned/all/${ctx.state.banFiles.length}`);
+      const res = await Req(
+        `api/documents/banned/all/${ctx.state.banFiles.length}`
+      );
       if (!res.ok) return false;
       const result = await res.json();
-      if (result?.length)
-        ctx.commit('getBannedFiles', result);
+      if (result?.length) ctx.commit('getBannedFiles', result);
     },
 
     async fetchAvaChange(ctx, id) {
@@ -62,15 +63,16 @@ export default {
       return respons;
     },
 
-    async bannedFiles(ctx, { id, unpin = false}) {
+    async bannedFiles(ctx, { id, unpin = false }) {
       const res = await Req(`api/documents/${id}/${unpin}`, {
-        method: 'delete',
+        method: 'delete'
       });
       const result = await res.json();
-      if (!res.ok) return { type: 'e', message: 'Произошла ошика при изменении'}
+      if (!res.ok)
+        return { type: 'e', message: 'Произошла ошика при изменении' };
 
       const re = await ctx.commit('banFiles', result);
-      return { re, type: 's', message: 'Файл успешно изменен'}
+      return { re, type: 's', message: 'Файл успешно изменен' };
     },
 
     async fetchFileById(ctx, id) {
@@ -81,11 +83,11 @@ export default {
       return result;
     },
 
-    async checkedType(ctx, {id, type}) {
+    async checkedType(ctx, { id, type }) {
       const res = await Req(`api/documents/editype`, {
         method: 'post',
         headers: {
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
@@ -94,17 +96,21 @@ export default {
         })
       });
 
-      if (!res.ok) return { type: 'e', message: 'Произошла ошика при изменении типа файла'}
+      if (!res.ok)
+        return {
+          type: 'e',
+          message: 'Произошла ошика при изменении типа файла'
+        };
 
       ctx.dispatch('fetchFiles');
-      return { type: 's', message: 'Тип успешно изменен'}
+      return { type: 's', message: 'Тип успешно изменен' };
     },
 
     async updateDataFile(ctx, data) {
       const res = await Req(`api/documents/update`, {
         method: 'post',
         headers: {
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
         body: JSON.stringify(data)
@@ -116,19 +122,19 @@ export default {
 
     async setDetalForFile(ctx, data) {
       await Req(`api/documents/setdetal/`, {
-        headers:{
-          'Content-Type':'application/json'
+        headers: {
+          'Content-Type': 'application/json'
         },
         method: 'PUT',
         body: JSON.stringify(data)
       });
-    },
+    }
   },
   mutations: {
     updateFiles(state, files) {
       state.files = files;
     },
-    banFiles(state, docs){
+    banFiles(state, docs) {
       if (docs.ban) {
         state.banFiles.push(docs);
         state.noBanFiles = state.noBanFiles.filter(f => f.id != docs.id);
@@ -144,34 +150,32 @@ export default {
     getNoBanFiles(state) {
       state.noBanFiles = state.files.filter(f => !f.ban);
     },
-    getBannedFiles(state, files = []){
-      if (files.length == 0)
-        state.banFiles = state.files.filter(f => f.ban);
-      if (files.length)
-        state.banFiles = files.filter(f => f.ban);
+    getBannedFiles(state, files = []) {
+      if (files.length == 0) state.banFiles = state.files.filter(f => f.ban);
+      if (files.length) state.banFiles = files.filter(f => f.ban);
     },
     addBannedFile(state, files) {
       state.banFiles = files;
     },
     searchToFiles(state, str) {
-      if (!state.filterFiles.length)
-        state.filterFiles = state.noBanFiles;
-      
+      if (!state.filterFiles.length) state.filterFiles = state.noBanFiles;
+
       state.noBanFiles = state.filterFiles;
 
-      state.noBanFiles = state.noBanFiles.filter(file => 
-        file.name.slice(0, str.length).toLowerCase() == str.toLowerCase()
-        )
+      state.noBanFiles = state.noBanFiles.filter(
+        file =>
+          file.name.slice(0, str.length).toLowerCase() == str.toLowerCase()
+      );
     },
     searchToBanFiles(state, str) {
-      if (!state.filterBanFiles.length)
-        state.filterBanFiles = state.banFiles;
-      
+      if (!state.filterBanFiles.length) state.filterBanFiles = state.banFiles;
+
       state.banFiles = state.filterBanFiles;
 
-      state.banFiles = state.banFiles.filter(file => 
-        file.name.slice(0, str.length).toLowerCase() == str.toLowerCase()
-        )
+      state.banFiles = state.banFiles.filter(
+        file =>
+          file.name.slice(0, str.length).toLowerCase() == str.toLowerCase()
+      );
     }
   }
-}
+};

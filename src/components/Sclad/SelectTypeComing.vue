@@ -1,44 +1,44 @@
 <template>
-	<div class="select_type_coming" v-if="!tc">
-		<div class="type-operation" @click="tc = 'Поставщики'">
-			<img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li">
-			Поставщик
-		</div>
-		<div>
-			<div class="type-operation" @click="tc = 'Металлообработка'">
-				<img src="@/assets/icons/Production.png" alt="" class="icon-li">
-				Металлообработка
-			</div>
-			<div class="type-operation" @click="tc = 'Сборка'">
-				<img src="@/assets/icons/Аssembly.png" alt="" class="icon-li">
-				Сборка
-			</div>
-		</div>
-	</div>
+  <div class="select_type_coming" v-if="!tc">
+    <div class="type-operation" @click="tc = 'Поставщики'">
+      <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li" />
+      Поставщик
+    </div>
+    <div>
+      <div class="type-operation" @click="tc = 'Металлообработка'">
+        <img src="@/assets/icons/Production.png" alt="" class="icon-li" />
+        Металлообработка
+      </div>
+      <div class="type-operation" @click="tc = 'Сборка'">
+        <img src="@/assets/icons/Аssembly.png" alt="" class="icon-li" />
+        Сборка
+      </div>
+    </div>
+  </div>
 </template>
 
 <script>
 export default {
-	props: {
-		typeComing: {
-			type: String,
-			default: "",
-		}
-	},
-	data() {
-		return {
-			tc: ""
-		}
-	},
-	watch: {
-		tc: function(news) {
-			return this.$emit('unmount', news);
-		}
-	},
-	mounted() {
-		this.tc = this.typeComing;
-	}
-}
+  props: {
+    typeComing: {
+      type: String,
+      default: ''
+    }
+  },
+  data() {
+    return {
+      tc: ''
+    };
+  },
+  watch: {
+    tc: function (news) {
+      return this.$emit('unmount', news);
+    }
+  },
+  mounted() {
+    this.tc = this.typeComing;
+  }
+};
 </script>
 
 <style scoped>
@@ -61,7 +61,7 @@ export default {
   height: 170px;
   font-size: 18px;
 }
-.select_type_coming>div {
+.select_type_coming > div {
   display: flex;
 }
 .select_type_coming img {

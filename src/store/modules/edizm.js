@@ -13,39 +13,39 @@ export default {
       return state.typeEdizm.reverse();
     }
   },
-  actions: { 
+  actions: {
     async getAllEdizm(ctx) {
       const edizm = await Reqi(`api/settings/edizm`);
 
-      ctx.commit("updateEdizm", edizm);
+      ctx.commit('updateEdizm', edizm);
     },
 
     async getAllTypeEdizm(ctx) {
-      const eType =  await Reqi(`api/settings/typeedizm`);
-      
-      ctx.commit("updateTypeEdizm", eType);
+      const eType = await Reqi(`api/settings/typeedizm`);
+
+      ctx.commit('updateTypeEdizm', eType);
     },
 
     async createEdizm(ctx, edizm) {
       const res = await Req(`api/settings/edizm`, {
         method: 'post',
         headers: {
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          name : edizm.name,
+          name: edizm.name,
           short_name: edizm.short_name,
-          typeEdizmId : edizm.typeEdizmId
+          typeEdizmId: edizm.typeEdizmId
         })
-      })
+      });
       const result = await res.json();
 
       ctx.commit('addEdizm', result);
     },
 
     async removeEdizm(ctx, id) {
-      const res =  await Req(`api/settings/edizm/${id}`, {
+      const res = await Req(`api/settings/edizm/${id}`, {
         method: 'delete'
       });
       const result = await res.json();
@@ -56,7 +56,7 @@ export default {
       const res = await Req(`api/settings/edizm/update`, {
         method: 'post',
         headers: {
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
@@ -80,12 +80,12 @@ export default {
       state.edizm.push(edizm);
     },
     updateEdizmOne(state, ez) {
-      state.edizm.map((ediz) => {
+      state.edizm.map(ediz => {
         if (ediz.id == ez.id) {
           ediz.name = ez.name;
           ediz.short_name = ez.short_name;
         }
-      })
+      });
     }
   }
-}
+};

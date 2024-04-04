@@ -18,7 +18,7 @@
 export default {
   data() {
     return {
-      messages: [],
+      messages: []
     };
   },
   watch: {
@@ -26,13 +26,13 @@ export default {
       immediate: true,
       handler(newVal) {
         this.messages = newVal;
-      },
-    },
+      }
+    }
   },
   computed: {
     userActionNotified() {
       return this.$store.getters.getUserActionNotified;
-    },
+    }
   },
   methods: {
     destroyInformFolder(id) {
@@ -49,8 +49,8 @@ export default {
         default:
           return 'inform-message';
       }
-    },
-  },
+    }
+  }
 };
 </script>
 

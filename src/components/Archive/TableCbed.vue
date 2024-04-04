@@ -1,47 +1,44 @@
 <template>
   <table class="table-base-detal">
     <tr>
-      <th colspan="2" style='font-size: 12px'>Кол-во: {{ allCbed.length }}</th>
+      <th colspan="2" style="font-size: 12px">Кол-во: {{ allCbed.length }}</th>
     </tr>
-    <tbody class='fixed_table_10'>
+    <tbody class="fixed_table_10">
       <tr>
         <th colspan="2" scope="col">Сборочная единица (Тип СБ)</th>
       </tr>
       <tr>
         <th>Артикул</th>
         <th>Наименование</th>
-      </tr>   
+      </tr>
       <tr>
         <td colspan="2">
-          <Search 
+          <Search
             :placeholder="'Поиск по Артиклу и Наименованию'"
-            @unmount='keySearch' 
+            @unmount="keySearch"
           />
         </td>
       </tr>
     </tbody>
-    <tr 
-      v-for='cb in allCbed' 
-      :key='cb'
-      class='td-row'
-      @click='e => setObject(cb, e.target.parentElement)'
-      >
+    <tr
+      v-for="cb in allCbed"
+      :key="cb"
+      class="td-row"
+      @click="e => setObject(cb, e.target.parentElement)"
+    >
       <td>{{ cb.articl }}</td>
-      <td>{{ cb.name }}
-        <span class='exclamation_item' v-if='cb.attention'>!</span>
+      <td>
+        {{ cb.name }}
+        <span class="exclamation_item" v-if="cb.attention">!</span>
       </td>
     </tr>
   </table>
-  <CbedModalInfo
-    :id='open_cbed'
-    :key='cbedModalKey'
-    v-if='open_cbed'
-    />
+  <CbedModalInfo :id="open_cbed" :key="cbedModalKey" v-if="open_cbed" />
 </template>
 <script>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapMutations} from 'vuex';
+import { mapGetters, mapMutations } from 'vuex';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 
 export default {
@@ -51,8 +48,8 @@ export default {
       tr: null,
 
       open_cbed: null,
-      cbedModalKey: null,
-    }
+      cbedModalKey: null
+    };
   },
   components: {
     CbedModalInfo
@@ -72,12 +69,11 @@ export default {
       this.searchCbed(String(str));
     }
   }
-}
-
+};
 </script>
 
 <style>
-  .table_content {
-    width: fit-content !important;
-  }
-  </style>
+.table_content {
+  width: fit-content !important;
+}
+</style>

@@ -1,4 +1,3 @@
- 
 import Req from '../../js/req';
 
 export default {
@@ -16,15 +15,15 @@ export default {
       return state.links;
     }
   },
-  actions: { 
+  actions: {
     async createChapter(ctx, data) {
       const res = await Req(`api/library/chapter`, {
-        method: "post",
+        method: 'post',
         headers: {
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-				body: JSON.stringify({name: data})
+        body: JSON.stringify({ name: data })
       });
       if (!res.ok) return false;
       const result = await res.json();
@@ -32,12 +31,12 @@ export default {
     },
     async updateChapter(ctx, data) {
       return await Req(`api/library/chapter/`, {
-        method: "put",
+        method: 'put',
         headers: {
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-				body: JSON.stringify(data)
+        body: JSON.stringify(data)
       });
     },
     async getAllChapter(ctx) {
@@ -49,7 +48,7 @@ export default {
     },
     async removeChapter(ctx, id) {
       const res = await Req(`api/library/chapter/${id}`, {
-        method :  'delete'
+        method: 'delete'
       });
       if (!res.ok) return false;
 
@@ -57,7 +56,7 @@ export default {
     },
     async saveNewLink(ctx, data) {
       const res = await Req(`api/library/links`, {
-        method :  'post', 
+        method: 'post',
         body: data
       });
 
@@ -68,16 +67,16 @@ export default {
     },
     async updateFileLink(ctx, data) {
       const res = await Req(`api/library/links`, {
-        method :  'put', 
+        method: 'put',
         body: data
-      })
+      });
       if (!res.ok) return false;
       const result = await res.json();
       ctx.commit('updateLinks', result);
       return result;
     },
     async getAllLinks(ctx) {
-      const res = await Req(`api/library/links`)
+      const res = await Req(`api/library/links`);
       if (!res.ok) return false;
       const result = await res.json();
       ctx.commit('pushAllLinks', result);
@@ -93,13 +92,15 @@ export default {
       return true;
     },
     async addLinkToFavorite(ctx, data) {
-      const res = await Req(`api/library/links/favorite/${data.user_id}/${data.links_id}`);
+      const res = await Req(
+        `api/library/links/favorite/${data.user_id}/${data.links_id}`
+      );
 
       if (!res.ok) return false;
       ctx.commit('clearInstans');
       ctx.dispatch('getAllChapter');
       ctx.dispatch('getAllLinks');
-    },
+    }
   },
   mutations: {
     mutationsAddChapter(state, chapter) {
@@ -112,9 +113,8 @@ export default {
       state.chapter = chapters;
     },
     mutationsUpdateChapter(state, chapter) {
-      for (let inx in state.chapter) {
-        if (state.chapter[inx].id == chapter.id)
-          state.chapter[inx] = chapter;
+      for (const inx in state.chapter) {
+        if (state.chapter[inx].id == chapter.id) state.chapter[inx] = chapter;
       }
     },
     pushOneLinks(state, links) {
@@ -125,13 +125,12 @@ export default {
     },
     filterLinksToChapter(state, chapter) {
       if (!chapter.links) return false;
-      if (state.instansLinks.length == 0)
-        state.instansLinks = state.links;
+      if (state.instansLinks.length == 0) state.instansLinks = state.links;
       state.links = chapter.links;
     },
     returnAllLinks(state) {
       state.links = [];
-      for (let instans of state.instansLinks) {
+      for (const instans of state.instansLinks) {
         if (!instans.ban) state.links.push(instans);
       }
     },
@@ -142,12 +141,13 @@ export default {
       state.links = state.links.filter(link => link.id != id);
     },
     updateLinks(state, link) {
-      for (let lin in state.links) {
+      for (const lin in state.links) {
         if (state.links[lin].id == link.id) state.links[lin] = link;
       }
-      for (let lin in state.instansLinks) {
-        if (state.instansLinks[lin].id == link.id) state.instansLinks[lin] = link;
+      for (const lin in state.instansLinks) {
+        if (state.instansLinks[lin].id == link.id)
+          state.instansLinks[lin] = link;
       }
-    },
+    }
   }
-}
+};

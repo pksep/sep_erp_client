@@ -108,7 +108,7 @@
               style="position: relative"
               class="td-row"
               @click="
-                (e) => {
+                e => {
                   selectTr(inx, e.target.parentElement);
                 }
               "
@@ -125,9 +125,7 @@
                   :value="obj.kol"
                   class="input_kol center"
                   min="1"
-                  @change="
-                    (e) => editKolVo(inx, e.target.value, list_cbed_detal)
-                  "
+                  @change="e => editKolVo(inx, e.target.value, list_cbed_detal)"
                 />
               </td>
             </tr>
@@ -390,7 +388,7 @@ export default {
       showAllComplect: false,
 
       changeKol: false,
-      action_modal_key: null,
+      action_modal_key: null
     };
   },
   watch: {
@@ -399,13 +397,13 @@ export default {
     },
     is_custom_product: function (val) {
       if (val) this.select_product = null;
-    },
+    }
   },
   computed: mapGetters([
     'allBuyer',
     'getOneShipments',
     'getParentsShipments',
-    'hasRoleAcess',
+    'hasRoleAcess'
   ]),
   components: {
     DatePicterCustom,
@@ -419,7 +417,7 @@ export default {
     BaseFileModal,
     ProductModalInfo,
     PrintComplect,
-    HistoryActions,
+    HistoryActions
   },
   updated() {
     if (!this.getOneShipments) return false;
@@ -432,7 +430,7 @@ export default {
       'getAllProductById',
       'fetchUpdateShipments',
       'fetchAllShipmentsById',
-      'fetchIncludesFolderSh',
+      'fetchIncludesFolderSh'
     ]),
     ...mapMutations(['setOneShipment', 'filterToParentShipments']),
     unmount_buyer(buyer) {
@@ -447,7 +445,7 @@ export default {
       }
     },
     unmount_filemodal(res) {
-      if (res) res.forEach((doc) => this.documents.push(doc));
+      if (res) res.forEach(doc => this.documents.push(doc));
     },
     unmount_print() {
       this.tablebody = false;
@@ -473,7 +471,7 @@ export default {
     },
     returnObj() {
       if (!this.buyer) return 'нет';
-      const buyer = this.allBuyer.filter((e) => e.id == this.buyer);
+      const buyer = this.allBuyer.filter(e => e.id == this.buyer);
       if (!buyer || !buyer.length) return 'нет';
       return buyer[0]?.name || 'нет';
     },
@@ -495,7 +493,7 @@ export default {
         return showMessage(
           '',
           'Выберите заказ к которому хотите присвоить изделие',
-          'w',
+          'w'
         );
 
       const id = this.getOneShipments.parent_id || this.$route.params.id;
@@ -556,12 +554,12 @@ export default {
               name: res.obj?.name,
               cb: res.obj,
               kol: kolvo,
-              ez: 1,
-            },
+              ez: 1
+            }
           ],
           'cbed',
           this,
-          true,
+          true
         );
         return (this.loader = false);
       }
@@ -569,21 +567,21 @@ export default {
       const check_dublecate = this.checkDublecate(this.list_cbed_detal, res);
       if (check_dublecate != null) {
         this.list_cbed_detal[check_dublecate].kol = Number(
-          this.list_cbed_detal[check_dublecate].kol,
+          this.list_cbed_detal[check_dublecate].kol
         );
         this.list_cbed_detal[check_dublecate].kol += kolvo;
       }
       this.list_cbed_detal.push({
         ...res,
         obj: { id: res.obj.id, name: res.obj.name, articl: res.obj.articl },
-        kol: kolvo,
+        kol: kolvo
       });
     },
     /**
      * Осуществляем проверку на дублирование
      */
     checkDublecate(arr, res) {
-      for (let inx in arr) {
+      for (const inx in arr) {
         if (arr[inx].obj.id == res.obj.id && arr[inx].type == res.type)
           return inx;
       }
@@ -616,7 +614,7 @@ export default {
       if (this.select_tr_inx == null) return 0;
 
       this.list_cbed_detal = this.list_cbed_detal.filter(
-        (_, inx) => inx != this.select_tr_inx,
+        (_, inx) => inx != this.select_tr_inx
       );
       this.select_tr_inx = null;
     },
@@ -637,7 +635,7 @@ export default {
         return showMessage(
           '',
           'Вы не обновили Комплектацию изделия которое изменяли!',
-          'w',
+          'w'
         );
 
       if (!this.buyer)
@@ -654,7 +652,7 @@ export default {
         description: this.description,
         list_cbed_detal: JSON.stringify(this.list_cbed_detal),
         list_hidden_cbed_detal: JSON.stringify(this.list_hidden_cbed_detal),
-        name_custom_product: this.name_custom_product,
+        name_custom_product: this.name_custom_product
       };
 
       if (this.documentsData.length) {
@@ -668,7 +666,7 @@ export default {
       if (this.select_product) {
         data['product'] = {
           id: this.select_product.id,
-          name: this.select_product.name,
+          name: this.select_product.name
         };
       }
 
@@ -676,23 +674,23 @@ export default {
         data['id'] = this.getOneShipments.id;
         this.formData.append('data', JSON.stringify(data));
         this.fetchUpdateShipments(this.formData)
-          .then((res) => {
+          .then(res => {
             this.loader = false;
             setTimeout(() => this.$router.push('/issueshipment'), 3000);
             if (res)
               return showMessage(
                 '',
                 'Заказ успешно обновлен!, Перенаправление на главную страницу.',
-                's',
+                's'
               );
             else
               return showMessage(
                 '',
                 'Произошла ошибка при создании заказа',
-                'e',
+                'e'
               );
           })
-          .catch((err) => {
+          .catch(err => {
             showMessage('', 'Произошла ошибка при создании заказа', 'e');
             console.error(err);
           });
@@ -701,7 +699,7 @@ export default {
           data['parent_id'] = Number(this.$route.params.parent);
         this.formData.append('data', JSON.stringify(data));
         this.fetchCreateShipments(this.formData)
-          .then((res) => {
+          .then(res => {
             setTimeout(() => {
               this.loader = false;
               this.$router.push(`/addorder/true/false/${res.id}`);
@@ -711,16 +709,16 @@ export default {
               return showMessage(
                 '',
                 'Заказ успешно создан!, Дождитесь обновления...',
-                's',
+                's'
               );
             else
               return showMessage(
                 '',
                 'Произошла ошибка при создании заказа',
-                'e',
+                'e'
               );
           })
-          .catch((err) => {
+          .catch(err => {
             showMessage('', 'Произошла ошибка при создании заказа', 'e');
             console.error(err);
           });
@@ -738,7 +736,7 @@ export default {
 
       if (this.getOneShipments.productId) {
         const res = await this.getAllProductByIdLight(
-          this.getOneShipments.productId,
+          this.getOneShipments.productId
         );
         if (res) this.select_product = res;
 
@@ -753,11 +751,11 @@ export default {
       try {
         if (this.getOneShipments.list_cbed_detal)
           this.list_cbed_detal = JSON.parse(
-            this.getOneShipments.list_cbed_detal,
+            this.getOneShipments.list_cbed_detal
           );
         if (this.getOneShipments.list_hidden_cbed_detal)
           this.list_hidden_cbed_detal = JSON.parse(
-            this.getOneShipments.list_hidden_cbed_detal,
+            this.getOneShipments.list_hidden_cbed_detal
           );
       } catch (e) {
         console.error(e);
@@ -799,14 +797,14 @@ export default {
 
       const childrens = await this.fetchIncludesFolderSh({
         id: ship_id_for_children,
-        includes: ['childrens'],
+        includes: ['childrens']
       });
       if (childrens)
         this.childrens = childrens.childrens.filter(
-          (el) => el.id != shipments.id,
+          el => el.id != shipments.id
         );
       this.childrens.push(shipments);
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -828,7 +826,7 @@ export default {
       this.filterToParentShipments(Number(this.$route.params.parent));
 
     this.loader = false;
-  },
+  }
 };
 </script>
 <style scoped>

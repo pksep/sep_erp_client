@@ -27,7 +27,7 @@
               v-for="product in allProduct"
               :key="product"
               class="td-row"
-              @click="(e) => setProduct(product, e.target.parentElement)"
+              @click="e => setProduct(product, e.target.parentElement)"
               @dblclick="infoModalProduct(product)"
             >
               <td>{{ product.fabricNumber }}</td>
@@ -75,7 +75,7 @@ export default {
       productModalKey: random(1, 999),
 
       selecteProduct: null,
-      tr: null,
+      tr: null
     };
   },
   mixins: [MixModal],
@@ -88,7 +88,7 @@ export default {
       this.selecteProduct = product;
       if (this.tr) this.tr.classList.remove('td-row-all');
 
-      this.getAllProductById(product.id).then((res) => {
+      this.getAllProductById(product.id).then(res => {
         if (!res) return false;
         this.selecteProduct = res;
       });
@@ -108,11 +108,11 @@ export default {
       if (!this.selecteProduct) return 0;
       this.destroyModalF();
       this.$emit('unmount', this.selecteProduct);
-    },
+    }
   },
   async mounted() {
     this.getAllProduct({ light: true });
-  },
+  }
 };
 </script>
 

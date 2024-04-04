@@ -30,7 +30,7 @@
                 v-for="product in allProduct"
                 :key="product"
                 class="td-row"
-                @click="(e) => setProduct(product, e.target.parentElement)"
+                @click="e => setProduct(product, e.target.parentElement)"
                 @dblclick="infoModalProduct(product)"
               >
                 <td>{{ product.fabricNumber }}</td>
@@ -69,7 +69,7 @@
                 v-for="cb in allCbed"
                 :key="cb"
                 class="td-row"
-                @click="(e) => setCbed(cb, e.target.parentElement)"
+                @click="e => setCbed(cb, e.target.parentElement)"
                 @dblclick="infoModalCbed(cb)"
               >
                 <td>{{ cb.articl }}</td>
@@ -108,7 +108,7 @@
                 v-for="detal in allDetal()"
                 :key="detal"
                 :class="'td-row' + detal.ban === true ? 'delete_operation' : ''"
-                @click="(e) => setDetals(detal, e.target.parentElement)"
+                @click="e => setDetals(detal, e.target.parentElement)"
                 @dblclick="infoDetal"
               >
                 <td>{{ detal.articl }}</td>
@@ -189,7 +189,7 @@ export default {
 
       key_show_confirm_modal: 0,
 
-      loader: false,
+      loader: false
     };
   },
   computed: mapGetters(['allDetal', 'allCbed', 'allProduct', 'hasRoleAcess']),
@@ -201,7 +201,7 @@ export default {
       'getOneCbEdById',
       'getOneDetal',
       'getOneCbEdBelongs',
-      'fetchResetInSets',
+      'fetchResetInSets'
     ]),
     ...mapMutations([
       'filterDetalToArticle',
@@ -217,7 +217,7 @@ export default {
 
       'resetInKitsCbed',
       'resetInKitsDetal',
-      'resetInKitsProduct',
+      'resetInKitsProduct'
     ]),
     confirmResetInSets() {
       this.key_show_confirm_modal = random(1, 999);
@@ -310,7 +310,7 @@ export default {
     },
     keySearchProduct(v) {
       this.searchProduct(String(v));
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -320,7 +320,7 @@ export default {
     await this.fetchRemains('detal');
 
     this.loader = false;
-  },
+  }
 };
 </script>
 

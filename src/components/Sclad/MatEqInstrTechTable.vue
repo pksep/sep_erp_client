@@ -7,31 +7,31 @@
         </tr>
         <tr
           :class="`td-row ${select_type == 'all' ? 'td-row-all' : ''}`"
-          @click="(e) => getCategory('all')"
+          @click="e => getCategory('all')"
         >
           <td>Все</td>
         </tr>
         <tr
           :class="`td-row ${select_type == 'material' ? 'td-row-all' : ''}`"
-          @click="(e) => getCategory('material')"
+          @click="e => getCategory('material')"
         >
           <td>Материалы</td>
         </tr>
         <tr
           :class="`td-row ${select_type == 'instrument' ? 'td-row-all' : ''}`"
-          @click="(e) => getCategory('instrument')"
+          @click="e => getCategory('instrument')"
         >
           <td>Инструмент</td>
         </tr>
         <tr
           :class="`td-row ${select_type == 'equipment' ? 'td-row-all' : ''}`"
-          @click="(e) => getCategory('equipment')"
+          @click="e => getCategory('equipment')"
         >
           <td>Обдование</td>
         </tr>
         <tr
           :class="`td-row ${select_type == 'tech' ? 'td-row-all' : ''}`"
-          @click="(e) => getCategory('tech')"
+          @click="e => getCategory('tech')"
         >
           <td>Техника и Инвенарь</td>
         </tr>
@@ -45,7 +45,7 @@
           class="td-row"
           v-for="typ of alltypeM"
           :key="typ"
-          @click="(e) => clickToSort(e.target, typ, 'type', 'material')"
+          @click="e => clickToSort(e.target, typ, 'type', 'material')"
         >
           <td>{{ typ.name }}</td>
         </tr>
@@ -53,7 +53,7 @@
           class="td-row"
           v-for="typ of allEquipmentType"
           :key="typ"
-          @click="(e) => clickToSort(e.target, typ, 'type', 'equipment')"
+          @click="e => clickToSort(e.target, typ, 'type', 'equipment')"
         >
           <td>{{ typ.name }}</td>
         </tr>
@@ -61,7 +61,7 @@
           class="td-row"
           v-for="typ of allTInstrument"
           :key="typ"
-          @click="(e) => clickToSort(e.target, typ, 'type', 'instrument')"
+          @click="e => clickToSort(e.target, typ, 'type', 'instrument')"
         >
           <td>{{ typ.name }}</td>
         </tr>
@@ -69,7 +69,7 @@
           class="td-row"
           v-for="typ of getTInventary"
           :key="typ"
-          @click="(e) => clickToSort(e.target, typ, 'type', 'tech')"
+          @click="e => clickToSort(e.target, typ, 'type', 'tech')"
         >
           <td>{{ typ.name }}</td>
         </tr>
@@ -83,7 +83,7 @@
           class="td-row"
           v-for="p_type of allPodTypeM"
           :key="p_type"
-          @click="(e) => clickToSort(e.target, p_type, 'podM', 'material')"
+          @click="e => clickToSort(e.target, p_type, 'podM', 'material')"
         >
           <td>{{ p_type.name }}</td>
         </tr>
@@ -91,7 +91,7 @@
           class="td-row"
           v-for="p_type of allEquipmentPType"
           :key="p_type"
-          @click="(e) => clickToSort(e.target, p_type, 'podT', 'equipment')"
+          @click="e => clickToSort(e.target, p_type, 'podT', 'equipment')"
         >
           <td>{{ p_type.name }}</td>
         </tr>
@@ -99,7 +99,7 @@
           class="td-row"
           v-for="p_type of allPTInstrument"
           :key="p_type"
-          @click="(e) => clickToSort(e.target, p_type, 'podT', 'instrument')"
+          @click="e => clickToSort(e.target, p_type, 'podT', 'instrument')"
         >
           <td>{{ p_type.name }}</td>
         </tr>
@@ -107,7 +107,7 @@
           class="td-row"
           v-for="p_type of getPTInventary"
           :key="p_type"
-          @click="(e) => clickToSort(e.target, p_type, 'podT', 'tech')"
+          @click="e => clickToSort(e.target, p_type, 'podT', 'tech')"
         >
           <td>{{ p_type.name }}</td>
         </tr>
@@ -124,26 +124,26 @@
           />
         </tr>
         <tr v-for="material of getOnePodMaterial" :key="material">
-          <td @click="(e) => setProd(material, e.target, 'mat')" class="td-row">
+          <td @click="e => setProd(material, e.target, 'mat')" class="td-row">
             {{ material.name }}
           </td>
         </tr>
         <tr v-for="instrument of allPPTInstrument" :key="instrument">
           <td
-            @click="(e) => setProd(instrument, e.target, 'tools')"
+            @click="e => setProd(instrument, e.target, 'tools')"
             class="td-row"
           >
             {{ instrument.name }}
           </td>
         </tr>
         <tr v-for="equipment of allEquipment" :key="equipment">
-          <td @click="(e) => setProd(equipment, e.target, 'eq')" class="td-row">
+          <td @click="e => setProd(equipment, e.target, 'eq')" class="td-row">
             {{ equipment.name }}
           </td>
         </tr>
         <tr v-for="inventary of getInventary" :key="inventary">
           <td
-            @click="(e) => setProd(inventary, e.target, 'inventary')"
+            @click="e => setProd(inventary, e.target, 'inventary')"
             class="td-row"
           >
             {{ inventary.name }}
@@ -170,7 +170,7 @@ export default {
 
       select_type: 'all',
 
-      loader: false,
+      loader: false
     };
   },
   computed: mapGetters([
@@ -185,7 +185,7 @@ export default {
     'allEquipment',
     'getTInventary',
     'getPTInventary',
-    'getInventary',
+    'getInventary'
   ]),
   methods: {
     ...mapActions([
@@ -202,7 +202,7 @@ export default {
       'getPTInstrumentList',
       'getAllPTInstances',
       'fetchAllInventary',
-      'fetchAllPInventary',
+      'fetchAllPInventary'
     ]),
     ...mapMutations([
       'filterByNameMaterial',
@@ -217,7 +217,7 @@ export default {
       'searchMaterialMutation',
       'searchEq',
       'searchInventary',
-      'searchNameInst',
+      'searchNameInst'
     ]),
     clickToSort(span, obj, type_click, type_object) {
       if (type_click == 'type')
@@ -300,11 +300,11 @@ export default {
       this.clearCascheInstrument();
       this.clearCascheEquipment();
       this.clearCascheInventary();
-    },
+    }
   },
   async mounted() {
     this.getCategory();
-  },
+  }
 };
 </script>
 

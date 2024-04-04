@@ -7,19 +7,16 @@
         <h3 v-else-if="typeInstrument == 2">Добавление оснастки</h3>
         <h3 v-else>Добавление инструмента</h3>
         <div class="type-issue">
-          <span
-            ref="all"
-            class="active"
-            @click="(e) => instansTools(0, e.target)"
+          <span ref="all" class="active" @click="e => instansTools(0, e.target)"
             >Все</span
           >
-          <span ref="ins" @click="(e) => instansTools(1, e.target)"
+          <span ref="ins" @click="e => instansTools(1, e.target)"
             >Инструмент</span
           >
-          <span ref="osn" @click="(e) => instansTools(2, e.target)"
+          <span ref="osn" @click="e => instansTools(2, e.target)"
             >Оснастка</span
           >
-          <span ref="mer" @click="(e) => instansTools(3, e.target)"
+          <span ref="mer" @click="e => instansTools(3, e.target)"
             >Мерительный инструмент</span
           >
         </div>
@@ -121,7 +118,7 @@ export default {
       span: null,
 
       instrumentList: [],
-      instrumentListId: [],
+      instrumentListId: []
     };
   },
   computed: mapGetters([
@@ -129,7 +126,7 @@ export default {
     'allPTInstrument',
     'allPPTInstrument',
     'getOneNameInstrument',
-    'hasRoleAcess',
+    'hasRoleAcess'
   ]),
   components: { TableMaterial, ModalInstrumentInformation },
   mixins: [MixModal],
@@ -139,14 +136,14 @@ export default {
       'getAllPTInstances',
       'banNameInstrument',
       'getPTInstrumentList',
-      'getAllNameInstrument',
+      'getAllNameInstrument'
     ]),
     ...mapMutations([
       'filterAllpInstrument',
       'getInstansTools',
       'searchTypeInst',
       'searchPTInst',
-      'searchNameInst',
+      'searchNameInst'
     ]),
     destroyModalF() {
       this.showModalInformation = false;
@@ -186,16 +183,14 @@ export default {
       return this.destroyModalF();
     },
     delInstr(id) {
-      this.instrumentList = this.instrumentList.filter((inst) => inst.id != id);
-      this.instrumentListId = this.instrumentListId.filter(
-        (inst) => inst != id,
-      );
+      this.instrumentList = this.instrumentList.filter(inst => inst.id != id);
+      this.instrumentListId = this.instrumentListId.filter(inst => inst != id);
     },
     addInstruement() {
       this.destroyModalF();
       this.$emit('unmount_instrument', {
         instrumentListId: this.instrumentListId,
-        instrumentList: this.instrumentList,
+        instrumentList: this.instrumentList
       });
     },
     instansTools(tools, span) {
@@ -214,7 +209,7 @@ export default {
     },
     serhName(inst) {
       this.searchNameInst(inst);
-    },
+    }
   },
   async mounted() {
     await this.fetchAllInstruments();
@@ -232,11 +227,11 @@ export default {
     }
     if (this.$props.listInstrument) {
       this.instrumentList = this.$props.listInstrument;
-      this.$props.listInstrument.forEach((el) => {
+      this.$props.listInstrument.forEach(el => {
         this.instrumentListId.push(el.id);
       });
     }
-  },
+  }
 };
 </script>
 

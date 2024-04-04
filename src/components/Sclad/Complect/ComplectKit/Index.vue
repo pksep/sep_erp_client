@@ -22,7 +22,7 @@
         <span>{{ responsible_user?.initial }}</span>
       </div>
     </div>
- 
+
     <div class="table_block">
       <ShipmentList
         @unmount_set="toSetOrders"
@@ -88,7 +88,7 @@
                 >
                   <p
                     class="checkbox_block"
-                    @click="(e) => toProduction(ass, e.target)"
+                    @click="e => toProduction(ass, e.target)"
                   ></p>
                 </div>
               </td>
@@ -356,7 +356,7 @@ export default {
       sort_responsible_id: 0,
 
       responsible_user: null,
-      keyModalUncomplect: null,
+      keyModalUncomplect: null
     };
   },
   components: {
@@ -367,7 +367,7 @@ export default {
     CbedModalInfo,
     ComplectKitModal,
     ModalUsersList,
-    UncomplectKitModal,
+    UncomplectKitModal
   },
   watch: {
     sort_kit_count: async function () {
@@ -375,6 +375,11 @@ export default {
       await this.updateData();
       this.loader = false;
     },
+    '$route.params.assembly_id': async function () {
+      this.loader = true;
+      await this.updateData();
+      this.loader = false;
+    }
   },
   computed: {
     ...mapGetters([
@@ -382,19 +387,13 @@ export default {
       'getAssembles',
       'getWorkings',
       'getUsers',
-      'hasRoleAcess',
+      'hasRoleAcess'
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
-    },
+    }
   },
-  watch: {
-    '$route.params.assembly_id': async function () {
-      this.loader = true;
-      await this.updateData();
-      this.loader = false;
-    },
-  },
+
   methods: {
     ...mapActions([
       'fetchAllShipmentsAssemble',
@@ -404,7 +403,7 @@ export default {
       'getAllUsers',
       'fetchUpdateAssembleKitResponsible',
       'fetchAssenblyKitBan',
-      'countAssembleKit',
+      'countAssembleKit'
     ]),
     ...mapMutations(['filterAssemblByShipments']),
     unmount_uncomplect() {
@@ -413,7 +412,7 @@ export default {
 
       document
         .querySelectorAll('.checkbox_block_select')
-        .forEach((e) => e.classList.remove('checkbox_block_select'));
+        .forEach(e => e.classList.remove('checkbox_block_select'));
     },
     returnOffsetInx(inx) {
       return inx + this.val_change_offset * 25 + 1;
@@ -430,7 +429,7 @@ export default {
       if (this.type_open_user === 'set_for_kits') {
         this.fetchUpdateAssembleKitResponsible({
           id: this.getAssembles[this.selectUserIndex]?.kit?.id,
-          user_id: user?.id,
+          user_id: user?.id
         });
       }
       if (this.type_open_user === 'filter_responsible') {
@@ -462,7 +461,7 @@ export default {
       for (const izdd of this.toProductionArr) {
         if (izdd?.id == ass?.id) {
           this.toProductionArr = this.toProductionArr.filter(
-            (iz) => iz.id != ass.id,
+            iz => iz.id != ass.id
           );
           check = false;
         }
@@ -556,7 +555,7 @@ export default {
           ? await this.getAllProductById(ass.cbed.id)
           : await this.getOneCbEdField({
               fields: 'documents',
-              id: ass.cbed.id,
+              id: ass.cbed.id
             });
 
       if (cb.documents && cb.documents.length) {
@@ -603,7 +602,7 @@ export default {
         search_str: this.val_search_str,
         sort_kit_count: this.sort_kit_count,
         responsible_id: this.responsible_user?.id,
-        assembly_id: this.routerAssemblyId(),
+        assembly_id: this.routerAssemblyId()
       });
 
       this.new_request_for_table = random(1, 999);
@@ -639,8 +638,8 @@ export default {
     numShipmentsKit({ shipments }) {
       console.log(shipments);
       if (!shipments?.length) return '-';
-      return shipments.map((el) => el.number_order).join(', ');
-    },
+      return shipments.map(el => el.number_order).join(', ');
+    }
   },
   async mounted() {
     this.loader = true;
@@ -652,8 +651,8 @@ export default {
     await this.fetchAllWorkings();
     this.loader = false;
 
-    this.assemblyWorkings = this.getWorkings.filter((el) => el.type == 'ass');
-  },
+    this.assemblyWorkings = this.getWorkings.filter(el => el.type == 'ass');
+  }
 };
 </script>
 <style scoped>

@@ -34,7 +34,7 @@
               'settings',
               'changeEverything',
               'nonProductionEquipmentAndInventory',
-              true,
+              true
             )
           "
         >
@@ -61,7 +61,7 @@
                 'settings',
                 'changeEverything',
                 'nonProductionEquipmentAndInventory',
-                true,
+                true
               ) && !get_one
             "
           >
@@ -100,7 +100,7 @@ export default {
       hiddens: 'opacity: 1;',
 
       inventaryList: [],
-      inventaryListId: [],
+      inventaryListId: []
     };
   },
   computed: mapGetters([
@@ -108,7 +108,7 @@ export default {
     'getPTInventary',
     'getInventary',
     'getOneInventary',
-    'hasRoleAcess',
+    'hasRoleAcess'
   ]),
   components: { TableMaterial },
   methods: {
@@ -116,7 +116,7 @@ export default {
       'fetchAllInventary',
       'fetchAllPInventary',
       'fetchOneInventary',
-      'fetchAllNameInventary',
+      'fetchAllNameInventary'
     ]),
     ...mapMutations([
       'filterPTByTInvetary',
@@ -125,7 +125,7 @@ export default {
       'searchPTInventary',
       'searchInventary',
       'filterNameMaterialByPT',
-      'resetFilterInventary',
+      'resetFilterInventary'
     ]),
     destroyModalF() {
       this.destroyModalLeft = 'left-block-modal-hidden';
@@ -167,7 +167,7 @@ export default {
       if (!this.inventary) return 0;
       this.$emit('unmount', this.inventary);
       return this.destroyModalF();
-    },
+    }
   },
   async mounted() {
     this.destroyModalLeft = 'left-block-modal';
@@ -176,7 +176,7 @@ export default {
     this.fetchAllInventary();
     this.fetchAllPInventary();
     this.fetchAllNameInventary();
-  },
+  }
 };
 </script>
 

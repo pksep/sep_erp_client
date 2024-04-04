@@ -34,7 +34,7 @@
             `Сентябрь`,
             `Октябрь`,
             `Ноябрь`,
-            `Декабрь`,
+            `Декабрь`
           ]"
           :key="i"
         >
@@ -62,7 +62,7 @@ export default {
   data() {
     return {};
   },
-  computed: mapGetters(['hasRoleAcess']),
+  computed: mapGetters(['hasRoleAcess'])
 };
 </script>
 <style scoped>

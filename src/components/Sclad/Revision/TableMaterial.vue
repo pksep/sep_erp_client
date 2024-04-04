@@ -1,9 +1,11 @@
 <template>
   <table class="table-base-detal">
     <tr>
-      <th colspan="4" style='font-size: 12px'>Кол-во: {{ getOnePodMaterial.length }}</th>
+      <th colspan="4" style="font-size: 12px">
+        Кол-во: {{ getOnePodMaterial.length }}
+      </th>
     </tr>
-    <tbody class='fixed_table_10'>
+    <tbody class="fixed_table_10">
       <tr>
         <th colspan="2" scope="col">Материалы</th>
         <th colspan="2" scope="col">Количество</th>
@@ -13,26 +15,27 @@
         <th>Наименование</th>
         <th>Текущее</th>
         <th>Фактическое</th>
-      </tr>   
+      </tr>
       <tr>
         <td colspan="4">
-          <Search
-            :placeholder="'Поиск по Наименованию'"
-            @unmount='keySearch'
-          />
+          <Search :placeholder="'Поиск по Наименованию'" @unmount="keySearch" />
         </td>
       </tr>
     </tbody>
-    <tr
-      v-for='mat in getOnePodMaterial'
-      :key='mat'
-      class='td-row'
-      >
-      <td @click='e => setObject(mat, e.target.parentElement)'>{{ mat?.material?.name }}</td>
-      <td @click='e => setObject(mat, e.target.parentElement)'>{{ mat.name }}</td>
-      <td class="center">{{ mat?.update_kolvo || mat.quantity  }}</td>
+    <tr v-for="mat in getOnePodMaterial" :key="mat" class="td-row">
+      <td @click="e => setObject(mat, e.target.parentElement)">
+        {{ mat?.material?.name }}
+      </td>
+      <td @click="e => setObject(mat, e.target.parentElement)">
+        {{ mat.name }}
+      </td>
+      <td class="center">{{ mat?.update_kolvo || mat.quantity }}</td>
       <td class="center">
-        <div class="edit_pen" :contenteditable="true" @keyup.enter="e => updateKolvo(mat, e)">
+        <div
+          class="edit_pen"
+          :contenteditable="true"
+          @keyup.enter="e => updateKolvo(mat, e)"
+        >
           {{ mat.quantity }}
         </div>
       </td>
@@ -45,7 +48,6 @@
     :text="'Изменить количество на: ' + update_kolvo + ' ?'"
     @unmount="unmount_prompt"
   />
-
 </template>
 <script>
 import { eSelectSpan } from '@/js/methods';
@@ -56,8 +58,8 @@ import PromptMiniModal from '@/UI/PromptMiniModal';
 export default {
   data() {
     return {
-      tr: null,
-    }
+      tr: null
+    };
   },
   components: {
     PromptMiniModal
@@ -73,17 +75,17 @@ export default {
     },
     keySearch(str) {
       this.searchMaterialMutation(String(str));
-    },
+    }
   },
   mounted() {
     this.type_object = 'material';
   }
-}
+};
 </script>
 
 <style>
-  .edit_pen {
-    border-bottom: 1px solid rgb(105, 105, 105);
-    height: 20px;
-  }
-  </style>
+.edit_pen {
+  border-bottom: 1px solid rgb(105, 105, 105);
+  height: 20px;
+}
+</style>

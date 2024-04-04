@@ -133,7 +133,7 @@
                 type="text"
                 :value="par.name"
                 class="inputs-small"
-                @change="(e) => changeParametrs(e.target.value, 'name', inx)"
+                @change="e => changeParametrs(e.target.value, 'name', inx)"
               />
             </td>
             <td>
@@ -142,7 +142,7 @@
                 :value="par.ez"
                 style="width: 50px; text-align: center"
                 class="inputs-small small"
-                @change="(e) => changeParametrs(e.target.value, 'ez', inx)"
+                @change="e => changeParametrs(e.target.value, 'ez', inx)"
               />
             </td>
             <td>
@@ -151,7 +151,7 @@
                 :value="par.znach"
                 style="width: 50px; text-align: center"
                 class="inputs-small"
-                @change="(e) => changeParametrs(e.target.value, 'znach', inx)"
+                @change="e => changeParametrs(e.target.value, 'znach', inx)"
               />
             </td>
           </tr>
@@ -185,9 +185,7 @@
                 type="text"
                 :value="har.name"
                 class="inputs-small"
-                @change="
-                  (e) => changeHaracteristic(e.target.value, 'name', inx)
-                "
+                @change="e => changeHaracteristic(e.target.value, 'name', inx)"
               />
             </td>
             <td>
@@ -196,7 +194,7 @@
                 :value="har.ez"
                 style="width: 50px; text-align: center"
                 class="inputs-small small"
-                @change="(e) => changeHaracteristic(e.target.value, 'ez', inx)"
+                @change="e => changeHaracteristic(e.target.value, 'ez', inx)"
               />
             </td>
             <td>
@@ -205,9 +203,7 @@
                 :value="har.znach"
                 style="width: 50px; text-align: center"
                 class="inputs-small"
-                @change="
-                  (e) => changeHaracteristic(e.target.value, 'znach', inx)
-                "
+                @change="e => changeHaracteristic(e.target.value, 'znach', inx)"
               />
             </td>
           </tr>
@@ -263,7 +259,7 @@ export default {
         responsible: '',
         description: '',
         parametrs: [{ name: 'Норма времени на сборку', ez: 'ч', znach: 0 }],
-        characteristic: [{ name: 'Масса детали', ez: 'кг', znach: 0 }],
+        characteristic: [{ name: 'Масса детали', ez: 'кг', znach: 0 }]
       },
       attention: false,
       docFiles: [],
@@ -299,7 +295,7 @@ export default {
 
       showModalFile: false,
       fileModalKey: random(1, 999),
-      loader: false,
+      loader: false
     };
   },
   computed: mapGetters(['getUsers', 'hasRoleAcess']),
@@ -309,7 +305,7 @@ export default {
     BaseDetalModal,
     BaseCbedModal,
     BaseFileModal,
-    TableSpetification,
+    TableSpetification
   },
   watch: {
     'obj.articl': function (val, last_val) {
@@ -319,17 +315,17 @@ export default {
           return showMessage(
             '',
             'Объект с такими характеристиками уже существует',
-            'w',
+            'w'
           );
       }
-    },
+    }
   },
   methods: {
     ...mapActions([
       'createNewDetal',
       'getAllUsers',
       'createNewCbEd',
-      'getAllCbedArticl',
+      'getAllCbedArticl'
     ]),
     ...mapMutations(['delitPathNavigate']),
     unmount_articl(articl) {
@@ -352,7 +348,7 @@ export default {
       localStorage.setItem('tpID', this.techProcessID);
       if (tp.opers.length) {
         this.obj.parametrs[0].znach = 0;
-        tp.opers.forEach((op) => {
+        tp.opers.forEach(op => {
           this.obj.parametrs[0].znach =
             Number(this.obj.parametrs[0].znach) +
             (Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime));
@@ -367,7 +363,7 @@ export default {
         return showMessage(
           '',
           'Наименование должно быть длинее или равно 2-м символам',
-          'w',
+          'w'
         );
 
       if (!this.formData) this.formData = new FormData();
@@ -380,7 +376,7 @@ export default {
       this.formData.append('parametrs', JSON.stringify(this.obj.parametrs));
       this.formData.append(
         'characteristic',
-        JSON.stringify(this.obj.characteristic),
+        JSON.stringify(this.obj.characteristic)
       );
       this.formData.append('attention', this.attention);
 
@@ -392,7 +388,7 @@ export default {
       for (let mat = 0; mat < this.listPokDet.length; mat++) {
         this.listPokDet[mat].mat = {
           id: this.listPokDet[mat].mat.id,
-          name: this.listPokDet[mat].mat.name,
+          name: this.listPokDet[mat].mat.name
         };
         if (mat == this.listPokDet.length - 1) {
           this.formData.append('listPokDet', JSON.stringify(this.listPokDet));
@@ -402,19 +398,19 @@ export default {
       for (let mat = 0; mat < this.materialList.length; mat++) {
         this.materialList[mat].mat = {
           id: this.materialList[mat].mat.id,
-          name: this.materialList[mat].mat.name,
+          name: this.materialList[mat].mat.name
         };
         if (mat == this.materialList.length - 1) {
           this.formData.append(
             'materialList',
-            JSON.stringify(this.materialList),
+            JSON.stringify(this.materialList)
           );
         }
       }
 
       if (this.documentsData.length) {
         const new_array = [];
-        for (let inx in this.documentsData) {
+        for (const inx in this.documentsData) {
           new_array.push(this.documentsData[inx].id);
         }
         this.formData.append('file_base', JSON.stringify(new_array));
@@ -423,7 +419,7 @@ export default {
       showMessage(
         '',
         'Сборочная единица усешно создана. Перенаправление на главную страницу...',
-        's',
+        's'
       );
 
       this.createNewCbEd(this.formData);
@@ -504,14 +500,14 @@ export default {
     addFileModal() {
       this.fileModalKey = random(1, 999);
       this.showModalFile = true;
-    },
+    }
   },
   async mounted() {
     this.loader = true;
     await this.getAllUsers({ light: true, checked_caсhе: false });
     this.data_arr = await this.getAllCbedArticl();
     this.loader = false;
-  },
+  }
 };
 </script>
 

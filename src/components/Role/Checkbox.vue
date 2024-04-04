@@ -1,32 +1,33 @@
 <template>
-	<div class="checkboxing-stil">
-		<span>{{ title }}</span>
-		<div>
-			<div class="button r button-3">
-				<input
-					type="checkbox"
-					class="checkbox"
-					@change="changeRoleAssets()"
-					:checked='assets_field'>
-				<div class="knobs"></div>
-				<div class="layer"></div>
-			</div>
-		</div>
-	</div>
+  <div class="checkboxing-stil">
+    <span>{{ title }}</span>
+    <div>
+      <div class="button r button-3">
+        <input
+          type="checkbox"
+          class="checkbox"
+          @change="changeRoleAssets()"
+          :checked="assets_field"
+        />
+        <div class="knobs"></div>
+        <div class="layer"></div>
+      </div>
+    </div>
+  </div>
 </template>
 
 <script>
 export default {
-	props: {
-		title: String,
-		assets_field: {}
-	},
-	methods: {
-		changeRoleAssets () {
-			this.$emit('unmount_checked', !this.accesses_field);
-		}
-	}
-}
+  props: {
+    title: String,
+    assets_field: {}
+  },
+  methods: {
+    changeRoleAssets() {
+      this.$emit('unmount_checked', !this.accesses_field);
+    }
+  }
+};
 </script>
 
 <style scoped>
@@ -36,7 +37,7 @@ export default {
   margin-bottom: 10px;
   margin-top: 14px;
 }
-.checkboxing-stil>span{
-  padding:1px;
+.checkboxing-stil > span {
+  padding: 1px;
 }
 </style>

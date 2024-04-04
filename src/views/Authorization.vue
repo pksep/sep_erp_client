@@ -100,7 +100,7 @@ import { mapGetters, mapActions, mapMutations } from 'vuex';
 export default {
   name: 'Authorization',
   props: {
-    msg: String,
+    msg: String
   },
   data() {
     return {
@@ -109,7 +109,7 @@ export default {
       strTabels: '',
       flagsBlocingInput: false,
       password_flags: false,
-      devMode: sessionStorage.getItem('devMode'),
+      devMode: sessionStorage.getItem('devMode')
     };
   },
   computed: mapGetters(['getUsers', 'getAuth']),
@@ -117,12 +117,12 @@ export default {
     ...mapActions(['getAllUsers', 'loginAuth', 'getUserById']),
     ...mapMutations(['unAuth']),
     changeTabelUser() {
-      this.getUsers.forEach((user) => {
+      this.getUsers.forEach(user => {
         if (user.tabel == this.selectTabel) this.selectLogin = user.login;
       });
     },
     changeSelectUser() {
-      this.getUsers.forEach((user) => {
+      this.getUsers.forEach(user => {
         if (user.login == this.selectLogin) this.selectTabel = user.tabel;
       });
     },
@@ -133,7 +133,7 @@ export default {
         if (this.strTabels.length)
           this.strTabels = this.strTabels.substring(
             0,
-            this.strTabels.length - 1,
+            this.strTabels.length - 1
           );
         return false;
       }
@@ -148,7 +148,7 @@ export default {
         this.$refs.input_password.value = '';
         this.strTabels = '';
       }
-      this.getUsers.forEach((user) => {
+      this.getUsers.forEach(user => {
         if (user.tabel == this.strTabels) {
           this.selectTabel = user.tabel;
           this.selectLogin = user.login;
@@ -171,7 +171,7 @@ export default {
       if (password < 2) return 0;
       const res = await this.loginAuth({
         login: this.selectLogin,
-        password,
+        password
       });
 
       if (res.type != 's') return showMessage('', res.message, res.type);
@@ -195,7 +195,7 @@ export default {
       this.devMode = !this.devMode;
 
       location.reload();
-    },
+    }
   },
   async mounted() {
     await this.getAllUsers({ light: true, checked_caсhе: false });
@@ -204,7 +204,7 @@ export default {
       this.selectLogin = this.getUsers[0].login;
       this.selectTabel = this.getUsers[0].tabel;
     }
-  },
+  }
 };
 </script>
 <style>

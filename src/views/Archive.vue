@@ -57,9 +57,9 @@ export default {
         'Техника и Инвентарь',
         'Поставщики',
         'Покупатели',
-        'Файлы',
+        'Файлы'
       ],
-      selectItem: 0,
+      selectItem: 0
     };
   },
   components: {
@@ -73,7 +73,7 @@ export default {
     TableInventary,
     TableProvider,
     TableBuyer,
-    TableFile,
+    TableFile
   },
   methods: {
     ...mapActions([
@@ -87,7 +87,7 @@ export default {
       'fetchAllNameInventaryArchive',
       'fetchGetProvidersArchive',
       'fetchAllBuyersArchive',
-      'fetchFilesArchive',
+      'fetchFilesArchive'
     ]),
     async filterType(number) {
       this.selectItem = number - 1;
@@ -129,8 +129,8 @@ export default {
           break;
       }
       this.loader = false;
-    },
-  },
+    }
+  }
 };
 </script>
 

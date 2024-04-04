@@ -135,7 +135,7 @@
         </div>
       </div>
     </div>
-    <router-view></router-view>
+    <router-view />
     <OpensFile
       :parametrs="itemFiles"
       v-if="itemFiles"
@@ -166,7 +166,7 @@ export default {
         description: '',
         contact: [],
         rekvisit: [],
-        documents: [],
+        documents: []
       },
       buyer: null,
       descriptionKey: null,
@@ -174,32 +174,32 @@ export default {
 
       itemFiles: null,
       keyWhenModalGenerateFileOpen: random(10, 999),
-      loader: false,
+      loader: false
     };
   },
   computed: mapGetters(['allBuyer', 'allProduct', 'hasRoleAcess']),
   components: {
     OpensFile,
     DescriptionModal,
-    TableBuyer,
+    TableBuyer
   },
   methods: {
     ...mapActions([
       'fetchAllBuyers',
       'fetchBuyerBan',
       'getAllProduct',
-      'fetchIncludesBuyer',
+      'fetchIncludesBuyer'
     ]),
     ...mapMutations([
       'setBuyerState',
       'filterToAttentionBuyer',
-      'filterBuyerToDate',
+      'filterBuyerToDate'
     ]),
     async setBuyer(buyer) {
       this.loader = true;
       const { documents, shipments } = await this.fetchIncludesBuyer({
         includes: ['documents', 'shipments'],
-        id: buyer.id,
+        id: buyer.id
       });
       buyer.documents = documents || [];
       buyer.shipments = shipments || [];
@@ -248,18 +248,18 @@ export default {
       for (const product of this.allProduct) {
         if (product.id == id) return product.name;
       }
-    },
+    }
   },
   async mounted() {
     this.loader = true;
 
     await this.fetchAllBuyers(true);
     await this.getAllProduct({
-      light: true,
+      light: true
     });
 
     this.loader = false;
-  },
+  }
 };
 </script>
 

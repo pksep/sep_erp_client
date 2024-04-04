@@ -35,13 +35,13 @@ export default {
       name_operaiton: '',
       type_operation_id: null,
       showTableOperation: false,
-      loader: false,
+      loader: false
     };
   },
   components: { OpPgMetalloworking },
   computed: mapGetters(['getTypeOperations', 'hasRoleAcess']),
   methods: {
-    ...mapActions(['getAllTypeOperations']),
+    ...mapActions(['getAllTypeOperations'])
   },
   async mounted() {
     this.loader = true;
@@ -56,6 +56,6 @@ export default {
       }
     }
     this.loader = false;
-  },
+  }
 };
 </script>

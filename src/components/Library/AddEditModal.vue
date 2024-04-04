@@ -52,17 +52,17 @@ export default {
 
       const data = {
         id: this.chapter.id,
-        name: this.name,
+        name: this.name
       };
       this.updateChapter(data);
       this.destroyModalF();
-    },
+    }
   },
   mounted() {
     if (this.$props.type != 'create' && !this.$props.chapter)
       this.destroyModalF();
     if (this.$props.type != 'create') this.name = this.$props.chapter.name;
-  },
+  }
 };
 </script>
 

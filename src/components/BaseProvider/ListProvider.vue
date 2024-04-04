@@ -31,11 +31,11 @@ import { mapGetters, mapActions } from 'vuex';
 
 export default {
   props: {
-    parametrs: {},
+    parametrs: {}
   },
   data() {
     return {
-      provider: null,
+      provider: null
     };
   },
   mixins: [MixModal],
@@ -49,11 +49,11 @@ export default {
     addProvider() {
       this.$emit('unmount', this.provider);
       this.destroyModalF();
-    },
+    }
   },
   async mounted() {
     await this.fetchGetProviders();
-  },
+  }
 };
 </script>
 

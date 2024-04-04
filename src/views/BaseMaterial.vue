@@ -7,16 +7,16 @@
           <span
             ref="all"
             class="active"
-            @click="(e) => instansMaterial(0, e.target)"
+            @click="e => instansMaterial(0, e.target)"
             >Все</span
           >
-          <span @click="(e) => instansMaterial(1, e.target)"
+          <span @click="e => instansMaterial(1, e.target)"
             >Материалы для деталей</span
           >
-          <span @click="(e) => instansMaterial(2, e.target)"
+          <span @click="e => instansMaterial(2, e.target)"
             >Покупные детали</span
           >
-          <span @click="(e) => instansMaterial(3, e.target)"
+          <span @click="e => instansMaterial(3, e.target)"
             >Расходные материалы</span
           >
         </div>
@@ -111,7 +111,7 @@ export default {
       span: null,
       instansLet: 0,
 
-      loader: false,
+      loader: false
     };
   },
   components: { TableMaterial, OpensFile, TableNode },
@@ -119,7 +119,7 @@ export default {
     'alltypeM',
     'allPodTypeM',
     'getOnePodMaterial',
-    'hasRoleAcess',
+    'hasRoleAcess'
   ]),
   methods: {
     ...mapActions([
@@ -129,7 +129,7 @@ export default {
       'fetchGetOnePPM',
       'getAllPodTypeMaterial',
       'fetchGetAllPPM',
-      'getIncludeForMaterial',
+      'getIncludeForMaterial'
     ]),
     ...mapMutations([
       'filterByNameMaterial',
@@ -141,7 +141,7 @@ export default {
       'clearCascheMaterial',
       'filterToAttentionMat',
       'setOneTypeMMytation',
-      'filterMaterialToDate',
+      'filterMaterialToDate'
     ]),
     instansMaterial(instans, span) {
       if (!this.span) this.span = this.$refs.all;
@@ -178,7 +178,7 @@ export default {
 
         const includes = await this.getIncludeForMaterial({
           id: material.id,
-          includes: ['documents', 'detals', 'cbeds', 'products', 'providers'],
+          includes: ['documents', 'detals', 'cbeds', 'products', 'providers']
         });
         this.podPodMaterial = material;
 
@@ -204,13 +204,13 @@ export default {
     editMaterial() {
       if (!this.podPodMaterial) return 0;
       this.$router.push({
-        path: `/material/add/edit/${this.podPodMaterial.id}`,
+        path: `/material/add/edit/${this.podPodMaterial.id}`
       });
     },
     createCopy() {
       if (!this.podPodMaterial) return 0;
       this.$router.push({
-        path: `/material/add/copy/${this.podPodMaterial.id}`,
+        path: `/material/add/copy/${this.podPodMaterial.id}`
       });
     },
     async banPPM() {
@@ -230,7 +230,7 @@ export default {
     },
     searchM(str) {
       this.searchMaterialMutation(str);
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -241,7 +241,7 @@ export default {
     await this.fetchGetAllPPM();
 
     this.loader = false;
-  },
+  }
 };
 </script>
 <style scoped>

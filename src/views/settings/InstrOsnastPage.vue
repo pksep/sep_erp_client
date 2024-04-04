@@ -15,7 +15,7 @@
             'settings',
             'changeEverything',
             'toolsAndAccessories',
-            true,
+            true
           )
         "
       >
@@ -42,7 +42,7 @@
             'settings',
             'changeEverything',
             'toolsAndAccessories',
-            true,
+            true
           )
         "
       >
@@ -77,7 +77,7 @@ export default {
       parametrs: null,
       keyModals: random(20, 999),
       TInstrument: null,
-      PTInstrument: null,
+      PTInstrument: null
     };
   },
   computed: mapGetters(['allTInstrument', 'allPTInstrument', 'hasRoleAcess']),
@@ -90,7 +90,7 @@ export default {
       'updateTInstrument',
       'addNewPTInstrument',
       'removePTInstrument',
-      'updatePTInstryment',
+      'updatePTInstryment'
     ]),
     ...mapMutations(['filterAllpInstrument']),
     unmount(res) {
@@ -101,12 +101,12 @@ export default {
           this.updateTInstrument({
             id: this.TInstrument.id,
             name: res.name,
-            instans: res.instans,
+            instans: res.instans
           });
         if (res.action == 'create')
           this.addNewTInstrument({
             name: res.name,
-            instans: res.instans,
+            instans: res.instans
           });
       }
       if (res.type == 'PODTYPE') {
@@ -114,7 +114,7 @@ export default {
         if (res.action == 'create')
           this.addNewPTInstrument({
             name: res.name,
-            parentId: this.TInstrument.id,
+            parentId: this.TInstrument.id
           });
         if (res.action == 'edit')
           this.updatePTInstryment({ id: this.PTInstrument.id, name: res.name });
@@ -145,8 +145,8 @@ export default {
           type,
           data: {
             name: this.TInstrument.name,
-            instans: this.TInstrument.instans,
-          },
+            instans: this.TInstrument.instans
+          }
         };
       }
 
@@ -156,7 +156,7 @@ export default {
           instrument,
           type,
           parent: this.TInstrument,
-          data: { name: this.PTInstrument.name },
+          data: { name: this.PTInstrument.name }
         };
       }
 
@@ -168,10 +168,10 @@ export default {
         this.removeTInstrument(this.TInstrument.id);
       if (type == 'PODTYPE' && this.PTInstrument)
         this.removePTInstrument(this.PTInstrument.id);
-    },
+    }
   },
   async mounted() {
     this.fetchAllInstruments();
-  },
+  }
 };
 </script>

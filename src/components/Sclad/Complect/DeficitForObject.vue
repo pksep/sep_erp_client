@@ -356,7 +356,7 @@
       v-if="selectAssemblyId && keyDefKomplectObject && izdel"
       :prevIzd="{
         id: izdel.id,
-        type: assembly.type_izd,
+        type: assembly.type_izd
       }"
     />
     <DeepDeficitForObject
@@ -392,22 +392,22 @@ import { lessPlusNum, copyObject } from '@/js/methods';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { precentWorksAsOperation } from '@/js/operation';
 import DetalModal from '@/components/BaseDetal/DetalModal';
-import ComplectationCbed from '@/components/Assembly/ComplectationTable';
 import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import DeepDeficitForObject from '@/components/Sclad/Complect/DeepDeficitForObject';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
+import DeficitForObject from '@/components/Sclad/Complect/DeficitForObject';
 
 export default {
   props: {
     assemblyIdProps: {
-      type: Number,
+      type: Number
     },
     prevIzd: {
       example: {
         id: Number,
-        type: String,
-      },
-    },
+        type: String
+      }
+    }
   },
   data() {
     return {
@@ -428,7 +428,7 @@ export default {
       keyOperationPathMetall: null,
       keyOperationPathAssembly: null,
 
-      assembly: null,
+      assembly: null
     };
   },
   computed: {
@@ -438,21 +438,18 @@ export default {
 
       const result = PATH_TO_FILE_CDN + this.assembly?.cbed?.ava_path;
       return result;
-    },
+    }
   },
   mixins: [MixModal],
   components: {
     DetalModal,
     CbedModalInfo,
-    ComplectationCbed,
     DeepDeficitForObject,
     OperationPathAssembly,
-    OperationPathMetall,
+    OperationPathMetall
   },
   beforeCreate() {
-    this.$options.components.DeficitForObject = require(
-      `@/components/Sclad/Complect/DeficitForObject`,
-    ).default;
+    this.$options.components.DeficitForObject = DeficitForObject;
   },
   methods: {
     ...mapActions([
@@ -466,7 +463,7 @@ export default {
       'fetchIncludesDetal',
       'fetchAssembleById',
       'fetchMetaloworkingById',
-      'fetchNeedsByParent',
+      'fetchNeedsByParent'
     ]),
     copyObject(object) {
       return copyObject(object);
@@ -480,19 +477,19 @@ export default {
       if (this.izdel.listCbed) {
         const cb = JSON.parse(this.izdel.listCbed);
 
-        for (let iz of cb) {
+        for (const iz of cb) {
           const cbed = await this.getOneCbEdById(iz.cb.id);
           if (!cbed) continue;
 
           const { KOLVO_COLLECTED } = await this.countValueKitByObj({
             izd_id: cbed.id,
-            izd_type: 'cbed',
+            izd_type: 'cbed'
           });
           cbed.KOLVO_COLLECTED = KOLVO_COLLECTED;
 
           const { assemble } = await this.getOneCbEdField({
             fields: 'assemble',
-            id: cbed.id,
+            id: cbed.id
           });
 
           cbed.assemble = assemble?.length
@@ -504,7 +501,7 @@ export default {
               type: 'cbed',
               id: cbed.id,
               parent_id: this.izdel.id,
-              parent_type: this.assembly.type_izd,
+              parent_type: this.assembly.type_izd
             });
 
           this.izdel.cbs.push({
@@ -515,7 +512,7 @@ export default {
             ez: iz.ez,
             quantity: cbed.cbed_kolvo,
             ...cbed,
-            count_to_needs: needs_by_parent_scald_orders,
+            count_to_needs: needs_by_parent_scald_orders
           });
         }
       }
@@ -530,13 +527,13 @@ export default {
 
           const { metaloworking } = await this.fetchIncludesDetal({
             id: detal.id,
-            includes: ['metaloworking'],
+            includes: ['metaloworking']
           });
 
           detal.metaloworking = null;
           if (metaloworking?.length && metaloworking[0]?.id) {
             detal.metaloworking = await this.fetchMetaloworkingById(
-              metaloworking[0].id,
+              metaloworking[0].id
             );
           }
 
@@ -545,7 +542,7 @@ export default {
               type: 'detal',
               id: detal.id,
               parent_id: this.izdel.id,
-              parent_type: this.assembly.type_izd,
+              parent_type: this.assembly.type_izd
             });
 
           this.izdel.dets.push({
@@ -556,7 +553,7 @@ export default {
             ez: iz.ez,
             quantity: detal.detal_kolvo,
             ...detal,
-            count_to_needs: needs_by_parent_scald_orders,
+            count_to_needs: needs_by_parent_scald_orders
           });
         }
       }
@@ -575,7 +572,7 @@ export default {
             count_to_obj: iz.kol,
             ez: iz.ez,
             deficit: mat.quantity - mat.shipments_kolvo,
-            ...mat,
+            ...mat
           });
         }
       }
@@ -595,7 +592,7 @@ export default {
             count_to_obj: iz.kol,
             ez: iz.ez,
             deficit: mat.quantity - mat.shipments_kolvo,
-            ...mat,
+            ...mat
           });
         }
       }
@@ -646,7 +643,7 @@ export default {
         documentTitle: 'Дефициты на комплектацию',
         font_size: '10pt',
         maxWidth: '100%',
-        ignoreElements: ['btnelement'],
+        ignoreElements: ['btnelement']
       });
     },
     async openDefitObj({ id: objId }, type = 'cbed') {
@@ -655,11 +652,11 @@ export default {
         type === 'cbed'
           ? await this.getOneCbEdField({
               fields: 'assemble',
-              id: objId,
+              id: objId
             })
           : await this.fetchIncludesProduct({
               includes: ['assemble'],
-              id: objId,
+              id: objId
             });
       this.loader = false;
 
@@ -743,7 +740,7 @@ export default {
       if (!sclad_issue) return `0%`;
 
       return precentWorksAsOperation(sclad_issue);
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -767,7 +764,7 @@ export default {
     }
 
     this.loader = false;
-  },
+  }
 };
 </script>
 

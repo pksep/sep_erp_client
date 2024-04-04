@@ -8,42 +8,42 @@
           type="radio"
           id="order1"
           name="order"
-          @click="(e) => filterAll(e.target.checked)"
+          @click="e => filterAll(e.target.checked)"
         />
         <label for="order2">Заказано: </label>
         <input
           type="radio"
           id="order2 "
           name="order"
-          @click="(e) => filterOrder(e.target.checked, 'yes')"
+          @click="e => filterOrder(e.target.checked, 'yes')"
         />
         <label for="order3">Не Заказано: </label>
         <input
           type="radio"
           id="order3"
           name="order"
-          @click="(e) => filterOrder(e.target.checked, 'no')"
+          @click="e => filterOrder(e.target.checked, 'no')"
         />
         <label for="order4">Дефицит общий: </label>
         <input
           type="radio"
           id="order4"
           name="order"
-          @click="(e) => filterOrder(e.target.checked, 'def')"
+          @click="e => filterOrder(e.target.checked, 'def')"
         />
         <label for="order5">Дефицит по заказам покупателя: </label>
         <input
           type="radio"
           id="order5"
           name="order"
-          @click="(e) => filterOrder(e.target.checked, 'ship')"
+          @click="e => filterOrder(e.target.checked, 'ship')"
         />
         <label for="order6">Все Дефициты: </label>
         <input
           type="radio"
           id="order6"
           name="order"
-          @click="(e) => filterOrder(e.target.checked, 'all_def')"
+          @click="e => filterOrder(e.target.checked, 'all_def')"
         />
       </p>
     </div>
@@ -91,7 +91,7 @@ import { mapActions, mapGetters, mapMutations } from 'vuex';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import {
   parsMaterialFromDetal,
-  parsMaterialFromCbedAndProduct,
+  parsMaterialFromCbedAndProduct
 } from '../../../js/edizm';
 
 export default {
@@ -101,13 +101,13 @@ export default {
       all_type_order: true,
       loader: false,
 
-      is_show_table_filter: true,
+      is_show_table_filter: true
     };
   },
   components: {
     TableTypeMaterial,
     TableMaterial,
-    ShipmentList,
+    ShipmentList
   },
   computed: mapGetters(['getShipments', 'hasRoleAcess']),
   methods: {
@@ -119,7 +119,7 @@ export default {
       const materialListOne = parsMaterialFromDetal(detals);
       const materialListTwo = parsMaterialFromCbedAndProduct([
         ...cbeds,
-        product,
+        product
       ]);
 
       let materials = [];
@@ -139,7 +139,7 @@ export default {
         targetStyles: ['*'],
         documentTitle: 'Дефицит материалов',
         ignoreElements: ['operation', 'doc', 'discription'],
-        font_size: '10pt',
+        font_size: '10pt'
       });
     },
     exportExcel() {
@@ -147,8 +147,8 @@ export default {
         document.getElementById('tablebody'),
         {
           header: ['dsf', 'fdg'],
-          sheet: 'Дефицит Материалов',
-        },
+          sheet: 'Дефицит Материалов'
+        }
       );
 
       const wscols = [{ wch: 1 }, { wch: 40 }];
@@ -162,7 +162,7 @@ export default {
       const wopts = {
         bookType: 'xlsx',
         bookSST: false,
-        type: 'base64',
+        type: 'base64'
       };
       const wbout = XLSX.write(workbook, wopts);
       const mediaType =
@@ -180,11 +180,11 @@ export default {
     },
     isShowTableFilter() {
       this.is_show_table_filter = !this.is_show_table_filter;
-    },
+    }
   },
   async mounted() {
     await this.fetchAllShipmentsNoStatus();
-  },
+  }
 };
 </script>
 

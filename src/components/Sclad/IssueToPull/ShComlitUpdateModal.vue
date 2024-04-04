@@ -218,7 +218,7 @@ import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
 
 export default {
   props: {
-    complit: {},
+    complit: {}
   },
   data() {
     return {
@@ -251,7 +251,7 @@ export default {
       lastFormData: null,
       documentsData: [],
       table_document_key: random(10, 999),
-      date_shipments_fakt: new Date().toLocaleDateString('ru-RU'),
+      date_shipments_fakt: new Date().toLocaleDateString('ru-RU')
     };
   },
   computed: mapGetters(['hasRoleAcess']),
@@ -262,7 +262,7 @@ export default {
     ModalUsersList,
     DatePicterCustom,
     TableDocument,
-    ShipmentsHeader,
+    ShipmentsHeader
   },
   mixins: [MixModal, MixShipments],
   beforeCreate() {
@@ -273,7 +273,7 @@ export default {
     ...mapActions([
       'fetchDocumentsShipments',
       'fetchCreateShUpdate',
-      'fetchCombackComplit',
+      'fetchCombackComplit'
     ]),
     ...mapMutations(['setStatusShipments']),
     unmount_user_modal(data) {
@@ -344,7 +344,7 @@ export default {
         showMessage(
           '',
           'Обновление произошло успешно ' + this.number_complit,
-          's',
+          's'
         );
       else showMessage('', 'Произошла ошибка при Отгрузке!', 'e');
 
@@ -362,7 +362,7 @@ export default {
           }
         }
       } else showMessage('', 'Документов нет', 'w');
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -370,7 +370,7 @@ export default {
     await this.update();
 
     this.loader = false;
-  },
+  }
 };
 </script>
 

@@ -8,16 +8,16 @@
           <span
             ref="all"
             class="active"
-            @click="(e) => instansMaterial(0, e.target)"
+            @click="e => instansMaterial(0, e.target)"
             >Все</span
           >
-          <span @click="(e) => instansMaterial(1, e.target)"
+          <span @click="e => instansMaterial(1, e.target)"
             >Материалы для деталей</span
           >
-          <span @click="(e) => instansMaterial(2, e.target)"
+          <span @click="e => instansMaterial(2, e.target)"
             >Покупные детали</span
           >
-          <span @click="(e) => instansMaterial(3, e.target)"
+          <span @click="e => instansMaterial(3, e.target)"
             >Расходные материалы</span
           >
         </div>
@@ -76,7 +76,7 @@
               <td class="td_kolvo" v-if="!matLightList">
                 <input
                   class="inputs-small"
-                  @change="(e) => changeArt(e.target, mat)"
+                  @change="e => changeArt(e.target, mat)"
                   type="text"
                   :value="mat.art"
                 />
@@ -85,7 +85,7 @@
               <td v-if="!matLightList" class="center">
                 <select
                   class="select-small"
-                  @change="(e) => selecter(e.target, mat)"
+                  @change="e => selecter(e.target, mat)"
                 >
                   <option :value="1" v-if="mat.mat?.units_measurement[0]?.used">
                     шт
@@ -107,7 +107,7 @@
               <td class="td_kolvo" v-if="!matLightList">
                 <input
                   class="inputs-small"
-                  @change="(e) => changeKolvo(e.target, mat)"
+                  @change="e => changeKolvo(e.target, mat)"
                   type="number"
                   :value="mat.kol"
                 />
@@ -179,7 +179,7 @@ export default {
       materialListId: [],
 
       material_key: random(1, 999),
-      material_id: null,
+      material_id: null
     };
   },
   mixins: [MixModal],
@@ -187,7 +187,7 @@ export default {
     'alltypeM',
     'allPodTypeM',
     'getOnePodMaterial',
-    'hasRoleAcess',
+    'hasRoleAcess'
   ]),
   components: { TableMaterial, MaterialInformation },
   methods: {
@@ -195,7 +195,7 @@ export default {
       'getAllTypeMaterial',
       'getOnePodType',
       'fetchGetOnePPM',
-      'getAllPodTypeMaterial',
+      'getAllPodTypeMaterial'
     ]),
     ...mapMutations([
       'filterMatByPodType',
@@ -205,7 +205,7 @@ export default {
       'searchTypeMutation',
       'searchPTypeMutation',
       'searchMaterialMutation',
-      'setOneTypeMMytation',
+      'setOneTypeMMytation'
     ]),
     async clickMat(mat, type) {
       if (type == 'type') {
@@ -256,18 +256,18 @@ export default {
         art: '',
         mat: this.podPodMaterial,
         kol: 1,
-        ez: ez,
+        ez: ez
       });
     },
     delMat(id) {
-      this.materialList = this.materialList.filter((mat) => mat.mat.id != id);
-      this.materialListId = this.materialListId.filter((mat) => mat != id);
+      this.materialList = this.materialList.filter(mat => mat.mat.id != id);
+      this.materialListId = this.materialListId.filter(mat => mat != id);
     },
     addMaterials() {
       for (const mat in this.materialList) {
         if (!Number(this.materialList[mat].ez)) {
           let count = 1;
-          for (let obj in this.materialList[mat].ez) {
+          for (const obj in this.materialList[mat].ez) {
             if (this.materialList[mat].ez[obj]) {
               this.materialList[mat].ez = count;
               break;
@@ -279,19 +279,19 @@ export default {
       this.destroyModalF();
       this.$emit('unmount_material', {
         materialListId: this.materialListId,
-        materialList: this.materialList,
+        materialList: this.materialList
       });
     },
     returnOneMaterial() {
       if (!this.podPodMaterial) return 0;
       this.$emit('unmount_material', {
-        material: this.podPodMaterial,
+        material: this.podPodMaterial
       });
       this.destroyModalF();
     },
     exit() {
       this.$emit('unmount_material', {
-        material: null,
+        material: null
       });
       this.destroyModalF();
     },
@@ -316,7 +316,7 @@ export default {
     openMaterial(mat) {
       this.material_key = random(1, 999);
       this.material_id = mat.id;
-    },
+    }
   },
   async mounted() {
     this.toEmptyPPT();
@@ -332,22 +332,22 @@ export default {
         if (!item.mat?.units_measurement) {
           const material = await this.fetchGetOnePPM({
             id: item.mat?.id,
-            light: true,
+            light: true
           });
           if (material)
             this.materialList.push({
               ...item,
               mat: {
                 ...item.mat,
-                units_measurement: material.units_measurement,
-              },
+                units_measurement: material.units_measurement
+              }
             });
         } else this.materialList.push(item);
 
         this.materialListId.push(item.mat.id);
       }
     }
-  },
+  }
 };
 </script>
 

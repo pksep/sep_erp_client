@@ -14,7 +14,7 @@
             class="td-row"
             v-for="chapt of getChapter"
             :key="chapt"
-            @click="(e) => setChapter(chapt, e.target)"
+            @click="e => setChapter(chapt, e.target)"
           >
             <th>{{ chapt.name }}</th>
           </tr>
@@ -35,7 +35,7 @@
               v-for="link of getLinks"
               :key="link"
               class="td-row"
-              @click="(e) => setLinks(link, e.target.parentElement)"
+              @click="e => setLinks(link, e.target.parentElement)"
             >
               <td>{{ link.name }}</td>
               <td class="center">
@@ -125,11 +125,11 @@ export default {
       itemFiles: null,
       keyWhenModalGenerateFileOpen: random(10, 999),
 
-      type_open: 'create',
+      type_open: 'create'
     };
   },
   computed: {
-    ...mapGetters(['getChapter', 'getLinks', 'getAuth', 'hasRoleAcess']),
+    ...mapGetters(['getChapter', 'getLinks', 'getAuth', 'hasRoleAcess'])
   },
   components: { AddFileLink, OpensFile },
   methods: {
@@ -137,7 +137,7 @@ export default {
       'getAllChapter',
       'getAllLinks',
       'fetchToBanLinks',
-      'addLinkToFavorite',
+      'addLinkToFavorite'
     ]),
     ...mapMutations(['filterLinksToChapter', 'returnAllLinks']),
     setChapter(chapter, e) {
@@ -164,7 +164,7 @@ export default {
         return showMessage(
           '',
           'Сначала выберите что хотите отредактировать',
-          'w',
+          'w'
         );
       this.keyLinlFile = random(1, 999);
       this.showLinkFile = true;
@@ -194,7 +194,7 @@ export default {
       window
         .open(
           `${PATH_TO_FILE_CDN + this.select_link.documents[0].path}`,
-          '_blank',
+          '_blank'
         )
         .focus();
     },
@@ -209,17 +209,17 @@ export default {
       if (!this.getAuth.id) return false;
       await this.addLinkToFavorite({
         user_id: this.getAuth.id,
-        links_id: link.id,
+        links_id: link.id
       });
       showMessage('', 'Избранное изменено!', 's');
-    },
+    }
   },
   async mounted() {
     this.loader = true;
     await this.getAllChapter();
     await this.getAllLinks();
     this.loader = false;
-  },
+  }
 };
 </script>
 

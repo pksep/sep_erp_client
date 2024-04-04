@@ -125,6 +125,8 @@ import { random } from 'lodash';
 import ComplectModal from '@/components/BaseProduct/ComplectModal';
 import MaterialInformation from '@/components/Materials/MaterialInformation';
 import { mapGetters } from 'vuex';
+import DetalModal from '@/components/BaseDetal/DetalModal.vue';
+import CbedModalInfo from '@/components/CbEd/CbedModal.vue';
 
 export default {
   props: [
@@ -133,7 +135,7 @@ export default {
     'listPokDet',
     'materialList',
     'izd',
-    'type_izd',
+    'type_izd'
   ],
   data() {
     return {
@@ -145,14 +147,12 @@ export default {
       material_id: null,
 
       show_complect_modal: false,
-      key_complect_modal: random(1, 999),
+      key_complect_modal: random(1, 999)
     };
   },
   beforeCreate() {
-    this.$options.components.DetalModal =
-      require('@/components/BaseDetal/DetalModal').default;
-    this.$options.components.ModalCbed =
-      require('@/components/CbEd/CbedModal').default;
+    this.$options.components.DetalModal = DetalModal;
+    this.$options.components.ModalCbed = CbedModalInfo;
   },
   computed: mapGetters(['hasRoleAcess']),
   components: { MaterialInformation, ComplectModal },
@@ -174,8 +174,8 @@ export default {
     openMaterial(id) {
       this.material_key = random(1, 999);
       this.material_id = id;
-    },
-  },
+    }
+  }
 };
 </script>
 

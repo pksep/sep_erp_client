@@ -1,23 +1,22 @@
-
 import Req from '@/js/req';
 import { sortState } from '@/js/index';
 import { checlMinusTd } from '../../workers';
 import { Reqi } from '../../js/req';
 
-export default { 
+export default {
   state: {
     detal: [],
     filterDetal: [],
-    middleware_detals: [], 
+    middleware_detals: [],
     select_detal: {},
     tmp_attention: [],
-    tmp_operation: [], 
+    tmp_operation: [],
     tmp_responsible: [],
 
     date_is: '<'
   },
   getters: {
-    allDetal: state => () => { 
+    allDetal: state => () => {
       return state.detal;
     },
     getOneSelectDetal: state => () => {
@@ -26,64 +25,64 @@ export default {
   },
   actions: {
     /**
-     * 
-     * @param {*} ctx 
-     * @param {*} data 
+     *
+     * @param {*} ctx
+     * @param {*} data
      * @example {attributes: ['documents'], id}
-     * @returns 
+     * @returns
      */
-    async fetchIncludesAttributesDetal(ctx, data) { 
-			const res = await Req(`api/detal/getattribute/${data.id}/`, {
-				method: 'post',
-				headers: {
-          'Accept': 'application/json',
+    async fetchIncludesAttributesDetal(ctx, data) {
+      const res = await Req(`api/detal/getattribute/${data.id}/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-				body: JSON.stringify(data)
-			});
-			if (!res.ok) return false;
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
 
-			const result = res.json();
-			return result;
-		},
+      const result = res.json();
+      return result;
+    },
     /**
-     * 
-     * @param {*} ctx 
-     * @param {*} data 
+     *
+     * @param {*} ctx
+     * @param {*} data
      * @example {includes: ['documents'], id}
-     * @returns 
+     * @returns
      */
     async fetchIncludesDetal(ctx, data) {
-			const res = await Req(`api/detal/getinclude/${data.id}/`, {
-				method: 'post',
-				headers: {
-          'Accept': 'application/json',
+      const res = await Req(`api/detal/getinclude/${data.id}/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-				body: JSON.stringify(data)
-			});
-			if (!res.ok) return false;
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
 
-			const result = res.json();
-			return result;
-		},  
+      const result = res.json();
+      return result;
+    },
     async createNewDetal(ctx, data) {
       if (!ctx.getters.getAuth) return 0;
 
       const res = await Req(`api/detal`, {
-        method :  'post',
-        body   :  data
+        method: 'post',
+        body: data
       });
       if (!res.ok) return false;
 
       const result = await res.json();
       return result;
     },
-    async deleteDetelyId(ctx, id) { 
+    async deleteDetelyId(ctx, id) {
       if (!ctx.getters.getAuth) return 0;
 
       const res = await Req(`api/detal/${id}`, {
-        method :  'delete'
+        method: 'delete'
       });
       if (!res.ok) return false;
       ctx.commit('deleteDetalById', id);
@@ -92,15 +91,15 @@ export default {
       if (!ctx.getters.getAuth) return 0;
 
       const res = await Req(`api/detal/update`, {
-        method :  'post',
-        body   :  data
+        method: 'post',
+        body: data
       });
       if (!res.ok) return false;
-      
+
       const result = await res.json();
       ctx.commit('fetchUpdateDetalMutation', result);
       return result;
-    }, 
+    },
     async fetchDetalAva(ctx, id) {
       const res = await Req(`api/detal/ava/${id}`);
       if (!res.ok) return false;
@@ -134,7 +133,7 @@ export default {
       const result = await res.json();
       return result;
     },
-    async getOneDetal(ctx, id)  {
+    async getOneDetal(ctx, id) {
       const res = await Req(`api/detal/one/${id}`);
       if (!res.ok) return false;
       const result = await res.json();
@@ -143,8 +142,8 @@ export default {
     },
     /**
      *  Получаем тех процесс и отсортированные операции
-     * @param {*} ctx 
-     * @param {*} id 
+     * @param {*} ctx
+     * @param {*} id
      * @returns { id: Number, techProcesses: { ..., operations: []} }
      */
     async getOneDetalTechProcess(ctx, id) {
@@ -153,8 +152,10 @@ export default {
       const result = await res.json();
       return result;
     },
-    async getOneDetalSpetification(ctx, data)  {
-      const res = await Req(`api/detal/one/spetification/${data.id}/${data.is_full}`);
+    async getOneDetalSpetification(ctx, data) {
+      const res = await Req(
+        `api/detal/one/spetification/${data.id}/${data.is_full}`
+      );
       if (!res.ok) return false;
       const result = await res.json();
       return result;
@@ -162,11 +163,11 @@ export default {
     async fetchAddFilesForDetal(ctx, data) {
       const res = await Req(`api/detal/file`, {
         headers: {
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
         method: 'post',
-        body: JSON.stringify(data),
+        body: JSON.stringify(data)
       });
 
       if (!res.ok) return false;
@@ -200,8 +201,7 @@ export default {
           for (const item of state.middleware_detals) {
             if (item.id == det.id) state.detal.push(item);
           }
-        }
-        else check = false;
+        } else check = false;
       }
       state.middleware_detals = state.detal;
     },
@@ -209,9 +209,9 @@ export default {
       state.detal.push(detal);
     },
     fetchUpdateDetalMutation(state, new_detal) {
-      for (let inx in state.detal) {
+      for (const inx in state.detal) {
         if (state.detal[inx].id == new_detal.id) state.detal[inx] = new_detal;
-       }
+      }
     },
     addOneSelectDetal(state, detal) {
       state.select_detal = detal;
@@ -221,20 +221,17 @@ export default {
     },
     filterDetalToArticle(state, str) {
       if (!str) state.detal = state.filterDetal;
-      if (state.filterDetal.length == 0)
-        state.filterDetal = state.detal;
-      
-      state.detal = state
-      .filterDetal
-      .filter(detal => 
-        String(detal.articl)
-        .slice(0, String(str).length) == String(str) || 
-        ((detal.name.toLowerCase()).indexOf(str.toLowerCase(), 0) != -1)
+      if (state.filterDetal.length == 0) state.filterDetal = state.detal;
+
+      state.detal = state.filterDetal.filter(
+        detal =>
+          String(detal.articl).slice(0, String(str).length) == String(str) ||
+          detal.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
       );
     },
     deleteDetalById(state, id) {
       state.detal = state.detal.filter(detal => detal.id != id);
-      if (state.filterDetal.length) 
+      if (state.filterDetal.length)
         state.filterDetal = state.filterDetal.filter(detal => detal.id);
     },
 
@@ -250,9 +247,10 @@ export default {
           for (const prod of product.detals) {
             let pars = null;
             try {
-              if (product.listDetal) 
-                pars = JSON.parse(product.listDetal);
-            } catch (e) {console.error(e)}
+              if (product.listDetal) pars = JSON.parse(product.listDetal);
+            } catch (e) {
+              console.error(e);
+            }
             if (prod.id == det.id) {
               const detal_new = det;
               if (pars && !product.fabricNumber) {
@@ -265,7 +263,9 @@ export default {
             }
           }
         }
-      } catch (err) {console.error(err)}
+      } catch (err) {
+        console.error(err);
+      }
       state.detal = newDetals;
     },
     clearFilterDetalByProduct(state) {
@@ -276,11 +276,10 @@ export default {
       });
     },
     filterToAttention(state) {
-      if (state.tmp_attention.length == 0)
-        state.tmp_attention = state.detal;
+      if (state.tmp_attention.length == 0) state.tmp_attention = state.detal;
       else {
         state.detal = state.tmp_attention;
-        return state.tmp_attention  = [];
+        return (state.tmp_attention = []);
       }
       state.detal = state.detal.filter(detal => detal.attention);
     },
@@ -288,19 +287,19 @@ export default {
       state.dete_id = sortState(state.detal, state.dete_id);
     },
     filterDetalToMyObject(state, user_id) {
-      if (state.tmp_responsible.length == 0) state.tmp_responsible = state.detal;
+      if (state.tmp_responsible.length == 0)
+        state.tmp_responsible = state.detal;
       else {
         state.detal = state.tmp_responsible;
-        return state.tmp_responsible = [];
+        return (state.tmp_responsible = []);
       }
       state.detal = state.detal.filter(detal => detal.responsibleId == user_id);
     },
     sortByNonOperationDetal(state, arr_operation) {
-      if (state.tmp_operation.length == 0)
-        state.tmp_operation = state.detal;
+      if (state.tmp_operation.length == 0) state.tmp_operation = state.detal;
 
-      if (arr_operation.length == state.detal.length) 
-        return state.detal = state.tmp_operation;
+      if (arr_operation.length == state.detal.length)
+        return (state.detal = state.tmp_operation);
 
       state.detal = [];
       for (const id of arr_operation) {
@@ -315,14 +314,17 @@ export default {
 
       state.detal = state.middleware_detals;
       if (status == 'Все') return false;
-      
+
       state.detal = state.detal.filter(el => {
-        if (status == "Заказано" && isShipments(el)) return el;
-        else if (status == "Не заказано" && !isShipments(el)) return el;
+        if (status == 'Заказано' && isShipments(el)) return el;
+        else if (status == 'Не заказано' && !isShipments(el)) return el;
       });
 
       function isShipments(izd) {
-        return ((izd.detal_kolvo + izd.metalloworking_kolvo) - izd.deficit_by_sclad) >= izd.min_remaining;
+        return (
+          izd.detal_kolvo + izd.metalloworking_kolvo - izd.deficit_by_sclad >=
+          izd.min_remaining
+        );
       }
 
       checlMinusTd();
@@ -332,11 +334,12 @@ export default {
         state.middleware_detals = state.detal;
 
       state.detal = state.middleware_detals;
-      if (props.status == 'Все') return false; 
-      
+      if (props.status == 'Все') return false;
+
       state.detal = state.detal.filter(el => {
-        if (props.status == "Общий" && el.deficit < 0) return el;
-        if (props.status == "По заказам покупателя" && el.shipments_kolvo > 0) return el;
+        if (props.status == 'Общий' && el.deficit < 0) return el;
+        if (props.status == 'По заказам покупателя' && el.shipments_kolvo > 0)
+          return el;
       });
 
       state.detal = state.detal.sort((a, b) => a - b);
@@ -348,4 +351,4 @@ export default {
       });
     }
   }
-}
+};

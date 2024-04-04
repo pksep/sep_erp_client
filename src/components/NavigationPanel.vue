@@ -20,13 +20,13 @@
         class="span_name active-span"
         v-if="inx == 0"
         ref="firstSpan"
-        @click="(e) => pushNavigate(e.target, nav.path)"
+        @click="e => pushNavigate(e.target, nav.path)"
         >{{ nav.name }}</span
       >
       <span
         class="span_name"
         v-if="inx != 0"
-        @click="(e) => pushNavigate(e.target, nav.path)"
+        @click="e => pushNavigate(e.target, nav.path)"
         >{{ nav.name }}</span
       >
       <span class="delit" @click="delPuth(nav)"
@@ -44,11 +44,11 @@ export default {
   data() {
     return {
       span: null,
-      toClick: false,
+      toClick: false
     };
   },
   computed: {
-    ...mapGetters(['getNav', 'getRoleAccesses']),
+    ...mapGetters(['getNav', 'getRoleAccesses'])
   },
   methods: {
     ...mapMutations(['delitPathNavigate', 'pushPathNavigate', 'deleteAllNav']),
@@ -84,14 +84,14 @@ export default {
       this.delitPathNavigate(nav.path);
       if (this.getNav.length > 0) this.$router.push(this.getNav[0].path);
       else this.$router.push('/');
-    },
+    }
   },
   async mounted() {
     this.$router.beforeEach(async (to, from, next) => {
       if (this.getRoleAccesses) {
         const assets = await assetsFunction(
           to.path,
-          this.getRoleAccesses.accesses,
+          this.getRoleAccesses.accesses
         );
         if (!assets) {
           next(false);
@@ -105,7 +105,7 @@ export default {
       }
       this.toClick = false;
     });
-  },
+  }
 };
 </script>
 <style>

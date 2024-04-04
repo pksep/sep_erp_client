@@ -2,7 +2,10 @@
   <div>
     <h3>Настройки</h3>
     <div class="operation-block">
-      <router-link to="/employee" v-if="hasRoleAcess('settings', 'read', 'employees', true)">
+      <router-link
+        to="/employee"
+        v-if="hasRoleAcess('settings', 'read', 'employees', true)"
+      >
         <div class="type-operation">
           <span>1.</span>
           <span>{{ $tt('settings.staff') }}</span>
@@ -14,79 +17,125 @@
           <span>{{ $tt('settings.measurement') }}</span>
         </div>
       </router-link>
-      <router-link to="/materials/1" v-if="hasRoleAcess('settings', 'read', 'material', true)">
+      <router-link
+        to="/materials/1"
+        v-if="hasRoleAcess('settings', 'read', 'material', true)"
+      >
         <div class="type-operation">
           <span>3.</span>
           <span>{{ $tt('settings.blanks') }}</span>
         </div>
       </router-link>
-      <router-link v-if="hasRoleAcess('settings', 'read', 'material', true)" to="/materials/2">
+      <router-link
+        v-if="hasRoleAcess('settings', 'read', 'material', true)"
+        to="/materials/2"
+      >
         <div class="type-operation">
           <span>4.</span>
           <span>{{ $tt('settings.purchased') }}</span>
         </div>
       </router-link>
-      <router-link to="/materials/3" v-if="hasRoleAcess('settings', 'read', 'material', true)">
+      <router-link
+        to="/materials/3"
+        v-if="hasRoleAcess('settings', 'read', 'material', true)"
+      >
         <div class="type-operation">
           <span>5.</span>
           <span>{{ $tt('settings.consumables') }}</span>
         </div>
       </router-link>
-      <router-link to="/opertechproc" v-if="hasRoleAcess('settings', 'read', 'operations', true)">
+      <router-link
+        to="/opertechproc"
+        v-if="hasRoleAcess('settings', 'read', 'operations', true)"
+      >
         <div class="type-operation">
           <span>6.</span>
           <span>{{ $tt('settings.processOperations') }}</span>
         </div>
       </router-link>
-      <router-link v-if="hasRoleAcess('settings', 'read', 'toolsAndAccessories', true)" to="/instrosn">
+      <router-link
+        v-if="hasRoleAcess('settings', 'read', 'toolsAndAccessories', true)"
+        to="/instrosn"
+      >
         <div class="type-operation">
           <span>7.</span>
           <span>{{ $tt('settings.equipment') }}</span>
         </div>
       </router-link>
-      <router-link v-if="hasRoleAcess('settings', 'read', 'equipment', true)" to="/baseoborud">
+      <router-link
+        v-if="hasRoleAcess('settings', 'read', 'equipment', true)"
+        to="/baseoborud"
+      >
         <div class="type-operation">
           <span>8.</span>
           <span>{{ $tt('settings.equipmentBase') }}</span>
         </div>
       </router-link>
-      <router-link to="/basetech" v-if="hasRoleAcess('settings', 'read', 'nonProductionEquipmentAndInventory', true)">
+      <router-link
+        to="/basetech"
+        v-if="
+          hasRoleAcess(
+            'settings',
+            'read',
+            'nonProductionEquipmentAndInventory',
+            true
+          )
+        "
+      >
         <div class="type-operation">
           <span>9.</span>
           <span>{{ $tt('settings.nonProduction') }}</span>
         </div>
       </router-link>
-      <router-link to="/diffsklad" v-if="hasRoleAcess('settings', 'read', 'deficit', true)">
+      <router-link
+        to="/diffsklad"
+        v-if="hasRoleAcess('settings', 'read', 'deficit', true)"
+      >
         <div class="type-operation">
           <span>10.</span>
           <span>{{ $tt('settings.shortage') }}</span>
         </div>
       </router-link>
-      <router-link to="/uthetwtime" v-if="hasRoleAcess('settings', 'read', 'timeTracking', true)">
+      <router-link
+        to="/uthetwtime"
+        v-if="hasRoleAcess('settings', 'read', 'timeTracking', true)"
+      >
         <div class="type-operation">
           <span>11.</span>
           <span>{{ $tt('settings.workingTime') }}</span>
         </div>
       </router-link>
-      <router-link to="/rolesuser" v-if="hasRoleAcess('settings', 'read', 'roles', true)">
+      <router-link
+        to="/rolesuser"
+        v-if="hasRoleAcess('settings', 'read', 'roles', true)"
+      >
         <div class="type-operation">
           <span>12.</span>
           <span>{{ $tt('settings.roles') }}</span>
         </div>
       </router-link>
-      <router-link to="/dolznuser" v-if="hasRoleAcess('settings', 'read', 'positionEmployees', true)">
+      <router-link
+        to="/dolznuser"
+        v-if="hasRoleAcess('settings', 'read', 'positionEmployees', true)"
+      >
         <div class="type-operation">
           <span>13.</span>
           <span>{{ $tt('settings.positions') }}</span>
         </div>
       </router-link>
-      <router-link to="/libbarysetting" v-if="hasRoleAcess('settings', 'read', 'libraryChapter', true)">
+      <router-link
+        to="/libbarysetting"
+        v-if="hasRoleAcess('settings', 'read', 'libraryChapter', true)"
+      >
         <div class="type-operation">
           <span>14.</span>
           <span>{{ $tt('settings.library') }}</span>
         </div>
       </router-link>
-      <router-link to="/pricehors" v-if="hasRoleAcess('settings', 'read', 'normHours', true)">
+      <router-link
+        to="/pricehors"
+        v-if="hasRoleAcess('settings', 'read', 'normHours', true)"
+      >
         <div class="type-operation">
           <span>15.</span>
           <span>{{ $tt('settings.hourlyRate') }}</span>
@@ -125,7 +174,7 @@ export default {
   data() {
     return {
       blackTheme: false,
-      loader: true,
+      loader: true
     };
   },
   computed: mapGetters(['hasRoleAcess']),
@@ -141,7 +190,7 @@ export default {
       }
 
       this.$nextTick(() => this.$router.go());
-    },
+    }
   },
   mounted() {
     if (localStorage.getItem('dark-mode')) {
@@ -149,7 +198,7 @@ export default {
     }
 
     this.loader = false;
-  },
+  }
 };
 </script>
 

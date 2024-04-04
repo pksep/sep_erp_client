@@ -78,7 +78,7 @@ export default {
   data() {
     return {
       titleapp: 'Добавление',
-      inputs: '',
+      inputs: ''
     };
   },
   computed: mapGetters(['hasRoleAcess']),
@@ -89,7 +89,7 @@ export default {
       this.$emit('unmount', {
         type: this.parametrs.equipment,
         action: 'create',
-        name: this.inputs,
+        name: this.inputs
       });
       this.destroyModalF();
     },
@@ -98,15 +98,15 @@ export default {
       this.$emit('unmount', {
         type: this.parametrs.equipment,
         action: 'edit',
-        name: this.inputs,
+        name: this.inputs
       });
       this.destroyModalF();
-    },
+    }
   },
   mounted() {
     if (this.parametrs.type != 'create') this.titleapp = 'Редактирование';
     if (this.parametrs.type == 'edit') this.inputs = this.parametrs.data.name;
-  },
+  }
 };
 </script>
 

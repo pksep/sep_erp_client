@@ -52,7 +52,7 @@ export default {
       inputs: '',
       inputs_short: '',
       titleapp: 'Добавление',
-      selecter: 'Выберите тип ЕИ',
+      selecter: 'Выберите тип ЕИ'
     };
   },
   computed: mapGetters(['hasRoleAcess']),
@@ -75,25 +75,25 @@ export default {
             type: 'create',
             name: this.inputs,
             short_name: this.inputs_short,
-            typeEdizmId: this.selecter,
+            typeEdizmId: this.selecter
           });
         } else if (this.parametrs.type == 'edit') {
           this.$emit('unmount', {
             type: 'edit',
             id: this.parametrs.obj.id,
             name: this.inputs,
-            short_name: this.inputs_short,
+            short_name: this.inputs_short
           });
         }
         this.destroyModalF();
       } else {
         this.$emit('unmount', {
           type: 'error',
-          message: 'Слишком короткое наименование',
+          message: 'Слишком короткое наименование'
         });
       }
-    },
-  },
+    }
+  }
 };
 </script>
 

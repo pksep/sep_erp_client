@@ -3,13 +3,14 @@ import PATH_TO_SERVER from '@/js/path';
 
 function getAuthHeader() {
   let auth = null;
-  if (localStorage.getItem('auth')) auth = JSON.parse(localStorage.getItem('auth'));
-  if (!auth || !auth?.token) console.log("User not Authorized: ", auth);
+  if (localStorage.getItem('auth'))
+    auth = JSON.parse(localStorage.getItem('auth'));
+  if (!auth || !auth?.token) console.log('User not Authorized: ', auth);
 
   const authHeader = {
-    'Authorization': `Bearer ${auth?.token}`,
-    'user-id': `${auth?.id}`,
-  }
+    Authorization: `Bearer ${auth?.token}`,
+    'user-id': `${auth?.id}`
+  };
 
   return authHeader;
 }
@@ -18,18 +19,18 @@ window.REQUEST_STATE = [];
 export default async function Req(path, options = {}) {
   const authHeader = getAuthHeader();
 
-  options.headers = options.headers ? 
-    new Headers({
-      ...options.headers,
-      ...authHeader
-    }) : new Headers(authHeader);
-  
-  const new_request = fetch(`${PATH_TO_SERVER}${path}`, options)
-    .catch(err => {
-      showMessage('', 'Произошла ошибка при получении данных', 'e');
-      console.log('fetch Error: ', err);
-      return false;
-    });
+  options.headers = options.headers
+    ? new Headers({
+        ...options.headers,
+        ...authHeader
+      })
+    : new Headers(authHeader);
+
+  const new_request = fetch(`${PATH_TO_SERVER}${path}`, options).catch(err => {
+    showMessage('', 'Произошла ошибка при получении данных', 'e');
+    console.log('fetch Error: ', err);
+    return false;
+  });
 
   window.REQUEST_STATE.push(new_request);
   const result = await new_request;
@@ -47,16 +48,16 @@ export default async function Req(path, options = {}) {
 
 /**
  * Возвращает обработанный, приведенный к json тип
- * @param {*} path 
- * @param {*} options 
- * @returns 
+ * @param {*} path
+ * @param {*} options
+ * @returns
  */
 export async function Reqi(path, options = {}) {
   const res = await Req(path, options);
   if (!res.ok) return null;
 
-  const contentLength = res.headers.get("Content-Length");
-  const guard = contentLength === "0" || !contentLength || res.status === 204;
+  const contentLength = res.headers.get('Content-Length');
+  const guard = contentLength === '0' || !contentLength || res.status === 204;
 
   if (guard) return null;
 
@@ -64,23 +65,27 @@ export async function Reqi(path, options = {}) {
     try {
       const result = await res.json();
       return result;
-     } catch (err) {
-      console.error("[Reqi]: Ошибка при преобразовании ответа в JSON", err, res);
+    } catch (err) {
+      console.error(
+        '[Reqi]: Ошибка при преобразовании ответа в JSON',
+        err,
+        res
+      );
       return null;
-     }
+    }
   }
 }
 
-window.watchRequest = (request) => {
+window.watchRequest = request => {
   request.then(() => {
     window.REQUEST_STATE.shift();
     if (window.REQUEST_STATE.length == 0) {
       // all request load!
-      const elem = new Event('watchRequest', {bubbles: true});
+      const elem = new Event('watchRequest', { bubbles: true });
       document.dispatchEvent(elem);
     }
   });
-}
+};
 
 export function ReqSse(path) {
   const eventSource = new EventSource(`${PATH_TO_SERVER}${path}`);

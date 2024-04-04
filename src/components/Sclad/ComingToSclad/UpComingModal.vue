@@ -67,7 +67,7 @@
                   <input
                     type="number"
                     @change="
-                      (e) => editKol(inx, e.target.value, scladArrSelected)
+                      e => editKol(inx, e.target.value, scladArrSelected)
                     "
                     min="1"
                     :value="prod.kol"
@@ -132,7 +132,7 @@ import ProviderList from '@/components/BaseProvider/ProviderModal';
 export default {
   props: {
     order: {},
-    waybill_id: Number,
+    waybill_id: Number
   },
   data() {
     return {
@@ -157,20 +157,20 @@ export default {
       description: '',
 
       loader: false,
-      typeComing: 'Постащики',
+      typeComing: 'Постащики'
     };
   },
   mixins: [MixModal],
   components: {
     AddFile,
     ProviderList,
-    MediaSlider,
+    MediaSlider
   },
   methods: {
     ...mapActions([
       'fetchPushWaybillUpdate',
       'deleteComingById',
-      'fetchWaybillById',
+      'fetchWaybillById'
     ]),
     unmount(e) {
       if (!e) return 0;
@@ -207,7 +207,7 @@ export default {
         return showMessage(
           '',
           'Произошла ошибка - перезагрузите страницу',
-          'w',
+          'w'
         );
       this.loader = true;
 
@@ -217,7 +217,7 @@ export default {
         product_list: this.sclad
           ? this.scladArrSelected
           : this.selected_products,
-        type_сoming: this.typeComing,
+        type_сoming: this.typeComing
       };
 
       await this.fetchPushWaybillUpdate(fd);
@@ -244,7 +244,7 @@ export default {
       if (!check) return (arr[inx].kol = 1);
 
       arr[inx].kol = toNumber(val);
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -266,10 +266,10 @@ export default {
 
     showMessage(
       '',
-      'Обновление кол-ва при обновлении или удалении Накладной работает только с деталями.',
+      'Обновление кол-ва при обновлении или удалении Накладной работает только с деталями.'
     );
     this.editVariable();
-  },
+  }
 };
 </script>
 

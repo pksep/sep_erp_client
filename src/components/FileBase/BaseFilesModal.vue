@@ -79,7 +79,7 @@ export default {
       keyWhenModalGenerateFileOpen: random(10, 99),
       WhenModalGenerateFileOpenShow: false,
 
-      modalArrFiles: [],
+      modalArrFiles: []
     };
   },
   computed: mapGetters(['hasRoleAcess']),
@@ -100,14 +100,14 @@ export default {
       if (change) this.modalArrFiles.push(this.itemFiles);
     },
     delFile(id) {
-      this.modalArrFiles = this.modalArrFiles.filter((file) => file.id != id);
+      this.modalArrFiles = this.modalArrFiles.filter(file => file.id != id);
     },
     dbPushFile(file) {
       if (this.itemFiles) {
         this.keyWhenModalGenerateFileOpen = random(5, 99);
         this.WhenModalGenerateFileOpenShow = true;
       } else {
-        this.fetchFileById(file.id).then((res) => {
+        this.fetchFileById(file.id).then(res => {
           this.itemFiles = res;
           this.keyWhenModalGenerateFileOpen = random(5, 99);
           this.WhenModalGenerateFileOpenShow = true;
@@ -117,11 +117,11 @@ export default {
     returmFileSelectList() {
       this.$emit('unmount', this.modalArrFiles);
       this.destroyModalF();
-    },
+    }
   },
   async mounted() {
     if (this.$props.fileArrModal) this.modalArrFiles = this.$props.fileArrModal;
-  },
+  }
 };
 </script>
 

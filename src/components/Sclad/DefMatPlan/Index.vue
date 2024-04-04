@@ -13,7 +13,7 @@
               'sclad',
               'changeEverything',
               'materialDeficitOnPlanMO',
-              true,
+              true
             )
           "
         />
@@ -44,7 +44,7 @@ export default {
   components: {
     TableTypeMaterial,
     TableMaterial,
-    ShipmentList,
+    ShipmentList
   },
   methods: {
     ...mapActions(['fetchAllShipmentsNoStatus', 'fetchMaterialToShipments']),
@@ -60,11 +60,11 @@ export default {
     unmount_clear() {
       this.reverseMidlevareDetal();
       this.unsetSortMaterial();
-    },
+    }
   },
   async mounted() {
     await this.fetchAllShipmentsNoStatus();
-  },
+  }
 };
 </script>
 

@@ -31,14 +31,14 @@ export default {
         type_object: null,
         responsible_id: null,
         id_object: null,
-        offset: 0,
+        offset: 0
       },
 
-      actions: [],
+      actions: []
     };
   },
   components: {
-    TableAction,
+    TableAction
   },
   methods: {
     ...mapActions(['fetchActionTypesObject', 'fetchActionsByObject']),
@@ -58,7 +58,7 @@ export default {
       } catch (err) {
         console.error(err);
       }
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -70,7 +70,7 @@ export default {
     }
     await this.fetchActions();
     this.loader = false;
-  },
+  }
 };
 </script>
 <style scoped>

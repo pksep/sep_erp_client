@@ -133,7 +133,7 @@ export default {
       keyProvidersModal: random(1, 999),
       keyWhenModalGenerateFileOpen: random(1, 999),
       span: null,
-      loader: false,
+      loader: false
     };
   },
   computed: mapGetters([
@@ -141,13 +141,13 @@ export default {
     'getPTInventary',
     'getInventary',
     'getOneInventary',
-    'hasRoleAcess',
+    'hasRoleAcess'
   ]),
   components: {
     TableMaterial,
     OpensFile,
     ShowProvider,
-    MediaSlider,
+    MediaSlider
   },
   methods: {
     ...mapActions([
@@ -155,7 +155,7 @@ export default {
       'fetchAllPInventary',
       'fetchOneInventary',
       'fetchAllNameInventary',
-      'banInventary',
+      'banInventary'
     ]),
     ...mapMutations([
       'filterPTByTInvetary',
@@ -165,7 +165,7 @@ export default {
       'searchInventary',
       'filterNameInventaryByPT',
       'resetFilterInventary',
-      'filterToAttentionInventary',
+      'filterToAttentionInventary'
     ]),
     unmount_attention() {
       this.filterToAttentionInventary();
@@ -226,7 +226,7 @@ export default {
         this.keyProvidersModal = random(1, 999);
         this.showProviders = true;
       }
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -234,7 +234,7 @@ export default {
     await this.fetchAllPInventary();
     await this.fetchAllNameInventary();
     this.loader = false;
-  },
+  }
 };
 </script>
 

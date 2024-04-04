@@ -1,4 +1,4 @@
-import { Reqi } from "../../js/req";
+import { Reqi } from '../../js/req';
 
 export default {
   state: {
@@ -12,31 +12,31 @@ export default {
   actions: {
     /**
      * Изменяем норм час
-     * @param {*} ctx 
-     * @param {*} norm_hours 
-     * @returns 
+     * @param {*} ctx
+     * @param {*} norm_hours
+     * @returns
      */
     async fetchUpdateNormHours(ctx, norm_hours) {
       const result = await Reqi(`api/settings/norm-hours`, {
         method: 'post',
         headers: {
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
         body: JSON.stringify(norm_hours)
       });
-      
+
       ctx.commit('updateNormHours', result);
       return result;
     },
     /**
      * Получаем норм час
-     * @param {*} state 
-     * @returns 
+     * @param {*} state
+     * @returns
      */
     async fetchGetNormHourse(ctx) {
       const result = await Reqi(`api/settings/norm-hours`);
-      console.log("normHourse:", result );
+      console.log('normHourse:', result);
       if (!result) return false;
       ctx.commit('updateNormHours', result);
     }
@@ -46,4 +46,4 @@ export default {
       state.norm_hours = newNormHourse;
     }
   }
-}
+};

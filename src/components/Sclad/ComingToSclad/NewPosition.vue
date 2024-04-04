@@ -38,7 +38,7 @@
                 'sclad',
                 'changeEverything',
                 'receiptsWarehouseForSuppliersAndProduction',
-                true,
+                true
               )
             "
           >
@@ -63,12 +63,12 @@ export default {
     return {
       position_list: [],
 
-      loader: false,
+      loader: false
     };
   },
   computed: mapGetters(['hasRoleAcess']),
   components: {
-    TableObjects,
+    TableObjects
   },
   mixins: [MixModal],
   methods: {
@@ -87,7 +87,7 @@ export default {
           kol: 1,
           name: obj.name,
           obj: obj,
-          type: type,
+          type: type
         });
       else check = true;
     },
@@ -109,8 +109,8 @@ export default {
     pushMaterial() {
       this.$emit('unmount', this.position_list);
       this.destroyModalF();
-    },
-  },
+    }
+  }
 };
 </script>
 

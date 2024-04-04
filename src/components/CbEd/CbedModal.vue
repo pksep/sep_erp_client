@@ -27,7 +27,7 @@
                 v-if="selectedCbEd"
                 @click="
                   $router.push({
-                    path: `/cbed/edit/false/${selectedCbEd.id}`,
+                    path: `/cbed/edit/false/${selectedCbEd.id}`
                   })
                 "
               >
@@ -164,7 +164,7 @@ export default {
 
       techProcessIsShow: false,
       techProcessKey: random(10, 999),
-      type_open_techprocess: 'edit',
+      type_open_techprocess: 'edit'
     };
   },
   components: {
@@ -172,7 +172,7 @@ export default {
     TechProcess,
     TableSpetification,
     TableDocument,
-    NodeParent,
+    NodeParent
   },
 
   mixins: [MixModal],
@@ -180,7 +180,7 @@ export default {
     ...mapActions([
       'getOneCbEdById',
       'getOneCbedTechProcess',
-      'openDraftsCbed',
+      'openDraftsCbed'
     ]),
     unmount_tech_process(tp) {
       this.type_open_techprocess = null;
@@ -215,7 +215,7 @@ export default {
         window.open(`http://localhost:8082/draft/${result}`);
       }
       this.loader = false;
-    },
+    }
   },
   async mounted() {
     if (!this.$props.id) return this.destroyModalF();
@@ -242,7 +242,7 @@ export default {
     } catch (e) {
       console.error(e);
     }
-  },
+  }
 };
 </script>
 <style scoped>

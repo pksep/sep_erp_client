@@ -52,7 +52,7 @@
               v-for="product in allProduct"
               :key="product"
               class="td-row"
-              @click="(e) => setProduct(product, e.target.parentElement)"
+              @click="e => setProduct(product, e.target.parentElement)"
             >
               <td>{{ product.fabricNumber }}</td>
               <td>{{ product.articl }}</td>
@@ -241,7 +241,7 @@ export default {
 
       productOperation: [],
 
-      loader: false,
+      loader: false
     };
   },
   computed: mapGetters(['allProduct', 'getAuth', 'hasRoleAcess']),
@@ -251,7 +251,7 @@ export default {
     MediaSlider,
     TechProcess,
     TableSpetification,
-    NodeParent,
+    NodeParent
   },
   methods: {
     ...mapActions([
@@ -259,7 +259,7 @@ export default {
       'getAllProductById',
       'fetchDeleteProduct',
       'fetchAllProductOperation',
-      'getOneProductTechProcess',
+      'getOneProductTechProcess'
     ]),
     ...mapMutations([
       'setOneProduct',
@@ -267,7 +267,7 @@ export default {
       'filterToAttentionProduct',
       'sortByNonOperationProduct',
       'filterProductToDate',
-      'filterProductToMyObject',
+      'filterProductToMyObject'
     ]),
     unmount_tech_process(tp) {
       this.type_open_techprocess = null;
@@ -322,7 +322,7 @@ export default {
       if (!this.selecteProduct) return 0;
 
       this.$router.push({
-        path: `/product/edit/false/${this.selecteProduct.id}`,
+        path: `/product/edit/false/${this.selecteProduct.id}`
       });
     },
     createProduct() {
@@ -332,7 +332,7 @@ export default {
       if (!this.selecteProduct) return 0;
 
       this.$router.push({
-        path: `/product/edit/true/${this.selecteProduct.id}`,
+        path: `/product/edit/true/${this.selecteProduct.id}`
       });
     },
     keySearch(v) {
@@ -366,14 +366,14 @@ export default {
       this.techProcessID = this.selecteProduct.techProcesses.id;
       this.techProcessKey = random(1, 999);
       this.type_open_techprocess = 'create';
-    },
+    }
   },
   async mounted() {
     this.loader = true;
     await this.getAllProduct({ light: true });
     this.productOperation = await this.fetchAllProductOperation();
     this.loader = false;
-  },
+  }
 };
 </script>
 

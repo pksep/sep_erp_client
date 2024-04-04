@@ -152,7 +152,7 @@ export default {
       span_material: null,
 
       selectItems: [],
-      typeCategory: 'all',
+      typeCategory: 'all'
     };
   },
   components: { DatePicterRange, TableItems },
@@ -171,7 +171,7 @@ export default {
 
     'getTInventary',
     'getPTInventary',
-    'getInventary',
+    'getInventary'
   ]),
   watch: {
     typeCategory: async function (news) {
@@ -183,7 +183,7 @@ export default {
       if (news == 'inventary') await this.getOnlyInventarytDeficit();
 
       this.loader = false;
-    },
+    }
   },
   methods: {
     ...mapActions([
@@ -200,7 +200,7 @@ export default {
       'getPTInstrumentList',
       'getAllPTInstances',
       'fetchAllInventary',
-      'fetchAllPInventary',
+      'fetchAllPInventary'
     ]),
     ...mapMutations([
       'filterByNameMaterialById',
@@ -212,7 +212,7 @@ export default {
       'filterAllPTEquipment',
       'filterAllpInstrument',
       'filterNameInventaryByPT',
-      'setOneTypeMMytation',
+      'setOneTypeMMytation'
     ]),
     setMaterial(material, span) {
       if (
@@ -234,7 +234,7 @@ export default {
       for (const dev of material.deliveries) {
         if (!dev.product) continue;
         try {
-          let pars = JSON.parse(dev.product);
+          const pars = JSON.parse(dev.product);
           for (const product of pars) {
             if (product.id == material.id) count = count + Number(product.kol);
           }
@@ -318,7 +318,7 @@ export default {
       this.clearCascheInventary();
 
       this.selectItems = [];
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -328,7 +328,7 @@ export default {
     this.typeCategory = 'mat';
 
     this.loader = false;
-  },
+  }
 };
 </script>
 

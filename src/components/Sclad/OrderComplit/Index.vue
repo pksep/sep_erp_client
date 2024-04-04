@@ -38,7 +38,7 @@
             v-for="(sh_complit, inx) of getShComplits"
             :key="sh_complit"
             class="td-row"
-            @click="(e) => setComplit(sh_complit, e.target.parentElement)"
+            @click="e => setComplit(sh_complit, e.target.parentElement)"
             @dblclick="openComplitModal(sh_complit)"
           >
             <td class="center">{{ inx + 1 }}</td>
@@ -131,17 +131,17 @@ export default {
       komplect_generate_key: random(1, 999),
 
       shipment_key: random(1, 999),
-      selected_complit: null,
+      selected_complit: null
     };
   },
   components: {
     DatePicterRange,
     DescriptionModal,
     KomplectModal,
-    Shipment,
+    Shipment
   },
   computed: {
-    ...mapGetters(['getShComplits']),
+    ...mapGetters(['getShComplits'])
   },
   methods: {
     ...mapActions(['fetchShComplit']),
@@ -166,7 +166,7 @@ export default {
       if (!ship.length) return '-';
       return {
         name: ship[0]?.product?.name || '-',
-        articl: ship[0]?.product?.articl || '-',
+        articl: ship[0]?.product?.articl || '-'
       };
     },
     changeDatePicterRange(val) {
@@ -195,13 +195,13 @@ export default {
       if (!sh_complit) return showMessage('', 'Выберите отгрузку', 'w');
       this.selected_complit = sh_complit;
       this.shipment_key = random(1, 999);
-    },
+    }
   },
   async mounted() {
     this.loader = true;
     await this.fetchShComplit();
     this.loader = false;
-  },
+  }
 };
 </script>
 

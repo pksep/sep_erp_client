@@ -100,7 +100,7 @@
                 >
                   <p
                     class="checkbox_block"
-                    @click="(e) => toProduction(product, e.target)"
+                    @click="e => toProduction(product, e.target)"
                   ></p>
                 </div>
               </td>
@@ -156,7 +156,7 @@
               <td
                 class="center min_width-100"
                 contenteditable="true"
-                @keyup="(e) => alt(e.target)"
+                @keyup="e => alt(e.target)"
               >
                 {{ product?.my_kolvo || product.min_remaining * 3 }}
               </td>
@@ -208,7 +208,7 @@
                 'sclad',
                 'changeEverything',
                 'deficitProduction',
-                true,
+                true
               )
             "
           >
@@ -297,14 +297,14 @@ export default {
       enumDeficit: ['Все', 'Общий', 'По заказам покупателя'],
 
       parametrs_product: null,
-      productModalKey: random(1, 999),
+      productModalKey: random(1, 999)
     };
   },
   computed: mapGetters([
     'getWorkings',
     'allProduct',
     'getShipments',
-    'hasRoleAcess',
+    'hasRoleAcess'
   ]),
   components: {
     ProductModalInfo,
@@ -312,7 +312,7 @@ export default {
     NormTimeOperation,
     ShipmentsModal,
     ShipmentList,
-    StartProduction,
+    StartProduction
   },
   watch: {
     selectEnumStatus: function (val) {
@@ -320,25 +320,25 @@ export default {
     },
     selectEnumDeficit: function (val) {
       this.changeKolDeficitProduct({ status: val });
-    },
+    }
   },
   methods: {
     ...mapActions([
       'fetchDeficitProducts',
       'fetchAllShipmentsNoStatus',
-      'fetchAllWorkings',
+      'fetchAllWorkings'
     ]),
     ...mapMutations([
       'searchProduct',
       'changeStatusDeficitProduct',
       'reverseMidlevareProduct',
       'productToShipmentsSort',
-      'changeKolDeficitProduct',
+      'changeKolDeficitProduct'
     ]),
     // Меняем параметры с учетом заказа
     unmount_start_production(data) {
       if (!data) return;
-      this.toProductionArr.forEach((el) => {
+      this.toProductionArr.forEach(el => {
         el.assemble_kolvo += Number(el?.my_kolvo) || 0;
       });
     },
@@ -421,7 +421,7 @@ export default {
         return showMessage(
           '',
           'Для начала выберите Изделие, иначе данные не сохранятся!',
-          'w',
+          'w'
         );
       this.select_izd.my_kolvo = e.innerText;
     },
@@ -431,7 +431,7 @@ export default {
       for (const izdd of this.toProductionArr) {
         if (izdd.id == izd.id) {
           this.toProductionArr = this.toProductionArr.filter(
-            (iz) => iz.id != izd.id,
+            iz => iz.id != izd.id
           );
           check = false;
         }
@@ -443,7 +443,7 @@ export default {
         return showMessage('', 'Для начала выберите Изделие', 'w');
       this.parametrs = {
         izd: this.toProductionArr,
-        type: 'prod',
+        type: 'prod'
       };
       this.startProductionModalKey = random(1, 999);
     },
@@ -461,16 +461,16 @@ export default {
         this.toProductionArr = this.allProduct;
         document
           .querySelectorAll('#defizd_table .checkbox_block')
-          .forEach((el) => {
+          .forEach(el => {
             el.classList.add('checkbox_block_select');
           });
       } else {
         this.toProductionArr = [];
         document
           .querySelectorAll('#defizd_table .checkbox_block')
-          .forEach((el) => el.classList.remove('checkbox_block_select'));
+          .forEach(el => el.classList.remove('checkbox_block_select'));
       }
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -478,9 +478,9 @@ export default {
     await this.fetchAllShipmentsNoStatus();
 
     await this.fetchAllWorkings();
-    this.assemblyWorkings = this.getWorkings.filter((el) => el.type == 'ass');
+    this.assemblyWorkings = this.getWorkings.filter(el => el.type == 'ass');
     this.loader = false;
-  },
+  }
 };
 </script>
 <style scoped>

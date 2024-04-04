@@ -48,7 +48,7 @@
                 v-for="product in allProduct"
                 :key="product"
                 class="td-row"
-                @click="(e) => setProduct(product, e.target.parentElement)"
+                @click="e => setProduct(product, e.target.parentElement)"
                 @dblclick="infoModalProduct(product)"
               >
                 <td>{{ product.fabricNumber }}</td>
@@ -118,7 +118,7 @@
                 v-for="cb in allCbed"
                 :key="cb"
                 class="td-row"
-                @click="(e) => setCbed(cb, e.target.parentElement)"
+                @click="e => setCbed(cb, e.target.parentElement)"
                 @dblclick="infoModalCbed(cb)"
               >
                 <td>{{ cb.articl }}</td>
@@ -194,7 +194,7 @@
                 v-for="detal in allDetal()"
                 :key="detal"
                 class="td-row"
-                @click="(e) => setDetals(detal, e.target.parentElement)"
+                @click="e => setDetals(detal, e.target.parentElement)"
                 @dblclick="infoDetal"
               >
                 <td>{{ detal.articl }}</td>
@@ -281,7 +281,7 @@ export default {
       cbedOperation: [],
       detalOperation: [],
 
-      loader: false,
+      loader: false
     };
   },
   computed: mapGetters([
@@ -289,7 +289,7 @@ export default {
     'allCbed',
     'allProduct',
     'getAuth',
-    'hasRoleAcess',
+    'hasRoleAcess'
   ]),
   components: { DetalModal, CbedModalInfo, ProductModalInfo },
   methods: {
@@ -304,7 +304,7 @@ export default {
       'fetchAllProductOperation',
       'fetchAllCbedOperation',
       'fetchAllDetalOperation',
-      'getOneCbEdBelongs',
+      'getOneCbEdBelongs'
     ]),
     ...mapMutations([
       'filterDetalToArticle',
@@ -322,7 +322,7 @@ export default {
       'sortByNonOperationCbed',
       'sortByNonOperationDetal',
       'filterDetalToDate',
-      'filterDetalToMyObject',
+      'filterDetalToMyObject'
     ]),
     infoModalCbed(cb) {
       if (!cb) return false;
@@ -409,13 +409,13 @@ export default {
     createCopyProduct() {
       if (!this.selecteProduct) return 0;
       this.$router.push({
-        path: `/product/edit/true/${this.selecteProduct.id}`,
+        path: `/product/edit/true/${this.selecteProduct.id}`
       });
     },
     editProduct() {
       if (!this.selecteProduct) return 0;
       this.$router.push({
-        path: `/product/edit/false/${this.selecteProduct.id}`,
+        path: `/product/edit/false/${this.selecteProduct.id}`
       });
     },
     createCbed() {
@@ -425,13 +425,13 @@ export default {
       if (!this.selectedCbEd?.id) return 0;
 
       this.$router.push({
-        path: `/cbed/edit/true/${this.selectedCbEd?.id}/${hasRoleAcess('baseDetal', 'changeEverything')}`,
+        path: `/cbed/edit/true/${this.selectedCbEd?.id}`
       });
     },
     editCbEd() {
       if (!this.selectedCbEd) return 0;
       this.$router.push({
-        path: `/cbed/edit/false/${this.selectedCbEd?.id}/${hasRoleAcess('baseDetal', 'changeEverything')}`,
+        path: `/cbed/edit/false/${this.selectedCbEd?.id}`
       });
     },
     keySearch(v) {
@@ -464,7 +464,7 @@ export default {
     },
     sortOperationDetal() {
       this.sortByNonOperationDetal(this.detalOperation);
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -477,7 +477,7 @@ export default {
     this.detalOperation = await this.fetchAllDetalOperation();
 
     this.loader = false;
-  },
+  }
 };
 </script>
 

@@ -24,7 +24,7 @@
             'settings',
             'changeEverything',
             'positionEmployees',
-            true,
+            true
           )
         "
       >
@@ -52,11 +52,11 @@ export default {
     return {
       role: Object,
       addPanel: false,
-      parametrs: '',
+      parametrs: ''
     };
   },
   components: {
-    AddRoles,
+    AddRoles
   },
   computed: mapGetters(['allRoles', 'hasRoleAcess', 'getAuth']),
   methods: {
@@ -73,7 +73,7 @@ export default {
         type: 'edit',
         id: this.role.id,
         value: this.role.value,
-        description: this.role.description,
+        description: this.role.description
       };
       this.addPanel = true;
     },
@@ -82,13 +82,13 @@ export default {
       if (isEmpty(param)) return 0;
 
       if (param.type == 'create') {
-        this.createRole(param).then((mes) => {
+        this.createRole(param).then(mes => {
           mes == 'error'
             ? showMessage('', 'Не удалось добавить роль', 'e')
             : showMessage('', 'Новая роль добавлена', 's');
         });
       } else if (param.type == 'edit') {
-        this.editRoleById(param).then((mes) => {
+        this.editRoleById(param).then(mes => {
           mes == 'error'
             ? showMessage('', 'Не удалось обновить роль', 'e')
             : showMessage('', 'Роль успешно обновлена', 's');
@@ -101,16 +101,16 @@ export default {
     delitRole() {
       if (isEmpty(this.role)) return 0;
 
-      this.removeRole({ id: this.role.id }).then((m) => {
+      this.removeRole({ id: this.role.id }).then(m => {
         if (m == 'error')
           return showMessage('', 'Не получилось удалить роль', 'e');
 
         showMessage('', 'Роль успешно удалена', 's');
       });
-    },
+    }
   },
   async mounted() {
     this.fetchRoles();
-  },
+  }
 };
 </script>

@@ -192,7 +192,7 @@
               >
               <input
                 id="docsFileSelectedOperation"
-                @change="(e) => addDock(e)"
+                @change="e => addDock(e)"
                 type="file"
                 style="display: none"
                 required
@@ -302,7 +302,7 @@ export default {
       instrumentOsnList: [],
       eqIsShow: false,
       eqList: [],
-      eqKey: random(1, 13e29993),
+      eqKey: random(1, BigInt('13e29993')),
       documentsOperationList: [],
       itemFiles: null,
       showFile: false,
@@ -315,7 +315,7 @@ export default {
 
       name: 1,
       description: '',
-      id: null,
+      id: null
     };
   },
   computed: mapGetters(['getTypeOperations', 'hasRoleAcess']),
@@ -326,7 +326,7 @@ export default {
       'createOperation',
       'updateOperation',
       'fetchOneOperationById',
-      'getAllTypeOperations',
+      'getAllTypeOperations'
     ]),
     saveOperation() {
       if (!this.formData) this.formData = new FormData();
@@ -337,28 +337,28 @@ export default {
       this.formData.append('mainTime', this.mainTime);
       this.formData.append(
         'generalCountTime',
-        Number(this.preTime) + Number(this.helperTime) + Number(this.mainTime),
+        Number(this.preTime) + Number(this.helperTime) + Number(this.mainTime)
       );
       this.formData.append('description', this.description);
       this.formData.append(
         'instrumentList',
-        this.instrumentList.length ? JSON.stringify(this.instrumentList) : null,
+        this.instrumentList.length ? JSON.stringify(this.instrumentList) : null
       );
       this.formData.append(
         'instrumentMerList',
         this.instrumentMerList.length
           ? JSON.stringify(this.instrumentMerList)
-          : null,
+          : null
       );
       this.formData.append(
         'instrumentOsnList',
         this.instrumentOsnList.length
           ? JSON.stringify(this.instrumentOsnList)
-          : null,
+          : null
       );
       this.formData.append(
         'eqList',
-        this.eqList.length ? JSON.stringify(this.eqList) : null,
+        this.eqList.length ? JSON.stringify(this.eqList) : null
       );
 
       if (this.$props.operation && this.id) {
@@ -374,7 +374,7 @@ export default {
     },
     addDock(val) {
       if (!val?.target?.files) return null;
-      [...val.target.files].forEach((f) => {
+      [...val.target.files].forEach(f => {
         this.docFiles.push(f);
       });
       this.keyWhenModalGenerate = random(10, 999);
@@ -385,7 +385,7 @@ export default {
       this.formData = e.formData;
       const all = this.formData.getAll('document');
       if (all)
-        all?.forEach((f) => {
+        all?.forEach(f => {
           this.dataMedia.push({ ...f, path: f.url });
           this.randomDataMedia = random(10, 999);
         });
@@ -412,30 +412,30 @@ export default {
     },
     unmount_instrument(inst) {
       this.instrumentList = [];
-      inst.instrumentList.forEach((e) =>
-        this.instrumentList.push({ id: e.id, name: e.name }),
+      inst.instrumentList.forEach(e =>
+        this.instrumentList.push({ id: e.id, name: e.name })
       );
 
       this.instrumentIsShow = false;
     },
     unmount_instrument_mer(inst) {
       this.instrumentMerList = [];
-      inst.instrumentList.forEach((e) =>
-        this.instrumentMerList.push({ id: e.id, name: e.name }),
+      inst.instrumentList.forEach(e =>
+        this.instrumentMerList.push({ id: e.id, name: e.name })
       );
       this.instrumentMerIsShow = false;
     },
     unmount_instrument_osn(inst) {
       this.instrumentOsnList = [];
-      inst.instrumentList.forEach((e) =>
-        this.instrumentOsnList.push({ id: e.id, name: e.name }),
+      inst.instrumentList.forEach(e =>
+        this.instrumentOsnList.push({ id: e.id, name: e.name })
       );
       this.instrumentOsnIsShow = false;
     },
     unmount_eq(eq) {
       this.eqList = [];
-      eq.equipmentList.forEach((e) =>
-        this.eqList.push({ id: e.id, name: e.name }),
+      eq.equipmentList.forEach(e =>
+        this.eqList.push({ id: e.id, name: e.name })
       );
       this.eqIsShow = false;
     },
@@ -449,7 +449,7 @@ export default {
       if (isEmpty(this.itemFiles)) return 0;
       this.showFile = true;
       this.keyWhenModalGenerateFileOpen = random(10, 999);
-    },
+    }
   },
   async mounted() {
     this.getAllTypeOperations();
@@ -479,13 +479,13 @@ export default {
       this.documentsOperationList = res.documents;
 
       if (res.documents)
-        res.documents.forEach((d) =>
-          this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path }),
+        res.documents.forEach(d =>
+          this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path })
         );
 
       this.randomDataMedia = random(10, 999);
     }
-  },
+  }
 };
 </script>
 

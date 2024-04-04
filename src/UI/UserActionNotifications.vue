@@ -35,7 +35,7 @@ import { mapMutations } from 'vuex';
 export default {
   data() {
     return {
-      messages: [],
+      messages: []
     };
   },
   watch: {
@@ -43,16 +43,16 @@ export default {
       immediate: true,
       handler(newVal) {
         this.messages = newVal;
-        newVal.forEach((message) => {
+        newVal.forEach(message => {
           this.removeMessageAfterDelay(message.id);
         });
-      },
-    },
+      }
+    }
   },
   computed: {
     userActionNotified() {
       return this.$store.getters.getSseNotified;
-    },
+    }
   },
   methods: {
     ...mapMutations(['removeSseNotified']),
@@ -66,10 +66,8 @@ export default {
       setTimeout(() => {
         this.$store.commit('removeSseNotified', id);
       }, 7000);
-    },
-  },
-
-
+    }
+  }
 };
 </script>
 
@@ -93,7 +91,7 @@ export default {
   box-shadow: -1px -1px 5px -3px black;
 }
 
-.tools>span {
+.tools > span {
   cursor: pointer;
 }
 
@@ -102,7 +100,7 @@ export default {
   flex-direction: row-reverse;
 }
 
-.body>p {
+.body > p {
   margin: 0px;
   padding: 0px;
   text-overflow: ellipsis;

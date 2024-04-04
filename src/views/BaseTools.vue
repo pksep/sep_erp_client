@@ -1,14 +1,12 @@
 <template>
   <h3>База инструмента и оснастки</h3>
   <div class="type-issue">
-    <span ref="all" class="active" @click="(e) => instansTools(0, e.target)"
+    <span ref="all" class="active" @click="e => instansTools(0, e.target)"
       >Все</span
     >
-    <span @click="(e) => instansTools(1, e.target)">Инструмент</span>
-    <span @click="(e) => instansTools(2, e.target)">Оснастка</span>
-    <span @click="(e) => instansTools(3, e.target)"
-      >Мерительный инструмент</span
-    >
+    <span @click="e => instansTools(1, e.target)">Инструмент</span>
+    <span @click="e => instansTools(2, e.target)">Оснастка</span>
+    <span @click="e => instansTools(3, e.target)">Мерительный инструмент</span>
   </div>
   <div class="main_content">
     <div class="body_table">
@@ -139,7 +137,7 @@ export default {
       showProviders: false,
       keyProvidersModal: random(1, 999),
       keyWhenModalGenerateFileOpen: random(1, 999),
-      span: null,
+      span: null
     };
   },
   computed: mapGetters([
@@ -147,7 +145,7 @@ export default {
     'allPTInstrument',
     'allPPTInstrument',
     'getOneNameInstrument',
-    'hasRoleAcess',
+    'hasRoleAcess'
   ]),
   components: { TableMaterial, OpensFile, ShowProvider, MediaSlider },
   methods: {
@@ -157,7 +155,7 @@ export default {
       'fetchOneNameInstrument',
       'banNameInstrument',
       'getPTInstrumentList',
-      'getAllNameInstrument',
+      'getAllNameInstrument'
     ]),
     ...mapMutations([
       'filterAllpInstrument',
@@ -166,7 +164,7 @@ export default {
       'searchTypeInst',
       'searchPTInst',
       'searchNameInst',
-      'filterToAttentionTools',
+      'filterToAttentionTools'
     ]),
     unmount_attention() {
       this.filterToAttentionTools();
@@ -186,13 +184,13 @@ export default {
     edit() {
       if (!this.getOneNameInstrument) return 0;
       this.$router.push({
-        path: `/instrument/edit/false/${this.getOneNameInstrument.id}`,
+        path: `/instrument/edit/false/${this.getOneNameInstrument.id}`
       });
     },
     addCopy() {
       if (!this.getOneNameInstrument) return 0;
       this.$router.push({
-        path: `/instrument/edit/true/${this.getOneNameInstrument.id}`,
+        path: `/instrument/edit/true/${this.getOneNameInstrument.id}`
       });
     },
     banned() {
@@ -229,14 +227,14 @@ export default {
     },
     serhName(inst) {
       this.searchNameInst(inst);
-    },
+    }
   },
   async mounted() {
     this.throwInstansInstruments();
     this.fetchAllInstruments();
     this.getPTInstrumentList();
     this.getAllNameInstrument();
-  },
+  }
 };
 </script>
 

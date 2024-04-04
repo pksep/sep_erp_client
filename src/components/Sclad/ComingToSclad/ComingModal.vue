@@ -11,7 +11,7 @@
         <SelectTypeComing
           :typeComing="typeComing"
           :key="typeComing"
-          @unmount="(e) => (typeComing = e)"
+          @unmount="e => (typeComing = e)"
         />
 
         <div class="block header_block">
@@ -59,7 +59,7 @@
                   </td>
                   <td
                     contenteditable="true"
-                    @keyup="(e) => editArt(inx, e.target.innerText, product)"
+                    @keyup="e => editArt(inx, e.target.innerText, product)"
                   >
                     {{ prod.art }}
                   </td>
@@ -89,7 +89,7 @@
                   <td>
                     <input
                       type="number"
-                      @change="(e) => editKol(inx, e.target.value, product)"
+                      @change="e => editKol(inx, e.target.value, product)"
                       min="1"
                       :value="prod.kol"
                     />
@@ -97,7 +97,7 @@
                   <td class="tooltip">
                     <input
                       type="number"
-                      @change="(e) => editSum(inx, e.target.value)"
+                      @change="e => editSum(inx, e.target.value)"
                       min="1"
                       :value="prod.sum"
                     />
@@ -118,7 +118,7 @@
                   'sclad',
                   'changeEverything',
                   'receiptsWarehouseForSuppliersAndProduction',
-                  true,
+                  true
                 )
               "
             >
@@ -178,7 +178,7 @@
                   </td>
                   <td
                     contenteditable="true"
-                    @keyup="(e) => editArt(inx, e.target.innerText, scladArr)"
+                    @keyup="e => editArt(inx, e.target.innerText, scladArr)"
                   >
                     {{ prod.art }}
                   </td>
@@ -210,7 +210,7 @@
                   <td>
                     <input
                       type="number"
-                      @change="(e) => editKol(inx, e.target.value, scladArr)"
+                      @change="e => editKol(inx, e.target.value, scladArr)"
                       min="0"
                       :value="prod.kol"
                       :max="getMaxValue(prod)"
@@ -245,7 +245,7 @@
                   'sclad',
                   'changeEverything',
                   'receiptsWarehouseForSuppliersAndProduction',
-                  true,
+                  true
                 ) && typeComing === 'Сборка'
               "
             >
@@ -359,7 +359,7 @@
             >
             <input
               id="docsFileSelected"
-              @change="(e) => addDock(e)"
+              @change="e => addDock(e)"
               type="file"
               style="display: none"
               required
@@ -380,7 +380,7 @@
                   'sclad',
                   'changeEverything',
                   'receiptsWarehouseForSuppliersAndProduction',
-                  true,
+                  true
                 )
               "
               @click="pushToServer"
@@ -399,7 +399,7 @@
           'sclad',
           'changeEverything',
           'receiptsWarehouseForSuppliersAndProduction',
-          true,
+          true
         )
       "
       @unmount="unmount"
@@ -415,7 +415,7 @@
           'sclad',
           'changeEverything',
           'receiptsWarehouseForSuppliersAndProduction',
-          true,
+          true
         )
       "
       :allProvider="allProvider"
@@ -431,7 +431,7 @@
           'sclad',
           'changeEverything',
           'receiptsWarehouseForSuppliersAndProduction',
-          true,
+          true
         )
       "
       @unmount="unmount_position"
@@ -444,7 +444,7 @@
           'sclad',
           'changeEverything',
           'receiptsWarehouseForSuppliersAndProduction',
-          true,
+          true
         )
       "
       :getListDetal="scladArr"
@@ -458,7 +458,7 @@
           'sclad',
           'changeEverything',
           'receiptsWarehouseForSuppliersAndProduction',
-          true,
+          true
         )
       "
       :getListCbed="scladArr"
@@ -472,11 +472,11 @@
           'sclad',
           'changeEverything',
           'receiptsWarehouseForSuppliersAndProduction',
-          true,
+          true
         )
       "
       :getListCbed="scladArr"
-      @unmount="(prod) => unmount_product([prod], 'prod')"
+      @unmount="prod => unmount_product([prod], 'prod')"
     />
 
     <DetalModal
@@ -486,7 +486,7 @@
           'sclad',
           'changeEverything',
           'receiptsWarehouseForSuppliersAndProduction',
-          true,
+          true
         )
       "
       v-if="parametrs_detal"
@@ -501,7 +501,7 @@
           'sclad',
           'changeEverything',
           'receiptsWarehouseForSuppliersAndProduction',
-          true,
+          true
         )
       "
     />
@@ -514,7 +514,7 @@
           'sclad',
           'changeEverything',
           'receiptsWarehouseForSuppliersAndProduction',
-          true,
+          true
         )
       "
     />
@@ -526,7 +526,7 @@
           'sclad',
           'changeEverything',
           'receiptsWarehouseForSuppliersAndProduction',
-          true,
+          true
         )
       "
       :key="shipmentKey"
@@ -565,20 +565,20 @@ export default {
   props: {
     parametrs: {
       type: Number,
-      default: 0,
+      default: 0
     },
     serch_in_array_detals: {
       type: Array,
-      default: () => [],
+      default: () => []
     },
     serch_in_array_cbeds: {
       type: Array,
-      default: () => [],
+      default: () => []
     },
     serch_in_array_materials: {
       type: Array,
-      default: () => [],
-    },
+      default: () => []
+    }
   },
   data() {
     return {
@@ -625,7 +625,7 @@ export default {
       productModalKey: random(1, 999),
 
       izdForSchipment: null,
-      shipmentKey: null,
+      shipmentKey: null
     };
   },
   computed: {
@@ -633,8 +633,8 @@ export default {
       'getAllDeliveries',
       'getMetaloworkings',
       'getAssembles',
-      'hasRoleAcess',
-    ]),
+      'hasRoleAcess'
+    ])
   },
   mixins: [MixModal],
   components: {
@@ -650,7 +650,7 @@ export default {
     ProductModalInfo,
 
     ShipmentsModal,
-    SelectTypeComing,
+    SelectTypeComing
   },
   watch: {
     typeComing: function (news) {
@@ -675,7 +675,7 @@ export default {
           this.loader = false;
         });
       } else this.editVariable();
-    },
+    }
   },
   methods: {
     ...mapActions([
@@ -688,7 +688,7 @@ export default {
       'getOneCbEdField',
       'fetchIncludesDetal',
       'fetchIncludesProduct',
-      'fetchUpdateAllDeficit',
+      'fetchUpdateAllDeficit'
     ]),
     ...mapMutations(['sortMetalloworkignByPrecent']),
     unmount(e) {
@@ -708,7 +708,7 @@ export default {
           if (item.type == 'mat') {
             const material = await this.fetchGetOnePPM({
               id: item.id,
-              light: true,
+              light: true
             });
             material.type = item.type;
             const new_item = posToDeliveries(material, this.product);
@@ -747,7 +747,7 @@ export default {
           date: '-',
           number_order: '-',
           type: typeProd || type,
-          ban: obj.ban,
+          ban: obj.ban
         });
       }
     },
@@ -786,7 +786,7 @@ export default {
           precent: item.precentCreated,
           status: item.status,
           kolvo_shipments: item.kolvo_shipments,
-          kolvo_create: item.kolvo_create,
+          kolvo_create: item.kolvo_create
         });
       }
     },
@@ -828,7 +828,7 @@ export default {
           kolvo_shipments: item.kolvo_shipments,
           kolvo_create: item.kolvo_create,
           KOLVO_COLLECTED: item.KOLVO_COLLECTED,
-          KOLVO_SUBMITTED: item.KOLVO_SUBMITTED,
+          KOLVO_SUBMITTED: item.KOLVO_SUBMITTED
         });
       }
     },
@@ -842,9 +842,9 @@ export default {
       if (!this.middleware_sclad.length) this.middleware_sclad = this.scladArr;
 
       this.scladArr = this.middleware_sclad.filter(
-        (el) =>
+        el =>
           String(el.art).slice(0, String(str).length) == String(str) ||
-          el.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1,
+          el.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
       );
     },
     openDetalModal() {
@@ -871,7 +871,7 @@ export default {
     addDock(val) {
       if (!val?.target?.files) return (this.docFiles = []);
 
-      [...val.target.files].forEach((el) => (this.docFiles = [el]));
+      [...val.target.files].forEach(el => (this.docFiles = [el]));
       this.keyWhenModalGenerate = random(10, 999);
       this.isChangeFolderFile = true;
     },
@@ -899,7 +899,7 @@ export default {
 
         this.allProvider.push({
           ...dev.provider,
-          product: dev.delivery_position_list,
+          product: dev.delivery_position_list
         });
       }
     },
@@ -921,7 +921,7 @@ export default {
         'product_list',
         this.sclad
           ? JSON.stringify(this.scladArrSelected)
-          : JSON.stringify(this.selected_products),
+          : JSON.stringify(this.selected_products)
       );
       this.formData.append('typeComing', this.typeComing);
 
@@ -943,12 +943,12 @@ export default {
       this.$emit('unmount', {
         selected_works: this.scladArrSelected,
         selected_products: this.selected_products,
-        type_coming: this.typeComing,
+        type_coming: this.typeComing
       });
     },
     delProd(prod, arr, select_arr) {
       arr.push(prod);
-      for (let inx in select_arr) {
+      for (const inx in select_arr) {
         if (select_arr[inx].id == prod.id && select_arr[inx].art == prod.art)
           select_arr.splice(inx, 1);
       }
@@ -977,7 +977,7 @@ export default {
       arr[inx].art = val;
     },
     editKol(inx, val, arr) {
-      let check = toNumber(val);
+      const check = toNumber(val);
       if (!check) return (arr[inx].kol = 0);
 
       arr[inx].kol = toNumber(val);
@@ -1007,7 +1007,8 @@ export default {
     },
     async returnShipmentsDateModal(prod) {
       this.loader = true;
-      let { type, id } = prod;
+      let { type } = prod;
+      const { id } = prod;
       let res = null;
       if (!id || !type)
         return showMessage('', 'Не удалось получить заказы #1', 'i');
@@ -1033,7 +1034,7 @@ export default {
       }
 
       return kolvo_shipments || kol || 0;
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -1041,7 +1042,7 @@ export default {
     this.editVariable();
     await this.fetchAllWorkings();
     this.loader = false;
-  },
+  }
 };
 </script>
 

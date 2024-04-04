@@ -38,7 +38,7 @@
         <th colspan="13"></th>
       </tr>
       <tbody v-for="(ass, inx) of getAssembles" :key="ass">
-        <tr @click="(e) => setTr(ass, e.target.parentElement)" class="td-row">
+        <tr @click="e => setTr(ass, e.target.parentElement)" class="td-row">
           <td
             :rowspan="
               ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
@@ -313,7 +313,7 @@ export default {
       parametrs_product: null,
 
       keyDefKomplectObject: null,
-      statusWorkings: statusWorkings,
+      statusWorkings: statusWorkings
     };
   },
   mixins: [Mixassembly_kits],
@@ -326,7 +326,7 @@ export default {
     DescriptionModal,
     CbedModalInfo,
     DeficitForObject,
-    ProductModalInfo,
+    ProductModalInfo
   },
   computed: {
     ...mapGetters([
@@ -334,11 +334,11 @@ export default {
       'getAssembles',
       'getWorkings',
       'getUsers',
-      'hasRoleAcess',
+      'hasRoleAcess'
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
-    },
+    }
   },
   methods: {
     ...mapActions([
@@ -348,12 +348,12 @@ export default {
       'getAllProductById',
       'fetchAllWorkings',
       'getAllChildrensListProduct',
-      'getAllChildrensListCbed',
+      'getAllChildrensListCbed'
     ]),
     ...mapMutations([
       'filterAssemblByShipments',
       'sortAssemply',
-      'breackFIlterAssembl',
+      'breackFIlterAssembl'
     ]),
     async unmount_select_object(data) {
       if (!data) {
@@ -370,12 +370,12 @@ export default {
       // Получить всех детей по выбранному объекту
       if (select_type == 'prod') {
         const { cbeds } = await this.getAllChildrensListProduct({
-          product_id: obj.id,
+          product_id: obj.id
         });
         if (cbeds) children_cbeds = cbeds;
       } else if (select_type == 'cbed') {
         const { cbeds } = await this.getAllChildrensListCbed({
-          cbed_id: obj.id,
+          cbed_id: obj.id
         });
         if (cbeds) children_cbeds = cbeds;
       }
@@ -386,7 +386,7 @@ export default {
         return showMessage(
           '',
           'Не удалось получить детали для выбранного объекта',
-          'e',
+          'e'
         );
     },
     moreMinNull(num) {
@@ -463,7 +463,7 @@ export default {
           ? await this.getAllProductById(ass.cbed.id)
           : await this.getOneCbEdField({
               fields: 'documents',
-              id: ass.cbed.id,
+              id: ass.cbed.id
             });
 
       if (cb.documents && cb.documents.length) {
@@ -496,15 +496,15 @@ export default {
         if (user.id == user_Id) return user.login;
       }
       return '-';
-    },
+    }
   },
   async mounted() {
     this.loader = true;
 
     await this.fetchAllWorkings();
-    this.assemblyWorkings = this.getWorkings.filter((el) => el.type == 'ass');
+    this.assemblyWorkings = this.getWorkings.filter(el => el.type == 'ass');
 
     this.loader = false;
-  },
+  }
 };
 </script>

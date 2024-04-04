@@ -60,7 +60,7 @@ import { mapGetters } from 'vuex';
 export default {
   props: {
     izd: {},
-    shipments: [],
+    shipments: []
   },
   data() {
     return {
@@ -71,7 +71,7 @@ export default {
       key_worker: random(1, 999),
 
       shipments_arr: [],
-      allKolvo: 0,
+      allKolvo: 0
     };
   },
   components: { ShipmentsModal, WorkerModal },
@@ -91,18 +91,18 @@ export default {
       for (const item of shipments) {
         if (item.date_shipments) return item.date_shipments;
       }
-    },
+    }
   },
   async mounted() {
     if (this.shipments.length) {
       this.shipments_arr = this.$props.shipments;
-      this.shipments_arr.map((el) =>
+      this.shipments_arr.map(el =>
         isNaN(Number(el?.quantity))
           ? 0
-          : (this.allKolvo += Number(el?.quantity)),
+          : (this.allKolvo += Number(el?.quantity))
       );
     }
-  },
+  }
 };
 </script>
 

@@ -212,7 +212,7 @@
           >
           <input
             type="file"
-            @change="(e) => fileFolderF(e)"
+            @change="e => fileFolderF(e)"
             id="fileFolder"
             style="display: none"
           />
@@ -221,7 +221,7 @@
           <label for="fileFolder2">Изменить фото</label>
           <input
             type="file"
-            @change="(e) => fileFolderF(e)"
+            @change="e => fileFolderF(e)"
             id="fileFolder2"
             style="display: none"
           />
@@ -291,7 +291,7 @@ export default {
         birthday: '',
         haracteristic: '',
         primetch: '',
-        remote_work: false,
+        remote_work: false
       },
       id: null,
 
@@ -302,16 +302,16 @@ export default {
 
       fileArrModal: [],
       fileModalKey: random(10, 999),
-      showModalFile: false,
+      showModalFile: false
     };
   },
   computed: {
-    ...mapGetters(['allRoles', 'getSelectedUser', 'hasRoleAcess']),
+    ...mapGetters(['allRoles', 'getSelectedUser', 'hasRoleAcess'])
   },
   components: {
     OpensFile,
     BaseFileModal,
-    DatePicterCustom,
+    DatePicterCustom
   },
   methods: {
     ...mapActions([
@@ -319,7 +319,7 @@ export default {
       'fetchRoles',
       'banUserById',
       'updateUser',
-      'deleteFIleForUser',
+      'deleteFIleForUser'
     ]),
     file_unmount(val) {
       if (!val) return false;
@@ -342,7 +342,7 @@ export default {
         return showMessage('', 'Тебель должен быть числом', 'e');
       this.saveContact();
 
-      for (let dat in this.object) {
+      for (const dat in this.object) {
         this.formData.append(dat, this.object[dat]);
       }
       if (this.fileFolder) this.formData.append('image', this.fileFolder);
@@ -352,20 +352,20 @@ export default {
 
       if (this.$route.params.title == 'edit') {
         this.formData.append('id', this.id);
-        this.updateUser(this.formData).then((res) => {
+        this.updateUser(this.formData).then(res => {
           setTimeout(() => this.$router.push('/employee'), 4000);
           if (res.ok)
             return showMessage(
               '',
               'Данные переданны для обработки на сервер',
-              'w',
+              'w'
             );
           else return showMessage('', 'Произошла ошибка на сервере', 'e');
         });
         return 0;
       }
 
-      this.saveUser(this.formData).then((m) => {
+      this.saveUser(this.formData).then(m => {
         if (m.type == 'error') return showMessage('Ошибка', m.message, 'e');
         if (m.type == 'success') {
           showMessage('Успешно', 'Пользователь успешно создан', 's');
@@ -375,7 +375,7 @@ export default {
     },
     fileFolderF(e) {
       this.fileFolder = e.target.files[0];
-      photoPreloadUrl(this.fileFolder, (res) => {
+      photoPreloadUrl(this.fileFolder, res => {
         if (res && res.url) {
           this.imgShow = true;
           this.urlImg = res.url;
@@ -398,13 +398,13 @@ export default {
     },
     delitFilesDoc() {
       if (this.itemFiles && this.docFiles.length) {
-        this.docFiles = this.docFiles.filter((f) => f.id != this.itemFiles.id);
+        this.docFiles = this.docFiles.filter(f => f.id != this.itemFiles.id);
         this.deleteFIleForUser({ userId: this.id, fileId: this.itemFiles.id });
       }
     },
     bannedUser() {
       if (isEmpty(this.getSelectedUser)) return 0;
-      this.banUserById(this.getSelectedUser.id).then((mes) => {
+      this.banUserById(this.getSelectedUser.id).then(mes => {
         showMessage('', mes.message, mes.type);
         setTimeout(() => this.$router.push({ path: `/employee` }), 1000);
       });
@@ -422,7 +422,7 @@ export default {
     },
     unmount_filemodal(fileArrModal) {
       this.fileArrModal = fileArrModal;
-    },
+    }
   },
   async mounted() {
     this.fetchRoles();
@@ -461,7 +461,7 @@ export default {
       )
         this.docFiles = this.getSelectedUser.documents;
     }
-  },
+  }
 };
 </script>
 <style scoped>

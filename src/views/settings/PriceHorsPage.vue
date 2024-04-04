@@ -39,7 +39,7 @@ import { showMessage } from '@/js/';
 export default {
   data() {
     return {
-      norm_hours: null,
+      norm_hours: null
     };
   },
   computed: mapGetters(['hasRoleAcess', 'getNormHours']),
@@ -50,12 +50,12 @@ export default {
 
       if (res) showMessage('', 'Значение успешно обновлено', 's');
       else showMessage('', 'Произошла ошибка при обновлении значения', 'e');
-    },
+    }
   },
   async mounted() {
     await this.fetchGetNormHourse();
     this.norm_hours = this.getNormHours;
     console.log('norm_hours: mounted: ', this.norm_hours);
-  },
+  }
 };
 </script>

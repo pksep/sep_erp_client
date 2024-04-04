@@ -91,7 +91,7 @@ export default {
       val_sort_buyer_id: 0,
       val_sort_status: 'Просрочено,Заказано',
       val_search_str: null,
-      new_request_for_table: 0,
+      new_request_for_table: 0
     };
   },
   components: {
@@ -99,7 +99,7 @@ export default {
     Shipment,
     TableShipmentsSclad,
     SortStatus,
-    SortBuyer,
+    SortBuyer
   },
   computed: mapGetters(['getShipments', 'hasRoleAcess']),
   methods: {
@@ -170,7 +170,7 @@ export default {
         status: this.val_sort_status,
         date_range: this.range,
         buyer_id: this.val_sort_buyer_id,
-        search_str: this.val_search_str,
+        search_str: this.val_search_str
       });
 
       await this.fetchAllShipmentsPagination({
@@ -178,11 +178,11 @@ export default {
         status: this.val_sort_status,
         date_range: this.range,
         buyer_id: this.val_sort_buyer_id,
-        search_str: this.val_search_str,
+        search_str: this.val_search_str
       });
 
       this.loader = false;
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -193,7 +193,7 @@ export default {
     this.key_data_pickter = random(1, 999);
     this.new_request_for_table = random(1, 999);
     this.loader = false;
-  },
+  }
 };
 </script>
 

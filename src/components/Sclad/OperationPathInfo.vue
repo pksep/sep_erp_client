@@ -160,13 +160,13 @@ export default {
       mark_data: null,
 
       type_izd: 'det',
-      set_operation: null,
+      set_operation: null
     };
   },
   components: {
     DescriptionModal,
     UpdateMark,
-    CreateMark,
+    CreateMark
   },
   computed: mapGetters(['getUsers']),
   methods: {
@@ -196,7 +196,7 @@ export default {
         ...this.izdeles,
         description: operation.description,
         operation_id: operation.id,
-        mark: operation.marks,
+        mark: operation.marks
       };
       this.mark_key = random(1, 999);
       this.mark_data = obj;
@@ -237,7 +237,7 @@ export default {
       for (const user of this.getUsers) {
         if (user.id == user_id) return user.login;
       }
-    },
+    }
   },
   async mounted() {
     if (!this.tp) return 0;
@@ -247,7 +247,7 @@ export default {
 
     this.operation_list = this.tp.operations;
     await this.getAllUsers({ light: true, checked_caсhе: false });
-  },
+  }
 };
 </script>
 

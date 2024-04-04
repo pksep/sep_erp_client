@@ -96,7 +96,7 @@
               <label for="add_block" class="add_block screen_size">+</label>
               <input
                 id="add_block"
-                @change="(e) => addDock(e)"
+                @change="e => addDock(e)"
                 type="file"
                 accept="image/png, image/gif, image/jpeg"
                 style="display: none"
@@ -255,7 +255,7 @@ export default {
       shopNeeds: '',
       id: null,
       name: '',
-      secontDocuments: [],
+      secontDocuments: []
     };
   },
   components: {
@@ -263,7 +263,7 @@ export default {
     BaseProductModal,
     BaseFileModal,
     OpensFile,
-    DatePicterCustom,
+    DatePicterCustom
   },
   computed: mapGetters(['getAuth', 'hasRoleAcess']),
   mixins: [MixModal],
@@ -284,7 +284,7 @@ export default {
       this.formData.append('status', this.status);
       this.formData.append(
         'controllerList',
-        JSON.stringify(this.controllerList),
+        JSON.stringify(this.controllerList)
       );
       this.formData.append('executorList', JSON.stringify(this.executorList));
       this.formData.append('izdList', JSON.stringify(this.izdList));
@@ -319,7 +319,7 @@ export default {
         this.izdList.push({
           id: res.obj.id,
           name: res.obj.name,
-          type: res.type,
+          type: res.type
         });
       }
     },
@@ -332,7 +332,7 @@ export default {
       this.showModalFile = true;
     },
     deleteIzd(izd) {
-      this.izdList = this.izdList.filter((z) => z.name != izd.name);
+      this.izdList = this.izdList.filter(z => z.name != izd.name);
     },
     setDocs(dc) {
       this.itemFiles = dc;
@@ -343,8 +343,8 @@ export default {
     addDock(val) {
       if (!val?.target?.files) return null;
 
-      [...val.target.files].forEach((f) => {
-        photoPreloadUrl(f, (res) => {
+      [...val.target.files].forEach(f => {
+        photoPreloadUrl(f, res => {
           this.docFilesPreload.push(res);
         });
         this.docFiles.push(f);
@@ -370,22 +370,22 @@ export default {
       this.srok_control = issue.srok_control;
 
       if (issue.documents) {
-        issue.documents.forEach((file) => {
+        issue.documents.forEach(file => {
           this.secontDocuments.push(file);
           photoPreloadUrl(
             file,
-            (res) => {
+            res => {
               if (res.type == 'img')
                 this.docFilesPreload.push({
                   url: PATH_TO_FILE_CDN + file.path,
-                  type: res.type,
+                  type: res.type
                 });
             },
-            true,
+            true
           );
         });
       }
-    },
+    }
   },
   async mounted() {
     if (this.getAuth && !this.$props.editIssue) {
@@ -393,7 +393,7 @@ export default {
       this.sourse = { login: this.getAuth.login, id: this.getAuth.id };
     }
     if (this.$props.editIssue) this.updateVarilable(this.$props.editIssue);
-  },
+  }
 };
 </script>
 <style scoped>

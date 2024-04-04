@@ -96,7 +96,7 @@ export default {
       showFile: false,
       showProvidersEq: false,
       keyProvidersModalEq: random(1, 999),
-      keyWhenModalGenerateFileOpen: random(1, 999),
+      keyWhenModalGenerateFileOpen: random(1, 999)
     };
   },
   mixins: [MixModal],
@@ -117,12 +117,12 @@ export default {
         this.keyProvidersModalEq = random(1, 999);
         this.showProvidersEq = true;
       }
-    },
+    }
   },
   async mounted() {
     if (!this.$props.id) return this.destroyModalF();
     await this.fetchOneEquipment(this.$props.id);
-  },
+  }
 };
 </script>
 

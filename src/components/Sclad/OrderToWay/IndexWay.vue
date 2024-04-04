@@ -20,7 +20,7 @@
           </tr>
           <tr v-for="(material, inx) of getOnePodMaterial" :key="material">
             <td class="center">{{ (inxMet = inx + 1) }}</td>
-            <td @click="(e) => setMaterial(material, e.target)" class="td-row">
+            <td @click="e => setMaterial(material, e.target)" class="td-row">
               {{ material.name }}
             </td>
             <td class="center" v-html="getComing(material, 'ez')"></td>
@@ -160,25 +160,25 @@ export default {
 
       select_worker: null,
       inxMet: 0,
-      inxWork: 0,
+      inxWork: 0
     };
   },
   computed: mapGetters([
     'getOnePodMaterial',
     'alltypeM',
     'allPodTypeM',
-    'getWorkings',
+    'getWorkings'
   ]),
   components: {
     OpensFile,
-    TableObjects,
+    TableObjects
   },
   methods: {
     ...mapActions(['fetchGetAllShipmentsPPM', 'fetchAllWorkings']),
     ...mapMutations([
       'getInstansMaterial',
       'filterByNameMaterial',
-      'clearCascheMaterial',
+      'clearCascheMaterial'
     ]),
     unmount_working(_id) {
       if (!_id) return false;
@@ -236,7 +236,7 @@ export default {
       if (!documents || documents.length == 0) return 0;
       this.itemFiles = documents[0];
       this.keyWhenModalGenerateFileOpen = random(1, 999);
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -244,7 +244,7 @@ export default {
     await this.fetchGetAllShipmentsPPM();
     await this.fetchAllWorkings();
     this.loader = false;
-  },
+  }
 };
 </script>
 

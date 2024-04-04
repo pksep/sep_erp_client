@@ -53,7 +53,7 @@
               'sclad',
               'changeEverything',
               'stockOrderAssembly',
-              true,
+              true
             )
           "
         >
@@ -72,16 +72,16 @@ import { mapActions, mapGetters } from 'vuex';
 export default {
   props: {
     treatment: {
-      type: Object,
+      type: Object
     },
     type_treatment: {
-      type: String,
-    },
+      type: String
+    }
   },
   data() {
     return {
       count_shipments: 0,
-      description: '',
+      description: ''
     };
   },
   computed: mapGetters(['hasRoleAcess']),
@@ -92,7 +92,7 @@ export default {
       const data = {
         count_shipments: this.count_shipments,
         description: this.description,
-        id: this.treatment.id,
+        id: this.treatment.id
       };
 
       const res = await this.fetchUpdateWorkerItem(data);
@@ -102,7 +102,7 @@ export default {
 
       this.$emit('unmount_treatment', this.treatment.id);
       return this.destroyModalF();
-    },
+    }
   },
   async mounted() {
     if (!this.treatment) return this.destroyModalF();
@@ -110,7 +110,7 @@ export default {
 
     this.count_shipments = this.treatment.count_shipments;
     this.description = this.treatment.description;
-  },
+  }
 };
 </script>
 

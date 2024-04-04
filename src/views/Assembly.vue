@@ -191,7 +191,7 @@
           <tr
             v-for="(assemble, inx) of getAssembles"
             :key="assemble"
-            @click="(e) => setObject(assemble, e.target.parentElement)"
+            @click="e => setObject(assemble, e.target.parentElement)"
             @dblclick="openIzd(assemble)"
             class="td-row"
           >
@@ -391,7 +391,6 @@ import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { moreMinusNum } from '../js/methods';
-import SelectObject from '@/UI/SelectObject';
 import MixPrintTable from '@/mixins/print_table';
 import { statusWorkings } from '../js/operation';
 import DescriptionModal from '@/UI/DescriptionModal';
@@ -448,7 +447,7 @@ export default {
       hide_ths_print: ['th8', 'th9', 'th12', 'th14'],
       starting_print: false,
       typeSortKits: '',
-      titleKitsPrintKey: null,
+      titleKitsPrintKey: null
     };
   },
   mixins: [MixPrintTable],
@@ -457,11 +456,11 @@ export default {
       'getShipments',
       'getAssembles',
       'getWorkings',
-      'hasRoleAcess',
+      'hasRoleAcess'
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
-    },
+    }
   },
   components: {
     OperationModal,
@@ -472,8 +471,7 @@ export default {
     ShipmentList,
     CbedModalInfo,
     ProductModalInfo,
-    SelectObject,
-    KitsForPrint,
+    KitsForPrint
   },
   watch: {
     sort_type: function (val) {
@@ -481,7 +479,7 @@ export default {
     },
     sort_readiness: function (val) {
       this.sortAssemblyReadiness(val);
-    },
+    }
   },
   methods: {
     ...mapActions([
@@ -495,14 +493,14 @@ export default {
       'getAllChildrensListCbed',
       'getAllChildrensListProduct',
 
-      'fetchExportExcelAssembly',
+      'fetchExportExcelAssembly'
     ]),
     ...mapMutations([
       'filterAssemblByShipments',
       'breackFIlterAssembl',
       'sortAssemply',
       'sortAssemblyType',
-      'sortAssemblyReadiness',
+      'sortAssemblyReadiness'
     ]),
     async combackArchive() {
       if (!this.selectAssembly)
@@ -526,12 +524,12 @@ export default {
       // Получить всех детей по выбранному объекту
       if (select_type == 'prod') {
         const { cbeds } = await this.getAllChildrensListProduct({
-          product_id: obj.id,
+          product_id: obj.id
         });
         if (cbeds) children_cbeds = cbeds;
       } else if (select_type == 'cbed') {
         const { cbeds } = await this.getAllChildrensListCbed({
-          cbed_id: obj.id,
+          cbed_id: obj.id
         });
         if (cbeds) children_cbeds = cbeds;
       }
@@ -542,7 +540,7 @@ export default {
         return showMessage(
           '',
           'Не удалось получить детали для выбранного объекта',
-          'e',
+          'e'
         );
     },
     keySearch(str) {
@@ -578,7 +576,7 @@ export default {
         targetStyles: ['*'],
         documentTitle: 'Сборка',
         ignoreElements: [...this.hide_ths_print, 'checbox_th', 'search_th'],
-        font_size: '10pt',
+        font_size: '10pt'
       });
 
       this.starting_print = false;
@@ -620,7 +618,7 @@ export default {
     },
     async openDocuments(id, type_izd) {
       this.loader = true;
-      let obj =
+      const obj =
         type_izd == 'cbed'
           ? await this.getOneCbEdField({ fields: 'documents', id })
           : await this.fetchIncludesProduct({ includes: ['documents'], id });
@@ -664,10 +662,10 @@ export default {
       dt = dt.join('_');
 
       const tablebody = document.getElementById('tablebody');
-      let formatName = `Сборка от ${dt}`;
+      const formatName = `Сборка от ${dt}`;
 
       const workbook = XLSX.utils.table_to_book(tablebody, {
-        sheet: 'sheet',
+        sheet: 'sheet'
       });
 
       const wscols = Array.from({ length: 16 }, (_, inx) => {
@@ -692,7 +690,7 @@ export default {
       const wopts = {
         bookType: 'xlsx',
         bookSST: false,
-        type: 'base64',
+        type: 'base64'
       };
       const wbout = XLSX.write(workbook, wopts);
       const mediaType =
@@ -706,7 +704,7 @@ export default {
     },
     transmittedMinusAccepted({ KOLVO_SUBMITTED, kolvo_create }) {
       return moreMinusNum(KOLVO_SUBMITTED - kolvo_create);
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -715,9 +713,9 @@ export default {
     this.arr_for_operations_modal = this.getAssembles;
 
     await this.fetchAllWorkings();
-    this.assemblyWorkings = this.getWorkings.filter((el) => el.type == 'ass');
+    this.assemblyWorkings = this.getWorkings.filter(el => el.type == 'ass');
     this.loader = false;
-  },
+  }
 };
 </script>
 <style scoped>

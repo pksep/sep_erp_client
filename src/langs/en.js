@@ -1,8 +1,8 @@
 export default {
   views: {
     settings: {
-      unitsOfMeasurement: 'Units of measurement',
-    },
+      unitsOfMeasurement: 'Units of measurement'
+    }
   },
   leftMenu: {
     products: 'NPO Avtomotiv products',
@@ -27,7 +27,7 @@ export default {
     writeOff: 'Write-off',
     reports: 'Reports',
     reclamation: 'Reclamation',
-    archive: 'Archive',
+    archive: 'Archive'
   },
   sclad: {
     deficit: 'Product deficit',
@@ -61,7 +61,7 @@ export default {
     materialsWarehouse: 'Materials warehouse',
     planRequirements: 'Plan requirements',
     metalworkingEquipment: 'Metalworking equipment',
-    assemblyAndProduct: 'Assembly and Product kitting',
+    assemblyAndProduct: 'Assembly and Product kitting'
   },
   settings: {
     staff: 'Staff',
@@ -80,14 +80,14 @@ export default {
     library: 'Library sections',
     hourlyRate: 'Standard hourly rate',
     settings: 'Saving databases, settings, history of actions',
-    action: 'Action history',
+    action: 'Action history'
   },
   workType: {
     objectives: 'Objectives',
     tasksForMe: 'Tasks for me',
     tasksFromMe: 'Tasks from me',
     followUp: 'Follow-up',
-    companyWideTasks: 'Company-wide tasks',
+    companyWideTasks: 'Company-wide tasks'
   },
   workStatus: {
     data: 'Data',
@@ -96,7 +96,7 @@ export default {
     Controller: 'Controller',
     Note: 'Note',
     ExecuteTo: 'Execute to',
-    Status: 'Status',
+    Status: 'Status'
   },
   typeUnits: {
     'technical units': 'Technical units',
@@ -104,28 +104,29 @@ export default {
     'volume units': 'Volume units',
     'area units': 'Area units',
     'time units': 'Time units',
-    'length units (length l width a height b)': 'Units of length (Length L Width A Height B)',
+    'length units (length l width a height b)':
+      'Units of length (Length L Width A Height B)',
     'mass units': 'Units of mass',
-    'quantitative units': 'Quantitative units',
+    'quantitative units': 'Quantitative units'
   },
   unitDefignation: {
-    'm2': 'm2',
-    'd': 'd',
-    'm': 'm',
-    'mm': 'm',
-    'kg': 'kg',
+    m2: 'm2',
+    d: 'd',
+    m: 'm',
+    mm: 'm',
+    kg: 'kg',
     'kg/m3': 'kg/m3',
-    'pcs': 'pcs',
-    'l': 'l',
-    'm3': 'm3',
+    pcs: 'pcs',
+    l: 'l',
+    m3: 'm3',
     'square meter': 'square meter',
-    'day': 'day',
-    'meter': 'meter',
-    'millimeter': 'millimeter',
-    'kilogram': 'kilogram',
+    day: 'day',
+    meter: 'meter',
+    millimeter: 'millimeter',
+    kilogram: 'kilogram',
     'kg per cubic meter': 'kg per cubic metre',
-    'piece': 'piece',
-    'liter': 'liter',
-    'cubic meter': 'cubic meter',
-  },
+    piece: 'piece',
+    liter: 'liter',
+    'cubic meter': 'cubic meter'
+  }
 };

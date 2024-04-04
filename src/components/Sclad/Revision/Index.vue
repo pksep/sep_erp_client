@@ -51,7 +51,7 @@ export default {
       arrData: ['Изделия', 'Сборки', 'Детали', 'Материалы'],
       selectItem: 0,
       sort_revision: [],
-      type_object: '',
+      type_object: ''
     };
   },
   components: {
@@ -59,7 +59,7 @@ export default {
     TableIzd,
     TableCbed,
     TableMaterial,
-    TableRevision,
+    TableRevision
   },
   computed: mapGetters(['getAuth', 'getRevisions']),
   methods: {
@@ -81,9 +81,9 @@ export default {
       if (!str) this.filterType(this.selectItem + 1);
 
       this.sort_revision = this.sort_revision.filter(
-        (el) =>
+        el =>
           el.name.toLocaleLowerCase().indexOf(str.toLocaleLowerCase()) != -1 ||
-          el.articl.toLocaleLowerCase().indexOf(str.toLocaleLowerCase()) != -1,
+          el.articl.toLocaleLowerCase().indexOf(str.toLocaleLowerCase()) != -1
       );
     },
     async filterType(number) {
@@ -107,19 +107,19 @@ export default {
           return false;
       }
       this.sort_revision = this.getRevisions.filter(
-        (el) => el.type_object === this.type_object,
+        el => el.type_object === this.type_object
       );
       await this.fetchRemains(this.type_object);
       this.loader = false;
-    },
+    }
   },
   async mounted() {
     await this.filterType(2);
     await this.fetchHistoryRevision();
     this.sort_revision = this.getRevisions.filter(
-      (el) => el.type_object === 'product',
+      el => el.type_object === 'product'
     );
-  },
+  }
 };
 </script>
 

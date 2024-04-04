@@ -1,17 +1,17 @@
 export default {
   state: {
-    user_action_notified: [],
+    user_action_notified: []
   },
   getters: {
     getUserActionNotified(state) {
       return state.user_action_notified;
-    },
+    }
   },
   mutations: {
     addUserActionNotified(state, action) {
       const lastItem = state.user_action_notified.at(-1);
       const existingIndex = state.user_action_notified.findIndex(
-        (item) => item.id === action.id,
+        item => item.id === action.id
       );
       if (state.user_action_notified.length >= 4) {
         state.user_action_notified.shift();
@@ -31,12 +31,12 @@ export default {
 
     removeUserActionNotified(state, _id) {
       state.user_action_notified = state.user_action_notified.filter(
-        (item) => item.id !== _id,
+        item => item.id !== _id
       );
     },
 
     removeAllUserActionNotified(state) {
       state.user_action_notified = [];
-    },
-  },
+    }
+  }
 };

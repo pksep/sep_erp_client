@@ -222,11 +222,11 @@ import KomplectModal from '@/components/IssueShipment/KomplectModal';
 export default {
   props: {
     shipments_id: {
-      type: Number,
+      type: Number
     },
     change_complect: {},
     is_change_komplit: {},
-    selected_sh: [],
+    selected_sh: []
   },
   data() {
     return {
@@ -265,7 +265,7 @@ export default {
       lastFormData: null,
       documentsData: [],
       table_document_key: random(10, 999),
-      date_shipments_fakt: new Date().toLocaleDateString('ru-RU'),
+      date_shipments_fakt: new Date().toLocaleDateString('ru-RU')
     };
   },
   computed: mapGetters(['hasRoleAcess']),
@@ -275,14 +275,14 @@ export default {
     AddFile,
     ModalUsersList,
     DatePicterCustom,
-    TableDocument,
+    TableDocument
   },
   mixins: [MixModal],
   methods: {
     ...mapActions([
       'fetchAllShipmentsById',
       'fetchDocumentsShipments',
-      'fetchCreateShComplit',
+      'fetchCreateShComplit'
     ]),
     ...mapMutations(['setStatusShipments']),
     destroyModal(is_true = false) {
@@ -330,7 +330,7 @@ export default {
       this.keyModalUser = random(1, 999);
     },
     async save() {
-      const child = this.childrens.map((el) => ({ id: el.id }));
+      const child = this.childrens.map(el => ({ id: el.id }));
       child.push({ id: this.shipments.id });
       await this.fetchSave(child);
     },
@@ -349,7 +349,7 @@ export default {
       this.formData.append('shipments_id', sh_id);
       this.formData.append(
         'responsible_user_id',
-        this.responsible_user.id || '',
+        this.responsible_user.id || ''
       );
       this.formData.append('creater_user_id', this.creater_user.id || '');
       this.formData.append('childrens', JSON.stringify(child));
@@ -393,7 +393,7 @@ export default {
     readyShipments(sh) {
       if (!sh?.product) return 0;
       return sh.product.product_kolvo;
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -408,7 +408,7 @@ export default {
         // Если заказов нет и только один переданный
         const result = await this.fetchAllShipmentsById({
           id: this.shipments_id,
-          light: true,
+          light: true
         });
 
         if (!result) return this.destroyModal();
@@ -416,7 +416,7 @@ export default {
       } else {
         this.shipments = this.selected_sh[0];
         this.childrens = this.selected_sh.filter(
-          (el) => el.id !== this.shipments.id,
+          el => el.id !== this.shipments.id
         );
       }
 
@@ -427,7 +427,7 @@ export default {
       console.error(err, 'shcomplitModal');
     }
     this.loader = false;
-  },
+  }
 };
 </script>
 

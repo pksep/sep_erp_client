@@ -1,13 +1,12 @@
-
 export function formatForTable(actions) {
-	let paragraf = ``;
+  let paragraf = ``;
 
-	if (actions?.length) {
-		actions.forEach((el, inx) => {
-			if (inx === 0) return paragraf += `<p>${el}</p>`;
-			paragraf += `<p>* ${el}</p>`;
-		});
-	}
+  if (actions?.length) {
+    actions.forEach((el, inx) => {
+      if (inx === 0) return (paragraf += `<p>${el}</p>`);
+      paragraf += `<p>* ${el}</p>`;
+    });
+  }
 
-	return paragraf;
+  return paragraf;
 }

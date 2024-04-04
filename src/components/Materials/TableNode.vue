@@ -20,7 +20,7 @@
             v-for="product in izd.products"
             :key="product"
             :class="product.ban ? 'del_background td-row' : 'td-row'"
-            @click="(e) => setProduct(product, e.target.parentElement)"
+            @click="e => setProduct(product, e.target.parentElement)"
           >
             <td>{{ product.articl }}</td>
             <td>{{ product.name }}</td>
@@ -47,7 +47,7 @@
           <tr
             v-for="cbed in izd.cbeds || izd.cbed"
             :key="cbed"
-            @click="(e) => setCbed(cbed, e.target.parentElement)"
+            @click="e => setCbed(cbed, e.target.parentElement)"
             :class="cbed.ban ? 'del_background td-row' : 'td-row'"
           >
             <td>{{ cbed.articl }}</td>
@@ -73,7 +73,7 @@
             v-for="detal in izd.detals"
             :key="detal"
             :class="detal.ban ? 'del_background td-row' : 'td-row'"
-            @click="(e) => setDetals(detal, e.target.parentElement)"
+            @click="e => setDetals(detal, e.target.parentElement)"
           >
             <td>{{ detal.articl }}</td>
             <td>{{ detal.name }}</td>
@@ -102,6 +102,9 @@
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import { mapGetters } from 'vuex';
+import DetalModal from '@/components/BaseDetal/DetalModal';
+import CbedModal from '@/components/CbEd/CbedModal';
+import ProductModal from '@/components/BaseProduct/ProductModal';
 
 export default {
   props: [
@@ -112,7 +115,7 @@ export default {
     'no_show_cb',
     'no_show_det',
     'title',
-    'type_izd',
+    'type_izd'
   ],
   data() {
     return {
@@ -126,18 +129,15 @@ export default {
       cbedModalKey: random(1, 999),
       parametrs_cbed: null,
       parametrs_product: null,
-      product_modal_key: random(1, 999),
+      product_modal_key: random(1, 999)
     };
   },
   components: {},
   computed: mapGetters(['hasRoleAcess']),
   beforeCreate() {
-    this.$options.components.DetalModal =
-      require('@/components/BaseDetal/DetalModal').default;
-    this.$options.components.ModalCbed =
-      require('@/components/CbEd/CbedModal').default;
-    this.$options.components.ModalProduct =
-      require('@/components/BaseProduct/ProductModal').default;
+    this.$options.components.DetalModal = DetalModal;
+    this.$options.components.ModalCbed = CbedModal;
+    this.$options.components.ModalProduct = ProductModal;
   },
   methods: {
     setDetals(detal, e) {
@@ -174,8 +174,8 @@ export default {
       } catch (err) {
         console.error('Error pars JSON TableNode.vue');
       }
-    },
-  },
+    }
+  }
 };
 </script>
 <style scoped>

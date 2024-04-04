@@ -1,9 +1,11 @@
 <template>
   <table class="table-base-detal">
     <tr>
-      <th colspan="3" style='font-size: 12px'>Кол-во: {{ allProduct.length }}</th>
+      <th colspan="3" style="font-size: 12px">
+        Кол-во: {{ allProduct.length }}
+      </th>
     </tr>
-    <tbody class='fixed_table_10'>
+    <tbody class="fixed_table_10">
       <tr>
         <th colspan="3" scope="col">Изделие</th>
       </tr>
@@ -11,22 +13,22 @@
         <th>Заводской номер</th>
         <th>Артикул</th>
         <th>Наименование</th>
-      </tr>   
+      </tr>
       <tr>
         <td colspan="3">
-          <Search 
+          <Search
             :placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
-            @unmount='keySearch' 
+            @unmount="keySearch"
           />
         </td>
       </tr>
     </tbody>
-    <tr 
-      v-for='prod in allProduct' 
-      :key='prod'
-      class='td-row'
-      @click='e => setObject(prod, e.target.parentElement)'
-      >
+    <tr
+      v-for="prod in allProduct"
+      :key="prod"
+      class="td-row"
+      @click="e => setObject(prod, e.target.parentElement)"
+    >
       <td>{{ prod.fabricNumber }}</td>
       <td>{{ prod.articl }}</td>
       <td>{{ prod.name }}</td>
@@ -34,9 +36,9 @@
   </table>
 
   <ProductModalInfo
-    :id='parametrs_product'
-    :key='productModalKey'
-    v-if='parametrs_product'
+    :id="parametrs_product"
+    :key="productModalKey"
+    v-if="parametrs_product"
   />
 </template>
 <script>
@@ -52,8 +54,8 @@ export default {
       tr: null,
 
       parametrs_product: null,
-      productModalKey: null,
-    }
+      productModalKey: null
+    };
   },
   components: {
     ProductModalInfo
@@ -74,11 +76,10 @@ export default {
       this.searchProduct(String(str));
     }
   }
-}
-
+};
 </script>
 <style>
-  .table_content {
-    width: fit-content !important;
-  }
-  </style>
+.table_content {
+  width: fit-content !important;
+}
+</style>

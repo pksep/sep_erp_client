@@ -2,12 +2,12 @@ import Req from '../../js/req';
 
 export default {
   state: {
-    roles: [],
+    roles: []
   },
   getters: {
     allRoles(state) {
       return state.roles;
-    },
+    }
   },
   actions: {
     async fetchRoles(ctx) {
@@ -20,7 +20,7 @@ export default {
     },
     async removeRole(ctx, data) {
       const res = await Req(`api/roles/${data.id}`, {
-        method: 'delete',
+        method: 'delete'
       });
 
       if (res.status != 200) return 'error';
@@ -31,12 +31,12 @@ export default {
         method: 'post',
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           description: param.dolzn,
-          value: param.short_dolzn,
-        }),
+          value: param.short_dolzn
+        })
       });
 
       if (!res.status == 201) return 'error';
@@ -47,13 +47,13 @@ export default {
         method: 'post',
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           id: param.id,
           description: param.dolzn,
-          value: param.short_dolzn,
-        }),
+          value: param.short_dolzn
+        })
       });
 
       if (res.status != 201) return 'error';
@@ -64,22 +64,22 @@ export default {
         method: 'post',
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
-        body: data,
+        body: data
       });
 
       if (!res.ok) return false;
       ctx.dispatch('fetchRoles');
       return true;
-    },
+    }
   },
   mutations: {
     updateRoles(state, roles) {
       state.roles = roles;
     },
     filterById(state, id) {
-      state.roles = state.roles.filter((el) => el.id != id);
-    },
-  },
+      state.roles = state.roles.filter(el => el.id != id);
+    }
+  }
 };

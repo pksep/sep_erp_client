@@ -26,7 +26,7 @@
       v-for="detal in allDetal()"
       :key="detal"
       class="td-row"
-      @click="(e) => setObject(detal, e.target.parentElement)"
+      @click="e => setObject(detal, e.target.parentElement)"
     >
       <td>{{ detal.articl }}</td>
       <td>
@@ -56,11 +56,11 @@ export default {
       tr: null,
 
       detalModalKey: null,
-      parametrs_detal: null,
+      parametrs_detal: null
     };
   },
   components: {
-    DetalModal,
+    DetalModal
   },
   computed: mapGetters(['allDetal', 'hasRoleAcess']),
   methods: {
@@ -75,8 +75,8 @@ export default {
     },
     keySearch(str) {
       this.filterDetalToArticle(String(str));
-    },
-  },
+    }
+  }
 };
 </script>
 

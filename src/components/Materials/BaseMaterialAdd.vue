@@ -323,7 +323,6 @@ import { random, isEmpty } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import TableMaterial from '@/components/Materials/TableMaterial';
-import MiniTableDocuments from '@/components/FileBase/MiniTable';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ListProvider from '@/components/BaseProvider/ListProvider';
 
@@ -358,7 +357,7 @@ export default {
             quantity: 0,
             price: 0,
             used: true,
-            min_remaining: 0,
+            min_remaining: 0
           },
           {
             units_type: 2,
@@ -367,7 +366,7 @@ export default {
             quantity: 0,
             price: 0,
             used: false,
-            min_remaining: 0,
+            min_remaining: 0
           },
           {
             units_type: 3,
@@ -376,7 +375,7 @@ export default {
             quantity: 0,
             price: 0,
             used: false,
-            min_remaining: 0,
+            min_remaining: 0
           },
           {
             units_type: 4,
@@ -385,7 +384,7 @@ export default {
             quantity: 0,
             price: 0,
             used: false,
-            min_remaining: 0,
+            min_remaining: 0
           },
           {
             units_type: 5,
@@ -394,80 +393,79 @@ export default {
             quantity: 0,
             price: 0,
             used: false,
-            min_remaining: 0,
-          },
+            min_remaining: 0
+          }
         ],
         characteristics: {
           density: {
             used: false,
             edizmId: 9,
             znach: 0,
-            shortName: 'kg/m3',
+            shortName: 'kg/m3'
           },
           length: {
             used: false,
             edizmId: 6,
             znach: 0,
-            shortName: 'mm',
+            shortName: 'mm'
           },
           width: {
             used: false,
             edizmId: 6,
             znach: 0,
-            shortName: 'mm',
+            shortName: 'mm'
           },
           height: {
             used: false,
             edizmId: 6,
             znach: 0,
-            shortName: 'mm',
+            shortName: 'mm'
           },
           wallThickness: {
             used: false,
             edizmId: 6,
             znach: 0,
-            shortName: 'mm',
+            shortName: 'mm'
           },
           outsideDiameter: {
             used: false,
             edizmId: 6,
             znach: 0,
-            shortName: 'mm',
+            shortName: 'mm'
           },
           thickness: {
             used: false,
             edizmId: 6,
             znach: 0,
-            shortName: 'mm',
+            shortName: 'mm'
           },
           areaCrossSectional: {
             used: false,
             edizmId: 8,
             znach: 0,
-            shortName: 'm2',
-          },
-        },
+            shortName: 'm2'
+          }
+        }
       },
       click_short_t_pt: false,
       showModalFile: false,
-      fileModalKey: random(1, 999),
+      fileModalKey: random(1, 999)
     };
   },
   components: {
     TableMaterial,
     ListProvider,
     OpensFile,
-    BaseFileModal,
-    MiniTableDocuments,
+    BaseFileModal
   },
   computed: {
     ...mapGetters([
       'alltypeM',
       'allPodTypeM',
       'getOnePPT',
-      'getLinkId', 
-      'hasRoleAcess',
-    ]),
+      'getLinkId',
+      'hasRoleAcess'
+    ])
   },
   methods: {
     ...mapActions([
@@ -477,7 +475,7 @@ export default {
       'createNewPodPodMaterial',
       'fetchGetOnePPM',
       'getAllPodTypeMaterial',
-      'getIncludeForMaterial',
+      'getIncludeForMaterial'
     ]),
     ...mapMutations([
       'filterMatByPodType',
@@ -487,7 +485,7 @@ export default {
       'searchPTypeMutation',
       'delitPathNavigate',
       'setOneTypeMMytation',
-      'addOnePPTyep',
+      'addOnePPTyep'
     ]),
     unmount_filemodal(res) {
       if (res) this.arrFileGet = res;
@@ -528,20 +526,20 @@ export default {
       this.formData.append('name', dat.name);
 
       // 3D печать Трубки, рукава гидравлические TEST
-      Object.values(dat.characteristics).forEach((el) => {
+      Object.values(dat.characteristics).forEach(el => {
         el.used = el.znach ? true : false;
         return el;
       });
       this.formData.append(
         'characteristics',
-        JSON.stringify(dat.characteristics),
+        JSON.stringify(dat.characteristics)
       );
 
       this.formData.append('deliveryTime', dat.deliveryTime);
 
       this.formData.append(
         'units_measurement',
-        JSON.stringify(dat.units_measurement),
+        JSON.stringify(dat.units_measurement)
       );
       this.formData.append('providers', this.providersId);
       this.formData.append('description', dat.description);
@@ -563,7 +561,7 @@ export default {
         showMessage(
           '',
           'Успешно!. Перенаправление на главную страницу...',
-          's',
+          's'
         );
       setTimeout(() => {
         this.$router.push('/basematerial');
@@ -596,8 +594,8 @@ export default {
       }
     },
     delProvider(prov) {
-      this.providers = this.providers.filter((pro) => pro.id != prov.id);
-      this.providersId = this.providersId.filter((el) => el.id != prov.id);
+      this.providers = this.providers.filter(pro => pro.id != prov.id);
+      this.providersId = this.providersId.filter(el => el.id != prov.id);
     },
     updateInputSelect(mat) {
       this.obj.characteristics = mat.characteristics;
@@ -630,8 +628,8 @@ export default {
 
       this.providers = this.getOnePPT.providers;
       if (this.providers)
-        this.providers.forEach((provider) =>
-          this.providersId.push({ id: provider.id }),
+        this.providers.forEach(provider =>
+          this.providersId.push({ id: provider.id })
         );
       if (this.$route.params.type == 'edit') {
         if (this.getOnePPT.documents)
@@ -667,7 +665,7 @@ export default {
       this.loader = true;
       const material = await this.fetchGetOnePPM({
         id: this.$route.params.id,
-        light: true,
+        light: true
       });
       this.loader = false;
       if (!material) return this.exit();
@@ -675,7 +673,7 @@ export default {
       this.loader = true;
       const includes = await this.getIncludeForMaterial({
         id: material.id,
-        includes: ['documents'],
+        includes: ['documents']
       });
       this.loader = false;
 
@@ -697,14 +695,14 @@ export default {
         this.obj.characteristics && this.obj.characteristics[key]?.used;
 
       return rootChars || matChars ? true : false;
-    },
+    }
   },
   async mounted() {
     if (['edit', 'copy'].includes(this.$route.params.type)) {
       if (!this.$route.params.id) return this.exit();
       await this.updateVariables();
     }
-  },
+  }
 };
 </script>
 <style scoped>

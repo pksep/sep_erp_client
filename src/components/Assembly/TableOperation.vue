@@ -540,7 +540,7 @@ import {
   afterAndBeforeOperation,
   OperationTime,
   returnKolvoCreate,
-  workingForMarks,
+  workingForMarks
 } from '@/js/operation';
 import SelectObject from '@/UI/SelectObject';
 import CreateMark from '@/components/Sclad/MarkModal';
@@ -557,7 +557,7 @@ import OperationPathModal from '@/components/Assembly/OperationPathModal';
 export default {
   props: {
     type_operation_id: Number,
-    name_operaiton: String,
+    name_operaiton: String
   },
   data() {
     return {
@@ -593,8 +593,8 @@ export default {
       starting_print: false,
 
       css: {
-        tbody_header: 'fixed_table_85',
-      },
+        tbody_header: 'fixed_table_85'
+      }
     };
   },
   mixins: [MixPrintTable],
@@ -604,11 +604,11 @@ export default {
       'getUsers',
       'getShipments',
       'getWorkings',
-      'hasRoleAcess',
+      'hasRoleAcess'
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
-    },
+    }
   },
   components: {
     OpensFile,
@@ -619,12 +619,12 @@ export default {
     ProductModalInfo,
     CbedModalInfo,
     SelectObject,
-    OperationPathModal,
+    OperationPathModal
   },
   watch: {
     selectStatusOperation: function (val) {
       this.sortMaterialStatus(val);
-    },
+    }
   },
   methods: {
     ...mapActions([
@@ -637,14 +637,14 @@ export default {
       'fetchAllWorkings',
 
       'getAllChildrensListProduct',
-      'getAllChildrensListCbed',
+      'getAllChildrensListCbed'
     ]),
     ...mapMutations([
       'sortMaterialStatus',
       'filterAssemblByShipments',
       'sortAssemply',
       'breackFIlterAssembl',
-      'addMarksForAssembly',
+      'addMarksForAssembly'
     ]),
     async unmount_select_object(data) {
       if (!data) {
@@ -661,12 +661,12 @@ export default {
       // Получить всех детей по выбранному объекту
       if (select_type == 'prod') {
         const { cbeds } = await this.getAllChildrensListProduct({
-          product_id: obj.id,
+          product_id: obj.id
         });
         if (cbeds) children_cbeds = cbeds;
       } else if (select_type == 'cbed') {
         const { cbeds } = await this.getAllChildrensListCbed({
-          cbed_id: obj.id,
+          cbed_id: obj.id
         });
         if (cbeds) children_cbeds = cbeds;
       }
@@ -677,7 +677,7 @@ export default {
         return showMessage(
           '',
           'Не удалось получить детали для выбранного объекта',
-          'e',
+          'e'
         );
     },
     unmount_marks(res) {
@@ -720,11 +720,11 @@ export default {
     },
     // Формируем заявку в архиве
     async shapeBid() {
-      const data = this.getAssembles.map((el) => {
+      const data = this.getAssembles.map(el => {
         return {
           name: el?.cbed?.name || null,
           id: el?.cbed?.id || null,
-          kilvo: el.kolvo_shipments || 0,
+          kilvo: el.kolvo_shipments || 0
         };
       });
 
@@ -753,7 +753,7 @@ export default {
         onLoadingEnd: () => {
           this.css.tbody_header = 'fixed_table_85';
           this.starting_print = false;
-        },
+        }
       });
     },
     uploadToExcel() {
@@ -761,10 +761,10 @@ export default {
       dt = dt.join('_');
 
       const tablebody = document.getElementById('tablebody');
-      let formatName = `Операция "${this.name_operaiton}" от ${dt}`;
+      const formatName = `Операция "${this.name_operaiton}" от ${dt}`;
 
       const workbook = XLSX.utils.table_to_book(tablebody, {
-        sheet: 'sheet',
+        sheet: 'sheet'
       });
 
       const wscols = Array.from({ length: 16 }, (_, inx) => {
@@ -789,7 +789,7 @@ export default {
       const wopts = {
         bookType: 'xlsx',
         bookSST: false,
-        type: 'base64',
+        type: 'base64'
       };
       const wbout = XLSX.write(workbook, wopts);
       const mediaType =
@@ -816,17 +816,17 @@ export default {
       const operation = afterAndBeforeOperation(
         ass.tech_process,
         ass.operation_id,
-        type,
+        type
       );
       if (operation.full_name == 'Нет' || !operation.tOperationId)
         return showMessage('', 'Нет операций', 'w');
       window.open(
-        `${window.location.origin}/assembly/operation-assemble/${operation.tOperationId}/${operation.full_name}`,
+        `${window.location.origin}/assembly/operation-assemble/${operation.tOperationId}/${operation.full_name}`
       );
     },
     openDocuments(id) {
       if (!id) return false;
-      this.fetchOneOperationById(id).then((res) => {
+      this.fetchOneOperationById(id).then(res => {
         if (res.documents && res.documents.length) {
           this.keyWhenModalGenerateFileOpen = random(1, 999);
           this.itemFiles = res.documents;
@@ -882,7 +882,7 @@ export default {
       if (!mark) return '-';
 
       const user_login = this.getUserById(mark.user_id);
-      return user;
+      return user_login;
     },
     findMarks(operation_id, marks) {
       let find = null;
@@ -904,7 +904,7 @@ export default {
     },
     // return 1 из 13
     beforeOperationCount(ass) {
-      const its = this.beforesOperations.filter((item) => item.id == ass.id);
+      const its = this.beforesOperations.filter(item => item.id == ass.id);
       if (!its[0]) return false;
 
       const str = `${its[0].beforeCreateCount} из ${ass.kolvo_shipments}`;
@@ -922,7 +922,7 @@ export default {
     },
     // return true || false
     statusBeforeOperation(ass, before_name) {
-      const its = this.beforesOperations.filter((item) => item.id == ass.id);
+      const its = this.beforesOperations.filter(item => item.id == ass.id);
       if (!its[0] || its[0].beforeName != before_name) return false;
 
       if (its[0].beforeCreateCount >= ass.kolvo_shipments) return true;
@@ -939,7 +939,7 @@ export default {
         if (user.id == user_Id) return user.login;
       }
       return '-';
-    },
+    }
   },
   async mounted() {
     if (!this.type_operation_id) return this.$router.back();
@@ -955,7 +955,7 @@ export default {
       const beforeOperation = afterAndBeforeOperation(
         item.tech_process,
         item.operation_id,
-        'before',
+        'before'
       );
       if (!beforeOperation || !beforeOperation.id) continue;
       // Получаем все марки для текузей операции
@@ -971,9 +971,9 @@ export default {
       this.beforesOperations.push(newItem);
     }
 
-    this.assemblyWorkings = this.getWorkings.filter((el) => el.type == 'ass');
+    this.assemblyWorkings = this.getWorkings.filter(el => el.type == 'ass');
     this.loader = false;
-  },
+  }
 };
 </script>
 

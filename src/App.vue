@@ -52,7 +52,7 @@ export default {
       id_inaction_interval: null,
       io: null,
 
-      is_prod: false,
+      is_prod: false
     };
   },
   components: {
@@ -61,14 +61,14 @@ export default {
     NavigationPanel,
     Authorization,
     UserActionNotificationsVue,
-    Chat,
+    Chat
   },
   computed: mapGetters([
     'getAuth',
     'getTitleInform',
     'getMessageInform',
     'getTypeInform',
-    'getKeyInform',
+    'getKeyInform'
   ]),
   methods: {
     ...mapMutations(['unAuth'])
@@ -82,13 +82,13 @@ export default {
         DarkReader.enable({
           brightness: 90,
           contrast: 90,
-          sepia: 0,
+          sepia: 0
         });
       }
     } else {
       if (DarkReader.isEnabled()) DarkReader.disable();
     }
-  },
+  }
 };
 </script>
 

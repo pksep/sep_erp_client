@@ -74,7 +74,7 @@ export default {
       loader: false,
       span_is_me: null,
       span_to_me: null,
-      span_controler_me: null,
+      span_controler_me: null
     };
   },
   computed: mapGetters(['getAuth', 'hasRoleAcess']),
@@ -83,7 +83,7 @@ export default {
     IssueForMe,
     DatePicterRange,
     IssueMy,
-    IssueController,
+    IssueController
   },
   methods: {
     ...mapActions(['fetchIssueList']),
@@ -113,7 +113,7 @@ export default {
     },
     changeDatePicterRange(val) {
       console.log(val);
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -121,7 +121,7 @@ export default {
       await this.fetchIssueList(this.getAuth.id);
 
     this.loader = false;
-  },
+  }
 };
 </script>
 <style scoped>

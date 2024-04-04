@@ -164,7 +164,7 @@ export default {
         mountUsed: '',
         min_remaining: '',
         description: '',
-        id: null,
+        id: null
       },
 
       loader: false,
@@ -172,7 +172,7 @@ export default {
 
       fileModalKey: random(1, 999),
       showModalFile: false,
-      arrFileGet: [],
+      arrFileGet: []
     };
   },
   updated() {
@@ -181,14 +181,14 @@ export default {
   computed: mapGetters([
     'allTInstrument',
     'allPTInstrument',
-    'getOneNameInstrument', 
-    'hasRoleAcess',
+    'getOneNameInstrument',
+    'hasRoleAcess'
   ]),
   components: {
     TableMaterial,
     ListProvider,
     MiniTableDocuments,
-    BaseFileModal,
+    BaseFileModal
   },
   methods: {
     ...mapActions([
@@ -196,12 +196,12 @@ export default {
       'updateNameInstrument',
       'removeFileInstrument',
       'addNameInstrument',
-      'fetchOneNameInstrument',
+      'fetchOneNameInstrument'
     ]),
     ...mapMutations([
       'filterAllpInstrument',
       'filterAllInstrumentNyId',
-      'delitPathNavigate',
+      'delitPathNavigate'
     ]),
     unmount_filemodal(res) {
       if (res) this.arrFileGet = res;
@@ -216,7 +216,7 @@ export default {
         return showMessage(
           '',
           'Наименование должно быть длинее 3-символов',
-          'w',
+          'w'
         );
 
       if (!this.formData) this.formData = new FormData();
@@ -232,7 +232,7 @@ export default {
       this.formData.append('attention', this.attention);
 
       if (this.arrFileGet.length) {
-        const file_arr = this.arrFileGet.map((el) => el.id);
+        const file_arr = this.arrFileGet.map(el => el.id);
         this.formData.append('documents_base', JSON.stringify(file_arr));
       }
 
@@ -255,7 +255,7 @@ export default {
     removeFile() {
       if (isEmpty(this.itemFiles)) return 0;
       this.removeFileInstrument(this.itemFiles.id);
-      this.documents = this.document.filter((dc) => dc.id != this.itemFiles.id);
+      this.documents = this.document.filter(dc => dc.id != this.itemFiles.id);
     },
     pushProvider(provider) {
       if (!provider) return 0;
@@ -276,7 +276,7 @@ export default {
       if (this.$route.params.copy == 'false') {
         this.filterAllInstrumentNyId({
           type: this.getOneNameInstrument.rootParentId,
-          pType: this.getOneNameInstrument.parent.id,
+          pType: this.getOneNameInstrument.parent.id
         });
 
         this.obj.id = this.getOneNameInstrument.id;
@@ -291,7 +291,7 @@ export default {
       this.arrFileGet = this.getOneNameInstrument.documents;
       this.providers = this.getOneNameInstrument.providers;
       this.attention = this.getOneNameInstrument.attention;
-      this.providers.forEach((provider) => {
+      this.providers.forEach(provider => {
         this.providersId.push({ id: provider.id });
       });
     },
@@ -315,7 +315,7 @@ export default {
     exit() {
       this.$router.push('/basetools');
       this.delitPathNavigate(this.$route.path);
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -323,7 +323,7 @@ export default {
     await this.fetchOneNameInstrument(this.$route.params.id);
     await this.checkedUpdate();
     this.loader = false;
-  },
+  }
 };
 </script>
 <style>

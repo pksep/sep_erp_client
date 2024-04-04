@@ -26,10 +26,10 @@
       </tr>
     </tbody>
     <tr v-for="detal in allDetal()" :key="detal" class="td-row">
-      <td @dblclick="(e) => setObject(detal, e.target.parentElement)">
+      <td @dblclick="e => setObject(detal, e.target.parentElement)">
         {{ detal.articl }}
       </td>
-      <td @dblclick="(e) => setObject(detal, e.target.parentElement)">
+      <td @dblclick="e => setObject(detal, e.target.parentElement)">
         {{ detal.name }}
         <span class="exclamation_item" v-if="detal.attention">!</span>
       </td>
@@ -38,7 +38,7 @@
         <div
           class="edit_pen"
           :contenteditable="true"
-          @keyup.enter="(e) => updateKolvo(detal, e)"
+          @keyup.enter="e => updateKolvo(detal, e)"
         >
           {{ detal.detal_kolvo }}
         </div>
@@ -73,12 +73,12 @@ export default {
       tr: null,
 
       detalModalKey: null,
-      parametrs_detal: null,
+      parametrs_detal: null
     };
   },
   components: {
     DetalModal,
-    PromptMiniModal,
+    PromptMiniModal
   },
   mixins: [MixRevision],
   computed: mapGetters(['allDetal', 'hasRoleAcess']),
@@ -94,11 +94,11 @@ export default {
     },
     keySearch(str) {
       this.filterDetalToArticle(String(str));
-    },
+    }
   },
   mounted() {
     this.type_object = 'detal';
-  },
+  }
 };
 </script>
 

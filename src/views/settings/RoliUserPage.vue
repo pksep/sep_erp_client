@@ -8,7 +8,7 @@
         <select
           name="sel"
           v-model="select_model"
-          @change="(e) => select_model_change(e.target.value)"
+          @change="e => select_model_change(e.target.value)"
           class="role-select"
         >
           <option v-for="role in allRoles" :key="role" :value="role.id">
@@ -69,7 +69,7 @@
           <div
             class="cont-role-user__item-children"
             v-for="(childrenItem, inx) of Object.keys(
-              selectRole.accesses[item]?.childrens,
+              selectRole.accesses[item]?.childrens
             )"
             :key="inx"
           >
@@ -123,11 +123,11 @@ export default {
       selectRole: reactive(null),
 
       loader: false,
-      assetsList: [],
+      assetsList: []
     };
   },
   components: {
-    CustomCheckBox,
+    CustomCheckBox
   },
   computed: mapGetters(['allRoles', 'hasRoleAcess']),
   methods: {
@@ -139,8 +139,8 @@ export default {
       } else {
         this.selectRole.accesses[item][accessType] = newValue;
         if (this.selectRole.accesses[item]?.childrens) {
-          for (let childItem of Object.keys(
-            this.selectRole.accesses[item].childrens,
+          for (const childItem of Object.keys(
+            this.selectRole.accesses[item].childrens
           )) {
             this.selectRole.accesses[item].childrens[childItem][accessType] =
               newValue;
@@ -163,21 +163,21 @@ export default {
       this.fetchUpdateAccessesRole(
         JSON.stringify({
           id: this.selectRole.id,
-          accesses: this.selectRole.accesses,
-        }),
-      ).then((res) => {
+          accesses: this.selectRole.accesses
+        })
+      ).then(res => {
         res
           ? window.location.reload()
           : showMessage('', 'Неудалось обновить доступы для роли.', 'e');
       });
-    },
+    }
   },
   async mounted() {
     this.loader = true;
     await this.fetchRoles();
     this.select_model_change(this.allRoles[0].id);
     this.loader = false;
-  },
+  }
 };
 </script>
 

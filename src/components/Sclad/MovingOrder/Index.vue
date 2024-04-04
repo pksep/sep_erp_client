@@ -22,7 +22,7 @@
           <tr
             class="td-row"
             v-for="order of getAllDeliveries"
-            @click="(e) => selectOrder(order, e.target.parentElement)"
+            @click="e => selectOrder(order, e.target.parentElement)"
             :key="order"
           >
             <td>{{ order.name }}</td>
@@ -100,7 +100,7 @@ export default {
       order_parametr: null,
 
       showAddMoving: false,
-      keyAddMovind: random(1, 999),
+      keyAddMovind: random(1, 999)
     };
   },
   computed: mapGetters(['getAllDeliveries', 'hasRoleAcess']),
@@ -113,9 +113,9 @@ export default {
     },
     changeDatePicterRange(val) {
       console.log(val);
-    },
+    }
   },
-  async mounted() {},
+  async mounted() {}
 };
 </script>
 

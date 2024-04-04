@@ -37,7 +37,7 @@
         v-for="shipments of shipmentsArr"
         :key="shipments"
         class="td-row"
-        @click="(e) => toSelect(shipments, e.target.parentElement)"
+        @click="e => toSelect(shipments, e.target.parentElement)"
         @dblclick="shipmentsModal"
       >
         <td id="check">
@@ -47,7 +47,7 @@
           >
             <p
               class="checkbox_block"
-              @click="(e) => toSetShipments(shipments, e.target)"
+              @click="e => toSetShipments(shipments, e.target)"
             ></p>
           </div>
         </td>
@@ -185,13 +185,13 @@ export default {
   props: {
     shipmentsArr: {
       type: Array,
-      default: () => [],
+      default: () => []
     },
     shipment_sclad: {},
     is_print: {
       type: Boolean,
-      default: false,
-    },
+      default: false
+    }
   },
   data() {
     return {
@@ -219,7 +219,7 @@ export default {
 
       enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
       keyAddWaybill: random(1, 999),
-      selectedAss: null,
+      selectedAss: null
     };
   },
   watch: {
@@ -234,18 +234,18 @@ export default {
           targetStyles: ['*'],
           documentTitle: 'Задачи на отгрузку',
           ignoreElements: ['complect', 'check'],
-          font_size: '10pt',
+          font_size: '10pt'
         });
         this.description_show = false;
       });
-    },
+    }
   },
   components: {
     DescriptionModal,
     OpensFile,
     KomplectModal,
     ShipmentsModal,
-    AddWaybill,
+    AddWaybill
   },
   computed: mapGetters(['getShipments']),
   methods: {
@@ -267,7 +267,7 @@ export default {
       const { productId } = shipments;
       const assembly = await this.fetchAsseblyByIzdId({
         id: productId,
-        type_izd: 'prod',
+        type_izd: 'prod'
       });
       this.selectedAss = assembly;
       this.loader = false;
@@ -329,8 +329,8 @@ export default {
           }
         }
       } else showMessage('', 'Документов нет', 'w');
-    },
-  },
+    }
+  }
 };
 </script>
 

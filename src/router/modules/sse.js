@@ -1,5 +1,5 @@
-import { v4 } from "uuid";
-import { ReqSse } from "../../js/req";
+import { v4 } from 'uuid';
+import { ReqSse } from '../../js/req';
 
 export class RouterSseEvents {
   #eventSSEListeners;
@@ -19,7 +19,7 @@ export class RouterSseEvents {
   async getUsersForListener() {
     this.#users = this.#store.dispatch('getAllUsers', {
       light: true,
-      checked_caсhе: true,
+      checked_caсhе: true
     });
   }
 
@@ -27,8 +27,7 @@ export class RouterSseEvents {
     this.#store.commit('removeAllUserActionNotified');
     this.#store.commit('removeAllSseNotified');
 
-    this.#eventSSEListeners
-      .forEach(el => el.close());
+    this.#eventSSEListeners.forEach(el => el.close());
 
     this.#eventSSEListeners.length = 0;
   }
@@ -88,24 +87,24 @@ export class RouterSseEvents {
   #createWatchSSEvent(wp) {
     if (!wp) return null;
     const el = ReqSse(wp);
-  
+
     el.onmessage = async ({ data }) => {
       if (!data || typeof data !== 'string') return;
-  
+
       try {
         const { message, user_id } = JSON.parse(data);
         if (!user_id || !message) return;
 
         // Получаем пользователей
         await this.getUsersForListener();
-  
+
         for (const item of this.#users) {
           if (item.id != user_id) continue;
-  
+
           this.#store.commit('addSSeNotified', {
             message,
             login: item?.login,
-            id: v4(),
+            id: v4()
           });
           break;
         }
@@ -113,7 +112,7 @@ export class RouterSseEvents {
         console.error(err);
       }
     };
-  
+
     return el;
   }
 }

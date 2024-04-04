@@ -4,7 +4,7 @@
       <li
         v-if="hasRoleAcess('baseProduct', 'read')"
         class="item-lu"
-        @click="(e) => toRouter('/product', e.target.closest('.item-lu'))"
+        @click="e => toRouter('/product', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/Product.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.products') }}</span>
@@ -12,7 +12,7 @@
       <li
         v-if="hasRoleAcess('workResult', 'read')"
         class="item-lu"
-        @click="(e) => toRouter('/resultwork', e.target.closest('.item-lu'))"
+        @click="e => toRouter('/resultwork', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/Results.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.results') }}</span>
@@ -20,7 +20,7 @@
       <li
         v-if="hasRoleAcess('library', 'read')"
         class="item-lu"
-        @click="(e) => toRouter('/library', e.target.closest('.item-lu'))"
+        @click="e => toRouter('/library', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/Library.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.library') }}</span>
@@ -28,7 +28,7 @@
       <li
         v-if="hasRoleAcess('issue', 'read')"
         class="item-lu"
-        @click="(e) => toRouter('/issues', e.target.closest('.item-lu'))"
+        @click="e => toRouter('/issues', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/Personal.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.tasks') }}</span>
@@ -36,7 +36,7 @@
       <li
         v-if="hasRoleAcess('baseCbed', 'read')"
         class="item-lu"
-        @click="(e) => toRouter('/cbed', e.target.closest('.item-lu'))"
+        @click="e => toRouter('/cbed', e.target.closest('.item-lu'))"
       >
         <img
           src="@/assets/icons/AssemblyUnitsBase.png"
@@ -48,7 +48,7 @@
       <li
         v-if="hasRoleAcess('baseDetal', 'read')"
         class="item-lu"
-        @click="(e) => toRouter('/basedetals', e.target.closest('.item-lu'))"
+        @click="e => toRouter('/basedetals', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/PartsBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.partsDatabase') }}</span>
@@ -56,7 +56,7 @@
       <li
         v-if="hasRoleAcess('baseMaterial', 'read')"
         class="item-lu"
-        @click="(e) => toRouter('/basematerial', e.target.closest('.item-lu'))"
+        @click="e => toRouter('/basematerial', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/MaterialsBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.material') }}</span>
@@ -64,7 +64,7 @@
       <li
         v-if="hasRoleAcess('baseTools', 'read')"
         class="item-lu"
-        @click="(e) => toRouter('/basetools', e.target.closest('.item-lu'))"
+        @click="e => toRouter('/basetools', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/ToolsBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.equipment') }}</span>
@@ -72,7 +72,7 @@
       <li
         v-if="hasRoleAcess('baseEquipment', 'read')"
         class="item-lu"
-        @click="(e) => toRouter('/baseequipment', e.target.closest('.item-lu'))"
+        @click="e => toRouter('/baseequipment', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/EquipmentBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.base') }}</span>
@@ -80,7 +80,7 @@
       <li
         v-if="hasRoleAcess('baseTech', 'read')"
         class="item-lu"
-        @click="(e) => toRouter('/inventary', e.target.closest('.item-lu'))"
+        @click="e => toRouter('/inventary', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/OperationsBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.machinery') }}</span>
@@ -88,7 +88,7 @@
       <li
         v-if="hasRoleAcess('baseProvider', 'read')"
         class="item-lu"
-        @click="(e) => toRouter('/baseprovider', e.target.closest('.item-lu'))"
+        @click="e => toRouter('/baseprovider', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.supplier') }}</span>
@@ -96,7 +96,7 @@
       <li
         v-if="hasRoleAcess('baseBuyer', 'read')"
         class="item-lu"
-        @click="(e) => toRouter('/basebuyer', e.target.closest('.item-lu'))"
+        @click="e => toRouter('/basebuyer', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.buyer') }}</span>
@@ -104,7 +104,7 @@
       <li
         v-if="hasRoleAcess('baseFile', 'read')"
         class="item-lu"
-        @click="(e) => toRouter('/filebase', e.target.closest('.item-lu'))"
+        @click="e => toRouter('/filebase', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/FilesBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.file') }}</span>
@@ -112,7 +112,7 @@
       <li
         v-if="hasRoleAcess('issueShipments', 'read')"
         class="item-lu"
-        @click="(e) => toRouter('/issueshipment', e.target.closest('.item-lu'))"
+        @click="e => toRouter('/issueshipment', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/Planning.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.issueShipments') }}</span>
@@ -120,7 +120,7 @@
       <li
         v-if="hasRoleAcess('sclad', 'read')"
         class="item-lu"
-        @click="(e) => toRouter('/sclad', e.target.closest('.item-lu'))"
+        @click="e => toRouter('/sclad', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/Warehouse.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.warehouse') }}</span>
@@ -128,9 +128,7 @@
       <li
         v-if="hasRoleAcess('metalloworking', 'read')"
         class="item-lu"
-        @click="
-          (e) => toRouter('/metalloworking', e.target.closest('.item-lu'))
-        "
+        @click="e => toRouter('/metalloworking', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/Production.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.metalworking') }}</span>
@@ -138,7 +136,7 @@
       <li
         v-if="hasRoleAcess('assembly', 'read')"
         class="item-lu"
-        @click="(e) => toRouter('/assembly', e.target.closest('.item-lu'))"
+        @click="e => toRouter('/assembly', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/Аssembly.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.assembly') }}</span>
@@ -162,7 +160,7 @@
       <li
         v-if="hasRoleAcess('complaint', 'read')"
         class="item-lu"
-        @click="(e) => toRouter('/layot', e.target.closest('.item-lu'))"
+        @click="e => toRouter('/layot', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/Complaint.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.reclamation') }}</span>
@@ -170,7 +168,7 @@
       <li
         v-if="hasRoleAcess('archive', 'read')"
         class="item-lu"
-        @click="(e) => toRouter('/archive', e.target.closest('.item-lu'))"
+        @click="e => toRouter('/archive', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/Archive.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.archive') }}</span>
@@ -193,8 +191,8 @@ export default {
       this.select_li = eSelectSpan(this.select_li, element, 'li_hover_select');
 
       this.$router.push(path);
-    },
-  },
+    }
+  }
 };
 </script>
 
