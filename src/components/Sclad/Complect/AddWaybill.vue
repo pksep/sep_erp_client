@@ -39,7 +39,7 @@
                           <span class="href">{{ kit_collection }}</span>
                         </router-link>
                       </td>
-                      <td class="center" v-else>{{ kit_collection }}</td>
+                      <td class="center" v-else>{{ kit_collection }}</td> <!-- Скомплектовано -->
                     </tr>
                   </table>
 
@@ -982,8 +982,10 @@ export default {
     const complitKits = await this.fetchAssembleKitByAssId(this.ass.id);
     this.me_kolvo = this.ass.kolvo_shipments;
     if (complitKits && isArray(complitKits)) {
-      for (const item of complitKits)
+      for (const item of complitKits) {
+        if (item.ban) continue;
         this.kit_collection += item.kolvo_collected;
+      }
       
       this.me_kolvo = moreMinusNum(this.me_kolvo - this.kit_collection);
     }

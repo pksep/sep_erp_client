@@ -1,52 +1,69 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Путь сборочной единицы</h3>
         <div class="block">
-					<table>
-						<tr>
-							<th>№ Заказа</th>
-							<th>Срок отгрузки</th>
-							<th>Кол-во, шт</th>
-							<th>Готовность %</th>
-							<th>Готовность к сборке</th>
-						</tr>
-						<tr v-for='ship of shipments || []' :key='ship.id'>
-							<td>{{ ship?.number_order }}</td>
-							<td>{{ ship?.date_shipments }}</td>
-							<td class='center'>{{ ship?.kol }}</td>
-							<td class='center'>{{ 0 }}</td>
-							<td class='center'>{{ 0 }}</td>
-						</tr>
-					</table>
-        </div> 
+          <table>
+            <tr>
+              <th>№ Заказа</th>
+              <th>Срок отгрузки</th>
+              <th>Кол-во, шт</th>
+              <th>Готовность %</th>
+              <th>Готовность к сборке</th>
+            </tr>
+            <tr v-for="ship of shipments || []" :key="ship.id">
+              <td>{{ ship?.number_order }}</td>
+              <td>{{ ship?.date_shipments }}</td>
+              <td class="center">{{ ship?.kol }}</td>
+              <td class="center">{{ 0 }}</td>
+              <td class="center">{{ 0 }}</td>
+            </tr>
+          </table>
+        </div>
 
-        <ComplectationCbed
-          :izdel='assemble.cbed'
-          v-if="assemble.cbed"
-        />
- 
+        <ComplectationCbed :izdel="assemble.cbed" v-if="assemble.cbed" />
+
         <div class="pb_100">
           <OperationTable
-            :tp='props_tp'
-            :izdeles='props_izdeles'
-            v-if='props_tp'
+            ref="operationTable"
+            @unmount_mark="unmount_select_mark"
+            @unmount_operation="unmount_select_operation"
+            :tp="props_tp"
+            :izdeles="props_izdeles"
+            v-if="props_tp"
           />
         </div>
         <div class="container__out-btn-control">
           <div
             class="btn-control out-btn-control"
-            style='position:fixed; bottom: 10px; width: 58%;'
+            style="position: fixed; bottom: 10px; width: 58%"
           >
-            <button class="btn-status btn-black"
-              style="height: 0px;">Печать</button>
-            </div>
+            <button class="btn-status btn-black" style="height: 0px">
+              Печать
+            </button>
+            <button
+              v-if="markSelected?.id"
+              class="btn-status btn-black"
+              style="height: 0px"
+              @click="deleteMarkChild"
+            >
+              В архив
+            </button>
+            <button
+              v-if="selectedOperation?.id"
+              class="btn-status btn-black"
+              style="height: 0px"
+              @click="addMarkChild"
+            >
+              Добавить Отметку
+            </button>
+          </div>
         </div>
       </div>
     </div>
-     <Loader v-if='loader' />
+    <Loader v-if="loader" />
   </div>
 </template>
 
@@ -55,29 +72,62 @@ import { mapActions } from 'vuex';
 import MixModal from '@/mixins/mixmodal';
 import ComplectationCbed from './ComplectationTable';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
+import { showMessage } from '../../js';
 
-export default { 
+export default {
   props: {
-    assemble: {}
+    assemble: {},
   },
   data() {
     return {
-			shipments: [],
+      shipments: [],
       tp: null,
 
       loader: false,
       props_tp: null,
       props_izdeles: null,
 
-      typeOperation: null
-    }
+      typeOperation: null,
+
+      markSelected: null,
+      selectedOperation: null,
+      loader: false,
+    };
   },
   components: { OperationTable, ComplectationCbed },
   mixins: [MixModal],
   methods: {
-    ...mapActions([
-      'fetchAllShipmentsById',
-    ]),
+    ...mapActions(['fetchAllShipmentsById']),
+    unmount_select_operation(operation) {
+      console.log("unmount_select_operation: ", operation)
+      if (!operation.id) return;
+      
+      this.markSelected = null;
+      this.selectedOperation = operation;
+    },
+    unmount_select_mark(mark) {
+      console.log("unmount_select_mark: ", mark)
+      if (!mark.id) return;
+
+      this.selectedOperation = null;
+      this.markSelected = mark;
+    },
+    deleteMarkChild() {
+      if (!this.markSelected?.id)
+        return showMessage('', 'Отметка выполнения не выбрана', 'w');
+
+      this.$refs.operationTable.deleteMarkChild(this.markSelected.id);
+
+      if (this.markSelected?.oper_id && this.props_tp) {
+        const parentOperation = this.props_tp?.operations.find(oper => oper.id === this.markSelected.oper_id);        
+        if (parentOperation?.marks)
+          parentOperation.marks = parentOperation.marks?.filter(mark => mark.id !== this.markSelected.id);
+      }
+    },
+    addMarkChild() {
+      if (!this.selectedOperation?.id) return;
+      this.$refs.operationTable.addMark(this.selectedOperation);
+    },
   },
   async mounted() {
     this.loader = true;
@@ -85,16 +135,17 @@ export default {
       this.props_izdeles = this.assemble;
       this.props_tp = this.assemble.tech_process;
     }
-    
+
     for (const item of this.assemble?.cbed?.shipments || []) {
       const ships = await this.fetchAllShipmentsById({
-        id: item.id, light: true
+        id: item.id,
+        light: true,
       });
       if (ships) this.shipments.push(ships);
     }
-    this.loader = false
-  }
-}
+    this.loader = false;
+  },
+};
 </script>
 
 <style scoped>
@@ -108,7 +159,7 @@ export default {
   width: 100%;
   height: 100%;
 }
-.abnf{
+.abnf {
   padding: 10px;
   cursor: pointer;
 }
@@ -129,7 +180,7 @@ export default {
 .left-block p span {
   padding: 2px;
 }
-.right-block{ 
+.right-block {
   width: 60%;
   display: flex;
   justify-content: flex-end;
@@ -156,7 +207,7 @@ h4 {
   width: 100%;
   justify-content: space-between;
 }
-.main-fb-modal-block>p * {
+.main-fb-modal-block > p * {
   margin-left: 10px;
 }
 .fb-img-block {
@@ -166,7 +217,7 @@ h4 {
 .out-btn-control {
   margin-top: 10px;
 }
-table{
+table {
   width: 100%;
 }
 table th {
@@ -195,12 +246,12 @@ table th {
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 .content-modal-right-menu {
   animation: width 1s 1 ease;
-  width: 60%;
+  width: 80%;
 }
 .left-block-modal {
   width: 40%;
@@ -209,7 +260,7 @@ table th {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
 @keyframes width {
@@ -217,7 +268,7 @@ table th {
     width: 1vw;
   }
   to {
-    width: 60%;
+    width: 80%;
   }
 }
 @keyframes width-right {

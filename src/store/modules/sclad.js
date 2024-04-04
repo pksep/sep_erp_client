@@ -7,14 +7,14 @@ export default {
   getters: {
     getRevisions(state) {
       return state.revision;
-    }
-  }, 
+    },
+  },
   actions: {
     /**
-     * 
-     * @param {*} ctx 
-     * @param {*} _id 
-     * @returns 
+     *
+     * @param {*} ctx
+     * @param {*} _id
+     * @returns
      */
     async fetchMarksByOperation(ctx, _id) {
       const res = await Req(`api/marks/marks/byoperation/${_id}`);
@@ -25,12 +25,12 @@ export default {
     },
     async fetchCreateMarks(ctx, data) {
       const res = await Req(`api/marks/mark`, {
-        method: "post",
+        method: 'post',
         headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json'
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
         },
-        body: JSON.stringify({...data})
+        body: JSON.stringify({ ...data }),
       });
       if (res.ok) return await res.json();
       return false;
@@ -43,14 +43,24 @@ export default {
     },
     async fetchUpdateMarks(ctx, data) {
       const res = await Req(`api/marks/mark`, {
-        method: "put",
+        method: 'put',
         headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json'
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
         },
-        body: JSON.stringify({...data})
+        body: JSON.stringify({ ...data }),
       });
       if (res.ok) return await res.json();
+      return false;
+    },
+    async fetchBanMarks(ctx, id) {
+      const res = await Reqi(`api/marks/delete/mark/${id}`, {
+        method: 'DELETE',
+        headers: {
+          Accept: 'application/json',
+        },
+      });
+      if (res) return await res;
       return false;
     },
     async fetchComplitAssembly(ctx, data) {
@@ -64,28 +74,24 @@ export default {
       if (!res.ok) return false;
 
       const result = await res.json();
-      if (type_object === 'detal')
-        ctx.commit('setDetalMutation', result);
-      else if (type_object === 'product')
-        ctx.commit('addAllProduct', result);
-      else if (type_object === 'cbed')
-        ctx.commit('addAllCbed', result);
-      else if (type_object === 'material')
-        ctx.commit('pushAllPPT', result);
+      if (type_object === 'detal') ctx.commit('setDetalMutation', result);
+      else if (type_object === 'product') ctx.commit('addAllProduct', result);
+      else if (type_object === 'cbed') ctx.commit('addAllCbed', result);
+      else if (type_object === 'material') ctx.commit('pushAllPPT', result);
 
       return result;
     },
     async putRemains(ctx, data) {
       const res = await Req(`api/sclad/remains`, {
-        method :  'put',
+        method: 'put',
         headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json'
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
         },
-        body   :  JSON.stringify(data)
+        body: JSON.stringify(data),
       });
       if (!res.ok) return false;
-      
+
       const result = await res.json();
       ctx.commit('addRevision', result);
       return result;
@@ -101,11 +107,11 @@ export default {
     },
     /**
      * Потребность по родителям
-     * @param {*} ctx 
+     * @param {*} ctx
      * @param {*} {
      *    type: string; cbed | detal
-     *    id: number; 
-     * } 
+     *    id: number;
+     * }
      * @returns
      */
     async fetchNeedsByParents(ctx, { type, id }) {
@@ -114,23 +120,23 @@ export default {
     },
     /**
      * Потребность по родителю
-     * @param {*} ctx 
+     * @param {*} ctx
      * @param {*} data: {
      *    type: string; cbed | detal
-     *    id: number; 
+     *    id: number;
      *    parent_id: number;
      *    parent_type: cbed | detal
-     * } 
+     * }
      * @returns
      */
     async fetchNeedsByParent(ctx, data) {
       const res = await Reqi(`api/sclad/needs_by_parent/`, {
         method: 'POST',
         headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json'
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
       });
       return res;
     },
@@ -141,7 +147,7 @@ export default {
     async fetchResetInSets() {
       const res = await Reqi(`api/sclad/reset_in_sets`);
       return res;
-    } 
+    },
   },
   mutations: {
     setRevision(state, result) {
@@ -150,5 +156,5 @@ export default {
     addRevision(state, new_revision) {
       state.revision.push(new_revision);
     },
-  }
-}
+  },
+};

@@ -467,7 +467,7 @@ export default {
       this.filterPodMaterialById(this.getOnePPT.podMaterialId);
 
       this.podMaterial = this.getOnePPT.podMaterial;
-      this.rootMaterial = this.getOnePPT.rootMaterial;
+      this.rootMaterial = this.getOnePPT.material;
       this.attention = this.getOnePPT.attention;
 
       this.obj.description = this.getOnePPT.description;
@@ -546,7 +546,7 @@ export default {
       return (rootChars || matChars) ? true : false;
     }
   },
-  async mounted() {
+  async mounted() {   
     if (['edit', 'copy'].includes(this.$route.params.type)) {
       if (!this.$route.params.id) return this.exit();
       await this.updateVariables();
