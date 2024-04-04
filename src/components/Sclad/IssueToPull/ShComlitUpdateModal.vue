@@ -215,6 +215,7 @@ import ModalUsersList from '@/components/Users/ModalListUser';
 import TableDocument from '@/components/FileBase/TableDocument';
 import KomplectModal from '@/components/IssueShipment/KomplectModal';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
+import TableKomplect from '@/components/IssueShipment/TableKomplect';
 
 export default {
   props: {
@@ -266,8 +267,7 @@ export default {
   },
   mixins: [MixModal, MixShipments],
   beforeCreate() {
-    this.$options.components.TableShipments =
-      require('@/components/IssueShipment/TableKomplect').default;
+    this.$options.components.TableShipments = TableKomplect;
   },
   methods: {
     ...mapActions([

@@ -65,7 +65,10 @@ export default {
     metall: [],
     ass: [],
     izd: null,
-    acess: false
+    acess: {
+      type: Boolean,
+      default: false
+    }
   },
   data() {
     return {
