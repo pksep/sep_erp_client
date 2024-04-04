@@ -1,29 +1,25 @@
 <template>
-	<div class='picter'>
-		<DatePicker
-			:masks='masks'
-      v-model='range'
+  <div class="picter">
+    <DatePicker
+      :masks="masks"
+      v-model="range"
       is-range
-      color='gray'
+      color="gray"
       locale="ru"
-		> 
-			<template v-slot="{ inputValue, inputEvents }">
-        <div class='block-picter'>
+    >
+      <template v-slot="{ inputValue, inputEvents }">
+        <div class="block-picter">
           <span>Выбрать период, с:</span>
-          <input
-            :value="inputValue.start"
-            v-on="inputEvents.start"
-          />
+          <input :value="inputValue.start" v-on="inputEvents.start" />
           <span>по: </span>
-          <input
-            :value="inputValue.end"
-            v-on="inputEvents.end"
-          />
-          <button class="btn-small" @click='clearDate'>Сбросить период или дату</button>
-      </div>
-			</template>
-		</DatePicker>
-	</div>
+          <input :value="inputValue.end" v-on="inputEvents.end" />
+          <button class="btn-small" @click="clearDate">
+            Сбросить период или дату
+          </button>
+        </div>
+      </template>
+    </DatePicker>
+  </div>
 </template>
 <script>
 import { comparison, dataFormat } from '../js';
@@ -34,8 +30,8 @@ export default {
       default: null
     }
   },
-	data() {
-		return {
+  data() {
+    return {
       masks: {
         input: 'DD.MM.YYYY'
       },
@@ -43,24 +39,20 @@ export default {
         end: new Date(),
         start: new Date()
       }
-		}
-	},
-  watch: {
-    range: function(val) {
-      this.$emit('unmount', val);
-    }
+    };
   },
+
   methods: {
     clearDate() {
       const date40YearsAgo = new Date(new Date());
       date40YearsAgo.setFullYear(new Date().getFullYear() - 40);
-      
+
       this.range = {
         end: new Date(),
         start: date40YearsAgo
-      }
-
-      this.range.start = date40YearsAgo;
+      };
+    },
+    handleDateChange() {
       this.$emit('unmount', this.range);
     }
   },
@@ -68,27 +60,37 @@ export default {
     if (this.set_ranges) {
       // Сравниваем если пропс == с уже заданым - ничего не делаем.
       if (
-        comparison(dataFormat(this.range.start), dataFormat(this.set_ranges.start)) &&
-        comparison(dataFormat(this.range.end), dataFormat(this.set_ranges.end)))
+        comparison(
+          dataFormat(this.range.start),
+          dataFormat(this.set_ranges.start)
+        ) &&
+        comparison(dataFormat(this.range.end), dataFormat(this.set_ranges.end))
+      )
         return false;
 
       this.range = this.set_ranges;
-    } 
+    }
+  },
+  watch: {
+    range: {
+      handler: 'handleDateChange',
+      deep: true
+    }
   },
   mounted() {
     this.$emit('unmount', this.range);
   }
-}
+};
 </script>
 
 <style scoped>
 input {
-	width: 80px;
+  width: 80px;
 }
 .picter {
-	widows: fit-content;
+  widows: fit-content;
 }
-.block-picter *  {
+.block-picter * {
   margin-left: 8px;
 }
 </style>

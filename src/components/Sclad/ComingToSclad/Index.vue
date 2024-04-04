@@ -3,16 +3,13 @@
     <h3>Приход на склад от поставщика и производства</h3>
     <div>
       <div class="block header_block">
-        <DatePicterRange
-          @unmount='changeDatePicterRange'
-          v-if='!loader'
-        />
+        <DatePicterRange @unmount="changeDatePicterRange" v-if="!loader" />
       </div>
     </div>
-    <div style='width: fit-content;'>
+    <div style="width: fit-content">
       <div class="table-scroll">
         <table>
-          <tbody class='fixed_table'>
+          <tbody class="fixed_table">
             <tr>
               <th>№</th>
               <th>№ Накладной</th>
@@ -25,32 +22,58 @@
               <th>Подробнее</th>
             </tr>
             <tr>
-              <td colspan='1'>Поиск: </td>
+              <td colspan="1">Поиск:</td>
               <td colspan="8">
                 <Search
                   :placeholder="'Поиск по Артиклу и Наименованию'"
-                  @unmount='keySearch'
+                  @unmount="keySearch"
                 />
               </td>
             </tr>
           </tbody>
           <tr
-            class='td-row'
-            v-for='(waybill, inx) of getAllWaybills'
-            @dblclick='e => selectOrder(waybill, e.target.parentElement)'
-            :key="waybill">
+            class="td-row"
+            v-for="(waybill, inx) of getAllWaybills"
+            @dblclick="e => selectOrder(waybill, e.target.parentElement)"
+            :key="waybill"
+          >
             <td class="center">{{ inx + 1 }}</td>
             <td>{{ waybill.name }}</td>
-            <td>{{ new Date(waybill.createdAt).toLocaleString('ru-RU').split(',')[0] }}</td>
-            <td>{{ waybill.name }}</td>
-            <td v-if='waybill.type_сoming != "Металлообработка" && waybill.type_сoming != "Сборка"'>{{ waybill.provider?.name || 'Склад' }}</td>
-            <td v-else>{{ waybill.type_сoming == "Металлообработка" ? "Металлообработка" : "Сборка" }}</td>
-            <td @click='openCheck(waybill.documents)' class='select_span_href'>{{ waybill.documents.length ? waybill.documents[0].name : '' }}</td>
-            <td class='center'>{{ getAllSum(waybill.product) }}</td>
-            <td @click='OpenDescription(waybill.description)' class='center'>
-              <img src="@/assets/img/link.jpg" class='link_img' atl='Показать'/>
+            <td>
+              {{
+                new Date(waybill.createdAt)
+                  .toLocaleString('ru-RU')
+                  .split(',')[0]
+              }}
             </td>
-            <td class='center tooltip' @mousemove="getDetals(waybill)">
+            <td>{{ waybill.name }}</td>
+            <td
+              v-if="
+                waybill.type_сoming != 'Металлообработка' &&
+                waybill.type_сoming != 'Сборка'
+              "
+            >
+              {{ waybill.provider?.name || 'Склад' }}
+            </td>
+            <td v-else>
+              {{
+                waybill.type_сoming == 'Металлообработка'
+                  ? 'Металлообработка'
+                  : 'Сборка'
+              }}
+            </td>
+            <td @click="openCheck(waybill.documents)" class="select_span_href">
+              {{ waybill.documents.length ? waybill.documents[0].name : '' }}
+            </td>
+            <td class="center">{{ getAllSum(waybill.product) }}</td>
+            <td @click="OpenDescription(waybill.description)" class="center">
+              <img
+                src="@/assets/img/link.jpg"
+                class="link_img"
+                atl="Показать"
+              />
+            </td>
+            <td class="center tooltip" @mousemove="getDetals(waybill)">
               <div class="tooltiptext">
                 <table>
                   <tr>
@@ -61,63 +84,69 @@
                     <th>Сумма, руб (за шт.)</th>
                     <th>Примечание</th>
                   </tr>
-                  <tr 
-                    v-for='prod of detals_order'
-                    :key='prod'
-                    class='td-row'>
-                    <td >{{ prod.art }}</td>
-                    <td >{{ prod.name }}</td>
+                  <tr v-for="prod of detals_order" :key="prod" class="td-row">
+                    <td>{{ prod.art }}</td>
+                    <td>{{ prod.name }}</td>
                     <td>
-                      <span :value='1' v-if='prod.units_type == 1'>шт</span>
-                      <span :value='2' v-if='prod.units_type == 2'>л</span>
-                      <span :value='3' v-if='prod.units_type == 3'>кг</span>
-                      <span :value='4' v-if='prod.units_type == 4'>м</span>
-                      <span :value='5' v-if='prod.units_type == 5'>м.куб</span>
+                      <span :value="1" v-if="prod.units_type == 1">шт</span>
+                      <span :value="2" v-if="prod.units_type == 2">л</span>
+                      <span :value="3" v-if="prod.units_type == 3">кг</span>
+                      <span :value="4" v-if="prod.units_type == 4">м</span>
+                      <span :value="5" v-if="prod.units_type == 5">м.куб</span>
                     </td>
                     <td>{{ prod.kol }}</td>
-                    <td
-                      class='tooltip'> {{ prod.sum }}
-                      <span class="tooltiptext" >Общая сумма: {{ Number(prod.kol) * Number(prod.sum)  }}</span>
+                    <td class="tooltip">
+                      {{ prod.sum }}
+                      <span class="tooltiptext"
+                        >Общая сумма:
+                        {{ Number(prod.kol) * Number(prod.sum) }}</span
+                      >
                     </td>
                     <td>{{ prod.description }}</td>
                   </tr>
                 </table>
               </div>
-              <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
+              <img
+                src="@/assets/img/link.jpg"
+                class="link_img"
+                atl="Показать"
+              />
             </td>
           </tr>
-      </table>
+        </table>
       </div>
-      <div class='btn-control'>
-        <button class='btn-small'> Печать </button>
-        <button class="btn-small btn-add" @click='startComing'> Создать Приход </button>
+      <div class="btn-control">
+        <button class="btn-small">Печать</button>
+        <button class="btn-small btn-add" @click="startComing">
+          Создать Приход
+        </button>
       </div>
     </div>
     <OpensFile
-			:parametrs='itemFiles'
-			v-if="itemFiles"
-			:key='keyWhenModalGenerateFileOpen'
+      :parametrs="itemFiles"
+      v-if="itemFiles"
+      :key="keyWhenModalGenerateFileOpen"
     />
     <DescriptionModal
-      :key='key_description'
-      v-if='description'
-      @unmount='unmount_description'
-      :parametrs='description'
+      :key="key_description"
+      v-if="description"
+      @unmount="unmount_description"
+      :parametrs="description"
     />
     <ComingModal
-      :key='key_coming'
-      v-if='show_coming'
-      :parametrs='parametrs'
-      @unmount='unmount_waybill'
+      :key="key_coming"
+      v-if="show_coming"
+      :parametrs="parametrs"
+      @unmount="unmount_waybill"
     />
     <UpdateComingModal
-      :key='key_up_coming'
-      v-if='key_up_coming'
-      :order='order'
+      :key="key_up_coming"
+      v-if="key_up_coming"
+      :order="order"
       @unmount="unmount_waybill"
     />
 
-    <Loader v-if='loader' />
+    <Loader v-if="loader" />
   </div>
 </template>
 <script>
@@ -128,13 +157,19 @@ import UpdateComingModal from './UpComingModal';
 import DatePicterRange from '@/UI/DatePicterRange';
 import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
+import { handleScroll } from '@/js/pagination';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 
 export default {
-	data() {
-		return {
+  data() {
+    return {
       showAddOrder: false,
       AddOrderKey: random(1, 999),
+
+      searchStr: '',
+      currentPage: 1,
+      range: null,
+      isScrolling: false,
 
       detals_order: [],
       span: null,
@@ -142,7 +177,7 @@ export default {
       order_parametr: null,
       itemFiles: null,
       keyWhenModalGenerateFileOpen: random(1, 999),
-      
+
       description: '',
       key_description: random(1, 999),
 
@@ -151,36 +186,36 @@ export default {
 
       loader: false,
       parametrs: 0,
-      key_up_coming: null,
-		}
-	},
-  computed: mapGetters(['getAllWaybills']),
-	components: {
+      key_up_coming: null
+    };
+  },
+  computed: mapGetters(['getAllWaybills', 'getAllWaybillsCount']),
+  components: {
     DatePicterRange,
     OpensFile,
     DescriptionModal,
     ComingModal,
-    UpdateComingModal,
+    UpdateComingModal
   },
-	methods: {
+  methods: {
     ...mapActions(['fetchWaybill']),
-    ...mapMutations([
-      'filterComingData',
-      'removeWaybillById',
-      'findArticlNamesWaybils'
-    ]),
+    ...mapMutations(['removeWaybillById', 'clearWaybill']),
     async unmount_waybill(res) {
       this.loader = true;
       if (res && res?.action_type && res.action_type == 'del')
         this.removeWaybillById(res.id);
-      await this.fetchWaybill();
       this.loader = false;
     },
     unmount_description() {
       this.description = '';
     },
     keySearch(str) {
-      this.findArticlNamesWaybils(str);
+      this.loader = true;
+      this.clearWaybill();
+      this.searchStr = str;
+      this.currentPage = 1;
+      this.getWaybills();
+      this.loader = false;
     },
     addOrder() {
       this.showAddOrder = true;
@@ -199,10 +234,10 @@ export default {
       if (!product) return 0;
 
       try {
-        let count = 0 ;
+        let count = 0;
         const pars = JSON.parse(product);
         for (const prod of pars) {
-          count = count + (Number(prod.kol) * Number(prod.sum));
+          count = count + Number(prod.kol) * Number(prod.sum);
         }
         return count;
       } catch (e) {
@@ -221,13 +256,52 @@ export default {
       this.order_parametr = this.order;
     },
     changeDatePicterRange(range) {
-      this.filterComingData(range);
+      if (
+        range.end.toString() !== this.range?.end.toString() ||
+        range.start.toString() !== this.range?.start.toString()
+      ) {
+        this.loader = true;
+        this.clearWaybill();
+        this.range = range;
+        this.searchStr = '';
+        this.currentPage = 1;
+        this.getWaybills();
+        this.loader = false;
+      }
+    },
+    async getWaybills() {
+      await this.fetchWaybill({
+        searchString: this.searchStr,
+        currentPage: this.currentPage,
+        start: this.range.end,
+        end: this.range.start
+      });
+    },
+    async paginationFetch() {
+      this.currentPage++;
+      const res = await this.getWaybills();
+      return res;
+    },
+    changeScroll(parametr) {
+      this.isScrolling = parametr;
+    },
+    callPagination(event) {
+      handleScroll(
+        event,
+        this.paginationFetch,
+        this.getAllWaybillsCount,
+        this.getAllWaybills.length,
+        this.changeScroll,
+        this.isScrolling,
+        '.table-scroll',
+        this.$el
+      );
     },
     openCheck(documents) {
-			if (!documents || documents.length == 0) return 0;
-			this.itemFiles = documents[0];
-			this.keyWhenModalGenerateFileOpen = random(1, 999);
-		},
+      if (!documents || documents.length == 0) return 0;
+      this.itemFiles = documents[0];
+      this.keyWhenModalGenerateFileOpen = random(1, 999);
+    },
     OpenDescription(val) {
       this.description = val;
       this.key_description = random(1, 999);
@@ -237,13 +311,16 @@ export default {
       this.key_coming = random(1, 999);
       this.show_coming = true;
     }
-	},
-	async mounted() {
-    this.loader = true;
-    await this.fetchWaybill();
-    this.loader = false;
-	}
-}
+  },
+  async mounted() {
+    const scrollBlock = this.$el.querySelector('.table-scroll');
+    scrollBlock.addEventListener('scroll', this.callPagination);
+  },
+  beforeUnmount() {
+    const scrollBlock = this.$el.querySelector('.table-scroll');
+    scrollBlock.removeEventListener('scroll', this.callPagination);
+  }
+};
 </script>
 
 <style scoped>
