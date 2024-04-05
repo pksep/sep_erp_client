@@ -71,11 +71,7 @@ export default {
       if (this.getNav.length < 2) this.$router.push('/');
 
       this.delitPathNavigate(nav.path);
-      if (this.getNav.length > 0) {
-        console.log(this.getNav, 'nav');
-        // this.$router.push(this.getNav[0].path);
-      } else this.$router.push('/');
-
+      if (this.getNav.length < 0) this.$router.push('/');
     },
   },
   async mounted() {
