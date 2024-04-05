@@ -69,12 +69,27 @@
             </div>
             <div>
             <h3>Документы</h3>
+            <div class="slider">
+              <h3>Фото и видео</h3>
+              <MediaSlider
+                v-if="dataMedia.length"
+                :static="true"
+                :data="dataMedia"
+                :key="dataMedia.length"
+                :width="'width: 30%;'"
+                :width_main="'width: 97%;'" />
+            </div>            
             <div style='height: 50px;'>
               <FileLoader 
                 :typeGetFile='"getfile"'
                 @unmount='file_unmount'/>
               </div>
             </div>
+            <MiniTableDocument
+              :arrFileGet='documentsData'
+              @unmount='setDocs'
+              style='margin-top: 50px;'
+              :key="documentsData.length" />            
             <div class="btn-control" style='margin-top: 20px;'>
               <button class="btn-small" @click='addFileModal' >Добавить из базы</button>
             </div>
@@ -211,6 +226,9 @@ import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
+import MediaSlider from '@/components/FileBase/MediaSlider';
+import { PATH_TO_FILE_CDN } from '@/js/path.js';
+import MiniTableDocument from '@/components/FileBase/MiniTable';
 
 export default {
   data() {
@@ -261,7 +279,9 @@ export default {
 
       showModalFile: false,
       fileModalKey: random(1, 999),
-      loader: false
+      loader: false,
+      dataMedia: [],
+      // arrFileGet: []
     }
   },
   computed: mapGetters(['getUsers', 'getRoleAccesses']),
@@ -271,7 +291,9 @@ export default {
     BaseDetalModal, 
     BaseCbedModal, 
     BaseFileModal, 
-    TableSpetification
+    TableSpetification,
+    MediaSlider,
+    MiniTableDocument
   },
   watch: {
     'obj.articl': function (val, last_val) {
@@ -295,10 +317,25 @@ export default {
     },
     unmount_filemodal(res) {
       if (res) this.documentsData = res;
+        this.documentsData.forEach((d) =>
+          this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path })
+      );
     },
     file_unmount(e) { 
       if (!e) return 0;
       this.formData = e.formData;
+      const form = this.formData;
+      const file = form.get('document');
+      this.documentsData.push(file);
+      console.log(this.documentsData, '22');
+
+      const sliderData = {
+        path: file.url,
+        type: file.typefile,
+        name: file.name,
+      };
+      this.dataMedia.push(sliderData);
+      this.obj.name = file.name;      
     },
     unmount_material(mat) {
       if (this.instanMaterial == 2)
@@ -321,6 +358,7 @@ export default {
       }
     },
     saveCbed() {
+      console.log(this.obj, '123123');
       if (this.obj.name.length < 3) 
         return showMessage('', 'Наименование должно быть длинее или равно 2-м символам', 'w');
 
