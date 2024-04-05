@@ -46,12 +46,11 @@ export default {
 
       this.span = span;
 
-      this.$refs.firstSpan.forEach(span => {
-        span.parentElement.classList.remove("link_gradient")
-        span.classList.remove("active-span");
-      })
+      this.$refs.firstSpan[0].parentElement.classList.remove('link_gradient');
+      this.$refs.firstSpan[0].classList.remove('active-span');
 
       this.span.parentElement.classList.add('link_gradient');
+      this.span.classList.add('active-span');
       this.toClick = true;
       this.$router.push(path);
     },
@@ -72,9 +71,10 @@ export default {
       if (this.getNav.length < 2) this.$router.push('/');
 
       this.delitPathNavigate(nav.path);
-      if (this.getNav.length > 0)
-        this.$router.push(this.getNav[0].path);
-      else this.$router.push('/');
+      if (this.getNav.length > 0) {
+        console.log(this.getNav, 'nav');
+        // this.$router.push(this.getNav[0].path);
+      } else this.$router.push('/');
 
     },
   },
