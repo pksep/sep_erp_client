@@ -1,85 +1,138 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Производственный путь Детали</h3>
-        <div class="block"> 
-					<table v-if='metaloworking && shipments && props_izdeles'>
-						<tr>
-							<th>№ Заказа</th>
-							<th>Срок отгрузки</th>
-							<th>Изделие</th>
+        <div class="block">
+          <table v-if="metaloworking && shipments && props_izdeles">
+            <tr>
+              <th>№ Заказа</th>
+              <th>Срок отгрузки</th>
+              <th>Изделие</th>
               <th>Деталь</th>
-							<th>Артикул</th>
-							<th>Кол-во, шт</th>
-							<th>Готовность %</th> 
-						</tr>
-						<tr>
-							<td>{{ props_izdeles.shipments?.number_order || '' }}</td>
-							<td>{{ props_izdeles.shipments?.date_shipments || '' }}</td>
-							<td>{{ props_izdeles.product?.name || '' }}</td>
-							<td>{{ props_izdeles.detal?.name || ''}}</td>
-							<td>{{ props_izdeles.detal?.articl || ''}}</td>
-							<td>{{ props_izdeles.kolvo_all }}</td>
-							<td class='center'>{{ 0 }}</td>
-						</tr>
-					</table>
+              <th>Артикул</th>
+              <th>Кол-во, шт</th>
+              <th>Готовность %</th>
+            </tr>
+            <tr>
+              <td>{{ props_izdeles.shipments?.number_order || '' }}</td>
+              <td>{{ props_izdeles.shipments?.date_shipments || '' }}</td>
+              <td>{{ props_izdeles.product?.name || '' }}</td>
+              <td>{{ props_izdeles.detal?.name || '' }}</td>
+              <td>{{ props_izdeles.detal?.articl || '' }}</td>
+              <td>{{ props_izdeles.kolvo_all }}</td>
+              <td class="center">{{ 0 }}</td>
+            </tr>
+          </table>
 
-          <table v-if='metaloworking'>
-						<tr>
-							<th>Материал</th>
-							<th>Тип заготовки</th>
-							<th>Габариты заготовки, мм</th>
+          <table v-if="metaloworking">
+            <tr>
+              <th>Материал</th>
+              <th>Тип заготовки</th>
+              <th>Габариты заготовки, мм</th>
               <!-- Масса заготовки = масса детали + отходы -->
-							<th>Масса заготовки, кг</th>
-							<th>Масса детали, кг</th>
-							<th>Норма расхода итого</th>
-							<th>Кол-во отходов, кг</th>
-						</tr>
-						<tr>
-							<td>{{ metaloworking.detal?.mat_za_obj?.name || '' }}</td>
-							<td>{{ metaloworking.detal?.mat_za_obj?.material?.name || '' }}</td>
-							<td class='center'>{{ characteristic.dxl ? (characteristic.dxl.d + 'x' + characteristic.dxl?.l) : '' }}</td>
-              <td class='center'>{{ characteristic.mass || '' }}</td> 
-							<td class='center'>{{ mass_detal }}</td>
-							<td class='center'>{{ metaloworking.detal ? (Number(characteristic.trash) * metaloworking.kolvo_shipments)?.toFixed(3) : ''}}</td>
-							<td class='center'>{{ metaloworking.detal ? (Number(characteristic.trash) * metaloworking.kolvo_shipments)?.toFixed(3) : '' }}</td>
-						</tr>
-					</table>
+              <th>Масса заготовки, кг</th>
+              <th>Масса детали, кг</th>
+              <th>Норма расхода итого</th>
+              <th>Кол-во отходов, кг</th>
+            </tr>
+            <tr>
+              <td>{{ metaloworking.detal?.mat_za_obj?.name || '' }}</td>
+              <td>
+                {{ metaloworking.detal?.mat_za_obj?.material?.name || '' }}
+              </td>
+              <td class="center">
+                {{
+                  characteristic.dxl
+                    ? characteristic.dxl.d + 'x' + characteristic.dxl?.l
+                    : ''
+                }}
+              </td>
+              <td class="center">{{ characteristic.mass || '' }}</td>
+              <td class="center">{{ mass_detal }}</td>
+              <td class="center">
+                {{
+                  metaloworking.detal
+                    ? (
+                        Number(characteristic.trash) *
+                        metaloworking.kolvo_shipments
+                      )?.toFixed(3)
+                    : ''
+                }}
+              </td>
+              <td class="center">
+                {{
+                  metaloworking.detal
+                    ? (
+                        Number(characteristic.trash) *
+                        metaloworking.kolvo_shipments
+                      )?.toFixed(3)
+                    : ''
+                }}
+              </td>
+            </tr>
+          </table>
         </div>
         <div class="operation_table">
           <OperationTable
+            ref="operationTable"
+            @unmount_mark="unmount_select_mark"
+            @unmount_operation="unmount_select_operation"
             :tp="props_tp"
             :izdeles="props_izdeles"
             v-if="props_tp && props_izdeles"
           />
         </div>
-				<div class="btn-control out-btn-control">
-					<button class="btn-status btn-black"
-						style="height: 0px;">Печать</button>
-				</div>
+        <div class="btn-control out-btn-control">
+          <button class="btn-status btn-black" style="height: 0px">
+            Печать
+          </button>
+          <button
+            v-if="markSelected?.id"
+            class="btn-status btn-black"
+            style="height: 0px"
+            @click="deleteMarkChild"
+          >
+            В архив
+          </button>
+          <button
+            v-if="selectedOperation?.id"
+            class="btn-status btn-black"
+            style="height: 0px"
+            @click="addMarkChild"
+          >
+            Добавить Отметку для выбранной операции
+          </button>
+        </div>
       </div>
+    <Loader v-if="loader" />
     </div>
   </div>
 </template>
 <script>
 import MixModal from '@/mixins/mixmodal';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
+import { mapActions } from 'vuex';
+import { showMessage } from '../../js';
 
-export default { 
+export default {
   props: {
-    metaloworking: {}
+    metaloworking: {},
   },
   data() {
     return {
-      props_tp: null, 
+      props_tp: null,
       props_izdeles: null,
 
-			shipments: null,
-			komplect: [],
-      mass_detal: 0
-    }
+      shipments: null,
+      komplect: [],
+      mass_detal: 0,
+      markSelected: null,
+      selectedOperation: null,
+
+      loader: false
+    };
   },
   mixins: [MixModal],
   components: {
@@ -89,20 +142,50 @@ export default {
     characteristic() {
       if (!this.metaloworking.detal?.workpiece_characterization) return '';
       return this.metaloworking.detal?.workpiece_characterization;
+    },
+  },
+  methods: {
+    unmount_select_operation(operation) {
+      if (!operation.id) return;
+      
+      this.markSelected = null;
+      this.selectedOperation = operation;
+    },
+    unmount_select_mark(mark) {
+      if (!mark.id) return;
+
+      this.selectedOperation = null;
+      this.markSelected = mark;
+    },
+    addMarkChild() {
+      if (!this.selectedOperation?.id) return;
+      this.$refs.operationTable.addMark(this.selectedOperation);
+    },
+    deleteMarkChild() {
+      if (!this.markSelected?.id)
+        return showMessage('', 'Отметка выполнения не выбрана', 'w');
+
+      this.$refs.operationTable.deleteMarkChild(this.markSelected.id);
+
+      if (this.markSelected?.oper_id && this.props_tp) {
+        const parentOperation = this.props_tp?.operations.find(oper => oper.id === this.markSelected.oper_id);        
+        if (parentOperation?.marks)
+          parentOperation.marks = parentOperation.marks?.filter(mark => mark.id !== this.markSelected.id);
+      }
     }
   },
   async mounted() {
     const work = this.metaloworking;
     if (!work) return this.destroyModalF();
-    
+
     this.props_tp = work.tech_process;
     this.props_izdeles = work;
 
     try {
-      if (work?.detal)  {
+      if (work?.detal) {
         const izd = work.detal;
         this.mass_detal = izd.characteristic[0].znach;
-        
+
         if (izd.materialList) {
           const mat = JSON.parse(izd.materialList);
           for (const m of mat) {
@@ -114,13 +197,13 @@ export default {
               ez: m.ez,
             });
           }
-      }
+        }
       }
     } catch (e) {
       console.error(e);
     }
-  }
-}
+  },
+};
 </script>
 
 <style scoped>
@@ -148,7 +231,7 @@ export default {
   width: 100%;
   height: 100%;
 }
-.abnf{
+.abnf {
   padding: 10px;
   cursor: pointer;
 }
@@ -169,7 +252,7 @@ export default {
 .left-block p span {
   padding: 2px;
 }
-.right-block{ 
+.right-block {
   width: 60%;
   display: flex;
   justify-content: flex-end;
@@ -196,7 +279,7 @@ h4 {
   width: 100%;
   justify-content: space-between;
 }
-.main-fb-modal-block>p * {
+.main-fb-modal-block > p * {
   margin-left: 10px;
 }
 .fb-img-block {
@@ -209,11 +292,11 @@ h4 {
 }
 .out-btn-control {
   margin-top: 10px;
-  position:fixed;
+  position: fixed;
   bottom: 10px;
   width: 58%;
 }
-table{
+table {
   width: 100%;
 }
 table th {
@@ -242,13 +325,13 @@ table th {
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 .content-modal-right-menu {
   animation: width 1s 1 ease;
 
-  width: 60%;
+  width: 80%;
 }
 .left-block-modal {
   width: 40%;
@@ -257,7 +340,7 @@ table th {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
 @keyframes width {
@@ -265,7 +348,7 @@ table th {
     width: 1vw;
   }
   to {
-    width: 60%;
+    width: 80%;
   }
 }
 @keyframes width-right {
