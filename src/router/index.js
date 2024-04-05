@@ -311,7 +311,7 @@ const routes = [
   },
   {
     path: '/cbed',
-    name: 'Сборочная Еденица',
+    name: 'Сборочная Единица',
     component: CbEd,
   },
   {
