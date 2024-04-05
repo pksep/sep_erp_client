@@ -2,56 +2,18 @@
   <div>
     <div class="table-content">
       <h3 class="h3-title">1. Сотрудники</h3>
-      <div class="type-issue">
-        <span
-          @click="knowGet = !knowGet"
-          v-if="getUserBan.length > 0">{{ knowGet ? 'Архив: '+getUserBan.length : 'Активные пользователи: '+getUsers.length}}</span>
-      </div>
-      <div class="scroll-table" style="height: 450px;">
-        <table> 
-          <tr>
-            <th>Табельный номер</th>
-            <th>Должность</th>
-            <th style="width: 300px;">Инициалы</th>
-          </tr>
-          <tr class="td-row"
-            v-for="user in knowGet ? getUsers : getUserBan"
-            :key="user" @click="e => getUsersAllFolder(user, e.target.parentElement)"
-          >
-            <td class="tabel-td">{{ user.tabel }}</td>
-            <td>{{ user.role ? user.role.description : '' }}</td>
-            <td class='center_align'>
-              {{ user.initial }}
-              <span
-                v-if='user.session_id'
-                class='status_online tooltip'>
-                  online
-                  <span class='tooltiptext'>Сотрудник в системе</span>
-                </span>
-            </td>
-          </tr>
-          <tr class="td-row">
-            <td style='height: 10px;'></td> 
-            <td></td>
-            <td></td>
-          </tr>
-        </table> 
-      </div>
+      <UserTableList
+        @unmount_user_to_show="userShow"
+        @unmount_switch_archive="switchArchive"
+        :isLight="true"
+      />
+
       <div class="btn-control">
-        <button
-          @click="userBan"
-          class='btn-small'>
+        <button @click="userBan" class="btn-small">
           {{ knowGet ? 'В архив' : 'В Активные' }}
         </button>
-        <button
-          @click="editUser"
-          class='btn-small'>
-          Редактировать</button>
-        <button
-          @click="addUser"
-          class='btn-small btn-add'>
-          Добавить
-        </button>
+        <button @click="editUser" class="btn-small">Редактировать</button>
+        <button @click="addUser" class="btn-small btn-add">Добавить</button>
       </div>
     </div>
 
@@ -59,7 +21,9 @@
       <h3 class="initial-user">
         {{ initial }}
         <div>
-          <span class='last_online'>Заходил в последний раз: {{ last_online }}</span>
+          <span class="last_online"
+            >Заходил в последний раз: {{ last_online }}</span
+          >
         </div>
       </h3>
       <div class="inform-block">
@@ -69,83 +33,98 @@
               <div class="p-1">
                 <p>
                   <span>Должность: </span>
-                  <input type="text" :value='roles'>
+                  <input type="text" :value="roles" />
                 </p>
-                <p> 
+                <p>
                   <span>Табельный номер: </span>
-                  <input type="text" :value='tabel'>
+                  <input type="text" :value="tabel" />
                 </p>
               </div>
               <p class="p-2">
                 <span>Дата приема на работу: </span>
-                <input type="text" :value='dateWork'>
+                <input type="text" :value="dateWork" />
               </p>
               <div class="p-3">
                 <p>
                   <span>Логин: </span>
-                  <input type="text" :value='login'>
+                  <input type="text" :value="login" />
                 </p>
                 <p>
                   <span>День рождения: </span>
-                  <input type="text" :value='birthday'>
+                  <input type="text" :value="birthday" />
                 </p>
                 <p>
-                  <label for="remote_work">
-                    Удаленное подключение
-                  </label>
-                  <input id="remote_work" type="checkbox" :checked="remote_work" disabled="true">
+                  <label for="remote_work"> Удаленное подключение </label>
+                  <input
+                    id="remote_work"
+                    type="checkbox"
+                    :checked="remote_work"
+                    disabled="true"
+                  />
                 </p>
               </div>
               <h3>Контактные данные</h3>
               <p class="p-4">
                 <span>Моб. телефон: </span>
-                <input type="text" :value='phone'>
-              </p> 
+                <input type="text" :value="phone" />
+              </p>
               <p class="p-5">
                 <span>Постоянный адрес проживания: </span>
-                <input type="text" :value='adress'>
+                <input type="text" :value="adress" />
               </p>
               <p class="p-6">
                 <span>Адрес по прописке: </span>
-                <input type="text" :value='adressProps'>
+                <input type="text" :value="adressProps" />
               </p>
             </div>
             <h3>Примечание</h3>
-            <textarea maxlength='250' class="textarea-har" cols="30" rows="10" v-text='primetch'></textarea>
+            <textarea
+              maxlength="250"
+              class="textarea-har"
+              cols="30"
+              rows="10"
+              v-text="primetch"
+            ></textarea>
           </div>
         </div>
         <div class="har-inform">
           <div class="ava-block">
-            <img :src='image' alt="аватарка"/>
-              <h3>Роль пользователя</h3>
-              <h3>Оборот ТМЦ</h3>
+            <img :src="image" alt="аватарка" />
+            <h3>Роль пользователя</h3>
+            <h3>Оборот ТМЦ</h3>
           </div>
           <div class="ava-right-block">
-            <h3 style='margin-top: 0px;'>Характеристика</h3>
-            <textarea maxlength='250' class="textarea-har" cols="30" rows="10" v-text='haracteristic'></textarea>
+            <h3 style="margin-top: 0px">Характеристика</h3>
+            <textarea
+              maxlength="250"
+              class="textarea-har"
+              cols="30"
+              rows="10"
+              v-text="haracteristic"
+            ></textarea>
             <h3>Документы</h3>
             <table>
               <tr>
                 <th>Файл</th>
               </tr>
               <tr class="td-row" v-for="document in documents" :key="document">
-                <td @click="openNewWindow(document.path)"> {{ document.name }}</td>
+                <td @click="openNewWindow(document.path)">
+                  {{ document.name }}
+                </td>
               </tr>
             </table>
-            <button class='btn-small'>Скачать</button>
-            <button class='btn-small'>Открыть</button>
+            <button class="btn-small">Скачать</button>
+            <button class="btn-small">Открыть</button>
           </div>
         </div>
       </div>
       <div class="working-block">
         <h3>Объем выполненных работ</h3>
         <div class="result-work header_block">
-          <DatePicterRange
-            @unmount='changeDatePicterRange'
-          />
+          <DatePicterRange @unmount="changeDatePicterRange" />
         </div>
-        <div class="scroll-table" style="height: 190px; margin-left: 10px;">
-          <table >
+        <div class="scroll-table" style="height: 190px; margin-left: 10px">
+          <table>
             <tr>
               <th>Дата</th>
               <th>№ Заказа</th>
@@ -165,7 +144,7 @@
               <td>8</td>
             </tr>
             <tr>
-              <th colspan="5" scope="colgroup" style="border: none;"></th>
+              <th colspan="5" scope="colgroup" style="border: none"></th>
               <th colspan="1" scope="colgroup">Итого, ч:</th>
               <th colspan="1" scope="colgroup">46</th>
             </tr>
@@ -173,13 +152,13 @@
         </div>
       </div>
     </div>
-    <Loader v-if='loader' />
+    <Loader v-if="loader" />
   </div>
 </template>
 <script>
-import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import DatePicterRange from '@/UI/DatePicterRange';
+import UserTableList from '@/components/Users/UserTableList.vue';
 import { showMessage, dataFormat, timeFormat } from '@/js/';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 
@@ -209,35 +188,24 @@ export default {
       span: null,
 
       loader: false
-    }
-  }, 
-  computed: mapGetters([
-    'getUsers', 
-    'getUserBan', 
-    'getSelectedUser', 
-    'getRoleAccesses', 
-    'getAuth'
-  ]),
+    };
+  },
+  computed: mapGetters(['getSelectedUser', 'getRoleAccesses', 'getAuth']),
   components: {
+    UserTableList,
     DatePicterRange
   },
   methods: {
-    ...mapActions([
-      'getAllUsers',
-      'banUserById',
-      'getUserById',
-    ]),
-    ...mapMutations(['selectedUser']),
-    async getUsersAllFolder(user, e = null) {
-      this.span = eSelectSpan(this.span, e);
+    ...mapActions(['getAllUsers', 'banUserById', 'getUserById']),
+    ...mapMutations(['selectedUser', 'clearUsers']),
 
-      const res = await this.getUserById(user.id);
-      if (res) this.userShow(res);
+    switchArchive(parametr) {
+      this.knowGet = parametr;
     },
     userShow(user) {
       if (!user) return false;
-      
-      this.roles = user.role ? user.role.description : '' ;
+
+      this.roles = user.role ? user.role.description : '';
       this.initial = user.initial;
       this.tabel = user.tabel;
       this.adress = user.adress;
@@ -264,37 +232,29 @@ export default {
       return `${timeFormat(new Date(nd)) + ' ' + dataFormat(new Date(nd))}`;
     },
     async userBan() {
-      if (!this.id)
-        return showMessage('Ошибка', 'Пользователь не выбран', 'w');
+      if (!this.id) return showMessage('Ошибка', 'Пользователь не выбран', 'w');
 
       const mes = await this.banUserById(this.id);
       showMessage('', mes.message, mes.type);
-      if (mes.type == 's') this.getAllUsers({ light: true, checked_caсhе: false });
+      if (mes.type == 's')
+        this.getAllUsers({ light: true, checked_caсhе: false });
     },
     openNewWindow(url) {
       window.open(PATH_TO_FILE_CDN + url, '_blank');
     },
     editUser() {
       if (!this.getSelectedUser) return 0;
-      this.$router.push({path: `/employee/edit/edit`});
+      this.$router.push({ path: `/employee/edit/edit` });
     },
     addUser() {
-      this.$router.push({path: `/employee/edit/add`});
+      this.$router.push({ path: `/employee/edit/add` });
     }
   },
-  async mounted() {
-    this.loader = true;
-
-    await this.getAllUsers({ light: true, checked_caсhе: false });
-    if (this.getUsers.length) {
-      const user = await this.getUserById(this.getUsers[0].id);
-      this.userShow(user);
-    }
-
-    this.loader = false;
+  mounted() {
+    this.clearUsers();
   }
-}
-</script> 
+};
+</script>
 
 <style scoped>
 table td:first-child {
@@ -303,35 +263,37 @@ table td:first-child {
 .table-content {
   width: max-content;
 }
-.container>div {
+.container > div {
   display: flex;
   flex-direction: row;
 }
-.container>div>div:last-child {
+.container > div > div:last-child {
   margin-left: 20px;
   display: flex;
   flex-direction: column;
 }
-.initial-user{
+.initial-user {
   color: #057dff;
 }
-.initial-user>div {
+.initial-user > div {
   display: flex;
 }
-.p-1 input{
+.p-1 input {
   width: 70px;
 }
-.p-1, .p-3 {
+.p-1,
+.p-3 {
   display: flex;
   flex-wrap: wrap;
 }
-.p-1 p, .p-3 p {
+.p-1 p,
+.p-3 p {
   margin-top: 0px;
 }
-.p-2 input{
+.p-2 input {
   width: 80px;
 }
-.p-3 input{
+.p-3 input {
   width: 85px;
 }
 .p-3 label {
@@ -345,17 +307,19 @@ table td:first-child {
   margin: 0px;
   width: auto;
 }
-.p-4 input{
+.p-4 input {
   width: 140px;
 }
-.p-5 input{
+.p-5 input {
   width: 140px;
 }
-.p-5, .p-6, .p-4 {
+.p-5,
+.p-6,
+.p-4 {
   display: flex;
   justify-content: space-between;
 }
-.p-6 input{
+.p-6 input {
   width: 140px;
 }
 input {
@@ -379,7 +343,7 @@ textarea {
   border-radius: 4px;
   padding: 8px;
 }
-.prim>p {
+.prim > p {
   font-size: 14px;
 }
 .tabel-td {
@@ -397,20 +361,20 @@ textarea {
 .ava-block {
   width: 260px;
 }
-.ava-block>img {
+.ava-block > img {
   max-width: 260px;
 }
-.har-inform>div {
+.har-inform > div {
   margin-left: 10px;
 }
-.har-inform>div:last-child {
+.har-inform > div:last-child {
   margin-left: 30px;
   width: 300px;
 }
 .har-inform table {
   width: 300px;
 }
-.har-inform  button {
+.har-inform button {
   margin: 5px;
   float: right;
 }
@@ -420,7 +384,7 @@ textarea {
 table {
   margin-top: 0px;
 }
-.type-issue>span {
+.type-issue > span {
   font-size: 15px;
 }
 .type-issue {
