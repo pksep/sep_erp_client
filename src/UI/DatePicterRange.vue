@@ -36,24 +36,23 @@ export default {
         input: 'DD.MM.YYYY'
       },
       range: {
-        end: new Date(),
-        start: new Date()
+        start: new Date(new Date().setHours(0, 0, 0, 0)),
+        end: new Date(new Date().setHours(23, 59, 59, 999))
       }
     };
   },
 
   methods: {
     clearDate() {
-      const date40YearsAgo = new Date(new Date());
-      date40YearsAgo.setFullYear(new Date().getFullYear() - 40);
-
-      this.range = {
-        end: new Date(),
-        start: date40YearsAgo
-      };
+      const date40YearsAgo = new Date();
+      date40YearsAgo.setFullYear(date40YearsAgo.getFullYear() - 40);
+      this.range = { start: date40YearsAgo, end: new Date() };
     },
     handleDateChange() {
-      this.$emit('unmount', this.range);
+      this.$emit('unmount', {
+        start: new Date(new Date(this.range.start).setHours(0, 0, 0, 0)),
+        end: new Date(new Date(this.range.end).setHours(23, 59, 59, 999))
+      });
     }
   },
   updated() {
