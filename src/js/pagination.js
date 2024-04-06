@@ -11,7 +11,7 @@ const handleScroll = (
   changeIsScrol,
   isScrolling,
   scrollElement,
-  el
+  el,
 ) => {
   if (isScrolling) return;
   changeIsScrol(true);
