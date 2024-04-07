@@ -172,6 +172,16 @@ export default {
       const res = await Reqi(`api/waybill/${waybill_id}`);
       return res;
     },
+    /**
+     * Получить список отгрузок по id сборки или МО
+     * @param {*} ctx 
+     * @param {*} param1 
+     * @returns 
+     */
+    async getWaybillByStockOrder(ctx, { stock_order_id, stock_type }) {
+      const res = await Reqi(`api/waybill/getByStockOrder/${stock_order_id}/${stock_type}`);
+      return res;
+    },
     // ---------- END WAYBILL ----------
     async fetchAllProviderMaterialById(ctx, id) {
       const res = await Req(`api/settings/materialprovider/${id}`);

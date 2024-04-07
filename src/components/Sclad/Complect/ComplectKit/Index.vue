@@ -60,7 +60,7 @@
             <th rowspan="2">На складе</th>
             <th rowspan="2">Передано на сборку</th>
             <th rowspan="2">Осталось передать</th>
-            <th colspan="4">Инфо об отгрузке</th>
+            <th rowspan="2" colspan="4">Инфо об отгрузке</th>
           </tr>
           <tr>
             <th>Кол-во</th>
@@ -69,11 +69,6 @@
             <th>Сотрудник</th>
             <th>Информация</th>
             <th>Отгружено по набору</th>
-
-            <th>Кол-во</th>
-            <th>Дата</th>
-            <th>ФИО</th>
-            <th>Информация</th>
           </tr>
           <tr>
             <th colspan="7">
@@ -164,24 +159,13 @@
                 {{ leftSubmitted(ass) }}
               </td>  <!-- Осталось передать -->
 
-              <td class="center" v-if="inx === 0" :rowspan="kitsLength(ass) + 1">
-                {{ '-' }}
-              </td>  <!-- Кол-во -->
-              <td
-                v-if="inx === 0" :rowspan="kitsLength(ass) + 1"
-                class="center">{{ '-' }}
-              </td> <!-- Дата -->
-              <td
-                v-if="inx === 0" :rowspan="kitsLength(ass) + 1"
-                class="center">{{ '-' }}
-              </td> <!-- ФИО -->
                <td
                 v-if="inx === 0" :rowspan="kitsLength(ass) + 1"
                 class="center">
                  <img
                   src="@/assets/img/link.jpg"
                   class='link_img' atl='Показать'
-                  @click='openDescription(kit?.description)'
+                  @click='openListWaybillForStock(ass)'
                   />
                 </td> <!-- Информация -->
             </tr>
@@ -240,6 +224,12 @@
       :arr="toProductionArr"
       @unmount="unmount_uncomplect"
     />
+    <ListWaybillForStock
+      v-if="listWaybillKey && selectOneAssKit?.id"
+      :key="listWaybillKey"
+      :stock_id="selectOneAssKit.id"
+      :stock_type="'assembly'"
+    />
 
     <Loader v-if='loader' />
 	</div>
@@ -261,6 +251,7 @@ import DescriptionModal from '@/UI/DescriptionModal';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
+import ListWaybillForStock from '@/components/Sclad/Complect/ListWaybillForStock';
 
 export default {
 	data() {
@@ -300,6 +291,8 @@ export default {
 
       responsible_user: null,
       keyModalUncomplect: null,
+
+      listWaybillKey: null
 		}
 	},
 	components: {
@@ -310,7 +303,8 @@ export default {
     CbedModalInfo,
     ComplectKitModal,
     ModalUsersList,
-    UncomplectKitModal
+    UncomplectKitModal,
+    ListWaybillForStock
   },
   watch: {
     sort_kit_count: async function() {
@@ -397,8 +391,6 @@ export default {
         } else 
           e.classList.add('checkbox_block_select');
       }
-
-      console.log(ass);
 
       let check = true;
       // Проверяем на дублирование 
@@ -582,9 +574,12 @@ export default {
 			return ass.assembly_kits?.length || 0;
 		},
     numShipmentsKit({ shipments }) {
-      console.log(shipments);
       if (!shipments?.length) return '-';
       return shipments.map(el => el.number_order).join(', ');
+    },
+    openListWaybillForStock(assembly) {
+      this.selectOneAssKit = assembly;
+      this.listWaybillKey = random(1, 999);
     }
   },
 	async mounted() {
