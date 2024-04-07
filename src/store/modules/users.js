@@ -3,7 +3,9 @@ import Req from '../../js/req';
 export default {
   state: {
     users: [],
+    usersFromPaginate: [],
     user_ban: [],
+    usersCount: 0,
 
     searchUser: [],
     select_user: {}
@@ -11,6 +13,12 @@ export default {
   getters: { 
     getUsers(state) {
       return state.users;
+    },
+    getUsersPaginate(state) {
+      return state.usersFromPaginate;
+    },
+    getUsersCount(state) {
+      return state.usersCount;
     },
     getUserBan(state) {
       return state.user_ban;
@@ -28,12 +36,12 @@ export default {
       const result = await res.json();
 
       if (result.statusCode == 400)
-        return { type: 'error', message: result.message}
+      return { type: 'error', message: result.message}
       else if (result.id)
-        return { type: 'success', message: 'Пользователь успешно создан'}
+      return { type: 'success', message: 'Пользователь успешно создан'}
 
       return { type: 'error', message: 'Произошла ошика при добавлении пользователя'}
-        
+
     },
     async updateUser(ctx, data) {
       const res =  await Req(`api/users/update`, {
@@ -44,26 +52,63 @@ export default {
       if (!res.ok) return false;
       return res;
     },
+
     /**
      * Получаем и возвращаем всех актуальных пользователей
      * @param {*} ctx 
      * @param {*} data : {
      *  light: boolean
      *  checked_caсhе: boolean,
-     * } 
+     * }
      * @returns users[]
      */
     async getAllUsers(ctx, data = { light: false, checked_caсhе: false }) {
       // Если пользователи уже есть - возвращаем созраненный результат
       const { light, checked_caсhе } = data;
-
       if (checked_caсhе && ctx.state.users.length) return ctx.state.users;
 
       const res = await Req(`api/users/data/${light}`);
       if (!res.ok) return false;
-
+      
       const result = await res.json();
       ctx.commit('updateUsers', result);
+      return result;
+    },
+
+    /**
+     * Получаем и возвращаем всех актуальных пользователей с пагинацией
+     * @param {*} ctx
+     * @param {*} data : {
+     *  light: boolean
+     *  checked_caсhе: boolean,
+     *  searchSring: string,
+     *  page: number,
+     *  ids: number[]
+     * }
+     * @returns { count:number, rows:users[] }
+     */
+    async getAllUsersPagination(
+      ctx,
+      data = {
+        light: false,
+        searchSring: '',
+        ban: false,
+        page: 1,
+        ids: []
+      }
+    ) {
+      const res = await Req(`api/users/pagination/all`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      ctx.commit('updateUsersPagination', result);
       return result;
     },
     async getAllUsersArchive(ctx) {
@@ -88,7 +133,7 @@ export default {
       });
 
       if (!res.ok)
-        return { type: 'e', message: 'Произошла ошика при изменении пользователя'}
+      return { type: 'e', message: 'Произошла ошика при изменении пользователя'}
       return { type: 's', message: 'Пользователь успешно изменен'}
     },
     async deleteFIleForUser(ctx, data) {
@@ -117,6 +162,14 @@ export default {
     },
   },
   mutations: {
+    clearUsersFromPagination(state) {
+      state.usersFromPaginate = [];
+      state.usersCount = 0;
+    },
+    updateUsersPagination(state, users) {
+      state.usersFromPaginate = state.usersFromPaginate.concat(users.rows);
+      state.usersCount = users.count;
+    },
     updateUsers(state, users) {
       state.users = [];
       state.user_ban = [];
@@ -144,4 +197,5 @@ export default {
       );
     },
   }
+
 }
