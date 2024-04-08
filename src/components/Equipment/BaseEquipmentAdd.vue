@@ -85,7 +85,7 @@
             <button class="btn-small btn-add" @click="addProvider">Добавить из базы</button>
           </div>
         </div>
-         <div class="pointer-files-to-add">
+        <div class="pointer-files-to-add">
             <label for="docsFileSelected">Перенесите сюда файлы или кликните для добавления с вашего компьютера.</label>
             <input id="docsFileSelected" @change="e => addDock(e)" type="file" style="display:none;" required multiple>
         </div>
@@ -97,6 +97,9 @@
           @unmount='file_unmount'
           :key='keyWhenModalGenerate'
         />
+        <div class="btn-control" style='margin-top: 50px;'>
+          <button class="btn-small" @click='addFileModal'>Добавить из базы</button>
+        </div>
       </div>
     </div>
     <div class="edit-save-block block">
@@ -114,6 +117,12 @@
         v-if='instrumentIsShow'
         @unmount_instrument='unmount_instrument'
       />
+      <BaseFileModal
+        v-if='showModalFile'
+        :key='fileModalKey'
+        :fileArrModal='arrFileGet'
+        @unmount='unmount_filemodal'
+      />
       <Loader v-if='loader' />
   </div>
 </template>
@@ -125,6 +134,7 @@ import { mapGetters, mapActions, mapMutations } from 'vuex';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import ListProvider from '@/components/BaseProvider/ListProvider';
+import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 
 export default {
   data() {
@@ -141,6 +151,9 @@ export default {
       providersId: [],
       instrumentKey: random(10, 999),
       instrumentIsShow: false,
+      fileModalKey: random(1, 999),
+      showModalFile: false,
+
       obj: {
         name: '',
         parentId: null,
@@ -166,7 +179,8 @@ export default {
     TableMaterial,
     AddFile,
     ListProvider,
-    BaseTools
+    BaseTools,
+    BaseFileModal
   },
   methods: {
     ...mapActions([
@@ -252,7 +266,14 @@ export default {
     exit() {
       this.$router.push('/baseequipment');
       this.delitPathNavigate(this.$route.path);
-    }
+    },
+    unmount_filemodal(res) {
+      if (res) this.arrFileGet = res;
+    },
+    addFileModal() {
+      this.fileModalKey = random(1, 999);
+      this.showModalFile = true;
+    },
   },
   async mounted() {
     this.loader = true;
