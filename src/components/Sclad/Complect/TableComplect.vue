@@ -306,9 +306,8 @@ export default {
       cbed_ids: [],
       cbed_ids_workers: [],
       product_id: null,
-      product_ids: [],
-
-      filterIds: [],
+      product_ids: [], 
+      
       isScrolling: false,
       assemblesSearchString: '',
       assemblesCurrentPage: 1,
@@ -513,8 +512,7 @@ export default {
       await this.fetchAssemblePlan({
         type: this.type,
         page: this.assemblesCurrentPage,
-        searchString: this.assemblesSearchString,
-        id: JSON.stringify(this.filterIds),
+        searchString: this.assemblesSearchString, 
         byParent: this.parentTypeFromProp,
         byShipments: {
           cbed_ids: this.cbed_ids,
