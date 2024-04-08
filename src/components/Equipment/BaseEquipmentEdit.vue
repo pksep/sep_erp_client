@@ -95,6 +95,9 @@
           @unmount='file_unmount'
           :key='keyWhenModalGenerate'
         />
+        <div class="btn-control" style='margin-top: 50px;'>
+          <button class="btn-small" @click='addFileModal'>Добавить из базы</button>
+        </div>
         <div v-if='documents.length > 0'>
           <h3>Документы</h3>
           <table class="file_table">
@@ -128,6 +131,12 @@
       v-if='instrumentIsShow'
       @unmount_instrument='unmount_instrument'
     />
+    <BaseFileModal
+      v-if='showModalFile'
+      :key='fileModalKey'
+      :fileArrModal='arrFileGet'
+      @unmount='unmount_filemodal'
+    />
     <Loader v-if='loader' />
   </div>
 </template>
@@ -140,6 +149,7 @@ import { mapGetters, mapActions, mapMutations } from 'vuex';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import ListProvider from '@/components/BaseProvider/ListProvider';
+import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 
 export default {
   data() {
@@ -173,7 +183,9 @@ export default {
       },
 
       loader: false,
-      attention: false
+      attention: false,
+      showModalFile: false,
+      fileModalKey: random(1, 999),      
     }
   },
   updated() {
@@ -192,7 +204,8 @@ export default {
     AddFile,
     OpensFile,
     ListProvider,
-    BaseTools
+    BaseTools,
+    BaseFileModal
   },
   methods: {
     ...mapActions([
@@ -322,7 +335,14 @@ export default {
     exit() {
       this.$router.push('/baseequipment');
       this.delitPathNavigate(this.$route.path);
-    }
+    },
+    unmount_filemodal(res) {
+      if (res) this.arrFileGet = res;
+    },
+    addFileModal() {
+      this.fileModalKey = random(1, 999);
+      this.showModalFile = true;
+    },
   },
   async mounted() {
     if (!this.$route.params.id)
