@@ -338,9 +338,8 @@ export default {
   },
   mixins: [Mixassembly_kits],
   watch: {
-    parentType(newParentType) {
-      this.parentTypeFromProp = newParentType;
-      this.clearFilter();
+  async parentType(newParentType) { 
+     this.parentTypeFromProp = newParentType; 
       this.$refs.shipmentListRef.clearFilter();
     },
   },
@@ -403,6 +402,7 @@ export default {
       this.product_id = null;
       this.assemblesSearchString = '';
       this.assemblesCurrentPage = 1;
+      this.clearAssemble()
       await this.updateAssemble();
       this.loader = false;
     },
