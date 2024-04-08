@@ -153,6 +153,7 @@ export default {
       instrumentIsShow: false,
       fileModalKey: random(1, 999),
       showModalFile: false,
+      arrFileGet: [],
 
       obj: {
         name: '',
@@ -231,6 +232,10 @@ export default {
       this.formData.append('instrumentIdList', JSON.stringify(this.obj.instrumentIdList));
       this.formData.append('rootParentId', this.equipmentT.id);
       this.formData.append('attention', this.attention);
+      if(this.arrFileGet.length) {
+        const files = this.arrFileGet.map(file => file.id)
+        this.formData.append('file_base', JSON.stringify(files));
+      }
       this.createEquipment(this.formData);
       this.exit();
     },

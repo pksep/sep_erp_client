@@ -227,11 +227,12 @@ export default {
       attention: false,
       showModalFile: false,
       fileModalKey: random(1, 999),
+      arrFileGet: [],
     }
   },
   computed: mapGetters([
     'getSetProvider',
-    'getRoleAccesses'
+    'getRoleAcc,esses'
   ]),
   components: {
     BaseTools,
@@ -317,6 +318,10 @@ export default {
         JSON.stringify(this.toolListId));
       this.formData.append('equipmentListId', 
         JSON.stringify(this.equipmentListId));
+      if(this.arrFileGet.length) {
+        const files = this.arrFileGet.map(file => file.id)
+        this.formData.append('file_base', JSON.stringify(files));
+      }
 
       this.addOneProvider(this.formData);
       this.$router.push('/baseprovider');
@@ -389,11 +394,12 @@ export default {
         this.obj.rekvisit = JSON.parse(provider.rekvisit);
       if (provider.documents)
         this.obj.documents = provider.documents;
-      
+        this.arrFileGet = this.obj.documents;
+
       if (provider.materials.length)
         this.id_product = provider.id;
     }
-  }
+  },
 }
 </script>
 

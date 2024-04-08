@@ -185,7 +185,8 @@ export default {
       loader: false,
       attention: false,
       showModalFile: false,
-      fileModalKey: random(1, 999),      
+      fileModalKey: random(1, 999),
+      arrFileGet: [],      
     }
   },
   updated() {
@@ -234,9 +235,7 @@ export default {
       if (!this.formData)
         this.formData = new FormData();
       
-      if (this.providersId)
-        this.providersId = JSON.stringify(this.providersId);
-
+      if (this.providersId) this.providersId = JSON.stringify(this.providersId);
       this.formData.append('name', this.obj.name);
       this.formData.append('deliveryTime', this.obj.deliveryTime);
       this.formData.append('responsible', this.obj.responsible);
@@ -245,6 +244,10 @@ export default {
       this.formData.append('providers', this.providersId);
       this.formData.append('instrumentIdList', JSON.stringify(this.obj.instrumentIdList));
       this.formData.append('attention', this.attention);
+
+      const files = this.arrFileGet.map(el => el.id);
+      this.formData.append('file_base', JSON.stringify(files))
+      
       if (this.$route.params.copy == 'false') {
         this.formData.append('id', this.obj.id);
         this.updateEquipment(this.formData);
@@ -300,6 +303,7 @@ export default {
       this.obj.invNymber = this.equipment.invNymber;
       this.obj.description = this.equipment.description;
       this.documents = this.equipment.documents;
+      this.arrFileGet = this.equipment.documents;
       this.providers = this.equipment.providers;
       this.attention = this.equipment.attention;
       this.providers.forEach(provider => {

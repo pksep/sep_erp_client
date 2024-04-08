@@ -233,6 +233,7 @@ export default {
       this.obj.id = inv.id;
       this.attention = inv.attention;
 
+
       this.filterByTypeInventary(this.inventaryT.id);
       this.filterByPTypeInventary(this.inventaryPT.id);
       
@@ -242,6 +243,7 @@ export default {
       }
       if (this.$route.params.edit == 'edit')
         this.docFiles = inv.documents;
+        this.arrFileGet = this.docFiles;
     },
     addProvider() {
       this.showProvider = true;

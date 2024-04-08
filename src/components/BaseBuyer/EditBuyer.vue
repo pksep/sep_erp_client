@@ -145,7 +145,8 @@ export default {
       attention: false,
       showModalFile: false,
       fileModalKey: random(1, 999),
-      id: null
+      id: null,
+      arrFileGet: []
       }
   },
   computed: mapGetters(['getSetBuyer', 'getRoleAccesses']),
@@ -199,7 +200,10 @@ export default {
       this.formData.append('attention', this.attention);
 
       this.formData.append('id', this.id);
-
+      if(this.arrFileGet.length) {
+        const files = this.arrFileGet.map(file => file.id)
+        this.formData.append('file_base', JSON.stringify(files));
+      }
       this.updateOneBuyer(this.formData).then(() => 
         showMessage('', 'Покупатель успешно обновлен. Перенаправление на главную страницу...', 's')
       )
@@ -239,6 +243,7 @@ export default {
       
       if (buyer.documents) 
         this.obj.documents = buyer.documents;
+        this.arrFileGet = this.obj.documents;
     },
     exit() {
       this.$router.push('/basebuyer');

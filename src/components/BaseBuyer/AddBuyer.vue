@@ -136,6 +136,7 @@ export default {
       attention: false,
       showModalFile: false,
       fileModalKey: random(1, 999),
+      arrFileGet: []
     }
   },
   computed: mapGetters(['getRoleAccesses']),
@@ -188,6 +189,11 @@ export default {
       this.formData.append('cpp', this.obj.cpp);
       this.formData.append('description', this.obj.description);
       this.formData.append('attention', this.attention);
+
+      if(this.arrFileGet.length) {
+        const files = this.arrFileGet.map(file => file.id)
+        this.formData.append('file_base', JSON.stringify(files));
+      }
 
       this.addOneBuyer(this.formData).then(() => 
         showMessage('', 'Покупатель успешно создан. Перенаправление на главную страницу...', 's')
