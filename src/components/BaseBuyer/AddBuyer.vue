@@ -68,6 +68,9 @@
               :typeGetFile='"getfile"'
               @unmount='file_unmount'/>
           </div>
+          <div class="btn-control" style='margin-top: 50px;'>
+            <button class="btn-small" @click='addFileModal'>Добавить из базы</button>
+          </div>
         </div>
 
       </div>
@@ -87,6 +90,12 @@
       v-if="itemFiles"
       :key='keyWhenModalGenerateFileOpen'
     />
+    <BaseFileModal
+      v-if='showModalFile'
+      :key='fileModalKey'
+      :fileArrModal='documents'
+      @unmount='unmount_filemodal'
+    />
   </div>
 </template>
 <script scoped>
@@ -95,6 +104,7 @@ import { showMessage } from '@/js/';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import AddContact from '@/components/BaseProvider/AddContact';
+import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 
 export default {
   data() {
@@ -123,11 +133,13 @@ export default {
       itemFiles: null,
       keyWhenModalGenerateFileOpen: random(10, 999),
 
-      attention: false
+      attention: false,
+      showModalFile: false,
+      fileModalKey: random(1, 999),
     }
   },
   computed: mapGetters(['getRoleAccesses']),
-  components: {AddContact, OpensFile},
+  components: {AddContact, OpensFile, BaseFileModal},
   methods: {
     ...mapActions(['addOneBuyer']),
     ...mapMutations([
@@ -177,6 +189,9 @@ export default {
       this.formData.append('description', this.obj.description);
       this.formData.append('attention', this.attention);
 
+      const files = this.documents.map(file => file.id)
+      this.formData.append('file_base', JSON.stringify(files));
+
       this.addOneBuyer(this.formData).then(() => 
         showMessage('', 'Покупатель успешно создан. Перенаправление на главную страницу...', 's')
       );
@@ -203,7 +218,14 @@ export default {
     exit() {
       this.$router.push('/basebuyer');
       this.delitPathNavigate(this.$route.path);
-    }
+    },
+    unmount_filemodal(res) {
+      if (res) this.documents = res;
+    },
+    addFileModal() {
+      this.fileModalKey = random(1, 999);
+      this.showModalFile = true;
+    },
   },
 }
 </script>

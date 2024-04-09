@@ -95,6 +95,9 @@
           @unmount='file_unmount'
           :key='keyWhenModalGenerate'
         />
+        <div class="btn-control" style='margin-top: 50px;'>
+          <button class="btn-small" @click='addFileModal'>Добавить из базы</button>
+        </div>
         <div v-if='documents.length > 0'>
           <h3>Документы</h3>
           <table class="file_table">
@@ -128,6 +131,12 @@
       v-if='instrumentIsShow'
       @unmount_instrument='unmount_instrument'
     />
+    <BaseFileModal
+      v-if='showModalFile'
+      :key='fileModalKey'
+      :fileArrModal='documents'
+      @unmount='unmount_filemodal'
+    />
     <Loader v-if='loader' />
   </div>
 </template>
@@ -140,6 +149,7 @@ import { mapGetters, mapActions, mapMutations } from 'vuex';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import ListProvider from '@/components/BaseProvider/ListProvider';
+import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 
 export default {
   data() {
@@ -173,7 +183,9 @@ export default {
       },
 
       loader: false,
-      attention: false
+      attention: false,
+      showModalFile: false,
+      fileModalKey: random(1, 999), 
     }
   },
   updated() {
@@ -192,7 +204,8 @@ export default {
     AddFile,
     OpensFile,
     ListProvider,
-    BaseTools
+    BaseTools,
+    BaseFileModal
   },
   methods: {
     ...mapActions([
@@ -221,9 +234,7 @@ export default {
       if (!this.formData)
         this.formData = new FormData();
       
-      if (this.providersId)
-        this.providersId = JSON.stringify(this.providersId);
-
+      if (this.providersId) this.providersId = JSON.stringify(this.providersId);
       this.formData.append('name', this.obj.name);
       this.formData.append('deliveryTime', this.obj.deliveryTime);
       this.formData.append('responsible', this.obj.responsible);
@@ -232,6 +243,10 @@ export default {
       this.formData.append('providers', this.providersId);
       this.formData.append('instrumentIdList', JSON.stringify(this.obj.instrumentIdList));
       this.formData.append('attention', this.attention);
+
+      const files = this.documents.map(el => el.id);
+      this.formData.append('file_base', JSON.stringify(files))
+      
       if (this.$route.params.copy == 'false') {
         this.formData.append('id', this.obj.id);
         this.updateEquipment(this.formData);
@@ -287,13 +302,14 @@ export default {
       this.obj.invNymber = this.equipment.invNymber;
       this.obj.description = this.equipment.description;
       this.documents = this.equipment.documents;
+      // this.docFiles = this.equipment.documents;
       this.providers = this.equipment.providers;
       this.attention = this.equipment.attention;
       this.providers.forEach(provider => {
         this.providersId.push({id: provider.id})
       });
       
-      if(this.equipment.user)
+      if (this.equipment.user)
         this.obj.responsible = this.equipment.user.id;
     },
     clickEquipment(eq) {
@@ -322,7 +338,14 @@ export default {
     exit() {
       this.$router.push('/baseequipment');
       this.delitPathNavigate(this.$route.path);
-    }
+    },
+    unmount_filemodal(res) {
+      if (res) this.documents = res;
+    },
+    addFileModal() {
+      this.fileModalKey = random(1, 999);
+      this.showModalFile = true;
+    },
   },
   async mounted() {
     if (!this.$route.params.id)

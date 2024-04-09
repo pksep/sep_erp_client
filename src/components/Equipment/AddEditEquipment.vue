@@ -62,7 +62,7 @@ export default {
   mixins: [MixModal],
   methods: {
     create() {
-      if(this.inputs.length < 3)
+      if (this.inputs.length < 3)
         return 0
       this.$emit('unmount', {
         type: this.parametrs.equipment,
@@ -84,7 +84,7 @@ export default {
   mounted() {
     if (this.parametrs.type != 'create')
       this.titleapp = 'Редактирование';
-    if(this.parametrs.type == 'edit') 
+    if (this.parametrs.type == 'edit') 
       this.inputs = this.parametrs.data.name;
   },
 }

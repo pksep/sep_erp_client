@@ -223,10 +223,9 @@ export default {
       this.formData.append('providers', this.providersId);
       this.formData.append('attention', this.attention);
 
-      if (this.arrFileGet.length) {
-        const file_arr = this.arrFileGet.map(el => el.id);
-        this.formData.append('documents_base', JSON.stringify(file_arr));
-      }
+      const file_arr = this.arrFileGet.map(el => el.id);
+      this.formData.append('documents_base', JSON.stringify(file_arr));
+
       this.addNameInstrument(this.formData);
       
       this.exit();

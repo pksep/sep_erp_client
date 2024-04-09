@@ -430,13 +430,8 @@ export default {
       this.formData.append('description', dat.description);
       this.formData.append('attention', this.attention);
 
-      if (this.arrFileGet.length) {
-        const new_array = [];
-        for (const inx in this.arrFileGet) {
-          new_array.push(this.arrFileGet[inx].id);
-        }
-        this.formData.append('file_base', JSON.stringify(new_array));
-      }
+      const files = this.arrFileGet.map(file => file.id)
+      this.formData.append('file_base', JSON.stringify(files));
 
       this.loader = true;
 
