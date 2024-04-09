@@ -118,7 +118,7 @@
       <BaseFileModal
         v-if='showModalFile'
         :key='fileModalKey'
-        :fileArrModal='arrFileGet'
+        :fileArrModal='docFiles'
         @unmount='unmount_filemodal' />
     <Loader v-if='loader' />
   </div>
@@ -207,6 +207,10 @@ export default {
       fd.append('providers', JSON.stringify(this.providersId));
       fd.append('attention', this.attention);
 
+      if (this.docFiles.length) {
+        const files = this.docFiles.map(file => file.id)
+        fd.append('file_base', JSON.stringify(files));
+      }
       if (this.$route.params.edit == 'edit') {
         fd.append('id', this.obj.id);
         
@@ -243,7 +247,6 @@ export default {
       }
       if (this.$route.params.edit == 'edit')
         this.docFiles = inv.documents;
-        this.arrFileGet = this.docFiles;
     },
     addProvider() {
       this.showProvider = true;
@@ -313,7 +316,7 @@ export default {
       this.clearFilterPTypeInventary();
     },
     unmount_filemodal(res) {
-      if (res) this.arrFileGet = res;
+      if (res) this.docFiles = res;
     },
     addFileModal() {
       this.fileModalKey = random(1, 999);

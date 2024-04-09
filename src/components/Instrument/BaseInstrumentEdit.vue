@@ -220,7 +220,7 @@ export default {
         this.formData.append('id', this.obj.id);
         this.updateNameInstrument(this.formData);
       } else {
-        if(!this.PTInstrument && !this.TInstrument) return 0;
+        if (!this.PTInstrument && !this.TInstrument) return 0;
 
         this.formData.append('rootParentId', this.TInstrument.id);
         this.formData.append('parentId', this.PTInstrument.id);

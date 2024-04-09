@@ -134,7 +134,7 @@
     <BaseFileModal
       v-if='showModalFile'
       :key='fileModalKey'
-      :fileArrModal='arrFileGet'
+      :fileArrModal='documents'
       @unmount='unmount_filemodal'
     />
     <Loader v-if='loader' />
@@ -185,8 +185,7 @@ export default {
       loader: false,
       attention: false,
       showModalFile: false,
-      fileModalKey: random(1, 999),
-      arrFileGet: [],      
+      fileModalKey: random(1, 999), 
     }
   },
   updated() {
@@ -245,7 +244,7 @@ export default {
       this.formData.append('instrumentIdList', JSON.stringify(this.obj.instrumentIdList));
       this.formData.append('attention', this.attention);
 
-      const files = this.arrFileGet.map(el => el.id);
+      const files = this.documents.map(el => el.id);
       this.formData.append('file_base', JSON.stringify(files))
       
       if (this.$route.params.copy == 'false') {
@@ -303,14 +302,14 @@ export default {
       this.obj.invNymber = this.equipment.invNymber;
       this.obj.description = this.equipment.description;
       this.documents = this.equipment.documents;
-      this.arrFileGet = this.equipment.documents;
+      // this.docFiles = this.equipment.documents;
       this.providers = this.equipment.providers;
       this.attention = this.equipment.attention;
       this.providers.forEach(provider => {
         this.providersId.push({id: provider.id})
       });
       
-      if(this.equipment.user)
+      if (this.equipment.user)
         this.obj.responsible = this.equipment.user.id;
     },
     clickEquipment(eq) {
@@ -341,7 +340,7 @@ export default {
       this.delitPathNavigate(this.$route.path);
     },
     unmount_filemodal(res) {
-      if (res) this.arrFileGet = res;
+      if (res) this.documents = res;
     },
     addFileModal() {
       this.fileModalKey = random(1, 999);

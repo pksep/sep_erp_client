@@ -102,7 +102,7 @@
     <BaseFileModal
       v-if='showModalFile'
       :key='fileModalKey'
-      :fileArrModal='arrFileGet'
+      :fileArrModal='obj.documents'
       @unmount='unmount_filemodal'
     />    
   </div>
@@ -146,7 +146,6 @@ export default {
       showModalFile: false,
       fileModalKey: random(1, 999),
       id: null,
-      arrFileGet: []
       }
   },
   computed: mapGetters(['getSetBuyer', 'getRoleAccesses']),
@@ -200,8 +199,8 @@ export default {
       this.formData.append('attention', this.attention);
 
       this.formData.append('id', this.id);
-      if(this.arrFileGet.length) {
-        const files = this.arrFileGet.map(file => file.id)
+      if (this.obj.documents.length) {
+        const files = this.obj.documents.map(file => file.id)
         this.formData.append('file_base', JSON.stringify(files));
       }
       this.updateOneBuyer(this.formData).then(() => 
@@ -243,14 +242,13 @@ export default {
       
       if (buyer.documents) 
         this.obj.documents = buyer.documents;
-        this.arrFileGet = this.obj.documents;
     },
     exit() {
       this.$router.push('/basebuyer');
       this.delitPathNavigate(this.$route.path);
     },
     unmount_filemodal(res) {
-      if (res) this.arrFileGet = res;
+      if (res) this.obj.documents = res;
     },
     addFileModal() {
       this.fileModalKey = random(1, 999);

@@ -90,6 +90,9 @@
             <input id="docsFileSelected" @change="e => addDock(e)" type="file" style="display:none;" required multiple>
         </div>
         <h3 @click="addInstrument" class="link_h3">Привязанный инструмент или оснастка</h3>
+        <div class="btn-control" style='margin-top: 50px;'>
+          <button class="btn-small" @click='addFileModal'>Добавить из базы</button>
+        </div>
         <AddFile
           :parametrs='docFiles'
           :typeGetFile='"getfile"'
@@ -97,9 +100,6 @@
           @unmount='file_unmount'
           :key='keyWhenModalGenerate'
         />
-        <div class="btn-control" style='margin-top: 50px;'>
-          <button class="btn-small" @click='addFileModal'>Добавить из базы</button>
-        </div>
       </div>
     </div>
     <div class="edit-save-block block">
@@ -120,7 +120,7 @@
       <BaseFileModal
         v-if='showModalFile'
         :key='fileModalKey'
-        :fileArrModal='arrFileGet'
+        :fileArrModal='docFiles'
         @unmount='unmount_filemodal'
       />
       <Loader v-if='loader' />
@@ -153,7 +153,6 @@ export default {
       instrumentIsShow: false,
       fileModalKey: random(1, 999),
       showModalFile: false,
-      arrFileGet: [],
 
       obj: {
         name: '',
@@ -232,8 +231,9 @@ export default {
       this.formData.append('instrumentIdList', JSON.stringify(this.obj.instrumentIdList));
       this.formData.append('rootParentId', this.equipmentT.id);
       this.formData.append('attention', this.attention);
-      if(this.arrFileGet.length) {
-        const files = this.arrFileGet.map(file => file.id)
+      
+      if (this.docFiles.length) {
+        const files = this.docFiles.map(file => file.id)
         this.formData.append('file_base', JSON.stringify(files));
       }
       this.createEquipment(this.formData);
@@ -273,7 +273,7 @@ export default {
       this.delitPathNavigate(this.$route.path);
     },
     unmount_filemodal(res) {
-      if (res) this.arrFileGet = res;
+      if (res) this.docFiles = res;
     },
     addFileModal() {
       this.fileModalKey = random(1, 999);

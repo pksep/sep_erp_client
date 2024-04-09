@@ -168,7 +168,7 @@
       <BaseFileModal
       v-if='showModalFile'
       :key='fileModalKey'
-      :fileArrModal='arrFileGet'
+      :fileArrModal='obj.documents'
       @unmount='unmount_filemodal' />
   </div>
 </template>
@@ -318,8 +318,8 @@ export default {
         JSON.stringify(this.toolListId));
       this.formData.append('equipmentListId', 
         JSON.stringify(this.equipmentListId));
-      if(this.arrFileGet.length) {
-        const files = this.arrFileGet.map(file => file.id)
+      if (this.obj.documents.length) {
+        const files = this.obj.documents.map(file => file.id)
         this.formData.append('file_base', JSON.stringify(files));
       }
 
@@ -358,7 +358,7 @@ export default {
       this.eqKey = random(10, 999);
     },
     unmount_filemodal(res) {
-      if (res) this.arrFileGet = res;
+      if (res) this.obj.documents = res;
     },
     addFileModal() {
       this.fileModalKey = random(1, 999);
@@ -394,7 +394,6 @@ export default {
         this.obj.rekvisit = JSON.parse(provider.rekvisit);
       if (provider.documents)
         this.obj.documents = provider.documents;
-        this.arrFileGet = this.obj.documents;
 
       if (provider.materials.length)
         this.id_product = provider.id;
