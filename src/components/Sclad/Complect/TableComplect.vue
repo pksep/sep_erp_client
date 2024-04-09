@@ -509,19 +509,21 @@ export default {
     },
 
     async updateAssemble() {
+    let isFilterByShipment = this.cbed_ids.length || this.product_id
+    let isFilterByWorkers = this.cbed_ids.length || this.product_ids.length
       await this.fetchAssemblePlan({
         type: this.type,
         page: this.assemblesCurrentPage,
         searchString: this.assemblesSearchString, 
         byParent: this.parentTypeFromProp,
-        byShipments: {
+        byShipments: isFilterByShipment? {
           cbed_ids: this.cbed_ids,
           product_id: this.product_id,
-        },
-        byWorkers: {
+        }:null,
+        byWorkers:isFilterByWorkers? {
           cbed_ids: this.cbed_ids_workers,
           product_ids: this.product_ids,
-        },
+        }:null,
       });
     },
 
