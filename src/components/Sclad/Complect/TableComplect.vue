@@ -415,7 +415,7 @@ export default {
       this.product_ids = work.product_ids;
       this.product_id = null;
       this.$emit('unmount_clear_selected_object');
-      this.clearAssemble();
+      this.clearAssemble(this.cbed_ids_workers); 
       this.parentTypeFromProp = null;
       await this.updateAssemble();
       this.loader = false;
@@ -510,7 +510,7 @@ export default {
 
     async updateAssemble() {
     let isFilterByShipment = this.cbed_ids.length || this.product_id
-    let isFilterByWorkers = this.cbed_ids.length || this.product_ids.length
+    let isFilterByWorkers = this.cbed_ids_workers.length || this.product_ids.length
       await this.fetchAssemblePlan({
         type: this.type,
         page: this.assemblesCurrentPage,
