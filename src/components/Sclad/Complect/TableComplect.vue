@@ -415,7 +415,7 @@ export default {
       this.product_ids = work.product_ids;
       this.product_id = null;
       this.$emit('unmount_clear_selected_object');
-      this.clearAssemble(this.cbed_ids_workers); 
+      this.clearAssemble(); 
       this.parentTypeFromProp = null;
       await this.updateAssemble();
       this.loader = false;
@@ -476,9 +476,11 @@ export default {
       this.selectedAss = ass;
     },
     async keySearch(str) {
-      this.loader = true;
+      this.$emit('unmount_clear_selected_object');
+      this.$refs.shipmentListRef.clearFilter();
       this.assemblesSearchString = str;
       this.clearAssemble();
+      this.parentTypeFromProp = null;
       await this.updateAssemble();
       this.loader = false;
     },
