@@ -1,6 +1,6 @@
 <template> 
   <div>
-    <h3> {{ $route.params.title == "edit" ? 'Редактировать' : 'Добавить' }} сотрудника</h3>
+    <h3> {{ $route.params.action == "edit" ? 'Редактировать' : 'Добавить' }} сотрудника</h3>
 
     <div class="block">
       <p class='flex'>
@@ -40,7 +40,7 @@
         <span>Логин: </span>
         <input type="text" v-model.trim='obj.login'>
       </p>
-      <p class='flex'>
+      <p class='flex' v-if="$route.params.action !== 'edit'">
         <span>Пароль: </span>
         <input type="text" v-model.trim="obj.password">
       </p>
@@ -100,14 +100,7 @@
             <tr>
               <th class="width-350" style="width: 520px;">Файл</th>
             </tr>
-            <tr
-              class="td-row"
-              v-for="doc in docFiles"
-              :key="doc"
-              @click="setDocs(doc)">
-              <td> {{ doc.name }}</td>
-            </tr>
-            <tr v-for='file in fileArrModal'
+            <tr v-for='file in file_base'
               class="td-row"
               @click="setDocs(file)"
               :key='file'>
@@ -118,12 +111,10 @@
             <FileLoader
               :typeGetFile='"getfile"'
               :return_form_data='"false"'
-              @unmount='file_unmount'/>
+              @unmount='file_unmount'
+            />
           </div>
           <div class="btn-control" style='margin-top: 100px;'>
-            <button class="btn-small"
-              @click='delitFilesDoc'
-              v-if="$route.params.title == 'edit'">Удалить</button>
             <button class="btn-small" @click='addInBaseFile'>Добавить из базы</button>
           </div>
         </div>
@@ -140,32 +131,32 @@
       <div class="img-ava-block">
         <img :src='urlImg' alt="avatar" v-if="imgShow">
         <div v-if="!imgShow">
-          <label for="fileFolder" class="toltip">Нажмите чтобы загрузить фото</label>
-          <input type="file" @change="e => fileFolderF(e)" id="fileFolder" style="display: none;">
+          <label for="avatarFile" class="toltip">Нажмите чтобы загрузить фото</label>
+          <input type="file" @change="e => setAvatar(e)" id="avatarFile" style="display: none;">
         </div>
           <div v-if="imgShow" class='uploadPhoto'>
-          <label for="fileFolder2" >Изменить фото</label>
-          <input type="file" @change="e => fileFolderF(e)" id="fileFolder2" style="display: none;">
+          <label for="avatarFile2" >Изменить фото</label>
+          <input type="file" @change="e => setAvatar(e)" id="avatarFile2" style="display: none;">
         </div>
       </div>
     </div>
 
     <div class="edit-save-block block">
       <button class="btn-status"
-        v-if="$route.params.title == 'edit'"
+        v-if="$route.params.action == 'edit'"
         @click='bannedUser'>В архив</button>
       <button class="btn-status" @click="$router.push('/employee')">Отменить</button>
       <button class="btn-status btn-black" @click="saveData">Сохранить</button>
     </div>
     <OpensFile
       :parametrs='itemFiles'
-      v-if="showFile"
+      v-if="keyWhenModalGenerateFileOpen"
       :key='keyWhenModalGenerateFileOpen'
     />
     <BaseFileModal
-      v-if='showModalFile'
+      v-if='fileModalKey'
       :key='fileModalKey'
-      :fileArrModal='fileArrModal'
+      :fileArrModal='file_base'
       @unmount='unmount_filemodal'
     />
     <Loader v-if="loader" />
@@ -183,12 +174,11 @@ import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 export default ({ 
   data() {
     return {
-      docFiles: [],
       selectFiles: Object,
       editTableKontact: false,
       urlImg: '',
       imgShow: false,
-      fileFolder: null,
+      avatarFile: null,
       obj: {
         adress: '',
         adressProps: '',
@@ -209,13 +199,12 @@ export default ({
       id: null,
 
       itemFiles: null,
-      showFile: false,
-      formData: new FormData(),
-      keyWhenModalGenerateFileOpen: random(10, 999),
 
-      fileArrModal: [],
-      fileModalKey: random(10, 999),
-      showModalFile: false,
+      formData: new FormData(),
+      keyWhenModalGenerateFileOpen: null,
+
+      file_base: [],
+      fileModalKey: null,
 
       loader: false,
     }
@@ -234,14 +223,15 @@ computed: {
       'fetchRoles', 
       'banUserById',
       'updateUser',
-      'deleteFIleForUser'
+      'deleteFIleForUser',
+      'getUserById'
     ]),
     file_unmount(val) {
-      if (!val) return false
+      if (!val) return false;
 
-      this.formData = val.formData
+      this.formData = val.formData;
       for (const data of this.formData.getAll('document')) {
-        this.docFiles.push(data);
+        this.file_base.push(data);
       }
     },
     async saveData() {
@@ -249,7 +239,7 @@ computed: {
 
       if (tabel && tabel.length > 4)
         return showMessage('', 'Тебель не может быть больше 4-х символов', 'w');
-      if (!this.$route.params.title != 'edit' && password?.length < 5)
+      if (!this.$route.params.action != 'edit' && password?.length < 5)
         return showMessage('', 'Пароль не может быть меньше 5 символов', 'w');
       if (login && login.length < 3)
         return showMessage('', 'Логин не может быть менее 3-х символов', 'w');
@@ -260,16 +250,18 @@ computed: {
       this.saveContact();
 
       for (const dat in this.obj) {
+        if (dat === 'password') continue;
         this.formData.append(dat, this.obj[dat]);
       }
 
-      if (this.fileFolder)
-        this.formData.append('image', this.fileFolder);
+      if (this.avatarFile)
+        this.formData.append('image', this.avatarFile);
 
-      if (this.fileArrModal.length)
-        this.formData.append('fileArrModal', JSON.stringify(this.fileArrModal));
+      const documentIds = [];
+      this.file_base.forEach(el => el?.id && documentIds.push(el.id));
+      this.formData.append('file_base', JSON.stringify(documentIds));
 
-      if (this.$route.params.title == 'edit') {
+      if (this.$route.params.action == 'edit') {
         this.formData.append('id', this.id);
 
         const res = await this.updateUser(this.formData);
@@ -294,9 +286,9 @@ computed: {
         setTimeout(() => this.$router.push('/employee'), 1000);
       }
     },
-    fileFolderF(e) {
-      this.fileFolder = e.target.files[0];
-      photoPreloadUrl(this.fileFolder,  res => {
+    setAvatar(e) {
+      this.avatarFile = e.target.files[0];
+      photoPreloadUrl(this.avatarFile, res => {
         if (res && res.url) {
           this.imgShow = true;
           this.urlImg = res.url;
@@ -317,66 +309,65 @@ computed: {
         this.$refs.email.textContent = this.obj.email;
       }
     },
-    delitFilesDoc(){
-      if (this.itemFiles && this.docFiles.length) {
-        this.docFiles = this.docFiles.filter(f => f.id != this.itemFiles.id);
-        this.deleteFIleForUser({userId: this.id, fileId: this.itemFiles.id});
-      }
-    },
-    bannedUser() {
-      if (isEmpty(this.getSelectedUser)) return 0;
-      this.banUserById(this.getSelectedUser.id).then(mes => {
-        showMessage('', mes.message, mes.type);
-        setTimeout(() => this.$router.push({path: `/employee`}), 1000);
-      })
+    async bannedUser() {
+      if (isEmpty(this.id)) return showMessage('', 'Передан пустой ID пользователя', 'w');
+
+      this.loader = true;
+      const { message, type } = await this.banUserById(this.getSelectedUser.id);
+      this.loader = false;
+
+      showMessage('', message, type);
+      setTimeout(() => this.$router.push({path: `/employee`}), 1000);
     },
     setDocs(dc) {
       this.itemFiles = dc;
       if (isEmpty(this.itemFiles)) return 0;
 
-      this.showFile = true;
       this.keyWhenModalGenerateFileOpen = random(10, 999);
     },
     addInBaseFile() {
       this.fileModalKey = random(10, 999);
-      this.showModalFile = true;
     },
-    unmount_filemodal(fileArrModal) {
-      this.fileArrModal = fileArrModal;
+    unmount_filemodal(file_base) {
+      console.log("unmount_filemodal: ", file_base);
+      this.file_base = file_base;
+    },
+    updateVariables(user) {
+      this.id = user.id;
+
+      this.obj.adress = user.adress;
+      this.obj.adressProps = user.adressProps;
+      this.obj.phone = user.phone;
+      this.obj.email = user.email;
+      this.obj.initial = user.initial;
+      this.obj.tabel = user.tabel;
+      this.obj.roles = user?.role?.id || null;
+      this.obj.dateWork = user.dateWork || '';
+      this.obj.dateUnWork = user.dateUnWork || '';
+      this.obj.login = user.login;
+      this.obj.password = user.password;
+      this.obj.birthday = user.birthday;
+      this.obj.haracteristic = user.haracteristic;
+      this.obj.primetch = user.primetch;
+      this.obj.remote_work = user.remote_work;
+
+      if (user.image) {
+        this.imgShow = true;
+        this.urlImg = PATH_TO_FILE_CDN+user.image;
+      }
+      this.file_base = user.documents || [];
     }
   },
   async mounted() {
+    const { action, id } = this.$route.params;
     this.fetchRoles();
-    if (this.$route.params.title == 'edit') {
-      if (isEmpty(this.getSelectedUser)) {
-        this.$router.push(`/employee/`);
-        return 0;
-      }
-      this.id = this.getSelectedUser.id;
-      //Заполняем данные 
-      this.obj.adress = this.getSelectedUser.adress;
-      this.obj.adressProps = this.getSelectedUser.adressProps;
-      this.obj.phone = this.getSelectedUser.phone;
-      this.obj.email = this.getSelectedUser.email;
-      this.obj.initial = this.getSelectedUser.initial;
-      this.obj.tabel = this.getSelectedUser.tabel;
-      this.obj.roles = this.getSelectedUser.role ? this.getSelectedUser.role.id : null;
-      this.obj.dateWork = this.getSelectedUser.dateWork;
-      this.obj.dateUnWork = this.getSelectedUser.dateUnWork;
-      this.obj.login = this.getSelectedUser.login;
-      this.obj.password = this.getSelectedUser.password;
-      this.obj.birthday = this.getSelectedUser.birthday;
-      this.obj.haracteristic = this.getSelectedUser.haracteristic;
-      this.obj.primetch = this.getSelectedUser.primetch;
-      this.obj.remote_work = this.getSelectedUser.remote_work;
+    if (action === 'edit') {
+      if (!id) return this.$router.push(`/employee/`);
 
-      if (this.getSelectedUser.image) {
-        this.imgShow = true;
-        this.urlImg = PATH_TO_FILE_CDN+this.getSelectedUser.image;
-      }
-      if (this.getSelectedUser.documents && this.getSelectedUser.documents.length) 
-        this.docFiles = this.getSelectedUser.documents;
-
+      this.loader = true;
+      const user = await this.getUserById(id);
+      this.loader = false;
+      this.updateVariables(user);
     }
   },
 })

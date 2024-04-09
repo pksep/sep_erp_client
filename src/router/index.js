@@ -411,8 +411,8 @@ const routes = [
     component: settings,
   },
   {
-    path: '/employee/edit/:title',
-    name: 'Добавить Пользователя',
+    path: '/employee/:action/:id',
+    name: 'Редактор пользователя',
     component: AddEditUser,
     props: true,
   },

@@ -242,10 +242,10 @@ export default {
     },
     editUser() {
       if (!this.getSelectedUser) return 0;
-      this.$router.push({path: `/employee/edit/edit`});
+      this.$router.push({path: `/employee/edit/${this.getSelectedUser.id}`});
     },
     addUser() {
-      this.$router.push({path: `/employee/edit/add`});
+      this.$router.push({path: `/employee/add/`});
     }
   }
 };

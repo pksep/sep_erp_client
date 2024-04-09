@@ -1,6 +1,6 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
+    <div :class='destroyModalLeft' @click="returmFileSelectList"></div>
     <div :class='destroyModalRight'>
       <div :style="hiddens">
 
@@ -106,7 +106,7 @@ export default {
     returmFileSelectList() {
       this.$emit('unmount', this.modalArrFiles);
       this.destroyModalF();
-    }
+    },
   },
   async mounted() {
     if (this.$props.fileArrModal)
