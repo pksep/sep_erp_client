@@ -80,7 +80,7 @@
                   >
                     <p
                       class="checkbox_block"
-                      @click="(e) => toSetWorks(work, e.target)"
+                      @click.stop="(e) => toSetWorks(work, e.target)"
                     ></p>
                   </div>
                 </td>
