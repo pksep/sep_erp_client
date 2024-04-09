@@ -5,11 +5,11 @@
     <div class="block">
       <p class='flex'>
         <span>ФИО: </span> 
-        <input type="text" style="width: 200px;" v-model="object.initial">
+        <input type="text" style="width: 200px;" v-model="obj.initial">
       </p>
       <p class='flex'>
         <span>Должность: </span>
-        <select class="select-small" v-if="allRoles.length > 0" v-model='object.roles'>
+        <select class="select-small" v-if="allRoles.length > 0" v-model='obj.roles'>
           <option v-for="role in allRoles" :key='role' :value='role.id' >{{ role.description }}</option>
         </select>
         <select class="select-small" v-else>
@@ -18,38 +18,38 @@
       </p>
       <p class='flex'>
         <span>Табельный номер: </span>
-        <input type="text" v-model='object.tabel'>      
+        <input type="text" v-model='obj.tabel'>      
       </p>
       <p class='flex'>
         <span>Дата приема на работу: </span>
         <DatePicterCustom
-          :key="object.dateWork"
+          :key="obj.dateWork"
           @unmount='change_date_picter' 
-          :dateStart='object.dateWork'
+          :dateStart='obj.dateWork'
         />
       </p>
       <p class='flex'>
         <span>Дата увольнения: </span>
         <DatePicterCustom
-          :key="object.dateUnWork"
+          :key="obj.dateUnWork"
           @unmount='change_date_picter'
-          :dateStart='object.dateUnWork'
+          :dateStart='obj.dateUnWork'
         />
       </p>
       <p class='flex'>
         <span>Логин: </span>
-        <input type="text" v-model.trim='object.login'>
+        <input type="text" v-model.trim='obj.login'>
       </p>
       <p class='flex'>
         <span>Пароль: </span>
-        <input type="text" v-model.trim="object.password">
+        <input type="text" v-model.trim="obj.password">
       </p>
       <p class='flex'>
         <span>День рождения: </span>
         <DatePicterCustom
-          :key="object.birthday"
+          :key="obj.birthday"
           @unmount='change_date_picter'
-          :dateStart='object.birthday'
+          :dateStart='obj.birthday'
         />
       </p>
        <p class="p-3 flex">
@@ -59,8 +59,8 @@
           <input
             id="remote_work"
             type="checkbox"
-            v-model="object.remote_work"
-            :checked="object.remote_work"
+            v-model="obj.remote_work"
+            :checked="obj.remote_work"
           >
         </p>
     </div>
@@ -72,19 +72,19 @@
           <table>
             <tr>
               <th rowspan="1" scope="row" style="width: 250px;">Постоянный адрес проживания</th>
-              <td ref='adress' v-text='object.adress' style="width: 260px;" :contenteditable="editTableKontact"></td>
+              <td ref='adress' v-text='obj.adress' style="width: 260px;" :contenteditable="editTableKontact"></td>
             </tr>
             <tr>
               <th rowspan="1" scope="row">Адрес по прописке</th>
-              <td ref='adressProps' v-text='object.adressProps' :contenteditable="editTableKontact"></td>
+              <td ref='adressProps' v-text='obj.adressProps' :contenteditable="editTableKontact"></td>
             </tr>
             <tr>
               <th rowspan="1" scope="row">Моб. телефон</th>
-              <td ref='phone' v-text='object.phone' :contenteditable="editTableKontact"></td>
+              <td ref='phone' v-text='obj.phone' :contenteditable="editTableKontact"></td>
             </tr>
             <tr>
               <th rowspan="1" scope="row">Эл. почта</th>
-              <td ref='email' v-text='object.email' :contenteditable="editTableKontact"></td>
+              <td ref='email' v-text='obj.email' :contenteditable="editTableKontact"></td>
             </tr>
           </table>
           <div class="btn-control">
@@ -131,9 +131,9 @@
 
       <div class="center-cont">
         <h3>Характеристика</h3>
-        <textarea maxlength='250' cols="30" rows="10" v-model="object.haracteristic"></textarea>
+        <textarea maxlength='250' cols="30" rows="10" v-model="obj.haracteristic"></textarea>
         <h3>Примечание</h3>
-        <textarea maxlength='250' cols="30" rows="10" v-model="object.primetch"></textarea>
+        <textarea maxlength='250' cols="30" rows="10" v-model="obj.primetch"></textarea>
         <h3>Роль пользователя</h3>
         <h3>История изменений</h3>
       </div>
@@ -157,26 +157,27 @@
       <button class="btn-status" @click="$router.push('/employee')">Отменить</button>
       <button class="btn-status btn-black" @click="saveData">Сохранить</button>
     </div>
-  <OpensFile
-    :parametrs='itemFiles'
-    v-if="showFile"
-    :key='keyWhenModalGenerateFileOpen'
-  />
-  <BaseFileModal
-    v-if='showModalFile'
-    :key='fileModalKey'
-    :fileArrModal='fileArrModal'
-    @unmount='unmount_filemodal'
-  />
+    <OpensFile
+      :parametrs='itemFiles'
+      v-if="showFile"
+      :key='keyWhenModalGenerateFileOpen'
+    />
+    <BaseFileModal
+      v-if='showModalFile'
+      :key='fileModalKey'
+      :fileArrModal='fileArrModal'
+      @unmount='unmount_filemodal'
+    />
+    <Loader v-if="loader" />
   </div>
 </template>
 <script>
 import { isEmpty, random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { mapActions, mapGetters } from 'vuex';
+import DatePicterCustom from '@/UI/DatePicter';
 import {photoPreloadUrl, showMessage} from '@/js/';
 import OpensFile from '@/components/FileBase/OpenFile';
-import DatePicterCustom from '@/UI/DatePicter';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 
 export default ({ 
@@ -188,7 +189,7 @@ export default ({
       urlImg: '',
       imgShow: false,
       fileFolder: null,
-      object: {
+      obj: {
         adress: '',
         adressProps: '',
         phone: '', 
@@ -215,6 +216,8 @@ export default ({
       fileArrModal: [],
       fileModalKey: random(10, 999),
       showModalFile: false,
+
+      loader: false,
     }
   },
 computed: {
@@ -241,22 +244,25 @@ computed: {
         this.docFiles.push(data);
       }
     },
-    saveData() {
-      if (this.object.tabel.length > 4)
+    async saveData() {
+      const { tabel, password, login, roles } = this.obj;
+
+      if (tabel && tabel.length > 4)
         return showMessage('', 'Тебель не может быть больше 4-х символов', 'w');
-      if ( this.object.password.length < 5)
+      if (!this.$route.params.title != 'edit' && password?.length < 5)
         return showMessage('', 'Пароль не может быть меньше 5 символов', 'w');
-      if (this.object.login.length < 3)
+      if (login && login.length < 3)
         return showMessage('', 'Логин не может быть менее 3-х символов', 'w');
-      if (!this.object.roles)
+      if (!roles)
         return showMessage('', 'Роль должна быть выбрана обязательно!', 'w');
-      if (!Number(this.object.tabel))
+      if (!Number(tabel))
         return showMessage('', 'Тебель должен быть числом', 'e');
       this.saveContact();
 
-      for (let dat in this.object) {
-        this.formData.append(dat, this.object[dat]);
+      for (const dat in this.obj) {
+        this.formData.append(dat, this.obj[dat]);
       }
+
       if (this.fileFolder)
         this.formData.append('image', this.fileFolder);
 
@@ -264,27 +270,29 @@ computed: {
         this.formData.append('fileArrModal', JSON.stringify(this.fileArrModal));
 
       if (this.$route.params.title == 'edit') {
-        this.formData.append('id', this.id)
-        this.updateUser(this.formData).then(res => {
-          setTimeout(() => this.$router.push('/employee'), 4000)
-          if (res.ok)
-            return showMessage('', 'Данные переданны для обработки на сервер', 'w');
-          else 
-            return showMessage('', 'Произошла ошибка на сервере', 'e');
-        })
-        return 0;
+        this.formData.append('id', this.id);
+
+        const res = await this.updateUser(this.formData);
+
+        setTimeout(() => this.$router.push('/employee'), 4000)
+        if (res.ok) {
+          return showMessage('', 'Данные переданны для обработки на сервер', 'w');
+        }
+        
+        return showMessage('', 'Произошла ошибка на сервере', 'e');
       }
 
-      this.saveUser(this.formData).then(m => {
-        if (m.type == 'error')
-          return showMessage('Ошибка', m.message, 'e')
-        if (m.type == 'success') {
-          showMessage('Успешно', 'Пользователь успешно создан', 's');
-          setTimeout(() => this.$router.push('/employee'), 1000)
-        }
+      this.loader = true;
+      const { type, message } = await this.saveUser(this.formData);
+      this.loader = false;
 
-      });
+      if (type === 'error')
+        return showMessage('Ошибка', message, 'e');
 
+      if (type == 'success') {
+        showMessage('Успешно', 'Пользователь успешно создан', 's');
+        setTimeout(() => this.$router.push('/employee'), 1000);
+      }
     },
     fileFolderF(e) {
       this.fileFolder = e.target.files[0];
@@ -296,17 +304,17 @@ computed: {
       })
     },
     saveContact() {
-      this.object.adress = this.$refs.adress.textContent;
-      this.object.adressProps = this.$refs.adressProps.textContent;
-      this.object.phone = this.$refs.phone.textContent;
-      this.object.email = this.$refs.email.textContent;
+      this.obj.adress = this.$refs.adress.textContent;
+      this.obj.adressProps = this.$refs.adressProps.textContent;
+      this.obj.phone = this.$refs.phone.textContent;
+      this.obj.email = this.$refs.email.textContent;
     },
     editIsContac(isQ) {
       if (isQ) {
-        this.$refs.adress.textContent = this.object.adress;
-        this.$refs.adressProps.textContent = this.object.adressProps;
-        this.$refs.phone.textContent = this.object.phone;
-        this.$refs.email.textContent = this.object.email;
+        this.$refs.adress.textContent = this.obj.adress;
+        this.$refs.adressProps.textContent = this.obj.adressProps;
+        this.$refs.phone.textContent = this.obj.phone;
+        this.$refs.email.textContent = this.obj.email;
       }
     },
     delitFilesDoc(){
@@ -346,21 +354,21 @@ computed: {
       }
       this.id = this.getSelectedUser.id;
       //Заполняем данные 
-      this.object.adress = this.getSelectedUser.adress;
-      this.object.adressProps = this.getSelectedUser.adressProps;
-      this.object.phone = this.getSelectedUser.phone;
-      this.object.email = this.getSelectedUser.email;
-      this.object.initial = this.getSelectedUser.initial;
-      this.object.tabel = this.getSelectedUser.tabel;
-      this.object.roles = this.getSelectedUser.role ? this.getSelectedUser.role.id : null;
-      this.object.dateWork = this.getSelectedUser.dateWork;
-      this.object.dateUnWork = this.getSelectedUser.dateUnWork;
-      this.object.login = this.getSelectedUser.login;
-      this.object.password = this.getSelectedUser.password;
-      this.object.birthday = this.getSelectedUser.birthday;
-      this.object.haracteristic = this.getSelectedUser.haracteristic;
-      this.object.primetch = this.getSelectedUser.primetch;
-      this.object.remote_work = this.getSelectedUser.remote_work;
+      this.obj.adress = this.getSelectedUser.adress;
+      this.obj.adressProps = this.getSelectedUser.adressProps;
+      this.obj.phone = this.getSelectedUser.phone;
+      this.obj.email = this.getSelectedUser.email;
+      this.obj.initial = this.getSelectedUser.initial;
+      this.obj.tabel = this.getSelectedUser.tabel;
+      this.obj.roles = this.getSelectedUser.role ? this.getSelectedUser.role.id : null;
+      this.obj.dateWork = this.getSelectedUser.dateWork;
+      this.obj.dateUnWork = this.getSelectedUser.dateUnWork;
+      this.obj.login = this.getSelectedUser.login;
+      this.obj.password = this.getSelectedUser.password;
+      this.obj.birthday = this.getSelectedUser.birthday;
+      this.obj.haracteristic = this.getSelectedUser.haracteristic;
+      this.obj.primetch = this.getSelectedUser.primetch;
+      this.obj.remote_work = this.getSelectedUser.remote_work;
 
       if (this.getSelectedUser.image) {
         this.imgShow = true;
