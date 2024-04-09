@@ -211,10 +211,8 @@ export default {
       this.formData.append('providers', this.providersId);
       this.formData.append('attention', this.attention);
       
-      if (this.arrFileGet.length) {
-        const file_arr = this.arrFileGet.map(el => el.id);
-        this.formData.append('documents_base', JSON.stringify(file_arr));
-      }
+      const file_arr = this.arrFileGet.map(el => el.id);
+      this.formData.append('documents_base', JSON.stringify(file_arr));
 
       if (this.$route.params.copy == 'false') {
         this.formData.append('id', this.obj.id);

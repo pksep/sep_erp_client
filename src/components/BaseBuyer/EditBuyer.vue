@@ -199,10 +199,10 @@ export default {
       this.formData.append('attention', this.attention);
 
       this.formData.append('id', this.id);
-      if (this.obj.documents.length) {
-        const files = this.obj.documents.map(file => file.id)
-        this.formData.append('file_base', JSON.stringify(files));
-      }
+
+      const files = this.obj.documents.map(file => file.id)
+      this.formData.append('file_base', JSON.stringify(files));
+
       this.updateOneBuyer(this.formData).then(() => 
         showMessage('', 'Покупатель успешно обновлен. Перенаправление на главную страницу...', 's')
       )

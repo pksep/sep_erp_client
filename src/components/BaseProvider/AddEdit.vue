@@ -232,7 +232,7 @@ export default {
   },
   computed: mapGetters([
     'getSetProvider',
-    'getRoleAcc,esses'
+    'getRoleAccesses'
   ]),
   components: {
     BaseTools,
@@ -318,10 +318,9 @@ export default {
         JSON.stringify(this.toolListId));
       this.formData.append('equipmentListId', 
         JSON.stringify(this.equipmentListId));
-      if (this.obj.documents.length) {
-        const files = this.obj.documents.map(file => file.id)
-        this.formData.append('file_base', JSON.stringify(files));
-      }
+
+      const files = this.obj.documents.map(file => file.id)
+      this.formData.append('file_base', JSON.stringify(files));
 
       this.addOneProvider(this.formData);
       this.$router.push('/baseprovider');

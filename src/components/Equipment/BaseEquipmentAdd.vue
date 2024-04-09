@@ -231,11 +231,10 @@ export default {
       this.formData.append('instrumentIdList', JSON.stringify(this.obj.instrumentIdList));
       this.formData.append('rootParentId', this.equipmentT.id);
       this.formData.append('attention', this.attention);
-      
-      if (this.docFiles.length) {
-        const files = this.docFiles.map(file => file.id)
-        this.formData.append('file_base', JSON.stringify(files));
-      }
+
+      const files = this.docFiles.map(file => file.id)
+      this.formData.append('file_base', JSON.stringify(files));
+
       this.createEquipment(this.formData);
       this.exit();
     },

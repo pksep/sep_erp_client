@@ -189,10 +189,8 @@ export default {
       this.formData.append('description', this.obj.description);
       this.formData.append('attention', this.attention);
 
-      if (this.documents.length) {
-        const files = this.documents.map(file => file.id)
-        this.formData.append('file_base', JSON.stringify(files));
-      }
+      const files = this.documents.map(file => file.id)
+      this.formData.append('file_base', JSON.stringify(files));
 
       this.addOneBuyer(this.formData).then(() => 
         showMessage('', 'Покупатель успешно создан. Перенаправление на главную страницу...', 's')

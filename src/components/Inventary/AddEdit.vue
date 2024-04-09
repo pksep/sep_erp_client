@@ -131,6 +131,7 @@ import { mapGetters, mapActions, mapMutations } from 'vuex';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import ListProvider from '@/components/BaseProvider/ListProvider';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+
 export default {
   data() {
     return {
@@ -207,10 +208,9 @@ export default {
       fd.append('providers', JSON.stringify(this.providersId));
       fd.append('attention', this.attention);
 
-      if (this.docFiles.length) {
-        const files = this.docFiles.map(file => file.id)
-        fd.append('file_base', JSON.stringify(files));
-      }
+      const files = this.docFiles.map(file => file.id)
+      fd.append('file_base', JSON.stringify(files));
+      
       if (this.$route.params.edit == 'edit') {
         fd.append('id', this.obj.id);
         
