@@ -1,7 +1,8 @@
 <template>
   <div>
     <div class="main">
-      <div class="main_container">
+      <MiniLoader v-if="loader" />
+      <div v-else class="main_container">
         <tr>
           <th
             colspan="3"
@@ -117,7 +118,6 @@
       v-if="select_worker_id"
       :key="key_worker"
     />
-    <MiniLoader v-if="loader" />
   </div>
 </template>
 <script>
