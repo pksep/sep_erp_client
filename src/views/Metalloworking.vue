@@ -18,13 +18,11 @@
     <SelectObject @unmount="unmount_select_object" />
 
     <div class='table_block'>
-      <div>
         <ShipmentList
           @unmount_set='toSetOrders'
           @unmount_set_work='toSetOrdersMetal'
           @update_data="clearAllMetallworking"
         />
-      </div>
       <div class="table-scroll" style='margin-left: 5px;'>
         <table id='tablebody'>
           <tbody class='fixed_table'>
@@ -533,6 +531,7 @@ export default {
 	async mounted() {
     this.loader = true;
     await this.fetchMetaloworking();
+    this.arr_for_operations_modal = this.getMetaloworkings;
     this.loader = false;
 	}
 }

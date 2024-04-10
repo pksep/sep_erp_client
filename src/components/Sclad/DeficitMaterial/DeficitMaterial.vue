@@ -44,15 +44,14 @@
  
 		<div style='width: max-content;'>
 			<div class="scroll-table table_material">
-				<div>
+				
 					<ShipmentList
 						@unmount_set='unmount_order'
 						@unmount_clear='unmount_clear'
 						@update_data="clearAllMaterial"
 						:isShowWorkers="false"
 						/>
-				</div>
-
+				
 				<div class="typemateiral-body">
 					<h4>Фильтр по категориям</h4>
 					<div class="menu_span" @click="isShowTableFilter">
