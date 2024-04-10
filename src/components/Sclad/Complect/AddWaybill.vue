@@ -124,7 +124,7 @@
                   <td class="center" colspan="4">Набор на склад</td>
                   <td class="center">
                     <div
-                      v-if="this.has_shipments_ids.length"
+                      v-if="!setToScladKits"
                       class="center_block checkbox_parent"
                       style="border: none; border-bottom: 1px solid #e4e4e4ce"
                     >
@@ -714,14 +714,14 @@
             <button class="btn-status btn-black" @click="printInit()">
               Вывести на печать
             </button>
-            <div
-              v-if="
-                hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)
-              "
+            <button
+              v-if="hasAcess"
+              class="btn-status btn-black"
+              @click="createWaybill"
             >
-              <button class="btn-status btn-black" @click="createWaybill">
-                Создать приход
-              </button>
+              Создать приход
+            </button>
+            <div v-if="hasAcess">
               <button
                 class="btn-status btn-black"
                 @click="createComplectKit()"
@@ -762,7 +762,7 @@
       v-if="shipmentKey"
       :key="shipmentKey"
       :izd="izdForSchipment"
-      :acess="hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)"
+      :acess="hasAcess"
     />
     <OpensFile
       :parametrs="itemFiles"
@@ -779,7 +779,7 @@
       v-if="parametrs_detal"
       :key="detalModalKey"
       :id="parametrs_detal"
-      :acess="hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)"
+      :acess="hasAcess"
     />
     <CbedModalInfo
       v-if="parametrs_cbed"
@@ -795,7 +795,7 @@
       :select_worker_id="select_worker_id"
       v-if="select_worker_id"
       :key="key_worker"
-      :acess="hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)"
+      :acess="hasAcess"
     />
     <AddWaybill
       v-if="selected_assembly?.id"
@@ -914,7 +914,9 @@ export default {
 
       has_shipments_ids: [],
       tr_shipments: null,
-      shipments_arr: []
+      shipments_arr: [],
+      
+      setToScladKits: false
     };
   },
   mixins: [MixModal, MixShimentsForIzd],
@@ -1086,9 +1088,10 @@ export default {
       });
     },
     async createComplectKit() {
-      // if (!this.has_shipments_ids.length) return showMessage('', 'Выберите заказ', 'i');
-      this.loader = true;
+      if (!this.has_shipments_ids.length)
+        return showMessage('', 'Выберите заказ', 'w');
 
+      this.loader = true;
       const res = await this.fetchCreateAssembleKit({
         kolvo_collected: this.me_kolvo,
         assemble_id: this.ass.id,
@@ -1200,6 +1203,7 @@ export default {
       e.classList.toggle('checkbox_block_select');
 
       if (item === null) {
+        this.setToScladKits = true;
         this.has_shipments_ids = [];
         const checkboxedHTML = document.querySelectorAll(
           '.checkbox_block_shipments'
@@ -1209,6 +1213,8 @@ export default {
         );
         return;
       }
+
+      this.setToScladKits = false;
 
       if (this.has_shipments_ids.includes(item?.id)) {
         this.has_shipments_ids = this.has_shipments_ids.filter(
@@ -1232,6 +1238,14 @@ export default {
       }
 
       return true;
+    },
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'completeSets',
+        true
+      );
     }
   },
   async mounted() {
