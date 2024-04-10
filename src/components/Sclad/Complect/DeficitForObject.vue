@@ -443,7 +443,6 @@ export default {
   components: {
     DetalModal,
     CbedModalInfo,
-    ComplectationCbed,
     DeepDeficitForObject,
     OperationPathAssembly,
     OperationPathMetall

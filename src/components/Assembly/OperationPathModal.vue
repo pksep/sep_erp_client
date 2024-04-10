@@ -23,7 +23,10 @@
           </table>
         </div>
 
-        <ComplectationCbed :izdel="assemble.cbed" v-if="assemble.cbed" />
+        <ComplectationCbed
+          :izdel="assemble.cbed"
+          v-if="assemble.cbed"
+        />
 
         <div class="pb_100">
           <OperationTable

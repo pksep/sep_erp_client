@@ -609,7 +609,6 @@ export default {
   components: {
     DetalModal,
     CbedModalInfo,
-    ComplectationCbed,
     ModalNeedShipmentsToSclad,
     OperationPathAssembly,
     OperationPathMetall,

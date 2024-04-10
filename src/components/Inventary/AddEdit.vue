@@ -93,7 +93,7 @@
           </table>
           <div
             class="btn-control"
-            v-if="hasAccept"
+            v-if="hasAcess"
           >
             <button class="btn-small btn-add" @click="addProvider">
               Добавить из базы
@@ -144,7 +144,7 @@
     </div>
     <div
       class="edit-save-block block"
-      v-if="hasAccept">
+      v-if="hasAcess">
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="create">Сохранить</button>
     </div>
@@ -401,7 +401,7 @@ export default {
       this.fileModalKey = random(1, 999);
       this.showModalFile = true;
     },
-    hasAccept() {
+    hasAcess() {
       return this.hasRoleAcess(
         'settings',
         'changeEverything',

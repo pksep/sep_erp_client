@@ -190,7 +190,7 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters(['getSelectedUser', 'getRoleAccesses', 'getAuth']),
+  computed: mapGetters(['getSelectedUser', 'getAuth']),
   components: {
     UserTableList,
     DatePicterRange
