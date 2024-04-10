@@ -42,14 +42,20 @@
               <td>
                 {{ metaloworking.detal?.mat_za_obj?.material?.name || '' }}
               </td>
-              <td class="center">{{ metaloworking.detal.DxL || '' }}</td>
-              <td class="center">{{ metaloworking.detal.massZag || '' }}</td>
+              <td class="center">
+                {{
+                  characteristic.dxl
+                    ? characteristic.dxl.d + 'x' + characteristic.dxl?.l
+                    : ''
+                }}
+              </td>
+              <td class="center">{{ characteristic.mass || '' }}</td>
               <td class="center">{{ mass_detal }}</td>
               <td class="center">
                 {{
                   metaloworking.detal
                     ? (
-                        Number(metaloworking.detal.trash) *
+                        Number(characteristic.trash) *
                         metaloworking.kolvo_shipments
                       )?.toFixed(3)
                     : ''
@@ -59,7 +65,7 @@
                 {{
                   metaloworking.detal
                     ? (
-                        Number(metaloworking.detal.trash) *
+                        Number(characteristic.trash) *
                         metaloworking.kolvo_shipments
                       )?.toFixed(3)
                     : ''
@@ -70,6 +76,9 @@
         </div>
         <div class="operation_table">
           <OperationTable
+            ref="operationTable"
+            @unmount_mark="unmount_select_mark"
+            @unmount_operation="unmount_select_operation"
             :tp="props_tp"
             :izdeles="props_izdeles"
             v-if="props_tp && props_izdeles"
@@ -79,14 +88,33 @@
           <button class="btn-status btn-black" style="height: 0px">
             Печать
           </button>
+          <button
+            v-if="markSelected?.id"
+            class="btn-status btn-black"
+            style="height: 0px"
+            @click="deleteMarkChild"
+          >
+            В архив
+          </button>
+          <button
+            v-if="selectedOperation?.id"
+            class="btn-status btn-black"
+            style="height: 0px"
+            @click="addMarkChild"
+          >
+            Добавить Отметку для выбранной операции
+          </button>
         </div>
       </div>
+      <Loader v-if="loader" />
     </div>
   </div>
 </template>
 <script>
 import MixModal from '@/mixins/mixmodal';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
+import { mapActions } from 'vuex';
+import { showMessage } from '../../js';
 
 export default {
   props: {
@@ -99,12 +127,56 @@ export default {
 
       shipments: null,
       komplect: [],
-      mass_detal: 0
+      mass_detal: 0,
+      markSelected: null,
+      selectedOperation: null,
+
+      loader: false
     };
   },
   mixins: [MixModal],
   components: {
     OperationTable
+  },
+  computed: {
+    characteristic() {
+      if (!this.metaloworking.detal?.workpiece_characterization) return '';
+      return this.metaloworking.detal?.workpiece_characterization;
+    }
+  },
+  methods: {
+    unmount_select_operation(operation) {
+      if (!operation.id) return;
+
+      this.markSelected = null;
+      this.selectedOperation = operation;
+    },
+    unmount_select_mark(mark) {
+      if (!mark.id) return;
+
+      this.selectedOperation = null;
+      this.markSelected = mark;
+    },
+    addMarkChild() {
+      if (!this.selectedOperation?.id) return;
+      this.$refs.operationTable.addMark(this.selectedOperation);
+    },
+    deleteMarkChild() {
+      if (!this.markSelected?.id)
+        return showMessage('', 'Отметка выполнения не выбрана', 'w');
+
+      this.$refs.operationTable.deleteMarkChild(this.markSelected.id);
+
+      if (this.markSelected?.oper_id && this.props_tp) {
+        const parentOperation = this.props_tp?.operations.find(
+          oper => oper.id === this.markSelected.oper_id
+        );
+        if (parentOperation?.marks)
+          parentOperation.marks = parentOperation.marks?.filter(
+            mark => mark.id !== this.markSelected.id
+          );
+      }
+    }
   },
   async mounted() {
     const work = this.metaloworking;
@@ -263,7 +335,7 @@ table th {
 .content-modal-right-menu {
   animation: width 1s 1 ease;
 
-  width: 60%;
+  width: 80%;
 }
 .left-block-modal {
   width: 40%;
@@ -280,7 +352,7 @@ table th {
     width: 1vw;
   }
   to {
-    width: 60%;
+    width: 80%;
   }
 }
 @keyframes width-right {

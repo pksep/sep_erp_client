@@ -181,6 +181,9 @@ export default {
     }
   },
   mutations: {
+    clearDetal(state) {
+      state.detal = [];
+    },
     reverseMidlevareDetal(state) {
       if (!state.middleware_detals.length) return false;
       state.detal = state.middleware_detals;
@@ -192,14 +195,14 @@ export default {
         state.detal = [];
       }
 
-      for (const det of detal) {
+      for (const id of detal) {
         let check = true;
         for (const det_two of state.detal) {
-          if (det_two.id == det.id) check = false;
+          if (det_two.id == id) check = false;
         }
         if (check) {
           for (const item of state.middleware_detals) {
-            if (item.id == det.id) state.detal.push(item);
+            if (item.id == id) state.detal.push(item);
           }
         } else check = false;
       }

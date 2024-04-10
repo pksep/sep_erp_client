@@ -63,7 +63,7 @@
       </div>
       <div class="right_content">
         <div>
-          <h3>Параметра</h3>
+          <h3>Параметры</h3>
           <div class="block inputs_block">
             <p>
               <span>Срок поставки в днях: </span>
@@ -93,14 +93,7 @@
           </table>
           <div
             class="btn-control"
-            v-if="
-              hasRoleAcess(
-                'settings',
-                'changeEverything',
-                'nonProductionEquipmentAndInventory',
-                true
-              )
-            "
+            v-if="hasAccept"
           >
             <button class="btn-small btn-add" @click="addProvider">
               Добавить из базы
@@ -123,22 +116,35 @@
             </tr>
           </table>
         </div>
+        <div v-if="dataMedia">
+          <h3>Медиа файлы</h3>
+          <MediaSlider
+            v-if="dataMedia"
+            :static="true"
+            :data="dataMedia"
+            :key="dataMedia.length"
+            :width="'width: 30%;'"
+            :width_main="'width: 97%;'"
+          />
+        </div>
+        <MiniTableDocuments
+          :arrFileGet="docFiles"
+          @unmount="setDocs"
+          :key="docFiles.length"
+        />
         <div style="height: 50px">
           <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
+          <div class="btn-control" style="margin-top: 50px">
+            <button class="btn-small" @click="addFileModal">
+              Добавить из базы
+            </button>
+          </div>
         </div>
       </div>
     </div>
     <div
       class="edit-save-block block"
-      v-if="
-        hasRoleAcess(
-          'settings',
-          'changeEverything',
-          'nonProductionEquipmentAndInventory',
-          true
-        )
-      "
-    >
+      v-if="hasAccept">
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="create">Сохранить</button>
     </div>
@@ -152,6 +158,12 @@
       v-if="itemFiles"
       :key="keyWhenModalGenerateFileOpen"
     />
+    <BaseFileModal
+      v-if="showModalFile"
+      :key="fileModalKey"
+      :fileArrModal="docFiles"
+      @unmount="unmount_filemodal"
+    />
     <Loader v-if="loader" />
   </div>
 </template>
@@ -162,6 +174,10 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import ListProvider from '@/components/BaseProvider/ListProvider';
+import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import { PATH_TO_FILE_CDN } from '@/js/path';
+import MediaSlider from '@/components/FileBase/MediaSlider';
+import MiniTableDocuments from '@/components/FileBase/MiniTable';
 
 export default {
   data() {
@@ -182,12 +198,18 @@ export default {
         description: '',
         id: null
       },
+      components: {
+        BaseFileModal
+      },
 
       loader: false,
 
       itemFiles: null,
       keyWhenModalGenerateFileOpen: random(1, 999),
-      attention: false
+      attention: false,
+      showModalFile: false,
+      fileModalKey: random(1, 999),
+      dataMedia: []
     };
   },
   computed: mapGetters([
@@ -197,7 +219,14 @@ export default {
     'getOneInventary',
     'hasRoleAcess'
   ]),
-  components: { TableMaterial, ListProvider, OpensFile },
+  components: {
+    TableMaterial,
+    ListProvider,
+    OpensFile,
+    BaseFileModal,
+    MediaSlider,
+    MiniTableDocuments
+  },
   methods: {
     ...mapActions([
       'fetchAllInventary',
@@ -232,6 +261,9 @@ export default {
       fd.append('description', this.obj.description);
       fd.append('providers', JSON.stringify(this.providersId));
       fd.append('attention', this.attention);
+
+      const files = this.docFiles.map(file => file.id);
+      fd.append('file_base', JSON.stringify(files));
 
       if (this.$route.params.edit == 'edit') {
         fd.append('id', this.obj.id);
@@ -275,6 +307,10 @@ export default {
         this.providersId.push({ id: prov.id });
       }
       if (this.$route.params.edit == 'edit') this.docFiles = inv.documents;
+
+      this.docFiles.forEach(file =>
+        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      );
     },
     addProvider() {
       this.showProvider = true;
@@ -331,6 +367,16 @@ export default {
     file_unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
+
+      for (let file of this.formData.getAll('document')) {
+        this.docFiles.push(file);
+        const sliderData = {
+          path: file.url,
+          type: file.typefile,
+          name: file.name
+        };
+        this.dataMedia.push(sliderData);
+      }
     },
     exit() {
       this.$router.push('/inventary');
@@ -343,6 +389,25 @@ export default {
     changeTypeForEdit() {
       this.clearFilterTypeInventary();
       this.clearFilterPTypeInventary();
+    },
+    unmount_filemodal(res) {
+      if (res) this.docFiles = res;
+
+      this.docFiles.forEach(file =>
+        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      );
+    },
+    addFileModal() {
+      this.fileModalKey = random(1, 999);
+      this.showModalFile = true;
+    },
+    hasAccept() {
+      return this.hasRoleAcess(
+        'settings',
+        'changeEverything',
+        'nonProductionEquipmentAndInventory',
+        true
+      );
     }
   },
   async mounted() {

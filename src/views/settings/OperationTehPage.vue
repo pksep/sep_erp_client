@@ -96,7 +96,7 @@
                 :options="optionsUsers"
                 mode="multiple"
                 :close-on-select="false"
-              />
+              ></multiselect>
               <p class="tooltiptext">
                 {{ returnUsersLogin(operation.users) }}
               </p>

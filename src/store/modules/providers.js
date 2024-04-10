@@ -13,6 +13,7 @@ export default {
 
     deliveries: [],
     waybills: [],
+    waybillsCount: 0,
     waybills_sort: [],
 
     material: [],
@@ -37,8 +38,12 @@ export default {
     getAllDeliveries(state) {
       return state.deliveries;
     },
+
     getAllWaybills(state) {
       return state.waybills;
+    },
+    getAllWaybillsCount(state) {
+      return state.waybillsCount;
     },
 
     getMaterialProvider(state) {
@@ -148,8 +153,15 @@ export default {
       if (!res.ok) return false;
       return coming_id;
     },
-    async fetchWaybill(ctx) {
-      const res = await Req(`api/waybill`);
+    async fetchWaybill(ctx, data) {
+      const res = await Req(`api/waybill`, {
+        query: {
+          page: data.currentPage,
+          start: data.start,
+          end: data.end,
+          searchString: data.searchString
+        }
+      });
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -158,6 +170,18 @@ export default {
     },
     async fetchWaybillById(ctx, waybill_id) {
       const res = await Reqi(`api/waybill/${waybill_id}`);
+      return res;
+    },
+    /**
+     * Получить список отгрузок по id сборки или МО
+     * @param {*} ctx
+     * @param {*} param1
+     * @returns
+     */
+    async getWaybillByStockOrder(ctx, { stock_order_id, stock_type }) {
+      const res = await Reqi(
+        `api/waybill/getByStockOrder/${stock_order_id}/${stock_type}`
+      );
       return res;
     },
     // ---------- END WAYBILL ----------
@@ -169,6 +193,7 @@ export default {
       ctx.commit('materialForProvider', result);
       return result;
     },
+
     async attachFileToProvider(ctx, data) {
       const res = await Req(
         `api/provider/files/${data.provider_id}/${data.file_id}`
@@ -181,11 +206,13 @@ export default {
   },
   mutations: {
     setAllWaybill(state, result) {
-      state.waybills = result.sort((a, b) => {
-        const aa = new Date(a.createdAt).getTime();
-        const bb = new Date(b.createdAt).getTime();
-        return bb - aa;
-      });
+      state.waybills = state.waybills.concat(...result.rows);
+      state.waybillsCount = result.rows.length
+        ? result.count
+        : state.waybills.length;
+    },
+    clearWaybill(state) {
+      state.waybills = [];
     },
     setAllDeliveries(state, result) {
       state.deliveries = result;

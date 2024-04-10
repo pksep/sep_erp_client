@@ -105,7 +105,6 @@ import { eSelectSpan } from '@/js/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import ShComplit from '@/components/Sclad/IssueToPull/ShComlitUpdateModal';
-import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
 
 export default {
   data() {
@@ -135,7 +134,8 @@ export default {
     KomplectCon
   },
   beforeCreate() {
-    this.$options.components.ShipmentsModal = ShipmentsModal;
+    this.$options.components.ShipmentsModal =
+      require('@/components/IssueShipment/ShipmentsModal').default;
   },
   methods: {
     ...mapActions(['fetchShComplit']),

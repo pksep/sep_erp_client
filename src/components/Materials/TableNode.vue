@@ -102,9 +102,6 @@
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import { mapGetters } from 'vuex';
-import DetalModal from '@/components/BaseDetal/DetalModal';
-import CbedModal from '@/components/CbEd/CbedModal';
-import ProductModal from '@/components/BaseProduct/ProductModal';
 
 export default {
   props: [
@@ -135,9 +132,12 @@ export default {
   components: {},
   computed: mapGetters(['hasRoleAcess']),
   beforeCreate() {
-    this.$options.components.DetalModal = DetalModal;
-    this.$options.components.ModalCbed = CbedModal;
-    this.$options.components.ModalProduct = ProductModal;
+    this.$options.components.DetalModal =
+      require('@/components/BaseDetal/DetalModal').default;
+    this.$options.components.ModalCbed =
+      require('@/components/CbEd/CbedModal').default;
+    this.$options.components.ModalProduct =
+      require('@/components/BaseProduct/ProductModal').default;
   },
   methods: {
     setDetals(detal, e) {

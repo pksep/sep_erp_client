@@ -271,10 +271,10 @@ export default {
     ]),
     unmount_tech_process(tp) {
       this.type_open_techprocess = null;
-      if (tp && tp.id) {
-        this.selecteProduct.techProcesses = tp;
-        this.selecteProduct.techProcesses.operations = tp.opers;
-      }
+      if (!tp?.id) return false;
+
+      this.selecteProduct.techProcesses = tp;
+      this.selecteProduct.techProcesses.operations = tp.opers;
     },
     async setProduct(product, e) {
       this.loader = true;

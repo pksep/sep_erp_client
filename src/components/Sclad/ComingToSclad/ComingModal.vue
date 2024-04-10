@@ -54,7 +54,7 @@
                   >
                     <p
                       class="checkbox_block"
-                      @click="delProd(prod, selected_products, product)"
+                      @click="toggleSelect(prod, selected_products, product)"
                     ></p>
                   </td>
                   <td
@@ -173,15 +173,13 @@
                   >
                     <p
                       class="checkbox_block"
-                      @click="delProd(prod, scladArrSelected, scladArr)"
+                      @click="toggleSelect(prod, scladArrSelected, scladArr)"
                     ></p>
                   </td>
-                  <td
-                    contenteditable="true"
-                    @keyup="e => editArt(inx, e.target.innerText, scladArr)"
-                  >
+                  <td contenteditable="true">
                     {{ prod.art }}
                   </td>
+                  <!-- Артикул -->
                   <td
                     class="td-row"
                     @click="showInformIzdel(prod.id, prod.type)"
@@ -294,7 +292,7 @@
                 >
                   <p
                     class="checkbox_block_del"
-                    @click="delProd(prod, product, selected_products)"
+                    @click="toggleSelect(prod, product, selected_products)"
                   ></p>
                 </td>
                 <td>{{ prod.art }}</td>
@@ -333,7 +331,7 @@
                 >
                   <p
                     class="checkbox_block_del"
-                    @click="delProd(prod, scladArr, scladArrSelected)"
+                    @click="toggleSelect(prod, scladArr, scladArrSelected)"
                   ></p>
                 </td>
                 <td>{{ prod.art }}</td>
@@ -393,15 +391,7 @@
     </div>
     <AddFile
       :parametrs="docFiles"
-      v-if="
-        isChangeFolderFile &&
-        hasRoleAcess(
-          'sclad',
-          'changeEverything',
-          'receiptsWarehouseForSuppliersAndProduction',
-          true
-        )
-      "
+      v-if="isChangeFolderFile"
       @unmount="unmount"
       :typeGetFile="'getfile'"
       :key="keyWhenModalGenerate"
@@ -409,15 +399,7 @@
 
     <ProviderList
       :key="key_provider_modal"
-      v-if="
-        key_provider_modal &&
-        hasRoleAcess(
-          'sclad',
-          'changeEverything',
-          'receiptsWarehouseForSuppliersAndProduction',
-          true
-        )
-      "
+      v-if="key_provider_modal"
       :allProvider="allProvider"
       :getProvider="true"
       @unmount="unmount_provider"
@@ -425,112 +407,55 @@
 
     <AddPosition
       :key="key_position"
-      v-if="
-        show_position &&
-        hasRoleAcess(
-          'sclad',
-          'changeEverything',
-          'receiptsWarehouseForSuppliersAndProduction',
-          true
-        )
-      "
+      v-if="show_position"
       @unmount="unmount_position"
     />
     <BaseDetalModal
       :key="detalModalKey"
-      v-if="
-        detalModalIs &&
-        hasRoleAcess(
-          'sclad',
-          'changeEverything',
-          'receiptsWarehouseForSuppliersAndProduction',
-          true
-        )
-      "
+      v-if="detalModalIs"
       :getListDetal="scladArr"
       @responsDetal="unmount_product"
     />
     <BaseCbedModal
       :key="cbedModalKey"
-      v-if="
-        cbedModalIs &&
-        hasRoleAcess(
-          'sclad',
-          'changeEverything',
-          'receiptsWarehouseForSuppliersAndProduction',
-          true
-        )
-      "
+      v-if="cbedModalIs"
       :getListCbed="scladArr"
       @responsCbed="unmount_product"
     />
     <BaseProductModal
       :key="izdModalKey"
-      v-if="
-        izdModalIs &&
-        hasRoleAcess(
-          'sclad',
-          'changeEverything',
-          'receiptsWarehouseForSuppliersAndProduction',
-          true
-        )
-      "
+      v-if="izdModalIs"
       :getListCbed="scladArr"
       @unmount="prod => unmount_product([prod], 'prod')"
     />
 
     <DetalModal
       :key="detalModalKey"
-      :acess="
-        hasRoleAcess(
-          'sclad',
-          'changeEverything',
-          'receiptsWarehouseForSuppliersAndProduction',
-          true
-        )
-      "
       v-if="parametrs_detal"
       :id="parametrs_detal"
     />
     <CbedModalInfo
       :id="parametrs_cbed"
       :key="cbedModalKey"
-      v-if="
-        parametrs_cbed &&
-        hasRoleAcess(
-          'sclad',
-          'changeEverything',
-          'receiptsWarehouseForSuppliersAndProduction',
-          true
-        )
-      "
+      v-if="parametrs_cbed"
     />
     <ProductModalInfo
       :id="parametrs_product"
       :key="productModalKey"
-      v-if="
-        parametrs_product &&
-        hasRoleAcess(
-          'sclad',
-          'changeEverything',
-          'receiptsWarehouseForSuppliersAndProduction',
-          true
-        )
-      "
+      v-if="parametrs_product"
     />
 
     <ShipmentsModal
       v-if="shipmentKey"
-      :acess="
-        hasRoleAcess(
-          'sclad',
-          'changeEverything',
-          'receiptsWarehouseForSuppliersAndProduction',
-          true
-        )
-      "
       :key="shipmentKey"
       :izd="izdForSchipment"
+    />
+
+    <KitsList
+      v-if="selectAssembly?.worker_id && kitsListKey"
+      :assemblyId="selectAssembly?.worker_id"
+      :key="kitsListKey"
+      @unmount="unmount_kits_list"
     />
     <Loader
       v-if="loader"
@@ -540,14 +465,15 @@
   </div>
 </template>
 <script>
+import KitsList from './KitsList';
 import { showMessage } from '@/js/';
 import AddPosition from './NewPosition';
 import MixModal from '@/mixins/mixmodal';
 import { random, toNumber } from 'lodash';
 import { returnEzName } from '@/js/edizm';
-import { moreMinusNum } from '../../../js/methods';
+import { moreMinusNum } from '@/js/methods';
+import { returnStatus } from '@/js/operation';
 import AddFile from '@/components/FileBase/AddFile';
-import { returnStatus } from '../../../js/operation';
 import { returnShipmentsDate } from '@/js/operation';
 import SelectTypeComing from '../SelectTypeComing.vue';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
@@ -625,16 +551,14 @@ export default {
       productModalKey: random(1, 999),
 
       izdForSchipment: null,
-      shipmentKey: null
+      shipmentKey: null,
+
+      kitsListKey: null,
+      selectAssembly: null
     };
   },
   computed: {
-    ...mapGetters([
-      'getAllDeliveries',
-      'getMetaloworkings',
-      'getAssembles',
-      'hasRoleAcess'
-    ])
+    ...mapGetters(['getAllDeliveries', 'getMetaloworkings', 'getAssembles', 'hasRoleAcess'])
   },
   mixins: [MixModal],
   components: {
@@ -650,7 +574,9 @@ export default {
     ProductModalInfo,
 
     ShipmentsModal,
-    SelectTypeComing
+    SelectTypeComing,
+
+    KitsList
   },
   watch: {
     typeComing: function (news) {
@@ -691,6 +617,39 @@ export default {
       'fetchUpdateAllDeficit'
     ]),
     ...mapMutations(['sortMetalloworkignByPrecent']),
+    unmount_kits_list(data) {
+      console.log('unmount_kits_list: ', data);
+      if (!data?.length) {
+        return showMessage(
+          '',
+          'Нельзя отгрузить сборку не указав комплектации',
+          'i'
+        );
+      }
+
+      let count = 0;
+      this.selectAssembly.kitsSelected = data.map(el => {
+        count += Number(el?.count_to_received) || 0;
+        return {
+          id: el.id,
+          count_to_received: el.count_to_received
+        };
+      });
+
+      for (let inx in this.scladArr) {
+        const isFind =
+          this.scladArr[inx].id == this.selectAssembly.id &&
+          this.scladArr[inx].art == this.selectAssembly.art;
+
+        if (isFind) {
+          this.selectAssembly.kol = count;
+          this.scladArrSelected.push(this.selectAssembly);
+          this.scladArr.splice(inx, 1);
+        }
+      }
+
+      this.selectAssembly = 0;
+    },
     unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
@@ -946,18 +905,31 @@ export default {
         type_coming: this.typeComing
       });
     },
-    delProd(prod, arr, select_arr) {
+    toggleSelect(prod, arr, select_arr) {
+      const isAssembly =
+        ['cbed', 'prod'].includes(prod?.type) && prod.worker_id;
+      if (isAssembly) {
+        this.selectAssembly = prod;
+        this.kitsListKey = random(1, 999);
+        return;
+      }
+
       arr.push(prod);
-      for (const inx in select_arr) {
-        if (select_arr[inx].id == prod.id && select_arr[inx].art == prod.art)
-          select_arr.splice(inx, 1);
+
+      for (let inx in select_arr) {
+        const isFind =
+          select_arr[inx].id == prod.id && select_arr[inx].art == prod.art;
+        if (isFind) select_arr.splice(inx, 1);
       }
     },
     allItemsAdd(type, arr) {
       for (const prod of arr) {
-        type == 'provider'
-          ? this.selected_products.push(prod)
-          : this.scladArrSelected.push(prod);
+        if (type === 'provider') {
+          this.selected_products.push(prod);
+          continue;
+        }
+
+        this.scladArrSelected.push(prod);
       }
       type == 'provider' ? (this.product = []) : (this.scladArr = []);
     },

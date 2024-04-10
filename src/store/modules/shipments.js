@@ -4,6 +4,7 @@ import { differencesShipments, comparison, shipmentsNull } from '@/js/';
 export default {
   state: {
     shipments: [],
+    shipmentsCount: 0,
     shipments_parents: [],
 
     sh_complits: [],
@@ -18,6 +19,9 @@ export default {
     one_shipments: {}
   },
   getters: {
+    getShipmentsCount(state) {
+      return state.shipmentsCount;
+    },
     getShipments(state) {
       return state.shipments;
     },
@@ -250,8 +254,26 @@ export default {
       const result = await res.json();
       return result;
     },
+
     async fetchAllShipmentsAssemble(ctx, { light = false }) {
       const res = await Req(`api/shipments/assemble/${light}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      ctx.commit('allShipments', result);
+      return result;
+    },
+
+    async fetchAllShipmentsAssemblePagination(
+      ctx,
+      { light = false, currentPage, searchString }
+    ) {
+      const res = await Req(`api/shipments/assemble/pagination/${light}`, {
+        query: {
+          page: currentPage,
+          searchString
+        }
+      });
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -275,10 +297,18 @@ export default {
     }
   },
   mutations: {
-    allShipments(state, result) {
+    clearShipments(state) {
       state.shipments = [];
-      state.shipments = differencesShipments(result);
-
+    },
+    allShipments(state, result) {
+      if (result?.rows) {
+        state.shipments = state.shipments.concat(
+          differencesShipments(result.rows)
+        );
+        state.shipmentsCount = result.count;
+      } else {
+        state.shipments = differencesShipments(result);
+      }
       shipmentsNull(state.shipments);
     },
     pushAddShipments(state, result) {

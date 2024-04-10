@@ -3,43 +3,31 @@ import Req from '../../js/req';
 export default {
   state: {
     files: [],
-    noBanFiles: [],
     banFiles: [],
-
-    filterFiles: [],
-    filterBanFiles: []
+    filesByParams: [],
+    filesByParamCount: 0
   },
   getters: {
-    allFiles(state) {
-      return state.noBanFiles.reverse();
+    filesByParams(state) {
+      return state.filesByParams;
     },
-    banFiles(state) {
-      return state.banFiles.reverse();
+
+    filesByParamsCount(state) {
+      return state.filesByParamCount;
     }
   },
   actions: {
-    async fetchFiles(ctx) {
-      const res = await Req(`api/documents`);
-      if (!res.ok) return false;
+    async fetchFilesByParams(ctx, data) {
+      const res = await Req(`api/documents/param`, {
+        query: {
+          page: data.currentPage,
+          ban: data.ban,
+          param: data.currentParam,
+          searchString: data.searchString
+        }
+      });
       const result = await res.json();
-      ctx.commit('updateFiles', result);
-      ctx.commit('getNoBanFiles');
-    },
-
-    async fetchFilesArchive(ctx) {
-      const res = await Req(`api/documents/archive`);
-      if (!res.ok) return false;
-      const result = await res.json();
-      ctx.commit('addBannedFile', result);
-    },
-
-    async fetchBannedFiles(ctx) {
-      const res = await Req(
-        `api/documents/banned/all/${ctx.state.banFiles.length}`
-      );
-      if (!res.ok) return false;
-      const result = await res.json();
-      if (result?.length) ctx.commit('getBannedFiles', result);
+      ctx.commit('updateFilesByParam', result);
     },
 
     async fetchAvaChange(ctx, id) {
@@ -102,7 +90,6 @@ export default {
           message: 'Произошла ошика при изменении типа файла'
         };
 
-      ctx.dispatch('fetchFiles');
       return { type: 's', message: 'Тип успешно изменен' };
     },
 
@@ -131,51 +118,17 @@ export default {
     }
   },
   mutations: {
-    updateFiles(state, files) {
-      state.files = files;
+    cleaerAllFiles(state) {
+      state.filesByParams = [];
     },
-    banFiles(state, docs) {
-      if (docs.ban) {
-        state.banFiles.push(docs);
-        state.noBanFiles = state.noBanFiles.filter(f => f.id != docs.id);
-      } else {
-        state.noBanFiles.push(docs);
-        state.banFiles = state.banFiles.filter(f => f.id != docs.id);
-      }
+
+    updateFilesByParam(state, files) {
+      state.filesByParams = state.filesByParams.concat(files.rows);
+      state.filesByParamCount = files.count;
     },
+
     pushFilesMutation(state, file) {
-      state.files.push(file);
-      state.noBanFiles.push(file);
-    },
-    getNoBanFiles(state) {
-      state.noBanFiles = state.files.filter(f => !f.ban);
-    },
-    getBannedFiles(state, files = []) {
-      if (files.length == 0) state.banFiles = state.files.filter(f => f.ban);
-      if (files.length) state.banFiles = files.filter(f => f.ban);
-    },
-    addBannedFile(state, files) {
-      state.banFiles = files;
-    },
-    searchToFiles(state, str) {
-      if (!state.filterFiles.length) state.filterFiles = state.noBanFiles;
-
-      state.noBanFiles = state.filterFiles;
-
-      state.noBanFiles = state.noBanFiles.filter(
-        file =>
-          file.name.slice(0, str.length).toLowerCase() == str.toLowerCase()
-      );
-    },
-    searchToBanFiles(state, str) {
-      if (!state.filterBanFiles.length) state.filterBanFiles = state.banFiles;
-
-      state.banFiles = state.filterBanFiles;
-
-      state.banFiles = state.banFiles.filter(
-        file =>
-          file.name.slice(0, str.length).toLowerCase() == str.toLowerCase()
-      );
+      state.filesByParams.unshift(file);
     }
   }
 };

@@ -25,10 +25,8 @@
       <div style="width: 400px">
         <ShipmentList
           @unmount_set="toSetOrders"
-          @unmount_clear="unmount_clear"
-          :getShipments="getShipments"
+          @update_data="clearAllCbed"
           @unmount_set_work="toSetOrdersAss"
-          :workings="assemblyWorkings"
         />
       </div>
       <div style="margin-left: 5px">
@@ -150,7 +148,7 @@
             <td class="center min_width-100">{{ cbed?.min_remaining * 3 }}</td>
             <!-- Рекомендуемый остаток -->
             <td class="center min_width-100">
-              {{ cbed.parametrs ? cbed.parametrs[0].znach : '' }}
+              {{ cbed.parametrs[0].znach || 0 }}
             </td>
             <!-- Норма времени на одну единицу (сборка+изготовл.) -->
             <td
@@ -163,7 +161,7 @@
             <td class="center min_width-100">
               {{
                 cbed.parametrs
-                  ? Number(cbed.parametrs[0].znach) * cbed.shipments_kolvo
+                  ? Number(cbed.parametrs[0]).znach * cbed.shipments_kolvo || 0
                   : ''
               }}
             </td>
@@ -304,12 +302,7 @@ export default {
       modal_need_ship_key: null
     };
   },
-  computed: mapGetters([
-    'getWorkings',
-    'allCbed',
-    'getShipments',
-    'hasRoleAcess'
-  ]),
+  computed: mapGetters(['allCbed', 'hasRoleAcess']),
   components: {
     StartProduction,
     DescriptionModal,
@@ -328,16 +321,12 @@ export default {
     }
   },
   methods: {
-    ...mapActions([
-      'fetchDeficitCbed',
-      'fetchAllShipmentsNoStatus',
-      'fetchAllWorkings',
-      'getOneCbEdField'
-    ]),
+    ...mapActions(['fetchDeficitCbed', 'getOneCbEdField']),
     ...mapMutations([
       'searchCbed',
       'cbedToShipmentsSort',
       'reverseMidlevareCbed',
+      'clearCbed',
       'changeStatusDeficitCbed',
       'changeDeficitCbed'
     ]),
@@ -350,12 +339,6 @@ export default {
     returnFirstDate(shipments, znach_return = 1) {
       return returnShipmentsDate(shipments, znach_return);
     },
-    async unmount_clear() {
-      this.loader = true;
-      this.reverseMidlevareCbed();
-      await this.fetchAllShipmentsNoStatus();
-      this.loader = false;
-    },
     keySearchCb(v) {
       this.searchCbed(String(v));
     },
@@ -364,7 +347,7 @@ export default {
     },
     toSetOrders(shipments) {
       this.reverseMidlevareCbed();
-      this.cbedToShipmentsSort(shipments.cbeds);
+      this.cbedToShipmentsSort(shipments.cbed_ids);
     },
     start() {
       if (!this.toProductionArr.length)
@@ -403,21 +386,19 @@ export default {
     async returnShipmentsDateModal(izd) {
       if (!izd.id) return false;
 
-      this.izdForSchipment = { izd, type: 'cbed' };
+      this.izdForSchipment = {
+        izd,
+        type: 'cbed'
+      };
       this.shipmentKey = random(1, 999);
     },
     getTimming(param, kol = 1) {
       if (!param) return 0;
-      try {
-        const pars = JSON.parse(param);
-        if (pars)
-          return (
-            Number(pars.preTime.znach) +
-            (Number(pars.helperTime.znach) + Number(pars.mainTime.znach)) * kol
-          ).toFixed(2);
-      } catch (e) {
-        console.error(e);
-      }
+
+      return (
+        Number(param.preTime.znach) +
+        (Number(param.helperTime.znach) + Number(param.mainTime.znach)) * kol
+      ).toFixed(2);
     },
     toProduction(izd, e) {
       e.classList.toggle('checkbox_block_select');
@@ -463,13 +444,7 @@ export default {
       this.cbedModalKey = random(1, 999);
     },
     toSetOrdersAss(work) {
-      if (!work.assemble || !work.assemble.length) return false;
-      const arr = [];
-      for (const item of work.assemble) {
-        if (item.cbed) arr.push(item.cbed);
-      }
-      this.cbedToShipmentsSort(arr);
-      this.loader = false;
+      this.cbedToShipmentsSort(work.cbed_ids);
     },
     openNeedsShipmentsToSclad(izd) {
       this.select_izd = izd;
@@ -477,16 +452,18 @@ export default {
         return showMessage('', 'Сборка не выбрана', 'w');
 
       this.modal_need_ship_key = random(1, 999);
+    },
+    async clearAllCbed() {
+      this.loader = true;
+      this.clearCbed();
+      await this.fetchDeficitCbed();
+      this.loader = false;
     }
   },
   async mounted() {
     this.loader = true;
-    this.reverseMidlevareCbed();
+    this.clearCbed();
     await this.fetchDeficitCbed();
-    await this.fetchAllShipmentsNoStatus();
-
-    await this.fetchAllWorkings();
-    this.assemblyWorkings = this.getWorkings.filter(el => el.type == 'ass');
     this.loader = false;
   }
 };

@@ -110,7 +110,6 @@ import { shipmentsNullOne } from '@/js/';
 import MixShipments from '@/mixins/shipments';
 import { getBuyerFilter } from '@/js/methods';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 
 export default {
   props: {
@@ -128,7 +127,8 @@ export default {
     TableShipments
   },
   beforeCreate() {
-    this.$options.components.ProductModalInfo = ProductModalInfo;
+    this.$options.components.ProductModalInfo =
+      require('@/components/BaseProduct/ProductModal').default;
   },
   mixins: [MixShipments],
   methods: {

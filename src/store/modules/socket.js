@@ -1,6 +1,6 @@
-// import { io } from 'socket.io-client';
+import { io } from 'socket.io-client';
 import { wsPathsOn } from '../../js/ws';
-// import { PATH_TO_SOCKET } from '../../js/path';
+import { PATH_TO_SOCKET } from '../../js/path';
 
 export default {
   state: {

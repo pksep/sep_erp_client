@@ -29,7 +29,7 @@
         </tbody>
       </table>
 
-      <div class="btn-control">
+      <div v-if="false" class="btn-control">
         <button class="btn-add btn-small" @click="addEdizm('create')">
           Создать
         </button>

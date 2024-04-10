@@ -29,14 +29,7 @@
         </div>
         <div
           class="btn-control body_table_instr"
-          v-if="
-            hasRoleAcess(
-              'settings',
-              'changeEverything',
-              'nonProductionEquipmentAndInventory',
-              true
-            )
-          "
+          v-if="hasAcess"
         >
           <button
             class="btn-small btn-add"
@@ -56,14 +49,7 @@
         <div class="container__out-btn-control">
           <div
             class="btn-control out-btn-control"
-            v-if="
-              hasRoleAcess(
-                'settings',
-                'changeEverything',
-                'nonProductionEquipmentAndInventory',
-                true
-              ) && !get_one
-            "
+            v-if="hasAcess"
           >
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button
@@ -167,6 +153,14 @@ export default {
       if (!this.inventary) return 0;
       this.$emit('unmount', this.inventary);
       return this.destroyModalF();
+    },
+    hasAcess() {
+      return this.hasRoleAcess(
+        'settings',
+        'changeEverything',
+        'nonProductionEquipmentAndInventory',
+        true
+      );
     }
   },
   async mounted() {

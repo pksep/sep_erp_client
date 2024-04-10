@@ -187,15 +187,18 @@ export default {
       this.$emit('unmount', res);
       this.destroyModalF();
     },
+
     async fethUpdate() {
       if (!this.$props.mark_id) return showMessage('', 'Произошла ошибка', 'e');
+
       this.loader = true;
       const res = await this.fetchUpdateMarks({
         id: this.$props.mark_id,
         kol: this.kol,
         date_build: this.date,
         description: this.description,
-        user_id: this.user_id
+        user_id: this.user_id,
+        brak: this.brak
       });
       this.loader = false;
       if (!res) return showMessage('', 'Не получилось обновить отметку', 'e');

@@ -143,15 +143,31 @@
               ></textarea>
             </div>
             <div>
+              <div class="slider">
+                <h3>Фото и видео</h3>
+                <MediaSlider
+                  v-if="dataMedia.length"
+                  :static="true"
+                  :data="dataMedia"
+                  :key="dataMedia.length"
+                  :width="'width: 30%;'"
+                  :width_main="'width: 97%;'"
+                />
+              </div>
               <h3>Документы</h3>
+              <MiniTableDocument
+                :arrFileGet="documentsData"
+                @unmount="setDocs"
+                style="margin-top: 50px"
+                :key="documentsData.length"
+              />
               <div style="height: 50px">
                 <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
               </div>
               <div
                 class="btn-control"
                 style="margin-top: 20px"
-                v-if="hasRoleAcess('baseProduct', 'changeEverything')"
-              >
+                v-if="hasRoleAcess('baseProduct', 'changeEverything')">
                 <button class="btn-small" @click="addFileModal">
                   Добавить из базы
                 </button>
@@ -289,6 +305,9 @@ import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
+import MiniTableDocument from '@/components/FileBase/MiniTable';
+import MediaSlider from '@/components/FileBase/MediaSlider';
+import { PATH_TO_FILE_CDN } from '@/js/path.js';
 
 export default {
   data() {
@@ -321,7 +340,6 @@ export default {
       selectParametrs: null,
 
       techProcessKey: null,
-      inputMassZag: 0,
       variableDensity: 0,
       techProcessID: localStorage.getItem('tpID') || null,
       tp: null,
@@ -338,7 +356,8 @@ export default {
       showModalFile: false,
       fileModalKey: random(1, 999),
       data_arr: [],
-      loader: false
+      loader: false,
+      dataMedia: []
     };
   },
   watch: {
@@ -361,13 +380,16 @@ export default {
     BaseDetalModal,
     BaseCbedModal,
     BaseFileModal,
-    TableSpetification
+    TableSpetification,
+    MiniTableDocument,
+    MediaSlider
   },
   methods: {
     ...mapActions(['createNewProduct', 'getAllUsers', 'getAllArticlProduct']),
     ...mapMutations(['delitPathNavigate']),
     unmount_tech_process(tp) {
       if (!tp?.id) return false;
+
       this.techProcessID = tp.id;
       this.tp = tp;
       localStorage.setItem('tpID', this.techProcessID);
@@ -386,9 +408,21 @@ export default {
     file_unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
+      for (let file of this.formData.getAll('document')) {
+        this.documentsData.push(file);
+        const sliderData = {
+          path: file.url,
+          type: file.typefile,
+          name: file.name
+        };
+        this.dataMedia.push(sliderData);
+      }
     },
     unmount_filemodal(res) {
       if (res) this.documentsData = res;
+      this.documentsData.forEach(file =>
+        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      );
     },
     unmount_material(mat) {
       if (this.instanMaterial == 2) this.listPokDet = mat.materialList;
@@ -447,13 +481,8 @@ export default {
           );
       }
 
-      if (this.documentsData.length) {
-        const new_array = [];
-        for (const inx in this.documentsData) {
-          new_array.push(this.documentsData[inx].id);
-        }
-        this.formData.append('file_base', JSON.stringify(new_array));
-      }
+      const files = this.documentsData.map(file => file.id);
+      this.formData.append('file_base', JSON.stringify(files));
 
       showMessage(
         '',

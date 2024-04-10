@@ -215,7 +215,6 @@ import DetalModal from '@/components/BaseDetal/DetalModal';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import Shipment from '@/components/Sclad/IssueToPull/ShComlitModal';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
-import TableKomplect from '@/components/IssueShipment/TableKomplect';
 
 export default {
   props: {
@@ -257,10 +256,11 @@ export default {
     };
   },
   beforeCreate() {
-    this.$options.components.TableShipments = TableKomplect;
+    this.$options.components.TableShipments =
+      require('@/components/IssueShipment/TableKomplect').default;
   },
   mixins: [MixShipments, MixModal],
-  computed: mapGetters(['getOneShipments', 'hasRoleAcess']),
+  computed: mapGetters(['getOneShipments']),
   components: {
     OpensFile,
     DetalModal,

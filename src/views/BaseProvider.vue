@@ -366,7 +366,6 @@ export default {
 .content {
   margin-right: 100px;
 }
-
 .table_rek {
   width: 420px;
 }
@@ -429,18 +428,15 @@ textarea {
   flex-wrap: wrap;
   padding: 10px;
 }
-
 .block-d-r > div > div {
   margin: 5px;
   margin-top: 10px;
   margin-left: 5px;
 }
-
-.block-d-r > div {
+.block-d-r>div {
   width: 50%;
 }
-
-.block-d-r th {
+.block-d-r th { 
   text-align: start;
 }
 

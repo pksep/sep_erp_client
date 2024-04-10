@@ -4,25 +4,7 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Выбрать сотрудника</h3>
-        <div class="scroll-table" style="height: 690px; width: 99%">
-          <table>
-            <tr>
-              <th style="width: 10%">Табельный номер</th>
-              <th style="width: 40%">Должность</th>
-              <th style="width: 50%">Инициалы</th>
-            </tr>
-            <tr
-              class="td-row"
-              v-for="user in getUsers"
-              :key="user"
-              @click="e => setUser(user, e.target.parentElement)"
-            >
-              <td class="tabel-td">{{ user.tabel }}</td>
-              <td>{{ user.role ? user.role.description : '' }}</td>
-              <td>{{ user.initial }}</td>
-            </tr>
-          </table>
-        </div>
+        <UserTableList @unmount_user_to_show="setUser" />
         <div class="btn-control">
           <button
             class="btn-add btn-small"
@@ -39,7 +21,6 @@
             Выбрать
           </button>
         </div>
-
         <div v-if="userListArr.length">
           <table>
             <tr v-for="(user, inx) in userListArr" :key="user">
@@ -70,6 +51,7 @@
 <script>
 import MixModal from '@/mixins/mixmodal';
 import { eSelectSpan } from '@/js/methods';
+import UserTableList from './UserTableList.vue';
 import { mapActions, mapGetters } from 'vuex';
 
 export default {
@@ -84,6 +66,7 @@ export default {
     };
   },
   mixins: [MixModal],
+  components: { UserTableList },
   computed: mapGetters(['getUsers']),
   methods: {
     ...mapActions(['getAllUsers']),

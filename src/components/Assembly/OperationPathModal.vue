@@ -27,6 +27,9 @@
 
         <div class="pb_100">
           <OperationTable
+            ref="operationTable"
+            @unmount_mark="unmount_select_mark"
+            @unmount_operation="unmount_select_operation"
             :tp="props_tp"
             :izdeles="props_izdeles"
             v-if="props_tp"
@@ -39,6 +42,22 @@
           >
             <button class="btn-status btn-black" style="height: 0px">
               Печать
+            </button>
+            <button
+              v-if="markSelected?.id"
+              class="btn-status btn-black"
+              style="height: 0px"
+              @click="deleteMarkChild"
+            >
+              В архив
+            </button>
+            <button
+              v-if="selectedOperation?.id"
+              class="btn-status btn-black"
+              style="height: 0px"
+              @click="addMarkChild"
+            >
+              Добавить Отметку
             </button>
           </div>
         </div>
@@ -53,6 +72,7 @@ import { mapActions } from 'vuex';
 import MixModal from '@/mixins/mixmodal';
 import ComplectationCbed from './ComplectationTable';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
+import { showMessage } from '../../js';
 
 export default {
   props: {
@@ -67,13 +87,51 @@ export default {
       props_tp: null,
       props_izdeles: null,
 
-      typeOperation: null
+      typeOperation: null,
+
+      markSelected: null,
+      selectedOperation: null,
+      loader: false
     };
   },
   components: { OperationTable, ComplectationCbed },
   mixins: [MixModal],
   methods: {
-    ...mapActions(['fetchAllShipmentsById'])
+    ...mapActions(['fetchAllShipmentsById']),
+    unmount_select_operation(operation) {
+      console.log('unmount_select_operation: ', operation);
+      if (!operation.id) return;
+
+      this.markSelected = null;
+      this.selectedOperation = operation;
+    },
+    unmount_select_mark(mark) {
+      console.log('unmount_select_mark: ', mark);
+      if (!mark.id) return;
+
+      this.selectedOperation = null;
+      this.markSelected = mark;
+    },
+    deleteMarkChild() {
+      if (!this.markSelected?.id)
+        return showMessage('', 'Отметка выполнения не выбрана', 'w');
+
+      this.$refs.operationTable.deleteMarkChild(this.markSelected.id);
+
+      if (this.markSelected?.oper_id && this.props_tp) {
+        const parentOperation = this.props_tp?.operations.find(
+          oper => oper.id === this.markSelected.oper_id
+        );
+        if (parentOperation?.marks)
+          parentOperation.marks = parentOperation.marks?.filter(
+            mark => mark.id !== this.markSelected.id
+          );
+      }
+    },
+    addMarkChild() {
+      if (!this.selectedOperation?.id) return;
+      this.$refs.operationTable.addMark(this.selectedOperation);
+    }
   },
   async mounted() {
     this.loader = true;
@@ -197,7 +255,7 @@ table th {
 }
 .content-modal-right-menu {
   animation: width 1s 1 ease;
-  width: 60%;
+  width: 80%;
 }
 .left-block-modal {
   width: 40%;
@@ -214,7 +272,7 @@ table th {
     width: 1vw;
   }
   to {
-    width: 60%;
+    width: 80%;
   }
 }
 @keyframes width-right {

@@ -10,17 +10,36 @@ import { differencesShipments } from '@/js/';
 export default {
   state: {
     workings: [],
+    workingsCount: 0,
 
     middleware_workings: []
   },
   getters: {
     getWorkings(state) {
       return state.workings;
+    },
+    getWorkingsCount(state) {
+      return state.workingsCount;
     }
   },
   actions: {
     async fetchAllWorkings(ctx, archive = false) {
       const res = await Req(`api/working/all/${archive}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      ctx.commit('addAllWorkings', result);
+    },
+    async fetchAllWorkingsPagination(
+      ctx,
+      { archive = false, currentPage, searchString }
+    ) {
+      const res = await Req(`api/working/pagination/${archive}`, {
+        query: {
+          page: currentPage,
+          searchString
+        }
+      });
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -120,8 +139,18 @@ export default {
     }
   },
   mutations: {
+    clearWorkings(state) {
+      state.workings = [];
+    },
     addAllWorkings(state, workings) {
-      state.workings = differencesShipments(workings, 'date_order', false);
+      if (workings?.rows) {
+        state.workings = state.workings.concat(
+          differencesShipments(workings.rows, 'date_order', false)
+        );
+        state.workingsCount = workings.count;
+      } else {
+        state.workings = differencesShipments(workings, 'date_order', false);
+      }
     },
     addOneWorking(state, working) {
       state.workings.push(working);

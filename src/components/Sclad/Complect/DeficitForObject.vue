@@ -395,8 +395,7 @@ import DetalModal from '@/components/BaseDetal/DetalModal';
 import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import DeepDeficitForObject from '@/components/Sclad/Complect/DeepDeficitForObject';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
-import DeficitForObject from '@/components/Sclad/Complect/DeficitForObject';
-
+ 
 export default {
   props: {
     assemblyIdProps: {
@@ -444,12 +443,15 @@ export default {
   components: {
     DetalModal,
     CbedModalInfo,
+    ComplectationCbed,
     DeepDeficitForObject,
     OperationPathAssembly,
     OperationPathMetall
   },
   beforeCreate() {
-    this.$options.components.DeficitForObject = DeficitForObject;
+    this.$options.components.DeficitForObject = require(
+      `@/components/Sclad/Complect/DeficitForObject`
+    ).default;
   },
   methods: {
     ...mapActions([
@@ -703,34 +705,25 @@ export default {
       return commonNeeds < needToParent ? commonNeeds : needToParent;
     },
     async openOperationPathAssembly(cbed) {
-      this.loader = true;
-      const { assemble } = cbed.assemble;
+      const { assemble } = cbed;
+      if (!assemble) return showMessage('', 'СБ не отправлена на сборку', 'i');
 
-      if (assemble) {
-        if (assemble?.cbed?.techProcesses)
-          assemble.tech_process = assemble.cbed.techProcesses;
+      if (assemble?.cbed?.techProcesses)
+        assemble.tech_process = assemble.cbed.techProcesses;
 
-        this.assembly_props = assemble;
-        this.keyOperationPathAssembly = random(1, 999);
-      } else {
-        showMessage('', 'СБ не отправлена на сборку', 'i');
-      }
-      this.loader = false;
+      this.assembly_props = assemble;
+      this.keyOperationPathAssembly = random(1, 999);
     },
     async openOperationPathMetall(detal) {
-      this.loader = true;
       const { metaloworking } = detal;
+      if (!metaloworking)
+        return showMessage('', 'Деталь не отправлена на сборку', 'i');
 
-      if (metaloworking) {
-        if (metaloworking?.detal?.techProcesses)
-          metaloworking.tech_process = metaloworking.detal.techProcesses;
+      if (metaloworking?.detal?.techProcesses)
+        metaloworking.tech_process = metaloworking.detal.techProcesses;
 
-        this.metal_props = metaloworking;
-        this.keyOperationPathMetall = random(1, 999);
-      } else {
-        showMessage('', 'Деталь не отправлена на сборку', 'i');
-      }
-      this.loader = false;
+      this.metal_props = metaloworking;
+      this.keyOperationPathMetall = random(1, 999);
     },
     /**
      * Получаем % готовности

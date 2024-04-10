@@ -136,12 +136,12 @@
     </div>
 
     <div class="right_content">
-      <div v-if="documentsData.length">
+      <div v-if="dataMedia">
         <h3>Медиа файлы</h3>
         <MediaSlider
-          v-if="documentsData.length"
-          :data="documentsData"
-          :key="randomDataMedia"
+          v-if="dataMedia.length"
+          :data="dataMedia"
+          :key="dataMedia.length"
           :width="'width: 30%;'"
           :width_main="'width: 97%;'"
         />
@@ -300,6 +300,7 @@ import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
+import { PATH_TO_FILE_CDN } from '@/js/path.js';
 
 export default {
   data() {
@@ -310,7 +311,7 @@ export default {
         responsible: '',
         description: '',
         parametrs: [{ name: 'Норма времени на сборку', ez: 'ч', znach: 0 }],
-        characteristic: [{ name: 'Масса детали', ez: 'кг', znach: 0 }]
+        characteristic: [{ name: 'Масса', ez: 'кг', znach: 0 }]
       },
       attention: false,
       docFiles: [],
@@ -329,7 +330,6 @@ export default {
 
       techProcessIsShow: false,
       techProcessKey: random(10, 999),
-      inputMassZag: 0,
       variableDensity: 0,
       techProcesses: null,
 
@@ -342,7 +342,6 @@ export default {
 
       id: null,
       documentsData: [],
-      randomDataMedia: random(10, 999),
       table_document_key: random(10, 999),
 
       showCbed: false,
@@ -353,7 +352,8 @@ export default {
       data_arr: [],
       loader: false,
 
-      action_modal_key: null
+      action_modal_key: null,
+      dataMedia: []
     };
   },
   watch: {
@@ -398,9 +398,13 @@ export default {
     ...mapMutations(['delitPathNavigate', 'setOneCbed']),
     unmount_filemodal(res) {
       if (res) this.documentsData = res;
+      this.documentsData.forEach(file =>
+        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      );
     },
     unmount_tech_process(tp) {
       if (!tp?.id) return false;
+
       this.techProcesses = tp;
       localStorage.setItem('tpID', tp.id);
       if (tp.opers.length) {
@@ -418,8 +422,15 @@ export default {
     file_unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
-      for (const fd of this.formData.getAll('document')) {
-        this.documentsData.push(fd);
+
+      for (let file of this.formData.getAll('document')) {
+        this.documentsData.push(file);
+        const sliderData = {
+          path: file.url,
+          type: file.typefile,
+          name: file.name
+        };
+        this.dataMedia.push(sliderData);
       }
     },
     unmount_material(mat) {
@@ -456,35 +467,40 @@ export default {
       if (this.listCbed.length)
         this.formData.append('listCbed', JSON.stringify(this.listCbed));
 
-      for (let mat = 0; mat < this.listPokDet.length; mat++) {
-        this.listPokDet[mat].mat = {
-          id: this.listPokDet[mat].mat.id,
-          name: this.listPokDet[mat].mat.name,
-          kol: this.listPokDet[mat].mat.kol
+      this.listPokDet = this.listPokDet.map(item => {
+        return {
+          kol: item.kol,
+          ez: item.ez,
+          art: item.art,
+          mat: {
+            id: item.mat.id,
+            name: item.mat.name
+          }
         };
-        if (mat == this.listPokDet.length - 1)
-          this.formData.append('listPokDet', JSON.stringify(this.listPokDet));
+      });
+
+      if (this.listPokDet.length) {
+        this.formData.append('listPokDet', JSON.stringify(this.listPokDet));
       }
 
-      for (let mat = 0; mat < this.materialList.length; mat++) {
-        this.materialList[mat].mat = {
-          id: this.materialList[mat].mat.id,
-          name: this.materialList[mat].mat.name
+      this.materialList = this.materialList.map(item => {
+        return {
+          kol: item.kol,
+          ez: item.ez,
+          art: item.art,
+          mat: {
+            id: item.mat.id,
+            name: item.mat.name
+          }
         };
-        if (mat == this.materialList.length - 1)
-          this.formData.append(
-            'materialList',
-            JSON.stringify(this.materialList)
-          );
+      });
+
+      if (this.materialList.length) {
+        this.formData.append('materialList', JSON.stringify(this.materialList));
       }
 
-      if (this.documentsData.length) {
-        const new_array = [];
-        for (const inx in this.documentsData) {
-          new_array.push(this.documentsData[inx].id);
-        }
-        this.formData.append('file_base', JSON.stringify(new_array));
-      }
+      const files = this.documentsData.map(file => file.id);
+      this.formData.append('file_base', JSON.stringify(files));
 
       if (this.$route.params.copy == 'false') {
         this.formData.append('id', this.id);
@@ -546,13 +562,16 @@ export default {
       this.obj.parametrs.push({ name: '', ez: '', znach: '' });
     },
     removeHaracteristic() {
-      if (this.selectHaracteristic) {
+      if (
+        this.selectHaracteristic?.inx !== 0 &&
+        this.selectHaracteristic?.inx !== 1
+      ) {
         this.obj.characteristic.splice(this.selectHaracteristic.inx, 1);
         this.selectHaracteristic = null;
       }
     },
     removeParametrs() {
-      if (this.selectParametrs) {
+      if (this.selectParametrs !== null) {
         this.obj.parametrs.splice(this.selectParametrs.inx, 1);
         this.selectParametrs = null;
       }
@@ -582,10 +601,10 @@ export default {
       this.obj.responsible = this.getOneSelectCbEd.responsibleId;
       this.obj.description = this.getOneSelectCbEd.description;
       this.obj.parametrs = this.getOneSelectCbEd.parametrs;
-      (this.obj.characteristic = this.getOneSelectCbEd.characteristic),
-        (this.materialList = this.getOneSelectCbEd.materialList
-          ? JSON.parse(this.getOneSelectCbEd.materialList)
-          : []);
+      this.obj.characteristic = this.getOneSelectCbEd.characteristic;
+      this.materialList = this.getOneSelectCbEd.materialList
+        ? JSON.parse(this.getOneSelectCbEd.materialList)
+        : [];
       this.listPokDet = this.getOneSelectCbEd.listPokDet
         ? JSON.parse(this.getOneSelectCbEd.listPokDet)
         : [];
@@ -598,7 +617,9 @@ export default {
 
       if (this.$route.params.copy == 'false') {
         this.documentsData = this.getOneSelectCbEd.documents;
-        this.randomDataMedia = random(10, 999);
+        this.documentsData.forEach(file =>
+          this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+        );
         this.id = this.getOneSelectCbEd.id;
 
         const { techProcesses } = await this.getOneCbedTechProcess(

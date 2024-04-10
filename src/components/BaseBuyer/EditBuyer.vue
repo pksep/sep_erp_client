@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h3>Создать покупателя</h3>
+    <h3>Редактировать покупателя</h3>
     <div class="block">
       <span>Наименование:</span>
       <input class="input_name" type="text" v-model="obj.name" />
@@ -75,6 +75,17 @@
 
       <div class="right_content">
         <div>
+          <div class="slider">
+            <h3>Фото и видео</h3>
+            <MediaSlider
+              v-if="dataMedia"
+              :static="true"
+              :data="dataMedia"
+              :key="dataMedia.length"
+              :width="'width: 30%;'"
+              :width_main="'width: 97%;'"
+            />
+          </div>
           <h3>Документы</h3>
           <table style="width: 100%">
             <tr>
@@ -91,6 +102,11 @@
           </table>
           <div style="height: 50px">
             <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
+          </div>
+          <div class="btn-control" style="margin-top: 50px">
+            <button class="btn-small" @click="addFileModal">
+              Добавить из базы
+            </button>
           </div>
         </div>
       </div>
@@ -113,6 +129,12 @@
       v-if="itemFiles"
       :key="keyWhenModalGenerateFileOpen"
     />
+    <BaseFileModal
+      v-if="showModalFile"
+      :key="fileModalKey"
+      :fileArrModal="obj.documents"
+      @unmount="unmount_filemodal"
+    />
   </div>
 </template>
 <script scoped>
@@ -121,6 +143,9 @@ import { random, isEmpty } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import AddContact from '@/components/BaseProvider/AddContact';
+import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import MediaSlider from '@/components/FileBase/MediaSlider';
+import { PATH_TO_FILE_CDN } from '@/js/path.js';
 
 export default {
   data() {
@@ -144,18 +169,19 @@ export default {
       isShow: false,
       contact: null,
       formData: null,
-      docFiles: [],
 
       itemFiles: null,
       keyWhenModalGenerateFileOpen: random(10, 999),
 
       attention: false,
-
-      id: null
+      showModalFile: false,
+      fileModalKey: random(1, 999),
+      id: null,
+      dataMedia: []
     };
   },
-  computed: mapGetters(['getSetBuyer', 'getRoleAccesses', 'hasRoleAcess']),
-  components: { AddContact, OpensFile },
+  computed: mapGetters(['getSetBuyer', 'hasRoleAcess']),
+  components: { AddContact, OpensFile, BaseFileModal, MediaSlider },
   methods: {
     ...mapActions(['updateOneBuyer']),
     ...mapMutations(['delitPathNavigate']),
@@ -206,6 +232,9 @@ export default {
 
       this.formData.append('id', this.id);
 
+      const files = this.obj.documents.map(file => file.id);
+      this.formData.append('file_base', JSON.stringify(files));
+
       this.updateOneBuyer(this.formData).then(() =>
         showMessage(
           '',
@@ -224,8 +253,14 @@ export default {
         e.formData.getAll('document') &&
         e.formData.getAll('document').length
       ) {
-        for (const doc of e.formData.getAll('document')) {
-          this.obj.documents.push(doc);
+        for (let file of e.formData.getAll('document')) {
+          this.obj.documents.push(file);
+          const sliderData = {
+            path: file.url,
+            type: file.typefile,
+            name: file.name
+          };
+          this.dataMedia.push(sliderData);
         }
       }
       this.formData = e.formData;
@@ -249,10 +284,23 @@ export default {
       if (buyer.rekvisit) this.obj.rekvisit = JSON.parse(buyer.rekvisit);
 
       if (buyer.documents) this.obj.documents = buyer.documents;
+      this.obj.documents.forEach(file =>
+        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      );
     },
     exit() {
       this.$router.push('/basebuyer');
       this.delitPathNavigate(this.$route.path);
+    },
+    unmount_filemodal(res) {
+      if (res) this.obj.documents = res;
+      this.obj.documents.forEach(file =>
+        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      );
+    },
+    addFileModal() {
+      this.fileModalKey = random(1, 999);
+      this.showModalFile = true;
     }
   },
   async mounted() {

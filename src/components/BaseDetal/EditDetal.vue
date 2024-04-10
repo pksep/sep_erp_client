@@ -168,7 +168,7 @@
             v-if="dataMedia"
             :static="true"
             :data="dataMedia"
-            :key="randomDataMedia"
+            :key="dataMedia.length"
             :width="'width: 30%;'"
             :width_main="'width: 97%;'"
           />
@@ -269,7 +269,6 @@ export default {
       id: null,
       documentsData: [],
       dataMedia: [],
-      randomDataMedia: random(10, 999),
       attention: false,
 
       action_modal_key: null,
@@ -319,6 +318,9 @@ export default {
     ...mapMutations(['delitPathNavigate', 'addOneSelectDetal']),
     unmount_filemodal(res) {
       if (res) this.documentsData = res;
+      this.documentsData.forEach(file =>
+        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      );
     },
     unmount_har_zam({
       workpiece_characterization,
@@ -334,6 +336,16 @@ export default {
     file_unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
+
+      for (let file of this.formData.getAll('document')) {
+        this.documentsData.push(file);
+        const sliderData = {
+          path: file.url,
+          type: file.typefile,
+          name: file.name
+        };
+        this.dataMedia.push(sliderData);
+      }
     },
     unmount_material(mat) {
       if (mat) this.materialList = mat.materialList;
@@ -388,13 +400,8 @@ export default {
       this.formData.append('attention', this.attention);
       this.formData.append('id', this.id);
 
-      if (this.documentsData.length) {
-        const new_array = [];
-        for (const inx in this.documentsData) {
-          new_array.push(this.documentsData[inx].id);
-        }
-        this.formData.append('file_base', JSON.stringify(new_array));
-      }
+      const files = this.documentsData.map(file => file.id);
+      this.formData.append('file_base', JSON.stringify(files));
 
       this.formData.append('mat_zag', this.mat_zag ? this.mat_zag.id : '');
       this.formData.append(
@@ -521,10 +528,9 @@ export default {
     this.id = detal.id;
 
     this.documentsData = detal.documents;
-    detal.documents.forEach(d =>
-      this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path })
+    detal.documents.forEach(file =>
+      this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
     );
-    this.randomDataMedia = random(1, 999);
 
     this.data_arr = await this.getAllDetalsArticl();
     this.show_harater_zag = true;

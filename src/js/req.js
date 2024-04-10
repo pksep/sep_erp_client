@@ -26,6 +26,11 @@ export default async function Req(path, options = {}) {
       })
     : new Headers(authHeader);
 
+  if (options.query) {
+    path = `${path}?` + new URLSearchParams(options.query).toString();
+    delete options.query;
+  }
+
   const new_request = fetch(`${PATH_TO_SERVER}${path}`, options).catch(err => {
     showMessage('', 'Произошла ошибка при получении данных', 'e');
     console.log('fetch Error: ', err);

@@ -24,10 +24,8 @@
         <div style="width: 400px">
           <ShipmentList
             @unmount_set="toSetOrders"
-            @unmount_clear="unmount_clear"
+            @update_data="clearAllDetal"
             @unmount_set_work="toSetOrdersMetal"
-            :getShipments="getShipments"
-            :workings="metalloworkingsWorkings"
           />
         </div>
         <div style="width: 99%">
@@ -159,27 +157,17 @@
               <td class="center">{{ returnZnachCPU(detal) }}</td>
               <!-- ЧПУ --->
               <td class="center">
-                {{
-                  detal.parametrs
-                    ? JSON.parse(detal.parametrs).preTime.znach || 0
-                    : 0
-                }}
+                {{ detal.parametrs ? detal.parametrs.preTime.znach || 0 : 0 }}
               </td>
               <!-- Норма времени (подготовительное) -->
               <td class="center">
                 {{
-                  detal.parametrs
-                    ? JSON.parse(detal.parametrs).helperTime.znach || 0
-                    : 0
+                  detal.parametrs ? detal.parametrs.helperTime.znach || 0 : 0
                 }}
               </td>
               <!-- Норма времени (вспомогательное) -->
               <td class="center">
-                {{
-                  detal.parametrs
-                    ? JSON.parse(detal.parametrs).mainTime.znach || 0
-                    : 0
-                }}
+                {{ detal.parametrs ? detal.parametrs.mainTime.znach || 0 : 0 }}
               </td>
               <!-- Норма времени (основное) -->
               <td class="center">
@@ -354,18 +342,12 @@ export default {
 
       techProcessKey: random(1, 999),
       techProcessID: null,
-      metalloworkingsWorkings: [],
 
       shipmentKey: null,
       modal_need_ship_key: null
     };
   },
-  computed: mapGetters([
-    'allDetal',
-    'getShipments',
-    'getWorkings',
-    'hasRoleAcess'
-  ]),
+  computed: mapGetters(['allDetal', 'hasRoleAcess']),
   components: {
     StartPraduction,
     DescriptionModal,
@@ -384,25 +366,16 @@ export default {
     }
   },
   methods: {
-    ...mapActions([
-      'fetchDeficitDetal',
-      'fetchAllShipmentsNoStatus',
-      'fetchAllWorkings'
-    ]),
+    ...mapActions(['fetchDeficitDetal']),
     ...mapMutations([
       'filterDetalToArticle',
       'detalToShipmentsSort',
       'reverseMidlevareDetal',
       'changeStatusDeficitDetal',
-      'changeDeficitDetal'
+      'changeDeficitDetal',
+      'clearDetal'
     ]),
-    async unmount_clear() {
-      this.loader = true;
-      this.reverseMidlevareDetal();
-      await this.fetchDeficitDetal();
-      await this.fetchAllShipmentsNoStatus();
-      this.loader = false;
-    },
+
     unmount_start_production(data) {
       if (!data) return;
       this.toProductionArr.forEach(el => {
@@ -422,22 +395,14 @@ export default {
     },
     toSetOrders(shipments) {
       this.reverseMidlevareDetal();
-      this.detalToShipmentsSort(shipments.detals);
+      this.detalToShipmentsSort(shipments.detal_ids);
     },
     toSetOrdersMetal(work) {
       this.reverseMidlevareDetal();
-      if (!work.metall || !work.metall.length) return false;
-      const arr = [];
-      for (const item of work.metall) {
-        if (item.detal) arr.push(item.detal);
-      }
-      this.detalToShipmentsSort(arr);
+      this.detalToShipmentsSort(work.detal_ids);
     },
     keySearch(v) {
       this.filterDetalToArticle(String(v));
-    },
-    unmount_sh_list(res) {
-      if (res) this.fetchAllShipmentsSclad(true);
     },
     unmount_tech_process() {
       this.techProcessID = null;
@@ -487,12 +452,11 @@ export default {
     getTimming(param, kol = 1) {
       if (!param) return 0;
       try {
-        const pars = JSON.parse(param);
-        if (pars)
-          return (
-            Number(pars.preTime.znach) +
-            (Number(pars.helperTime.znach) + Number(pars.mainTime.znach)) * kol
-          ).toFixed(2);
+        const calculate = (
+          Number(param.preTime.znach) +
+          (Number(param.helperTime.znach) + Number(param.mainTime.znach)) * kol
+        ).toFixed(2);
+        return calculate;
       } catch (e) {
         console.error(e);
       }
@@ -531,19 +495,19 @@ export default {
         return showMessage('', 'Деталь не выбрана', 'w');
 
       this.modal_need_ship_key = random(1, 999);
+    },
+    async clearAllDetal() {
+      this.loader = true;
+      this.clearDetal();
+      await this.fetchDeficitDetal();
+      this.loader = false;
     }
   },
   async mounted() {
     this.loader = true;
     this.reverseMidlevareDetal();
     await this.fetchDeficitDetal();
-    await this.fetchAllShipmentsNoStatus();
     this.loader = false;
-
-    await this.fetchAllWorkings();
-    this.metalloworkingsWorkings = this.getWorkings.filter(
-      el => el.type == 'metall'
-    );
   }
 };
 </script>

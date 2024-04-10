@@ -19,9 +19,7 @@
         <ShipmentList
           @unmount_set="toSetOrders"
           @unmount_set_work="filterWorks"
-          @unmount_get_all="unmount_get_all"
-          :getShipments="getShipments"
-          :workings="assemblyWorkings"
+          @update_data="clearAllAssembly"
         />
       </div>
 
@@ -590,6 +588,7 @@ export default {
       keyOperationPathModal: null,
 
       hide_ths_print: ['th7', 'th8', 'th16'],
+      hide_ths_print: ['th7', 'th8', 'th16'],
       starting_print: false,
 
       css: {
@@ -599,13 +598,7 @@ export default {
   },
   mixins: [MixPrintTable],
   computed: {
-    ...mapGetters([
-      'getAssembles',
-      'getUsers',
-      'getShipments',
-      'getWorkings',
-      'hasRoleAcess'
-    ]),
+    ...mapGetters(['getAssembles', 'getUsers', 'hasRoleAcess']),
     pathCDN() {
       return PATH_TO_FILE_CDN;
     }
@@ -633,8 +626,6 @@ export default {
       'getAllUsers',
       'fetchMetalloworkShapeBid',
       'fetchMarksByOperation',
-      'fetchAllShipmentsAssemble',
-      'fetchAllWorkings',
 
       'getAllChildrensListProduct',
       'getAllChildrensListCbed'
@@ -644,7 +635,8 @@ export default {
       'filterAssemblByShipments',
       'sortAssemply',
       'breackFIlterAssembl',
-      'addMarksForAssembly'
+      'addMarksForAssembly',
+      'clearAssemble'
     ]),
     async unmount_select_object(data) {
       if (!data) {
@@ -699,12 +691,7 @@ export default {
       this.assembly_set = ass;
     },
     filterWorks(work) {
-      if (!work.ass || !work.ass.length) return false;
-      const arr = [];
-      for (const item of work.ass) {
-        if (item.cbed) arr.push(item.cbed);
-      }
-      this.filterAssemblByShipments(arr);
+      this.filterAssemblByShipments(work.cbed_ids);
     },
     keySearch(str) {
       this.sortAssemply(str);
@@ -716,7 +703,7 @@ export default {
       return shipments[0]?.date_shipments;
     },
     toSetOrders(shipments) {
-      this.filterAssemblByShipments(shipments.detals);
+      this.filterAssemblByShipments(shipments.cbed_ids);
     },
     // Формируем заявку в архиве
     async shapeBid() {
@@ -939,40 +926,44 @@ export default {
         if (user.id == user_Id) return user.login;
       }
       return '-';
+    },
+    async clearAllAssembly() {
+      this.loader = true;
+      this.clearAssemble();
+      await this.initialAssembleTypeOperation();
+      this.loader = false;
+    },
+    async initialAssembleTypeOperation() {
+      this.loader = true;
+      await this.fetchAllAssembleTypeOperation(this.type_operation_id);
+      await this.getAllUsers({ light: true, checked_caсhе: false });
+
+      for (const item of this.getAssembles) {
+        const newItem = { id: item.id, beforeCreateCount: 0, beforeName: '' };
+        const beforeOperation = afterAndBeforeOperation(
+          item.tech_process,
+          item.operation_id,
+          'before'
+        );
+        if (!beforeOperation || !beforeOperation.id) continue;
+        // Получаем все марки для текузей операции
+        const marks = await this.fetchMarksByOperation(beforeOperation.id);
+
+        if (marks && marks.length) {
+          for (const mark of marks) {
+            newItem.beforeName = beforeOperation.full_name;
+            newItem.beforeCreateCount += Number(mark.kol);
+          }
+        }
+
+        this.beforesOperations.push(newItem);
+      }
+      this.loader = false;
     }
   },
   async mounted() {
     if (!this.type_operation_id) return this.$router.back();
-
-    this.loader = true;
-    await this.fetchAllAssembleTypeOperation(this.type_operation_id);
-    await this.getAllUsers({ light: true, checked_caсhе: false });
-    await this.fetchAllWorkings();
-    await this.fetchAllShipmentsAssemble({ light: true });
-
-    for (const item of this.getAssembles) {
-      const newItem = { id: item.id, beforeCreateCount: 0, beforeName: '' };
-      const beforeOperation = afterAndBeforeOperation(
-        item.tech_process,
-        item.operation_id,
-        'before'
-      );
-      if (!beforeOperation || !beforeOperation.id) continue;
-      // Получаем все марки для текузей операции
-      const marks = await this.fetchMarksByOperation(beforeOperation.id);
-
-      if (marks && marks.length) {
-        for (const mark of marks) {
-          newItem.beforeName = beforeOperation.full_name;
-          newItem.beforeCreateCount += Number(mark.kol);
-        }
-      }
-
-      this.beforesOperations.push(newItem);
-    }
-
-    this.assemblyWorkings = this.getWorkings.filter(el => el.type == 'ass');
-    this.loader = false;
+    await this.initialAssembleTypeOperation();
   }
 };
 </script>
@@ -1022,3 +1013,4 @@ th {
   display: flex;
 }
 </style>
+

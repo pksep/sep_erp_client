@@ -1,5 +1,5 @@
-import Req, { Reqi } from '../../js/req';
 import { sortState } from '@/js/index';
+import Req, { Reqi } from '@/js/req';
 
 export default {
   state: {
@@ -270,6 +270,12 @@ export default {
     }
   },
   mutations: {
+    clearPodmaterial(state) {
+      state.podMaterial = [];
+    },
+    clearMaterial(state) {
+      state.clearMaterial = [];
+    },
     sortPPMtoParent(state, result) {
       state.podMaterial = result;
       state.typeM = [];
@@ -370,7 +376,6 @@ export default {
         state.instansPodTypeM = state.podTypeM;
 
       state.linkId = instans;
-      console.log('error', state.instansTypeM);
       state.typeM = state.instansTypeM.filter(
         mat => mat.instansMaterial == instans
       );
@@ -623,8 +628,8 @@ export default {
     filterMaterialBySpetification(state, materialArr) {
       const filtersMaterials = [];
       for (const item of state.podMaterial) {
-        for (const mat of materialArr) {
-          if (item.id == mat?.id) filtersMaterials.push(item);
+        for (const id of materialArr) {
+          if (item.id == id) filtersMaterials.push(item);
         }
       }
 

@@ -26,9 +26,7 @@
                 class="btn"
                 v-if="selectedCbEd"
                 @click="
-                  $router.push({
-                    path: `/cbed/edit/false/${selectedCbEd.id}`
-                  })
+                  $router.push({ path: `/cbed/edit/false/${selectedCbEd.id}` })
                 "
               >
                 Полная информация
@@ -57,10 +55,7 @@
             <div>
               <h3>Характеристики</h3>
               <div>
-                <p
-                  v-for="har in JSON.parse(selectedCbEd.characteristic)"
-                  :key="har"
-                >
+                <p v-for="har in selectedCbEd.characteristic" :key="har">
                   <span>{{ har.name }}({{ har.ez }}): </span>
                   <span style="font-weight: bold">{{ har.znach }} </span>
                 </p>
@@ -68,7 +63,7 @@
             </div>
             <div v-if="selectedCbEd.parametrs">
               <h3>Параметры</h3>
-              <p v-for="par in JSON.parse(selectedCbEd.parametrs)" :key="par">
+              <p v-for="par in selectedCbEd.parametrs" :key="par">
                 <span>{{ par.name }}({{ par.ez }}): </span>
                 <span style="font-weight: bold">{{ par.znach }} </span>
               </p>
@@ -184,10 +179,10 @@ export default {
     ]),
     unmount_tech_process(tp) {
       this.type_open_techprocess = null;
-      if (tp && tp.id) {
-        this.selectedCbEd.techProcesses = tp;
-        this.selectedCbEd.techProcesses.operations = tp.opers;
-      }
+      if (!tp?.id) return false;
+
+      this.selectedCbEd.techProcesses = tp;
+      this.selectedCbEd.techProcesses.operations = tp.opers;
     },
     createTechProcess() {
       this.techProcessIsShow = true;
@@ -207,10 +202,8 @@ export default {
       this.key_node_modal = random(1, 999);
     },
     async openDrafts() {
-      console.log('openDrafts');
       this.loader = true;
       const result = await this.openDraftsCbed(this.selectedCbEd.id);
-      console.log('open drafts: ', result);
       if (result) {
         window.open(`http://localhost:8082/draft/${result}`);
       }

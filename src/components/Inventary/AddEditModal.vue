@@ -28,14 +28,7 @@
         <div class="container__out-btn-control">
           <div
             class="btn-control out-btn-control"
-            v-if="
-              hasRoleAcess(
-                'settings',
-                'changeEverything',
-                'nonProductionEquipmentAndInventory',
-                true
-              )
-            "
+            v-if="hasAcess"
           >
             <button
               class="btn-status btn-black"
@@ -73,13 +66,6 @@ export default {
     };
   },
   computed: mapGetters(['hasRoleAcess']),
-  mounted() {
-    this.destroyModalLeft = 'left-block-modal';
-    this.destroyModalRight = 'content-modal-right-menu';
-    this.hiddens = 'opacity: 1;';
-    if (this.parametrs.type != 'create') this.titleapp = 'Редактирование';
-    if (this.parametrs.type == 'edit') this.inputs = this.parametrs.data.name;
-  },
   methods: {
     destroyModalF() {
       this.destroyModalLeft = 'left-block-modal-hidden';
@@ -104,9 +90,24 @@ export default {
         name: this.inputs
       });
       this.destroyModalF();
-    }
-  }
-};
+    },
+    hasAcess() {
+      return this.hasRoleAcess( 
+        'settings', 
+        'changeEverything', 
+        'nonProductionEquipmentAndInventory', 
+        true 
+      ); 
+    } 
+  }, 
+  mounted() {
+    this.destroyModalLeft = 'left-block-modal';
+    this.destroyModalRight = 'content-modal-right-menu';
+    this.hiddens = 'opacity: 1;';
+    if (this.parametrs.type != 'create') this.titleapp = 'Редактирование';
+    if (this.parametrs.type == 'edit') this.inputs = this.parametrs.data.name;
+  }, 
+}; 
 </script>
 
 <style scoped>

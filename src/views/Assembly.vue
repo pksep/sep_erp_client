@@ -26,10 +26,8 @@
       <div>
         <ShipmentList
           @unmount_set="toSetOrders"
-          @unmount_get_all="unmount_get_all"
+          @update_data="clearAllAssemble"
           @unmount_set_work="toSetOrdersAss"
-          :getShipments="getShipments"
-          :workings="assemblyWorkings"
         />
       </div>
       <div class="table-scroll" style="margin-left: 5px">
@@ -222,7 +220,9 @@
               {{ assemble?.cbed?.name || 'Нет наименования' }}
             </td>
             <td class="center tooltip" id="th6">
-              {{ assemble.kolvo_shipments }}
+              {{
+                moreMinNull(assemble.kolvo_shipments - assemble.kolvo_create)
+              }}
             </td>
             <!-- Заказано  -->
             <td class="center" id="th7">
@@ -453,9 +453,7 @@ export default {
   mixins: [MixPrintTable],
   computed: {
     ...mapGetters([
-      'getShipments',
       'getAssembles',
-      'getWorkings',
       'hasRoleAcess'
     ]),
     pathCDN() {
@@ -483,24 +481,22 @@ export default {
   },
   methods: {
     ...mapActions([
-      'fetchAllShipmentsAssemble',
       'fetchAssemble',
       'getOneCbEdField',
       'fetchAssemblyDelete',
       'fetchCombackAssemble',
-      'fetchAllWorkings',
 
       'getAllChildrensListCbed',
       'getAllChildrensListProduct',
 
-      'fetchExportExcelAssembly'
+      'fetchIncludesProduct'
     ]),
     ...mapMutations([
       'filterAssemblByShipments',
-      'breackFIlterAssembl',
       'sortAssemply',
       'sortAssemblyType',
-      'sortAssemblyReadiness'
+      'sortAssemblyReadiness',
+      'clearAssemble'
     ]),
     async combackArchive() {
       if (!this.selectAssembly)
@@ -509,50 +505,11 @@ export default {
       if (res) return showMessage('', 'Сборка возвращена из архива', 's');
       else return showMessage('', 'Сборку не удалось вернуть из архива', 's');
     },
-    async unmount_select_object(data) {
-      if (!data) {
-        this.loader = true;
-        this.breackFIlterAssembl();
-        this.loader = false;
-        return null;
-      }
-      const { select_type, obj } = data;
-
-      this.loader = true;
-
-      let children_cbeds = null;
-      // Получить всех детей по выбранному объекту
-      if (select_type == 'prod') {
-        const { cbeds } = await this.getAllChildrensListProduct({
-          product_id: obj.id
-        });
-        if (cbeds) children_cbeds = cbeds;
-      } else if (select_type == 'cbed') {
-        const { cbeds } = await this.getAllChildrensListCbed({
-          cbed_id: obj.id
-        });
-        if (cbeds) children_cbeds = cbeds;
-      }
-      this.loader = false;
-
-      if (children_cbeds) this.filterAssemblByShipments(children_cbeds);
-      else
-        return showMessage(
-          '',
-          'Не удалось получить детали для выбранного объекта',
-          'e'
-        );
-    },
     keySearch(str) {
       this.sortAssemply(str);
     },
     showOperationLength(obj) {
       return obj?.tech_process?.operations?.length || 0;
-    },
-    async unmount_get_all() {
-      this.loader = true;
-      await this.fetchAllShipmentsAssemble({ light: true });
-      this.loader = false;
     },
     showArchive() {
       this.isArchive = !this.isArchive;
@@ -598,8 +555,7 @@ export default {
       return 'delete_operation';
     },
     toSetOrders(shipments) {
-      if (shipments.cbeds && shipments.cbeds.length)
-        this.filterAssemblByShipments(shipments.cbeds);
+      this.filterAssemblByShipments(shipments.cbed_ids);
     },
     openIzd(ass) {
       const id = ass.cbed.id;
@@ -624,7 +580,7 @@ export default {
           : await this.fetchIncludesProduct({ includes: ['documents'], id });
       this.loader = false;
 
-      if (!obj?.documents && !obj?.documents?.length)
+      if (!obj?.documents?.length)
         return showMessage('', 'Документов нет', 'w', this);
 
       this.keyWhenModalGenerateFileOpen = random(1, 999);
@@ -646,12 +602,7 @@ export default {
       return shipments && shipments.length ? shipments[0].date_shipments : '-';
     },
     toSetOrdersAss(work) {
-      if (!work.assemble || !work.assemble.length) return false;
-      const arr = [];
-      for (const item of work.assemble) {
-        if (item.cbed) arr.push(item.cbed);
-      }
-      this.filterAssemblByShipments(arr);
+      this.filterAssemblByShipments(work.cbed_ids);
     },
     async returnShipmentsDateModal(izd, type) {
       this.izdForSchipment = { izd, type: type };
@@ -704,16 +655,19 @@ export default {
     },
     transmittedMinusAccepted({ KOLVO_SUBMITTED, kolvo_create }) {
       return moreMinusNum(KOLVO_SUBMITTED - kolvo_create);
+    },
+    async clearAllAssemble() {
+      this.loader = true;
+      this.clearAssemble();
+      await this.fetchAssemble();
+      this.loader = false;
     }
   },
   async mounted() {
     this.loader = true;
-    await this.fetchAllShipmentsAssemble({ light: true });
     await this.fetchAssemble();
     this.arr_for_operations_modal = this.getAssembles;
 
-    await this.fetchAllWorkings();
-    this.assemblyWorkings = this.getWorkings.filter(el => el.type == 'ass');
     this.loader = false;
   }
 };
@@ -723,7 +677,6 @@ export default {
   display: flex;
   margin-top: 10px;
 }
-
 #operation > p {
   font-size: small;
   font-weight: bold;
@@ -733,7 +686,6 @@ export default {
 .table-scroll {
   max-height: 800px;
 }
-
 .block {
   padding: 5px;
 }

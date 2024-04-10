@@ -1,6 +1,8 @@
 module.exports = {
 	devServer: {
 		compress: true,
-		allowedHosts: 'all'
+		allowedHosts: 'all',
+		open: true
 	},
+	outputDir: 'build',
 }

@@ -33,7 +33,6 @@
               </th>
             </tr>
           </tbody>
-
           <tr
             v-for="(sh_complit, inx) of getShComplits"
             :key="sh_complit"

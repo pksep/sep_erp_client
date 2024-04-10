@@ -29,9 +29,9 @@
         @click="e => pushNavigate(e.target, nav.path)"
         >{{ nav.name }}</span
       >
-      <span class="delit" @click="delPuth(nav)"
-        ><unicon name="minus-square-full" fill="red" width="16"
-      /></span>
+      <span class="delit" @click="delPuth(nav)">
+        <unicon name="minus-square-full" fill="red" width="16" />
+      </span>
     </div>
   </div>
 </template>
@@ -59,10 +59,12 @@ export default {
         this.span.parentElement.classList.remove('link_gradient');
 
       this.span = span;
-      this.$refs.firstSpan.parentElement.classList.remove('link_gradient');
-      this.$refs.firstSpan.classList.remove('active-span');
+
+      this.$refs.firstSpan[0].parentElement.classList.remove('link_gradient');
+      this.$refs.firstSpan[0].classList.remove('active-span');
 
       this.span.parentElement.classList.add('link_gradient');
+      this.span.classList.add('active-span');
       this.toClick = true;
       this.$router.push(path);
     },
@@ -82,8 +84,7 @@ export default {
       if (this.getNav.length < 2) this.$router.push('/');
 
       this.delitPathNavigate(nav.path);
-      if (this.getNav.length > 0) this.$router.push(this.getNav[0].path);
-      else this.$router.push('/');
+      if (this.getNav.length < 0) this.$router.push('/');
     }
   },
   async mounted() {
@@ -112,6 +113,7 @@ export default {
 .active-span {
   border-bottom: 2px solid #141414;
 }
+
 .rout-nav {
   border-bottom: 1px solid #d3d3d3;
   height: 35px;
@@ -130,6 +132,7 @@ export default {
   box-shadow: 11px 3px 10px 1px #e3e3e3;
   border-radius: 30px;
 }
+
 .links {
   height: 100%;
   display: flex;
@@ -142,17 +145,21 @@ export default {
   user-select: none;
   justify-content: space-between;
 }
+
 .links:hover {
   cursor: pointer;
   box-shadow: 11px 3px 10px 1px #e3e3e3;
 }
+
 .span_name {
   max-height: 18px;
   width: max-content;
 }
+
 .home-link .unicon {
   background-color: rgb(255, 255, 255);
 }
+
 .delit {
   font-size: small;
   font-weight: bold;

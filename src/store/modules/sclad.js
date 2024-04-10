@@ -53,6 +53,16 @@ export default {
       if (res.ok) return await res.json();
       return false;
     },
+    async fetchBanMarks(ctx, id) {
+      const res = await Reqi(`api/marks/delete/mark/${id}`, {
+        method: 'DELETE',
+        headers: {
+          Accept: 'application/json'
+        }
+      });
+      if (res) return await res;
+      return false;
+    },
     async fetchComplitAssembly(ctx, data) {
       const res = await Req(`api/sclad/complitass/${data.id}/${data.type_izd}`);
       if (!res.ok) return false;

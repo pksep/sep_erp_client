@@ -96,6 +96,22 @@
             </button>
           </div>
         </div>
+        <div v-if="dataMedia">
+          <h3>Медиа файлы</h3>
+          <MediaSlider
+            v-if="dataMedia"
+            :static="true"
+            :data="dataMedia"
+            :key="dataMedia.length"
+            :width="'width: 30%;'"
+            :width_main="'width: 97%;'"
+          />
+        </div>
+        <MiniTableDocuments
+          :arrFileGet="docFiles"
+          @unmount="setDocs"
+          :key="docFiles.length"
+        />
         <div class="pointer-files-to-add">
           <label for="docsFileSelected"
             >Перенесите сюда файлы или кликните для добавления с вашего
@@ -113,6 +129,11 @@
         <h3 @click="addInstrument" class="link_h3">
           Привязанный инструмент или оснастка
         </h3>
+        <div class="btn-control" style="margin-top: 50px">
+          <button class="btn-small" @click="addFileModal">
+            Добавить из базы
+          </button>
+        </div>
         <AddFile
           :parametrs="docFiles"
           :typeGetFile="'getfile'"
@@ -142,6 +163,12 @@
       v-if="instrumentIsShow"
       @unmount_instrument="unmount_instrument"
     />
+    <BaseFileModal
+      v-if="showModalFile"
+      :key="fileModalKey"
+      :fileArrModal="docFiles"
+      @unmount="unmount_filemodal"
+    />
     <Loader v-if="loader" />
   </div>
 </template>
@@ -153,6 +180,10 @@ import { mapGetters, mapActions, mapMutations } from 'vuex';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import ListProvider from '@/components/BaseProvider/ListProvider';
+import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import { PATH_TO_FILE_CDN } from '@/js/path';
+import MediaSlider from '@/components/FileBase/MediaSlider';
+import MiniTableDocuments from '@/components/FileBase/MiniTable';
 
 export default {
   data() {
@@ -169,6 +200,9 @@ export default {
       providersId: [],
       instrumentKey: random(10, 999),
       instrumentIsShow: false,
+      fileModalKey: random(1, 999),
+      showModalFile: false,
+
       obj: {
         name: '',
         parentId: null,
@@ -181,7 +215,8 @@ export default {
       listInstrument: null,
 
       loader: false,
-      attention: false
+      attention: false,
+      dataMedia: []
     };
   },
   computed: mapGetters([
@@ -194,7 +229,10 @@ export default {
     TableMaterial,
     AddFile,
     ListProvider,
-    BaseTools
+    BaseTools,
+    BaseFileModal,
+    MediaSlider,
+    MiniTableDocuments
   },
   methods: {
     ...mapActions([
@@ -249,6 +287,10 @@ export default {
       );
       this.formData.append('rootParentId', this.equipmentT.id);
       this.formData.append('attention', this.attention);
+
+      const files = this.docFiles.map(file => file.id);
+      this.formData.append('file_base', JSON.stringify(files));
+
       this.createEquipment(this.formData);
       this.exit();
     },
@@ -270,6 +312,16 @@ export default {
     file_unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
+
+      for (let file of this.formData.getAll('document')) {
+        // this.docFiles.push(file);
+        const sliderData = {
+          path: file.url,
+          type: file.typefile,
+          name: file.name
+        };
+        this.dataMedia.push(sliderData);
+      }
     },
     unmount_instrument(instruement) {
       this.obj.instrumentIdList = instruement.instrumentListId;
@@ -284,6 +336,17 @@ export default {
     exit() {
       this.$router.push('/baseequipment');
       this.delitPathNavigate(this.$route.path);
+    },
+    unmount_filemodal(res) {
+      if (res) this.docFiles = res;
+
+      this.docFiles.forEach(file =>
+        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      );
+    },
+    addFileModal() {
+      this.fileModalKey = random(1, 999);
+      this.showModalFile = true;
     }
   },
   async mounted() {

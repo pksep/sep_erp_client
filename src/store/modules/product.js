@@ -206,6 +206,9 @@ export default {
     }
   },
   mutations: {
+    clearProduct(state) {
+      state.product = [];
+    },
     addAllProduct(state, products) {
       state.product = products;
     },
@@ -224,14 +227,14 @@ export default {
       if (!state.filterProduct.length) state.filterProduct = state.product;
 
       state.product = state.filterProduct;
-      state.product = state.product.filter(
+      return (state.product = state.product.filter(
         prod =>
           prod.articl?.slice(0, str.length).toLowerCase() ==
             str.toLowerCase() ||
           prod.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1 ||
-          prod.fabricNumber.slice(0, str.length).toLowerCase() ==
+          prod.fabricNumber?.slice(0, str.length).toLowerCase() ==
             str.toLowerCase()
-      );
+      ));
     },
     filterToAttentionProduct(state) {
       if (state.tmp_attention.length == 0) state.tmp_attention = state.product;
@@ -278,10 +281,10 @@ export default {
         state.middleware_state = state.product;
       state.product = [];
 
-      for (const prod of product) {
-        if (!prod) continue;
+      for (const id of product) {
+        if (!id) continue;
         for (const prod_two of state.middleware_state) {
-          if (prod_two.id == prod.id) state.product.push(prod_two);
+          if (prod_two.id == id) state.product.push(prod_two);
         }
       }
     },

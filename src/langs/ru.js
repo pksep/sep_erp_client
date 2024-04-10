@@ -62,7 +62,7 @@ export default {
     results: 'Результаты работы',
     library: 'Библиотека',
     tasks: 'Задачи',
-    unitDatabase: 'База сборочных едениц',
+    unitDatabase: 'База сборочных единиц',
     partsDatabase: 'База деталей',
     material: 'База материалов',
     equipment: 'База инструмента и оснастки',

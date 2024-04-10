@@ -196,6 +196,117 @@
           </tr>
         </table>
       </div>
+      <h3 class="link_h3" @click="showShipments = !showShipments">
+        Задачи на отгрузку {{ file.shipments ? file.shipments.length : '' }}
+      </h3>
+      <div class="scroll-table table-fbp" v-if="showShipments">
+        <table>
+          <tr class="td-row">
+            <th>Номер заказа</th>
+            <th>Дата отгрузки</th>
+          </tr>
+          <tr
+            v-for="shipment in file.shipments"
+            :key="shipment"
+            class="td-row"
+            @click="e => setTr(e.target.parentElement)"
+          >
+            <td>{{ shipment.number_order }}</td>
+            <td>{{ shipment.date_shipments }}</td>
+          </tr>
+          <tr class="td-row">
+            <td>...</td>
+            <td>...</td>
+          </tr>
+        </table>
+      </div>
+      <h3 class="link_h3" @click="showDelivery = !showDelivery">
+        Поставки {{ file.deliveries ? file.deliveries.length : '' }}
+      </h3>
+      <div class="scroll-table table-fbp" v-if="showDelivery">
+        <table>
+          <tr class="td-row">
+            <th>Номер чека</th>
+            <th>Дата отгрузки</th>
+          </tr>
+          <tr
+            v-for="(delivery, inx) in file.deliveries"
+            :key="inx"
+            class="td-row"
+            @click="e => setTr(e.target.parentElement)"
+          >
+            <td>{{ delivery.number_check }}</td>
+            <td>{{ delivery.date_shipments }}</td>
+          </tr>
+          <tr class="td-row">
+            <td>...</td>
+            <td>...</td>
+          </tr>
+        </table>
+      </div>
+      <h3 class="link_h3" @click="showIssues = !showIssues">
+        Задачи {{ file.issues ? file.issues.length : '' }}
+      </h3>
+      <div class="scroll-table table-fbp" v-if="showDelivery">
+        <table>
+          <tr class="td-row">
+            <th>Названия</th>
+          </tr>
+          <tr
+            v-for="issue in file.issues"
+            :key="issue"
+            class="td-row"
+            @click="e => setTr(e.target.parentElement)"
+          >
+            <td>{{ issue.name }}</td>
+          </tr>
+          <tr class="td-row">
+            <td>...</td>
+          </tr>
+        </table>
+      </div>
+      <h3 class="link_h3" @click="showWaybill = !showWaybill">
+        Накладная {{ file.waybills ? file.waybills.length : '' }}
+      </h3>
+      <div class="scroll-table table-fbp" v-if="showWaybill">
+        <table>
+          <tr class="td-row">
+            <th>Названия</th>
+          </tr>
+          <tr
+            v-for="waybill in file.waybills"
+            :key="waybill"
+            class="td-row"
+            @click="e => setTr(e.target.parentElement)"
+          >
+            <td>{{ waybill.name }}</td>
+          </tr>
+          <tr class="td-row">
+            <td>...</td>
+          </tr>
+        </table>
+      </div>
+      <h3 class="link_h3" @click="showBuyers = !showBuyers">
+        Покупатели {{ file.buyers ? file.buyers.length : '' }}
+      </h3>
+      <div class="scroll-table table-fbp" v-if="showBuyers">
+        <table>
+          <tr class="td-row">
+            <th>Названия</th>
+          </tr>
+          <tr
+            v-for="buyer in file.buyers"
+            :key="buyer"
+            class="td-row"
+            @click="e => setTr(e.target.parentElement)"
+          >
+            <td>{{ buyer.name }}</td>
+          </tr>
+          <tr class="td-row">
+            <td>...</td>
+          </tr>
+        </table>
+      </div>
     </div>
     <div class="btn-control">
       <button class="btn-small">Сохранить в виде отчета EXEL</button>
@@ -233,8 +344,13 @@ export default {
       showEQ: false,
       showProvider: false,
       showUsers: false,
+      showBuyers: false,
+      showWaybill: false,
       showInstrument: false,
       showInventary: false,
+      showShipments: false,
+      showDelivery: false,
+      showIssues: false,
 
       tr: null,
 

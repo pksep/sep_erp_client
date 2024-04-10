@@ -1,40 +1,40 @@
 <template>
-  <div v-if="detal">
-    <tbody v-if="searchParams(detal)">
-      <tr v-if="detal?.lengt">
+  <div v-if="characteristics">
+    <tbody>
+      <tr v-if="characteristics.length">
         <td>Д</td>
         <td>мм</td>
-        <td>{{ detal.lengt }}</td>
+        <td>{{ characteristics.length }}</td>
       </tr>
-      <tr v-if="detal?.width">
+      <tr v-if="characteristics?.width">
         <td>Ш</td>
         <td>мм</td>
-        <td>{{ detal.width }}</td>
+        <td>{{ characteristics.width }}</td>
       </tr>
-      <tr v-if="detal?.height">
+      <tr v-if="characteristics?.height">
         <td>В</td>
         <td>мм</td>
-        <td>{{ detal.height }}</td>
+        <td>{{ characteristics.height }}</td>
       </tr>
-      <tr v-if="detal?.wallThickness">
+      <tr v-if="characteristics?.wallThickness">
         <td>ТС</td>
         <td>мм</td>
-        <td>{{ detal.wallThickness }}</td>
+        <td>{{ characteristics.wallThickness }}</td>
       </tr>
-      <tr v-if="detal?.diametr">
+      <tr v-if="characteristics?.outsideDiameter">
         <td>НД</td>
         <td>мм</td>
-        <td>{{ detal.diametr }}</td>
+        <td>{{ characteristics.outsideDiameter }}</td>
       </tr>
-      <tr v-if="detal?.thickness">
+      <tr v-if="characteristics?.thickness">
         <td>Т</td>
         <td>мм</td>
-        <td>{{ detal.thickness }}</td>
+        <td>{{ characteristics.thickness }}</td>
       </tr>
-      <tr v-if="detal?.areaCS">
+      <tr v-if="characteristics?.areaCrossSectional">
         <td>ПС</td>
         <td>м.кв</td>
-        <td>{{ Number(detal.areaCS)?.toFixed(3) }}</td>
+        <td>{{ characteristics.areaCrossSectional }}</td>
       </tr>
     </tbody>
   </div>
@@ -44,26 +44,8 @@
 <script>
 export default {
   props: {
-    detal: {
+    characteristics: {
       type: Object
-    }
-  },
-  methods: {
-    searchParams(det) {
-      if (!det) return false;
-
-      if (
-        !det?.lengt &&
-        !det?.width &&
-        !det?.height &&
-        !det?.wallThickness &&
-        !det?.diametr &&
-        !det?.thickness &&
-        !det?.areaCS
-      )
-        return false;
-
-      return true;
     }
   }
 };

@@ -14,15 +14,11 @@
     <SelectObject @unmount="unmount_select_object" />
 
     <div class="table_block">
-      <div>
-        <ShipmentList
-          @unmount_set="toSetOrders"
-          @unmount_set_work="toSetOrdersMetal"
-          @unmount_get_all="unmount_get_all"
-          :getShipments="getShipments"
-          :workings="metalloworkingsWorkings"
-        />
-      </div>
+      <ShipmentList
+        @unmount_set="toSetOrders"
+        @unmount_set_work="toSetOrdersMetal"
+        @update_data="clearAllMetallworking"
+      />
       <div class="table-scroll" style="margin-left: 5px">
         <table id="tablebody">
           <tbody class="fixed_table">
@@ -236,7 +232,11 @@
             </td>
             <!-- Наименование Детали -->
             <td id="th5" class="center">
-              {{ metalowork.kolvo_shipments }}
+              {{
+                moreMinNull(
+                  metalowork.kolvo_shipments - metalowork.kolvo_create
+                )
+              }}
             </td>
             <!-- Заказано -->
             <td id="th6" class="center">
@@ -253,7 +253,9 @@
             </td>
             <!-- Заказы -->
             <td id="th8" class="params_td" v-if="showZagParam">
-              <TbodyZag :detal="metalowork.detal" />
+              <TableZag
+                :characteristics="metalowork.detal?.workpiece_characterization"
+              />
             </td>
             <td id="th8" v-else></td>
             <td id="th9">
@@ -309,9 +311,9 @@
             <!-- Время на изготовление -->
             <td id="th14" class="center">
               {{
-                metalowork.detal?.trash
-                  ? Number(metalowork.detal.trash)?.toFixed(3)
-                  : 'Нет детали'
+                Number(
+                  metalowork.detal?.workpiece_characterization?.trash
+                )?.toFixed(3) || 'Нет детали'
               }}
             </td>
             <td id="th15" class="center">
@@ -406,14 +408,14 @@ import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { moreMinusNum } from '../js/methods';
-import MixPrintTable from '@/mixins/print_table';
 import SelectObject from '@/UI/SelectObject';
+import MixPrintTable from '@/mixins/print_table';
+import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { statusWorkings, returnStatus } from '../js/operation';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
-import TbodyZag from '@/components/Metalloworking/TableZag';
-import DescriptionModal from '@/UI/DescriptionModal';
+import TableZag from '@/components/Metalloworking/TableZag';
+import { statusWorkings, returnStatus } from '../js/operation';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import OperationModal from '@/components/Sclad/WorkingsOperations';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
@@ -471,7 +473,7 @@ export default {
   components: {
     DescriptionModal,
     OpensFile,
-    TbodyZag,
+    TableZag,
     OperationPathModal,
     OperationModal,
     ShipmentsModal,
@@ -481,11 +483,9 @@ export default {
   },
   methods: {
     ...mapActions([
-      'fetchAllShipmentsMetaloworking',
       'fetchMetaloworking',
       'fetchMetalloworkingDelete',
       'fetchCombackMetallowork',
-      'fetchAllWorkings',
       'fetchIncludesDetal',
       'getAllChildrensListCbed',
       'getAllChildrensListProduct',
@@ -494,13 +494,9 @@ export default {
     ...mapMutations([
       'filterMetaloworkingByShipments',
       'breackFIlterMetal',
-      'sortMetallZag'
+      'sortMetallZag',
+      'clearAllMetallworkingData'
     ]),
-    async unmount_get_all() {
-      this.loader = true;
-      await this.fetchAllShipmentsMetaloworking({ light: true });
-      this.loader = false;
-    },
     async unmount_select_object(data) {
       if (!data) {
         this.loader = true;
@@ -601,15 +597,10 @@ export default {
       });
     },
     toSetOrders(shipments) {
-      this.filterMetaloworkingByShipments(shipments.detals);
+      this.filterMetaloworkingByShipments(shipments.detal_ids);
     },
     toSetOrdersMetal(work) {
-      if (!work.metall || !work.metall.length) return false;
-      const arr = [];
-      for (const item of work.metall) {
-        if (item.detal) arr.push(item.detal);
-      }
-      this.filterMetaloworkingByShipments(arr);
+      this.filterMetaloworkingByShipments(work.detal_ids);
     },
     openOperationPath(metalowork) {
       if (!metalowork.tech_process || !metalowork.tech_process.operations)
@@ -697,19 +688,18 @@ export default {
         'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
         wbout;
       window.location.href = mediaType;
+    },
+    async clearAllMetallworking() {
+      this.loader = true;
+      this.clearAllMetallworkingData();
+      await this.fetchMetaloworking();
+      this.loader = false;
     }
   },
   async mounted() {
     this.loader = true;
-    await this.fetchAllShipmentsMetaloworking({ light: true });
     await this.fetchMetaloworking();
-
     this.arr_for_operations_modal = this.getMetaloworkings;
-
-    await this.fetchAllWorkings();
-    this.metalloworkingsWorkings = this.getWorkings.filter(
-      el => el.type == 'metall'
-    );
     this.loader = false;
   }
 };
@@ -720,12 +710,10 @@ export default {
   overflow: auto;
   height: 800px;
 }
-
 .table_block > div:first-child {
   display: flex;
   margin-top: 10px;
 }
-
 #operation > p {
   font-size: small;
   font-weight: bold;
@@ -754,7 +742,6 @@ td {
   justify-content: center;
   width: fit-content;
 }
-
 .sort_span > label {
   color: black;
   margin: 0px;

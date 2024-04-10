@@ -115,7 +115,10 @@
                 <td class="min_width-120">{{ obj.obj.name }}</td>
                 <td>{{ obj?.obj?.zag?.name }}</td>
                 <td class="center">
-                  <TableZag :detal="obj.obj" :key="obj.obj.id" />
+                  <TableZag
+                    :characteristics="obj.obj?.workpiece_characterization"
+                    :key="obj.obj.id"
+                  />
                 </td>
                 <td class="center">{{ obj.kol }}</td>
               </tr>
@@ -213,8 +216,6 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import TableZag from '@/components/Metalloworking/TableZag';
 import { checkedJsonList } from '@/components/IssueShipment/js/index';
 import MaterialInformation from '@/components/Materials/MaterialInformation';
-import DetalModal from '@/components/BaseDetal/DetalModal.vue';
-import CbedModalInfo from '@/components/CbEd/CbedModal.vue';
 
 export default {
   props: {
@@ -261,8 +262,10 @@ export default {
   },
   mixins: [MixModal],
   beforeCreate() {
-    this.$options.components.DetalModal = DetalModal;
-    this.$options.components.CbedModalInfo = CbedModalInfo;
+    this.$options.components.DetalModal =
+      require('@/components/BaseDetal/DetalModal').default;
+    this.$options.components.CbedModalInfo =
+      require('@/components/CbEd/CbedModal').default;
   },
   watch: {
     'list_cbed_detal.length': function () {

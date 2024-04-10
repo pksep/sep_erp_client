@@ -61,7 +61,6 @@ export default {
     };
   },
   mixins: [MixModal],
-
   async mounted() {
     this.loader = true;
     try {

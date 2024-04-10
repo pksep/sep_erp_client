@@ -192,7 +192,7 @@ export function precentWorksAsOperation(work, brak = true) {
     work['cbed']?.techProcesses ||
     work['detal']?.techProcesses;
 
-  if (!tp || !tp.operations || !tp.operations.length) return '0%';
+  if (!tp?.operations?.length) return '0%';
 
   let kolComplit = 0;
   for (const item of tp.operations) {

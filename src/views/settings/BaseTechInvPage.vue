@@ -121,7 +121,8 @@ export default {
       }
       if (res.type == 'PODTYPE') {
         if (res.action == 'create') {
-          if (!this.inventaryT) return 0;
+          if (!this.inventaryT)
+            return showMessage('', 'Сначала выберите тип', 'w');
           this.addNewPTInventary({
             name: res.name,
             inventary_type_id: this.inventaryT.id

@@ -1,6 +1,6 @@
 <template>
-  <div class="button r button-3" @click="handleCheckboxClick">
-    <input type="checkbox" class="checkbox" :checked="changes" />
+  <div class="button r button-3">
+    <input type="checkbox" class="checkbox" @change="emit" :checked="changes" />
     <div class="knobs"></div>
     <div class="layer"></div>
   </div>
@@ -9,40 +9,23 @@
 <script>
 export default {
   props: {
-    defaultValue: {
+    default: {
       default: false
-    },
-    changeValue: Function,
-    accessType: String,
-    item: String,
-    childrenItem: {
-      default: null
     }
   },
-  emits: ['accepted'],
   data() {
     return {
       changes: false
     };
   },
   methods: {
-    handleCheckboxClick() {
+    emit() {
       this.changes = !this.changes;
-      this.changeValue(
-        this.accessType,
-        this.item,
-        this.changes,
-        this.childrenItem
-      );
-    }
-  },
-  watch: {
-    defaultValue(newVal) {
-      this.changes = newVal;
+      return this.$emit('unmount', this.changes);
     }
   },
   mounted() {
-    this.changes = this.defaultValue;
+    if (this.default) this.changes = this.default;
   }
 };
 </script>

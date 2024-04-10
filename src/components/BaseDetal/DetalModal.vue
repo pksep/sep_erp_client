@@ -62,11 +62,11 @@
               </p>
               <p>
                 <span>Масса заготовки(кг):</span>
-                <span class="bold">{{ getOneSelectDetal().massZag }}</span>
+                <span class="bold">{{ getCharacteristics.mass }}</span>
               </p>
               <p>
                 <span>Характеристики заготовки:</span>
-                <TableZag :detal="getOneSelectDetal()" />
+                <TableZag :characteristics="getCharacteristics" />
               </p>
               <p>
                 <span>Норма времени изготовления общая(н.ч.):</span>
@@ -170,7 +170,12 @@ export default {
       d3_key: null
     };
   },
-  computed: mapGetters(['getOneSelectDetal']),
+  computed: {
+    ...mapGetters(['getOneSelectDetal']),
+    getCharacteristics() {
+      return this.getOneSelectDetal().workpiece_characterization;
+    }
+  },
   mixins: [MixModal],
   components: {
     TableDocument,
@@ -204,6 +209,7 @@ export default {
     },
     async unmount_tech_process(tp) {
       if (!tp?.id) return false;
+
       await this.setDetal(this.$props.id);
       this.type_open_techprocess = null;
       if (tp && tp.id) {
@@ -225,7 +231,6 @@ export default {
     async setDetal(_id) {
       const getDetal = await this.getOneDetal(_id);
       if (isEmpty(getDetal)) return this.destroyModalF();
-      console.log('detal: ', getDetal);
       this.addOneSelectDetal(getDetal);
 
       this.loader = false;

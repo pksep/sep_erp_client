@@ -1,6 +1,6 @@
 <template>
   <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalLeft" @click="returmFileSelectList"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <div class="nav-base-file-page">
@@ -115,6 +115,7 @@ export default {
       }
     },
     returmFileSelectList() {
+      console.log(this.modalArrFiles, 'array');
       this.$emit('unmount', this.modalArrFiles);
       this.destroyModalF();
     }
@@ -129,119 +130,150 @@ export default {
 .delete_span {
   padding-top: 2px;
 }
+
 .table_select {
   margin-bottom: 100px;
 }
 table {
   max-width: 97%;
 }
+
 .out-btn-control {
   width: 48%;
   margin-top: 20px;
 }
+
 .table-base-detal {
   float: left;
   width: 400px;
 }
+
 .table-base-detal tr {
   height: 65px;
 }
+
 .scroll-table {
   height: 600px;
 }
+
 .tb-title {
   height: 50px;
   text-align: center;
 }
+
 .btn-control {
   margin-top: 20px;
   flex-direction: column;
   align-items: flex-end;
 }
+
 .btn-control button {
   margin: 2px;
 }
+
 table {
   font-size: 14px;
 }
+
 .main_table_control {
   display: flex;
 }
+
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
+
 .content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
+
 .content-modal-right-menu {
   animation: width 1s 1 ease;
   height: 100vh;
   width: 50%;
 }
+
 .left-block-modal {
   width: 50%;
   height: 10000px;
   animation: width-right 1s 1 ease;
 }
+
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
+
 .content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
+
 @keyframes width {
   from {
     width: 1%;
   }
+
   to {
     width: 50%;
   }
 }
+
 @keyframes width-right {
   from {
     width: 0%;
   }
+
   to {
     width: 50%;
   }
 }
+
 @keyframes hidden-content {
   from {
     opacity: 0;
   }
+
   80% {
     opacity: 0;
   }
+
   90% {
     opacity: 0.5;
   }
+
   to {
     opacity: 1;
   }
 }
+
 @keyframes width-replace {
   from {
     width: 30vw;
   }
+
   to {
     width: 00vw;
   }
 }
+
 @keyframes width-right-replace {
   from {
     width: 70vw;
   }
+
   to {
     width: 0vw;
   }
 }
+
 @keyframes hidden-content-replace {
   from {
     opacity: 1;
   }
+
   20% {
     opacity: 0;
   }
+
   to {
     opacity: 0;
   }

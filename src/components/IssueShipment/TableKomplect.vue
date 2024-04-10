@@ -202,8 +202,6 @@ import { eSelectSpan } from '@/js/methods';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapMutations, mapGetters, mapActions } from 'vuex';
 import DescriptionModal from '@/UI/DescriptionModal';
-import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
-import KomplectModal from '@/components/IssueShipment/KomplectModal';
 
 export default {
   props: {
@@ -276,8 +274,10 @@ export default {
     OpensFile
   },
   beforeCreate() {
-    this.$options.components.ShipmentsModal = ShipmentsModal;
-    this.$options.components.KomplectModal = KomplectModal;
+    this.$options.components.ShipmentsModal =
+      require('@/components/IssueShipment/ShipmentsModal').default;
+    this.$options.components.KomplectModal =
+      require('@/components/IssueShipment/KomplectModal').default;
   },
   computed: mapGetters(['getShipments']),
   methods: {

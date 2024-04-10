@@ -7,15 +7,7 @@
         <ShipmentList
           @unmount_set="toSetOrders"
           @unmount_clear="unmount_clear"
-          :getShipments="getShipments"
-          :acess="
-            hasRoleAcess(
-              'sclad',
-              'changeEverything',
-              'materialDeficitOnPlanMO',
-              true
-            )
-          "
+          :isShowWorkers="false"
         />
       </div>
 
@@ -31,28 +23,27 @@
   </div>
 </template>
 <script>
-import { mapGetters, mapActions, mapMutations } from 'vuex';
+import { mapActions, mapGetters, mapMutations } from 'vuex';
 import TableMaterial from '../DeficitMaterial/TableMaterial';
 import TableTypeMaterial from '../DeficitMaterial/TableTypeMaterial';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 
 export default {
-  data() {
-    return {};
-  },
-  computed: mapGetters(['getShipments', 'hasRoleAcess']),
   components: {
     TableTypeMaterial,
     TableMaterial,
     ShipmentList
   },
+  computed: mapGetters(['clearPodmaterial']),
   methods: {
-    ...mapActions(['fetchAllShipmentsNoStatus', 'fetchMaterialToShipments']),
+    ...mapActions(['fetchMaterialToShipments']),
     ...mapMutations(['reverseMidlevareDetal', 'unsetSortMaterial']),
     async toSetOrders(shipments) {
+      if (!shipments?.id) {
+        this.clearPodmaterial();
+        return;
+      }
       this.unmount_clear();
-      if (!shipments) return false;
-
       this.loader = true;
       await this.fetchMaterialToShipments({ id: shipments.id, type: 'detal' });
       this.loader = false;
@@ -61,9 +52,6 @@ export default {
       this.reverseMidlevareDetal();
       this.unsetSortMaterial();
     }
-  },
-  async mounted() {
-    await this.fetchAllShipmentsNoStatus();
   }
 };
 </script>

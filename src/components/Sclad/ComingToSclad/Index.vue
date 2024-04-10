@@ -168,6 +168,7 @@ import UpdateComingModal from './UpComingModal';
 import DatePicterRange from '@/UI/DatePicterRange';
 import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
+import { handleScroll } from '@/js/pagination';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 
 export default {
@@ -175,6 +176,11 @@ export default {
     return {
       showAddOrder: false,
       AddOrderKey: random(1, 999),
+
+      searchStr: '',
+      currentPage: 1,
+      range: null,
+      isScrolling: false,
 
       detals_order: [],
       span: null,
@@ -194,7 +200,7 @@ export default {
       key_up_coming: null
     };
   },
-  computed: mapGetters(['getAllWaybills', 'hasRoleAcess']),
+  computed: mapGetters(['getAllWaybills', 'getAllWaybillsCount', 'hasRoleAcess']),
   components: {
     DatePicterRange,
     OpensFile,
@@ -204,23 +210,23 @@ export default {
   },
   methods: {
     ...mapActions(['fetchWaybill']),
-    ...mapMutations([
-      'filterComingData',
-      'removeWaybillById',
-      'findArticlNamesWaybils'
-    ]),
+    ...mapMutations(['removeWaybillById', 'clearWaybill']),
     async unmount_waybill(res) {
       this.loader = true;
       if (res && res?.action_type && res.action_type == 'del')
         this.removeWaybillById(res.id);
-      await this.fetchWaybill();
       this.loader = false;
     },
     unmount_description() {
       this.description = '';
     },
     keySearch(str) {
-      this.findArticlNamesWaybils(str);
+      this.loader = true;
+      this.clearWaybill();
+      this.searchStr = str;
+      this.currentPage = 1;
+      this.getWaybills();
+      this.loader = false;
     },
     addOrder() {
       this.showAddOrder = true;
@@ -261,7 +267,46 @@ export default {
       this.order_parametr = this.order;
     },
     changeDatePicterRange(range) {
-      this.filterComingData(range);
+      if (
+        range.end.toString() !== this.range?.end.toString() ||
+        range.start.toString() !== this.range?.start.toString()
+      ) {
+        this.loader = true;
+        this.clearWaybill();
+        this.range = range;
+        this.searchStr = '';
+        this.currentPage = 1;
+        this.getWaybills();
+        this.loader = false;
+      }
+    },
+    async getWaybills() {
+      await this.fetchWaybill({
+        searchString: this.searchStr,
+        currentPage: this.currentPage,
+        start: this.range.end,
+        end: this.range.start
+      });
+    },
+    async paginationFetch() {
+      this.currentPage++;
+      const res = await this.getWaybills();
+      return res;
+    },
+    changeScroll(parametr) {
+      this.isScrolling = parametr;
+    },
+    callPagination(event) {
+      handleScroll(
+        event,
+        this.paginationFetch,
+        this.getAllWaybillsCount,
+        this.getAllWaybills.length,
+        this.changeScroll,
+        this.isScrolling,
+        '.table-scroll',
+        this.$el
+      );
     },
     openCheck(documents) {
       if (!documents || documents.length == 0) return 0;
@@ -279,9 +324,12 @@ export default {
     }
   },
   async mounted() {
-    this.loader = true;
-    await this.fetchWaybill();
-    this.loader = false;
+    const scrollBlock = this.$el.querySelector('.table-scroll');
+    scrollBlock.addEventListener('scroll', this.callPagination);
+  },
+  beforeUnmount() {
+    const scrollBlock = this.$el.querySelector('.table-scroll');
+    scrollBlock.removeEventListener('scroll', this.callPagination);
   }
 };
 </script>

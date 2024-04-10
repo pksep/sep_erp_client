@@ -7,15 +7,6 @@
         <ShipmentList
           @unmount_set="toSetOrders"
           @unmount_clear="unmount_clear"
-          :getShipments="getShipments"
-          :acess="
-            hasRoleAcess(
-              'sclad',
-              'changeEverything',
-              'materialDeficitOnPlanAssembly',
-              true
-            )
-          "
         />
       </div>
 
@@ -31,13 +22,12 @@
   </div>
 </template>
 <script>
-import { mapGetters, mapActions, mapMutations } from 'vuex';
+import { mapActions, mapMutations } from 'vuex';
 import TableMaterial from '../DeficitMaterial/TableMaterial';
 import TableTypeMaterial from '../DeficitMaterial/TableTypeMaterial';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 
 export default {
-  computed: mapGetters(['getShipments', 'hasRoleAcess']),
   components: {
     TableTypeMaterial,
     TableMaterial,
@@ -60,9 +50,6 @@ export default {
       this.reverseMidlevareCbed();
       this.unsetSortMaterial();
     }
-  },
-  async mounted() {
-    await this.fetchAllShipmentsNoStatus();
   }
 };
 </script>

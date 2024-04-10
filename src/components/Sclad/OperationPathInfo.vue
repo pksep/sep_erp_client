@@ -1,7 +1,8 @@
 <template>
   <div v-if="operation_list.length">
     <h3>Детали операций</h3>
-    <table class="table-end">
+    <MiniLoader v-if="loader" />
+    <table class="table-end" v-else>
       <tr class="fixed_table">
         <th>№</th>
         <th>Операции</th>
@@ -15,10 +16,14 @@
         <th>Кол-во сделано, шт.</th>
         <th>Исполнитель</th>
         <th>Примечание</th>
-        <th>Отметка о выполнении</th>
+        <th>Обновить отметку</th>
       </tr>
-      <tbody v-for="(operation, inx) of operation_list" :key="operation">
-        <tr :class="operation?.ban ? 'del_background' : ''">
+      <tbody
+        v-for="(operation, inx) of operation_list"
+        :key="operation.id"
+        @click="e => setOperation(operation, e.target.parentElement)"
+      >
+        <tr :class="operation?.ban ? 'del_background' : '' + 'td-row'">
           <td :rowspan="operation.marks ? operation.marks.length + 1 : 1">
             {{ inx + 1 }}
           </td>
@@ -69,20 +74,13 @@
           >
             {{ returnKolvoBefore(operation) }}
           </td>
-          <td
-            class="center marks_done"
-            v-if="!operation?.marks.length"
-            colspan="5"
-          >
-            <span @click="addMark(operation)">Отметка о выполнении</span>
-          </td>
         </tr>
 
         <tr
-          v-for="mark of operation.marks ? operation.marks : []"
+          v-for="mark of operation.marks"
           :key="mark"
+          @click.stop="e => setMark(mark, e.target.parentElement)"
           :class="returnStatusMarks(mark) + ' td-row'"
-          @dblclick="openMark(mark.id)"
         >
           <td class="center">
             {{ mark.date_build }}
@@ -96,7 +94,7 @@
           <td class="center">
             <img
               src="@/assets/img/link.jpg"
-              @click="openDescription(mark.description)"
+              @click.stop="openDescription(mark.description)"
               class="link_img"
               atl="Показать"
             />
@@ -104,9 +102,9 @@
           <td class="center">
             <img
               src="@/assets/img/link.jpg"
-              @click="addMark(operation)"
+              @click="openMark(mark.id)"
               class="link_img"
-              atl="Показать"
+              atl="Обновить"
             />
           </td>
         </tr>
@@ -119,19 +117,19 @@
     />
 
     <UpdateMark
-      v-if="mark_key && mark_id"
+      v-if="mark_key && mark_id && isUpdate"
       :key="mark_key"
       :update="true"
-      :acess="acess"
       :mark_id="mark_id"
+      :acess="acess"
       @unmount="unmount_marks_update"
     />
     <CreateMark
-      v-if="mark_key && mark_data"
+      v-if="mark_key && mark_data && !isUpdate"
       :key="mark_key"
-      :acess="acess"
       :parametrs="mark_data"
       :type_izd="type_izd"
+      :acess="acess"
       @unmount="unmount_marks_create"
     />
   </div>
@@ -144,23 +142,33 @@ import UpdateMark from '@/components/Sclad/MarkModal';
 import CreateMark from '@/components/Sclad/MarkModal';
 import DescriptionModal from '@/UI/DescriptionModal';
 import { worksHors, workingForMarks } from '@/js/operation';
+import { showMessage } from '../../js';
+import { eSelectSpan } from '../../js/methods';
 
 export default {
-  props: ['tp', 'izdeles', 'acess'],
+  props: {
+    tp: {},
+    izdeles: {}
+  },
   data() {
     return {
       description: '',
       descriptionKey: random(1, 999),
       show_des: false,
-
       operation_list: [],
 
       mark_key: null,
       mark_id: null,
+      isUpdate: null,
       mark_data: null,
 
       type_izd: 'det',
-      set_operation: null
+      set_operation: null,
+
+      tr_operation: null,
+      tr_mark: null,
+
+      loader: false
     };
   },
   components: {
@@ -170,7 +178,7 @@ export default {
   },
   computed: mapGetters(['getUsers']),
   methods: {
-    ...mapActions(['getAllUsers']),
+    ...mapActions(['getAllUsers', 'fetchBanMarks']),
     unmount_marks_update(res) {
       if (!res || res == 'closed') return false;
       for (const oper of this.operation_list) {
@@ -189,6 +197,7 @@ export default {
       if (result) this.set_operation.marks.push(result);
     },
     addMark(operation) {
+      this.isUpdate = false;
       this.set_operation = operation;
 
       const obj = {
@@ -201,6 +210,16 @@ export default {
       this.mark_key = random(1, 999);
       this.mark_data = obj;
     },
+    async deleteMarkChild(markId) {
+      this.loader = true;
+      const res = await this.fetchBanMarks(markId);
+      this.loader = false;
+      if (!res) {
+        return showMessage('', 'Не получилось перенести отметку в архив', 'e');
+      }
+
+      showMessage('', 'Отметка успешно отправлена в архив', 's');
+    },
     returnStatus(oper) {
       const creater = this.returnKolvoCreateMark(oper, false);
       if (creater >= this.izdeles.kolvo_shipments) return 1;
@@ -210,6 +229,7 @@ export default {
       if (mark.brak) return 'delete_operation';
     },
     openMark(mark_id) {
+      this.isUpdate = true;
       this.mark_id = mark_id;
       this.mark_key = random(1, 999);
     },
@@ -237,6 +257,14 @@ export default {
       for (const user of this.getUsers) {
         if (user.id == user_id) return user.login;
       }
+    },
+    setOperation(operation, e) {
+      this.$emit('unmount_operation', operation);
+      this.tr_operation = eSelectSpan(this.tr_operation, e);
+    },
+    setMark(mark, e) {
+      this.$emit('unmount_mark', mark);
+      this.tr_mark = eSelectSpan(this.tr_mark, e);
     }
   },
   async mounted() {
@@ -255,9 +283,20 @@ export default {
 .marks_done > span:hover {
   color: #797979;
 }
+.active-mark {
+  background-color: #b3b3b3;
+}
 .marks_done > span {
   text-transform: uppercase;
   font-weight: bold;
   cursor: pointer;
+}
+
+.operation,
+.mark {
+  cursor: pointer;
+}
+.mark:hover {
+  background-color: #e7e7e7;
 }
 </style>

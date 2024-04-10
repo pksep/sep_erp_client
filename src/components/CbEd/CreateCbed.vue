@@ -74,7 +74,24 @@
             ></textarea>
           </div>
           <div>
+            <div class="slider">
+              <h3>Фото и видео</h3>
+              <MediaSlider
+                v-if="dataMedia.length"
+                :static="true"
+                :data="dataMedia"
+                :key="dataMedia.length"
+                :width="'width: 30%;'"
+                :width_main="'width: 97%;'"
+              />
+            </div>
             <h3>Документы</h3>
+            <MiniTableDocument
+              :arrFileGet="documentsData"
+              @unmount="setDocs"
+              style="margin-top: 50px"
+              :key="documentsData.length"
+            />
             <div style="height: 50px">
               <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
             </div>
@@ -249,6 +266,9 @@ import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
+import MiniTableDocument from '@/components/FileBase/MiniTable';
+import MediaSlider from '@/components/FileBase/MediaSlider';
+import { PATH_TO_FILE_CDN } from '@/js/path.js';
 
 export default {
   data() {
@@ -278,7 +298,6 @@ export default {
 
       techProcessIsShow: false,
       techProcessKey: random(10, 999),
-      inputMassZag: 0,
       variableDensity: 0,
       techProcessID: localStorage.getItem('tpID') || null,
       documentsData: [],
@@ -295,7 +314,8 @@ export default {
 
       showModalFile: false,
       fileModalKey: random(1, 999),
-      loader: false
+      loader: false,
+      dataMedia: []
     };
   },
   computed: mapGetters(['getUsers', 'hasRoleAcess']),
@@ -305,7 +325,9 @@ export default {
     BaseDetalModal,
     BaseCbedModal,
     BaseFileModal,
-    TableSpetification
+    TableSpetification,
+    MediaSlider,
+    MiniTableDocument
   },
   watch: {
     'obj.articl': function (val, last_val) {
@@ -333,10 +355,22 @@ export default {
     },
     unmount_filemodal(res) {
       if (res) this.documentsData = res;
+      this.documentsData.forEach(file =>
+        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      );
     },
     file_unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
+      for (let file of this.formData.getAll('document')) {
+        this.documentsData.push(file);
+        const sliderData = {
+          path: file.url,
+          type: file.typefile,
+          name: file.name
+        };
+        this.dataMedia.push(sliderData);
+      }
     },
     unmount_material(mat) {
       if (this.instanMaterial == 2) this.listPokDet = mat.materialList;
@@ -344,6 +378,7 @@ export default {
     },
     unmount_tech_process(tp) {
       if (!tp?.id) return false;
+
       this.techProcessID = tp.id;
       localStorage.setItem('tpID', this.techProcessID);
       if (tp.opers.length) {
@@ -385,36 +420,40 @@ export default {
       if (this.listCbed.length)
         this.formData.append('listCbed', JSON.stringify(this.listCbed));
 
-      for (let mat = 0; mat < this.listPokDet.length; mat++) {
-        this.listPokDet[mat].mat = {
-          id: this.listPokDet[mat].mat.id,
-          name: this.listPokDet[mat].mat.name
+      this.listPokDet = this.listPokDet.map(item => {
+        return {
+          kol: item.kol,
+          ez: item.ez,
+          art: item.art,
+          mat: {
+            id: item.mat.id,
+            name: item.mat.name
+          }
         };
-        if (mat == this.listPokDet.length - 1) {
-          this.formData.append('listPokDet', JSON.stringify(this.listPokDet));
-        }
+      });
+
+      if (this.listPokDet.length) {
+        this.formData.append('listPokDet', JSON.stringify(this.listPokDet));
       }
 
-      for (let mat = 0; mat < this.materialList.length; mat++) {
-        this.materialList[mat].mat = {
-          id: this.materialList[mat].mat.id,
-          name: this.materialList[mat].mat.name
+      this.materialList = this.materialList.map(item => {
+        return {
+          kol: item.kol,
+          ez: item.ez,
+          art: item.art,
+          mat: {
+            id: item.mat.id,
+            name: item.mat.name
+          }
         };
-        if (mat == this.materialList.length - 1) {
-          this.formData.append(
-            'materialList',
-            JSON.stringify(this.materialList)
-          );
-        }
+      });
+
+      if (this.materialList.length) {
+        this.formData.append('materialList', JSON.stringify(this.materialList));
       }
 
-      if (this.documentsData.length) {
-        const new_array = [];
-        for (const inx in this.documentsData) {
-          new_array.push(this.documentsData[inx].id);
-        }
-        this.formData.append('file_base', JSON.stringify(new_array));
-      }
+      const files = this.documentsData.map(file => file.id);
+      this.formData.append('file_base', JSON.stringify(files));
 
       showMessage(
         '',

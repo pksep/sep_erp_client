@@ -1,7 +1,9 @@
 <template>
   <div>
     <h3>
-      {{ this.$route.params.type == 'edit' ? 'Редактировать' : 'Создать' }}
+      {{
+        this.$route.params.type == 'edit' ? 'Редактировать' : 'Создать'
+      }}
       поставщика
     </h3>
     <div class="block">
@@ -78,6 +80,17 @@
 
       <div class="right_content">
         <div>
+          <div v-if="dataMedia">
+            <h3>Медиа файлы</h3>
+            <MediaSlider
+              v-if="dataMedia"
+              :static="true"
+              :data="dataMedia"
+              :key="dataMedia.length"
+              :width="'width: 30%;'"
+              :width_main="'width: 97%;'"
+            />
+          </div>
           <h3>Документы</h3>
           <table style="width: 100%">
             <tr>
@@ -94,6 +107,11 @@
           </table>
           <div style="height: 50px">
             <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
+          </div>
+          <div class="btn-control" style="margin-top: 50px">
+            <button class="btn-small" @click="addFileModal">
+              Добавить из базы
+            </button>
           </div>
         </div>
         <h3 class="link_h3" @click="openMaterial" style="margin-top: 30px">
@@ -137,7 +155,7 @@
 
         <div>
           <h3 class="link_h3" @click="addEquipment" style="margin-top: 30px">
-            Поставляемое оборудоание
+            Поставляемое оборудование
           </h3>
           <div>
             <table style="width: 100%">
@@ -197,6 +215,12 @@
       @unmount_eq="unmount_eq"
       :listEquipment="equipmentList"
     />
+    <BaseFileModal
+      v-if="showModalFile"
+      :key="fileModalKey"
+      :fileArrModal="obj.documents"
+      @unmount="unmount_filemodal"
+    />
   </div>
 </template>
 <script scoped>
@@ -208,6 +232,9 @@ import BaseTools from '@/components/Instrument/ModalBaseTool';
 import BaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
+import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import { PATH_TO_FILE_CDN } from '@/js/path';
+import MediaSlider from '@/components/FileBase/MediaSlider';
 
 export default {
   data() {
@@ -232,7 +259,6 @@ export default {
       isShow: false,
       contact: null,
       formData: null,
-      docFiles: [],
       materials: [],
       id_product: null,
 
@@ -250,7 +276,10 @@ export default {
       instrumentMerIsShow: false,
       eqKey: random(1, 999),
       eqIsShow: false,
-      attention: false
+      attention: false,
+      showModalFile: false,
+      fileModalKey: random(1, 999),
+      dataMedia: []
     };
   },
   computed: mapGetters(['getSetProvider', 'hasRoleAcess']),
@@ -260,7 +289,9 @@ export default {
     AddContact,
     ModalBaseMaterial,
     OpensFile,
-    TableMaterialFilter
+    TableMaterialFilter,
+    BaseFileModal,
+    MediaSlider
   },
   methods: {
     ...mapActions(['addOneProvider']),
@@ -339,21 +370,30 @@ export default {
         JSON.stringify(this.equipmentListId)
       );
 
+      const files = this.obj.documents.map(file => file.id);
+      this.formData.append('file_base', JSON.stringify(files));
+
       this.addOneProvider(this.formData);
       this.$router.push('/baseprovider');
       this.delitPathNavigate(this.$route.path);
     },
     file_unmount(e) {
       if (!e) return 0;
+      this.formData = e.formData;
       if (
-        e.formData.getAll('document') &&
-        e.formData.getAll('document').length
+        this.formData.getAll('document') &&
+        this.formData.getAll('document').length
       ) {
-        for (const doc of e.formData.getAll('document')) {
-          this.obj.documents.push(doc);
+        for (let file of e.formData.getAll('document')) {
+          this.obj.documents.push(file);
+          const sliderData = {
+            path: file.url,
+            type: file.typefile,
+            name: file.name
+          };
+          this.dataMedia.push(sliderData);
         }
       }
-      this.formData = e.formData;
     },
     openMaterial() {
       this.modalMaterialKey = random(10, 999);
@@ -375,6 +415,16 @@ export default {
     addEquipment() {
       this.eqIsShow = true;
       this.eqKey = random(10, 999);
+    },
+    unmount_filemodal(res) {
+      if (res) this.obj.documents = res;
+      this.obj.documents.forEach(file =>
+        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      );
+    },
+    addFileModal() {
+      this.fileModalKey = random(1, 999);
+      this.showModalFile = true;
     }
   },
   async mounted() {
@@ -402,6 +452,9 @@ export default {
 
       if (provider.rekvisit) this.obj.rekvisit = JSON.parse(provider.rekvisit);
       if (provider.documents) this.obj.documents = provider.documents;
+      this.obj.documents.forEach(file =>
+        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      );
 
       if (provider.materials.length) this.id_product = provider.id;
     }

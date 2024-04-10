@@ -167,6 +167,19 @@
           />
         </td>
       </tr>
+      <tr v-if="table_key && isShowHaracteristics('areaCrossSectional')">
+        <td>Плотность (П)</td>
+        <td class="center">кг/м.куб</td>
+        <td class="center">
+          <input
+            type="number"
+            style="width: 100px"
+            class="inputs-small center"
+            v-model="workpiece_characterization.density"
+            :disabled="true"
+          />
+        </td>
+      </tr>
       <tr>
         <td>Расчетная масса заготовки</td>
         <td class="center">кг</td>
@@ -204,9 +217,10 @@
 <script>
 import { random } from 'lodash';
 import { mapActions } from 'vuex';
-import { calcParams } from '@/components/BaseDetal/js/';
+import { showMessage } from '@/js';
+import { moreMinusNum } from '@/js/methods';
+import { calculateHaracteristics } from '@/components/BaseDetal/js/';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
-import { showMessage } from '../../js';
 
 export default {
   props: {
@@ -221,6 +235,7 @@ export default {
   data() {
     return {
       modalMaterialKey: null,
+      selectHaracteristic: null,
       mat_zag: null,
       mat_zag_zam: null,
       selectTypeMaterial: null,
@@ -256,9 +271,8 @@ export default {
           newValue.density * (newValue.areaCrossSectional * newValue.length);
 
         this.workpiece_characterization.mass = mass || 0;
-        const trash = this.characteristic[0].znach - mass;
-        this.workpiece_characterization.trash = trash || 0;
-
+        const trash = mass - Number(this.characteristic[0].znach) || 0;
+        this.workpiece_characterization.trash = moreMinusNum(trash) || 0;
         this.emits();
       },
       deep: true
@@ -290,7 +304,7 @@ export default {
         return showMessage('', 'Не полный материал', 'i');
       }
 
-      calcParams(
+      calculateHaracteristics(
         {
           ...material.characteristics
         },
@@ -299,7 +313,7 @@ export default {
       this.emits();
     },
     addHaracteristic() {
-      this.characteristic.push({ name: '', ez: '', znach: '' });
+      this.characteristic.push({ name: 'Масса', ez: 'кг', znach: 0 });
     },
     removeHaracteristic() {
       if (this.selectHaracteristic?.inx == 0) return false;
@@ -309,6 +323,7 @@ export default {
       }
     },
     selectHaracteristicFunction(har, inx) {
+      console.log(har, inx);
       this.selectHaracteristic = { har, inx };
     },
     changeHaracteristic(val, inst, inx) {

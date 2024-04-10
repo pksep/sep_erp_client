@@ -5,11 +5,15 @@ export default {
   state: {
     assembles: [],
     filter_assembl: [],
-    filter_ass_readiness: []
+    filter_ass_readiness: [],
+    assembleCount: 0
   },
   getters: {
     getAssembles(state) {
       return state.assembles;
+    },
+    getAssemblesCount(state) {
+      return state.assembleCount;
     }
   },
   actions: {
@@ -27,8 +31,15 @@ export default {
       const result = await res.json();
       ctx.commit('allAssemble', result);
     },
-    async fetchAssemblePlan(ctx, type = 'all') {
-      const res = await Req(`api/assemble/asstoplan/${type}`);
+    async fetchAssemblePlan(ctx, data) {
+      const res = await Req(`api/assemble/asstoplan`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -125,6 +136,7 @@ export default {
     async fetchGetAssembleKit(
       ctx,
       data = {
+        currentPage: 1,
         offset: 0,
         status: 'all',
         date_range: {
@@ -134,7 +146,8 @@ export default {
         search_str: null,
         sort_kit_count: 'all',
         responsible_user: 0,
-        assembly_id: 0
+        assembly_id: 0,
+        cbeds_ids: []
       }
     ) {
       const res = await Req(`api/assemble/complectkit/getall/`, {
@@ -171,7 +184,7 @@ export default {
           end: new Date()
         },
         search_str: null,
-        responsible_user: null
+        responsible_user: number
       }
     ) {
       const res = await Req(`api/assemble/count_kit/`, {
@@ -188,12 +201,9 @@ export default {
       return result;
     },
     async fetchAssembleKitByAssId(ctx, assembly_id) {
-      const res = await Req(
+      const result = await Reqi(
         `api/assemble/complectkit/getbyassembly/${assembly_id}`
       );
-      if (!res.ok) return false;
-      const result = await res.json();
-
       return result;
     },
     async fetchUpdateAssembleKitResponsible(ctx, data) {
@@ -259,19 +269,24 @@ export default {
     }
   },
   mutations: {
-    allAssemble(state, result) {
+    clearAssemble(state) {
       state.assembles = [];
+    },
+    allAssemble(state, result) {
       const arr = [];
+      state.assembleCount = result?.count || 0;
 
-      for (const ass of result) {
+      for (const ass of result?.rows ? result.rows : result) {
         ass.tech_process = [];
         if ((ass.cbed && ass.cbed?.techProcesses) || []) {
           ass.tech_process = ass.cbed?.techProcesses || [];
         }
         arr.push(ass);
       }
-
-      state.assembles = arr;
+      if (!arr.length) {
+        state.assembleCount = state.assembles.length;
+      }
+      state.assembles = state.assembles.concat(arr);
     },
     deleteAssemble(state, id) {
       state.assembles = state.assembles.filter(ass => ass.id != id);
@@ -294,14 +309,13 @@ export default {
     filterAssemblByShipments(state, cbeds) {
       const new_arr = [];
       for (const ass of state.assembles) {
-        for (const cbed of cbeds) {
+        for (const id of cbeds) {
           if (!ass.cbed) continue;
-          if (cbed.id == ass.cbed.id) new_arr.push(ass);
+          if (id == ass.cbed.id) new_arr.push(ass);
         }
       }
       if (state.filter_assembl.length == 0)
         state.filter_assembl = state.assembles;
-
       state.assembles = sortDateShipmentsWorkings(new_arr, 'cbed');
     },
     breackFIlterAssembl(state) {

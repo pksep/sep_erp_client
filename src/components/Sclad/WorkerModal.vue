@@ -217,8 +217,6 @@ export default {
 
     if (!res) return this.destroyModalF();
     this.worker = res;
-
-    console.log('res: ', res);
     this.init();
   }
 };

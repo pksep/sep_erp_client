@@ -25,11 +25,8 @@
       <div style="width: 400px">
         <ShipmentList
           @unmount_set="toSetOrders"
-          @unmount_clear="unmount_clear"
-          @unmount_action="unmount_action"
-          :getShipments="getShipments"
           @unmount_set_work="toSetOrdersAss"
-          :workings="assemblyWorkings"
+          @update_data="clearAllProducts"
         />
       </div>
       <div style="margin-left: 5px">
@@ -276,7 +273,6 @@ export default {
       description: '',
 
       shipmentKey: null,
-      assemblyWorkings: [],
 
       showNormTimeOperation: false,
       normTimeOperationKey: random(1, 999),
@@ -300,12 +296,7 @@ export default {
       productModalKey: random(1, 999)
     };
   },
-  computed: mapGetters([
-    'getWorkings',
-    'allProduct',
-    'getShipments',
-    'hasRoleAcess'
-  ]),
+  computed: mapGetters(['allProduct', 'hasRoleAcess']),
   components: {
     ProductModalInfo,
     DescriptionModal,
@@ -323,16 +314,13 @@ export default {
     }
   },
   methods: {
-    ...mapActions([
-      'fetchDeficitProducts',
-      'fetchAllShipmentsNoStatus',
-      'fetchAllWorkings'
-    ]),
+    ...mapActions(['fetchDeficitProducts']),
     ...mapMutations([
       'searchProduct',
       'changeStatusDeficitProduct',
       'reverseMidlevareProduct',
       'productToShipmentsSort',
+      'clearProduct',
       'changeKolDeficitProduct'
     ]),
     // Меняем параметры с учетом заказа
@@ -345,15 +333,6 @@ export default {
     keySearch(v) {
       this.searchProduct(String(v));
     },
-    async unmount_clear() {
-      this.loader = true;
-      this.reverseMidlevareProduct();
-      await this.fetchAllShipmentsNoStatus();
-      this.loader = false;
-    },
-    unmount_action() {
-      this.loader = true;
-    },
     lessPlusNum(val) {
       return lessPlusNum(val);
     },
@@ -364,7 +343,7 @@ export default {
     },
     toSetOrders(shipments) {
       this.reverseMidlevareProduct();
-      this.productToShipmentsSort([shipments.product]);
+      this.productToShipmentsSort([shipments.product_id]);
       this.loader = false;
     },
     openDescription(description) {
@@ -448,12 +427,8 @@ export default {
       this.startProductionModalKey = random(1, 999);
     },
     toSetOrdersAss(work) {
-      if (!work.assemble || !work.assemble.length) return false;
-      const arr = [];
-      for (const item of work.assemble) {
-        if (item.cbed) arr.push(item.cbed);
-      }
-      this.productToShipmentsSort(arr);
+      console.log(work);
+      this.productToShipmentsSort(work.product_ids);
       this.loader = false;
     },
     selectAllItem() {
@@ -470,15 +445,18 @@ export default {
           .querySelectorAll('#defizd_table .checkbox_block')
           .forEach(el => el.classList.remove('checkbox_block_select'));
       }
+    },
+    async clearAllProducts() {
+      this.loader = true;
+      this.clearProduct();
+      await this.fetchDeficitProducts();
+      this.loader = false;
     }
   },
   async mounted() {
     this.loader = true;
     await this.fetchDeficitProducts();
-    await this.fetchAllShipmentsNoStatus();
 
-    await this.fetchAllWorkings();
-    this.assemblyWorkings = this.getWorkings.filter(el => el.type == 'ass');
     this.loader = false;
   }
 };

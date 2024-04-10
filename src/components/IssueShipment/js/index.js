@@ -70,8 +70,8 @@ async function checkedJsonList(izd, ctx, firstCalled = false) {
             mat_true = true;
             material_find = material;
             list_detals[det].det.zag = material;
-            LEN = Number(res.lengt) / 1000 || 0;
-            MASS = Number(res?.massZag || 0);
+            LEN = Number(res?.workpiece_characterization?.length) / 1000 || 0;
+            MASS = Number(res?.workpiece_characterization?.mass || 0);
           }
         }
         if (mat_true) {
@@ -215,15 +215,7 @@ async function pushElement(
             'fetchIncludesAttributesDetal',
             {
               id: element.id,
-              attributes: [
-                'lengt',
-                'width',
-                'height',
-                'wallThickness',
-                'diametr',
-                'thickness',
-                'areaCS'
-              ]
+              attributes: ['id', 'workpiece_characterization']
             }
           );
           if (detalFolder) Object.assign(element, detalFolder);

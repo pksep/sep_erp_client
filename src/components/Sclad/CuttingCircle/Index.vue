@@ -38,6 +38,7 @@
 <script>
 import { mapGetters, mapActions } from 'vuex';
 import OpPgMetalloworking from '@/components/Metalloworking/TableOperation';
+
 export default {
   data() {
     return {

@@ -424,15 +424,11 @@ export default {
     createCopyCbed() {
       if (!this.selectedCbEd?.id) return 0;
 
-      this.$router.push({
-        path: `/cbed/edit/true/${this.selectedCbEd?.id}`
-      });
+      this.$router.push({ path: `/cbed/edit/true/${this.selectedCbEd?.id}` });
     },
     editCbEd() {
       if (!this.selectedCbEd) return 0;
-      this.$router.push({
-        path: `/cbed/edit/false/${this.selectedCbEd?.id}`
-      });
+      this.$router.push({ path: `/cbed/edit/false/${this.selectedCbEd?.id}` });
     },
     keySearch(v) {
       this.filterDetalToArticle(String(v));

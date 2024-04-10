@@ -254,7 +254,18 @@
             </button>
           </div>
           <h3>Документы</h3>
-          <div style="height: 50px; width: 85%">
+          <div class="slider">
+            <h3>Фото и видео</h3>
+            <MediaSlider
+              v-if="dataMedia.length"
+              :static="true"
+              :data="dataMedia"
+              :key="dataMedia.length"
+              :width="'width: 30%;'"
+              :width_main="'width: 97%;'"
+            />
+          </div>
+          <div style="height: 50px; width: 85%; margin: 0 auto">
             <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
           </div>
           <div>
@@ -262,12 +273,12 @@
               :arrFileGet="arrFileGet"
               @unmount="setDocs"
               style="margin-top: 50px"
+              :key="arrFileGet.length"
             />
             <div
               class="btn-control"
-              v-if="hasRoleAcess('baseMaterial', 'changeEverything')"
               style="margin-top: 50px"
-            >
+              v-if="hasRoleAcess('baseMaterial', 'changeEverything')">
               <button class="btn-small" @click="addFileModal">
                 Добавить из базы
               </button>
@@ -323,8 +334,11 @@ import { random, isEmpty } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import TableMaterial from '@/components/Materials/TableMaterial';
+import MiniTableDocument from '@/components/FileBase/MiniTable';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ListProvider from '@/components/BaseProvider/ListProvider';
+import MediaSlider from '@/components/FileBase/MediaSlider';
+import { PATH_TO_FILE_CDN } from '@/js/path.js';
 
 export default {
   data() {
@@ -342,6 +356,7 @@ export default {
       keyWhenModalGenerateFileOpen: random(1, 999),
       attention: false,
       loader: false,
+      dataMedia: [],
 
       obj: {
         name: '',
@@ -456,7 +471,9 @@ export default {
     TableMaterial,
     ListProvider,
     OpensFile,
-    BaseFileModal
+    BaseFileModal,
+    MiniTableDocument,
+    MediaSlider
   },
   computed: {
     ...mapGetters([
@@ -489,6 +506,9 @@ export default {
     ]),
     unmount_filemodal(res) {
       if (res) this.arrFileGet = res;
+      this.arrFileGet.forEach(d =>
+        this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path })
+      );
     },
     pushProvider(provider) {
       if (!provider) return 0;
@@ -502,6 +522,16 @@ export default {
     file_unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
+      const form = this.formData;
+      const file = form.get('document');
+      this.arrFileGet.push(file);
+
+      const sliderData = {
+        path: file.url,
+        type: file.typefile,
+        name: file.name
+      };
+      this.dataMedia.push(sliderData);
     },
     async save(id = null) {
       if (this.$route.params.type != 'edit') {
@@ -545,18 +575,13 @@ export default {
       this.formData.append('description', dat.description);
       this.formData.append('attention', this.attention);
 
-      if (this.arrFileGet.length) {
-        const new_array = [];
-        for (const inx in this.arrFileGet) {
-          new_array.push(this.arrFileGet[inx].id);
-        }
-        this.formData.append('file_base', JSON.stringify(new_array));
-      }
+      const files = this.arrFileGet.map(file => file.id);
+      this.formData.append('file_base', JSON.stringify(files));
 
       this.loader = true;
+
       const res = await this.createNewPodPodMaterial(this.formData);
       this.loader = false;
-
       res &&
         showMessage(
           '',
@@ -614,7 +639,7 @@ export default {
       this.filterPodMaterialById(this.getOnePPT.podMaterialId);
 
       this.podMaterial = this.getOnePPT.podMaterial;
-      this.rootMaterial = this.getOnePPT.rootMaterial;
+      this.rootMaterial = this.getOnePPT.material;
       this.attention = this.getOnePPT.attention;
 
       this.obj.description = this.getOnePPT.description;
@@ -632,8 +657,13 @@ export default {
           this.providersId.push({ id: provider.id })
         );
       if (this.$route.params.type == 'edit') {
-        if (this.getOnePPT.documents)
+        if (this.getOnePPT.documents) {
           this.arrFileGet = this.getOnePPT.documents;
+
+          this.arrFileGet.forEach(file =>
+            this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+          );
+        }
       }
     },
     changeTypeForEdit() {
@@ -710,19 +740,24 @@ export default {
   margin-left: 100px;
   font-size: 14px;
 }
+
 .edit-save-material-file-folder {
   margin-right: 8 0px;
 }
+
 .block {
   width: 1100px;
 }
+
 .block > div * {
   margin-left: 10px;
 }
+
 .block > div {
   display: flex;
   align-items: center;
 }
+
 .block input[type='text'] {
   width: 400px;
 }
@@ -730,47 +765,59 @@ export default {
 .right-block {
   width: 600px;
 }
+
 .left-block {
   display: flex;
   flex-direction: column;
 }
+
 .main-content-block {
   display: flex;
   width: max-content;
   padding-bottom: 100px;
 }
+
 textarea {
   width: 500px;
 }
+
 table {
   width: 500px;
 }
+
 .btn-block {
   margin: 10px;
   display: flex;
   justify-content: center;
 }
+
 .btn-block button {
   margin: 5px;
 }
+
 .span-title {
   font-weight: bold;
 }
+
 .content-left {
   float: left;
 }
+
 .content-right {
   margin-top: 20px;
   margin-left: 10px;
   width: 400px;
 }
+
 .main-block {
   width: 1600px;
   display: flex;
 }
+
 .width-260 {
   width: 260px;
 }
+
 .select-small {
   width: 100%;
   margin: 0px;
