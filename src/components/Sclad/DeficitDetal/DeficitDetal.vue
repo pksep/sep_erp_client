@@ -339,9 +339,8 @@ export default {
     getTimming(param, kol = 1) {
       if (!param) return 0;
       try {
-        const pars = JSON.parse(param);
-        if (pars)
-          return (Number(pars.preTime.znach) + ((Number(pars.helperTime.znach) + Number(pars.mainTime.znach)) * kol)).toFixed(2);
+        const calculate = (Number(param.preTime.znach) + ((Number(param.helperTime.znach) + Number(param.mainTime.znach)) * kol)).toFixed(2);
+        return calculate;
       } catch(e) {
         console.error(e);
       }
