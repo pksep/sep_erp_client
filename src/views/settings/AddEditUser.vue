@@ -351,11 +351,14 @@ computed: {
       this.obj.primetch = user.primetch;
       this.obj.remote_work = user.remote_work;
 
-      if (user.image) {
-        this.imgShow = true;
-        this.urlImg = PATH_TO_FILE_CDN+user.image;
-      }
       this.file_base = user.documents || [];
+
+      for (const doc of this.file_base) {
+        if (doc.ava) {
+          this.imgShow = true;
+          this.urlImg = PATH_TO_FILE_CDN+doc.path;
+        }
+      }
     }
   },
   async mounted() {
