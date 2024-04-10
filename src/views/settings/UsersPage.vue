@@ -2,41 +2,12 @@
   <div>
     <div class="table-content">
       <h3 class="h3-title">1. Сотрудники</h3>
-      <div class="type-issue">
-        <span
-          @click="knowGet = !knowGet"
-          v-if="getUserBan.length > 0">{{ knowGet ? 'Архив: '+getUserBan.length : 'Активные пользователи: '+getUsers.length}}</span>
-      </div>
-      <div class="scroll-table" style="height: 450px;">
-        <table> 
-          <tr>
-            <th>Табельный номер</th>
-            <th>Должность</th>
-            <th style="width: 300px;">Инициалы</th>
-          </tr>
-          <tr class="td-row"
-            v-for="user in knowGet ? getUsers : getUserBan"
-            :key="user" @click="e => getUsersAllFolder(user, e.target.parentElement)"
-          >
-            <td class="tabel-td">{{ user.tabel }}</td>
-            <td>{{ user.role ? user.role.description : '' }}</td>
-            <td class='center_align'>
-              {{ user.initial }}
-              <span
-                v-if='user.session_id'
-                class='status_online tooltip'>
-                  online
-                  <span class='tooltiptext'>Сотрудник в системе</span>
-                </span>
-            </td>
-          </tr>
-          <tr class="td-row">
-            <td style='height: 10px;'></td> 
-            <td></td>
-            <td></td>
-          </tr>
-        </table> 
-      </div>
+      <UserTableList
+        @unmount_user_to_show="userShow"
+        @unmount_switch_archive="switchArchive"
+        :isLight="true"
+      />
+
       <div class="btn-control">
         <button
           @click="userBan"
@@ -71,14 +42,14 @@
                   <span>Должность: </span>
                   <input type="text" :value='roles'>
                 </p>
-                <p> 
+                <p>
                   <span>Табельный номер: </span>
-                  <input type="text" :value='tabel'>
+                  <input type="text" :value='dateWork'>
                 </p>
               </div>
               <p class="p-2">
                 <span>Дата приема на работу: </span>
-                <input type="text" :value='dateWork'>
+                <input type="text" :value="dateWork" />
               </p>
               <div class="p-3">
                 <p>
@@ -121,8 +92,14 @@
               <h3>Оборот ТМЦ</h3>
           </div>
           <div class="ava-right-block">
-            <h3 style='margin-top: 0px;'>Характеристика</h3>
-            <textarea maxlength='250' class="textarea-har" cols="30" rows="10" v-text='haracteristic'></textarea>
+            <h3 style="margin-top: 0px">Характеристика</h3>
+            <textarea
+              maxlength="250"
+              class="textarea-har"
+              cols="30"
+              rows="10"
+              v-text="haracteristic"
+            ></textarea>
             <h3>Документы</h3>
             <table>
               <tr>
@@ -177,9 +154,9 @@
   </div>
 </template>
 <script>
-import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import DatePicterRange from '@/UI/DatePicterRange';
+import UserTableList from '@/components/Users/UserTableList.vue';
 import { showMessage, dataFormat, timeFormat } from '@/js/';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 
@@ -209,30 +186,19 @@ export default {
       span: null,
 
       loader: false
-    }
-  }, 
-  computed: mapGetters([
-    'getUsers', 
-    'getUserBan', 
-    'getSelectedUser', 
-    'getRoleAccesses', 
-    'getAuth'
-  ]),
+    };
+  },
+  computed: mapGetters(['getSelectedUser', 'getRoleAccesses', 'getAuth']),
   components: {
+    UserTableList,
     DatePicterRange
   },
   methods: {
-    ...mapActions([
-      'getAllUsers',
-      'banUserById',
-      'getUserById',
-    ]),
+    ...mapActions(['getAllUsers', 'banUserById', 'getUserById']),
     ...mapMutations(['selectedUser']),
-    async getUsersAllFolder(user, e = null) {
-      this.span = eSelectSpan(this.span, e);
 
-      const res = await this.getUserById(user.id);
-      if (res) this.userShow(res);
+    switchArchive(parametr) {
+      this.knowGet = parametr;
     },
     userShow(user) {
       if (!user) return false;
@@ -281,20 +247,9 @@ export default {
     addUser() {
       this.$router.push({path: `/employee/edit/add`});
     }
-  },
-  async mounted() {
-    this.loader = true;
-
-    await this.getAllUsers({ light: true, checked_caсhе: false });
-    if (this.getUsers.length) {
-      const user = await this.getUserById(this.getUsers[0].id);
-      this.userShow(user);
-    }
-
-    this.loader = false;
   }
-}
-</script> 
+};
+</script>
 
 <style scoped>
 table td:first-child {
@@ -436,3 +391,4 @@ table {
   font-size: 11px;
 }
 </style>
+

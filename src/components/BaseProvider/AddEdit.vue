@@ -68,6 +68,9 @@
               :typeGetFile='"getfile"'
               @unmount='file_unmount'/>
           </div>
+          <div class="btn-control" style='margin-top: 50px;'>
+            <button class="btn-small" @click='addFileModal'>Добавить из базы</button>
+          </div>         
         </div>
         <h3 class="link_h3" @click='openMaterial' style='margin-top: 30px;'>Поставляемый материал</h3>
         <TableMaterialFilter
@@ -109,7 +112,7 @@
         </div>
 
         <div>
-          <h3 class="link_h3" @click='addEquipment' style='margin-top: 30px;'>Поставляемое оборудоание</h3>
+          <h3 class="link_h3" @click='addEquipment' style='margin-top: 30px;'>Поставляемое оборудование</h3>
           <div>
             <table style='width: 100%;'>
               <tr>
@@ -162,6 +165,11 @@
         @unmount_eq='unmount_eq'
         :listEquipment='equipmentList'
       />
+      <BaseFileModal
+      v-if='showModalFile'
+      :key='fileModalKey'
+      :fileArrModal='obj.documents'
+      @unmount='unmount_filemodal' />
   </div>
 </template>
 <script scoped>
@@ -173,6 +181,7 @@ import BaseTools from '@/components/Instrument/ModalBaseTool';
 import BaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
+import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 
 export default {
   data() {
@@ -215,7 +224,10 @@ export default {
       instrumentMerIsShow: false,
       eqKey: random(1, 999),
       eqIsShow: false,
-      attention: false
+      attention: false,
+      showModalFile: false,
+      fileModalKey: random(1, 999),
+      arrFileGet: [],
     }
   },
   computed: mapGetters([
@@ -228,7 +240,8 @@ export default {
     AddContact,
     ModalBaseMaterial,
     OpensFile,
-    TableMaterialFilter
+    TableMaterialFilter,
+    BaseFileModal
   },
   methods: {
     ...mapActions(['addOneProvider']),
@@ -306,6 +319,9 @@ export default {
       this.formData.append('equipmentListId', 
         JSON.stringify(this.equipmentListId));
 
+      const files = this.obj.documents.map(file => file.id)
+      this.formData.append('file_base', JSON.stringify(files));
+
       this.addOneProvider(this.formData);
       this.$router.push('/baseprovider');
       this.delitPathNavigate(this.$route.path);
@@ -340,6 +356,13 @@ export default {
       this.eqIsShow = true;
       this.eqKey = random(10, 999);
     },
+    unmount_filemodal(res) {
+      if (res) this.obj.documents = res;
+    },
+    addFileModal() {
+      this.fileModalKey = random(1, 999);
+      this.showModalFile = true;
+    },
   },
   async mounted() {
     if (this.$route.params.type == 'edit') {
@@ -370,11 +393,11 @@ export default {
         this.obj.rekvisit = JSON.parse(provider.rekvisit);
       if (provider.documents)
         this.obj.documents = provider.documents;
-      
+
       if (provider.materials.length)
         this.id_product = provider.id;
     }
-  }
+  },
 }
 </script>
 

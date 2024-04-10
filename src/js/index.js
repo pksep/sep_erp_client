@@ -14,7 +14,7 @@ const FORMAT_IMG = [
   'pict',
   'pcx',
   'ico',
-  'webp',
+  'webp'
 ];
 const FORMAT_MOVI = ['mp4', 'webm', 'ogv'];
 
@@ -23,7 +23,7 @@ const FORMAT_MOVI = ['mp4', 'webm', 'ogv'];
  * @param {*} DAT
  * @returns {date: '29.11.2022', time: '16:39:16'}
  */
-const getReversDate = (DAT) => {
+const getReversDate = DAT => {
   if (!DAT) return 0;
 
   const date = DAT.split('T')[0]
@@ -58,7 +58,7 @@ const showMessage = (title, message, type = 'i', id = v4()) => {
       title: title || messageType,
       message,
       type,
-      id,
+      id
     });
   }
 };
@@ -103,7 +103,7 @@ const photoPreloadUrl = (input, cb, checkTypes = false) => {
   reader.readAsDataURL(input);
 };
 
-const addNull = (str) => (str.length <= 1 ? '0' + str : str);
+const addNull = str => (str.length <= 1 ? '0' + str : str);
 
 /**
  * Приводим дату к формату
@@ -181,7 +181,7 @@ const dateIncrementHors = (date, hors) => {
 const comparison = (
   one_date = new Date().toLocaleDateString('ru-RU'),
   two_date = new Date().toLocaleDateString('ru-RU'),
-  operation = '==',
+  operation = '=='
 ) => {
   const d1 = utfDate(one_date);
   const d2 = utfDate(two_date);
@@ -222,7 +222,7 @@ const comparison = (
  * @param {*} date
  * @returns
  */
-const toFormatString = (date) => {
+const toFormatString = date => {
   if (!date || typeof date != 'string') return '';
 
   const spl = date?.split('.');
@@ -231,14 +231,14 @@ const toFormatString = (date) => {
 
 const dateDifference = (
   date_one = new Date().toLocaleString('ru-RU').split(',')[0],
-  date_two,
+  date_two
 ) => {
   if (!date_two) return 0;
 
   let date1 = new Date(toFormatString(date_one));
   let date2 = new Date(toFormatString(date_two));
   const mat = Math.ceil(
-    Math.abs(date2.getTime() - date1.getTime()) / (1000 * 3600 * 24),
+    Math.abs(date2.getTime() - date1.getTime()) / (1000 * 3600 * 24)
   );
   return date2.getTime() < date1.getTime() ? -mat : mat;
 };
@@ -275,26 +275,26 @@ const sortState = (arr, operation) => {
 const differencesShipments = (
   noSortArr,
   field = 'date_shipments',
-  firstIs = true,
+  firstIs = true
 ) => {
   for (const ship of noSortArr) {
     if (ship[field]) ship.difference = dateDifference(undefined, ship[field]);
     else ship.difference = 0;
   }
   const arr = noSortArr.sort((a, b) =>
-    firstIs ? a.difference - b.difference : b.difference - a.difference,
+    firstIs ? a.difference - b.difference : b.difference - a.difference
   );
   return arr;
 };
 
-const shipmentsNull = (data) => {
+const shipmentsNull = data => {
   for (const item of data) {
     if (!item.number_order) continue;
     shipmentsNullOne(item.number_order);
   }
 };
 
-const shipmentsNullOne = (item) => {
+const shipmentsNullOne = item => {
   if (!item) return item;
   const str = item.split('от');
   if (!str.length || str.length != 2) return item;
@@ -320,5 +320,5 @@ export {
   shipmentsNull,
   shipmentsNullOne,
   toFormatString,
-  parseDate,
+  parseDate
 };

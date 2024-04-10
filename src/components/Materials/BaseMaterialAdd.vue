@@ -1,7 +1,7 @@
 <template>
   <div class='main-block'>
     <div class="content-left">
-      <h3>{{ $route.params.type == 'create' ? 'Создать': 'Редактировать' || 'Создать с копированием'}} материал</h3>
+      <h3>{{ $route.params.type == 'create' ? 'Создать' : 'Редактировать' || 'Создать с копированием' }} материал</h3>
       <div class="block">
         <div>
           <span class='span-title'>Наименование: </span><input type="text" v-model.trim='obj.name'>
@@ -19,7 +19,8 @@
           </p>
         </div>
       </div>
-      <h3>Выбор типа и подипа <span v-if='$route.params.type == "edit"' class='btn-change-type'  @click='changeTypeForEdit'>Изменить тип и подтип</span></h3> 
+      <h3>Выбор типа и подипа <span v-if='$route.params.type == "edit"' class='btn-change-type'
+          @click='changeTypeForEdit'>Изменить тип и подтип</span></h3>
       <div class='main-content-block'>
         <div class="left-block">
           <div>
@@ -29,16 +30,14 @@
               :title='"Тип (Тип профиля заготовки)"'
               :type='"type"'
               @search='searchTypeM'
-              @clickMat='clickMat'
-            />
+              @clickMat='clickMat' />
             <TableMaterial
               :width='"width-260"'
               :alltypeM='allPodTypeM'
               :title='"Подтип (Материал заготовки)"'
               :type='"podM"'
               @search='searchPT'
-              @clickMat='clickMat'
-            />
+              @clickMat='clickMat' />
           </div>
           <h3>Описание / Примечание</h3>
           <textarea maxlength='250' cols="30" rows="10" v-model='obj.description'></textarea>
@@ -56,7 +55,7 @@
             <tr>
               <td>Срок поставки</td>
               <td>
-               дн (дни)
+                дн (дни)
               </td>
               <td>
                 <input type="text" class="select-small" v-model.trim='obj.deliveryTime'>
@@ -64,12 +63,12 @@
             </tr>
             <tr>
               <td>Количество</td>
-              <td colspan="2"> 
-                <input value='1' type="checkbox" v-model="obj.units_measurement[0].used"> шт 
-                <input value='2' type="checkbox" v-model="obj.units_measurement[1].used"> л 
-                <input value='3' type="checkbox" v-model="obj.units_measurement[2].used"> кг 
-                <input value='4' type="checkbox" v-model="obj.units_measurement[3].used"> м 
-                <input value='5' type="checkbox" v-model="obj.units_measurement[4].used"> м.куб 
+              <td colspan="2">
+                <input value='1' type="checkbox" v-model="obj.units_measurement[0].used"> шт
+                <input value='2' type="checkbox" v-model="obj.units_measurement[1].used"> л
+                <input value='3' type="checkbox" v-model="obj.units_measurement[2].used"> кг
+                <input value='4' type="checkbox" v-model="obj.units_measurement[3].used"> м
+                <input value='5' type="checkbox" v-model="obj.units_measurement[4].used"> м.куб
               </td>
             </tr>
           </table>
@@ -102,7 +101,7 @@
                   v-model.trim='obj.characteristics.width.znach'>
               </td>
             </tr>
-            
+
             <tr v-if='isShowCharacteristics("height")'>
               <td>Высота (В)</td>
               <td>мм (миллиметр)</td>
@@ -113,7 +112,7 @@
                   v-model.trim='obj.characteristics.height.znach'>
               </td>
             </tr>
-          
+
             <tr v-if='isShowCharacteristics("wallThickness")'>
               <td>Толщина стенки (ТС)</td>
               <td>мм (миллиметр)</td>
@@ -135,7 +134,7 @@
                   v-model.trim='obj.characteristics.outsideDiameter.znach'>
               </td>
             </tr>
-           
+
             <tr v-if='isShowCharacteristics("thickness")'>
               <td>Толщина (Т)</td>
               <td>мм (миллиметр)</td>
@@ -169,8 +168,7 @@
                 <input
                   type="text"
                   class="select-small"
-                  v-model.trim='obj.characteristics.density.znach'
-                >
+                  v-model.trim='obj.characteristics.density.znach'>
               </td>
             </tr>
           </table>
@@ -179,7 +177,9 @@
 
           <table class="table_provider">
             <tr>
-              <th style='width: 30px'><unicon name="glass-tea" fill="#ee0942d0" width='15' /></th>
+              <th style='width: 30px'>
+                <unicon name="glass-tea" fill="#ee0942d0" width='15' />
+              </th>
               <th>ИНН</th>
               <th>Наименование</th>
             </tr>
@@ -195,18 +195,27 @@
             <button class="btn-small btn-add" @click="addProvider">Добавить из базы</button>
           </div>
           <h3>Документы</h3>
-         <div style="height: 50px; width:85%;">
+          <div class="slider">
+            <h3>Фото и видео</h3>
+            <MediaSlider
+              v-if="dataMedia.length"
+              :static="true"
+              :data="dataMedia"
+              :key="dataMedia.length"
+              :width="'width: 30%;'"
+              :width_main="'width: 97%;'" />
+          </div>
+          <div style="height: 50px; width:85%; margin: 0 auto;">
             <FileLoader
               :typeGetFile='"getfile"'
-              @unmount='file_unmount'
-            />
+              @unmount='file_unmount' />
           </div>
           <div>
             <MiniTableDocument
               :arrFileGet='arrFileGet'
               @unmount='setDocs'
               style='margin-top: 50px;'
-            />
+              :key="arrFileGet.length" />
             <div class="btn-control" style='margin-top: 50px;'>
               <button class="btn-small" @click='addFileModal'>Добавить из базы</button>
             </div>
@@ -231,19 +240,16 @@
     <ListProvider
       @unmount='pushProvider'
       :key='keyWhenModalListProvider'
-      v-if='showProvider'
-    />
+      v-if='showProvider' />
     <OpensFile
       :parametrs='itemFiles'
       v-if="itemFiles"
-      :key='keyWhenModalGenerateFileOpen'
-    />
+      :key='keyWhenModalGenerateFileOpen' />
     <BaseFileModal
       v-if='showModalFile'
       :key='fileModalKey'
       :fileArrModal='arrFileGet'
-      @unmount='unmount_filemodal'
-    />
+      @unmount='unmount_filemodal' />
     <Loader v-if="loader" />
   </div>
 </template>
@@ -254,9 +260,11 @@ import { random, isEmpty } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import TableMaterial from '@/components/Materials/TableMaterial';
-import MiniTableDocuments from '@/components/FileBase/MiniTable';
+import MiniTableDocument from '@/components/FileBase/MiniTable';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ListProvider from '@/components/BaseProvider/ListProvider';
+import MediaSlider from '@/components/FileBase/MediaSlider';
+import { PATH_TO_FILE_CDN } from '@/js/path.js';
 
 export default {
   data() {
@@ -264,7 +272,7 @@ export default {
       rootMaterial: null,
       podMaterial: null,
       arrFileGet: [],
-      itemFiles: null, 
+      itemFiles: null,
       nowFileType: '',
       formData: null,
       showProvider: false,
@@ -274,6 +282,7 @@ export default {
       keyWhenModalGenerateFileOpen: random(1, 999),
       attention: false,
       loader: false,
+      dataMedia: [],
 
       obj: {
         name: '',
@@ -293,22 +302,22 @@ export default {
             used: false, edizmId: 9, znach: 0, shortName: 'kg/m3'
           },
           length: {
-            used: false, edizmId: 6, znach: 0, shortName: 'mm' 
+            used: false, edizmId: 6, znach: 0, shortName: 'mm'
           },
           width: {
-            used: false, edizmId: 6, znach: 0, shortName: 'mm' 
+            used: false, edizmId: 6, znach: 0, shortName: 'mm'
           },
           height: {
-            used: false, edizmId: 6, znach: 0, shortName: 'mm' 
+            used: false, edizmId: 6, znach: 0, shortName: 'mm'
           },
           wallThickness: {
-            used: false, edizmId: 6, znach: 0, shortName: 'mm' 
+            used: false, edizmId: 6, znach: 0, shortName: 'mm'
           },
           outsideDiameter: {
-            used: false, edizmId: 6, znach: 0, shortName: 'mm' 
+            used: false, edizmId: 6, znach: 0, shortName: 'mm'
           },
           thickness: {
-            used: false, edizmId: 6, znach: 0, shortName: 'mm' 
+            used: false, edizmId: 6, znach: 0, shortName: 'mm'
           },
           areaCrossSectional: {
             used: false, edizmId: 8, znach: 0, shortName: 'm2'
@@ -320,22 +329,23 @@ export default {
       fileModalKey: random(1, 999),
     }
   },
-  components: { 
+  components: {
     TableMaterial,
     ListProvider,
     OpensFile,
     BaseFileModal,
-    MiniTableDocuments
+    MiniTableDocument,
+    MediaSlider
   },
   computed: {
     ...mapGetters([
-      'alltypeM', 
+      'alltypeM',
       'allPodTypeM',
-      'getOnePPT', 
-      'getLinkId', 
-      'getRoleAccesses', 
+      'getOnePPT',
+      'getLinkId',
+      'getRoleAccesses',
     ]),
-  },  
+  },
   methods: {
     ...mapActions([
       'getAllTypeMaterial',
@@ -350,7 +360,7 @@ export default {
       'filterMatByPodType',
       'filterMaterialById',
       'filterPodMaterialById',
-      'searchTypeMutation', 
+      'searchTypeMutation',
       'searchPTypeMutation',
       'delitPathNavigate',
       'setOneTypeMMytation',
@@ -358,19 +368,32 @@ export default {
     ]),
     unmount_filemodal(res) {
       if (res) this.arrFileGet = res;
+      this.arrFileGet.forEach((d) =>
+        this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path })
+      );
     },
-    pushProvider(provider) { 
+    pushProvider(provider) {
       if (!provider) return 0;
       this.providers.push(provider);
-      this.providersId.push({id: provider.id});
+      this.providersId.push({ id: provider.id });
     },
     addProvider() {
       this.showProvider = true;
       this.keyWhenModalListProvider = random(10, 999);
     },
-    file_unmount(e) { 
+    file_unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
+      const form = this.formData;
+      const file = form.get('document');
+      this.arrFileGet.push(file);
+
+      const sliderData = {
+        path: file.url,
+        type: file.typefile,
+        name: file.name,
+      };
+      this.dataMedia.push(sliderData);
     },
     async save(id = null) {
       if (this.$route.params.type != 'edit') {
@@ -383,9 +406,9 @@ export default {
       }
 
       const dat = this.obj;
-      
+
       if (!this.formData) this.formData = new FormData();
-        
+
       id && this.formData.append('id', Number(id));
 
       this.rootMaterial && this.formData.append('rootParentId', this.rootMaterial.id);
@@ -407,30 +430,25 @@ export default {
       this.formData.append('description', dat.description);
       this.formData.append('attention', this.attention);
 
-      if (this.arrFileGet.length) {
-        const new_array = [];
-        for (const inx in this.arrFileGet) {
-          new_array.push(this.arrFileGet[inx].id);
-        }
-        this.formData.append('file_base', JSON.stringify(new_array));
-      }
+      const files = this.arrFileGet.map(file => file.id)
+      this.formData.append('file_base', JSON.stringify(files));
 
       this.loader = true;
+
       const res = await this.createNewPodPodMaterial(this.formData);
       this.loader = false;
-
       res && showMessage('', 'Успешно!. Перенаправление на главную страницу...', 's');
-        setTimeout(() => {
-          this.$router.push('/basematerial');
-          this.delitPathNavigate(this.$route.path);
-        }, 3000);
+      setTimeout(() => {
+        this.$router.push('/basematerial');
+        this.delitPathNavigate(this.$route.path);
+      }, 3000);
     },
     async clickMat(mat, type) {
       console.log(mat);
       if (type == 'type') {
         this.rootMaterial = mat;
         this.setOneTypeMMytation(mat);
-        if (mat.podMaterials && mat.instansMaterial != 1) 
+        if (mat.podMaterials && mat.instansMaterial != 1)
           this.filterMatByPodType(mat.podMaterials);
         this.obj.name = this.rootMaterial.name;
       }
@@ -441,7 +459,7 @@ export default {
         this.podMaterial = mats;
         if (this.podMaterial.density)
           this.obj.characteristics.density.znach = this.podMaterial.density;
-      
+
         if (this.rootMaterial)
           this.obj.name = this.rootMaterial.name + ' ' + this.podMaterial.name;
         else {
@@ -460,14 +478,14 @@ export default {
     editGetDataPPT() {
       this.updateInputSelect(this.getOnePPT);
 
-      if (!this.getOnePPT || !this.getOnePPT.material || !this.getOnePPT.podMaterialId) 
+      if (!this.getOnePPT || !this.getOnePPT.material || !this.getOnePPT.podMaterialId)
         return this.$router.push('/basematerial');
-        
+
       this.filterMaterialById(this.getOnePPT.material.id);
       this.filterPodMaterialById(this.getOnePPT.podMaterialId);
 
       this.podMaterial = this.getOnePPT.podMaterial;
-      this.rootMaterial = this.getOnePPT.rootMaterial;
+      this.rootMaterial = this.getOnePPT.material;
       this.attention = this.getOnePPT.attention;
 
       this.obj.description = this.getOnePPT.description;
@@ -475,16 +493,22 @@ export default {
 
       if (this.getOnePPT.deliveryTime)
         this.obj.deliveryTime = this.getOnePPT.deliveryTime;
-      
+
       if (this.getOnePPT.units_measurement)
         this.obj.units_measurement = this.getOnePPT.units_measurement;
 
       this.providers = this.getOnePPT.providers;
       if (this.providers)
-        this.providers.forEach(provider => this.providersId.push({id: provider.id}));
+        this.providers.forEach(provider => this.providersId.push({ id: provider.id }));
       if (this.$route.params.type == 'edit') {
-        if (this.getOnePPT.documents) this.arrFileGet = this.getOnePPT.documents;
-      }      
+        if (this.getOnePPT.documents) {
+          this.arrFileGet = this.getOnePPT.documents;
+
+          this.arrFileGet.forEach((d) =>
+            this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path }),
+          );
+        }
+      }
     },
     changeTypeForEdit() {
       this.getAllTypeMaterial();
@@ -544,7 +568,7 @@ export default {
         this.obj.characteristics[key]?.used;
 
       return (rootChars || matChars) ? true : false;
-    }
+    },
   },
   async mounted() {
     if (['edit', 'copy'].includes(this.$route.params.type)) {
@@ -559,66 +583,85 @@ export default {
   margin-left: 100px;
   font-size: 14px;
 }
+
 .edit-save-material-file-folder {
   margin-right: 8 0px;
 }
+
 .block {
   width: 1100px;
 }
+
 .block>div * {
   margin-left: 10px;
 }
+
 .block>div {
   display: flex;
   align-items: center;
 }
+
 .block input[type='text'] {
   width: 400px;
 }
-.left-block, .right-block {
+
+.left-block,
+.right-block {
   width: 600px;
 }
+
 .left-block {
   display: flex;
   flex-direction: column;
 }
+
 .main-content-block {
   display: flex;
   width: max-content;
   padding-bottom: 100px;
 }
+
 textarea {
   width: 500px;
 }
+
 table {
   width: 500px;
 }
+
 .btn-block {
   margin: 10px;
   display: flex;
   justify-content: center;
 }
+
 .btn-block button {
   margin: 5px;
 }
+
 .span-title {
   font-weight: bold;
 }
+
 .content-left {
   float: left;
 }
+
 .content-right {
   margin-top: 20px;
   margin-left: 10px;
   width: 400px;
 }
+
 .main-block {
   width: 1600px;
   display: flex;
 }
+
 .width-260 {
   width: 260px;
 }
+
 .select-small {
   width: 100%;
   margin: 0px;

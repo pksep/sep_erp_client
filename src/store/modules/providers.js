@@ -1,4 +1,3 @@
-
 import Req, { Reqi } from '../../js/req';
 import { sortState, comparison } from '@/js/';
 
@@ -14,6 +13,7 @@ export default {
 
     deliveries: [],
     waybills: [],
+    waybillsCount: 0,
     waybills_sort: [],
 
     material: [],
@@ -26,9 +26,9 @@ export default {
 
     middleware_date_waylbill: [],
 
-    date_is: '<',
+    date_is: '<'
   },
-  getters: { 
+  getters: {
     allProvider(state) {
       return state.providers;
     },
@@ -38,8 +38,12 @@ export default {
     getAllDeliveries(state) {
       return state.deliveries;
     },
+
     getAllWaybills(state) {
       return state.waybills;
+    },
+    getAllWaybillsCount(state) {
+      return state.waybillsCount;
     },
 
     getMaterialProvider(state) {
@@ -52,76 +56,76 @@ export default {
       return state.materialPT;
     }
   },
-  actions: { 
+  actions: {
     async fetchGetProviders(ctx) {
-      const res =  await Req(`api/provider`);
+      const res = await Req(`api/provider`);
       if (!res.ok) return false;
 
       const result = await res.json();
-      ctx.commit("setAllProvider", result);
+      ctx.commit('setAllProvider', result);
       return result;
     },
     async fetchGetProvidersArchive(ctx) {
-      const res =  await Req(`api/provider/archive/`);
+      const res = await Req(`api/provider/archive/`);
       if (!res.ok) return false;
 
       const result = await res.json();
-      ctx.commit("setAllProvider", result);
+      ctx.commit('setAllProvider', result);
       return result;
     },
     async addOneProvider(ctx, provider) {
-      const res =  await Req(`api/provider`, {
+      const res = await Req(`api/provider`, {
         method: 'POST',
-        body:   provider
+        body: provider
       });
       if (!res.ok) return false;
 
       ctx.dispatch('fetchGetProviders');
     },
     async fetchProviderBan(ctx, id) {
-      const res = await Req(`api/provider/ban/${id}`)
+      const res = await Req(`api/provider/ban/${id}`);
       if (!res.ok) return false;
 
       ctx.commit('removeProvider', id);
     },
     // ------------ Deliveries ------------
     async fetchNewDeliveries(ctx, data) {
-      const res =  await Req(`api/deliveries`, {
+      const res = await Req(`api/deliveries`, {
         method: 'POST',
-        body:   data
+        body: data
       });
       if (!res.ok) return false;
       return true;
     },
     async fetchGetDeliveries(ctx) {
-      const res =  await Req(`api/deliveries`);
+      const res = await Req(`api/deliveries`);
       if (!res.ok) return false;
 
       const result = await res.json();
-      ctx.commit("setAllDeliveries", result);
+      ctx.commit('setAllDeliveries', result);
       return result;
     },
     async updateDeliveries(ctx, data) {
-      const res =  await Req(`api/deliveries/update`, {
+      const res = await Req(`api/deliveries/update`, {
         method: 'POST',
-        body:   data
+        body: data
       });
       if (!res.ok) return false;
       return true;
     },
     // ---------- Waybill ----------
     async fetchGetDeliveriesComing(ctx) {
-      const res =  await Req(`api/waybill/deliveriedcoming`);
+      const res = await Req(`api/waybill/deliveriedcoming`);
       if (!res.ok) return false;
-      
+
       const result = await res.json();
-      ctx.commit("setAllDeliveries", result);
+      ctx.commit('setAllDeliveries', result);
       return result;
     },
     async fetchPushWaybillCreate(ctx, data) {
       const res = await Req(`api/waybill/create`, {
         method: 'POST',
-        body:   data
+        body: data
       });
       if (!res.ok) return false;
 
@@ -131,7 +135,7 @@ export default {
     async fetchPushWaybillUpdate(ctx, data) {
       const res = await Req(`api/waybill/update`, {
         headers: {
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
         method: 'PUT',
@@ -149,16 +153,33 @@ export default {
       if (!res.ok) return false;
       return coming_id;
     },
-    async fetchWaybill(ctx) {
-      const res =  await Req(`api/waybill`);
+    async fetchWaybill(ctx, data) {
+      const res = await Req(`api/waybill`, {
+        query: {
+          page: data.currentPage,
+          start: data.start,
+          end: data.end,
+          searchString: data.searchString
+        }
+      });
       if (!res.ok) return false;
 
       const result = await res.json();
-      ctx.commit("setAllWaybill", result);
+      ctx.commit('setAllWaybill', result);
       return result;
     },
     async fetchWaybillById(ctx, waybill_id) {
       const res = await Reqi(`api/waybill/${waybill_id}`);
+      return res;
+    },
+    /**
+     * Получить список отгрузок по id сборки или МО
+     * @param {*} ctx 
+     * @param {*} param1 
+     * @returns 
+     */
+    async getWaybillByStockOrder(ctx, { stock_order_id, stock_type }) {
+      const res = await Reqi(`api/waybill/getByStockOrder/${stock_order_id}/${stock_type}`);
       return res;
     },
     // ---------- END WAYBILL ----------
@@ -170,21 +191,26 @@ export default {
       ctx.commit('materialForProvider', result);
       return result;
     },
+
     async attachFileToProvider(ctx, data) {
-      const res = await Req(`api/provider/files/${data.provider_id}/${data.file_id}`);
+      const res = await Req(
+        `api/provider/files/${data.provider_id}/${data.file_id}`
+      );
       if (!res.ok) return false;
 
       const result = await res.json();
       return result;
-    },
+    }
   },
   mutations: {
     setAllWaybill(state, result) {
-      state.waybills = result.sort((a, b) => {
-        const aa = new Date(a.createdAt).getTime();
-        const bb = new Date(b.createdAt).getTime();
-        return bb - aa;
-      });
+      state.waybills = state.waybills.concat(...result.rows);
+      state.waybillsCount = result.rows.length
+        ? result.count
+        : state.waybills.length;
+    },
+    clearWaybill(state) {
+      state.waybills = [];
     },
     setAllDeliveries(state, result) {
       state.deliveries = result;
@@ -205,14 +231,12 @@ export default {
       state.providers = [];
       for (const provider of state.onTimeProvider) {
         for (const mat_provider of providers) {
-          if(mat_provider.id == provider.id)
-            state.providers.push(provider);
+          if (mat_provider.id == provider.id) state.providers.push(provider);
         }
       }
     },
     clearFilterProviders(state) {
-      if (state.onTimeProvider.length)
-        state.providers = state.onTimeProvider;
+      if (state.onTimeProvider.length) state.providers = state.onTimeProvider;
     },
     materialForProvider(state, material) {
       state.material = material;
@@ -220,84 +244,92 @@ export default {
       for (const mat of material) {
         let check = false;
         if (mat.material) {
-          for (let inx in state.materialT) {
+          for (const inx in state.materialT) {
             if (state.materialT[inx].id == mat.material.id) {
               check = true;
               state.materialT[inx].podPodMaterials.push(mat);
             }
           }
-          if (!check) 
-            state.materialT.push({ ...mat.material, podPodMaterials: [mat]});     
-            else check = false;
+          if (!check)
+            state.materialT.push({ ...mat.material, podPodMaterials: [mat] });
+          else check = false;
           if (!state.materialT.length)
-            state.materialT.push({ ...mat.material, podPodMaterials: [mat]});
+            state.materialT.push({ ...mat.material, podPodMaterials: [mat] });
         }
 
         check = false;
         if (mat.podMaterial) {
-          for (let inx in state.materialPT) {
+          for (const inx in state.materialPT) {
             if (state.materialPT[inx].id == mat.podMaterial.id) {
               check = true;
-              if (state.materialPT[inx].podPodMaterials && state.materialPT[inx].podPodMaterials.length) 
+              if (
+                state.materialPT[inx].podPodMaterials &&
+                state.materialPT[inx].podPodMaterials.length
+              )
                 state.materialPT[inx].podPodMaterials.push(mat);
-              else 
-                state.materialPT[inx].podPodMaterials = [mat];
+              else state.materialPT[inx].podPodMaterials = [mat];
             }
           }
-          if (!check) 
-            state.materialPT.push({ ...mat.podMaterial, podPodMaterials: [mat]});       
-            else check = false;
+          if (!check)
+            state.materialPT.push({
+              ...mat.podMaterial,
+              podPodMaterials: [mat]
+            });
+          else check = false;
           if (!state.materialPT.length)
-            state.materialPT.push({ ...mat.podMaterial, podPodMaterials: [mat]});
-        } 
+            state.materialPT.push({
+              ...mat.podMaterial,
+              podPodMaterials: [mat]
+            });
+        }
       }
     },
     searchProviderMaterial(state, tm) {
-      if (!state.sMaterial.length) state.sMaterial =  state.material;
+      if (!state.sMaterial.length) state.sMaterial = state.material;
       state.material = state.sMaterial;
 
       if (!tm) return;
-      state.material = state.material
-        .filter(t => (t.name.slice(0, tm.length).toLowerCase()) == tm.toLowerCase());
+      state.material = state.material.filter(
+        t => t.name.slice(0, tm.length).toLowerCase() == tm.toLowerCase()
+      );
     },
     searchProviderTMaterial(state, tm) {
-      if (!state.sMaterialT.length) state.sMaterialT =  state.materialT;
-      state.materialT = state.sMaterialT
+      if (!state.sMaterialT.length) state.sMaterialT = state.materialT;
+      state.materialT = state.sMaterialT;
 
       if (!tm) return;
-      state.materialT = state.materialT
-        .filter(t => (t.name.slice(0, tm.length).toLowerCase()) == tm.toLowerCase());
+      state.materialT = state.materialT.filter(
+        t => t.name.slice(0, tm.length).toLowerCase() == tm.toLowerCase()
+      );
     },
     searchProviderPTMaterial(state, tm) {
-      if (!state.sMaterialPT.length) 
-        state.sMaterialPT = state.materialPT;
+      if (!state.sMaterialPT.length) state.sMaterialPT = state.materialPT;
 
       state.materialPT = state.sMaterialPT;
       if (!tm) return;
-      state.materialPT = state.materialPT
-        .filter(t => (t.name.slice(0, tm.length).toLowerCase()) == tm.toLowerCase());
+      state.materialPT = state.materialPT.filter(
+        t => t.name.slice(0, tm.length).toLowerCase() == tm.toLowerCase()
+      );
     },
     clearMaterialCurrentProducts(state) {
-      state.material    = [];
-      state.materialT   = [];
-      state.materialPT  = [];
+      state.material = [];
+      state.materialT = [];
+      state.materialPT = [];
 
-      state.sMaterial   = [];
-      state.sMaterialT  = [];
+      state.sMaterial = [];
+      state.sMaterialT = [];
       state.sMaterialPT = [];
     },
     searchProviderMutations(state, tm) {
-      if (!state.searchProvider.length) 
-        state.searchProvider = state.providers;
+      if (!state.searchProvider.length) state.searchProvider = state.providers;
 
       state.providers = state.searchProvider;
       if (!tm) return;
 
-      state.providers = state.providers
-        .filter(t =>
-          String(t.inn)
-          .slice(0, String(tm).length) == String(tm) ||
-          ((t.name.toLowerCase()).indexOf(tm.toLowerCase(), 0) != -1)
+      state.providers = state.providers.filter(
+        t =>
+          String(t.inn).slice(0, String(tm).length) == String(tm) ||
+          t.name.toLowerCase().indexOf(tm.toLowerCase(), 0) != -1
       );
     },
     filterToAttentionProvider(state) {
@@ -305,45 +337,53 @@ export default {
         state.tmp_attention = state.providers;
       else {
         state.providers = state.tmp_attention;
-        return state.tmp_attention  = [];
+        return (state.tmp_attention = []);
       }
       state.providers = state.providers.filter(detal => detal.attention);
     },
     filterProviderToDate(state) {
       state.date_is = sortState(state.providers, state.date_is);
     },
-    filterComingData(state, range) {
-			if (!state.middleware_date_waylbill.length)
-				state.middleware_date_waylbill = state.waybills;
+    filterComingData(state, range) { 
+      if (!state.middleware_date_waylbill.length)
+        state.middleware_date_waylbill = state.waybills;
 
-			const start = new Date(range.start).toLocaleDateString('ru-RU');
-			const end = new Date(range.end).toLocaleDateString('ru-RU');
-			state.waybills = state.middleware_date_waylbill.filter((el) => {
-        const dates = new Date(el.createdAt).toLocaleString('ru-RU').split(',')[0]
-				if (dates && comparison(start, dates, '<=') && comparison(end, dates, '>='))
-					return el;
-			});
-		},
+      const start = new Date(range.start).toLocaleDateString('ru-RU');
+      const end = new Date(range.end).toLocaleDateString('ru-RU');
+      state.waybills = state.middleware_date_waylbill.filter(el => {
+        const dates = new Date(el.createdAt)
+          .toLocaleString('ru-RU')
+          .split(',')[0];
+        if (
+          dates &&
+          comparison(start, dates, '<=') &&
+          comparison(end, dates, '>=')
+        )
+          return el;
+      });
+    },
     removeWaybillById(state, id) {
       state.waybills = state.waybills.filter(el => el.id != id);
-      state.middleware_date_waylbill = state.middleware_date_waylbill.filter(el => el.id != id);
+      state.middleware_date_waylbill = state.middleware_date_waylbill.filter(
+        el => el.id != id
+      );
     },
     findArticlNamesWaybils(state, str) {
-      if (!state.waybills_sort.length)
-        state.waybills_sort = state.waybills;
-      
+      if (!state.waybills_sort.length) state.waybills_sort = state.waybills;
+
       state.waybills = state.waybills_sort;
 
       state.waybills = state.waybills.filter(way => {
         const el = JSON.parse(way.product);
-          let find = false;
-          for (let inx in el) {
-            find = el[inx]?.art.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
-              ((el[inx].name?.toLowerCase())?.indexOf(str.toLowerCase(), 0) != -1);
-            if (inx == el.length -1 || find) return find;
-          }
+        let find = false;
+        for (const inx in el) {
+          find =
+            el[inx]?.art.slice(0, str.length).toLowerCase() ==
+              str.toLowerCase() ||
+            el[inx].name?.toLowerCase()?.indexOf(str.toLowerCase(), 0) != -1;
+          if (inx == el.length - 1 || find) return find;
         }
-      );
+      });
     }
   }
-}
+};
