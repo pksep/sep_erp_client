@@ -1,48 +1,55 @@
 <template>
   <div>
     <div>
-      <h3> Создать инструмент или оснастку </h3>
+      <h3>Создать инструмент или оснастку</h3>
       <div class="block block_name">
         <p class="name_p">
           <span> Наименование (Марка/типоразмер): </span>
-          <input type="text" v-model.trim="obj.name">
-          <label class='label' style='margin:3px;' for='attention'>Выделить</label>
-          <input
-            style='width: 10px;'
-            type="checkbox"
-            id='attention'
-            v-model='attention'
+          <input type="text" v-model.trim="obj.name" />
+          <label class="label" style="margin: 3px" for="attention"
+            >Выделить</label
           >
+          <input
+            style="width: 10px"
+            type="checkbox"
+            id="attention"
+            v-model="attention"
+          />
         </p>
       </div>
     </div>
     <div class="main_contents">
-      <div class="left_content"> 
-       <div>
-         <h3>Выбор типа и подтипа</h3>
+      <div class="left_content">
+        <div>
+          <h3>Выбор типа и подтипа</h3>
           <div>
-          <TableMaterial
-            :title='"Тип (инструмента или оснастки)"'
-            :alltypeM="allTInstrument"
-            :type='"T"'
-            :width='"width-260"'
-            @clickMat="clickTInstrument"
-          />
-          <TableMaterial
-            :title='"Подтип"'
-            :alltypeM="allPTInstrument"
-            :width='"width-260"'
-            :type="'PT'"
-            @clickMat="clickPTInstrument"
-          />
+            <TableMaterial
+              :title="'Тип (инструмента или оснастки)'"
+              :alltypeM="allTInstrument"
+              :type="'T'"
+              :width="'width-260'"
+              @clickMat="clickTInstrument"
+            />
+            <TableMaterial
+              :title="'Подтип'"
+              :alltypeM="allPTInstrument"
+              :width="'width-260'"
+              :type="'PT'"
+              @clickMat="clickPTInstrument"
+            />
+          </div>
         </div>
-       </div>
-       <div>
-         <h3>Описание / примечание</h3>
-         <textarea maxlength='250' cols="30" rows="10" v-model.trim="obj.description"></textarea>
-       </div>
-       <h3> История изменений</h3>
-       <h3>Принадлежность</h3>
+        <div>
+          <h3>Описание / примечание</h3>
+          <textarea
+            maxlength="250"
+            cols="30"
+            rows="10"
+            v-model.trim="obj.description"
+          ></textarea>
+        </div>
+        <h3>История изменений</h3>
+        <h3>Принадлежность</h3>
       </div>
       <div class="right_content">
         <div>
@@ -50,15 +57,15 @@
           <div class="block inputs_block">
             <p>
               <span>Срок поставки в днях: </span>
-               <input type="text" v-model.trim="obj.deliveryTime">
+              <input type="text" v-model.trim="obj.deliveryTime" />
             </p>
             <p>
               <span>Среднестатистическое мес. потребление: </span>
-               <input type="text" v-model.trim="obj.mountUsed">
+              <input type="text" v-model.trim="obj.mountUsed" />
             </p>
             <p>
               <span>Мин. остаток на складе: </span>
-               <input type="text" v-model.trim="obj.min_remaining">
+              <input type="text" v-model.trim="obj.min_remaining" />
             </p>
           </div>
         </div>
@@ -69,18 +76,20 @@
               <th>ИНН</th>
               <th>Наименование</th>
             </tr>
-            <tr v-for='prov in providers' :key='prov'>
+            <tr v-for="prov in providers" :key="prov">
               <td>{{ prov.inn }}</td>
               <td>{{ prov.name }}</td>
             </tr>
           </table>
           <ListProvider
-            @unmount='pushProvider'
-            :key='keyWhenModalListProvider'
-            v-if='showProvider'
+            @unmount="pushProvider"
+            :key="keyWhenModalListProvider"
+            v-if="showProvider"
           />
           <div class="btn-control">
-            <button class="btn-small btn-add" @click="addProvider">Добавить из базы</button>
+            <button class="btn-small btn-add" @click="addProvider">
+              Добавить из базы
+            </button>
           </div>
         </div>
         <div>
@@ -97,39 +106,40 @@
           </div>
           <h3>Документы</h3>
           <MiniTableDocuments
-            :arrFileGet='[...arrFileGet, ...documents]'
-            @unmount='setDocs'
-            :key='new Date().getTime()'
+            :arrFileGet="[...arrFileGet, ...documents]"
+            @unmount="setDocs"
+            :key="new Date().getTime()"
           />
-          <div style='height: 50px;'>
-            <FileLoader
-              :typeGetFile='"getfile"'
-              @unmount='file_unmount'
-            />
+          <div style="height: 50px">
+            <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
           </div>
           <div class="btn-control">
-            <button class="btn-small" @click='addFileModal'>Добавить файл из базы</button>
-            <button class="btn-small" @click='removeFile'>Удалить</button>
+            <button class="btn-small" @click="addFileModal">
+              Добавить файл из базы
+            </button>
+            <button class="btn-small" @click="removeFile">Удалить</button>
           </div>
         </div>
       </div>
     </div>
     <div class="edit-save-block block">
-      <button class="btn-status" @click='exit'>Отменить</button>
-      <button class="btn-status btn-black" @click="addInstrument">Сохранить</button>
+      <button class="btn-status" @click="exit">Отменить</button>
+      <button class="btn-status btn-black" @click="addInstrument">
+        Сохранить
+      </button>
     </div>
     <BaseFileModal
-      v-if='showModalFile'
-      :key='fileModalKey'
-      :fileArrModal='arrFileGet'
-      @unmount='unmount_filemodal'
+      v-if="showModalFile"
+      :key="fileModalKey"
+      :fileArrModal="arrFileGet"
+      @unmount="unmount_filemodal"
     />
-    <Loader v-if='loader' />
+    <Loader v-if="loader" />
   </div>
 </template>
 <script>
 import { showMessage } from '@/js/';
-import { isEmpty, random }  from 'lodash';
+import { isEmpty, random } from 'lodash';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
@@ -167,12 +177,11 @@ export default {
       fileModalKey: random(1, 999),
       showModalFile: false,
       arrFileGet: [],
-      dataMedia: [],      
-    }
-  }, 
+      dataMedia: []
+    };
+  },
   updated() {
-    if (isEmpty(this.getOneNameInstrument))
-      this.$router.push('/basetools')
+    if (isEmpty(this.getOneNameInstrument)) this.$router.push('/basetools');
   },
   computed: mapGetters([
     'allTInstrument',
@@ -202,24 +211,26 @@ export default {
     ]),
     unmount_filemodal(res) {
       if (res) this.arrFileGet = res;
-      this.arrFileGet.forEach((file) =>
+      this.arrFileGet.forEach(file =>
         this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
       );
     },
     addInstrument() {
-      if (this.$route.params.copy == 'false' && !this.obj.id)
-        return 0;
+      if (this.$route.params.copy == 'false' && !this.obj.id) return 0;
       if (this.$route.params.copy != 'false' && !this.PTInstrument)
         return showMessage('', 'Выберите Подтип', 'w');
       if (this.$route.params.copy != 'false' && !this.TInstrument)
         return showMessage('', 'Выберите тип', 'w');
       if (this.obj.name.length < 3)
-        return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
-      
+        return showMessage(
+          '',
+          'Наименование должно быть длинее 3-символов',
+          'w'
+        );
+
       if (!this.formData) this.formData = new FormData();
-      
-      if (this.providersId)
-        this.providersId = JSON.stringify(this.providersId);
+
+      if (this.providersId) this.providersId = JSON.stringify(this.providersId);
 
       this.formData.append('name', this.obj.name);
       this.formData.append('deliveryTime', this.obj.deliveryTime);
@@ -228,7 +239,7 @@ export default {
       this.formData.append('description', this.obj.description);
       this.formData.append('providers', this.providersId);
       this.formData.append('attention', this.attention);
-      
+
       const file_arr = this.arrFileGet.map(el => el.id);
       this.formData.append('documents_base', JSON.stringify(file_arr));
 
@@ -253,10 +264,10 @@ export default {
       this.removeFileInstrument(this.itemFiles.id);
       this.documents = this.document.filter(dc => dc.id != this.itemFiles.id);
     },
-    pushProvider(provider) { 
+    pushProvider(provider) {
       if (!provider) return 0;
       this.providers.push(provider);
-      this.providersId.push({id: provider.id});
+      this.providersId.push({ id: provider.id });
     },
     addProvider() {
       this.showProvider = true;
@@ -266,19 +277,19 @@ export default {
       this.itemFiles = dc;
     },
     checkedUpdate() {
-      if (isEmpty(this.getOneNameInstrument)) 
+      if (isEmpty(this.getOneNameInstrument))
         return this.$router.push('/basetools');
-          
+
       if (this.$route.params.copy == 'false') {
         this.filterAllInstrumentNyId({
-          type: this.getOneNameInstrument.rootParentId, 
+          type: this.getOneNameInstrument.rootParentId,
           pType: this.getOneNameInstrument.parent.id
         });
 
         this.obj.id = this.getOneNameInstrument.id;
         this.obj.parentId = this.getOneNameInstrument.parent.id;
-      }              
-      
+      }
+
       this.obj.name = this.getOneNameInstrument.name;
       this.obj.deliveryTime = this.getOneNameInstrument.deliveryTime;
       this.obj.mountUsed = this.getOneNameInstrument.mountUsed;
@@ -286,16 +297,15 @@ export default {
       this.obj.description = this.getOneNameInstrument.description;
       this.arrFileGet = this.getOneNameInstrument.documents;
 
-      this.arrFileGet.forEach((file) =>
-        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path }),
+      this.arrFileGet.forEach(file =>
+        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
       );
 
       this.providers = this.getOneNameInstrument.providers;
       this.attention = this.getOneNameInstrument.attention;
       this.providers.forEach(provider => {
-        this.providersId.push({id: provider.id});
-      })
-
+        this.providersId.push({ id: provider.id });
+      });
     },
     clickTInstrument(instrument) {
       this.TInstrument = instrument;
@@ -307,7 +317,7 @@ export default {
     clickPPTInstrument(PPTInstrument) {
       this.PPTInstrument = PPTInstrument;
     },
-    file_unmount(e) { 
+    file_unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
       for (let file of this.formData.getAll('document')) {
@@ -315,7 +325,7 @@ export default {
         const sliderData = {
           path: file.url,
           type: file.typefile,
-          name: file.name,
+          name: file.name
         };
         this.dataMedia.push(sliderData);
       }
@@ -332,31 +342,31 @@ export default {
     await this.checkedUpdate();
     this.loader = false;
   }
-}
+};
 </script>
 <style>
 .file_table {
   width: 590px;
-  margin-left: 10px;   
+  margin-left: 10px;
 }
 .instr_select {
   width: 210px;
 }
-.name_p{
+.name_p {
   display: flex;
   align-items: center;
 }
 .name_p * {
   margin-left: 5px;
 }
-.name_p input[type='text']{
+.name_p input[type='text'] {
   width: 370px;
 }
 .block_name {
   width: 1200px;
   padding: 5px;
 }
-.width-260{
+.width-260 {
   width: 260px;
 }
 .main_contents {

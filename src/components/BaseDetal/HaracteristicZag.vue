@@ -19,7 +19,7 @@
               type="text"
               :value="har.name"
               class="inputs-small"
-              @change="(e) => changeHaracteristic(e.target.value, 'name', inx)"
+              @change="e => changeHaracteristic(e.target.value, 'name', inx)"
             />
           </td>
           <td class="center">
@@ -28,7 +28,7 @@
               :value="har.ez"
               style="width: 50px"
               class="inputs-small center small"
-              @change="(e) => changeHaracteristic(e.target.value, 'ez', inx)"
+              @change="e => changeHaracteristic(e.target.value, 'ez', inx)"
             />
           </td>
           <td class="center">
@@ -37,7 +37,7 @@
               :value="har.znach"
               style="width: 50px; text-align: center"
               class="inputs-small"
-              @change="(e) => changeHaracteristic(e.target.value, 'znach', inx)"
+              @change="e => changeHaracteristic(e.target.value, 'znach', inx)"
             />
           </td>
         </tr>
@@ -226,7 +226,7 @@ export default {
   props: {
     parent: {},
     mat_zag_props: {},
-    mat_zag_zam_props: {},
+    mat_zag_zam_props: {}
   },
   data() {
     return {
@@ -242,7 +242,7 @@ export default {
       workpiece_characterization: {
         dxl: {
           d: 0,
-          l: 0,
+          l: 0
         },
         length: 0,
         width: 0,
@@ -253,10 +253,10 @@ export default {
         areaCrossSectional: 0,
         density: 0,
         mass: 0,
-        trash: 0,
+        trash: 0
       },
 
-      table_key: null,
+      table_key: null
     };
   },
   components: { ModalBaseMaterial },
@@ -271,8 +271,8 @@ export default {
         this.workpiece_characterization.trash = moreMinusNum(trash) || 0;
         this.emits();
       },
-      deep: true,
-    },
+      deep: true
+    }
   },
   methods: {
     ...mapActions(['getOneTypeMaterial']),
@@ -302,9 +302,9 @@ export default {
 
       calculateHaracteristics(
         {
-          ...material.characteristics,
+          ...material.characteristics
         },
-        this,
+        this
       );
       this.emits();
     },
@@ -340,14 +340,14 @@ export default {
         workpiece_characterization: this.workpiece_characterization,
         mat_zag: this.mat_zag,
         mat_zag_zam: this.mat_zag_zam,
-        characteristic: this.characteristic,
+        characteristic: this.characteristic
       });
     },
     updateObj(data) {
       this.workpiece_characterization = {
         dxl: {
           d: data?.workpiece_characterization?.dxl?.d || 0,
-          l: data?.workpiece_characterization?.dxl?.l || 0,
+          l: data?.workpiece_characterization?.dxl?.l || 0
         },
         length: data?.workpiece_characterization['length'] || 0,
         width: data?.workpiece_characterization?.width || 0,
@@ -359,7 +359,7 @@ export default {
           data?.workpiece_characterization?.areaCrossSectional || 0,
         mass: data?.workpiece_characterization?.mass || 0,
         trash: data?.workpiece_characterization?.trash || 0,
-        density: data?.workpiece_characterization?.density || 0,
+        density: data?.workpiece_characterization?.density || 0
       };
     },
     // ОБнуляет заготовку материала
@@ -389,7 +389,7 @@ export default {
       } catch (err) {
         console.error(err);
       }
-    },
+    }
   },
   async mounted() {
     if (!this.parent) return;
@@ -401,13 +401,13 @@ export default {
       this.mat_zag = this.mat_zag_props;
       if (this.mat_zag.materialsId)
         this.selectTypeMaterial = await this.getOneTypeMaterial(
-          this.mat_zag.materialsId,
+          this.mat_zag.materialsId
         );
     }
     if (this.mat_zag_zam_props) this.mat_zag_zam = this.mat_zag_zam_props;
 
     this.table_key = random(1, 999);
-  },
+  }
 };
 </script>
 

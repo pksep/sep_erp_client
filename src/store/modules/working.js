@@ -12,7 +12,7 @@ export default {
     workings: [],
     workingsCount: 0,
 
-    middleware_workings: [],
+    middleware_workings: []
   },
   getters: {
     getWorkings(state) {
@@ -20,7 +20,7 @@ export default {
     },
     getWorkingsCount(state) {
       return state.workingsCount;
-    },
+    }
   },
   actions: {
     async fetchAllWorkings(ctx, archive = false) {
@@ -30,12 +30,15 @@ export default {
       const result = await res.json();
       ctx.commit('addAllWorkings', result);
     },
-    async fetchAllWorkingsPagination(ctx, { archive = false, currentPage,searchString }) {
+    async fetchAllWorkingsPagination(
+      ctx,
+      { archive = false, currentPage, searchString }
+    ) {
       const res = await Req(`api/working/pagination/${archive}`, {
         query: {
           page: currentPage,
           searchString
-        },
+        }
       });
       if (!res.ok) return false;
 
@@ -51,7 +54,7 @@ export default {
     },
     async fetchBannedWorkers(ctx, _id) {
       const res = await Req(`api/working/banned/${_id}`, {
-        method: 'delete',
+        method: 'delete'
       });
       if (!res.ok) return false;
 
@@ -82,10 +85,10 @@ export default {
       const res = await Req(`api/working/`, {
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
         method: 'post',
-        body: JSON.stringify(data),
+        body: JSON.stringify(data)
       });
 
       if (!res.ok) return false;
@@ -110,7 +113,7 @@ export default {
      */
     async fetchWorkingByObject(ctx, { id_object, type_object }) {
       const res = await Req(
-        `api/working/by_obj_id/${id_object}/${type_object}`,
+        `api/working/by_obj_id/${id_object}/${type_object}`
       );
       if (!res.ok) return false;
 
@@ -119,7 +122,7 @@ export default {
     },
     async fetchWorkingItemDelete(ctx, id_item) {
       const res = await Req(`api/working/items/${id_item}`, {
-        method: 'delete',
+        method: 'delete'
       });
       if (!res) return false;
       return true;
@@ -128,12 +131,12 @@ export default {
       return await Reqi(`api/working/items`, {
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
         method: 'PUT',
-        body: JSON.stringify(data),
+        body: JSON.stringify(data)
       });
-    },
+    }
   },
   mutations: {
     clearWorkings(state) {
@@ -142,7 +145,7 @@ export default {
     addAllWorkings(state, workings) {
       if (workings?.rows) {
         state.workings = state.workings.concat(
-          differencesShipments(workings.rows, 'date_order', false),
+          differencesShipments(workings.rows, 'date_order', false)
         );
         state.workingsCount = workings.count;
       } else {
@@ -153,7 +156,7 @@ export default {
       state.workings.push(working);
     },
     deleteOneWorkign(state, _id) {
-      state.workings = state.workings.filter((el) => el.id != _id);
+      state.workings = state.workings.filter(el => el.id != _id);
     },
     filterToSearchWorkings(state, str) {
       if (!state.middleware_workings.length)
@@ -161,7 +164,7 @@ export default {
 
       if (!str) return (state.workings = state.middleware_workings);
 
-      state.workings = state.middleware_workings.filter((its) => {
+      state.workings = state.middleware_workings.filter(its => {
         let is_find = false;
         if (its?.items) {
           for (const item of its.items) {
@@ -179,6 +182,6 @@ export default {
 
         return is_find;
       });
-    },
-  },
+    }
+  }
 };

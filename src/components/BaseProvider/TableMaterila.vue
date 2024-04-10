@@ -1,67 +1,63 @@
 <template>
-  <div class="scroll-table" style="width: 100%; display: flex; height: fit-content;   " >
-    <table style="width: 33%; height: max-content;"> 
+  <div
+    class="scroll-table"
+    style="width: 100%; display: flex; height: fit-content"
+  >
+    <table style="width: 33%; height: max-content">
       <tr>
         <th>Тип</th>
       </tr>
       <tr>
         <td>
-          <Search
-            :placeholder='`Поиск `'
-            @unmount='searchT'
-          />
+          <Search :placeholder="`Поиск `" @unmount="searchT" />
         </td>
       </tr>
       <tr
-        v-for='t in alltypeM'
-        :key='t'
-        @click='e => clickMat(t, e.target)'
-        class='td-row'>
+        v-for="t in alltypeM"
+        :key="t"
+        @click="e => clickMat(t, e.target)"
+        class="td-row"
+      >
         <td>{{ t.name }}</td>
       </tr>
     </table>
-    <table style="width: 33%; height: max-content;"> 
+    <table style="width: 33%; height: max-content">
       <tr>
         <th>Подтип</th>
       </tr>
       <tr>
         <td>
-          <Search
-            :placeholder='`Поиск `'
-            @unmount='searchPT'
-          />
+          <Search :placeholder="`Поиск `" @unmount="searchPT" />
         </td>
       </tr>
       <tr
-        v-for='t in allPodTypeM'
-        :key='t'
-        @click='e => clickPodMat(t, e.target)'
-        class='td-row'
-        >
+        v-for="t in allPodTypeM"
+        :key="t"
+        @click="e => clickPodMat(t, e.target)"
+        class="td-row"
+      >
         <td>{{ t.name }}</td>
       </tr>
     </table>
-    <table style="width: 33%; height: max-content;"> 
+    <table style="width: 33%; height: max-content">
       <tr>
         <th>Наименование</th>
       </tr>
       <tr>
         <td>
-          <Search
-            :placeholder='`Поиск `'
-            @unmount='searchN'
-          />  
+          <Search :placeholder="`Поиск `" @unmount="searchN" />
         </td>
       </tr>
       <tr
-        class='td-row'
-        v-for='t in getOnePodMaterial'
-        :key='t'
-        @click='clicksGName(t)'>
-        <td >{{ t.name}}</td>
+        class="td-row"
+        v-for="t in getOnePodMaterial"
+        :key="t"
+        @click="clicksGName(t)"
+      >
+        <td>{{ t.name }}</td>
       </tr>
     </table>
-  </div>    
+  </div>
 </template>
 <script>
 import { mapGetters, mapActions, mapMutations } from 'vuex';
@@ -72,7 +68,7 @@ export default {
     return {
       span_m_type: null,
       span_pm_type: null
-    }
+    };
   },
   computed: mapGetters(['alltypeM', 'allPodTypeM', 'getOnePodMaterial']),
   methods: {
@@ -86,7 +82,7 @@ export default {
     ]),
     clicksGName(material) {
       if (material.providers && material.providers.length)
-        this.$emit('unmount', material.providers)
+        this.$emit('unmount', material.providers);
     },
     clickMat(mat, e) {
       this.filterByNameMaterialPodMat(mat);
@@ -115,5 +111,5 @@ export default {
   async mounted() {
     await this.fetchAllProviderMaterial();
   }
-}
+};
 </script>

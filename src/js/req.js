@@ -9,7 +9,7 @@ function getAuthHeader() {
 
   const authHeader = {
     Authorization: `Bearer ${auth?.token}`,
-    'user-id': `${auth?.id}`,
+    'user-id': `${auth?.id}`
   };
 
   return authHeader;
@@ -22,7 +22,7 @@ export default async function Req(path, options = {}) {
   options.headers = options.headers
     ? new Headers({
         ...options.headers,
-        ...authHeader,
+        ...authHeader
       })
     : new Headers(authHeader);
 
@@ -31,13 +31,11 @@ export default async function Req(path, options = {}) {
     delete options.query;
   }
 
-  const new_request = fetch(`${PATH_TO_SERVER}${path}`, options).catch(
-    (err) => {
-      showMessage('', 'Произошла ошибка при получении данных', 'e');
-      console.log('fetch Error: ', err);
-      return false;
-    },
-  );
+  const new_request = fetch(`${PATH_TO_SERVER}${path}`, options).catch(err => {
+    showMessage('', 'Произошла ошибка при получении данных', 'e');
+    console.log('fetch Error: ', err);
+    return false;
+  });
 
   window.REQUEST_STATE.push(new_request);
   const result = await new_request;
@@ -76,14 +74,14 @@ export async function Reqi(path, options = {}) {
       console.error(
         '[Reqi]: Ошибка при преобразовании ответа в JSON',
         err,
-        res,
+        res
       );
       return null;
     }
   }
 }
 
-window.watchRequest = (request) => {
+window.watchRequest = request => {
   request.then(() => {
     window.REQUEST_STATE.shift();
     if (window.REQUEST_STATE.length == 0) {

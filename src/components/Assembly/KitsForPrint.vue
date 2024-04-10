@@ -1,47 +1,66 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>{{ title }}</h3>
         <div class="block">
-					<table id="tablebodymodal">
-						<tr class="fixed_table">
-							<th>№</th>
-							<th>Тип</th>
-							<th>Артикул</th>
-							<th>Наименование</th>
-							<th>Заказано</th>
-							<th>Дата план. Отгрузки</th>
-              <th class="tooltip">Готовность к сборке
-                <span class="tooltiptext">Надо сбрать/Сборано/Осталось собрать/Передано/Осталось передать</span>
+          <table id="tablebodymodal">
+            <tr class="fixed_table">
+              <th>№</th>
+              <th>Тип</th>
+              <th>Артикул</th>
+              <th>Наименование</th>
+              <th>Заказано</th>
+              <th>Дата план. Отгрузки</th>
+              <th class="tooltip">
+                Готовность к сборке
+                <span class="tooltiptext"
+                  >Надо сбрать/Сборано/Осталось собрать/Передано/Осталось
+                  передать</span
+                >
               </th>
-						</tr>
+            </tr>
             <tr v-for="(item, inx) of sortingAssembly" :key="item.id">
               <td class="center">{{ inx + 1 }}</td>
-              <td class="center">{{ item.type_izd == 'cbed' ? 'СБ' : 'Изд.' }}</td>
+              <td class="center">
+                {{ item.type_izd == 'cbed' ? 'СБ' : 'Изд.' }}
+              </td>
               <td class="center">{{ item?.cbed?.articl }}</td>
               <td class="center">{{ item.cbed?.name }}</td>
-              <td class="center">{{ item?.kolvo_shipments }}</td> <!-- Заказано -->
+              <td class="center">{{ item?.kolvo_shipments }}</td>
+              <!-- Заказано -->
               <td class="center">{{ returnFirstDate(item) }}</td>
               <td class="center">
-                <span>{{ item?.KOLVO_COLLECTED > 0 ? `Да «${item.KOLVO_SUBMITTED}»` : 'Нет'  }}</span><br>
+                <span>{{
+                  item?.KOLVO_COLLECTED > 0
+                    ? `Да «${item.KOLVO_SUBMITTED}»`
+                    : 'Нет'
+                }}</span
+                ><br />
                 <span>{{ kitsVariablesFull(item) }}</span>
               </td>
             </tr>
-						
-					</table>
-        </div> 
+          </table>
+        </div>
 
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control" style='position:fixed; bottom: 10px; width: 58%;'>
-            <button class="btn-status btn-black"
-              style="height: 0px;" @click="printPage">Печать</button>
-            </div>
+          <div
+            class="btn-control out-btn-control"
+            style="position: fixed; bottom: 10px; width: 58%"
+          >
+            <button
+              class="btn-status btn-black"
+              style="height: 0px"
+              @click="printPage"
+            >
+              Печать
+            </button>
+          </div>
         </div>
       </div>
     </div>
-     <Loader v-if='loader' />
+    <Loader v-if="loader" />
   </div>
 </template>
 
@@ -50,16 +69,16 @@ import print from 'print-js';
 import MixKits from '@/mixins/kits';
 import MixModal from '@/mixins/mixmodal';
 
-export default { 
+export default {
   props: {
     typeSortKits: {}, // 'assembly' | 'sclad',
-    assemblys: [],
+    assemblys: []
   },
   data() {
     return {
       loader: false,
       sortingAssembly: []
-    }
+    };
   },
   methods: {
     // Сортируем сборки наборы которых переданы на сборку
@@ -71,12 +90,13 @@ export default {
     // Сортируе сборки наборы которых не переданы на сборку
     sprtKitsSclad() {
       for (const item of this.assemblys) {
-        if (item.KOLVO_COLLECTED > 0 && item.KOLVO_SUBMITTED == 0) this.sortingAssembly.push(item);
+        if (item.KOLVO_COLLECTED > 0 && item.KOLVO_SUBMITTED == 0)
+          this.sortingAssembly.push(item);
       }
     },
     returnFirstDate(ass) {
       const { shipments } = ass?.cbed;
-  
+
       return shipments && shipments.length ? shipments[0].date_shipments : '-';
     },
     printPage() {
@@ -95,19 +115,19 @@ export default {
     this.loader = true;
 
     this.sortingAssembly = [];
-    
+
     if (this.typeSortKits === 'assembly') {
       this.title = 'Наборы на сборке';
       this.sortKitsAssembly();
     } else if (this.typeSortKits === 'sclad') {
       this.title = 'Наборы на складе';
-      this.sprtKitsSclad()
+      this.sprtKitsSclad();
     } else {
       return this.destroyModalF();
     }
-    this.loader = false
+    this.loader = false;
   }
-}
+};
 </script>
 
 <style scoped>
@@ -120,7 +140,7 @@ export default {
 .left-block p span {
   padding: 2px;
 }
-.right-block{ 
+.right-block {
   width: 60%;
   display: flex;
   justify-content: flex-end;
@@ -147,7 +167,7 @@ h4 {
   width: 100%;
   justify-content: space-between;
 }
-.main-fb-modal-block>p * {
+.main-fb-modal-block > p * {
   margin-left: 10px;
 }
 .fb-img-block {
@@ -157,7 +177,7 @@ h4 {
 .out-btn-control {
   margin-top: 10px;
 }
-table{
+table {
   width: 100%;
 }
 table th {
@@ -186,7 +206,7 @@ table th {
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 .content-modal-right-menu {
@@ -200,7 +220,7 @@ table th {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
 @keyframes width {

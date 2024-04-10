@@ -76,7 +76,7 @@ import { showMessage } from '../../js';
 
 export default {
   props: {
-    assemble: {},
+    assemble: {}
   },
   data() {
     return {
@@ -91,7 +91,7 @@ export default {
 
       markSelected: null,
       selectedOperation: null,
-      loader: false,
+      loader: false
     };
   },
   components: { OperationTable, ComplectationCbed },
@@ -99,14 +99,14 @@ export default {
   methods: {
     ...mapActions(['fetchAllShipmentsById']),
     unmount_select_operation(operation) {
-      console.log("unmount_select_operation: ", operation)
+      console.log('unmount_select_operation: ', operation);
       if (!operation.id) return;
-      
+
       this.markSelected = null;
       this.selectedOperation = operation;
     },
     unmount_select_mark(mark) {
-      console.log("unmount_select_mark: ", mark)
+      console.log('unmount_select_mark: ', mark);
       if (!mark.id) return;
 
       this.selectedOperation = null;
@@ -119,15 +119,19 @@ export default {
       this.$refs.operationTable.deleteMarkChild(this.markSelected.id);
 
       if (this.markSelected?.oper_id && this.props_tp) {
-        const parentOperation = this.props_tp?.operations.find(oper => oper.id === this.markSelected.oper_id);        
+        const parentOperation = this.props_tp?.operations.find(
+          oper => oper.id === this.markSelected.oper_id
+        );
         if (parentOperation?.marks)
-          parentOperation.marks = parentOperation.marks?.filter(mark => mark.id !== this.markSelected.id);
+          parentOperation.marks = parentOperation.marks?.filter(
+            mark => mark.id !== this.markSelected.id
+          );
       }
     },
     addMarkChild() {
       if (!this.selectedOperation?.id) return;
       this.$refs.operationTable.addMark(this.selectedOperation);
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -139,12 +143,12 @@ export default {
     for (const item of this.assemble?.cbed?.shipments || []) {
       const ships = await this.fetchAllShipmentsById({
         id: item.id,
-        light: true,
+        light: true
       });
       if (ships) this.shipments.push(ships);
     }
     this.loader = false;
-  },
+  }
 };
 </script>
 

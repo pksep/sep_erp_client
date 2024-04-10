@@ -48,7 +48,7 @@
                   <select
                     class="select-small"
                     @change="
-                      (e) => fileRead(e.target.value, 'TypeDocument', index)
+                      e => fileRead(e.target.value, 'TypeDocument', index)
                     "
                   >
                     <option value="">Изменить тип</option>
@@ -71,11 +71,11 @@
                         file.name.length -
                           1 -
                           file.name.split('.')[file.name.split('.').length - 1]
-                            .length,
+                            .length
                       )
                     "
                     @change="
-                      (e) => fileRead(e.target.value, 'NameDocument', index)
+                      e => fileRead(e.target.value, 'NameDocument', index)
                     "
                   />
                   <p v-if="!returnZnachName(file.name)">
@@ -87,7 +87,7 @@
                       id="newVersion"
                       :value="file.newVersion"
                       @click="
-                        (e) => fileRead(!file.newVersion, 'newVersion', index)
+                        e => fileRead(!file.newVersion, 'newVersion', index)
                       "
                     />
                   </p>
@@ -99,7 +99,7 @@
                     disabled
                     placeholder="1"
                     @change="
-                      (e) => fileRead(e.target.value, 'VersionDocument', index)
+                      e => fileRead(e.target.value, 'VersionDocument', index)
                     "
                   />
                   <span>
@@ -108,7 +108,7 @@
                       <input
                         id="base"
                         type="checkbox"
-                        @change="(e) => fileRead(!file.ava, 'ava', index)"
+                        @change="e => fileRead(!file.ava, 'ava', index)"
                       />
                     </span>
                   </span>
@@ -119,7 +119,7 @@
                     type="text"
                     placeholder="Описание файла"
                     @change="
-                      (e) =>
+                      e =>
                         fileRead(e.target.value, 'DescriptionDocument', index)
                     "
                   />
@@ -179,7 +179,7 @@ export default {
       docType: '',
       arrItemsFile: [],
 
-      data_names: [],
+      data_names: []
     };
   },
   mixins: [MixModal],
@@ -197,14 +197,14 @@ export default {
           description: doc.DescriptionDocument,
           name: doc.NameDocument,
           newVersion: doc.newVersion,
-          ava: doc.ava,
+          ava: doc.ava
         });
       }
       formData.append('docs', JSON.stringify(dataArr));
 
       if (getFormData == 'getfile') {
         this.$emit('unmount', {
-          formData,
+          formData
         });
 
         this.destroyModalF();
@@ -215,7 +215,7 @@ export default {
       this.$emit('unmount', {
         files: res,
         type: 'w',
-        message: 'Файлы переданы на сервер для обработки',
+        message: 'Файлы переданы на сервер для обработки'
       });
       this.destroyModalF();
     },
@@ -235,7 +235,7 @@ export default {
         if (name.name == file_name) arr_names.push(name.name);
       }
       return arr_names;
-    },
+    }
   },
   async mounted() {
     if (this.parametrs.type == 'create') {
@@ -248,7 +248,7 @@ export default {
 
     const arr = this.$props.parametrs;
     arr.forEach((doc, index) => {
-      photoPreloadUrl(doc, (res) => {
+      photoPreloadUrl(doc, res => {
         if (res.type == 'img') {
           arr[index].TypeDocument = '';
           arr[index].VersionDocument = 1;
@@ -271,7 +271,7 @@ export default {
       });
     });
     this.data_names = await this.fetchFilesNames();
-  },
+  }
 };
 </script>
 

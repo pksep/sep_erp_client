@@ -1,26 +1,28 @@
 <template>
-    <div :style='width_main'>
-      <div class="slider_main">
-        <div class='img_content' v-if='files.length'>
-
-          <div class="left_button" @click='swapMedia("l")'>&#8592;</div>
-          <div class="img_folder" :style='width' v-if="file">
-            <img v-if='file.type == "img"' 
-              class='img_slider' 
-              @click='img => sizeImg(img.target)'
-              :src='file.path'>
-            <video v-if='file.type == "movi"'
-              @click='img => sizeImg(img.target)'
-              controls="controls"
-              class='img_slider'>
-              <source :src='file.path' >
-            </video>
-          </div>
-          <div class="right_button"  @click='swapMedia("r")'>&#8594;</div>
-
+  <div :style="width_main">
+    <div class="slider_main">
+      <div class="img_content" v-if="files.length">
+        <div class="left_button" @click="swapMedia('l')">&#8592;</div>
+        <div class="img_folder" :style="width" v-if="file">
+          <img
+            v-if="file.type == 'img'"
+            class="img_slider"
+            @click="img => sizeImg(img.target)"
+            :src="file.path"
+          />
+          <video
+            v-if="file.type == 'movi'"
+            @click="img => sizeImg(img.target)"
+            controls="controls"
+            class="img_slider"
+          >
+            <source :src="file.path" />
+          </video>
         </div>
+        <div class="right_button" @click="swapMedia('r')">&#8594;</div>
       </div>
     </div>
+  </div>
 </template>
 
 <script>
@@ -36,7 +38,7 @@ export default {
       files: [],
       file: {},
       fPoz: 0
-    }
+    };
   },
   methods: {
     swapMedia(ate = 'r') {
@@ -45,21 +47,20 @@ export default {
         this.file = this.files[this.fPoz];
         return 0;
       }
-      if (ate == 'r' && this.fPoz + 1 <= this.files.length -1) {
+      if (ate == 'r' && this.fPoz + 1 <= this.files.length - 1) {
         this.fPoz++;
         this.file = this.files[this.fPoz];
-      } 
+      }
       if (ate == 'l' && this.fPoz - 1 >= 0) {
         this.fPoz--;
         this.file = this.files[this.fPoz];
-      } 
+      }
     },
     sizeImg(img) {
       img.parentElement.classList.toggle('all_size_block');
       if (img.parentElement.classList.contains('all_size_block'))
-        img.parentElement.style = "width: 100%";
-      else
-        img.parentElement.style = this.$props.width;
+        img.parentElement.style = 'width: 100%';
+      else img.parentElement.style = this.$props.width;
       img.classList.toggle('all_size_img');
     }
   },
@@ -74,16 +75,28 @@ export default {
       if (file?.name?.indexOf('_archive_', 1) !== -1) continue;
       if (file?.path?.indexOf('_archive_', 1) !== -1) continue;
 
-      photoPreloadUrl(file, res => {
-        if (!file.ban && (res.type == 'movi' || res.type == 'img')) {
-          if (this.$props.static)
-            this.files.push({ path: file.path, type: res.type, name: file.name });
-          else
-            this.files.push({ path: PATH_TO_FILE_CDN + file.path, type: res.type, name: file.name });
+      photoPreloadUrl(
+        file,
+        res => {
+          if (!file.ban && (res.type == 'movi' || res.type == 'img')) {
+            if (this.$props.static)
+              this.files.push({
+                path: file.path,
+                type: res.type,
+                name: file.name
+              });
+            else
+              this.files.push({
+                path: PATH_TO_FILE_CDN + file.path,
+                type: res.type,
+                name: file.name
+              });
 
-          if (file.ava) ava = file;
-        }
-      }, true);
+            if (file.ava) ava = file;
+          }
+        },
+        true
+      );
     }
 
     if (ava) {
@@ -97,7 +110,7 @@ export default {
 
     this.swapMedia('l');
   }
-}
+};
 </script>
 
 <style scoped>
@@ -113,13 +126,14 @@ export default {
   left: 0;
   right: 0;
   max-width: 97%;
-} 
-.left_button, .right_button {
+}
+.left_button,
+.right_button {
   font-weight: bold;
   font-size: 40px;
   display: flex;
   align-items: center;
-  justify-content:center;
+  justify-content: center;
   user-select: none;
   cursor: pointer;
   height: 250px;
@@ -128,7 +142,8 @@ export default {
   z-index: 3;
   opacity: 0.5;
 }
-.left_button:hover, .right_button:hover {
+.left_button:hover,
+.right_button:hover {
   background-color: rgb(53, 53, 53);
 }
 .img_content {

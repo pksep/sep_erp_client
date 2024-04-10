@@ -11,7 +11,7 @@
               ><span npo-copy npo-copy-content>{{
                 getOneSelectDetal().name
               }}</span>
-            </p> 
+            </p>
             <p class="name_parg">
               <strong class="title_span">Артикул: </strong
               ><span npo-copy-content npo-copy>{{
@@ -33,7 +33,7 @@
                 v-if="getOneSelectDetal()"
                 @click="
                   $router.push({
-                    path: `/detal/edit/false/${getOneSelectDetal()?.id}`,
+                    path: `/detal/edit/false/${getOneSelectDetal()?.id}`
                   })
                 "
                 class="btn bold"
@@ -66,9 +66,7 @@
               </p>
               <p>
                 <span>Характеристики заготовки:</span>
-                <TableZag
-                  :characteristics="getCharacteristics"
-                />
+                <TableZag :characteristics="getCharacteristics" />
               </p>
               <p>
                 <span>Норма времени изготовления общая(н.ч.):</span>
@@ -143,7 +141,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 
 export default {
   props: {
-    id: Number,
+    id: Number
   },
   data() {
     return {
@@ -169,14 +167,14 @@ export default {
       listDetal: [],
       listCbed: [],
 
-      d3_key: null,
+      d3_key: null
     };
   },
   computed: {
     ...mapGetters(['getOneSelectDetal']),
     getCharacteristics() {
       return this.getOneSelectDetal().workpiece_characterization;
-    },
+    }
   },
   mixins: [MixModal],
   components: {
@@ -185,7 +183,7 @@ export default {
     TechProcess,
     NodeParent,
     TableZag,
-    D3Nodes,
+    D3Nodes
   },
   methods: {
     ...mapActions(['getOneDetal', 'getOneDetalTechProcess']),
@@ -211,7 +209,7 @@ export default {
     },
     async unmount_tech_process(tp) {
       if (!tp?.id) return false;
-      
+
       await this.setDetal(this.$props.id);
       this.type_open_techprocess = null;
       if (tp && tp.id) {
@@ -221,7 +219,7 @@ export default {
       }
 
       if (!tp.id || !tp.opers.length) return false;
-      tp.opers.forEach((op) => {
+      tp.opers.forEach(op => {
         this.generateTime =
           Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime);
       });
@@ -232,7 +230,7 @@ export default {
     },
     async setDetal(_id) {
       const getDetal = await this.getOneDetal(_id);
-      if (isEmpty(getDetal)) return this.destroyModalF(); 
+      if (isEmpty(getDetal)) return this.destroyModalF();
       this.addOneSelectDetal(getDetal);
 
       this.loader = false;
@@ -242,7 +240,7 @@ export default {
     if (!this.id) return this.destroyModalF();
     await this.setDetal(this.id);
 
-    this.getOneSelectDetal().materials.forEach((element) => {
+    this.getOneSelectDetal().materials.forEach(element => {
       if (element.id == this.getOneSelectDetal().mat_zag)
         this.mat_zag = element;
     });
@@ -258,7 +256,7 @@ export default {
     if (techProcesses) this.techProcess = techProcesses;
 
     this.loader = false;
-  },
+  }
 };
 </script>
 

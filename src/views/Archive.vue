@@ -1,32 +1,32 @@
 <template>
-  <div> 
+  <div>
     <h3>Архив</h3>
 
-    <div class='main'>
+    <div class="main">
       <div>
         <MiniNavigation
-          @unmount='filterType'
-          :arrData='arrData'
+          @unmount="filterType"
+          :arrData="arrData"
           :pos="'y'"
-          :default_item='false'
+          :default_item="false"
         />
       </div>
-      <div class='table_content'>
-        <TableIzd v-if='selectItem == 1' />
-        <TableCbed v-if='selectItem == 2' />
-        <TableDetal v-if='selectItem == 3' />
-        <TableMaterial v-if='selectItem == 4' />
-        <TableUser v-if='selectItem == 5' />
-        <TableInstument v-if='selectItem == 6' />
-        <TableEquipment v-if='selectItem == 7' />
-        <TableInventary v-if='selectItem == 8' />
-        <TableProvider v-if='selectItem == 9' />
-        <TableBuyer v-if='selectItem == 10' />
-        <TableFile v-if='selectItem == 11' />
+      <div class="table_content">
+        <TableIzd v-if="selectItem == 1" />
+        <TableCbed v-if="selectItem == 2" />
+        <TableDetal v-if="selectItem == 3" />
+        <TableMaterial v-if="selectItem == 4" />
+        <TableUser v-if="selectItem == 5" />
+        <TableInstument v-if="selectItem == 6" />
+        <TableEquipment v-if="selectItem == 7" />
+        <TableInventary v-if="selectItem == 8" />
+        <TableProvider v-if="selectItem == 9" />
+        <TableBuyer v-if="selectItem == 10" />
+        <TableFile v-if="selectItem == 11" />
       </div>
     </div>
   </div>
-  <Loader v-if='loader' />
+  <Loader v-if="loader" />
 </template>
 <script>
 import { mapActions } from 'vuex';
@@ -57,10 +57,10 @@ export default {
         'Техника и Инвентарь',
         'Поставщики',
         'Покупатели',
-        'Файлы',
+        'Файлы'
       ],
-      selectItem: 0,
-    }
+      selectItem: 0
+    };
   },
   components: {
     TableDetal,
@@ -91,7 +91,7 @@ export default {
     ]),
     async filterType(number) {
       this.selectItem = number - 1;
-      
+
       this.loader = true;
       switch (this.selectItem) {
         case 1:
@@ -131,7 +131,7 @@ export default {
       this.loader = false;
     }
   }
-}
+};
 </script>
 
 <style scoped>

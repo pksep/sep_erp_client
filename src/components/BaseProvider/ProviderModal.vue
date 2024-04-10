@@ -1,33 +1,37 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
-
-        <div> 
+        <div>
           <div class="flex-box-main">
             <div class="left-block-bprovider">
               <h3>База поставщиков</h3>
-              <div class="scroll-table" style='height: 400px;'>
-                <table class="provider_table_modal"> 
+              <div class="scroll-table" style="height: 400px">
+                <table class="provider_table_modal">
                   <tr>
                     <th>ИНН</th>
-                    <th style="width: 440px;">Наименование поставщика</th>
+                    <th style="width: 440px">Наименование поставщика</th>
                   </tr>
-                  <tr v-for="provider in allProvider"
+                  <tr
+                    v-for="provider in allProvider"
                     :key="provider"
                     class="td-row"
-                    @click="e => setProvider(provider, e.target?.parentElement)">
+                    @click="e => setProvider(provider, e.target?.parentElement)"
+                  >
                     <td>{{ provider.inn }}</td>
                     <td>{{ provider.name }}</td>
                   </tr>
                   <tr>
-                    <td>...</td><td>...</td>
+                    <td>...</td>
+                    <td>...</td>
                   </tr>
                 </table>
               </div>
-              <div class="btn-control" v-if='getProvider'>
-                <button class="btn-small btn-add" @click='returnProvider'>Выбрать поставщика</button>
+              <div class="btn-control" v-if="getProvider">
+                <button class="btn-small btn-add" @click="returnProvider">
+                  Выбрать поставщика
+                </button>
               </div>
             </div>
             <div class="right-block-bprovider">
@@ -35,13 +39,14 @@
               <div class="block">
                 <div class="first-block-description">
                   <p>
-                    <span>Наименование: </span><input type="text" :value="obj.name">
+                    <span>Наименование: </span
+                    ><input type="text" :value="obj.name" />
                   </p>
                   <p>
-                    <span>ИНН: </span><input type="text" :value="obj.inn">
+                    <span>ИНН: </span><input type="text" :value="obj.inn" />
                   </p>
                   <p>
-                    <span>КПП: </span><input type="text" :value="obj.cpp">
+                    <span>КПП: </span><input type="text" :value="obj.cpp" />
                   </p>
                 </div>
                 <div>
@@ -50,7 +55,11 @@
                       <div>
                         <h3>Реквизиты</h3>
                         <table class="table_rek">
-                          <tr class="td-row" v-for="rek in obj.rekvisit" :key='rek'>
+                          <tr
+                            class="td-row"
+                            v-for="rek in obj.rekvisit"
+                            :key="rek"
+                          >
                             <th>{{ rek.name }}</th>
                             <td>{{ rek.description }}</td>
                           </tr>
@@ -59,37 +68,45 @@
                       <div>
                         <h3>Контакты</h3>
                         <table class="table_rek">
-                          <tr class="td-row" v-for="cont in obj.contact" :key='cont'>
-                            <th> {{ cont.initial }}</th>
-                            <th> {{ cont.description }}</th>
+                          <tr
+                            class="td-row"
+                            v-for="cont in obj.contact"
+                            :key="cont"
+                          >
+                            <th>{{ cont.initial }}</th>
+                            <th>{{ cont.description }}</th>
                           </tr>
                         </table>
                       </div>
                       <div>
                         <h3>Описание / примечание</h3>
-                        <textarea maxlength='250' :value="obj.description" class="table_rek"></textarea>
+                        <textarea
+                          maxlength="250"
+                          :value="obj.description"
+                          class="table_rek"
+                        ></textarea>
                         <h3>История изменений</h3>
                       </div>
                     </div>
                   </div>
-                      
                 </div>
-                </div>
-                <div>
+              </div>
+              <div>
                 <div class="btn-control block endgroup">
-                  <button class=" btn-black">Печать подробной информации о поставщике</button>
+                  <button class="btn-black">
+                    Печать подробной информации о поставщике
+                  </button>
                 </div>
-                </div>
+              </div>
             </div>
           </div>
           <OpensFile
-            :parametrs='itemFiles'
+            :parametrs="itemFiles"
             v-if="itemFiles != null"
-            @unmount='openFile'
-            :key='keyWhenModalGenerateFileOpen'
+            @unmount="openFile"
+            :key="keyWhenModalGenerateFileOpen"
           />
         </div>
-
       </div>
     </div>
   </div>
@@ -117,7 +134,7 @@ export default {
       itemFiles: null,
       keyWhenModalGenerateFileOpen: random(10, 999),
       tr: null
-    }
+    };
   },
   mixins: [MixModal],
   components: { OpensFile },
@@ -138,14 +155,11 @@ export default {
       this.obj.cpp = provider.cpp;
       this.obj.description = provider.description;
 
-      if (provider.contacts)
-        this.obj.contact = JSON.parse(provider.contacts);
-      
-      if (provider.rekvisit)
-        this.obj.rekvisit = JSON.parse(provider.rekvisit);
-      
-      if (provider.documents)
-        this.obj.documents = provider.documents;
+      if (provider.contacts) this.obj.contact = JSON.parse(provider.contacts);
+
+      if (provider.rekvisit) this.obj.rekvisit = JSON.parse(provider.rekvisit);
+
+      if (provider.documents) this.obj.documents = provider.documents;
     },
     returnProvider() {
       if (!this.provider) return 0;
@@ -154,10 +168,9 @@ export default {
     }
   },
   async mounted() {
-    if (this.$props.allProvider)
-      this.setProvider(this.$props.allProvider[0]);
+    if (this.$props.allProvider) this.setProvider(this.$props.allProvider[0]);
   }
-}
+};
 </script>
 
 <style scoped>
@@ -207,19 +220,19 @@ textarea {
   flex-wrap: wrap;
   padding: 10px;
 }
-.block-d-r>div>div {
+.block-d-r > div > div {
   margin: 5px;
   margin-top: 10px;
   margin-left: 5px;
 }
-.block-d-r>div {
+.block-d-r > div {
   width: 50%;
 }
 .block-d-r th {
   text-align: start;
 }
 .btn-black {
-  width:max-content;
+  width: max-content;
   height: 45px;
 }
 .endgroup {
@@ -243,7 +256,7 @@ textarea {
   width: 64%;
   justify-content: space-between;
 }
-.main-fb-modal-block>p * {
+.main-fb-modal-block > p * {
   margin-left: 10px;
 }
 .fb-img-block {
@@ -278,12 +291,12 @@ textarea {
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 .content-modal-right-menu {
   animation: width 1s 1 ease;
-  width: 50%  ;
+  width: 50%;
 }
 .left-block-modal {
   width: 50%;
@@ -292,7 +305,7 @@ textarea {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
 @keyframes width {

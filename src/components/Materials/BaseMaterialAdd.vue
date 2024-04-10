@@ -1,50 +1,69 @@
 <template>
-  <div class='main-block'>
+  <div class="main-block">
     <div class="content-left">
-      <h3>{{ $route.params.type == 'create' ? 'Создать' : 'Редактировать' || 'Создать с копированием' }} материал</h3>
+      <h3>
+        {{
+          $route.params.type == 'create'
+            ? 'Создать'
+            : 'Редактировать' || 'Создать с копированием'
+        }}
+        материал
+      </h3>
       <div class="block">
         <div>
-          <span class='span-title'>Наименование: </span><input type="text" v-model.trim='obj.name'>
-          <span class='span-title'>Материал: </span>
-          <span v-if='getLinkId == 0'>Все типы</span>
-          <span v-if='getLinkId == 1'>Материалы для деталей</span>
-          <span v-if='getLinkId == 2'>Покупные детали </span>
-          <span v-if='getLinkId == 3'>Расходные материалы</span>
+          <span class="span-title">Наименование: </span
+          ><input type="text" v-model.trim="obj.name" />
+          <span class="span-title">Материал: </span>
+          <span v-if="getLinkId == 0">Все типы</span>
+          <span v-if="getLinkId == 1">Материалы для деталей</span>
+          <span v-if="getLinkId == 2">Покупные детали </span>
+          <span v-if="getLinkId == 3">Расходные материалы</span>
           <p>
-            <label class='label' for='attention'>Выделить</label>
-            <input
-              type="checkbox"
-              id='attention'
-              v-model='attention'>
+            <label class="label" for="attention">Выделить</label>
+            <input type="checkbox" id="attention" v-model="attention" />
           </p>
         </div>
       </div>
-      <h3>Выбор типа и подипа <span v-if='$route.params.type == "edit"' class='btn-change-type'
-          @click='changeTypeForEdit'>Изменить тип и подтип</span></h3>
-      <div class='main-content-block'>
+      <h3>
+        Выбор типа и подипа
+        <span
+          v-if="$route.params.type == 'edit'"
+          class="btn-change-type"
+          @click="changeTypeForEdit"
+          >Изменить тип и подтип</span
+        >
+      </h3>
+      <div class="main-content-block">
         <div class="left-block">
           <div>
             <TableMaterial
-              :width='"width-260"'
-              :alltypeM='alltypeM'
-              :title='"Тип (Тип профиля заготовки)"'
-              :type='"type"'
-              @search='searchTypeM'
-              @clickMat='clickMat' />
+              :width="'width-260'"
+              :alltypeM="alltypeM"
+              :title="'Тип (Тип профиля заготовки)'"
+              :type="'type'"
+              @search="searchTypeM"
+              @clickMat="clickMat"
+            />
             <TableMaterial
-              :width='"width-260"'
-              :alltypeM='allPodTypeM'
-              :title='"Подтип (Материал заготовки)"'
-              :type='"podM"'
-              @search='searchPT'
-              @clickMat='clickMat' />
+              :width="'width-260'"
+              :alltypeM="allPodTypeM"
+              :title="'Подтип (Материал заготовки)'"
+              :type="'podM'"
+              @search="searchPT"
+              @clickMat="clickMat"
+            />
           </div>
           <h3>Описание / Примечание</h3>
-          <textarea maxlength='250' cols="30" rows="10" v-model='obj.description'></textarea>
+          <textarea
+            maxlength="250"
+            cols="30"
+            rows="10"
+            v-model="obj.description"
+          ></textarea>
           <h3>История изменений</h3>
           <h3>Принадлежность</h3>
         </div>
-        <div class='right-block'>
+        <div class="right-block">
           <h3>Параметры</h3>
           <table>
             <tr>
@@ -54,21 +73,48 @@
             </tr>
             <tr>
               <td>Срок поставки</td>
+              <td>дн (дни)</td>
               <td>
-                дн (дни)
-              </td>
-              <td>
-                <input type="text" class="select-small" v-model.trim='obj.deliveryTime'>
+                <input
+                  type="text"
+                  class="select-small"
+                  v-model.trim="obj.deliveryTime"
+                />
               </td>
             </tr>
             <tr>
               <td>Количество</td>
               <td colspan="2">
-                <input value='1' type="checkbox" v-model="obj.units_measurement[0].used"> шт
-                <input value='2' type="checkbox" v-model="obj.units_measurement[1].used"> л
-                <input value='3' type="checkbox" v-model="obj.units_measurement[2].used"> кг
-                <input value='4' type="checkbox" v-model="obj.units_measurement[3].used"> м
-                <input value='5' type="checkbox" v-model="obj.units_measurement[4].used"> м.куб
+                <input
+                  value="1"
+                  type="checkbox"
+                  v-model="obj.units_measurement[0].used"
+                />
+                шт
+                <input
+                  value="2"
+                  type="checkbox"
+                  v-model="obj.units_measurement[1].used"
+                />
+                л
+                <input
+                  value="3"
+                  type="checkbox"
+                  v-model="obj.units_measurement[2].used"
+                />
+                кг
+                <input
+                  value="4"
+                  type="checkbox"
+                  v-model="obj.units_measurement[3].used"
+                />
+                м
+                <input
+                  value="5"
+                  type="checkbox"
+                  v-model="obj.units_measurement[4].used"
+                />
+                м.куб
               </td>
             </tr>
           </table>
@@ -80,95 +126,99 @@
               <th>Значение</th>
             </tr>
 
-            <tr v-if='isShowCharacteristics("length")'>
+            <tr v-if="isShowCharacteristics('length')">
               <td>Длина (Д)</td>
               <td>мм (миллиметр)</td>
               <td>
                 <input
                   type="text"
                   class="select-small"
-                  v-model.trim='obj.characteristics["length"].znach'>
+                  v-model.trim="obj.characteristics['length'].znach"
+                />
               </td>
             </tr>
 
-            <tr v-if='isShowCharacteristics("width")'>
+            <tr v-if="isShowCharacteristics('width')">
               <td>Ширина (Ш)</td>
               <td>мм (миллиметр)</td>
               <td>
                 <input
                   type="text"
                   class="select-small"
-                  v-model.trim='obj.characteristics.width.znach'>
+                  v-model.trim="obj.characteristics.width.znach"
+                />
               </td>
             </tr>
 
-            <tr v-if='isShowCharacteristics("height")'>
+            <tr v-if="isShowCharacteristics('height')">
               <td>Высота (В)</td>
               <td>мм (миллиметр)</td>
               <td>
                 <input
                   type="text"
                   class="select-small"
-                  v-model.trim='obj.characteristics.height.znach'>
+                  v-model.trim="obj.characteristics.height.znach"
+                />
               </td>
             </tr>
 
-            <tr v-if='isShowCharacteristics("wallThickness")'>
+            <tr v-if="isShowCharacteristics('wallThickness')">
               <td>Толщина стенки (ТС)</td>
               <td>мм (миллиметр)</td>
               <td>
                 <input
                   type="text"
                   class="select-small"
-                  v-model.trim='obj.characteristics.wallThickness.znach'>
+                  v-model.trim="obj.characteristics.wallThickness.znach"
+                />
               </td>
             </tr>
 
-            <tr v-if='isShowCharacteristics("outsideDiameter")'>
+            <tr v-if="isShowCharacteristics('outsideDiameter')">
               <td>Наружный Диаметр (НД)</td>
               <td>мм (миллиметр)</td>
               <td>
                 <input
                   type="text"
                   class="select-small"
-                  v-model.trim='obj.characteristics.outsideDiameter.znach'>
+                  v-model.trim="obj.characteristics.outsideDiameter.znach"
+                />
               </td>
             </tr>
 
-            <tr v-if='isShowCharacteristics("thickness")'>
+            <tr v-if="isShowCharacteristics('thickness')">
               <td>Толщина (Т)</td>
               <td>мм (миллиметр)</td>
               <td>
                 <input
                   type="text"
                   class="select-small"
-                  v-model.trim='obj.characteristics.thickness.znach'>
+                  v-model.trim="obj.characteristics.thickness.znach"
+                />
               </td>
             </tr>
 
-            <tr v-if='isShowCharacteristics("areaCrossSectional")'>
-              <td>Площадь сечения (ПС) </td>
-              <td>
-                метр. кв.
-              </td>
+            <tr v-if="isShowCharacteristics('areaCrossSectional')">
+              <td>Площадь сечения (ПС)</td>
+              <td>метр. кв.</td>
               <td>
                 <input
                   type="text"
                   class="select-small"
-                  v-model.trim='obj.characteristics.areaCrossSectional.znach'>
+                  v-model.trim="obj.characteristics.areaCrossSectional.znach"
+                />
               </td>
             </tr>
 
-            <tr v-if='isShowCharacteristics("density")'>
+            <tr v-if="isShowCharacteristics('density')">
               <td>Плотность (П)</td>
-              <td>
-                кг/м.куб.
-              </td>
+              <td>кг/м.куб.</td>
               <td>
                 <input
                   type="text"
                   class="select-small"
-                  v-model.trim='obj.characteristics.density.znach'>
+                  v-model.trim="obj.characteristics.density.znach"
+                />
               </td>
             </tr>
           </table>
@@ -177,22 +227,27 @@
 
           <table class="table_provider">
             <tr>
-              <th style='width: 30px'>
-                <unicon name="glass-tea" fill="#ee0942d0" width='15' />
+              <th style="width: 30px">
+                <unicon name="glass-tea" fill="#ee0942d0" width="15" />
               </th>
               <th>ИНН</th>
               <th>Наименование</th>
             </tr>
-            <tr v-for='prov in providers' :key='prov'>
-              <td class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
-                <p class="checkbox_block_del" @click='delProvider(prov)'></p>
+            <tr v-for="prov in providers" :key="prov">
+              <td
+                class="center_block checkbox_parent"
+                style="border: none; border-bottom: 1px solid #e4e4e4ce"
+              >
+                <p class="checkbox_block_del" @click="delProvider(prov)"></p>
               </td>
               <td>{{ prov.inn }}</td>
               <td>{{ prov.name }}</td>
             </tr>
           </table>
-          <div class="btn-control" style="width: 84%;">
-            <button class="btn-small btn-add" @click="addProvider">Добавить из базы</button>
+          <div class="btn-control" style="width: 84%">
+            <button class="btn-small btn-add" @click="addProvider">
+              Добавить из базы
+            </button>
           </div>
           <h3>Документы</h3>
           <div class="slider">
@@ -203,53 +258,63 @@
               :data="dataMedia"
               :key="dataMedia.length"
               :width="'width: 30%;'"
-              :width_main="'width: 97%;'" />
+              :width_main="'width: 97%;'"
+            />
           </div>
-          <div style="height: 50px; width:85%; margin: 0 auto;">
-            <FileLoader
-              :typeGetFile='"getfile"'
-              @unmount='file_unmount' />
+          <div style="height: 50px; width: 85%; margin: 0 auto">
+            <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
           </div>
           <div>
             <MiniTableDocument
-              :arrFileGet='arrFileGet'
-              @unmount='setDocs'
-              style='margin-top: 50px;'
-              :key="arrFileGet.length" />
-            <div class="btn-control" style='margin-top: 50px;'>
-              <button class="btn-small" @click='addFileModal'>Добавить из базы</button>
+              :arrFileGet="arrFileGet"
+              @unmount="setDocs"
+              style="margin-top: 50px"
+              :key="arrFileGet.length"
+            />
+            <div class="btn-control" style="margin-top: 50px">
+              <button class="btn-small" @click="addFileModal">
+                Добавить из базы
+              </button>
             </div>
           </div>
         </div>
       </div>
     </div>
-    <div class="content-right">
-    </div>
+    <div class="content-right"></div>
     <div class="edit-save-block block">
-      <button class="btn-status"
-        @click='exit'>Назад</button>
-      <button class="btn-status"
-        @click='exit'>Отменить</button>
-      <button class="btn-status btn-black"
+      <button class="btn-status" @click="exit">Назад</button>
+      <button class="btn-status" @click="exit">Отменить</button>
+      <button
+        class="btn-status btn-black"
         @click="save"
-        v-if="$route.params.type != 'edit'">Сохранить</button>
-      <button class="btn-status btn-black"
+        v-if="$route.params.type != 'edit'"
+      >
+        Сохранить
+      </button>
+      <button
+        class="btn-status btn-black"
         @click="save(this.getOnePPT.id)"
-        v-if="$route.params.type == 'edit'">Обновить</button>
+        v-if="$route.params.type == 'edit'"
+      >
+        Обновить
+      </button>
     </div>
     <ListProvider
-      @unmount='pushProvider'
-      :key='keyWhenModalListProvider'
-      v-if='showProvider' />
+      @unmount="pushProvider"
+      :key="keyWhenModalListProvider"
+      v-if="showProvider"
+    />
     <OpensFile
-      :parametrs='itemFiles'
+      :parametrs="itemFiles"
       v-if="itemFiles"
-      :key='keyWhenModalGenerateFileOpen' />
+      :key="keyWhenModalGenerateFileOpen"
+    />
     <BaseFileModal
-      v-if='showModalFile'
-      :key='fileModalKey'
-      :fileArrModal='arrFileGet'
-      @unmount='unmount_filemodal' />
+      v-if="showModalFile"
+      :key="fileModalKey"
+      :fileArrModal="arrFileGet"
+      @unmount="unmount_filemodal"
+    />
     <Loader v-if="loader" />
   </div>
 </template>
@@ -291,43 +356,107 @@ export default {
         deliveryTime: 0,
 
         units_measurement: [
-          { units_type: 1, shipments: 0, delivery: 0, quantity: 0, price: 0, used: true, min_remaining: 0 },
-          { units_type: 2, shipments: 0, delivery: 0, quantity: 0, price: 0, used: false, min_remaining: 0 },
-          { units_type: 3, shipments: 0, delivery: 0, quantity: 0, price: 0, used: false, min_remaining: 0 },
-          { units_type: 4, shipments: 0, delivery: 0, quantity: 0, price: 0, used: false, min_remaining: 0 },
-          { units_type: 5, shipments: 0, delivery: 0, quantity: 0, price: 0, used: false, min_remaining: 0 }
+          {
+            units_type: 1,
+            shipments: 0,
+            delivery: 0,
+            quantity: 0,
+            price: 0,
+            used: true,
+            min_remaining: 0
+          },
+          {
+            units_type: 2,
+            shipments: 0,
+            delivery: 0,
+            quantity: 0,
+            price: 0,
+            used: false,
+            min_remaining: 0
+          },
+          {
+            units_type: 3,
+            shipments: 0,
+            delivery: 0,
+            quantity: 0,
+            price: 0,
+            used: false,
+            min_remaining: 0
+          },
+          {
+            units_type: 4,
+            shipments: 0,
+            delivery: 0,
+            quantity: 0,
+            price: 0,
+            used: false,
+            min_remaining: 0
+          },
+          {
+            units_type: 5,
+            shipments: 0,
+            delivery: 0,
+            quantity: 0,
+            price: 0,
+            used: false,
+            min_remaining: 0
+          }
         ],
         characteristics: {
           density: {
-            used: false, edizmId: 9, znach: 0, shortName: 'kg/m3'
+            used: false,
+            edizmId: 9,
+            znach: 0,
+            shortName: 'kg/m3'
           },
           length: {
-            used: false, edizmId: 6, znach: 0, shortName: 'mm'
+            used: false,
+            edizmId: 6,
+            znach: 0,
+            shortName: 'mm'
           },
           width: {
-            used: false, edizmId: 6, znach: 0, shortName: 'mm'
+            used: false,
+            edizmId: 6,
+            znach: 0,
+            shortName: 'mm'
           },
           height: {
-            used: false, edizmId: 6, znach: 0, shortName: 'mm'
+            used: false,
+            edizmId: 6,
+            znach: 0,
+            shortName: 'mm'
           },
           wallThickness: {
-            used: false, edizmId: 6, znach: 0, shortName: 'mm'
+            used: false,
+            edizmId: 6,
+            znach: 0,
+            shortName: 'mm'
           },
           outsideDiameter: {
-            used: false, edizmId: 6, znach: 0, shortName: 'mm'
+            used: false,
+            edizmId: 6,
+            znach: 0,
+            shortName: 'mm'
           },
           thickness: {
-            used: false, edizmId: 6, znach: 0, shortName: 'mm'
+            used: false,
+            edizmId: 6,
+            znach: 0,
+            shortName: 'mm'
           },
           areaCrossSectional: {
-            used: false, edizmId: 8, znach: 0, shortName: 'm2'
+            used: false,
+            edizmId: 8,
+            znach: 0,
+            shortName: 'm2'
           }
         }
       },
       click_short_t_pt: false,
       showModalFile: false,
-      fileModalKey: random(1, 999),
-    }
+      fileModalKey: random(1, 999)
+    };
   },
   components: {
     TableMaterial,
@@ -343,8 +472,8 @@ export default {
       'allPodTypeM',
       'getOnePPT',
       'getLinkId',
-      'getRoleAccesses',
-    ]),
+      'getRoleAccesses'
+    ])
   },
   methods: {
     ...mapActions([
@@ -368,7 +497,7 @@ export default {
     ]),
     unmount_filemodal(res) {
       if (res) this.arrFileGet = res;
-      this.arrFileGet.forEach((d) =>
+      this.arrFileGet.forEach(d =>
         this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path })
       );
     },
@@ -391,7 +520,7 @@ export default {
       const sliderData = {
         path: file.url,
         type: file.typefile,
-        name: file.name,
+        name: file.name
       };
       this.dataMedia.push(sliderData);
     },
@@ -411,7 +540,8 @@ export default {
 
       id && this.formData.append('id', Number(id));
 
-      this.rootMaterial && this.formData.append('rootParentId', this.rootMaterial.id);
+      this.rootMaterial &&
+        this.formData.append('rootParentId', this.rootMaterial.id);
 
       this.formData.append('podTypeId', this.podMaterial.id);
       this.formData.append('name', dat.name);
@@ -421,23 +551,34 @@ export default {
         el.used = el.znach ? true : false;
         return el;
       });
-      this.formData.append('characteristics', JSON.stringify(dat.characteristics));
+      this.formData.append(
+        'characteristics',
+        JSON.stringify(dat.characteristics)
+      );
 
       this.formData.append('deliveryTime', dat.deliveryTime);
 
-      this.formData.append('units_measurement', JSON.stringify(dat.units_measurement));
+      this.formData.append(
+        'units_measurement',
+        JSON.stringify(dat.units_measurement)
+      );
       this.formData.append('providers', this.providersId);
       this.formData.append('description', dat.description);
       this.formData.append('attention', this.attention);
 
-      const files = this.arrFileGet.map(file => file.id)
+      const files = this.arrFileGet.map(file => file.id);
       this.formData.append('file_base', JSON.stringify(files));
 
       this.loader = true;
 
       const res = await this.createNewPodPodMaterial(this.formData);
       this.loader = false;
-      res && showMessage('', 'Успешно!. Перенаправление на главную страницу...', 's');
+      res &&
+        showMessage(
+          '',
+          'Успешно!. Перенаправление на главную страницу...',
+          's'
+        );
       setTimeout(() => {
         this.$router.push('/basematerial');
         this.delitPathNavigate(this.$route.path);
@@ -478,7 +619,11 @@ export default {
     editGetDataPPT() {
       this.updateInputSelect(this.getOnePPT);
 
-      if (!this.getOnePPT || !this.getOnePPT.material || !this.getOnePPT.podMaterialId)
+      if (
+        !this.getOnePPT ||
+        !this.getOnePPT.material ||
+        !this.getOnePPT.podMaterialId
+      )
         return this.$router.push('/basematerial');
 
       this.filterMaterialById(this.getOnePPT.material.id);
@@ -499,13 +644,15 @@ export default {
 
       this.providers = this.getOnePPT.providers;
       if (this.providers)
-        this.providers.forEach(provider => this.providersId.push({ id: provider.id }));
+        this.providers.forEach(provider =>
+          this.providersId.push({ id: provider.id })
+        );
       if (this.$route.params.type == 'edit') {
         if (this.getOnePPT.documents) {
           this.arrFileGet = this.getOnePPT.documents;
 
-          this.arrFileGet.forEach((file) =>
-            this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path }),
+          this.arrFileGet.forEach(file =>
+            this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
           );
         }
       }
@@ -547,7 +694,7 @@ export default {
       this.loader = true;
       const includes = await this.getIncludeForMaterial({
         id: material.id,
-        includes: ["documents"]
+        includes: ['documents']
       });
       this.loader = false;
 
@@ -555,20 +702,21 @@ export default {
 
       this.addOnePPTyep(material);
       this.editGetDataPPT();
-      console.log("mounted material: ", material);
+      console.log('mounted material: ', material);
     },
     /**
      * Показываем характеристику по ключу
      */
     isShowCharacteristics(key) {
-      const rootChars = this.rootMaterial?.characteristics &&
+      const rootChars =
+        this.rootMaterial?.characteristics &&
         this.rootMaterial?.characteristics[key]?.znach === 'permanent';
 
-      const matChars = this.obj.characteristics &&
-        this.obj.characteristics[key]?.used;
+      const matChars =
+        this.obj.characteristics && this.obj.characteristics[key]?.used;
 
-      return (rootChars || matChars) ? true : false;
-    },
+      return rootChars || matChars ? true : false;
+    }
   },
   async mounted() {
     if (['edit', 'copy'].includes(this.$route.params.type)) {
@@ -576,7 +724,7 @@ export default {
       await this.updateVariables();
     }
   }
-}
+};
 </script>
 <style scoped>
 .hover {
@@ -592,11 +740,11 @@ export default {
   width: 1100px;
 }
 
-.block>div * {
+.block > div * {
   margin-left: 10px;
 }
 
-.block>div {
+.block > div {
   display: flex;
   align-items: center;
 }

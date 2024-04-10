@@ -2,15 +2,15 @@ import Req, { Reqi } from '../../js/req';
 
 export default {
   state: {
-    db: [],
+    db: []
   },
-  getters: { 
+  getters: {
     getDB(state) {
-      return state.db
+      return state.db;
     }
-  }, 
+  },
   actions: {
-    async fetchDB(ctx) { 
+    async fetchDB(ctx) {
       const res = await Req(`api/settings/db/`);
       if (res.ok == true) {
         const result = await res.json();
@@ -23,15 +23,14 @@ export default {
     },
     async fetchDropDB(ctx, name_dump) {
       const res = await Req(`api/settings/db/${name_dump}`, {
-        method: "delete"
-      })
-      if (res.ok)
-        ctx.commit('filterDB', name_dump);
+        method: 'delete'
+      });
+      if (res.ok) ctx.commit('filterDB', name_dump);
     },
     async fetchInactionHors() {
       const res = await Req(`api/settings/inaction/`);
       if (!res.ok) return false;
-      
+
       const result = await res.json();
       return result;
     },
@@ -44,11 +43,11 @@ export default {
     }
   },
   mutations: {
-    setDB(state, result) { 
-      state.db = result;  
+    setDB(state, result) {
+      state.db = result;
     },
     filterDB(state, name_dump) {
       state.db = state.db.filter(db => db.name != name_dump);
     }
   }
-}
+};

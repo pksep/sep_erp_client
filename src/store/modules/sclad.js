@@ -2,12 +2,12 @@ import Req, { Reqi } from '@/js/req';
 
 export default {
   state: {
-    revision: [],
+    revision: []
   },
   getters: {
     getRevisions(state) {
       return state.revision;
-    },
+    }
   },
   actions: {
     /**
@@ -28,9 +28,9 @@ export default {
         method: 'post',
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ ...data }),
+        body: JSON.stringify({ ...data })
       });
       if (res.ok) return await res.json();
       return false;
@@ -46,9 +46,9 @@ export default {
         method: 'put',
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ ...data }),
+        body: JSON.stringify({ ...data })
       });
       if (res.ok) return await res.json();
       return false;
@@ -57,8 +57,8 @@ export default {
       const res = await Reqi(`api/marks/delete/mark/${id}`, {
         method: 'DELETE',
         headers: {
-          Accept: 'application/json',
-        },
+          Accept: 'application/json'
+        }
       });
       if (res) return await res;
       return false;
@@ -86,9 +86,9 @@ export default {
         method: 'put',
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify(data)
       });
       if (!res.ok) return false;
 
@@ -134,9 +134,9 @@ export default {
         method: 'POST',
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify(data)
       });
       return res;
     },
@@ -147,7 +147,7 @@ export default {
     async fetchResetInSets() {
       const res = await Reqi(`api/sclad/reset_in_sets`);
       return res;
-    },
+    }
   },
   mutations: {
     setRevision(state, result) {
@@ -155,6 +155,6 @@ export default {
     },
     addRevision(state, new_revision) {
       state.revision.push(new_revision);
-    },
-  },
+    }
+  }
 };

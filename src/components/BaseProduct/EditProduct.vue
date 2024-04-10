@@ -87,7 +87,7 @@
                         :value="par.name"
                         class="inputs-small"
                         @change="
-                          (e) => changeParametrs(e.target.value, 'name', inx)
+                          e => changeParametrs(e.target.value, 'name', inx)
                         "
                       />
                     </td>
@@ -98,7 +98,7 @@
                         style="width: 50px; text-align: center"
                         class="inputs-small small"
                         @change="
-                          (e) => changeParametrs(e.target.value, 'ez', inx)
+                          e => changeParametrs(e.target.value, 'ez', inx)
                         "
                       />
                     </td>
@@ -109,7 +109,7 @@
                         style="width: 50px; text-align: center"
                         class="inputs-small"
                         @change="
-                          (e) => changeParametrs(e.target.value, 'znach', inx)
+                          e => changeParametrs(e.target.value, 'znach', inx)
                         "
                       />
                     </td>
@@ -220,7 +220,7 @@
                   :value="har.name"
                   class="inputs-small"
                   @change="
-                    (e) => changeHaracteristic(e.target.value, 'name', inx)
+                    e => changeHaracteristic(e.target.value, 'name', inx)
                   "
                 />
               </td>
@@ -230,9 +230,7 @@
                   :value="har.ez"
                   style="width: 50px; text-align: center"
                   class="inputs-small small"
-                  @change="
-                    (e) => changeHaracteristic(e.target.value, 'ez', inx)
-                  "
+                  @change="e => changeHaracteristic(e.target.value, 'ez', inx)"
                 />
               </td>
               <td>
@@ -242,7 +240,7 @@
                   style="width: 50px; text-align: center"
                   class="inputs-small"
                   @change="
-                    (e) => changeHaracteristic(e.target.value, 'znach', inx)
+                    e => changeHaracteristic(e.target.value, 'znach', inx)
                   "
                 />
               </td>
@@ -330,9 +328,9 @@ export default {
         parametrs: [{ name: 'Норма времени на сборку', ez: 'ч', znach: 0 }],
         characteristic: [
           { name: 'Рекомендуемый остаток', ez: 'шт', znach: 0 },
-          { name: 'Минимальный остаток', ez: 'шт', znach: 0 },
+          { name: 'Минимальный остаток', ez: 'шт', znach: 0 }
         ],
-        fabricNumber: '',
+        fabricNumber: ''
       },
       docFiles: [],
       formData: null,
@@ -376,7 +374,7 @@ export default {
       data_arr: [],
       loader: false,
 
-      action_modal_key: null,
+      action_modal_key: null
     };
   },
   watch: {
@@ -387,13 +385,13 @@ export default {
           return showMessage(
             '',
             'Объект с такими характеристиками уже существует',
-            'w',
+            'w'
           );
       }
     },
     'documentsData.length': function () {
       this.table_document_key = random(1, 999);
-    },
+    }
   },
   computed: mapGetters(['getUsers', 'getOneSelectProduct', 'getRoleAccesses']),
   components: {
@@ -406,7 +404,7 @@ export default {
     TableDocument,
     TableSpetification,
     NodeParent,
-    HistoryActions,
+    HistoryActions
   },
   methods: {
     ...mapActions([
@@ -415,17 +413,17 @@ export default {
       'updateProduct',
       'getAllArticlProduct',
       'getOneProductTechProcess',
-      'getAllProductById',
+      'getAllProductById'
     ]),
     ...mapMutations(['delitPathNavigate', 'setOneProduct']),
     unmount_tech_process(tp) {
       if (!tp?.id) return false;
-      
+
       this.techProcesses = tp;
       localStorage.setItem('tpID', tp.id);
       if (tp.opers.length) {
         this.obj.parametrs[0].znach = 0;
-        tp.opers.forEach((op) => {
+        tp.opers.forEach(op => {
           this.obj.parametrs[0].znach =
             Number(this.obj.parametrs[0].znach) +
             (Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime));
@@ -437,7 +435,7 @@ export default {
     },
     unmount_filemodal(res) {
       if (res) this.documentsData = res;
-      this.documentsData.forEach((file) =>
+      this.documentsData.forEach(file =>
         this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
       );
     },
@@ -450,7 +448,7 @@ export default {
         const sliderData = {
           path: file.url,
           type: file.typefile,
-          name: file.name,
+          name: file.name
         };
         this.dataMedia.push(sliderData);
       }
@@ -467,7 +465,7 @@ export default {
         return showMessage(
           '',
           'Наименование должно быть длинее или равно 2-м символам',
-          'w',
+          'w'
         );
 
       if (!this.formData) this.formData = new FormData();
@@ -480,7 +478,7 @@ export default {
       this.formData.append('parametrs', JSON.stringify(this.obj.parametrs));
       this.formData.append(
         'characteristic',
-        JSON.stringify(this.obj.characteristic),
+        JSON.stringify(this.obj.characteristic)
       );
       this.formData.append('fabricNumber', this.obj.fabricNumber);
       this.formData.append('attention', this.attention);
@@ -493,7 +491,7 @@ export default {
       for (let mat = 0; mat < this.listPokDet.length; mat++) {
         this.listPokDet[mat].mat = {
           id: this.listPokDet[mat].mat.id,
-          name: this.listPokDet[mat].mat.name,
+          name: this.listPokDet[mat].mat.name
         };
         if (mat == this.listPokDet.length - 1) {
           this.formData.append('listPokDet', JSON.stringify(this.listPokDet));
@@ -503,16 +501,16 @@ export default {
       for (let mat = 0; mat < this.materialList.length; mat++) {
         this.materialList[mat].mat = {
           id: this.materialList[mat].mat.id,
-          name: this.materialList[mat].mat.name,
+          name: this.materialList[mat].mat.name
         };
         if (mat == this.materialList.length - 1)
           this.formData.append(
             'materialList',
-            JSON.stringify(this.materialList),
+            JSON.stringify(this.materialList)
           );
       }
 
-      const files = this.documentsData.map(file => file.id)
+      const files = this.documentsData.map(file => file.id);
       this.formData.append('file_base', JSON.stringify(files));
 
       if (this.$route.params.copy == 'false') {
@@ -520,14 +518,14 @@ export default {
         showMessage(
           '',
           'Изделие усешно обновлена. Перенаправление на главную страницу...',
-          's',
+          's'
         );
         this.updateProduct(this.formData);
       } else {
         showMessage(
           '',
           'Изделие усешно создано. Перенаправление на главную страницу...',
-          's',
+          's'
         );
         this.createNewProduct(this.formData);
       }
@@ -635,12 +633,12 @@ export default {
 
       if (this.$route.params.copy == 'false') {
         this.documentsData = this.getOneSelectProduct.documents;
-        this.getOneSelectProduct.documents.forEach((file) =>
-          this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path }),
+        this.getOneSelectProduct.documents.forEach(file =>
+          this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
         );
 
         const { techProcesses } = await this.getOneProductTechProcess(
-          this.getOneSelectProduct.id,
+          this.getOneSelectProduct.id
         );
         if (techProcesses) this.techProcesses = techProcesses;
 
@@ -654,7 +652,7 @@ export default {
     showModalNode() {
       this.show_node_modal = !this.show_node_modal;
       this.key_node_modal = random(1, 999);
-    },
+    }
   },
   async mounted() {
     if (!this.$route.params?.id) return this.$router.back();
@@ -668,7 +666,7 @@ export default {
 
     await this.updateForEdit();
     this.loader = false;
-  },
+  }
 };
 </script>
 

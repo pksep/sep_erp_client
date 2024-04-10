@@ -5,58 +5,65 @@
       <div class="block header_block">
         <span>Статусы: </span>
         <div>
-          <select
-            class='select-small'
-            v-model='selectEnumStatus'>
-            <option
-              v-for='item of statusWorkings'
-              :key='item'
-              :value='item'>{{ item }}</option>
+          <select class="select-small" v-model="selectEnumStatus">
+            <option v-for="item of statusWorkings" :key="item" :value="item">
+              {{ item }}
+            </option>
           </select>
         </div>
         <span>Дефициты: </span>
         <div>
-          <select
-            class='select-small'
-            v-model='selectEnumDeficit'>
-            <option
-              v-for='item of enumDeficit'
-              :key='item'
-              :value='item'>{{ item }}</option>
+          <select class="select-small" v-model="selectEnumDeficit">
+            <option v-for="item of enumDeficit" :key="item" :value="item">
+              {{ item }}
+            </option>
           </select>
         </div>
       </div>
     </div>
-    <div class='table_block'>
-      <div style='width: 400px;'> 
+    <div class="table_block">
+      <div style="width: 400px">
         <ShipmentList
-          @unmount_set='toSetOrders' 
-          @unmount_set_work='toSetOrdersAss' 
+          @unmount_set="toSetOrders"
+          @unmount_set_work="toSetOrdersAss"
           @update_data="clearAllProducts"
         />
       </div>
-      <div style='margin-left: 5px;'>
+      <div style="margin-left: 5px">
         <table id="defizd_table">
-          <tbody class='fixed_table_85'>
+          <tbody class="fixed_table_85">
             <tr>
-              <th colspan="7" class='min_width-120'>Изделие</th>
-              <th rowspan="3" class='min_width-120'>Дефицит</th>
-              <th rowspan="3" class='min_width-120'>Потребность по заказам покупателя </th>
-              <th rowspan="3" class='min_width-120'>Остаток</th>
-              <th rowspan="3" class='min_width-120'>Минимальный остаток</th>
-              <th rowspan="3" class='min_width-120'>Рекомендуемый остаток</th>
-              <th rowspan="3" class='min_width-120'>Норма времени на одну единицу (сборка+изготовл.)</th>
-              <th rowspan="3" class='min_width-120'>СВОЕ кол-во(по умолч. равно рекоменд. кол-ву)</th>
-              <th rowspan="3" class='min_width-120'>Общая норма времени (сборка+изготовл.)</th>
-              <th rowspan="3" class='min_width-120'>Заказано на производстве</th>
-              <th rowspan="3" class='min_width-120'>Реальный остаток с учетом планируемых отгрузок и планируемого производства</th>
-              <th rowspan="3" class='min_width-120'>Уровень комплектации, %</th>
-              <th rowspan="3" class='min_width-120'>Статус</th>
-              <th rowspan="3" class='min_width-120'>Примечание</th>
+              <th colspan="7" class="min_width-120">Изделие</th>
+              <th rowspan="3" class="min_width-120">Дефицит</th>
+              <th rowspan="3" class="min_width-120">
+                Потребность по заказам покупателя
+              </th>
+              <th rowspan="3" class="min_width-120">Остаток</th>
+              <th rowspan="3" class="min_width-120">Минимальный остаток</th>
+              <th rowspan="3" class="min_width-120">Рекомендуемый остаток</th>
+              <th rowspan="3" class="min_width-120">
+                Норма времени на одну единицу (сборка+изготовл.)
+              </th>
+              <th rowspan="3" class="min_width-120">
+                СВОЕ кол-во(по умолч. равно рекоменд. кол-ву)
+              </th>
+              <th rowspan="3" class="min_width-120">
+                Общая норма времени (сборка+изготовл.)
+              </th>
+              <th rowspan="3" class="min_width-120">
+                Заказано на производстве
+              </th>
+              <th rowspan="3" class="min_width-120">
+                Реальный остаток с учетом планируемых отгрузок и планируемого
+                производства
+              </th>
+              <th rowspan="3" class="min_width-120">Уровень комплектации, %</th>
+              <th rowspan="3" class="min_width-120">Статус</th>
+              <th rowspan="3" class="min_width-120">Примечание</th>
             </tr>
             <tr>
-              <th class='center'>№</th>
-              <th @click='selectAllItem' style='cursor: pointer;'>
+              <th class="center">№</th>
+              <th @click="selectAllItem" style="cursor: pointer">
                 <unicon name="check" fill="royalblue" />
               </th>
               <th>Заводской номер</th>
@@ -66,96 +73,170 @@
               <th>Заказы</th>
             </tr>
             <tr>
-              <td colspan='2'>Поиск: </td>
+              <td colspan="2">Поиск:</td>
               <td colspan="5">
                 <Search
                   :placeholder="'Поиск по Изделия'"
-                  @unmount='keySearch'
+                  @unmount="keySearch"
                 />
               </td>
             </tr>
           </tbody>
           <tbody>
-            <tr v-for='(product, inx) of allProduct' :key='product'
-              class='td-row'
-              @click='setIzdels(product)'>
-              <td class='center'>{{ inx+1 }}</td>
+            <tr
+              v-for="(product, inx) of allProduct"
+              :key="product"
+              class="td-row"
+              @click="setIzdels(product)"
+            >
+              <td class="center">{{ inx + 1 }}</td>
               <td>
-                <div class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
-                  <p class="checkbox_block" @click='e => toProduction(product, e.target)'></p>
+                <div
+                  class="center_block checkbox_parent"
+                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                >
+                  <p
+                    class="checkbox_block"
+                    @click="e => toProduction(product, e.target)"
+                  ></p>
                 </div>
               </td>
-              <td class='center' npo-copy npo-copy-content>{{ product.fabricNumber }}</td>
-              <td class='center' npo-copy npo-copy-content>{{ product.articl }}</td>
-              <td class='center' @dblclick="showInformIzdel(product)" npo-copy npo-copy-content>{{ product.name }}</td>
-              <td class='center'>
-                {{ returnFirstDate(product?.shipments) == '-' ? returnFirstDate(product?.workings) : returnFirstDate(product?.shipments) }}
-              </td> <!-- Дата план. отгрузки -->
-              <td class='center' @click='returnShipmentsDateModal(product)'>
-                <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
-              </td><!-- Заказы -->
-              <td class='center min_width-100'>{{ product.deficit }}</td> <!-- Дефицит -->
+              <td class="center" npo-copy npo-copy-content>
+                {{ product.fabricNumber }}
+              </td>
+              <td class="center" npo-copy npo-copy-content>
+                {{ product.articl }}
+              </td>
               <td
-                class='center min_width-100 href'
+                class="center"
+                @dblclick="showInformIzdel(product)"
+                npo-copy
+                npo-copy-content
+              >
+                {{ product.name }}
+              </td>
+              <td class="center">
+                {{
+                  returnFirstDate(product?.shipments) == '-'
+                    ? returnFirstDate(product?.workings)
+                    : returnFirstDate(product?.shipments)
+                }}
+              </td>
+              <!-- Дата план. отгрузки -->
+              <td class="center" @click="returnShipmentsDateModal(product)">
+                <img
+                  src="@/assets/img/link.jpg"
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+              <!-- Заказы -->
+              <td class="center min_width-100">{{ product.deficit }}</td>
+              <!-- Дефицит -->
+              <td
+                class="center min_width-100 href"
                 @click="returnShipmentsDateModal(product)"
               >
                 {{ product.shipments_kolvo }}
-              </td> <!-- Потребность по Заказам покупател  -->
-              <td class='center min_width-100'>{{ product.product_kolvo }}</td> <!-- Остаток -->
-              <td class='center min_width-100'>{{ product?.min_remaining }}</td> <!-- Минимальный остаток -->
-              <td class='center min_width-100'>{{ product?.min_remaining * 3 }}</td> <!-- Рекомендуемый остаток -->
-              <td class='center min_width-100'></td> <!-- Норма времени на одну -->
-              <td class='center min_width-100' contenteditable="true" @keyup='e => alt(e.target)'>{{ product?.my_kolvo || product.min_remaining * 3  }}</td> 
-              <td class='center min_width-100'>
-              </td> <!-- Общая норма времени -->
-              <td class='center min_width-100'>{{ product.assemble_kolvo }}</td>  <!-- Заказано на производстве -->
-              <td class='center min_width-100'>{{ product.assemble_kolvo + product.product_kolvo - product.shipments_kolvo }}</td>  <!-- Реальный остаток с уч. отгрузок -->
-              <td class='center min_width-100'>{{  }}</td>  <!-- Ур. комплектации -->
-              <td v-if='product.assemble_kolvo > 0 && ((product.product_kolvo + product.assemble_kolvo) - product.shipments_kolvo) >= product.min_remaining' class='center min_width-100 success_operation'>Заказано</td>
-              <td v-else class='center min_width-100 work_operation'>Не заказано</td>
-              <td class='center min_width-100'>
-                <img src="@/assets/img/link.jpg" @click='openDescription(product.description)' class='link_img' atl='Показать' />
+              </td>
+              <!-- Потребность по Заказам покупател  -->
+              <td class="center min_width-100">{{ product.product_kolvo }}</td>
+              <!-- Остаток -->
+              <td class="center min_width-100">{{ product?.min_remaining }}</td>
+              <!-- Минимальный остаток -->
+              <td class="center min_width-100">
+                {{ product?.min_remaining * 3 }}
+              </td>
+              <!-- Рекомендуемый остаток -->
+              <td class="center min_width-100"></td>
+              <!-- Норма времени на одну -->
+              <td
+                class="center min_width-100"
+                contenteditable="true"
+                @keyup="e => alt(e.target)"
+              >
+                {{ product?.my_kolvo || product.min_remaining * 3 }}
+              </td>
+              <td class="center min_width-100"></td>
+              <!-- Общая норма времени -->
+              <td class="center min_width-100">{{ product.assemble_kolvo }}</td>
+              <!-- Заказано на производстве -->
+              <td class="center min_width-100">
+                {{
+                  product.assemble_kolvo +
+                  product.product_kolvo -
+                  product.shipments_kolvo
+                }}
+              </td>
+              <!-- Реальный остаток с уч. отгрузок -->
+              <td class="center min_width-100">{{}}</td>
+              <!-- Ур. комплектации -->
+              <td
+                v-if="
+                  product.assemble_kolvo > 0 &&
+                  product.product_kolvo +
+                    product.assemble_kolvo -
+                    product.shipments_kolvo >=
+                    product.min_remaining
+                "
+                class="center min_width-100 success_operation"
+              >
+                Заказано
+              </td>
+              <td v-else class="center min_width-100 work_operation">
+                Не заказано
+              </td>
+              <td class="center min_width-100">
+                <img
+                  src="@/assets/img/link.jpg"
+                  @click="openDescription(product.description)"
+                  class="link_img"
+                  atl="Показать"
+                />
               </td>
             </tr>
           </tbody>
-
         </table>
         <div class="container__out-btn-control">
-          <div class='btn-control out-btn-control wh_70p'>
-            <button class="btn-small" @click='normTimeOperation'>Норма времени по операциям</button>
-            <button class="btn-small btn-add" @click='start'>Запустить в производство</button>
+          <div class="btn-control out-btn-control wh_70p">
+            <button class="btn-small" @click="normTimeOperation">
+              Норма времени по операциям
+            </button>
+            <button class="btn-small btn-add" @click="start">
+              Запустить в производство
+            </button>
           </div>
         </div>
       </div>
     </div>
     <DescriptionModal
-      v-if='showDescriptionModal'
-      :key='descriptionKey'
-      :parametrs='description'
+      v-if="showDescriptionModal"
+      :key="descriptionKey"
+      :parametrs="description"
     />
     <NormTimeOperation
-      v-if='showNormTimeOperation'
-      :key='normTimeOperationKey'
-      :izdelie='select_izd'
-      :type='"prod"'
+      v-if="showNormTimeOperation"
+      :key="normTimeOperationKey"
+      :izdelie="select_izd"
+      :type="'prod'"
     />
     <ShipmentsModal
-      :izd='izdForSchipment'
-      v-if='shipmentKey'
-      :key='shipmentKey'
+      :izd="izdForSchipment"
+      v-if="shipmentKey"
+      :key="shipmentKey"
     />
     <ProductModalInfo
-      :id='parametrs_product'
-      :key='productModalKey'
-      v-if='parametrs_product'
+      :id="parametrs_product"
+      :key="productModalKey"
+      v-if="parametrs_product"
     />
     <StartProduction
-      v-if='parametrs'
-      :key='startProductionModalKey'
-      :parametrs='parametrs'
+      v-if="parametrs"
+      :key="startProductionModalKey"
+      :parametrs="parametrs"
       @unmount="unmount_start_production"
     />
-    <Loader v-if='loader' />
+    <Loader v-if="loader" />
   </div>
 </template>
 <script>
@@ -165,7 +246,7 @@ import { lessPlusNum } from '@/js/methods';
 import DescriptionModal from '@/UI/DescriptionModal';
 import { returnShipmentsDate } from '@/js/operation';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import ShipmentsModal from  '@/components/Sclad/ShipmentsToIzed';
+import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import StartProduction from '@/components/Sclad/StartProductionModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
@@ -178,8 +259,8 @@ export default {
       descriptionKey: random(1, 999),
       description: '',
 
-      shipmentKey: null, 
-      
+      shipmentKey: null,
+
       showNormTimeOperation: false,
       normTimeOperationKey: random(1, 999),
 
@@ -195,51 +276,39 @@ export default {
 
       selectEnumStatus: 'Все',
       selectEnumDeficit: 'Все',
-      statusWorkings: [
-        'Все',
-        'Заказано',
-        'Не заказано'
-      ],
-      enumDeficit: [
-        'Все',
-        'Общий',
-        'По заказам покупателя'
-      ],
+      statusWorkings: ['Все', 'Заказано', 'Не заказано'],
+      enumDeficit: ['Все', 'Общий', 'По заказам покупателя'],
 
       parametrs_product: null,
       productModalKey: random(1, 999)
-    }
+    };
   },
-  computed: mapGetters([ 
-    'allProduct', 
-  ]),
+  computed: mapGetters(['allProduct']),
   components: {
     ProductModalInfo,
-    DescriptionModal, 
-    NormTimeOperation, 
+    DescriptionModal,
+    NormTimeOperation,
     ShipmentsModal,
     ShipmentList,
     StartProduction
   },
   watch: {
-    selectEnumStatus: function(val) {
+    selectEnumStatus: function (val) {
       this.changeStatusDeficitProduct(val);
     },
-    selectEnumDeficit: function(val) {
-      this.changeKolDeficitProduct({status: val });
+    selectEnumDeficit: function (val) {
+      this.changeKolDeficitProduct({ status: val });
     }
   },
   methods: {
-    ...mapActions([
-      'fetchDeficitProducts', 
-    ]),
+    ...mapActions(['fetchDeficitProducts']),
     ...mapMutations([
       'searchProduct',
       'changeStatusDeficitProduct',
       'reverseMidlevareProduct',
       'productToShipmentsSort',
       'clearProduct',
-      'changeKolDeficitProduct',
+      'changeKolDeficitProduct'
     ]),
     // Меняем параметры с учетом заказа
     unmount_start_production(data) {
@@ -250,7 +319,7 @@ export default {
     },
     keySearch(v) {
       this.searchProduct(String(v));
-    }, 
+    },
     lessPlusNum(val) {
       return lessPlusNum(val);
     },
@@ -260,7 +329,7 @@ export default {
       this.productModalKey = random(1, 999);
     },
     toSetOrders(shipments) {
-      this.reverseMidlevareProduct();  
+      this.reverseMidlevareProduct();
       this.productToShipmentsSort([shipments.product_id]);
       this.loader = false;
     },
@@ -285,7 +354,8 @@ export default {
       for (const ship1 of shipments) {
         for (const ship2 of shipments) {
           if (!ship1.number_order) continue;
-          if (comparison(ship1.date_shipments, ship2.date_shipments, '<')) end_date = ship1.number_order.split('от')[0];
+          if (comparison(ship1.date_shipments, ship2.date_shipments, '<'))
+            end_date = ship1.number_order.split('от')[0];
         }
       }
       return end_date;
@@ -300,16 +370,25 @@ export default {
       if (!param) return 0;
       try {
         const pars = JSON.parse(param);
-        if (pars) 
-          return (Number(pars.preTime.znach) + ((Number(pars.helperTime.znach) + Number(pars.mainTime.znach)) * kol)).toFixed(2);
-      } catch(e) { console.error(e); }
+        if (pars)
+          return (
+            Number(pars.preTime.znach) +
+            (Number(pars.helperTime.znach) + Number(pars.mainTime.znach)) * kol
+          ).toFixed(2);
+      } catch (e) {
+        console.error(e);
+      }
     },
     setIzdels(izd) {
       this.select_izd = izd;
     },
     alt(e) {
       if (!this.select_izd)
-        return showMessage('', 'Для начала выберите Изделие, иначе данные не сохранятся!', 'w');
+        return showMessage(
+          '',
+          'Для начала выберите Изделие, иначе данные не сохранятся!',
+          'w'
+        );
       this.select_izd.my_kolvo = e.innerText;
     },
     toProduction(izd, e) {
@@ -317,7 +396,9 @@ export default {
       let check = true;
       for (const izdd of this.toProductionArr) {
         if (izdd.id == izd.id) {
-          this.toProductionArr = this.toProductionArr.filter(iz => iz.id != izd.id);
+          this.toProductionArr = this.toProductionArr.filter(
+            iz => iz.id != izd.id
+          );
           check = false;
         }
       }
@@ -332,45 +413,49 @@ export default {
       };
       this.startProductionModalKey = random(1, 999);
     },
-    toSetOrdersAss(work) { 
-      console.log(work)
+    toSetOrdersAss(work) {
+      console.log(work);
       this.productToShipmentsSort(work.product_ids);
       this.loader = false;
     },
     selectAllItem() {
       if (this.toProductionArr.length < this.allProduct.length) {
         this.toProductionArr = this.allProduct;
-        document.querySelectorAll('#defizd_table .checkbox_block').forEach(el => {
-          el.classList.add('checkbox_block_select');
-        });
+        document
+          .querySelectorAll('#defizd_table .checkbox_block')
+          .forEach(el => {
+            el.classList.add('checkbox_block_select');
+          });
       } else {
         this.toProductionArr = [];
-        document.querySelectorAll('#defizd_table .checkbox_block').forEach(el => el.classList.remove('checkbox_block_select'));
+        document
+          .querySelectorAll('#defizd_table .checkbox_block')
+          .forEach(el => el.classList.remove('checkbox_block_select'));
       }
     },
-    async clearAllProducts(){
+    async clearAllProducts() {
       this.loader = true;
-      this.clearProduct()
-      await this.fetchDeficitProducts(); 
+      this.clearProduct();
+      await this.fetchDeficitProducts();
       this.loader = false;
     }
   },
   async mounted() {
     this.loader = true;
-    await this.fetchDeficitProducts(); 
-  
+    await this.fetchDeficitProducts();
+
     this.loader = false;
   }
-}
+};
 </script>
 <style scoped>
-.table_block{
+.table_block {
   display: flex;
 }
 .block {
   padding: 5px;
 }
-.block .btn { 
+.block .btn {
   margin: 0px;
 }
 .header_block {

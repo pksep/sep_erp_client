@@ -5,33 +5,31 @@
       <div>
         <span>Минимальный остаток: </span>
         <p>
-          <input type="text"
-            v-model="minRemainder"
-            @keyup="update"
-          >
-          <span>мес. потребление</span> 
+          <input type="text" v-model="minRemainder" @keyup="update" />
+          <span>мес. потребление</span>
         </p>
       </div>
       <div>
         <span>Рекомендуемый остаток: </span>
         <p>
-          <input type="text"
-            v-model="recommendedRemainder"
-            @keyup="update"
-          >
-          <span>мес. потребление</span> 
+          <input type="text" v-model="recommendedRemainder" @keyup="update" />
+          <span>мес. потребление</span>
         </p>
       </div>
     </div>
     <div class="container__out-btn-control">
       <div
         class="btn-control out-btn-control"
-        v-if='updateDeficit' style='margin-top: 30px;'>
+        v-if="updateDeficit"
+        style="margin-top: 30px"
+      >
         <button
           class="btn-status btn-black"
-          style="height: 0px;"
-          @click='setUpdate'>
-          Обновить значения</button>
+          style="height: 0px"
+          @click="setUpdate"
+        >
+          Обновить значения
+        </button>
       </div>
     </div>
   </div>
@@ -46,14 +44,18 @@ export default {
       id: null,
 
       updateDeficit: false
-    }
+    };
   },
   computed: mapGetters(['getDeficit', 'getRoleAccesses']),
   methods: {
     ...mapActions(['fetchDeficit', 'fetchUpdateDeficit']),
     update() {
-      if (isNaN(this.minRemainder) || isNaN(this.recommendedRemainder) ||
-        this.minRemainder.length > 1 || this.recommendedRemainder.length > 1) {
+      if (
+        isNaN(this.minRemainder) ||
+        isNaN(this.recommendedRemainder) ||
+        this.minRemainder.length > 1 ||
+        this.recommendedRemainder.length > 1
+      ) {
         if (this.getDeficit && this.getDeficit.length) {
           this.minRemainder = this.getDeficit[0].minRemainder;
           this.recommendedRemainder = this.getDeficit[0].recommendedRemainder;
@@ -80,18 +82,18 @@ export default {
       this.id = this.getDeficit[0].id;
     }
   }
-}
+};
 </script>
 
 <style scoped>
-.block>div * {
+.block > div * {
   margin: 5px;
 }
-.block>div input {
+.block > div input {
   width: 10px;
   padding: 5px;
 }
-.block>div {
+.block > div {
   display: flex;
   justify-content: space-between;
   align-items: center;

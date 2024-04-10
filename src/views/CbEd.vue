@@ -1,45 +1,59 @@
 <template>
-  <div class='main_cbed'>
-    <div class='block_cb_ed'>
+  <div class="main_cbed">
+    <div class="block_cb_ed">
       <h3>База сборочных единиц</h3>
       <div class="main">
         <div class="main_table_control">
           <div>
-            <div class="scroll-table" >
+            <div class="scroll-table">
               <table class="table-base-detal">
                 <tr>
-                  <th style='font-size: 12px'>Кол-во: {{allProduct.length}}</th>
-                  <th style='font-size: 12px'>Без операций: {{ сolNotOperation(allProduct, productOperation) }}</th>
-                  <th style='font-size: 12px'>
-                    <span class='hover tooltip' @click='sortOperationProduct'>Сортировать 
-                      <span class='tooltiptext'>Показать {{  allProduct.length == productOperation.length ? "все" : 'без операций' }}
+                  <th style="font-size: 12px">
+                    Кол-во: {{ allProduct.length }}
+                  </th>
+                  <th style="font-size: 12px">
+                    Без операций:
+                    {{ сolNotOperation(allProduct, productOperation) }}
+                  </th>
+                  <th style="font-size: 12px">
+                    <span class="hover tooltip" @click="sortOperationProduct"
+                      >Сортировать
+                      <span class="tooltiptext"
+                        >Показать
+                        {{
+                          allProduct.length == productOperation.length
+                            ? 'все'
+                            : 'без операций'
+                        }}
                       </span>
-                  </span>
+                    </span>
                   </th>
                 </tr>
-                <tbody class='fixed_table_10'>
+                <tbody class="fixed_table_10">
                   <tr>
                     <th colspan="3" scope="col">Изделие</th>
-                  </tr> 
+                  </tr>
                   <tr>
                     <th>Заводской номер</th>
-                    <th>Артикул</th> 
-                    <th>Наименование</th> 
+                    <th>Артикул</th>
+                    <th>Наименование</th>
                   </tr>
-                  <tr> 
+                  <tr>
                     <td colspan="3">
                       <Search
                         :placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
-                        @unmount='keySearchProduct'
+                        @unmount="keySearchProduct"
                       />
                     </td>
                   </tr>
                 </tbody>
-                <tr v-for='product in allProduct'
-                  :key='product'
-                  class='td-row'
-                  @click='e => setProduct(product, e.target.parentElement)'
-                  @dblclick="infoModalProduct(product)">
+                <tr
+                  v-for="product in allProduct"
+                  :key="product"
+                  class="td-row"
+                  @click="e => setProduct(product, e.target.parentElement)"
+                  @dblclick="infoModalProduct(product)"
+                >
                   <td>{{ product.fabricNumber }}</td>
                   <td>{{ product.articl }}</td>
                   <td>{{ product.name }}</td>
@@ -53,50 +67,76 @@
             </div>
             <div class="btn-control">
               <p>
-                <button class="btn-small btn-add" @click='createProduct'>Создать</button>
-                <button class="btn-small btn-add" @click='createCopyProduct'>Создать копированием</button>
-                <button class="btn-small" @click='editProduct'>Редактировать</button>
+                <button class="btn-small btn-add" @click="createProduct">
+                  Создать
+                </button>
+                <button class="btn-small btn-add" @click="createCopyProduct">
+                  Создать копированием
+                </button>
+                <button class="btn-small" @click="editProduct">
+                  Редактировать
+                </button>
               </p>
             </div>
           </div>
           <div class="scroll-table">
             <QuickFilter
-              @attention='sortToAttention'
-              @date_first='sortToDate'
-              @my_object='sortToMyObject'
+              @attention="sortToAttention"
+              @date_first="sortToDate"
+              @my_object="sortToMyObject"
             />
             <table class="table-base-detal">
               <tr>
-                <th style='font-size: 12px'>Кол-во: {{allCbed.length}}</th>
-                <th style='font-size: 12px'>Без операций: {{сolNotOperation(allCbed, cbedOperation)}}</th>
-                <th style='font-size: 12px'><span class='hover tooltip' @click='sortOperationCbed'>Сортировать 
-                  <span class='tooltiptext'>Показать {{  allCbed.length == cbedOperation.length ? "все" : 'без операций' }}</span></span></th>
+                <th style="font-size: 12px">Кол-во: {{ allCbed.length }}</th>
+                <th style="font-size: 12px">
+                  Без операций: {{ сolNotOperation(allCbed, cbedOperation) }}
+                </th>
+                <th style="font-size: 12px">
+                  <span class="hover tooltip" @click="sortOperationCbed"
+                    >Сортировать
+                    <span class="tooltiptext"
+                      >Показать
+                      {{
+                        allCbed.length == cbedOperation.length
+                          ? 'все'
+                          : 'без операций'
+                      }}</span
+                    ></span
+                  >
+                </th>
               </tr>
-              <tbody class='fixed_table_10'>
+              <tbody class="fixed_table_10">
                 <tr>
                   <th colspan="3" scope="col">Сборочная единица (Тип СБ)</th>
                 </tr>
                 <tr>
                   <th>Артикул</th>
                   <th>Наименование</th>
-                  <th style='width: 50px;'>Кол-во СБ на Изделие</th>
+                  <th style="width: 50px">Кол-во СБ на Изделие</th>
                 </tr>
                 <tr>
                   <td colspan="3">
                     <Search
                       :placeholder="'Поиск по Артиклу Артиклу и Наименованию'"
-                      @unmount='keySearch'
+                      @unmount="keySearch"
                     />
                   </td>
                 </tr>
               </tbody>
-              <tr v-for='cb in allCbed'
-                :key='cb'
-                class='td-row'
-                @click='e => setCbed(cb, e.target.parentElement)'>
+              <tr
+                v-for="cb in allCbed"
+                :key="cb"
+                class="td-row"
+                @click="e => setCbed(cb, e.target.parentElement)"
+              >
                 <td>{{ cb.articl }}</td>
-                <td>{{ cb.name }} <span class='exclamation_item' v-if='cb.attention'>!</span></td>
-                <td class='center'>{{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}</td>
+                <td>
+                  {{ cb.name }}
+                  <span class="exclamation_item" v-if="cb.attention">!</span>
+                </td>
+                <td class="center">
+                  {{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}
+                </td>
               </tr>
               <tr>
                 <td></td>
@@ -108,87 +148,111 @@
         </div>
         <div class="btn-control">
           <p>
-            <button class="btn-small btn-add" @click='create'>Создать</button>
-            <button class="btn-small btn-add" @click='createCopy'>Создать копированием</button>
-            <button class="btn-small" @click='editCbEd'>Редактировать</button>
+            <button class="btn-small btn-add" @click="create">Создать</button>
+            <button class="btn-small btn-add" @click="createCopy">
+              Создать копированием
+            </button>
+            <button class="btn-small" @click="editCbEd">Редактировать</button>
           </p>
-            <p>
-              <button class="btn-small" @click='deleteCbEd'>В архив</button>
-            </p>
+          <p>
+            <button class="btn-small" @click="deleteCbEd">В архив</button>
+          </p>
         </div>
       </div>
     </div>
-    
-    <div class="right_info_block" v-if='selectedCbEd'>
+
+    <div class="right_info_block" v-if="selectedCbEd">
       <h3>Краткая Информация о сборочной единице</h3>
       <div class="block">
         <p>
-          <span class="title_span">Наименование: </span><span style='font-weight:bold;'>{{ selectedCbEd.name }}</span>
+          <span class="title_span">Наименование: </span
+          ><span style="font-weight: bold">{{ selectedCbEd.name }}</span>
         </p>
         <p>
-          <span class="title_span">Артикул: </span><span style='font-weight:bold;'>{{ selectedCbEd.articl }}</span>
+          <span class="title_span">Артикул: </span
+          ><span style="font-weight: bold">{{ selectedCbEd.articl }}</span>
         </p>
-        <MediaSlider v-if='selectedCbEd.documents.length' :data='selectedCbEd.documents' :key='selectedCbEd.documents' />
+        <MediaSlider
+          v-if="selectedCbEd.documents.length"
+          :data="selectedCbEd.documents"
+          :key="selectedCbEd.documents"
+        />
         <button
-          style='width: 98%;'
+          style="width: 98%"
           class="btn"
-          v-if='selectedCbEd'
-          @click='editCbEd'>Полная информация</button>
+          v-if="selectedCbEd"
+          @click="editCbEd"
+        >
+          Полная информация
+        </button>
         <div>
           <h3>Спецификация Сборочной единицы</h3>
           <TableSpetification
-            :listCbed='listCbed'
-            :listDetal='listDetal'
-            :listPokDet='listPokDet'
-            :materialList='materialList'
-            :izd='selectedCbEd'
-            :type_izd='"cbed"'
+            :listCbed="listCbed"
+            :listDetal="listDetal"
+            :listPokDet="listPokDet"
+            :materialList="materialList"
+            :izd="selectedCbEd"
+            :type_izd="'cbed'"
           />
         </div>
-        <div v-if='selectedCbEd.characteristic'>
+        <div v-if="selectedCbEd.characteristic">
           <h3>Характеристики</h3>
-          <p v-for='har in selectedCbEd.characteristic' :key='har'>
-            <span>{{ har.name }}({{har.ez}}): </span>
-            <span style='font-weight:bold;'>{{ har.znach }} </span>
+          <p v-for="har in selectedCbEd.characteristic" :key="har">
+            <span>{{ har.name }}({{ har.ez }}): </span>
+            <span style="font-weight: bold">{{ har.znach }} </span>
           </p>
         </div>
-        <div v-if='selectedCbEd.parametrs'>
+        <div v-if="selectedCbEd.parametrs">
           <h3>Параметры</h3>
-          <p v-for='par in selectedCbEd.parametrs' :key='par'>
-            <span>{{ par.name }}({{par.ez}}): </span>
-            <span style='font-weight:bold;'>{{ par.znach }} </span>
+          <p v-for="par in selectedCbEd.parametrs" :key="par">
+            <span>{{ par.name }}({{ par.ez }}): </span>
+            <span style="font-weight: bold">{{ par.znach }} </span>
           </p>
         </div>
         <div>
-        <h3>Описание / Примечание</h3>
-          <textarea maxlength='250' style="width: 90%; height: 120px;" :value='selectedCbEd.description'> </textarea>
+          <h3>Описание / Примечание</h3>
+          <textarea
+            maxlength="250"
+            style="width: 90%; height: 120px"
+            :value="selectedCbEd.description"
+          >
+          </textarea>
         </div>
-        <h3 class="link_h3" @click='showTechProcess' v-if='selectedCbEd.techProcesses'>Технологический процес</h3>
-        <TableDocument v-if='selectedCbEd.documents.length'
-          :key='selectedCbEd.id'
-          :documents='selectedCbEd.documents'/>
-        <h3 class="link_h3" @click='showModalNode'>Принадлежность</h3>
+        <h3
+          class="link_h3"
+          @click="showTechProcess"
+          v-if="selectedCbEd.techProcesses"
+        >
+          Технологический процес
+        </h3>
+        <TableDocument
+          v-if="selectedCbEd.documents.length"
+          :key="selectedCbEd.id"
+          :documents="selectedCbEd.documents"
+        />
+        <h3 class="link_h3" @click="showModalNode">Принадлежность</h3>
         <NodeParent
-          v-if='selectedCbEd && show_node_modal'
-          :izd='selectedCbEd'
-          :key='key_node_modal'
-          :no_show_det='"true"'
-          :css='"full"'
-          :title='" "'
-          />
+          v-if="selectedCbEd && show_node_modal"
+          :izd="selectedCbEd"
+          :key="key_node_modal"
+          :no_show_det="'true'"
+          :css="'full'"
+          :title="' '"
+        />
       </div>
     </div>
-    <Loader v-if='loader' /> 
+    <Loader v-if="loader" />
     <TechProcess
-      v-if='techProcessIsShow'
-      :key='techProcessKey'
-      :izd_type='"cbed"'
-      :techProcessID='techProcessID'
+      v-if="techProcessIsShow"
+      :key="techProcessKey"
+      :izd_type="'cbed'"
+      :techProcessID="techProcessID"
     />
     <ProductModalInfo
-      :id='parametrs_product'
-      :key='productModalKey'
-      v-if='parametrs_product'
+      :id="parametrs_product"
+      :key="productModalKey"
+      v-if="parametrs_product"
     />
   </div>
 </template>
@@ -215,7 +279,7 @@ export default {
       itemFiles: null,
       showFile: false,
       keyWhenModalGenerateFileOpen: random(1, 999),
-      techProcessIsShow: false, 
+      techProcessIsShow: false,
       techProcessKey: random(1, 999),
       techProcessID: null,
       materialList: [],
@@ -232,31 +296,31 @@ export default {
       cbedOperation: [],
 
       loader: false
-    }
+    };
   },
   computed: mapGetters(['allCbed', 'allProduct', 'getAuth']),
   components: {
-    MediaSlider, 
-    TechProcess, 
+    MediaSlider,
+    TechProcess,
     TableSpetification,
     ProductModalInfo,
     TableDocument,
-    NodeParent,
+    NodeParent
   },
   methods: {
     ...mapActions([
-      'getAllCbed', 
-      'deleteCbedById', 
+      'getAllCbed',
+      'deleteCbedById',
       'getAllProduct',
       'getAllProductById',
       'getOneCbEdById',
       'fetchAllProductOperation',
-      'fetchAllCbedOperation',
+      'fetchAllCbedOperation'
     ]),
     ...mapMutations([
-      'setOneCbed', 
-      'searchCbed', 
-      'searchProduct', 
+      'setOneCbed',
+      'searchCbed',
+      'searchProduct',
       'getAllCbEdByProduct',
       'clearFilterCbedByProduct',
       'filterToAttentionCbed',
@@ -268,7 +332,7 @@ export default {
     ]),
     showModalNode() {
       if (!this.selectedCbEd) return false;
-      if (typeof this.selectedCbEd.cbed == 'string') 
+      if (typeof this.selectedCbEd.cbed == 'string')
         this.selectedCbEd.cbed = JSON.parse(this.selectedCbEd.cbed);
       this.show_node_modal = !this.show_node_modal;
       this.key_node_modal = random(1, 999);
@@ -278,11 +342,11 @@ export default {
 
       const res = await this.getOneCbEdById(cbed.id);
       if (!res) return false;
-      
+
       this.selectedCbEd = res;
       this.parseSpetification(res);
       this.setOneCbed(res);
-  
+
       this.tr_cb = eSelectSpan(this.tr_cb, e);
     },
     sortToAttention() {
@@ -295,7 +359,7 @@ export default {
       this.filterCbedToMyObject(this.getAuth.id);
     },
     parseSpetification(obj) {
-      const res = parseSpetification(obj)
+      const res = parseSpetification(obj);
       this.materialList = res.materialList;
       this.listPokDet = res.listPokDet;
       this.listDetal = res.listDetal;
@@ -326,15 +390,15 @@ export default {
     editCbEd() {
       if (!this.selectedCbEd) return 0;
 
-      this.$router.push({path: `/cbed/edit/false/${this.selectedCbEd?.id}`});
+      this.$router.push({ path: `/cbed/edit/false/${this.selectedCbEd?.id}` });
     },
     create() {
-      this.$router.push({path: '/cbed/create'});
+      this.$router.push({ path: '/cbed/create' });
     },
     createCopy() {
       if (!this.selectedCbEd) return 0;
 
-      this.$router.push({path: `/cbed/edit/true/${this.selectedCbEd?.id}`});
+      this.$router.push({ path: `/cbed/edit/true/${this.selectedCbEd?.id}` });
     },
     createProduct() {
       this.$router.push('/createproduct');
@@ -342,20 +406,24 @@ export default {
     createCopyProduct() {
       if (!this.selecteProduct) return 0;
 
-      this.$router.push({path: `/product/edit/true/${this.selecteProduct?.id}`});
+      this.$router.push({
+        path: `/product/edit/true/${this.selecteProduct?.id}`
+      });
     },
     editProduct() {
       if (!this.selecteProduct) return 0;
 
-      this.$router.push({path: `/product/edit/false/${this.selecteProduct?.id}`});
-    }, 
+      this.$router.push({
+        path: `/product/edit/false/${this.selecteProduct?.id}`
+      });
+    },
     keySearch(v) {
       this.searchCbed(String(v));
     },
     keySearchProduct(v) {
       this.searchProduct(String(v));
     },
-    deleteCbEd() { 
+    deleteCbEd() {
       if (!this.selectedCbEd) return 0;
 
       this.deleteCbedById(this.selectedCbEd.id);
@@ -371,7 +439,7 @@ export default {
       for (const item of arr_one) {
         for (const id of arr_two) {
           if (item.id == id) counter++;
-        } 
+        }
       }
       return counter;
     },
@@ -386,7 +454,7 @@ export default {
       this.techProcessID = this.selectedCbEd.techProcesses.id;
       this.techProcessIsShow = true;
       this.techProcessKey = random(1, 999);
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -397,12 +465,12 @@ export default {
     this.cbedOperation = await this.fetchAllCbedOperation();
     this.loader = false;
   }
-}
+};
 </script>
 
 <style scoped>
 .table-base-detal {
-  float: left; 
+  float: left;
   width: 470px;
 }
 .main {
@@ -439,5 +507,4 @@ table {
 .main_cbed {
   display: flex;
 }
-
 </style>

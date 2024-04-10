@@ -1,68 +1,77 @@
-<template> 
+<template>
   <div>
-    <h3> {{ $route.params.action == "edit" ? 'Редактировать' : 'Добавить' }} сотрудника</h3>
+    <h3>
+      {{
+        $route.params.action == 'edit' ? 'Редактировать' : 'Добавить'
+      }}
+      сотрудника
+    </h3>
 
     <div class="block">
-      <p class='flex'>
-        <span>ФИО: </span> 
-        <input type="text" style="width: 200px;" v-model="obj.initial">
+      <p class="flex">
+        <span>ФИО: </span>
+        <input type="text" style="width: 200px" v-model="obj.initial" />
       </p>
-      <p class='flex'>
+      <p class="flex">
         <span>Должность: </span>
-        <select class="select-small" v-if="allRoles.length > 0" v-model='obj.roles'>
-          <option v-for="role in allRoles" :key='role' :value='role.id' >{{ role.description }}</option>
+        <select
+          class="select-small"
+          v-if="allRoles.length > 0"
+          v-model="obj.roles"
+        >
+          <option v-for="role in allRoles" :key="role" :value="role.id">
+            {{ role.description }}
+          </option>
         </select>
         <select class="select-small" v-else>
           <option>Нет Ролей</option>
         </select>
       </p>
-      <p class='flex'>
+      <p class="flex">
         <span>Табельный номер: </span>
-        <input type="text" v-model='obj.tabel'>      
+        <input type="text" v-model="obj.tabel" />
       </p>
-      <p class='flex'>
+      <p class="flex">
         <span>Дата приема на работу: </span>
         <DatePicterCustom
           :key="obj.dateWork"
-          @unmount='change_date_picter' 
-          :dateStart='obj.dateWork'
+          @unmount="change_date_picter"
+          :dateStart="obj.dateWork"
         />
       </p>
-      <p class='flex'>
+      <p class="flex">
         <span>Дата увольнения: </span>
         <DatePicterCustom
           :key="obj.dateUnWork"
-          @unmount='change_date_picter'
-          :dateStart='obj.dateUnWork'
+          @unmount="change_date_picter"
+          :dateStart="obj.dateUnWork"
         />
       </p>
-      <p class='flex'>
+      <p class="flex">
         <span>Логин: </span>
-        <input type="text" v-model.trim='obj.login'>
+        <input type="text" v-model.trim="obj.login" />
       </p>
-      <p class='flex' v-if="$route.params.action !== 'edit'">
+      <p class="flex" v-if="$route.params.action !== 'edit'">
         <span>Пароль: </span>
-        <input type="text" v-model.trim="obj.password">
+        <input type="text" v-model.trim="obj.password" />
       </p>
-      <p class='flex'>
+      <p class="flex">
         <span>День рождения: </span>
         <DatePicterCustom
           :key="obj.birthday"
-          @unmount='change_date_picter'
-          :dateStart='obj.birthday'
+          @unmount="change_date_picter"
+          :dateStart="obj.birthday"
         />
       </p>
-       <p class="p-3 flex">
-          <label for="remote_work">
-            Удаленное подключение
-          </label>
-          <input
-            id="remote_work"
-            type="checkbox"
-            v-model="obj.remote_work"
-            :checked="obj.remote_work"
-          >
-        </p>
+      <p class="p-3 flex">
+        <label for="remote_work"> Удаленное подключение </label>
+        <input
+          id="remote_work"
+          type="checkbox"
+          v-model="obj.remote_work"
+          :checked="obj.remote_work"
+        />
+      </p>
     </div>
 
     <div class="editblock-main">
@@ -71,93 +80,154 @@
           <h3>Контактные данные</h3>
           <table>
             <tr>
-              <th rowspan="1" scope="row" style="width: 250px;">Постоянный адрес проживания</th>
-              <td ref='adress' v-text='obj.adress' style="width: 260px;" :contenteditable="editTableKontact"></td>
+              <th rowspan="1" scope="row" style="width: 250px">
+                Постоянный адрес проживания
+              </th>
+              <td
+                ref="adress"
+                v-text="obj.adress"
+                style="width: 260px"
+                :contenteditable="editTableKontact"
+              ></td>
             </tr>
             <tr>
               <th rowspan="1" scope="row">Адрес по прописке</th>
-              <td ref='adressProps' v-text='obj.adressProps' :contenteditable="editTableKontact"></td>
+              <td
+                ref="adressProps"
+                v-text="obj.adressProps"
+                :contenteditable="editTableKontact"
+              ></td>
             </tr>
             <tr>
               <th rowspan="1" scope="row">Моб. телефон</th>
-              <td ref='phone' v-text='obj.phone' :contenteditable="editTableKontact"></td>
+              <td
+                ref="phone"
+                v-text="obj.phone"
+                :contenteditable="editTableKontact"
+              ></td>
             </tr>
             <tr>
               <th rowspan="1" scope="row">Эл. почта</th>
-              <td ref='email' v-text='obj.email' :contenteditable="editTableKontact"></td>
+              <td
+                ref="email"
+                v-text="obj.email"
+                :contenteditable="editTableKontact"
+              ></td>
             </tr>
           </table>
           <div class="btn-control">
-            <button class="btn-small btn-add " @click="saveContact">
+            <button class="btn-small btn-add" @click="saveContact">
               Сохранить
             </button>
-            <button class="btn-small" @click="editIsContac(editTableKontact), editTableKontact = !editTableKontact">{{ !editTableKontact ? 'Редактировать' : 'Отменить редактирование'}}</button>
+            <button
+              class="btn-small"
+              @click="
+                editIsContac(editTableKontact),
+                  (editTableKontact = !editTableKontact)
+              "
+            >
+              {{
+                !editTableKontact ? 'Редактировать' : 'Отменить редактирование'
+              }}
+            </button>
           </div>
         </div>
         <div class="addedit-docks">
           <h3>Документы</h3>
           <table>
             <tr>
-              <th class="width-350" style="width: 520px;">Файл</th>
+              <th class="width-350" style="width: 520px">Файл</th>
             </tr>
-            <tr v-for='file in file_base'
+            <tr
+              v-for="file in file_base"
               class="td-row"
               @click="setDocs(file)"
-              :key='file'>
+              :key="file"
+            >
               <td>{{ file.name }}</td>
             </tr>
           </table>
-          <div style='height: 50px;'>
+          <div style="height: 50px">
             <FileLoader
-              :typeGetFile='"getfile"'
-              :return_form_data='"false"'
-              @unmount='file_unmount'
+              :typeGetFile="'getfile'"
+              :return_form_data="'false'"
+              @unmount="file_unmount"
             />
           </div>
-          <div class="btn-control" style='margin-top: 100px;'>
-            <button class="btn-small" @click='addInBaseFile'>Добавить из базы</button>
+          <div class="btn-control" style="margin-top: 100px">
+            <button class="btn-small" @click="addInBaseFile">
+              Добавить из базы
+            </button>
           </div>
         </div>
       </div>
 
       <div class="center-cont">
         <h3>Характеристика</h3>
-        <textarea maxlength='250' cols="30" rows="10" v-model="obj.haracteristic"></textarea>
+        <textarea
+          maxlength="250"
+          cols="30"
+          rows="10"
+          v-model="obj.haracteristic"
+        ></textarea>
         <h3>Примечание</h3>
-        <textarea maxlength='250' cols="30" rows="10" v-model="obj.primetch"></textarea>
+        <textarea
+          maxlength="250"
+          cols="30"
+          rows="10"
+          v-model="obj.primetch"
+        ></textarea>
         <h3>Роль пользователя</h3>
         <h3>История изменений</h3>
       </div>
       <div class="img-ava-block">
-        <img :src='urlImg' alt="avatar" v-if="imgShow">
+        <img :src="urlImg" alt="avatar" v-if="imgShow" />
         <div v-if="!imgShow">
-          <label for="avatarFile" class="toltip">Нажмите чтобы загрузить фото</label>
-          <input type="file" @change="e => setAvatar(e)" id="avatarFile" style="display: none;">
+          <label for="avatarFile" class="toltip"
+            >Нажмите чтобы загрузить фото</label
+          >
+          <input
+            type="file"
+            @change="e => setAvatar(e)"
+            id="avatarFile"
+            style="display: none"
+          />
         </div>
-          <div v-if="imgShow" class='uploadPhoto'>
-          <label for="avatarFile2" >Изменить фото</label>
-          <input type="file" @change="e => setAvatar(e)" id="avatarFile2" style="display: none;">
+        <div v-if="imgShow" class="uploadPhoto">
+          <label for="avatarFile2">Изменить фото</label>
+          <input
+            type="file"
+            @change="e => setAvatar(e)"
+            id="avatarFile2"
+            style="display: none"
+          />
         </div>
       </div>
     </div>
 
     <div class="edit-save-block block">
-      <button class="btn-status"
+      <button
+        class="btn-status"
         v-if="$route.params.action == 'edit'"
-        @click='bannedUser'>В архив</button>
-      <button class="btn-status" @click="$router.push('/employee')">Отменить</button>
+        @click="bannedUser"
+      >
+        В архив
+      </button>
+      <button class="btn-status" @click="$router.push('/employee')">
+        Отменить
+      </button>
       <button class="btn-status btn-black" @click="saveData">Сохранить</button>
     </div>
     <OpensFile
-      :parametrs='itemFiles'
+      :parametrs="itemFiles"
       v-if="keyWhenModalGenerateFileOpen"
-      :key='keyWhenModalGenerateFileOpen'
+      :key="keyWhenModalGenerateFileOpen"
     />
     <BaseFileModal
-      v-if='fileModalKey'
-      :key='fileModalKey'
-      :fileArrModal='file_base'
-      @unmount='unmount_filemodal'
+      v-if="fileModalKey"
+      :key="fileModalKey"
+      :fileArrModal="file_base"
+      @unmount="unmount_filemodal"
     />
     <Loader v-if="loader" />
   </div>
@@ -167,11 +237,11 @@ import { isEmpty, random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { mapActions, mapGetters } from 'vuex';
 import DatePicterCustom from '@/UI/DatePicter';
-import {photoPreloadUrl, showMessage} from '@/js/';
+import { photoPreloadUrl, showMessage } from '@/js/';
 import OpensFile from '@/components/FileBase/OpenFile';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 
-export default ({ 
+export default {
   data() {
     return {
       selectFiles: Object,
@@ -182,7 +252,7 @@ export default ({
       obj: {
         adress: '',
         adressProps: '',
-        phone: '', 
+        phone: '',
         email: '',
         initial: '',
         tabel: '',
@@ -194,7 +264,7 @@ export default ({
         birthday: '',
         haracteristic: '',
         primetch: '',
-        remote_work: false,
+        remote_work: false
       },
       id: null,
 
@@ -206,11 +276,11 @@ export default ({
       file_base: [],
       fileModalKey: null,
 
-      loader: false,
-    }
+      loader: false
+    };
   },
-computed: {
-    ...mapGetters(['allRoles', 'getSelectedUser']),
+  computed: {
+    ...mapGetters(['allRoles', 'getSelectedUser'])
   },
   components: {
     OpensFile,
@@ -219,8 +289,8 @@ computed: {
   },
   methods: {
     ...mapActions([
-      'saveUser', 
-      'fetchRoles', 
+      'saveUser',
+      'fetchRoles',
       'banUserById',
       'updateUser',
       'deleteFIleForUser',
@@ -254,8 +324,7 @@ computed: {
         this.formData.append(dat, this.obj[dat]);
       }
 
-      if (this.avatarFile)
-        this.formData.append('image', this.avatarFile);
+      if (this.avatarFile) this.formData.append('image', this.avatarFile);
 
       const documentIds = [];
       this.file_base.forEach(el => el?.id && documentIds.push(el.id));
@@ -266,11 +335,15 @@ computed: {
 
         const res = await this.updateUser(this.formData);
 
-        setTimeout(() => this.$router.push('/employee'), 4000)
+        setTimeout(() => this.$router.push('/employee'), 4000);
         if (res.ok) {
-          return showMessage('', 'Данные переданны для обработки на сервер', 'w');
+          return showMessage(
+            '',
+            'Данные переданны для обработки на сервер',
+            'w'
+          );
         }
-        
+
         return showMessage('', 'Произошла ошибка на сервере', 'e');
       }
 
@@ -278,8 +351,7 @@ computed: {
       const { type, message } = await this.saveUser(this.formData);
       this.loader = false;
 
-      if (type === 'error')
-        return showMessage('Ошибка', message, 'e');
+      if (type === 'error') return showMessage('Ошибка', message, 'e');
 
       if (type == 'success') {
         showMessage('Успешно', 'Пользователь успешно создан', 's');
@@ -293,7 +365,7 @@ computed: {
           this.imgShow = true;
           this.urlImg = res.url;
         }
-      })
+      });
     },
     saveContact() {
       this.obj.adress = this.$refs.adress.textContent;
@@ -310,14 +382,15 @@ computed: {
       }
     },
     async bannedUser() {
-      if (isEmpty(this.id)) return showMessage('', 'Передан пустой ID пользователя', 'w');
+      if (isEmpty(this.id))
+        return showMessage('', 'Передан пустой ID пользователя', 'w');
 
       this.loader = true;
       const { message, type } = await this.banUserById(this.getSelectedUser.id);
       this.loader = false;
 
       showMessage('', message, type);
-      setTimeout(() => this.$router.push({path: `/employee`}), 1000);
+      setTimeout(() => this.$router.push({ path: `/employee` }), 1000);
     },
     setDocs(dc) {
       this.itemFiles = dc;
@@ -329,7 +402,7 @@ computed: {
       this.fileModalKey = random(10, 999);
     },
     unmount_filemodal(file_base) {
-      console.log("unmount_filemodal: ", file_base);
+      console.log('unmount_filemodal: ', file_base);
       this.file_base = file_base;
     },
     updateVariables(user) {
@@ -356,7 +429,7 @@ computed: {
       for (const doc of this.file_base) {
         if (doc.ava) {
           this.imgShow = true;
-          this.urlImg = PATH_TO_FILE_CDN+doc.path;
+          this.urlImg = PATH_TO_FILE_CDN + doc.path;
         }
       }
     }
@@ -372,8 +445,8 @@ computed: {
       this.loader = false;
       this.updateVariables(user);
     }
-  },
-})
+  }
+};
 </script>
 <style scoped>
 .p-3 label {
@@ -414,7 +487,7 @@ computed: {
   display: flex;
   flex-direction: column;
 }
-.ava-block>img {
+.ava-block > img {
   height: 200px;
   width: 160px;
 }
@@ -425,7 +498,7 @@ textarea {
   border: 1px solid #d3d3d3;
   border-radius: 4px;
 }
-.img-ava-block>img {
+.img-ava-block > img {
   max-width: 260px;
   max-height: 310px;
   margin-top: 30px;
@@ -440,10 +513,10 @@ textarea {
   font-size: 13px;
   margin-top: 5px;
 }
-.block>p {
+.block > p {
   margin-left: 10px;
 }
-.block>p input {
+.block > p input {
   width: 100px;
 }
 .block {
@@ -459,7 +532,7 @@ textarea {
   flex-direction: row;
   flex-wrap: nowrap;
 }
-.editblock-main>div {
+.editblock-main > div {
   margin: 10px;
 }
 .editblock-main img {
@@ -467,7 +540,7 @@ textarea {
   max-height: 195px;
 }
 .img-ava-block {
-  max-width: 260px;;
+  max-width: 260px;
 }
 .toltip {
   display: flex;
@@ -483,7 +556,7 @@ textarea {
   text-align: center;
 }
 .img-ava-block:hover {
-  content: attr(href)
+  content: attr(href);
 }
 .pointer-files-to-add {
   height: 100px;
@@ -495,6 +568,5 @@ textarea {
 .addedit-docks {
   display: flex;
   flex-direction: column;
-
 }
 </style>

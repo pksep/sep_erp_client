@@ -1,21 +1,21 @@
 <template>
   <div>
     <div class="type-issue">
-      <span @click="(e) => getType('all', e.target)" ref="allFilesLink"
+      <span @click="e => getType('all', e.target)" ref="allFilesLink"
         >Все
       </span>
-      <span @click="(e) => getType('ban', e.target)">Архив </span>
-      <span @click="(e) => getType('DXF', e.target)">DXF</span>
-      <span @click="(e) => getType('noTies', e.target)">Без связи</span>
-      <span @click="(e) => getType('nonType', e.target)">Без типа</span>
+      <span @click="e => getType('ban', e.target)">Архив </span>
+      <span @click="e => getType('DXF', e.target)">DXF</span>
+      <span @click="e => getType('noTies', e.target)">Без связи</span>
+      <span @click="e => getType('nonType', e.target)">Без типа</span>
     </div>
     <div class="type-issue">
-      <span @click="(e) => getType('МД', e.target)">Медиа (тип МД)</span>
-      <span @click="(e) => getType('КД', e.target)"
+      <span @click="e => getType('МД', e.target)">Медиа (тип МД)</span>
+      <span @click="e => getType('КД', e.target)"
         >Конструкторская документация (тип КД)</span
       >
-      <span @click="(e) => getType('ЧЖ', e.target)">Чертежи (тип ЧЖ)</span>
-      <span @click="(e) => getType('СД', e.target)"
+      <span @click="e => getType('ЧЖ', e.target)">Чертежи (тип ЧЖ)</span>
+      <span @click="e => getType('СД', e.target)"
         >Сопутствующие документы (тип СД)</span
       >
     </div>
@@ -47,14 +47,14 @@ export default {
       currentParam: '',
       loader: false,
       isScrolling: false,
-      currentPage: 1,
+      currentPage: 1
     };
   },
   computed: {
-    ...mapGetters(['filesByParamsCount', 'filesByParams']),
+    ...mapGetters(['filesByParamsCount', 'filesByParams'])
   },
   components: {
-    Tables,
+    Tables
   },
   methods: {
     ...mapActions(['fetchFilesByParams']),
@@ -108,7 +108,7 @@ export default {
         ban: this.nowType === 'ban' ? true : false,
         searchString: this.searchData,
         currentPage: this.currentPage,
-        currentParam: this.currentParam,
+        currentParam: this.currentParam
       });
     },
     async paginationFetch() {
@@ -130,9 +130,9 @@ export default {
         this.changeScroll,
         this.isScrolling,
         '.scroll-table',
-        this.$el,
+        this.$el
       );
-    },
+    }
   },
   async mounted() {
     this.targetLink = this.$refs.allFilesLink;
@@ -147,6 +147,6 @@ export default {
   beforeDestroy() {
     const scrollBlock = this.$el.querySelector('.scroll-table');
     scrollBlock.removeEventListener('scroll', this.callPagination);
-  },
+  }
 };
 </script>

@@ -2,7 +2,7 @@
   <div>
     <h3>Комплектация Изделий на план</h3>
     <div class="table_block">
-      <TableComplect type="prod"/>
+      <TableComplect type="prod" />
     </div>
     <Loader v-if="loader" />
   </div>
@@ -12,8 +12,8 @@ import TableComplect from '@/components/Sclad/Complect/TableComplect';
 
 export default {
   components: {
-    TableComplect,
-  },
+    TableComplect
+  }
 };
 </script>
 <style scoped>

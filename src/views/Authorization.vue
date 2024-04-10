@@ -1,11 +1,11 @@
 <template>
-  <div class="conten main-block"> 
+  <div class="conten main-block">
     <div class="items_1">
-      <img src="@/assets/logo.png" alt="logo" class="logo">
+      <img src="@/assets/logo.png" alt="logo" class="logo" />
       <div>
         <h2>Система</h2>
         <h2>Эффективного</h2>
-        <h2>Производства</h2> 
+        <h2>Производства</h2>
       </div>
     </div>
     <div class="items_2">
@@ -14,52 +14,67 @@
           <h2>Вход в систему</h2>
 
           <label for="tabel">Табельный номер</label>
-          <select name="tabel" id="tabel" 
+          <select
+            name="tabel"
+            id="tabel"
             v-model="selectTabel"
-            @change="changeTabelUser">
-            <option v-for="user in getUsers" :key="user" >
-              {{  user.tabel }}
+            @change="changeTabelUser"
+          >
+            <option v-for="user in getUsers" :key="user">
+              {{ user.tabel }}
             </option>
-          </select> 
-          
+          </select>
+
           <label for="initial">Логин</label>
-          <select name="initial" id="initial" 
+          <select
+            name="initial"
+            id="initial"
             v-model="selectLogin"
-            @change="changeSelectUser">
-            <option v-for="user in getUsers"
-              :key="user" >
+            @change="changeSelectUser"
+          >
+            <option v-for="user in getUsers" :key="user">
               {{ user.login }}
             </option>
-          </select> 
+          </select>
 
           <label for="password">Пароль</label>
-          <input class="input-auth" type="password" name="password" id="password" ref="input_password">
+          <input
+            class="input-auth"
+            type="password"
+            name="password"
+            id="password"
+            ref="input_password"
+          />
 
           <button type="submit" class="btn blues" @click="login">Войти</button>
 
-          <p class="tabel-placholder" v-if='password_flags'> {{ strTabels.length ? strTabels : "Начните вводить пароль"}} </p>
-            <p class="tabel-placholder" v-else> {{ strTabels.length ? strTabels : "Начните вводить табель"}} </p>
+          <p class="tabel-placholder" v-if="password_flags">
+            {{ strTabels.length ? strTabels : 'Начните вводить пароль' }}
+          </p>
+          <p class="tabel-placholder" v-else>
+            {{ strTabels.length ? strTabels : 'Начните вводить табель' }}
+          </p>
         </div>
         <div class="item-form">
-          <span  class="btn-number"
+          <span
+            class="btn-number"
             v-for="item in 9"
             :key="item"
-            @click="tabelStrSplit(item)"> 
+            @click="tabelStrSplit(item)"
+          >
             {{ item }}
-          </span>
-
-          <span class="btn-number"
-            v-for="item in 2"
-            :key="item * 20"
-            @click="tabelStrSplit(item == 1 ? 'del' : 0)"> 
-            {{ item == 1 ? 	'&#8592;' : 0 }}
           </span>
 
           <span
             class="btn-number"
-            @click="tabelSearch">
-            ВВОД
+            v-for="item in 2"
+            :key="item * 20"
+            @click="tabelStrSplit(item == 1 ? 'del' : 0)"
+          >
+            {{ item == 1 ? '&#8592;' : 0 }}
           </span>
+
+          <span class="btn-number" @click="tabelSearch"> ВВОД </span>
         </div>
       </div>
     </div>
@@ -70,7 +85,8 @@
           type="checkbox"
           class="checkbox"
           @change="changeDevMode()"
-          :checked='devMode'>
+          :checked="devMode"
+        />
         <div class="knobs"></div>
         <div class="layer"></div>
       </div>
@@ -90,67 +106,64 @@ export default {
     return {
       selectTabel: null,
       selectLogin: null,
-      strTabels: "",
+      strTabels: '',
       flagsBlocingInput: false,
       password_flags: false,
-      devMode: sessionStorage.getItem("devMode")
-    }
+      devMode: sessionStorage.getItem('devMode')
+    };
   },
-  computed: mapGetters([
-    'getUsers',
-    'getAuth'
-  ]),
+  computed: mapGetters(['getUsers', 'getAuth']),
   methods: {
     ...mapActions(['getAllUsers', 'loginAuth', 'getUserById']),
     ...mapMutations(['unAuth']),
     changeTabelUser() {
-      this.getUsers.forEach((user) => {   
-        if (user.tabel == this.selectTabel)
-          this.selectLogin = user.login;
+      this.getUsers.forEach(user => {
+        if (user.tabel == this.selectTabel) this.selectLogin = user.login;
       });
     },
     changeSelectUser() {
-      this.getUsers.forEach((user) => {   
-        if (user.login == this.selectLogin) 
-          this.selectTabel = user.tabel
-      })
+      this.getUsers.forEach(user => {
+        if (user.login == this.selectLogin) this.selectTabel = user.tabel;
+      });
     },
     tabelStrSplit(num) {
       if (this.flagsBlocingInput) return false;
 
       if (num === 'del') {
         if (this.strTabels.length)
-          this.strTabels = this.strTabels.substring(0, this.strTabels.length - 1)
+          this.strTabels = this.strTabels.substring(
+            0,
+            this.strTabels.length - 1
+          );
         return false;
       }
 
       this.strTabels += num;
-      if (this.password_flags)
-        this.$refs.input_password.value = this.strTabels;
+      if (this.password_flags) this.$refs.input_password.value = this.strTabels;
     },
     tabelSearch() {
-      let check = false
+      let check = false;
       if (this.password_flags) {
         this.login();
         this.$refs.input_password.value = '';
         this.strTabels = '';
       }
-      this.getUsers.forEach((user) => {
+      this.getUsers.forEach(user => {
         if (user.tabel == this.strTabels) {
           this.selectTabel = user.tabel;
           this.selectLogin = user.login;
           this.$refs.input_password.focus();
           check = true;
           this.password_flags = true;
-          this.strTabels = "";
-        } 
-      })
+          this.strTabels = '';
+        }
+      });
       if (!check) {
         this.flagsBlocingInput = true;
         setTimeout(() => {
-          this.strTabels = "";
+          this.strTabels = '';
           this.flagsBlocingInput = false;
-        }, 1500)
+        }, 1500);
       }
     },
     async login() {
@@ -158,7 +171,7 @@ export default {
       if (password < 2) return 0;
       const res = await this.loginAuth({
         login: this.selectLogin,
-        password,
+        password
       });
 
       if (res.type != 's') return showMessage('', res.message, res.type);
@@ -176,9 +189,9 @@ export default {
       return showMessage('', res.message, res.type);
     },
     changeDevMode() {
-      this.devMode = sessionStorage.getItem("devMode");
-      if (!this.devMode) sessionStorage.setItem("devMode", true);
-      else sessionStorage.removeItem("devMode");
+      this.devMode = sessionStorage.getItem('devMode');
+      if (!this.devMode) sessionStorage.setItem('devMode', true);
+      else sessionStorage.removeItem('devMode');
       this.devMode = !this.devMode;
 
       location.reload();
@@ -192,7 +205,7 @@ export default {
       this.selectTabel = this.getUsers[0].tabel;
     }
   }
-}
+};
 </script>
 <style>
 .item_3 {
@@ -203,18 +216,18 @@ export default {
   align-items: center;
   margin: 50px;
 }
-.item_3>h4 {
+.item_3 > h4 {
   margin: 0px;
   padding: 0px;
   color: #ececec;
 }
-.item_3>div {
+.item_3 > div {
   margin-left: 20px;
   margin-top: 0px;
 }
 h2 {
   color: #ffffff;
-  margin: 2px; 
+  margin: 2px;
   font-size: 36px;
 }
 .conten {
@@ -244,10 +257,10 @@ h2 {
   height: 450px;
   display: flex;
   flex-direction: column;
-  padding: 10px;  
+  padding: 10px;
   margin-top: 20px;
 }
- select{
+select {
   height: 40px;
   width: 300px;
   margin: 6px;
@@ -260,7 +273,7 @@ h2 {
 .input-auth {
   height: 40px;
   width: 290px;
-  border-radius: 5px; 
+  border-radius: 5px;
   background-color: #e6e6e6;
   border: none;
   padding: 0px;
@@ -291,7 +304,7 @@ label {
   font-size: 16px;
   color: #ececec;
 }
-.form-auth div:first-child h2{
+.form-auth div:first-child h2 {
   font-size: 23px;
   font-weight: normal;
   padding-bottom: 25px;
@@ -306,7 +319,7 @@ label {
   margin-left: 30px;
   flex-wrap: wrap;
   width: 400px;
-} 
+}
 .btn-number {
   border: 1px solid aliceblue;
   border-radius: 4px;

@@ -63,9 +63,9 @@
             </div>
             <div v-if="selectedCbEd.parametrs">
               <h3>Параметры</h3>
-              <p v-for='par in selectedCbEd.parametrs' :key='par'>
-                <span>{{ par.name }}({{par.ez}}): </span>
-                <span style='font-weight:bold;'>{{ par.znach }} </span>
+              <p v-for="par in selectedCbEd.parametrs" :key="par">
+                <span>{{ par.name }}({{ par.ez }}): </span>
+                <span style="font-weight: bold">{{ par.znach }} </span>
               </p>
             </div>
             <div>
@@ -159,7 +159,7 @@ export default {
 
       techProcessIsShow: false,
       techProcessKey: random(10, 999),
-      type_open_techprocess: 'edit',
+      type_open_techprocess: 'edit'
     };
   },
   components: {
@@ -167,19 +167,19 @@ export default {
     TechProcess,
     TableSpetification,
     TableDocument,
-    NodeParent,
+    NodeParent
   },
   mixins: [MixModal],
   methods: {
     ...mapActions([
       'getOneCbEdById',
       'getOneCbedTechProcess',
-      'openDraftsCbed',
+      'openDraftsCbed'
     ]),
     unmount_tech_process(tp) {
       this.type_open_techprocess = null;
       if (!tp?.id) return false;
-      
+
       this.selectedCbEd.techProcesses = tp;
       this.selectedCbEd.techProcesses.operations = tp.opers;
     },
@@ -200,14 +200,14 @@ export default {
       this.show_node_modal = !this.show_node_modal;
       this.key_node_modal = random(1, 999);
     },
-    async openDrafts() { 
+    async openDrafts() {
       this.loader = true;
-      const result = await this.openDraftsCbed(this.selectedCbEd.id); 
+      const result = await this.openDraftsCbed(this.selectedCbEd.id);
       if (result) {
         window.open(`http://localhost:8082/draft/${result}`);
       }
       this.loader = false;
-    },
+    }
   },
   async mounted() {
     if (!this.$props.id) return this.destroyModalF();
@@ -234,7 +234,7 @@ export default {
     } catch (e) {
       console.error(e);
     }
-  },
+  }
 };
 </script>
 <style scoped>

@@ -53,7 +53,7 @@ export default {
       id_inaction_interval: null,
       io: null,
 
-      is_prod: false,
+      is_prod: false
     };
   },
   components: {
@@ -62,14 +62,14 @@ export default {
     NavigationPanel,
     Authorization,
     UserActionNotificationsVue,
-    Chat,
+    Chat
   },
   computed: mapGetters([
     'getAuth',
     'getTitleInform',
     'getMessageInform',
     'getTypeInform',
-    'getKeyInform',
+    'getKeyInform'
   ]),
   methods: {
     ...mapActions(['fetchInactionHors', 'connectedWS']),
@@ -81,7 +81,7 @@ export default {
     alwas() {
       if (this.id_inaction_interval) clearInterval(this.id_inaction_interval);
 
-      this.id_inaction_interval = setInterval((id) => {
+      this.id_inaction_interval = setInterval(id => {
         if (this.id_inaction_interval && this.id_inaction_interval == id) {
           showMessage('', 'Время ожидания истекло!', 'i');
           return this.exit();
@@ -92,7 +92,7 @@ export default {
       if (localStorage.getItem('auth'))
         return JSON.parse(localStorage.getItem('auth'));
       return false;
-    },
+    }
   },
   async mounted() {
     this.is_prod = PATH_TO_SERVER === 'http://server.npoamotiv.ru/';
@@ -115,13 +115,13 @@ export default {
         DarkReader.enable({
           brightness: 90,
           contrast: 90,
-          sepia: 0,
+          sepia: 0
         });
       }
     } else {
       if (DarkReader.isEnabled()) DarkReader.disable();
     }
-  },
+  }
 };
 </script>
 

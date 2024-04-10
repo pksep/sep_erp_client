@@ -111,11 +111,11 @@ export default {
 
       showMiniModal: false,
       promtKeys: null,
-      isUnpin: false,
+      isUnpin: false
     };
   },
   computed: {
-    ...mapGetters(['getRoleAccesses']),
+    ...mapGetters(['getRoleAccesses'])
   },
   components: {
     AddFile,
@@ -123,7 +123,7 @@ export default {
     OpensFile,
     NodeTable,
     Assign,
-    FileWindow,
+    FileWindow
   },
   methods: {
     ...mapActions(['bannedFiles', 'checkedType', 'fetchFileById']),
@@ -146,7 +146,7 @@ export default {
       this.isUnpin = res;
       const result = await this.bannedFiles({
         id: this.itemFiles.id,
-        unpin: this.isUnpin,
+        unpin: this.isUnpin
       });
       showMessage('', result.message, result.type);
       this.promtKeys = false;
@@ -156,7 +156,7 @@ export default {
       this.nowType = env.nowType;
     },
     getFilesToClick(file) {
-      this.fetchFileById(file.id).then((res) => {
+      this.fetchFileById(file.id).then(res => {
         this.itemFiles = { ...res, type_open_modal: 'edit' };
         this.nodeTableKey = random(5, 999);
       });
@@ -166,7 +166,7 @@ export default {
         this.keyWhenModalGenerateFileOpen = random(5, 999);
         this.showModalOpenFile = true;
       } else {
-        this.fetchFileById(file.id).then((res) => {
+        this.fetchFileById(file.id).then(res => {
           if (!res) return false;
           this.itemFiles = { ...res, type_open_modal: 'edit' };
           this.keyWhenModalGenerateFileOpen = random(5, 999);
@@ -184,12 +184,12 @@ export default {
         return showMessage('', 'Вы не выбрали файл', 'w', this);
       if (this.itemFiles.type == this.changeType)
         return showMessage('', 'Файлу уже присвоен выбранный вами Тип', 'w');
-      this.typeDocs.forEach((type) => {
+      this.typeDocs.forEach(type => {
         if (type == this.changeType)
           this.checkedType({
             id: this.itemFiles.id,
-            type: this.changeType,
-          }).then((f) => {
+            type: this.changeType
+          }).then(f => {
             showMessage('', f.message, f.type, this);
             this.changeType = 'Изменить тип';
           });
@@ -202,8 +202,8 @@ export default {
     },
     exitModalAttach() {
       this.showMiniModal = false;
-    },
-  },
+    }
+  }
 };
 </script>
 

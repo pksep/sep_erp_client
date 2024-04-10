@@ -1,9 +1,10 @@
 export default {
   state: {
-    nav: localStorage.getItem('nav') ? 
-      JSON.parse(localStorage.getItem('nav')) : []
+    nav: localStorage.getItem('nav')
+      ? JSON.parse(localStorage.getItem('nav'))
+      : []
   },
-  getters: { 
+  getters: {
     getNav(state) {
       return state.nav;
     }
@@ -26,12 +27,12 @@ export default {
 
       if (state.nav.length > 8) state.nav.pop();
 
-      state.nav.unshift({name: to.name, path: to.path});
+      state.nav.unshift({ name: to.name, path: to.path });
       localStorage.setItem('nav', JSON.stringify(state.nav));
     },
-    deleteAllNav(state){
+    deleteAllNav(state) {
       state.nav = [];
       localStorage.setItem('nav', []);
     }
   }
-}
+};

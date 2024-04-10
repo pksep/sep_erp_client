@@ -1,30 +1,37 @@
 <template>
-<div class="right-menu-modal">
-  <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-  <div :class='destroyModalRight'>
-    <div :style="hiddens" >
-      <h3>Материал</h3> 
-        <div class='head_block'>
+  <div class="right-menu-modal">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
+        <h3>Материал</h3>
+        <div class="head_block">
           <div>
-            <p>Тип: </p>
-            <p style='font-weight: bold;'>{{ material ? material.material.name : '' }}</p>
+            <p>Тип:</p>
+            <p style="font-weight: bold">
+              {{ material ? material.material.name : '' }}
+            </p>
           </div>
           <div>
-            <p>Подтип: </p>
-            <p style='font-weight: bold;'>{{ material ? material.podMaterial.name : '' }}</p>
+            <p>Подтип:</p>
+            <p style="font-weight: bold">
+              {{ material ? material.podMaterial.name : '' }}
+            </p>
           </div>
           <div>
-            <p>Наименование: </p>
-            <p style='font-weight: bold;'>{{ material ? material.name : '' }}</p>
+            <p>Наименование:</p>
+            <p style="font-weight: bold">{{ material ? material.name : '' }}</p>
           </div>
         </div>
-      <div>
-        <h3>Примечание</h3>
-        <textarea  maxlength='250' :value='material ? material.description : "" '></textarea>
+        <div>
+          <h3>Примечание</h3>
+          <textarea
+            maxlength="250"
+            :value="material ? material.description : ''"
+          ></textarea>
+        </div>
       </div>
     </div>
   </div>
-</div>
 </template>
 <script>
 import MixModal from '../../mixins/mixmodal';
@@ -35,14 +42,13 @@ export default {
     return {
       komplect: [],
       material: null
-    }
+    };
   },
   mixins: [MixModal],
   async mounted() {
-    if (this.$props.parametrs) 
-      this.material = this.$props.parametrs;
-  },
-}
+    if (this.$props.parametrs) this.material = this.$props.parametrs;
+  }
+};
 </script>
 
 <style scoped>
@@ -63,7 +69,7 @@ export default {
 .out-btn-control {
   width: 96%;
 }
-table{ 
+table {
   width: 100%;
   margin-bottom: 50px;
 }

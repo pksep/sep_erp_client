@@ -1,34 +1,46 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3>Создание Перемещение от {{ new Date().toLocaleString('ru-RU').split(',')[0] }}</h3>
+        <h3>
+          Создание Перемещение от
+          {{ new Date().toLocaleString('ru-RU').split(',')[0] }}
+        </h3>
         <div class="block header_block">
           <p>
             <span>Выбор отправителя:</span>
-            <input type="text" :value='to_user ? to_user.login : ""'>
-            <button class="btn-small" @click='openUserModal("to")'>Выбрать</button>
+            <input type="text" :value="to_user ? to_user.login : ''" />
+            <button class="btn-small" @click="openUserModal('to')">
+              Выбрать
+            </button>
           </p>
           <p>
             <span>Выбор получаеля:</span>
-            <input type="text" :value='from_user ? from_user.login : ""'>
-            <button class="btn-small" @click='openUserModal("from")'>Выбрать</button>
+            <input type="text" :value="from_user ? from_user.login : ''" />
+            <button class="btn-small" @click="openUserModal('from')">
+              Выбрать
+            </button>
           </p>
           <p>
             <label for="cause">Причина перемещения </label>
-            <select 
-              id="cause" 
-              class='select-small btn-add'
-              v-model='cause'>
-              <option value="Возврат на склад (товар в годном сосотоянии)">Возврат на склад (товар в годном сосотоянии)</option>
-              <option value="Износ (естественный износ или плохой товар)">Износ (естественный износ или плохой товар)</option>
-              <option value="Поломка (виноват сотрудник)">Поломка (виноват сотрудник)</option>
-              <option value="Брак (виноват сотрудник)">Брак (виноват сотрудник)</option>
+            <select id="cause" class="select-small btn-add" v-model="cause">
+              <option value="Возврат на склад (товар в годном сосотоянии)">
+                Возврат на склад (товар в годном сосотоянии)
+              </option>
+              <option value="Износ (естественный износ или плохой товар)">
+                Износ (естественный износ или плохой товар)
+              </option>
+              <option value="Поломка (виноват сотрудник)">
+                Поломка (виноват сотрудник)
+              </option>
+              <option value="Брак (виноват сотрудник)">
+                Брак (виноват сотрудник)
+              </option>
             </select>
           </p>
         </div>
-        
+
         <div>
           <table>
             <tr>
@@ -41,58 +53,76 @@
               <th>Кол-во</th>
               <th>Кол-во на перемещение</th>
             </tr>
-            <tr v-for='(prod, inx) of all_product' :key='prod'>
-              <td class='center_block checkbox_parent' style='border: none; border-bottom: 1px solid #e4e4e4ce'>
-                <p class="checkbox_block" @click='e => toElements(prod, e.target)'></p>
+            <tr v-for="(prod, inx) of all_product" :key="prod">
+              <td
+                class="center_block checkbox_parent"
+                style="border: none; border-bottom: 1px solid #e4e4e4ce"
+              >
+                <p
+                  class="checkbox_block"
+                  @click="e => toElements(prod, e.target)"
+                ></p>
               </td>
               <td>Продукция</td>
               <td>П</td>
               <td>{{ prod.articl }}</td>
               <td>{{ prod.name }}</td>
-              <td class='center'>шт</td>
-              <td class='center'>{{ prod.product_kolvo }}</td>
-              <td contenteditable="true" @keyup='e => editMove(inx, e.target)'>{{ prod.movind_kolvo }}</td>
+              <td class="center">шт</td>
+              <td class="center">{{ prod.product_kolvo }}</td>
+              <td contenteditable="true" @keyup="e => editMove(inx, e.target)">
+                {{ prod.movind_kolvo }}
+              </td>
             </tr>
           </table>
         </div>
 
         <div>
           <h3>Причина перемещения</h3>
-          <textarea maxlength='250' class='textarea' v-model='description'></textarea>
+          <textarea
+            maxlength="250"
+            class="textarea"
+            v-model="description"
+          ></textarea>
         </div>
 
         <div class="block block_file">
-          <input 
-            type="file" 
-            id='file' 
+          <input
+            type="file"
+            id="file"
             hidden
-            @change='e => addDock(e.target)'>
-          <label 
-            for='file' 
-            class='btn-small append_file'>Прикрепить файл</label>
-          <span v-if='formData.get("document")'>{{ formData.get('document').name }}</span>
+            @change="e => addDock(e.target)"
+          />
+          <label for="file" class="btn-small append_file"
+            >Прикрепить файл</label
+          >
+          <span v-if="formData.get('document')">{{
+            formData.get('document').name
+          }}</span>
         </div>
 
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control">
-            <button class="btn-status" @click='destroyModalF'>Отменить</button>
-            <button class="btn-status" @click='destroyModalF'>Печать</button>
-            <button class="btn-status btn-black" @click='save'>Создать перемещение</button>
+            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button class="btn-status" @click="destroyModalF">Печать</button>
+            <button class="btn-status btn-black" @click="save">
+              Создать перемещение
+            </button>
           </div>
         </div>
       </div>
     </div>
     <AddFile
-      :parametrs='docFiles'
+      :parametrs="docFiles"
       v-if="isChangeFolderFile"
-      @unmount='unmount'
-      :typeGetFile='"getfile"'
-      :key='keyWhenModalGenerate' />
+      @unmount="unmount"
+      :typeGetFile="'getfile'"
+      :key="keyWhenModalGenerate"
+    />
     <ModalUsersList
-      v-if='showModalUser'
-      :key='keyModalUser'
-      :get_one='true'
-      @unmount='response_user_list'
+      v-if="showModalUser"
+      :key="keyModalUser"
+      :get_one="true"
+      @unmount="response_user_list"
     />
   </div>
 </template>
@@ -111,9 +141,9 @@ export default {
       docFiles: [],
       keyWhenModalGenerate: random(1, 999),
       isChangeFolderFile: false,
-      showModalUser: false, 
+      showModalUser: false,
       keyModalUser: random(1, 999),
-      formData: new FormData,
+      formData: new FormData(),
 
       cause: 'Возврат на склад (товар в годном сосотоянии)',
       to_user: null,
@@ -123,26 +153,21 @@ export default {
       from_is_to: '',
 
       all_product: [],
-      new_arr_product: [],
-    }
+      new_arr_product: []
+    };
   },
   mixins: [MixModal],
-  computed: mapGetters([
-    'getOnePodMaterial',
-    'allProduct',
-  ]),
+  computed: mapGetters(['getOnePodMaterial', 'allProduct']),
   components: {
     AddFile,
     ModalUsersList
   },
   methods: {
-    ...mapActions([
-      'fetchCreateMoving',
-      'getAllProduct',
-    ]),
+    ...mapActions(['fetchCreateMoving', 'getAllProduct']),
     save() {
       if (!this.to_user) return showMessage('', 'Выберите отправителя', 'w');
-      if (!this.from_user && !this.from_sklad) return showMessage('', 'Выберите получателя', 'w');
+      if (!this.from_user && !this.from_sklad)
+        return showMessage('', 'Выберите получателя', 'w');
 
       this.formData.append('arr_product', JSON.stringify(this.new_arr_product));
       this.formData.append('description', this.description);
@@ -163,8 +188,8 @@ export default {
     },
     addDock(val) {
       val.files.forEach(f => {
-        this.docFiles.push(f)
-      })
+        this.docFiles.push(f);
+      });
       this.keyWhenModalGenerate = random(10, 999);
       this.isChangeFolderFile = true;
     },
@@ -173,14 +198,12 @@ export default {
       this.showModalUser = true;
       this.keyModalUser = random(1, 999);
     },
-    editVariables() {
-      
-    },
+    editVariables() {},
     editMove(inx, e) {
       if (!Number(e.innerText)) return false;
       this.all_product[inx].movind_kolvo = Number(e.innerText);
       for (let prod in this.new_arr_product) {
-        if (this.new_arr_product[prod].id ==  this.all_product[inx].id) 
+        if (this.new_arr_product[prod].id == this.all_product[inx].id)
           this.new_arr_product[prod].movind_kolvo = Number(e.innerText);
       }
     },
@@ -188,7 +211,9 @@ export default {
       e.classList.toggle('checkbox_block_select');
       for (const nap of this.new_arr_product) {
         if (nap.id == prod.id) {
-          this.new_arr_product = this.new_arr_product.filter(p => p.id !== prod.id);
+          this.new_arr_product = this.new_arr_product.filter(
+            p => p.id !== prod.id
+          );
           return false;
         }
       }
@@ -201,8 +226,8 @@ export default {
     for (let prod in this.all_product) {
       this.all_product[prod].movind_kolvo = 0;
     }
-  },
-}
+  }
+};
 </script>
 
 <style scoped>
@@ -227,7 +252,7 @@ export default {
 .header_block * {
   margin-left: 6px;
 }
-.btn-file{
+.btn-file {
   color: black;
   background: #d3d3d3;
   padding: 6px;
@@ -242,7 +267,7 @@ export default {
   align-items: center;
   flex-direction: column;
 }
-.header_block>p:not(:last-child) {
+.header_block > p:not(:last-child) {
   width: 100%;
   display: flex;
   justify-content: space-around;
@@ -262,12 +287,12 @@ label {
   margin: 0px;
 }
 .two_header * {
-  margin:4px;
+  margin: 4px;
 }
-.two_header input{
-  width:23%;
+.two_header input {
+  width: 23%;
 }
-.two_header  p {
+.two_header p {
   display: flex;
   justify-content: space-between;
   align-items: center;

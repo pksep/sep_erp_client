@@ -23,12 +23,12 @@ export default {
   data() {
     return {
       loader: false,
-      parentType: null,
+      parentType: null
     };
   },
   components: {
     SelectObject,
-    TableComplect,
+    TableComplect
   },
   methods: {
     ...mapActions(['getAllChildrensListProduct', 'getAllChildrensListCbed']),
@@ -44,14 +44,14 @@ export default {
       const { select_type, obj } = data;
       this.parentType = {
         parent_id: obj.id,
-        parent_type: select_type,
+        parent_type: select_type
       };
       this.loader = false;
     },
     clearSelectedObject() {
       this.$refs.selectedObjectRef.clear();
-    },
-  },
+    }
+  }
 };
 </script>
 <style scoped>

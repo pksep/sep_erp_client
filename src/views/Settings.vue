@@ -124,7 +124,7 @@ export default {
   data() {
     return {
       blackTheme: false,
-      loader: true,
+      loader: true
     };
   },
   components: { Checkbox },
@@ -139,7 +139,7 @@ export default {
       }
 
       this.$nextTick(() => this.$router.go());
-    },
+    }
   },
   mounted() {
     if (localStorage.getItem('dark-mode')) {
@@ -147,7 +147,7 @@ export default {
     }
 
     this.loader = false;
-  },
+  }
 };
 </script>
 

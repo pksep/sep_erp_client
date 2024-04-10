@@ -3,26 +3,27 @@ import Req from '../../js/req';
 export default {
   state: {
     type_operations: [],
-    operationNewList: localStorage.getItem('newOperationItem') ?
-      JSON.parse(localStorage.getItem('newOperationItem')) : [],
+    operationNewList: localStorage.getItem('newOperationItem')
+      ? JSON.parse(localStorage.getItem('newOperationItem'))
+      : []
   },
-  getters: { 
+  getters: {
     getTypeOperations(state) {
-      return state.type_operations
+      return state.type_operations;
     },
     allOperationNewList(state) {
-      return state.operationNewList
-    },
-  }, 
+      return state.operationNewList;
+    }
+  },
   actions: {
     async createTypeOperation(ctx, data) {
       const res = await Req(`api/operation/typeoperation`, {
-        headers: { 
-          'Accept': 'application/json',
+        headers: {
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        method: "post",
-        body: JSON.stringify({...data})
+        method: 'post',
+        body: JSON.stringify({ ...data })
       });
       const result = await res.json();
       ctx.commit('addNewTypeOperation', result);
@@ -30,11 +31,11 @@ export default {
     async updateTypeOperation(ctx, data) {
       await Req(`api/operation/typeoperation/update`, {
         headers: {
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        method: "post",
-        body: JSON.stringify({...data})
+        method: 'post',
+        body: JSON.stringify({ ...data })
       });
       ctx.dispatch('getAllTypeOperations');
     },
@@ -47,10 +48,10 @@ export default {
       return result;
     },
     /**
-     * 
-     * @param {*} ctx 
+     *
+     * @param {*} ctx
      * @param {*} param1 {forWorking: 'ass' || 'metal'}
-     * @returns 
+     * @returns
      */
     async getAllTypeOperationsStatic({ commit }, { forWorking = 'metal' }) {
       const res = await Req(`api/operation/typeoperation/static/${forWorking}`);
@@ -78,11 +79,11 @@ export default {
     async updateOperationTech({ commit }, data) {
       const res = await Req(`api/operation/operation/up/tech`, {
         headers: {
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        method  :   'post',
-        body    :   JSON.stringify({
+        method: 'post',
+        body: JSON.stringify({
           ...data
         })
       });
@@ -93,7 +94,7 @@ export default {
     },
     async banOperation({ commit }, id) {
       const res = await Req(`api/operation/operation/${id}`, {
-        method  : 'delete'
+        method: 'delete'
       });
 
       if (!res.ok) return false;
@@ -101,8 +102,8 @@ export default {
     },
     async createOperation({ commit }, data) {
       const res = await Req(`api/operation/operation`, {
-        method :  'post',
-        body   :  data
+        method: 'post',
+        body: data
       });
 
       if (!res.ok) return false;
@@ -111,8 +112,8 @@ export default {
     },
     async updateOperation({ commit }, data) {
       const res = await Req(`api/operation/operation/update`, {
-        method  :   'post',
-        body    :   data
+        method: 'post',
+        body: data
       });
 
       if (!res.ok) return false;
@@ -132,15 +133,24 @@ export default {
     },
     addNewOperationToList(state, operation) {
       state.operationNewList.push(operation);
-      localStorage.setItem('newOperationItem', JSON.stringify(state.operationNewList));
+      localStorage.setItem(
+        'newOperationItem',
+        JSON.stringify(state.operationNewList)
+      );
     },
     banOperationMuttation(state, id) {
       state.operationNewList = state.operationNewList.filter(op => op.id != id);
-      localStorage.setItem('newOperationItem', JSON.stringify(state.operationNewList));
+      localStorage.setItem(
+        'newOperationItem',
+        JSON.stringify(state.operationNewList)
+      );
     },
     allOperationMutations(state, data) {
       state.operationNewList = data;
-      localStorage.setItem('newOperationItem', JSON.stringify(state.operationNewList));
+      localStorage.setItem(
+        'newOperationItem',
+        JSON.stringify(state.operationNewList)
+      );
     },
     /**
      * parametrs.inx: number;
@@ -149,26 +159,40 @@ export default {
     movingOperation(state, parametrs) {
       const variable = state.operationNewList[parametrs.inx];
       if (!variable) return false;
-      if (parametrs.positionTo == 'top' && state.operationNewList[parametrs.inx - 1]) {
-        state.operationNewList[parametrs.inx] = state.operationNewList[parametrs.inx - 1];
+      if (
+        parametrs.positionTo == 'top' &&
+        state.operationNewList[parametrs.inx - 1]
+      ) {
+        state.operationNewList[parametrs.inx] =
+          state.operationNewList[parametrs.inx - 1];
         state.operationNewList[parametrs.inx - 1] = variable;
       }
-      if (parametrs.positionTo == 'bottom' && state.operationNewList[parametrs.inx + 1]){
-        state.operationNewList[parametrs.inx] = state.operationNewList[parametrs.inx + 1];
+      if (
+        parametrs.positionTo == 'bottom' &&
+        state.operationNewList[parametrs.inx + 1]
+      ) {
+        state.operationNewList[parametrs.inx] =
+          state.operationNewList[parametrs.inx + 1];
         state.operationNewList[parametrs.inx + 1] = variable;
       }
-      localStorage.setItem('newOperationItem', JSON.stringify(state.operationNewList));
+      localStorage.setItem(
+        'newOperationItem',
+        JSON.stringify(state.operationNewList)
+      );
     },
     updateOperationToList(state, operation) {
       for (let inx = 0; inx < state.operationNewList.length; inx++) {
         if (state.operationNewList[inx].id == operation.id)
           state.operationNewList[inx] = operation;
       }
-      localStorage.setItem('newOperationItem', JSON.stringify(state.operationNewList));
+      localStorage.setItem(
+        'newOperationItem',
+        JSON.stringify(state.operationNewList)
+      );
     },
     removeOperationStorage(state) {
       state.operationNewList = [];
-      localStorage.setItem('newOperationItem', state.operationNewList );
-    },
+      localStorage.setItem('newOperationItem', state.operationNewList);
+    }
   }
-}
+};

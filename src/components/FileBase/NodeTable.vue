@@ -1,7 +1,7 @@
 <template>
   <div class="right-div-bfp">
     <h3>Принадлежность</h3>
-    <div class="block scroll-table node_item"> 
+    <div class="block scroll-table node_item">
       <h3 class="link_h3" @click="showIzd = !showIzd">
         Изделие {{ file.products ? file.products.length : '' }}
       </h3>
@@ -53,7 +53,7 @@
             v-for="detal in file.detals"
             :key="detal"
             class="td-row"
-            @click="(e) => setDetals(detal, e.target.parentElement)"
+            @click="e => setDetals(detal, e.target.parentElement)"
           >
             <td>{{ detal.articl }}</td>
             <td>{{ detal.name }}</td>
@@ -77,7 +77,7 @@
             v-for="material in file.materials"
             :key="material"
             class="td-row"
-            @click="(e) => setTr(e.target.parentElement)"
+            @click="e => setTr(e.target.parentElement)"
           >
             <td>{{ material.name }}</td>
           </tr>
@@ -99,7 +99,7 @@
             v-for="equipment in file.equipments"
             :key="equipment"
             class="td-row"
-            @click="(e) => setEq(equipment, e.target.parentElement)"
+            @click="e => setEq(equipment, e.target.parentElement)"
           >
             <td>{{ equipment.name }}</td>
           </tr>
@@ -121,7 +121,7 @@
             v-for="provider in file.providers"
             :key="provider"
             class="td-row"
-            @click="(e) => setProvider(provider, e.target.parentElement)"
+            @click="e => setProvider(provider, e.target.parentElement)"
           >
             <td>{{ provider.name }}</td>
           </tr>
@@ -143,7 +143,7 @@
             v-for="user in file.users"
             :key="user"
             class="td-row"
-            @click="(e) => setTr(e.target.parentElement)"
+            @click="e => setTr(e.target.parentElement)"
           >
             <td>{{ user.initial }}</td>
           </tr>
@@ -165,7 +165,7 @@
             v-for="instr in file.instrument"
             :key="instr"
             class="td-row"
-            @click="(e) => setTr(e.target.parentElement)"
+            @click="e => setTr(e.target.parentElement)"
           >
             <td>{{ instr.name }}</td>
           </tr>
@@ -187,7 +187,7 @@
             v-for="inv in file.inventary"
             :key="inv"
             class="td-row"
-            @click="(e) => setTr(e.target.parentElement)"
+            @click="e => setTr(e.target.parentElement)"
           >
             <td>{{ inv.name }}</td>
           </tr>
@@ -209,7 +209,7 @@
             v-for="shipment in file.shipments"
             :key="shipment"
             class="td-row"
-            @click="(e) => setTr(e.target.parentElement)"
+            @click="e => setTr(e.target.parentElement)"
           >
             <td>{{ shipment.number_order }}</td>
             <td>{{ shipment.date_shipments }}</td>
@@ -233,7 +233,7 @@
             v-for="delivery in file.deliveries"
             :key="inv"
             class="td-row"
-            @click="(e) => setTr(e.target.parentElement)"
+            @click="e => setTr(e.target.parentElement)"
           >
             <td>{{ delivery.number_check }}</td>
             <td>{{ delivery.date_shipments }}</td>
@@ -256,7 +256,7 @@
             v-for="issue in file.issues"
             :key="issue"
             class="td-row"
-            @click="(e) => setTr(e.target.parentElement)"
+            @click="e => setTr(e.target.parentElement)"
           >
             <td>{{ issue.name }}</td>
           </tr>
@@ -277,7 +277,7 @@
             v-for="waybill in file.waybills"
             :key="waybill"
             class="td-row"
-            @click="(e) => setTr(e.target.parentElement)"
+            @click="e => setTr(e.target.parentElement)"
           >
             <td>{{ waybill.name }}</td>
           </tr>
@@ -298,7 +298,7 @@
             v-for="buyer in file.buyers"
             :key="buyer"
             class="td-row"
-            @click="(e) => setTr(e.target.parentElement)"
+            @click="e => setTr(e.target.parentElement)"
           >
             <td>{{ buyer.name }}</td>
           </tr>
@@ -359,7 +359,7 @@ export default {
       eq_modal_id: null,
 
       keyProvidersModal: random(10, 999),
-      provider: null,
+      provider: null
     };
   },
   components: { DetalModal, EquipmentModal, ShowProvider },
@@ -381,8 +381,8 @@ export default {
     },
     setTr(e) {
       this.tr = eSelectSpan(this.tr, e);
-    },
-  },
+    }
+  }
 };
 </script>
 <style scoped>

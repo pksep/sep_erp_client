@@ -21,11 +21,9 @@
       <tbody
         v-for="(operation, inx) of operation_list"
         :key="operation.id"
-        @click='e => setOperation(operation, e.target.parentElement)'
+        @click="e => setOperation(operation, e.target.parentElement)"
       >
-        <tr
-          :class="operation?.ban ? 'del_background' : '' + 'td-row'"
-        >
+        <tr :class="operation?.ban ? 'del_background' : '' + 'td-row'">
           <td :rowspan="operation.marks ? operation.marks.length + 1 : 1">
             {{ inx + 1 }}
           </td>
@@ -81,7 +79,7 @@
         <tr
           v-for="mark of operation.marks"
           :key="mark"
-          @click.stop='e => setMark(mark, e.target.parentElement)'
+          @click.stop="e => setMark(mark, e.target.parentElement)"
           :class="returnStatusMarks(mark) + ' td-row'"
         >
           <td class="center">
@@ -148,7 +146,7 @@ import { eSelectSpan } from '../../js/methods';
 export default {
   props: {
     tp: {},
-    izdeles: {},
+    izdeles: {}
   },
   data() {
     return {
@@ -168,13 +166,13 @@ export default {
       tr_operation: null,
       tr_mark: null,
 
-      loader: false,
+      loader: false
     };
   },
   components: {
     DescriptionModal,
     UpdateMark,
-    CreateMark,
+    CreateMark
   },
   computed: mapGetters(['getUsers']),
   methods: {
@@ -205,7 +203,7 @@ export default {
         ...this.izdeles,
         description: operation.description,
         operation_id: operation.id,
-        mark: operation.marks,
+        mark: operation.marks
       };
       this.mark_key = random(1, 999);
       this.mark_data = obj;
@@ -275,7 +273,7 @@ export default {
 
     this.operation_list = this.tp.operations;
     await this.getAllUsers({ light: true, checked_caсhе: false });
-  },
+  }
 };
 </script>
 

@@ -1,19 +1,31 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>{{ titleapp }} должности</h3>
         <p class="right-menu-p">
-          <span>Наименование: </span><input type="text" v-model.trim='inputs' placeholder="Пример: Слесарь">
+          <span>Наименование: </span
+          ><input
+            type="text"
+            v-model.trim="inputs"
+            placeholder="Пример: Слесарь"
+          />
         </p>
         <p class="right-menu-p">
-          <span>Сокращение (EN): </span><input type="text" v-model.trim='inputs_short' placeholder="Пример: (SLESAR)">
+          <span>Сокращение (EN): </span
+          ><input
+            type="text"
+            v-model.trim="inputs_short"
+            placeholder="Пример: (SLESAR)"
+          />
         </p>
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control">
-            <button class="btn-status btn-black" @click='addEditRole'>Сохранить</button>
-            <button class="btn-status" @click='destroyModalF'>Отменить</button>
+            <button class="btn-status btn-black" @click="addEditRole">
+              Сохранить
+            </button>
+            <button class="btn-status" @click="destroyModalF">Отменить</button>
           </div>
         </div>
       </div>
@@ -29,8 +41,8 @@ export default {
     return {
       inputs: '',
       inputs_short: '',
-      titleapp: 'Добавление',
-    }
+      titleapp: 'Добавление'
+    };
   },
   mixins: [MixModal],
   methods: {
@@ -42,7 +54,7 @@ export default {
             dolzn: this.inputs,
             short_dolzn: this.inputs_short.toUpperCase()
           });
-        } else if (this.parametrs.type == 'edit'){
+        } else if (this.parametrs.type == 'edit') {
           this.$emit('unmount', {
             type: 'edit',
             id: this.parametrs.id,
@@ -50,7 +62,7 @@ export default {
             short_dolzn: this.inputs_short.toUpperCase()
           });
         }
-        this.destroyModalF()
+        this.destroyModalF();
       } else {
         this.$emit('unmount', {
           type: 'error',
@@ -65,12 +77,12 @@ export default {
     this.titleapp = 'Редактирование';
     this.inputs = this.parametrs.description;
     this.inputs_short = this.parametrs.value;
-  },
-}
+  }
+};
 </script>
 
 <style scoped>
-  .right-menu-p>input {
-    width: 70%;
-  }
+.right-menu-p > input {
+  width: 70%;
+}
 </style>

@@ -1,53 +1,81 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Добавление Оборудования</h3>
         <div class="body_table_instr">
-          <TableMaterial :title='"Тип"' 
-            :alltypeM="allEquipmentType" 
-            :type='"T"' 
-            @search='serhType'
-            @clickMat="clickEquipmentType"/>
-          <TableMaterial :title='"Подтип"' 
-            :alltypeM="allEquipmentPType" 
-            :type="'PT'" 
-            @search='serhPType'
-            @clickMat="clickEquipmentPType"/>
-          <TableMaterial :title='" Наименование (Марка / типоразмер)"' 
-            :alltypeM="allEquipment" 
-            :type="'PPT'" 
-            @search='serhEq'
+          <TableMaterial
+            :title="'Тип'"
+            :alltypeM="allEquipmentType"
+            :type="'T'"
+            @search="serhType"
+            @clickMat="clickEquipmentType"
+          />
+          <TableMaterial
+            :title="'Подтип'"
+            :alltypeM="allEquipmentPType"
+            :type="'PT'"
+            @search="serhPType"
+            @clickMat="clickEquipmentPType"
+          />
+          <TableMaterial
+            :title="' Наименование (Марка / типоразмер)'"
+            :alltypeM="allEquipment"
+            :type="'PPT'"
+            @search="serhEq"
             @clickMat="clickEquipment"
-            @dbClickMat='dbClickEquipment'/>
+            @dbClickMat="dbClickEquipment"
+          />
         </div>
         <div class="btn-control body_table_instr">
-          <button class="btn-small btn-add" v-if='!get_one' @click='addEuipmentToList'>Выбрать</button>
-          <button class="btn-small btn-add" v-if='get_one' @click='returnOneEquipment'>Выбрать</button>
+          <button
+            class="btn-small btn-add"
+            v-if="!get_one"
+            @click="addEuipmentToList"
+          >
+            Выбрать
+          </button>
+          <button
+            class="btn-small btn-add"
+            v-if="get_one"
+            @click="returnOneEquipment"
+          >
+            Выбрать
+          </button>
         </div>
-        <div v-if='equipmentList.length > 0'>
+        <div v-if="equipmentList.length > 0">
           <table>
             <tr>
               <th>Выбранное</th>
               <th>Действие</th>
             </tr>
-            <tr v-for='eq of equipmentList' :key='eq'>
+            <tr v-for="eq of equipmentList" :key="eq">
               <td>{{ eq.name }}</td>
-              <td class='delete_span' @click='delEQ(eq.id)'>удалить</td>
+              <td class="delete_span" @click="delEQ(eq.id)">удалить</td>
             </tr>
           </table>
         </div>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control" v-if='!get_one'>
-            <button class="btn-status" @click='destroyModalF'>Отменить</button>
-            <button class="btn-status btn-black" style="height: 0px;" @click='addEquipment'>Добавить выбранное</button>
+          <div class="btn-control out-btn-control" v-if="!get_one">
+            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status btn-black"
+              style="height: 0px"
+              @click="addEquipment"
+            >
+              Добавить выбранное
+            </button>
           </div>
         </div>
       </div>
     </div>
-    <ModalInformation v-if='eq_modal_id' :id='eq_modal_id' :key='keyModalInformation' />
-  </div> 
+    <ModalInformation
+      v-if="eq_modal_id"
+      :id="eq_modal_id"
+      :key="keyModalInformation"
+    />
+  </div>
 </template>
 <script>
 import { random } from 'lodash';
@@ -57,7 +85,7 @@ import MixModal from '../../mixins/mixmodal';
 import TableMaterial from '@/components/Materials/TableMaterial';
 
 export default {
-  props: ['listEquipment','get_one'],
+  props: ['listEquipment', 'get_one'],
   data() {
     return {
       equipmentT: null,
@@ -68,11 +96,16 @@ export default {
 
       equipmentList: [],
       equipmentListId: []
-    }
+    };
   },
   mixins: [MixModal],
-  computed: mapGetters(['allEquipmentType', 'allEquipmentPType', 'allEquipment', 'equipment']),
-  components: {TableMaterial, ModalInformation},
+  computed: mapGetters([
+    'allEquipmentType',
+    'allEquipmentPType',
+    'allEquipment',
+    'equipment'
+  ]),
+  components: { TableMaterial, ModalInformation },
   methods: {
     ...mapActions([
       'fetchAllEquipmentType',
@@ -81,13 +114,14 @@ export default {
       'banEquipment',
       'getAllEquipmentPType',
       'fetchAllEquipment'
-      ]),
+    ]),
     ...mapMutations([
       'filterAllPTEquipment',
       'searchTypeEq',
       'searchPTypeEq',
-      'searchEq',]),
-    clickEquipmentType(equipment) { 
+      'searchEq'
+    ]),
+    clickEquipmentType(equipment) {
       this.equipmentT = equipment;
       this.filterAllPTEquipment(this.equipmentT);
     },
@@ -104,7 +138,7 @@ export default {
     },
     addEuipmentToList() {
       if (!this.equipment) return 0;
-      
+
       let add = true;
       if (this.equipmentList.length > 0) {
         for (const eq of this.equipmentList) {
@@ -129,7 +163,7 @@ export default {
       this.destroyModalF();
       this.$emit('unmount_eq', {
         equipmentListId: this.equipmentListId,
-        equipmentList: this.equipmentList,
+        equipmentList: this.equipmentList
       });
     },
     serhType(eq) {
@@ -151,7 +185,7 @@ export default {
       this.$props.listEquipment.forEach(el => this.equipmentListId.push(el.id));
     }
   }
-}
+};
 </script>
 
 <style scoped>
@@ -159,20 +193,20 @@ export default {
   font-size: 11px;
   cursor: pointer;
   display: flex;
-  justify-content:center;
-  align-items:center;
+  justify-content: center;
+  align-items: center;
   color: rgb(211, 102, 102);
   border: none;
   font-weight: bold;
 }
-.delete_span:hover{
+.delete_span:hover {
   color: rgb(184, 52, 52);
 }
 .body_table_instr {
-width: 1150px;
-display: flex;  
+  width: 1150px;
+  display: flex;
 }
-.table_rek{
+.table_rek {
   width: 420px;
 }
 .table-filter-bproveder th {
@@ -217,19 +251,19 @@ textarea {
   flex-wrap: wrap;
   padding: 10px;
 }
-.block-d-r>div>div {
+.block-d-r > div > div {
   margin: 5px;
   margin-top: 10px;
   margin-left: 5px;
 }
-.block-d-r>div {
+.block-d-r > div {
   width: 50%;
 }
 .block-d-r th {
   text-align: start;
 }
 .btn-black {
-  width:max-content;
+  width: max-content;
   height: 45px;
 }
 .endgroup {
@@ -253,7 +287,7 @@ textarea {
   width: 64%;
   justify-content: space-between;
 }
-.main-fb-modal-block>p * {
+.main-fb-modal-block > p * {
   margin-left: 10px;
 }
 .fb-img-block {
@@ -291,7 +325,7 @@ textarea {
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 .content-modal-right-menu {
@@ -307,7 +341,7 @@ textarea {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
 @keyframes width {
@@ -367,4 +401,4 @@ textarea {
     opacity: 0;
   }
 }
-  </style>
+</style>

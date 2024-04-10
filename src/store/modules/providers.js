@@ -174,12 +174,14 @@ export default {
     },
     /**
      * Получить список отгрузок по id сборки или МО
-     * @param {*} ctx 
-     * @param {*} param1 
-     * @returns 
+     * @param {*} ctx
+     * @param {*} param1
+     * @returns
      */
     async getWaybillByStockOrder(ctx, { stock_order_id, stock_type }) {
-      const res = await Reqi(`api/waybill/getByStockOrder/${stock_order_id}/${stock_type}`);
+      const res = await Reqi(
+        `api/waybill/getByStockOrder/${stock_order_id}/${stock_type}`
+      );
       return res;
     },
     // ---------- END WAYBILL ----------
@@ -344,7 +346,7 @@ export default {
     filterProviderToDate(state) {
       state.date_is = sortState(state.providers, state.date_is);
     },
-    filterComingData(state, range) { 
+    filterComingData(state, range) {
       if (!state.middleware_date_waylbill.length)
         state.middleware_date_waylbill = state.waybills;
 

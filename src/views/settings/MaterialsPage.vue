@@ -3,37 +3,45 @@
     <h3>{{ titlePage }}</h3>
     <div class="cont">
       <TableMaterial
-        :title='"Тип (Тип профиля заготовки)"'
+        :title="'Тип (Тип профиля заготовки)'"
         :alltypeM="alltypeM"
-        :type='"type"'
+        :type="'type'"
         @clickMat="clickMat"
       />
       <div class="btn-control">
-        <button class="btn-add btn-small" @click='createEditMat("TYPE")'>Создать</button>
-        <button class="btn-small" @click='createEditMat("TYPE", "edit")'>Редактировать</button>
-        <button class="btn-small" @click='removeItem("TYPE")'>Удалить</button>
+        <button class="btn-add btn-small" @click="createEditMat('TYPE')">
+          Создать
+        </button>
+        <button class="btn-small" @click="createEditMat('TYPE', 'edit')">
+          Редактировать
+        </button>
+        <button class="btn-small" @click="removeItem('TYPE')">Удалить</button>
       </div>
     </div>
     <div class="cont">
       <TableMaterial
-        :title='"Подтип (Материал заготовки)"'
+        :title="'Подтип (Материал заготовки)'"
         :alltypeM="allPodTypeM"
         :type="'podT'"
         @clickMat="clickMat"
       />
       <div class="btn-control">
-        <button class="btn-add btn-small" @click='createEditMat("PODTYPE")'>Создать</button>
-        <button class="btn-small" @click="createEditMat('PODTYPE', 'edit')">Редактировать</button>
+        <button class="btn-add btn-small" @click="createEditMat('PODTYPE')">
+          Создать
+        </button>
+        <button class="btn-small" @click="createEditMat('PODTYPE', 'edit')">
+          Редактировать
+        </button>
         <button class="btn-small" @click="removePodType">Удалить</button>
       </div>
     </div>
     <AddEditMat
-      @unmount='unmount'
-      :typeObject='typeObject'
-      :material='selectInstance'
-      v-if='keyModals'
-      :key='keyModals'
-      :instance='instance'
+      @unmount="unmount"
+      :typeObject="typeObject"
+      :material="selectInstance"
+      v-if="keyModals"
+      :key="keyModals"
+      :instance="instance"
     />
     <Loader v-if="loader" />
   </div>
@@ -57,14 +65,10 @@ export default {
 
       typeObject: 'TYPE', // PODTYPE
       selectInstance: null,
-      instance: 1,
-    }
+      instance: 1
+    };
   },
-  computed: mapGetters([
-    'alltypeM',
-    'allPodTypeM',
-    'getRoleAccesses'
-  ]), 
+  computed: mapGetters(['alltypeM', 'allPodTypeM', 'getRoleAccesses']),
   components: {
     AddEditMat,
     TableMaterial
@@ -75,22 +79,19 @@ export default {
       'getAllTypeMaterial',
       'updateTypeM',
       'removeMaterial',
-      'createPodType', 
+      'createPodType',
       'deletePodType',
       'updatePodMaterial',
       'getAllPodTypeMaterial'
     ]),
-    ...mapMutations([
-      'getInstansMaterial',
-      'throwInstans'
-    ]),
+    ...mapMutations(['getInstansMaterial', 'throwInstans']),
     async unmount(res) {
       console.log(res);
       if (!res) return 0;
 
       const data = {
         name: res.name
-      }
+      };
 
       this.loader = true;
       if (this.typeObject === 'TYPE') {
@@ -117,14 +118,13 @@ export default {
       }
 
       this.loader = false;
-
     },
     createEditMat(typeMat, typeOpen = 'create') {
       this.typeObject = typeMat;
       if (typeOpen === 'create') {
         this.selectInstance = null;
         if (typeMat === 'PODTYPE' && !this.material) {
-          return showMessage('', 'Сначала выберите тип', 'i')
+          return showMessage('', 'Сначала выберите тип', 'i');
         }
       }
 
@@ -132,8 +132,7 @@ export default {
         if (typeMat === 'TYPE') this.selectInstance = this.material;
         else if (typeMat === 'PODTYPE') {
           this.selectInstance = this.podType;
-        }
-        else this.selectInstance = null;
+        } else this.selectInstance = null;
       }
 
       this.keyModals = random(1, 999);
@@ -159,12 +158,13 @@ export default {
     this.titlePage = '';
 
     const instance = Number(this.$route.params.instance);
-    console.log("this.$route.params: ", this.$route.params);
+    console.log('this.$route.params: ', this.$route.params);
     if ([1, 2, 3].includes(instance)) {
       this.getInstansMaterial(instance);
       if (instance == 1) this.titlePage = '3. Материалы (типы и подтипы)';
       if (instance == 2) this.titlePage = '4. Покупные Детали (типы и подтипы)';
-      if (instance == 3) this.titlePage = '5. Расходные материалы (типы и подтипы)';      
+      if (instance == 3)
+        this.titlePage = '5. Расходные материалы (типы и подтипы)';
     }
 
     this.instance = instance;
@@ -173,12 +173,7 @@ export default {
     await this.getAllTypeMaterial();
     await this.getAllPodTypeMaterial();
   }
-}
+};
 </script>
 
-
-<style scoped>
-
-
- 
-</style>
+<style scoped></style>

@@ -13,15 +13,15 @@ export default {
     async fetchRoles(ctx) {
       const res = await Req(`api/roles/`);
       if (!res.ok) return false;
-      
+
       const result = await res.json();
       ctx.commit('updateRoles', result);
       return true;
     },
     async removeRole(ctx, id) {
       const res = await Req(`api/roles/` + id, {
-        method: 'delete',
-      }) ;
+        method: 'delete'
+      });
 
       if (res.status != 200) return 'error';
       ctx.commit('filterById', id);
@@ -30,7 +30,7 @@ export default {
       const res = await Req(`api/roles/`, {
         method: 'post',
         headers: {
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
@@ -46,7 +46,7 @@ export default {
       const res = await Req(`api/roles/update`, {
         method: 'post',
         headers: {
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
@@ -63,7 +63,7 @@ export default {
       const res = await Req(`api/roles/accesses`, {
         method: 'post',
         headers: {
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
         body: data
@@ -80,6 +80,6 @@ export default {
     },
     filterById(state, id) {
       state.roles = state.roles.filter(el => el.id != id);
-    },
+    }
   }
-}
+};

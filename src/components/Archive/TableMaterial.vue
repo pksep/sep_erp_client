@@ -1,34 +1,37 @@
 <template>
   <table class="table-base-detal">
     <tr>
-      <th colspan="2" style='font-size: 12px'>Кол-во: {{ getOnePodMaterial.length }}</th>
+      <th colspan="2" style="font-size: 12px">
+        Кол-во: {{ getOnePodMaterial.length }}
+      </th>
     </tr>
-    <tbody class='fixed_table_10'>
+    <tbody class="fixed_table_10">
       <tr>
         <th colspan="2" scope="col">Деталь (Тип Д)</th>
       </tr>
       <tr>
         <th>Тип</th>
         <th>Наименование</th>
-      </tr>   
+      </tr>
       <tr>
         <td colspan="2">
-          <Search 
-            :placeholder="'Поиск по Наименованию'"
-            @unmount='keySearch'
-          />
+          <Search :placeholder="'Поиск по Наименованию'" @unmount="keySearch" />
         </td>
       </tr>
     </tbody>
-    <tr 
-      v-for='mat in getOnePodMaterial' 
-      :key='mat'
-      class='td-row'
-      @click='e => setObject(mat, e.target.parentElement)'
-      >
+    <tr
+      v-for="mat in getOnePodMaterial"
+      :key="mat"
+      class="td-row"
+      @click="e => setObject(mat, e.target.parentElement)"
+    >
       <td v-if="mat?.podMaterial?.instansMaterial == 1">Мат. для деталей</td>
-      <td v-else-if="mat?.podMaterial?.instansMaterial == 2">Покупные детали</td>
-      <td v-else-if="mat?.podMaterial?.instansMaterial == 3">Расходные материалы</td>
+      <td v-else-if="mat?.podMaterial?.instansMaterial == 2">
+        Покупные детали
+      </td>
+      <td v-else-if="mat?.podMaterial?.instansMaterial == 3">
+        Расходные материалы
+      </td>
       <td v-else>-</td>
       <td>{{ mat.name }}</td>
     </tr>
@@ -42,8 +45,8 @@ export default {
   data() {
     return {
       selected: null,
-      tr: null,
-    }
+      tr: null
+    };
   },
   computed: mapGetters(['getOnePodMaterial']),
   methods: {
@@ -57,10 +60,10 @@ export default {
       this.searchMaterialMutation(String(str));
     }
   }
-}
+};
 </script>
 <style>
-  .table_content {
-    width: fit-content !important;
-  }
-  </style>
+.table_content {
+  width: fit-content !important;
+}
+</style>

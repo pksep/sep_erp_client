@@ -1,21 +1,29 @@
 <template>
-  <div> 
+  <div>
     <div class="flex-box-main">
       <div class="left-block-bprovider">
         <div>
           <h3>База поставщиков</h3>
           <div class="table-scroll">
             <TableProvider
-              :allProvider='allProvider'
-              @unmount='setProvider'
-              :attention='true'
-              @sortToDate='sortToDate'
-              :hide_filter_responsibil='true'
-              @unmount_attention='unmount_attention'/>
+              :allProvider="allProvider"
+              @unmount="setProvider"
+              :attention="true"
+              @sortToDate="sortToDate"
+              :hide_filter_responsibil="true"
+              @unmount_attention="unmount_attention"
+            />
           </div>
           <div class="btn-control">
-            <button class="btn-small btn-add" @click="$router.push({path: '/baseprovider/addedit/add'})">Создать</button>
-            <button class="btn-small" @click="editProvider">Редактировать</button>
+            <button
+              class="btn-small btn-add"
+              @click="$router.push({ path: '/baseprovider/addedit/add' })"
+            >
+              Создать
+            </button>
+            <button class="btn-small" @click="editProvider">
+              Редактировать
+            </button>
             <button class="btn-small" @click="banProvider">В архив</button>
           </div>
         </div>
@@ -23,163 +31,177 @@
         <div>
           <h3>Фильтр по материалу</h3>
           <div>
-            <TableMaterial
-              :return='"true"'
-              @unmount='unmount_table_material'
-            />
+            <TableMaterial :return="'true'" @unmount="unmount_table_material" />
           </div>
           <div class="btn-control">
-            <button class="btn-small" @click='clearFilterByNode'>Сбросить фильтр </button>
+            <button class="btn-small" @click="clearFilterByNode">
+              Сбросить фильтр
+            </button>
           </div>
         </div>
       </div>
-      <div class="right-block-bprovider" v-if='provider'>
+      <div class="right-block-bprovider" v-if="provider">
         <h3>Подробная информация о поставщике</h3>
         <div class="block">
           <div class="first-block-description">
             <p>
-              <span>Наименование: </span><input type="text" :value="obj.name">
+              <span>Наименование: </span><input type="text" :value="obj.name" />
             </p>
-            <p>
-              <span>ИНН: </span><input type="text" :value="obj.inn">
-            </p>
-            <p>
-              <span>КПП: </span><input type="text" :value="obj.cpp">
-            </p>
+            <p><span>ИНН: </span><input type="text" :value="obj.inn" /></p>
+            <p><span>КПП: </span><input type="text" :value="obj.cpp" /></p>
           </div>
           <div>
-          <div class="block-d-r">
-            <div>
-              <div>
-                <h3>Реквизиты</h3>
-                <table class="table_rek">
-                  <tr class="td-row" v-for="rek in obj.rekvisit" :key='rek'>
-                    <th>{{ rek.name }}</th>
-                    <td>{{ rek.description }}</td>
-                  </tr>
-                </table>
-              </div>
-              <div>
-                <h3>Контакты</h3>
-                <table class="table_rek">
-                  <tr class="td-row" v-for="cont in obj.contact" :key='cont'>
-                    <th> {{ cont.initial }}</th>
-                    <th> {{ cont.description }}</th>
-                  </tr>
-                </table>
-              </div>
-              <div>
-                <h3>Описание / примечание</h3>
-                <textarea maxlength='250' :value="obj.description"></textarea>
-                <h3>История изменений</h3>
-              </div>
-            </div>
-            <div>
+            <div class="block-d-r">
               <div>
                 <div>
-                  <h3>Документы</h3>
-                  <table style="width: 100%">
-                    <tr>
-                      <th>Файл</th>
-                    </tr>
-                    <tr class="td-row"
-                      v-for="doc in obj.documents"
-                      :key="doc"
-                      @click="clickDoc(doc)">
-                      <td> {{ doc.name }} </td>
+                  <h3>Реквизиты</h3>
+                  <table class="table_rek">
+                    <tr class="td-row" v-for="rek in obj.rekvisit" :key="rek">
+                      <th>{{ rek.name }}</th>
+                      <td>{{ rek.description }}</td>
                     </tr>
                   </table>
                 </div>
+                <div>
+                  <h3>Контакты</h3>
+                  <table class="table_rek">
+                    <tr class="td-row" v-for="cont in obj.contact" :key="cont">
+                      <th>{{ cont.initial }}</th>
+                      <th>{{ cont.description }}</th>
+                    </tr>
+                  </table>
+                </div>
+                <div>
+                  <h3>Описание / примечание</h3>
+                  <textarea maxlength="250" :value="obj.description"></textarea>
+                  <h3>История изменений</h3>
+                </div>
+              </div>
+              <div>
+                <div>
+                  <div>
+                    <h3>Документы</h3>
+                    <table style="width: 100%">
+                      <tr>
+                        <th>Файл</th>
+                      </tr>
+                      <tr
+                        class="td-row"
+                        v-for="doc in obj.documents"
+                        :key="doc"
+                        @click="clickDoc(doc)"
+                      >
+                        <td>{{ doc.name }}</td>
+                      </tr>
+                    </table>
+                  </div>
                 </div>
                 <div>
                   <h3>Поставляемый материал</h3>
                   <TableMaterialFilter
-                    :id_product='id_product'
-                    :key='table_key'
-                    :is_empty='is_empty'
+                    :id_product="id_product"
+                    :key="table_key"
+                    :is_empty="is_empty"
                   />
+                </div>
               </div>
             </div>
-          </div>
-          <div>
-            <h3>Поставки поставщиков</h3>
-            <div class="scroll-table" v-if="provider.deliveries && provider.deliveries.length">
-              <table>
-                <tr>
-                  <th>№ Заказа</th>
-                  <th>Дата создания</th>
-                  <th>№ счета и Дата</th>
-                  <th>Сумма, руб.</th>
-                  <th>Дата прихода</th>
-                  <th>Статус</th>
-                  <th>Подробнее</th>
-                </tr>
-                <tr
-                  v-for="deliv in provider.deliveries"
-                  :key="deliv"
-                  @click='openDeliveries(deliv)'
-                  class="td-row">
-                  <td>{{ deliv.id }}</td>
-                  <td>{{ deliv.date_create }}</td>
-                  <td>{{ deliv.number_check }}</td>
-                  <td>{{ deliv.count }}</td>
-                  <td>{{ deliv.date_shipments }}</td>
-                  <td>{{ deliv.status }}</td>
-                  <td class='center tooltip' @mousemove="getDetals(deliv)">
-                    <div class="tooltiptext toltip_position">
-                      <table>
-                        <tr>
-                          <th>Артикул</th>
-                          <th>Наименование</th>
-                          <th>ЕИ</th>
-                          <th>Кол-во</th>
-                          <th>Сумма, руб (за шт.)</th>
-                          <th>Примечание</th>
-                        </tr>
-                        <tr
-                          v-for='material of detals_order'
-                          :key='material'
-                          class='td-row'>
-                          <td >{{ material.art }}</td>
-                          <td >{{ material.name }}</td>
-                          <td v-html='material.ez'></td>
-                          <td>{{ material.kol }}</td>
-                          <td
-                            class='tooltip'> {{ material.sum }}
-                            <span class="tooltiptext toltip_position_two" >Общая сумма: {{ Number(material.kol) * Number(material.sum)  }}</span>
-                          </td>
-                          <td>{{ material.description }}</td>
-                        </tr>
-                      </table>
-                    </div>
-                    <img src="@/assets/img/link.jpg" class='link_img' atl='Показать' />
-                  </td>
-                </tr>
-              </table>
+            <div>
+              <h3>Поставки поставщиков</h3>
+              <div
+                class="scroll-table"
+                v-if="provider.deliveries && provider.deliveries.length"
+              >
+                <table>
+                  <tr>
+                    <th>№ Заказа</th>
+                    <th>Дата создания</th>
+                    <th>№ счета и Дата</th>
+                    <th>Сумма, руб.</th>
+                    <th>Дата прихода</th>
+                    <th>Статус</th>
+                    <th>Подробнее</th>
+                  </tr>
+                  <tr
+                    v-for="deliv in provider.deliveries"
+                    :key="deliv"
+                    @click="openDeliveries(deliv)"
+                    class="td-row"
+                  >
+                    <td>{{ deliv.id }}</td>
+                    <td>{{ deliv.date_create }}</td>
+                    <td>{{ deliv.number_check }}</td>
+                    <td>{{ deliv.count }}</td>
+                    <td>{{ deliv.date_shipments }}</td>
+                    <td>{{ deliv.status }}</td>
+                    <td class="center tooltip" @mousemove="getDetals(deliv)">
+                      <div class="tooltiptext toltip_position">
+                        <table>
+                          <tr>
+                            <th>Артикул</th>
+                            <th>Наименование</th>
+                            <th>ЕИ</th>
+                            <th>Кол-во</th>
+                            <th>Сумма, руб (за шт.)</th>
+                            <th>Примечание</th>
+                          </tr>
+                          <tr
+                            v-for="material of detals_order"
+                            :key="material"
+                            class="td-row"
+                          >
+                            <td>{{ material.art }}</td>
+                            <td>{{ material.name }}</td>
+                            <td v-html="material.ez"></td>
+                            <td>{{ material.kol }}</td>
+                            <td class="tooltip">
+                              {{ material.sum }}
+                              <span class="tooltiptext toltip_position_two"
+                                >Общая сумма:
+                                {{
+                                  Number(material.kol) * Number(material.sum)
+                                }}</span
+                              >
+                            </td>
+                            <td>{{ material.description }}</td>
+                          </tr>
+                        </table>
+                      </div>
+                      <img
+                        src="@/assets/img/link.jpg"
+                        class="link_img"
+                        atl="Показать"
+                      />
+                    </td>
+                  </tr>
+                </table>
+              </div>
+              <div v-else>Поставок нет</div>
             </div>
-            <div v-else>Поставок нет</div>
-          </div>
           </div>
         </div>
         <div>
-        <div class="btn-control block endgroup">
-          <button class=" btn-black">Печать подробной информации о поставщике</button>
-        </div>
+          <div class="btn-control block endgroup">
+            <button class="btn-black">
+              Печать подробной информации о поставщике
+            </button>
+          </div>
         </div>
       </div>
     </div>
     <router-view></router-view>
     <OpensFile
-      :parametrs='itemFiles'
+      :parametrs="itemFiles"
       v-if="itemFiles"
-      :key='keyWhenModalGenerateFileOpen'
+      :key="keyWhenModalGenerateFileOpen"
     />
     <AddOrder
-      :key='keyDelivModal'
-      v-if='param_deliv'
-      :only_view='true'
-      :order_parametr='param_deliv'/>
-    <Loader v-if='loader' />
+      :key="keyDelivModal"
+      v-if="param_deliv"
+      :only_view="true"
+      :order_parametr="param_deliv"
+    />
+    <Loader v-if="loader" />
   </div>
 </template>
 
@@ -217,7 +239,7 @@ export default {
 
       loader: false,
       detals_order: []
-    }
+    };
   },
   computed: mapGetters([
     'allProvider',
@@ -226,15 +248,15 @@ export default {
     'getMaterialPTProvider'
   ]),
   components: {
-    OpensFile, 
-    TableMaterial, 
-    TableMaterialFilter, 
+    OpensFile,
+    TableMaterial,
+    TableMaterialFilter,
     TableProvider,
     AddOrder
   },
   methods: {
     ...mapActions([
-      'fetchGetProviders', 
+      'fetchGetProviders',
       'fetchProviderBan',
       'materialForProvider',
       'fetchAllProviderMaterial'
@@ -260,7 +282,7 @@ export default {
       this.param_deliv = deliv;
       this.keyDelivModal = random(1, 999);
     },
-    setProvider(provider) { 
+    setProvider(provider) {
       if (!provider) return false;
 
       this.setProviderState(provider);
@@ -273,23 +295,20 @@ export default {
         this.is_empty = true;
         this.table_key = random(1, 999);
       }
-      
+
       this.provider = provider;
       this.obj.name = provider.name;
       this.obj.inn = provider.inn;
       this.obj.cpp = provider.cpp;
       this.obj.description = provider.description;
-      if (provider.contacts) 
-        this.obj.contact = JSON.parse(provider.contacts);
-      
-      if (provider.rekvisit) 
-        this.obj.rekvisit = JSON.parse(provider.rekvisit);
-      
-      if (provider.documents) 
-        this.obj.documents = provider.documents;
+      if (provider.contacts) this.obj.contact = JSON.parse(provider.contacts);
+
+      if (provider.rekvisit) this.obj.rekvisit = JSON.parse(provider.rekvisit);
+
+      if (provider.documents) this.obj.documents = provider.documents;
     },
     clickDoc(files) {
-      if (files) { 
+      if (files) {
         this.itemFiles = files;
         this.keyWhenModalGenerateFileOpen = random(1, 999);
       }
@@ -300,7 +319,7 @@ export default {
     },
     editProvider() {
       if (!this.provider) return 0;
-      this.$router.push({path: '/baseprovider/addedit/edit'});
+      this.$router.push({ path: '/baseprovider/addedit/edit' });
     },
     clearFilterByNode() {
       this.clearFilterProviders();
@@ -311,9 +330,11 @@ export default {
         try {
           const prod = JSON.parse(order.product);
           this.detals_order = prod;
-        } catch (e) {console.error(e)}
+        } catch (e) {
+          console.error(e);
+        }
       }
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -321,7 +342,7 @@ export default {
     await this.fetchGetProviders();
     this.loader = false;
   }
-}
+};
 </script>
 
 <style scoped>
@@ -338,7 +359,7 @@ export default {
 .content {
   margin-right: 100px;
 }
-.table_rek{
+.table_rek {
   width: 420px;
 }
 .table-filter-bproveder th {
@@ -389,19 +410,19 @@ textarea {
   flex-wrap: wrap;
   padding: 10px;
 }
-.block-d-r>div>div {
+.block-d-r > div > div {
   margin: 5px;
   margin-top: 10px;
   margin-left: 5px;
 }
-.block-d-r>div {
+.block-d-r > div {
   width: 50%;
 }
 .block-d-r th {
   text-align: start;
 }
 .btn-black {
-  width:max-content;
+  width: max-content;
   height: 45px;
 }
 .endgroup {

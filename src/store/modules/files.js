@@ -5,7 +5,7 @@ export default {
     files: [],
     banFiles: [],
     filesByParams: [],
-    filesByParamCount: 0,
+    filesByParamCount: 0
   },
   getters: {
     filesByParams(state) {
@@ -14,7 +14,7 @@ export default {
 
     filesByParamsCount(state) {
       return state.filesByParamCount;
-    },
+    }
   },
   actions: {
     async fetchFilesByParams(ctx, data) {
@@ -23,8 +23,8 @@ export default {
           page: data.currentPage,
           ban: data.ban,
           param: data.currentParam,
-          searchString: data.searchString,
-        },
+          searchString: data.searchString
+        }
       });
       const result = await res.json();
       ctx.commit('updateFilesByParam', result);
@@ -44,7 +44,7 @@ export default {
     async pushDocuments(ctx, data) {
       const res = await Req(`api/documents/add`, {
         method: 'post',
-        body: data,
+        body: data
       });
       if (!res.ok) return false;
       const respons = await res.json();
@@ -53,7 +53,7 @@ export default {
 
     async bannedFiles(ctx, { id, unpin = false }) {
       const res = await Req(`api/documents/${id}/${unpin}`, {
-        method: 'delete',
+        method: 'delete'
       });
       const result = await res.json();
       if (!res.ok)
@@ -76,20 +76,20 @@ export default {
         method: 'post',
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           id,
-          type,
-        }),
+          type
+        })
       });
 
       if (!res.ok)
         return {
           type: 'e',
-          message: 'Произошла ошика при изменении типа файла',
+          message: 'Произошла ошика при изменении типа файла'
         };
- 
+
       return { type: 's', message: 'Тип успешно изменен' };
     },
 
@@ -98,9 +98,9 @@ export default {
         method: 'post',
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify(data)
       });
 
       if (!res.ok) return false;
@@ -110,12 +110,12 @@ export default {
     async setDetalForFile(ctx, data) {
       await Req(`api/documents/setdetal/`, {
         headers: {
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
         method: 'PUT',
-        body: JSON.stringify(data),
+        body: JSON.stringify(data)
       });
-    },
+    }
   },
   mutations: {
     cleaerAllFiles(state) {
@@ -129,6 +129,6 @@ export default {
 
     pushFilesMutation(state, file) {
       state.filesByParams.unshift(file);
-    },
-  },
+    }
+  }
 };

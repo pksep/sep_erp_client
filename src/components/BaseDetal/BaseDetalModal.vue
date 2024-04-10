@@ -1,200 +1,209 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-      <div :class='destroyModalRight'>
-        <div :style="hiddens">
-          <div>
-            <h3>База деталей</h3>
-            <div class="main_table_control">
-              <div class="scroll-table" >
-                <table class="table-base-detal">
-                  <tr>
-                    <th colspan="3" scope="col">Изделие</th>
-                  </tr>
-                  <tr>
-                    <th>Заводской номер</th>
-                    <th>Артикул</th>
-                    <th>Наименование</th>
-                  </tr>
-                  <tr >
-                    <td class="tb-title" colspan="3" scope="col"> Без назначенного изделия </td>
-                  </tr> 
-                  <tr>
-                    <td colspan="3">
-                      <Search
-                        :placeholder="'Поиск по Артиклу'"
-                        @unmount='keySearchProduct'
-                      />
-                    </td>
-                  </tr>
-                  <tr v-for='product in allProduct'
-                    :key='product'
-                    class='td-row'
-                    @click='e => setProduct(product, e.target.parentElement)'
-                    @dblclick="infoModalProduct(product)"
-                    >
-                    <td>{{ product.fabricNumber }}</td>
-                    <td>{{ product.articl }}</td>
-                    <td>{{ product.name }}</td>
-                  </tr>
-                  <tr v-for="item in 40" :key="item">
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                </table>
-              </div>
-              <div class="scroll-table" >
-                <table class="table-base-detal">
-                  <tr>
-                    <th colspan="2" scope="col">Сборочная единица (Тип СБ)</th>
-                  </tr>
-                  <tr>
-                    <th>Артикул</th>
-                    <th>Наименование</th>
-                  </tr>
-                    <tr>
-                      <td class="tb-title" colspan="2" scope="col">Баз назначенного СБ</td>
-                    </tr>
-                  <tr>
-                    <td colspan="2">
-                      <Search
-                        :placeholder="'Поиск по Артиклу'"
-                        @unmount='keySearchCb'
-                      />
-                    </td>
-                  </tr>
-                  <tr v-for='cb in allCbed'
-                    :key='cb'
-                    class='td-row'
-                    @click='e => setCbed(cb, e.target.parentElement)'
-                    @dblclick="infoModalCbed(cb)">
-                    <td>{{ cb.articl }}</td>
-                    <td>{{ cb.name }}</td>
-                  </tr>
-                  <tr v-for="item in 42" :key="item">
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                </table>
-              </div>
-              <div class="scroll-table" >
-                <table class="table-base-detal">
-                  <tr>
-                    <th colspan="2" scope="col">Деталь (Тип Д)</th>
-                  </tr>
-                  <tr>
-                    <th>Артикул</th>
-                    <th>Наименование</th>
-                  </tr>   
-                  <tr>
-                    <td colspan="2">
-                      <Search 
-                        @unmount='keySearch' 
-                      />
-                    </td>
-                  </tr>
-                  <tr
-                    v-for='detal in allDetal()'
-                    :key='detal'
-                    class='td-row'
-                    @click='e => setDetals(detal, e.target.parentElement)'
-                    @dblclick="infoDetal(detal)"
-                    >
-                    <td>{{ detal.articl }}</td>
-                    <td>{{ detal.name }}</td>
-                  </tr>
-                  <tr v-for="item in 42" :key="item">
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                </table>
-              </div>   
-            </div>
-            <div class="btn-control">
-              <p>
-                <button
-                  class="btn-small btn-add"
-                  @click='responsDetal'>
-                    Выбрать
-                </button>
-              </p>
-            </div>
-            <!-- Detal List -->
-            <div v-if='detalList.length > 0'>
-              <table>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
+        <div>
+          <h3>База деталей</h3>
+          <div class="main_table_control">
+            <div class="scroll-table">
+              <table class="table-base-detal">
                 <tr>
-                  <th>Артикул</th>
-                  <th>Выбранное</th>
-                  <th>ЕИ</th>
-                  <th>Количество</th>
-                  <th>Действие</th>
+                  <th colspan="3" scope="col">Изделие</th>
                 </tr>
-                <tr v-for='det of detalList' :key='det'>
-                  <td class='td_kolvo'>
-                    <input
-                      class='inputs-small'
-                      type='text'
-                      :value='det.art'
-                      @change='e => changeArt(e.target, det)'
-                    >
+                <tr>
+                  <th>Заводской номер</th>
+                  <th>Артикул</th>
+                  <th>Наименование</th>
+                </tr>
+                <tr>
+                  <td class="tb-title" colspan="3" scope="col">
+                    Без назначенного изделия
                   </td>
-                  <td>{{ det.det.name }}</td>
-                  <td>
-                    <select
-                      class='select-small'
-                      @change='e => selecter(e.target, det)'
-                      v-model='det.ez'>
-                        <option value='1' v-if="det.ez == 1 || det.ez"> шт</option> 
-                        <option value='2' v-if="det.ez == 2 || det.ez"> л </option>
-                        <option value='3' v-if="det.ez == 3 || det.ez"> кг</option> 
-                        <option value='4' v-if="det.ez == 4 || det.ez"> м </option>
-                        <option value='5' v-if="det.ez == 5 || det.ez"> м.куб</option> 
-                    </select>   
+                </tr>
+                <tr>
+                  <td colspan="3">
+                    <Search
+                      :placeholder="'Поиск по Артиклу'"
+                      @unmount="keySearchProduct"
+                    />
                   </td>
-                  <td class='td_kolvo'>
-                    <input class='inputs-small'
-                      type='number'
-                      :value='det.kol'
-                      @change='e => changeKolvo(e.target, det)'
-                      >
-                  </td>
-                  <td class='delete_span' @click='delDet(det.det.id)'>удалить</td>
+                </tr>
+                <tr
+                  v-for="product in allProduct"
+                  :key="product"
+                  class="td-row"
+                  @click="e => setProduct(product, e.target.parentElement)"
+                  @dblclick="infoModalProduct(product)"
+                >
+                  <td>{{ product.fabricNumber }}</td>
+                  <td>{{ product.articl }}</td>
+                  <td>{{ product.name }}</td>
+                </tr>
+                <tr v-for="item in 40" :key="item">
+                  <td></td>
+                  <td></td>
+                  <td></td>
                 </tr>
               </table>
             </div>
+            <div class="scroll-table">
+              <table class="table-base-detal">
+                <tr>
+                  <th colspan="2" scope="col">Сборочная единица (Тип СБ)</th>
+                </tr>
+                <tr>
+                  <th>Артикул</th>
+                  <th>Наименование</th>
+                </tr>
+                <tr>
+                  <td class="tb-title" colspan="2" scope="col">
+                    Баз назначенного СБ
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="2">
+                    <Search
+                      :placeholder="'Поиск по Артиклу'"
+                      @unmount="keySearchCb"
+                    />
+                  </td>
+                </tr>
+                <tr
+                  v-for="cb in allCbed"
+                  :key="cb"
+                  class="td-row"
+                  @click="e => setCbed(cb, e.target.parentElement)"
+                  @dblclick="infoModalCbed(cb)"
+                >
+                  <td>{{ cb.articl }}</td>
+                  <td>{{ cb.name }}</td>
+                </tr>
+                <tr v-for="item in 42" :key="item">
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+              </table>
             </div>
+            <div class="scroll-table">
+              <table class="table-base-detal">
+                <tr>
+                  <th colspan="2" scope="col">Деталь (Тип Д)</th>
+                </tr>
+                <tr>
+                  <th>Артикул</th>
+                  <th>Наименование</th>
+                </tr>
+                <tr>
+                  <td colspan="2">
+                    <Search @unmount="keySearch" />
+                  </td>
+                </tr>
+                <tr
+                  v-for="detal in allDetal()"
+                  :key="detal"
+                  class="td-row"
+                  @click="e => setDetals(detal, e.target.parentElement)"
+                  @dblclick="infoDetal(detal)"
+                >
+                  <td>{{ detal.articl }}</td>
+                  <td>{{ detal.name }}</td>
+                </tr>
+                <tr v-for="item in 42" :key="item">
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+              </table>
+            </div>
+          </div>
+          <div class="btn-control">
+            <p>
+              <button class="btn-small btn-add" @click="responsDetal">
+                Выбрать
+              </button>
+            </p>
+          </div>
+          <!-- Detal List -->
+          <div v-if="detalList.length > 0">
+            <table>
+              <tr>
+                <th>Артикул</th>
+                <th>Выбранное</th>
+                <th>ЕИ</th>
+                <th>Количество</th>
+                <th>Действие</th>
+              </tr>
+              <tr v-for="det of detalList" :key="det">
+                <td class="td_kolvo">
+                  <input
+                    class="inputs-small"
+                    type="text"
+                    :value="det.art"
+                    @change="e => changeArt(e.target, det)"
+                  />
+                </td>
+                <td>{{ det.det.name }}</td>
+                <td>
+                  <select
+                    class="select-small"
+                    @change="e => selecter(e.target, det)"
+                    v-model="det.ez"
+                  >
+                    <option value="1" v-if="det.ez == 1 || det.ez">шт</option>
+                    <option value="2" v-if="det.ez == 2 || det.ez">л</option>
+                    <option value="3" v-if="det.ez == 3 || det.ez">кг</option>
+                    <option value="4" v-if="det.ez == 4 || det.ez">м</option>
+                    <option value="5" v-if="det.ez == 5 || det.ez">
+                      м.куб
+                    </option>
+                  </select>
+                </td>
+                <td class="td_kolvo">
+                  <input
+                    class="inputs-small"
+                    type="number"
+                    :value="det.kol"
+                    @change="e => changeKolvo(e.target, det)"
+                  />
+                </td>
+                <td class="delete_span" @click="delDet(det.det.id)">удалить</td>
+              </tr>
+            </table>
+          </div>
+        </div>
 
-            <div class="container__out-btn-control">
-              <div class="btn-control out-btn-control wh_60p"  v-if='!get_one'>
-                <button
-                  class="btn-status btn-black"
-                  style="height: 0px;"
-                  @click='returnDetalList'
-                  v-if='detalList'>
-                  Добавить выбранное</button>
-              </div>
-            </div>
+        <div class="container__out-btn-control">
+          <div class="btn-control out-btn-control wh_60p" v-if="!get_one">
+            <button
+              class="btn-status btn-black"
+              style="height: 0px"
+              @click="returnDetalList"
+              v-if="detalList"
+            >
+              Добавить выбранное
+            </button>
+          </div>
         </div>
       </div>
-      <DetalModal
-        :key='detalModalKey'
-        v-if='parametrs_detal'
-        :id='parametrs_detal'
-      />
-      <CbedModalInfo
-        :id='parametrs_cbed'
-        :key='cbedModalKey'
-        v-if='parametrs_cbed'
-      />
-      <ProductModalInfo
-        :id='parametrs_product'
-        :key='productModalKey'
-        v-if='parametrs_product'
-      />
-  </div>  
+    </div>
+    <DetalModal
+      :key="detalModalKey"
+      v-if="parametrs_detal"
+      :id="parametrs_detal"
+    />
+    <CbedModalInfo
+      :id="parametrs_cbed"
+      :key="cbedModalKey"
+      v-if="parametrs_cbed"
+    />
+    <ProductModalInfo
+      :id="parametrs_product"
+      :key="productModalKey"
+      v-if="parametrs_product"
+    />
+  </div>
 </template>
 <script>
 import { random } from 'lodash';
@@ -213,7 +222,7 @@ export default {
       selecteProduct: null,
       tr_cb: null,
       tr_product: null,
-    
+
       selectedDetal: null,
       tr: null,
       detalModalKey: random(1, 999),
@@ -224,16 +233,16 @@ export default {
       productModalKey: random(1, 999),
 
       detalList: []
-    }
+    };
   },
-  computed: mapGetters(['allDetal',  'allCbed', 'allProduct']),
-  components: {DetalModal, CbedModalInfo, ProductModalInfo},
+  computed: mapGetters(['allDetal', 'allCbed', 'allProduct']),
+  components: { DetalModal, CbedModalInfo, ProductModalInfo },
   mixins: [MixModal],
   methods: {
     ...mapActions([
-      'getAllDetals', 
+      'getAllDetals',
       'deleteDetelyId',
-      'getAllProduct', 
+      'getAllProduct',
       'getOneDetal',
       'getAllCbed',
       'getAllProductById',
@@ -246,7 +255,7 @@ export default {
       'clearFilterDetalByProduct',
       'getAllDetalByProduct',
       'clearFilterCbedByProduct',
-      'getAllCbEdByProduct',
+      'getAllCbEdByProduct'
     ]),
     async setDetals(detal, e) {
       const res = await this.getOneDetal(detal.id);
@@ -271,7 +280,7 @@ export default {
       if (!res) return false;
       this.selectedCbEd = res;
       this.getAllDetalByProduct(res);
-  
+
       this.tr_cb = eSelectSpan(this.tr_cb, e);
     },
     infoModalCbed(cb) {
@@ -322,17 +331,16 @@ export default {
     },
     responsDetal() {
       if (!this.selectedDetal) return 0;
-      
+
       if (this.$props.getListDetal) {
         let add = true;
         if (this.detalList.length > 0) {
           for (const det of this.detalList) {
-            if (det.det.id == this.selectedDetal.id)
-              add = false;
+            if (det.det.id == this.selectedDetal.id) add = false;
           }
         }
         if (add) {
-          this.detalList.push({ 
+          this.detalList.push({
             art: this.selectedDetal.articl,
             det: {
               name: this.selectedDetal.name,
@@ -344,11 +352,11 @@ export default {
         }
         return 0;
       }
-      this.$emit("responsDetal", this.selectedDetal);
+      this.$emit('responsDetal', this.selectedDetal);
       this.destroyModalF();
     },
     returnDetalList() {
-      this.$emit("responsDetal", this.detalList);
+      this.$emit('responsDetal', this.detalList);
       this.destroyModalF();
     },
     changeKolvo(val, det) {
@@ -362,20 +370,19 @@ export default {
     },
     delDet(id) {
       this.detalList = this.detalList.filter(det => det.det.id != id);
-    },
+    }
   },
   async mounted() {
     this.getAllProduct({ light: true });
     this.getAllCbed({ light: true });
     this.getAllDetals({ light: true });
-    if (this.$props.listDetal)
-      this.detalList = this.$props.listDetal;
+    if (this.$props.listDetal) this.detalList = this.$props.listDetal;
   }
-}
+};
 </script>
 <style scoped>
-.main_table_control>div {
-	width: 32%;
+.main_table_control > div {
+  width: 32%;
 }
 .delete_span {
   padding-top: 2px;
@@ -388,7 +395,7 @@ export default {
   width: 100%;
 }
 .scroll-table {
-  height: 600px;  
+  height: 600px;
 }
 td {
   height: 10px;
@@ -410,11 +417,11 @@ table {
 .main_table_control {
   display: flex;
 }
-    
+
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 .content-modal-right-menu {
@@ -430,7 +437,7 @@ table {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
 @keyframes width {

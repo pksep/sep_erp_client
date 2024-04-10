@@ -93,7 +93,7 @@
                 >
                   <p
                     class="checkbox_block"
-                    @click="(e) => toProduction(ass, e.target)"
+                    @click="e => toProduction(ass, e.target)"
                   ></p>
                 </div>
               </td>
@@ -170,8 +170,10 @@
                   atl="Показать"
                   @click="openDescription(kit?.description)"
                 />
-              </td> <!-- Информация -->
-              <td class="center">{{ kit.quantity_received }}</td> <!-- Отгружено по набору -->
+              </td>
+              <!-- Информация -->
+              <td class="center">{{ kit.quantity_received }}</td>
+              <!-- Отгружено по набору -->
 
               <td
                 class="center"
@@ -206,15 +208,19 @@
               </td>
               <!-- Осталось передать -->
 
-               <td
-                v-if="inx === 0" :rowspan="kitsLength(ass) + 1"
-                class="center">
-                 <img
+              <td
+                v-if="inx === 0"
+                :rowspan="kitsLength(ass) + 1"
+                class="center"
+              >
+                <img
                   src="@/assets/img/link.jpg"
-                  class='link_img' atl='Показать'
-                  @click='openListWaybillForStock(ass)'
-                  />
-                </td> <!-- Информация -->
+                  class="link_img"
+                  atl="Показать"
+                  @click="openListWaybillForStock(ass)"
+                />
+              </td>
+              <!-- Информация -->
             </tr>
           </tbody>
         </table>
@@ -340,9 +346,9 @@ export default {
       keyModalUncomplect: null,
 
       listWaybillKey: null
-		}
-	},
-	components: {
+    };
+  },
+  components: {
     OpensFile,
     ShipmentList,
     ShipmentsModal,
@@ -369,14 +375,14 @@ export default {
       this.currentPage = 1;
       await this.updateData();
       this.loader = false;
-    },
+    }
   },
 
   computed: {
     ...mapGetters(['getAssembles', 'getUsers', 'getAssemblesCount']),
     pathCDN() {
       return PATH_TO_FILE_CDN;
-    },
+    }
   },
 
   methods: {
@@ -384,7 +390,7 @@ export default {
       'fetchGetAssembleKit',
       'getOneCbEdField',
       'getAllUsers',
-      'fetchUpdateAssembleKitResponsible',
+      'fetchUpdateAssembleKitResponsible'
     ]),
     ...mapMutations(['clearAssemble']),
     async clearAssembleFilters() {
@@ -398,11 +404,11 @@ export default {
       this.loader = false;
     },
     async toSetOrdersAss(work) {
-      if(!work.cbed_ids.length){
+      if (!work.cbed_ids.length) {
         this.clearAssemble();
-        return null
+        return null;
       }
-      this.loader = true; 
+      this.loader = true;
       this.cbedsIds = work.cbed_ids;
       this.clearAssemble();
       this.currentPage = 1;
@@ -411,13 +417,13 @@ export default {
       this.cbedsIds = [];
     },
     async toSetOrders(shipments) {
-      if(!shipments.cbed_ids.length){
+      if (!shipments.cbed_ids.length) {
         this.clearAssemble();
-        return null
+        return null;
       }
-      this.cbedsIds = shipments.cbed_ids; 
-      if (!this.cbedsIds.length ) {
-        this.clearAssemble(); 
+      this.cbedsIds = shipments.cbed_ids;
+      if (!this.cbedsIds.length) {
+        this.clearAssemble();
         return false;
       }
       this.loader = true;
@@ -433,7 +439,7 @@ export default {
 
       document
         .querySelectorAll('.checkbox_block_select')
-        .forEach((e) => e.classList.remove('checkbox_block_select'));
+        .forEach(e => e.classList.remove('checkbox_block_select'));
     },
     returnOffsetInx(inx) {
       return inx + this.val_change_offset * 25 + 1;
@@ -446,7 +452,7 @@ export default {
       if (this.type_open_user === 'set_for_kits') {
         this.fetchUpdateAssembleKitResponsible({
           id: this.getAssembles[this.selectUserIndex]?.kit?.id,
-          user_id: user?.id,
+          user_id: user?.id
         });
       }
       if (this.type_open_user === 'filter_responsible') {
@@ -481,7 +487,7 @@ export default {
       for (const izdd of this.toProductionArr) {
         if (izdd?.id == ass?.id) {
           this.toProductionArr = this.toProductionArr.filter(
-            (iz) => iz.id != ass.id,
+            iz => iz.id != ass.id
           );
           check = false;
         }
@@ -564,7 +570,7 @@ export default {
           ? await this.getAllProductById(ass.cbed.id)
           : await this.getOneCbEdField({
               fields: 'documents',
-              id: ass.cbed.id,
+              id: ass.cbed.id
             });
 
       if (cb.documents && cb.documents.length) {
@@ -607,7 +613,7 @@ export default {
         sort_kit_count: this.sort_kit_count,
         responsible_id: this.responsible_user?.id,
         assembly_id: this.routerAssemblyId(),
-        cbeds_ids: this.cbedsIds,
+        cbeds_ids: this.cbedsIds
       });
 
       this.new_request_for_table = random(1, 999);
@@ -645,7 +651,7 @@ export default {
     },
     numShipmentsKit({ shipments }) {
       if (!shipments?.length) return '-';
-      return shipments.map((el) => el.number_order).join(', ');
+      return shipments.map(el => el.number_order).join(', ');
     },
     openListWaybillForStock(assembly) {
       this.selectOneAssKit = assembly;
@@ -669,10 +675,10 @@ export default {
         this.changeScrollAssemble,
         this.isAssembleScroll,
         '.table-scroll__listener',
-        this.$el,
+        this.$el
       );
     },
-    async clearAllKomplect(){
+    async clearAllKomplect() {
       this.loader = true;
       this.val_search_str = '';
       this.clearAssemble();
@@ -700,7 +706,7 @@ export default {
     this.$el
       .querySelector('.table-scroll__listener')
       .removeEventListener('scroll', this.callPaginationAssmeble);
-  },
+  }
 };
 </script>
 <style scoped>

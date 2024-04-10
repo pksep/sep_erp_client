@@ -6,7 +6,7 @@ export default {
     assembles: [],
     filter_assembl: [],
     filter_ass_readiness: [],
-    assembleCount: 0,
+    assembleCount: 0
   },
   getters: {
     getAssembles(state) {
@@ -14,7 +14,7 @@ export default {
     },
     getAssemblesCount(state) {
       return state.assembleCount;
-    },
+    }
   },
   actions: {
     async fetchAssemble(ctx, isBan = false) {
@@ -35,10 +35,10 @@ export default {
       const res = await Req(`api/assemble/asstoplan`, {
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
         method: 'post',
-        body: JSON.stringify(data),
+        body: JSON.stringify(data)
       });
       if (!res.ok) return false;
 
@@ -49,10 +49,10 @@ export default {
       const res = await Req(`api/assemble`, {
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
         method: 'post',
-        body: JSON.stringify({ ...data }),
+        body: JSON.stringify({ ...data })
       });
 
       if (!res.ok) return false;
@@ -62,10 +62,10 @@ export default {
       const res = await Req(`api/assemble`, {
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
         method: 'put',
-        body: JSON.stringify({ ...data }),
+        body: JSON.stringify({ ...data })
       });
 
       if (!res.ok) return false;
@@ -83,7 +83,7 @@ export default {
     },
     async fetchAssemblyDelete(ctx, id) {
       const res = await Req(`api/assemble/${id}`, {
-        method: 'delete',
+        method: 'delete'
       });
       if (!res.ok) return false;
 
@@ -93,7 +93,7 @@ export default {
     },
     async fetchCombackAssemble(ctx, id) {
       const res = await Req(`api/assemble/comback/${id}`, {
-        method: 'put',
+        method: 'put'
       });
       if (!res.ok) return false;
 
@@ -113,10 +113,10 @@ export default {
       return await Reqi(`api/assemble/complectkit/create`, {
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
         method: 'post',
-        body: JSON.stringify({ ...data }),
+        body: JSON.stringify({ ...data })
       });
     },
     /**
@@ -141,22 +141,22 @@ export default {
         status: 'all',
         date_range: {
           start: new Date(),
-          end: new Date(),
+          end: new Date()
         },
         search_str: null,
         sort_kit_count: 'all',
         responsible_user: 0,
         assembly_id: 0,
-        cbeds_ids: [],
-      },
+        cbeds_ids: []
+      }
     ) {
       const res = await Req(`api/assemble/complectkit/getall/`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify(data)
       });
       if (!res.ok) return false;
       const result = await res.json();
@@ -181,19 +181,19 @@ export default {
         status: 'Собрано',
         date_range: {
           start: new Date(),
-          end: new Date(),
+          end: new Date()
         },
         search_str: null,
-        responsible_user: number,
-      },
+        responsible_user: number
+      }
     ) {
       const res = await Req(`api/assemble/count_kit/`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify(data)
       });
       if (!res.ok) return false;
 
@@ -202,13 +202,13 @@ export default {
     },
     async fetchAssembleKitByAssId(ctx, assembly_id) {
       const result = await Reqi(
-        `api/assemble/complectkit/getbyassembly/${assembly_id}`,
+        `api/assemble/complectkit/getbyassembly/${assembly_id}`
       );
       return result;
     },
     async fetchUpdateAssembleKitResponsible(ctx, data) {
       const res = await Req(
-        `api/assemble/complectkit/update_responsible/${data.id}/${data.user_id}`,
+        `api/assemble/complectkit/update_responsible/${data.id}/${data.user_id}`
       );
       if (!res.ok) return false;
       const result = await res.json();
@@ -217,7 +217,7 @@ export default {
     async fetchUpdateAssembleKit(ctx, data) {
       const res = await Req(`api/assemble/complectkit/update`, {
         method: 'put',
-        body: data,
+        body: data
       });
       if (!res.ok) return false;
       const result = await res.json();
@@ -232,8 +232,8 @@ export default {
       const res = await Req(
         `api/assemble/uncomplect/${kit_id}/${uncomplect_quntity}`,
         {
-          method: 'delete',
-        },
+          method: 'delete'
+        }
       );
       if (!res) return false;
       const result = await res.json();
@@ -262,11 +262,11 @@ export default {
      */
     async countValueKitByObj(ctx, { izd_id, izd_type }) {
       const result = await Reqi(
-        `api/assemble/count_value_by_obj/${izd_id}/${izd_type}`,
+        `api/assemble/count_value_by_obj/${izd_id}/${izd_type}`
       );
 
       return result;
-    },
+    }
   },
   mutations: {
     clearAssemble(state) {
@@ -289,7 +289,7 @@ export default {
       state.assembles = state.assembles.concat(arr);
     },
     deleteAssemble(state, id) {
-      state.assembles = state.assembles.filter((ass) => ass.id != id);
+      state.assembles = state.assembles.filter(ass => ass.id != id);
     },
     allAssembleOperation(state, result) {
       state.assembles = [];
@@ -326,9 +326,9 @@ export default {
       if (!str) return (state.assembles = state.filter_assembl);
 
       state.assembles = state.filter_assembl.filter(
-        (ass) =>
+        ass =>
           ass?.cbed?.name.toLowerCase()?.indexOf(str.toLowerCase(), 0) != -1 ||
-          ass?.cbed?.articl.toLowerCase()?.indexOf(str.toLowerCase(), 0) != -1,
+          ass?.cbed?.articl.toLowerCase()?.indexOf(str.toLowerCase(), 0) != -1
       );
     },
     sortAssemblyType(state, type) {
@@ -336,7 +336,7 @@ export default {
       if (type === 'all') return (state.assembles = state.filter_assembl);
 
       state.assembles = state.filter_assembl.filter(
-        (ass) => ass.type_izd === type,
+        ass => ass.type_izd === type
       );
     },
     sortAssemblyReadiness(state, val) {
@@ -344,7 +344,7 @@ export default {
         state.filter_ass_readiness = state.assembles;
       if (val === 'any') return (state.assembles = state.filter_ass_readiness);
 
-      state.assembles = state.filter_ass_readiness.filter((ass) => {
+      state.assembles = state.filter_ass_readiness.filter(ass => {
         if (val === 'yes' && ass?.KOLVO_COLLECTED > 0) return ass;
         if (val === 'no' && ass?.KOLVO_COLLECTED <= 0) return ass;
       });
@@ -353,7 +353,7 @@ export default {
       for (const item of state.assembles) {
         if (item.id !== updKit?.assemble_id) continue;
 
-        item.assembly_kits = item.assembly_kits.map((kit) => {
+        item.assembly_kits = item.assembly_kits.map(kit => {
           if (kit.id === updKit.id) return updKit;
           return kit;
         });
@@ -361,9 +361,7 @@ export default {
     },
     changeAssemblyKit(state, kit) {
       if (kit.ban)
-        state.assembles = state.assembles.filter(
-          (el) => el?.kit?.id !== kit.id,
-        );
+        state.assembles = state.assembles.filter(el => el?.kit?.id !== kit.id);
       else {
         for (const item of state.assembles) {
           if (item?.kit?.id === kit.id)
@@ -375,6 +373,6 @@ export default {
       for (const item of state.assembles) {
         if (item.id === newMarks.assemble_id) item.marks.push(newMarks);
       }
-    },
-  },
+    }
+  }
 };

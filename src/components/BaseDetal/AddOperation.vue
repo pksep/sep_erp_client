@@ -1,26 +1,31 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Добавление операции технологического процесса</h3>
         <div class="block">
-          <div class='title_p'>
+          <div class="title_p">
             <span>Выберите операцию из списка: </span>
-            <select class='select-small' v-model='name'>
+            <select class="select-small" v-model="name">
               <option
-                v-for='operation in getTypeOperations'
-                :key='operation'
-                :value='operation.id'>{{ operation.name }}</option>
+                v-for="operation in getTypeOperations"
+                :key="operation"
+                :value="operation.id"
+              >
+                {{ operation.name }}
+              </option>
             </select>
             <div>Подготовительно время, н.м.:</div>
-            <input type="number" v-model='preTime'>
+            <input type="number" v-model="preTime" />
             <div>Вспомогательное время, н.м.:</div>
-            <input type="number" v-model='helperTime'>
+            <input type="number" v-model="helperTime" />
             <div>Основное время, н.м.:</div>
-            <input type="number" v-model='mainTime'>
+            <input type="number" v-model="mainTime" />
             <div>Общее число время, м.:</div>
-            <span class='gen_time'>{{Number(preTime)+Number(helperTime)+Number(mainTime)}}</span>
+            <span class="gen_time">{{
+              Number(preTime) + Number(helperTime) + Number(mainTime)
+            }}</span>
             <div></div>
           </div>
         </div>
@@ -29,86 +34,98 @@
           <div class="left_block">
             <div>
               <h3>Выбор оборудования</h3>
-              <div style='height: 200px;' class='scroll-table'>
+              <div style="height: 200px" class="scroll-table">
                 <table>
-                <tr>
-                  <th>Выбранное оборудование</th>
-                </tr>
-                <tr v-for='(eq, inx) in eqList' :key='eq'>
-                  <td>{{ inx + 1 }}. {{ eq.name }}</td>
-                </tr>
-                <tr >
-                  <td>...</td>
-                </tr>
-              </table>
+                  <tr>
+                    <th>Выбранное оборудование</th>
+                  </tr>
+                  <tr v-for="(eq, inx) in eqList" :key="eq">
+                    <td>{{ inx + 1 }}. {{ eq.name }}</td>
+                  </tr>
+                  <tr>
+                    <td>...</td>
+                  </tr>
+                </table>
               </div>
               <div class="btn-control">
-                <button clas='btn-small' @click='eqList=[]'>Сбросить</button>
-                <button class='btn-add btn-small' @click='addEquipment'>Добавить</button>
+                <button clas="btn-small" @click="eqList = []">Сбросить</button>
+                <button class="btn-add btn-small" @click="addEquipment">
+                  Добавить
+                </button>
               </div>
             </div>
             <div>
               <h3>Выбор оснастки</h3>
-              <div style='height: 200px;' class='scroll-table'>
-              <table>
-                <tr>
-                  <th>Выбранная оснастка</th>
-                </tr>
-                <tr v-for='(ins, inx) in instrumentOsnList' :key='ins'>
-                  <td>{{inx+1 }}. {{ ins.name }}</td>
-                </tr>
-                <tr>
-                  <td>...</td>
-                </tr>
-              </table>
+              <div style="height: 200px" class="scroll-table">
+                <table>
+                  <tr>
+                    <th>Выбранная оснастка</th>
+                  </tr>
+                  <tr v-for="(ins, inx) in instrumentOsnList" :key="ins">
+                    <td>{{ inx + 1 }}. {{ ins.name }}</td>
+                  </tr>
+                  <tr>
+                    <td>...</td>
+                  </tr>
+                </table>
               </div>
               <div class="btn-control">
-                <button clas='btn-small' @click='instrumentOsnList=[]'>Сбросить</button>
-                <button class='btn-add btn-small' @click='addInstrument("osn")'>Добавить</button>
+                <button clas="btn-small" @click="instrumentOsnList = []">
+                  Сбросить
+                </button>
+                <button class="btn-add btn-small" @click="addInstrument('osn')">
+                  Добавить
+                </button>
               </div>
             </div>
           </div>
           <div class="right_block">
             <div>
               <h3>Выбор инструмента</h3>
-              <div style='height: 200px;' class='scroll-table'>
-              <table>
-                <tr>
-                  <th>Выбранный инструмент</th>
-                </tr>
-                <tr v-for='(ins, inx) in instrumentList'
-                  :key='ins'>
-                  <td>{{inx+1 }}. {{ ins.name }}</td>
-                </tr>
-                <tr>
-                  <td>...</td>
-                </tr>
-              </table>
+              <div style="height: 200px" class="scroll-table">
+                <table>
+                  <tr>
+                    <th>Выбранный инструмент</th>
+                  </tr>
+                  <tr v-for="(ins, inx) in instrumentList" :key="ins">
+                    <td>{{ inx + 1 }}. {{ ins.name }}</td>
+                  </tr>
+                  <tr>
+                    <td>...</td>
+                  </tr>
+                </table>
               </div>
               <div class="btn-control">
-                <button clas='btn-small' @click='instrumentList=[]'>Сбросить</button>
-                <button class='btn-add btn-small' @click='addInstrument("ins")'>Добавить</button>
+                <button clas="btn-small" @click="instrumentList = []">
+                  Сбросить
+                </button>
+                <button class="btn-add btn-small" @click="addInstrument('ins')">
+                  Добавить
+                </button>
               </div>
             </div>
             <div>
-              <h3>Выбор мерительного интрумента </h3>
-              <div style='height: 200px;' class='scroll-table'>
-              <table>
-                <tr>
-                  <th>Выбранный мерительный инструмент</th>
-                </tr>
-                <tr v-for='(ins, inx) in instrumentMerList'
-                  :key='ins'>
-                  <td>{{inx+1 }}. {{ ins.name }}</td>
-                </tr>
-                <tr>
-                  <td>...</td>
-                </tr>
-              </table>
+              <h3>Выбор мерительного интрумента</h3>
+              <div style="height: 200px" class="scroll-table">
+                <table>
+                  <tr>
+                    <th>Выбранный мерительный инструмент</th>
+                  </tr>
+                  <tr v-for="(ins, inx) in instrumentMerList" :key="ins">
+                    <td>{{ inx + 1 }}. {{ ins.name }}</td>
+                  </tr>
+                  <tr>
+                    <td>...</td>
+                  </tr>
+                </table>
               </div>
               <div class="btn-control">
-                <button clas='btn-small' @click='instrumentMerList=[]'>Сбросить</button>
-                <button class='btn-add btn-small' @click='addInstrument("mer")'>Добавить</button>
+                <button clas="btn-small" @click="instrumentMerList = []">
+                  Сбросить
+                </button>
+                <button class="btn-add btn-small" @click="addInstrument('mer')">
+                  Добавить
+                </button>
               </div>
             </div>
           </div>
@@ -117,13 +134,13 @@
           <div>
             <h3>Фото и видео</h3>
             <MediaSlider
-              v-if='dataMedia'
-              :static='true'
-              :data='dataMedia'
-              :key='randomDataMedia'
-              :width='"width: 31%;"'
-              :width_main='"width: 100%;"'
-                />
+              v-if="dataMedia"
+              :static="true"
+              :data="dataMedia"
+              :key="randomDataMedia"
+              :width="'width: 31%;'"
+              :width_main="'width: 100%;'"
+            />
           </div>
           <div>
             <h3>Документы</h3>
@@ -132,87 +149,107 @@
                 <th>Файл</th>
               </tr>
               <tr
-                v-for='doc in formData ? formData.getAll("document") : []'
-                :key='doc'
-                class='td-row'
-                >
+                v-for="doc in formData ? formData.getAll('document') : []"
+                :key="doc"
+                class="td-row"
+              >
                 <td>{{ doc.name }}</td>
               </tr>
               <tr
-                v-for='doc in documentsOperationList'
-                :key='doc'
-                class='td-row'
-                @click='setDocs(doc)'
-                >
+                v-for="doc in documentsOperationList"
+                :key="doc"
+                class="td-row"
+                @click="setDocs(doc)"
+              >
                 <td>{{ doc.name }}</td>
               </tr>
             </table>
-            <div class="btn-control" style='width: 100%;'>
-              <button class="btn-small" @click='openDock'>Открыть</button>
+            <div class="btn-control" style="width: 100%">
+              <button class="btn-small" @click="openDock">Открыть</button>
               <button class="btn-small">Удалить</button>
               <button class="btn-small">Добавить из базы</button>
             </div>
-            <div class="pointer-files-to-add" style='width: 100%;'>
-              <label for="docsFileSelectedOperation">Перенесите сюда файлы или кликните для добавления с вашего компьютера.</label>
-              <input id="docsFileSelectedOperation" @change="e => addDock(e)" type="file" style="display:none;" required multiple>
+            <div class="pointer-files-to-add" style="width: 100%">
+              <label for="docsFileSelectedOperation"
+                >Перенесите сюда файлы или кликните для добавления с вашего
+                компьютера.</label
+              >
+              <input
+                id="docsFileSelectedOperation"
+                @change="e => addDock(e)"
+                type="file"
+                style="display: none"
+                required
+                multiple
+              />
             </div>
             <AddFile
-              :parametrs='docFiles'
-              :typeGetFile='"getfile"'
+              :parametrs="docFiles"
+              :typeGetFile="'getfile'"
               v-if="isChangeFolderFile"
-              @unmount='file_unmount'
-              :key='keyWhenModalGenerate'
+              @unmount="file_unmount"
+              :key="keyWhenModalGenerate"
             />
           </div>
           <div>
             <h3>Примечание</h3>
-            <textarea maxlength='250' cols="30" rows="10"
-              v-model='description'></textarea>
+            <textarea
+              maxlength="250"
+              cols="30"
+              rows="10"
+              v-model="description"
+            ></textarea>
           </div>
         </div>
 
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control wh_60p">
-            <button class="btn-status" @click='destroyModalF'>Отменить</button>
-            <button class="btn-status" @click='destroyModalF'>Печать технологического процесса</button>
-            <button 
-              class="btn-status btn-black" 
-              style="height: 0px;" @click='saveOperation'>Сохранить</button>
+            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button class="btn-status" @click="destroyModalF">
+              Печать технологического процесса
+            </button>
+            <button
+              class="btn-status btn-black"
+              style="height: 0px"
+              @click="saveOperation"
+            >
+              Сохранить
+            </button>
           </div>
         </div>
       </div>
     </div>
     <BaseTools
-      :key='instrumentKey'
-      v-if='instrumentIsShow'
-      @unmount_instrument='unmount_instrument'
-      :listInstrument='instrumentList'
-      :typeInstrument='1'
+      :key="instrumentKey"
+      v-if="instrumentIsShow"
+      @unmount_instrument="unmount_instrument"
+      :listInstrument="instrumentList"
+      :typeInstrument="1"
     />
     <BaseTools
-      :key='metInstrumentKey'
-      v-if='instrumentMerIsShow'
-      @unmount_instrument='unmount_instrument_mer'
-      :listInstrument='instrumentMerList'
-      :typeInstrument='3'
+      :key="metInstrumentKey"
+      v-if="instrumentMerIsShow"
+      @unmount_instrument="unmount_instrument_mer"
+      :listInstrument="instrumentMerList"
+      :typeInstrument="3"
     />
     <BaseTools
-      :key='osnInstrumentKey'
-      v-if='instrumentOsnIsShow'
-      @unmount_instrument='unmount_instrument_osn'
-      :listInstrument='instrumentOsnList'
-      :typeInstrument='2'
+      :key="osnInstrumentKey"
+      v-if="instrumentOsnIsShow"
+      @unmount_instrument="unmount_instrument_osn"
+      :listInstrument="instrumentOsnList"
+      :typeInstrument="2"
     />
     <BaseEquipment
-      :key='eqKey'
-      v-if='eqIsShow'
-      @unmount_eq='unmount_eq'
-      :listEquipment='eqList'
+      :key="eqKey"
+      v-if="eqIsShow"
+      @unmount_eq="unmount_eq"
+      :listEquipment="eqList"
     />
     <OpensFile
-      :parametrs='itemFiles' 
-      v-if="showFile" 
-      :key='keyWhenModalGenerateFileOpen'
+      :parametrs="itemFiles"
+      v-if="showFile"
+      :key="keyWhenModalGenerateFileOpen"
     />
   </div>
 </template>
@@ -258,16 +295,15 @@ export default {
       helperTime: 0,
       mainTime: 0,
       generalCountTime: 0,
-      
+
       name: 1,
       description: '',
-      id: null,
-
-    }
+      id: null
+    };
   },
   computed: mapGetters(['getTypeOperations']),
   mixins: [MixModal],
-  components: {AddFile, MediaSlider, BaseTools, BaseEquipment, OpensFile},
+  components: { AddFile, MediaSlider, BaseTools, BaseEquipment, OpensFile },
   methods: {
     ...mapActions([
       'createOperation',
@@ -276,30 +312,37 @@ export default {
       'getAllTypeOperations'
     ]),
     saveOperation() {
-      if (!this.formData)
-        this.formData = new FormData();
+      if (!this.formData) this.formData = new FormData();
 
       this.formData.append('name', this.name);
       this.formData.append('preTime', this.preTime);
       this.formData.append('helperTime', this.helperTime);
       this.formData.append('mainTime', this.mainTime);
-      this.formData.append('generalCountTime', 
-        Number(this.preTime) + 
-        Number(this.helperTime) +
-        Number(this.mainTime));
+      this.formData.append(
+        'generalCountTime',
+        Number(this.preTime) + Number(this.helperTime) + Number(this.mainTime)
+      );
       this.formData.append('description', this.description);
-      this.formData.append('instrumentList',
-        this.instrumentList.length ?
-          JSON.stringify(this.instrumentList) : null);
-      this.formData.append('instrumentMerList',
-        this.instrumentMerList.length ?
-          JSON.stringify(this.instrumentMerList) : null);
-      this.formData.append('instrumentOsnList',
-        this.instrumentOsnList.length ?
-          JSON.stringify(this.instrumentOsnList) : null);
-      this.formData.append('eqList',
-        this.eqList.length ?
-          JSON.stringify(this.eqList) : null);
+      this.formData.append(
+        'instrumentList',
+        this.instrumentList.length ? JSON.stringify(this.instrumentList) : null
+      );
+      this.formData.append(
+        'instrumentMerList',
+        this.instrumentMerList.length
+          ? JSON.stringify(this.instrumentMerList)
+          : null
+      );
+      this.formData.append(
+        'instrumentOsnList',
+        this.instrumentOsnList.length
+          ? JSON.stringify(this.instrumentOsnList)
+          : null
+      );
+      this.formData.append(
+        'eqList',
+        this.eqList.length ? JSON.stringify(this.eqList) : null
+      );
 
       if (this.$props.operation && this.id) {
         this.formData.append('id', this.id);
@@ -316,17 +359,17 @@ export default {
       if (!val?.target?.files) return null;
       [...val.target.files].forEach(f => {
         this.docFiles.push(f);
-      })
+      });
       this.keyWhenModalGenerate = random(10, 999);
       this.isChangeFolderFile = true;
     },
-    file_unmount(e) { 
+    file_unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
-      const all = this.formData.getAll("document");
+      const all = this.formData.getAll('document');
       if (all)
         all?.forEach(f => {
-          this.dataMedia.push({...f, path: f.url});
+          this.dataMedia.push({ ...f, path: f.url });
           this.randomDataMedia = random(10, 999);
         });
     },
@@ -335,7 +378,7 @@ export default {
         this.metInstrumentKey = random(1, 999);
         this.instrumentMerIsShow = true;
       }
-        
+
       if (t == 'ins') {
         this.instrumentKey = random(10, 999);
         this.instrumentIsShow = true;
@@ -352,26 +395,34 @@ export default {
     },
     unmount_instrument(inst) {
       this.instrumentList = [];
-      inst.instrumentList.forEach(e => this.instrumentList.push({id: e.id, name: e.name}));
-     
-      this.instrumentIsShow = false
+      inst.instrumentList.forEach(e =>
+        this.instrumentList.push({ id: e.id, name: e.name })
+      );
+
+      this.instrumentIsShow = false;
     },
     unmount_instrument_mer(inst) {
       this.instrumentMerList = [];
-      inst.instrumentList.forEach(e => this.instrumentMerList.push({id: e.id, name: e.name}));
+      inst.instrumentList.forEach(e =>
+        this.instrumentMerList.push({ id: e.id, name: e.name })
+      );
       this.instrumentMerIsShow = false;
     },
     unmount_instrument_osn(inst) {
       this.instrumentOsnList = [];
-      inst.instrumentList.forEach(e => this.instrumentOsnList.push({id: e.id, name: e.name}));
+      inst.instrumentList.forEach(e =>
+        this.instrumentOsnList.push({ id: e.id, name: e.name })
+      );
       this.instrumentOsnIsShow = false;
     },
     unmount_eq(eq) {
-      this.eqList = []
-      eq.equipmentList.forEach(e => this.eqList.push({id: e.id, name: e.name}));
+      this.eqList = [];
+      eq.equipmentList.forEach(e =>
+        this.eqList.push({ id: e.id, name: e.name })
+      );
       this.eqIsShow = false;
     },
-    changeGenTime(e){
+    changeGenTime(e) {
       console.log(e);
     },
     setDocs(dc) {
@@ -381,11 +432,11 @@ export default {
       if (isEmpty(this.itemFiles)) return 0;
       this.showFile = true;
       this.keyWhenModalGenerateFileOpen = random(10, 999);
-    },
+    }
   },
   async mounted() {
-    this.getAllTypeOperations()
-    
+    this.getAllTypeOperations();
+
     if (this.$props.operation) {
       const op = this.$props.operation;
       this.id = op.id;
@@ -394,9 +445,7 @@ export default {
       this.helperTime = op.helperTime;
       this.mainTime = op.mainTime;
       this.generalCountTime =
-        (Number(this.preTime) + 
-        Number(this.helperTime) +
-        Number(this.mainTime))
+        Number(this.preTime) + Number(this.helperTime) + Number(this.mainTime);
       this.description = op.description;
 
       if (op.instrumentList)
@@ -413,27 +462,30 @@ export default {
       this.documentsOperationList = res.documents;
 
       if (res.documents)
-        res.documents.forEach(d => this.dataMedia.push({...d, path: PATH_TO_FILE_CDN+d.path}))
+        res.documents.forEach(d =>
+          this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path })
+        );
 
-      this.randomDataMedia = random(10, 999)
+      this.randomDataMedia = random(10, 999);
     }
   }
-}
+};
 </script>
 
 <style scoped>
-.gen_time{
+.gen_time {
   font-weight: bold;
   color: #1e1e1f;
 }
 .hooter {
   display: flex;
 }
-.hooter>div {
+.hooter > div {
   width: 32%;
   margin: 5px;
 }
-.left_block, .right_block {
+.left_block,
+.right_block {
   width: 48%;
   margin: 5px;
 }
@@ -455,47 +507,48 @@ export default {
 }
 .title_p {
   margin: 0;
-  display: flex ;
-  align-items: center
+  display: flex;
+  align-items: center;
 }
 select {
   background: none;
   font-weight: bold;
   font-size: 16px;
 }
-.file_container, .desctiption_container{
+.file_container,
+.desctiption_container {
   display: flex;
   justify-content: space-between;
 }
 .file_container div,
-.desctiption_container div{
+.desctiption_container div {
   margin: 5px;
   width: 50%;
 }
 .desctiption_container textarea {
   width: 90%;
 }
-table{
+table {
   width: 100%;
 }
 .delete_span {
   font-size: 11px;
   cursor: pointer;
   display: flex;
-  justify-content:center;
-  align-items:center;
+  justify-content: center;
+  align-items: center;
   color: rgb(211, 102, 102);
   border: none;
   font-weight: bold;
 }
-.delete_span:hover{
+.delete_span:hover {
   color: rgb(184, 52, 52);
 }
 .body_table_instr {
   width: 1150px;
-  display: flex;  
+  display: flex;
 }
-.table_rek{
+.table_rek {
   width: 420px;
 }
 .table-filter-bproveder th {
@@ -540,19 +593,19 @@ textarea {
   flex-wrap: wrap;
   padding: 10px;
 }
-.block-d-r>div>div {
+.block-d-r > div > div {
   margin: 5px;
   margin-top: 10px;
   margin-left: 5px;
 }
-.block-d-r>div {
+.block-d-r > div {
   width: 50%;
 }
 .block-d-r th {
   text-align: start;
 }
 .btn-black {
-  width:max-content;
+  width: max-content;
   height: 45px;
 }
 .endgroup {
@@ -576,7 +629,7 @@ textarea {
   width: 64%;
   justify-content: space-between;
 }
-.main-fb-modal-block>p * {
+.main-fb-modal-block > p * {
   margin-left: 10px;
 }
 .fb-img-block {
@@ -614,7 +667,7 @@ textarea {
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 .content-modal-right-menu {
@@ -630,10 +683,10 @@ textarea {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
-  @keyframes width {
+@keyframes width {
   from {
     width: 1%;
   }

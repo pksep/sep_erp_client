@@ -47,7 +47,7 @@ import {
   uniCircle,
   uniSlidersV,
   uniMessage,
-  uniPaperclip,
+  uniPaperclip
 } from 'vue-unicons/dist/icons';
 
 Unicon.add([
@@ -80,7 +80,7 @@ Unicon.add([
   uniCircle,
   uniSlidersV,
   uniMessage,
-  uniPaperclip,
+  uniPaperclip
 ]);
 
 console.log('PATH_TO_SOCKET: ', PATH_TO_SOCKET);
@@ -118,6 +118,6 @@ app
   .component('Pagination', Pagination)
   .use(Unicon, {
     height: 32,
-    width: 32,
+    width: 32
   })
   .mount('#app');

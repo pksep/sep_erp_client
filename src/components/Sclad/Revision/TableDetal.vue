@@ -1,9 +1,11 @@
 <template>
   <table class="table-base-detal">
     <tr>
-      <th colspan="4" style='font-size: 12px'>Кол-во: {{ allDetal().length }}</th>
+      <th colspan="4" style="font-size: 12px">
+        Кол-во: {{ allDetal().length }}
+      </th>
     </tr>
-    <tbody class='fixed_table_10'>
+    <tbody class="fixed_table_10">
       <tr>
         <th colspan="2" scope="col">Деталь (Тип Д)</th>
         <th colspan="2" scope="col">Количество</th>
@@ -13,28 +15,31 @@
         <th>Наименование</th>
         <th>Текущее</th>
         <th>Фактическое</th>
-      </tr>   
+      </tr>
       <tr>
         <td colspan="4">
           <Search
             :placeholder="'Поиск по Артиклу и Наименованию'"
-            @unmount='keySearch'
+            @unmount="keySearch"
           />
         </td>
       </tr>
     </tbody>
-    <tr
-      v-for='detal in allDetal()'
-      :key='detal'
-      class='td-row'
-      >
-      <td @dblclick='e => setObject(detal, e.target.parentElement)'>{{ detal.articl }}</td>
-      <td @dblclick='e => setObject(detal, e.target.parentElement)'>{{ detal.name }}
-        <span class='exclamation_item' v-if='detal.attention'>!</span>
+    <tr v-for="detal in allDetal()" :key="detal" class="td-row">
+      <td @dblclick="e => setObject(detal, e.target.parentElement)">
+        {{ detal.articl }}
       </td>
-       <td class="center">{{ detal?.update_kolvo || detal.detal_kolvo  }}</td>
+      <td @dblclick="e => setObject(detal, e.target.parentElement)">
+        {{ detal.name }}
+        <span class="exclamation_item" v-if="detal.attention">!</span>
+      </td>
+      <td class="center">{{ detal?.update_kolvo || detal.detal_kolvo }}</td>
       <td class="center">
-        <div class="edit_pen" :contenteditable="true" @keyup.enter="e => updateKolvo(detal, e)">
+        <div
+          class="edit_pen"
+          :contenteditable="true"
+          @keyup.enter="e => updateKolvo(detal, e)"
+        >
           {{ detal.detal_kolvo }}
         </div>
       </td>
@@ -42,11 +47,11 @@
   </table>
 
   <DetalModal
-    :key='detalModalKey'
-    v-if='parametrs_detal'
-    :id='parametrs_detal'
+    :key="detalModalKey"
+    v-if="parametrs_detal"
+    :id="parametrs_detal"
   />
-  <PromptMiniModal 
+  <PromptMiniModal
     v-if="keyPromptModal"
     :key="keyPromptModal"
     :text="'Изменить количество на: ' + update_kolvo + ' ?'"
@@ -67,8 +72,8 @@ export default {
       tr: null,
 
       detalModalKey: null,
-			parametrs_detal: null,
-    }
+      parametrs_detal: null
+    };
   },
   components: {
     DetalModal,
@@ -88,20 +93,20 @@ export default {
     },
     keySearch(str) {
       this.filterDetalToArticle(String(str));
-    },
+    }
   },
   mounted() {
     this.type_object = 'detal';
   }
-}
+};
 </script>
 
 <style>
-  .table_content {
-    min-width: 800px !important;
-  }
-  .edit_pen {
-    border-bottom: 1px solid rgb(105, 105, 105);
-    height: 20px;
-  }
-  </style>
+.table_content {
+  min-width: 800px !important;
+}
+.edit_pen {
+  border-bottom: 1px solid rgb(105, 105, 105);
+  height: 20px;
+}
+</style>

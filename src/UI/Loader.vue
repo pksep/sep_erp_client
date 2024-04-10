@@ -84,15 +84,15 @@ export default {
   props: {
     description: {
       type: String,
-      default: 'Получение данных',
-    },
+      default: 'Получение данных'
+    }
   },
   data() {
     return {
       time: 0,
       id_interval: null,
 
-      description_append: '',
+      description_append: ''
     };
   },
   watch: {
@@ -105,10 +105,10 @@ export default {
           Вы можете подождать либо уйти со страницы
         `,
           'w',
-          'loader',
+          'loader'
         );
       }
-    },
+    }
   },
   methods: {
     reload() {
@@ -122,7 +122,7 @@ export default {
       else if (this.description_append.length == 2)
         this.description_append = '...';
       else this.description_append = '.';
-    },
+    }
   },
   beforeUnmount() {
     if (this.id_interval) clearInterval(this.id_interval);
@@ -134,7 +134,7 @@ export default {
       this.time++;
       this.appendDesctiption();
     }, 1000);
-  },
+  }
 };
 </script>
 

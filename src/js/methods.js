@@ -20,13 +20,13 @@ function eSelectSpan(e_last, e_now, classs = 'td-row-all') {
 
 /**
  * Возвращает видоизмененный объект с позицией на заказ или приход
- * @param {*} position 
- * @param {*} position_list 
- * @returns 
+ * @param {*} position
+ * @param {*} position_list
+ * @returns
  */
 function posToDeliveries(position, position_list) {
   if (!position) return false;
-  
+
   // Проверка на дублеэ
   for (const item of position_list) {
     if (item.id == position.id && item.type == position.type) return null;
@@ -34,9 +34,10 @@ function posToDeliveries(position, position_list) {
 
   try {
     const units_type = getFirstUnits(position);
-    const units_measurement = position?.units_measurement ?
-      position.units_measurement.filter(el => el.used) : [{ units_type, used: true }];
-  
+    const units_measurement = position?.units_measurement
+      ? position.units_measurement.filter(el => el.used)
+      : [{ units_type, used: true }];
+
     return {
       id: position.id,
       art: '',
@@ -46,9 +47,11 @@ function posToDeliveries(position, position_list) {
       kol: position.shipments_kolvo ? position.shipments_kolvo : 1,
       sum: 0,
       description: '',
-      units_measurement: units_measurement, // Не сохраняется в БД
+      units_measurement: units_measurement // Не сохраняется в БД
     };
-  } catch(e) {console.error(e, 'Err!')}
+  } catch (e) {
+    console.error(e, 'Err!');
+  }
 }
 
 // Возвращаем массив с типом Позиции
@@ -59,7 +62,7 @@ function returnTypePosition(type) {
     ['Оборудование', 'Об.'],
     ['Инвентарь', 'Инв.']
   ];
-  
+
   if (!type) return arr_type[0];
 
   switch (type) {
@@ -83,17 +86,15 @@ function parseSpetification(obj) {
     listCbed = [];
 
   try {
-    if(obj.materialList)
-      materialList = JSON.parse(obj.materialList);
-    if(obj.listPokDet)
-      listPokDet = JSON.parse(obj.listPokDet);
-    if(obj.listDetal)
-      listDetal = JSON.parse(obj.listDetal);
-    if(obj.listCbed)
-      listCbed = JSON.parse(obj.listCbed);
-  } catch(e) {console.error(e)}
+    if (obj.materialList) materialList = JSON.parse(obj.materialList);
+    if (obj.listPokDet) listPokDet = JSON.parse(obj.listPokDet);
+    if (obj.listDetal) listDetal = JSON.parse(obj.listDetal);
+    if (obj.listCbed) listCbed = JSON.parse(obj.listCbed);
+  } catch (e) {
+    console.error(e);
+  }
 
-  return {materialList, listPokDet, listDetal, listCbed};
+  return { materialList, listPokDet, listDetal, listCbed };
 }
 
 function sliceName(str, len = 22) {
@@ -114,31 +115,38 @@ function getBuyerFilter(_id) {
 }
 /**
  * Возвращаем 0 или больше нуля
- * @param {*} num 
- * @returns 
+ * @param {*} num
+ * @returns
  */
 function moreMinusNum(num) {
-	const result = num < 0 ? 0: num;
+  const result = num < 0 ? 0 : num;
   return Number(result);
 }
 /**
  * Возвращаем 0 или меньше нуля
- * @param {*} num 
- * @returns 
+ * @param {*} num
+ * @returns
  */
 function lessPlusNum(num) {
-	const result = num > 0 ? 0: num;
+  const result = num > 0 ? 0 : num;
   return Number(result);
 }
 
 function sortDateShipmentsWorkings(arr, type = 'detal') {
-  const noShipmentsData = arr.filter(el => returnShipmentsDate(el[type]?.shipments) == '-');
-  const shipmentsData = arr.filter(el => returnShipmentsDate(el[type]?.shipments) != '-');
-  
+  const noShipmentsData = arr.filter(
+    el => returnShipmentsDate(el[type]?.shipments) == '-'
+  );
+  const shipmentsData = arr.filter(
+    el => returnShipmentsDate(el[type]?.shipments) != '-'
+  );
+
   let sort = shipmentsData.sort((a, b) => {
     const aa = returnShipmentsDate(a[type]?.shipments);
     const bb = returnShipmentsDate(b[type]?.shipments);
-      return new Date(toFormatString(aa)).getTime() - new Date(toFormatString(bb)).getTime();
+    return (
+      new Date(toFormatString(aa)).getTime() -
+      new Date(toFormatString(bb)).getTime()
+    );
   });
 
   sort = sort.concat(noShipmentsData);
@@ -147,13 +155,20 @@ function sortDateShipmentsWorkings(arr, type = 'detal') {
 }
 
 function sortDateShipments(arr) {
-  const noShipmentsData = arr.filter(el => returnShipmentsDate(el?.shipments) == '-');
-  const shipmentsData = arr.filter(el => returnShipmentsDate(el?.shipments) != '-');
-  
+  const noShipmentsData = arr.filter(
+    el => returnShipmentsDate(el?.shipments) == '-'
+  );
+  const shipmentsData = arr.filter(
+    el => returnShipmentsDate(el?.shipments) != '-'
+  );
+
   let sort = shipmentsData.sort((a, b) => {
     const aa = returnShipmentsDate(a?.shipments);
     const bb = returnShipmentsDate(b?.shipments);
-      return new Date(toFormatString(aa)).getTime() - new Date(toFormatString(bb)).getTime();
+    return (
+      new Date(toFormatString(aa)).getTime() -
+      new Date(toFormatString(bb)).getTime()
+    );
   });
 
   sort = sort.concat(noShipmentsData);
@@ -162,20 +177,20 @@ function sortDateShipments(arr) {
 }
 
 /**
- * Дефицит расчитывается как 
+ * Дефицит расчитывается как
  * Кол-во на складе - (минимальный остаток + заказанное кол-во + дефицит по заказам склада)
- * @param {*} izd 
- * @param {*} kol 
- * @returns 
+ * @param {*} izd
+ * @param {*} kol
+ * @returns
  */
 function returnDificit(izd, kol) {
   return lessPlusNum(kol - (izd.min_remaining + (izd.deficit_by_sclad || 0)));
 }
 
 /**
- * Рекурсивно клонирует объект или массив 
- * @param object 
- * @returns 
+ * Рекурсивно клонирует объект или массив
+ * @param object
+ * @returns
  */
 export function copyObject(object) {
   const len = Object.keys(object).length;
@@ -208,4 +223,4 @@ export {
   sortDateShipmentsWorkings,
   returnDificit,
   sortDateShipments
-}
+};

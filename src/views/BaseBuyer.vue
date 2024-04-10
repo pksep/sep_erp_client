@@ -1,17 +1,17 @@
 <template>
-  <div> 
+  <div>
     <div class="flex-box-main">
       <div class="left-block-bprovider">
         <div>
           <h3>База Покупателей</h3>
           <div class="table-scroll">
             <TableBuyer
-              :allBuyer='allBuyer'
-              @unmount='setBuyer'
-              :attention='true'
-              @sortToDate='sortToDate'
-              :hide_filter_responsibil='true'
-              @unmount_attention='unmount_attention'
+              :allBuyer="allBuyer"
+              @unmount="setBuyer"
+              :attention="true"
+              @sortToDate="sortToDate"
+              :hide_filter_responsibil="true"
+              @unmount_attention="unmount_attention"
             />
           </div>
           <div class="btn-control">
@@ -21,19 +21,15 @@
           </div>
         </div>
       </div>
-      <div class="right-block-bprovider" v-if='buyer'>
+      <div class="right-block-bprovider" v-if="buyer">
         <h3>Подробная информация о покупателе</h3>
         <div class="block">
           <div class="first-block-description">
             <p>
-              <span>Наименование: </span><input type="text" :value="obj.name">
+              <span>Наименование: </span><input type="text" :value="obj.name" />
             </p>
-            <p>
-              <span>ИНН: </span><input type="text" :value="obj.inn">
-            </p>
-            <p>
-              <span>КПП: </span><input type="text" :value="obj.cpp">
-            </p>
+            <p><span>ИНН: </span><input type="text" :value="obj.inn" /></p>
+            <p><span>КПП: </span><input type="text" :value="obj.cpp" /></p>
           </div>
           <div>
             <div class="block-d-r">
@@ -41,7 +37,7 @@
                 <div>
                   <h3>Реквизиты</h3>
                   <table class="table_rek">
-                    <tr class="td-row" v-for="rek in obj.rekvisit" :key='rek'>
+                    <tr class="td-row" v-for="rek in obj.rekvisit" :key="rek">
                       <th>{{ rek.name }}</th>
                       <td>{{ rek.description }}</td>
                     </tr>
@@ -50,40 +46,45 @@
                 <div>
                   <h3>Контакты</h3>
                   <table class="table_rek">
-                    <tr class="td-row" v-for="cont in obj.contact" :key='cont'>
-                      <th> {{ cont.initial }}</th>
-                      <th> {{ cont.description }}</th>
+                    <tr class="td-row" v-for="cont in obj.contact" :key="cont">
+                      <th>{{ cont.initial }}</th>
+                      <th>{{ cont.description }}</th>
                     </tr>
                   </table>
                 </div>
                 <div>
-                    <h3>Описание / примечание</h3>
-                    <textarea maxlength='250' :value="obj.description"></textarea>
+                  <h3>Описание / примечание</h3>
+                  <textarea maxlength="250" :value="obj.description"></textarea>
                 </div>
               </div>
+              <div>
                 <div>
                   <div>
-                    <div>
-                      <h3>Документы</h3>
-                      <table style="width: 100%">
-                        <tr>
-                          <th>Файл</th>
-                        </tr>
-                        <tr class="td-row"
-                          v-for="doc in obj.documents"
-                          :key="doc"
-                          @click="clickDoc(doc)">
-                          <td> {{ doc.name }} </td>
-                        </tr>
-                      </table>
-                    </div>
-                    <h3 class='link_h3'>История изменений</h3>
-                    </div>
+                    <h3>Документы</h3>
+                    <table style="width: 100%">
+                      <tr>
+                        <th>Файл</th>
+                      </tr>
+                      <tr
+                        class="td-row"
+                        v-for="doc in obj.documents"
+                        :key="doc"
+                        @click="clickDoc(doc)"
+                      >
+                        <td>{{ doc.name }}</td>
+                      </tr>
+                    </table>
+                  </div>
+                  <h3 class="link_h3">История изменений</h3>
                 </div>
+              </div>
             </div>
             <div>
               <h3>Заказы покупателя</h3>
-              <div class="scroll-table" v-if='buyer.shipments && buyer.shipments.length'>
+              <div
+                class="scroll-table"
+                v-if="buyer.shipments && buyer.shipments.length"
+              >
                 <table>
                   <tr>
                     <th>№ Заказа</th>
@@ -98,43 +99,51 @@
                   <tr
                     v-for="shipments in buyer.shipments"
                     :key="shipments"
-                    class="td-row">
+                    class="td-row"
+                  >
                     <td>{{ shipments.number_order }}</td>
                     <td>{{ shipments.date_order }}</td>
                     <td>{{ returnNameProduct(shipments.productId) }}</td>
-                    <td class='center'>{{ shipments.kol }}</td>
+                    <td class="center">{{ shipments.kol }}</td>
                     <td>{{ shipments.base }}</td>
                     <td>{{ shipments.date_shipments }}</td>
-                    <td class='center'>
-                      <img src="@/assets/img/link.jpg" @click='openDescription(shipments.description)' class='link_img' atl='Показать' />
+                    <td class="center">
+                      <img
+                        src="@/assets/img/link.jpg"
+                        @click="openDescription(shipments.description)"
+                        class="link_img"
+                        atl="Показать"
+                      />
                     </td>
                     <td>{{ shipments.status }}</td>
-                    </tr>
-                  </table>
+                  </tr>
+                </table>
               </div>
               <div v-else>Нет заказов</div>
             </div>
           </div>
         </div>
         <div>
-        <div class="btn-control block endgroup">
-          <button class=" btn-black">Печать подробной информации о покупателе</button>
-        </div>
+          <div class="btn-control block endgroup">
+            <button class="btn-black">
+              Печать подробной информации о покупателе
+            </button>
+          </div>
         </div>
       </div>
     </div>
     <router-view></router-view>
     <OpensFile
-      :parametrs='itemFiles'
+      :parametrs="itemFiles"
       v-if="itemFiles"
-      :key='keyWhenModalGenerateFileOpen'
+      :key="keyWhenModalGenerateFileOpen"
     />
     <DescriptionModal
-      v-if='descriptionKey'
-      :key='descriptionKey'
-      :parametrs='description'
+      v-if="descriptionKey"
+      :key="descriptionKey"
+      :parametrs="description"
     />
-    <Loader v-if='loader' />
+    <Loader v-if="loader" />
   </div>
 </template>
 <script>
@@ -163,7 +172,7 @@ export default {
       itemFiles: null,
       keyWhenModalGenerateFileOpen: random(10, 999),
       loader: false
-    }
+    };
   },
   computed: mapGetters(['allBuyer', 'allProduct']),
   components: {
@@ -173,13 +182,13 @@ export default {
   },
   methods: {
     ...mapActions([
-      'fetchAllBuyers', 
-      'fetchBuyerBan', 
+      'fetchAllBuyers',
+      'fetchBuyerBan',
       'getAllProduct',
       'fetchIncludesBuyer'
     ]),
     ...mapMutations([
-      'setBuyerState', 
+      'setBuyerState',
       'filterToAttentionBuyer',
       'filterBuyerToDate'
     ]),
@@ -192,21 +201,18 @@ export default {
       buyer.documents = documents || [];
       buyer.shipments = shipments || [];
       this.loader = false;
-      
+
       this.setBuyerState(buyer);
       this.buyer = buyer;
       this.obj.name = buyer.name;
       this.obj.inn = buyer.inn;
       this.obj.cpp = buyer.cpp;
       this.obj.description = buyer.description;
-      if (buyer.contacts)
-        this.obj.contact = JSON.parse(buyer.contacts);
-      
-      if (buyer.rekvisit)
-        this.obj.rekvisit = JSON.parse(buyer.rekvisit);
-      
-      if (buyer.documents)
-        this.obj.documents = buyer.documents;
+      if (buyer.contacts) this.obj.contact = JSON.parse(buyer.contacts);
+
+      if (buyer.rekvisit) this.obj.rekvisit = JSON.parse(buyer.rekvisit);
+
+      if (buyer.documents) this.obj.documents = buyer.documents;
     },
     unmount_attention() {
       this.filterToAttentionBuyer();
@@ -215,17 +221,17 @@ export default {
       this.filterBuyerToDate();
     },
     clickDoc(files) {
-      if (files) { 
+      if (files) {
         this.itemFiles = files;
         this.keyWhenModalGenerateFileOpen = random(10, 999);
       }
     },
     create() {
-      this.$router.push({path: '/buyer/create'});
+      this.$router.push({ path: '/buyer/create' });
     },
     edit() {
       if (!this.buyer) return 0;
-      this.$router.push({path: '/buyer/edit'});
+      this.$router.push({ path: '/buyer/edit' });
     },
     ban() {
       if (!this.buyer.id) return 0;
@@ -251,14 +257,14 @@ export default {
 
     this.loader = false;
   }
-}
+};
 </script>
 
 <style scoped>
 .scroll-table {
   width: 100%;
 }
-.table_rek{
+.table_rek {
   width: 420px;
 }
 .table-filter-bproveder th {
@@ -277,7 +283,7 @@ export default {
 }
 .left-block-bprovider .btn-control {
   margin-top: 20px;
-  position:static;
+  position: static;
 }
 .right-block-bprovider {
   margin-left: 20px;
@@ -311,19 +317,19 @@ textarea {
   flex-wrap: wrap;
   padding: 10px;
 }
-.block-d-r>div>div {
+.block-d-r > div > div {
   margin: 5px;
   margin-top: 10px;
   margin-left: 5px;
 }
-.block-d-r>div {
+.block-d-r > div {
   width: 50%;
 }
 .block-d-r th {
   text-align: start;
 }
 .btn-black {
-  width:max-content;
+  width: max-content;
   height: 45px;
 }
 .endgroup {

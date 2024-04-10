@@ -16,7 +16,7 @@ export default {
     date_sort_shipments: [],
     str_sort_shipments: [],
 
-    one_shipments: {},
+    one_shipments: {}
   },
   getters: {
     getShipmentsCount(state) {
@@ -33,13 +33,13 @@ export default {
     },
     getShComplits(state) {
       return state.sh_complits;
-    },
+    }
   },
   actions: {
     async fetchCreateShipments(ctx, data) {
       const res = await Reqi(`api/shipments`, {
         method: 'post',
-        body: data,
+        body: data
       });
 
       return res;
@@ -47,7 +47,7 @@ export default {
     async fetchCreateShComplit(ctx, data) {
       const res = await Req(`api/shipments/shcheck`, {
         method: 'post',
-        body: data,
+        body: data
       });
 
       if (!res.ok) return false;
@@ -56,7 +56,7 @@ export default {
     async fetchCreateShUpdate(ctx, data) {
       const res = await Req(`api/shipments/shcheckupdate`, {
         method: 'post',
-        body: data,
+        body: data
       });
 
       if (!res.ok) return false;
@@ -84,7 +84,7 @@ export default {
     async fetchUpdateShipments(ctx, data) {
       const res = await Req(`api/shipments`, {
         method: 'put',
-        body: data,
+        body: data
       });
       if (!res.ok) return false;
       return true;
@@ -140,19 +140,19 @@ export default {
         status: 'all',
         date_range: {
           start: new Date(),
-          end: new Date(),
+          end: new Date()
         },
         buyer_id: 0,
-        search_str: null,
-      },
+        search_str: null
+      }
     ) {
       const res = await Req(`api/shipments/all/to/shipments_pagination`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify(data)
       });
       if (!res.ok) return false;
 
@@ -179,25 +179,25 @@ export default {
         status: 'Заказано,Просрочено',
         date_range: {
           start: new Date(),
-          end: new Date(),
+          end: new Date()
         },
         buyer_id: 0,
-        search_str: null,
-      },
+        search_str: null
+      }
     ) {
       const res = await Reqi(`api/shipments/count`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify(data)
       });
       return res;
     },
     async fetchDeleteShipments(ctx, id) {
       const res = await Req(`api/shipments/${id}`, {
-        method: 'delete',
+        method: 'delete'
       });
       if (!res.ok) return false;
 
@@ -217,9 +217,9 @@ export default {
         method: 'post',
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify(data)
       });
       if (!res.ok) return false;
 
@@ -231,9 +231,9 @@ export default {
         method: 'post',
         headers: {
           Accept: 'application/json',
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify(data)
       });
       if (!res.ok) return false;
 
@@ -266,13 +266,13 @@ export default {
 
     async fetchAllShipmentsAssemblePagination(
       ctx,
-      { light = false, currentPage, searchString },
+      { light = false, currentPage, searchString }
     ) {
       const res = await Req(`api/shipments/assemble/pagination/${light}`, {
         query: {
           page: currentPage,
-          searchString,
-        },
+          searchString
+        }
       });
       if (!res.ok) return false;
 
@@ -294,7 +294,7 @@ export default {
 
       const result = await res.json();
       return result;
-    },
+    }
   },
   mutations: {
     clearShipments(state) {
@@ -303,7 +303,7 @@ export default {
     allShipments(state, result) {
       if (result?.rows) {
         state.shipments = state.shipments.concat(
-          differencesShipments(result.rows),
+          differencesShipments(result.rows)
         );
         state.shipmentsCount = result.count;
       } else {
@@ -318,10 +318,10 @@ export default {
       state.one_shipments = shipments;
     },
     deleteShipmentMutation(state, id) {
-      state.shipments = state.shipments.filter((ship) => ship.id != id);
+      state.shipments = state.shipments.filter(ship => ship.id != id);
     },
     filterToParentShipments(state, id) {
-      state.shipments_parents = state.shipments.filter((ship) => ship.id == id);
+      state.shipments_parents = state.shipments.filter(ship => ship.id == id);
     },
     filterShipmentsToStatus(state, value) {
       if (state.variable_shipments.length == 0)
@@ -329,7 +329,7 @@ export default {
       state.shipments = state.variable_shipments;
       if (value == 'Все') return false;
 
-      state.shipments = state.shipments.filter((el) => {
+      state.shipments = state.shipments.filter(el => {
         if (value == 'Заказано')
           if (el.status == value || el.status == 'Просрочено') return el;
         if (el.status == value) return el;
@@ -345,7 +345,7 @@ export default {
       }
 
       state.shipments = state.buyer_sort_shipments.filter(
-        (el) => el.buyerId == buyerId,
+        el => el.buyerId == buyerId
       );
     },
 
@@ -369,11 +369,11 @@ export default {
     allShComplit(state, results) {
       state.sh_complits = differencesShipments(
         results,
-        'date_shipments_fakt',
+        'date_shipments_fakt'
       ).reverse();
     },
     deleteComplit(state, id) {
-      state.sh_complits = state.sh_complits.filter((el) => el.id !== id);
+      state.sh_complits = state.sh_complits.filter(el => el.id !== id);
     },
     filterShComplitData(state, range) {
       if (!state.date_sort_shcomplit.length)
@@ -381,7 +381,7 @@ export default {
 
       const start = new Date(range.start).toLocaleDateString('ru-RU');
       const end = new Date(range.end).toLocaleDateString('ru-RU');
-      state.sh_complits = state.date_sort_shcomplit.filter((el) => {
+      state.sh_complits = state.date_sort_shcomplit.filter(el => {
         if (
           el.date_order &&
           comparison(start, el.date_shipments_fakt, '<=') &&
@@ -396,7 +396,7 @@ export default {
 
       const start = new Date(range.start).toLocaleDateString('ru-RU');
       const end = new Date(range.end).toLocaleDateString('ru-RU');
-      state.shipments = state.date_sort_shipments.filter((el) => {
+      state.shipments = state.date_sort_shipments.filter(el => {
         if (
           comparison(start, el.date_order, '<=') &&
           comparison(end, el.date_order, '>=')
@@ -410,13 +410,13 @@ export default {
 
       state.shipments = state.str_sort_shipments;
       state.shipments = state.shipments.filter(
-        (el) =>
+        el =>
           el.number_order.toLowerCase().indexOf(str.toLowerCase(), 0) != -1 ||
           ((el?.product?.name?.toLowerCase()?.indexOf(str.toLowerCase(), 0) !=
             -1 ||
             el?.product?.articl?.toLowerCase()?.indexOf(str.toLowerCase(), 0) !=
               -1) &&
-            el?.product),
+            el?.product)
       );
     },
     searchComplitSh(state, str) {
@@ -424,7 +424,7 @@ export default {
         state.str_sort_complit = state.sh_complits;
 
       state.sh_complits = state.str_sort_complit;
-      state.sh_complits = state.sh_complits.filter((el) => {
+      state.sh_complits = state.sh_complits.filter(el => {
         const prod = el?.shipments?.product?.articl;
         if (prod && el.number_complit) {
           return (
@@ -454,7 +454,7 @@ export default {
 
       state.sh_complits = state.str_sort_complit;
 
-      state.sh_complits = state.sh_complits.filter((complit) => {
+      state.sh_complits = state.sh_complits.filter(complit => {
         for (const way of complit.shipments) {
           const arr_one = JSON.parse(way.list_cbed_detal);
           const arr_two = JSON.parse(way.list_hidden_cbed_detal);
@@ -472,6 +472,6 @@ export default {
           }
         }
       });
-    },
-  },
+    }
+  }
 };

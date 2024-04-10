@@ -10,7 +10,7 @@ export default {
     searchUser: [],
     select_user: {}
   },
-  getters: { 
+  getters: {
     getUsers(state) {
       return state.users;
     },
@@ -26,30 +26,32 @@ export default {
     getSelectedUser(state) {
       return state.select_user;
     }
-  }, 
+  },
   actions: {
-    async saveUser(ctx, data) { 
+    async saveUser(ctx, data) {
       const res = await Req(`api/users`, {
-        method: "post",
+        method: 'post',
         body: JSON.stringify(data),
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
-        },
+        }
       });
       const result = await res.json();
 
       if (result.statusCode == 400)
-      return { type: 'error', message: result.message}
+        return { type: 'error', message: result.message };
       else if (result.id)
-      return { type: 'success', message: 'Пользователь успешно создан'}
+        return { type: 'success', message: 'Пользователь успешно создан' };
 
-      return { type: 'error', message: 'Произошла ошика при добавлении пользователя'}
-
+      return {
+        type: 'error',
+        message: 'Произошла ошика при добавлении пользователя'
+      };
     },
     async updateUser(ctx, data) {
-      const res =  await Req(`api/users/update`, {
-        method: "post",
+      const res = await Req(`api/users/update`, {
+        method: 'post',
         body: data
       });
 
@@ -59,7 +61,7 @@ export default {
 
     /**
      * Получаем и возвращаем всех актуальных пользователей
-     * @param {*} ctx 
+     * @param {*} ctx
      * @param {*} data : {
      *  light: boolean
      *  checked_caсhе: boolean,
@@ -73,7 +75,7 @@ export default {
 
       const res = await Req(`api/users/data/${light}`);
       if (!res.ok) return false;
-      
+
       const result = await res.json();
       ctx.commit('updateUsers', result);
       return result;
@@ -127,7 +129,7 @@ export default {
       const res = await Req(`api/users/ban`, {
         method: 'post',
         headers: {
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
@@ -137,17 +139,20 @@ export default {
       });
 
       if (!res.ok)
-      return { type: 'e', message: 'Произошла ошика при изменении пользователя'}
-      return { type: 's', message: 'Пользователь успешно изменен'}
+        return {
+          type: 'e',
+          message: 'Произошла ошика при изменении пользователя'
+        };
+      return { type: 's', message: 'Пользователь успешно изменен' };
     },
     async deleteFIleForUser(ctx, data) {
       return await Req(`api/users/fileban`, {
         method: 'post',
         headers: {
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({...data})
+        body: JSON.stringify({ ...data })
       });
     },
     async getUserById(ctx, id) {
@@ -163,7 +168,7 @@ export default {
 
       const result = await res.json();
       return result;
-    },
+    }
   },
   mutations: {
     clearUsersFromPagination(state) {
@@ -187,19 +192,16 @@ export default {
       state.select_user = user;
     },
     searchUser(state, str) {
-      if (!state.searchUser.length)
-        state.searchUser = state.users;
+      if (!state.searchUser.length) state.searchUser = state.users;
 
       state.users = state.searchUser;
       if (!str) return;
 
-      state.users = state.users
-        .filter(t =>
-          String(t.initial)
-          .slice(0, String(str).length) == String(str) ||
-          ((t.login.toLowerCase()).indexOf(str.toLowerCase(), 0) != -1)
+      state.users = state.users.filter(
+        t =>
+          String(t.initial).slice(0, String(str).length) == String(str) ||
+          t.login.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
       );
-    },
+    }
   }
-
-}
+};

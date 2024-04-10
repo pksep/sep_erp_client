@@ -1,51 +1,84 @@
 <template>
   <div class="right-menu-modal informat">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
-      <div :style="hiddens" > 
-
-        <div class="right_info_block" v-if='getOnePPT && getOnePPT.name'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
+        <div class="right_info_block" v-if="getOnePPT && getOnePPT.name">
           <div class="block">
             <h3>Краткая Информация об Материале</h3>
-            <p class='name_parg'>
-              <span class="title_span">Наименование: </span><span>{{ getOnePPT.name }}</span>
+            <p class="name_parg">
+              <span class="title_span">Наименование: </span
+              ><span>{{ getOnePPT.name }}</span>
             </p>
-            <MediaSlider :width='"width: 93%;"' v-if='getOnePPT.documents?.length' :data='getOnePPT?.documents' :key='getOnePPT?.documents' />
+            <MediaSlider
+              :width="'width: 93%;'"
+              v-if="getOnePPT.documents?.length"
+              :data="getOnePPT?.documents"
+              :key="getOnePPT?.documents"
+            />
             <button
-              style='width: 98%;'
-              v-if='getOnePPT'
-              @click='$router.push({path: `/material/add/edit/${this.getOnePPT.id}`})'
-              class="btn">Полная Информация</button>
+              style="width: 98%"
+              v-if="getOnePPT"
+              @click="
+                $router.push({
+                  path: `/material/add/edit/${this.getOnePPT.id}`
+                })
+              "
+              class="btn"
+            >
+              Полная Информация
+            </button>
             <div>
               <span>Описание / Примечание</span>
-              <textarea maxlength='250' style="width: 90%; height: 120px;" cols="30" rows="10" :value='getOnePPT.description'> </textarea>
+              <textarea
+                maxlength="250"
+                style="width: 90%; height: 120px"
+                cols="30"
+                rows="10"
+                :value="getOnePPT.description"
+              >
+              </textarea>
             </div>
-            <div v-if='getOnePPT.documents?.length > 0'>
+            <div v-if="getOnePPT.documents?.length > 0">
               <h3>Документы</h3>
-              <table style="width: 100%;">
+              <table style="width: 100%">
                 <tr>
                   <th>Файл</th>
                 </tr>
-                <tr class="td-row" v-for='doc in getOnePPT.documents' :key='doc' @click='setDocs(doc)'>
+                <tr
+                  class="td-row"
+                  v-for="doc in getOnePPT.documents"
+                  :key="doc"
+                  @click="setDocs(doc)"
+                >
                   <td>{{ doc.name }}</td>
                 </tr>
               </table>
               <div class="btn-control">
-              <button class="btn-small" @click='openDock'>Открыть</button>
+                <button class="btn-small" @click="openDock">Открыть</button>
               </div>
               <OpensFile
-                :parametrs='itemFiles'
+                :parametrs="itemFiles"
                 v-if="showFile"
-                :key='keyWhenModalGenerateFileOpen'
+                :key="keyWhenModalGenerateFileOpen"
               />
             </div>
-            <h3 @click="providershow" v-if='getOnePPT?.providers?.length' style='cursor:pointer;'>Поставищики {{ getOnePPT.providers.length }}</h3>
-              <ShowProvider
-                :allProvider='getOnePPT.providers'
-                :key='keyProvidersModalEq'
-                v-if='showProvidersEq'
-              />
-              <ModalInformation v-if='showModalInformation' :key='keyModalInformation' />
+            <h3
+              @click="providershow"
+              v-if="getOnePPT?.providers?.length"
+              style="cursor: pointer"
+            >
+              Поставищики {{ getOnePPT.providers.length }}
+            </h3>
+            <ShowProvider
+              :allProvider="getOnePPT.providers"
+              :key="keyProvidersModalEq"
+              v-if="showProvidersEq"
+            />
+            <ModalInformation
+              v-if="showModalInformation"
+              :key="keyModalInformation"
+            />
           </div>
         </div>
       </div>
@@ -69,8 +102,8 @@ export default {
       showFile: false,
       showProvidersEq: false,
       keyProvidersModalEq: random(1, 999),
-      keyWhenModalGenerateFileOpen: random(1, 999),
-    }
+      keyWhenModalGenerateFileOpen: random(1, 999)
+    };
   },
   computed: mapGetters(['getOnePPT']),
   mixins: [MixModal],
@@ -95,30 +128,30 @@ export default {
         this.keyProvidersModalEq = random(1, 999);
         this.showProvidersEq = true;
       }
-    }  
+    }
   },
   async mounted() {
     if (!this.$props.id) return this.destroyModalF();
 
-    await this.fetchGetOnePPM({id: this.$props.id, light: false});
+    await this.fetchGetOnePPM({ id: this.$props.id, light: false });
 
     const { documents } = await this.getIncludeForMaterial({
       id: this.$props.id,
-      includes: ['documents'],
+      includes: ['documents']
     });
 
-    console.log("material:", this.getOnePPT);
+    console.log('material:', this.getOnePPT);
 
     this.getOnePPT.documents = documents ? documents : [];
-  },
-}
+  }
+};
 </script>
 
 <style scoped>
 .informat {
   z-index: 99999999;
 }
-.right-menu-p>input {
+.right-menu-p > input {
   width: 70%;
 }
 .input_znach {
@@ -135,7 +168,7 @@ export default {
   margin: 0;
   width: 100%;
 }
-.select-small{
+.select-small {
   font-size: 14px;
   padding: 5px;
   font-weight: bolder;
@@ -151,15 +184,15 @@ export default {
   width: 76%;
 }
 .select-small {
-  width : 100%;
+  width: 100%;
   height: 100%;
   margin: 0;
   border: none;
 }
-.out-btn-control{
+.out-btn-control {
   margin-top: 10px;
 }
-.p-types{
+.p-types {
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;

@@ -39,7 +39,7 @@
           <th colspan="13"></th>
         </tr>
         <tbody v-for="(ass, inx) of getAssembles" :key="ass">
-          <tr @click="(e) => setTr(ass, e.target.parentElement)" class="td-row">
+          <tr @click="e => setTr(ass, e.target.parentElement)" class="td-row">
             <td
               :rowspan="
                 ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
@@ -292,12 +292,12 @@ export default {
   props: {
     type: {
       type: String,
-      default: 'all',
+      default: 'all'
     },
     parentType: {
       type: Object,
-      default: null,
-    },
+      default: null
+    }
   },
   data() {
     return {
@@ -307,8 +307,8 @@ export default {
       cbed_ids: [],
       cbed_ids_workers: [],
       product_id: null,
-      product_ids: [], 
-      
+      product_ids: [],
+
       isScrolling: false,
       assemblesSearchString: '',
       assemblesCurrentPage: 1,
@@ -334,18 +334,18 @@ export default {
       parametrs_product: null,
 
       keyDefKomplectObject: null,
-      statusWorkings: statusWorkings,
+      statusWorkings: statusWorkings
     };
   },
   mixins: [Mixassembly_kits],
   watch: {
-  async parentType(newParentType) { 
-      this.loader = true
-      this.parentTypeFromProp = newParentType; 
+    async parentType(newParentType) {
+      this.loader = true;
+      this.parentTypeFromProp = newParentType;
       await this.$refs.shipmentListRef.clearFilter();
       await this.updateAssemble();
-      this.loader = true
-    },
+      this.loader = true;
+    }
   },
   components: {
     AddWaybill,
@@ -356,25 +356,25 @@ export default {
     DescriptionModal,
     CbedModalInfo,
     DeficitForObject,
-    ProductModalInfo,
+    ProductModalInfo
   },
   computed: {
     ...mapGetters(['getAssembles', 'getUsers', 'getAssemblesCount']),
     pathCDN() {
       return PATH_TO_FILE_CDN;
-    },
+    }
   },
   methods: {
     ...mapActions([
       'getOneCbEdField',
       'fetchAssemblePlan',
-      'getAllProductById',
+      'getAllProductById'
     ]),
     ...mapMutations([
       'clearAssemble',
       'sortAssemply',
       'breackFIlterAssembl',
-      'breackFIlterMetal',
+      'breackFIlterMetal'
     ]),
 
     moreMinNull(num) {
@@ -398,14 +398,14 @@ export default {
 
       this.loader = false;
     },
-    clearFilter() { 
+    clearFilter() {
       this.cbed_ids = [];
       this.cbed_ids_workers = [];
       this.product_ids = [];
       this.product_id = null;
       this.assemblesSearchString = '';
       this.assemblesCurrentPage = 1;
-      this.clearAssemble() 
+      this.clearAssemble();
     },
     precentWorks(ass) {
       return ass.precentCreated + '%';
@@ -416,7 +416,7 @@ export default {
       this.product_ids = work.product_ids;
       this.product_id = null;
       this.$emit('unmount_clear_selected_object');
-      this.clearAssemble(); 
+      this.clearAssemble();
       this.parentTypeFromProp = null;
       await this.updateAssemble();
       this.loader = false;
@@ -464,7 +464,7 @@ export default {
           ? await this.getAllProductById(ass.cbed.id)
           : await this.getOneCbEdField({
               fields: 'documents',
-              id: ass.cbed.id,
+              id: ass.cbed.id
             });
 
       if (cb.documents && cb.documents.length) {
@@ -478,8 +478,8 @@ export default {
     },
     async keySearch(str) {
       this.loader = true;
-      await this.$emit('unmount_clear_selected_object'); 
-      await this.$refs.shipmentListRef.clearFilter(); 
+      await this.$emit('unmount_clear_selected_object');
+      await this.$refs.shipmentListRef.clearFilter();
       this.assemblesSearchString = str;
       this.parentTypeFromProp = null;
       this.clearAssemble();
@@ -513,21 +513,26 @@ export default {
     },
 
     async updateAssemble() {
-    let isFilterByShipment = this.cbed_ids.length || this.product_id
-    let isFilterByWorkers = this.cbed_ids_workers.length || this.product_ids.length
+      let isFilterByShipment = this.cbed_ids.length || this.product_id;
+      let isFilterByWorkers =
+        this.cbed_ids_workers.length || this.product_ids.length;
       await this.fetchAssemblePlan({
         type: this.type,
         page: this.assemblesCurrentPage,
-        searchString: this.assemblesSearchString, 
+        searchString: this.assemblesSearchString,
         byParent: this.parentTypeFromProp,
-        byShipments: isFilterByShipment? {
-          cbed_ids: this.cbed_ids,
-          product_id: this.product_id,
-        }:null,
-        byWorkers:isFilterByWorkers? {
-          cbed_ids: this.cbed_ids_workers,
-          product_ids: this.product_ids,
-        }:null,
+        byShipments: isFilterByShipment
+          ? {
+              cbed_ids: this.cbed_ids,
+              product_id: this.product_id
+            }
+          : null,
+        byWorkers: isFilterByWorkers
+          ? {
+              cbed_ids: this.cbed_ids_workers,
+              product_ids: this.product_ids
+            }
+          : null
       });
     },
 
@@ -548,9 +553,9 @@ export default {
         this.changeScroll,
         this.isScrolling,
         '.table-scroll__listener',
-        this.$el,
+        this.$el
       );
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -566,7 +571,7 @@ export default {
     this.$el
       .querySelector('.table-scroll__listener')
       .removeEventListener('scroll', this.callPagination);
-  },
+  }
 };
 </script>
 

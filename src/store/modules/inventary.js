@@ -14,7 +14,7 @@ export default {
 
     searchTypeInv: [],
     searchPTypeInv: [],
-    searchInventary: [] 
+    searchInventary: []
   },
   getters: {
     getTInventary(state) {
@@ -28,13 +28,13 @@ export default {
     },
     getOneInventary(state) {
       return state.nameInventary;
-    },
+    }
   },
-  actions: { 
+  actions: {
     async fetchAllInventary(ctx) {
       const res = await Req(`api/inventary`);
-      if(!res.ok) return false;
-      
+      if (!res.ok) return false;
+
       const result = await res.json();
       ctx.commit('pushAllTInventary', result);
       return result;
@@ -42,9 +42,9 @@ export default {
     async addNewTInventary(ctx, data) {
       const res = await Req(`api/inventary`, {
         method: 'post',
-        headers: { 
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           ...data
@@ -64,19 +64,19 @@ export default {
 
       if (!res.ok) return false;
 
-      ctx.commit('removeTInventaryMutation', id)
+      ctx.commit('removeTInventaryMutation', id);
     },
     async updateNewTInventary(ctx, data) {
       const res = await Req(`api/inventary`, {
         method: 'put',
         headers: {
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           ...data
         })
-      })
+      });
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -84,7 +84,7 @@ export default {
       return result;
     },
     async fetchAllPInventary(ctx) {
-      const res = await Req(`api/inventary/pt/`)
+      const res = await Req(`api/inventary/pt/`);
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -94,8 +94,8 @@ export default {
     async addNewPTInventary(ctx, data) {
       const res = await Req(`api/inventary/pt/`, {
         method: 'post',
-        headers: { 
-          'Accept': 'application/json',
+        headers: {
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
@@ -122,7 +122,7 @@ export default {
       const res = await Req(`api/inventary/pt/`, {
         method: 'put',
         headers: {
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
@@ -180,90 +180,96 @@ export default {
     },
     async banInventary(ctx, id) {
       const res = await Req(`api/inventary/name/${id}`, {
-        method: 'delete',
+        method: 'delete'
       });
       if (!res.ok) return false;
 
       ctx.commit('banInventaryMutation', id);
     },
     async attachFileToInventary(ctx, data) {
-      const res = await Req(`api/inventary/files/${data.inventary_id}/${data.file_id}`);
+      const res = await Req(
+        `api/inventary/files/${data.inventary_id}/${data.file_id}`
+      );
       if (!res.ok) return false;
 
       const result = await res.json();
       return result;
-    },
+    }
   },
-  mutations: { 
+  mutations: {
     pushAllTInventary(state, inventary) {
-      state.inventaryT = inventary
+      state.inventaryT = inventary;
     },
     addNewTInventaryMutation(state, inventary) {
-      state.inventaryT.push(inventary)
+      state.inventaryT.push(inventary);
     },
     updateTInventary(state, inventary) {
       for (let inx in state.inventaryT) {
-        if (state.inventaryT[inx].id == inventary.id) state.inventaryT[inx] = inventary
+        if (state.inventaryT[inx].id == inventary.id)
+          state.inventaryT[inx] = inventary;
       }
     },
     removeTInventaryMutation(state, id) {
-      state.inventaryT = state.inventaryT.filter(e => e.id != id)
+      state.inventaryT = state.inventaryT.filter(e => e.id != id);
     },
 
     pushAllPTInventary(state, inventary) {
-      state.inventaryPT = inventary
+      state.inventaryPT = inventary;
     },
     addNewPTInventaryMutation(state, inventary) {
-      state.inventaryPT.push(inventary)
+      state.inventaryPT.push(inventary);
     },
     updatePTInventary(state, inventary) {
       for (let inx in state.inventaryPT) {
-        if (state.inventaryPT[inx].id == inventary.id) state.inventaryPT[inx] = inventary
+        if (state.inventaryPT[inx].id == inventary.id)
+          state.inventaryPT[inx] = inventary;
       }
     },
     removePTInventaryMutation(state, id) {
-      state.inventaryPT = state.inventaryPT.filter(e => e.id != id)
+      state.inventaryPT = state.inventaryPT.filter(e => e.id != id);
     },
     filterPTByTInvetary(state, inventary) {
       if (state.instansInventaryPT.length == 0)
-        state.instansInventaryPT = state.inventaryPT
-      state.inventaryPT = inventary.pt_inventary
+        state.instansInventaryPT = state.inventaryPT;
+      state.inventaryPT = inventary.pt_inventary;
     },
     resetFilterTInventary(state) {
-      state.inventaryPT = state.instansInventaryPT
+      state.inventaryPT = state.instansInventaryPT;
     },
     resetFilterInventary(state) {
-      state.inventary = state.instansInventary
+      state.inventary = state.instansInventary;
     },
     searchTInventary(state, inst) {
-      if (!state.searchTypeInv.length) 
-        state.searchTypeInv =  state.inventaryT
+      if (!state.searchTypeInv.length) state.searchTypeInv = state.inventaryT;
 
-      state.inventaryT = state.searchTypeInv
+      state.inventaryT = state.searchTypeInv;
       if (!inst) return;
 
-      state.inventaryT = state.inventaryT
-        .filter(t =>  (t.name.slice(0, inst.length).toLowerCase()) == inst.toLowerCase())
+      state.inventaryT = state.inventaryT.filter(
+        t => t.name.slice(0, inst.length).toLowerCase() == inst.toLowerCase()
+      );
     },
     searchPTInventary(state, inst) {
-      if (!state.searchPTypeInv.length) 
-        state.searchPTypeInv =  state.inventaryPT
+      if (!state.searchPTypeInv.length)
+        state.searchPTypeInv = state.inventaryPT;
 
-      state.inventaryPT = state.searchPTypeInv
+      state.inventaryPT = state.searchPTypeInv;
       if (!inst) return;
 
-      state.inventaryPT = state.inventaryPT
-        .filter(t => (t.name.slice(0, inst.length).toLowerCase()) == inst.toLowerCase())
+      state.inventaryPT = state.inventaryPT.filter(
+        t => t.name.slice(0, inst.length).toLowerCase() == inst.toLowerCase()
+      );
     },
     searchInventary(state, inst) {
-      if (!state.searchInventary.length) 
-        state.searchInventary =  state.inventary;
+      if (!state.searchInventary.length)
+        state.searchInventary = state.inventary;
 
       state.inventary = state.searchInventary;
       if (!inst) return;
 
-      state.inventary = state.inventary
-        .filter(t =>  (t.name.slice(0, inst.length).toLowerCase()) == inst.toLowerCase());
+      state.inventary = state.inventary.filter(
+        t => t.name.slice(0, inst.length).toLowerCase() == inst.toLowerCase()
+      );
     },
     addOneInventaryMytation(state, result) {
       state.nameInventary = result;
@@ -298,7 +304,7 @@ export default {
         state.tmp_attention = state.inventary;
       else {
         state.inventary = state.tmp_attention;
-        return state.tmp_attention  = [];
+        return (state.tmp_attention = []);
       }
       state.inventary = state.inventary.filter(detal => detal.attention);
     },
@@ -306,6 +312,6 @@ export default {
       state.inventary = [];
       state.inventaryT = [];
       state.inventaryPT = [];
-    },
+    }
   }
-}
+};

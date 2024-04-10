@@ -1,42 +1,45 @@
 <template>
   <table class="table-base-detal">
     <tr>
-      <th colspan="2" style='font-size: 12px'>Кол-во: {{ allDetal().length }}</th>
+      <th colspan="2" style="font-size: 12px">
+        Кол-во: {{ allDetal().length }}
+      </th>
     </tr>
-    <tbody class='fixed_table_10'>
+    <tbody class="fixed_table_10">
       <tr>
         <th colspan="2" scope="col">Деталь (Тип Д)</th>
       </tr>
       <tr>
         <th>Артикул</th>
         <th>Наименование</th>
-      </tr>   
+      </tr>
       <tr>
         <td colspan="2">
           <Search
             :placeholder="'Поиск по Артиклу и Наименованию'"
-            @unmount='keySearch'
+            @unmount="keySearch"
           />
         </td>
       </tr>
     </tbody>
     <tr
-      v-for='detal in allDetal()'
-      :key='detal'
-      class='td-row'
-      @click='e => setObject(detal, e.target.parentElement)'
-      >
+      v-for="detal in allDetal()"
+      :key="detal"
+      class="td-row"
+      @click="e => setObject(detal, e.target.parentElement)"
+    >
       <td>{{ detal.articl }}</td>
-      <td>{{ detal.name }}
-        <span class='exclamation_item' v-if='detal.attention'>!</span>
+      <td>
+        {{ detal.name }}
+        <span class="exclamation_item" v-if="detal.attention">!</span>
       </td>
     </tr>
   </table>
 
   <DetalModal
-    :key='detalModalKey'
-    v-if='parametrs_detal'
-    :id='parametrs_detal'
+    :key="detalModalKey"
+    v-if="parametrs_detal"
+    :id="parametrs_detal"
   />
 </template>
 <script>
@@ -52,8 +55,8 @@ export default {
       tr: null,
 
       detalModalKey: null,
-			parametrs_detal: null,
-    }
+      parametrs_detal: null
+    };
   },
   components: {
     DetalModal
@@ -73,8 +76,7 @@ export default {
       this.filterDetalToArticle(String(str));
     }
   }
-}
-
+};
 </script>
 
 <style>

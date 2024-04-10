@@ -106,7 +106,7 @@
           </button>
         </div>
       </div>
-    <Loader v-if="loader" />
+      <Loader v-if="loader" />
     </div>
   </div>
 </template>
@@ -118,7 +118,7 @@ import { showMessage } from '../../js';
 
 export default {
   props: {
-    metaloworking: {},
+    metaloworking: {}
   },
   data() {
     return {
@@ -136,18 +136,18 @@ export default {
   },
   mixins: [MixModal],
   components: {
-    OperationTable,
+    OperationTable
   },
   computed: {
     characteristic() {
       if (!this.metaloworking.detal?.workpiece_characterization) return '';
       return this.metaloworking.detal?.workpiece_characterization;
-    },
+    }
   },
   methods: {
     unmount_select_operation(operation) {
       if (!operation.id) return;
-      
+
       this.markSelected = null;
       this.selectedOperation = operation;
     },
@@ -168,9 +168,13 @@ export default {
       this.$refs.operationTable.deleteMarkChild(this.markSelected.id);
 
       if (this.markSelected?.oper_id && this.props_tp) {
-        const parentOperation = this.props_tp?.operations.find(oper => oper.id === this.markSelected.oper_id);        
+        const parentOperation = this.props_tp?.operations.find(
+          oper => oper.id === this.markSelected.oper_id
+        );
         if (parentOperation?.marks)
-          parentOperation.marks = parentOperation.marks?.filter(mark => mark.id !== this.markSelected.id);
+          parentOperation.marks = parentOperation.marks?.filter(
+            mark => mark.id !== this.markSelected.id
+          );
       }
     }
   },
@@ -194,7 +198,7 @@ export default {
               art: m.art,
               name: m.mat.name,
               kol: m.kol,
-              ez: m.ez,
+              ez: m.ez
             });
           }
         }
@@ -202,7 +206,7 @@ export default {
     } catch (e) {
       console.error(e);
     }
-  },
+  }
 };
 </script>
 

@@ -3,35 +3,43 @@
     <h3>7. База инструмента и оснастки (типы и подтипы)</h3>
     <div class="cont">
       <TableMaterial
-        :title='"Тип (инструмента или оснастки)"'
+        :title="'Тип (инструмента или оснастки)'"
         :alltypeM="allTInstrument"
-        :type='"T"'
+        :type="'T'"
         @clickMat="clickTInstrument"
       />
       <div class="btn-control">
-        <button class="btn-add btn-small" @click='create("TYPE")'>Создать</button>
-        <button class="btn-small"  @click='edit("TYPE", "edit")'>Редактировать</button>
-        <button class="btn-small" @click='remove("TYPE")'>Удалить</button>
+        <button class="btn-add btn-small" @click="create('TYPE')">
+          Создать
+        </button>
+        <button class="btn-small" @click="edit('TYPE', 'edit')">
+          Редактировать
+        </button>
+        <button class="btn-small" @click="remove('TYPE')">Удалить</button>
       </div>
     </div>
     <div class="cont">
       <TableMaterial
-        :title='"Подтип"'
+        :title="'Подтип'"
         :alltypeM="allPTInstrument"
         :type="'PT'"
         @clickMat="clickPTInstrument"
       />
       <div class="btn-control">
-        <button class="btn-add btn-small" @click='create("PODTYPE")'>Создать</button>
-        <button class="btn-small" @click="edit('PODTYPE', 'edit')">Редактировать</button>
+        <button class="btn-add btn-small" @click="create('PODTYPE')">
+          Создать
+        </button>
+        <button class="btn-small" @click="edit('PODTYPE', 'edit')">
+          Редактировать
+        </button>
         <button class="btn-small" @click="remove('PODTYPE')">Удалить</button>
       </div>
     </div>
     <AddEditInstruent
-      @unmount='unmount'
-      :parametrs='parametrs'
-      v-if='showIs'
-      :key='keyModals'
+      @unmount="unmount"
+      :parametrs="parametrs"
+      v-if="showIs"
+      :key="keyModals"
     />
   </div>
 </template>
@@ -44,22 +52,26 @@ import AddEditInstruent from '@/components/Instrument/AddEditInstrument';
 
 export default {
   data() {
-    return{
+    return {
       showIs: false,
       parametrs: null,
       keyModals: random(20, 999),
       TInstrument: null,
       PTInstrument: null
-    }
+    };
   },
-  computed: mapGetters(['allTInstrument', 'allPTInstrument', 'getRoleAccesses']),
-  components: {AddEditInstruent, TableMaterial},
+  computed: mapGetters([
+    'allTInstrument',
+    'allPTInstrument',
+    'getRoleAccesses'
+  ]),
+  components: { AddEditInstruent, TableMaterial },
   methods: {
     ...mapActions([
-      'addNewTInstrument', 
-      'fetchAllInstruments', 
-      'removeTInstrument', 
-      'updateTInstrument', 
+      'addNewTInstrument',
+      'fetchAllInstruments',
+      'removeTInstrument',
+      'updateTInstrument',
       'addNewPTInstrument',
       'removePTInstrument',
       'updatePTInstryment'
@@ -68,11 +80,11 @@ export default {
     unmount(res) {
       if (!res) return 0;
 
-      if (res.type == "TYPE") {
+      if (res.type == 'TYPE') {
         if (res.action == 'edit')
           this.updateTInstrument({
-            id: this.TInstrument.id, 
-            name: res.name, 
+            id: this.TInstrument.id,
+            name: res.name,
             instans: res.instans
           });
         if (res.action == 'create')
@@ -81,18 +93,20 @@ export default {
             instans: res.instans
           });
       }
-      if (res.type == "PODTYPE") {
+      if (res.type == 'PODTYPE') {
         if (!this.TInstrument) return 0;
         if (res.action == 'create')
-          this.addNewPTInstrument({name: res.name, parentId: this.TInstrument.id});
+          this.addNewPTInstrument({
+            name: res.name,
+            parentId: this.TInstrument.id
+          });
         if (res.action == 'edit')
-          this.updatePTInstryment({id: this.PTInstrument.id, name: res.name});
+          this.updatePTInstryment({ id: this.PTInstrument.id, name: res.name });
       }
     },
     clickTInstrument(instrument) {
       this.TInstrument = instrument;
-      if (instrument.pInstruments)
-        this.filterAllpInstrument(instrument);
+      if (instrument.pInstruments) this.filterAllpInstrument(instrument);
     },
     clickPTInstrument(PTInstrument) {
       this.PTInstrument = PTInstrument;
@@ -100,11 +114,10 @@ export default {
     create(instrument, type = 'create') {
       if (instrument == 'PODTYPE') {
         if (!this.TInstrument) return 0;
-        this.parametrs = { instrument, type, parent: this.TInstrument }
+        this.parametrs = { instrument, type, parent: this.TInstrument };
       }
-      if (instrument == 'TYPE') 
-        this.parametrs = { instrument, type }
-  
+      if (instrument == 'TYPE') this.parametrs = { instrument, type };
+
       this.keyModals = random(2, 999);
       this.showIs = true;
     },
@@ -112,35 +125,37 @@ export default {
       if (!this.TInstrument) return 0;
       if (instrument == 'TYPE') {
         this.parametrs = {
-          instrument, 
+          instrument,
           type,
-          data: { name: this.TInstrument.name, instans: this.TInstrument.instans }
-        }
+          data: {
+            name: this.TInstrument.name,
+            instans: this.TInstrument.instans
+          }
+        };
       }
 
       if (instrument == 'PODTYPE') {
         if (!this.PTInstrument) return 0;
-          this.parametrs = {
-            instrument, 
-            type,
-            parent: this.TInstrument,
-            data: { name: this.PTInstrument.name }
-          }
+        this.parametrs = {
+          instrument,
+          type,
+          parent: this.TInstrument,
+          data: { name: this.PTInstrument.name }
+        };
       }
-      
+
       this.keyModals = random(2, 999);
       this.showIs = true;
     },
     remove(type) {
-      if (type == 'TYPE' && this.TInstrument) 
+      if (type == 'TYPE' && this.TInstrument)
         this.removeTInstrument(this.TInstrument.id);
       if (type == 'PODTYPE' && this.PTInstrument)
         this.removePTInstrument(this.PTInstrument.id);
-
     }
   },
   async mounted() {
-    this.fetchAllInstruments()
+    this.fetchAllInstruments();
   }
-}
+};
 </script>

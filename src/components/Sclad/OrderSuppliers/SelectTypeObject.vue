@@ -1,48 +1,52 @@
 <template>
-	<div class="select_type_coming" v-if="!tc">
-		<div class="type-operation" @click="tc = 'Поставщики'">
-			<img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li">
-			Поставщик
-		</div>
-		<div>
-			<div class="type-operation" @click="tc = 'Детали'">
-				<img src="@/assets/icons/PartsBase.png" alt="" class="icon-li">
-				Детали
-			</div>
-			<div class="type-operation" @click="tc = 'Сборки'">
-				<img src="@/assets/icons/AssemblyUnitsBase.png" alt="" class="icon-li">
-				Сборка
-			</div>
-			<div class="type-operation" @click="tc = 'Изделии'">
-				<img src="@/assets/icons/Product.png" alt="" class="icon-li">
-				Изделии
-			</div>
-		</div>
-	</div>
+  <div class="select_type_coming" v-if="!tc">
+    <div class="type-operation" @click="tc = 'Поставщики'">
+      <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li" />
+      Поставщик
+    </div>
+    <div>
+      <div class="type-operation" @click="tc = 'Детали'">
+        <img src="@/assets/icons/PartsBase.png" alt="" class="icon-li" />
+        Детали
+      </div>
+      <div class="type-operation" @click="tc = 'Сборки'">
+        <img
+          src="@/assets/icons/AssemblyUnitsBase.png"
+          alt=""
+          class="icon-li"
+        />
+        Сборка
+      </div>
+      <div class="type-operation" @click="tc = 'Изделии'">
+        <img src="@/assets/icons/Product.png" alt="" class="icon-li" />
+        Изделии
+      </div>
+    </div>
+  </div>
 </template>
 
 <script>
 export default {
-	props: {
-		typeComing: {
-			type: String,
-			default: "",
-		}
-	},
-	data() {
-		return {
-			tc: ""
-		}
-	},
-	watch: {
-		tc: function(news) {
-			return this.$emit('unmount', news);
-		}
-	},
-	mounted() {
-		this.tc = this.typeComing;
-	}
-}
+  props: {
+    typeComing: {
+      type: String,
+      default: ''
+    }
+  },
+  data() {
+    return {
+      tc: ''
+    };
+  },
+  watch: {
+    tc: function (news) {
+      return this.$emit('unmount', news);
+    }
+  },
+  mounted() {
+    this.tc = this.typeComing;
+  }
+};
 </script>
 
 <style scoped>
@@ -65,7 +69,7 @@ export default {
   height: 170px;
   font-size: 18px;
 }
-.select_type_coming>div {
+.select_type_coming > div {
   display: flex;
 }
 .select_type_coming img {

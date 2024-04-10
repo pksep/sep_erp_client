@@ -1,15 +1,14 @@
 <template>
   <div class="right-menu-modal informat">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
-      <div :style="hiddens" > 
-
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
         <h3>Скомплектованные наборы</h3>
-        <table v-if="kits.length" style="width: 100%;">
+        <table v-if="kits.length" style="width: 100%">
           <thead class="fixed_table">
-            <th tyle='cursor: pointer;'>
-              <unicon name="check" fill="royalblue" width='20' />
-            </th> 
+            <th tyle="cursor: pointer;">
+              <unicon name="check" fill="royalblue" width="20" />
+            </th>
             <th>№</th>
             <th>Номер заказа</th>
             <th>Собрано</th>
@@ -19,11 +18,12 @@
           </thead>
           <tr v-for="(item, inx) in kits" :key="inx">
             <td
-              class='center_block checkbox_parent'
-              style='border: none; border-bottom: 1px solid #e4e4e4ce'>
+              class="center_block checkbox_parent"
+              style="border: none; border-bottom: 1px solid #e4e4e4ce"
+            >
               <p
                 class="checkbox_block"
-                @click='e => toggleKits(item, e.target)'
+                @click="e => toggleKits(item, e.target)"
               ></p>
             </td>
             <td class="center">{{ inx + 1 }}</td>
@@ -40,26 +40,22 @@
                 type="number"
                 :max="item.kolvo_collected - item.quantity_received"
                 :min="1"
-                v-model='item.count_to_received'
+                v-model="item.count_to_received"
               />
             </td>
           </tr>
           <tr>
-            <th
-              colspan="8"
-              style="text-align: start;">
-            Итого: {{ maxSelectReceived() }}
-          </th>
+            <th colspan="8" style="text-align: start">
+              Итого: {{ maxSelectReceived() }}
+            </th>
           </tr>
         </table>
         <p v-else>Скомплектованные наборы отсутствуют</p>
         <div class="btn-control out-btn-control wh_20p">
-          <button
-            class="btn-status"
-            @click="destroyModalF('unmount')">Отменить</button>
-          <button
-            class="btn-status btn-black"
-            @click="push">Выбрать</button>
+          <button class="btn-status" @click="destroyModalF('unmount')">
+            Отменить
+          </button>
+          <button class="btn-status btn-black" @click="push">Выбрать</button>
         </div>
       </div>
     </div>
@@ -83,28 +79,24 @@ export default {
       loader: false,
       kits: [],
       selectKits: [],
-      span_ship: null,
-    }
+      span_ship: null
+    };
   },
-  components: {
-  },
+  components: {},
   mixins: [MixModal],
   methods: {
-    ...mapActions([
-      'fetchAssembleKitByAssId',
-      'getAllUsers'
-    ]),
+    ...mapActions(['fetchAssembleKitByAssId', 'getAllUsers']),
     toggleKits(item, e) {
-      if (e.classList)
-        e.classList.toggle('checkbox_block_select');
-
+      if (e.classList) e.classList.toggle('checkbox_block_select');
 
       const findKit = this.selectKits.find(el => el.id === item.id);
       if (findKit) {
         findKit.count_to_received = 0;
         this.selectKits = this.selectKits.filter(el => el.id !== item.id);
       } else {
-        item.count_to_received = moreMinusNum(item.kolvo_collected - item.quantity_received);
+        item.count_to_received = moreMinusNum(
+          item.kolvo_collected - item.quantity_received
+        );
         this.selectKits.push(item);
       }
     },
@@ -125,8 +117,7 @@ export default {
     }
   },
   async mounted() {
-    if (!this.assemblyId)
-      return this.exit('Ошибка в передаче ID сборки');
+    if (!this.assemblyId) return this.exit('Ошибка в передаче ID сборки');
 
     this.loader = true;
     const result = await this.fetchAssembleKitByAssId(this.assemblyId);
@@ -153,6 +144,6 @@ export default {
       }
     }
     this.loader = false;
-  },
-}
+  }
+};
 </script>

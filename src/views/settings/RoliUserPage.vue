@@ -1,35 +1,35 @@
 <template>
   <div>
     <h3>12. Роли пользователей</h3>
-    <div class='header_block'> 
-      <div> 
+    <div class="header_block">
+      <div>
         <span class="span-role">Роль: </span>
         <select
           name="sel"
-          v-model='select_model'
-          @change='e => select_model_change(e.target.value)'
-          class="role-select">
-          <option value='Выбрать роль' disabled>Выбрать роль</option>
-          <option
-            v-for='role in allRoles'
-            :key='role'
-            :value='role.id'>{{ role.description }}</option>
+          v-model="select_model"
+          @change="e => select_model_change(e.target.value)"
+          class="role-select"
+        >
+          <option value="Выбрать роль" disabled>Выбрать роль</option>
+          <option v-for="role in allRoles" :key="role" :value="role.id">
+            {{ role.description }}
+          </option>
         </select>
       </div>
 
       <div>
-        <button class="btn-add btn" @click='update' v-if="selectRole">Обновить
-          <unicon name="history" fill="black" width='22' />
+        <button class="btn-add btn" @click="update" v-if="selectRole">
+          Обновить
+          <unicon name="history" fill="black" width="22" />
         </button>
       </div>
     </div>
-    <div class="cont-role-user" v-if='selectRole'>
+    <div class="cont-role-user" v-if="selectRole">
       <div v-for="(item, inx) of Object.keys(arrRolesArea)" :key="inx">
         <h3>{{ arrRolesArea[item]?.title }}</h3>
-        
       </div>
     </div>
-    <Loader v-if='loader' />
+    <Loader v-if="loader" />
   </div>
 </template>
 <script>
@@ -38,7 +38,7 @@ import { mapActions, mapGetters } from 'vuex';
 
 export default {
   data() {
-    return{
+    return {
       select_model: 'Выбрать роль',
       selectRole: null,
       allChange: true,
@@ -48,67 +48,67 @@ export default {
 
       arrRolesArea: {
         default: {
-          title: "Доступные разделы",
-          children: [],
+          title: 'Доступные разделы',
+          children: []
         },
         productAssets: {
-          title: "Продукция НПО Автомотив",
-          children: [],
+          title: 'Продукция НПО Автомотив',
+          children: []
         },
         cbedAssets: {
-          title: "База Сборочных Едениц",
-          children: [],
+          title: 'База Сборочных Едениц',
+          children: []
         },
         detalAssets: {
-          title: "База Деталей",
-          children: [],
+          title: 'База Деталей',
+          children: []
         },
         materialAssets: {
-          title: "База Материалов",
-          children: [],
+          title: 'База Материалов',
+          children: []
         },
         equipmentAssets: {
-          title: "База Оборудования",
-          children: [],
+          title: 'База Оборудования',
+          children: []
         },
         instrumentAssets: {
-          title: "База Инструмента",
-          children: [],
+          title: 'База Инструмента',
+          children: []
         },
         providerAssets: {
-          title: "База Поставщиков",
-          children: [],
+          title: 'База Поставщиков',
+          children: []
         },
         buyerAssets: {
-          title: "База Покупателей",
-          children: [],
+          title: 'База Покупателей',
+          children: []
         },
         basefileAssets: {
-          title: "База Файлов",
-          children: [],
+          title: 'База Файлов',
+          children: []
         },
         userWorkingAssets: {
-          title: "",
-          children: [],
+          title: '',
+          children: []
         },
         costPriceAssets: {
-          title: "",
-          children: [],
+          title: '',
+          children: []
         },
         usersListAssets: {
-          title: "Сотрудники",
-          children: [],
+          title: 'Сотрудники',
+          children: []
         },
         techProcessAssets: {
-          title: "",
-          children: [],
+          title: '',
+          children: []
         },
         settingsAssets: {
-          title: "Настройки",
-          children: [],
-        },
+          title: 'Настройки',
+          children: []
+        }
       }
-    }
+    };
   },
   components: {
     // Checkbox
@@ -120,60 +120,66 @@ export default {
       for (const role of this.allRoles) {
         if (role.id == e) {
           const assets = JSON.parse(role.accesses);
-          this.selectRole = {...role, assets };
-          
+          this.selectRole = { ...role, assets };
+
           console.log(assets);
 
           this.allChange = true;
-            Object.keys(this.selectRole.accesses).forEach((e) => {
-              if (this.selectRole.accesses[e] == false) 
-                this.allChange = false;
+          Object.keys(this.selectRole.accesses).forEach(e => {
+            if (this.selectRole.accesses[e] == false) this.allChange = false;
 
-              if (typeof assets[e] === 'boolean')
-                this.arrRolesArea.default.children.push(assets[e]);
-              else if (typeof assets[e] === 'object') {
-                  if (this.arrRolesArea[e]) {
-                    this.arrRolesArea[e]?.children.push(assets[e]);
-                  }
+            if (typeof assets[e] === 'boolean')
+              this.arrRolesArea.default.children.push(assets[e]);
+            else if (typeof assets[e] === 'object') {
+              if (this.arrRolesArea[e]) {
+                this.arrRolesArea[e]?.children.push(assets[e]);
               }
-
-            });
+            }
+          });
         }
       }
     },
     update() {
       if (!this.selectRole) return 0;
-      
-      this.fetchUpdateAccessesRole(JSON.stringify({
-        id: this.selectRole.id,
-        accesses: this.selectRole.accesses
-      })).then(res => {
-        res ? showMessage('', 'Доступы обновлены, перезагрузите страницу чтобы изменения вступили в силу.', 's')
-        :   showMessage('', 'Неудалось обновить доступы для роли.', 'e');
-      })
+
+      this.fetchUpdateAccessesRole(
+        JSON.stringify({
+          id: this.selectRole.id,
+          accesses: this.selectRole.accesses
+        })
+      ).then(res => {
+        res
+          ? showMessage(
+              '',
+              'Доступы обновлены, перезагрузите страницу чтобы изменения вступили в силу.',
+              's'
+            )
+          : showMessage('', 'Неудалось обновить доступы для роли.', 'e');
+      });
     },
     allRasdel() {
       if (!this.selectRole) return 0;
-      
-      Object.keys(this.selectRole.accesses).forEach((e) => {
-        if (this.selectRole.accesses[e] == true 
-          || this.selectRole.accesses[e] == false) {
-          this.selectRole.accesses[e] = this.allChange
+
+      Object.keys(this.selectRole.accesses).forEach(e => {
+        if (
+          this.selectRole.accesses[e] == true ||
+          this.selectRole.accesses[e] == false
+        ) {
+          this.selectRole.accesses[e] = this.allChange;
         }
       });
-    },
-
+    }
   },
   async mounted() {
     this.loader = true;
     await this.fetchRoles();
     this.loader = false;
   }
-}
+};
 </script>
 
 <style scoped>
-.span-role{
+.span-role {
   font-size: 17px;
   font-weight: bold;
 }
@@ -184,7 +190,7 @@ export default {
   border-radius: 5px;
   border: 1px solid #d3d3d3;
 }
-.cont-role-user>div {
+.cont-role-user > div {
   margin: 10px;
   width: 300px;
 }
@@ -204,12 +210,12 @@ export default {
   width: fit-content;
   padding-left: 20px;
   padding-right: 20px;
-  margin-top:0px;
-} 
+  margin-top: 0px;
+}
 .btn-add * {
   margin-left: 10px;
 }
-.header_block{ 
+.header_block {
   display: flex;
   align-items: center;
   justify-content: space-between;

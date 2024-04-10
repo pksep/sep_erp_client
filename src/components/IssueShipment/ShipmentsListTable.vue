@@ -1,8 +1,7 @@
 <template>
   <div>
     <div class="main">
-     
-      <div  class="main_container">
+      <div class="main_container">
         <tr>
           <th
             colspan="3"
@@ -50,7 +49,7 @@
                   >
                     <p
                       class="checkbox_block"
-                      @click="(e) => toSetOrders(order, e.target)"
+                      @click="e => toSetOrders(order, e.target)"
                     ></p>
                   </div>
                 </td>
@@ -72,7 +71,7 @@
               </tr>
               <tr
                 v-for="work of isShowWorkers && getWorkings ? getWorkings : []"
-                :key="work.id" 
+                :key="work.id"
                 @click="openScladShipments(work)"
               >
                 <td>
@@ -82,7 +81,7 @@
                   >
                     <p
                       class="checkbox_block"
-                      @click.stop="(e) => toSetWorks(work, e.target)"
+                      @click.stop="e => toSetWorks(work, e.target)"
                     ></p>
                   </div>
                 </td>
@@ -131,11 +130,11 @@ import WorkerModal from '@/components/Sclad/WorkerModal';
 
 export default {
   props: {
-		isShowWorkers: {
-			type: Boolean,
-			default: true
-		}
-	},
+    isShowWorkers: {
+      type: Boolean,
+      default: true
+    }
+  },
   data() {
     return {
       currentPageShipments: 1,
@@ -154,7 +153,7 @@ export default {
       miniData: false,
 
       select_worker_id: null,
-      key_worker: random(1, 999),
+      key_worker: random(1, 999)
     };
   },
   components: { ShipmentsModal, WorkerModal },
@@ -163,25 +162,25 @@ export default {
       'getShipments',
       'getWorkings',
       'getShipmentsCount',
-      'getWorkingsCount',
+      'getWorkingsCount'
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
-    },
+    }
   },
   methods: {
     ...mapActions([
       'fetchAllIzdToShipments',
       'fetchIncludesFolderSh',
       'fetchAllShipmentsAssemblePagination',
-      'fetchAllWorkingsPagination',
+      'fetchAllWorkingsPagination'
     ]),
     ...mapMutations([
       'breackFIlterAssembl',
       'breackFIlterMetal',
       'pushAddShipments',
       'clearShipments',
-      'clearWorkings',
+      'clearWorkings'
     ]),
     async unmount_shpment() {
       this.loader = true;
@@ -190,7 +189,7 @@ export default {
         sort: undefined,
         light: true,
         searchString: this.serchDataShipment,
-        currentPage: this.currentPageShipments,
+        currentPage: this.currentPageShipments
       });
       this.loader = false;
       this.pushAddShipments(this.varShipment);
@@ -206,7 +205,7 @@ export default {
         if (!this.miniData) return false;
         const res = await this.fetchIncludesFolderSh({
           id: order.id,
-          includes: ['product', 'buyer'],
+          includes: ['product', 'buyer']
         });
         if (res) this.shipments_info = res;
       }, 1000);
@@ -220,19 +219,19 @@ export default {
         this.breackFIlterMetal();
         this.breackFIlterAssembl();
       }
-      this.span_ship = eSelectSpan(this.span_ship, e, 'checkbox_block_select'); 
-      const res = await this.fetchAllIzdToShipments(shipments.id); 
-      res.cbed_ids = res.cbeds.map((cbed) => {
-        if(cbed?.id) {
-          return cbed.id
+      this.span_ship = eSelectSpan(this.span_ship, e, 'checkbox_block_select');
+      const res = await this.fetchAllIzdToShipments(shipments.id);
+      res.cbed_ids = res.cbeds.map(cbed => {
+        if (cbed?.id) {
+          return cbed.id;
         }
-        return
+        return;
       });
-      res.detal_ids = res.detals.map((detal) => {
-        if(detal?.id) {
-          return detal.id
+      res.detal_ids = res.detals.map(detal => {
+        if (detal?.id) {
+          return detal.id;
         }
-        return
+        return;
       });
       res.product_id = res?.product?.id;
       this.$emit('unmount_set', res);
@@ -244,25 +243,30 @@ export default {
         this.breackFIlterAssembl();
       }
       this.span_ship = eSelectSpan(this.span_ship, e, 'checkbox_block_select');
-      work.cbed_ids = work.items.map((item) => {
-        if(item?.cbed_id) {
-          return item.cbed_id
-        }
-        return
-      }).filter(Boolean);
-      work.detal_ids = work.items.map((item) => {
-        if(item?.detal_id) {
-          return item.detal_id
-        }
-        return
-      }).filter(Boolean);
+      work.cbed_ids = work.items
+        .map(item => {
+          if (item?.cbed_id) {
+            return item.cbed_id;
+          }
+          return;
+        })
+        .filter(Boolean);
+      work.detal_ids = work.items
+        .map(item => {
+          if (item?.detal_id) {
+            return item.detal_id;
+          }
+          return;
+        })
+        .filter(Boolean);
       work.product_ids = work.items
-        .map((item) => {
-        if(item?.product_id) {
-          return item.product_id
-        }
-        return
-      }).filter(Boolean);
+        .map(item => {
+          if (item?.product_id) {
+            return item.product_id;
+          }
+          return;
+        })
+        .filter(Boolean);
       this.$emit('unmount_set_work', work);
     },
 
@@ -281,8 +285,8 @@ export default {
       this.keySearch('');
       this.$emit('clear_sets');
     },
-    cleanSelectedShipments(){
-      this.clearFilter()
+    cleanSelectedShipments() {
+      this.clearFilter();
       this.$emit('update_data');
     },
     async keySearch(str) {
@@ -294,11 +298,11 @@ export default {
       await this.fetchAllShipmentsAssemblePagination({
         light: true,
         currentPage: this.currentPageShipments,
-        searchString: this.serchDataShipment,
+        searchString: this.serchDataShipment
       });
       await this.fetchAllWorkingsPagination({
         currentPage: this.currentPageShipments,
-        searchString: this.serchDataShipment,
+        searchString: this.serchDataShipment
       });
       this.loader = false;
     },
@@ -312,11 +316,11 @@ export default {
       const res = await this.fetchAllShipmentsAssemblePagination({
         searchString: this.serchDataShipment,
         light: true,
-        currentPage: this.currentPageShipments,
+        currentPage: this.currentPageShipments
       });
       await this.fetchAllWorkingsPagination({
         searchString: this.serchDataShipment,
-        currentPage: this.currentPageShipments,
+        currentPage: this.currentPageShipments
       });
       return res;
     },
@@ -332,9 +336,9 @@ export default {
         this.changeScrollShipments,
         this.isShipmentsScroll,
         '.shipment_container',
-        this.$el,
+        this.$el
       );
-    },
+    }
   },
   async mounted() {
     this.loader = true;
@@ -344,11 +348,11 @@ export default {
     await this.fetchAllShipmentsAssemblePagination({
       searchString: this.serchDataShipment,
       light: true,
-      currentPage: this.currentPageShipments,
+      currentPage: this.currentPageShipments
     });
     await this.fetchAllWorkingsPagination({
       searchString: this.serchDataShipment,
-      currentPage: this.currentPageShipments,
+      currentPage: this.currentPageShipments
     });
     const scrollBlock = this.$el.querySelector('.shipment_container');
     scrollBlock.addEventListener('scroll', this.callPagination);
@@ -361,7 +365,7 @@ export default {
     this.breackFIlterAssembl();
     const scrollBlock = this.$el.querySelector('.shipment_container');
     scrollBlock.removeEventListener('scroll', this.callPagination);
-  },
+  }
 };
 </script>
 

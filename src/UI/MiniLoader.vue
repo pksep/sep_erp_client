@@ -80,7 +80,7 @@ export default {
   data() {
     return {
       time: 0,
-      id_interval: null,
+      id_interval: null
     };
   },
   watch: {
@@ -93,10 +93,10 @@ export default {
           Вы можете подождать либо уйти со страницы
         `,
           'w',
-          'mini-loader',
+          'mini-loader'
         );
       }
-    },
+    }
   },
   methods: {
     reload() {
@@ -104,7 +104,7 @@ export default {
     },
     reloadToHome() {
       document.location.href = '/';
-    },
+    }
   },
   beforeUnmount() {
     if (this.id_interval) clearInterval(this.id_interval);
@@ -114,7 +114,7 @@ export default {
   },
   async mounted() {
     this.id_interval = setInterval(() => this.time++, 1000);
-  },
+  }
 };
 </script>
 

@@ -1,38 +1,46 @@
 <template>
-  <div class="pointer-files-to-add" @dragover="dragover" @dragleave="dragleave" @drop="drop">
-    <label for="docsFileSelected">Перенесите сюда файлы или кликните для добавления с вашего компьютера.</label>
+  <div
+    class="pointer-files-to-add"
+    @dragover="dragover"
+    @dragleave="dragleave"
+    @drop="drop"
+  >
+    <label for="docsFileSelected"
+      >Перенесите сюда файлы или кликните для добавления с вашего
+      компьютера.</label
+    >
     <input
       id="docsFileSelected"
       @change="e => addDock(e)"
       type="file"
-      style="display:none;"
+      style="display: none"
       required
-      :multiple='!is_one'
-      ref='file'>
+      :multiple="!is_one"
+      ref="file"
+    />
   </div>
   <AddFile
-    :parametrs='docFiles'
+    :parametrs="docFiles"
     v-if="keyWhenModalGenerate"
-    @unmount='unmount'
+    @unmount="unmount"
     :return_files="'push'"
-    :typeGetFile='typeGetFile'
-    :key='keyWhenModalGenerate'
+    :typeGetFile="typeGetFile"
+    :key="keyWhenModalGenerate"
   />
 </template>
 
-
 <script>
-import { random }  from 'lodash';
+import { random } from 'lodash';
 import AddFile from '@/components/FileBase/AddFile';
 
 export default {
   props: ['typeGetFile', 'is_one'],
-  emits: ["unmount"],
+  emits: ['unmount'],
   data() {
     return {
       docFiles: [],
       keyWhenModalGenerate: 0
-    }
+    };
   },
   components: { AddFile },
   methods: {
@@ -40,7 +48,7 @@ export default {
       this.$emit('unmount', res);
     },
     onChange() {
-      this.docFiles = [...this.$refs.file.files]
+      this.docFiles = [...this.$refs.file.files];
     },
     dragover(event) {
       event.preventDefault();
@@ -60,9 +68,9 @@ export default {
     addDock() {
       this.onChange();
       this.keyWhenModalGenerate = random(10, 999);
-    },
+    }
   }
-}
+};
 </script>
 
 <style scoped>
@@ -78,7 +86,8 @@ export default {
   background: rgb(110, 110, 110);
   color: black;
 }
-label, .pointer-files-to-add  {
+label,
+.pointer-files-to-add {
   width: 100%;
   height: 100%;
   display: flex;

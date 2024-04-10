@@ -1,5 +1,5 @@
 <template>
-  <div class='main_block_content'>
+  <div class="main_block_content">
     <div class="left_content">
       <h3>{{ $route.name }}</h3>
       <div class="block title_block">
@@ -226,13 +226,13 @@ export default {
         parametrs: {
           preTime: { ez: 'ч', znach: '' },
           helperTime: { ez: 'ч', znach: '' },
-          mainTime: { ez: 'ч', znach: '' },
+          mainTime: { ez: 'ч', znach: '' }
         },
         characteristic: [{ name: 'Масса детали', ez: 'кг', znach: 0 }],
         workpiece_characterization: {
           dxl: {
             d: 0,
-            l: 0,
+            l: 0
           },
           length: 0,
           width: 0,
@@ -242,8 +242,8 @@ export default {
           thickness: 0,
           areaCrossSectional: 0,
           mass: 0,
-          trash: 0,
-        },
+          trash: 0
+        }
       },
       showModalFile: false,
       fileModalKey: random(1, 999),
@@ -270,7 +270,7 @@ export default {
 
       data_arr: [],
       loader: false,
-      show_harater_zag: false,
+      show_harater_zag: false
     };
   },
   watch: {
@@ -281,13 +281,13 @@ export default {
           return showMessage(
             '',
             'Объект с такими характеристиками уже существует',
-            'w',
+            'w'
           );
       }
     },
     'documentsData.length': function () {
       this.table_document_key = random(1, 999);
-    },
+    }
   },
   computed: mapGetters(['getOneSelectDetal', 'getUsers', 'getRoleAccesses']),
   components: {
@@ -298,7 +298,7 @@ export default {
     HaracteristicZag,
     TableDocument,
     HistoryActions,
-    NodeParent,
+    NodeParent
   },
   methods: {
     ...mapActions([
@@ -307,12 +307,12 @@ export default {
       'createNewDetal',
       'getAllDetalsArticl',
       'getOneDetalTechProcess',
-      'getOneDetal',
+      'getOneDetal'
     ]),
     ...mapMutations(['delitPathNavigate', 'addOneSelectDetal']),
     unmount_filemodal(res) {
       if (res) this.documentsData = res;
-      this.documentsData.forEach((file) =>
+      this.documentsData.forEach(file =>
         this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
       );
     },
@@ -320,7 +320,7 @@ export default {
       workpiece_characterization,
       characteristic,
       mat_zag,
-      mat_zag_zam,
+      mat_zag_zam
     }) {
       this.mat_zag = mat_zag;
       this.mat_zag_zam = mat_zag_zam;
@@ -336,7 +336,7 @@ export default {
         const sliderData = {
           path: file.url,
           type: file.typefile,
-          name: file.name,
+          name: file.name
         };
         this.dataMedia.push(sliderData);
       }
@@ -353,7 +353,7 @@ export default {
         this.obj.parametrs.preTime.znach = 0;
         this.obj.parametrs.helperTime.znach = 0;
         this.obj.parametrs.mainTime.znach = 0;
-        tp.opers.forEach((op) => {
+        tp.opers.forEach(op => {
           this.obj.parametrs.preTime.znach =
             Number(this.obj.parametrs.preTime.znach) + Number(op.preTime);
           this.obj.parametrs.helperTime.znach =
@@ -384,35 +384,35 @@ export default {
       this.formData.append('parametrs', JSON.stringify(this.obj.parametrs));
       this.formData.append(
         'characteristic',
-        JSON.stringify(this.obj.characteristic),
+        JSON.stringify(this.obj.characteristic)
       );
       this.formData.append(
         'workpiece_characterization',
-        JSON.stringify(this.obj.workpiece_characterization),
+        JSON.stringify(this.obj.workpiece_characterization)
       );
 
       this.formData.append('attention', this.attention);
       this.formData.append('id', this.id);
 
-      const files = this.documentsData.map(file => file.id)
+      const files = this.documentsData.map(file => file.id);
       this.formData.append('file_base', JSON.stringify(files));
 
       this.formData.append('mat_zag', this.mat_zag ? this.mat_zag.id : '');
       this.formData.append(
         'mat_zag_zam',
-        this.mat_zag_zam ? this.mat_zag_zam.id : '',
+        this.mat_zag_zam ? this.mat_zag_zam.id : ''
       );
 
       if (this.materialList.length > 0) {
         for (let mat = 0; mat < this.materialList.length; mat++) {
           this.materialList[mat].mat = {
             id: this.materialList[mat].mat.id,
-            name: this.materialList[mat].mat.name,
+            name: this.materialList[mat].mat.name
           };
           if (mat == this.materialList.length - 1) {
             this.formData.append(
               'materialList',
-              JSON.stringify(this.materialList),
+              JSON.stringify(this.materialList)
             );
             if (this.$props.editAndCopt == 'true') {
               const res = await this.createNewDetal(this.formData);
@@ -420,7 +420,7 @@ export default {
                 showMessage(
                   '',
                   'Деталь усешно создана. Перенаправление на главную страницу...',
-                  's',
+                  's'
                 );
             } else {
               const res = await this.fetchUpdateDetal(this.formData);
@@ -428,7 +428,7 @@ export default {
                 showMessage(
                   '',
                   'Деталь усешно обновлена. Перенаправление на главную страницу...',
-                  's',
+                  's'
                 );
             }
           }
@@ -440,7 +440,7 @@ export default {
             showMessage(
               '',
               'Деталь усешно создана. Перенаправление на главную страницу...',
-              's',
+              's'
             );
         } else {
           const res = await this.fetchUpdateDetal(this.formData);
@@ -448,7 +448,7 @@ export default {
             showMessage(
               '',
               'Деталь усешно обновлена. Перенаправление на главную страницу...',
-              's',
+              's'
             );
         }
       }
@@ -481,7 +481,7 @@ export default {
     showModalNode() {
       this.show_node_modal = !this.show_node_modal;
       this.key_node_modal = random(1, 999);
-    },
+    }
   },
   async mounted() {
     if (!this.$route.params?.id) return this.$router.back();
@@ -505,7 +505,7 @@ export default {
     this.obj.characteristic = detal.characteristic;
     this.obj.responsible = detal.user ? detal.user.id : null;
 
-    detal.materials.forEach((e) => {
+    detal.materials.forEach(e => {
       if (detal?.mat_zag == e.id) this.mat_zag = e;
       if (detal?.mat_zag_zam == e.id) this.mat_zag_zam = e;
     });
@@ -522,14 +522,14 @@ export default {
     this.id = detal.id;
 
     this.documentsData = detal.documents;
-    detal.documents.forEach((file) =>
-      this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path }),
+    detal.documents.forEach(file =>
+      this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
     );
 
     this.data_arr = await this.getAllDetalsArticl();
     this.show_harater_zag = true;
     this.loader = false;
-  },
+  }
 };
 </script>
 

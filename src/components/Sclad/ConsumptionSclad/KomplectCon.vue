@@ -1,12 +1,12 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
-         <h3>Расход со склада, Заказ {{ sh.number_order }}</h3>
-         
-         <h3>Сборки</h3>
-         <table>
+        <h3>Расход со склада, Заказ {{ sh.number_order }}</h3>
+
+        <h3>Сборки</h3>
+        <table>
           <tr>
             <th>№</th>
             <th>Артикул</th>
@@ -14,17 +14,17 @@
             <th>Кол-во</th>
             <th>Стоимость</th>
           </tr>
-          <tr v-for="(cb, inx) of cbed" :key='cb'>
-            <td class='center'>{{ inx + 1 }}</td>
-            <td class='center'>{{ cb.obj.articl }}</td>
-            <td class='center'>{{ cb.obj.name }}</td>
-            <td class='center'>{{ cb.kol }}</td>
-            <td class='center'>{{ 0 }}</td>
+          <tr v-for="(cb, inx) of cbed" :key="cb">
+            <td class="center">{{ inx + 1 }}</td>
+            <td class="center">{{ cb.obj.articl }}</td>
+            <td class="center">{{ cb.obj.name }}</td>
+            <td class="center">{{ cb.kol }}</td>
+            <td class="center">{{ 0 }}</td>
           </tr>
-         </table>
+        </table>
 
-         <h3>Детали</h3>
-         <table>
+        <h3>Детали</h3>
+        <table>
           <tr>
             <th>№</th>
             <th>Артикул</th>
@@ -32,18 +32,17 @@
             <th>Кол-во</th>
             <th>Стоимость</th>
           </tr>
-          <tr v-for="(det, inx) of detal" :key='det'>
-            <td class='center'>{{ inx + 1 }}</td>
-            <td class='center'>{{ det.obj.articl }}</td>
-            <td class='center'>{{ det.obj.name }}</td>
-            <td class='center'>{{ det.kol }}</td>
-            <td class='center'>{{ 0 }}</td>
+          <tr v-for="(det, inx) of detal" :key="det">
+            <td class="center">{{ inx + 1 }}</td>
+            <td class="center">{{ det.obj.articl }}</td>
+            <td class="center">{{ det.obj.name }}</td>
+            <td class="center">{{ det.kol }}</td>
+            <td class="center">{{ 0 }}</td>
           </tr>
-         </table>
-
+        </table>
       </div>
     </div>
-     <Loader v-if='loader' />
+    <Loader v-if="loader" />
   </div>
 </template>
 
@@ -51,7 +50,7 @@
 import MixModal from '@/mixins/mixmodal';
 import { mapActions, mapGetters } from 'vuex';
 
-export default { 
+export default {
   props: {
     sh: Object
   },
@@ -59,31 +58,33 @@ export default {
     return {
       detal: [],
       cbed: [],
-      loader: true,
-    }
+      loader: true
+    };
   },
   mixins: [MixModal],
   computed: mapGetters(['']),
   methods: {
-    ...mapActions(['']),
-
+    ...mapActions([''])
   },
   async mounted() {
     this.loader = true;
     try {
-      const pars1 = this.sh.list_cbed_detal ? JSON.parse(this.sh.list_cbed_detal) : [];
-      const pars2 = this.sh.list_hidden_cbed_detal ? JSON.parse(this.sh.list_hidden_cbed_detal) : [];
+      const pars1 = this.sh.list_cbed_detal
+        ? JSON.parse(this.sh.list_cbed_detal)
+        : [];
+      const pars2 = this.sh.list_hidden_cbed_detal
+        ? JSON.parse(this.sh.list_hidden_cbed_detal)
+        : [];
       for (const item of pars1.concat(pars2)) {
         if (item.type == 'detal') this.detal.push(item);
         if (item.type == 'cbed') this.cbed.push(item);
       }
-
-    } catch(err) {
+    } catch (err) {
       console.error(err);
     }
     this.loader = false;
   }
-}
+};
 </script>
 
 <style scoped>
@@ -98,7 +99,7 @@ export default {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
 @keyframes width {

@@ -1,15 +1,12 @@
 <template>
   <div class="block header_block">
-    <DatePicterRange
-      @unmount='changeDatePicterRange'
-      v-if='!loader'
-    />
+    <DatePicterRange @unmount="changeDatePicterRange" v-if="!loader" />
     <span>Кол-во рабочих дней в период:</span>
-    <input type="text">
+    <input type="text" />
   </div>
 
-  <div v-if='!loader'>
-    <div class="table-scroll" style='margin-left: 5px;'>
+  <div v-if="!loader">
+    <div class="table-scroll" style="margin-left: 5px">
       <table>
         <tr>
           <th scope="col" colspan="11"></th>
@@ -22,7 +19,11 @@
           <th>Табельный номер</th>
           <th>Сотрудник</th>
           <th>Дата</th>
-          <th>Наименование действий (выполнение задания, выполнение операции с производства или сборки, действия в ПО Конструктор - создал, изменил и т.д.)</th>
+          <th>
+            Наименование действий (выполнение задания, выполнение операции с
+            производства или сборки, действия в ПО Конструктор - создал, изменил
+            и т.д.)
+          </th>
           <th>Тип</th>
           <th>Артикул</th>
           <th>Наименование</th>
@@ -43,25 +44,33 @@
           <th>Итого по сотруднику за период, н.ч.</th>
           <th>Потери выработки за период, н.ч.</th>
         </tr>
-        <tr v-for='(met, idx) of metall' :key='met.id'>
-          <td class='center'><string>{{ idx + 1 }}</string></td>  
-          <td class='center'>{{ userObject(met?.mark?.user_id)?.tabel }}</td>
+        <tr v-for="(met, idx) of metall" :key="met.id">
+          <td class="center">
+            <string>{{ idx + 1 }}</string>
+          </td>
+          <td class="center">{{ userObject(met?.mark?.user_id)?.tabel }}</td>
           <td>{{ userObject(met?.mark?.user_id)?.login }}</td>
           <td>{{ met?.mark.date_build }}</td>
           <td>{{ met?.full_name }}</td>
-          <td class='center'>Д</td>
+          <td class="center">Д</td>
           <td>{{ met?.detal?.articl }}</td>
           <td>{{ met?.detal?.name }}</td>
-          <td class='center'>{{ met?.number_order }}</td>
+          <td class="center">{{ met?.number_order }}</td>
           <td>{{ met?.mark.description }}</td>
-          <td class='center'>{{ met?.mark.kol }}</td>
-          <td class='center'>{{ getTime(met).pt }}</td>
-          <td class='center'>{{ getTime(met).ht }}</td>
-          <td class='center'>{{ getTime(met).mt }}</td>
-          <td class='center'>{{ getTime(met).pt * met.kolvo_shipments }}</td>
-          <td class='center'>{{ getTime(met).ht * met.kolvo_shipments }}</td>
-          <td class='center'>{{ getTime(met).mt * met.kolvo_shipments }}</td>
-          <td class="center">{{ getTime(met).pt + ((Number(getTime(met).ht) + Number(getTime(met).mt)) * met?.mark.kol) }}</td>
+          <td class="center">{{ met?.mark.kol }}</td>
+          <td class="center">{{ getTime(met).pt }}</td>
+          <td class="center">{{ getTime(met).ht }}</td>
+          <td class="center">{{ getTime(met).mt }}</td>
+          <td class="center">{{ getTime(met).pt * met.kolvo_shipments }}</td>
+          <td class="center">{{ getTime(met).ht * met.kolvo_shipments }}</td>
+          <td class="center">{{ getTime(met).mt * met.kolvo_shipments }}</td>
+          <td class="center">
+            {{
+              getTime(met).pt +
+              (Number(getTime(met).ht) + Number(getTime(met).mt)) *
+                met?.mark.kol
+            }}
+          </td>
         </tr>
 
         <tr>
@@ -77,7 +86,7 @@
       <button class="btn-small">Печать</button>
     </div>
 
-    <Loader v-if='loader' />
+    <Loader v-if="loader" />
   </div>
 </template>
 
@@ -89,12 +98,12 @@ import { mapActions, mapGetters, mapMutations } from 'vuex';
 export default {
   props: {
     metall: [],
-    assemply: [],
+    assemply: []
   },
   data() {
     return {
-      loader: true,
-    }
+      loader: true
+    };
   },
   components: { DatePicterRange },
   computed: mapGetters(['getUsers']),
@@ -105,13 +114,13 @@ export default {
       for (const user of this.getUsers) {
         if (user.id == id) return user;
       }
-      return null
+      return null;
     },
     getTime(operation) {
-			if (!operation) return { pt: 0, ht: 0, mt: 0 };
-			const ot = new OperationTime(operation);
-			return ot;
-		},
+      if (!operation) return { pt: 0, ht: 0, mt: 0 };
+      const ot = new OperationTime(operation);
+      return ot;
+    },
     changeDatePicterRange(val) {
       this.filterRangeResultM(val);
     }
@@ -123,5 +132,5 @@ export default {
 
     this.loader = false;
   }
-}
+};
 </script>

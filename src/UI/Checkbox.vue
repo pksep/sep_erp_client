@@ -1,37 +1,33 @@
 <template>
-	<div class="button r button-3">
-		<input
-			type="checkbox"
-			class="checkbox"
-			@change="emit"
-			:checked='changes'>
-		<div class="knobs"></div>
-		<div class="layer"></div>
-	</div>
+  <div class="button r button-3">
+    <input type="checkbox" class="checkbox" @change="emit" :checked="changes" />
+    <div class="knobs"></div>
+    <div class="layer"></div>
+  </div>
 </template>
 
 <script>
 export default {
-	props: {
-		default: {
-			default: false,
-		},
-	},
-	data() {
-		return {
-			changes: false
-		}
-	},
-	methods: {
-		emit() {
-			this.changes = !this.changes;
-			return this.$emit('unmount', this.changes);
-		}
-	},
-	mounted() {
-		if (this.default) this.changes = this.default;
-	}	
-}
+  props: {
+    default: {
+      default: false
+    }
+  },
+  data() {
+    return {
+      changes: false
+    };
+  },
+  methods: {
+    emit() {
+      this.changes = !this.changes;
+      return this.$emit('unmount', this.changes);
+    }
+  },
+  mounted() {
+    if (this.default) this.changes = this.default;
+  }
+};
 </script>
 
 <style scoped>

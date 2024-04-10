@@ -1,16 +1,12 @@
 <template>
-  <div class='main'>
+  <div class="main">
     <p>
-      <button 
-        class="btn-small"
-        @click='openBuyerModal'>Выбрать Покупателя: </button>
-      <span>{{ set_buyer? sliceName(set_buyer.name) : 'все' }}</span>
+      <button class="btn-small" @click="openBuyerModal">
+        Выбрать Покупателя:
+      </button>
+      <span>{{ set_buyer ? sliceName(set_buyer.name) : 'все' }}</span>
     </p>
-    <BuyerModal
-      :key='buyer_key'
-      v-if='buyer_show'
-      @unmount='unmount_buyer'
-    />
+    <BuyerModal :key="buyer_key" v-if="buyer_show" @unmount="unmount_buyer" />
   </div>
 </template>
 
@@ -25,8 +21,8 @@ export default {
     return {
       set_buyer: null,
       buyer_key: random(1, 999),
-      buyer_show: false,
-    }
+      buyer_show: false
+    };
   },
   components: {
     BuyerModal
@@ -35,7 +31,7 @@ export default {
     ...mapMutations(['filterShipmentsToBuyer']),
     unmount_buyer(buyer) {
       this.set_buyer = buyer;
-      this.$emit("unmount", buyer?.id || 0);
+      this.$emit('unmount', buyer?.id || 0);
     },
     sliceName(str) {
       return sliceName(str);
@@ -44,9 +40,9 @@ export default {
       this.set_buyer = null;
       this.buyer_key = random(1, 999);
       this.buyer_show = true;
-    },
-  },
-}
+    }
+  }
+};
 </script>
 
 <style scoped>

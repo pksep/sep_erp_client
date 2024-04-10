@@ -1,30 +1,32 @@
 <template>
-<div class="right-menu-modal">
-  <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-  <div :class='destroyModalRight'>
-    <div :style="hiddens" >
-      <h3>{{ type == 'create' ? 'Создать' : 'Редактировать' }} раздел</h3>
-      <div class="block">
-        <p class="p_modal_name">  
-          <span>Наименование: </span>
-          <input type="text" v-model.trim='name'>
-        </p>
-      </div>
-      <div class="container__out-btn-control">
-        <div class="btn-control out-btn-control">
-          <button class="btn-status btn-black" 
-            v-if="type == 'create'"
-            @click='create'
-            >Создать</button>
-          <button class="btn-status btn-black" 
-            v-else
-            @click='update'
-            >Обновить</button>
+  <div class="right-menu-modal">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
+        <h3>{{ type == 'create' ? 'Создать' : 'Редактировать' }} раздел</h3>
+        <div class="block">
+          <p class="p_modal_name">
+            <span>Наименование: </span>
+            <input type="text" v-model.trim="name" />
+          </p>
+        </div>
+        <div class="container__out-btn-control">
+          <div class="btn-control out-btn-control">
+            <button
+              class="btn-status btn-black"
+              v-if="type == 'create'"
+              @click="create"
+            >
+              Создать
+            </button>
+            <button class="btn-status btn-black" v-else @click="update">
+              Обновить
+            </button>
+          </div>
         </div>
       </div>
     </div>
   </div>
-</div>
 </template>
 
 <script>
@@ -42,13 +44,12 @@ export default {
       this.destroyModalF();
     },
     update() {
-      if (this.name.length < 2 || !this.$props.chapter)
-        return 0;
+      if (this.name.length < 2 || !this.$props.chapter) return 0;
 
       const data = {
         id: this.chapter.id,
-        name: this.name,
-      }
+        name: this.name
+      };
       this.updateChapter(data);
       this.destroyModalF();
     }
@@ -56,10 +57,9 @@ export default {
   mounted() {
     if (this.$props.type != 'create' && !this.$props.chapter)
       this.destroyModalF();
-    if (this.$props.type != 'create' )
-      this.name = this.$props.chapter.name;
-  },
-}
+    if (this.$props.type != 'create') this.name = this.$props.chapter.name;
+  }
+};
 </script>
 
 <style scoped>

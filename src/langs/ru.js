@@ -1,8 +1,8 @@
 export default {
   views: {
     settings: {
-      unitsOfMeasurement: 'Единицы измерения',
-    },
+      unitsOfMeasurement: 'Единицы измерения'
+    }
   },
   sclad: {
     deficit: 'Дефицит Продукции',
@@ -36,7 +36,7 @@ export default {
     materialsWarehouse: 'Склад Материалы',
     planRequirements: 'Потребности на план',
     metalworkingEquipment: 'Комплектация Металлообработки',
-    assemblyAndProduct: 'Комплектация Сборок и Изделий',
+    assemblyAndProduct: 'Комплектация Сборок и Изделий'
   },
   settings: {
     staff: 'Сотрудники',
@@ -55,7 +55,7 @@ export default {
     library: 'Разделы библиотеки',
     hourlyRate: 'Стоимость норма-часа',
     settings: 'Сохранение баз данных, настроек, истории действий',
-    action: 'История действий',
+    action: 'История действий'
   },
   leftMenu: {
     products: 'продукция НПО Автомотив',
@@ -80,14 +80,14 @@ export default {
     writeOff: 'Списание',
     reports: 'Отчеты',
     reclamation: 'Рекламация',
-    archive: 'Архив',
+    archive: 'Архив'
   },
   workType: {
     objectives: 'Задачи',
     tasksForMe: 'Задачи для меня',
     tasksFromMe: 'Задачи от меня',
     followUp: 'Контроль выполнения',
-    companyWideTasks: 'Общецеховые задачи',
+    companyWideTasks: 'Общецеховые задачи'
   },
   workStatus: {
     data: 'Дата задачи',
@@ -96,7 +96,7 @@ export default {
     Controller: 'Контролер',
     Note: 'Примечание',
     ExecuteTo: 'Выполнить до',
-    Status: 'Статус',
+    Status: 'Статус'
   },
   typeUnits: {
     'technical units': 'Технические единицы',
@@ -104,28 +104,29 @@ export default {
     'volume units': 'Единицы объема',
     'area units': 'Единицы площади',
     'time units': 'Единицы времени',
-    'length units (length l width a height b)': 'Единицы длины (Длина L Ширина A Высота B)',
+    'length units (length l width a height b)':
+      'Единицы длины (Длина L Ширина A Высота B)',
     'mass units': 'Единицы массы',
     'quantitative units': 'Количественные единицы'
   },
   unitDefignation: {
-    'm2': 'м2',
-    'd': 'д',
-    'm': 'м',
-    'mm': 'мм',
-    'kg': 'кг',
+    m2: 'м2',
+    d: 'д',
+    m: 'м',
+    mm: 'мм',
+    kg: 'кг',
     'kg/m3': 'кг/м3',
-    'pcs': 'шт',
-    'l': 'л',
-    'm3': 'м3',
+    pcs: 'шт',
+    l: 'л',
+    m3: 'м3',
     'square meter': 'квадратный метр',
-    'day': 'день',
-    'meter': 'метр',
-    'millimeter': 'миллиметр',
-    'kilogram': 'килограмм',
+    day: 'день',
+    meter: 'метр',
+    millimeter: 'миллиметр',
+    kilogram: 'килограмм',
     'kg per cubic meter': 'килограмм на кубический метр',
-    'piece': 'штука',
-    'liter': 'литр',
-    'cubic meter': 'кубический метр',
+    piece: 'штука',
+    liter: 'литр',
+    'cubic meter': 'кубический метр'
   }
 };

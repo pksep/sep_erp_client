@@ -1,10 +1,13 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount', description)"></div>
-    <div :class='destroyModalRight'>
-      <div :style="hiddens" >
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount', description)"
+    ></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
         <h3>Примечание</h3>
-        <textarea maxlength='250' v-model='description'></textarea>
+        <textarea maxlength="250" v-model="description"></textarea>
       </div>
     </div>
   </div>
@@ -15,17 +18,17 @@ import MixModal from '@/mixins/mixmodal';
 export default {
   props: {
     parametrs: {
-      type: String,
+      type: String
     }
   },
   data() {
     return {
-			description: 'Нет Примечания'
-    }
+      description: 'Нет Примечания'
+    };
   },
   mixins: [MixModal],
   mounted() {
     if (this.parametrs) this.description = this.parametrs;
-  },
-}
+  }
+};
 </script>

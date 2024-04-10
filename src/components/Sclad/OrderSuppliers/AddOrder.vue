@@ -1,24 +1,24 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Создание заказа поставщика</h3>
 
-       <SelectTypeObject
-          :typeComing='typeComing'
+        <SelectTypeObject
+          :typeComing="typeComing"
           :key="typeComing"
-          @unmount='e => typeComing = e'
+          @unmount="e => (typeComing = e)"
         />
 
         <div class="block header_block">
           <div>
             <span>Поставщик: </span>
-            <p v-if='typeComing == "Поставщики"'>
-              <input type="text" :value='provider ? provider.name : ""' >
-              <button class="btn-small" @click='addProvider'>Выбрать</button>
+            <p v-if="typeComing == 'Поставщики'">
+              <input type="text" :value="provider ? provider.name : ''" />
+              <button class="btn-small" @click="addProvider">Выбрать</button>
             </p>
-            <p v-else style='font-weight: bold;'> {{ typeComing }}</p>
+            <p v-else style="font-weight: bold">{{ typeComing }}</p>
           </div>
           <button class="btn" @click="typeComing = ''">Изменить выбор</button>
         </div>
@@ -28,27 +28,36 @@
           <div class="block two_header">
             <p>
               <span>№ Счета: </span>
-              <input type="text" v-model='number_check'> 
+              <input type="text" v-model="number_check" />
               <span>Сумма счета, руб:</span>
-              <input type="text" v-model='count'>
+              <input type="text" v-model="count" />
             </p>
             <p>
               <span>Планируемая дата прихода:</span>
               <DatePicterCustom
                 :key="date_shipments"
-                @unmount='unmount_date_picters'
-                :dateStart='date_shipments'
+                @unmount="unmount_date_picters"
+                :dateStart="date_shipments"
               />
               <span>НДС %: </span>
-              <input type="text" v-model='nds'>
+              <input type="text" v-model="nds" />
             </p>
           </div>
 
-          <div class="block" style='padding: 5px;' v-if='!only_view'>
-            <p style='margin: 5px;'>
-              <label for="docsFileSelected" class='btn-small btn_file'>Загрузить счет</label>
-              <input id="docsFileSelected" @change="e => addDock(e)" type="file" style="display:none;" required multiple>
-              <span class='active' @click='openFiles()'>{{ name_check }}</span>
+          <div class="block" style="padding: 5px" v-if="!only_view">
+            <p style="margin: 5px">
+              <label for="docsFileSelected" class="btn-small btn_file"
+                >Загрузить счет</label
+              >
+              <input
+                id="docsFileSelected"
+                @change="e => addDock(e)"
+                type="file"
+                style="display: none"
+                required
+                multiple
+              />
+              <span class="active" @click="openFiles()">{{ name_check }}</span>
             </p>
           </div>
 
@@ -57,32 +66,30 @@
             <TableObjects @unmount="unmount_table" />
           </div>
 
-          <div class="btn-control" v-if='!only_view'>
-            <button
-              class="btn-small btn-add"
-              @click='pushMaterial'>Добавить к поставщику </button>
+          <div class="btn-control" v-if="!only_view">
+            <button class="btn-small btn-add" @click="pushMaterial">
+              Добавить к поставщику
+            </button>
           </div>
 
-          <div class='table_material_provider scroll-table'>
+          <div class="table_material_provider scroll-table">
             <h3>Список поставляемого поставщиком</h3>
             <TableMaterialFilter
-              :id_product='id_product'
-              :key='table_key'
-              :is_empty='is_empty'
-              @unmount_material='selectDeficitMaterial'
+              :id_product="id_product"
+              :key="table_key"
+              :is_empty="is_empty"
+              @unmount_material="selectDeficitMaterial"
             />
           </div>
 
-          <div class="btn-control" v-if='!only_view'>
-            <button
-              class="btn-small btn-add"
-              @click='pushMaterial'>Добавить к поставщику </button>
+          <div class="btn-control" v-if="!only_view">
+            <button class="btn-small btn-add" @click="pushMaterial">
+              Добавить к поставщику
+            </button>
           </div>
 
           <div>
-            <h3
-              class='link_h3'
-              @click='newPosition'>Выбранные позиции</h3>
+            <h3 class="link_h3" @click="newPosition">Выбранные позиции</h3>
             <div class="table-scroll">
               <table>
                 <tr>
@@ -95,48 +102,79 @@
                   <th>Тип</th>
                 </tr>
                 <tr
-                  v-for='(pos, inx) of position_lists'
-                  :key='pos'
-                  class='td-row'
-                  @click='setSelected(pos)'>
+                  v-for="(pos, inx) of position_lists"
+                  :key="pos"
+                  class="td-row"
+                  @click="setSelected(pos)"
+                >
                   <td
                     @keyup="e => editArt(inx, e.target.innerText)"
-                    contenteditable="true">{{ pos.art }}</td>
+                    contenteditable="true"
+                  >
+                    {{ pos.art }}
+                  </td>
                   <td>{{ pos.name }}</td>
-                  <td class='center'>
-                    <select class="select-small" v-model="pos.units_type" v-if="pos?.units_measurement">
+                  <td class="center">
+                    <select
+                      class="select-small"
+                      v-model="pos.units_type"
+                      v-if="pos?.units_measurement"
+                    >
                       <option
                         v-for="item of pos.units_measurement"
                         :key="item"
-                        :value="item.units_type">{{ returnEzName(item.units_type) }}</option>
+                        :value="item.units_type"
+                      >
+                        {{ returnEzName(item.units_type) }}
+                      </option>
                     </select>
-                    <span v-else :value='pos.units_type' v-text='returnEzName(pos.units_type)'></span>
+                    <span
+                      v-else
+                      :value="pos.units_type"
+                      v-text="returnEzName(pos.units_type)"
+                    ></span>
                   </td>
                   <td
                     @keyup="e => editKol(inx, e.target.innerText)"
-                    @click='editKol(inx, null)'
-                    contenteditable="true">{{ pos.kol }}</td>
-                  <td
-                    class='tooltip'>
-                    <input type="number"
+                    @click="editKol(inx, null)"
+                    contenteditable="true"
+                  >
+                    {{ pos.kol }}
+                  </td>
+                  <td class="tooltip">
+                    <input
+                      type="number"
                       @change="e => editSum(inx, e.target.value)"
-                      @click='editSum(inx, null)'
-                      min='0' :value='pos.sum'>
-                    <span class="tooltiptext" contenteditable="false">{{ Number(pos.kol) * Number(pos.sum)  }}</span>
+                      @click="editSum(inx, null)"
+                      min="0"
+                      :value="pos.sum"
+                    />
+                    <span class="tooltiptext" contenteditable="false">{{
+                      Number(pos.kol) * Number(pos.sum)
+                    }}</span>
                   </td>
                   <td
                     @keyup="e => editDescription(inx, e.target.innerText)"
-                    contenteditable="true">{{ pos.description }}</td>
+                    contenteditable="true"
+                  >
+                    {{ pos.description }}
+                  </td>
                   <td>{{ returnTypePosition(pos.type) }}</td>
                 </tr>
               </table>
             </div>
-            <div class="btn-control" v-if='!only_view'>
-              <button class="btn-small" @click='clear'>Очистить</button>
-              <button class="btn-small" @click='clearToSelect'>Удалить выбранное</button>
+            <div class="btn-control" v-if="!only_view">
+              <button class="btn-small" @click="clear">Очистить</button>
+              <button class="btn-small" @click="clearToSelect">
+                Удалить выбранное
+              </button>
             </div>
             <h3>Примечание</h3>
-            <textarea maxlength='250' class='textarea'  v-model='description'></textarea>
+            <textarea
+              maxlength="250"
+              class="textarea"
+              v-model="description"
+            ></textarea>
           </div>
         </div>
 
@@ -148,11 +186,10 @@
           </p>
           <div class="table-scroll">
             <table id="production_table">
-              <tbody class='fixed_table_10'>
+              <tbody class="fixed_table_10">
                 <tr>
-                  <th
-                    style="cursor: pointer;">
-                    <unicon name="check" fill="royalblue" width='20' />
+                  <th style="cursor: pointer">
+                    <unicon name="check" fill="royalblue" width="20" />
                   </th>
                   <th>№</th>
                   <th>Артикул</th>
@@ -164,64 +201,88 @@
                   <th>Свое кол-во</th>
                   <th>Заказы</th>
                 </tr>
-                <tr id='search'>
+                <tr id="search">
                   <th colspan="10">
                     <Search
                       :placeholder="'Поиск по Артиклу и Наименованию'"
-                      @unmount='keySearch'
+                      @unmount="keySearch"
                     />
                   </th>
                 </tr>
               </tbody>
               <tr
-                v-for='(obj, inx) of getArraysObject()'
-                :key='obj.id'
-                :class='"td-row"  + obj.ban === true ? "delete_operation" : ""'>
-                <td class='center_block checkbox_parent' style="border: none; border-bottom: 1px solid #e4e4e4ce">
-                  <p class="checkbox_block" @click='el => addObjectToScad(obj, el.target)'></p>
+                v-for="(obj, inx) of getArraysObject()"
+                :key="obj.id"
+                :class="'td-row' + obj.ban === true ? 'delete_operation' : ''"
+              >
+                <td
+                  class="center_block checkbox_parent"
+                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                >
+                  <p
+                    class="checkbox_block"
+                    @click="el => addObjectToScad(obj, el.target)"
+                  ></p>
                 </td>
-                <td class="center">{{ inx + 1}}</td>
-                <td class="min_width-100" @click='showProd(obj)'>
+                <td class="center">{{ inx + 1 }}</td>
+                <td class="min_width-100" @click="showProd(obj)">
                   {{ obj.articl }}
                 </td>
-                <td class='td-row min_width-100' @click='showProd(obj)'>{{ obj.name }}</td>
-                <td class='center'>
+                <td class="td-row min_width-100" @click="showProd(obj)">
+                  {{ obj.name }}
+                </td>
+                <td class="center">
                   {{
-                    typeComing == 'Изделии' ? obj.product_kolvo :
-                      typeComing == 'Сборки' ? obj.cbed_kolvo : obj.detal_kolvo
+                    typeComing == 'Изделии'
+                      ? obj.product_kolvo
+                      : typeComing == 'Сборки'
+                        ? obj.cbed_kolvo
+                        : obj.detal_kolvo
                   }}
-                </td> <!-- На складе -->
-                <td class='center'>
+                </td>
+                <!-- На складе -->
+                <td class="center">
                   {{ obj.shipments_kolvo }}
-                </td> <!-- Заказано у покупателя -->
-                <td class='center'>
+                </td>
+                <!-- Заказано у покупателя -->
+                <td class="center">
+                  {{ obj.min_remaining }}
+                </td>
+                <!-- Минимальный остаток -->
+                <td class="center">
                   {{
-                    obj.min_remaining
+                    typeComing == 'Изделии' || typeComing == 'Сборки'
+                      ? obj.assemble_kolvo
+                      : obj.metalloworking_kolvo
                   }}
-                </td> <!-- Минимальный остаток -->
-                <td class='center'>
-                  {{
-                    typeComing == 'Изделии' || typeComing == 'Сборки' ?  obj.assemble_kolvo : obj.metalloworking_kolvo
-                  }}
-                </td> <!-- Заказано на производстве -->
+                </td>
+                <!-- Заказано на производстве -->
                 <td class="center min_width-50">
                   <input
                     class="min_width-50"
                     type="number"
-                    @change="el => changeCountForObject(el.target.value, obj)" />
-                </td> <!-- Свое кол-во -->
+                    @change="el => changeCountForObject(el.target.value, obj)"
+                  />
+                </td>
+                <!-- Свое кол-во -->
                 <td class="center">
-                  <img src="@/assets/img/link.jpg" @click='showShipments(obj)' class='link_img' atl='Показать' />
-                </td> <!-- Заказы -->
+                  <img
+                    src="@/assets/img/link.jpg"
+                    @click="showShipments(obj)"
+                    class="link_img"
+                    atl="Показать"
+                  />
+                </td>
+                <!-- Заказы -->
               </tr>
             </table>
-            </div>
+          </div>
         </div>
 
-        <div class="container__out-btn-control" style="width: 35%;">
-          <div class="btn-control out-btn-control" v-if='!only_view'>
-            <button class="btn-status" @click='destroyModalF'>Отменить</button>
-            <button class="btn-status btn-black" @click='save'>Заказать</button>
+        <div class="container__out-btn-control" style="width: 35%">
+          <div class="btn-control out-btn-control" v-if="!only_view">
+            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button class="btn-status btn-black" @click="save">Заказать</button>
           </div>
         </div>
       </div>
@@ -229,60 +290,61 @@
       <MiniLoader v-if="loader" />
     </div>
     <AddFile
-      :parametrs='docFiles'
+      :parametrs="docFiles"
       v-if="isChangeFolderFile"
-      @unmount='unmount'
-      :typeGetFile='"getfile"'
-      :key='keyWhenModalGenerate' />
+      @unmount="unmount"
+      :typeGetFile="'getfile'"
+      :key="keyWhenModalGenerate"
+    />
     <ProviderList
-      :key='key_provider_modal'
-      v-if='allProvider.length'
-      :allProvider='allProvider'
-      :getProvider='true'
-      @unmount='unmount_provider'
+      :key="key_provider_modal"
+      v-if="allProvider.length"
+      :allProvider="allProvider"
+      :getProvider="true"
+      @unmount="unmount_provider"
     />
     <AddPosition
-      :key='key_position'
-      v-if='show_position'
-      @unmount='unmount_position'
+      :key="key_position"
+      v-if="show_position"
+      @unmount="unmount_position"
     />
     <OpensFile
-      :parametrs='docFiles'
+      :parametrs="docFiles"
       v-if="showModalFiles"
-      :key='keyWhenModalGenerateFileOpen'
+      :key="keyWhenModalGenerateFileOpen"
     />
 
     <ProductModalInfo
-      v-if='parametrs_object && product_modal_key'
-      :id='parametrs_object'
-      :key='product_modal_key'
+      v-if="parametrs_object && product_modal_key"
+      :id="parametrs_object"
+      :key="product_modal_key"
     />
     <CbedModalInfo
-      v-if='parametrs_object && cbed_modal_key'
-      :id='parametrs_object'
-      :key='cbed_modal_key'
+      v-if="parametrs_object && cbed_modal_key"
+      :id="parametrs_object"
+      :key="cbed_modal_key"
     />
     <DetalModal
-      v-if='parametrs_object && detal_modal_key'
-      :id='parametrs_object'
-      :key='detal_modal_key'
+      v-if="parametrs_object && detal_modal_key"
+      :id="parametrs_object"
+      :key="detal_modal_key"
     />
     <ShipmentsModal
-      v-if='shipments_key'
-      :key='shipments_key'
-      :izd='izd_for_shipments'
+      v-if="shipments_key"
+      :key="shipments_key"
+      :izd="izd_for_shipments"
     />
     <StartPraduction
-      v-if='paremetrs_for_start_production'
-      :parametrs='paremetrs_for_start_production'
-      :key='production_modal_key'
+      v-if="paremetrs_for_start_production"
+      :parametrs="paremetrs_for_start_production"
+      :key="production_modal_key"
       @unmount="unmount_start_production"
     />
   </div>
 </template>
 <script>
 import { showMessage } from '@/js/';
-import MixModal from '@/mixins/mixmodal'; 
+import MixModal from '@/mixins/mixmodal';
 import { random, toNumber } from 'lodash';
 import SelectTypeObject from './SelectTypeObject';
 import AddFile from '@/components/FileBase/AddFile';
@@ -312,17 +374,17 @@ export default {
       showModalFiles: false,
       isChangeFolderFile: false,
       name_check: '',
-      formData: new FormData,
+      formData: new FormData(),
 
       key_provider_modal: random(1, 999),
       allProvider: [],
       provider: null,
-      number_check:  '',
+      number_check: '',
       nds: 20,
       count: 0,
       position_lists: [],
       description: '',
-      
+
       selected_material: null,
 
       select_m: null,
@@ -345,19 +407,16 @@ export default {
       paremetrs_for_start_production: null,
       production_modal_key: null,
 
-      loader: false,
-    }
+      loader: false
+    };
   },
   watch: {
     typeComing: async function (news) {
       console.log(news);
       this.loader = true;
-      if (news === 'Изделии')
-        await this.fetchRemains('product');
-      if (news === 'Сборки')
-        await this.fetchRemains('cbed');
-      if (news === 'Детали')
-        await this.fetchRemains('detal');
+      if (news === 'Изделии') await this.fetchRemains('product');
+      if (news === 'Сборки') await this.fetchRemains('cbed');
+      if (news === 'Детали') await this.fetchRemains('detal');
 
       this.loader = false;
     }
@@ -369,8 +428,8 @@ export default {
     'allProduct'
   ]),
   components: {
-    DatePicterCustom, 
-    AddFile, 
+    DatePicterCustom,
+    AddFile,
     ProviderList,
     AddPosition,
     TableMaterialFilter,
@@ -386,14 +445,14 @@ export default {
   mixins: [MixModal],
   methods: {
     ...mapActions([
-      'fetchGetProviders', 
-      'fetchGetAllDeficitPPM', 
-      'fetchNewDeliveries', 
+      'fetchGetProviders',
+      'fetchGetAllDeficitPPM',
+      'fetchNewDeliveries',
       'updateDeliveries',
       'getAllTypeMaterial',
       'getAllPodTypeMaterial',
 
-      'fetchRemains',
+      'fetchRemains'
     ]),
     ...mapMutations([
       'clearCascheMaterial',
@@ -427,12 +486,10 @@ export default {
         this.name_check = this.formData.get('document').name;
     },
     unmount_provider(provider) {
-      if (provider)
-        this.provider = provider;
+      if (provider) this.provider = provider;
 
       this.id_product = provider.id;
       this.table_key = random(1, 999);
-
     },
     unmount_date_picters(val) {
       this.date_shipments = val;
@@ -442,21 +499,29 @@ export default {
     },
     addObjectToScad(obj, el) {
       if (el.classList.contains('checkbox_block_select')) {
-        this.select_sclad_object = this.select_sclad_object.filter(el => el.id !== obj.id);
-      } else this.select_sclad_object.push({
-        ...obj,
-        my_kolvo: obj?.my_kolvo || 0
-      });
-    
-      el.classList.toggle('checkbox_block_select')
+        this.select_sclad_object = this.select_sclad_object.filter(
+          el => el.id !== obj.id
+        );
+      } else
+        this.select_sclad_object.push({
+          ...obj,
+          my_kolvo: obj?.my_kolvo || 0
+        });
+
+      el.classList.toggle('checkbox_block_select');
     },
     unmount_start_production() {
-      const allSelectElements = document.querySelectorAll('#production_table .checkbox_block_select');
-      allSelectElements.forEach(el => el.classList.remove('checkbox_block_select'));
-      
+      const allSelectElements = document.querySelectorAll(
+        '#production_table .checkbox_block_select'
+      );
+      allSelectElements.forEach(el =>
+        el.classList.remove('checkbox_block_select')
+      );
+
       let type = this.getRypeObject();
       this.select_sclad_object.forEach(el => {
-        if (type == 'detal') el.metalloworking_kolvo += Number(el?.my_kolvo) || 0;
+        if (type == 'detal')
+          el.metalloworking_kolvo += Number(el?.my_kolvo) || 0;
         else el.assemble_kolvo += Number(el?.my_kolvo) || 0;
       });
 
@@ -466,7 +531,7 @@ export default {
       el.my_kolvo = Number(val);
     },
     // Просматриваем файл-счет
-    openFiles() { 
+    openFiles() {
       this.keyWhenModalGenerateFileOpen = random(1, 999);
       this.showModalFiles = true;
     },
@@ -491,10 +556,13 @@ export default {
       this.selected_material = mat;
     },
     pushMaterial() {
-      const new_position = posToDeliveries(this.selected_material, this.position_lists);
+      const new_position = posToDeliveries(
+        this.selected_material,
+        this.position_lists
+      );
       this.selected_material = null;
 
-      console.log("new_position", new_position)
+      console.log('new_position', new_position);
       if (!new_position) return false;
 
       this.position_lists.push(new_position);
@@ -504,7 +572,7 @@ export default {
     },
     editKol(inx, val) {
       const check = toNumber(val);
-      if (!check || val < 1) return this.position_lists[inx].kol = 1;
+      if (!check || val < 1) return (this.position_lists[inx].kol = 1);
 
       this.position_lists[inx].kol = toNumber(val);
     },
@@ -518,9 +586,9 @@ export default {
     changeMainSum() {
       this.count = 0;
       if (this.position_lists.length) {
-        this.position_lists.forEach(s => 
-          this.count = Number(this.count) + (Number(s.sum) * Number(s.kol))
-        )
+        this.position_lists.forEach(
+          s => (this.count = Number(this.count) + Number(s.sum) * Number(s.kol))
+        );
       }
     },
     newPosition() {
@@ -533,7 +601,9 @@ export default {
     },
     clearToSelect() {
       if (!this.select_m) return 0;
-      this.position_lists = this.position_lists.filter(e => e.id != this.select_m.id);
+      this.position_lists = this.position_lists.filter(
+        e => e.id != this.select_m.id
+      );
     },
     setSelected(material) {
       this.select_m = material;
@@ -554,48 +624,61 @@ export default {
     showShipments(izd) {
       let type = this.getRypeObject();
 
-			this.izd_for_shipments = { izd, type };
+      this.izd_for_shipments = { izd, type };
       this.shipments_key = random(1, 999);
-		},
+    },
     async save() {
       if (this.typeComing !== 'Поставщики') {
         if (!this.select_sclad_object.length)
-          return showMessage('', 'Сначала выберите объекты для запуска в производство', 'i');
-        
+          return showMessage(
+            '',
+            'Сначала выберите объекты для запуска в производство',
+            'i'
+          );
+
         this.paremetrs_for_start_production = {
           izd: this.select_sclad_object,
           type: this.getRypeObject()
-        }
+        };
 
         this.production_modal_key = random(1, 999);
         return 0;
       }
 
       if (!this.provider) return showMessage('', 'Выберите поставщика', 'w');
-      if (!this.position_lists.length) return showMessage('', 'Выберите позиции для прихода', 'w');
-      if (!this.number_check) return showMessage('', 'Введите номер счета', 'w');
+      if (!this.position_lists.length)
+        return showMessage('', 'Выберите позиции для прихода', 'w');
+      if (!this.number_check)
+        return showMessage('', 'Введите номер счета', 'w');
       this.checkMaterialList();
 
       this.formData.append('provider_id', this.provider.id);
       this.formData.append('number_check', this.number_check);
       this.formData.append('nds', this.nds);
       this.formData.append('count', this.count);
-      this.formData.append('delivery_position_list', JSON.stringify(this.position_lists));
+      this.formData.append(
+        'delivery_position_list',
+        JSON.stringify(this.position_lists)
+      );
       this.formData.append('date_shipments', this.date_shipments);
       this.formData.append('description', this.description);
 
       let res = null;
       if (this.$props.order_parametr) {
         this.formData.append('id', this.$props.order_parametr.id);
-          res = await this.updateDeliveries(this.formData);
-          if (!res)
-            return showMessage('', 'Произошла ошибка при обновлении поставки', 'e');
+        res = await this.updateDeliveries(this.formData);
+        if (!res)
+          return showMessage(
+            '',
+            'Произошла ошибка при обновлении поставки',
+            'e'
+          );
       } else {
         res = await this.fetchNewDeliveries(this.formData);
         if (!res)
           return showMessage('', 'Произошла ошибка при создании поставки', 'e');
       }
-      
+
       res && this.$emit('unmount', res);
       showMessage('', 'Успешно!', 's', this);
       this.destroyModalF();
@@ -607,41 +690,40 @@ export default {
       this.count = order.count;
       this.description = order.description;
       if (order.product) {
-        try { 
+        try {
           this.position_lists = JSON.parse(order.product);
-        } catch (e) { console.error(e); }
+        } catch (e) {
+          console.error(e);
+        }
       }
 
       if (order.documents && order.documents.length) {
         this.name_check = order.documents[0].name;
         this.docFiles = order.documents;
       }
-      
+
       this.date_shipments = order.date_shipments;
     },
     keySearch(str) {
-      if (this.typeComing === 'Изделии')
-        this.searchProduct(String(str));
-      if (this.typeComing === 'Сборки')
-        this.searchCbed(String(str));
-      if (this.typeComing === 'Детали')
-        this.filterDetalToArticle(String(str));
+      if (this.typeComing === 'Изделии') this.searchProduct(String(str));
+      if (this.typeComing === 'Сборки') this.searchCbed(String(str));
+      if (this.typeComing === 'Детали') this.filterDetalToArticle(String(str));
     },
     getArraysObject() {
-      if (this.typeComing === "Изделии") return this.allProduct;
-      if (this.typeComing === "Сборки") return this.allCbed;
-      if (this.typeComing === "Детали") return this.allDetal();
+      if (this.typeComing === 'Изделии') return this.allProduct;
+      if (this.typeComing === 'Сборки') return this.allCbed;
+      if (this.typeComing === 'Детали') return this.allDetal();
     },
     showProd(izd) {
-      if (this.typeComing === "Изделии") {
+      if (this.typeComing === 'Изделии') {
         this.product_modal_key = random(1, 999);
-        this.parametrs_object = izd.id
+        this.parametrs_object = izd.id;
       }
-      if (this.typeComing === "Сборки") {
+      if (this.typeComing === 'Сборки') {
         this.cbed_modal_key = random(1, 999);
         this.parametrs_object = izd.id;
       }
-      if (this.typeComing === "Детали") {
+      if (this.typeComing === 'Детали') {
         this.detal_modal_key = random(1, 999);
         this.parametrs_object = izd.id;
       }
@@ -652,8 +734,8 @@ export default {
 
     if (this.$props.order_parametr)
       this.editVariables(this.$props.order_parametr);
-  },
-}
+  }
+};
 </script>
 
 <style scoped>
@@ -667,13 +749,13 @@ export default {
 .header_block input[type='checkbox'] {
   width: max-content;
 }
-.header_block>div>p>input {
+.header_block > div > p > input {
   width: 80%;
 }
-.header_block>div>p {
+.header_block > div > p {
   width: 74%;
 }
-.header_block>div {
+.header_block > div {
   display: flex;
   width: 74%;
   align-items: center;
@@ -695,12 +777,12 @@ table {
   width: auto;
 }
 .two_header * {
-  margin:4px;
+  margin: 4px;
 }
-.two_header input{
-  width:23%;
+.two_header input {
+  width: 23%;
 }
-.two_header  p {
+.two_header p {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -708,7 +790,7 @@ table {
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 .content-modal-right-menu {
@@ -716,9 +798,9 @@ table {
   width: 50vw;
 }
 .table_material {
-	display: flex;
+  display: flex;
   height: 650px !important;
-} 
+}
 .table_material_provider {
   height: 650px !important;
 }
@@ -729,7 +811,7 @@ table {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
 @keyframes width {

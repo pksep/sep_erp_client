@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div> 
+    <div>
       <div>
         <IssueForMe />
       </div>
@@ -8,30 +8,32 @@
     <div class="block-two">
       <h3>План по операциям</h3>
       <MiniNavigation
-        @unmount='filterTypeWorkers'
+        @unmount="filterTypeWorkers"
         :default_item="false"
-        :arrData='[
-        "Металлообработка",
-        "Сборка",
-      ]' />
+        :arrData="['Металлообработка', 'Сборка']"
+      />
       <div class="operation-block">
         <div
           class="type-operation"
-          v-for='(operation, inx) of getTypeOperations'
-          :key='operation'
-          @click='openWorkerByOperation(operation)'>
-          <span>{{ inx + 1}}.</span>
-          <span>{{ operation.name }} <span>({{ operation.couns_working }})</span></span>
+          v-for="(operation, inx) of getTypeOperations"
+          :key="operation"
+          @click="openWorkerByOperation(operation)"
+        >
+          <span>{{ inx + 1 }}.</span>
+          <span
+            >{{ operation.name }}
+            <span>({{ operation.couns_working }})</span></span
+          >
         </div>
       </div>
     </div>
-    
+
     <!-- <TableResultWorkers
       v-if='!loader'
       :metall='getMetaloworkings'
     /> -->
 
-    <Loader v-if='loader' />
+    <Loader v-if="loader" />
   </div>
 </template>
 
@@ -44,30 +46,25 @@ import IssueForMe from '@/components/Issue/IssueForMe';
 export default {
   data() {
     return {
-      srokList: [
-        'Срочно',
-        'Нормально',
-        'Отложено',
-        'На контроль'
-      ],
+      srokList: ['Срочно', 'Нормально', 'Отложено', 'На контроль'],
       loader: true,
 
       isWorker: 1 // 1 - metall, 2 - ass
-    }
+    };
   },
-  components: { 
+  components: {
     // TableResultWorkers,
     IssueForMe
   },
   computed: mapGetters([
     'getAuth',
-    'getTypeOperations',
+    'getTypeOperations'
     // 'getMetaloworkings'
   ]),
   methods: {
     ...mapActions([
       'fetchIssueList',
-      'getAllTypeOperationsStatic',
+      'getAllTypeOperationsStatic'
       // 'fetchResultWorkMetall'
     ]),
     dateIncrementHors(date, hors) {
@@ -79,9 +76,11 @@ export default {
       return `${dat.iterationHors}`;
     },
     openWorkerByOperation(oper) {
-      const str = this.isWorker === 1 ?  '/metalloworking/operation-metall/' : '/assembly/operation-assemble/';
-      this.$router
-        .push({path: `${str}${oper.id}/${oper.name}`});
+      const str =
+        this.isWorker === 1
+          ? '/metalloworking/operation-metall/'
+          : '/assembly/operation-assemble/';
+      this.$router.push({ path: `${str}${oper.id}/${oper.name}` });
     },
     async filterTypeWorkers(unmount) {
       if (unmount === 2) this.isWorker = 1;
@@ -106,11 +105,11 @@ export default {
     // await this.fetchResultWorkMetall();
     this.loader = false;
   }
-}
+};
 </script>
 
 <style>
-.select-small{
+.select-small {
   width: 98%;
 }
 .container {
@@ -138,7 +137,7 @@ td {
 .block-one {
   width: max-content;
 }
-.block-one>.scroll-table{
+.block-one > .scroll-table {
   width: inherit;
 }
 </style>

@@ -1,4 +1,3 @@
-
 document.addEventListener('watchRequest', () => {
   copyBufer();
   forEachTd();
@@ -18,26 +17,26 @@ function copyBufer() {
   const copys = document.querySelectorAll('*[npo-copy]');
   if (!copys) return false;
 
-  copys.forEach((item) => {
+  copys.forEach(item => {
     item.addEventListener('click', () => {
       const { innerText } = item;
 
       // Создаем временный элемент для копирования
-			const tempElement = document.createElement("textarea");
-			tempElement.value = innerText;
-		
-			// Добавляем временный элемент на страницу
-			document.body.appendChild(tempElement);
-		
-			// Выделяем текст во временном элементе
-			tempElement.select();
-			tempElement.setSelectionRange(0, 99999); // Для мобильных устройств
-		
-			// Копируем текст в буфер обмена
-			document.execCommand("copy");
-		
-			// Удаляем временный элемент
-			document.body.removeChild(tempElement);
+      const tempElement = document.createElement('textarea');
+      tempElement.value = innerText;
+
+      // Добавляем временный элемент на страницу
+      document.body.appendChild(tempElement);
+
+      // Выделяем текст во временном элементе
+      tempElement.select();
+      tempElement.setSelectionRange(0, 99999); // Для мобильных устройств
+
+      // Копируем текст в буфер обмена
+      document.execCommand('copy');
+
+      // Удаляем временный элемент
+      document.body.removeChild(tempElement);
     });
   });
 }

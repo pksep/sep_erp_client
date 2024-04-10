@@ -1,44 +1,38 @@
 <template>
   <div class="header-nav">
     <div class="logo-block">
-      <img src="@/assets/logo2.png" alt="logo" class="logo-po">
+      <img src="@/assets/logo2.png" alt="logo" class="logo-po" />
       <div class="name_sep_conteiner">
         <span class="title-logo">Система</span>
         <span class="title-logo">Эффективного</span>
         <span class="title-logo">Производства</span>
       </div>
-    </div> 
+    </div>
     <div class="clock">
-      <DatePicker
-        v-model="date"
-        color='gray'
-      > 
-      <template v-slot="{ inputEvents }">
-        <span class="data" v-on="inputEvents">{{ clocks }}</span>
-      </template>
+      <DatePicker v-model="date" color="gray">
+        <template v-slot="{ inputEvents }">
+          <span class="data" v-on="inputEvents">{{ clocks }}</span>
+        </template>
       </DatePicker>
     </div>
-    <div class="profile" >
+    <div class="profile">
       <div @click="$router.push('/')">
         <unicon name="user" fill="white" />
-        <p style='padding-right: 15px;padding-left: 10px;'>
+        <p style="padding-right: 15px; padding-left: 10px">
           <span class="initial">
             {{ getAuth ? getAuth.login : '' }}
-            <span class='status_online_circle tooltip'>
+            <span class="status_online_circle tooltip">
               <span class="tooltiptext">Сотрудник в системе</span>
             </span>
           </span>
-          <span class="role"> 
-            {{
-              getAuth && getAuth.role ?
-                getAuth.role.description : ''
-            }}
+          <span class="role">
+            {{ getAuth && getAuth.role ? getAuth.role.description : '' }}
           </span>
         </p>
       </div>
-        <a @click='exit'>
-          <unicon name="power" fill="white" />
-        </a>
+      <a @click="exit">
+        <unicon name="power" fill="white" />
+      </a>
     </div>
     <router-link to="/settings">
       <span class="setting-po">
@@ -54,17 +48,17 @@ import { mapGetters, mapMutations } from 'vuex';
 export default {
   data() {
     return {
-      clocks: "",
+      clocks: '',
       idInterval: Number,
-      date: new Date(),
-    }
+      date: new Date()
+    };
   },
   computed: mapGetters(['getAuth']),
   created() {
     this.clocks = this.getClock();
 
     this.idInterval = setInterval(() => {
-      this.clocks = this.getClock()
+      this.clocks = this.getClock();
     }, 1000);
   },
   beforeUnmount() {
@@ -79,8 +73,8 @@ export default {
     exit() {
       this.$emit('exit');
     }
-  },
-}
+  }
+};
 </script>
 
 <style>
@@ -108,13 +102,13 @@ export default {
   display: flex;
   margin-left: 30px;
 }
-.logo-block>div {
+.logo-block > div {
   display: flex;
   flex-wrap: wrap;
   font-size: 10px;
   flex-direction: column;
 }
-.logo-block>div>span {
+.logo-block > div > span {
   margin-left: 5px;
   padding: 0px;
 }
@@ -123,7 +117,7 @@ export default {
   align-items: center;
   margin-left: 500px;
 }
-.clock>.data {
+.clock > .data {
   text-align: center;
 }
 .setting-po {
@@ -151,16 +145,15 @@ export default {
   cursor: pointer;
   margin-right: 50px;
 }
-.profile>div {
+.profile > div {
   display: flex;
-
 }
-.profile>div:hover {
+.profile > div:hover {
   background: #4d4d4d;
 }
 .profile a:hover {
   background: #4d4d4d;
   padding-left: 3px;
-  padding-right:3px;
+  padding-right: 3px;
 }
 </style>

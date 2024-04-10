@@ -1,16 +1,20 @@
 <template>
   <div class="right-menu-modal">
-    <div :class='destroyModalLeft' @click="destroyModalF('unmount')"></div>
-    <div :class='destroyModalRight'>
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3> Добавить поставщика </h3>
+        <h3>Добавить поставщика</h3>
         <h4>База поставщиков</h4>
-        <TableProvider :allProvider='allProvider' @unmount='unmount_provider'/>
-        
+        <TableProvider :allProvider="allProvider" @unmount="unmount_provider" />
+
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control">
-            <button class="btn-status" @click="destroyModalF('unmount')">Отменить</button>
-            <button class="btn-status btn-black" @click="addProvider" >Добавить</button>
+            <button class="btn-status" @click="destroyModalF('unmount')">
+              Отменить
+            </button>
+            <button class="btn-status btn-black" @click="addProvider">
+              Добавить
+            </button>
           </div>
         </div>
       </div>
@@ -20,7 +24,7 @@
 <script>
 import MixModal from '@/mixins/mixmodal';
 import TableProvider from './TableProvider';
-import { mapGetters, mapActions} from 'vuex';
+import { mapGetters, mapActions } from 'vuex';
 
 export default {
   props: {
@@ -28,8 +32,8 @@ export default {
   },
   data() {
     return {
-      provider: null,
-    }
+      provider: null
+    };
   },
   mixins: [MixModal],
   computed: mapGetters(['allProvider']),
@@ -46,83 +50,83 @@ export default {
   },
   async mounted() {
     await this.fetchGetProviders();
-  },
-}
+  }
+};
 </script>
 
 <style scoped>
-.tr-select{
+.tr-select {
   background-color: #d3d3d3;
 }
 .inn_td {
   width: 30%;
 }
-  table {
-    width: 100%;
-  }
-  p {
-    display: flex;
-    flex-direction: column;
-  }
-  p input {
-    width: 90%;
-  }
-  p textarea {
-    width: 90%;
-  }
-  .right-menu-p>input {
-    width: 70%;
-  }
-  .main-fb-modal-block p {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-  }
-  .main-fb-modal-block {
-    display: flex;
-    flex-wrap: wrap;
-    width: 64%;
-    justify-content: space-between;
-  }
-  .main-fb-modal-block>p * {
-    margin-left: 10px;
-  }
-  .fb-img-block {
-    width: 36%;
-    float: left;
-    height: 190px;
-  }
-  .scroll-table {
-    width: 98%;
-    height: 78vh;
-  }
-  .out-btn-control {
-    margin-top: 10px;
-  }
-  .span-type-files {
-    width: 100%;
-    display: flex;
-    height: 100%;
-    justify-content: center;
-    align-items: center;
-    font-size: 70px;
-    color: #606060;
-    background: #a4a4a4;
-  }
-  .imgShow-modal {
-    height: 100%;
-    width: 100%;
-  }
-  .imgShow-modal-div {
-    display: flex;
-    justify-content: center;
-    widows: 100%;
-    height: 100%;
-  }
+table {
+  width: 100%;
+}
+p {
+  display: flex;
+  flex-direction: column;
+}
+p input {
+  width: 90%;
+}
+p textarea {
+  width: 90%;
+}
+.right-menu-p > input {
+  width: 70%;
+}
+.main-fb-modal-block p {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.main-fb-modal-block {
+  display: flex;
+  flex-wrap: wrap;
+  width: 64%;
+  justify-content: space-between;
+}
+.main-fb-modal-block > p * {
+  margin-left: 10px;
+}
+.fb-img-block {
+  width: 36%;
+  float: left;
+  height: 190px;
+}
+.scroll-table {
+  width: 98%;
+  height: 78vh;
+}
+.out-btn-control {
+  margin-top: 10px;
+}
+.span-type-files {
+  width: 100%;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  align-items: center;
+  font-size: 70px;
+  color: #606060;
+  background: #a4a4a4;
+}
+.imgShow-modal {
+  height: 100%;
+  width: 100%;
+}
+.imgShow-modal-div {
+  display: flex;
+  justify-content: center;
+  widows: 100%;
+  height: 100%;
+}
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 .content-modal-right-menu {
@@ -136,10 +140,10 @@ export default {
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
-  @keyframes width {
+@keyframes width {
   from {
     width: 1vw;
   }

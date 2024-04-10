@@ -1,27 +1,27 @@
 <template>
   <div>
-    <table style='width: 100%'>
+    <table style="width: 100%">
       <tr>
         <th>Файл</th>
       </tr>
       <tr
-        v-for='doc in  arrFileGet'
-        :key='doc'
-        class='td-row'
-        @click='element => select(doc, element.target)'
+        v-for="doc in arrFileGet"
+        :key="doc"
+        class="td-row"
+        @click="element => select(doc, element.target)"
         @dblclick="openFiles(doc)"
-        :style='doc.ava ? "background: orange;" :""'
-        >
+        :style="doc.ava ? 'background: orange;' : ''"
+      >
         <td>{{ doc.name }}</td>
       </tr>
     </table>
     <OpensFile
-      :parametrs='itemFiles'
+      :parametrs="itemFiles"
       v-if="showFile"
-      :key='keyWhenModalGenerateFileOpen'
+      :key="keyWhenModalGenerateFileOpen"
     />
   </div>
-</template> 
+</template>
 
 <script>
 import { random } from 'lodash';
@@ -40,8 +40,8 @@ export default {
       tr: null,
       itemFiles: null,
       showFile: false,
-      keyWhenModalGenerateFileOpen: random(10, 999),
-    }
+      keyWhenModalGenerateFileOpen: random(10, 999)
+    };
   },
   components: {
     OpensFile
@@ -57,5 +57,5 @@ export default {
       this.showFile = true;
     }
   }
-}
+};
 </script>

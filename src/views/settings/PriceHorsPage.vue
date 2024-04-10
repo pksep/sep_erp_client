@@ -8,18 +8,21 @@
           <th>Ед.</th>
           <th>Значение</th>
         </tr>
-        <tr class="td-row" v-if='norm_hours'>
+        <tr class="td-row" v-if="norm_hours">
           <td>Стоимость норма-часа</td>
           <td>руб.</td>
           <td>
-            <input style='width: 100px;' type="number" min='1' v-model='norm_hours.value'>
+            <input
+              style="width: 100px"
+              type="number"
+              min="1"
+              v-model="norm_hours.value"
+            />
           </td>
         </tr>
       </table>
-      <div
-        class="btn-control" style='margin-top: 10px;'>
-
-        <button class="btn-small btn-add" @click='update'>Сохранить</button>
+      <div class="btn-control" style="margin-top: 10px">
+        <button class="btn-small btn-add" @click="update">Сохранить</button>
       </div>
     </div>
   </div>
@@ -31,19 +34,13 @@ import { showMessage } from '@/js/';
 
 export default {
   data() {
-    return{
-      norm_hours: null,
-    }
+    return {
+      norm_hours: null
+    };
   },
-  computed: mapGetters([
-    'getRoleAccesses',
-    'getNormHours'
-  ]),
+  computed: mapGetters(['getRoleAccesses', 'getNormHours']),
   methods: {
-    ...mapActions([
-      'fetchUpdateNormHours',
-      'fetchGetNormHourse'
-    ]),
+    ...mapActions(['fetchUpdateNormHours', 'fetchGetNormHourse']),
     async update() {
       const res = await this.fetchUpdateNormHours(this.norm_hours);
 
@@ -54,7 +51,7 @@ export default {
   async mounted() {
     await this.fetchGetNormHourse();
     this.norm_hours = this.getNormHours;
-    console.log("norm_hours: mounted: ", this.norm_hours)
+    console.log('norm_hours: mounted: ', this.norm_hours);
   }
-}
+};
 </script>

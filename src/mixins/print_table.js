@@ -1,15 +1,15 @@
 export default {
-	data() {
-		return {}
-	},
-	methods: {
-		showOrHiddenTh(id) {
+  data() {
+    return {};
+  },
+  methods: {
+    showOrHiddenTh(id) {
       for (const item of this.hide_ths_print) {
         if (item === id) return false;
       }
       return true;
     },
-		thToggleShow(id) {
+    thToggleShow(id) {
       let find = false;
       for (let inx in this.hide_ths_print) {
         if (this.hide_ths_print[inx] === id) {
@@ -20,6 +20,6 @@ export default {
         }
       }
       if (!find) this.hide_ths_print.push(id);
-    },
-	}
-}
+    }
+  }
+};
