@@ -368,7 +368,6 @@ export default {
       id: null,
       documentsData: [],
       dataMedia: [],
-      randomDataMedia: random(10, 999),
 
       table_document_key: random(10, 999),
 
@@ -639,7 +638,6 @@ export default {
         this.getOneSelectProduct.documents.forEach((file) =>
           this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path }),
         );
-        this.randomDataMedia = random(10, 999);
 
         const { techProcesses } = await this.getOneProductTechProcess(
           this.getOneSelectProduct.id,

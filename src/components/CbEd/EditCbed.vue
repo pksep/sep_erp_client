@@ -333,7 +333,6 @@ export default {
 
       id: null,
       documentsData: [],
-      randomDataMedia: random(10, 999),
       table_document_key: random(10, 999),
 
       showCbed: false,
@@ -612,7 +611,6 @@ export default {
         this.documentsData.forEach((file) =>
           this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path }),
         );
-        this.randomDataMedia = random(10, 999);
         this.id = this.getOneSelectCbEd.id;
 
         const { techProcesses } = await this.getOneCbedTechProcess(

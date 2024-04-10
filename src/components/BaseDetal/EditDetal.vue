@@ -263,7 +263,6 @@ export default {
       id: null,
       documentsData: [],
       dataMedia: [],
-      randomDataMedia: random(10, 999),
       attention: false,
 
       action_modal_key: null,
@@ -526,7 +525,6 @@ export default {
     detal.documents.forEach((file) =>
       this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path }),
     );
-    this.randomDataMedia = random(1, 999);
 
     this.data_arr = await this.getAllDetalsArticl();
     this.show_harater_zag = true;
