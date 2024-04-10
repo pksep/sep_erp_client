@@ -415,8 +415,7 @@ export default {
         this.clearAssemble();
         return null
       }
-      this.cbedsIds = shipments.cbed_ids;
-      console.log(this.cbedsIds,shipments);
+      this.cbedsIds = shipments.cbed_ids; 
       if (!this.cbedsIds.length ) {
         this.clearAssemble(); 
         return false;
