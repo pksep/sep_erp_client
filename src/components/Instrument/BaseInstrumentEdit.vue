@@ -83,19 +83,30 @@
             <button class="btn-small btn-add" @click="addProvider">Добавить из базы</button>
           </div>
         </div>
-        <div style='height: 50px;'>
-          <FileLoader
-            :typeGetFile='"getfile"'
-            @unmount='file_unmount'
-          />
-        </div>
         <div>
+          <div v-if="dataMedia">
+            <h3>Медиа файлы</h3>
+            <MediaSlider
+              v-if="dataMedia"
+              :static="true"
+              :data="dataMedia"
+              :key="dataMedia.length"
+              :width="'width: 30%;'"
+              :width_main="'width: 97%;'"
+            />
+          </div>
           <h3>Документы</h3>
           <MiniTableDocuments
             :arrFileGet='[...arrFileGet, ...documents]'
             @unmount='setDocs'
             :key='new Date().getTime()'
           />
+          <div style='height: 50px;'>
+            <FileLoader
+              :typeGetFile='"getfile"'
+              @unmount='file_unmount'
+            />
+          </div>
           <div class="btn-control">
             <button class="btn-small" @click='addFileModal'>Добавить файл из базы</button>
             <button class="btn-small" @click='removeFile'>Удалить</button>
@@ -124,6 +135,8 @@ import TableMaterial from '@/components/Materials/TableMaterial';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ListProvider from '@/components/BaseProvider/ListProvider';
+import { PATH_TO_FILE_CDN } from '@/js/path';
+import MediaSlider from '@/components/FileBase/MediaSlider';
 
 export default {
   data() {
@@ -154,6 +167,7 @@ export default {
       fileModalKey: random(1, 999),
       showModalFile: false,
       arrFileGet: [],
+      dataMedia: [],      
     }
   }, 
   updated() {
@@ -170,7 +184,8 @@ export default {
     TableMaterial,
     ListProvider,
     MiniTableDocuments,
-    BaseFileModal
+    BaseFileModal,
+    MediaSlider
   },
   methods: {
     ...mapActions([
@@ -187,6 +202,9 @@ export default {
     ]),
     unmount_filemodal(res) {
       if (res) this.arrFileGet = res;
+      this.arrFileGet.forEach((file) =>
+        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      );
     },
     addInstrument() {
       if (this.$route.params.copy == 'false' && !this.obj.id)
@@ -267,6 +285,11 @@ export default {
       this.obj.min_remaining = this.getOneNameInstrument.min_remaining;
       this.obj.description = this.getOneNameInstrument.description;
       this.arrFileGet = this.getOneNameInstrument.documents;
+
+      this.arrFileGet.forEach((file) =>
+        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path }),
+      );
+
       this.providers = this.getOneNameInstrument.providers;
       this.attention = this.getOneNameInstrument.attention;
       this.providers.forEach(provider => {
@@ -287,8 +310,14 @@ export default {
     file_unmount(e) { 
       if (!e) return 0;
       this.formData = e.formData;
-      for (const fd of this.formData.getAll('document')) {
-        this.documents.push(fd);
+      for (let file of this.formData.getAll('document')) {
+        this.documents.push(file);
+        const sliderData = {
+          path: file.url,
+          type: file.typefile,
+          name: file.name,
+        };
+        this.dataMedia.push(sliderData);
       }
     },
     exit() {

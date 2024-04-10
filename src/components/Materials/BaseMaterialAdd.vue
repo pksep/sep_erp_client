@@ -504,8 +504,8 @@ export default {
         if (this.getOnePPT.documents) {
           this.arrFileGet = this.getOnePPT.documents;
 
-          this.arrFileGet.forEach((d) =>
-            this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path }),
+          this.arrFileGet.forEach((file) =>
+            this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path }),
           );
         }
       }

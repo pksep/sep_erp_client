@@ -85,6 +85,22 @@
             <button class="btn-small btn-add" @click="addProvider">Добавить из базы</button>
           </div>
         </div>
+        <div v-if="dataMedia">
+          <h3>Медиа файлы</h3>
+          <MediaSlider
+            v-if="dataMedia"
+            :static="true"
+            :data="dataMedia"
+            :key="dataMedia.length"
+            :width="'width: 30%;'"
+            :width_main="'width: 97%;'"
+          />
+        </div>
+        <MiniTableDocuments
+          :arrFileGet='docFiles'
+          @unmount='setDocs'
+          :key='docFiles.length'
+        />
         <div class="pointer-files-to-add">
             <label for="docsFileSelected">Перенесите сюда файлы или кликните для добавления с вашего компьютера.</label>
             <input id="docsFileSelected" @change="e => addDock(e)" type="file" style="display:none;" required multiple>
@@ -135,6 +151,9 @@ import BaseTools from '@/components/Instrument/ModalBaseTool';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import ListProvider from '@/components/BaseProvider/ListProvider';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import { PATH_TO_FILE_CDN } from '@/js/path';
+import MediaSlider from '@/components/FileBase/MediaSlider';
+import MiniTableDocuments from '@/components/FileBase/MiniTable';
 
 export default {
   data() {
@@ -166,7 +185,8 @@ export default {
       listInstrument: null,
 
       loader: false,
-      attention: false
+      attention: false,
+      dataMedia: [],
     }
   },
   computed: mapGetters([
@@ -180,7 +200,9 @@ export default {
     AddFile,
     ListProvider,
     BaseTools,
-    BaseFileModal
+    BaseFileModal,
+    MediaSlider, 
+    MiniTableDocuments
   },
   methods: {
     ...mapActions([
@@ -256,6 +278,16 @@ export default {
     file_unmount(e) { 
       if (!e) return 0;
       this.formData = e.formData;
+
+      for (let file of this.formData.getAll('document')) {
+        // this.docFiles.push(file);
+        const sliderData = {
+          path: file.url,
+          type: file.typefile,
+          name: file.name,
+        };
+        this.dataMedia.push(sliderData);
+      }      
     },
     unmount_instrument(instruement) {
       this.obj.instrumentIdList = instruement.instrumentListId;
@@ -273,6 +305,10 @@ export default {
     },
     unmount_filemodal(res) {
       if (res) this.docFiles = res;
+      
+      this.docFiles.forEach((file) =>
+        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      );      
     },
     addFileModal() {
       this.fileModalKey = random(1, 999);

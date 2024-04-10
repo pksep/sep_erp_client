@@ -51,6 +51,17 @@
 
       <div class="right_content">
         <div>
+          <div v-if="dataMedia">
+            <h3>Медиа файлы</h3>
+            <MediaSlider
+              v-if="dataMedia"
+              :static="true"
+              :data="dataMedia"
+              :key="dataMedia.length"
+              :width="'width: 30%;'"
+              :width_main="'width: 97%;'"
+            />
+          </div>
           <h3>Документы</h3>
           <table style="width: 100%">
             <tr>
@@ -93,7 +104,7 @@
     <BaseFileModal
       v-if='showModalFile'
       :key='fileModalKey'
-      :fileArrModal='documents'
+      :fileArrModal='obj.documents'
       @unmount='unmount_filemodal'
     />
   </div>
@@ -105,6 +116,8 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import AddContact from '@/components/BaseProvider/AddContact';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import { PATH_TO_FILE_CDN } from '@/js/path';
+import MediaSlider from '@/components/FileBase/MediaSlider';
 
 export default {
   data() {
@@ -128,7 +141,6 @@ export default {
       isShow: false,
       contact: null,
       formData: null,
-      docFiles: [],
 
       itemFiles: null,
       keyWhenModalGenerateFileOpen: random(10, 999),
@@ -136,10 +148,11 @@ export default {
       attention: false,
       showModalFile: false,
       fileModalKey: random(1, 999),
+      dataMedia: []
     }
   },
   computed: mapGetters(['getRoleAccesses']),
-  components: {AddContact, OpensFile, BaseFileModal},
+  components: {AddContact, OpensFile, BaseFileModal, MediaSlider},
   methods: {
     ...mapActions(['addOneBuyer']),
     ...mapMutations([
@@ -189,7 +202,7 @@ export default {
       this.formData.append('description', this.obj.description);
       this.formData.append('attention', this.attention);
 
-      const files = this.documents.map(file => file.id)
+      const files = this.obj.documents.map(file => file.id)
       this.formData.append('file_base', JSON.stringify(files));
 
       this.addOneBuyer(this.formData).then(() => 
@@ -203,8 +216,14 @@ export default {
     file_unmount(e) { 
       if (!e) return 0;
       if (e.formData.getAll('document') && e.formData.getAll('document').length) {
-        for (const doc of e.formData.getAll('document')) {
-          this.obj.documents.push(doc);
+        for (const file of e.formData.getAll('document')) {
+          this.obj.documents.push(file);
+          const sliderData = {
+            path: file.url,
+            type: file.typefile,
+            name: file.name,
+          };
+          this.dataMedia.push(sliderData);
         }
       }
       this.formData = e.formData;
@@ -220,7 +239,11 @@ export default {
       this.delitPathNavigate(this.$route.path);
     },
     unmount_filemodal(res) {
-      if (res) this.documents = res;
+      if (res) this.obj.documents = res;
+
+      this.obj.documents.forEach((file) =>
+        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      );
     },
     addFileModal() {
       this.fileModalKey = random(1, 999);

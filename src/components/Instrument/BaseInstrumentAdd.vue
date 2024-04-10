@@ -86,7 +86,17 @@
         </div>
         <!-- Добавить файл из базы файлов -->
         <div>
-
+          <div v-if="dataMedia">
+            <h3>Медиа файлы</h3>
+            <MediaSlider
+              v-if="dataMedia"
+              :static="true"
+              :data="dataMedia"
+              :key="dataMedia.length"
+              :width="'width: 30%;'"
+              :width_main="'width: 97%;'"
+            />
+          </div>
           <MiniTableDocuments
             :arrFileGet='[...arrFileGet, ...documents]'
             @unmount='setDocs'
@@ -131,6 +141,8 @@ import TableMaterial from '@/components/Materials/TableMaterial';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ListProvider from '@/components/BaseProvider/ListProvider';
+import { PATH_TO_FILE_CDN } from '@/js/path';
+import MediaSlider from '@/components/FileBase/MediaSlider';
 
 export default {
   data() {
@@ -154,6 +166,7 @@ export default {
       fileModalKey: random(1, 999),
       showModalFile: false,
       arrFileGet: [],
+      dataMedia: [],
 
       loader: false,
       attention: false
@@ -169,7 +182,8 @@ export default {
     TableMaterial,
     ListProvider,
     BaseFileModal,
-    MiniTableDocuments
+    MiniTableDocuments,
+    MediaSlider
   },
   methods: {
     ...mapActions([
@@ -186,6 +200,9 @@ export default {
     ]),
     unmount_filemodal(res) {
       if (res) this.arrFileGet = res;
+      this.arrFileGet.forEach((file) =>
+        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      );
     },
     addProvider() {
       this.showProvider = true;
@@ -223,7 +240,7 @@ export default {
       this.formData.append('providers', this.providersId);
       this.formData.append('attention', this.attention);
 
-      const file_arr = this.arrFileGet.map(el => el.id);
+      const file_arr = this.arrFileGet.map(file => file.id);
       this.formData.append('documents_base', JSON.stringify(file_arr));
 
       this.addNameInstrument(this.formData);
@@ -244,8 +261,14 @@ export default {
     file_unmount(e) { 
       if (!e) return 0
       this.formData = e.formData
-      for (const fd of this.formData.getAll('document')) {
-        this.documents.push(fd);
+      for (let file of this.formData.getAll('document')) {
+        this.documents.push(file);
+        const sliderData = {
+          path: file.url,
+          type: file.typefile,
+          name: file.name,
+        };
+        this.dataMedia.push(sliderData);
       }
     },
     serhType(inst) {

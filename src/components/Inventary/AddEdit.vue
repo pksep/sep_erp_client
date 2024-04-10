@@ -91,7 +91,23 @@
             </tr>
           </table>
         </div>
-         <div style='height: 50px;'>
+          <div v-if="dataMedia">
+            <h3>Медиа файлы</h3>
+            <MediaSlider
+              v-if="dataMedia"
+              :static="true"
+              :data="dataMedia"
+              :key="dataMedia.length"
+              :width="'width: 30%;'"
+              :width_main="'width: 97%;'"
+            />
+          </div>
+          <MiniTableDocuments
+            :arrFileGet='docFiles'
+            @unmount='setDocs'
+            :key='docFiles.length'
+          />
+        <div style='height: 50px;'>
           <FileLoader
             :typeGetFile='"getfile"'
             @unmount='file_unmount'/>
@@ -131,6 +147,9 @@ import { mapGetters, mapActions, mapMutations } from 'vuex';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import ListProvider from '@/components/BaseProvider/ListProvider';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import { PATH_TO_FILE_CDN } from '@/js/path';
+import MediaSlider from '@/components/FileBase/MediaSlider';
+import MiniTableDocuments from '@/components/FileBase/MiniTable';
 
 export default {
   data() {
@@ -162,6 +181,7 @@ export default {
       attention: false,
       showModalFile: false,
       fileModalKey: random(1, 999),
+      dataMedia: [],
     }
   },
   computed: mapGetters([
@@ -170,7 +190,7 @@ export default {
     'getPTInventary',
     'getOneInventary'
   ]),
-  components: {TableMaterial, ListProvider, OpensFile, BaseFileModal},
+  components: {TableMaterial, ListProvider, OpensFile, BaseFileModal, MediaSlider, MiniTableDocuments},
   methods: {
     ...mapActions([
       'fetchAllInventary',
@@ -247,6 +267,10 @@ export default {
       }
       if (this.$route.params.edit == 'edit')
         this.docFiles = inv.documents;
+      
+        this.docFiles.forEach((file) =>
+        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path }),
+      );
     },
     addProvider() {
       this.showProvider = true;
@@ -302,6 +326,16 @@ export default {
     file_unmount(e) { 
       if (!e) return 0;
       this.formData = e.formData;
+
+      for (let file of this.formData.getAll('document')) {
+        this.docFiles.push(file);
+        const sliderData = {
+          path: file.url,
+          type: file.typefile,
+          name: file.name,
+        };
+        this.dataMedia.push(sliderData);
+      }
     },
     exit() {
       this.$router.push("/inventary");
@@ -317,6 +351,10 @@ export default {
     },
     unmount_filemodal(res) {
       if (res) this.docFiles = res;
+
+      this.docFiles.forEach((file) =>
+        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      );      
     },
     addFileModal() {
       this.fileModalKey = random(1, 999);
