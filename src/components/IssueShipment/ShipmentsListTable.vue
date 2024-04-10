@@ -249,6 +249,7 @@ export default {
       this.breackFIlterAssembl();
       this.keySearch('');
       this.$emit('clear_sets');
+      this.$emit('update_assemble');
     },
     async keySearch(str) {
       this.serchDataShipment = str;

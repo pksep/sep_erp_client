@@ -4,6 +4,7 @@
       @unmount_set="toUnmountSetOrders"
       @unmount_set_work="toUnmountSetOrdersAss"
       @clear_sets="clearFilter"
+      @update_assemble="updateAssemble"
       ref="shipmentListRef"
     />
 
@@ -339,8 +340,11 @@ export default {
   mixins: [Mixassembly_kits],
   watch: {
   async parentType(newParentType) { 
-     this.parentTypeFromProp = newParentType; 
-      this.$refs.shipmentListRef.clearFilter();
+      this.loader = true
+      this.parentTypeFromProp = newParentType; 
+      await this.$refs.shipmentListRef.clearFilter();
+      await this.updateAssemble();
+      this.loader = true
     },
   },
   components: {
@@ -394,17 +398,14 @@ export default {
 
       this.loader = false;
     },
-    async clearFilter() {
-      this.loader = true;
+    clearFilter() { 
       this.cbed_ids = [];
       this.cbed_ids_workers = [];
       this.product_ids = [];
       this.product_id = null;
       this.assemblesSearchString = '';
       this.assemblesCurrentPage = 1;
-      this.clearAssemble()
-      await this.updateAssemble();
-      this.loader = false;
+      this.clearAssemble() 
     },
     precentWorks(ass) {
       return ass.precentCreated + '%';
@@ -476,11 +477,16 @@ export default {
       this.selectedAss = ass;
     },
     async keySearch(str) {
-      this.$emit('unmount_clear_selected_object');
-      this.$refs.shipmentListRef.clearFilter();
+      this.loader = true;
+     await this.$emit('unmount_clear_selected_object'); 
+      this.cbed_ids = [];
+      this.cbed_ids_workers = [];
+      this.product_ids = [];
+      this.product_id = null; 
+      this.assemblesCurrentPage = 1;
       this.assemblesSearchString = str;
-      this.clearAssemble();
       this.parentTypeFromProp = null;
+      this.clearAssemble();
       await this.updateAssemble();
       this.loader = false;
     },
