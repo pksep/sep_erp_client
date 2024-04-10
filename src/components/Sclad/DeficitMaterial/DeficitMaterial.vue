@@ -44,13 +44,14 @@
  
 		<div style='width: max-content;'>
 			<div class="scroll-table table_material">
-				<div>
+				
 					<ShipmentList
 						@unmount_set='unmount_order'
 						@unmount_clear='unmount_clear'
-						:getShipments='getShipments' />
-				</div>
-
+						@update_data="clearAllMaterial"
+						:isShowWorkers="false"
+						/>
+				
 				<div class="typemateiral-body">
 					<h4>Фильтр по категориям</h4>
 					<div class="menu_span" @click="isShowTableFilter">
@@ -76,7 +77,7 @@ import * as XLSX from 'xlsx';
 import print from 'print-js';
 import TableMaterial from './TableMaterial';
 import TableTypeMaterial from './TableTypeMaterial';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
+import { mapActions, mapMutations } from 'vuex';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import {
 	parsMaterialFromDetal,
@@ -96,32 +97,23 @@ export default {
 		TableTypeMaterial,
 		TableMaterial,
 		ShipmentList
-	},
-	computed: mapGetters(['getShipments']),
+	}, 
 	methods: {
 		...mapMutations([
 			'filterMaterialStatus',
-			'filterMaterialBySpetification'
+			'filterMaterialBySpetification',
+			'clearMaterial'
 		]),
-		...mapActions(['fetchAllShipmentsNoStatus', 'fetchGetAllDeficitPPM']),
-		unmount_order(order) {
-			if (!order) return false;
-			const { detals, cbeds, product } = order;
-			const materialListOne = parsMaterialFromDetal(detals);
-			const materialListTwo = parsMaterialFromCbedAndProduct([...cbeds, product])
-
-			let materials = [];
-			if (materialListOne) materials = materials.concat(materialListOne);
-			if (materialListTwo) materials = materials.concat(materialListTwo);
-
-			this.filterMaterialBySpetification(materials);
+		...mapActions(['fetchGetAllDeficitPPM']),
+		unmount_order(order) { 
+		  this.filterMaterialBySpetification([...order.cbed_ids, order.product_id, order.detal_ids]); 
 		},
 		async unmount_clear() {
 			this.loader = true;
 			setTimeout(() => this.loader = false, 1000);
 		},
 		printPage() {
-      print({
+        print({
         printable: 'tablebody',
         type: 'html',
         targetStyles: ['*'],
@@ -129,6 +121,14 @@ export default {
         ignoreElements: ['operation', 'doc', 'discription'],
         font_size: '10pt'
       })
+    },
+	async clearAllMaterial(){
+      this.loader = true;
+      this.clearMaterial()
+      await this.fetchGetAllDeficitPPM({
+      default: 'all'
+      }); 
+      this.loader = false;
     },
 		exportExcel() {
 
@@ -169,10 +169,7 @@ export default {
 		isShowTableFilter() {
 			this.is_show_table_filter = !this.is_show_table_filter;
 		},
-	},
-	async mounted() {
-		await this.fetchAllShipmentsNoStatus();
-	}
+	}, 
 } 
 </script>
 

@@ -200,11 +200,9 @@ export default {
       this.show_node_modal = !this.show_node_modal;
       this.key_node_modal = random(1, 999);
     },
-    async openDrafts() {
-      console.log('openDrafts');
+    async openDrafts() { 
       this.loader = true;
-      const result = await this.openDraftsCbed(this.selectedCbEd.id);
-      console.log('open drafts: ', result);
+      const result = await this.openDraftsCbed(this.selectedCbEd.id); 
       if (result) {
         window.open(`http://localhost:8082/draft/${result}`);
       }

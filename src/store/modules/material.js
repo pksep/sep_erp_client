@@ -268,7 +268,13 @@ export default {
       });
     }
   },
-  mutations: { 
+  mutations: {
+    clearPodmaterial(state){
+      state.podMaterial =[]
+    },
+    clearMaterial(state){
+      state.clearMaterial=[]
+    },
     sortPPMtoParent(state, result) {
       state.podMaterial = result;
       state.typeM = [];
@@ -593,8 +599,8 @@ export default {
     filterMaterialBySpetification(state, materialArr) {
       const filtersMaterials = [];
       for (const item of state.podMaterial) {
-        for (const mat of materialArr) {
-          if (item.id == mat?.id) filtersMaterials.push(item);
+        for (const id of materialArr) {
+          if (item.id == id) filtersMaterials.push(item);
         }
       }
 

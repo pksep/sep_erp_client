@@ -130,6 +130,17 @@ export default {
     }
   },
   mutations: {
+    clearMetallworking(state){
+      state.metaloworkings=[]
+    },
+    clearAllMetallworkingData(state){
+      state.metaloworkings = [];
+      state.filter_metal = [];
+      state.middleware = [];
+      state.middleware_status = [];
+      state.middleware_zag = [];
+      state.middleware_date = [];
+    },
     allMetaloworking(state, result) { 
       state.metaloworkings = [];
       state.filter_metal = [];
@@ -183,9 +194,9 @@ export default {
     filterMetaloworkingByShipments(state, detals) {
       let new_arr = [];
       for (const met of state.metaloworkings) {
-        for (const detal of detals) {
+        for (const id of detals) {
           if (!met.detal) continue;
-          if (detal.id == met.detal.id) new_arr.push(met);
+          if (id === met.detal.id) new_arr.push(met);
         }
       }
       if (state.filter_metal.length == 0)

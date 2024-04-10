@@ -31,8 +31,15 @@ export default {
       const result = await res.json();
       ctx.commit('allAssemble', result);
     },
-    async fetchAssemblePlan(ctx, type = 'all') {
-      const res = await Req(`api/assemble/asstoplan/${type}`);
+    async fetchAssemblePlan(ctx, data) {
+      const res = await Req(`api/assemble/asstoplan`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        method: 'post',
+        body: JSON.stringify(data),
+      });
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -302,14 +309,13 @@ export default {
     filterAssemblByShipments(state, cbeds) {
       const new_arr = [];
       for (const ass of state.assembles) {
-        for (const cbed of cbeds) {
+        for (const id of cbeds) {
           if (!ass.cbed) continue;
-          if (cbed.id == ass.cbed.id) new_arr.push(ass);
+          if (id == ass.cbed.id) new_arr.push(ass);
         }
       }
       if (state.filter_assembl.length == 0)
         state.filter_assembl = state.assembles;
-
       state.assembles = sortDateShipmentsWorkings(new_arr, 'cbed');
     },
     breackFIlterAssembl(state) {

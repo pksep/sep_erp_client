@@ -17,9 +17,7 @@
 				<ShipmentList
 					@unmount_set='toSetOrders'
 					@unmount_set_work='filterWorks'
-					@unmount_get_all='unmount_get_all'
-					:getShipments='getShipments'
-					:workings='assemblyWorkings'
+					@update_data="clearAllAssembly"
 				/>
 			</div>
 
@@ -361,9 +359,7 @@ export default {
 	computed: {
 		...mapGetters([
 			'getAssembles',
-			'getUsers',
-			'getShipments',
-			'getWorkings'
+			'getUsers', 
 		]),
 		pathCDN() {
       return PATH_TO_FILE_CDN;
@@ -392,8 +388,6 @@ export default {
 			'getAllUsers',
 			'fetchMetalloworkShapeBid',
 			'fetchMarksByOperation',
-			'fetchAllShipmentsAssemble',
-			'fetchAllWorkings',
 
 			'getAllChildrensListProduct',
 			'getAllChildrensListCbed'
@@ -403,7 +397,8 @@ export default {
 			'filterAssemblByShipments',
 			'sortAssemply',
 			'breackFIlterAssembl',
-			'addMarksForAssembly'
+			'addMarksForAssembly',
+			'clearAssemble'
 		]),
 		async unmount_select_object(data) {
       if (!data) {
@@ -456,12 +451,7 @@ export default {
 			this.assembly_set = ass;
 		},
 		filterWorks(work) {
-      if (!work.ass || !work.ass.length) return false;
-      const arr = [];
-      for (const item of work.ass) {
-        if (item.cbed) arr.push(item.cbed);
-      }
-      this.filterAssemblByShipments(arr);
+      this.filterAssemblByShipments(work.cbed_ids);
     },
 		keySearch(str) {
       this.sortAssemply(str);
@@ -473,7 +463,7 @@ export default {
       return shipments[0]?.date_shipments;
     },
 		toSetOrders(shipments) {
-			this.filterAssemblByShipments(shipments.detals);
+			this.filterAssemblByShipments(shipments.cbed_ids);
     },
 		// Формируем заявку в архиве
 		async shapeBid() {
@@ -688,21 +678,20 @@ export default {
 			}
 			return '-';
 		},
-	},
-	async mounted() {
-		if (!this.type_operation_id)
-			return this.$router.back();
-
+	async clearAllAssembly(){
+        this.loader = true;
+		this.clearAssemble()
+	    await this.initialAssembleTypeOperation()
+        this.loader = false;
+    },
+	async initialAssembleTypeOperation(){
 		this.loader = true;
-    await this.fetchAllAssembleTypeOperation(this.type_operation_id);
+        await this.fetchAllAssembleTypeOperation(this.type_operation_id);
 		await this.getAllUsers({ light: true, checked_caсhе: false });
-		await this.fetchAllWorkings();
-		await this.fetchAllShipmentsAssemble({ light: true });
 
 		for (const item of this.getAssembles) {
 			const newItem = { id: item.id, beforeCreateCount: 0, beforeName: '' };
-			const beforeOperation = afterAndBeforeOperation(
-				item.tech_process, item.operation_id, 'before');
+			const beforeOperation = afterAndBeforeOperation(item.tech_process, item.operation_id, 'before');
 			if (!beforeOperation || !beforeOperation.id) continue;
 			// Получаем все марки для текузей операции
 			const marks = await this.fetchMarksByOperation(beforeOperation.id);
@@ -716,9 +705,13 @@ export default {
 
 			this.beforesOperations.push(newItem);
 		}
-
-		this.assemblyWorkings = this.getWorkings.filter(el => el.type == 'ass');
 		this.loader = false;
+	}
+	},
+	async mounted() {
+		if (!this.type_operation_id)
+			return this.$router.back();
+		await this.initialAssembleTypeOperation()
 	}
 }
 </script>

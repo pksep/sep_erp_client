@@ -10,7 +10,7 @@ import { differencesShipments } from '@/js/';
 export default {
   state: {
     workings: [],
-    workingsCount: 1,
+    workingsCount: 0,
 
     middleware_workings: [],
   },

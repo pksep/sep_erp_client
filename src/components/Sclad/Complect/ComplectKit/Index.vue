@@ -38,6 +38,7 @@
       <ShipmentList
         @unmount_set_work="toSetOrdersAss"
         @unmount_set="toSetOrders"
+        @update_data="clearAllKomplect"
       />
 
       <div class="table-scroll table-scroll__listener" style="margin-left: 5px">
@@ -397,13 +398,12 @@ export default {
       this.loader = false;
     },
     async toSetOrdersAss(work) {
-      this.loader = true;
-      if (!work.assemble || !work.assemble.length) return false;
-      const arr = [];
-      for (const item of work.assemble) {
-        if (item.cbed) arr.push(item.cbed);
+      if(!work.cbed_ids.length){
+        this.clearAssemble();
+        return null
       }
-      this.cbedsIds = arr.map((cbed) => cbed.id);
+      this.loader = true; 
+      this.cbedsIds = work.cbed_ids;
       this.clearAssemble();
       this.currentPage = 1;
       await this.updateData();
@@ -411,9 +411,16 @@ export default {
       this.cbedsIds = [];
     },
     async toSetOrders(shipments) {
+      if(!shipments.cbed_ids.length){
+        this.clearAssemble();
+        return null
+      }
+      this.cbedsIds = shipments.cbed_ids; 
+      if (!this.cbedsIds.length ) {
+        this.clearAssemble(); 
+        return false;
+      }
       this.loader = true;
-
-      this.cbedsIds = shipments.cbeds.map((cbed) => cbed.id);
       this.clearAssemble();
       this.currentPage = 1;
       await this.updateData();
@@ -665,6 +672,14 @@ export default {
         this.$el,
       );
     },
+    async clearAllKomplect(){
+      this.loader = true;
+      this.val_search_str = '';
+      this.clearAssemble();
+      this.currentPage = 1;
+      await this.updateData();
+      this.loader = false;
+    }
   },
   async mounted() {
     this.loader = true;

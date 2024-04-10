@@ -7,7 +7,7 @@
 				<ShipmentList
 					@unmount_set='toSetOrders'
 					@unmount_clear='unmount_clear'
-					:getShipments='getShipments'/>
+					/>
 			</div>
 
 			<div class="scroll-table table_material" style='margin-left: 5px;'>
@@ -22,13 +22,12 @@
 	</div>
 </template>
 <script> 
-import { mapGetters, mapActions, mapMutations } from 'vuex';
+import { mapActions, mapMutations } from 'vuex';
 import TableMaterial from '../DeficitMaterial/TableMaterial';
 import TableTypeMaterial from '../DeficitMaterial/TableTypeMaterial';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 
-export default {
-	computed: mapGetters(['getShipments']),
+export default { 
 	components: {
 		TableTypeMaterial,
 		TableMaterial,
@@ -37,20 +36,18 @@ export default {
 	methods: {
 		...mapActions(['fetchAllShipmentsNoStatus', 'fetchMaterialToShipments']),
 		...mapMutations(['reverseMidlevareProduct', 'reverseMidlevareCbed', 'unsetSortMaterial']),
-		async toSetOrders(shipments) {
+	  async toSetOrders(shipments) {
       this.unmount_clear();
-      if (!shipments) return false;
-			await this.fetchMaterialToShipments({ id: shipments.id, type: 'cbed' });
-    },
+        if (!shipments) return false;
+	    await this.fetchMaterialToShipments({ id: shipments.id, type: 'cbed' });
+      },
 		unmount_clear() {
 			this.reverseMidlevareProduct();
 			this.reverseMidlevareCbed();
 			this.unsetSortMaterial();
     },
 	}, 
-	async mounted() {
-		await this.fetchAllShipmentsNoStatus();
-	}
+	
 }
 </script>
 

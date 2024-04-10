@@ -1,7 +1,8 @@
 <template>
   <div>
     <div class="main">
-      <div class="main_container">
+     
+      <div  class="main_container">
         <tr>
           <th
             colspan="3"
@@ -12,7 +13,7 @@
             {{ show_is ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
           </th>
           <th
-            @click="clearFilter"
+            @click="cleanSelectedShipments"
             class="hide_td"
             style="width: 150px; height: 20px"
           >
@@ -20,7 +21,8 @@
           </th>
         </tr>
         <div class="scroll_right shipment_container" v-if="show_is">
-          <table>
+          <MiniLoader v-if="loader" />
+          <table v-else>
             <tbody>
               <tr>
                 <th><unicon name="check" fill="royalblue" /></th>
@@ -69,8 +71,8 @@
                 </td>
               </tr>
               <tr
-                v-for="work of getWorkings || []"
-                :key="work.id"
+                v-for="work of isShowWorkers && getWorkings ? getWorkings : []"
+                :key="work.id" 
                 @click="openScladShipments(work)"
               >
                 <td>
@@ -80,7 +82,7 @@
                   >
                     <p
                       class="checkbox_block"
-                      @click="(e) => toSetWorks(work, e.target)"
+                      @click.stop="(e) => toSetWorks(work, e.target)"
                     ></p>
                   </div>
                 </td>
@@ -116,7 +118,6 @@
       v-if="select_worker_id"
       :key="key_worker"
     />
-    <Loader v-if="loader" />
   </div>
 </template>
 <script>
@@ -129,6 +130,12 @@ import { returnShipmentsDate } from '@/js/operation';
 import WorkerModal from '@/components/Sclad/WorkerModal';
 
 export default {
+  props: {
+		isShowWorkers: {
+			type: Boolean,
+			default: true
+		}
+	},
   data() {
     return {
       currentPageShipments: 1,
@@ -168,7 +175,6 @@ export default {
       'fetchIncludesFolderSh',
       'fetchAllShipmentsAssemblePagination',
       'fetchAllWorkingsPagination',
-      'fetchAllShipmentsAssemble',
     ]),
     ...mapMutations([
       'breackFIlterAssembl',
@@ -214,19 +220,49 @@ export default {
         this.breackFIlterMetal();
         this.breackFIlterAssembl();
       }
-      this.span_ship = eSelectSpan(this.span_ship, e, 'checkbox_block_select');
-
-      const res = await this.fetchAllIzdToShipments(shipments.id);
+      this.span_ship = eSelectSpan(this.span_ship, e, 'checkbox_block_select'); 
+      const res = await this.fetchAllIzdToShipments(shipments.id); 
+      res.cbed_ids = res.cbeds.map((cbed) => {
+        if(cbed?.id) {
+          return cbed.id
+        }
+        return
+      });
+      res.detal_ids = res.detals.map((detal) => {
+        if(detal?.id) {
+          return detal.id
+        }
+        return
+      });
+      res.product_id = res?.product?.id;
       this.$emit('unmount_set', res);
       if (shipments.number_order) await this.keySearch(shipments.number_order);
     },
-    toSetWorks(work, e) { 
+    toSetWorks(work, e) {
       if (this.span_ship) {
         this.breackFIlterMetal();
         this.breackFIlterAssembl();
       }
       this.span_ship = eSelectSpan(this.span_ship, e, 'checkbox_block_select');
-
+      work.cbed_ids = work.items.map((item) => {
+        if(item?.cbed_id) {
+          return item.cbed_id
+        }
+        return
+      }).filter(Boolean);
+      work.detal_ids = work.items.map((item) => {
+        if(item?.detal_id) {
+          return item.detal_id
+        }
+        return
+      }).filter(Boolean);
+      work.product_ids = work.items
+        .map((item) => {
+        if(item?.product_id) {
+          return item.product_id
+        }
+        return
+      }).filter(Boolean);
       this.$emit('unmount_set_work', work);
     },
 
@@ -243,13 +279,18 @@ export default {
       this.breackFIlterMetal();
       this.breackFIlterAssembl();
       this.keySearch('');
+      this.$emit('clear_sets');
+    },
+    cleanSelectedShipments(){
+      this.clearFilter()
+      this.$emit('update_data');
     },
     async keySearch(str) {
+      this.loader = true;
       this.serchDataShipment = str;
       this.currentPageShipments = 1;
       this.clearShipments();
       this.clearWorkings();
-      this.loader = true;
       await this.fetchAllShipmentsAssemblePagination({
         light: true,
         currentPage: this.currentPageShipments,
@@ -298,6 +339,8 @@ export default {
   async mounted() {
     this.loader = true;
     this.varShipment = this.getShipments;
+    this.clearShipments();
+    this.clearWorkings();
     await this.fetchAllShipmentsAssemblePagination({
       searchString: this.serchDataShipment,
       light: true,
@@ -312,6 +355,10 @@ export default {
     this.loader = false;
   },
   beforeDestroy() {
+    this.serchDataShipment = '';
+    this.currentPageShipments = 1;
+    this.breackFIlterMetal();
+    this.breackFIlterAssembl();
     const scrollBlock = this.$el.querySelector('.shipment_container');
     scrollBlock.removeEventListener('scroll', this.callPagination);
   },

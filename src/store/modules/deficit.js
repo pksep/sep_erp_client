@@ -59,7 +59,7 @@ export default {
     async fetchGetAllDeficitPPM(ctx, data = {
       working: 'all'
     }) {
-      const res = await Req(`api/deficits/materialdeficit`, {
+      const res = await Req(`api/deficits/materials`, {
         method: 'POST',
         headers: {
           'Accept': 'application/json',

@@ -18,15 +18,11 @@
     <SelectObject @unmount="unmount_select_object" />
 
     <div class='table_block'>
-      <div>
         <ShipmentList
           @unmount_set='toSetOrders'
           @unmount_set_work='toSetOrdersMetal'
-          @unmount_get_all='unmount_get_all'
-          :getShipments='getShipments'
-          :workings='metalloworkingsWorkings'
+          @update_data="clearAllMetallworking"
         />
-      </div>
       <div class="table-scroll" style='margin-left: 5px;'>
         <table id='tablebody'>
           <tbody class='fixed_table'>
@@ -323,12 +319,10 @@ export default {
     SelectObject
   },
 	methods: {
-    ...mapActions([
-      'fetchAllShipmentsMetaloworking', 
+    ...mapActions([ 
       'fetchMetaloworking',
       'fetchMetalloworkingDelete',
       'fetchCombackMetallowork',
-      'fetchAllWorkings',
       'fetchIncludesDetal',
       'getAllChildrensListCbed',
       'getAllChildrensListProduct',
@@ -337,13 +331,9 @@ export default {
     ...mapMutations([
       'filterMetaloworkingByShipments', 
       'breackFIlterMetal',
-      'sortMetallZag'
+      'sortMetallZag',
+      'clearAllMetallworkingData'
     ]),
-    async unmount_get_all() {
-      this.loader = true;
-      await this.fetchAllShipmentsMetaloworking({ light: true });
-      this.loader = false;
-    },
     async unmount_select_object(data) {
       if (!data) {
         this.loader = true;
@@ -409,8 +399,7 @@ export default {
       this.isArchive = !this.isArchive;
       this.fetchMetaloworking(this.isArchive);
     }, 
-    setObject(obj, e) {
-      console.log(obj);
+    setObject(obj, e) { 
       this.span = eSelectSpan(this.span, e);
       this.selectMetalloworking = obj;
     },
@@ -434,16 +423,11 @@ export default {
         this.starting_print = false;
       });
     },
-    toSetOrders(shipments) {
-      this.filterMetaloworkingByShipments(shipments.detals);
+    toSetOrders(shipments) { 
+      this.filterMetaloworkingByShipments(shipments.detal_ids);
     },
-    toSetOrdersMetal(work) {
-      if (!work.metall || !work.metall.length) return false;
-      const arr = [];
-      for (const item of work.metall) {
-        if (item.detal) arr.push(item.detal);
-      }
-      this.filterMetaloworkingByShipments(arr);
+    toSetOrdersMetal(work) {  
+      this.filterMetaloworkingByShipments(work.detal_ids);
     },
     openOperationPath(metalowork) {
       if (!metalowork.tech_process || !metalowork.tech_process.operations)
@@ -530,17 +514,18 @@ export default {
 			const wbout = XLSX.write(workbook, wopts);
 			const mediaType = "data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64," + wbout;
 			window.location.href = mediaType;
+    },
+    async clearAllMetallworking(){
+      this.loader = true;
+      this.clearAllMetallworkingData()
+      await this.fetchMetaloworking();
+      this.loader = false;
     }
   },
 	async mounted() {
     this.loader = true;
-    await this.fetchAllShipmentsMetaloworking({ light: true });
     await this.fetchMetaloworking();
-
     this.arr_for_operations_modal = this.getMetaloworkings;
-
-    await this.fetchAllWorkings();
-    this.metalloworkingsWorkings = this.getWorkings.filter(el => el.type == 'metall');
     this.loader = false;
 	}
 }
