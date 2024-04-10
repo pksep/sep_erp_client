@@ -1,6 +1,6 @@
  <template>
   <div>
-    <h3> Создать покупателя</h3>
+    <h3> Редактировать покупателя</h3>
     <div class="block">
       <span>Наименование:</span>
       <input class="input_name" type="text" v-model="obj.name">
@@ -77,6 +77,9 @@
               @unmount='file_unmount'
             />
           </div>
+          <div class="btn-control" style='margin-top: 50px;'>
+            <button class="btn-small" @click='addFileModal'>Добавить из базы</button>
+          </div>
         </div>
 
       </div>
@@ -96,6 +99,12 @@
       v-if="itemFiles"
       :key='keyWhenModalGenerateFileOpen'
     />
+    <BaseFileModal
+      v-if='showModalFile'
+      :key='fileModalKey'
+      :fileArrModal='obj.documents'
+      @unmount='unmount_filemodal'
+    />    
   </div>
 </template>
 <script scoped>
@@ -104,6 +113,7 @@ import { random, isEmpty } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
 import AddContact from '@/components/BaseProvider/AddContact';
+import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 
 export default {
   data() {
@@ -133,12 +143,13 @@ export default {
       keyWhenModalGenerateFileOpen: random(10, 999),
 
       attention: false,
-
-      id: null
+      showModalFile: false,
+      fileModalKey: random(1, 999),
+      id: null,
       }
   },
   computed: mapGetters(['getSetBuyer', 'getRoleAccesses']),
-  components: {AddContact, OpensFile},
+  components: {AddContact, OpensFile, BaseFileModal},
   methods: {
     ...mapActions(['updateOneBuyer']),
     ...mapMutations([
@@ -189,6 +200,9 @@ export default {
 
       this.formData.append('id', this.id);
 
+      const files = this.obj.documents.map(file => file.id)
+      this.formData.append('file_base', JSON.stringify(files));
+
       this.updateOneBuyer(this.formData).then(() => 
         showMessage('', 'Покупатель успешно обновлен. Перенаправление на главную страницу...', 's')
       )
@@ -232,7 +246,14 @@ export default {
     exit() {
       this.$router.push('/basebuyer');
       this.delitPathNavigate(this.$route.path);
-    }
+    },
+    unmount_filemodal(res) {
+      if (res) this.obj.documents = res;
+    },
+    addFileModal() {
+      this.fileModalKey = random(1, 999);
+      this.showModalFile = true;
+    },    
   },
   async mounted() {
     if (isEmpty(this.getSetBuyer))

@@ -53,17 +53,18 @@
             <th rowspan="3">Наименование</th>
             <th rowspan="3">Заказано</th>
             <th rowspan="3">Планируемая отгрузка</th>
-            <th colspan="16">Наборы</th>
+            <th colspan="17">Наборы</th>
           </tr>
           <tr class="fixed_table_85-1">
             <th rowspan="2">Надо собрать</th>
             <th rowspan="2">Собрано</th>
-            <th colspan="5">Инфо о сборке набора</th>
+            <th colspan="6">Инфо о сборке набора</th>
+
             <th rowspan="2">Осталось собрать</th>
             <th rowspan="2">На складе</th>
             <th rowspan="2">Передано на сборку</th>
             <th rowspan="2">Осталось передать</th>
-            <th colspan="4">Инфо об отгрузки</th>
+            <th rowspan="2" colspan="4">Инфо об отгрузке</th>
           </tr>
           <tr class="fixed_table_85-2">
             <th>Кол-во</th>
@@ -71,11 +72,7 @@
             <th>№ Комплектации</th>
             <th>Сотрудник</th>
             <th>Информация</th>
-
-            <th>Кол-во</th>
-            <th>Дата</th>
-            <th>ФИО</th>
-            <th>Информация</th>
+            <th>Отгружено по набору</th>
           </tr>
           <tr>
             <th colspan="7">
@@ -172,8 +169,8 @@
                   atl="Показать"
                   @click="openDescription(kit?.description)"
                 />
-              </td>
-              <!-- Информация -->
+              </td> <!-- Информация -->
+              <td class="center">{{ kit.quantity_received }}</td> <!-- Отгружено по набору -->
 
               <td
                 class="center"
@@ -208,43 +205,15 @@
               </td>
               <!-- Осталось передать -->
 
-              <td
-                class="center"
-                v-if="inx === 0"
-                :rowspan="kitsLength(ass) + 1"
-              >
-                {{ '-' }}
-              </td>
-              <!-- Кол-во -->
-              <td
-                v-if="inx === 0"
-                :rowspan="kitsLength(ass) + 1"
-                class="center"
-              >
-                {{ '-' }}
-              </td>
-              <!-- Дата -->
-              <td
-                v-if="inx === 0"
-                :rowspan="kitsLength(ass) + 1"
-                class="center"
-              >
-                {{ '-' }}
-              </td>
-              <!-- ФИО -->
-              <td
-                v-if="inx === 0"
-                :rowspan="kitsLength(ass) + 1"
-                class="center"
-              >
-                <img
+               <td
+                v-if="inx === 0" :rowspan="kitsLength(ass) + 1"
+                class="center">
+                 <img
                   src="@/assets/img/link.jpg"
-                  class="link_img"
-                  atl="Показать"
-                  @click="openDescription(kit?.description)"
-                />
-              </td>
-              <!-- Информация -->
+                  class='link_img' atl='Показать'
+                  @click='openListWaybillForStock(ass)'
+                  />
+                </td> <!-- Информация -->
             </tr>
           </tbody>
         </table>
@@ -302,6 +271,12 @@
       :arr="toProductionArr"
       @unmount="unmount_uncomplect"
     />
+    <ListWaybillForStock
+      v-if="listWaybillKey && selectOneAssKit?.id"
+      :key="listWaybillKey"
+      :stock_id="selectOneAssKit.id"
+      :stock_type="'assembly'"
+    />
 
     <Loader v-if="loader" />
   </div>
@@ -321,6 +296,7 @@ import DescriptionModal from '@/UI/DescriptionModal';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
+import ListWaybillForStock from '@/components/Sclad/Complect/ListWaybillForStock';
 import { handleScroll } from '@/js/pagination';
 
 export default {
@@ -361,9 +337,11 @@ export default {
 
       responsible_user: null,
       keyModalUncomplect: null,
-    };
-  },
-  components: {
+
+      listWaybillKey: null
+		}
+	},
+	components: {
     OpensFile,
     ShipmentList,
     ShipmentsModal,
@@ -372,6 +350,7 @@ export default {
     ComplectKitModal,
     ModalUsersList,
     UncomplectKitModal,
+    ListWaybillForStock
   },
   watch: {
     sort_kit_count: async function (newValue, oldValue) {
@@ -660,6 +639,10 @@ export default {
     numShipmentsKit({ shipments }) {
       if (!shipments?.length) return '-';
       return shipments.map((el) => el.number_order).join(', ');
+    },
+    openListWaybillForStock(assembly) {
+      this.selectOneAssKit = assembly;
+      this.listWaybillKey = random(1, 999);
     },
 
     async paginationAssembleFetch() {

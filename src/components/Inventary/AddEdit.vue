@@ -45,7 +45,7 @@
       </div>
       <div class="right_content">
         <div>
-          <h3>Параметра</h3>
+          <h3>Параметры</h3>
           <div class="block inputs_block">
             <p>
               <span>Срок поставки в днях: </span>
@@ -95,6 +95,9 @@
           <FileLoader
             :typeGetFile='"getfile"'
             @unmount='file_unmount'/>
+            <div class="btn-control" style='margin-top: 50px;'>
+              <button class="btn-small" @click='addFileModal'>Добавить из базы</button>
+            </div>
         </div>
       </div>
     </div>
@@ -112,6 +115,11 @@
         v-if="itemFiles"
         :key='keyWhenModalGenerateFileOpen'
       />
+      <BaseFileModal
+        v-if='showModalFile'
+        :key='fileModalKey'
+        :fileArrModal='docFiles'
+        @unmount='unmount_filemodal' />
     <Loader v-if='loader' />
   </div>
 </template>
@@ -122,6 +130,7 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import ListProvider from '@/components/BaseProvider/ListProvider';
+import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 
 export default {
   data() {
@@ -142,12 +151,17 @@ export default {
         description: '',
         id: null
       },
+      components: {
+        BaseFileModal
+      },
 
       loader: false,
 
       itemFiles: null,
       keyWhenModalGenerateFileOpen: random(1, 999),
-      attention: false
+      attention: false,
+      showModalFile: false,
+      fileModalKey: random(1, 999),
     }
   },
   computed: mapGetters([
@@ -156,7 +170,7 @@ export default {
     'getPTInventary',
     'getOneInventary'
   ]),
-  components: {TableMaterial, ListProvider, OpensFile},
+  components: {TableMaterial, ListProvider, OpensFile, BaseFileModal},
   methods: {
     ...mapActions([
       'fetchAllInventary',
@@ -194,6 +208,9 @@ export default {
       fd.append('providers', JSON.stringify(this.providersId));
       fd.append('attention', this.attention);
 
+      const files = this.docFiles.map(file => file.id)
+      fd.append('file_base', JSON.stringify(files));
+      
       if (this.$route.params.edit == 'edit') {
         fd.append('id', this.obj.id);
         
@@ -219,6 +236,7 @@ export default {
       this.inventaryPT = inv.parent_pt;
       this.obj.id = inv.id;
       this.attention = inv.attention;
+
 
       this.filterByTypeInventary(this.inventaryT.id);
       this.filterByPTypeInventary(this.inventaryPT.id);
@@ -297,6 +315,13 @@ export default {
       this.clearFilterTypeInventary();
       this.clearFilterPTypeInventary();
     },
+    unmount_filemodal(res) {
+      if (res) this.docFiles = res;
+    },
+    addFileModal() {
+      this.fileModalKey = random(1, 999);
+      this.showModalFile = true;
+    },    
   },
   async mounted() {
     this.loader = true;

@@ -256,7 +256,7 @@
         </div>
 
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control">
+          <div class="btn-control out-btn-control wh_40p">
             <button class="btn-status" @click='destroyModalF'>Отменить</button>
             <button class="btn-status">Печать</button>
             <button class="btn-status btn-black" @click='pushToServer'>Создать приход</button>
@@ -506,9 +506,12 @@ export default {
       }
 
       let count = 0;
-      this.selectAssembly.kitsIds = data.map(el => {
-        count += Number(el?.kolvo_collected) || 0;
-        return el.id;
+      this.selectAssembly.kitsSelected = data.map(el => {
+        count += Number(el?.count_to_received) || 0;
+        return {
+          id: el.id,
+          count_to_received: el.count_to_received
+        };
       });
 
       for (let inx in this.scladArr) {
