@@ -277,10 +277,10 @@ export default {
         state.middleware_state = state.product;
       state.product = [];
 
-      for (const prod of product) {
-        if (!prod) continue;
+      for (const id of product) {
+        if (!id) continue;
         for (const prod_two of state.middleware_state) {
-          if (prod_two.id == prod.id) state.product.push(prod_two);
+          if (prod_two.id == id) state.product.push(prod_two);
         }
       }
     },

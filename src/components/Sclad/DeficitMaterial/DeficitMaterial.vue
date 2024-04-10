@@ -105,17 +105,8 @@ export default {
 			'clearMaterial'
 		]),
 		...mapActions(['fetchGetAllDeficitPPM']),
-		unmount_order(order) {
-			if (!order) return false;
-			const { detals, cbeds, product } = order;
-			const materialListOne = parsMaterialFromDetal(detals);
-			const materialListTwo = parsMaterialFromCbedAndProduct([...cbeds, product])
-
-			let materials = [];
-			if (materialListOne) materials = materials.concat(materialListOne);
-			if (materialListTwo) materials = materials.concat(materialListTwo);
-
-			this.filterMaterialBySpetification(materials);
+		unmount_order(order) { 
+		  this.filterMaterialBySpetification([...order.cbed_ids, order.product_id, order.detal_ids]); 
 		},
 		async unmount_clear() {
 			this.loader = true;

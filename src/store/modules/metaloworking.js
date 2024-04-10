@@ -194,9 +194,9 @@ export default {
     filterMetaloworkingByShipments(state, detals) {
       let new_arr = [];
       for (const met of state.metaloworkings) {
-        for (const detal of detals) {
+        for (const id of detals) {
           if (!met.detal) continue;
-          if (detal.id == met.detal.id) new_arr.push(met);
+          if (id === met.detal.id) new_arr.push(met);
         }
       }
       if (state.filter_metal.length == 0)

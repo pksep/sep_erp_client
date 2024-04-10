@@ -502,18 +502,12 @@ export default {
         this.filterMetaloworkingByShipments(detals);
       else return showMessage('', 'Не удалось получить детали для выбранного объекта', 'e');
     },
-		setMetalloworking(metall) {
-			console.log(metall);
+		setMetalloworking(metall) { 
 			this.metallowokingSet = metall;
 		},
 		toSetOrdersMetal(work) {
-      if (!work.metall || !work.metall.length) return false;
-      const arr = [];
-      for (const item of work.metall) {
-        if (item.detal) arr.push(item.detal);
-      }
-      this.filterMetaloworkingByShipments(arr);
-    },
+          this.filterMetaloworkingByShipments(work.detal_ids);
+        },
 		keySearch(str) {
       this.sortMetallZag(str);
     },
@@ -524,8 +518,8 @@ export default {
 			return shipments[0]?.date_shipments;
     },
 		toSetOrders(shipments) {
-			this.filterMetaloworkingByShipments(shipments.detals);
-    },
+		  this.filterMetaloworkingByShipments(shipments.detal_ids);
+        },
 		// Формируем заявку в архиве
 		async shapeBid() {
 			const data = this.getMetaloworkings.map(el => { 

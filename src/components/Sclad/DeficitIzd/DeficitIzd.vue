@@ -260,8 +260,8 @@ export default {
       this.productModalKey = random(1, 999);
     },
     toSetOrders(shipments) {
-      this.reverseMidlevareProduct(); 
-      this.productToShipmentsSort([shipments.product]);
+      this.reverseMidlevareProduct();  
+      this.productToShipmentsSort([shipments.product_id]);
       this.loader = false;
     },
     openDescription(description) {
@@ -332,13 +332,9 @@ export default {
       };
       this.startProductionModalKey = random(1, 999);
     },
-    toSetOrdersAss(work) {
-      if (!work.assemble || !work.assemble.length) return false;
-      const arr = [];
-      for (const item of work.assemble) {
-        if (item.cbed) arr.push(item.cbed);
-      }
-      this.productToShipmentsSort(arr);
+    toSetOrdersAss(work) { 
+      console.log(work)
+      this.productToShipmentsSort(work.product_ids);
       this.loader = false;
     },
     selectAllItem() {

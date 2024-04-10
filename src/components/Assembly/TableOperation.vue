@@ -451,12 +451,7 @@ export default {
 			this.assembly_set = ass;
 		},
 		filterWorks(work) {
-      if (!work.ass || !work.ass.length) return false;
-      const arr = [];
-      for (const item of work.ass) {
-        if (item.cbed) arr.push(item.cbed);
-      }
-      this.filterAssemblByShipments(arr);
+      this.filterAssemblByShipments(work.cbed_ids);
     },
 		keySearch(str) {
       this.sortAssemply(str);
@@ -468,7 +463,7 @@ export default {
       return shipments[0]?.date_shipments;
     },
 		toSetOrders(shipments) {
-			this.filterAssemblByShipments(shipments.detals);
+			this.filterAssemblByShipments(shipments.cbed_ids);
     },
 		// Формируем заявку в архиве
 		async shapeBid() {

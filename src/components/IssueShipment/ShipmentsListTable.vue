@@ -117,7 +117,7 @@
       v-if="select_worker_id"
       :key="key_worker"
     />
-    <Loader v-if="loader" />
+    <MiniLoader v-if="loader" />
   </div>
 </template>
 <script>
@@ -247,6 +247,12 @@ export default {
       work.cbed_ids = work.items.map((item) => {
         if(item?.cbed_id) {
           return item.cbed_id
+        }
+        return
+      }).filter(Boolean);
+      work.detal_ids = work.items.map((item) => {
+        if(item?.detal_id) {
+          return item.detal_id
         }
         return
       }).filter(Boolean);

@@ -411,7 +411,7 @@ export default {
       return 'delete_operation';
     },
     toSetOrders(shipments) {  
-      this.filterAssemblByShipments(shipments?.cbeds||[]);
+      this.filterAssemblByShipments(shipments.cbed_ids);
     },
     openIzd(ass) {
       const id = ass.cbed.id;
@@ -445,12 +445,8 @@ export default {
 
       return shipments && shipments.length ? shipments[0].date_shipments : '-';
     },
-    toSetOrdersAss(work) { 
-      const arr = [];
-      for (const item of work?.assemble||[]) {
-        if (item.cbed) arr.push(item.cbed);
-      } 
-      this.filterAssemblByShipments(arr);
+    toSetOrdersAss(work) {  
+      this.filterAssemblByShipments(work.cbed_ids);
     },
     returnShipmentsDateModal(izd, type) {
       this.izdForSchipment = { izd, type: type };

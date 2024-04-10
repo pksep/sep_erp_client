@@ -262,7 +262,7 @@ export default {
     },
     toSetOrders(shipments) {
       this.reverseMidlevareCbed();
-      this.cbedToShipmentsSort(shipments.cbeds);
+      this.cbedToShipmentsSort(shipments.cbed_ids);
     },
     start() {
       if (!this.toProductionArr.length)
@@ -344,14 +344,8 @@ export default {
       this.parametrs_cbed = id;
       this.cbedModalKey = random(1, 999);
 		},
-    toSetOrdersAss(work) {
-      if (!work.assemble || !work.assemble.length) return false;
-      const arr = [];
-      for (const item of work.assemble) {
-        if (item.cbed) arr.push(item.cbed);
-      }
-      this.cbedToShipmentsSort(arr);
-      this.loader = false;
+    toSetOrdersAss(work) { 
+      this.cbedToShipmentsSort(work.cbed_ids); 
     },
     openNeedsShipmentsToSclad(izd) {
       this.select_izd = izd;

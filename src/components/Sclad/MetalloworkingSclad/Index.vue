@@ -466,16 +466,11 @@ export default {
       URL.revokeObjectURL(link.href);
       link.remove();
     },
-    toSetOrders(shipments) {
-      this.filterMetaloworkingByShipments(shipments.detals);
+    toSetOrders(shipments) { 
+      this.filterMetaloworkingByShipments(shipments.detal_ids);
     },
-    toSetOrdersMetal(work) {
-      if (!work.metall || !work.metall.length) return false;
-      const arr = [];
-      for (const item of work.metall) {
-        if (item.detal) arr.push(item.detal);
-      }
-      this.filterMetaloworkingByShipments(arr);
+    toSetOrdersMetal(work) { 
+      this.filterMetaloworkingByShipments(work.detal_ids);
     },
     returnShipmentsDateModal(izd) {
       this.shipmentKey = random(1, 999);

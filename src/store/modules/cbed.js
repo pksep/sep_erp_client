@@ -209,14 +209,14 @@ export default {
         state.cbed = [];
       }
 
-      for (const cb of cbed) {
+      for (const id of cbed) {
         let check = true;
         for (const cb_two of state.cbed) {
-          if (cb_two.id == cb.id) check = false;
+          if (cb_two.id == id) check = false;
         }
         if (check) {
           for (const item of state.middleware_state) {
-            if (item.id == cb.id) state.cbed.push(item);
+            if (item.id == id) state.cbed.push(item);
           }
         }
         else check = false;

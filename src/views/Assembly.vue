@@ -375,8 +375,7 @@ export default {
       'fetchIncludesProduct'
     ]),
     ...mapMutations([
-      'filterAssemblByShipments',
-      'breackFIlterAssembl',
+      'filterAssemblByShipments', 
       'sortAssemply',
       'sortAssemblyType',
       'sortAssemblyReadiness',
@@ -387,38 +386,7 @@ export default {
       const res = await this.fetchCombackAssemble(this.selectAssembly.id);
       if (res) return showMessage('', 'Сборка возвращена из архива', 's');
       else return showMessage('', 'Сборку не удалось вернуть из архива', 's');
-    },
-    async unmount_select_object(data) {
-      if (!data) {
-        this.loader = true;
-        this.breackFIlterAssembl();
-        this.loader = false;
-        return null;
-      }
-			const { select_type, obj } = data;
-
-      this.loader = true;
-
-      let children_cbeds = null;
-      // Получить всех детей по выбранному объекту
-      if (select_type == 'prod') {
-        const { cbeds } = await this.getAllChildrensListProduct({
-					product_id: obj.id
-				});
-        if (cbeds) children_cbeds = cbeds;
-
-      } else if (select_type == 'cbed') {
-        const { cbeds } = await this.getAllChildrensListCbed({
-					cbed_id: obj.id
-				});
-        if (cbeds) children_cbeds = cbeds;
-      }
-      this.loader = false;
-
-      if (children_cbeds)
-        this.filterAssemblByShipments(children_cbeds);
-      else return showMessage('', 'Не удалось получить детали для выбранного объекта', 'e');
-    },
+    }, 
     keySearch(str) {
       this.sortAssemply(str);
     },
@@ -464,7 +432,7 @@ export default {
       return 'delete_operation';
     },
     toSetOrders(shipments) {  
-      this.filterAssemblByShipments(shipments?.cbeds||[]);
+      this.filterAssemblByShipments(shipments.cbed_ids);
     },
     openIzd(ass) {
       const id = ass.cbed.id;
@@ -509,12 +477,8 @@ export default {
   
       return shipments && shipments.length ? shipments[0].date_shipments : '-';
     },
-    toSetOrdersAss(work) { 
-      const arr = [];
-      for (const item of work.assemble||[]) {
-        if (item.cbed) arr.push(item.cbed);
-      }
-      this.filterAssemblByShipments(arr);
+    toSetOrdersAss(work) {
+      this.filterAssemblByShipments(work.cbed_ids);
     },
     async returnShipmentsDateModal(izd, type) {
       this.izdForSchipment = { izd, type: type };

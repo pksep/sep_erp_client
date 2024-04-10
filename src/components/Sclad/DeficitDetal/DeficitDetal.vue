@@ -281,18 +281,13 @@ export default {
     returnMinPlus(num) {
       return lessPlusNum(num);
     },
-    toSetOrders(shipments) {
+    toSetOrders(shipments) { 
       this.reverseMidlevareDetal();
-      this.detalToShipmentsSort(shipments.detals);
+      this.detalToShipmentsSort(shipments.detal_ids);
     },
     toSetOrdersMetal(work) {
       this.reverseMidlevareDetal();
-      if (!work.metall || !work.metall.length) return false;
-      const arr = [];
-      for (const item of work.metall) {
-        if (item.detal) arr.push(item.detal);
-      }
-      this.detalToShipmentsSort(arr);
+      this.detalToShipmentsSort(work.detal_ids);
     },
     keySearch(v) {
       this.filterDetalToArticle(String(v));

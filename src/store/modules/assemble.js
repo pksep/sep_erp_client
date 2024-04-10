@@ -309,9 +309,9 @@ export default {
     filterAssemblByShipments(state, cbeds) {
       const new_arr = [];
       for (const ass of state.assembles) {
-        for (const cbed of cbeds) {
+        for (const id of cbeds) {
           if (!ass.cbed) continue;
-          if (cbed.id == ass.cbed.id) new_arr.push(ass);
+          if (id == ass.cbed.id) new_arr.push(ass);
         }
       }
       if (state.filter_assembl.length == 0)

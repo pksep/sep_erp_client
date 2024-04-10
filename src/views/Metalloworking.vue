@@ -399,8 +399,7 @@ export default {
       this.isArchive = !this.isArchive;
       this.fetchMetaloworking(this.isArchive);
     }, 
-    setObject(obj, e) {
-      console.log(obj);
+    setObject(obj, e) { 
       this.span = eSelectSpan(this.span, e);
       this.selectMetalloworking = obj;
     },
@@ -424,16 +423,11 @@ export default {
         this.starting_print = false;
       });
     },
-    toSetOrders(shipments) {
-      this.filterMetaloworkingByShipments(shipments.detals);
+    toSetOrders(shipments) { 
+      this.filterMetaloworkingByShipments(shipments.detal_ids);
     },
-    toSetOrdersMetal(work) {
-      if (!work.metall || !work.metall.length) return false;
-      const arr = [];
-      for (const item of work.metall) {
-        if (item.detal) arr.push(item.detal);
-      }
-      this.filterMetaloworkingByShipments(arr);
+    toSetOrdersMetal(work) {  
+      this.filterMetaloworkingByShipments(work.detal_ids);
     },
     openOperationPath(metalowork) {
       if (!metalowork.tech_process || !metalowork.tech_process.operations)
