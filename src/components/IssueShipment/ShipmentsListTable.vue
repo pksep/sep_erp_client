@@ -255,11 +255,11 @@ export default {
       this.$emit('update_assemble');
     },
     async keySearch(str) {
+      this.loader = true;
       this.serchDataShipment = str;
       this.currentPageShipments = 1;
       this.clearShipments();
       this.clearWorkings();
-      this.loader = true;
       await this.fetchAllShipmentsAssemblePagination({
         light: true,
         currentPage: this.currentPageShipments,
@@ -322,6 +322,10 @@ export default {
     this.loader = false;
   },
   beforeDestroy() {
+    this.serchDataShipment = '';
+    this.currentPageShipments = 1;
+    this.breackFIlterMetal();
+    this.breackFIlterAssembl();
     const scrollBlock = this.$el.querySelector('.shipment_container');
     scrollBlock.removeEventListener('scroll', this.callPagination);
   },
