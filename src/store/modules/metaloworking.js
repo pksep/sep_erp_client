@@ -130,6 +130,9 @@ export default {
     }
   },
   mutations: {
+    clearMetallworking(state){
+      state.metaloworkings=[]
+    },
     allMetaloworking(state, result) { 
       state.metaloworkings = [];
       state.filter_metal = [];

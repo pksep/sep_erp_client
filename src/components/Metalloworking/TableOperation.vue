@@ -17,9 +17,7 @@
 				<ShipmentList
 					@unmount_set='toSetOrders'
 					@unmount_set_work='toSetOrdersMetal'
-					@unmount_get_all='unmount_get_all'
-					:getShipments='getShipments'
-					:workings='metalloworkingsWorkings'
+					@update_data="clearAllMetallworking"
 				/>
 			</div>
 
@@ -459,9 +457,7 @@ export default {
 			'getOneDetal',
 			'getAllUsers',
 			'fetchMetalloworkShapeBid',
-			'fetchMarksByOperation',
-			'fetchAllShipmentsMetaloworking',
-			'fetchAllWorkings',
+			'fetchMarksByOperation', 
 
 			'getAllChildrensListCbed',
 			'getAllChildrensListProduct'
@@ -470,7 +466,8 @@ export default {
 			'sortMaterialStatus',
 			'filterMetaloworkingByShipments',
 			'sortMetallZag',
-			'breackFIlterMetal'
+			'breackFIlterMetal',
+			'clearMetallworking'
 		]),
 		unmount_marks(res) {
 			if (res == 'closed') return false;
@@ -504,11 +501,6 @@ export default {
       if (detals)
         this.filterMetaloworkingByShipments(detals);
       else return showMessage('', 'Не удалось получить детали для выбранного объекта', 'e');
-    },
-		async unmount_get_all() {
-      this.loader = true;
-      await this.fetchAllShipmentsMetaloworking({ light: true });
-      this.loader = false;
     },
 		setMetalloworking(metall) {
 			console.log(metall);
@@ -743,38 +735,42 @@ export default {
       this.metaloworking_props = metalowork;
       this.keyOperationPathModal = random(1, 999);
     },
+	async clearAllMetallworking(){
+      this.loader = true;
+      this.clearMetallworking()
+	  await this.fetchMetallworking() 
+      this.loader = false;
+    },
+	async fetchMetallworking() {
+	  this.loader = true;
+      await this.fetchAllMetalloworkingTypeOperation(this.$props.type_operation_id);
+	  await this.getAllUsers({ light: true, checked_caсhе: false });
+
+	  for (const item of this.getMetaloworkings) {
+		const newItem = { id: item.id, beforeCreateCount: 0, beforeName: '' };
+		const beforeOperation = afterAndBeforeOperation(item.tech_process, item.operation_id, 'before');
+
+		if (!beforeOperation || !beforeOperation.id) continue;
+		// Получаем все марки для текущей операции операции
+		const marks = await this.fetchMarksByOperation(beforeOperation.id);
+
+		if (marks && marks.length) {
+			for (const mark of marks) {
+				newItem.beforeName = beforeOperation.full_name;
+				newItem.beforeCreateCount += Number(mark.kol);
+			}
+		}
+
+		this.beforesOperations.push(newItem);
+		}
+		this.loader = false;
+	}
 	},
 	async mounted() {
 		if (!this.$props.type_operation_id)
 			return this.$router.back();
-
-		this.loader = true;
-    await this.fetchAllMetalloworkingTypeOperation(this.$props.type_operation_id);
-		await this.getAllUsers({ light: true, checked_caсhе: false });
-		await this.fetchAllWorkings();
-		await this.fetchAllShipmentsMetaloworking({ light: true })
-
-		for (const item of this.getMetaloworkings) {
-			const newItem = { id: item.id, beforeCreateCount: 0, beforeName: '' };
-			const beforeOperation = afterAndBeforeOperation(
-				item.tech_process, item.operation_id, 'before');
-
-			if (!beforeOperation || !beforeOperation.id) continue;
-			// Получаем все марки для текущей операции операции
-			const marks = await this.fetchMarksByOperation(beforeOperation.id);
-
-			if (marks && marks.length) {
-				for (const mark of marks) {
-					newItem.beforeName = beforeOperation.full_name;
-					newItem.beforeCreateCount += Number(mark.kol);
-				}
-			}
-
-			this.beforesOperations.push(newItem);
-		}
-
-		this.metalloworkingsWorkings = this.getWorkings.filter(el => el.type == 'metall');
-		this.loader = false;
+        await this.fetchMetallworking()
+		
 	}
 }
 </script>
