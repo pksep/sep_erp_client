@@ -71,9 +71,8 @@
                 </td>
               </tr>
               <tr
-                v-for="work of getWorkings || []"
-                :key="work.id"
-                v-if="isShowWorkers"
+                v-for="work of isShowWorkers && getWorkings ? getWorkings : []"
+                :key="work.id" 
                 @click="openScladShipments(work)"
               >
                 <td>
