@@ -588,7 +588,6 @@ export default {
       keyOperationPathModal: null,
 
       hide_ths_print: ['th7', 'th8', 'th16'],
-      hide_ths_print: ['th7', 'th8', 'th16'],
       starting_print: false,
 
       css: {
@@ -1013,4 +1012,3 @@ th {
   display: flex;
 }
 </style>
-

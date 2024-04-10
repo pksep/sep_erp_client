@@ -915,7 +915,7 @@ export default {
       has_shipments_ids: [],
       tr_shipments: null,
       shipments_arr: [],
-      
+
       setToScladKits: false
     };
   },

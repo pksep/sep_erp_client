@@ -113,7 +113,6 @@
 <script>
 import MixModal from '@/mixins/mixmodal';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
-import { mapActions } from 'vuex';
 import { showMessage } from '../../js';
 
 export default {

@@ -14,7 +14,7 @@ const routesAcesses = async (to, from, next, store) => {
   if (!roleAccesses?.accesses) {
     next(from.path);
   }
-  
+
   const hasAccess = accessesFunction(to.path, roleAccesses.accesses);
 
   if (!hasAccess) {

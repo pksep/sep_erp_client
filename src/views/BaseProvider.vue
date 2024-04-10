@@ -433,10 +433,10 @@ textarea {
   margin-top: 10px;
   margin-left: 5px;
 }
-.block-d-r>div {
+.block-d-r > div {
   width: 50%;
 }
-.block-d-r th { 
+.block-d-r th {
   text-align: start;
 }
 

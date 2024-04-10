@@ -75,6 +75,7 @@ import { random } from 'lodash';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import AddEditInventary from '@/components/Inventary/AddEditModal';
+import { showMessage } from '../../js';
 
 export default {
   data() {
@@ -123,6 +124,7 @@ export default {
         if (res.action == 'create') {
           if (!this.inventaryT)
             return showMessage('', 'Сначала выберите тип', 'w');
+
           this.addNewPTInventary({
             name: res.name,
             inventary_type_id: this.inventaryT.id

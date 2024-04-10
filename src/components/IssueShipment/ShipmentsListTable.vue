@@ -163,10 +163,7 @@ export default {
       'getWorkings',
       'getShipmentsCount',
       'getWorkingsCount'
-    ]),
-    pathCDN() {
-      return PATH_TO_FILE_CDN;
-    }
+    ])
   },
   methods: {
     ...mapActions([
@@ -358,7 +355,7 @@ export default {
     scrollBlock.addEventListener('scroll', this.callPagination);
     this.loader = false;
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.serchDataShipment = '';
     this.currentPageShipments = 1;
     this.breackFIlterMetal();

@@ -253,7 +253,7 @@ export default {
         e.formData.getAll('document') &&
         e.formData.getAll('document').length
       ) {
-        for (let file of e.formData.getAll('document')) {
+        for (const file of e.formData.getAll('document')) {
           this.obj.documents.push(file);
           const sliderData = {
             path: file.url,

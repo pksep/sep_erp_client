@@ -1,6 +1,4 @@
-import { io } from 'socket.io-client';
 import { wsPathsOn } from '../../js/ws';
-import { PATH_TO_SOCKET } from '../../js/path';
 
 export default {
   state: {
@@ -16,14 +14,7 @@ export default {
     }
   },
   actions: {
-    connectedWS() {
-      // const socket = io(PATH_TO_SOCKET, {
-      //   extraHeaders: {
-      //     'user_id': `${user_id}`
-      //   }
-      // });
-      // ctx.commit("socketConnect", { socket, user_id });
-    },
+    connectedWS() {},
     stateWatching({ state }, cb) {
       const interval_id = setInterval(() => {
         if (state.socket) {

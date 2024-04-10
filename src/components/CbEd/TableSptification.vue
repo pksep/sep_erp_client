@@ -124,7 +124,7 @@
 import { random } from 'lodash';
 import ComplectModal from '@/components/BaseProduct/ComplectModal';
 import MaterialInformation from '@/components/Materials/MaterialInformation';
-import { mapGetters } from 'vuex'; 
+import { mapGetters } from 'vuex';
 
 export default {
   props: [

@@ -452,10 +452,7 @@ export default {
   },
   mixins: [MixPrintTable],
   computed: {
-    ...mapGetters([
-      'getAssembles',
-      'hasRoleAcess'
-    ]),
+    ...mapGetters(['getAssembles', 'hasRoleAcess']),
     pathCDN() {
       return PATH_TO_FILE_CDN;
     }

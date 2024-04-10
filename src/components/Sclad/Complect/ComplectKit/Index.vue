@@ -383,7 +383,12 @@ export default {
   },
 
   computed: {
-    ...mapGetters(['getAssembles', 'getUsers', 'getAssemblesCount', 'hasRoleAcess']),
+    ...mapGetters([
+      'getAssembles',
+      'getUsers',
+      'getAssemblesCount',
+      'hasRoleAcess'
+    ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
     }
@@ -706,7 +711,7 @@ export default {
       .querySelector('.table-scroll__listener')
       .addEventListener('scroll', this.callPaginationAssmeble);
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.$el
       .querySelector('.table-scroll__listener')
       .removeEventListener('scroll', this.callPaginationAssmeble);

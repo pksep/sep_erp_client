@@ -184,7 +184,7 @@ export default {
           end: new Date()
         },
         search_str: null,
-        responsible_user: number
+        responsible_user: 0
       }
     ) {
       const res = await Req(`api/assemble/count_kit/`, {

@@ -278,7 +278,7 @@ export default {
     file_unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
-      for (let file of this.formData.getAll('document')) {
+      for (const file of this.formData.getAll('document')) {
         this.documents.push(file);
         const sliderData = {
           path: file.url,

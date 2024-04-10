@@ -34,7 +34,8 @@
     <div class="container__out-btn-control">
       <div
         class="btn-control out-btn-control wh_80p"
-        v-if="hasRoleAcess('issueShipments', 'changeEverything')">
+        v-if="hasRoleAcess('issueShipments', 'changeEverything')"
+      >
         <button
           class="btn-small btn-del"
           @click="() => (promtKeys = random(1, 999))"

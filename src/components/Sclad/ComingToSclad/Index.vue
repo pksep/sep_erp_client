@@ -200,7 +200,11 @@ export default {
       key_up_coming: null
     };
   },
-  computed: mapGetters(['getAllWaybills', 'getAllWaybillsCount', 'hasRoleAcess']),
+  computed: mapGetters([
+    'getAllWaybills',
+    'getAllWaybillsCount',
+    'hasRoleAcess'
+  ]),
   components: {
     DatePicterRange,
     OpensFile,

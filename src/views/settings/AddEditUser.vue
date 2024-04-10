@@ -1,9 +1,7 @@
 <template>
   <div>
     <h3>
-      {{
-        $route.params.action == 'edit' ? 'Редактировать' : 'Добавить'
-      }}
+      {{ $route.params.action == 'edit' ? 'Редактировать' : 'Добавить' }}
       сотрудника
     </h3>
 
@@ -162,7 +160,10 @@
           <div
             class="btn-control"
             style="margin-top: 100px"
-            v-if="hasRoleAcess('settings', 'changeEverything', 'employees', true)">
+            v-if="
+              hasRoleAcess('settings', 'changeEverything', 'employees', true)
+            "
+          >
             <button class="btn-small" @click="addInBaseFile">
               Добавить из базы
             </button>
@@ -215,7 +216,8 @@
 
     <div
       class="edit-save-block block"
-      v-if="hasRoleAcess('settings', 'changeEverything', 'employees', true)">
+      v-if="hasRoleAcess('settings', 'changeEverything', 'employees', true)"
+    >
       <button
         class="btn-status"
         v-if="$route.params.action == 'edit'"
@@ -330,9 +332,10 @@ export default {
       this.saveContact();
 
       for (const dat in this.obj) {
-        const condisions = this.$route.params.action === 'edit' && dat === 'password';
+        const condisions =
+          this.$route.params.action === 'edit' && dat === 'password';
         if (condisions) continue;
-        
+
         this.formData.append(dat, this.obj[dat]);
       }
 

@@ -167,7 +167,8 @@
               <div
                 class="btn-control"
                 style="margin-top: 20px"
-                v-if="hasRoleAcess('baseProduct', 'changeEverything')">
+                v-if="hasRoleAcess('baseProduct', 'changeEverything')"
+              >
                 <button class="btn-small" @click="addFileModal">
                   Добавить из базы
                 </button>
@@ -408,7 +409,7 @@ export default {
     file_unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
-      for (let file of this.formData.getAll('document')) {
+      for (const file of this.formData.getAll('document')) {
         this.documentsData.push(file);
         const sliderData = {
           path: file.url,

@@ -85,10 +85,6 @@ import TableMaterial from './TableMaterial';
 import TableTypeMaterial from './TableTypeMaterial';
 import { mapActions, mapMutations } from 'vuex';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import {
-  parsMaterialFromDetal,
-  parsMaterialFromCbedAndProduct
-} from '../../../js/edizm';
 
 export default {
   data() {

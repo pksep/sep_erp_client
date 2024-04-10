@@ -313,7 +313,7 @@ export default {
       if (!e) return 0;
       this.formData = e.formData;
 
-      for (let file of this.formData.getAll('document')) {
+      for (const file of this.formData.getAll('document')) {
         // this.docFiles.push(file);
         const sliderData = {
           path: file.url,

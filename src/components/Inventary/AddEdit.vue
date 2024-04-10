@@ -91,10 +91,7 @@
               <td>{{ prov.name }}</td>
             </tr>
           </table>
-          <div
-            class="btn-control"
-            v-if="hasAcess"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <button class="btn-small btn-add" @click="addProvider">
               Добавить из базы
             </button>
@@ -142,9 +139,7 @@
         </div>
       </div>
     </div>
-    <div
-      class="edit-save-block block"
-      v-if="hasAcess">
+    <div class="edit-save-block block" v-if="hasAcess">
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="create">Сохранить</button>
     </div>
@@ -368,7 +363,7 @@ export default {
       if (!e) return 0;
       this.formData = e.formData;
 
-      for (let file of this.formData.getAll('document')) {
+      for (const file of this.formData.getAll('document')) {
         this.docFiles.push(file);
         const sliderData = {
           path: file.url,

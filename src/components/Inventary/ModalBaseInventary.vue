@@ -27,10 +27,7 @@
             @clickMat="clickInventary"
           />
         </div>
-        <div
-          class="btn-control body_table_instr"
-          v-if="hasAcess"
-        >
+        <div class="btn-control body_table_instr" v-if="hasAcess">
           <button
             class="btn-small btn-add"
             v-if="!get_one"
@@ -47,10 +44,7 @@
           </button>
         </div>
         <div class="container__out-btn-control">
-          <div
-            class="btn-control out-btn-control"
-            v-if="hasAcess"
-          >
+          <div class="btn-control out-btn-control" v-if="hasAcess">
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button
               class="btn-status btn-black"

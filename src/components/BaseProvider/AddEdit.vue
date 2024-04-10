@@ -1,9 +1,7 @@
 <template>
   <div>
     <h3>
-      {{
-        this.$route.params.type == 'edit' ? 'Редактировать' : 'Создать'
-      }}
+      {{ this.$route.params.type == 'edit' ? 'Редактировать' : 'Создать' }}
       поставщика
     </h3>
     <div class="block">
@@ -384,7 +382,7 @@ export default {
         this.formData.getAll('document') &&
         this.formData.getAll('document').length
       ) {
-        for (let file of e.formData.getAll('document')) {
+        for (const file of e.formData.getAll('document')) {
           this.obj.documents.push(file);
           const sliderData = {
             path: file.url,

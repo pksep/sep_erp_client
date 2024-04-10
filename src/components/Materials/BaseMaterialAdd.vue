@@ -278,7 +278,8 @@
             <div
               class="btn-control"
               style="margin-top: 50px"
-              v-if="hasRoleAcess('baseMaterial', 'changeEverything')">
+              v-if="hasRoleAcess('baseMaterial', 'changeEverything')"
+            >
               <button class="btn-small" @click="addFileModal">
                 Добавить из базы
               </button>

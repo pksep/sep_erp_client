@@ -144,7 +144,7 @@ export default {
     const scrollBlock = this.$el.querySelector('.scroll-table');
     scrollBlock.addEventListener('scroll', this.callPagination);
   },
-  beforeDestroy() {
+  beforeUnmount() {
     const scrollBlock = this.$el.querySelector('.scroll-table');
     scrollBlock.removeEventListener('scroll', this.callPagination);
   }

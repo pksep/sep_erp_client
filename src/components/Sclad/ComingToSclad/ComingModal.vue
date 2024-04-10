@@ -558,7 +558,12 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(['getAllDeliveries', 'getMetaloworkings', 'getAssembles', 'hasRoleAcess'])
+    ...mapGetters([
+      'getAllDeliveries',
+      'getMetaloworkings',
+      'getAssembles',
+      'hasRoleAcess'
+    ])
   },
   mixins: [MixModal],
   components: {
@@ -636,7 +641,7 @@ export default {
         };
       });
 
-      for (let inx in this.scladArr) {
+      for (const inx in this.scladArr) {
         const isFind =
           this.scladArr[inx].id == this.selectAssembly.id &&
           this.scladArr[inx].art == this.selectAssembly.art;
@@ -916,7 +921,7 @@ export default {
 
       arr.push(prod);
 
-      for (let inx in select_arr) {
+      for (const inx in select_arr) {
         const isFind =
           select_arr[inx].id == prod.id && select_arr[inx].art == prod.art;
         if (isFind) select_arr.splice(inx, 1);

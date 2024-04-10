@@ -64,7 +64,11 @@
         <div class="btn-control">
           <button
             class="btn-small"
-            v-if="hasRoleAcess('library', 'changeEverything') && select_link && select_link.responsible_id == getAuth.id"
+            v-if="
+              hasRoleAcess('library', 'changeEverything') &&
+              select_link &&
+              select_link.responsible_id == getAuth.id
+            "
             @click="toBan"
           >
             В архив

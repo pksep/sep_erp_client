@@ -395,7 +395,7 @@ import DetalModal from '@/components/BaseDetal/DetalModal';
 import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import DeepDeficitForObject from '@/components/Sclad/Complect/DeepDeficitForObject';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
- 
+
 export default {
   props: {
     assemblyIdProps: {

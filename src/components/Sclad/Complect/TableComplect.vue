@@ -370,11 +370,7 @@ export default {
       'fetchAssemblePlan',
       'getAllProductById'
     ]),
-    ...mapMutations([
-      'clearAssemble',
-      'sortAssemply',
-      'breackFIlterAssembl',
-    ]),
+    ...mapMutations(['clearAssemble', 'sortAssemply', 'breackFIlterAssembl']),
     moreMinNull(num) {
       return moreMinusNum(num);
     },
@@ -511,8 +507,8 @@ export default {
     },
 
     async updateAssemble() {
-      let isFilterByShipment = this.cbed_ids.length || this.product_id;
-      let isFilterByWorkers =
+      const isFilterByShipment = this.cbed_ids.length || this.product_id;
+      const isFilterByWorkers =
         this.cbed_ids_workers.length || this.product_ids.length;
       await this.fetchAssemblePlan({
         type: this.type,
@@ -565,7 +561,7 @@ export default {
       .querySelector('.table-scroll__listener')
       .addEventListener('scroll', this.callPagination);
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.$el
       .querySelector('.table-scroll__listener')
       .removeEventListener('scroll', this.callPagination);
