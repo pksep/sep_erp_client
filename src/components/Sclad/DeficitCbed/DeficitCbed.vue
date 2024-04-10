@@ -253,13 +253,7 @@ export default {
     },
     returnFirstDate(shipments, znach_return = 1) {
       return returnShipmentsDate(shipments, znach_return);
-    },
-    async unmount_clear() {
-      this.loader = true;
-      this.reverseMidlevareCbed();
-      await this.fetchAllShipmentsNoStatus();
-      this.loader = false;
-    },
+    }, 
     keySearchCb(v) {
       this.searchCbed(String(v));
     },
