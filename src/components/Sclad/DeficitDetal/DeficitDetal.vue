@@ -30,10 +30,8 @@
         <div style="width: 400px;">
           <ShipmentList
             @unmount_set='toSetOrders'
-            @unmount_clear='unmount_clear'
-            @unmount_set_work='toSetOrdersMetal'
-            :getShipments='getShipments'
-            :workings='metalloworkingsWorkings' />
+            @update_data="clearAllDetal"
+            @unmount_set_work='toSetOrdersMetal'   />
         </div>
         <div style='width: 99%;'>
           <table id="defdet_table">
@@ -229,14 +227,13 @@ export default {
       ],
 
       techProcessKey: random(1, 999),
-      techProcessID: null,
-      metalloworkingsWorkings: [],
+      techProcessID: null, 
 
       shipmentKey: null,
       modal_need_ship_key: null,
     }
   },
-  computed: mapGetters(['allDetal', 'getShipments', 'getWorkings']),
+  computed: mapGetters(['allDetal']),
   components: {
     StartPraduction, 
     DescriptionModal,
@@ -256,9 +253,7 @@ export default {
   }, 
   methods: {
     ...mapActions([
-      'fetchDeficitDetal',
-      'fetchAllShipmentsNoStatus',
-      'fetchAllWorkings'
+      'fetchDeficitDetal'
     ]),
     ...mapMutations([
       'filterDetalToArticle',
@@ -266,6 +261,7 @@ export default {
       'reverseMidlevareDetal',
       'changeStatusDeficitDetal',
       'changeDeficitDetal',
+      'clearDetal'
     ]),
     async unmount_clear() {
       this.loader = true;
@@ -387,17 +383,19 @@ export default {
       if (!this.select_izd?.id) return showMessage('', 'Деталь не выбрана', 'w');
 
       this.modal_need_ship_key = random(1, 999);
-    }
+    },
+    async clearAllDetal(){
+      this.loader = true;
+      this.clearDetal()
+      await this.fetchDeficitCbed();  
+      this.loader = false;
+    },
   },
   async mounted() {
     this.loader = true;
     this.reverseMidlevareDetal();
-    await this.fetchDeficitDetal();
-    await this.fetchAllShipmentsNoStatus();
+    await this.fetchDeficitDetal(); 
     this.loader = false;
-
-    await this.fetchAllWorkings();
-    this.metalloworkingsWorkings = this.getWorkings.filter(el => el.type == 'metall');
   }
 }
 </script>

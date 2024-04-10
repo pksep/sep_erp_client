@@ -205,6 +205,9 @@ export default {
     }
   },
   mutations: {
+    clearProduct(state){
+      state.product = [];
+    },
     addAllProduct(state, products) {
       state.product = products;
     },

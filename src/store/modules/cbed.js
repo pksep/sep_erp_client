@@ -200,6 +200,9 @@ export default {
       state.cbed = state.middleware_state;
       state.middleware_state = [];
     },
+    clearCbed(state){
+      state.cbed = [];
+    },
     cbedToShipmentsSort(state, cbed) {
       if (state.middleware_state.length == 0) {
         state.middleware_state = state.cbed;

@@ -4,7 +4,7 @@
       @unmount_set="toUnmountSetOrders"
       @unmount_set_work="toUnmountSetOrdersAss"
       @clear_sets="clearFilter"
-      @update_assemble="updateAssemble"
+      @update_data="updateAssemble"
       ref="shipmentListRef"
     />
 

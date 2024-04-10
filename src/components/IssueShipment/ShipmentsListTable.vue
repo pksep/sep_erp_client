@@ -213,12 +213,21 @@ export default {
         this.breackFIlterMetal();
         this.breackFIlterAssembl();
       }
-      this.span_ship = eSelectSpan(this.span_ship, e, 'checkbox_block_select');
-
-      const res = await this.fetchAllIzdToShipments(shipments.id);
-      res.cbed_ids = res.cbeds.map((cbed) => cbed.id);
-      res.detal_ids = res.detals.map((detal) => detal.id);
-      res.product_id = res?.product.id;
+      this.span_ship = eSelectSpan(this.span_ship, e, 'checkbox_block_select'); 
+      const res = await this.fetchAllIzdToShipments(shipments.id); 
+      res.cbed_ids = res.cbeds.map((cbed) => {
+        if(cbed?.id) {
+          return cbed.id
+        }
+        return
+      });
+      res.detal_ids = res.detals.map((detal) => {
+        if(detal?.id) {
+          return detal.id
+        }
+        return
+      });
+      res.product_id = res?.product?.id;
       this.$emit('unmount_set', res);
       if (shipments.number_order) await this.keySearch(shipments.number_order);
     },
@@ -228,10 +237,19 @@ export default {
         this.breackFIlterAssembl();
       }
       this.span_ship = eSelectSpan(this.span_ship, e, 'checkbox_block_select');
-      work.cbed_ids = work.items.map((item) => item.cbed_id).filter(Boolean);
+      work.cbed_ids = work.items.map((item) => {
+        if(item?.cbed_id) {
+          return item.cbed_id
+        }
+        return
+      }).filter(Boolean);
       work.product_ids = work.items
-        .map((item) => item.product_id)
-        .filter(Boolean);
+        .map((item) => {
+        if(item?.product_id) {
+          return item.product_id
+        }
+        return
+      }).filter(Boolean);
       this.$emit('unmount_set_work', work);
     },
 
@@ -252,7 +270,7 @@ export default {
     },
     cleanSelectedShipments(){
       this.clearFilter()
-      this.$emit('update_assemble');
+      this.$emit('update_data');
     },
     async keySearch(str) {
       this.loader = true;

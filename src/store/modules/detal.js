@@ -180,6 +180,9 @@ export default {
     }
   },
   mutations: {
+    clearDetal(state){
+      state.detal = [];
+    },
     reverseMidlevareDetal(state) {
       if (!state.middleware_detals.length) return false;
       state.detal = state.middleware_detals;

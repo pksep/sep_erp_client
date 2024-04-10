@@ -31,10 +31,8 @@
       <div style='width: 400px;'> 
         <ShipmentList
           @unmount_set='toSetOrders'
-          @unmount_clear='unmount_clear'
-          :getShipments='getShipments'
-          @unmount_set_work='toSetOrdersAss'
-          :workings='assemblyWorkings'/>
+          @update_data="clearAllCbed"
+          @unmount_set_work='toSetOrdersAss' />
       </div>
       <div style='margin-left: 5px;'>
         <table id="defcb_table">
@@ -216,11 +214,7 @@ export default {
       modal_need_ship_key: null,
     }
   },
-  computed: mapGetters([
-    'getWorkings',
-    'allCbed',
-    'getShipments'
-  ]),
+  computed: mapGetters(['allCbed']),
   components: {
     StartProduction, 
     DescriptionModal, 
@@ -240,15 +234,14 @@ export default {
   },
   methods: {
     ...mapActions([
-      'fetchDeficitCbed',
-      'fetchAllShipmentsNoStatus',
-      'fetchAllWorkings',
+      'fetchDeficitCbed', 
       'getOneCbEdField',
     ]),
     ...mapMutations([
       'searchCbed',
       'cbedToShipmentsSort',
       'reverseMidlevareCbed',
+      'clearCbed',
       'changeStatusDeficitCbed',
       'changeDeficitCbed',
     ]),
@@ -371,16 +364,18 @@ export default {
       if (!this.select_izd?.id) return showMessage('', 'Сборка не выбрана', 'w');
 
       this.modal_need_ship_key = random(1, 999);
+    },
+    async clearAllCbed(){
+      this.loader = true;
+      this.clearCbed()
+      await this.fetchDeficitCbed();  
+      this.loader = false;
     }
   },
   async mounted() {
     this.loader = true;
-    this.reverseMidlevareCbed();
-    await this.fetchDeficitCbed();
-    await this.fetchAllShipmentsNoStatus();
-
-    await this.fetchAllWorkings();
-    this.assemblyWorkings = this.getWorkings.filter(el => el.type == 'ass');
+    this.clearCbed();
+    await this.fetchDeficitCbed(); 
     this.loader = false;
   }
 }
