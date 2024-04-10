@@ -48,7 +48,9 @@
 					<ShipmentList
 						@unmount_set='unmount_order'
 						@unmount_clear='unmount_clear'
-						:getShipments='getShipments' />
+						@update_data="clearAllMaterial"
+						:isShowWorkers="false"
+						/>
 				</div>
 
 				<div class="typemateiral-body">
@@ -76,7 +78,7 @@ import * as XLSX from 'xlsx';
 import print from 'print-js';
 import TableMaterial from './TableMaterial';
 import TableTypeMaterial from './TableTypeMaterial';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
+import { mapActions, mapMutations } from 'vuex';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import {
 	parsMaterialFromDetal,
@@ -96,14 +98,14 @@ export default {
 		TableTypeMaterial,
 		TableMaterial,
 		ShipmentList
-	},
-	computed: mapGetters(['getShipments']),
+	}, 
 	methods: {
 		...mapMutations([
 			'filterMaterialStatus',
-			'filterMaterialBySpetification'
+			'filterMaterialBySpetification',
+			'clearMaterial'
 		]),
-		...mapActions(['fetchAllShipmentsNoStatus', 'fetchGetAllDeficitPPM']),
+		...mapActions(['fetchGetAllDeficitPPM']),
 		unmount_order(order) {
 			if (!order) return false;
 			const { detals, cbeds, product } = order;
@@ -121,7 +123,7 @@ export default {
 			setTimeout(() => this.loader = false, 1000);
 		},
 		printPage() {
-      print({
+        print({
         printable: 'tablebody',
         type: 'html',
         targetStyles: ['*'],
@@ -129,6 +131,14 @@ export default {
         ignoreElements: ['operation', 'doc', 'discription'],
         font_size: '10pt'
       })
+    },
+	async clearAllMaterial(){
+      this.loader = true;
+      this.clearMaterial()
+      await this.fetchGetAllDeficitPPM({
+      default: 'all'
+      }); 
+      this.loader = false;
     },
 		exportExcel() {
 
@@ -169,10 +179,7 @@ export default {
 		isShowTableFilter() {
 			this.is_show_table_filter = !this.is_show_table_filter;
 		},
-	},
-	async mounted() {
-		await this.fetchAllShipmentsNoStatus();
-	}
+	}, 
 } 
 </script>
 

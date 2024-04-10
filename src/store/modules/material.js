@@ -269,6 +269,9 @@ export default {
     }
   },
   mutations: { 
+    clearMaterial(state){
+      state.clearMaterial=[]
+    },
     sortPPMtoParent(state, result) {
       state.podMaterial = result;
       state.typeM = [];

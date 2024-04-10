@@ -71,6 +71,7 @@
               <tr
                 v-for="work of getWorkings || []"
                 :key="work.id"
+                v-if="isShowWorkers"
                 @click="openScladShipments(work)"
               >
                 <td>
@@ -129,6 +130,12 @@ import { returnShipmentsDate } from '@/js/operation';
 import WorkerModal from '@/components/Sclad/WorkerModal';
 
 export default {
+  props: {
+		isShowWorkers: {
+			type: Boolean,
+			default: true
+		}
+	},
   data() {
     return {
       currentPageShipments: 1,
