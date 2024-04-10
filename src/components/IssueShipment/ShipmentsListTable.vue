@@ -1,8 +1,8 @@
 <template>
   <div>
     <div class="main">
-      <MiniLoader v-if="loader" />
-      <div v-else class="main_container">
+     
+      <div  class="main_container">
         <tr>
           <th
             colspan="3"
@@ -21,7 +21,8 @@
           </th>
         </tr>
         <div class="scroll_right shipment_container" v-if="show_is">
-          <table>
+          <MiniLoader v-if="loader" />
+          <table v-else>
             <tbody>
               <tr>
                 <th><unicon name="check" fill="royalblue" /></th>
