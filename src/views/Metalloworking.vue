@@ -22,9 +22,7 @@
         <ShipmentList
           @unmount_set='toSetOrders'
           @unmount_set_work='toSetOrdersMetal'
-          @unmount_get_all='unmount_get_all'
-          :getShipments='getShipments'
-          :workings='metalloworkingsWorkings'
+          @update_data="clearAllMetallworking"
         />
       </div>
       <div class="table-scroll" style='margin-left: 5px;'>
@@ -323,12 +321,10 @@ export default {
     SelectObject
   },
 	methods: {
-    ...mapActions([
-      'fetchAllShipmentsMetaloworking', 
+    ...mapActions([ 
       'fetchMetaloworking',
       'fetchMetalloworkingDelete',
       'fetchCombackMetallowork',
-      'fetchAllWorkings',
       'fetchIncludesDetal',
       'getAllChildrensListCbed',
       'getAllChildrensListProduct',
@@ -337,13 +333,9 @@ export default {
     ...mapMutations([
       'filterMetaloworkingByShipments', 
       'breackFIlterMetal',
-      'sortMetallZag'
+      'sortMetallZag',
+      'clearAllMetallworkingData'
     ]),
-    async unmount_get_all() {
-      this.loader = true;
-      await this.fetchAllShipmentsMetaloworking({ light: true });
-      this.loader = false;
-    },
     async unmount_select_object(data) {
       if (!data) {
         this.loader = true;
@@ -530,17 +522,17 @@ export default {
 			const wbout = XLSX.write(workbook, wopts);
 			const mediaType = "data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64," + wbout;
 			window.location.href = mediaType;
+    },
+    async clearAllMetallworking(){
+      this.loader = true;
+      this.clearAllMetallworkingData()
+      await this.fetchMetaloworking();
+      this.loader = false;
     }
   },
 	async mounted() {
     this.loader = true;
-    await this.fetchAllShipmentsMetaloworking({ light: true });
     await this.fetchMetaloworking();
-
-    this.arr_for_operations_modal = this.getMetaloworkings;
-
-    await this.fetchAllWorkings();
-    this.metalloworkingsWorkings = this.getWorkings.filter(el => el.type == 'metall');
     this.loader = false;
 	}
 }

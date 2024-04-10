@@ -133,6 +133,14 @@ export default {
     clearMetallworking(state){
       state.metaloworkings=[]
     },
+    clearAllMetallworkingData(state){
+      state.metaloworkings = [];
+      state.filter_metal = [];
+      state.middleware = [];
+      state.middleware_status = [];
+      state.middleware_zag = [];
+      state.middleware_date = [];
+    },
     allMetaloworking(state, result) { 
       state.metaloworkings = [];
       state.filter_metal = [];
