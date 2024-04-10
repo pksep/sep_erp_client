@@ -478,12 +478,8 @@ export default {
     },
     async keySearch(str) {
       this.loader = true;
-     await this.$emit('unmount_clear_selected_object'); 
-      this.cbed_ids = [];
-      this.cbed_ids_workers = [];
-      this.product_ids = [];
-      this.product_id = null; 
-      this.assemblesCurrentPage = 1;
+      await this.$emit('unmount_clear_selected_object'); 
+      await this.$refs.shipmentListRef.clearFilter(); 
       this.assemblesSearchString = str;
       this.parentTypeFromProp = null;
       this.clearAssemble();

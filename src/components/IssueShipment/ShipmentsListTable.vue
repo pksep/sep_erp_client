@@ -12,7 +12,7 @@
             {{ show_is ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
           </th>
           <th
-            @click="clearFilter"
+            @click="cleanSelectedShipments"
             class="hide_td"
             style="width: 150px; height: 20px"
           >
@@ -249,6 +249,9 @@ export default {
       this.breackFIlterAssembl();
       this.keySearch('');
       this.$emit('clear_sets');
+    },
+    cleanSelectedShipments(){
+      this.clearFilter()
       this.$emit('update_assemble');
     },
     async keySearch(str) {
