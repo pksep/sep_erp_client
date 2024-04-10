@@ -31,7 +31,11 @@ export default {
     async saveUser(ctx, data) { 
       const res = await Req(`api/users`, {
         method: "post",
-        body: data
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
       });
       const result = await res.json();
 
