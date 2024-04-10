@@ -268,7 +268,10 @@ export default {
       });
     }
   },
-  mutations: { 
+  mutations: {
+    clearPodmaterial(state){
+      state.podMaterial =[]
+    },
     clearMaterial(state){
       state.clearMaterial=[]
     },

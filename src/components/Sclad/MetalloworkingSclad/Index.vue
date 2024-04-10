@@ -9,9 +9,7 @@
       <ShipmentList
         @unmount_set='toSetOrders'
         @unmount_set_work='toSetOrdersMetal'
-        @unmount_get_all='unmount_get_all'
-        :getShipments='getShipments'
-        :workings='metalloworkingsWorkings' />
+        @unmount_get_all='unmount_get_all'  />
 
       <div class="table-scroll" style="margin-left: 5px;">
         <table id='tablebody'>
@@ -311,8 +309,7 @@ export default {
       'fetchAllShipmentsMetaloworking', 
       'fetchMetaloworking',
       'fetchMetalloworkingDelete',
-      'fetchCombackMetallowork',
-      'fetchAllWorkings',
+      'fetchCombackMetallowork', 
       'fetchMetalloworkingDelete',
       
       'getAllChildrensListProduct',
@@ -517,12 +514,8 @@ export default {
     },
   },
 	async mounted() {
-    this.loader = true;
-    await this.fetchAllShipmentsMetaloworking({ light: true });
-    await this.fetchMetaloworking();
-
-    await this.fetchAllWorkings();
-    this.metalloworkingsWorkings = this.getWorkings.filter(el => el.type == 'metall');
+    this.loader = true; 
+    await this.fetchMetaloworking(); 
     this.loader = false;
 	}
 }
