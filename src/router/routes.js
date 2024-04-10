@@ -404,7 +404,7 @@ export const routes = [
     component: settings
   },
   {
-    path: '/employee/edit/:title',
+    path: '/employee/:action/:id',
     name: 'Добавить Пользователя',
     component: AddEditUser,
     props: true

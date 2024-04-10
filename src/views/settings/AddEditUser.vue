@@ -113,12 +113,7 @@
               ></td>
             </tr>
           </table>
-          <div
-            class="btn-control"
-            v-if="
-              hasRoleAcess('settings', 'changeEverything', 'employees', true)
-            "
-          >
+          <div class="btn-control" v-if="hasAcess">
             <button class="btn-small btn-add" @click="saveContact">
               Сохранить
             </button>
@@ -157,13 +152,7 @@
               @unmount="file_unmount"
             />
           </div>
-          <div
-            class="btn-control"
-            style="margin-top: 100px"
-            v-if="
-              hasRoleAcess('settings', 'changeEverything', 'employees', true)
-            "
-          >
+          <div class="btn-control" style="margin-top: 100px" v-if="hasAcess">
             <button class="btn-small" @click="addInBaseFile">
               Добавить из базы
             </button>
@@ -214,10 +203,7 @@
       </div>
     </div>
 
-    <div
-      class="edit-save-block block"
-      v-if="hasRoleAcess('settings', 'changeEverything', 'employees', true)"
-    >
+    <div class="edit-save-block block" v-if="hasAcess">
       <button
         class="btn-status"
         v-if="$route.params.action == 'edit'"
@@ -447,6 +433,14 @@ export default {
           this.urlImg = PATH_TO_FILE_CDN + doc.path;
         }
       }
+    },
+    hasAcess() {
+      return this.hasRoleAcess(
+        'settings',
+        'changeEverything',
+        'employees',
+        true
+      );
     }
   },
   async mounted() {
