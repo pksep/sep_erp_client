@@ -311,7 +311,18 @@
         <button class="btn-small" @click="exportToExcel">
           Экспорт в EXCEL
         </button>
-        <button class="btn-small btn-del" @click="toArchive">
+        <button
+          v-if="
+            hasRoleAcess(
+              'sclad',
+              'changeEverything',
+              'stockOrderMetalworking',
+              true
+            )
+          "
+          class="btn-small btn-del"
+          @click="toArchive"
+        >
           Переместить в архив
         </button>
       </div>
@@ -330,14 +341,39 @@
       v-if="shipmentKey"
       :key="shipmentKey"
       :izd="izdForSchipment"
+      :acess="
+        hasRoleAcess(
+          'sclad',
+          'changeEverything',
+          'stockOrderMetalworking',
+          true
+        )
+      "
     />
     <DetalModal
       :key="detalModalKey"
       v-if="parametrs_detal"
       :id="parametrs_detal"
+      :acess="
+        hasRoleAcess(
+          'sclad',
+          'changeEverything',
+          'stockOrderMetalworking',
+          true
+        )
+      "
     />
     <WorkersForIzd
-      v-if="WorkersForIzdKey && WorkersForIzdIzd"
+      v-if="
+        WorkersForIzdKey &&
+        WorkersForIzdIzd &&
+        hasRoleAcess(
+          'sclad',
+          'changeEverything',
+          'stockOrderMetalworking',
+          true
+        )
+      "
       :metall="WorkersForIzdArr"
       :key="WorkersForIzdKey"
       :izd="WorkersForIzdIzd"
@@ -354,6 +390,14 @@
       :metaloworking="metaloworking_props"
       v-if="showOperationPathModal"
       :key="keyOperationPathModal"
+      :acess="
+        hasRoleAcess(
+          'sclad',
+          'changeEverything',
+          'stockOrderMetalworking',
+          true
+        )
+      "
     />
 
     <Loader v-if="loader" />
@@ -428,7 +472,8 @@ export default {
       'getShipments',
       'getMetaloworkings',
       'ShipmentList',
-      'getWorkings'
+      'getWorkings',
+      'hasRoleAcess'
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
@@ -576,7 +621,6 @@ export default {
         });
     },
     setObject(obj, e) {
-      console.log(obj);
       this.span = eSelectSpan(this.span, e);
       this.selectMetalloworking = obj;
     },

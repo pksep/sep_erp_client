@@ -49,6 +49,7 @@
   <DetalModal
     :key="detalModalKey"
     v-if="parametrs_detal"
+    :acess="hasRoleAcess('sclad', 'changeEverything', 'revision', true)"
     :id="parametrs_detal"
   />
   <PromptMiniModal
@@ -80,7 +81,7 @@ export default {
     PromptMiniModal
   },
   mixins: [MixRevision],
-  computed: mapGetters(['allDetal']),
+  computed: mapGetters(['allDetal', 'hasRoleAcess']),
   methods: {
     ...mapMutations(['filterDetalToArticle']),
     async setObject(detal, e) {

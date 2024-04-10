@@ -121,6 +121,7 @@
       :key="mark_key"
       :update="true"
       :mark_id="mark_id"
+      :acess="acess"
       @unmount="unmount_marks_update"
     />
     <CreateMark
@@ -128,6 +129,7 @@
       :key="mark_key"
       :parametrs="mark_data"
       :type_izd="type_izd"
+      :acess="acess"
       @unmount="unmount_marks_create"
     />
   </div>

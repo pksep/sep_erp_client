@@ -65,7 +65,10 @@
                 </tr>
               </table>
             </div>
-            <div class="btn-control">
+            <div
+              class="btn-control"
+              v-if="hasRoleAcess('baseCbed', 'changeEverything')"
+            >
               <p>
                 <button class="btn-small btn-add" @click="createProduct">
                   Создать
@@ -146,7 +149,10 @@
             </table>
           </div>
         </div>
-        <div class="btn-control">
+        <div
+          class="btn-control"
+          v-if="hasRoleAcess('baseCbed', 'changeEverything')"
+        >
           <p>
             <button class="btn-small btn-add" @click="create">Создать</button>
             <button class="btn-small btn-add" @click="createCopy">
@@ -298,7 +304,7 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters(['allCbed', 'allProduct', 'getAuth']),
+  computed: mapGetters(['allCbed', 'allProduct', 'getAuth', 'hasRoleAcess']),
   components: {
     MediaSlider,
     TechProcess,
@@ -473,37 +479,47 @@ export default {
   float: left;
   width: 470px;
 }
+
 .main {
   width: fit-content;
 }
+
 td {
   height: 10px;
 }
+
 .scroll-table {
   height: 700px;
 }
+
 .tb-title {
   height: 50px;
   text-align: center;
 }
+
 .btn-control {
   flex-direction: column;
   align-items: flex-end;
 }
+
 .btn-control button {
   margin: 2px;
 }
+
 table {
   font-size: 14px;
 }
+
 .main_table_control {
   display: flex;
 }
+
 .right_info_block {
   width: 450px;
   margin-top: 20px;
   margin-left: 10px;
 }
+
 .main_cbed {
   display: flex;
 }

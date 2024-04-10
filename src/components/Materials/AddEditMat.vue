@@ -232,7 +232,10 @@
           </div>
         </div>
 
-        <div class="btn-control out-btn-control">
+        <div
+          class="btn-control out-btn-control"
+          v-if="hasRoleAcess('baseMaterial', 'changeEverything')"
+        >
           <button class="btn-status btn-black" @click="update">
             Сохранить
           </button>
@@ -245,6 +248,7 @@
 <script>
 import { showMessage } from '@/js';
 import MixModal from '@/mixins/mixmodal';
+import { mapGetters } from 'vuex';
 
 export default {
   props: {
@@ -300,6 +304,7 @@ export default {
       density: null
     };
   },
+  computed: mapGetters(['hasRoleAcess']),
   mixins: [MixModal],
   methods: {
     update() {

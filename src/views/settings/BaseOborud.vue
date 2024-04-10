@@ -8,7 +8,11 @@
         :type="'T'"
         @clickMat="clickEquipmentType"
       />
-      <div class="btn-control">
+
+      <div
+        class="btn-control"
+        v-if="hasRoleAcess('settings', 'changeEverything', 'equipment', true)"
+      >
         <button class="btn-add btn-small" @click="create('TYPE')">
           Создать
         </button>
@@ -25,7 +29,10 @@
         :type="'PT'"
         @clickMat="clickEquipmentPType"
       />
-      <div class="btn-control">
+      <div
+        class="btn-control"
+        v-if="hasRoleAcess('settings', 'changeEverything', 'equipment', true)"
+      >
         <button class="btn-add btn-small" @click="create('PODTYPE')">
           Создать
         </button>
@@ -62,7 +69,7 @@ export default {
   computed: mapGetters([
     'allEquipmentType',
     'allEquipmentPType',
-    'getRoleAccesses'
+    'hasRoleAcess'
   ]),
   components: { AddEditEquipment, TableMaterial },
   methods: {

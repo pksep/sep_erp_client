@@ -71,6 +71,7 @@
           v-if="shipments_key"
           :key="shipments_key"
           :izd="izd_for_shipments"
+          :acess="acess"
         />
         <CbedModalInfo
           v-if="modal_info_props_id && cbed_info_key"
@@ -98,7 +99,11 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 export default {
   props: {
     type: String,
-    id: Number
+    id: Number,
+    acess: {
+      type: Boolean,
+      default: false
+    }
   },
   data() {
     return {

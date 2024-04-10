@@ -44,7 +44,6 @@
                   </td>
                 </tr>
               </tbody>
-
               <tr
                 v-for="product in allProduct"
                 :key="product"
@@ -58,7 +57,10 @@
               </tr>
             </table>
           </div>
-          <div class="btn-control">
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+          >
             <p>
               <button class="btn-small btn-add" @click="createProduct">
                 Создать
@@ -127,7 +129,10 @@
               </tr>
             </table>
           </div>
-          <div class="btn-control">
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+          >
             <p>
               <button class="btn-small btn-add" @click="createCbed">
                 Создать
@@ -203,7 +208,10 @@
               </tr>
             </table>
           </div>
-          <div class="btn-control">
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+          >
             <p>
               <button
                 class="btn-small btn-add"
@@ -227,6 +235,7 @@
     </div>
     <DetalModal
       :key="detalModalKey"
+      :acess="hasRoleAcess('baseDetal', 'changeEverything')"
       v-if="parametrs_detal"
       :id="parametrs_detal"
     />
@@ -275,7 +284,13 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters(['allDetal', 'allCbed', 'allProduct', 'getAuth']),
+  computed: mapGetters([
+    'allDetal',
+    'allCbed',
+    'allProduct',
+    'getAuth',
+    'hasRoleAcess'
+  ]),
   components: { DetalModal, CbedModalInfo, ProductModalInfo },
   methods: {
     ...mapActions([
@@ -467,28 +482,36 @@ export default {
   float: left;
   width: 470px;
 }
+
 .main {
   width: fit-content;
 }
+
 td {
   height: 10px;
 }
+
 .scroll-table {
   height: 700px;
 }
+
 .tb-title {
   text-align: center;
 }
+
 .btn-control {
   flex-direction: column;
   align-items: flex-end;
 }
+
 .btn-control button {
   margin: 2px;
 }
+
 table {
   font-size: 14px;
 }
+
 .main_table_control {
   display: flex;
 }

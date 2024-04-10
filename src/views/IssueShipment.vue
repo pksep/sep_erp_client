@@ -32,7 +32,9 @@
     </div>
 
     <div class="container__out-btn-control">
-      <div class="btn-control out-btn-control wh_80p">
+      <div
+        class="btn-control out-btn-control wh_80p"
+        v-if="hasRoleAcess('issueShipments', 'changeEverything')">
         <button
           class="btn-small btn-del"
           @click="() => (promtKeys = random(1, 999))"
@@ -94,7 +96,7 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters(['getShipments']),
+  computed: mapGetters(['getShipments', 'hasRoleAcess']),
   components: {
     DatePicterRange,
     TableShipments,
@@ -217,6 +219,7 @@ export default {
   flex-direction: column;
   flex-wrap: wrap;
 }
+
 .osob * {
   margin: 0px;
 }

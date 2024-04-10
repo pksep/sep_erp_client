@@ -16,7 +16,7 @@ export default {
     }
   },
   actions: {
-    connectedWS(ctx, user_id) {
+    connectedWS() {
       // const socket = io(PATH_TO_SOCKET, {
       //   extraHeaders: {
       //     'user_id': `${user_id}`

@@ -18,7 +18,7 @@
             {{ new Date(item.createdAt).toLocaleString('ru-RU') }}
           </td>
           <td class="center">{{ item?.user?.login }}</td>
-          <td class="center">{{ typeObjects(item) }}</td>
+          <td class="center">{{ typeObjectsHandle(item) }}</td>
           <td
             class="center action-description"
             v-html="formatForTable(item.action)"
@@ -41,7 +41,7 @@ export default {
     return {};
   },
   methods: {
-    typeObjects({ type_object }) {
+    typeObjectsHandle({ type_object }) {
       return Object.assign(this.typeObjects)[type_object];
     },
     showAction(item) {

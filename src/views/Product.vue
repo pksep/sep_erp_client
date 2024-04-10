@@ -71,7 +71,10 @@
           </table>
         </div>
       </div>
-      <div class="btn-control">
+      <div
+        class="btn-control"
+        v-if="hasRoleAcess('baseProduct', 'changeEverything')"
+      >
         <p>
           <button class="btn-small btn-add" @click="createProduct">
             Создать
@@ -241,7 +244,8 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters(['allProduct', 'getAuth']),
+  computed: mapGetters(['allProduct', 'getAuth', 'hasRoleAcess']),
+
   components: {
     TableDocument,
     MediaSlider,
@@ -377,40 +381,51 @@ export default {
 .block_cb_ed {
   width: 870px;
 }
+
 .table-base-detal {
   float: left;
   width: 500px;
 }
+
 .scroll-table {
   height: 700px;
 }
+
 .tb-title {
   height: 50px;
   text-align: center;
 }
+
 .btn-control {
   flex-direction: column;
   align-items: flex-end;
 }
+
 .btn-control button {
   margin: 2px;
 }
+
 table {
   font-size: 14px;
 }
+
 td {
   height: 10px;
 }
+
 .main_table_control {
   display: flex;
 }
+
 .block_product {
   width: 500px;
 }
+
 .right_info_block {
   width: 450px;
   margin-left: 40px;
 }
+
 .main_product_block {
   display: flex;
 }

@@ -104,7 +104,10 @@
           </tr>
         </table>
       </div>
-      <div class="btn-control">
+      <div
+        class="btn-control"
+        v-if="hasRoleAcess('settings', 'changeEverything', 'operations', true)"
+      >
         <button
           class="btn-small btn-add"
           @click="addOperation"
@@ -145,7 +148,7 @@ export default {
       optionsUsers: []
     };
   },
-  computed: mapGetters(['getTypeOperations', 'getRoleAccesses', 'getUsers']),
+  computed: mapGetters(['getTypeOperations', 'hasRoleAcess', 'getUsers']),
   watch: {
     value(newVal) {
       console.log(newVal);

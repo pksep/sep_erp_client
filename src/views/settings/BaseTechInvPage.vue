@@ -12,7 +12,18 @@
         />
       </div>
       <div class="btn-control">
-        <button class="btn-add btn-small" @click="create('TYPE')">
+        <button
+          v-if="
+            hasRoleAcess(
+              'settings',
+              'changeEverything',
+              'nonProductionEquipmentAndInventory',
+              true
+            )
+          "
+          class="btn-add btn-small"
+          @click="create('TYPE')"
+        >
           Создать
         </button>
         <button class="btn-small" @click="edit('TYPE', 'edit')">
@@ -31,7 +42,17 @@
           @clickMat="clickPTInventary"
         />
       </div>
-      <div class="btn-control">
+      <div
+        class="btn-control"
+        v-if="
+          hasRoleAcess(
+            'settings',
+            'changeEverything',
+            'nonProductionEquipmentAndInventory',
+            true
+          )
+        "
+      >
         <button class="btn-add btn-small" @click="create('PODTYPE')">
           Создать
         </button>
@@ -66,7 +87,7 @@ export default {
     };
   },
   components: { TableMaterial, AddEditInventary },
-  computed: mapGetters(['getRoleAccesses', 'getTInventary', 'getPTInventary']),
+  computed: mapGetters(['getTInventary', 'getPTInventary', 'hasRoleAcess']),
   methods: {
     ...mapActions([
       'addNewTInventary',

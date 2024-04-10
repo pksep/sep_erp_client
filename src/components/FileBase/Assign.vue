@@ -1,6 +1,6 @@
 <template>
   <div class="mini_modal_background"></div>
-  <div class="mini-modal">
+  <div class="mini-modal" v-if="hasRoleAcess('baseFile', 'changeEverything')">
     <div class="cross" @click="exitModal">
       <span>Присвоить</span>
       <unicon name="times" fill="gray" />
@@ -96,7 +96,7 @@
 </template>
 <script>
 import { random } from 'lodash';
-import { mapActions } from 'vuex';
+import { mapActions, mapGetters } from 'vuex';
 import { showMessage } from '@/js/';
 import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
@@ -144,6 +144,7 @@ export default {
       showBFUser: false
     };
   },
+  computed: mapGetters(['hasRoleAcess']),
   components: {
     BaseDetalModal,
     BaseCbedModal,

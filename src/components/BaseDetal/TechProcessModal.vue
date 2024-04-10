@@ -116,7 +116,10 @@
             </td>
           </tr>
         </table>
-        <div class="btn-control">
+        <div
+          class="btn-control"
+          v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+        >
           <button class="btn-small btn-add" @click="addNewOperation">
             Добавить операцию
           </button>
@@ -159,7 +162,11 @@
                 <td>{{ doc.name }}</td>
               </tr>
             </table>
-            <div class="btn-control" style="width: 100%">
+            <div
+              class="btn-control"
+              style="width: 100%"
+              v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+            >
               <button class="btn-small" @click="openDock">Открыть</button>
               <button class="btn-small">Удалить</button>
               <button class="btn-small">Добавить из базы</button>
@@ -217,6 +224,7 @@
             Печать технологического процесса
           </button>
           <button
+            v-if="hasRoleAcess('baseDetal', 'changeEverything')"
             class="btn-status btn-black"
             style="height: 0px"
             @click="saveTechProcess"
@@ -274,7 +282,11 @@ export default {
       screenY: 0
     };
   },
-  computed: mapGetters(['allOperationNewList', 'getTypeOperations']),
+  computed: mapGetters([
+    'allOperationNewList',
+    'getTypeOperations',
+    'hasRoleAcess'
+  ]),
   components: { AddFile, AddOperation, MediaSlider, OpensFile },
   mixins: [MixModal],
   methods: {

@@ -461,7 +461,7 @@ export default {
           const arr = arr_one.concat(arr_two);
 
           let find = false;
-          for (let inx in arr) {
+          for (const inx in arr) {
             const item = arr[inx].obj;
             find =
               item?.articl.slice(0, str.length).toLowerCase() ==

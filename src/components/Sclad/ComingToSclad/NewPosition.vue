@@ -31,7 +31,17 @@
         </div>
 
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control">
+          <div
+            class="btn-control out-btn-control"
+            v-if="
+              hasRoleAcess(
+                'sclad',
+                'changeEverything',
+                'receiptsWarehouseForSuppliersAndProduction',
+                true
+              )
+            "
+          >
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button class="btn-status btn-black" @click="pushMaterial">
               Добавить выбранное
@@ -43,6 +53,7 @@
   </div>
 </template>
 <script scoped>
+import { mapGetters } from 'vuex';
 import MixModal from '../../../mixins/mixmodal';
 import { returnTypePosition } from '@/js/methods';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
@@ -55,6 +66,7 @@ export default {
       loader: false
     };
   },
+  computed: mapGetters(['hasRoleAcess']),
   components: {
     TableObjects
   },

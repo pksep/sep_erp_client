@@ -260,7 +260,12 @@
           </tbody>
         </table>
       </div>
-      <div class="btn-control">
+      <div
+        class="btn-control"
+        v-if="
+          hasRoleAcess('sclad', 'changeEverything', 'orderingSuppliers', true)
+        "
+      >
         <button class="btn-small btn-add" @click="addOrder">
           Создать заказ
         </button>
@@ -275,6 +280,9 @@
     <WorkerModal
       :select_worker_id="select_worker_id"
       v-if="show_worker && select_worker_id"
+      :acess="
+        hasRoleAcess('sclad', 'changeEverything', 'orderingSuppliers', true)
+      "
       :key="key_worker"
       @unmount_working="unmount_working"
     />
@@ -328,7 +336,8 @@ export default {
     'getAllDeliveries',
     'getAssembles',
     'getMetaloworkings',
-    'getWorkings'
+    'getWorkings',
+    'hasRoleAcess'
   ]),
   components: {
     AddOrder,

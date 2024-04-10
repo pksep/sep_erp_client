@@ -82,10 +82,10 @@ export default {
     },
     operationFilter() {
       if (!this.operation_stack.length) return false;
-      for (let inx in this.operation_stack) {
-        for (let j in this.operation_stack) {
+      for (const inx in this.operation_stack) {
+        for (const j in this.operation_stack) {
           if (this.operation_stack[inx].id < this.operation_stack[j].id) {
-            let variabl = this.operation_stack[inx];
+            const variabl = this.operation_stack[inx];
             this.operation_stack[inx] = this.operation_stack[j];
             this.operation_stack[j] = variabl;
           }

@@ -56,7 +56,7 @@ export default {
     if (this.izdel.listCbed) {
       try {
         const cb = JSON.parse(this.izdel.listCbed);
-        for (let iz of cb) {
+        for (const iz of cb) {
           const cbed = await this.getOneCbEdById(iz.cb.id);
           if (!cbed) continue;
           this.komplect.push({

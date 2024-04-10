@@ -7,7 +7,10 @@
           Создание Перемещение от
           {{ new Date().toLocaleString('ru-RU').split(',')[0] }}
         </h3>
-        <div class="block header_block">
+        <div
+          class="block header_block"
+          v-if="hasRoleAcess('sclad', 'changeEverything', 'relocation', true)"
+        >
           <p>
             <span>Выбор отправителя:</span>
             <input type="text" :value="to_user ? to_user.login : ''" />
@@ -102,11 +105,20 @@
 
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control">
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <div>
+              <button class="btn-status" @click="destroyModalF">Отменить</button
+              ><button
+                v-if="
+                  hasRoleAcess('sclad', 'changeEverything', 'relocation', true)
+                "
+                class="btn-status btn-black"
+                @click="save"
+              >
+                Создать перемещение
+              </button>
+            </div>
+
             <button class="btn-status" @click="destroyModalF">Печать</button>
-            <button class="btn-status btn-black" @click="save">
-              Создать перемещение
-            </button>
           </div>
         </div>
       </div>
@@ -157,7 +169,7 @@ export default {
     };
   },
   mixins: [MixModal],
-  computed: mapGetters(['getOnePodMaterial', 'allProduct']),
+  computed: mapGetters(['getOnePodMaterial', 'allProduct', 'hasRoleAcess']),
   components: {
     AddFile,
     ModalUsersList
@@ -202,7 +214,7 @@ export default {
     editMove(inx, e) {
       if (!Number(e.innerText)) return false;
       this.all_product[inx].movind_kolvo = Number(e.innerText);
-      for (let prod in this.new_arr_product) {
+      for (const prod in this.new_arr_product) {
         if (this.new_arr_product[prod].id == this.all_product[inx].id)
           this.new_arr_product[prod].movind_kolvo = Number(e.innerText);
       }
@@ -223,7 +235,7 @@ export default {
   async mounted() {
     await this.getAllProduct();
     this.all_product = this.allProduct;
-    for (let prod in this.all_product) {
+    for (const prod in this.all_product) {
       this.all_product[prod].movind_kolvo = 0;
     }
   }

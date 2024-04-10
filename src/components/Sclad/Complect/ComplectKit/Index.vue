@@ -228,7 +228,10 @@
     </div>
 
     <div class="container__out-btn-control">
-      <div class="btn-control out-btn-control wh_70p">
+      <div
+        class="btn-control out-btn-control wh_70p"
+        v-if="hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)"
+      >
         <button class="btn-small" v-if="routerAssemblyId()">
           <router-link to="/complect_kit/0"> Показать все наборы </router-link>
         </button>
@@ -250,6 +253,7 @@
       v-if="shipmentKey"
       :key="shipmentKey"
       :izd="izdForSchipment"
+      :acess="hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)"
     />
     <DescriptionModal
       v-if="description"
@@ -379,7 +383,7 @@ export default {
   },
 
   computed: {
-    ...mapGetters(['getAssembles', 'getUsers', 'getAssemblesCount']),
+    ...mapGetters(['getAssembles', 'getUsers', 'getAssemblesCount', 'hasRoleAcess']),
     pathCDN() {
       return PATH_TO_FILE_CDN;
     }

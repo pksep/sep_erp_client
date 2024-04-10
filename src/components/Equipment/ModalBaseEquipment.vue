@@ -28,7 +28,10 @@
             @dbClickMat="dbClickEquipment"
           />
         </div>
-        <div class="btn-control body_table_instr">
+        <div
+          class="btn-control body_table_instr"
+          v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
+        >
           <button
             class="btn-small btn-add"
             v-if="!get_one"
@@ -56,7 +59,10 @@
             </tr>
           </table>
         </div>
-        <div class="container__out-btn-control">
+        <div
+          class="container__out-btn-control"
+          v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
+        >
           <div class="btn-control out-btn-control" v-if="!get_one">
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button
@@ -103,7 +109,8 @@ export default {
     'allEquipmentType',
     'allEquipmentPType',
     'allEquipment',
-    'equipment'
+    'equipment',
+    'hasRoleAcess'
   ]),
   components: { TableMaterial, ModalInformation },
   methods: {

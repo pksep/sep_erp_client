@@ -8,7 +8,17 @@
         :type="'T'"
         @clickMat="clickTInstrument"
       />
-      <div class="btn-control">
+      <div
+        class="btn-control"
+        v-if="
+          hasRoleAcess(
+            'settings',
+            'changeEverything',
+            'toolsAndAccessories',
+            true
+          )
+        "
+      >
         <button class="btn-add btn-small" @click="create('TYPE')">
           Создать
         </button>
@@ -25,7 +35,17 @@
         :type="'PT'"
         @clickMat="clickPTInstrument"
       />
-      <div class="btn-control">
+      <div
+        class="btn-control"
+        v-if="
+          hasRoleAcess(
+            'settings',
+            'changeEverything',
+            'toolsAndAccessories',
+            true
+          )
+        "
+      >
         <button class="btn-add btn-small" @click="create('PODTYPE')">
           Создать
         </button>
@@ -60,11 +80,7 @@ export default {
       PTInstrument: null
     };
   },
-  computed: mapGetters([
-    'allTInstrument',
-    'allPTInstrument',
-    'getRoleAccesses'
-  ]),
+  computed: mapGetters(['allTInstrument', 'allPTInstrument', 'hasRoleAcess']),
   components: { AddEditInstruent, TableMaterial },
   methods: {
     ...mapActions([

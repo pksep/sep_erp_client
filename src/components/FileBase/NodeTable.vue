@@ -230,8 +230,8 @@
             <th>Дата отгрузки</th>
           </tr>
           <tr
-            v-for="delivery in file.deliveries"
-            :key="inv"
+            v-for="(delivery, inx) in file.deliveries"
+            :key="inx"
             class="td-row"
             @click="e => setTr(e.target.parentElement)"
           >
@@ -313,6 +313,7 @@
     </div>
     <DetalModal
       :key="detalModalKey"
+      :acess="hasRoleAcess('baseFile', 'changeEverything')"
       :id="parametrs_detal"
       v-if="parametrs_detal"
     />
@@ -326,6 +327,7 @@
 </template>
 <script>
 import { random } from 'lodash';
+import { mapGetters } from 'vuex';
 import { eSelectSpan } from '@/js/methods';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import EquipmentModal from '@/components/Equipment/ModalInformation';
@@ -363,6 +365,7 @@ export default {
     };
   },
   components: { DetalModal, EquipmentModal, ShowProvider },
+  computed: mapGetters(['hasRoleAcess']),
   methods: {
     setDetals(detal, e) {
       this.setTr(e);

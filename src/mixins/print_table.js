@@ -11,7 +11,7 @@ export default {
     },
     thToggleShow(id) {
       let find = false;
-      for (let inx in this.hide_ths_print) {
+      for (const inx in this.hide_ths_print) {
         if (this.hide_ths_print[inx] === id) {
           find = true;
           // Удаляем из массива

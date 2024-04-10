@@ -28,11 +28,6 @@
       </div>
     </div>
 
-    <!-- <TableResultWorkers
-      v-if='!loader'
-      :metall='getMetaloworkings'
-    /> -->
-
     <Loader v-if="loader" />
   </div>
 </template>
@@ -41,7 +36,6 @@
 import { dateIncrementHors } from '@/js/';
 import { mapGetters, mapActions } from 'vuex';
 import IssueForMe from '@/components/Issue/IssueForMe';
-// import TableResultWorkers from '@/components/ResultWork/Table';
 
 export default {
   data() {
@@ -53,20 +47,11 @@ export default {
     };
   },
   components: {
-    // TableResultWorkers,
     IssueForMe
   },
-  computed: mapGetters([
-    'getAuth',
-    'getTypeOperations'
-    // 'getMetaloworkings'
-  ]),
+  computed: mapGetters(['getAuth', 'getTypeOperations']),
   methods: {
-    ...mapActions([
-      'fetchIssueList',
-      'getAllTypeOperationsStatic'
-      // 'fetchResultWorkMetall'
-    ]),
+    ...mapActions(['fetchIssueList', 'getAllTypeOperationsStatic']),
     dateIncrementHors(date, hors) {
       const dat = dateIncrementHors(date, hors);
       return `${dat.day}.${dat.mount}.${dat.year}`;

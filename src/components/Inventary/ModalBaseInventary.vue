@@ -27,7 +27,10 @@
             @clickMat="clickInventary"
           />
         </div>
-        <div class="btn-control body_table_instr">
+        <div
+          class="btn-control body_table_instr"
+          v-if="hasAcess"
+        >
           <button
             class="btn-small btn-add"
             v-if="!get_one"
@@ -44,7 +47,10 @@
           </button>
         </div>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control" v-if="!get_one">
+          <div
+            class="btn-control out-btn-control"
+            v-if="hasAcess"
+          >
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button
               class="btn-status btn-black"
@@ -87,7 +93,8 @@ export default {
     'getTInventary',
     'getPTInventary',
     'getInventary',
-    'getOneInventary'
+    'getOneInventary',
+    'hasRoleAcess'
   ]),
   components: { TableMaterial },
   methods: {
@@ -146,6 +153,14 @@ export default {
       if (!this.inventary) return 0;
       this.$emit('unmount', this.inventary);
       return this.destroyModalF();
+    },
+    hasAcess() {
+      return this.hasRoleAcess(
+        'settings',
+        'changeEverything',
+        'nonProductionEquipmentAndInventory',
+        true
+      );
     }
   },
   async mounted() {

@@ -52,7 +52,10 @@
           </div>
         </div>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control">
+          <div
+            class="btn-control out-btn-control"
+            v-if="hasRoleAcess('library', 'changeEverything')"
+          >
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button
               class="btn-status btn-black"
@@ -98,7 +101,7 @@ export default {
   },
   mixins: [MixModal],
   computed: {
-    ...mapGetters(['getAuth'])
+    ...mapGetters(['getAuth', 'hasRoleAcess'])
   },
   components: { OpensFile },
   methods: {

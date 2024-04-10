@@ -18,13 +18,13 @@ export default {
       ctx.commit('updateRoles', result);
       return true;
     },
-    async removeRole(ctx, id) {
-      const res = await Req(`api/roles/` + id, {
+    async removeRole(ctx, data) {
+      const res = await Req(`api/roles/${data.id}`, {
         method: 'delete'
       });
 
       if (res.status != 200) return 'error';
-      ctx.commit('filterById', id);
+      ctx.commit('filterById', data.id);
     },
     async createRole(ctx, param) {
       const res = await Req(`api/roles/`, {

@@ -5,7 +5,13 @@
       <div class="block">
         <DatePicterRange @unmount="changeDatePicterRange" />
       </div>
-      <button class="btn-add btn" @click="addIssue">Дать задачу</button>
+      <button
+        v-if="hasRoleAcess('issue', 'changeEverything')"
+        class="btn-add btn"
+        @click="addIssue"
+      >
+        Дать задачу
+      </button>
     </div>
     <IssueForMe v-if="!loader" />
 
@@ -71,7 +77,7 @@ export default {
       span_controler_me: null
     };
   },
-  computed: mapGetters(['getAuth']),
+  computed: mapGetters(['getAuth', 'hasRoleAcess']),
   components: {
     AddIssue,
     IssueForMe,

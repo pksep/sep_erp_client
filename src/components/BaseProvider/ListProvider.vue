@@ -8,7 +8,10 @@
         <TableProvider :allProvider="allProvider" @unmount="unmount_provider" />
 
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control">
+          <div
+            class="btn-control out-btn-control"
+            v-if="hasRoleAcess('baseProvider', 'changeEverything')"
+          >
             <button class="btn-status" @click="destroyModalF('unmount')">
               Отменить
             </button>
@@ -36,7 +39,7 @@ export default {
     };
   },
   mixins: [MixModal],
-  computed: mapGetters(['allProvider']),
+  computed: mapGetters(['allProvider', 'hasRoleAcess']),
   components: { TableProvider },
   methods: {
     ...mapActions(['fetchGetProviders']),

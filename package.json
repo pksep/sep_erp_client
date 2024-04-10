@@ -11,11 +11,8 @@
     "prettier": "prettier -w src/**/*.js -w src/**/*.vue"
   },
   "dependencies": {
-    "@babel/eslint-parser": "^7.24.1",
     "@livereader/graphly-d3-vue": "^1.1.2",
     "@popperjs/core": "^2.11.8",
-    "@rushstack/eslint-patch": "^1.10.1",
-    "@vue/eslint-config-airbnb": "^8.0.0",
     "@vueform/multiselect": "^2.6.6",
     "core-js": "^3.33.2",
     "cross-env": "^7.0.3",
@@ -32,9 +29,13 @@
     "vue-router": "^4.2.5",
     "vue-unicons": "^3.3.1",
     "vuex": "^4.1.0",
-    "xlsx": "^0.18.5"
+    "xlsx": "^0.18.5",
+    "@babel/eslint-parser": "^7.24.1",
+    "@rushstack/eslint-patch": "^1.10.1",
+    "@vue/eslint-config-airbnb": "^8.0.0"
   },
   "devDependencies": {
+    "@babel/plugin-transform-private-methods": "^7.24.1",
     "@vue/cli-plugin-babel": "~5.0.8",
     "@vue/cli-service": "~5.0.8",
     "@vue/compiler-sfc": "^3.3.7",
@@ -49,5 +50,10 @@
     "> 1%",
     "last 2 versions",
     "not dead"
-  ]
+  ],
+  "babel": {
+    "plugins": [
+      "@babel/plugin-transform-private-methods"
+    ]
+  }
 }

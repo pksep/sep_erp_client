@@ -189,7 +189,18 @@
         <button class="btn-small" @click="exportToExcel">
           Экспорт в EXCEL
         </button>
-        <button class="btn-small btn-del" @click="toArchive">
+        <button
+          class="btn-small btn-del"
+          v-if="
+            hasRoleAcess(
+              'sclad',
+              'changeEverything',
+              'stockOrderAssembly',
+              true
+            )
+          "
+          @click="toArchive"
+        >
           Переместить в архив
         </button>
       </div>
@@ -208,6 +219,9 @@
       v-if="shipmentKey"
       :key="shipmentKey"
       :izd="izdForSchipment"
+      :acess="
+        hasRoleAcess('sclad', 'changeEverything', 'stockOrderAssembly', true)
+      "
     />
 
     <CbedModalInfo :id="open_cbed" :key="cbedModalKey" v-if="open_cbed" />
@@ -217,20 +231,33 @@
       v-if="parametrs_product"
     />
     <WorkersForIzd
-      v-if="WorkersForIzdKey && WorkersForIzdIzd"
+      v-if="
+        WorkersForIzdKey &&
+        WorkersForIzdIzd &&
+        hasRoleAcess('sclad', 'changeEverything', 'stockOrderAssembly', true)
+      "
+      :acess="
+        hasRoleAcess('sclad', 'changeEverything', 'stockOrderAssembly', true)
+      "
       :ass="WorkersForIzdArr"
       :key="WorkersForIzdKey"
       :izd="WorkersForIzdIzd"
     />
     <PromptMiniModal
-      v-if="promtKeys"
+      v-if="
+        promtKeys &&
+        hasRoleAcess('sclad', 'changeEverything', 'stockOrderAssembly', true)
+      "
       :text="'Перенести ' + seleciton_tr.length + ' в архив?'"
       :key="promtKeys"
       @unmount="unmount_promt"
     />
     <OperationPathModal
       :assemble="assemble_props"
-      v-if="showOperationPathModal"
+      v-if="
+        showOperationPathModal &&
+        hasRoleAcess('sclad', 'changeEverything', 'stockOrderAssembly', true)
+      "
       :key="keyOperationPathModal"
     />
 
@@ -307,7 +334,12 @@ export default {
   },
   mixins: [MixPrintTable],
   computed: {
-    ...mapGetters(['getShipments', 'getAssembles', 'getWorkings']),
+    ...mapGetters([
+      'getShipments',
+      'getAssembles',
+      'getWorkings',
+      'hasRoleAcess'
+    ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
     }
@@ -515,7 +547,7 @@ export default {
     },
     async openDocuments(id, type_izd) {
       this.loader = true;
-      let obj =
+      const obj =
         type_izd == 'cbed'
           ? await this.getOneCbEdField({ fields: 'documents', id })
           : await this.fetchIncludesProduct({ includes: ['documents'], id });

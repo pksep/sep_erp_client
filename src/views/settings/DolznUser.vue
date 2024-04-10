@@ -17,7 +17,17 @@
           <td>{{ role.description }}</td>
         </tr>
       </table>
-      <div class="btn-control">
+      <div
+        class="btn-control"
+        v-if="
+          hasRoleAcess(
+            'settings',
+            'changeEverything',
+            'positionEmployees',
+            true
+          )
+        "
+      >
         <button class="btn-small btn-add" @click="addRole">Создать</button>
         <button class="btn-small" @click="editRole">Редактировать</button>
         <button class="btn-small" @click="delitRole">Удалить</button>
@@ -48,7 +58,7 @@ export default {
   components: {
     AddRoles
   },
-  computed: mapGetters(['allRoles', 'getRoleAccesses']),
+  computed: mapGetters(['allRoles', 'hasRoleAcess', 'getAuth']),
   methods: {
     ...mapActions(['fetchRoles', 'removeRole', 'createRole', 'editRoleById']),
     addRole() {
@@ -91,7 +101,7 @@ export default {
     delitRole() {
       if (isEmpty(this.role)) return 0;
 
-      this.removeRole(this.role.id).then(m => {
+      this.removeRole({ id: this.role.id }).then(m => {
         if (m == 'error')
           return showMessage('', 'Не получилось удалить роль', 'e');
 

@@ -14,7 +14,10 @@
           <div style="height: 50px">
             <FileLoader @unmount="unmount" />
           </div>
-          <div class="btn-control">
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseFile', 'changeEverything')"
+          >
             <select
               class="select-small"
               v-model="changeType"
@@ -41,17 +44,20 @@
             :itemFiles="itemFiles"
             @unmount="exitModalAttach"
           />
-          <div class="btn-control">
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseFile', 'changeEverything')"
+          >
             <button
+              v-if="nowType === 'ban'"
               class="btn-small"
-              v-if="nowType == 'ban'"
               @click="changeBanned"
             >
               Вернуть из архива
             </button>
             <button
               class="btn-small"
-              v-if="nowType != 'ban'"
+              v-if="nowType !== 'ban'"
               @click="changeBanned"
             >
               В архив
@@ -115,7 +121,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(['getRoleAccesses'])
+    ...mapGetters(['hasRoleAcess'])
   },
   components: {
     AddFile,
@@ -213,16 +219,20 @@ export default {
   max-height: 250px;
   height: auto;
 }
+
 .table-fbp table {
   width: 100%;
 }
+
 .nav-base-file-page {
   display: flex;
 }
+
 .right-div-bfp {
   width: 414px;
   margin-left: 10px;
 }
+
 .btn-control {
   margin-top: 30px;
 }

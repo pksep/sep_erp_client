@@ -62,7 +62,7 @@ export default {
         working: 'all'
       }
     ) {
-      const res = await Req(`api/deficits/materials`, {
+      const res = await Req(`api/deficits/materialdeficit`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -127,7 +127,7 @@ export default {
         prefix_kolvo = 'cbed_kolvo';
       } else prefix_kolvo = 'product_kolvo';
 
-      for (let item of result) {
+      for (const item of result) {
         const shipments_kolvo =
           type == 'product' ? Number(item.shipments_kolvo) : 0;
         const deficit_by_sclad =

@@ -53,7 +53,10 @@
               :getOneMaterial="false"
               :allMaterial="materialList"
             />
-            <div class="btn-control">
+            <div
+              class="btn-control"
+              v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+            >
               <button class="btn-small btn-add" @click="addPokMat">
                 Добавить
               </button>
@@ -140,7 +143,10 @@
         </div>
       </div>
       <div class="container__out-btn-control">
-        <div class="btn-control out-btn-control control-save">
+        <div
+          class="btn-control out-btn-control control-save"
+          v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+        >
           <button class="btn-status" @click="exit">Отменить</button>
           <button
             class="btn-status btn-black"
@@ -289,7 +295,7 @@ export default {
       this.table_document_key = random(1, 999);
     }
   },
-  computed: mapGetters(['getOneSelectDetal', 'getUsers', 'getRoleAccesses']),
+  computed: mapGetters(['getOneSelectDetal', 'getUsers', 'hasRoleAcess']),
   components: {
     BaseFileModal,
     ModalBaseMaterial,

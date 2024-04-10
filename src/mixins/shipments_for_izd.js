@@ -55,8 +55,8 @@ export default {
     sortedShipmentsAndWorkings(_, scladWodking = []) {
       // sorted by date
       let variables;
-      for (let ship1 in this.shipments_arr) {
-        for (let ship2 in this.shipments_arr) {
+      for (const ship1 in this.shipments_arr) {
+        for (const ship2 in this.shipments_arr) {
           if (
             comparison(
               this.shipments_arr[ship1]?.date_shipments,

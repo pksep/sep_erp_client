@@ -39,6 +39,7 @@
   <DetalModal
     :key="detalModalKey"
     v-if="parametrs_detal"
+    :acess="hasRoleAcess('archive', 'changeEverything')"
     :id="parametrs_detal"
   />
 </template>
@@ -61,7 +62,7 @@ export default {
   components: {
     DetalModal
   },
-  computed: mapGetters(['allDetal']),
+  computed: mapGetters(['allDetal', 'hasRoleAcess']),
   methods: {
     ...mapMutations(['filterDetalToArticle']),
     async setObject(detal, e) {

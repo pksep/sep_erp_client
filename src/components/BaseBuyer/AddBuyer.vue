@@ -47,7 +47,10 @@
               <td v-text="cont.description"></td>
             </tr>
           </table>
-          <div class="btn-control">
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseBuyer', 'changeEverything')"
+          >
             <button class="btn-small" @click="delContact" v-if="contact">
               Удалить
             </button>
@@ -108,7 +111,10 @@
         </div>
       </div>
     </div>
-    <div class="edit-save-block block">
+    <div
+      class="edit-save-block block"
+      v-if="hasRoleAcess('baseBuyer', 'changeEverything')"
+    >
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="addbuyer">Сохранить</button>
     </div>
@@ -173,7 +179,7 @@ export default {
       dataMedia: []
     };
   },
-  computed: mapGetters(['getRoleAccesses']),
+  computed: mapGetters(['hasRoleAcess']),
   components: { AddContact, OpensFile, BaseFileModal, MediaSlider },
   methods: {
     ...mapActions(['addOneBuyer']),

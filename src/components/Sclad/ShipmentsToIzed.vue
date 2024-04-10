@@ -95,6 +95,7 @@
     :select_worker_id="select_worker_id"
     v-if="select_worker_id"
     :key="key_worker"
+    :acess="acess"
   />
 </template>
 <script>
@@ -109,6 +110,11 @@ export default {
   props: {
     izd: {},
     only_byer_order: {
+      type: Boolean,
+      default: false
+    },
+    acess: {
+      type: Boolean,
       default: false
     }
   },

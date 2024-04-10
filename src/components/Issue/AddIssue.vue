@@ -36,9 +36,9 @@
               >{{ user.login }}</span
             >
             <button
+              v-if="hasRoleAcess('issue', 'changeEverything') && is_me != 'me'"
               class="btn-small btn-add"
               @click="selectUser('executor')"
-              v-if="is_me != 'me'"
             >
               Добавить
             </button>
@@ -52,9 +52,9 @@
               >{{ user.login }}</span
             >
             <button
+              v-if="hasRoleAcess('issue', 'changeEverything') && is_me != 'me'"
               class="btn-small btn-add"
               @click="selectUser('controller')"
-              v-if="is_me != 'me'"
             >
               Добавить
             </button>
@@ -119,9 +119,9 @@
               /></span>
             </div>
             <button
+              v-if="hasRoleAcess('issue', 'changeEverything') && is_me != 'me'"
               class="btn-small btn-add"
               @click="addProduct"
-              v-if="is_me != 'me'"
             >
               Добавить
             </button>
@@ -151,7 +151,7 @@
             <button
               class="btn-small btn-add"
               @click="openFileModal"
-              v-if="is_me != 'me'"
+              v-if="hasRoleAcess('issue', 'changeEverything') && is_me != 'me'"
             >
               Добавить
             </button>
@@ -168,7 +168,10 @@
         </div>
 
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control">
+          <div
+            class="btn-control out-btn-control"
+            v-if="hasRoleAcess('issue', 'changeEverything')"
+          >
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button class="btn-status btn-black" @click="addIssue">
               {{ editIssue ? 'Обновить' : 'Дать задачу' }}
@@ -262,7 +265,7 @@ export default {
     OpensFile,
     DatePicterCustom
   },
-  computed: mapGetters(['getAuth']),
+  computed: mapGetters(['getAuth', 'hasRoleAcess']),
   mixins: [MixModal],
   methods: {
     ...mapActions(['createIssue', 'updateIssue']),

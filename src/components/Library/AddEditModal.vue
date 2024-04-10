@@ -11,7 +11,10 @@
           </p>
         </div>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control">
+          <div
+            class="btn-control out-btn-control"
+            v-if="hasRoleAcess('library', 'changeEverything')"
+          >
             <button
               class="btn-status btn-black"
               v-if="type == 'create'"
@@ -30,12 +33,13 @@
 </template>
 
 <script>
-import { mapActions } from 'vuex';
+import { mapActions, mapGetters } from 'vuex';
 import MixModal from '../../mixins/mixmodal';
 
 export default {
   props: ['chapter', 'type'],
   mixins: [MixModal],
+  computed: mapGetters(['hasRoleAcess']),
   methods: {
     ...mapActions(['createChapter', 'updateChapter']),
     create() {

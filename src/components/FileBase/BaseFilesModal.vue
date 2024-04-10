@@ -12,7 +12,10 @@
               @dbPushFile="dbPushFile"
             />
 
-            <div class="btn-control wh_100p">
+            <div
+              class="btn-control wh_100p"
+              v-if="hasRoleAcess('baseFile', 'changeEverything')"
+            >
               <button class="btn-small btn-add" @click="addFile">
                 Выбрать
               </button>
@@ -32,7 +35,10 @@
               </table>
             </div>
             <div class="container__out-btn-control">
-              <div class="btn-control out-btn-control">
+              <div
+                class="btn-control out-btn-control"
+                v-if="hasRoleAcess('baseFile', 'changeEverything')"
+              >
                 <button
                   class="btn-status btn-black"
                   style="height: 0px"
@@ -58,7 +64,7 @@
 
 <script>
 import { random } from 'lodash';
-import { mapActions } from 'vuex';
+import { mapActions, mapGetters } from 'vuex';
 import MixModal from '@/mixins/mixmodal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import FileWindow from '@/components/FileBase/FileWindow';
@@ -76,6 +82,7 @@ export default {
       modalArrFiles: []
     };
   },
+  computed: mapGetters(['hasRoleAcess']),
   mixins: [MixModal],
   components: { OpensFile, FileWindow },
   methods: {
@@ -127,7 +134,6 @@ export default {
 .table_select {
   margin-bottom: 100px;
 }
-
 table {
   max-width: 97%;
 }

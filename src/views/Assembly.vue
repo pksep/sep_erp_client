@@ -304,23 +304,31 @@
       </div>
     </div>
     <div class="btn-control">
-      <button class="btn-small btn-del" v-if="!isArchive" @click="removeObject">
-        Переместить в архив
-      </button>
+      <div v-if="hasRoleAcess('assembly', 'changeEverything')">
+        <button
+          class="btn-small btn-del"
+          v-if="!isArchive"
+          @click="removeObject"
+        >
+          Переместить в архив
+        </button>
 
-      <button
-        class="btn-small btn-add"
-        v-if="isArchive"
-        @click="combackArchive"
-      >
-        Вернуть из Архива
-      </button>
-      <button class="btn-small btn-del" v-if="isArchive" @click="removeObject">
-        Удалить безвозвратно
-      </button>
-
+        <button
+          class="btn-small btn-add"
+          v-if="isArchive"
+          @click="combackArchive"
+        >
+          Вернуть из Архива
+        </button>
+        <button
+          class="btn-small btn-del"
+          v-if="isArchive"
+          @click="removeObject"
+        >
+          Удалить безвозвратно
+        </button>
+      </div>
       <button class="btn-small" @click="exportToExcel">Экспорт в EXCEL</button>
-
       <button
         class="btn-small"
         v-if="!starting_print"
@@ -383,7 +391,6 @@ import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { moreMinusNum } from '../js/methods';
-import SelectObject from '@/UI/SelectObject';
 import MixPrintTable from '@/mixins/print_table';
 import { statusWorkings } from '../js/operation';
 import DescriptionModal from '@/UI/DescriptionModal';
@@ -445,7 +452,10 @@ export default {
   },
   mixins: [MixPrintTable],
   computed: {
-    ...mapGetters(['getShipments', 'getAssembles', 'getWorkings']),
+    ...mapGetters([
+      'getAssembles',
+      'hasRoleAcess'
+    ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
     }
@@ -459,7 +469,6 @@ export default {
     ShipmentList,
     CbedModalInfo,
     ProductModalInfo,
-    SelectObject,
     KitsForPrint
   },
   watch: {
@@ -480,7 +489,6 @@ export default {
       'getAllChildrensListCbed',
       'getAllChildrensListProduct',
 
-      'fetchExportExcelAssembly',
       'fetchIncludesProduct'
     ]),
     ...mapMutations([
@@ -508,7 +516,6 @@ export default {
       this.fetchAssemble(this.isArchive);
     },
     setObject(obj, e) {
-      console.log(obj);
       this.span = eSelectSpan(this.span, e);
       this.selectAssembly = obj;
     },
@@ -606,7 +613,7 @@ export default {
       dt = dt.join('_');
 
       const tablebody = document.getElementById('tablebody');
-      let formatName = `Сборка от ${dt}`;
+      const formatName = `Сборка от ${dt}`;
 
       const workbook = XLSX.utils.table_to_book(tablebody, {
         sheet: 'sheet'
@@ -675,24 +682,29 @@ export default {
   font-weight: bold;
   margin: 0;
 }
+
 .table-scroll {
   max-height: 800px;
 }
 .block {
   padding: 5px;
 }
+
 .block .btn {
   margin: 0px;
 }
+
 td {
   width: 100px;
   word-break: break-all;
 }
+
 .panel2 {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
+
 .btn-control {
   margin-top: 10px;
 }

@@ -198,7 +198,17 @@
           </tbody>
         </table>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_70p">
+          <div
+            class="btn-control out-btn-control wh_70p"
+            v-if="
+              hasRoleAcess(
+                'sclad',
+                'changeEverything',
+                'deficitProduction',
+                true
+              )
+            "
+          >
             <button class="btn-small" @click="normTimeOperation">
               Норма времени по операциям
             </button>
@@ -224,6 +234,9 @@
       :izd="izdForSchipment"
       v-if="shipmentKey"
       :key="shipmentKey"
+      :acess="
+        hasRoleAcess('sclad', 'changeEverything', 'deficitProduction', true)
+      "
     />
     <ProductModalInfo
       :id="parametrs_product"
@@ -283,7 +296,7 @@ export default {
       productModalKey: random(1, 999)
     };
   },
-  computed: mapGetters(['allProduct']),
+  computed: mapGetters(['allProduct', 'hasRoleAcess']),
   components: {
     ProductModalInfo,
     DescriptionModal,

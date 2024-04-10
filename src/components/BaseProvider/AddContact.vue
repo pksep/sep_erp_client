@@ -19,7 +19,10 @@
             ></textarea>
           </p>
         </div>
-        <div class="container__out-btn-control">
+        <div
+          class="container__out-btn-control"
+          v-if="hasRoleAcess('baseProvider', 'changeEverything')"
+        >
           <div class="btn-control out-btn-control">
             <button class="btn-status" @click="destroyModalF('unmount')">
               Отменить
@@ -36,6 +39,7 @@
 
 <script>
 import MixModal from '@/mixins/mixmodal';
+import { mapGetters } from 'vuex';
 
 export default {
   props: ['parametrs'],
@@ -49,6 +53,7 @@ export default {
       description: ''
     };
   },
+  computed: mapGetters(['hasRoleAcess']),
   mixins: [MixModal],
   methods: {
     addContact() {

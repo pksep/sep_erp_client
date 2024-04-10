@@ -12,7 +12,10 @@
           @unmount_attention="unmount_attention"
         />
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control">
+          <div
+            class="btn-control out-btn-control"
+            v-if="hasRoleAcess('baseBuyer', 'changeEverything')"
+          >
             <button class="btn-status" @click="destroyModalF('unmount')">
               Отменить
             </button>
@@ -38,7 +41,7 @@ export default {
     };
   },
   mixins: [MixModal],
-  computed: mapGetters(['allBuyer']),
+  computed: mapGetters(['allBuyer', 'hasRoleAcess']),
   components: {
     TableBuyer
   },

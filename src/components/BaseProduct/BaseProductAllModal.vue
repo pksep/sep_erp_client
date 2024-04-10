@@ -186,6 +186,7 @@
   </div>
   <DetalModal
     :key="detalModalKey"
+    :acess="hasRoleAcess('baseProduct', 'changeEverything')"
     v-if="parametrs_detal"
     :id="parametrs_detal"
   />
@@ -231,7 +232,7 @@ export default {
       detalList: []
     };
   },
-  computed: mapGetters(['allDetal', 'allCbed', 'allProduct']),
+  computed: mapGetters(['allDetal', 'allCbed', 'allProduct', 'hasRoleAcess']),
   components: {
     DetalModal,
     CbedModalInfo,

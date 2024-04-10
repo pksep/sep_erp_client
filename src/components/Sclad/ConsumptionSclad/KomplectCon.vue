@@ -48,7 +48,6 @@
 
 <script>
 import MixModal from '@/mixins/mixmodal';
-import { mapActions, mapGetters } from 'vuex';
 
 export default {
   props: {
@@ -62,10 +61,6 @@ export default {
     };
   },
   mixins: [MixModal],
-  computed: mapGetters(['']),
-  methods: {
-    ...mapActions([''])
-  },
   async mounted() {
     this.loader = true;
     try {

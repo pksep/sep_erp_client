@@ -83,7 +83,10 @@
               <td>{{ prov.name }}</td>
             </tr>
           </table>
-          <div class="btn-control">
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseTools', 'changeEverything')"
+          >
             <button class="btn-small btn-add" @click="addProvider">
               Добавить из базы
             </button>
@@ -108,7 +111,11 @@
             :key="new Date().getTime()"
           />
 
-          <div class="btn-control" style="margin-top: 50px">
+          <div
+            class="btn-control"
+            style="margin-top: 50px"
+            v-if="hasRoleAcess('baseTools', 'changeEverything')"
+          >
             <button class="btn-small" @click="addFileModal">
               Добавить файл из базы
             </button>
@@ -119,7 +126,10 @@
         </div>
       </div>
     </div>
-    <div class="edit-save-block block">
+    <div
+      class="edit-save-block block"
+      v-if="hasRoleAcess('baseTools', 'changeEverything')"
+    >
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="addInstrument">
         Сохранить
@@ -182,7 +192,7 @@ export default {
     'allTInstrument',
     'allPTInstrument',
     'getLinkIdInstrument',
-    'getRoleAccesses'
+    'hasRoleAcess'
   ]),
   components: {
     TableMaterial,

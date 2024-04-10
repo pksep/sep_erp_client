@@ -14,7 +14,10 @@
               @unmount_attention="unmount_attention"
             />
           </div>
-          <div class="btn-control">
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseProvider', 'changeEverything')"
+          >
             <button
               class="btn-small btn-add"
               @click="$router.push({ path: '/baseprovider/addedit/add' })"
@@ -189,7 +192,7 @@
         </div>
       </div>
     </div>
-    <router-view></router-view>
+    <router-view />
     <OpensFile
       :parametrs="itemFiles"
       v-if="itemFiles"
@@ -245,7 +248,8 @@ export default {
     'allProvider',
     'getMaterialProvider',
     'getMaterialTProvider',
-    'getMaterialPTProvider'
+    'getMaterialPTProvider',
+    'hasRoleAcess'
   ]),
   components: {
     OpensFile,
@@ -349,62 +353,76 @@ export default {
 .scroll-table {
   width: 100%;
 }
+
 .toltip_position {
   position: absolute;
   right: 200px;
 }
+
 .toltip_position_two {
   margin: 30px;
 }
+
 .content {
   margin-right: 100px;
 }
 .table_rek {
   width: 420px;
 }
+
 .table-filter-bproveder th {
   width: 158px;
 }
+
 .left-block-bprovider {
   width: 528px;
   float: left;
   display: flex;
   flex-direction: column;
 }
+
 .table-scroll {
   max-height: 700px;
   overflow: auto;
 }
+
 .left-block-bprovider .btn-control {
   margin-top: 20px;
 }
+
 .right-block-bprovider {
   margin-left: 20px;
   width: 1030px;
 }
+
 .block {
   display: flex;
   flex-direction: column;
 }
+
 .flex-box-main {
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
 }
+
 .first-block-description p {
   margin-left: 5px;
   float: left;
   width: 30%;
 }
+
 .first-block-description input {
   width: 150px;
 }
+
 textarea {
   height: 90px;
   width: 99%;
   border: 1px solid #d3d3d3;
   border-radius: 4px;
 }
+
 .block-d-r {
   display: flex;
   flex-wrap: wrap;
@@ -415,28 +433,33 @@ textarea {
   margin-top: 10px;
   margin-left: 5px;
 }
-.block-d-r > div {
+.block-d-r>div {
   width: 50%;
 }
-.block-d-r th {
+.block-d-r th { 
   text-align: start;
 }
+
 .btn-black {
   width: max-content;
   height: 45px;
 }
+
 .endgroup {
   display: flex;
   justify-content: flex-end;
   margin-top: 20px;
   align-items: flex-end;
 }
+
 .provider_table {
   width: 520px;
 }
+
 th {
   height: 10px;
 }
+
 table * {
   user-select: none;
 }

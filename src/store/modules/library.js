@@ -113,7 +113,7 @@ export default {
       state.chapter = chapters;
     },
     mutationsUpdateChapter(state, chapter) {
-      for (let inx in state.chapter) {
+      for (const inx in state.chapter) {
         if (state.chapter[inx].id == chapter.id) state.chapter[inx] = chapter;
       }
     },
@@ -130,7 +130,7 @@ export default {
     },
     returnAllLinks(state) {
       state.links = [];
-      for (let instans of state.instansLinks) {
+      for (const instans of state.instansLinks) {
         if (!instans.ban) state.links.push(instans);
       }
     },
@@ -141,10 +141,10 @@ export default {
       state.links = state.links.filter(link => link.id != id);
     },
     updateLinks(state, link) {
-      for (let lin in state.links) {
+      for (const lin in state.links) {
         if (state.links[lin].id == link.id) state.links[lin] = link;
       }
-      for (let lin in state.instansLinks) {
+      for (const lin in state.instansLinks) {
         if (state.instansLinks[lin].id == link.id)
           state.instansLinks[lin] = link;
       }

@@ -230,7 +230,7 @@ export default {
     },
     watchUserConnected() {
       try {
-        this.connectedUsersWs(({ on, path }) => {
+        this.connectedUsersWs(({ path }) => {
           this.getSocket.on(path, ({ content }) => {
             if (!content) return false;
 
@@ -298,7 +298,7 @@ export default {
     this.$nextTick(() => {
       this.watchUserConnected();
 
-      this.onMessageWs(({ on, path }) => {
+      this.onMessageWs(({ path }) => {
         this.getSocket.on(path, ({ message, sendler_id }) => {
           if (message && sendler_id) {
             this.sorting_messages.push({

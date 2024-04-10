@@ -21,7 +21,11 @@
           </td>
         </tr>
       </table>
-      <div class="btn-control" style="margin-top: 10px">
+      <div
+        class="btn-control"
+        style="margin-top: 10px"
+        v-if="hasRoleAcess('settings', 'changeEverything', 'normHours', true)"
+      >
         <button class="btn-small btn-add" @click="update">Сохранить</button>
       </div>
     </div>
@@ -38,7 +42,7 @@ export default {
       norm_hours: null
     };
   },
-  computed: mapGetters(['getRoleAccesses', 'getNormHours']),
+  computed: mapGetters(['hasRoleAcess', 'getNormHours']),
   methods: {
     ...mapActions(['fetchUpdateNormHours', 'fetchGetNormHourse']),
     async update() {

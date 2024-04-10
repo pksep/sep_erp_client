@@ -129,7 +129,10 @@
           </div>
 
           <div v-if="shipment_sclad && getOneShipments?.id">
-            <div class="btn-control">
+            <div
+              class="btn-control"
+              v-if="hasRoleAcess('issueShipments', 'changeEverything')"
+            >
               <button class="btn-small btn-add" @click="openShipment">
                 Отгрузить
               </button>
@@ -162,6 +165,7 @@
           <DetalModal
             :key="detalModalKey"
             v-if="parametrs_detal"
+            :acess="hasRoleAcess('issueShipments', 'changeEverything')"
             :id="parametrs_detal"
           />
           <CbedModalInfo

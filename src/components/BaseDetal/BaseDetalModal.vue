@@ -174,7 +174,10 @@
           </div>
         </div>
 
-        <div class="container__out-btn-control">
+        <div
+          class="container__out-btn-control"
+          v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+        >
           <div class="btn-control out-btn-control wh_60p" v-if="!get_one">
             <button
               class="btn-status btn-black"
@@ -192,6 +195,7 @@
       :key="detalModalKey"
       v-if="parametrs_detal"
       :id="parametrs_detal"
+      :acess="hasRoleAcess('baseDetal', 'changeEverything')"
     />
     <CbedModalInfo
       :id="parametrs_cbed"
@@ -235,7 +239,7 @@ export default {
       detalList: []
     };
   },
-  computed: mapGetters(['allDetal', 'allCbed', 'allProduct']),
+  computed: mapGetters(['allDetal', 'allCbed', 'allProduct', 'hasRoleAcess']),
   components: { DetalModal, CbedModalInfo, ProductModalInfo },
   mixins: [MixModal],
   methods: {

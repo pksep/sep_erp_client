@@ -68,7 +68,7 @@ export default {
       state.issues.push(issue);
     },
     updateIssueMutation(state, issue) {
-      for (let inx in state.issues) {
+      for (const inx in state.issues) {
         if (state.issues[inx].id == issue.id) state.issues[inx] = issue;
       }
     },
@@ -93,7 +93,7 @@ export default {
         // которые я создал
         if (issue.sourse) {
           try {
-            let issuePars = JSON.parse(issue.sourse);
+            const issuePars = JSON.parse(issue.sourse);
             if (issuePars.id == userId) state.myIssues.push(issue);
           } catch (e) {
             console.error(e);

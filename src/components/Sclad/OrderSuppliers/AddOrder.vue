@@ -66,7 +66,17 @@
             <TableObjects @unmount="unmount_table" />
           </div>
 
-          <div class="btn-control" v-if="!only_view">
+          <div
+            class="btn-control"
+            v-if="
+              hasRoleAcess(
+                'sclad',
+                'changeEverything',
+                'orderingSuppliers',
+                true
+              ) && !only_view
+            "
+          >
             <button class="btn-small btn-add" @click="pushMaterial">
               Добавить к поставщику
             </button>
@@ -82,7 +92,17 @@
             />
           </div>
 
-          <div class="btn-control" v-if="!only_view">
+          <div
+            class="btn-control"
+            v-if="
+              hasRoleAcess(
+                'sclad',
+                'changeEverything',
+                'orderingSuppliers',
+                true
+              ) && !only_view
+            "
+          >
             <button class="btn-small btn-add" @click="pushMaterial">
               Добавить к поставщику
             </button>
@@ -163,7 +183,17 @@
                 </tr>
               </table>
             </div>
-            <div class="btn-control" v-if="!only_view">
+            <div
+              class="btn-control"
+              v-if="
+                hasRoleAcess(
+                  'sclad',
+                  'changeEverything',
+                  'orderingSuppliers',
+                  true
+                ) && !only_view
+              "
+            >
               <button class="btn-small" @click="clear">Очистить</button>
               <button class="btn-small" @click="clearToSelect">
                 Удалить выбранное
@@ -280,7 +310,17 @@
         </div>
 
         <div class="container__out-btn-control" style="width: 35%">
-          <div class="btn-control out-btn-control" v-if="!only_view">
+          <div
+            class="btn-control out-btn-control"
+            v-if="
+              hasRoleAcess(
+                'sclad',
+                'changeEverything',
+                'orderingSuppliers',
+                true
+              ) && !only_view
+            "
+          >
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button class="btn-status btn-black" @click="save">Заказать</button>
           </div>
@@ -328,13 +368,22 @@
       v-if="parametrs_object && detal_modal_key"
       :id="parametrs_object"
       :key="detal_modal_key"
+      :acess="
+        hasRoleAcess('sclad', 'changeEverything', 'orderingSuppliers', true)
+      "
     />
     <ShipmentsModal
       v-if="shipments_key"
       :key="shipments_key"
       :izd="izd_for_shipments"
+      :acess="
+        hasRoleAcess('sclad', 'changeEverything', 'orderingSuppliers', true)
+      "
     />
     <StartPraduction
+      :acess="
+        hasRoleAcess('sclad', 'changeEverything', 'orderingSuppliers', true)
+      "
       v-if="paremetrs_for_start_production"
       :parametrs="paremetrs_for_start_production"
       :key="production_modal_key"
@@ -425,7 +474,8 @@ export default {
     'getOnePodMaterial',
     'allDetal',
     'allCbed',
-    'allProduct'
+    'allProduct',
+    'hasRoleAcess'
   ]),
   components: {
     DatePicterCustom,
@@ -518,7 +568,7 @@ export default {
         el.classList.remove('checkbox_block_select')
       );
 
-      let type = this.getRypeObject();
+      const type = this.getRypeObject();
       this.select_sclad_object.forEach(el => {
         if (type == 'detal')
           el.metalloworking_kolvo += Number(el?.my_kolvo) || 0;
@@ -622,7 +672,7 @@ export default {
       return type;
     },
     showShipments(izd) {
-      let type = this.getRypeObject();
+      const type = this.getRypeObject();
 
       this.izd_for_shipments = { izd, type };
       this.shipments_key = random(1, 999);

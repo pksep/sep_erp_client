@@ -8,7 +8,10 @@
         :type="'type'"
         @clickMat="clickMat"
       />
-      <div class="btn-control">
+      <div
+        class="btn-control"
+        v-if="hasRoleAcess('settings', 'changeEverything', 'material', true)"
+      >
         <button class="btn-add btn-small" @click="createEditMat('TYPE')">
           Создать
         </button>
@@ -25,7 +28,10 @@
         :type="'podT'"
         @clickMat="clickMat"
       />
-      <div class="btn-control">
+      <div
+        class="btn-control"
+        v-if="hasRoleAcess('settings', 'changeEverything', 'material', true)"
+      >
         <button class="btn-add btn-small" @click="createEditMat('PODTYPE')">
           Создать
         </button>
@@ -68,7 +74,7 @@ export default {
       instance: 1
     };
   },
-  computed: mapGetters(['alltypeM', 'allPodTypeM', 'getRoleAccesses']),
+  computed: mapGetters(['alltypeM', 'allPodTypeM', 'hasRoleAcess']),
   components: {
     AddEditMat,
     TableMaterial

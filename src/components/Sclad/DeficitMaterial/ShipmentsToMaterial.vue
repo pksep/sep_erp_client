@@ -47,6 +47,7 @@
     :select_worker_id="select_worker_id"
     v-if="select_worker_id"
     :key="key_worker"
+    :acess="hasRoleAcess('sclad', 'changeEverything', 'deficitMaterial', true)"
   />
 </template>
 <script>
@@ -54,6 +55,7 @@ import { random } from 'lodash';
 import WorkerModal from '../WorkerModal';
 import MixModal from '@/mixins/mixmodal';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
+import { mapGetters } from 'vuex';
 
 export default {
   props: {
@@ -73,6 +75,7 @@ export default {
     };
   },
   components: { ShipmentsModal, WorkerModal },
+  computed: mapGetters(['hasRoleAcess']),
   mixins: [MixModal],
   methods: {
     openShipments(id) {

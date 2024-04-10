@@ -213,7 +213,7 @@ export default {
       state.product = products;
     },
     updateProductMutation(state, result) {
-      for (let inx in state.product) {
+      for (const inx in state.product) {
         if (state.product[inx].id == result.id) state.product[inx] = result;
       }
     },

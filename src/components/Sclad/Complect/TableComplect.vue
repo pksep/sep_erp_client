@@ -374,9 +374,7 @@ export default {
       'clearAssemble',
       'sortAssemply',
       'breackFIlterAssembl',
-      'breackFIlterMetal'
     ]),
-
     moreMinNull(num) {
       return moreMinusNum(num);
     },

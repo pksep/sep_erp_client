@@ -24,6 +24,7 @@
         style="margin-top: 30px"
       >
         <button
+          v-if="hasRoleAcess('settings', 'changeEverything', 'deficit', true)"
           class="btn-status btn-black"
           style="height: 0px"
           @click="setUpdate"
@@ -46,7 +47,7 @@ export default {
       updateDeficit: false
     };
   },
-  computed: mapGetters(['getDeficit', 'getRoleAccesses']),
+  computed: mapGetters(['getDeficit', 'hasRoleAcess']),
   methods: {
     ...mapActions(['fetchDeficit', 'fetchUpdateDeficit']),
     update() {

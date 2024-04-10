@@ -115,7 +115,10 @@
           <h3 class="link_h3">История изменений</h3>
         </div>
       </div>
-      <div class="btn-control out-btn-control control-save">
+      <div
+        class="btn-control out-btn-control control-save"
+        v-if="hasRoleAcess('baseCbed', 'changeEverything')"
+      >
         <button class="btn-status" @click="exit">Отменить</button>
         <button
           class="btn-status btn-black"
@@ -170,7 +173,10 @@
             </td>
           </tr>
         </table>
-        <div class="btn-control">
+        <div
+          class="btn-control"
+          v-if="hasRoleAcess('baseCbed', 'changeEverything')"
+        >
           <button class="btn-add btn-small" @click="addParametrs">
             Добавить
           </button>
@@ -219,7 +225,10 @@
             </td>
           </tr>
         </table>
-        <div class="btn-control">
+        <div
+          class="btn-control"
+          v-if="hasRoleAcess('baseCbed', 'changeEverything')"
+        >
           <button class="btn-add btn-small" @click="addHaracteristic">
             Добавить
           </button>
@@ -309,7 +318,7 @@ export default {
       dataMedia: []
     };
   },
-  computed: mapGetters(['getUsers', 'getRoleAccesses']),
+  computed: mapGetters(['getUsers', 'hasRoleAcess']),
   components: {
     ModalBaseMaterial,
     TechProcess,

@@ -155,7 +155,12 @@
         </div>
 
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control">
+          <div
+            class="btn-control out-btn-control"
+            v-if="
+              hasRoleAcess('sclad', 'changeEverything', 'shippingTasks', true)
+            "
+          >
             <button class="btn-status" @click="destroyModalF()">
               Отменить
             </button>
@@ -202,10 +207,10 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
 import MixShipments from '@/mixins/shipments';
-import { mapActions, mapMutations } from 'vuex';
+import DatePicterCustom from '@/UI/DatePicter';
 import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
-import DatePicterCustom from '@/UI/DatePicter';
+import { mapActions, mapGetters, mapMutations } from 'vuex';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import TableDocument from '@/components/FileBase/TableDocument';
 import KomplectModal from '@/components/IssueShipment/KomplectModal';
@@ -249,6 +254,7 @@ export default {
       date_shipments_fakt: new Date().toLocaleDateString('ru-RU')
     };
   },
+  computed: mapGetters(['hasRoleAcess']),
   components: {
     KomplectModal,
     OpensFile,

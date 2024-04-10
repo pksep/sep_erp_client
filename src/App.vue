@@ -1,5 +1,5 @@
 <template>
-  <div @click="alwas">
+  <div>
     <img
       v-if="!is_prod"
       src="@/assets/img/test_server.png"
@@ -14,7 +14,7 @@
     />
 
     <div id="nav" v-if="getAuth">
-      <HeadersNav @exit="exit" />
+      <HeadersNav @exit="unAuth" />
       <MenuItem />
       <NavigationPanel />
 
@@ -33,15 +33,14 @@
 </template>
 <script>
 import '@/assets/style/style.css';
-import { showMessage } from '@/js/';
 import PATH_TO_SERVER from '@/js/path';
 import HeadersNav from '@/UI/HeaderNav';
 import * as DarkReader from 'darkreader';
 import Chat from '@/components/Chat/Index';
 import MenuItem from '@/components/MenuLeft';
+import { mapGetters, mapMutations } from 'vuex';
 import Authorization from '@/views/Authorization';
 import NavigationPanel from '@/components/NavigationPanel';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import UserActionNotificationsVue from './UI/UserActionNotifications';
 
 export default {
@@ -72,44 +71,12 @@ export default {
     'getKeyInform'
   ]),
   methods: {
-    ...mapActions(['fetchInactionHors', 'connectedWS']),
-    ...mapMutations(['unAuth']),
-    exit() {
-      this.unAuth();
-      this.$router.push('/');
-    },
-    alwas() {
-      if (this.id_inaction_interval) clearInterval(this.id_inaction_interval);
-
-      this.id_inaction_interval = setInterval(id => {
-        if (this.id_inaction_interval && this.id_inaction_interval == id) {
-          showMessage('', 'Время ожидания истекло!', 'i');
-          return this.exit();
-        }
-      }, 60000 * this.inaction);
-    },
-    getUserObject() {
-      if (localStorage.getItem('auth'))
-        return JSON.parse(localStorage.getItem('auth'));
-      return false;
-    }
+    ...mapMutations(['unAuth'])
+  },
+  async created() {
+    this.is_prod = PATH_TO_SERVER === 'http://server.npoamotiv.ru/';
   },
   async mounted() {
-    this.is_prod = PATH_TO_SERVER === 'http://server.npoamotiv.ru/';
-    const inaction = await this.fetchInactionHors();
-    if (inaction && inaction.inaction) this.inaction = inaction.inaction;
-
-    const user = this.getUserObject();
-
-    if (user) {
-      this.connectedWS(user.id);
-      console.log('user: ', user);
-    } else
-      return setTimeout(() => {
-        showMessage('', 'Пользователь не авторизирован', 'e');
-        this.exit();
-      }, 100);
-
     if (localStorage.getItem('dark-mode')) {
       if (!DarkReader.isEnabled()) {
         DarkReader.enable({
@@ -134,31 +101,38 @@ export default {
   left: 0;
   top: 0;
 }
+
 body {
   margin: 0px;
 }
+
 h3 {
   font-weight: unset;
   font-size: 21px;
 }
+
 .operation-block {
   display: flex;
   flex-wrap: wrap;
 }
+
 table {
   border: 1px solid #d3d3d3;
   border-collapse: collapse;
   margin-top: 10px;
   font-size: 16px;
 }
+
 th {
   border: 1px solid #d3d3d3;
   padding: 6px !important;
 }
+
 td {
   border: 1px solid #d3d3d3;
   padding: 5px;
 }
+
 .result-work {
   margin: 10px;
   border: 1px solid #d3d3d3;
@@ -167,9 +141,11 @@ td {
   display: flex;
   align-items: center;
 }
+
 .result-work * {
   margin-left: 10px;
 }
+
 button {
   cursor: pointer;
   height: 25px;
@@ -177,32 +153,40 @@ button {
   border-radius: 5px;
   border: 1px solid #d3d3d3;
 }
+
 .calendar-input {
   width: 100px;
   height: 22px;
 }
+
 .input-periud {
   width: 40px;
   height: 22px;
 }
+
 a {
   text-decoration: none;
   color: #000 !important;
 }
+
 .width-350 {
   width: 350px;
 }
+
 .scrolls-type-490 {
   height: 490px !important;
 }
+
 .cont {
   float: left;
 }
+
 .block {
   border: 1px solid #d3d3d3;
   border-radius: 4px;
   padding: 8px;
 }
+
 input {
   border-radius: 5px;
   border: 1px solid #d3d3d3;

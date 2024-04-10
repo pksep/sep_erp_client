@@ -234,7 +234,7 @@ export default {
       for (const dev of material.deliveries) {
         if (!dev.product) continue;
         try {
-          let pars = JSON.parse(dev.product);
+          const pars = JSON.parse(dev.product);
           for (const product of pars) {
             if (product.id == material.id) count = count + Number(product.kol);
           }

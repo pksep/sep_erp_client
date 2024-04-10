@@ -54,7 +54,12 @@
               равняться нулю
             </p>
 
-            <div class="btn-control">
+            <div
+              class="btn-control"
+              v-if="
+                hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)
+              "
+            >
               <button class="btn-small btn-add" @click="startToWokring(inx)">
                 Разкомплектовать
               </button>
@@ -70,7 +75,7 @@
 </template>
 <script>
 import { showMessage } from '@/js';
-import { mapActions } from 'vuex';
+import { mapActions, mapGetters } from 'vuex';
 import MixModal from '@/mixins/mixmodal';
 
 export default {
@@ -84,7 +89,7 @@ export default {
     };
   },
   mixins: [MixModal],
-
+  computed: mapGetters(['hasRoleAcess']),
   methods: {
     ...mapActions(['fetchAssenblyKitBan']),
     async startToWokring(inx) {

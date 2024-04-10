@@ -63,7 +63,10 @@
           </table>
         </div>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_30p">
+          <div
+            class="btn-control out-btn-control wh_30p"
+            v-if="acess === 'true'"
+          >
             <button class="btn-status" @click="destroyModalF">Отмена</button>
             <button
               class="btn-status btn-black"
@@ -90,7 +93,7 @@ import MixModal from '@/mixins/mixmodal';
 import DatePicterCustom from '@/UI/DatePicter';
 
 export default {
-  props: ['parametrs'],
+  props: ['parametrs', 'acess'],
   data() {
     return {
       date_order: new Date().toLocaleDateString('ru-RU'),

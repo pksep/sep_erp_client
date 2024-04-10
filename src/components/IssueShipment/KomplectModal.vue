@@ -61,6 +61,7 @@
     <DetalModal
       v-if="parametrs_detal"
       :key="detalModalKey"
+      :acess="hasRoleAcess('issueShipments', 'changeEverything')"
       :id="parametrs_detal"
     />
     <CbedModalInfo
@@ -72,6 +73,7 @@
 </template>
 <script>
 import { random } from 'lodash';
+import { mapGetters } from 'vuex';
 import MixModal from '@/mixins/mixmodal';
 import PrintComplet from './PrintComplect';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
@@ -100,6 +102,7 @@ export default {
     DetalModal,
     PrintComplet
   },
+  computed: mapGetters(['hasRoleAcess']),
   mixins: [MixModal],
   methods: {
     unmount_print() {

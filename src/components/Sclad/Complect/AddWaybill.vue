@@ -714,27 +714,33 @@
             <button class="btn-status btn-black" @click="printInit()">
               Вывести на печать
             </button>
-            <button class="btn-status btn-black" @click="createWaybill">
-              Создать приход
-            </button>
-            <button
-              class="btn-status btn-black"
-              @click="createComplectKit()"
-              v-if="is_can_completations"
-            >
-              Скомплектовать в набор
-            </button>
-            <p
-              style="
-                color: red;
-                font-weight: bold;
-                font-size: 14px;
-                width: 350px;
+            <div
+              v-if="
+                hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)
               "
-              v-else
             >
-              Вы не можете скомплектовать набор из-за недостатка комплектующих
-            </p>
+              <button class="btn-status btn-black" @click="createWaybill">
+                Создать приход
+              </button>
+              <button
+                class="btn-status btn-black"
+                @click="createComplectKit()"
+                v-if="is_can_completations"
+              >
+                Скомплектовать в набор
+              </button>
+              <p
+                v-else
+                style="
+                  color: red;
+                  font-weight: bold;
+                  font-size: 14px;
+                  width: 350px;
+                "
+              >
+                Вы не можете скомплектовать набор из-за недостатка комплектующих
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -756,6 +762,7 @@
       v-if="shipmentKey"
       :key="shipmentKey"
       :izd="izdForSchipment"
+      :acess="hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)"
     />
     <OpensFile
       :parametrs="itemFiles"
@@ -772,6 +779,7 @@
       v-if="parametrs_detal"
       :key="detalModalKey"
       :id="parametrs_detal"
+      :acess="hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)"
     />
     <CbedModalInfo
       v-if="parametrs_cbed"
@@ -787,6 +795,7 @@
       :select_worker_id="select_worker_id"
       v-if="select_worker_id"
       :key="key_worker"
+      :acess="hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)"
     />
     <AddWaybill
       v-if="selected_assembly?.id"
@@ -836,6 +845,7 @@ import ComingModal from '@/components/Sclad/ComingToSclad/ComingModal';
 import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
+import AddWaybill from './AddWaybill';
 
 export default {
   props: {
@@ -941,9 +951,9 @@ export default {
     ModalNeedShipmentsToSclad
   },
   beforeCreate() {
-    this.$options.components.AddWaybill = require('./AddWaybill').default;
+    this.$options.components.AddWaybill = AddWaybill;
   },
-  computed: mapGetters(['allBuyer']),
+  computed: mapGetters(['allBuyer', 'hasRoleAcess']),
   methods: {
     ...mapActions([
       'fetchComplitAssembly',

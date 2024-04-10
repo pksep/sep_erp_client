@@ -72,7 +72,10 @@
               <div class="btn-control">
                 <button
                   class="btn-small"
-                  v-if="parametrs.type_open_modal == 'edit'"
+                  v-if="
+                    hasRoleAcess('baseFile', 'changeEverything') &&
+                    parametrs.type_open_modal == 'edit'
+                  "
                   @click="e => edit(e.target)"
                 >
                   Редактировать
@@ -231,7 +234,7 @@ export default {
       id: null
     };
   },
-  computed: mapGetters(['getUsers', 'getRoleAccesses']),
+  computed: mapGetters(['getUsers', 'hasRoleAcess']),
   mixins: [MixModal],
   methods: {
     ...mapActions(['getAllUsers', 'updateDataFile', 'fetchAvaChange']),

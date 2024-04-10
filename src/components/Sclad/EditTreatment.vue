@@ -46,7 +46,17 @@
         <h3>Примечание:</h3>
         <textarea maxlength="250" v-model="description"></textarea>
 
-        <div class="btn-control out-btn-control">
+        <div
+          class="btn-control out-btn-control"
+          v-if="
+            hasRoleAcess(
+              'sclad',
+              'changeEverything',
+              'stockOrderAssembly',
+              true
+            )
+          "
+        >
           <button class="btn-status" @click="destroyModalF">Отменить</button>
           <button class="btn-status btn-black" @click="save">Сохранить</button>
         </div>
@@ -55,9 +65,9 @@
   </div>
 </template>
 <script>
-import { mapActions } from 'vuex';
 import { showMessage } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
+import { mapActions, mapGetters } from 'vuex';
 
 export default {
   props: {
@@ -74,6 +84,7 @@ export default {
       description: ''
     };
   },
+  computed: mapGetters(['hasRoleAcess']),
   mixins: [MixModal],
   methods: {
     ...mapActions(['fetchUpdateWorkerItem']),

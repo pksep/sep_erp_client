@@ -460,7 +460,11 @@
         </table>
 
         <div class="btn-control">
-          <button class="btn-small" @click="shapeBid">
+          <button
+            class="btn-small"
+            @click="shapeBid"
+            v-if="hasRoleAcess('baseBuyer', 'changeEverything')"
+          >
             Сформировать заявку
           </button>
           <button
@@ -584,6 +588,7 @@ export default {
       keyOperationPathModal: null,
 
       hide_ths_print: ['th7', 'th8', 'th16'],
+      hide_ths_print: ['th7', 'th8', 'th16'],
       starting_print: false,
 
       css: {
@@ -593,7 +598,7 @@ export default {
   },
   mixins: [MixPrintTable],
   computed: {
-    ...mapGetters(['getAssembles', 'getUsers']),
+    ...mapGetters(['getAssembles', 'getUsers', 'hasRoleAcess']),
     pathCDN() {
       return PATH_TO_FILE_CDN;
     }
@@ -743,7 +748,7 @@ export default {
       dt = dt.join('_');
 
       const tablebody = document.getElementById('tablebody');
-      let formatName = `Операция "${this.name_operaiton}" от ${dt}`;
+      const formatName = `Операция "${this.name_operaiton}" от ${dt}`;
 
       const workbook = XLSX.utils.table_to_book(tablebody, {
         sheet: 'sheet'
@@ -864,7 +869,7 @@ export default {
       if (!mark) return '-';
 
       const user_login = this.getUserById(mark.user_id);
-      return user;
+      return user_login;
     },
     findMarks(operation_id, marks) {
       let find = null;
@@ -1008,3 +1013,4 @@ th {
   display: flex;
 }
 </style>
+

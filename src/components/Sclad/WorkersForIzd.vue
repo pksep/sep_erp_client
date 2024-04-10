@@ -64,7 +64,11 @@ export default {
   props: {
     metall: [],
     ass: [],
-    izd: null
+    izd: null,
+    acess: {
+      type: Boolean,
+      default: false
+    }
   },
   data() {
     return {
@@ -84,10 +88,10 @@ export default {
       'fetchWorkingItemDelete'
     ]),
     async delPos(pos) {
-      if (!pos?.id) return false;
+      if (!pos?.id || !this.acess) return false;
       this.loader = true;
 
-      let res = await this.fetchWorkingItemDelete(pos.id);
+      const res = await this.fetchWorkingItemDelete(pos.id);
 
       this.loader = false;
       if (res) {
@@ -96,6 +100,7 @@ export default {
       } else showMessage('', 'Произошла ошибка', 'e');
     },
     async changeKolShipments(val, inx) {
+      if (!this.acess) return false;
       this.loader = true;
 
       setTimeout(async () => {
@@ -116,7 +121,7 @@ export default {
           id: _id
         };
 
-        let res = await this.fetchUpdateWorkerItem(data);
+        const res = await this.fetchUpdateWorkerItem(data);
 
         res
           ? showMessage('', 'Успешно', 's')

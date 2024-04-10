@@ -259,7 +259,7 @@ async function pushElement(
  * Осуществляем проверку на дублирование
  */
 function checkDublecate(arr, res) {
-  for (let inx in arr) {
+  for (const inx in arr) {
     if (arr[inx].obj.id == res.obj.id && arr[inx].type == res.type) return inx;
   }
   return null;
@@ -274,7 +274,7 @@ async function parserListIzd(res, kol = 1, ctx) {
     const cbeds = res.listCbed ? JSON.parse(res.listCbed) : [];
     const detals = res.listDetal ? JSON.parse(res.listDetal) : [];
     if (cbeds.length) {
-      for (let inx in cbeds) {
+      for (const inx in cbeds) {
         const ress = await ctx.$store.dispatch('getOneCbEdSpetification', {
           id: cbeds[inx].cb.id,
           is_full: false
@@ -283,7 +283,7 @@ async function parserListIzd(res, kol = 1, ctx) {
       }
     }
     if (detals.length) {
-      for (let inx in detals) {
+      for (const inx in detals) {
         detals[inx] = detals[inx].det;
         detals[inx].articl = res.articl || '';
       }

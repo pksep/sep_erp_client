@@ -56,7 +56,11 @@
               @clickMat="clickMat"
             />
           </div>
-          <div class="btn-control" style="margin-top: 10px">
+          <div
+            class="btn-control"
+            style="margin-top: 10px"
+            v-if="hasRoleAcess('baseMaterial', 'changeEverything')"
+          >
             <button
               class="btn-small btn-add"
               @click="$router.push({ path: `/material/add/create/0` })"
@@ -70,7 +74,10 @@
               Редактировать
             </button>
           </div>
-          <div class="btn-control">
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseMaterial', 'changeEverything')"
+          >
             <button class="btn-small" @click="banPPM">В архив</button>
           </div>
         </div>
@@ -108,7 +115,12 @@ export default {
     };
   },
   components: { TableMaterial, OpensFile, TableNode },
-  computed: mapGetters(['alltypeM', 'allPodTypeM', 'getOnePodMaterial']),
+  computed: mapGetters([
+    'alltypeM',
+    'allPodTypeM',
+    'getOnePodMaterial',
+    'hasRoleAcess'
+  ]),
   methods: {
     ...mapActions([
       'getAllTypeMaterial',
@@ -237,6 +249,7 @@ export default {
   display: flex;
   flex-direction: column;
 }
+
 .nav-base-file-page {
   display: flex;
 }

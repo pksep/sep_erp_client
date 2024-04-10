@@ -17,7 +17,12 @@
           <td>{{ chapt.name }}</td>
         </tr>
       </table>
-      <div class="btn-control">
+      <div
+        class="btn-control"
+        v-if="
+          hasRoleAcess('settings', 'changeEverything', 'libraryChapter', true)
+        "
+      >
         <button class="btn-small btn-add" @click="create">Создать</button>
         <button class="btn-small" @click="edit">Редактировать</button>
         <button class="btn-small" @click="remove">Удалить</button>
@@ -50,7 +55,7 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters(['getRoleAccesses', 'getChapter']),
+  computed: mapGetters(['hasRoleAcess', 'getChapter']),
   components: { AddEditModal },
   methods: {
     ...mapActions(['getAllChapter', 'removeChapter']),

@@ -474,6 +474,7 @@
     <DetalModal
       v-if="parametrs_detal"
       :id="parametrs_detal"
+      :acess="hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)"
       :key="detalModalKey"
     />
     <CbedModalInfo
@@ -509,6 +510,7 @@
       :select_worker_id="select_worker_id"
       v-if="select_worker_id"
       :key="key_worker"
+      :acess="hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)"
     />
     <Loader v-if="loader" />
   </div>
@@ -530,7 +532,6 @@ import { precentWorksAsOperation } from '@/js/operation';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import MixShimentsForIzd from '@/mixins/shipments_for_izd';
 import ShipmentsOpen from '@/components/IssueShipment/ShipmentsModal';
-import ComplectationCbed from '@/components/Assembly/ComplectationTable';
 import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
@@ -596,7 +597,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(['allBuyer']),
+    ...mapGetters(['allBuyer', 'hasRoleAcess']),
     ava() {
       if (!this.assembly?.cbed?.ava_path) return false;
 
@@ -608,7 +609,6 @@ export default {
   components: {
     DetalModal,
     CbedModalInfo,
-    ComplectationCbed,
     ModalNeedShipmentsToSclad,
     OperationPathAssembly,
     OperationPathMetall,
@@ -834,7 +834,6 @@ export default {
     setObject(obj, type) {
       if (!obj.id) return;
 
-      console.log(type, obj);
       if (type === 'detal') {
         this.parametrs_detal = obj?.id;
         this.detalModalKey = random(1, 999);

@@ -169,6 +169,7 @@ export default {
     TableDocument,
     NodeParent
   },
+
   mixins: [MixModal],
   methods: {
     ...mapActions([

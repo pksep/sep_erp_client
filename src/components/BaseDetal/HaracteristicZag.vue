@@ -42,7 +42,7 @@
           </td>
         </tr>
       </table>
-      <div class="btn-control">
+      <div class="btn-control" v-if="acess">
         <button class="btn-add btn-small" @click="addHaracteristic">
           Добавить
         </button>
@@ -226,7 +226,11 @@ export default {
   props: {
     parent: {},
     mat_zag_props: {},
-    mat_zag_zam_props: {}
+    mat_zag_zam_props: {},
+    acess: {
+      type: Boolean,
+      default: false
+    }
   },
   data() {
     return {
@@ -312,7 +316,7 @@ export default {
       this.characteristic.push({ name: 'Масса', ez: 'кг', znach: 0 });
     },
     removeHaracteristic() {
-      if (this.selectHaracteristic.inx == 0) return false;
+      if (this.selectHaracteristic?.inx == 0) return false;
       if (this.selectHaracteristic) {
         this.characteristic.splice(this.selectHaracteristic.inx, 1);
         this.selectHaracteristic = null;

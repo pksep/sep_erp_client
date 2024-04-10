@@ -111,7 +111,17 @@
                 </tr>
               </table>
             </div>
-            <div class="btn-control">
+            <div
+              class="btn-control"
+              v-if="
+                hasRoleAcess(
+                  'sclad',
+                  'changeEverything',
+                  'receiptsWarehouseForSuppliersAndProduction',
+                  true
+                )
+              "
+            >
               <button class="btn-small" @click="newPosition">
                 Создать новый
               </button>
@@ -226,7 +236,17 @@
                 </tr>
               </table>
             </div>
-            <div class="btn-control" v-if="typeComing === 'Сборка'">
+            <div
+              class="btn-control"
+              v-if="
+                hasRoleAcess(
+                  'sclad',
+                  'changeEverything',
+                  'receiptsWarehouseForSuppliersAndProduction',
+                  true
+                ) && typeComing === 'Сборка'
+              "
+            >
               <button class="btn-small" @click="openIzdModal">
                 Добавить Изделие
               </button>
@@ -348,10 +368,21 @@
         </div>
 
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_40p">
+          <div class="btn-control out-btn-control">
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button class="btn-status">Печать</button>
-            <button class="btn-status btn-black" @click="pushToServer">
+            <button
+              class="btn-status btn-black"
+              v-if="
+                hasRoleAcess(
+                  'sclad',
+                  'changeEverything',
+                  'receiptsWarehouseForSuppliersAndProduction',
+                  true
+                )
+              "
+              @click="pushToServer"
+            >
               Создать приход
             </button>
           </div>
@@ -527,7 +558,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(['getAllDeliveries', 'getMetaloworkings', 'getAssembles'])
+    ...mapGetters(['getAllDeliveries', 'getMetaloworkings', 'getAssembles', 'hasRoleAcess'])
   },
   mixins: [MixModal],
   components: {
@@ -918,7 +949,7 @@ export default {
       arr[inx].art = val;
     },
     editKol(inx, val, arr) {
-      let check = toNumber(val);
+      const check = toNumber(val);
       if (!check) return (arr[inx].kol = 0);
 
       arr[inx].kol = toNumber(val);
@@ -948,7 +979,8 @@ export default {
     },
     async returnShipmentsDateModal(prod) {
       this.loader = true;
-      let { type, id } = prod;
+      let { type } = prod;
+      const { id } = prod;
       let res = null;
       if (!id || !type)
         return showMessage('', 'Не удалось получить заказы #1', 'i');

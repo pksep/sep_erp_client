@@ -52,7 +52,10 @@
               <td v-text="cont.description"></td>
             </tr>
           </table>
-          <div class="btn-control">
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseProvider', 'changeEverything')"
+          >
             <button class="btn-small" @click="delContact" v-if="contact">
               Удалить
             </button>
@@ -171,7 +174,10 @@
         </div>
       </div>
     </div>
-    <div class="edit-save-block block">
+    <div
+      class="edit-save-block block"
+      v-if="hasRoleAcess('baseProvider', 'changeEverything')"
+    >
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="addProvider">
         Сохранить
@@ -276,7 +282,7 @@ export default {
       dataMedia: []
     };
   },
-  computed: mapGetters(['getSetProvider', 'getRoleAccesses']),
+  computed: mapGetters(['getSetProvider', 'hasRoleAcess']),
   components: {
     BaseTools,
     BaseEquipment,
@@ -299,7 +305,7 @@ export default {
     unmount_material(res) {
       if (res.materialList) {
         this.obj.materials = [];
-        for (let e of res.materialList) {
+        for (const e of res.materialList) {
           this.obj.materials.push(e.mat.id);
         }
         this.materialList = res.materialList;
@@ -348,9 +354,9 @@ export default {
       if (!this.formData) this.formData = new FormData();
 
       this.formData.append('name', this.obj.name);
-      let rekvisit = JSON.stringify(this.obj.rekvisit);
+      const rekvisit = JSON.stringify(this.obj.rekvisit);
       this.formData.append('rekvisit', rekvisit);
-      let contact = JSON.stringify(this.obj.contact);
+      const contact = JSON.stringify(this.obj.contact);
       this.formData.append('contacts', contact);
       this.formData.append('inn', this.obj.inn);
       this.formData.append('cpp', this.obj.cpp);
@@ -425,7 +431,7 @@ export default {
     if (this.$route.params.type == 'edit') {
       if (isEmpty(this.getSetProvider)) this.$router.push('/baseprovider');
 
-      let provider = this.getSetProvider;
+      const provider = this.getSetProvider;
       if (provider.equipments && provider.equipments.length) {
         this.equipmentList = provider.equipments;
         this.equipmentListId = provider.equipments.map(eq => eq.id);

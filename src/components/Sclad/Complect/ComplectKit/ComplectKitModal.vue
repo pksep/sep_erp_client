@@ -85,7 +85,12 @@
               />
             </p>
 
-            <div class="btn-control">
+            <div
+              class="btn-control"
+              v-if="
+                hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)
+              "
+            >
               <button class="btn-small btn-add" @click="startToWokring(inx)">
                 ПРОВЕСТИ
               </button>
@@ -118,7 +123,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/js';
 import MixModal from '@/mixins/mixmodal';
 import AddFile from '@/components/FileBase/AddFile';
-import { mapGetters, mapMutations, mapActions } from 'vuex';
+import { mapGetters, mapActions } from 'vuex';
 import ModalUsersList from '@/components/Users/ModalListUser';
 
 export default {
@@ -135,7 +140,7 @@ export default {
       keyWhenModalGenerate: 0
     };
   },
-  computed: mapGetters(['getUsers']),
+  computed: mapGetters(['getUsers', 'hasRoleAcess']),
   mixins: [MixModal],
   components: {
     ModalUsersList,

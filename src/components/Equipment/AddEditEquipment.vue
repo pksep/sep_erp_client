@@ -11,7 +11,10 @@
               <input type="text" v-model.trim="inputs" />
             </p>
           </div>
-          <div class="btn-control out-btn-control">
+          <div
+            class="btn-control out-btn-control"
+            v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
+          >
             <button
               class="btn-status btn-black"
               v-if="parametrs.type == 'create'"
@@ -41,7 +44,10 @@
               <input type="text" v-model.trim="inputs" />
             </p>
           </div>
-          <div class="btn-control out-btn-control">
+          <div
+            class="btn-control out-btn-control"
+            v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
+          >
             <button
               class="btn-status btn-black"
               v-if="parametrs.type == 'create'"
@@ -64,6 +70,7 @@
   </div>
 </template>
 <script>
+import { mapGetters } from 'vuex';
 import MixModal from '../../mixins/mixmodal';
 
 export default {
@@ -74,6 +81,7 @@ export default {
       inputs: ''
     };
   },
+  computed: mapGetters(['hasRoleAcess']),
   mixins: [MixModal],
   methods: {
     create() {

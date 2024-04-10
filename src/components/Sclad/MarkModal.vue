@@ -84,7 +84,7 @@
         <textarea maxlength="250" v-model="description"></textarea>
 
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control">
+          <div class="btn-control out-btn-control" v-if="acess === 'true'">
             <button class="btn-status" @click="historyActions" v-if="update">
               История изменений
             </button>
@@ -118,7 +118,7 @@ import HistoryActions from '@/components/HistoryAction';
 import { afterAndBeforeOperation, returnKolvoCreate } from '@/js/operation';
 
 export default {
-  props: ['parametrs', 'type_izd', 'mark_id', 'update'],
+  props: ['parametrs', 'type_izd', 'mark_id', 'update', 'acess'],
   data() {
     return {
       loader: false,
@@ -167,7 +167,7 @@ export default {
       if (this.obj_max_det < this.kol)
         return showMessage(
           '',
-          `Вы указали слишком большое кол-во выполненных\n
+          `Вы указали слишком большое кол-во выполненных\n 
 						Максимальное кол-во выполненных не может быть более: ${this.obj_max_det}`,
           'w'
         );

@@ -91,7 +91,10 @@
               <td>{{ prov.name }}</td>
             </tr>
           </table>
-          <div class="btn-control">
+          <div
+            class="btn-control"
+            v-if="hasAcess"
+          >
             <button class="btn-small btn-add" @click="addProvider">
               Добавить из базы
             </button>
@@ -139,7 +142,9 @@
         </div>
       </div>
     </div>
-    <div class="edit-save-block block">
+    <div
+      class="edit-save-block block"
+      v-if="hasAcess">
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="create">Сохранить</button>
     </div>
@@ -211,7 +216,8 @@ export default {
     'getRoleAccesses',
     'getTInventary',
     'getPTInventary',
-    'getOneInventary'
+    'getOneInventary',
+    'hasRoleAcess'
   ]),
   components: {
     TableMaterial,
@@ -394,6 +400,14 @@ export default {
     addFileModal() {
       this.fileModalKey = random(1, 999);
       this.showModalFile = true;
+    },
+    hasAcess() {
+      return this.hasRoleAcess(
+        'settings',
+        'changeEverything',
+        'nonProductionEquipmentAndInventory',
+        true
+      );
     }
   },
   async mounted() {

@@ -202,7 +202,7 @@ export default {
       state.metaloworkings = arr;
     },
     filterMetaloworkingByShipments(state, detals) {
-      let new_arr = [];
+      const new_arr = [];
       for (const met of state.metaloworkings) {
         for (const id of detals) {
           if (!met.detal) continue;

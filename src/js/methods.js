@@ -198,10 +198,10 @@ export function copyObject(object) {
 
   if (len > 1000) {
     // Обработка очень большого объекта
-    let chankObject = {};
-    let chankArray = [];
+    const chankObject = {};
+    const chankArray = [];
     for (const key in object) {
-      let arrayStrings = JSON.stringify(object[key]);
+      const arrayStrings = JSON.stringify(object[key]);
       if (Array.isArray(object)) chankArray.push(JSON.parse(arrayStrings));
       else chankObject[key] = JSON.parse(arrayStrings);
     }

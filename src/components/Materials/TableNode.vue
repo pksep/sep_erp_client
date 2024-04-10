@@ -86,6 +86,7 @@
     </div>
     <DetalModal
       :key="detalModalKey"
+      :acess="hasRoleAcess('baseMaterial', 'changeEverything')"
       :id="parametrs_detal"
       v-if="parametrs_detal"
     />
@@ -100,6 +101,7 @@
 <script>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
+import { mapGetters } from 'vuex';
 
 export default {
   props: [
@@ -128,6 +130,7 @@ export default {
     };
   },
   components: {},
+  computed: mapGetters(['hasRoleAcess']),
   beforeCreate() {
     this.$options.components.DetalModal =
       require('@/components/BaseDetal/DetalModal').default;

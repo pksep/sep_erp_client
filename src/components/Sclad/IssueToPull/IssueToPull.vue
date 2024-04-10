@@ -36,7 +36,13 @@
           <button class="btn-small" @click="clearFiltersF">
             Сбросить все фильтры
           </button>
-          <button class="btn-small btn-add" @click="openShipment">
+          <button
+            v-if="
+              hasRoleAcess('sclad', 'changeEverything', 'shippingTasks', true)
+            "
+            class="btn-small btn-add"
+            @click="openShipment"
+          >
             Отгрузить
           </button>
         </div>
@@ -95,7 +101,7 @@ export default {
     SortStatus,
     SortBuyer
   },
-  computed: mapGetters(['getShipments']),
+  computed: mapGetters(['getShipments', 'hasRoleAcess']),
   methods: {
     ...mapActions(['fetchAllShipmentsPagination', 'fetchShipmentsStatusCount']),
     ...mapMutations(['clearFilters']),

@@ -7,7 +7,13 @@
           <h3>
             Краткий Дефицит на комплектацию
             {{ assembly?.type_izd === 'cbed' ? 'Сборки' : 'Изделия' }}
-            <button class="btn-small btn-add" @click="openDeepDeficit">
+            <button
+              v-if="
+                hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)
+              "
+              class="btn-small btn-add"
+              @click="openDeepDeficit"
+            >
               Сформировать полный дефицит на комплектацию
             </button>
           </h3>
@@ -337,6 +343,7 @@
       v-if="parametrs_detal"
       :id="parametrs_detal"
       :key="detalModalKey"
+      :acess="hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)"
     />
     <CbedModalInfo
       v-if="parametrs_cbed"
@@ -375,7 +382,7 @@
 <script>
 import print from 'print-js';
 import { random } from 'lodash';
-import { mapActions } from 'vuex';
+import { mapActions, mapGetters } from 'vuex';
 import { showMessage } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
 import { moreMinusNum } from '@/js/methods';
@@ -385,11 +392,10 @@ import { lessPlusNum, copyObject } from '@/js/methods';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { precentWorksAsOperation } from '@/js/operation';
 import DetalModal from '@/components/BaseDetal/DetalModal';
-import ComplectationCbed from '@/components/Assembly/ComplectationTable';
 import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import DeepDeficitForObject from '@/components/Sclad/Complect/DeepDeficitForObject';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
-
+ 
 export default {
   props: {
     assemblyIdProps: {
@@ -425,18 +431,18 @@ export default {
     };
   },
   computed: {
+    ...mapGetters(['hasRoleAcess']),
     ava() {
       if (!this.assembly?.cbed?.ava_path) return false;
 
-      const reuslt = PATH_TO_FILE_CDN + this.assembly?.cbed?.ava_path;
-      return reuslt;
+      const result = PATH_TO_FILE_CDN + this.assembly?.cbed?.ava_path;
+      return result;
     }
   },
   mixins: [MixModal],
   components: {
     DetalModal,
     CbedModalInfo,
-    ComplectationCbed,
     DeepDeficitForObject,
     OperationPathAssembly,
     OperationPathMetall
@@ -472,7 +478,7 @@ export default {
       if (this.izdel.listCbed) {
         const cb = JSON.parse(this.izdel.listCbed);
 
-        for (let iz of cb) {
+        for (const iz of cb) {
           const cbed = await this.getOneCbEdById(iz.cb.id);
           if (!cbed) continue;
 
@@ -595,7 +601,6 @@ export default {
     setObject(obj, type) {
       if (!obj.id) return;
 
-      console.log(type, obj);
       if (type === 'detal') {
         this.parametrs_detal = obj?.id;
         this.detalModalKey = random(1, 999);

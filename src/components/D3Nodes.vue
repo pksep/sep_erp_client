@@ -1,5 +1,5 @@
 <template>
-  <svg ref="d3graphly" id="d3graphly" class="dark"></svg>
+  <svg ref="d3graphly" id="d3graphly" class="dark" />
 </template>
 
 <script>

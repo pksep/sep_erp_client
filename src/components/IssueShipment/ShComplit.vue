@@ -51,7 +51,11 @@
           <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
         </div>
       </div>
-      <div class="btn-control" style="margin-top: 50px" v-if="btn_update">
+      <div
+        class="btn-control"
+        v-if="hasRoleAcess('issueShipments', 'changeEverything') && btn_update"
+        style="margin-top: 50px"
+      >
         <button class="btn-small" @click="updateShComplite">
           Внести изменения
         </button>
@@ -73,7 +77,7 @@
 
 <script>
 import { random } from 'lodash';
-import { mapActions } from 'vuex';
+import { mapActions, mapGetters } from 'vuex';
 import { showMessage } from '@/js/';
 import OpensFile from '@/components/FileBase/OpenFile';
 import TableDocument from '@/components/FileBase/TableDocument';
@@ -124,6 +128,7 @@ export default {
       date_shipments_fakt: new Date().toLocaleDateString('ru-RU')
     };
   },
+  computed: mapGetters(['hasRoleAcess']),
   components: {
     KomplectModal,
     OpensFile,

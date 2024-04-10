@@ -87,7 +87,10 @@
               <td>{{ prov.name }}</td>
             </tr>
           </table>
-          <div class="btn-control">
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
+          >
             <button class="btn-small btn-add" @click="addProvider">
               Добавить из базы
             </button>
@@ -140,7 +143,10 @@
         />
       </div>
     </div>
-    <div class="edit-save-block block">
+    <div
+      class="edit-save-block block"
+      v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
+    >
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="addEquipment">
         Сохранить
@@ -217,7 +223,7 @@ export default {
     'allEquipmentType',
     'allEquipmentPType',
     'getUsers',
-    'getRoleAccesses'
+    'hasRoleAcess'
   ]),
   components: {
     TableMaterial,

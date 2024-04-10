@@ -90,7 +90,10 @@
             :key="keyWhenModalListProvider"
             v-if="showProvider"
           />
-          <div class="btn-control">
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
+          >
             <button class="btn-small btn-add" @click="addProvider">
               Добавить из базы
             </button>
@@ -136,7 +139,10 @@
               <td>{{ doc.name }}</td>
             </tr>
           </table>
-          <div class="btn-control">
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
+          >
             <button class="btn-small" @click="openDock">Открыть</button>
             <button class="btn-small" @click="removeFile">Удалить</button>
           </div>
@@ -158,7 +164,10 @@
         </h3>
       </div>
     </div>
-    <div class="edit-save-block block">
+    <div
+      class="edit-save-block block"
+      v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
+    >
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="saveEquipment">
         Сохранить
@@ -243,7 +252,7 @@ export default {
     'allEquipmentPType',
     'equipment',
     'getUsers',
-    'getRoleAccesses'
+    'hasRoleAcess'
   ]),
   components: {
     TableMaterial,

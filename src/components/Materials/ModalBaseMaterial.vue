@@ -53,7 +53,12 @@
             @dbClickMat="openMaterial"
           />
         </div>
-        <div class="btn-control body_table_instr" v-if="!getOneMaterial">
+        <div
+          class="btn-control body_table_instr"
+          v-if="
+            hasRoleAcess('baseMaterial', 'changeEverything') && !getOneMaterial
+          "
+        >
           <button class="btn-small btn-add" @click="addMaterialToList">
             Выбрать
           </button>
@@ -112,7 +117,10 @@
           </table>
         </div>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_70p">
+          <div
+            class="btn-control out-btn-control wh_70p"
+            v-if="hasRoleAcess('baseMaterial', 'changeEverything')"
+          >
             <button
               class="btn-status"
               @click="destroyModalF"
@@ -175,7 +183,12 @@ export default {
     };
   },
   mixins: [MixModal],
-  computed: mapGetters(['alltypeM', 'allPodTypeM', 'getOnePodMaterial']),
+  computed: mapGetters([
+    'alltypeM',
+    'allPodTypeM',
+    'getOnePodMaterial',
+    'hasRoleAcess'
+  ]),
   components: { TableMaterial, MaterialInformation },
   methods: {
     ...mapActions([
@@ -254,7 +267,7 @@ export default {
       for (const mat in this.materialList) {
         if (!Number(this.materialList[mat].ez)) {
           let count = 1;
-          for (let obj in this.materialList[mat].ez) {
+          for (const obj in this.materialList[mat].ez) {
             if (this.materialList[mat].ez[obj]) {
               this.materialList[mat].ez = count;
               break;

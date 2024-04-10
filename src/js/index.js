@@ -121,9 +121,9 @@ const dataFormat = (dat = new Date()) => {
 };
 
 const timeFormat = (dat = new Date()) => {
-  let Hours = addNull(String(dat.getHours()));
-  let Minute = addNull(String(dat.getMinutes()));
-  let splitTime = `${Hours}:${Minute}`;
+  const Hours = addNull(String(dat.getHours()));
+  const Minute = addNull(String(dat.getMinutes()));
+  const splitTime = `${Hours}:${Minute}`;
   return splitTime;
 };
 
@@ -150,7 +150,7 @@ const dateIncrementHors = (date, hors) => {
 
   let iterationHors = Math.floor(hors / 24);
   let sumDay = day + iterationHors;
-  let lastDay = day;
+  const lastDay = day;
   day = day + iterationHors;
 
   while (sumDay > endDayMount) {
@@ -235,8 +235,8 @@ const dateDifference = (
 ) => {
   if (!date_two) return 0;
 
-  let date1 = new Date(toFormatString(date_one));
-  let date2 = new Date(toFormatString(date_two));
+  const date1 = new Date(toFormatString(date_one));
+  const date2 = new Date(toFormatString(date_two));
   const mat = Math.ceil(
     Math.abs(date2.getTime() - date1.getTime()) / (1000 * 3600 * 24)
   );
@@ -244,11 +244,11 @@ const dateDifference = (
 };
 
 const sortState = (arr, operation) => {
-  for (let obj in arr) {
-    for (let obj2 in arr) {
+  for (const obj in arr) {
+    for (const obj2 in arr) {
       if (operation == '<')
         if (Date.parse(arr[obj].createdAt) < Date.parse(arr[obj2].createdAt)) {
-          let detal = arr[obj2];
+          const detal = arr[obj2];
           arr[obj2] = arr[obj];
           arr[obj] = detal;
         }

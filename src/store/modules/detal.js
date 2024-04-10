@@ -212,7 +212,7 @@ export default {
       state.detal.push(detal);
     },
     fetchUpdateDetalMutation(state, new_detal) {
-      for (let inx in state.detal) {
+      for (const inx in state.detal) {
         if (state.detal[inx].id == new_detal.id) state.detal[inx] = new_detal;
       }
     },

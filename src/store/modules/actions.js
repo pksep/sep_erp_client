@@ -30,7 +30,7 @@ export default {
      * Получает все типы объектов по для которых пишутся действия пользователей
      * @param {*} ctx
      */
-    async fetchActionTypesObject(ctx) {
+    async fetchActionTypesObject() {
       return await Reqi(`api/actions/object-types`);
     }
   },

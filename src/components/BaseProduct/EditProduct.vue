@@ -115,7 +115,10 @@
                     </td>
                   </tr>
                 </table>
-                <div class="btn-control">
+                <div
+                  class="btn-control"
+                  v-if="hasRoleAcess('baseProduct', 'changeEverything')"
+                >
                   <button class="btn-add btn-small" @click="addParametrs">
                     Добавить
                   </button>
@@ -174,7 +177,10 @@
             <h3 class="link_h3" @click="historyAction">История изменений</h3>
           </div>
         </div>
-        <div class="container__out-btn-control">
+        <div
+          class="container__out-btn-control"
+          v-if="hasRoleAcess('baseProduct', 'changeEverything')"
+        >
           <div class="btn-control out-btn-control control-save">
             <button class="btn-status" @click="exit">Отменить</button>
             <button
@@ -246,7 +252,10 @@
               </td>
             </tr>
           </table>
-          <div class="btn-control">
+          <div
+            class="btn-control"
+            v-if="hasRoleAcess('baseProduct', 'changeEverything')"
+          >
             <button class="btn-add btn-small" @click="addHaracteristic">
               Добавить
             </button>
@@ -393,7 +402,7 @@ export default {
       this.table_document_key = random(1, 999);
     }
   },
-  computed: mapGetters(['getUsers', 'getOneSelectProduct', 'getRoleAccesses']),
+  computed: mapGetters(['getUsers', 'getOneSelectProduct', 'hasRoleAcess']),
   components: {
     ModalBaseMaterial,
     TechProcess,

@@ -5,9 +5,7 @@ export default {
     auth: localStorage.getItem('auth')
       ? JSON.parse(localStorage.getItem('auth'))
       : null,
-    roleAccesses: localStorage.getItem('roleAccesses')
-      ? JSON.parse(localStorage.getItem('roleAccesses'))
-      : null
+    roleAccesses: null
   },
   getters: {
     getAuth(state) {
@@ -15,7 +13,16 @@ export default {
     },
     getRoleAccesses(state) {
       return state.roleAccesses;
-    }
+    },
+    hasRoleAcess:
+      state =>
+      (relativeItem, acessType, childItem, isChild = false) => {
+        return isChild
+          ? state.roleAccesses.accesses[relativeItem]?.childrens[childItem][
+              acessType
+            ]
+          : state.roleAccesses?.accesses[relativeItem][acessType];
+      }
   },
   actions: {
     /**
@@ -62,6 +69,13 @@ export default {
         type: 'e',
         message: 'Произошла ошибка при авторизации'
       };
+    },
+    async loadRoleAccesses(ctx) {
+      if (ctx.state.auth && ctx.state.auth.role && ctx.state.auth.role.id) {
+        const res = await Req(`api/roles/one/${ctx.state.auth.role.id}`);
+        const result = await res.json();
+        ctx.commit('setroleAccesses', result);
+      }
     }
   },
   mutations: {
@@ -79,11 +93,9 @@ export default {
       state.auth = null;
       state.roleAccesses = null;
       localStorage.removeItem('auth');
-      localStorage.removeItem('roleAccesses');
     },
     setroleAccesses(state, role) {
       state.roleAccesses = role;
-      localStorage.setItem('roleAccesses', JSON.stringify(state.roleAccesses));
     }
   }
 };

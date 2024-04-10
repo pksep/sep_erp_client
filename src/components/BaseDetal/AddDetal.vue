@@ -53,7 +53,10 @@
               :getOneMaterial="false"
               :allMaterial="materialList"
             />
-            <div class="btn-control">
+            <div
+              class="btn-control"
+              v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+            >
               <button class="btn-small btn-add" @click="addPokMat">
                 Добавить
               </button>
@@ -100,7 +103,10 @@
             </table>
           </div>
           <div>
-            <HaracteristicZag @unmount_har_zam="unmount_har_zam" />
+            <HaracteristicZag
+              @unmount_har_zam="unmount_har_zam"
+              :acess="hasRoleAcess('baseDetal', 'changeEverything')"
+            />
           </div>
 
           <h3 class="link_h3" @click="showTechProcess">
@@ -117,7 +123,10 @@
           <h3 class="link_h3">Принадлежность</h3>
         </div>
       </div>
-      <div class="container__out-btn-control">
+      <div
+        class="container__out-btn-control"
+        v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+      >
         <div class="btn-control out-btn-control control-save">
           <button class="btn-status" @click="exit">Отменить</button>
           <button
@@ -155,7 +164,10 @@
           <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
         </div>
       </div>
-      <div class="btn-control">
+      <div
+        class="btn-control"
+        v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+      >
         <button
           class="btn-small"
           @click="addFileModal"
@@ -251,7 +263,7 @@ export default {
       }
     }
   },
-  computed: mapGetters(['getUsers', 'getRoleAccesses']),
+  computed: mapGetters(['getUsers', 'hasRoleAcess']),
   components: {
     ModalBaseMaterial,
     TechProcess,

@@ -78,7 +78,7 @@
         <div class="container__out-btn-control">
           <div
             class="btn-control out-btn-control wh_20p"
-            v-if="type_open != 'read'"
+            v-if="acess && type_open != 'read'"
           >
             <button class="btn-status" @click="destroyModalF">Отмена</button>
             <button class="btn-status btn-black" @click="archeves">
@@ -112,6 +112,10 @@ export default {
     },
     type_open: {
       type: String
+    },
+    acess: {
+      type: Boolean,
+      default: false
     }
   },
   data() {
@@ -131,6 +135,7 @@ export default {
       loader: false
     };
   },
+
   mixins: [MixModal],
   components: { TreatmentEdit },
   methods: {
@@ -146,11 +151,15 @@ export default {
       this.type_treatment = null;
     },
     async delPos(pos) {
-      const res = await this.fetchWorkingItemDelete(pos.id);
-      if (res) {
-        this.komplect = this.komplect.filter(el => el.id !== pos.id);
-        return showMessage('', 'Металлообработка перенесана в архив', 's');
-      } else showMessage('', 'Произошла ошибка', 'e');
+      if (this.acess) {
+        const res = await this.fetchWorkingItemDelete(pos.id);
+        if (res) {
+          this.komplect = this.komplect.filter(el => el.id !== pos.id);
+          return showMessage('', 'Металлообработка перенесана в архив', 's');
+        } else showMessage('', 'Произошла ошибка', 'e');
+      } else {
+        showMessage('', 'Нет доступа на перенос в архив', 'e');
+      }
     },
     editWorksType(work) {
       this.treatment = work;
@@ -208,9 +217,6 @@ export default {
 
     if (!res) return this.destroyModalF();
     this.worker = res;
-    console.log(res);
-
-    console.log('res: ', res);
     this.init();
   }
 };

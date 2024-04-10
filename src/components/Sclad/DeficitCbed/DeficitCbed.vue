@@ -200,7 +200,12 @@
           </tr>
         </table>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_70p">
+          <div
+            class="btn-control out-btn-control wh_70p"
+            v-if="
+              hasRoleAcess('sclad', 'changeEverything', 'deficitCbed', true)
+            "
+          >
             <button class="btn-small" @click="normTimeOperation">
               Норма времени по операциям
             </button>
@@ -215,6 +220,7 @@
       v-if="parametrs"
       :key="startProductionModalKey"
       :parametrs="parametrs"
+      :acess="hasRoleAcess('sclad', 'changeEverything', 'deficitCbed', true)"
       @unmount="unmount_start_production"
     />
     <DescriptionModal
@@ -237,6 +243,7 @@
       :izd="izdForSchipment"
       v-if="shipmentKey"
       :key="shipmentKey"
+      :acess="hasRoleAcess('sclad', 'changeEverything', 'deficitCbed', true)"
     />
     <ModalNeedShipmentsToSclad
       :id="select_izd?.id"
@@ -295,7 +302,7 @@ export default {
       modal_need_ship_key: null
     };
   },
-  computed: mapGetters(['allCbed']),
+  computed: mapGetters(['allCbed', 'hasRoleAcess']),
   components: {
     StartProduction,
     DescriptionModal,
@@ -387,7 +394,7 @@ export default {
     },
     getTimming(param, kol = 1) {
       if (!param) return 0;
-      console.log('param: ', param);
+
       return (
         Number(param.preTime.znach) +
         (Number(param.helperTime.znach) + Number(param.mainTime.znach)) * kol

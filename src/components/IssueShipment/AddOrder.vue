@@ -56,7 +56,11 @@
           v-model="kol"
           :disabled="is_custom_product"
         />
-        <button class="btn-add" v-if="changeKol" @click="changeKolStart">
+        <button
+          v-if="hasRoleAcess('issueShipments', 'changeEverything') && changeKol"
+          class="btn-add"
+          @click="changeKolStart"
+        >
           Применить изменения
         </button>
       </p>
@@ -127,7 +131,10 @@
             </tr>
           </tbody>
         </table>
-        <div class="btn-control">
+        <div
+          class="btn-control"
+          v-if="hasRoleAcess('issueShipments', 'changeEverything')"
+        >
           <button class="btn-small btn-add" v-if="tr" @click="updateKolvo">
             Обновить спетификацию
           </button>
@@ -196,7 +203,11 @@
         </div>
         <div style="height: 50px">
           <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
-          <div class="btn-control" style="margin-top: 20px">
+          <div
+            class="btn-control"
+            style="margin-top: 20px"
+            v-if="hasRoleAcess('issueShipments', 'changeEverything')"
+          >
             <button class="btn-small" @click="addFileModal">
               Добавить из базы
             </button>
@@ -229,20 +240,22 @@
         <button class="btn-status" style="height: 0px" @click="$router.back()">
           Отменить
         </button>
-        <button
-          class="btn-status"
-          style="height: 0px"
-          @click="addNewPositionProduct"
-        >
-          Добавить новое изделие к заказу
-        </button>
-        <button
-          class="btn-status btn-black"
-          style="height: 0px"
-          @click="save_order"
-        >
-          Сохранить Заказ
-        </button>
+        <div v-if="hasRoleAcess('issueShipments', 'changeEverything')">
+          <button
+            class="btn-status"
+            style="height: 0px"
+            @click="addNewPositionProduct"
+          >
+            Добавить новое изделие к заказу
+          </button>
+          <button
+            class="btn-status btn-black"
+            style="height: 0px"
+            @click="save_order"
+          >
+            Сохранить Заказ
+          </button>
+        </div>
       </div>
     </div>
 
@@ -269,6 +282,7 @@
     />
     <DetalModal
       :key="detalModalKey"
+      :acess="hasRoleAcess('issueShipments', 'changeEverything')"
       v-if="parametrs_detal"
       :id="parametrs_detal"
     />
@@ -385,7 +399,12 @@ export default {
       if (val) this.select_product = null;
     }
   },
-  computed: mapGetters(['allBuyer', 'getOneShipments', 'getParentsShipments']),
+  computed: mapGetters([
+    'allBuyer',
+    'getOneShipments',
+    'getParentsShipments',
+    'hasRoleAcess'
+  ]),
   components: {
     DatePicterCustom,
     ProductList,
@@ -562,7 +581,7 @@ export default {
      * Осуществляем проверку на дублирование
      */
     checkDublecate(arr, res) {
-      for (let inx in arr) {
+      for (const inx in arr) {
         if (arr[inx].obj.id == res.obj.id && arr[inx].type == res.type)
           return inx;
       }

@@ -329,19 +329,29 @@
       </div>
     </div>
     <div class="btn-control">
-      <button class="btn-small btn-del" v-if="!isArchive" @click="removeObject">
-        Переместить в архив
-      </button>
-      <button
-        class="btn-small btn-add"
-        v-if="isArchive"
-        @click="combackArchive"
-      >
-        Вернуть из Архива
-      </button>
-      <button class="btn-small btn-del" v-if="isArchive" @click="removeObject">
-        Удалить безвозвратно
-      </button>
+      <div v-if="hasRoleAcess('metalloworking', 'changeEverything')">
+        <button
+          v-if="!isArchive"
+          class="btn-small btn-del"
+          @click="removeObject"
+        >
+          Переместить в архив
+        </button>
+        <button
+          class="btn-small btn-add"
+          v-if="isArchive"
+          @click="combackArchive"
+        >
+          Вернуть из Архива
+        </button>
+        <button
+          class="btn-small btn-del"
+          v-if="isArchive"
+          @click="removeObject"
+        >
+          Удалить безвозвратно
+        </button>
+      </div>
 
       <button class="btn-small" @click="exportToExcel">Экспорт в EXCEL</button>
 
@@ -382,6 +392,7 @@
     />
     <DetalModal
       :key="detalModalKey"
+      :acess="hasRoleAcess('metalloworking', 'changeEverything')"
       v-if="parametrs_detal"
       :id="parametrs_detal"
     />
@@ -451,7 +462,8 @@ export default {
       'getShipments',
       'getMetaloworkings',
       'ShipmentList',
-      'getWorkings'
+      'getWorkings',
+      'hasRoleAcess'
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
@@ -641,7 +653,7 @@ export default {
       dt = dt.join('_');
 
       const tablebody = document.getElementById('tablebody');
-      let formatName = `Металлообработка от ${dt}`;
+      const formatName = `Металлообработка от ${dt}`;
 
       const workbook = XLSX.utils.table_to_book(tablebody, {
         sheet: 'sheet'
@@ -707,18 +719,22 @@ export default {
   font-weight: bold;
   margin: 0;
 }
+
 .block {
   padding: 5px;
   display: flex;
   align-items: center;
 }
+
 .block .btn {
   margin: 0px;
 }
+
 td {
   width: 100px;
   word-break: break-all;
 }
+
 .sort_span {
   margin-left: 50px;
   display: flex;
@@ -730,6 +746,7 @@ td {
   color: black;
   margin: 0px;
 }
+
 .params_td {
   padding: 0px;
 }

@@ -20,7 +20,17 @@
             placeholder="Пример: (SLESAR)"
           />
         </p>
-        <div class="container__out-btn-control">
+        <div
+          class="container__out-btn-control"
+          v-if="
+            hasRoleAcess(
+              'settings',
+              'changeEverything',
+              'positionEmployees',
+              true
+            )
+          "
+        >
           <div class="btn-control out-btn-control">
             <button class="btn-status btn-black" @click="addEditRole">
               Сохранить
@@ -33,6 +43,7 @@
   </div>
 </template>
 <script>
+import { mapGetters } from 'vuex';
 import MixModal from '../../mixins/mixmodal';
 
 export default {
@@ -44,6 +55,7 @@ export default {
       titleapp: 'Добавление'
     };
   },
+  computed: mapGetters(['hasRoleAcess']),
   mixins: [MixModal],
   methods: {
     addEditRole() {

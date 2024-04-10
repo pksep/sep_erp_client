@@ -74,7 +74,11 @@
       </div>
       <div class="btn-control">
         <button class="btn-small" @click="editOrder">Печать</button>
-        <button class="btn-small btn-add" @click="newMoving">
+        <button
+          v-if="hasRoleAcess('sclad', 'changeEverything', 'relocation', true)"
+          class="btn-small btn-add"
+          @click="newMoving"
+        >
           Создать перемещение
         </button>
       </div>
@@ -99,7 +103,7 @@ export default {
       keyAddMovind: random(1, 999)
     };
   },
-  computed: mapGetters(['getAllDeliveries']),
+  computed: mapGetters(['getAllDeliveries', 'hasRoleAcess']),
   components: { DatePicterRange, AddMovind },
   methods: {
     ...mapActions(['']),

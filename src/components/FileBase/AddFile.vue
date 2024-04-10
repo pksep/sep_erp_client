@@ -128,7 +128,10 @@
             </div>
           </div>
         </div>
-        <div class="container__out-btn-control">
+        <div
+          class="container__out-btn-control"
+          v-if="hasRoleAcess('baseFile', 'changeEverything')"
+        >
           <div class="btn-control out-btn-control">
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button
@@ -164,9 +167,10 @@
     :key='keyWhenModalGenerate'
   />
  */
-import { mapActions } from 'vuex';
+
 import { photoPreloadUrl } from '@/js/';
 import MixModal from '@/mixins/mixmodal';
+import { mapActions, mapGetters } from 'vuex';
 
 export default {
   props: ['parametrs', 'typeGetFile'],
@@ -182,6 +186,7 @@ export default {
       data_names: []
     };
   },
+  computed: mapGetters(['hasRoleAcess']),
   mixins: [MixModal],
   methods: {
     ...mapActions(['pushDocuments', 'fetchFilesNames']),

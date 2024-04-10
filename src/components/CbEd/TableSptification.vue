@@ -104,6 +104,7 @@
     <ModalCbed :id="parametrs_cbed" :key="cbedModalKey" v-if="parametrs_cbed" />
     <DetalModal
       :key="detalModalKey"
+      :acess="hasRoleAcess('baseCbed', 'changeEverything')"
       v-if="parametrs_detal"
       :id="parametrs_detal"
     />
@@ -123,6 +124,7 @@
 import { random } from 'lodash';
 import ComplectModal from '@/components/BaseProduct/ComplectModal';
 import MaterialInformation from '@/components/Materials/MaterialInformation';
+import { mapGetters } from 'vuex'; 
 
 export default {
   props: [
@@ -146,6 +148,7 @@ export default {
       key_complect_modal: random(1, 999)
     };
   },
+  computed: mapGetters(['hasRoleAcess']),
   beforeCreate() {
     this.$options.components.DetalModal =
       require('@/components/BaseDetal/DetalModal').default;

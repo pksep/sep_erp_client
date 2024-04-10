@@ -284,7 +284,7 @@ export default {
       for (const mat of result) {
         let check = false;
         if (mat.material) {
-          for (let inx in state.typeM) {
+          for (const inx in state.typeM) {
             if (state.typeM[inx].id == mat.material.id) {
               check = true;
               state.typeM[inx].podPodMaterials.push(mat);
@@ -299,7 +299,7 @@ export default {
 
         check = false;
         if (mat.podMaterial) {
-          for (let inx in state.podTypeM) {
+          for (const inx in state.podTypeM) {
             if (state.podTypeM[inx].id == mat.podMaterial.id) {
               check = true;
               if (
@@ -376,7 +376,6 @@ export default {
         state.instansPodTypeM = state.podTypeM;
 
       state.linkId = instans;
-
       state.typeM = state.instansTypeM.filter(
         mat => mat.instansMaterial == instans
       );
@@ -482,7 +481,7 @@ export default {
 
       state.podMaterial = mat.podPodMaterials;
       state.podTypeM = [];
-      for (let name_m of mat.podPodMaterials) {
+      for (const name_m of mat.podPodMaterials) {
         if (!name_m.podMaterial) continue;
         for (const pm of state.statePodMaterialTime) {
           if (pm.id == name_m.podMaterial.id) {
@@ -502,7 +501,7 @@ export default {
       if (!mat.podPodMaterials && !mat.podPodMaterials.length) return [];
       if (!state.searchMaterial.length)
         state.searchMaterial = state.podMaterial;
-      let new_arr = state.searchMaterial.map(e => {
+      const new_arr = state.searchMaterial.map(e => {
         for (const podm of mat.podPodMaterials) {
           if (podm.id == e.id) return e;
         }

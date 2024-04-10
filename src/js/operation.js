@@ -56,7 +56,7 @@ export async function getStatus(
   if (!tech_proc.operations.length) return false;
 
   let index = 0;
-  for (let inx in tech_proc.operations) {
+  for (const inx in tech_proc.operations) {
     if (tech_proc.operations[inx].id == operation_id) index = inx;
   }
 
@@ -66,7 +66,7 @@ export async function getStatus(
     const pug_true = '<p class="success_operation">Готово</p>';
     const pug_false = '<p class="work_operation">В процессе</p>';
 
-    for (let inx in tech_proc.operations) {
+    for (const inx in tech_proc.operations) {
       if (tech_proc.operations[inx].id == curr_id) {
         if (index > inx) return pug_true;
         else return pug_false;
@@ -186,13 +186,13 @@ export function returnShipmentsDate(
  * @returns
  */
 export function precentWorksAsOperation(work, brak = true) {
-  let tp =
+  const tp =
     work.tech_process ||
     work['product']?.techProcesses ||
     work['cbed']?.techProcesses ||
     work['detal']?.techProcesses;
 
-  if (!tp || !tp.operations || !tp.operations.length) return '0%';
+  if (!tp?.operations?.length) return '0%';
 
   let kolComplit = 0;
   for (const item of tp.operations) {

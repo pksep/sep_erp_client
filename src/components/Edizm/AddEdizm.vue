@@ -26,7 +26,10 @@
           <span>Полная запись : </span
           ><input type="text" v-model.trim="inputs" />
         </p>
-        <div class="container__out-btn-control">
+        <div
+          class="container__out-btn-control"
+          v-if="hasRoleAcess('settings', 'changeEverything')"
+        >
           <div class="btn-control out-btn-control">
             <button class="btn-status btn-black" @click="addEditEdizm">
               Сохранить
@@ -39,6 +42,7 @@
   </div>
 </template>
 <script>
+import { mapGetters } from 'vuex';
 import MixModal from '../../mixins/mixmodal';
 
 export default {
@@ -51,6 +55,7 @@ export default {
       selecter: 'Выберите тип ЕИ'
     };
   },
+  computed: mapGetters(['hasRoleAcess']),
   mixins: [MixModal],
   mounted() {
     if (this.parametrs.type != 'create') {

@@ -204,7 +204,7 @@ export default {
       state.inventaryT.push(inventary);
     },
     updateTInventary(state, inventary) {
-      for (let inx in state.inventaryT) {
+      for (const inx in state.inventaryT) {
         if (state.inventaryT[inx].id == inventary.id)
           state.inventaryT[inx] = inventary;
       }
@@ -220,7 +220,7 @@ export default {
       state.inventaryPT.push(inventary);
     },
     updatePTInventary(state, inventary) {
-      for (let inx in state.inventaryPT) {
+      for (const inx in state.inventaryPT) {
         if (state.inventaryPT[inx].id == inventary.id)
           state.inventaryPT[inx] = inventary;
       }

@@ -29,7 +29,11 @@
           @clickMat="clickEquipment"
         />
       </div>
-      <div class="btn-control btn-control-eq-w" style="margin-top: 10px">
+      <div
+        class="btn-control btn-control-eq-w"
+        style="margin-top: 10px"
+        v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
+      >
         <button
           class="btn-small btn-add"
           @click="$router.push({ path: '/equipment/add' })"
@@ -41,7 +45,10 @@
         </button>
         <button class="btn-small" @click="edit">Редактировать</button>
       </div>
-      <div class="btn-control btn-control-eq-w">
+      <div
+        class="btn-control btn-control-eq-w"
+        v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
+      >
         <button class="btn-small" @click="banned">В архив</button>
       </div>
     </div>
@@ -131,7 +138,8 @@ export default {
     'allEquipmentPType',
     'allEquipment',
     'equipment',
-    'getAuth'
+    'getAuth',
+    'hasRoleAcess'
   ]),
   components: { TableMaterial, OpensFile, ShowProvider, MediaSlider },
   methods: {
@@ -222,19 +230,23 @@ export default {
   font-size: 13px;
   color: #009fff;
 }
+
 .main_content {
   width: 1600px;
   display: flex;
   flex-direction: row;
 }
+
 .body_table {
   width: 1150px;
   display: flex;
   flex-direction: column;
 }
+
 .right_info_block {
   width: 450px;
 }
+
 .btn-control-eq-w {
   width: 1100px;
 }
