@@ -263,13 +263,7 @@ export default {
       'changeDeficitDetal',
       'clearDetal'
     ]),
-    async unmount_clear() {
-      this.loader = true;
-      this.reverseMidlevareDetal();
-      await this.fetchDeficitDetal();
-      await this.fetchAllShipmentsNoStatus();
-      this.loader = false;
-    },
+     
     unmount_start_production(data) {
       if (!data) return;
       this.toProductionArr.forEach(el => {
@@ -302,10 +296,7 @@ export default {
     },
     keySearch(v) {
       this.filterDetalToArticle(String(v));
-    },
-    unmount_sh_list(res) {
-      if (res) this.fetchAllShipmentsSclad(true);
-    },
+    }, 
     unmount_tech_process() {
       this.techProcessID = null;
     },
