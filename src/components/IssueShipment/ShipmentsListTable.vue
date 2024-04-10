@@ -308,6 +308,8 @@ export default {
   async mounted() {
     this.loader = true;
     this.varShipment = this.getShipments;
+    this.clearShipments();
+    this.clearWorkings();
     await this.fetchAllShipmentsAssemblePagination({
       searchString: this.serchDataShipment,
       light: true,
