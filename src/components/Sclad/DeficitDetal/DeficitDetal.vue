@@ -387,7 +387,7 @@ export default {
     async clearAllDetal(){
       this.loader = true;
       this.clearDetal()
-      await this.fetchDeficitCbed();  
+      await this.fetchDeficitDetal();  
       this.loader = false;
     },
   },
