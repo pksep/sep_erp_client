@@ -463,8 +463,7 @@ export default {
       if (status == this.statusWorkings[0]) return 'work_operation';
       return 'delete_operation';
     },
-    toSetOrders(shipments) { 
-      this.clearAssemble()
+    toSetOrders(shipments) {  
       this.filterAssemblByShipments(shipments?.cbeds||[]);
     },
     openIzd(ass) {
