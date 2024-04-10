@@ -227,10 +227,10 @@ export default {
         state.filterProduct = state.product
 
       state.product = state.filterProduct;
-      state.product = state.product.filter(prod => 
+      return state.product = state.product.filter(prod => 
         prod.articl?.slice(0, str.length).toLowerCase() == str.toLowerCase() || 
         ((prod.name.toLowerCase()).indexOf(str.toLowerCase(), 0) != -1) ||
-        ((prod.fabricNumber.slice(0, str.length).toLowerCase()) == str.toLowerCase())
+        ((prod.fabricNumber?.slice(0, str.length).toLowerCase()) == str.toLowerCase())
       )
     },
     filterToAttentionProduct(state) {

@@ -195,7 +195,7 @@
             v-if="dataMedia"
             :static="true"
             :data="dataMedia"
-            :key="randomDataMedia"
+            :key="dataMedia.length"
             :width="'width: 30%;'"
             :width_main="'width: 97%;'"
           />
@@ -368,7 +368,6 @@ export default {
       id: null,
       documentsData: [],
       dataMedia: [],
-      randomDataMedia: random(10, 999),
 
       table_document_key: random(10, 999),
 
@@ -438,10 +437,23 @@ export default {
     },
     unmount_filemodal(res) {
       if (res) this.documentsData = res;
+      this.documentsData.forEach((file) =>
+        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      );
     },
     file_unmount(e) {
       if (!e) return 0;
       this.formData = e.formData;
+
+      for (let file of this.formData.getAll('document')) {
+        this.documentsData.push(file);
+        const sliderData = {
+          path: file.url,
+          type: file.typefile,
+          name: file.name,
+        };
+        this.dataMedia.push(sliderData);
+      }
     },
     unmount_material(mat) {
       if (this.instanMaterial == 2) this.listPokDet = mat.materialList;
@@ -500,13 +512,8 @@ export default {
           );
       }
 
-      if (this.documentsData.length) {
-        const new_array = [];
-        for (let inx in this.documentsData) {
-          new_array.push(this.documentsData[inx].id);
-        }
-        this.formData.append('file_base', JSON.stringify(new_array));
-      }
+      const files = this.documentsData.map(file => file.id)
+      this.formData.append('file_base', JSON.stringify(files));
 
       if (this.$route.params.copy == 'false') {
         this.formData.append('id', this.id);
@@ -628,10 +635,9 @@ export default {
 
       if (this.$route.params.copy == 'false') {
         this.documentsData = this.getOneSelectProduct.documents;
-        this.getOneSelectProduct.documents.forEach((d) =>
-          this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path }),
+        this.getOneSelectProduct.documents.forEach((file) =>
+          this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path }),
         );
-        this.randomDataMedia = random(10, 999);
 
         const { techProcesses } = await this.getOneProductTechProcess(
           this.getOneSelectProduct.id,

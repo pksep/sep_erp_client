@@ -122,7 +122,23 @@
 
     <div class="right_content">
       <div>
+          <div v-if="dataMedia">
+            <h3>Медиа файлы</h3>
+            <MediaSlider
+              v-if="dataMedia"
+              :static="true"
+              :data="dataMedia"
+              :key="dataMedia.length"
+              :width="'width: 30%;'"
+              :width_main="'width: 97%;'"
+            />
+        </div>
         <h3>Документы</h3>
+        <MiniTableDocument
+          :arrFileGet='documentsData'
+          @unmount='setDocs'
+          style='margin-top: 50px;'
+          :key="documentsData.length" />
         <div style='height: 50px;'>
           <FileLoader
             :typeGetFile='"getfile"'
@@ -151,6 +167,9 @@ import HaracteristicZag from './HaracteristicZag';
 import { mapActions, mapMutations, mapGetters } from 'vuex';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
+import { PATH_TO_FILE_CDN } from '@/js/path';
+import MediaSlider from '@/components/FileBase/MediaSlider';
+import MiniTableDocument from '@/components/FileBase/MiniTable';
 
 export default {
   data() {
@@ -201,7 +220,8 @@ export default {
       attention: false,
 
       data_arr: [],
-      loader: false
+      loader: false,
+      dataMedia: [],
     }
   },
   watch: {
@@ -214,12 +234,15 @@ export default {
     }
   },
   computed: mapGetters(['getUsers', 'getRoleAccesses']),
-  components: {ModalBaseMaterial, TechProcess, BaseFileModal, HaracteristicZag},
+  components: {ModalBaseMaterial, TechProcess, BaseFileModal, HaracteristicZag, MediaSlider, MiniTableDocument},
   methods: {
     ...mapActions(['createNewDetal', 'getAllUsers', 'getAllDetalsArticl']),
     ...mapMutations(['delitPathNavigate']),
     unmount_filemodal(res) {
       if (res) this.documentsData = res;
+      this.documentsData.forEach((file) =>
+        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      );
     },
     unmount_har_zam({
       workpiece_characterization,
@@ -254,6 +277,16 @@ export default {
     file_unmount(e) { 
       if (!e) return 0;
       this.formData = e.formData;
+
+      for (let file of this.formData.getAll('document')) {
+        this.documentsData.push(file);
+        const sliderData = {
+          path: file.url,
+          type: file.typefile,
+          name: file.name,
+        };
+        this.dataMedia.push(sliderData);
+      }
     },
     unmount_material(mat) {
       if (mat) this.materialList = mat.materialList;
@@ -272,13 +305,8 @@ export default {
       this.formData.append('workpiece_characterization', JSON.stringify(this.obj.workpiece_characterization));
       this.formData.append('attention', this.attention);
 
-      if (this.documentsData.length) {
-        const new_array = [];
-        for (let inx in this.documentsData) {
-          new_array.push(this.documentsData[inx].id);
-        }
-        this.formData.append('file_base', JSON.stringify(new_array))
-      }
+      const files = this.documentsData.map(file => file.id)
+      this.formData.append('file_base', JSON.stringify(files));
 
       this.formData.append('mat_zag', this.mat_zag ?
         this.mat_zag.id : null);

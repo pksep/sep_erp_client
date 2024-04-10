@@ -104,6 +104,7 @@ export default {
       }
     },
     returmFileSelectList() {
+      console.log(this.modalArrFiles, 'array');
       this.$emit('unmount', this.modalArrFiles);
       this.destroyModalF();
     },
