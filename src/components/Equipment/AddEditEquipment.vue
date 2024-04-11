@@ -75,7 +75,12 @@ export default {
       inputs: ''
     };
   },
-  computed: mapGetters(['hasRoleAcess']),
+  computed: {
+    ...mapGetters(['hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseEquipment', 'changeEverything');
+    }
+  },
   mixins: [MixModal],
   methods: {
     create() {
@@ -87,9 +92,7 @@ export default {
       });
       this.destroyModalF();
     },
-    hasAcess() {
-      return this.hasRoleAcess('baseEquipment', 'changeEverything');
-    },
+
     update() {
       if (this.inputs.length < 3) return 0;
       this.$emit('unmount', {

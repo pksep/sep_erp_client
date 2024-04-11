@@ -76,7 +76,12 @@ export default {
       modalArrFiles: []
     };
   },
-  computed: mapGetters(['hasRoleAcess']),
+  computed: {
+    ...mapGetters(['hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseFile', 'changeEverything');
+    }
+  },
   mixins: [MixModal],
   components: { OpensFile, FileWindow },
   methods: {
@@ -84,9 +89,7 @@ export default {
     getFilesToClick(file) {
       this.itemFiles = file;
     },
-    hasAcess() {
-      return this.hasRoleAcess('baseFile', 'changeEverything');
-    },
+
     addFile() {
       if (!this.itemFiles) return false;
 

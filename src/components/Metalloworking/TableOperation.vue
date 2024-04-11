@@ -650,6 +650,9 @@ export default {
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
+    },
+    hasAcess() {
+      return this.hasRoleAcess('metalloworking', 'changeEverything');
     }
   },
   components: {
@@ -688,9 +691,7 @@ export default {
       'breackFIlterMetal',
       'clearMetallworking'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('metalloworking', 'changeEverything');
-    },
+
     unmount_marks(res) {
       if (res == 'closed') return false;
       if (!res)

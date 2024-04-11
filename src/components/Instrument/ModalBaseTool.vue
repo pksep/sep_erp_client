@@ -115,13 +115,18 @@ export default {
       instrumentListId: []
     };
   },
-  computed: mapGetters([
-    'allTInstrument',
-    'allPTInstrument',
-    'allPPTInstrument',
-    'getOneNameInstrument',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'allTInstrument',
+      'allPTInstrument',
+      'allPPTInstrument',
+      'getOneNameInstrument',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseTools', 'changeEverything');
+    }
+  },
   components: { TableMaterial, ModalInstrumentInformation },
   mixins: [MixModal],
   methods: {
@@ -139,9 +144,7 @@ export default {
       'searchPTInst',
       'searchNameInst'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseTools', 'changeEverything');
-    },
+
     destroyModalF() {
       this.showModalInformation = false;
     },

@@ -238,13 +238,18 @@ export default {
   updated() {
     if (isEmpty(this.equipment)) this.$router.push('/baseequipment');
   },
-  computed: mapGetters([
-    'allEquipmentType',
-    'allEquipmentPType',
-    'equipment',
-    'getUsers',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'allEquipmentType',
+      'allEquipmentPType',
+      'equipment',
+      'getUsers',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseEquipment', 'changeEverything');
+    }
+  },
   components: {
     TableMaterial,
     AddFile,
@@ -268,9 +273,7 @@ export default {
       'filterAllEquipmentById',
       'delitPathNavigate'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseEquipment', 'changeEverything');
-    },
+
     saveEquipment() {
       if (this.$route.params.copy == 'false' && !this.obj.id) return 0;
       if (this.$route.params.copy != 'false' && !this.equipmentPT)

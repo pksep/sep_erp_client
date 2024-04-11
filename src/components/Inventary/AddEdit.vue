@@ -207,13 +207,23 @@ export default {
       dataMedia: []
     };
   },
-  computed: mapGetters([
-    'getRoleAccesses',
-    'getTInventary',
-    'getPTInventary',
-    'getOneInventary',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'getRoleAccesses',
+      'getTInventary',
+      'getPTInventary',
+      'getOneInventary',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'settings',
+        'changeEverything',
+        'nonProductionEquipmentAndInventory',
+        true
+      );
+    }
+  },
   components: {
     TableMaterial,
     ListProvider,
@@ -395,14 +405,6 @@ export default {
     addFileModal() {
       this.fileModalKey = random(1, 999);
       this.showModalFile = true;
-    },
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'nonProductionEquipmentAndInventory',
-        true
-      );
     }
   },
   async mounted() {

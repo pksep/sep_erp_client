@@ -178,12 +178,17 @@ export default {
     };
   },
   mixins: [MixModal],
-  computed: mapGetters([
-    'alltypeM',
-    'allPodTypeM',
-    'getOnePodMaterial',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'alltypeM',
+      'allPodTypeM',
+      'getOnePodMaterial',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseMaterial', 'changeEverything');
+    }
+  },
   components: { TableMaterial, MaterialInformation },
   methods: {
     ...mapActions([
@@ -202,9 +207,7 @@ export default {
       'searchMaterialMutation',
       'setOneTypeMMytation'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseMaterial', 'changeEverything');
-    },
+
     async clickMat(mat, type) {
       if (type == 'type') {
         this.material = mat;

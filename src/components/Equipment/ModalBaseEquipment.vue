@@ -99,13 +99,18 @@ export default {
     };
   },
   mixins: [MixModal],
-  computed: mapGetters([
-    'allEquipmentType',
-    'allEquipmentPType',
-    'allEquipment',
-    'equipment',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'allEquipmentType',
+      'allEquipmentPType',
+      'allEquipment',
+      'equipment',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseEquipment', 'changeEverything');
+    }
+  },
   components: { TableMaterial, ModalInformation },
   methods: {
     ...mapActions([
@@ -122,9 +127,7 @@ export default {
       'searchPTypeEq',
       'searchEq'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseEquipment', 'changeEverything');
-    },
+
     clickEquipmentType(equipment) {
       this.equipmentT = equipment;
       this.filterAllPTEquipment(this.equipmentT);

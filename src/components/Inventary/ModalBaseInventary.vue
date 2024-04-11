@@ -83,13 +83,23 @@ export default {
       inventaryListId: []
     };
   },
-  computed: mapGetters([
-    'getTInventary',
-    'getPTInventary',
-    'getInventary',
-    'getOneInventary',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'getTInventary',
+      'getPTInventary',
+      'getInventary',
+      'getOneInventary',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'settings',
+        'changeEverything',
+        'nonProductionEquipmentAndInventory',
+        true
+      );
+    }
+  },
   components: { TableMaterial },
   methods: {
     ...mapActions([
@@ -147,14 +157,6 @@ export default {
       if (!this.inventary) return 0;
       this.$emit('unmount', this.inventary);
       return this.destroyModalF();
-    },
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'nonProductionEquipmentAndInventory',
-        true
-      );
     }
   },
   async mounted() {

@@ -392,12 +392,17 @@ export default {
       if (val) this.select_product = null;
     }
   },
-  computed: mapGetters([
-    'allBuyer',
-    'getOneShipments',
-    'getParentsShipments',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'allBuyer',
+      'getOneShipments',
+      'getParentsShipments',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('issueShipments', 'changeEverything');
+    }
+  },
   components: {
     DatePicterCustom,
     ProductList,
@@ -425,9 +430,7 @@ export default {
       'fetchAllShipmentsById',
       'fetchIncludesFolderSh'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('issueShipments', 'changeEverything');
-    },
+
     ...mapMutations(['setOneShipment', 'filterToParentShipments']),
     unmount_buyer(buyer) {
       if (buyer) this.buyer = buyer.id;

@@ -183,12 +183,17 @@ export default {
   updated() {
     if (isEmpty(this.getOneNameInstrument)) this.$router.push('/basetools');
   },
-  computed: mapGetters([
-    'allTInstrument',
-    'allPTInstrument',
-    'getOneNameInstrument',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'allTInstrument',
+      'allPTInstrument',
+      'getOneNameInstrument',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseTools', 'changeEverything');
+    }
+  },
   components: {
     TableMaterial,
     ListProvider,
@@ -209,9 +214,7 @@ export default {
       'filterAllInstrumentNyId',
       'delitPathNavigate'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseTools', 'changeEverything');
-    },
+
     unmount_filemodal(res) {
       if (res) this.arrFileGet = res;
       this.arrFileGet.forEach(file =>

@@ -258,7 +258,7 @@ export default {
   mixins: [MixShipments, MixModal],
   computed: {
     ...mapGetters(['getOneShipments', 'hasRoleAcess']),
-    hasAccess() {
+    hasAcess() {
       return this.hasRoleAcess('issueShipments', 'changeEverything');
     }
   },

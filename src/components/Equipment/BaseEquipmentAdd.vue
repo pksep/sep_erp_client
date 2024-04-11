@@ -213,12 +213,17 @@ export default {
       dataMedia: []
     };
   },
-  computed: mapGetters([
-    'allEquipmentType',
-    'allEquipmentPType',
-    'getUsers',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'allEquipmentType',
+      'allEquipmentPType',
+      'getUsers',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseEquipment', 'changeEverything');
+    }
+  },
   components: {
     TableMaterial,
     AddFile,
@@ -241,9 +246,7 @@ export default {
       'searchPTypeEq',
       'delitPathNavigate'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseEquipment', 'changeEverything');
-    },
+
     addProvider() {
       this.showProvider = true;
       this.keyWhenModalListProvider = random(10, 999);

@@ -92,7 +92,12 @@ export default {
     };
   },
   mixins: [MixModal],
-  computed: mapGetters(['hasRoleAcess']),
+  computed: {
+    ...mapGetters(['hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseTools', 'changeEverything');
+    }
+  },
   mounted() {
     if (this.parametrs.type != 'create') this.titleapp = 'Редактирование';
     if (this.parametrs.type == 'edit') {
@@ -101,9 +106,6 @@ export default {
     }
   },
   methods: {
-    hasAcess() {
-      return this.hasRoleAcess('baseTools', 'changeEverything');
-    },
     create() {
       if (this.inputs.length < 3) return 0;
       this.$emit('unmount', {

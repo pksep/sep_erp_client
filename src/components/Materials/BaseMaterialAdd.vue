@@ -475,7 +475,10 @@ export default {
       'getOnePPT',
       'getLinkId',
       'hasRoleAcess'
-    ])
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseMaterial', 'changeEverything');
+    }
   },
   methods: {
     ...mapActions([
@@ -497,9 +500,7 @@ export default {
       'setOneTypeMMytation',
       'addOnePPTyep'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseMaterial', 'changeEverything');
-    },
+
     unmount_filemodal(res) {
       if (res) this.arrFileGet = res;
       this.arrFileGet.forEach(d =>

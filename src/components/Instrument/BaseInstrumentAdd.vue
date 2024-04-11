@@ -178,12 +178,17 @@ export default {
       attention: false
     };
   },
-  computed: mapGetters([
-    'allTInstrument',
-    'allPTInstrument',
-    'getLinkIdInstrument',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'allTInstrument',
+      'allPTInstrument',
+      'getLinkIdInstrument',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseTools', 'changeEverything');
+    }
+  },
   components: {
     TableMaterial,
     ListProvider,
@@ -204,9 +209,7 @@ export default {
       'searchPTInst',
       'delitPathNavigate'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseTools', 'changeEverything');
-    },
+
     unmount_filemodal(res) {
       if (res) this.arrFileGet = res;
       this.arrFileGet.forEach(file =>

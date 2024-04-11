@@ -262,16 +262,19 @@ export default {
     OpensFile,
     DatePicterCustom
   },
-  computed: mapGetters(['getAuth', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['getAuth', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('issue', 'changeEverything');
+    }
+  },
   mixins: [MixModal],
   methods: {
     ...mapActions(['createIssue', 'updateIssue']),
     dataReturn() {
       return dataFormat();
     },
-    hasAcess() {
-      return this.hasRoleAcess('issue', 'changeEverything');
-    },
+
     addIssue() {
       this.destroyModalF();
       this.$emit('unmount', 'test');

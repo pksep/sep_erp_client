@@ -102,7 +102,12 @@ export default {
     DetalModal,
     PrintComplet
   },
-  computed: mapGetters(['hasRoleAcess']),
+  computed: {
+    ...mapGetters(['hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('issueShipments', 'changeEverything');
+    }
+  },
   mixins: [MixModal],
   methods: {
     unmount_print() {
@@ -127,9 +132,7 @@ export default {
         }
       }
     },
-    hasAcess() {
-      return this.hasRoleAcess('issueShipments', 'changeEverything');
-    },
+
     delitComplect(obj) {
       this.komplect = this.komplect.filter(
         el => el.obj.id != obj.obj.id && el.type == obj.type

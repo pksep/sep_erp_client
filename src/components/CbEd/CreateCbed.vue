@@ -309,7 +309,12 @@ export default {
       dataMedia: []
     };
   },
-  computed: mapGetters(['getUsers', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['getUsers', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseCbed', 'changeEverything');
+    }
+  },
   components: {
     ModalBaseMaterial,
     TechProcess,
@@ -344,9 +349,7 @@ export default {
     unmount_articl(articl) {
       this.obj.articl = articl;
     },
-    hasAcess() {
-      return this.hasRoleAcess('baseCbed', 'changeEverything');
-    },
+
     unmount_filemodal(res) {
       if (res) this.documentsData = res;
       this.documentsData.forEach(file =>

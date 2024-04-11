@@ -359,7 +359,12 @@ export default {
       this.table_document_key = random(1, 999);
     }
   },
-  computed: mapGetters(['getUsers', 'getOneSelectCbEd', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['getUsers', 'getOneSelectCbEd', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseCbed', 'changeEverything');
+    }
+  },
   components: {
     ModalBaseMaterial,
     TechProcess,
@@ -383,9 +388,7 @@ export default {
       'getOneCbEdById'
     ]),
     ...mapMutations(['delitPathNavigate', 'setOneCbed']),
-    hasAcess() {
-      return this.hasRoleAcess('baseCbed', 'changeEverything');
-    },
+
     unmount_filemodal(res) {
       if (res) this.documentsData = res;
       this.documentsData.forEach(file =>
