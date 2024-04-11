@@ -275,7 +275,6 @@
     />
     <DetalModal
       :key="detalModalKey"
-      :acess="hasAcess"
       v-if="parametrs_detal"
       :id="parametrs_detal"
     />

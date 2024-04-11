@@ -779,7 +779,6 @@
       v-if="parametrs_detal"
       :key="detalModalKey"
       :id="parametrs_detal"
-      :acess="hasAcess"
     />
     <CbedModalInfo
       v-if="parametrs_cbed"

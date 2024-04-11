@@ -474,7 +474,6 @@
     <DetalModal
       v-if="parametrs_detal"
       :id="parametrs_detal"
-      :acess="hasAcess"
       :key="detalModalKey"
     />
     <CbedModalInfo

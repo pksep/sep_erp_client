@@ -559,7 +559,6 @@
     <DetalModal
       :key="detalModalKey"
       v-if="parametrs_detal"
-      :acess="hasAcess"
       :id="parametrs_detal"
     />
     <OperationPathModal

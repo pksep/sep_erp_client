@@ -228,7 +228,7 @@
               npo-copy
               npo-copy-content
             >
-              {{ metalowork?.detal?.name || 'Нет детали' }}
+              {{ metalowork?.detal?.name || 'Нет детали' }}111
             </td>
             <!-- Наименование Детали -->
             <td id="th5" class="center">
@@ -392,7 +392,6 @@
     />
     <DetalModal
       :key="detalModalKey"
-      :acess="hasAcess"
       v-if="parametrs_detal"
       :id="parametrs_detal"
     />

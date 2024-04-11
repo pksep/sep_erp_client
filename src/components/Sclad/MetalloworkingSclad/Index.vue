@@ -336,7 +336,6 @@
       :key="detalModalKey"
       v-if="parametrs_detal"
       :id="parametrs_detal"
-      :acess="hasAcess"
     />
     <WorkersForIzd
       v-if="WorkersForIzdKey && WorkersForIzdIzd && hasAcess"
