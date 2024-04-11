@@ -762,7 +762,6 @@
       v-if="shipmentKey"
       :key="shipmentKey"
       :izd="izdForSchipment"
-      :acess="hasAcess"
     />
     <OpensFile
       :parametrs="itemFiles"
@@ -779,7 +778,6 @@
       v-if="parametrs_detal"
       :key="detalModalKey"
       :id="parametrs_detal"
-      :acess="hasAcess"
     />
     <CbedModalInfo
       v-if="parametrs_cbed"
@@ -795,7 +793,6 @@
       :select_worker_id="select_worker_id"
       v-if="select_worker_id"
       :key="key_worker"
-      :acess="hasAcess"
     />
     <AddWaybill
       v-if="selected_assembly?.id"
@@ -955,7 +952,17 @@ export default {
   beforeCreate() {
     this.$options.components.AddWaybill = AddWaybill;
   },
-  computed: mapGetters(['allBuyer', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['allBuyer', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'completeSets',
+        true
+      );
+    }
+  },
   methods: {
     ...mapActions([
       'fetchComplitAssembly',
@@ -1088,7 +1095,7 @@ export default {
       });
     },
     async createComplectKit() {
-      if (!this.has_shipments_ids.length)
+      if (!this.has_shipments_ids.length && !this.setToScladKits)
         return showMessage('', 'Выберите заказ', 'w');
 
       this.loader = true;
@@ -1238,14 +1245,6 @@ export default {
       }
 
       return true;
-    },
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'completeSets',
-        true
-      );
     }
   },
   async mounted() {
