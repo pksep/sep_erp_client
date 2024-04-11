@@ -47,12 +47,15 @@ export default {
       updateDeficit: false
     };
   },
-  computed: mapGetters(['getDeficit', 'hasRoleAcess']),
-  methods: {
-    ...mapActions(['fetchDeficit', 'fetchUpdateDeficit']),
+  computed: {
+    ...mapGetters(['getDeficit', 'hasRoleAcess']),
     hasAcess() {
       return this.hasRoleAcess('settings', 'changeEverything', 'deficit', true);
-    },
+    }
+  },
+  methods: {
+    ...mapActions(['fetchDeficit', 'fetchUpdateDeficit']),
+
     update() {
       if (
         isNaN(this.minRemainder) ||

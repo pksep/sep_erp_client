@@ -60,7 +60,17 @@ export default {
       PTInstrument: null
     };
   },
-  computed: mapGetters(['allTInstrument', 'allPTInstrument', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['allTInstrument', 'allPTInstrument', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'settings',
+        'changeEverything',
+        'toolsAndAccessories',
+        true
+      );
+    }
+  },
   components: { AddEditInstruent, TableMaterial },
   methods: {
     ...mapActions([
@@ -73,14 +83,7 @@ export default {
       'updatePTInstryment'
     ]),
     ...mapMutations(['filterAllpInstrument']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'toolsAndAccessories',
-        true
-      );
-    },
+
     unmount(res) {
       if (!res) return 0;
 

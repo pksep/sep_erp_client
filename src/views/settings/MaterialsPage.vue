@@ -68,7 +68,17 @@ export default {
       instance: 1
     };
   },
-  computed: mapGetters(['alltypeM', 'allPodTypeM', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['alltypeM', 'allPodTypeM', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'settings',
+        'changeEverything',
+        'material',
+        true
+      );
+    }
+  },
   components: {
     AddEditMat,
     TableMaterial
@@ -85,14 +95,7 @@ export default {
       'getAllPodTypeMaterial'
     ]),
     ...mapMutations(['getInstansMaterial', 'throwInstans']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'material',
-        true
-      );
-    },
+
     async unmount(res) {
       console.log(res);
       if (!res) return 0;

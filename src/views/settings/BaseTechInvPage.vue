@@ -71,7 +71,17 @@ export default {
     };
   },
   components: { TableMaterial, AddEditInventary },
-  computed: mapGetters(['getTInventary', 'getPTInventary', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['getTInventary', 'getPTInventary', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'settings',
+        'changeEverything',
+        'nonProductionEquipmentAndInventory',
+        true
+      );
+    }
+  },
   methods: {
     ...mapActions([
       'addNewTInventary',
@@ -89,14 +99,7 @@ export default {
       'searchTInventary',
       'searchPTInventary'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'nonProductionEquipmentAndInventory',
-        true
-      );
-    },
+
     unmount(res) {
       if (!res) return 0;
 

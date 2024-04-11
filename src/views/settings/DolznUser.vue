@@ -48,9 +48,8 @@ export default {
   components: {
     AddRoles
   },
-  computed: mapGetters(['allRoles', 'hasRoleAcess', 'getAuth']),
-  methods: {
-    ...mapActions(['fetchRoles', 'removeRole', 'createRole', 'editRoleById']),
+  computed: {
+    ...mapGetters(['allRoles', 'hasRoleAcess', 'getAuth']),
     hasAcess() {
       return this.hasRoleAcess(
         'settings',
@@ -58,7 +57,11 @@ export default {
         'positionEmployees',
         true
       );
-    },
+    }
+  },
+  methods: {
+    ...mapActions(['fetchRoles', 'removeRole', 'createRole', 'editRoleById']),
+
     addRole() {
       this.parametrs = { type: 'create' };
       this.addPanel = true;

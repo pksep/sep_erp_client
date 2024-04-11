@@ -126,12 +126,15 @@ export default {
   components: {
     CustomCheckBox
   },
-  computed: mapGetters(['allRoles', 'hasRoleAcess']),
-  methods: {
-    ...mapActions(['fetchRoles', 'fetchUpdateAccessesRole']),
+  computed: {
+    ...mapGetters(['allRoles', 'hasRoleAcess']),
     hasAcess() {
       return this.hasRoleAcess('settings', 'changeEverything', 'roles', true);
-    },
+    }
+  },
+  methods: {
+    ...mapActions(['fetchRoles', 'fetchUpdateAccessesRole']),
+
     updateAccess(accessType, item, newValue, childrenItem = null) {
       if (childrenItem !== null) {
         this.selectRole.accesses[item].childrens[childrenItem][accessType] =

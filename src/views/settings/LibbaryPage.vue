@@ -50,10 +50,8 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters(['hasRoleAcess', 'getChapter']),
-  components: { AddEditModal },
-  methods: {
-    ...mapActions(['getAllChapter', 'removeChapter']),
+  computed: {
+    ...mapGetters(['hasRoleAcess', 'getChapter']),
     hasAcess() {
       return this.hasRoleAcess(
         'settings',
@@ -61,7 +59,12 @@ export default {
         'libraryChapter',
         true
       );
-    },
+    }
+  },
+  components: { AddEditModal },
+  methods: {
+    ...mapActions(['getAllChapter', 'removeChapter']),
+
     unmount_chapter() {
       this.getAllChapter();
     },

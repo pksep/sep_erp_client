@@ -57,8 +57,8 @@ export default {
   data() {
     return {};
   },
-  computed: mapGetters(['hasRoleAcess']),
-  methods: {
+  computed: {
+    ...mapGetters(['hasRoleAcess']),
     hasAcess() {
       return this.hasRoleAcess(
         'settings',

@@ -145,7 +145,17 @@ export default {
       optionsUsers: []
     };
   },
-  computed: mapGetters(['getTypeOperations', 'hasRoleAcess', 'getUsers']),
+  computed: {
+    ...mapGetters(['getTypeOperations', 'hasRoleAcess', 'getUsers']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'settings',
+        'changeEverything',
+        'operations',
+        true
+      );
+    }
+  },
   watch: {
     value(newVal) {
       console.log(newVal);
@@ -159,14 +169,7 @@ export default {
       'updateTypeOperation',
       'getAllUsers'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'operations',
-        true
-      );
-    },
+
     addOperation() {
       this.operations.push({
         name: '',

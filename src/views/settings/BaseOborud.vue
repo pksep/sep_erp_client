@@ -60,11 +60,17 @@ export default {
       equipmentPT: null
     };
   },
-  computed: mapGetters([
-    'allEquipmentType',
-    'allEquipmentPType',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters(['allEquipmentType', 'allEquipmentPType', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'settings',
+        'changeEverything',
+        'equipment',
+        true
+      );
+    }
+  },
   components: { AddEditEquipment, TableMaterial },
   methods: {
     ...mapActions([
@@ -78,14 +84,7 @@ export default {
       'getAllEquipmentPType'
     ]),
     ...mapMutations(['filterAllPTEquipment']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'equipment',
-        true
-      );
-    },
+
     unmount(res) {
       if (!res) return 0;
       if (res.type == 'TYPE') {

@@ -94,7 +94,12 @@ export default {
       tr: null
     };
   },
-  computed: mapGetters(['getDB', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['getDB', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('settings', 'changeEverything', 'backup', true);
+    }
+  },
   methods: {
     ...mapActions([
       'fetchDB',
@@ -103,9 +108,7 @@ export default {
       'fetchInactionHors',
       'fetchChangeInaction'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('settings', 'changeEverything', 'backup', true);
-    },
+
     downloadDB() {
       if (!this.select_db)
         return showMessage('', 'Резервная копия не выбрана', 's');

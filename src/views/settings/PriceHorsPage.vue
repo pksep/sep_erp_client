@@ -38,9 +38,8 @@ export default {
       norm_hours: null
     };
   },
-  computed: mapGetters(['hasRoleAcess', 'getNormHours']),
-  methods: {
-    ...mapActions(['fetchUpdateNormHours', 'fetchGetNormHourse']),
+  computed: {
+    ...mapGetters(['hasRoleAcess', 'getNormHours']),
     hasAcess() {
       return this.hasRoleAcess(
         'settings',
@@ -48,7 +47,11 @@ export default {
         'normHours',
         true
       );
-    },
+    }
+  },
+  methods: {
+    ...mapActions(['fetchUpdateNormHours', 'fetchGetNormHourse']),
+
     async update() {
       const res = await this.fetchUpdateNormHours(this.norm_hours);
 
