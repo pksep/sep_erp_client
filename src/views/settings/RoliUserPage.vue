@@ -113,6 +113,7 @@ import { showMessage } from '@/js/';
 import { mapActions, mapGetters } from 'vuex';
 import CustomCheckBox from '@/UI/Checkbox.vue';
 import { reactive } from 'vue';
+
 export default {
   data() {
     return {

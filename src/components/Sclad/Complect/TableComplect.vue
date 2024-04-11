@@ -334,7 +334,8 @@ export default {
       parametrs_product: null,
 
       keyDefKomplectObject: null,
-      statusWorkings: statusWorkings
+      statusWorkings: statusWorkings,
+      showWaybillModal: false
     };
   },
   mixins: [Mixassembly_kits],
@@ -375,6 +376,7 @@ export default {
       return moreMinusNum(num);
     },
     addWaybill(to = 'add') {
+      this.showWaybillModal = true;
       this.keyAddWaybill = random(1, 999);
       this.type_open = to;
     },
@@ -496,6 +498,7 @@ export default {
       return moreMinusNum(actualShipments - actualCollected);
     },
     openDeficitForObject(assembly) {
+      this.selectedAss = null;
       this.selectedAss = assembly;
       this.keyDefKomplectObject = random(1, 999);
     },
