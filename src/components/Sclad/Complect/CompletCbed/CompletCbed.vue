@@ -15,8 +15,8 @@
   </div>
 </template>
 <script>
+import { mapMutations } from 'vuex';
 import SelectObject from '@/UI/SelectObject';
-import { mapActions, mapMutations } from 'vuex';
 import TableComplect from '@/components/Sclad/Complect/TableComplect';
 
 export default {
@@ -31,8 +31,7 @@ export default {
     TableComplect
   },
   methods: {
-    ...mapActions(['getAllChildrensListProduct', 'getAllChildrensListCbed']),
-    ...mapMutations(['filterAssemblByShipments', 'breackFIlterAssembl']),
+    ...mapMutations(['breackFIlterAssembl']),
     async unmount_select_object(data) {
       if (!data) {
         this.loader = true;

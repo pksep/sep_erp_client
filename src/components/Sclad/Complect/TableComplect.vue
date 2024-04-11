@@ -340,11 +340,11 @@ export default {
   mixins: [Mixassembly_kits],
   watch: {
     async parentType(newParentType) {
-      this.loader = true;
       this.parentTypeFromProp = newParentType;
       await this.$refs.shipmentListRef.clearFilter();
-      await this.updateAssemble();
       this.loader = true;
+      await this.updateAssemble();
+      this.loader = false;
     }
   },
   components: {
@@ -510,6 +510,7 @@ export default {
       const isFilterByShipment = this.cbed_ids.length || this.product_id;
       const isFilterByWorkers =
         this.cbed_ids_workers.length || this.product_ids.length;
+
       await this.fetchAssemblePlan({
         type: this.type,
         page: this.assemblesCurrentPage,
