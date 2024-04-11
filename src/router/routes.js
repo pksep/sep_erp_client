@@ -35,6 +35,7 @@ import Issues from '@/views/Issues';
 import BaseInventary from '@/views/BaseInventary';
 import Archive from '@/views/Archive';
 import Actions from '@/views/Actions';
+import Production from '@/views/Production/Production';
 
 // Components
 import AddMaterialBase from '@/components/Materials/BaseMaterialAdd';
@@ -513,5 +514,10 @@ export const routes = [
     path: '/actions',
     name: 'Действия пользователей',
     component: Actions
+  },
+  {
+    path: '/production',
+    name: 'Производство',
+    component: Production
   }
 ];
