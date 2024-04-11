@@ -361,7 +361,12 @@ export default {
       }
     }
   },
-  computed: mapGetters(['getUsers', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['getUsers', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseProduct', 'changeEverything');
+    }
+  },
   components: {
     ModalBaseMaterial,
     TechProcess,
@@ -375,9 +380,7 @@ export default {
   methods: {
     ...mapActions(['createNewProduct', 'getAllUsers', 'getAllArticlProduct']),
     ...mapMutations(['delitPathNavigate']),
-    hasAcess() {
-      return this.hasRoleAcess('baseProduct', 'changeEverything');
-    },
+
     unmount_tech_process(tp) {
       if (!tp?.id) return false;
 

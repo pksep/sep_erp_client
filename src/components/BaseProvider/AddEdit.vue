@@ -274,7 +274,12 @@ export default {
       dataMedia: []
     };
   },
-  computed: mapGetters(['getSetProvider', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['getSetProvider', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseProvider', 'changeEverything');
+    }
+  },
   components: {
     BaseTools,
     BaseEquipment,
@@ -288,9 +293,7 @@ export default {
   methods: {
     ...mapActions(['addOneProvider']),
     ...mapMutations(['delitPathNavigate']),
-    hasAcess() {
-      return this.hasRoleAcess('baseProvider', 'changeEverything');
-    },
+
     unmount(data) {
       if (!data) return 0;
       if (this.contact)

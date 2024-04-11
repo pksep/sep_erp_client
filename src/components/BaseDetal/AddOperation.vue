@@ -302,7 +302,12 @@ export default {
       id: null
     };
   },
-  computed: mapGetters(['getTypeOperations', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['getTypeOperations', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseDetal', 'changeEverything');
+    }
+  },
   mixins: [MixModal],
   components: { AddFile, MediaSlider, BaseTools, BaseEquipment, OpensFile },
   methods: {
@@ -312,9 +317,7 @@ export default {
       'fetchOneOperationById',
       'getAllTypeOperations'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseDetal', 'changeEverything');
-    },
+
     saveOperation() {
       if (!this.formData) this.formData = new FormData();
 

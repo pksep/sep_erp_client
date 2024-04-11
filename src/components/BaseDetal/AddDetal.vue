@@ -254,7 +254,12 @@ export default {
       }
     }
   },
-  computed: mapGetters(['getUsers', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['getUsers', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseDetal', 'changeEverything');
+    }
+  },
   components: {
     ModalBaseMaterial,
     TechProcess,
@@ -272,9 +277,7 @@ export default {
         this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
       );
     },
-    hasAcess() {
-      return this.hasRoleAcess('baseDetal', 'changeEverything');
-    },
+
     unmount_har_zam({
       workpiece_characterization,
       characteristic,

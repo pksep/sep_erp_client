@@ -174,7 +174,12 @@ export default {
       dataMedia: []
     };
   },
-  computed: mapGetters(['getSetBuyer', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['getSetBuyer', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseBuyer', 'changeEverything');
+    }
+  },
   components: { AddContact, OpensFile, BaseFileModal, MediaSlider },
   methods: {
     ...mapActions(['updateOneBuyer']),
@@ -185,9 +190,7 @@ export default {
         return (this.obj.contact[this.contact.index] = { ...data });
       this.obj.contact.push({ ...data });
     },
-    hasAcess() {
-      return this.hasRoleAcess('baseBuyer', 'changeEverything');
-    },
+
     addContact() {
       this.contact = null;
       this.keyModal = random(1, 999);

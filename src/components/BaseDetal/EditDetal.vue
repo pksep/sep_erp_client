@@ -289,7 +289,12 @@ export default {
       this.table_document_key = random(1, 999);
     }
   },
-  computed: mapGetters(['getOneSelectDetal', 'getUsers', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['getOneSelectDetal', 'getUsers', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseDetal', 'changeEverything');
+    }
+  },
   components: {
     BaseFileModal,
     ModalBaseMaterial,
@@ -309,9 +314,7 @@ export default {
       'getOneDetalTechProcess',
       'getOneDetal'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseDetal', 'changeEverything');
-    },
+
     ...mapMutations(['delitPathNavigate', 'addOneSelectDetal']),
     unmount_filemodal(res) {
       if (res) this.documentsData = res;

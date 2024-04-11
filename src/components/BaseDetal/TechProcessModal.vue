@@ -275,11 +275,12 @@ export default {
       screenY: 0
     };
   },
-  computed: mapGetters([
-    'allOperationNewList',
-    'getTypeOperations',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters(['allOperationNewList', 'getTypeOperations', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseDetal', 'changeEverything');
+    }
+  },
   components: { AddFile, AddOperation, MediaSlider, OpensFile },
   mixins: [MixModal],
   methods: {
@@ -295,9 +296,7 @@ export default {
       'removeOperationStorage',
       'movingOperation'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseDetal', 'changeEverything');
-    },
+
     addDock(val) {
       if (!val?.target?.files) return null;
       [...val.target.files].forEach(f => {

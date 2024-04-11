@@ -393,7 +393,12 @@ export default {
       this.table_document_key = random(1, 999);
     }
   },
-  computed: mapGetters(['getUsers', 'getOneSelectProduct', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['getUsers', 'getOneSelectProduct', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseProduct', 'changeEverything');
+    }
+  },
   components: {
     ModalBaseMaterial,
     TechProcess,
@@ -416,9 +421,7 @@ export default {
       'getAllProductById'
     ]),
     ...mapMutations(['delitPathNavigate', 'setOneProduct']),
-    hasAcess() {
-      return this.hasRoleAcess('baseProduct', 'changeEverything');
-    },
+
     unmount_tech_process(tp) {
       if (!tp?.id) return false;
 

@@ -236,7 +236,12 @@ export default {
       detalList: []
     };
   },
-  computed: mapGetters(['allDetal', 'allCbed', 'allProduct', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['allDetal', 'allCbed', 'allProduct', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseDetal', 'changeEverything');
+    }
+  },
   components: { DetalModal, CbedModalInfo, ProductModalInfo },
   mixins: [MixModal],
   methods: {
@@ -264,9 +269,7 @@ export default {
 
       this.tr = eSelectSpan(this.tr, e);
     },
-    hasAcess() {
-      return this.hasRoleAcess('baseDetal', 'changeEverything');
-    },
+
     infoDetal(detal) {
       this.detalModalKey = random(1, 999);
       this.parametrs_detal = detal.id;
