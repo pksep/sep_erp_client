@@ -234,9 +234,6 @@
       :izd="izdForSchipment"
       v-if="shipmentKey"
       :key="shipmentKey"
-      :acess="
-        hasRoleAcess('sclad', 'changeEverything', 'deficitProduction', true)
-      "
     />
     <ProductModalInfo
       :id="parametrs_product"
@@ -451,6 +448,14 @@ export default {
       this.clearProduct();
       await this.fetchDeficitProducts();
       this.loader = false;
+    },
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'deficitProduction',
+        true
+      );
     }
   },
   async mounted() {
