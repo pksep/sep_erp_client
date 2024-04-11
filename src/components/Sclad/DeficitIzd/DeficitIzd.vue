@@ -293,7 +293,9 @@ export default {
       productModalKey: random(1, 999)
     };
   },
-  computed: mapGetters(['allProduct', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['allProduct', 'hasRoleAcess'])
+  },
   components: {
     ProductModalInfo,
     DescriptionModal,
@@ -448,14 +450,6 @@ export default {
       this.clearProduct();
       await this.fetchDeficitProducts();
       this.loader = false;
-    },
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'deficitProduction',
-        true
-      );
     }
   },
   async mounted() {
