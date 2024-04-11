@@ -157,12 +157,7 @@
         </div>
 
         <div class="container__out-btn-control">
-          <div
-            class="btn-control out-btn-control"
-            v-if="
-              hasRoleAcess('sclad', 'changeEverything', 'shippingTasks', true)
-            "
-          >
+          <div class="btn-control out-btn-control" v-if="hasAcess">
             <button class="btn-status" @click="destroyModal">Отменить</button>
             <button
               class="btn-status btn-black"
@@ -268,7 +263,17 @@ export default {
       date_shipments_fakt: new Date().toLocaleDateString('ru-RU')
     };
   },
-  computed: mapGetters(['hasRoleAcess']),
+  computed: {
+    ...mapGetters(['hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'shippingTasks',
+        true
+      );
+    }
+  },
   components: {
     KomplectModal,
     OpensFile,
@@ -285,6 +290,7 @@ export default {
       'fetchCreateShComplit'
     ]),
     ...mapMutations(['setStatusShipments']),
+
     destroyModal(is_true = false) {
       this.$emit('unmount', is_true);
       this.loader = false;

@@ -101,7 +101,10 @@ export default {
   left: 0;
   top: 0;
 }
-
+.btn-sub-group {
+  display: flex;
+  gap: 10px;
+}
 body {
   margin: 0px;
 }

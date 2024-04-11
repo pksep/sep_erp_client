@@ -47,7 +47,7 @@
     :select_worker_id="select_worker_id"
     v-if="select_worker_id"
     :key="key_worker"
-    :acess="hasRoleAcess('sclad', 'changeEverything', 'deficitMaterial', true)"
+    :acess="hasAcess"
   />
 </template>
 <script>
@@ -75,7 +75,17 @@ export default {
     };
   },
   components: { ShipmentsModal, WorkerModal },
-  computed: mapGetters(['hasRoleAcess']),
+  computed: {
+    ...mapGetters(['hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'deficitMaterial',
+        true
+      );
+    }
+  },
   mixins: [MixModal],
   methods: {
     openShipments(id) {

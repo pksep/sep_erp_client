@@ -71,10 +71,7 @@
           </table>
         </div>
       </div>
-      <div
-        class="btn-control"
-        v-if="hasRoleAcess('baseProduct', 'changeEverything')"
-      >
+      <div class="btn-control" v-if="hasAcess">
         <p>
           <button class="btn-small btn-add" @click="createProduct">
             Создать
@@ -244,7 +241,12 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters(['allProduct', 'getAuth', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['allProduct', 'getAuth', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseProduct', 'changeEverything');
+    }
+  },
 
   components: {
     TableDocument,
@@ -269,6 +271,7 @@ export default {
       'filterProductToDate',
       'filterProductToMyObject'
     ]),
+
     unmount_tech_process(tp) {
       this.type_open_techprocess = null;
       if (!tp?.id) return false;

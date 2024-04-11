@@ -198,17 +198,7 @@
           </tbody>
         </table>
         <div class="container__out-btn-control">
-          <div
-            class="btn-control out-btn-control wh_70p"
-            v-if="
-              hasRoleAcess(
-                'sclad',
-                'changeEverything',
-                'deficitProduction',
-                true
-              )
-            "
-          >
+          <div class="btn-control out-btn-control wh_70p" v-if="hasAcess">
             <button class="btn-small" @click="normTimeOperation">
               Норма времени по операциям
             </button>
@@ -234,6 +224,7 @@
       :izd="izdForSchipment"
       v-if="shipmentKey"
       :key="shipmentKey"
+      :acess="hasAcess"
     />
     <ProductModalInfo
       :id="parametrs_product"
@@ -294,7 +285,15 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(['allProduct', 'hasRoleAcess'])
+    ...mapGetters(['allProduct', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'deficitProduction',
+        true
+      );
+    }
   },
   components: {
     ProductModalInfo,
@@ -322,6 +321,7 @@ export default {
       'clearProduct',
       'changeKolDeficitProduct'
     ]),
+
     // Меняем параметры с учетом заказа
     unmount_start_production(data) {
       if (!data) return;

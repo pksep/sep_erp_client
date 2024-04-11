@@ -25,10 +25,7 @@
               </p>
             </div>
           </div>
-          <div
-            class="btn-control out-btn-control"
-            v-if="hasRoleAcess('baseTools', 'changeEverything')"
-          >
+          <div class="btn-control out-btn-control" v-if="hasAcess">
             <button
               class="btn-status btn-black"
               v-if="parametrs.type == 'create'"
@@ -58,10 +55,7 @@
               <input type="text" v-model.trim="inputs" />
             </p>
           </div>
-          <div
-            class="btn-control out-btn-control"
-            v-if="hasRoleAcess('baseTools', 'changeEverything')"
-          >
+          <div class="btn-control out-btn-control" v-if="hasAcess">
             <button
               class="btn-status btn-black"
               v-if="parametrs.type == 'create'"
@@ -98,7 +92,12 @@ export default {
     };
   },
   mixins: [MixModal],
-  computed: mapGetters(['hasRoleAcess']),
+  computed: {
+    ...mapGetters(['hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseTools', 'changeEverything');
+    }
+  },
   mounted() {
     if (this.parametrs.type != 'create') this.titleapp = 'Редактирование';
     if (this.parametrs.type == 'edit') {

@@ -129,7 +129,7 @@
         <button
           class="btn-small btn-del"
           @click="confirmResetInSets"
-          v-if="hasRoleAcess('sclad', 'changeEverything', 'residuals', true)"
+          v-if="hasAcess"
         >
           Обнулить "В наборах"
         </button>
@@ -137,7 +137,6 @@
     </div>
     <DetalModal
       :key="detalModalKey"
-      :acess="hasRoleAcess('sclad', 'changeEverything', 'residuals', true)"
       v-if="parametrs_detal"
       :id="parametrs_detal"
     />
@@ -192,7 +191,12 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters(['allDetal', 'allCbed', 'allProduct', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['allDetal', 'allCbed', 'allProduct', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('sclad', 'changeEverything', 'residuals', true);
+    }
+  },
   components: { DetalModal, CbedModalInfo, ProductModalInfo, PromptMiniModal },
   methods: {
     ...mapActions([
@@ -219,6 +223,7 @@ export default {
       'resetInKitsDetal',
       'resetInKitsProduct'
     ]),
+
     confirmResetInSets() {
       this.key_show_confirm_modal = random(1, 999);
     },

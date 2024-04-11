@@ -65,10 +65,7 @@
                 </tr>
               </table>
             </div>
-            <div
-              class="btn-control"
-              v-if="hasRoleAcess('baseCbed', 'changeEverything')"
-            >
+            <div class="btn-control" v-if="hasAcess">
               <p>
                 <button class="btn-small btn-add" @click="createProduct">
                   Создать
@@ -149,10 +146,7 @@
             </table>
           </div>
         </div>
-        <div
-          class="btn-control"
-          v-if="hasRoleAcess('baseCbed', 'changeEverything')"
-        >
+        <div class="btn-control" v-if="hasAcess">
           <p>
             <button class="btn-small btn-add" @click="create">Создать</button>
             <button class="btn-small btn-add" @click="createCopy">
@@ -304,7 +298,12 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters(['allCbed', 'allProduct', 'getAuth', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['allCbed', 'allProduct', 'getAuth', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseCbed', 'changeEverything');
+    }
+  },
   components: {
     MediaSlider,
     TechProcess,
@@ -336,6 +335,7 @@ export default {
       'filterCbedToDate',
       'filterCbedToMyObject'
     ]),
+
     showModalNode() {
       if (!this.selectedCbEd) return false;
       if (typeof this.selectedCbEd.cbed == 'string')

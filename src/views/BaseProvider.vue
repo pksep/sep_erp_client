@@ -14,10 +14,7 @@
               @unmount_attention="unmount_attention"
             />
           </div>
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseProvider', 'changeEverything')"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <button
               class="btn-small btn-add"
               @click="$router.push({ path: '/baseprovider/addedit/add' })"
@@ -244,13 +241,18 @@ export default {
       detals_order: []
     };
   },
-  computed: mapGetters([
-    'allProvider',
-    'getMaterialProvider',
-    'getMaterialTProvider',
-    'getMaterialPTProvider',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'allProvider',
+      'getMaterialProvider',
+      'getMaterialTProvider',
+      'getMaterialPTProvider',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseProvider', 'changeEverything');
+    }
+  },
   components: {
     OpensFile,
     TableMaterial,
@@ -273,6 +275,7 @@ export default {
       'filterToAttentionProvider',
       'filterProviderToDate'
     ]),
+
     unmount_table_material(providers) {
       this.filterByMaterial(providers);
     },

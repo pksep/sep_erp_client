@@ -44,10 +44,7 @@
             @dbClickMat="dbClickPPTInstrument"
           />
         </div>
-        <div
-          class="btn-control body_table_instr"
-          v-if="hasRoleAcess('baseTools', 'changeEverything')"
-        >
+        <div class="btn-control body_table_instr" v-if="hasAcess">
           <button
             class="btn-small btn-add"
             v-if="!get_one"
@@ -75,10 +72,7 @@
             </tr>
           </table>
         </div>
-        <div
-          class="container__out-btn-control"
-          v-if="hasRoleAcess('baseTools', 'changeEverything')"
-        >
+        <div class="container__out-btn-control" v-if="hasAcess">
           <div class="btn-control out-btn-control" v-if="!get_one">
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button
@@ -121,13 +115,18 @@ export default {
       instrumentListId: []
     };
   },
-  computed: mapGetters([
-    'allTInstrument',
-    'allPTInstrument',
-    'allPPTInstrument',
-    'getOneNameInstrument',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'allTInstrument',
+      'allPTInstrument',
+      'allPPTInstrument',
+      'getOneNameInstrument',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseTools', 'changeEverything');
+    }
+  },
   components: { TableMaterial, ModalInstrumentInformation },
   mixins: [MixModal],
   methods: {
@@ -145,6 +144,7 @@ export default {
       'searchPTInst',
       'searchNameInst'
     ]),
+
     destroyModalF() {
       this.showModalInformation = false;
     },

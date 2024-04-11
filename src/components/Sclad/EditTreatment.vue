@@ -46,17 +46,7 @@
         <h3>Примечание:</h3>
         <textarea maxlength="250" v-model="description"></textarea>
 
-        <div
-          class="btn-control out-btn-control"
-          v-if="
-            hasRoleAcess(
-              'sclad',
-              'changeEverything',
-              'stockOrderAssembly',
-              true
-            )
-          "
-        >
+        <div class="btn-control out-btn-control" v-if="hasAcess">
           <button class="btn-status" @click="destroyModalF">Отменить</button>
           <button class="btn-status btn-black" @click="save">Сохранить</button>
         </div>
@@ -84,10 +74,21 @@ export default {
       description: ''
     };
   },
-  computed: mapGetters(['hasRoleAcess']),
+  computed: {
+    ...mapGetters(['hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'stockOrderAssembly',
+        true
+      );
+    }
+  },
   mixins: [MixModal],
   methods: {
     ...mapActions(['fetchUpdateWorkerItem']),
+
     async save() {
       const data = {
         count_shipments: this.count_shipments,
