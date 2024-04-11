@@ -5,11 +5,7 @@
       <div class="block">
         <DatePicterRange @unmount="changeDatePicterRange" />
       </div>
-      <button
-        v-if="hasRoleAcess('issue', 'changeEverything')"
-        class="btn-add btn"
-        @click="addIssue"
-      >
+      <button v-if="hasAcess" class="btn-add btn" @click="addIssue">
         Дать задачу
       </button>
     </div>
@@ -87,6 +83,9 @@ export default {
   },
   methods: {
     ...mapActions(['fetchIssueList']),
+    hasAcess() {
+      return this.hasRoleAcess('issue', 'changeEverything');
+    },
     addIssue() {
       this.showAddIssue = true;
       this.keyAddIssue = random(1, 999);

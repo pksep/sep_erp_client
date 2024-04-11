@@ -129,10 +129,7 @@
           </div>
 
           <div v-if="shipment_sclad && getOneShipments?.id">
-            <div
-              class="btn-control"
-              v-if="hasRoleAcess('issueShipments', 'changeEverything')"
-            >
+            <div class="btn-control" v-if="hasAcess">
               <button class="btn-small btn-add" @click="openShipment">
                 Отгрузить
               </button>
@@ -165,7 +162,7 @@
           <DetalModal
             :key="detalModalKey"
             v-if="parametrs_detal"
-            :acess="hasRoleAcess('issueShipments', 'changeEverything')"
+            :acess="hasAcess"
             :id="parametrs_detal"
           />
           <CbedModalInfo
@@ -260,7 +257,7 @@ export default {
       require('@/components/IssueShipment/TableKomplect').default;
   },
   mixins: [MixShipments, MixModal],
-  computed: mapGetters(['getOneShipments']),
+  computed: mapGetters(['getOneShipments', 'hasRoleAcess']),
   components: {
     OpensFile,
     DetalModal,
@@ -274,6 +271,9 @@ export default {
   },
   methods: {
     ...mapActions(['fetchAllBuyers']),
+    hasAcess() {
+      return this.hasRoleAcess('issueShipments', 'changeEverything');
+    },
     unmount_dbclick(id) {
       this.childrenSord(id);
     },

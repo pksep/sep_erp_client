@@ -36,7 +36,7 @@
               >{{ user.login }}</span
             >
             <button
-              v-if="hasRoleAcess('issue', 'changeEverything') && is_me != 'me'"
+              v-if="hasAcess && is_me != 'me'"
               class="btn-small btn-add"
               @click="selectUser('executor')"
             >
@@ -52,7 +52,7 @@
               >{{ user.login }}</span
             >
             <button
-              v-if="hasRoleAcess('issue', 'changeEverything') && is_me != 'me'"
+              v-if="hasAcess && is_me != 'me'"
               class="btn-small btn-add"
               @click="selectUser('controller')"
             >
@@ -119,7 +119,7 @@
               /></span>
             </div>
             <button
-              v-if="hasRoleAcess('issue', 'changeEverything') && is_me != 'me'"
+              v-if="hasAcess && is_me != 'me'"
               class="btn-small btn-add"
               @click="addProduct"
             >
@@ -151,7 +151,7 @@
             <button
               class="btn-small btn-add"
               @click="openFileModal"
-              v-if="hasRoleAcess('issue', 'changeEverything') && is_me != 'me'"
+              v-if="hasAcess && is_me != 'me'"
             >
               Добавить
             </button>
@@ -168,10 +168,7 @@
         </div>
 
         <div class="container__out-btn-control">
-          <div
-            class="btn-control out-btn-control"
-            v-if="hasRoleAcess('issue', 'changeEverything')"
-          >
+          <div class="btn-control out-btn-control" v-if="hasAcess">
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button class="btn-status btn-black" @click="addIssue">
               {{ editIssue ? 'Обновить' : 'Дать задачу' }}
@@ -271,6 +268,9 @@ export default {
     ...mapActions(['createIssue', 'updateIssue']),
     dataReturn() {
       return dataFormat();
+    },
+    hasAcess() {
+      return this.hasRoleAcess('issue', 'changeEverything');
     },
     addIssue() {
       this.destroyModalF();

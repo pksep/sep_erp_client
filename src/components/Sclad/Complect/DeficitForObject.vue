@@ -8,9 +8,7 @@
             Краткий Дефицит на комплектацию
             {{ assembly?.type_izd === 'cbed' ? 'Сборки' : 'Изделия' }}
             <button
-              v-if="
-                hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)
-              "
+              v-if="hasAcess"
               class="btn-small btn-add"
               @click="openDeepDeficit"
             >
@@ -343,7 +341,7 @@
       v-if="parametrs_detal"
       :id="parametrs_detal"
       :key="detalModalKey"
-      :acess="hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)"
+      :acess="hasAcess"
     />
     <CbedModalInfo
       v-if="parametrs_cbed"
@@ -466,6 +464,14 @@ export default {
       'fetchMetaloworkingById',
       'fetchNeedsByParent'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'completeSets',
+        true
+      );
+    },
     copyObject(object) {
       return copyObject(object);
     },

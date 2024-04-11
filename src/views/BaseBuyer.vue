@@ -14,10 +14,7 @@
               @unmount_attention="unmount_attention"
             />
           </div>
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseBuyer', 'changeEverything')"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <button class="btn-small btn-add" @click="create">Создать</button>
             <button class="btn-small" @click="edit">Редактировать</button>
             <button class="btn-small" @click="ban">В архив</button>
@@ -195,6 +192,9 @@ export default {
       'filterToAttentionBuyer',
       'filterBuyerToDate'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseBuyer', 'changeEverything');
+    },
     async setBuyer(buyer) {
       this.loader = true;
       const { documents, shipments } = await this.fetchIncludesBuyer({

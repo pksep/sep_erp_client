@@ -16,17 +16,7 @@
 
     <div class="btn-control">
       <button class="btn-small">Печать задания</button>
-      <button
-        class="btn-small btn-add"
-        v-if="
-          hasRoleAcess(
-            'sclad',
-            'changeEverything',
-            'circleProfileCutting',
-            true
-          )
-        "
-      >
+      <button class="btn-small btn-add" v-if="hasAcess">
         Создать накладную на передачу заготовок на металлообработку
       </button>
     </div>
@@ -52,7 +42,15 @@ export default {
   components: { OpPgMetalloworking },
   computed: mapGetters(['getTypeOperations', 'hasRoleAcess']),
   methods: {
-    ...mapActions(['getAllTypeOperations'])
+    ...mapActions(['getAllTypeOperations']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'circleProfileCutting',
+        true
+      );
+    }
   },
   async mounted() {
     // Получить все операции найти тип с отметкой и тогда показать

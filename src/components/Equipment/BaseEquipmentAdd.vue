@@ -87,10 +87,7 @@
               <td>{{ prov.name }}</td>
             </tr>
           </table>
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <button class="btn-small btn-add" @click="addProvider">
               Добавить из базы
             </button>
@@ -143,10 +140,7 @@
         />
       </div>
     </div>
-    <div
-      class="edit-save-block block"
-      v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
-    >
+    <div class="edit-save-block block" v-if="hasAcess">
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="addEquipment">
         Сохранить
@@ -247,6 +241,9 @@ export default {
       'searchPTypeEq',
       'delitPathNavigate'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseEquipment', 'changeEverything');
+    },
     addProvider() {
       this.showProvider = true;
       this.keyWhenModalListProvider = random(10, 999);

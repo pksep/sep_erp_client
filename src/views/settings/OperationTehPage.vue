@@ -104,10 +104,7 @@
           </tr>
         </table>
       </div>
-      <div
-        class="btn-control"
-        v-if="hasRoleAcess('settings', 'changeEverything', 'operations', true)"
-      >
+      <div class="btn-control" v-if="hasAcess">
         <button
           class="btn-small btn-add"
           @click="addOperation"
@@ -162,6 +159,14 @@ export default {
       'updateTypeOperation',
       'getAllUsers'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'settings',
+        'changeEverything',
+        'operations',
+        true
+      );
+    },
     addOperation() {
       this.operations.push({
         name: '',

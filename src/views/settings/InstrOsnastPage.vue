@@ -8,17 +8,7 @@
         :type="'T'"
         @clickMat="clickTInstrument"
       />
-      <div
-        class="btn-control"
-        v-if="
-          hasRoleAcess(
-            'settings',
-            'changeEverything',
-            'toolsAndAccessories',
-            true
-          )
-        "
-      >
+      <div class="btn-control" v-if="hasAcess">
         <button class="btn-add btn-small" @click="create('TYPE')">
           Создать
         </button>
@@ -35,17 +25,7 @@
         :type="'PT'"
         @clickMat="clickPTInstrument"
       />
-      <div
-        class="btn-control"
-        v-if="
-          hasRoleAcess(
-            'settings',
-            'changeEverything',
-            'toolsAndAccessories',
-            true
-          )
-        "
-      >
+      <div class="btn-control" v-if="hasAcess">
         <button class="btn-add btn-small" @click="create('PODTYPE')">
           Создать
         </button>
@@ -93,6 +73,14 @@ export default {
       'updatePTInstryment'
     ]),
     ...mapMutations(['filterAllpInstrument']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'settings',
+        'changeEverything',
+        'toolsAndAccessories',
+        true
+      );
+    },
     unmount(res) {
       if (!res) return 0;
 

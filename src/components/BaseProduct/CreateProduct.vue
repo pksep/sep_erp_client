@@ -117,10 +117,7 @@
                     </td>
                   </tr>
                 </table>
-                <div
-                  class="btn-control"
-                  v-if="hasRoleAcess('baseProduct', 'changeEverything')"
-                >
+                <div class="btn-control" v-if="hasAcess">
                   <button class="btn-add btn-small" @click="addParametrs">
                     Добавить
                   </button>
@@ -164,11 +161,7 @@
               <div style="height: 50px">
                 <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
               </div>
-              <div
-                class="btn-control"
-                style="margin-top: 20px"
-                v-if="hasRoleAcess('baseProduct', 'changeEverything')"
-              >
+              <div class="btn-control" style="margin-top: 20px" v-if="hasAcess">
                 <button class="btn-small" @click="addFileModal">
                   Добавить из базы
                 </button>
@@ -192,10 +185,7 @@
             <h3 class="link_h3">История изменений</h3>
           </div>
         </div>
-        <div
-          class="container__out-btn-control"
-          v-if="hasRoleAcess('baseProduct', 'changeEverything')"
-        >
+        <div class="container__out-btn-control" v-if="hasAcess">
           <div class="btn-control out-btn-control control-save">
             <button class="btn-status" @click="exit">Отменить</button>
             <button
@@ -256,10 +246,7 @@
               </td>
             </tr>
           </table>
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseProduct', 'changeEverything')"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <button class="btn-add btn-small" @click="addHaracteristic">
               Добавить
             </button>
@@ -388,6 +375,9 @@ export default {
   methods: {
     ...mapActions(['createNewProduct', 'getAllUsers', 'getAllArticlProduct']),
     ...mapMutations(['delitPathNavigate']),
+    hasAcess() {
+      return this.hasRoleAcess('baseProduct', 'changeEverything');
+    },
     unmount_tech_process(tp) {
       if (!tp?.id) return false;
 

@@ -61,7 +61,7 @@
     <DetalModal
       v-if="parametrs_detal"
       :key="detalModalKey"
-      :acess="hasRoleAcess('issueShipments', 'changeEverything')"
+      :acess="hasAcess"
       :id="parametrs_detal"
     />
     <CbedModalInfo
@@ -126,6 +126,9 @@ export default {
           this.detalModalKey = random(1, 999);
         }
       }
+    },
+    hasAcess() {
+      return this.hasRoleAcess('issueShipments', 'changeEverything');
     },
     delitComplect(obj) {
       this.komplect = this.komplect.filter(

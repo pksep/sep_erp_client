@@ -30,7 +30,7 @@
       <div
         class="btn-control btn-control-tools-w"
         style="margin-top: 10px"
-        v-if="hasRoleAcess('baseTech', 'changeEverything')"
+        v-if="hasAcess"
       >
         <button
           class="btn-small btn-add"
@@ -43,10 +43,7 @@
         </button>
         <button class="btn-small" @click="edit">Редактировать</button>
       </div>
-      <div
-        class="btn-control btn-control-tools-w"
-        v-if="hasRoleAcess('baseTech', 'changeEverything')"
-      >
+      <div class="btn-control btn-control-tools-w" v-if="hasAcess">
         <button class="btn-small" @click="banned">В архив</button>
       </div>
     </div>
@@ -167,6 +164,9 @@ export default {
       'resetFilterInventary',
       'filterToAttentionInventary'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseTech', 'changeEverything');
+    },
     unmount_attention() {
       this.filterToAttentionInventary();
     },

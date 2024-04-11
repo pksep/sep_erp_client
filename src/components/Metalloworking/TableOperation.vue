@@ -508,11 +508,7 @@
         </table>
 
         <div class="btn-control">
-          <button
-            v-if="hasRoleAcess('metalloworking', 'changeEverything')"
-            class="btn-small"
-            @click="shapeBid"
-          >
+          <button v-if="hasAcess" class="btn-small" @click="shapeBid">
             Сформировать заявку
           </button>
           <button
@@ -563,7 +559,7 @@
     <DetalModal
       :key="detalModalKey"
       v-if="parametrs_detal"
-      :acess="hasRoleAcess('metalloworking', 'changeEverything')"
+      :acess="hasAcess"
       :id="parametrs_detal"
     />
     <OperationPathModal
@@ -692,6 +688,9 @@ export default {
       'breackFIlterMetal',
       'clearMetallworking'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess('metalloworking', 'changeEverything');
+    },
     unmount_marks(res) {
       if (res == 'closed') return false;
       if (!res)

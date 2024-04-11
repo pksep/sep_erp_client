@@ -11,10 +11,7 @@
               <input type="text" v-model.trim="inputs" />
             </p>
           </div>
-          <div
-            class="btn-control out-btn-control"
-            v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
-          >
+          <div class="btn-control out-btn-control" v-if="hasAcess">
             <button
               class="btn-status btn-black"
               v-if="parametrs.type == 'create'"
@@ -44,10 +41,7 @@
               <input type="text" v-model.trim="inputs" />
             </p>
           </div>
-          <div
-            class="btn-control out-btn-control"
-            v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
-          >
+          <div class="btn-control out-btn-control" v-if="hasAcess">
             <button
               class="btn-status btn-black"
               v-if="parametrs.type == 'create'"
@@ -92,6 +86,9 @@ export default {
         name: this.inputs
       });
       this.destroyModalF();
+    },
+    hasAcess() {
+      return this.hasRoleAcess('baseEquipment', 'changeEverything');
     },
     update() {
       if (this.inputs.length < 3) return 0;

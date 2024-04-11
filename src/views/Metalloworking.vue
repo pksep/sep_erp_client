@@ -329,7 +329,7 @@
       </div>
     </div>
     <div class="btn-control">
-      <div v-if="hasRoleAcess('metalloworking', 'changeEverything')">
+      <div v-if="hasAcess" class="btn-sub-group">
         <button
           v-if="!isArchive"
           class="btn-small btn-del"
@@ -392,7 +392,7 @@
     />
     <DetalModal
       :key="detalModalKey"
-      :acess="hasRoleAcess('metalloworking', 'changeEverything')"
+      :acess="hasAcess"
       v-if="parametrs_detal"
       :id="parametrs_detal"
     />
@@ -497,6 +497,9 @@ export default {
       'sortMetallZag',
       'clearAllMetallworkingData'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess('metalloworking', 'changeEverything');
+    },
     async unmount_select_object(data) {
       if (!data) {
         this.loader = true;

@@ -90,10 +90,7 @@
             :key="keyWhenModalListProvider"
             v-if="showProvider"
           />
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <button class="btn-small btn-add" @click="addProvider">
               Добавить из базы
             </button>
@@ -139,10 +136,7 @@
               <td>{{ doc.name }}</td>
             </tr>
           </table>
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <button class="btn-small" @click="openDock">Открыть</button>
             <button class="btn-small" @click="removeFile">Удалить</button>
           </div>
@@ -164,10 +158,7 @@
         </h3>
       </div>
     </div>
-    <div
-      class="edit-save-block block"
-      v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
-    >
+    <div class="edit-save-block block" v-if="hasAcess">
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="saveEquipment">
         Сохранить
@@ -277,6 +268,9 @@ export default {
       'filterAllEquipmentById',
       'delitPathNavigate'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseEquipment', 'changeEverything');
+    },
     saveEquipment() {
       if (this.$route.params.copy == 'false' && !this.obj.id) return 0;
       if (this.$route.params.copy != 'false' && !this.equipmentPT)

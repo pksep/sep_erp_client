@@ -14,10 +14,7 @@
               @unmount_attention="unmount_attention"
             />
           </div>
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseProvider', 'changeEverything')"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <button
               class="btn-small btn-add"
               @click="$router.push({ path: '/baseprovider/addedit/add' })"
@@ -273,6 +270,9 @@ export default {
       'filterToAttentionProvider',
       'filterProviderToDate'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseProvider', 'changeEverything');
+    },
     unmount_table_material(providers) {
       this.filterByMaterial(providers);
     },

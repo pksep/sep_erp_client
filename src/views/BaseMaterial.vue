@@ -56,11 +56,7 @@
               @clickMat="clickMat"
             />
           </div>
-          <div
-            class="btn-control"
-            style="margin-top: 10px"
-            v-if="hasRoleAcess('baseMaterial', 'changeEverything')"
-          >
+          <div class="btn-control" style="margin-top: 10px" v-if="hasAcess">
             <button
               class="btn-small btn-add"
               @click="$router.push({ path: `/material/add/create/0` })"
@@ -74,10 +70,7 @@
               Редактировать
             </button>
           </div>
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseMaterial', 'changeEverything')"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <button class="btn-small" @click="banPPM">В архив</button>
           </div>
         </div>
@@ -143,6 +136,9 @@ export default {
       'setOneTypeMMytation',
       'filterMaterialToDate'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseMaterial', 'changeEverything');
+    },
     instansMaterial(instans, span) {
       if (!this.span) this.span = this.$refs.all;
       if (span.classList.contains('active')) return 0;

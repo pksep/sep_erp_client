@@ -474,7 +474,7 @@
     <DetalModal
       v-if="parametrs_detal"
       :id="parametrs_detal"
-      :acess="hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)"
+      :acess="hasAcess"
       :key="detalModalKey"
     />
     <CbedModalInfo
@@ -510,7 +510,7 @@
       :select_worker_id="select_worker_id"
       v-if="select_worker_id"
       :key="key_worker"
-      :acess="hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)"
+      :acess="hasAcess"
     />
     <Loader v-if="loader" />
   </div>
@@ -633,6 +633,14 @@ export default {
       'fetchWorkingByObject',
       'fetchNeedsByParent'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'completeSets',
+        true
+      );
+    },
     async pushingComplect() {
       this.izdel.cbs = [];
       this.izdel.dets = [];

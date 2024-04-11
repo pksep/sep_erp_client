@@ -65,7 +65,7 @@
           <button
             class="btn-small"
             v-if="
-              hasRoleAcess('library', 'changeEverything') &&
+              hasAcess &&
               select_link &&
               select_link.responsible_id == getAuth.id
             "
@@ -142,6 +142,9 @@ export default {
       'addLinkToFavorite'
     ]),
     ...mapMutations(['filterLinksToChapter', 'returnAllLinks']),
+    hasAcess() {
+      return this.hasRoleAcess('library', 'changeEverything');
+    },
     setChapter(chapter, e) {
       if (this.select_chapter && chapter.id == this.select_chapter.id)
         return this.returnAllLinks();

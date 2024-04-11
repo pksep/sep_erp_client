@@ -200,12 +200,7 @@
           </tr>
         </table>
         <div class="container__out-btn-control">
-          <div
-            class="btn-control out-btn-control wh_70p"
-            v-if="
-              hasRoleAcess('sclad', 'changeEverything', 'deficitCbed', true)
-            "
-          >
+          <div class="btn-control out-btn-control wh_70p" v-if="hasAcess">
             <button class="btn-small" @click="normTimeOperation">
               Норма времени по операциям
             </button>
@@ -220,7 +215,7 @@
       v-if="parametrs"
       :key="startProductionModalKey"
       :parametrs="parametrs"
-      :acess="hasRoleAcess('sclad', 'changeEverything', 'deficitCbed', true)"
+      :acess="hasAcess"
       @unmount="unmount_start_production"
     />
     <DescriptionModal
@@ -243,7 +238,7 @@
       :izd="izdForSchipment"
       v-if="shipmentKey"
       :key="shipmentKey"
-      :acess="hasRoleAcess('sclad', 'changeEverything', 'deficitCbed', true)"
+      :acess="hasAcess"
     />
     <ModalNeedShipmentsToSclad
       :id="select_izd?.id"
@@ -330,6 +325,14 @@ export default {
       'changeStatusDeficitCbed',
       'changeDeficitCbed'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'deficitCbed',
+        true
+      );
+    },
     unmount_start_production(data) {
       if (!data) return;
       this.toProductionArr.forEach(el => {

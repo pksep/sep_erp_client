@@ -189,18 +189,7 @@
         <button class="btn-small" @click="exportToExcel">
           Экспорт в EXCEL
         </button>
-        <button
-          class="btn-small btn-del"
-          v-if="
-            hasRoleAcess(
-              'sclad',
-              'changeEverything',
-              'stockOrderAssembly',
-              true
-            )
-          "
-          @click="toArchive"
-        >
+        <button class="btn-small btn-del" v-if="hasAcess" @click="toArchive">
           Переместить в архив
         </button>
       </div>
@@ -219,9 +208,7 @@
       v-if="shipmentKey"
       :key="shipmentKey"
       :izd="izdForSchipment"
-      :acess="
-        hasRoleAcess('sclad', 'changeEverything', 'stockOrderAssembly', true)
-      "
+      :acess="hasAcess"
     />
 
     <CbedModalInfo :id="open_cbed" :key="cbedModalKey" v-if="open_cbed" />
@@ -231,33 +218,21 @@
       v-if="parametrs_product"
     />
     <WorkersForIzd
-      v-if="
-        WorkersForIzdKey &&
-        WorkersForIzdIzd &&
-        hasRoleAcess('sclad', 'changeEverything', 'stockOrderAssembly', true)
-      "
-      :acess="
-        hasRoleAcess('sclad', 'changeEverything', 'stockOrderAssembly', true)
-      "
+      v-if="WorkersForIzdKey && WorkersForIzdIzd && hasAcess"
+      :acess="hasAcess"
       :ass="WorkersForIzdArr"
       :key="WorkersForIzdKey"
       :izd="WorkersForIzdIzd"
     />
     <PromptMiniModal
-      v-if="
-        promtKeys &&
-        hasRoleAcess('sclad', 'changeEverything', 'stockOrderAssembly', true)
-      "
+      v-if="promtKeys && hasAcess"
       :text="'Перенести ' + seleciton_tr.length + ' в архив?'"
       :key="promtKeys"
       @unmount="unmount_promt"
     />
     <OperationPathModal
       :assemble="assemble_props"
-      v-if="
-        showOperationPathModal &&
-        hasRoleAcess('sclad', 'changeEverything', 'stockOrderAssembly', true)
-      "
+      v-if="showOperationPathModal && hasAcess"
       :key="keyOperationPathModal"
     />
 
@@ -378,6 +353,14 @@ export default {
       'breackFIlterAssembl',
       'clearAssemble'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'stockOrderAssembly',
+        true
+      );
+    },
     async combackArchive() {
       if (!this.selectAssembly)
         return showMessage('', 'Выберите объект для изменения', 'w');

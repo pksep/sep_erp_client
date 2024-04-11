@@ -74,11 +74,7 @@
       </div>
       <div class="btn-control">
         <button class="btn-small" @click="editOrder">Печать</button>
-        <button
-          v-if="hasRoleAcess('sclad', 'changeEverything', 'relocation', true)"
-          class="btn-small btn-add"
-          @click="newMoving"
-        >
+        <button v-if="hasAcess" class="btn-small btn-add" @click="newMoving">
           Создать перемещение
         </button>
       </div>
@@ -89,7 +85,7 @@
 <script>
 import { random } from 'lodash';
 import AddMovind from './AddMovingModal';
-import { mapGetters, mapActions } from 'vuex';
+import { mapGetters } from 'vuex';
 import DatePicterRange from '@/UI/DatePicterRange';
 export default {
   data() {
@@ -106,7 +102,9 @@ export default {
   computed: mapGetters(['getAllDeliveries', 'hasRoleAcess']),
   components: { DatePicterRange, AddMovind },
   methods: {
-    ...mapActions(['']),
+    hasAcess() {
+      return this.hasRoleAcess('sclad', 'changeEverything', 'relocation', true);
+    },
     newMoving() {
       this.showAddMoving = true;
       this.keyAddMovind = random(1, 999);

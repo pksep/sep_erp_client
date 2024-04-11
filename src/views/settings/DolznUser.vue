@@ -17,17 +17,7 @@
           <td>{{ role.description }}</td>
         </tr>
       </table>
-      <div
-        class="btn-control"
-        v-if="
-          hasRoleAcess(
-            'settings',
-            'changeEverything',
-            'positionEmployees',
-            true
-          )
-        "
-      >
+      <div class="btn-control" v-if="hasAcess">
         <button class="btn-small btn-add" @click="addRole">Создать</button>
         <button class="btn-small" @click="editRole">Редактировать</button>
         <button class="btn-small" @click="delitRole">Удалить</button>
@@ -61,6 +51,14 @@ export default {
   computed: mapGetters(['allRoles', 'hasRoleAcess', 'getAuth']),
   methods: {
     ...mapActions(['fetchRoles', 'removeRole', 'createRole', 'editRoleById']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'settings',
+        'changeEverything',
+        'positionEmployees',
+        true
+      );
+    },
     addRole() {
       this.parametrs = { type: 'create' };
       this.addPanel = true;

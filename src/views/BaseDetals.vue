@@ -57,10 +57,7 @@
               </tr>
             </table>
           </div>
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseDetal', 'changeEverything')"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <p>
               <button class="btn-small btn-add" @click="createProduct">
                 Создать
@@ -129,10 +126,7 @@
               </tr>
             </table>
           </div>
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseDetal', 'changeEverything')"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <p>
               <button class="btn-small btn-add" @click="createCbed">
                 Создать
@@ -208,10 +202,7 @@
               </tr>
             </table>
           </div>
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseDetal', 'changeEverything')"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <p>
               <button
                 class="btn-small btn-add"
@@ -235,7 +226,7 @@
     </div>
     <DetalModal
       :key="detalModalKey"
-      :acess="hasRoleAcess('baseDetal', 'changeEverything')"
+      :acess="hasAcess"
       v-if="parametrs_detal"
       :id="parametrs_detal"
     />
@@ -324,6 +315,9 @@ export default {
       'filterDetalToDate',
       'filterDetalToMyObject'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseDetal', 'changeEverything');
+    },
     infoModalCbed(cb) {
       if (!cb) return false;
       this.parametrs_cbed = cb.id;

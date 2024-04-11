@@ -71,10 +71,7 @@
           </table>
         </div>
       </div>
-      <div
-        class="btn-control"
-        v-if="hasRoleAcess('baseProduct', 'changeEverything')"
-      >
+      <div class="btn-control" v-if="hasAcess">
         <p>
           <button class="btn-small btn-add" @click="createProduct">
             Создать
@@ -269,6 +266,9 @@ export default {
       'filterProductToDate',
       'filterProductToMyObject'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseProduct', 'changeEverything');
+    },
     unmount_tech_process(tp) {
       this.type_open_techprocess = null;
       if (!tp?.id) return false;

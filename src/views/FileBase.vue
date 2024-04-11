@@ -14,10 +14,7 @@
           <div style="height: 50px">
             <FileLoader @unmount="unmount" />
           </div>
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseFile', 'changeEverything')"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <select
               class="select-small"
               v-model="changeType"
@@ -44,10 +41,7 @@
             :itemFiles="itemFiles"
             @unmount="exitModalAttach"
           />
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseFile', 'changeEverything')"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <button
               v-if="nowType === 'ban'"
               class="btn-small"
@@ -134,6 +128,9 @@ export default {
   methods: {
     ...mapActions(['bannedFiles', 'checkedType', 'fetchFileById']),
     ...mapMutations(['pushFilesMutation']),
+    hasAcess() {
+      return this.hasRoleAcess('baseFile', 'changeEverything');
+    },
     unmount(res) {
       if (!res) {
         this.docFiles = [];

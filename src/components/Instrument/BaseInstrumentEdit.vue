@@ -86,10 +86,7 @@
             :key="keyWhenModalListProvider"
             v-if="showProvider"
           />
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseTools', 'changeEverything')"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <button class="btn-small btn-add" @click="addProvider">
               Добавить из базы
             </button>
@@ -116,10 +113,7 @@
           <div style="height: 50px">
             <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
           </div>
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseTools', 'changeEverything')"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <button class="btn-small" @click="addFileModal">
               Добавить файл из базы
             </button>
@@ -128,10 +122,7 @@
         </div>
       </div>
     </div>
-    <div
-      class="edit-save-block block"
-      v-if="hasRoleAcess('baseTools', 'changeEverything')"
-    >
+    <div class="edit-save-block block" v-if="hasAcess">
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="addInstrument">
         Сохранить
@@ -218,6 +209,9 @@ export default {
       'filterAllInstrumentNyId',
       'delitPathNavigate'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseTools', 'changeEverything');
+    },
     unmount_filemodal(res) {
       if (res) this.arrFileGet = res;
       this.arrFileGet.forEach(file =>

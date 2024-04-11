@@ -53,10 +53,7 @@
               :getOneMaterial="false"
               :allMaterial="materialList"
             />
-            <div
-              class="btn-control"
-              v-if="hasRoleAcess('baseDetal', 'changeEverything')"
-            >
+            <div class="btn-control" v-if="hasAcess">
               <button class="btn-small btn-add" @click="addPokMat">
                 Добавить
               </button>
@@ -143,10 +140,7 @@
         </div>
       </div>
       <div class="container__out-btn-control">
-        <div
-          class="btn-control out-btn-control control-save"
-          v-if="hasRoleAcess('baseDetal', 'changeEverything')"
-        >
+        <div class="btn-control out-btn-control control-save" v-if="hasAcess">
           <button class="btn-status" @click="exit">Отменить</button>
           <button
             class="btn-status btn-black"
@@ -315,6 +309,9 @@ export default {
       'getOneDetalTechProcess',
       'getOneDetal'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseDetal', 'changeEverything');
+    },
     ...mapMutations(['delitPathNavigate', 'addOneSelectDetal']),
     unmount_filemodal(res) {
       if (res) this.documentsData = res;

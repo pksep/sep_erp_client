@@ -68,11 +68,7 @@
         <span class="span_db">Бездействие пользователя макс.мин: </span>
         <input type="number" min="1" v-model="inaction" />
         <br />
-        <button
-          v-if="hasRoleAcess('settings', 'changeEverything', 'backup', true)"
-          class="btn blues"
-          @click="saveInaction"
-        >
+        <button v-if="hasAcess" class="btn blues" @click="saveInaction">
           Сохранить
         </button>
       </div>
@@ -107,6 +103,9 @@ export default {
       'fetchInactionHors',
       'fetchChangeInaction'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess('settings', 'changeEverything', 'backup', true);
+    },
     downloadDB() {
       if (!this.select_db)
         return showMessage('', 'Резервная копия не выбрана', 's');

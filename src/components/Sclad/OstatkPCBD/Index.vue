@@ -129,7 +129,7 @@
         <button
           class="btn-small btn-del"
           @click="confirmResetInSets"
-          v-if="hasRoleAcess('sclad', 'changeEverything', 'residuals', true)"
+          v-if="hasAcess"
         >
           Обнулить "В наборах"
         </button>
@@ -137,7 +137,7 @@
     </div>
     <DetalModal
       :key="detalModalKey"
-      :acess="hasRoleAcess('sclad', 'changeEverything', 'residuals', true)"
+      :acess="hasAcess"
       v-if="parametrs_detal"
       :id="parametrs_detal"
     />
@@ -219,6 +219,9 @@ export default {
       'resetInKitsDetal',
       'resetInKitsProduct'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess('sclad', 'changeEverything', 'residuals', true);
+    },
     confirmResetInSets() {
       this.key_show_confirm_modal = random(1, 999);
     },

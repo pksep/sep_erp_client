@@ -9,10 +9,7 @@
         @clickMat="clickEquipmentType"
       />
 
-      <div
-        class="btn-control"
-        v-if="hasRoleAcess('settings', 'changeEverything', 'equipment', true)"
-      >
+      <div class="btn-control" v-if="hasAcess">
         <button class="btn-add btn-small" @click="create('TYPE')">
           Создать
         </button>
@@ -29,10 +26,7 @@
         :type="'PT'"
         @clickMat="clickEquipmentPType"
       />
-      <div
-        class="btn-control"
-        v-if="hasRoleAcess('settings', 'changeEverything', 'equipment', true)"
-      >
+      <div class="btn-control" v-if="hasAcess">
         <button class="btn-add btn-small" @click="create('PODTYPE')">
           Создать
         </button>
@@ -84,6 +78,14 @@ export default {
       'getAllEquipmentPType'
     ]),
     ...mapMutations(['filterAllPTEquipment']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'settings',
+        'changeEverything',
+        'equipment',
+        true
+      );
+    },
     unmount(res) {
       if (!res) return 0;
       if (res.type == 'TYPE') {

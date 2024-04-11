@@ -57,7 +57,7 @@
           :disabled="is_custom_product"
         />
         <button
-          v-if="hasRoleAcess('issueShipments', 'changeEverything') && changeKol"
+          v-if="hasAcess && changeKol"
           class="btn-add"
           @click="changeKolStart"
         >
@@ -131,10 +131,7 @@
             </tr>
           </tbody>
         </table>
-        <div
-          class="btn-control"
-          v-if="hasRoleAcess('issueShipments', 'changeEverything')"
-        >
+        <div class="btn-control" v-if="hasAcess">
           <button class="btn-small btn-add" v-if="tr" @click="updateKolvo">
             Обновить спетификацию
           </button>
@@ -203,11 +200,7 @@
         </div>
         <div style="height: 50px">
           <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
-          <div
-            class="btn-control"
-            style="margin-top: 20px"
-            v-if="hasRoleAcess('issueShipments', 'changeEverything')"
-          >
+          <div class="btn-control" style="margin-top: 20px" v-if="hasAcess">
             <button class="btn-small" @click="addFileModal">
               Добавить из базы
             </button>
@@ -240,7 +233,7 @@
         <button class="btn-status" style="height: 0px" @click="$router.back()">
           Отменить
         </button>
-        <div v-if="hasRoleAcess('issueShipments', 'changeEverything')">
+        <div v-if="hasAcess">
           <button
             class="btn-status"
             style="height: 0px"
@@ -282,7 +275,7 @@
     />
     <DetalModal
       :key="detalModalKey"
-      :acess="hasRoleAcess('issueShipments', 'changeEverything')"
+      :acess="hasAcess"
       v-if="parametrs_detal"
       :id="parametrs_detal"
     />
@@ -432,6 +425,9 @@ export default {
       'fetchAllShipmentsById',
       'fetchIncludesFolderSh'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess('issueShipments', 'changeEverything');
+    },
     ...mapMutations(['setOneShipment', 'filterToParentShipments']),
     unmount_buyer(buyer) {
       if (buyer) this.buyer = buyer.id;

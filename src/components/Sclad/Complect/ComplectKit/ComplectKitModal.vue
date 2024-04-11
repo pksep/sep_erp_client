@@ -85,12 +85,7 @@
               />
             </p>
 
-            <div
-              class="btn-control"
-              v-if="
-                hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)
-              "
-            >
+            <div class="btn-control" v-if="hasAcess">
               <button class="btn-small btn-add" @click="startToWokring(inx)">
                 ПРОВЕСТИ
               </button>
@@ -148,6 +143,14 @@ export default {
   },
   methods: {
     ...mapActions(['getAllUsers', 'fetchUpdateAssembleKit']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'completeSets',
+        true
+      );
+    },
     unmount_add_file(fd) {
       if (fd?.formData) this.assembles[this.selectUserIndex].fd = fd.formData;
       else this.assembles[this.selectUserIndex].fd = new FormData();

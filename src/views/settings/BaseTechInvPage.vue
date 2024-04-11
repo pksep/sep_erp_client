@@ -13,14 +13,7 @@
       </div>
       <div class="btn-control">
         <button
-          v-if="
-            hasRoleAcess(
-              'settings',
-              'changeEverything',
-              'nonProductionEquipmentAndInventory',
-              true
-            )
-          "
+          v-if="hasAcess"
           class="btn-add btn-small"
           @click="create('TYPE')"
         >
@@ -42,17 +35,7 @@
           @clickMat="clickPTInventary"
         />
       </div>
-      <div
-        class="btn-control"
-        v-if="
-          hasRoleAcess(
-            'settings',
-            'changeEverything',
-            'nonProductionEquipmentAndInventory',
-            true
-          )
-        "
-      >
+      <div class="btn-control" v-if="hasAcess">
         <button class="btn-add btn-small" @click="create('PODTYPE')">
           Создать
         </button>
@@ -106,6 +89,14 @@ export default {
       'searchTInventary',
       'searchPTInventary'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'settings',
+        'changeEverything',
+        'nonProductionEquipmentAndInventory',
+        true
+      );
+    },
     unmount(res) {
       if (!res) return 0;
 

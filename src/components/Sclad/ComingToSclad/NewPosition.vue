@@ -31,17 +31,7 @@
         </div>
 
         <div class="container__out-btn-control">
-          <div
-            class="btn-control out-btn-control"
-            v-if="
-              hasRoleAcess(
-                'sclad',
-                'changeEverything',
-                'receiptsWarehouseForSuppliersAndProduction',
-                true
-              )
-            "
-          >
+          <div class="btn-control out-btn-control" v-if="hasAcess">
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button class="btn-status btn-black" @click="pushMaterial">
               Добавить выбранное
@@ -90,6 +80,14 @@ export default {
           type: type
         });
       else check = true;
+    },
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'receiptsWarehouseForSuppliersAndProduction',
+        true
+      );
     },
     returnTypePosition(type) {
       return returnTypePosition(type)[0];

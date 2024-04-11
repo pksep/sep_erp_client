@@ -26,7 +26,9 @@
             <tr v-for="(user, inx) in userListArr" :key="user">
               <th>{{ inx + 1 }}</th>
               <th>{{ user.login }}</th>
-              <th class="delete_span" @click="deleteUser(user)">удалить</th>
+              <th class="delete_span" v-if="hasAcess" @click="deleteUser(user)">
+                удалить
+              </th>
             </tr>
           </table>
         </div>
@@ -38,7 +40,11 @@
             v-if="!get_one"
           >
             <button class="btn-status" @click="destroyModalF">Отменить</button>
-            <button class="btn-status btn-black" @click="response">
+            <button
+              class="btn-status btn-black"
+              v-if="hasAcess"
+              @click="response"
+            >
               Сохранить
             </button>
           </div>
@@ -67,9 +73,17 @@ export default {
   },
   mixins: [MixModal],
   components: { UserTableList },
-  computed: mapGetters(['getUsers']),
+  computed: mapGetters(['getUsers', 'hasRoleAcess']),
   methods: {
     ...mapActions(['getAllUsers']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'settings',
+        'changeEverything',
+        'employees',
+        true
+      );
+    },
     setUser(user, e) {
       this.selectUser = user;
       this.tr = eSelectSpan(this.tr, e);

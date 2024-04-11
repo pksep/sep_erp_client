@@ -7,10 +7,7 @@
           Создание Перемещение от
           {{ new Date().toLocaleString('ru-RU').split(',')[0] }}
         </h3>
-        <div
-          class="block header_block"
-          v-if="hasRoleAcess('sclad', 'changeEverything', 'relocation', true)"
-        >
+        <div class="block header_block" v-if="hasAcess">
           <p>
             <span>Выбор отправителя:</span>
             <input type="text" :value="to_user ? to_user.login : ''" />
@@ -108,9 +105,7 @@
             <div>
               <button class="btn-status" @click="destroyModalF">Отменить</button
               ><button
-                v-if="
-                  hasRoleAcess('sclad', 'changeEverything', 'relocation', true)
-                "
+                v-if="hasAcess"
                 class="btn-status btn-black"
                 @click="save"
               >
@@ -176,6 +171,9 @@ export default {
   },
   methods: {
     ...mapActions(['fetchCreateMoving', 'getAllProduct']),
+    hasAcess() {
+      return this.hasRoleAcess('sclad', 'changeEverything', 'relocation', true);
+    },
     save() {
       if (!this.to_user) return showMessage('', 'Выберите отправителя', 'w');
       if (!this.from_user && !this.from_sklad)

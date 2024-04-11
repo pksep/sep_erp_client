@@ -47,10 +47,7 @@
               <td v-text="cont.description"></td>
             </tr>
           </table>
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseBuyer', 'changeEverything')"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <button class="btn-small" @click="delContact" v-if="contact">
               Удалить
             </button>
@@ -111,10 +108,7 @@
         </div>
       </div>
     </div>
-    <div
-      class="edit-save-block block"
-      v-if="hasRoleAcess('baseBuyer', 'changeEverything')"
-    >
+    <div class="edit-save-block block" v-if="hasAcess">
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="addbuyer">Сохранить</button>
     </div>
@@ -189,6 +183,9 @@ export default {
       if (this.contact)
         return (this.obj.contact[this.contact.index] = { ...data });
       this.obj.contact.push({ ...data });
+    },
+    hasAcess() {
+      return this.hasRoleAcess('baseBuyer', 'changeEverything');
     },
     addContact() {
       this.contact = null;

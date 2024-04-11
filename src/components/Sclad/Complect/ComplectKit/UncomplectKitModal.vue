@@ -54,12 +54,7 @@
               равняться нулю
             </p>
 
-            <div
-              class="btn-control"
-              v-if="
-                hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)
-              "
-            >
+            <div class="btn-control" v-if="hasAcess">
               <button class="btn-small btn-add" @click="startToWokring(inx)">
                 Разкомплектовать
               </button>
@@ -92,6 +87,14 @@ export default {
   computed: mapGetters(['hasRoleAcess']),
   methods: {
     ...mapActions(['fetchAssenblyKitBan']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'completeSets',
+        true
+      );
+    },
     async startToWokring(inx) {
       const { assembly_kits, id: assembly_id } = this.assembles[inx];
 

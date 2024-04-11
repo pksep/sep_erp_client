@@ -25,10 +25,7 @@
               </p>
             </div>
           </div>
-          <div
-            class="btn-control out-btn-control"
-            v-if="hasRoleAcess('baseTools', 'changeEverything')"
-          >
+          <div class="btn-control out-btn-control" v-if="hasAcess">
             <button
               class="btn-status btn-black"
               v-if="parametrs.type == 'create'"
@@ -58,10 +55,7 @@
               <input type="text" v-model.trim="inputs" />
             </p>
           </div>
-          <div
-            class="btn-control out-btn-control"
-            v-if="hasRoleAcess('baseTools', 'changeEverything')"
-          >
+          <div class="btn-control out-btn-control" v-if="hasAcess">
             <button
               class="btn-status btn-black"
               v-if="parametrs.type == 'create'"
@@ -107,6 +101,9 @@ export default {
     }
   },
   methods: {
+    hasAcess() {
+      return this.hasRoleAcess('baseTools', 'changeEverything');
+    },
     create() {
       if (this.inputs.length < 3) return 0;
       this.$emit('unmount', {

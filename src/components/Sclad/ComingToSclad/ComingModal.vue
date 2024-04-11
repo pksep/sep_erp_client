@@ -111,17 +111,7 @@
                 </tr>
               </table>
             </div>
-            <div
-              class="btn-control"
-              v-if="
-                hasRoleAcess(
-                  'sclad',
-                  'changeEverything',
-                  'receiptsWarehouseForSuppliersAndProduction',
-                  true
-                )
-              "
-            >
+            <div class="btn-control" v-if="hasAcess">
               <button class="btn-small" @click="newPosition">
                 Создать новый
               </button>
@@ -236,17 +226,7 @@
                 </tr>
               </table>
             </div>
-            <div
-              class="btn-control"
-              v-if="
-                hasRoleAcess(
-                  'sclad',
-                  'changeEverything',
-                  'receiptsWarehouseForSuppliersAndProduction',
-                  true
-                ) && typeComing === 'Сборка'
-              "
-            >
+            <div class="btn-control" v-if="hasAcess && typeComing === 'Сборка'">
               <button class="btn-small" @click="openIzdModal">
                 Добавить Изделие
               </button>
@@ -373,14 +353,7 @@
             <button class="btn-status">Печать</button>
             <button
               class="btn-status btn-black"
-              v-if="
-                hasRoleAcess(
-                  'sclad',
-                  'changeEverything',
-                  'receiptsWarehouseForSuppliersAndProduction',
-                  true
-                )
-              "
+              v-if="hasAcess"
               @click="pushToServer"
             >
               Создать приход
@@ -622,6 +595,14 @@ export default {
       'fetchUpdateAllDeficit'
     ]),
     ...mapMutations(['sortMetalloworkignByPrecent']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'receiptsWarehouseForSuppliersAndProduction',
+        true
+      );
+    },
     unmount_kits_list(data) {
       console.log('unmount_kits_list: ', data);
       if (!data?.length) {

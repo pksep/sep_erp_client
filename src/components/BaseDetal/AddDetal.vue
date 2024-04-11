@@ -53,10 +53,7 @@
               :getOneMaterial="false"
               :allMaterial="materialList"
             />
-            <div
-              class="btn-control"
-              v-if="hasRoleAcess('baseDetal', 'changeEverything')"
-            >
+            <div class="btn-control" v-if="hasAcess">
               <button class="btn-small btn-add" @click="addPokMat">
                 Добавить
               </button>
@@ -105,7 +102,7 @@
           <div>
             <HaracteristicZag
               @unmount_har_zam="unmount_har_zam"
-              :acess="hasRoleAcess('baseDetal', 'changeEverything')"
+              :acess="hasAcess"
             />
           </div>
 
@@ -123,10 +120,7 @@
           <h3 class="link_h3">Принадлежность</h3>
         </div>
       </div>
-      <div
-        class="container__out-btn-control"
-        v-if="hasRoleAcess('baseDetal', 'changeEverything')"
-      >
+      <div class="container__out-btn-control" v-if="hasAcess">
         <div class="btn-control out-btn-control control-save">
           <button class="btn-status" @click="exit">Отменить</button>
           <button
@@ -164,10 +158,7 @@
           <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
         </div>
       </div>
-      <div
-        class="btn-control"
-        v-if="hasRoleAcess('baseDetal', 'changeEverything')"
-      >
+      <div class="btn-control" v-if="hasAcess">
         <button
           class="btn-small"
           @click="addFileModal"
@@ -280,6 +271,9 @@ export default {
       this.documentsData.forEach(file =>
         this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
       );
+    },
+    hasAcess() {
+      return this.hasRoleAcess('baseDetal', 'changeEverything');
     },
     unmount_har_zam({
       workpiece_characterization,

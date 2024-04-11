@@ -116,10 +116,7 @@
             </td>
           </tr>
         </table>
-        <div
-          class="btn-control"
-          v-if="hasRoleAcess('baseDetal', 'changeEverything')"
-        >
+        <div class="btn-control" v-if="hasAcess">
           <button class="btn-small btn-add" @click="addNewOperation">
             Добавить операцию
           </button>
@@ -162,11 +159,7 @@
                 <td>{{ doc.name }}</td>
               </tr>
             </table>
-            <div
-              class="btn-control"
-              style="width: 100%"
-              v-if="hasRoleAcess('baseDetal', 'changeEverything')"
-            >
+            <div class="btn-control" style="width: 100%" v-if="hasAcess">
               <button class="btn-small" @click="openDock">Открыть</button>
               <button class="btn-small">Удалить</button>
               <button class="btn-small">Добавить из базы</button>
@@ -224,7 +217,7 @@
             Печать технологического процесса
           </button>
           <button
-            v-if="hasRoleAcess('baseDetal', 'changeEverything')"
+            v-if="hasAcess"
             class="btn-status btn-black"
             style="height: 0px"
             @click="saveTechProcess"
@@ -302,6 +295,9 @@ export default {
       'removeOperationStorage',
       'movingOperation'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseDetal', 'changeEverything');
+    },
     addDock(val) {
       if (!val?.target?.files) return null;
       [...val.target.files].forEach(f => {

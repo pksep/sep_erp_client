@@ -174,10 +174,7 @@
           </div>
         </div>
 
-        <div
-          class="container__out-btn-control"
-          v-if="hasRoleAcess('baseDetal', 'changeEverything')"
-        >
+        <div class="container__out-btn-control" v-if="hasAcess">
           <div class="btn-control out-btn-control wh_60p" v-if="!get_one">
             <button
               class="btn-status btn-black"
@@ -195,7 +192,7 @@
       :key="detalModalKey"
       v-if="parametrs_detal"
       :id="parametrs_detal"
-      :acess="hasRoleAcess('baseDetal', 'changeEverything')"
+      :acess="hasAcess"
     />
     <CbedModalInfo
       :id="parametrs_cbed"
@@ -266,6 +263,9 @@ export default {
       this.selectedDetal = res;
 
       this.tr = eSelectSpan(this.tr, e);
+    },
+    hasAcess() {
+      return this.hasRoleAcess('baseDetal', 'changeEverything');
     },
     infoDetal(detal) {
       this.detalModalKey = random(1, 999);
