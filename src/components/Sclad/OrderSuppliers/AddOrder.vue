@@ -427,13 +427,23 @@ export default {
       this.loader = false;
     }
   },
-  computed: mapGetters([
-    'getOnePodMaterial',
-    'allDetal',
-    'allCbed',
-    'allProduct',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'getOnePodMaterial',
+      'allDetal',
+      'allCbed',
+      'allProduct',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'orderingSuppliers',
+        true
+      );
+    }
+  },
   components: {
     DatePicterCustom,
     AddFile,
@@ -468,14 +478,7 @@ export default {
       'searchCbed',
       'filterDetalToArticle'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'orderingSuppliers',
-        true
-      );
-    },
+
     unmount_table(obj) {
       this.selected_material = obj.obj;
     },

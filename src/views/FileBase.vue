@@ -115,7 +115,10 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(['hasRoleAcess'])
+    ...mapGetters(['hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseFile', 'changeEverything');
+    }
   },
   components: {
     AddFile,
@@ -128,9 +131,7 @@ export default {
   methods: {
     ...mapActions(['bannedFiles', 'checkedType', 'fetchFileById']),
     ...mapMutations(['pushFilesMutation']),
-    hasAcess() {
-      return this.hasRoleAcess('baseFile', 'changeEverything');
-    },
+
     unmount(res) {
       if (!res) {
         this.docFiles = [];

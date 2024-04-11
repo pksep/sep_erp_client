@@ -73,9 +73,8 @@ export default {
   },
   mixins: [MixModal],
   components: { UserTableList },
-  computed: mapGetters(['getUsers', 'hasRoleAcess']),
-  methods: {
-    ...mapActions(['getAllUsers']),
+  computed: {
+    ...mapGetters(['getUsers', 'hasRoleAcess']),
     hasAcess() {
       return this.hasRoleAcess(
         'settings',
@@ -83,7 +82,11 @@ export default {
         'employees',
         true
       );
-    },
+    }
+  },
+  methods: {
+    ...mapActions(['getAllUsers']),
+
     setUser(user, e) {
       this.selectUser = user;
       this.tr = eSelectSpan(this.tr, e);

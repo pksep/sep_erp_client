@@ -174,7 +174,12 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters(['allBuyer', 'allProduct', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['allBuyer', 'allProduct', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseBuyer', 'changeEverything');
+    }
+  },
   components: {
     OpensFile,
     DescriptionModal,
@@ -192,9 +197,7 @@ export default {
       'filterToAttentionBuyer',
       'filterBuyerToDate'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseBuyer', 'changeEverything');
-    },
+
     async setBuyer(buyer) {
       this.loader = true;
       const { documents, shipments } = await this.fetchIncludesBuyer({

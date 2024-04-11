@@ -75,9 +75,8 @@ export default {
     };
   },
   components: { ShipmentsModal, WorkerModal },
-  computed: mapGetters(['hasRoleAcess']),
-  mixins: [MixModal],
-  methods: {
+  computed: {
+    ...mapGetters(['hasRoleAcess']),
     hasAcess() {
       return this.hasRoleAcess(
         'sclad',
@@ -85,7 +84,10 @@ export default {
         'deficitMaterial',
         true
       );
-    },
+    }
+  },
+  mixins: [MixModal],
+  methods: {
     openShipments(id) {
       this.key_modal_shipments = random(1, 999);
       this.shipments_id = id;

@@ -192,7 +192,12 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters(['allDetal', 'allCbed', 'allProduct', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['allDetal', 'allCbed', 'allProduct', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('sclad', 'changeEverything', 'residuals', true);
+    }
+  },
   components: { DetalModal, CbedModalInfo, ProductModalInfo, PromptMiniModal },
   methods: {
     ...mapActions([
@@ -219,9 +224,7 @@ export default {
       'resetInKitsDetal',
       'resetInKitsProduct'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('sclad', 'changeEverything', 'residuals', true);
-    },
+
     confirmResetInSets() {
       this.key_show_confirm_modal = random(1, 999);
     },

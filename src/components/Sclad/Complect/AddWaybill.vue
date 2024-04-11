@@ -955,7 +955,17 @@ export default {
   beforeCreate() {
     this.$options.components.AddWaybill = AddWaybill;
   },
-  computed: mapGetters(['allBuyer', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['allBuyer', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'completeSets',
+        true
+      );
+    }
+  },
   methods: {
     ...mapActions([
       'fetchComplitAssembly',
@@ -1238,14 +1248,6 @@ export default {
       }
 
       return true;
-    },
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'completeSets',
-        true
-      );
     }
   },
   async mounted() {

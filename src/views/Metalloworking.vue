@@ -467,6 +467,9 @@ export default {
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
+    },
+    hasAcess() {
+      return this.hasRoleAcess('metalloworking', 'changeEverything');
     }
   },
   mixins: [MixPrintTable],
@@ -497,9 +500,7 @@ export default {
       'sortMetallZag',
       'clearAllMetallworkingData'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('metalloworking', 'changeEverything');
-    },
+
     async unmount_select_object(data) {
       if (!data) {
         this.loader = true;

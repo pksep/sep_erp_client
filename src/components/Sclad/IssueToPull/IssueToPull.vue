@@ -99,10 +99,8 @@ export default {
     SortStatus,
     SortBuyer
   },
-  computed: mapGetters(['getShipments', 'hasRoleAcess']),
-  methods: {
-    ...mapActions(['fetchAllShipmentsPagination', 'fetchShipmentsStatusCount']),
-    ...mapMutations(['clearFilters']),
+  computed: {
+    ...mapGetters(['getShipments', 'hasRoleAcess']),
     hasAcess() {
       return this.hasRoleAcess(
         'sclad',
@@ -110,7 +108,12 @@ export default {
         'shippingTasks',
         true
       );
-    },
+    }
+  },
+  methods: {
+    ...mapActions(['fetchAllShipmentsPagination', 'fetchShipmentsStatusCount']),
+    ...mapMutations(['clearFilters']),
+
     unmount_table_shipments(sh) {
       this.select_shipments = sh;
     },

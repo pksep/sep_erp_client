@@ -164,16 +164,19 @@ export default {
     };
   },
   mixins: [MixModal],
-  computed: mapGetters(['getOnePodMaterial', 'allProduct', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['getOnePodMaterial', 'allProduct', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('sclad', 'changeEverything', 'relocation', true);
+    }
+  },
   components: {
     AddFile,
     ModalUsersList
   },
   methods: {
     ...mapActions(['fetchCreateMoving', 'getAllProduct']),
-    hasAcess() {
-      return this.hasRoleAcess('sclad', 'changeEverything', 'relocation', true);
-    },
+
     save() {
       if (!this.to_user) return showMessage('', 'Выберите отправителя', 'w');
       if (!this.from_user && !this.from_sklad)

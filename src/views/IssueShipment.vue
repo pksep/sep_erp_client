@@ -95,7 +95,12 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters(['getShipments', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['getShipments', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('issueShipments', 'changeEverything');
+    }
+  },
   components: {
     DatePicterRange,
     TableShipments,
@@ -110,9 +115,7 @@ export default {
       'fetchShipmentsStatusCount'
     ]),
     ...mapMutations(['clearFilters']),
-    hasAcess() {
-      return this.hasRoleAcess('issueShipments', 'changeEverything');
-    },
+
     unmount_table_shipments(select_shipemnts) {
       if (!select_shipemnts) return false;
       this.selectShipments = select_shipemnts;

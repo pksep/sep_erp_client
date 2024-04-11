@@ -284,7 +284,17 @@ export default {
       productModalKey: random(1, 999)
     };
   },
-  computed: mapGetters(['allProduct', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['allProduct', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'deficitProduction',
+        true
+      );
+    }
+  },
   components: {
     ProductModalInfo,
     DescriptionModal,
@@ -311,14 +321,7 @@ export default {
       'clearProduct',
       'changeKolDeficitProduct'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'deficitProduction',
-        true
-      );
-    },
+
     // Меняем параметры с учетом заказа
     unmount_start_production(data) {
       if (!data) return;

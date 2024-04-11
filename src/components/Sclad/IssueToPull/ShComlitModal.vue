@@ -263,7 +263,17 @@ export default {
       date_shipments_fakt: new Date().toLocaleDateString('ru-RU')
     };
   },
-  computed: mapGetters(['hasRoleAcess']),
+  computed: {
+    ...mapGetters(['hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'shippingTasks',
+        true
+      );
+    }
+  },
   components: {
     KomplectModal,
     OpensFile,
@@ -280,14 +290,7 @@ export default {
       'fetchCreateShComplit'
     ]),
     ...mapMutations(['setStatusShipments']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'shippingTasks',
-        true
-      );
-    },
+
     destroyModal(is_true = false) {
       this.$emit('unmount', is_true);
       this.loader = false;

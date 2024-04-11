@@ -241,13 +241,18 @@ export default {
       detals_order: []
     };
   },
-  computed: mapGetters([
-    'allProvider',
-    'getMaterialProvider',
-    'getMaterialTProvider',
-    'getMaterialPTProvider',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'allProvider',
+      'getMaterialProvider',
+      'getMaterialTProvider',
+      'getMaterialPTProvider',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseProvider', 'changeEverything');
+    }
+  },
   components: {
     OpensFile,
     TableMaterial,
@@ -270,9 +275,7 @@ export default {
       'filterToAttentionProvider',
       'filterProviderToDate'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseProvider', 'changeEverything');
-    },
+
     unmount_table_material(providers) {
       this.filterByMaterial(providers);
     },

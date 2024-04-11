@@ -108,12 +108,17 @@ export default {
     };
   },
   components: { TableMaterial, OpensFile, TableNode },
-  computed: mapGetters([
-    'alltypeM',
-    'allPodTypeM',
-    'getOnePodMaterial',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'alltypeM',
+      'allPodTypeM',
+      'getOnePodMaterial',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseMaterial', 'changeEverything');
+    }
+  },
   methods: {
     ...mapActions([
       'getAllTypeMaterial',
@@ -136,9 +141,7 @@ export default {
       'setOneTypeMMytation',
       'filterMaterialToDate'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseMaterial', 'changeEverything');
-    },
+
     instansMaterial(instans, span) {
       if (!this.span) this.span = this.$refs.all;
       if (span.classList.contains('active')) return 0;

@@ -99,12 +99,14 @@ export default {
       keyAddMovind: random(1, 999)
     };
   },
-  computed: mapGetters(['getAllDeliveries', 'hasRoleAcess']),
-  components: { DatePicterRange, AddMovind },
-  methods: {
+  computed: {
+    ...mapGetters(['getAllDeliveries', 'hasRoleAcess']),
     hasAcess() {
       return this.hasRoleAcess('sclad', 'changeEverything', 'relocation', true);
-    },
+    }
+  },
+  components: { DatePicterRange, AddMovind },
+  methods: {
     newMoving() {
       this.showAddMoving = true;
       this.keyAddMovind = random(1, 999);

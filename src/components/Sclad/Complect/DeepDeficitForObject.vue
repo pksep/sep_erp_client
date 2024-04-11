@@ -603,6 +603,14 @@ export default {
 
       const reuslt = PATH_TO_FILE_CDN + this.assembly?.cbed?.ava_path;
       return reuslt;
+    },
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'completeSets',
+        true
+      );
     }
   },
   mixins: [MixModal, MixShimentsForIzd],
@@ -633,14 +641,7 @@ export default {
       'fetchWorkingByObject',
       'fetchNeedsByParent'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'completeSets',
-        true
-      );
-    },
+
     async pushingComplect() {
       this.izdel.cbs = [];
       this.izdel.dets = [];

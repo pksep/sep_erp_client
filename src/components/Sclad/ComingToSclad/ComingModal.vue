@@ -536,7 +536,15 @@ export default {
       'getMetaloworkings',
       'getAssembles',
       'hasRoleAcess'
-    ])
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'receiptsWarehouseForSuppliersAndProduction',
+        true
+      );
+    }
   },
   mixins: [MixModal],
   components: {
@@ -595,14 +603,7 @@ export default {
       'fetchUpdateAllDeficit'
     ]),
     ...mapMutations(['sortMetalloworkignByPrecent']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'receiptsWarehouseForSuppliersAndProduction',
-        true
-      );
-    },
+
     unmount_kits_list(data) {
       console.log('unmount_kits_list: ', data);
       if (!data?.length) {

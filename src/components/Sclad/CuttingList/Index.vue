@@ -36,9 +36,8 @@ export default {
     };
   },
   components: { OpPgMetalloworking },
-  computed: mapGetters(['getTypeOperations', 'hasRoleAcess']),
-  methods: {
-    ...mapActions(['getAllTypeOperations']),
+  computed: {
+    ...mapGetters(['getTypeOperations', 'hasRoleAcess']),
     hasAcess() {
       return this.hasRoleAcess(
         'sclad',
@@ -47,6 +46,9 @@ export default {
         true
       );
     }
+  },
+  methods: {
+    ...mapActions(['getAllTypeOperations'])
   },
   async mounted() {
     this.loader = true;

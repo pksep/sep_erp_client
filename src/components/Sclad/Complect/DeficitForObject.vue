@@ -435,6 +435,14 @@ export default {
 
       const result = PATH_TO_FILE_CDN + this.assembly?.cbed?.ava_path;
       return result;
+    },
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'completeSets',
+        true
+      );
     }
   },
   mixins: [MixModal],
@@ -464,14 +472,7 @@ export default {
       'fetchMetaloworkingById',
       'fetchNeedsByParent'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'completeSets',
-        true
-      );
-    },
+
     copyObject(object) {
       return copyObject(object);
     },

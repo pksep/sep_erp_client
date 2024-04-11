@@ -131,7 +131,10 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(['getChapter', 'getLinks', 'getAuth', 'hasRoleAcess'])
+    ...mapGetters(['getChapter', 'getLinks', 'getAuth', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('library', 'changeEverything');
+    }
   },
   components: { AddFileLink, OpensFile },
   methods: {
@@ -142,9 +145,7 @@ export default {
       'addLinkToFavorite'
     ]),
     ...mapMutations(['filterLinksToChapter', 'returnAllLinks']),
-    hasAcess() {
-      return this.hasRoleAcess('library', 'changeEverything');
-    },
+
     setChapter(chapter, e) {
       if (this.select_chapter && chapter.id == this.select_chapter.id)
         return this.returnAllLinks();

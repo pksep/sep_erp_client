@@ -388,6 +388,14 @@ export default {
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
+    },
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'completeSets',
+        true
+      );
     }
   },
 
@@ -399,14 +407,7 @@ export default {
       'fetchUpdateAssembleKitResponsible'
     ]),
     ...mapMutations(['clearAssemble']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'completeSets',
-        true
-      );
-    },
+
     async clearAssembleFilters() {
       this.clearAssemble();
       this.responsible_user = null;

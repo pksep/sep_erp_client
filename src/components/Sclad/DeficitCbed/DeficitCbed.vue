@@ -297,7 +297,17 @@ export default {
       modal_need_ship_key: null
     };
   },
-  computed: mapGetters(['allCbed', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['allCbed', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'deficitCbed',
+        true
+      );
+    }
+  },
   components: {
     StartProduction,
     DescriptionModal,
@@ -325,14 +335,7 @@ export default {
       'changeStatusDeficitCbed',
       'changeDeficitCbed'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'deficitCbed',
-        true
-      );
-    },
+
     unmount_start_production(data) {
       if (!data) return;
       this.toProductionArr.forEach(el => {

@@ -241,7 +241,12 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters(['allProduct', 'getAuth', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['allProduct', 'getAuth', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseProduct', 'changeEverything');
+    }
+  },
 
   components: {
     TableDocument,
@@ -266,9 +271,7 @@ export default {
       'filterProductToDate',
       'filterProductToMyObject'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseProduct', 'changeEverything');
-    },
+
     unmount_tech_process(tp) {
       this.type_open_techprocess = null;
       if (!tp?.id) return false;

@@ -130,14 +130,19 @@ export default {
       keyWhenModalGenerateFileOpen: random(1, 999)
     };
   },
-  computed: mapGetters([
-    'allEquipmentType',
-    'allEquipmentPType',
-    'allEquipment',
-    'equipment',
-    'getAuth',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'allEquipmentType',
+      'allEquipmentPType',
+      'allEquipment',
+      'equipment',
+      'getAuth',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseEquipment', 'changeEverything');
+    }
+  },
   components: { TableMaterial, OpensFile, ShowProvider, MediaSlider },
   methods: {
     ...mapActions([
@@ -157,9 +162,6 @@ export default {
       'filterEquipmentToDate',
       'filterEquipmentToMyObject'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseEquipment', 'changeEverything');
-    },
     unmount_attention() {
       this.filterToAttentionEq();
     },

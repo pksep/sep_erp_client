@@ -81,12 +81,15 @@ export default {
     PromptMiniModal
   },
   mixins: [MixRevision],
-  computed: mapGetters(['allDetal', 'hasRoleAcess']),
-  methods: {
-    ...mapMutations(['filterDetalToArticle']),
+  computed: {
+    ...mapGetters(['allDetal', 'hasRoleAcess']),
     hasAcess() {
       return this.hasRoleAcess('sclad', 'changeEverything', 'revision', true);
-    },
+    }
+  },
+  methods: {
+    ...mapMutations(['filterDetalToArticle']),
+
     async setObject(detal, e) {
       this.selected = detal;
       this.tr = eSelectSpan(this.tr, e);

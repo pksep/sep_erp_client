@@ -56,7 +56,17 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters(['hasRoleAcess']),
+  computed: {
+    ...mapGetters(['hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'receiptsWarehouseForSuppliersAndProduction',
+        true
+      );
+    }
+  },
   components: {
     TableObjects
   },
@@ -81,14 +91,7 @@ export default {
         });
       else check = true;
     },
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'receiptsWarehouseForSuppliersAndProduction',
-        true
-      );
-    },
+
     returnTypePosition(type) {
       return returnTypePosition(type)[0];
     },

@@ -298,7 +298,12 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters(['allCbed', 'allProduct', 'getAuth', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['allCbed', 'allProduct', 'getAuth', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseCbed', 'changeEverything');
+    }
+  },
   components: {
     MediaSlider,
     TechProcess,
@@ -330,9 +335,7 @@ export default {
       'filterCbedToDate',
       'filterCbedToMyObject'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseCbed', 'changeEverything');
-    },
+
     showModalNode() {
       if (!this.selectedCbEd) return false;
       if (typeof this.selectedCbEd.cbed == 'string')

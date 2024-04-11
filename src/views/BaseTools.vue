@@ -137,13 +137,18 @@ export default {
       span: null
     };
   },
-  computed: mapGetters([
-    'allTInstrument',
-    'allPTInstrument',
-    'allPPTInstrument',
-    'getOneNameInstrument',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'allTInstrument',
+      'allPTInstrument',
+      'allPPTInstrument',
+      'getOneNameInstrument',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseTools', 'changeEverything');
+    }
+  },
   components: { TableMaterial, OpensFile, ShowProvider, MediaSlider },
   methods: {
     ...mapActions([
@@ -163,9 +168,7 @@ export default {
       'searchNameInst',
       'filterToAttentionTools'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseTools', 'changeEverything');
-    },
+
     unmount_attention() {
       this.filterToAttentionTools();
     },

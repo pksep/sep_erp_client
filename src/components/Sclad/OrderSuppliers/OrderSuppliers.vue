@@ -325,13 +325,23 @@ export default {
       update_mini_nav: 0
     };
   },
-  computed: mapGetters([
-    'getAllDeliveries',
-    'getAssembles',
-    'getMetaloworkings',
-    'getWorkings',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'getAllDeliveries',
+      'getAssembles',
+      'getMetaloworkings',
+      'getWorkings',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'orderingSuppliers',
+        true
+      );
+    }
+  },
   components: {
     AddOrder,
     DatePicterRange,
@@ -346,14 +356,7 @@ export default {
       'fetchOneWorking'
     ]),
     ...mapMutations(['deleteOneWorkign', 'filterToSearchWorkings']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'orderingSuppliers',
-        true
-      );
-    },
+
     unmount_order() {
       this.fetchGetDeliveries();
       this.order_parametr = null;

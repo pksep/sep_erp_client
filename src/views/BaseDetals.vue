@@ -275,13 +275,18 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters([
-    'allDetal',
-    'allCbed',
-    'allProduct',
-    'getAuth',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'allDetal',
+      'allCbed',
+      'allProduct',
+      'getAuth',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseDetal', 'changeEverything');
+    }
+  },
   components: { DetalModal, CbedModalInfo, ProductModalInfo },
   methods: {
     ...mapActions([
@@ -315,9 +320,7 @@ export default {
       'filterDetalToDate',
       'filterDetalToMyObject'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseDetal', 'changeEverything');
-    },
+
     infoModalCbed(cb) {
       if (!cb) return false;
       this.parametrs_cbed = cb.id;

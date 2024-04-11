@@ -436,6 +436,14 @@ export default {
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
+    },
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'stockOrderMetalworking',
+        true
+      );
     }
   },
   components: {
@@ -467,14 +475,7 @@ export default {
       'sortMetallZag',
       'breackFIlterMetal'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'stockOrderMetalworking',
-        true
-      );
-    },
+
     async unmount_get_all() {
       this.loader = true;
       await this.fetchAllShipmentsMetaloworking({ light: true });

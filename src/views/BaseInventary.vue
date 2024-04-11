@@ -133,13 +133,18 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters([
-    'getTInventary',
-    'getPTInventary',
-    'getInventary',
-    'getOneInventary',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'getTInventary',
+      'getPTInventary',
+      'getInventary',
+      'getOneInventary',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseTech', 'changeEverything');
+    }
+  },
   components: {
     TableMaterial,
     OpensFile,
@@ -164,9 +169,7 @@ export default {
       'resetFilterInventary',
       'filterToAttentionInventary'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseTech', 'changeEverything');
-    },
+
     unmount_attention() {
       this.filterToAttentionInventary();
     },

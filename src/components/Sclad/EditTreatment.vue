@@ -74,10 +74,8 @@ export default {
       description: ''
     };
   },
-  computed: mapGetters(['hasRoleAcess']),
-  mixins: [MixModal],
-  methods: {
-    ...mapActions(['fetchUpdateWorkerItem']),
+  computed: {
+    ...mapGetters(['hasRoleAcess']),
     hasAcess() {
       return this.hasRoleAcess(
         'sclad',
@@ -85,7 +83,12 @@ export default {
         'stockOrderAssembly',
         true
       );
-    },
+    }
+  },
+  mixins: [MixModal],
+  methods: {
+    ...mapActions(['fetchUpdateWorkerItem']),
+
     async save() {
       const data = {
         count_shipments: this.count_shipments,

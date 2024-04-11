@@ -84,9 +84,8 @@ export default {
     };
   },
   mixins: [MixModal],
-  computed: mapGetters(['hasRoleAcess']),
-  methods: {
-    ...mapActions(['fetchAssenblyKitBan']),
+  computed: {
+    ...mapGetters(['hasRoleAcess']),
     hasAcess() {
       return this.hasRoleAcess(
         'sclad',
@@ -94,7 +93,11 @@ export default {
         'completeSets',
         true
       );
-    },
+    }
+  },
+  methods: {
+    ...mapActions(['fetchAssenblyKitBan']),
+
     async startToWokring(inx) {
       const { assembly_kits, id: assembly_id } = this.assembles[inx];
 

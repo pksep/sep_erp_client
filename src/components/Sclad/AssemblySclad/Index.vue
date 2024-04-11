@@ -317,6 +317,14 @@ export default {
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
+    },
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'stockOrderAssembly',
+        true
+      );
     }
   },
   components: {
@@ -353,14 +361,7 @@ export default {
       'breackFIlterAssembl',
       'clearAssemble'
     ]),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'stockOrderAssembly',
-        true
-      );
-    },
+
     async combackArchive() {
       if (!this.selectAssembly)
         return showMessage('', 'Выберите объект для изменения', 'w');
