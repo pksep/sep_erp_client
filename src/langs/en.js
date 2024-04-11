@@ -20,14 +20,17 @@ export default {
     file: 'File database',
     issueShipments: 'Shipping tasks',
     warehouse: 'Warehouse',
-    metalworking: 'Metalworking',
-    assembly: 'Assembly',
     scrap: 'Scrap',
     waste: 'Waste',
     writeOff: 'Write-off',
     reports: 'Reports',
     reclamation: 'Reclamation',
-    archive: 'Archive'
+    archive: 'Archive',
+    production: 'Production'
+  },
+  production: {
+    metalworking: 'Metalworking',
+    assembly: 'Assembly'
   },
   sclad: {
     deficit: 'Product deficit',

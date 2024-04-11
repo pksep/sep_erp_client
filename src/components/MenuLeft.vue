@@ -126,20 +126,11 @@
         <span class="text-item">{{ $tt('leftMenu.warehouse') }}</span>
       </li>
       <li
-        v-if="hasRoleAcess('metalloworking', 'read')"
         class="item-lu"
-        @click="e => toRouter('/metalloworking', e.target.closest('.item-lu'))"
+        @click="e => toRouter('/production', e.target.closest('.item-lu'))"
       >
         <img src="@/assets/icons/Production.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $tt('leftMenu.metalworking') }}</span>
-      </li>
-      <li
-        v-if="hasRoleAcess('assembly', 'read')"
-        class="item-lu"
-        @click="e => toRouter('/assembly', e.target.closest('.item-lu'))"
-      >
-        <img src="@/assets/icons/Аssembly.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $tt('leftMenu.assembly') }}</span>
+        <span class="text-item">{{ $tt('leftMenu.production') }}</span>
       </li>
       <li v-if="hasRoleAcess('brak', 'read')" class="item-lu">
         <img src="@/assets/icons/Reject.png" alt="" class="icon-li" />

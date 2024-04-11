@@ -73,14 +73,17 @@ export default {
     file: 'База файлов',
     issueShipments: 'Задачи на отгрузку',
     warehouse: 'Склад',
-    metalworking: 'Металлообработка',
-    assembly: 'Сборка',
+    production: 'Производство',
     scrap: 'Брак',
     waste: 'Отходы',
     writeOff: 'Списание',
     reports: 'Отчеты',
     reclamation: 'Рекламация',
     archive: 'Архив'
+  },
+  production: {
+    metalworking: 'Металлообработка',
+    assembly: 'Сборка'
   },
   workType: {
     objectives: 'Задачи',
