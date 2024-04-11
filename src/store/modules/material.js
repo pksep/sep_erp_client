@@ -47,7 +47,7 @@ export default {
   },
   actions: {
     async getAllTypeMaterial(ctx) {
-      const res = await Req(`api/material/material`);
+      const res = await Req(`api/material/type-material`);
       const result = await res.json();
 
       await ctx.commit('getTypeMaterial', result);
@@ -68,7 +68,7 @@ export default {
       return result;
     },
     async createTypeM(ctx, material) {
-      const res = await Req(`api/material/material`, {
+      const res = await Req(`api/material/type-material`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
