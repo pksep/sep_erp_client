@@ -762,7 +762,6 @@
       v-if="shipmentKey"
       :key="shipmentKey"
       :izd="izdForSchipment"
-      :acess="hasAcess"
     />
     <OpensFile
       :parametrs="itemFiles"
@@ -794,7 +793,6 @@
       :select_worker_id="select_worker_id"
       v-if="select_worker_id"
       :key="key_worker"
-      :acess="hasAcess"
     />
     <AddWaybill
       v-if="selected_assembly?.id"
@@ -1097,7 +1095,7 @@ export default {
       });
     },
     async createComplectKit() {
-      if (!this.has_shipments_ids.length)
+      if (!this.has_shipments_ids.length && !this.setToScladKits)
         return showMessage('', 'Выберите заказ', 'w');
 
       this.loader = true;

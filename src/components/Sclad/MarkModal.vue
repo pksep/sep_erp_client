@@ -84,7 +84,7 @@
         <textarea maxlength="250" v-model="description"></textarea>
 
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control" v-if="acess === 'true'">
+          <div class="btn-control out-btn-control">
             <button class="btn-status" @click="historyActions" v-if="update">
               История изменений
             </button>
@@ -118,7 +118,7 @@ import HistoryActions from '@/components/HistoryAction';
 import { afterAndBeforeOperation, returnKolvoCreate } from '@/js/operation';
 
 export default {
-  props: ['parametrs', 'type_izd', 'mark_id', 'update', 'acess'],
+  props: ['parametrs', 'type_izd', 'mark_id', 'update'],
   data() {
     return {
       loader: false,

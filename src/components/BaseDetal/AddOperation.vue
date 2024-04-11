@@ -286,7 +286,7 @@ export default {
       instrumentOsnList: [],
       eqIsShow: false,
       eqList: [],
-      eqKey: random(1, BigInt('13e29993')),
+      eqKey: random(1, 999),
       documentsOperationList: [],
       itemFiles: null,
       showFile: false,

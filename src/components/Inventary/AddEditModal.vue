@@ -62,7 +62,17 @@ export default {
       inputs: ''
     };
   },
-  computed: mapGetters(['hasRoleAcess']),
+  computed: {
+    ...mapGetters(['hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'settings',
+        'changeEverything',
+        'nonProductionEquipmentAndInventory',
+        true
+      );
+    }
+  },
   methods: {
     destroyModalF() {
       this.destroyModalLeft = 'left-block-modal-hidden';
@@ -87,14 +97,6 @@ export default {
         name: this.inputs
       });
       this.destroyModalF();
-    },
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'nonProductionEquipmentAndInventory',
-        true
-      );
     }
   },
   mounted() {
