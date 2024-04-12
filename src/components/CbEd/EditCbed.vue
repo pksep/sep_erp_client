@@ -134,6 +134,7 @@
         <MediaSlider
           v-if="dataMedia.length"
           :data="dataMedia"
+          :static="true"
           :key="dataMedia.length"
           :width="'width: 30%;'"
           :width_main="'width: 97%;'"
@@ -610,6 +611,7 @@ export default {
 
       if (this.$route.params.copy == 'false') {
         this.documentsData = this.getOneSelectCbEd.documents;
+
         this.documentsData.forEach(file =>
           this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
         );
