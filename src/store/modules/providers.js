@@ -260,9 +260,9 @@ export default {
         }
 
         check = false;
-        if (mat.podMaterial) {
+        if (mat.subtypeMaterial) {
           for (const inx in state.materialPT) {
-            if (state.materialPT[inx].id == mat.podMaterial.id) {
+            if (state.materialPT[inx].id == mat.subtypeMaterial.id) {
               check = true;
               if (
                 state.materialPT[inx].podPodMaterials &&
@@ -274,13 +274,13 @@ export default {
           }
           if (!check)
             state.materialPT.push({
-              ...mat.podMaterial,
+              ...mat.subtypeMaterial,
               podPodMaterials: [mat]
             });
           else check = false;
           if (!state.materialPT.length)
             state.materialPT.push({
-              ...mat.podMaterial,
+              ...mat.subtypeMaterial,
               podPodMaterials: [mat]
             });
         }

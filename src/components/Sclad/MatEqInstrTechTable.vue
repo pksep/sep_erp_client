@@ -123,9 +123,15 @@
             @unmount="keySearch"
           />
         </tr>
-        <tr v-for="material of getOnePodMaterial" :key="material">
-          <td @click="e => setProd(material, e.target, 'mat')" class="td-row">
-            {{ material.name }}
+        <tr
+          v-for="subtypeMaterial of getOneSubtypeMaterial"
+          :key="subtypeMaterial"
+        >
+          <td
+            @click="e => setProd(subtypeMaterial, e.target, 'mat')"
+            class="td-row"
+          >
+            {{ subtypeMaterial.name }}
           </td>
         </tr>
         <tr v-for="instrument of allPPTInstrument" :key="instrument">
@@ -176,7 +182,7 @@ export default {
   computed: mapGetters([
     'alltypeM',
     'allPodTypeM',
-    'getOnePodMaterial',
+    'getOneSubtypeMaterial',
     'allTInstrument',
     'allPTInstrument',
     'allPPTInstrument',

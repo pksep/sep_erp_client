@@ -232,8 +232,8 @@ async function pushElement(
           id: element.id,
           light: true
         });
-        element['podMaterial'] = res?.podMaterial || null;
-        element['material'] = res?.material || null;
+        element['subtypeMaterial'] = res?.subtypeMaterial || null;
+        element['typeMaterial'] = res?.typeMaterial || null;
         const check_dublecate = checkDublecate(arr, element);
         if (!check_dublecate) {
           arr.push({

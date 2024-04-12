@@ -50,7 +50,7 @@
       </tr>
       <tr
         class="td-row"
-        v-for="t in getOnePodMaterial"
+        v-for="t in getOneSubtypeMaterial"
         :key="t"
         @click="clicksGName(t)"
       >
@@ -70,7 +70,7 @@ export default {
       span_pm_type: null
     };
   },
-  computed: mapGetters(['alltypeM', 'allPodTypeM', 'getOnePodMaterial']),
+  computed: mapGetters(['alltypeM', 'allPodTypeM', 'getOneSubtypeMaterial']),
   methods: {
     ...mapActions(['fetchAllProviderMaterial']),
     ...mapMutations([

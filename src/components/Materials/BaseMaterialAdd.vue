@@ -337,7 +337,7 @@ export default {
   data() {
     return {
       rootMaterial: null,
-      podMaterial: null,
+      subtypeMaterial: null,
       arrFileGet: [],
       itemFiles: null,
       nowFileType: '',
@@ -484,7 +484,7 @@ export default {
     ...mapActions([
       'getAllTypeMaterial',
       'getOnePodType',
-      'podMaterial',
+      'subtypeMaterial',
       'createNewPodPodMaterial',
       'fetchGetOnePPM',
       'getAllPodTypeMaterial',
@@ -534,7 +534,7 @@ export default {
       if (this.$route.params.type != 'edit') {
         if (this.obj.name == '')
           return showMessage('', 'У материала должно быть имя', 'w');
-        if (!this.podMaterial)
+        if (!this.subtypeMaterial)
           return showMessage('', 'Выберите Подтип для материала', 'w');
         if (!this.rootMaterial)
           return showMessage('', 'Выберите Тип для материала', 'w');
@@ -549,7 +549,7 @@ export default {
       this.rootMaterial &&
         this.formData.append('rootParentId', this.rootMaterial.id);
 
-      this.formData.append('podTypeId', this.podMaterial.id);
+      this.formData.append('subtypeMaterialId', this.subtypeMaterial.id);
       this.formData.append('name', dat.name);
 
       // 3D печать Трубки, рукава гидравлические TEST
@@ -603,12 +603,13 @@ export default {
         const mats = await this.getOnePodType(mat.id);
         if (!mats) return 0;
 
-        this.podMaterial = mats;
-        if (this.podMaterial.density)
-          this.obj.characteristics.density.znach = this.podMaterial.density;
+        this.subtypeMaterial = mats;
+        if (this.subtypeMaterial.density)
+          this.obj.characteristics.density.znach = this.subtypeMaterial.density;
 
         if (this.rootMaterial)
-          this.obj.name = this.rootMaterial.name + ' ' + this.podMaterial.name;
+          this.obj.name =
+            this.rootMaterial.name + ' ' + this.subtypeMaterial.name;
         else {
           this.obj.name = '';
           this.obj.name = this.obj.name + ' ' + mats.name;
@@ -635,7 +636,7 @@ export default {
       this.filterMaterialById(this.getOnePPT.material.id);
       this.filterPodMaterialById(this.getOnePPT.podMaterialId);
 
-      this.podMaterial = this.getOnePPT.podMaterial;
+      this.subtypeMaterial = this.getOnePPT.subtypeMaterial;
       this.rootMaterial = this.getOnePPT.material;
       this.attention = this.getOnePPT.attention;
 

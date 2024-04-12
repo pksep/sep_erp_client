@@ -35,7 +35,7 @@ export default {
     allPodTypeM(state) {
       return state.subtypeMaterial;
     },
-    getOnePodMaterial(state) {
+    getOneSubtypeMaterial(state) {
       return state.materialSubtype;
     },
     getOnePPT(state) {

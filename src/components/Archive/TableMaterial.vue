@@ -2,7 +2,7 @@
   <table class="table-base-detal">
     <tr>
       <th colspan="2" style="font-size: 12px">
-        Кол-во: {{ getOnePodMaterial.length }}
+        Кол-во: {{ getOneSubtypeMaterial.length }}
       </th>
     </tr>
     <tbody class="fixed_table_10">
@@ -20,7 +20,7 @@
       </tr>
     </tbody>
     <tr
-      v-for="mat in getOnePodMaterial"
+      v-for="mat in getOneSubtypeMaterial"
       :key="mat"
       class="td-row"
       @click="e => setObject(mat, e.target.parentElement)"
@@ -50,7 +50,7 @@ export default {
       tr: null
     };
   },
-  computed: mapGetters(['getOnePodMaterial']),
+  computed: mapGetters(['getOneSubtypeMaterial']),
   methods: {
     ...mapMutations(['searchMaterialMutation']),
     async setObject(mat, e) {

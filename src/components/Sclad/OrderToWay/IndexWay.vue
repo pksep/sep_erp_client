@@ -1,8 +1,11 @@
 <template>
   <div class="main">
     <h3>Заказано / в пути</h3>
-    <div v-if="getOnePodMaterial.length || getWorkings.length">
-      <div class="scroll-table table_material" v-if="getOnePodMaterial.length">
+    <div v-if="getOneSubtypeMaterial.length || getWorkings.length">
+      <div
+        class="scroll-table table_material"
+        v-if="getOneSubtypeMaterial.length"
+      >
         <TableObjects @unmount="unmount_table" />
 
         <table>
@@ -18,7 +21,7 @@
             <th>Поставщик</th>
             <th>№ счета</th>
           </tr>
-          <tr v-for="(material, inx) of getOnePodMaterial" :key="material">
+          <tr v-for="(material, inx) of getOneSubtypeMaterial" :key="material">
             <td class="center">{{ (inxMet = inx + 1) }}</td>
             <td @click="e => setMaterial(material, e.target)" class="td-row">
               {{ material.name }}
@@ -163,7 +166,7 @@ export default {
     };
   },
   computed: mapGetters([
-    'getOnePodMaterial',
+    'getOneSubtypeMaterial',
     'alltypeM',
     'allPodTypeM',
     'getWorkings'

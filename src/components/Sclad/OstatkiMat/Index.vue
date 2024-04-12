@@ -159,7 +159,7 @@ export default {
   computed: mapGetters([
     'alltypeM',
     'allPodTypeM',
-    'getOnePodMaterial',
+    'getOneSubtypeMaterial',
 
     'allTInstrument',
     'allPTInstrument',
@@ -282,7 +282,7 @@ export default {
       await this.getAllPodTypeMaterial();
       await this.fetchPPMNoLight();
 
-      this.selectItems = this.getOnePodMaterial;
+      this.selectItems = this.getOneSubtypeMaterial;
     },
     async getOnlyInstrumentDeficit() {
       this.clearAllState();

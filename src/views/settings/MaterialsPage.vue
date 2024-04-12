@@ -38,7 +38,7 @@
     <AddEditMat
       @unmount="unmount"
       :typeObject="typeObject"
-      :material="selectInstance"
+      :typeMaterial="selectInstance"
       v-if="keyModals"
       :key="keyModals"
       :instance="instance"

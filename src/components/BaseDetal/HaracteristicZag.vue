@@ -280,14 +280,14 @@ export default {
   },
   methods: {
     ...mapActions(['getOneTypeMaterial']),
-    unmount_material({ material }) {
+    unmount_material({ typeMaterial }) {
       if (this.getIsZagZam) {
-        this.mat_zag_zam = material;
+        this.mat_zag_zam = typeMaterial;
       } else {
-        this.mat_zag = material;
-        if (material) {
-          this.selectTypeMaterial = material.material;
-          this.calcParametr(material);
+        this.mat_zag = typeMaterial;
+        if (typeMaterial) {
+          this.selectTypeMaterial = typeMaterial.typeMaterial;
+          this.calcParametr(typeMaterial);
         } else this.nullable();
       }
 
@@ -299,14 +299,14 @@ export default {
       this.modalMaterialKey = random(1, 999);
       this.getIsZagZam = getIsZagZam;
     },
-    calcParametr(material) {
-      if (!material) {
+    calcParametr(typeMaterial) {
+      if (!typeMaterial) {
         return showMessage('', 'Не полный материал', 'i');
       }
 
       calculateHaracteristics(
         {
-          ...material.characteristics
+          ...typeMaterial.characteristics
         },
         this
       );

@@ -45,7 +45,7 @@
             @clickMat="clickMat"
           />
           <TableMaterial
-            :alltypeM="getOnePodMaterial"
+            :alltypeM="getOneSubtypeMaterial"
             :title="'Наименование (Марка / типоразмер)'"
             :type="'podPM'"
             @search="searchM"
@@ -166,7 +166,7 @@ export default {
   data() {
     return {
       material: null,
-      podMaterial: null,
+      subtypeMaterial: null,
       podPodMaterial: null,
       itemFiles: null,
       keyWhenModalGenerateFileOpen: random(10, 999),
@@ -182,7 +182,7 @@ export default {
     ...mapGetters([
       'alltypeM',
       'allPodTypeM',
-      'getOnePodMaterial',
+      'getOneSubtypeMaterial',
       'hasRoleAcess'
     ]),
     hasAcess() {

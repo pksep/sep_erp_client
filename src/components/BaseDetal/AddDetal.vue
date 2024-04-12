@@ -32,17 +32,17 @@
               <tr>
                 <th colspan="4">Расходные материалы (Тип РМ)</th>
               </tr>
-              <tr v-for="material in materialList" :key="material.mat">
-                <td>{{ material.art }}</td>
-                <td>{{ material.mat.name }}</td>
+              <tr v-for="typeMaterial in materialList" :key="typeMaterial.mat">
+                <td>{{ typeMaterial.art }}</td>
+                <td>{{ typeMaterial.mat.name }}</td>
                 <td>
-                  <span v-if="material.ez == 1"> шт</span>
-                  <span v-if="material.ez == 2"> л </span>
-                  <span v-if="material.ez == 3"> кг</span>
-                  <span v-if="material.ez == 4"> м </span>
-                  <span v-if="material.ez == 5"> м.куб</span>
+                  <span v-if="typeMaterial.ez == 1"> шт</span>
+                  <span v-if="typeMaterial.ez == 2"> л </span>
+                  <span v-if="typeMaterial.ez == 3"> кг</span>
+                  <span v-if="typeMaterial.ez == 4"> м </span>
+                  <span v-if="typeMaterial.ez == 5"> м.куб</span>
                 </td>
-                <td>{{ material.kol }}</td>
+                <td>{{ typeMaterial.kol }}</td>
               </tr>
             </table>
             <ModalBaseMaterial

@@ -428,7 +428,7 @@ export default {
   },
   computed: {
     ...mapGetters([
-      'getOnePodMaterial',
+      'getOneSubtypeMaterial',
       'allDetal',
       'allCbed',
       'allProduct',
