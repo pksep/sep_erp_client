@@ -32,26 +32,24 @@
     </div>
 
     <div class="container__out-btn-control">
-      <div
-        class="btn-control out-btn-control wh_80p"
-        v-if="hasRoleAcess('issueShipments', 'changeEverything')"
-      >
-        <button
-          class="btn-small btn-del"
-          @click="() => (promtKeys = random(1, 999))"
-        >
-          В Архив
-        </button>
+      <div class="btn-control out-btn-control wh_80p">
+        <div class="btn-sub-group" v-if="hasAcess">
+          <button
+            class="btn-small btn-del"
+            @click="() => (promtKeys = random(1, 999))"
+          >
+            В Архив</button
+          ><button class="btn-small" @click="edit">Изменить</button>
+          <button
+            class="btn-small btn-add"
+            @click="$router.push(`/addorder/false/false/${0}`)"
+          >
+            Создать заказ
+          </button>
+        </div>
         <button class="btn-small" @click="printPage">Печать</button>
         <button class="btn-small" @click="clearFiltersF">
           Сбросить все фильтры
-        </button>
-        <button class="btn-small" @click="edit">Изменить</button>
-        <button
-          class="btn-small btn-add"
-          @click="$router.push(`/addorder/false/false/${0}`)"
-        >
-          Создать заказ
         </button>
       </div>
     </div>
@@ -97,7 +95,12 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters(['getShipments', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['getShipments', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('issueShipments', 'changeEverything');
+    }
+  },
   components: {
     DatePicterRange,
     TableShipments,
@@ -112,6 +115,7 @@ export default {
       'fetchShipmentsStatusCount'
     ]),
     ...mapMutations(['clearFilters']),
+
     unmount_table_shipments(select_shipemnts) {
       if (!select_shipemnts) return false;
       this.selectShipments = select_shipemnts;

@@ -55,9 +55,7 @@
         </div>
         <div
           class="btn-control body_table_instr"
-          v-if="
-            hasRoleAcess('baseMaterial', 'changeEverything') && !getOneMaterial
-          "
+          v-if="hasAcess && !getOneMaterial"
         >
           <button class="btn-small btn-add" @click="addMaterialToList">
             Выбрать
@@ -117,10 +115,7 @@
           </table>
         </div>
         <div class="container__out-btn-control">
-          <div
-            class="btn-control out-btn-control wh_70p"
-            v-if="hasRoleAcess('baseMaterial', 'changeEverything')"
-          >
+          <div class="btn-control out-btn-control wh_70p" v-if="hasAcess">
             <button
               class="btn-status"
               @click="destroyModalF"
@@ -183,12 +178,17 @@ export default {
     };
   },
   mixins: [MixModal],
-  computed: mapGetters([
-    'alltypeM',
-    'allPodTypeM',
-    'getOnePodMaterial',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'alltypeM',
+      'allPodTypeM',
+      'getOnePodMaterial',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseMaterial', 'changeEverything');
+    }
+  },
   components: { TableMaterial, MaterialInformation },
   methods: {
     ...mapActions([
@@ -207,6 +207,7 @@ export default {
       'searchMaterialMutation',
       'setOneTypeMMytation'
     ]),
+
     async clickMat(mat, type) {
       if (type == 'type') {
         this.material = mat;

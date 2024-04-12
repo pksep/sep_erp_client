@@ -86,7 +86,6 @@
     </div>
     <DetalModal
       :key="detalModalKey"
-      :acess="hasRoleAcess('baseMaterial', 'changeEverything')"
       :id="parametrs_detal"
       v-if="parametrs_detal"
     />

@@ -189,7 +189,6 @@
     </div>
     <DetalModal
       :key="detalModalKey"
-      :acess="hasRoleAcess('baseProduct', 'changeEverything')"
       v-if="parametrs_detal"
       :id="parametrs_detal"
     />
@@ -208,7 +207,7 @@
 </template>
 <script>
 import print from 'print-js';
-import { mapActions, mapGetters } from 'vuex';
+import { mapActions } from 'vuex';
 import { showMessage } from '../../js';
 import { isEmpty, random } from 'lodash';
 import MixModal from '@/mixins/mixmodal';
@@ -255,7 +254,6 @@ export default {
       ava_path: ''
     };
   },
-  computed: mapGetters(['hasRoleAcess']),
   components: {
     MaterialInformation,
     TableZag

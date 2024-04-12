@@ -37,9 +37,7 @@
             Сбросить все фильтры
           </button>
           <button
-            v-if="
-              hasRoleAcess('sclad', 'changeEverything', 'shippingTasks', true)
-            "
+            v-if="hasAcess"
             class="btn-small btn-add"
             @click="openShipment"
           >
@@ -101,10 +99,21 @@ export default {
     SortStatus,
     SortBuyer
   },
-  computed: mapGetters(['getShipments', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['getShipments', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'shippingTasks',
+        true
+      );
+    }
+  },
   methods: {
     ...mapActions(['fetchAllShipmentsPagination', 'fetchShipmentsStatusCount']),
     ...mapMutations(['clearFilters']),
+
     unmount_table_shipments(sh) {
       this.select_shipments = sh;
     },

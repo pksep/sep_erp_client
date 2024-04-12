@@ -304,7 +304,7 @@
       </div>
     </div>
     <div class="btn-control">
-      <div v-if="hasRoleAcess('assembly', 'changeEverything')">
+      <div v-if="hasAcess">
         <button
           class="btn-small btn-del"
           v-if="!isArchive"
@@ -495,6 +495,9 @@ export default {
       'sortAssemblyReadiness',
       'clearAssemble'
     ]),
+    hasAcess() {
+      return this.hasRoleAcess('assembly', 'changeEverything');
+    },
     async combackArchive() {
       if (!this.selectAssembly)
         return showMessage('', 'Выберите объект для изменения', 'w');

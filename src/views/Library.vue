@@ -65,7 +65,7 @@
           <button
             class="btn-small"
             v-if="
-              hasRoleAcess('library', 'changeEverything') &&
+              hasAcess &&
               select_link &&
               select_link.responsible_id == getAuth.id
             "
@@ -131,7 +131,10 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(['getChapter', 'getLinks', 'getAuth', 'hasRoleAcess'])
+    ...mapGetters(['getChapter', 'getLinks', 'getAuth', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('library', 'changeEverything');
+    }
   },
   components: { AddFileLink, OpensFile },
   methods: {
@@ -142,6 +145,7 @@ export default {
       'addLinkToFavorite'
     ]),
     ...mapMutations(['filterLinksToChapter', 'returnAllLinks']),
+
     setChapter(chapter, e) {
       if (this.select_chapter && chapter.id == this.select_chapter.id)
         return this.returnAllLinks();

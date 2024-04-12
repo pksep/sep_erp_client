@@ -38,7 +38,7 @@
       <div
         class="btn-control btn-control-tools-w"
         style="margin-top: 10px"
-        v-if="hasRoleAcess('baseTools', 'changeEverything')"
+        v-if="hasAcess"
       >
         <button
           class="btn-small btn-add"
@@ -51,10 +51,7 @@
         </button>
         <button class="btn-small" @click="edit">Редактировать</button>
       </div>
-      <div
-        class="btn-control btn-control-tools-w"
-        v-if="hasRoleAcess('baseTools', 'changeEverything')"
-      >
+      <div class="btn-control btn-control-tools-w" v-if="hasAcess">
         <button class="btn-small" @click="banned">В архив</button>
       </div>
     </div>
@@ -140,13 +137,18 @@ export default {
       span: null
     };
   },
-  computed: mapGetters([
-    'allTInstrument',
-    'allPTInstrument',
-    'allPPTInstrument',
-    'getOneNameInstrument',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'allTInstrument',
+      'allPTInstrument',
+      'allPPTInstrument',
+      'getOneNameInstrument',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseTools', 'changeEverything');
+    }
+  },
   components: { TableMaterial, OpensFile, ShowProvider, MediaSlider },
   methods: {
     ...mapActions([
@@ -166,6 +168,7 @@ export default {
       'searchNameInst',
       'filterToAttentionTools'
     ]),
+
     unmount_attention() {
       this.filterToAttentionTools();
     },

@@ -66,17 +66,7 @@
             <TableObjects @unmount="unmount_table" />
           </div>
 
-          <div
-            class="btn-control"
-            v-if="
-              hasRoleAcess(
-                'sclad',
-                'changeEverything',
-                'orderingSuppliers',
-                true
-              ) && !only_view
-            "
-          >
+          <div class="btn-control" v-if="hasAcess && !only_view">
             <button class="btn-small btn-add" @click="pushMaterial">
               Добавить к поставщику
             </button>
@@ -92,17 +82,7 @@
             />
           </div>
 
-          <div
-            class="btn-control"
-            v-if="
-              hasRoleAcess(
-                'sclad',
-                'changeEverything',
-                'orderingSuppliers',
-                true
-              ) && !only_view
-            "
-          >
+          <div class="btn-control" v-if="hasAcess && !only_view">
             <button class="btn-small btn-add" @click="pushMaterial">
               Добавить к поставщику
             </button>
@@ -183,17 +163,7 @@
                 </tr>
               </table>
             </div>
-            <div
-              class="btn-control"
-              v-if="
-                hasRoleAcess(
-                  'sclad',
-                  'changeEverything',
-                  'orderingSuppliers',
-                  true
-                ) && !only_view
-              "
-            >
+            <div class="btn-control" v-if="hasAcess && !only_view">
               <button class="btn-small" @click="clear">Очистить</button>
               <button class="btn-small" @click="clearToSelect">
                 Удалить выбранное
@@ -312,14 +282,7 @@
         <div class="container__out-btn-control" style="width: 35%">
           <div
             class="btn-control out-btn-control"
-            v-if="
-              hasRoleAcess(
-                'sclad',
-                'changeEverything',
-                'orderingSuppliers',
-                true
-              ) && !only_view
-            "
+            v-if="hasAcess && !only_view"
           >
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button class="btn-status btn-black" @click="save">Заказать</button>
@@ -368,22 +331,15 @@
       v-if="parametrs_object && detal_modal_key"
       :id="parametrs_object"
       :key="detal_modal_key"
-      :acess="
-        hasRoleAcess('sclad', 'changeEverything', 'orderingSuppliers', true)
-      "
     />
     <ShipmentsModal
       v-if="shipments_key"
       :key="shipments_key"
       :izd="izd_for_shipments"
-      :acess="
-        hasRoleAcess('sclad', 'changeEverything', 'orderingSuppliers', true)
-      "
+      :acess="hasAcess"
     />
     <StartPraduction
-      :acess="
-        hasRoleAcess('sclad', 'changeEverything', 'orderingSuppliers', true)
-      "
+      :acess="hasAcess"
       v-if="paremetrs_for_start_production"
       :parametrs="paremetrs_for_start_production"
       :key="production_modal_key"
@@ -470,13 +426,23 @@ export default {
       this.loader = false;
     }
   },
-  computed: mapGetters([
-    'getOnePodMaterial',
-    'allDetal',
-    'allCbed',
-    'allProduct',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'getOnePodMaterial',
+      'allDetal',
+      'allCbed',
+      'allProduct',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'orderingSuppliers',
+        true
+      );
+    }
+  },
   components: {
     DatePicterCustom,
     AddFile,
@@ -511,6 +477,7 @@ export default {
       'searchCbed',
       'filterDetalToArticle'
     ]),
+
     unmount_table(obj) {
       this.selected_material = obj.obj;
     },

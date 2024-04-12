@@ -244,11 +244,7 @@
               <td>{{ prov.name }}</td>
             </tr>
           </table>
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseMaterial', 'changeEverything')"
-            style="width: 84%"
-          >
+          <div class="btn-control" v-if="hasAcess" style="width: 84%">
             <button class="btn-small btn-add" @click="addProvider">
               Добавить из базы
             </button>
@@ -275,11 +271,7 @@
               style="margin-top: 50px"
               :key="arrFileGet.length"
             />
-            <div
-              class="btn-control"
-              style="margin-top: 50px"
-              v-if="hasRoleAcess('baseMaterial', 'changeEverything')"
-            >
+            <div class="btn-control" style="margin-top: 50px" v-if="hasAcess">
               <button class="btn-small" @click="addFileModal">
                 Добавить из базы
               </button>
@@ -292,7 +284,7 @@
     <div class="edit-save-block block">
       <button class="btn-status" @click="exit">Назад</button>
       <button class="btn-status" @click="exit">Отменить</button>
-      <div v-if="hasRoleAcess('baseMaterial', 'changeEverything')">
+      <div v-if="hasAcess">
         <button
           class="btn-status btn-black"
           @click="save"
@@ -483,7 +475,10 @@ export default {
       'getOnePPT',
       'getLinkId',
       'hasRoleAcess'
-    ])
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseMaterial', 'changeEverything');
+    }
   },
   methods: {
     ...mapActions([
@@ -505,6 +500,7 @@ export default {
       'setOneTypeMMytation',
       'addOnePPTyep'
     ]),
+
     unmount_filemodal(res) {
       if (res) this.arrFileGet = res;
       this.arrFileGet.forEach(d =>

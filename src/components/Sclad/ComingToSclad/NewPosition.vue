@@ -31,17 +31,7 @@
         </div>
 
         <div class="container__out-btn-control">
-          <div
-            class="btn-control out-btn-control"
-            v-if="
-              hasRoleAcess(
-                'sclad',
-                'changeEverything',
-                'receiptsWarehouseForSuppliersAndProduction',
-                true
-              )
-            "
-          >
+          <div class="btn-control out-btn-control" v-if="hasAcess">
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button class="btn-status btn-black" @click="pushMaterial">
               Добавить выбранное
@@ -66,7 +56,17 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters(['hasRoleAcess']),
+  computed: {
+    ...mapGetters(['hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'receiptsWarehouseForSuppliersAndProduction',
+        true
+      );
+    }
+  },
   components: {
     TableObjects
   },
@@ -91,6 +91,7 @@ export default {
         });
       else check = true;
     },
+
     returnTypePosition(type) {
       return returnTypePosition(type)[0];
     },

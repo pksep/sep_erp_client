@@ -32,7 +32,7 @@
       <div
         class="btn-control btn-control-eq-w"
         style="margin-top: 10px"
-        v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
+        v-if="hasAcess"
       >
         <button
           class="btn-small btn-add"
@@ -45,10 +45,7 @@
         </button>
         <button class="btn-small" @click="edit">Редактировать</button>
       </div>
-      <div
-        class="btn-control btn-control-eq-w"
-        v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
-      >
+      <div class="btn-control btn-control-eq-w" v-if="hasAcess">
         <button class="btn-small" @click="banned">В архив</button>
       </div>
     </div>
@@ -133,14 +130,19 @@ export default {
       keyWhenModalGenerateFileOpen: random(1, 999)
     };
   },
-  computed: mapGetters([
-    'allEquipmentType',
-    'allEquipmentPType',
-    'allEquipment',
-    'equipment',
-    'getAuth',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'allEquipmentType',
+      'allEquipmentPType',
+      'allEquipment',
+      'equipment',
+      'getAuth',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseEquipment', 'changeEverything');
+    }
+  },
   components: { TableMaterial, OpensFile, ShowProvider, MediaSlider },
   methods: {
     ...mapActions([

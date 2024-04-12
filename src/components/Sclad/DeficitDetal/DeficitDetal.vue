@@ -236,18 +236,7 @@
 
           <div class="container__out-btn-control">
             <div class="btn-control out-btn-control wh_70p">
-              <button
-                class="btn-small btn-add"
-                @click="start"
-                v-if="
-                  hasRoleAcess(
-                    'sclad',
-                    'changeEverything',
-                    'deficitDetal',
-                    true
-                  )
-                "
-              >
+              <button class="btn-small btn-add" @click="start" v-if="hasAcess">
                 Запустить в производство
               </button>
             </div>
@@ -258,7 +247,7 @@
     <StartPraduction
       v-if="parametrs"
       :key="startProductionModalKey"
-      :acess="hasRoleAcess('sclad', 'changeEverything', 'deficitDetal', true)"
+      :acess="hasAcess"
       :parametrs="parametrs"
       @unmount="unmount_start_production"
     />
@@ -269,7 +258,6 @@
     />
     <DetalModal
       :key="detalModalKey"
-      :acess="hasRoleAcess('sclad', 'changeEverything', 'deficitDetal', true)"
       v-if="parametrs_detal"
       :id="parametrs_detal"
     />
@@ -277,7 +265,7 @@
       :izd="izdForSchipment"
       v-if="shipmentKey"
       :key="shipmentKey"
-      :acess="hasRoleAcess('sclad', 'changeEverything', 'deficitDetal', true)"
+      :acess="hasAcess"
     />
     <TechProcess
       v-if="techProcessID"
@@ -347,7 +335,17 @@ export default {
       modal_need_ship_key: null
     };
   },
-  computed: mapGetters(['allDetal', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['allDetal', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'deficitDetal',
+        true
+      );
+    }
+  },
   components: {
     StartPraduction,
     DescriptionModal,

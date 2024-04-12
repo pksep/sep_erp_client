@@ -127,12 +127,8 @@
               </div>
             </div>
           </div>
-
           <div v-if="shipment_sclad && getOneShipments?.id">
-            <div
-              class="btn-control"
-              v-if="hasRoleAcess('issueShipments', 'changeEverything')"
-            >
+            <div class="btn-control" v-if="hasAcess">
               <button class="btn-small btn-add" @click="openShipment">
                 Отгрузить
               </button>
@@ -259,7 +255,12 @@ export default {
       require('@/components/IssueShipment/TableKomplect').default;
   },
   mixins: [MixShipments, MixModal],
-  computed: mapGetters(['getOneShipments', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['getOneShipments', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('issueShipments', 'changeEverything');
+    }
+  },
   components: {
     OpensFile,
     DetalModal,

@@ -117,18 +117,7 @@
       </div>
       <div class="btn-control">
         <button class="btn-small">Печать</button>
-        <button
-          class="btn-small btn-add"
-          v-if="
-            hasRoleAcess(
-              'sclad',
-              'changeEverything',
-              'receiptsWarehouseForSuppliersAndProduction',
-              true
-            )
-          "
-          @click="startComing"
-        >
+        <button class="btn-small btn-add" v-if="hasAcess" @click="startComing">
           Создать Приход
         </button>
       </div>
@@ -200,11 +189,17 @@ export default {
       key_up_coming: null
     };
   },
-  computed: mapGetters([
-    'getAllWaybills',
-    'getAllWaybillsCount',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters(['getAllWaybills', 'getAllWaybillsCount', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'receiptsWarehouseForSuppliersAndProduction',
+        true
+      );
+    }
+  },
   components: {
     DatePicterRange,
     OpensFile,
@@ -215,6 +210,7 @@ export default {
   methods: {
     ...mapActions(['fetchWaybill']),
     ...mapMutations(['removeWaybillById', 'clearWaybill']),
+
     async unmount_waybill(res) {
       this.loader = true;
       if (res && res?.action_type && res.action_type == 'del')

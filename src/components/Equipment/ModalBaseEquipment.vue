@@ -28,10 +28,7 @@
             @dbClickMat="dbClickEquipment"
           />
         </div>
-        <div
-          class="btn-control body_table_instr"
-          v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
-        >
+        <div class="btn-control body_table_instr" v-if="hasAcess">
           <button
             class="btn-small btn-add"
             v-if="!get_one"
@@ -59,10 +56,7 @@
             </tr>
           </table>
         </div>
-        <div
-          class="container__out-btn-control"
-          v-if="hasRoleAcess('baseEquipment', 'changeEverything')"
-        >
+        <div class="container__out-btn-control" v-if="hasAcess">
           <div class="btn-control out-btn-control" v-if="!get_one">
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button
@@ -105,13 +99,18 @@ export default {
     };
   },
   mixins: [MixModal],
-  computed: mapGetters([
-    'allEquipmentType',
-    'allEquipmentPType',
-    'allEquipment',
-    'equipment',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'allEquipmentType',
+      'allEquipmentPType',
+      'allEquipment',
+      'equipment',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseEquipment', 'changeEverything');
+    }
+  },
   components: { TableMaterial, ModalInformation },
   methods: {
     ...mapActions([
@@ -128,6 +127,7 @@ export default {
       'searchPTypeEq',
       'searchEq'
     ]),
+
     clickEquipmentType(equipment) {
       this.equipmentT = equipment;
       this.filterAllPTEquipment(this.equipmentT);

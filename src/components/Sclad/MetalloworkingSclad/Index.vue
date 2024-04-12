@@ -311,18 +311,7 @@
         <button class="btn-small" @click="exportToExcel">
           Экспорт в EXCEL
         </button>
-        <button
-          v-if="
-            hasRoleAcess(
-              'sclad',
-              'changeEverything',
-              'stockOrderMetalworking',
-              true
-            )
-          "
-          class="btn-small btn-del"
-          @click="toArchive"
-        >
+        <button v-if="hasAcess" class="btn-small btn-del" @click="toArchive">
           Переместить в архив
         </button>
       </div>
@@ -341,39 +330,15 @@
       v-if="shipmentKey"
       :key="shipmentKey"
       :izd="izdForSchipment"
-      :acess="
-        hasRoleAcess(
-          'sclad',
-          'changeEverything',
-          'stockOrderMetalworking',
-          true
-        )
-      "
+      :acess="hasAcess"
     />
     <DetalModal
       :key="detalModalKey"
       v-if="parametrs_detal"
       :id="parametrs_detal"
-      :acess="
-        hasRoleAcess(
-          'sclad',
-          'changeEverything',
-          'stockOrderMetalworking',
-          true
-        )
-      "
     />
     <WorkersForIzd
-      v-if="
-        WorkersForIzdKey &&
-        WorkersForIzdIzd &&
-        hasRoleAcess(
-          'sclad',
-          'changeEverything',
-          'stockOrderMetalworking',
-          true
-        )
-      "
+      v-if="WorkersForIzdKey && WorkersForIzdIzd && hasAcess"
       :metall="WorkersForIzdArr"
       :key="WorkersForIzdKey"
       :izd="WorkersForIzdIzd"
@@ -390,14 +355,7 @@
       :metaloworking="metaloworking_props"
       v-if="showOperationPathModal"
       :key="keyOperationPathModal"
-      :acess="
-        hasRoleAcess(
-          'sclad',
-          'changeEverything',
-          'stockOrderMetalworking',
-          true
-        )
-      "
+      :acess="hasAcess"
     />
 
     <Loader v-if="loader" />
@@ -477,6 +435,14 @@ export default {
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
+    },
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'stockOrderMetalworking',
+        true
+      );
     }
   },
   components: {
@@ -508,6 +474,7 @@ export default {
       'sortMetallZag',
       'breackFIlterMetal'
     ]),
+
     async unmount_get_all() {
       this.loader = true;
       await this.fetchAllShipmentsMetaloworking({ light: true });

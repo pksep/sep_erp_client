@@ -12,10 +12,7 @@
               @dbPushFile="dbPushFile"
             />
 
-            <div
-              class="btn-control wh_100p"
-              v-if="hasRoleAcess('baseFile', 'changeEverything')"
-            >
+            <div class="btn-control wh_100p" v-if="hasAcess">
               <button class="btn-small btn-add" @click="addFile">
                 Выбрать
               </button>
@@ -35,10 +32,7 @@
               </table>
             </div>
             <div class="container__out-btn-control">
-              <div
-                class="btn-control out-btn-control"
-                v-if="hasRoleAcess('baseFile', 'changeEverything')"
-              >
+              <div class="btn-control out-btn-control" v-if="hasAcess">
                 <button
                   class="btn-status btn-black"
                   style="height: 0px"
@@ -82,7 +76,12 @@ export default {
       modalArrFiles: []
     };
   },
-  computed: mapGetters(['hasRoleAcess']),
+  computed: {
+    ...mapGetters(['hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseFile', 'changeEverything');
+    }
+  },
   mixins: [MixModal],
   components: { OpensFile, FileWindow },
   methods: {
@@ -90,6 +89,7 @@ export default {
     getFilesToClick(file) {
       this.itemFiles = file;
     },
+
     addFile() {
       if (!this.itemFiles) return false;
 

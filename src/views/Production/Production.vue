@@ -1,0 +1,80 @@
+<template>
+  <div>
+    <h3>Производство</h3>
+    <div>
+      <div class="production__menu">
+        <div>
+          <div
+            class="type-operation"
+            v-if="hasRoleAcess('metalloworking', 'read')"
+            @click="$router.push('/metalloworking')"
+          >
+            <img src="@/assets/icons/Production.png" alt="" class="icon-li" />
+            <span class="text-item">{{ $tt('production.metalworking') }}</span>
+          </div>
+          <div
+            class="type-operation"
+            v-if="hasRoleAcess('assembly', 'read')"
+            @click="$router.push('/assembly')"
+          >
+            <img src="@/assets/icons/Аssembly.png" alt="" class="icon-li" />
+            <span class="text-item">{{ $tt('production.assembly') }}</span>
+          </div>
+        </div>
+        <div>
+          <div class="type-operation">Производственные задания</div>
+          <div class="type-operation">Онлайн табло</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-block">
+      <div class="employment__table">
+        <EmploymentTable />
+      </div>
+      <div class="current-task__table">
+        <CurrentTaskTable />
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import { mapGetters } from 'vuex';
+import EmploymentTable from './EmploymentTable';
+import CurrentTaskTable from './CurrentTaskTable';
+
+export default {
+  name: 'ProductionPage',
+  data() {
+    return {};
+  },
+  computed: mapGetters(['hasRoleAcess']),
+  components: {
+    EmploymentTable,
+    CurrentTaskTable
+  }
+};
+</script>
+
+<style scoped>
+.production__menu,
+.employment__table {
+  width: 800px;
+}
+.production__menu > div {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+.type-operation {
+  width: 42%;
+}
+.current-task__table {
+  width: 500px;
+  margin-left: 10px;
+}
+.table-block {
+  display: flex;
+}
+</style>

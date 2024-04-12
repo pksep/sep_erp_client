@@ -228,7 +228,7 @@
               npo-copy
               npo-copy-content
             >
-              {{ metalowork?.detal?.name || 'Нет детали' }}
+              {{ metalowork?.detal?.name || 'Нет детали' }}111
             </td>
             <!-- Наименование Детали -->
             <td id="th5" class="center">
@@ -329,7 +329,7 @@
       </div>
     </div>
     <div class="btn-control">
-      <div v-if="hasRoleAcess('metalloworking', 'changeEverything')">
+      <div v-if="hasAcess" class="btn-sub-group">
         <button
           v-if="!isArchive"
           class="btn-small btn-del"
@@ -392,7 +392,6 @@
     />
     <DetalModal
       :key="detalModalKey"
-      :acess="hasRoleAcess('metalloworking', 'changeEverything')"
       v-if="parametrs_detal"
       :id="parametrs_detal"
     />
@@ -467,6 +466,9 @@ export default {
     ]),
     pathCDN() {
       return PATH_TO_FILE_CDN;
+    },
+    hasAcess() {
+      return this.hasRoleAcess('metalloworking', 'changeEverything');
     }
   },
   mixins: [MixPrintTable],
@@ -497,6 +499,7 @@ export default {
       'sortMetallZag',
       'clearAllMetallworkingData'
     ]),
+
     async unmount_select_object(data) {
       if (!data) {
         this.loader = true;

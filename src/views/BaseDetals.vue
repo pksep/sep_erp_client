@@ -57,10 +57,7 @@
               </tr>
             </table>
           </div>
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseDetal', 'changeEverything')"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <p>
               <button class="btn-small btn-add" @click="createProduct">
                 Создать
@@ -129,10 +126,7 @@
               </tr>
             </table>
           </div>
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseDetal', 'changeEverything')"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <p>
               <button class="btn-small btn-add" @click="createCbed">
                 Создать
@@ -208,10 +202,7 @@
               </tr>
             </table>
           </div>
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseDetal', 'changeEverything')"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <p>
               <button
                 class="btn-small btn-add"
@@ -235,7 +226,6 @@
     </div>
     <DetalModal
       :key="detalModalKey"
-      :acess="hasRoleAcess('baseDetal', 'changeEverything')"
       v-if="parametrs_detal"
       :id="parametrs_detal"
     />
@@ -284,13 +274,18 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters([
-    'allDetal',
-    'allCbed',
-    'allProduct',
-    'getAuth',
-    'hasRoleAcess'
-  ]),
+  computed: {
+    ...mapGetters([
+      'allDetal',
+      'allCbed',
+      'allProduct',
+      'getAuth',
+      'hasRoleAcess'
+    ]),
+    hasAcess() {
+      return this.hasRoleAcess('baseDetal', 'changeEverything');
+    }
+  },
   components: { DetalModal, CbedModalInfo, ProductModalInfo },
   methods: {
     ...mapActions([
@@ -324,6 +319,7 @@ export default {
       'filterDetalToDate',
       'filterDetalToMyObject'
     ]),
+
     infoModalCbed(cb) {
       if (!cb) return false;
       this.parametrs_cbed = cb.id;

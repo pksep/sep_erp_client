@@ -50,10 +50,7 @@
               <td v-text="cont.description"></td>
             </tr>
           </table>
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseProvider', 'changeEverything')"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <button class="btn-small" @click="delContact" v-if="contact">
               Удалить
             </button>
@@ -172,10 +169,7 @@
         </div>
       </div>
     </div>
-    <div
-      class="edit-save-block block"
-      v-if="hasRoleAcess('baseProvider', 'changeEverything')"
-    >
+    <div class="edit-save-block block" v-if="hasAcess">
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="addProvider">
         Сохранить
@@ -280,7 +274,12 @@ export default {
       dataMedia: []
     };
   },
-  computed: mapGetters(['getSetProvider', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['getSetProvider', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseProvider', 'changeEverything');
+    }
+  },
   components: {
     BaseTools,
     BaseEquipment,
@@ -294,6 +293,7 @@ export default {
   methods: {
     ...mapActions(['addOneProvider']),
     ...mapMutations(['delitPathNavigate']),
+
     unmount(data) {
       if (!data) return 0;
       if (this.contact)

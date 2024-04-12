@@ -14,10 +14,7 @@
               @unmount_attention="unmount_attention"
             />
           </div>
-          <div
-            class="btn-control"
-            v-if="hasRoleAcess('baseBuyer', 'changeEverything')"
-          >
+          <div class="btn-control" v-if="hasAcess">
             <button class="btn-small btn-add" @click="create">Создать</button>
             <button class="btn-small" @click="edit">Редактировать</button>
             <button class="btn-small" @click="ban">В архив</button>
@@ -177,7 +174,12 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters(['allBuyer', 'allProduct', 'hasRoleAcess']),
+  computed: {
+    ...mapGetters(['allBuyer', 'allProduct', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess('baseBuyer', 'changeEverything');
+    }
+  },
   components: {
     OpensFile,
     DescriptionModal,
@@ -195,6 +197,7 @@ export default {
       'filterToAttentionBuyer',
       'filterBuyerToDate'
     ]),
+
     async setBuyer(buyer) {
       this.loader = true;
       const { documents, shipments } = await this.fetchIncludesBuyer({

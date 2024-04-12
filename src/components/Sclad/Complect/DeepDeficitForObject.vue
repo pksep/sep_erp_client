@@ -474,7 +474,6 @@
     <DetalModal
       v-if="parametrs_detal"
       :id="parametrs_detal"
-      :acess="hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)"
       :key="detalModalKey"
     />
     <CbedModalInfo
@@ -510,7 +509,7 @@
       :select_worker_id="select_worker_id"
       v-if="select_worker_id"
       :key="key_worker"
-      :acess="hasRoleAcess('sclad', 'changeEverything', 'completeSets', true)"
+      :acess="hasAcess"
     />
     <Loader v-if="loader" />
   </div>
@@ -603,6 +602,14 @@ export default {
 
       const reuslt = PATH_TO_FILE_CDN + this.assembly?.cbed?.ava_path;
       return reuslt;
+    },
+    hasAcess() {
+      return this.hasRoleAcess(
+        'sclad',
+        'changeEverything',
+        'completeSets',
+        true
+      );
     }
   },
   mixins: [MixModal, MixShimentsForIzd],
@@ -633,6 +640,7 @@ export default {
       'fetchWorkingByObject',
       'fetchNeedsByParent'
     ]),
+
     async pushingComplect() {
       this.izdel.cbs = [];
       this.izdel.dets = [];

@@ -278,7 +278,15 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(['allRoles', 'getSelectedUser', 'hasRoleAcess'])
+    ...mapGetters(['allRoles', 'getSelectedUser', 'hasRoleAcess']),
+    hasAcess() {
+      return this.hasRoleAcess(
+        'settings',
+        'changeEverything',
+        'employees',
+        true
+      );
+    }
   },
   components: {
     OpensFile,
@@ -433,14 +441,6 @@ export default {
           this.urlImg = PATH_TO_FILE_CDN + doc.path;
         }
       }
-    },
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'employees',
-        true
-      );
     }
   },
   async mounted() {
