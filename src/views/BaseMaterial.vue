@@ -165,8 +165,12 @@ export default {
         this.material = mat;
         this.setOneTypeMMytation(mat);
         this.filterByNameMaterial(mat);
-        if (mat.podMaterials && mat.podMaterials.length && this.instansLet != 1)
-          this.filterMatByPodType(mat.podMaterials);
+        if (
+          mat.subtypeMaterial &&
+          mat.subtypeMaterial.length &&
+          this.instansLet != 1
+        )
+          this.filterMatByPodType(mat.subtypeMaterial);
         else await this.getAllPodTypeMaterial(1);
       }
 

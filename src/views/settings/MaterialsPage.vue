@@ -26,13 +26,13 @@
         @clickMat="clickMat"
       />
       <div class="btn-control" v-if="hasAcess">
-        <button class="btn-add btn-small" @click="createEditMat('PODTYPE')">
+        <button class="btn-add btn-small" @click="createEditMat('SUBTYPE')">
           Создать
         </button>
-        <button class="btn-small" @click="createEditMat('PODTYPE', 'edit')">
+        <button class="btn-small" @click="createEditMat('SUBTYPE', 'edit')">
           Редактировать
         </button>
-        <button class="btn-small" @click="removePodType">Удалить</button>
+        <button class="btn-small" @click="removeSubtype">Удалить</button>
       </div>
     </div>
     <AddEditMat
@@ -61,9 +61,9 @@ export default {
       keyModals: null,
 
       material: null,
-      podType: null,
+      subtype: null,
 
-      typeObject: 'TYPE', // PODTYPE
+      typeObject: 'TYPE', // SUBTYPE
       selectInstance: null,
       instance: 1
     };
@@ -87,11 +87,11 @@ export default {
     ...mapActions([
       'createTypeM',
       'getAllTypeMaterial',
-      'updateTypeM',
-      'removeMaterial',
-      'createPodType',
-      'deletePodType',
-      'updatePodMaterial',
+      'updateTypeMaterial',
+      'removeMaterialType',
+      'createSubType',
+      'deleteSubtype',
+      'updateSubtypeMaterial',
       'getAllPodTypeMaterial'
     ]),
     ...mapMutations(['getInstansMaterial', 'throwInstans']),
@@ -111,21 +111,21 @@ export default {
         if (res?.material) {
           data.id = res.material?.id;
 
-          await this.updateTypeM(data);
+          await this.updateTypeMaterial(data);
         } else await this.createTypeM(data);
       }
 
-      if (this.typeObject === 'PODTYPE') {
+      if (this.typeObject === 'SUBTYPE') {
         data.density = res.density;
-        data.instansMaterial = this.instance;
+        data.instansSubtypeMaterial = this.instance;
         data.parentMaterialId = this.material?.id;
 
         if (res?.material) {
           data.parentMaterialId = null;
           data.id = res.material?.id;
 
-          await this.updatePodMaterial(data);
-        } else await this.createPodType(data);
+          await this.updateSubtypeMaterial(data);
+        } else await this.createSubType(data);
       }
 
       this.loader = false;
@@ -134,15 +134,15 @@ export default {
       this.typeObject = typeMat;
       if (typeOpen === 'create') {
         this.selectInstance = null;
-        if (typeMat === 'PODTYPE' && !this.material) {
+        if (typeMat === 'SUBTYPE' && !this.material) {
           return showMessage('', 'Сначала выберите тип', 'i');
         }
       }
 
       if (typeOpen === 'edit') {
         if (typeMat === 'TYPE') this.selectInstance = this.material;
-        else if (typeMat === 'PODTYPE') {
-          this.selectInstance = this.podType;
+        else if (typeMat === 'SUBTYPE') {
+          this.selectInstance = this.subtype;
         } else this.selectInstance = null;
       }
 
@@ -150,17 +150,17 @@ export default {
     },
     clickMat(mat, type) {
       if (type == 'type') this.material = mat;
-      if (type == 'podT') this.podType = mat;
+      if (type == 'podT') this.subtype = mat;
     },
-    removePodType() {
-      if (!this.podType) return null;
-      this.deletePodType(this.podType.id);
+    removeSubtype() {
+      if (!this.subtype) return null;
+      this.deleteSubtype(this.subtype.id);
     },
     removeItem(type = 'TYPE') {
       if (!this.material) return 0;
 
       if (type == 'TYPE') {
-        this.removeMaterial(this.material.id);
+        this.removeMaterialType(this.material.id);
         this.material = null;
       }
     }

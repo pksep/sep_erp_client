@@ -4,14 +4,14 @@ import Req, { Reqi } from '@/js/req';
 export default {
   state: {
     setOneTypeM: {},
-    typeM: [], // тип
+    materialType: [], // тип
     instansTypeM: [],
-    podTypeM: [], // под тип
+    subtypeMaterial: [], // под тип
     instansPodTypeM: [],
 
     tmp_attention: [],
 
-    podMaterial: [], // материал c
+    materialSubtype: [], // материал c
     onePPT: {},
     linkId: 0,
 
@@ -30,13 +30,13 @@ export default {
   },
   getters: {
     alltypeM(state) {
-      return state.typeM;
+      return state.materialType;
     },
     allPodTypeM(state) {
-      return state.podTypeM;
+      return state.subtypeMaterial;
     },
     getOnePodMaterial(state) {
-      return state.podMaterial;
+      return state.materialSubtype;
     },
     getOnePPT(state) {
       return state.onePPT;
@@ -82,8 +82,8 @@ export default {
       const result = await res.json();
       ctx.commit('addTypeMaterial', result);
     },
-    async createPodType(ctx, pod_type) {
-      const res = await Req(`api/material/podtype`, {
+    async createSubType(ctx, pod_type) {
+      const res = await Req(`api/material/subtype`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
@@ -96,33 +96,33 @@ export default {
       if (!res.ok) return false;
 
       const result = await res.json();
-      ctx.commit('createPodType', result);
+      ctx.commit('pushNewSubtype', result);
     },
-    async removeMaterial(ctx, id) {
-      const res = await Req(`api/material/material/${id}`, {
+    async removeMaterialType(ctx, id) {
+      const res = await Req(`api/material/type-material/${id}`, {
         method: 'delete'
       });
       if (!res.ok) return false;
 
-      ctx.commit('deleteMaterial', id);
+      ctx.commit('deleteMaterialType', id);
     },
-    async updateTypeM(ctx, material) {
-      const res = await Req(`api/material/material/update`, {
+    async updateTypeMaterial(ctx, typeMaterial) {
+      const res = await Req(`api/material/type-material/update`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          ...material
+          ...typeMaterial
         })
       });
 
       const result = await res.json();
-      ctx.commit('updateMaterial', result);
+      ctx.commit('pushNewMaterialType', result);
     },
-    async updatePodMaterial(ctx, podM) {
-      const res = await Req(`api/material/podtype/update`, {
+    async updateSubtypeMaterial(ctx, podM) {
+      const res = await Req(`api/material/subtype/update`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
@@ -134,14 +134,14 @@ export default {
       });
 
       const result = await res.json();
-      ctx.commit('updatePodMaterial', { result, matId: podM.parentId });
+      ctx.commit('pushNewSubtypeMaterial', { result, matId: podM.parentId });
     },
-    async deletePodType(ctx, id) {
-      const res = await Req(`api/material/podtype/${id}`, {
+    async deleteSubtype(ctx, id) {
+      const res = await Req(`api/material/subtype/${id}`, {
         method: 'delete'
       });
       if (!res.ok) return false;
-      ctx.commit('deletePodMaterial', id);
+      ctx.commit('deleteSubtypeMaterial', id);
     },
     async getOnePodType(ctx, id) {
       const result = await Reqi(`api/material/typematerialid/${id}`);
@@ -208,7 +208,7 @@ export default {
       return result;
     },
     async fetchPPMNoLight(ctx) {
-      const res = await Req(`api/material/materials/podtypematerial`);
+      const res = await Req(`api/material/materials/subtypematerial`);
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -271,57 +271,69 @@ export default {
   },
   mutations: {
     clearPodmaterial(state) {
-      state.podMaterial = [];
+      state.materialSubtype = [];
     },
     clearMaterial(state) {
       state.clearMaterial = [];
     },
     sortPPMtoParent(state, result) {
-      state.podMaterial = result;
-      state.typeM = [];
-      state.podTypeM = [];
+      state.materialSubtype = result;
+      state.materialType = [];
+      state.subtypeMaterial = [];
 
       for (const mat of result) {
         let check = false;
         if (mat.material) {
-          for (const inx in state.typeM) {
-            if (state.typeM[inx].id == mat.material.id) {
+          for (const inx in state.materialType) {
+            if (state.materialType[inx].id == mat.material.id) {
               check = true;
-              state.typeM[inx].podPodMaterials.push(mat);
+              state.materialType[inx].podPodMaterials.push(mat);
             }
           }
           if (!check)
-            state.typeM.push({ ...mat.material, podPodMaterials: [mat] });
+            state.materialType.push({
+              ...mat.material,
+              podPodMaterials: [mat]
+            });
           else check = false;
-          if (!state.typeM.length)
-            state.typeM.push({ ...mat.material, podPodMaterials: [mat] });
+          if (!state.materialType.length)
+            state.materialType.push({
+              ...mat.material,
+              podPodMaterials: [mat]
+            });
         }
 
         check = false;
-        if (mat.podMaterial) {
-          for (const inx in state.podTypeM) {
-            if (state.podTypeM[inx].id == mat.podMaterial.id) {
+        if (mat.materialSubtype) {
+          for (const inx in state.subtypeMaterial) {
+            if (state.subtypeMaterial[inx].id == mat.materialSubtype.id) {
               check = true;
               if (
-                state.podMaterial[inx] &&
-                state.podMaterial[inx].podPodMaterials &&
-                state.podMaterial[inx].podPodMaterials.length
+                state.materialSubtype[inx] &&
+                state.materialSubtype[inx].podPodMaterials &&
+                state.materialSubtype[inx].podPodMaterials.length
               )
-                state.podMaterial[inx].podPodMaterials.push(mat);
-              else if (state.podMaterial[inx])
-                state.podMaterial[inx]['podPodMaterials'] = [mat];
+                state.materialSubtype[inx].podPodMaterials.push(mat);
+              else if (state.materialSubtype[inx])
+                state.materialSubtype[inx]['podPodMaterials'] = [mat];
             }
           }
           if (!check)
-            state.podTypeM.push({ ...mat.podMaterial, podPodMaterials: [mat] });
+            state.subtypeMaterial.push({
+              ...mat.materialSubtype,
+              podPodMaterials: [mat]
+            });
           else check = false;
-          if (!state.podTypeM.length)
-            state.podTypeM.push({ ...mat.podMaterial, podPodMaterials: [mat] });
+          if (!state.subtypeMaterial.length)
+            state.subtypeMaterial.push({
+              ...mat.materialSubtype,
+              podPodMaterials: [mat]
+            });
         }
       }
     },
     sortAllForeficitMaterial(state, result) {
-      for (const item of state.podTypeM) {
+      for (const item of state.subtypeMaterial) {
         const materials = [];
         for (const inx in item.podPodMaterials) {
           for (const mat of result) {
@@ -331,7 +343,7 @@ export default {
         item.podPodMaterials = materials;
       }
 
-      for (const item of state.typeM) {
+      for (const item of state.materialType) {
         const materials = [];
         for (const item2 of item.podPodMaterials) {
           for (const mat of result) {
@@ -341,13 +353,13 @@ export default {
         item.podPodMaterials = materials;
 
         for (const inx in item.podMaterials) {
-          for (const pt of state.podTypeM) {
+          for (const pt of state.subtypeMaterial) {
             if (pt.id == item.podMaterials[inx].id) item.podMaterials[inx] = pt;
           }
         }
       }
 
-      state.podMaterial = result;
+      state.materialSubtype = result;
     },
     throwInstans(state) {
       state.instansTypeM = [];
@@ -359,58 +371,63 @@ export default {
       state.searchPTypeM = [];
       state.searchTypeM = [];
 
-      state.podMaterial = [];
+      state.materialSubtype = [];
       if (instans == 0) {
-        state.typeM = state.instansTypeM;
-        state.podTypeM = state.instansPodTypeM;
-        state.typeM.forEach(el => {
+        state.materialType = state.instansTypeM;
+        state.subtypeMaterial = state.instansPodTypeM;
+        state.materialType.forEach(el => {
           el.podPodMaterials.forEach(e => {
-            state.podMaterial.push(e);
+            state.materialSubtype.push(e);
           });
         });
         state.linkId = 0;
         return 0;
       }
-      if (state.instansTypeM.length == 0) state.instansTypeM = state.typeM;
+      if (state.instansTypeM.length == 0)
+        state.instansTypeM = state.materialType;
       if (state.instansPodTypeM.length == 0)
-        state.instansPodTypeM = state.podTypeM;
+        state.instansPodTypeM = state.subtypeMaterial;
 
       state.linkId = instans;
-      state.typeM = state.instansTypeM.filter(
-        mat => mat.instansMaterial == instans
+      state.materialType = state.instansTypeM.filter(
+        mat => mat.instansTypeMaterial == instans
       );
-      state.podTypeM = state.instansPodTypeM.filter(
-        mat => mat.instansMaterial == instans
+      state.subtypeMaterial = state.instansPodTypeM.filter(
+        mat => mat.instansSubtypeMaterial == instans
       );
-      state.typeM.forEach(el => {
+      state.materialType.forEach(el => {
         el.podPodMaterials.forEach(e => {
-          state.podMaterial.push(e);
+          state.materialSubtype.push(e);
         });
       });
     },
-    addTypeMaterial(state, material) {
-      state.typeM.push(material);
+    addTypeMaterial(state, newMaterialType) {
+      state.materialType.push(newMaterialType);
     },
     getTypeMaterial(state, materisls) {
-      state.typeM = materisls;
+      state.materialType = materisls;
     },
-    updateMaterial(state, material) {
-      state.typeM = state.typeM.filter(mat => mat.id != material.id);
-      state.typeM.push(material);
+    pushNewMaterialType(state, newMaterialType) {
+      state.materialType = state.materialType.filter(
+        mat => mat.id != newMaterialType.id
+      );
+      state.materialType.push(newMaterialType);
     },
     filterMatByPodType(state, podMaterials) {
-      state.podTypeM = podMaterials;
+      state.subtypeMaterial = podMaterials;
     },
-    deleteMaterial(state, id) {
-      state.typeM = state.typeM.filter(typ => typ.id != id);
+    deleteMaterialType(state, id) {
+      state.materialType = state.materialType.filter(typ => typ.id != id);
     },
-    deletePodMaterial(state, id) {
-      state.podTypeM = state.podTypeM.filter(typ => typ.id != id);
+    deleteSubtypeMaterial(state, id) {
+      state.subtypeMaterial = state.subtypeMaterial.filter(typ => typ.id != id);
     },
-    updatePodMaterial(state, data) {
-      state.podTypeM = state.podTypeM.filter(typ => typ.id != data.result.id);
-      state.podTypeM.push(data.result);
-      state.typeM.forEach(res => {
+    pushNewSubtypeMaterial(state, data) {
+      state.subtypeMaterial = state.subtypeMaterial.filter(
+        typ => typ.id != data.result.id
+      );
+      state.subtypeMaterial.push(data.result);
+      state.materialType.forEach(res => {
         if (data.matId == res.id) {
           res.podMaterials = res.podMaterials.filter(
             podM => podM.id != data.result.id
@@ -419,11 +436,13 @@ export default {
         }
       });
     },
-    createPodType(state, data) {
-      state.podTypeM.push(data);
+    pushNewSubtype(state, data) {
+      state.subtypeMaterial.push(data);
     },
     addOnePodType(state, typMaterial) {
-      state.podMaterial = typMaterial.podPodMaterials.filter(mat => !mat.ban);
+      state.materialSubtype = typMaterial.podPodMaterials.filter(
+        mat => !mat.ban
+      );
       if (!typMaterial.podPodMaterials || !state.setOneTypeM?.podPodMaterials)
         return false;
 
@@ -440,7 +459,7 @@ export default {
             check = false;
           }
         }
-        return (state.podMaterial = new_arr);
+        return (state.materialSubtype = new_arr);
       } catch (err) {
         console.error(err);
       }
@@ -449,22 +468,22 @@ export default {
       state.onePPT = PPT;
     },
     bannedPPM(state, id) {
-      state.podMaterial = state.podMaterial.filter(ppm => ppm.id != id);
+      state.materialSubtype = state.materialSubtype.filter(ppm => ppm.id != id);
     },
     filterMaterialById(state, id) {
-      state.typeM = state.typeM.filter(m => m.id == id);
+      state.materialType = state.materialType.filter(m => m.id == id);
     },
     filterPodMaterialById(state, id) {
-      state.podTypeM = state.podTypeM.filter(m => m.id == id);
+      state.subtypeMaterial = state.subtypeMaterial.filter(m => m.id == id);
     },
     onePPTClear(state) {
       state.onePPT = {};
     },
     toEmptyPPT(state) {
-      state.podMaterial = [];
+      state.materialSubtype = [];
     },
     filterByNameMaterial(state, mat) {
-      state.podMaterial = mat.podPodMaterials;
+      state.materialSubtype = mat.podPodMaterials;
     },
 
     /**
@@ -475,22 +494,22 @@ export default {
      */
     filterByNameMaterialPodMat(state, mat) {
       if (state.stateMaterialTime.length == 0)
-        state.stateMaterialTime = state.podMaterial;
+        state.stateMaterialTime = state.materialSubtype;
       if (state.statePodMaterialTime.length == 0)
-        state.statePodMaterialTime = state.podTypeM;
+        state.statePodMaterialTime = state.subtypeMaterial;
 
-      state.podMaterial = mat.podPodMaterials;
-      state.podTypeM = [];
+      state.materialSubtype = mat.podPodMaterials;
+      state.subtypeMaterial = [];
       for (const name_m of mat.podPodMaterials) {
-        if (!name_m.podMaterial) continue;
+        if (!name_m.materialSubtype) continue;
         for (const pm of state.statePodMaterialTime) {
-          if (pm.id == name_m.podMaterial.id) {
+          if (pm.id == name_m.materialSubtype.id) {
             let check = true;
-            for (const pm_two of state.podTypeM) {
+            for (const pm_two of state.subtypeMaterial) {
               if (pm_two.id == pm.id) check = false;
             }
             if (check) {
-              state.podTypeM.push(pm);
+              state.subtypeMaterial.push(pm);
               continue;
             } else check = false;
           }
@@ -500,66 +519,69 @@ export default {
     filterByNameMaterialById(state, mat) {
       if (!mat.podPodMaterials && !mat.podPodMaterials.length) return [];
       if (!state.searchMaterial.length)
-        state.searchMaterial = state.podMaterial;
+        state.searchMaterial = state.materialSubtype;
       const new_arr = state.searchMaterial.map(e => {
         for (const podm of mat.podPodMaterials) {
           if (podm.id == e.id) return e;
         }
       });
-      state.podMaterial = new_arr.filter(e => e);
+      state.materialSubtype = new_arr.filter(e => e);
     },
     pushAllPPT(state, data) {
-      state.podMaterial = data;
+      state.materialSubtype = data;
     },
     searchTypeMutation(state, tm) {
-      if (!state.searchTypeM.length) state.searchTypeM = state.typeM;
+      if (!state.searchTypeM.length) state.searchTypeM = state.materialType;
 
-      state.typeM = state.searchTypeM;
+      state.materialType = state.searchTypeM;
       if (!tm) return;
 
-      state.typeM = state.typeM.filter(
+      state.materialType = state.materialType.filter(
         t => t.name.toLowerCase().indexOf(tm.toLowerCase(), 0) != -1
       );
     },
     searchPTypeMutation(state, tm) {
-      if (!state.searchPTypeM.length) state.searchPTypeM = state.podTypeM;
-      state.podTypeM = state.searchPTypeM;
+      if (!state.searchPTypeM.length)
+        state.searchPTypeM = state.subtypeMaterial;
+      state.subtypeMaterial = state.searchPTypeM;
       if (!tm) return;
 
-      state.podTypeM = state.podTypeM.filter(
+      state.subtypeMaterial = state.subtypeMaterial.filter(
         t => t.name.toLowerCase().indexOf(tm.toLowerCase(), 0) != -1
       );
     },
     searchMaterialMutation(state, tm) {
       if (!state.searchMaterial.length)
-        state.searchMaterial = state.podMaterial;
+        state.searchMaterial = state.materialSubtype;
 
-      state.podMaterial = state.searchMaterial;
+      state.materialSubtype = state.searchMaterial;
       if (!tm) return;
-      state.podMaterial = state.podMaterial.filter(
+      state.materialSubtype = state.materialSubtype.filter(
         t => t.name.toLowerCase().indexOf(tm.toLowerCase(), 0) != -1
       );
     },
     clearCascheMaterial(state) {
-      state.typeM = [];
+      state.materialType = [];
       state.instansTypeM = [];
-      state.podTypeM = [];
+      state.subtypeMaterial = [];
       state.instansPodTypeM = [];
-      state.podMaterial = [];
+      state.materialSubtype = [];
       state.stateMaterialTime = [];
       state.onePPT = {};
     },
     filterToAttentionMat(state) {
       if (state.tmp_attention.length == 0)
-        state.tmp_attention = state.podMaterial;
+        state.tmp_attention = state.materialSubtype;
       else {
-        state.podMaterial = state.tmp_attention;
+        state.materialSubtype = state.tmp_attention;
         return (state.tmp_attention = []);
       }
-      state.podMaterial = state.podMaterial.filter(detal => detal.attention);
+      state.materialSubtype = state.materialSubtype.filter(
+        detal => detal.attention
+      );
     },
     filterMaterialToDate(state) {
-      state.date_is = sortState(state.podMaterial, state.date_is);
+      state.date_is = sortState(state.materialSubtype, state.date_is);
     },
     /**
      *
@@ -568,25 +590,25 @@ export default {
      */
     filterMaterialStatus(state, params) {
       if (state.stateMaterialTime.length == 0)
-        state.stateMaterialTime = state.podMaterial;
+        state.stateMaterialTime = state.materialSubtype;
 
-      state.podMaterial = state.stateMaterialTime;
+      state.materialSubtype = state.stateMaterialTime;
       if (params.status == 'all') return null;
 
       if (params.val == 'yes')
-        state.podMaterial = state.stateMaterialTime.filter(
+        state.materialSubtype = state.stateMaterialTime.filter(
           m => m.deliveries_kolvo > 0
         );
       if (params.val == 'no')
-        state.podMaterial = state.stateMaterialTime.filter(
+        state.materialSubtype = state.stateMaterialTime.filter(
           m => m.deliveries_kolvo <= 0
         );
 
       if (params.val == 'def') {
-        state.podMaterial = state.stateMaterialTime.filter(
+        state.materialSubtype = state.stateMaterialTime.filter(
           m => m.quantity - m.min_remaining + m.shipments_kolvo < 0
         );
-        state.podMaterial.sort(
+        state.materialSubtype.sort(
           (a, b) =>
             a.quantity -
             (a.min_remaining + a.shipments_kolvo) -
@@ -594,46 +616,50 @@ export default {
         );
       }
       if (params.val == 'ship') {
-        state.podMaterial = state.stateMaterialTime.filter(
+        state.materialSubtype = state.stateMaterialTime.filter(
           m => m.shipments_kolvo > 0
         );
-        state.podMaterial.sort((a, b) => b.shipments_kolvo - a.shipments_kolvo);
+        state.materialSubtype.sort(
+          (a, b) => b.shipments_kolvo - a.shipments_kolvo
+        );
       }
 
       if (params.val == 'all_def') {
-        state.podMaterial = state.stateMaterialTime.filter(
+        state.materialSubtype = state.stateMaterialTime.filter(
           m => m.quantity - m.min_remaining + m.shipments_kolvo < 0
         );
 
-        state.podMaterial = state.stateMaterialTime.filter(
+        state.materialSubtype = state.stateMaterialTime.filter(
           m => m.shipments_kolvo > 0
         );
-        state.podMaterial.sort((a, b) => b.shipments_kolvo - a.shipments_kolvo);
+        state.materialSubtype.sort(
+          (a, b) => b.shipments_kolvo - a.shipments_kolvo
+        );
       }
     },
-    setOneTypeMMytation(state, typeM) {
-      state.setOneTypeM = typeM;
+    setOneTypeMMytation(state, materialType) {
+      state.setOneTypeM = materialType;
     },
     // Кладем
     setDeficitToPlan(state, mats) {
       if (!state.stateMaterialTime.length)
-        state.stateMaterialTime = state.podMaterial;
-      state.podMaterial = mats;
+        state.stateMaterialTime = state.materialSubtype;
+      state.materialSubtype = mats;
     },
     unsetSortMaterial(state) {
       if (state.stateMaterialTime.length)
-        state.podMaterial = state.stateMaterialTime;
+        state.materialSubtype = state.stateMaterialTime;
       state.stateMaterialTime = [];
     },
     filterMaterialBySpetification(state, materialArr) {
       const filtersMaterials = [];
-      for (const item of state.podMaterial) {
+      for (const item of state.materialSubtype) {
         for (const id of materialArr) {
           if (item.id == id) filtersMaterials.push(item);
         }
       }
 
-      state.podMaterial = filtersMaterials;
+      state.materialSubtype = filtersMaterials;
     }
   }
 };

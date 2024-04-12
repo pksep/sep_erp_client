@@ -213,7 +213,7 @@ export default {
         this.material = mat;
         this.setOneTypeMMytation(mat);
         if (this.$props.instanMaterial == 2 || this.$props.instanMaterial == 3)
-          this.filterMatByPodType(mat.podMaterials);
+          this.filterMatByPodType(mat.subtypeMaterial);
       }
 
       if (type == 'podM') this.getOnePodType(mat.id);

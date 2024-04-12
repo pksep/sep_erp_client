@@ -595,7 +595,7 @@ export default {
       if (type == 'type') {
         this.rootMaterial = mat;
         this.setOneTypeMMytation(mat);
-        if (mat.podMaterials && mat.instansMaterial != 1)
+        if (mat.subtypeMaterialId && mat.instansSubtypeMaterial != 1)
           this.filterMatByPodType(mat.podMaterials);
         this.obj.name = this.rootMaterial.name;
       }
