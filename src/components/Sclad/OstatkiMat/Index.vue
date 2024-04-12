@@ -53,7 +53,7 @@
           </tr>
           <tr
             class="td-row"
-            v-for="typ of alltypeM"
+            v-for="typ of alltypeMaterials"
             :key="typ"
             @click="clickMat(typ, 'type')"
           >
@@ -90,7 +90,7 @@
           </tr>
           <tr
             class="td-row"
-            v-for="p_type of allPodTypeM"
+            v-for="p_type of allSubTypeMaterial"
             :key="p_type"
             @click="clickMat(p_type, 'podM')"
           >
@@ -157,8 +157,8 @@ export default {
   },
   components: { DatePicterRange, TableItems },
   computed: mapGetters([
-    'alltypeM',
-    'allPodTypeM',
+    'alltypeMaterials',
+    'allSubTypeMaterial',
     'getOneSubtypeMaterial',
 
     'allTInstrument',
@@ -189,7 +189,7 @@ export default {
     ...mapActions([
       'getAllTypeMaterial',
       'getAllPodTypeMaterial',
-      'fetchPPMNoLight',
+      'fetchMaterialsNoLight',
       'getAllNameInstrument',
       'fetchAllEquipment',
       'fetchAllNameInventary',
@@ -250,8 +250,12 @@ export default {
         this.material = mat;
         this.setOneTypeMMytation(mat);
         this.filterByNameMaterialById(mat);
-        if (mat.podMaterials && mat.podMaterials.length && this.instansLet != 1)
-          this.filterMatByPodType(mat.podMaterials);
+        if (
+          mat.subtypeMaterials &&
+          mat.subtypeMaterials.length &&
+          this.instansLet != 1
+        )
+          this.filterMatByPodType(mat.subtypeMaterials);
         else this.getAllPodTypeMaterial(1);
       }
 
@@ -280,7 +284,7 @@ export default {
 
       await this.getAllTypeMaterial();
       await this.getAllPodTypeMaterial();
-      await this.fetchPPMNoLight();
+      await this.fetchMaterialsNoLight();
 
       this.selectItems = this.getOneSubtypeMaterial;
     },

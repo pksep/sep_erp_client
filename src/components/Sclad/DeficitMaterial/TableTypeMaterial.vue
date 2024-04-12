@@ -23,7 +23,7 @@
       </tr>
       <tr
         class="td-row"
-        v-for="typ of alltypeM"
+        v-for="typ of alltypeMaterials"
         :key="typ"
         @click="e => clickMat(typ, 'type', e.target)"
       >
@@ -36,7 +36,7 @@
       </tr>
       <tr
         class="td-row"
-        v-for="p_type of allPodTypeM"
+        v-for="p_type of allSubTypeMaterial"
         :key="p_type"
         @click="e => clickMat(p_type, undefined, e.target)"
       >
@@ -51,7 +51,7 @@ import { eSelectSpan } from '@/js/methods';
 import { mapGetters, mapMutations, mapActions } from 'vuex';
 
 export default {
-  computed: mapGetters(['alltypeM', 'allPodTypeM']),
+  computed: mapGetters(['alltypeMaterials', 'allSubTypeMaterial']),
   methods: {
     ...mapActions(['getAllTypeMaterial', 'getAllPodTypeMaterial']),
     ...mapMutations([

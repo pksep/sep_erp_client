@@ -38,7 +38,7 @@
           <div>
             <TableMaterial
               :width="'width-260'"
-              :alltypeM="alltypeM"
+              :alltypeMaterials="alltypeMaterials"
               :title="'Тип (Тип профиля заготовки)'"
               :type="'type'"
               @search="searchTypeM"
@@ -46,7 +46,7 @@
             />
             <TableMaterial
               :width="'width-260'"
-              :alltypeM="allPodTypeM"
+              :alltypeMaterials="allSubTypeMaterial"
               :title="'Подтип (Материал заготовки)'"
               :type="'podM'"
               @search="searchPT"
@@ -294,7 +294,7 @@
         </button>
         <button
           class="btn-status btn-black"
-          @click="save(this.getOnePPT.id)"
+          @click="save(this.getOneMaterial.id)"
           v-if="$route.params.type == 'edit'"
         >
           Обновить
@@ -470,9 +470,9 @@ export default {
   },
   computed: {
     ...mapGetters([
-      'alltypeM',
-      'allPodTypeM',
-      'getOnePPT',
+      'alltypeMaterials',
+      'allSubTypeMaterial',
+      'getOneMaterial',
       'getLinkId',
       'hasRoleAcess'
     ]),
@@ -483,10 +483,10 @@ export default {
   methods: {
     ...mapActions([
       'getAllTypeMaterial',
-      'getOnePodType',
+      'getOneSubType',
       'subtypeMaterial',
-      'createNewPodPodMaterial',
-      'fetchGetOnePPM',
+      'createNewMaterial',
+      'fetchGetOneMaterial',
       'getAllPodTypeMaterial',
       'getIncludeForMaterial'
     ]),
@@ -498,7 +498,7 @@ export default {
       'searchPTypeMutation',
       'delitPathNavigate',
       'setOneTypeMMytation',
-      'addOnePPTyep'
+      'addOneMaterial'
     ]),
 
     unmount_filemodal(res) {
@@ -577,7 +577,7 @@ export default {
 
       this.loader = true;
 
-      const res = await this.createNewPodPodMaterial(this.formData);
+      const res = await this.createNewMaterial(this.formData);
       this.loader = false;
       res &&
         showMessage(
@@ -596,11 +596,11 @@ export default {
         this.rootMaterial = mat;
         this.setOneTypeMMytation(mat);
         if (mat.subtypeMaterialId && mat.instansSubtypeMaterial != 1)
-          this.filterMatByPodType(mat.podMaterials);
+          this.filterMatByPodType(mat.subtypeMaterials);
         this.obj.name = this.rootMaterial.name;
       }
       if (type == 'podM') {
-        const mats = await this.getOnePodType(mat.id);
+        const mats = await this.getOneSubType(mat.id);
         if (!mats) return 0;
 
         this.subtypeMaterial = mats;
@@ -624,39 +624,39 @@ export default {
       this.obj.characteristics = mat.characteristics;
     },
     editGetDataPPT() {
-      this.updateInputSelect(this.getOnePPT);
+      this.updateInputSelect(this.getOneMaterial);
 
       if (
-        !this.getOnePPT ||
-        !this.getOnePPT.material ||
-        !this.getOnePPT.podMaterialId
+        !this.getOneMaterial ||
+        !this.getOneMaterial.typeMaterial ||
+        !this.getOneMaterial.subtypeMaterialId
       )
         return this.$router.push('/basematerial');
 
-      this.filterMaterialById(this.getOnePPT.material.id);
-      this.filterPodMaterialById(this.getOnePPT.podMaterialId);
+      this.filterMaterialById(this.getOneMaterial.typeMaterial.id);
+      this.filterPodMaterialById(this.getOneMaterial.subtypeMaterialId);
 
-      this.subtypeMaterial = this.getOnePPT.subtypeMaterial;
-      this.rootMaterial = this.getOnePPT.material;
-      this.attention = this.getOnePPT.attention;
+      this.subtypeMaterial = this.getOneMaterial.subtypeMaterial;
+      this.rootMaterial = this.getOneMaterial.typeMaterial;
+      this.attention = this.getOneMaterial.attention;
 
-      this.obj.description = this.getOnePPT.description;
-      this.obj.name = this.getOnePPT.name;
+      this.obj.description = this.getOneMaterial.description;
+      this.obj.name = this.getOneMaterial.name;
 
-      if (this.getOnePPT.deliveryTime)
-        this.obj.deliveryTime = this.getOnePPT.deliveryTime;
+      if (this.getOneMaterial.deliveryTime)
+        this.obj.deliveryTime = this.getOneMaterial.deliveryTime;
 
-      if (this.getOnePPT.units_measurement)
-        this.obj.units_measurement = this.getOnePPT.units_measurement;
+      if (this.getOneMaterial.units_measurement)
+        this.obj.units_measurement = this.getOneMaterial.units_measurement;
 
-      this.providers = this.getOnePPT.providers;
+      this.providers = this.getOneMaterial.providers;
       if (this.providers)
         this.providers.forEach(provider =>
           this.providersId.push({ id: provider.id })
         );
       if (this.$route.params.type == 'edit') {
-        if (this.getOnePPT.documents) {
-          this.arrFileGet = this.getOnePPT.documents;
+        if (this.getOneMaterial.documents) {
+          this.arrFileGet = this.getOneMaterial.documents;
 
           this.arrFileGet.forEach(file =>
             this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
@@ -691,7 +691,7 @@ export default {
     },
     async updateVariables() {
       this.loader = true;
-      const material = await this.fetchGetOnePPM({
+      const material = await this.fetchGetOneMaterial({
         id: this.$route.params.id,
         light: true
       });
@@ -707,7 +707,7 @@ export default {
 
       if (includes?.documents) material.documents = includes.documents;
 
-      this.addOnePPTyep(material);
+      this.addOneMaterial(material);
       this.editGetDataPPT();
       console.log('mounted material: ', material);
     },

@@ -23,7 +23,7 @@
         <div class="cont">
           <div>
             <TableMaterial
-              :alltypeM="alltypeM"
+              :alltypeMaterials="alltypeMaterials"
               :title="
                 instansLet != 0 && instansLet != 1
                   ? 'Тип (Категория)'
@@ -34,7 +34,7 @@
               @clickMat="clickMat"
             />
             <TableMaterial
-              :alltypeM="allPodTypeM"
+              :alltypeMaterials="allSubTypeMaterial"
               :title="
                 instansLet != 0 && instansLet != 1
                   ? 'Подтип (Материал)'
@@ -45,7 +45,7 @@
               @clickMat="clickMat"
             />
             <TableMaterial
-              :alltypeM="getOneSubtypeMaterial"
+              :alltypeMaterials="getOneSubtypeMaterial"
               :title="'Наименование (Марка / типоразмер)'"
               :type="'podPM'"
               :attention="true"
@@ -110,8 +110,8 @@ export default {
   components: { TableMaterial, OpensFile, TableNode },
   computed: {
     ...mapGetters([
-      'alltypeM',
-      'allPodTypeM',
+      'alltypeMaterials',
+      'allSubTypeMaterial',
       'getOneSubtypeMaterial',
       'hasRoleAcess'
     ]),
@@ -122,11 +122,11 @@ export default {
   methods: {
     ...mapActions([
       'getAllTypeMaterial',
-      'getOnePodType',
-      'bannedPPM',
-      'fetchGetOnePPM',
+      'getOneSubType',
+      'bannedMaterial',
+      'fetchGetOneMaterial',
       'getAllPodTypeMaterial',
-      'fetchGetAllPPM',
+      'fetchGetAllMaterials',
       'getIncludeForMaterial'
     ]),
     ...mapMutations([
@@ -174,10 +174,10 @@ export default {
         else await this.getAllPodTypeMaterial(1);
       }
 
-      if (type == 'podM') await this.getOnePodType(mat.id);
+      if (type == 'podM') await this.getOneSubType(mat.id);
       if (type == 'podPM') {
         this.podPodMaterial = mat;
-        const material = await this.fetchGetOnePPM({ id: mat.id, light: true });
+        const material = await this.fetchGetOneMaterial({ id: mat.id, light: true });
 
         const includes = await this.getIncludeForMaterial({
           id: material.id,
@@ -220,7 +220,7 @@ export default {
       if (!this.podPodMaterial) return 0;
 
       this.loader = true;
-      const res = await this.bannedPPM(this.podPodMaterial.id);
+      const res = await this.bannedMaterial(this.podPodMaterial.id);
       if (!res) return showMessage('', 'Произошла ошибка', 'e');
       showMessage('', 'Материал перемещен в архив', 's');
       this.loader = false;
@@ -241,7 +241,7 @@ export default {
     this.clearCascheMaterial();
     await this.getAllTypeMaterial();
     await this.getAllPodTypeMaterial();
-    await this.fetchGetAllPPM();
+    await this.fetchGetAllMaterials();
 
     this.loader = false;
   }

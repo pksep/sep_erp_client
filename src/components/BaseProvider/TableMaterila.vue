@@ -13,7 +13,7 @@
         </td>
       </tr>
       <tr
-        v-for="t in alltypeM"
+        v-for="t in alltypeMaterials"
         :key="t"
         @click="e => clickMat(t, e.target)"
         class="td-row"
@@ -31,7 +31,7 @@
         </td>
       </tr>
       <tr
-        v-for="t in allPodTypeM"
+        v-for="t in allSubTypeMaterial"
         :key="t"
         @click="e => clickPodMat(t, e.target)"
         class="td-row"
@@ -70,7 +70,11 @@ export default {
       span_pm_type: null
     };
   },
-  computed: mapGetters(['alltypeM', 'allPodTypeM', 'getOneSubtypeMaterial']),
+  computed: mapGetters([
+    'alltypeMaterials',
+    'allSubTypeMaterial',
+    'getOneSubtypeMaterial'
+  ]),
   methods: {
     ...mapActions(['fetchAllProviderMaterial']),
     ...mapMutations([

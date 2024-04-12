@@ -112,8 +112,6 @@ export default {
       span: null,
       instansLet: 0,
 
-      material: null,
-      span_material: null,
       tr: null,
 
       komplectIs: false,

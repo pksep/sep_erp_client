@@ -4,7 +4,7 @@
     <div class="cont">
       <TableMaterial
         :title="'Тип (Тип профиля заготовки)'"
-        :alltypeM="alltypeM"
+        :alltypeMaterials="alltypeMaterials"
         :type="'type'"
         @clickMat="clickMat"
       />
@@ -21,7 +21,7 @@
     <div class="cont">
       <TableMaterial
         :title="'Подтип (Материал заготовки)'"
-        :alltypeM="allPodTypeM"
+        :alltypeMaterials="allSubTypeMaterial"
         :type="'podT'"
         @clickMat="clickMat"
       />
@@ -69,7 +69,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(['alltypeM', 'allPodTypeM', 'hasRoleAcess']),
+    ...mapGetters(['alltypeMaterials', 'allSubTypeMaterial', 'hasRoleAcess']),
     hasAcess() {
       return this.hasRoleAcess(
         'settings',
@@ -85,7 +85,7 @@ export default {
   },
   methods: {
     ...mapActions([
-      'createTypeM',
+      'createMaterialType',
       'getAllTypeMaterial',
       'updateTypeMaterial',
       'removeMaterialType',
@@ -112,7 +112,7 @@ export default {
           data.id = res.material?.id;
 
           await this.updateTypeMaterial(data);
-        } else await this.createTypeM(data);
+        } else await this.createMaterialType(data);
       }
 
       if (this.typeObject === 'SUBTYPE') {

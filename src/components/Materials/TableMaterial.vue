@@ -17,14 +17,14 @@
         <tr>
           <td>
             <Search
-              :placeholder="`Поиск по ${alltypeM.length} наименованиям`"
+              :placeholder="`Поиск по ${alltypeMaterials.length} наименованиям`"
               @unmount="keySearch"
             />
           </td>
         </tr>
       </tbody>
       <tr
-        v-for="mat in alltypeM"
+        v-for="mat in alltypeMaterials"
         :class="`td-row ${mat?.ban ? 'del_background' : ''}`"
         :key="mat"
         @click="
@@ -56,7 +56,7 @@ import { eSelectSpan } from '@/js/methods';
 
 export default {
   props: [
-    'alltypeM',
+    'alltypeMaterials',
     'type',
     'title',
     'width',

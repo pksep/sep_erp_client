@@ -43,7 +43,7 @@
         </tr>
         <tr
           class="td-row"
-          v-for="typ of alltypeM"
+          v-for="typ of alltypeMaterials"
           :key="typ"
           @click="e => clickToSort(e.target, typ, 'type', 'material')"
         >
@@ -81,7 +81,7 @@
         </tr>
         <tr
           class="td-row"
-          v-for="p_type of allPodTypeM"
+          v-for="p_type of allSubTypeMaterial"
           :key="p_type"
           @click="e => clickToSort(e.target, p_type, 'podM', 'material')"
         >
@@ -180,8 +180,8 @@ export default {
     };
   },
   computed: mapGetters([
-    'alltypeM',
-    'allPodTypeM',
+    'alltypeMaterials',
+    'allSubTypeMaterial',
     'getOneSubtypeMaterial',
     'allTInstrument',
     'allPTInstrument',
@@ -197,7 +197,7 @@ export default {
     ...mapActions([
       'getAllTypeMaterial',
       'getAllPodTypeMaterial',
-      'fetchPPMNoLight',
+      'fetchMaterialsNoLight',
       'getAllNameInstrument',
       'fetchAllEquipment',
       'fetchAllNameInventary',
@@ -296,7 +296,7 @@ export default {
         default: // all
           await this.getAllTypeMaterial();
           await this.getAllPodTypeMaterial();
-          await this.fetchPPMNoLight();
+          await this.fetchMaterialsNoLight();
       }
 
       this.loader = false;

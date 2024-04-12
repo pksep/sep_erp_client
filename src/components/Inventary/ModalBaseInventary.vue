@@ -7,21 +7,21 @@
         <div class="body_table_instr">
           <TableMaterial
             :title="'Тип'"
-            :alltypeM="getTInventary"
+            :alltypeMaterials="getTInventary"
             :type="'T'"
             @search="searchT"
             @clickMat="clickTInventary"
           />
           <TableMaterial
             :title="'Подтип'"
-            :alltypeM="getPTInventary"
+            :alltypeMaterials="getPTInventary"
             :type="'PT'"
             @search="searchTP"
             @clickMat="clickPTInventary"
           />
           <TableMaterial
             :title="' Наименование'"
-            :alltypeM="getInventary"
+            :alltypeMaterials="getInventary"
             :type="'PPT'"
             @search="search"
             @clickMat="clickInventary"

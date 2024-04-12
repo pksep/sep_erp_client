@@ -80,7 +80,7 @@ export default {
       'getAllProductArchive',
       'getAllCbedArchive',
       'getAllDetalsArchive',
-      'fetchGetArchivePPM',
+      'fetchGetArchiveMaterials',
       'getAllUsersArchive',
       'getAllNameInstrumentArchive',
       'fetchAllEquipmentArchive',
@@ -104,7 +104,7 @@ export default {
           await this.getAllDetalsArchive();
           break;
         case 4:
-          await this.fetchGetArchivePPM();
+          await this.fetchGetArchiveMaterials();
           break;
         case 5:
           await this.getAllUsersArchive();

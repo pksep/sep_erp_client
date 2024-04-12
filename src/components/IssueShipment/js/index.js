@@ -228,7 +228,7 @@ async function pushElement(
         ava_path = `${ava_path?.path ? PATH_TO_FILE_CDN + ava_path.path : ''}`;
 
       if (type == 'material') {
-        const res = await ctx.$store.dispatch('fetchGetOnePPM', {
+        const res = await ctx.$store.dispatch('fetchGetOneMaterial', {
           id: element.id,
           light: true
         });

@@ -3,25 +3,25 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <div class="right_info_block" v-if="getOnePPT && getOnePPT.name">
+        <div class="right_info_block" v-if="getOneMaterial && getOneMaterial.name">
           <div class="block">
             <h3>Краткая Информация об Материале</h3>
             <p class="name_parg">
               <span class="title_span">Наименование: </span
-              ><span>{{ getOnePPT.name }}</span>
+              ><span>{{ getOneMaterial.name }}</span>
             </p>
             <MediaSlider
               :width="'width: 93%;'"
-              v-if="getOnePPT.documents?.length"
-              :data="getOnePPT?.documents"
-              :key="getOnePPT?.documents"
+              v-if="getOneMaterial.documents?.length"
+              :data="getOneMaterial?.documents"
+              :key="getOneMaterial?.documents"
             />
             <button
               style="width: 98%"
-              v-if="getOnePPT"
+              v-if="getOneMaterial"
               @click="
                 $router.push({
-                  path: `/material/add/edit/${this.getOnePPT.id}`
+                  path: `/material/add/edit/${this.getOneMaterial.id}`
                 })
               "
               class="btn"
@@ -35,11 +35,11 @@
                 style="width: 90%; height: 120px"
                 cols="30"
                 rows="10"
-                :value="getOnePPT.description"
+                :value="getOneMaterial.description"
               >
               </textarea>
             </div>
-            <div v-if="getOnePPT.documents?.length > 0">
+            <div v-if="getOneMaterial.documents?.length > 0">
               <h3>Документы</h3>
               <table style="width: 100%">
                 <tr>
@@ -47,7 +47,7 @@
                 </tr>
                 <tr
                   class="td-row"
-                  v-for="doc in getOnePPT.documents"
+                  v-for="doc in getOneMaterial.documents"
                   :key="doc"
                   @click="setDocs(doc)"
                 >
@@ -65,13 +65,13 @@
             </div>
             <h3
               @click="providershow"
-              v-if="getOnePPT?.providers?.length"
+              v-if="getOneMaterial?.providers?.length"
               style="cursor: pointer"
             >
-              Поставищики {{ getOnePPT.providers.length }}
+              Поставищики {{ getOneMaterial.providers.length }}
             </h3>
             <ShowProvider
-              :allProvider="getOnePPT.providers"
+              :allProvider="getOneMaterial.providers"
               :key="keyProvidersModalEq"
               v-if="showProvidersEq"
             />
@@ -105,7 +105,7 @@ export default {
       keyWhenModalGenerateFileOpen: random(1, 999)
     };
   },
-  computed: mapGetters(['getOnePPT']),
+  computed: mapGetters(['getOneMaterial']),
   mixins: [MixModal],
   components: {
     OpensFile,
@@ -113,7 +113,7 @@ export default {
     MediaSlider
   },
   methods: {
-    ...mapActions(['fetchGetOnePPM', 'getIncludeForMaterial']),
+    ...mapActions(['fetchGetOneMaterial', 'getIncludeForMaterial']),
     setDocs(dc) {
       this.itemFiles = dc;
     },
@@ -133,16 +133,16 @@ export default {
   async mounted() {
     if (!this.$props.id) return this.destroyModalF();
 
-    await this.fetchGetOnePPM({ id: this.$props.id, light: false });
+    await this.fetchGetOneMaterial({ id: this.$props.id, light: false });
 
     const { documents } = await this.getIncludeForMaterial({
       id: this.$props.id,
       includes: ['documents']
     });
 
-    console.log('material:', this.getOnePPT);
+    console.log('material:', this.getOneMaterial);
 
-    this.getOnePPT.documents = documents ? documents : [];
+    this.getOneMaterial.documents = documents ? documents : [];
   }
 };
 </script>

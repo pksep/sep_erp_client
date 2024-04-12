@@ -33,7 +33,7 @@
           <div>
             <TableMaterial
               :title="'Тип (инструмента или оснастки)'"
-              :alltypeM="allEquipmentType"
+              :alltypeMaterials="allEquipmentType"
               :type="'T'"
               :width="'width-260'"
               @search="serhType"
@@ -41,7 +41,7 @@
             />
             <TableMaterial
               :title="'Подтип'"
-              :alltypeM="allEquipmentPType"
+              :alltypeMaterials="allEquipmentPType"
               :width="'width-260'"
               :type="'PT'"
               @search="serhPType"

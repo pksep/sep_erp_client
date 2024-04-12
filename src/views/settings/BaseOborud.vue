@@ -4,7 +4,7 @@
     <div class="cont">
       <TableMaterial
         :title="'Тип'"
-        :alltypeM="allEquipmentType"
+        :alltypeMaterials="allEquipmentType"
         :type="'T'"
         @clickMat="clickEquipmentType"
       />
@@ -22,7 +22,7 @@
     <div class="cont">
       <TableMaterial
         :title="'Подтип'"
-        :alltypeM="allEquipmentPType"
+        :alltypeMaterials="allEquipmentPType"
         :type="'PT'"
         @clickMat="clickEquipmentPType"
       />

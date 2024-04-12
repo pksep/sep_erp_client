@@ -33,14 +33,14 @@
           <div>
             <TableMaterial
               :title="'Тип (инструмента или оснастки)'"
-              :alltypeM="allEquipmentType"
+              :alltypeMaterials="allEquipmentType"
               :type="'T'"
               :width="'width-260'"
               @clickMat="clickEquipment"
             />
             <TableMaterial
               :title="'Подтип'"
-              :alltypeM="allEquipmentPType"
+              :alltypeMaterials="allEquipmentPType"
               :width="'width-260'"
               :type="'PT'"
               @clickMat="clickEquipmentPT"

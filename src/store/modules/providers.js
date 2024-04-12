@@ -245,7 +245,7 @@ export default {
 
       for (const mat of material) {
         let check = false;
-        if (mat.material) {
+        if (mat.typeMaterial) {
           for (const inx in state.materialT) {
             if (state.materialT[inx].id == mat.material.id) {
               check = true;

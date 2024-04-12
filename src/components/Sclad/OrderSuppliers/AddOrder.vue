@@ -392,7 +392,7 @@ export default {
 
       selected_material: null,
 
-      select_m: null,
+      select_material: null,
       key_position: random(1, 999),
       show_position: false,
       id_product: null,
@@ -617,13 +617,13 @@ export default {
       this.count = 0;
     },
     clearToSelect() {
-      if (!this.select_m) return 0;
+      if (!this.select_material) return 0;
       this.position_lists = this.position_lists.filter(
-        e => e.id != this.select_m.id
+        e => e.id != this.select_material.id
       );
     },
     setSelected(material) {
-      this.select_m = material;
+      this.select_material = material;
     },
     checkMaterialList() {
       if (!this.position_lists.length) return false;

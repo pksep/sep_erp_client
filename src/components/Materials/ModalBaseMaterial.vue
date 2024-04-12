@@ -23,7 +23,7 @@
         </div>
         <div class="body_table_instr">
           <TableMaterial
-            :alltypeM="alltypeM"
+            :alltypeMaterials="alltypeMaterials"
             :title="
               instanMaterial != 0 && instanMaterial != 1
                 ? 'Тип (Категория)'
@@ -34,7 +34,7 @@
             @search="searchTypeM"
           />
           <TableMaterial
-            :alltypeM="allPodTypeM"
+            :alltypeMaterials="allSubTypeMaterial"
             :title="
               instanMaterial != 0 && instanMaterial != 1
                 ? 'Подтип (Материал)'
@@ -45,7 +45,7 @@
             @clickMat="clickMat"
           />
           <TableMaterial
-            :alltypeM="getOneSubtypeMaterial"
+            :alltypeMaterials="getOneSubtypeMaterial"
             :title="'Наименование (Марка / типоразмер)'"
             :type="'podPM'"
             @search="searchM"
@@ -180,8 +180,8 @@ export default {
   mixins: [MixModal],
   computed: {
     ...mapGetters([
-      'alltypeM',
-      'allPodTypeM',
+      'alltypeMaterials',
+      'allSubTypeMaterial',
       'getOneSubtypeMaterial',
       'hasRoleAcess'
     ]),
@@ -193,8 +193,8 @@ export default {
   methods: {
     ...mapActions([
       'getAllTypeMaterial',
-      'getOnePodType',
-      'fetchGetOnePPM',
+      'getOneSubType',
+      'fetchGetOneMaterial',
       'getAllPodTypeMaterial'
     ]),
     ...mapMutations([
@@ -216,10 +216,10 @@ export default {
           this.filterMatByPodType(mat.subtypeMaterial);
       }
 
-      if (type == 'podM') this.getOnePodType(mat.id);
+      if (type == 'podM') this.getOneSubType(mat.id);
       if (type == 'podPM') {
         this.podPodMaterial = mat;
-        const material = await this.fetchGetOnePPM({ id: mat.id, light: true });
+        const material = await this.fetchGetOneMaterial({ id: mat.id, light: true });
         this.podPodMaterial = material;
       }
     },
@@ -331,7 +331,7 @@ export default {
         // Пробегаемся по всем переданным материалам и если у них нет поля units_measurement
         // Идем на сервер и вытаскимваем это поле
         if (!item.mat?.units_measurement) {
-          const material = await this.fetchGetOnePPM({
+          const material = await this.fetchGetOneMaterial({
             id: item.mat?.id,
             light: true
           });
