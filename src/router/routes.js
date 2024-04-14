@@ -37,6 +37,7 @@ import Archive from '@/views/Archive';
 import Actions from '@/views/Actions';
 import Production from '@/views/Production/Production';
 import OnlineBoard from '@/views/Production/OnlineBoard/OnlineBoard';
+import ProductionTask from '@/views/Production/ProductionTask/ProductionTask';
 
 // Components
 import AddMaterialBase from '@/components/Materials/BaseMaterialAdd';
@@ -520,6 +521,11 @@ export const routes = [
     path: '/online-board',
     name: 'Онлайн табло',
     component: OnlineBoard
+  },
+  {
+    path: '/production-task',
+    name: 'Производственные задания',
+    component: ProductionTask
   },
   {
     path: '/:catchAll(.*)',
