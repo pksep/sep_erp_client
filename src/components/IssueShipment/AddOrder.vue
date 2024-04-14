@@ -244,7 +244,7 @@
           <button
             class="btn-status btn-black"
             style="height: 0px"
-            @click="save_order"
+            @click="saveOrder"
           >
             Сохранить Заказ
           </button>
@@ -429,7 +429,6 @@ export default {
       'fetchAllShipmentsById',
       'fetchIncludesFolderSh'
     ]),
-
     ...mapMutations(['setOneShipment', 'filterToParentShipments']),
     unmount_buyer(buyer) {
       if (buyer) this.buyer = buyer.id;
@@ -625,7 +624,7 @@ export default {
       this.tr = eSelectSpan(this.tr, e);
       this.select_tr_inx = inx;
     },
-    save_order() {
+    async saveOrder() {
       if (!this.is_custom_product && !this.select_product)
         return showMessage('', 'Выберите Изделие', 'w');
 
@@ -638,7 +637,7 @@ export default {
 
       if (!this.buyer)
         return showMessage('', 'Выберите Покупателя или склад', 'w');
-      this.loader = true;
+
       const data = {
         date_order: this.date_order,
         date_shipments: this.date_shipments,
@@ -668,58 +667,55 @@ export default {
         };
       }
 
-      if (this.$route.params.edit && this.$route.params.edit == 'true') {
-        data['id'] = this.getOneShipments.id;
-        this.formData.append('data', JSON.stringify(data));
-        this.fetchUpdateShipments(this.formData)
-          .then(res => {
-            this.loader = false;
-            setTimeout(() => this.$router.push('/issueshipment'), 3000);
-            if (res)
-              return showMessage(
-                '',
-                'Заказ успешно обновлен!, Перенаправление на главную страницу.',
-                's'
-              );
-            else
-              return showMessage(
-                '',
-                'Произошла ошибка при создании заказа',
-                'e'
-              );
-          })
-          .catch(err => {
+      try {
+        if (this.$route.params.edit === 'true') {
+          data['id'] = this.getOneShipments.id;
+          this.formData.append('data', JSON.stringify(data));
+
+          this.loader = true;
+          const res = await this.fetchUpdateShipments(this.formData);
+          this.loader = false;
+
+          if (res) {
+            showMessage(
+              '',
+              'Заказ успешно обновлен!, Перенаправление на страницу заказов.',
+              's'
+            );
+          } else {
             showMessage('', 'Произошла ошибка при создании заказа', 'e');
-            console.error(err);
-          });
-      } else {
+          }
+
+          return this.$router.push('/issueshipment');
+        }
+
         if (Number(this.$route.params.parent))
           data['parent_id'] = Number(this.$route.params.parent);
+
         this.formData.append('data', JSON.stringify(data));
-        this.fetchCreateShipments(this.formData)
-          .then(res => {
-            setTimeout(() => {
-              this.loader = false;
-              this.$router.push(`/addorder/true/false/${res.id}`);
-              setTimeout(() => window.location.reload());
-            }, 3000);
-            if (res)
-              return showMessage(
-                '',
-                'Заказ успешно создан!, Дождитесь обновления...',
-                's'
-              );
-            else
-              return showMessage(
-                '',
-                'Произошла ошибка при создании заказа',
-                'e'
-              );
-          })
-          .catch(err => {
-            showMessage('', 'Произошла ошибка при создании заказа', 'e');
-            console.error(err);
-          });
+
+        this.loader = true;
+        const res = await this.fetchCreateShipments(this.formData);
+        console.log('res: ', res);
+        this.loader = false;
+
+        if (res) {
+          showMessage(
+            '',
+            'Заказ успешно создан!, Дождитесь обновления...',
+            's'
+          );
+          this.$router.push(`/addorder/true/false/1968`);
+        } else {
+          showMessage('', 'Произошла ошибка при создании заказа', 'e');
+        }
+
+        this.$nextTick(() => {
+          setTimeout(() => window.location.reload(), 1000);
+        });
+      } catch (err) {
+        showMessage('', 'Произошла ошибка', 'e');
+        console.error(err);
       }
     },
     async editVariable() {
@@ -805,23 +801,23 @@ export default {
     }
   },
   async mounted() {
-    this.loader = true;
+    const { parent: parent_id, edit, id: params_id } = this.$route.params;
 
-    this.fetchAllBuyers(true);
-    // await this.fetchAllShipmentsTo();
+    if (edit === 'true' && !params_id) {
+      return this.$router.back();
+    }
+
+    this.loader = true;
+    await this.fetchAllBuyers(true);
 
     this.list_cbed_detal = [];
     this.list_hidden_cbed_detal = [];
 
-    if (this.$route.params.edit && this.$route.params.edit == 'true') {
-      if (!this.$route.params?.id) {
-        this.loader = false;
-        return this.$router.back();
-      }
-
+    if (edit === 'true') {
       await this.updateData();
-    } else if (Number(this.$route.params.parent))
-      this.filterToParentShipments(Number(this.$route.params.parent));
+    } else if (Number(parent_id)) {
+      this.filterToParentShipments(Number(parent_id));
+    }
 
     this.loader = false;
   }

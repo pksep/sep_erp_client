@@ -23,7 +23,9 @@
         </div>
         <div>
           <div class="type-operation">Производственные задания</div>
-          <div class="type-operation">Онлайн табло</div>
+          <div class="type-operation" @click="$router.push('/online-board')">
+            Онлайн табло
+          </div>
         </div>
       </div>
     </div>
