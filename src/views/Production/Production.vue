@@ -46,7 +46,7 @@
 <script setup>
 import EmploymentTable from './EmploymentTable.vue';
 import CurrentTaskTable from './CurrentTaskTable.vue';
-import { computed, defineComponent } from 'vue';
+import { computed } from 'vue';
 import { useStore } from 'vuex';
 
 const store = useStore();
