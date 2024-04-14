@@ -14,7 +14,7 @@
             <th>Требуемое оборудование</th>
             <th>Требуемый инструмент</th>
             <th>Оснастка</th>
-            <th>Меритеьный инструмент</th>
+            <th>Мерительный инструмент</th>
           </tr>
           <tr
             v-for="(operation, inx) in allOperationNewList"

@@ -6,7 +6,7 @@ export default {
   },
   sclad: {
     deficit: 'Дефицит Продукции',
-    assemblies: 'Дефицит Сборочных Едениц',
+    assemblies: 'Дефицит Сборочных Единиц',
     partsDeficit: 'Дефицит Деталей',
     balances: 'Остатки продукции, сборок и деталей на складе',
     revision: 'Ревизия',

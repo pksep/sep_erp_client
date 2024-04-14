@@ -36,6 +36,7 @@ import BaseInventary from '@/views/BaseInventary';
 import Archive from '@/views/Archive';
 import Actions from '@/views/Actions';
 import Production from '@/views/Production/Production';
+import OnlineBoard from '@/views/Production/OnlineBoard/OnlineBoard';
 
 // Components
 import AddMaterialBase from '@/components/Materials/BaseMaterialAdd';
@@ -506,11 +507,6 @@ export const routes = [
     component: MovementObject
   },
   {
-    path: '/:catchAll(.*)',
-    name: 'Страница не найдена',
-    component: NotFound
-  },
-  {
     path: '/actions',
     name: 'Действия пользователей',
     component: Actions
@@ -519,5 +515,15 @@ export const routes = [
     path: '/production',
     name: 'Производство',
     component: Production
+  },
+  {
+    path: '/online-board',
+    name: 'Онлайн табло',
+    component: OnlineBoard
+  },
+  {
+    path: '/:catchAll(.*)',
+    name: 'Страница не найдена',
+    component: NotFound
   }
 ];
