@@ -280,14 +280,14 @@ export default {
   },
   methods: {
     ...mapActions(['getOneTypeMaterial']),
-    unmount_material({ typeMaterial }) {
+    unmount_material({ material }) {
       if (this.getIsZagZam) {
-        this.mat_zag_zam = typeMaterial;
+        this.mat_zag_zam = material;
       } else {
-        this.mat_zag = typeMaterial;
-        if (typeMaterial) {
-          this.selectTypeMaterial = typeMaterial.typeMaterial;
-          this.calcParametr(typeMaterial);
+        this.mat_zag = material;
+        if (material) {
+          this.selectTypeMaterial = material.typeMaterial;
+          this.calcParametr(material);
         } else this.nullable();
       }
 
