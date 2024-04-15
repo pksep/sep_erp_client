@@ -195,7 +195,7 @@ export default {
       'getAllTypeMaterial',
       'getOneSubType',
       'fetchGetOneMaterial',
-      'getAllPodTypeMaterial'
+      'getAllSubtypeMaterial'
     ]),
     ...mapMutations([
       'filterMaterialBySubtype',
@@ -326,7 +326,7 @@ export default {
     this.toEmptyMaterials();
 
     await this.getAllTypeMaterial();
-    await this.getAllPodTypeMaterial();
+    await this.getAllSubtypeMaterial();
     if (this.$props.instanMaterial)
       this.getInstansMaterial(this.$props.instanMaterial);
     if (this.$props.allMaterial) {

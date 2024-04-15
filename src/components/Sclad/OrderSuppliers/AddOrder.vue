@@ -466,7 +466,7 @@ export default {
       'fetchNewDeliveries',
       'updateDeliveries',
       'getAllTypeMaterial',
-      'getAllPodTypeMaterial',
+      'getAllSubtypeMaterial',
 
       'fetchRemains'
     ]),
@@ -485,7 +485,7 @@ export default {
       this.clearCascheMaterial();
       this.fetchGetAllDeficitPPM();
       this.getAllTypeMaterial();
-      this.getAllPodTypeMaterial();
+      this.getAllSubtypeMaterial();
 
       if (mat_l && mat_l.length) {
         for (const mat of mat_l) {

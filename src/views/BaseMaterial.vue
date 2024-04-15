@@ -125,7 +125,7 @@ export default {
       'getOneSubType',
       'bannedMaterial',
       'fetchGetOneMaterial',
-      'getAllPodTypeMaterial',
+      'getAllSubtypeMaterial',
       'fetchGetAllMaterials',
       'getIncludeForMaterial'
     ]),
@@ -171,7 +171,7 @@ export default {
           this.instansLet != 1
         )
           this.filterMaterialBySubtype(mat.subtypeMaterial);
-        else await this.getAllPodTypeMaterial(1);
+        else await this.getAllSubtypeMaterial(1);
       }
 
       if (type == 'subtypeMaterial') await this.getOneSubType(mat.id);
@@ -240,7 +240,7 @@ export default {
 
     this.clearCascheMaterial();
     await this.getAllTypeMaterial();
-    await this.getAllPodTypeMaterial();
+    await this.getAllSubtypeMaterial();
     await this.fetchGetAllMaterials();
 
     this.loader = false;

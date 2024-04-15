@@ -92,7 +92,7 @@ export default {
       'createSubType',
       'deleteSubtype',
       'updateSubtypeMaterial',
-      'getAllPodTypeMaterial'
+      'getAllSubtypeMaterial'
     ]),
     ...mapMutations(['getInstansMaterial', 'throwInstans']),
 
@@ -182,7 +182,7 @@ export default {
 
     this.throwInstans();
     await this.getAllTypeMaterial();
-    await this.getAllPodTypeMaterial();
+    await this.getAllSubtypeMaterial();
   }
 };
 </script>

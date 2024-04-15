@@ -487,7 +487,7 @@ export default {
       'subtypeMaterial',
       'createNewMaterial',
       'fetchGetOneMaterial',
-      'getAllPodTypeMaterial',
+      'getAllSubtypeMaterial',
       'getIncludeForMaterial'
     ]),
     ...mapMutations([
@@ -666,7 +666,7 @@ export default {
     },
     changeTypeForEdit() {
       this.getAllTypeMaterial();
-      this.getAllPodTypeMaterial();
+      this.getAllSubtypeMaterial();
     },
     searchTypeMaterial(val) {
       this.searchTypeMutation(val);

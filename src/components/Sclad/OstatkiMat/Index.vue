@@ -188,7 +188,7 @@ export default {
   methods: {
     ...mapActions([
       'getAllTypeMaterial',
-      'getAllPodTypeMaterial',
+      'getAllSubtypeMaterial',
       'fetchMaterialsNoLight',
       'getAllNameInstrument',
       'fetchAllEquipment',
@@ -256,7 +256,7 @@ export default {
           this.instansLet != 1
         )
           this.filterMaterialBySubtype(mat.subtypeMaterials);
-        else this.getAllPodTypeMaterial(1);
+        else this.getAllSubtypeMaterial(1);
       }
 
       if (type == 'subtypeMaterial') this.filterByNameMaterialById(mat);
@@ -283,7 +283,7 @@ export default {
       this.clearAllState();
 
       await this.getAllTypeMaterial();
-      await this.getAllPodTypeMaterial();
+      await this.getAllSubtypeMaterial();
       await this.fetchMaterialsNoLight();
 
       this.selectItems = this.getOneSubtypeMaterial;

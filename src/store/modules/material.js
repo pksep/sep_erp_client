@@ -56,8 +56,8 @@ export default {
 
       return result;
     },
-    async getAllPodTypeMaterial(ctx, instans = 'all') {
-      const res = await Req(`api/material/typematerial/${instans}`);
+    async getAllSubtypeMaterial(ctx, instans = 'all') {
+      const res = await Req(`api/material/subtype-material/${instans}`);
       const result = await res.json();
 
       await ctx.commit('filterMaterialBySubtype', result);

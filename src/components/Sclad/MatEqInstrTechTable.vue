@@ -196,7 +196,7 @@ export default {
   methods: {
     ...mapActions([
       'getAllTypeMaterial',
-      'getAllPodTypeMaterial',
+      'getAllSubtypeMaterial',
       'fetchMaterialsNoLight',
       'getAllNameInstrument',
       'fetchAllEquipment',
@@ -295,7 +295,7 @@ export default {
           break;
         default: // all
           await this.getAllTypeMaterial();
-          await this.getAllPodTypeMaterial();
+          await this.getAllSubtypeMaterial();
           await this.fetchMaterialsNoLight();
       }
 

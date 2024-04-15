@@ -53,7 +53,7 @@ import { mapGetters, mapMutations, mapActions } from 'vuex';
 export default {
   computed: mapGetters(['alltypeMaterials', 'allSubTypeMaterial']),
   methods: {
-    ...mapActions(['getAllTypeMaterial', 'getAllPodTypeMaterial']),
+    ...mapActions(['getAllTypeMaterial', 'getAllSubtypeMaterial']),
     ...mapMutations([
       'getInstansMaterial',
       'filterByNameMaterial',
@@ -82,7 +82,7 @@ export default {
     this.clearCascheMaterial();
 
     await this.getAllTypeMaterial();
-    await this.getAllPodTypeMaterial();
+    await this.getAllSubtypeMaterial();
   }
 };
 </script>
