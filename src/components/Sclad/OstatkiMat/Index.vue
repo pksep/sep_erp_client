@@ -92,7 +92,7 @@
             class="td-row"
             v-for="p_type of allSubTypeMaterial"
             :key="p_type"
-            @click="clickMat(p_type, 'podM')"
+            @click="clickMat(p_type, 'subtypeMaterial')"
           >
             <td>{{ p_type.name }}</td>
           </tr>
@@ -259,7 +259,7 @@ export default {
         else this.getAllPodTypeMaterial(1);
       }
 
-      if (type == 'podM') this.filterByNameMaterialById(mat);
+      if (type == 'subtypeMaterial') this.filterByNameMaterialById(mat);
     },
     clickEq(eq, type) {
       if (type == 'type') this.filterAllPTEquipment(eq);

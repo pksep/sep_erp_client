@@ -48,7 +48,7 @@
               :width="'width-260'"
               :alltypeMaterials="allSubTypeMaterial"
               :title="'Подтип (Материал заготовки)'"
-              :type="'podM'"
+              :type="'subtypeMaterial'"
               @search="searchPT"
               @clickMat="clickMat"
             />
@@ -599,7 +599,7 @@ export default {
           this.filterMatByPodType(mat.subtypeMaterials);
         this.obj.name = this.rootMaterial.name;
       }
-      if (type == 'podM') {
+      if (type == 'subtypeMaterial') {
         const mats = await this.getOneSubType(mat.id);
         if (!mats) return 0;
 
@@ -623,7 +623,7 @@ export default {
     updateInputSelect(mat) {
       this.obj.characteristics = mat.characteristics;
     },
-    editGetDataPPT() {
+    editGetDataMaterial() {
       this.updateInputSelect(this.getOneMaterial);
 
       if (
@@ -708,7 +708,7 @@ export default {
       if (includes?.documents) material.documents = includes.documents;
 
       this.addOneMaterial(material);
-      this.editGetDataPPT();
+      this.editGetDataMaterial();
       console.log('mounted material: ', material);
     },
     /**

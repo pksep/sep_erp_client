@@ -432,7 +432,7 @@ export default {
       state.materialTypes.forEach(res => {
         if (data.subtypeMatId == res.id) {
           res.subtypeMaterials = res.subtypeMaterials.filter(
-            podM => podM.id != data.result.id
+            subtypeMaterial => subtypeMaterial.id != data.result.id
           );
           res.subtypeMaterials.push(data.result);
         }
