@@ -105,14 +105,12 @@
 import { showMessage } from '@/js/';
 import { ref, computed, watchEffect } from 'vue';
 import Checkbox from '@/UI/Checkbox.vue';
-import { random } from 'lodash';
 import { useStore } from 'vuex';
 
 const store = useStore();
 const selectModel = ref(null);
 const selectRole = ref(null);
 const loader = ref(false);
-const assetsList = ref([]);
 const selectFieldItem = ref(null);
 
 const allRoles = computed(() => store.getters['allRoles']);
