@@ -41,7 +41,7 @@
               :alltypeMaterials="alltypeMaterials"
               :title="'Тип (Тип профиля заготовки)'"
               :type="'type'"
-              @search="searchTypeM"
+              @search="searchTypeMaterial"
               @clickMat="clickMat"
             />
             <TableMaterial
@@ -495,9 +495,9 @@ export default {
       'filterMaterialById',
       'filterPodMaterialById',
       'searchTypeMutation',
-      'searchPTypeMutation',
+      'searchSubtypeMaterial',
       'delitPathNavigate',
-      'setOneTypeMMytation',
+      'setOneTypeMaterialMytation',
       'addOneMaterial'
     ]),
 
@@ -594,7 +594,7 @@ export default {
       console.log(mat);
       if (type == 'type') {
         this.rootMaterial = mat;
-        this.setOneTypeMMytation(mat);
+        this.setOneTypeMaterialMytation(mat);
         if (mat.subtypeMaterialId && mat.instansSubtypeMaterial != 1)
           this.filterMatByPodType(mat.subtypeMaterials);
         this.obj.name = this.rootMaterial.name;
@@ -668,11 +668,11 @@ export default {
       this.getAllTypeMaterial();
       this.getAllPodTypeMaterial();
     },
-    searchTypeM(val) {
+    searchTypeMaterial(val) {
       this.searchTypeMutation(val);
     },
     searchPT(val) {
-      this.searchPTypeMutation(val);
+      this.searchSubtypeMaterial(val);
     },
     isEmptyForPug(obj) {
       return isEmpty(obj);

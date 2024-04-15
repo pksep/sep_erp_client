@@ -79,7 +79,7 @@ export default {
     ...mapActions(['fetchAllProviderMaterial']),
     ...mapMutations([
       'searchTypeMutation',
-      'searchPTypeMutation',
+      'searchSubtypeMaterial',
       'searchMaterialMutation',
       'filterByNameMaterialPodMat',
       'filterByNameMaterial'
@@ -100,7 +100,7 @@ export default {
       this.searchTypeMutation(val);
     },
     searchPT(val) {
-      this.searchPTypeMutation(val);
+      this.searchSubtypeMaterial(val);
     },
     searchN(val) {
       this.searchMaterialMutation(val);

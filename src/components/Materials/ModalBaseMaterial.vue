@@ -31,7 +31,7 @@
             "
             :type="'type'"
             @clickMat="clickMat"
-            @search="searchTypeM"
+            @search="searchTypeMaterial"
           />
           <TableMaterial
             :alltypeMaterials="allSubTypeMaterial"
@@ -40,14 +40,14 @@
                 ? 'Подтип (Материал)'
                 : 'Подтип (Материал заготовки)'
             "
-            :type="'podM'"
+            :type="'subtypeMaterial'"
             @search="searchPT"
             @clickMat="clickMat"
           />
           <TableMaterial
             :alltypeMaterials="getOneSubtypeMaterial"
             :title="'Наименование (Марка / типоразмер)'"
-            :type="'podPM'"
+            :type="'material'"
             @search="searchM"
             @clickMat="clickMat"
             @dbClickMat="openMaterial"
@@ -165,9 +165,9 @@ export default {
   props: ['allMaterial', 'instanMaterial', 'getOneMaterial', 'matLightList'],
   data() {
     return {
-      material: null,
+      typeMaterial: null,
       subtypeMaterial: null,
-      podPodMaterial: null,
+      material: null,
       itemFiles: null,
       keyWhenModalGenerateFileOpen: random(10, 999),
       materialList: [],
@@ -201,26 +201,29 @@ export default {
       'filterMatByPodType',
       'filterMatByPodType',
       'getInstansMaterial',
-      'toEmptyPPT',
+      'toEmptyMaterials',
       'searchTypeMutation',
-      'searchPTypeMutation',
+      'searchSubtypeMaterial',
       'searchMaterialMutation',
-      'setOneTypeMMytation'
+      'setOneTypeMaterialMytation'
     ]),
 
     async clickMat(mat, type) {
       if (type == 'type') {
-        this.material = mat;
-        this.setOneTypeMMytation(mat);
+        this.typeMaterial = mat;
+        this.setOneTypeMaterialMytation(mat);
         if (this.$props.instanMaterial == 2 || this.$props.instanMaterial == 3)
           this.filterMatByPodType(mat.subtypeMaterial);
       }
 
-      if (type == 'podM') this.getOneSubType(mat.id);
-      if (type == 'podPM') {
-        this.podPodMaterial = mat;
-        const material = await this.fetchGetOneMaterial({ id: mat.id, light: true });
-        this.podPodMaterial = material;
+      if (type == 'subtypeMaterial') this.getOneSubType(mat.id);
+      if (type == 'material') {
+        this.material = mat;
+        const material = await this.fetchGetOneMaterial({
+          id: mat.id,
+          light: true
+        });
+        this.material = material;
       }
     },
     instansMaterial(instans, span) {
@@ -233,18 +236,18 @@ export default {
       this.instansLet = instans;
     },
     addMaterialToList() {
-      if (!this.podPodMaterial) return 0;
+      if (!this.material) return 0;
 
       // Проверяем на дублирование
       let add = true;
       if (this.materialList.length > 0) {
         for (const mat of this.materialList) {
-          if (mat.mat.id == this.podPodMaterial.id) add = false;
+          if (mat.mat.id == this.material.id) add = false;
         }
       }
       if (!add) return false;
 
-      const { units_measurement } = this.podPodMaterial;
+      const { units_measurement } = this.material;
       let ez = 1;
 
       if (units_measurement)
@@ -252,10 +255,10 @@ export default {
           if (units.used) ez = units.units_type;
         }
 
-      this.materialListId.push(this.podPodMaterial.id);
+      this.materialListId.push(this.material.id);
       this.materialList.push({
         art: '',
-        mat: this.podPodMaterial,
+        mat: this.material,
         kol: 1,
         ez: ez
       });
@@ -284,9 +287,9 @@ export default {
       });
     },
     returnOneMaterial() {
-      if (!this.podPodMaterial) return 0;
+      if (!this.material) return 0;
       this.$emit('unmount_material', {
-        material: this.podPodMaterial
+        material: this.material
       });
       this.destroyModalF();
     },
@@ -305,11 +308,11 @@ export default {
     selecter(val, mat) {
       mat.ez = val.value;
     },
-    searchTypeM(val) {
+    searchTypeMaterial(val) {
       this.searchTypeMutation(val);
     },
     searchPT(val) {
-      this.searchPTypeMutation(val);
+      this.searchSubtypeMaterial(val);
     },
     searchM(val) {
       this.searchMaterialMutation(val);
@@ -320,7 +323,7 @@ export default {
     }
   },
   async mounted() {
-    this.toEmptyPPT();
+    this.toEmptyMaterials();
 
     await this.getAllTypeMaterial();
     await this.getAllPodTypeMaterial();

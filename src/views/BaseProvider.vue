@@ -242,13 +242,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters([
-      'allProvider',
-      'getMaterialProvider',
-      'getMaterialTProvider',
-      'getMaterialPTProvider',
-      'hasRoleAcess'
-    ]),
+    ...mapGetters(['allProvider', 'hasRoleAcess']),
     hasAcess() {
       return this.hasRoleAcess('baseProvider', 'changeEverything');
     }
@@ -264,7 +258,6 @@ export default {
     ...mapActions([
       'fetchGetProviders',
       'fetchProviderBan',
-      'materialForProvider',
       'fetchAllProviderMaterial'
     ]),
     ...mapMutations([

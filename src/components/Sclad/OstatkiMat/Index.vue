@@ -212,7 +212,7 @@ export default {
       'filterAllPTEquipment',
       'filterAllpInstrument',
       'filterNameInventaryByPT',
-      'setOneTypeMMytation'
+      'setOneTypeMaterialMytation'
     ]),
     setMaterial(material, span) {
       if (
@@ -248,7 +248,7 @@ export default {
     clickMat(mat, type) {
       if (type == 'type') {
         this.material = mat;
-        this.setOneTypeMMytation(mat);
+        this.setOneTypeMaterialMytation(mat);
         this.filterByNameMaterialById(mat);
         if (
           mat.subtypeMaterials &&

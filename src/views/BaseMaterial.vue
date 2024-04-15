@@ -30,7 +30,7 @@
                   : 'Тип (Тип профиля заготовки)'
               "
               :type="'type'"
-              @search="searchTypeM"
+              @search="searchTypeMaterial"
               @clickMat="clickMat"
             />
             <TableMaterial
@@ -75,7 +75,7 @@
           </div>
         </div>
       </div>
-      <TableNode v-if="this.podPodMaterial" :izd="podPodMaterial" />
+      <TableNode v-if="this.material" :izd="material" />
       <OpensFile
         :parametrs="itemFiles"
         v-if="itemFiles != null"
@@ -96,9 +96,9 @@ import TableMaterial from '@/components/Materials/TableMaterial';
 export default {
   data() {
     return {
-      material: null,
+      typeMaterial: null,
       subtypeMaterial: null,
-      podPodMaterial: null,
+      material: null,
       itemFiles: null,
       keyWhenModalGenerateFileOpen: random(10, 999),
       span: null,
@@ -134,11 +134,11 @@ export default {
       'filterMatByPodType',
       'getInstansMaterial',
       'searchTypeMutation',
-      'searchPTypeMutation',
+      'searchSubtypeMaterial',
       'searchMaterialMutation',
       'clearCascheMaterial',
       'filterToAttentionMat',
-      'setOneTypeMMytation',
+      'setOneTypeMaterialMytation',
       'filterMaterialToDate'
     ]),
 
@@ -162,8 +162,8 @@ export default {
       this.loader = true;
 
       if (type == 'type') {
-        this.material = mat;
-        this.setOneTypeMMytation(mat);
+        this.typeMaterial = mat;
+        this.setOneTypeMaterialMytation(mat);
         this.filterByNameMaterial(mat);
         if (
           mat.subtypeMaterial &&
@@ -176,28 +176,28 @@ export default {
 
       if (type == 'podM') await this.getOneSubType(mat.id);
       if (type == 'podPM') {
-        this.podPodMaterial = mat;
-        const material = await this.fetchGetOneMaterial({ id: mat.id, light: true });
+        this.material = mat;
+        const material = await this.fetchGetOneMaterial({
+          id: mat.id,
+          light: true
+        });
 
         const includes = await this.getIncludeForMaterial({
           id: material.id,
           includes: ['documents', 'detals', 'cbeds', 'products', 'providers']
         });
-        this.podPodMaterial = material;
+        this.material = material;
 
         if (includes) {
-          this.podPodMaterial.documents = includes.documents;
-          this.podPodMaterial.detals = includes.detals;
-          this.podPodMaterial.cbeds = includes.cbeds;
-          this.podPodMaterial.products = includes.products;
-          this.podPodMaterial.providers = includes.providers;
+          this.material.documents = includes.documents;
+          this.material.detals = includes.detals;
+          this.material.cbeds = includes.cbeds;
+          this.material.products = includes.products;
+          this.material.providers = includes.providers;
         }
 
-        if (
-          this.podPodMaterial.documents &&
-          this.podPodMaterial.documents.length > 0
-        ) {
-          this.itemFiles = this.podPodMaterial.documents;
+        if (this.material.documents && this.material.documents.length > 0) {
+          this.itemFiles = this.material.documents;
           this.keyWhenModalGenerateFileOpen = random(10, 999);
         }
       }
@@ -205,31 +205,31 @@ export default {
       this.loader = false;
     },
     editMaterial() {
-      if (!this.podPodMaterial) return 0;
+      if (!this.material) return 0;
       this.$router.push({
-        path: `/material/add/edit/${this.podPodMaterial.id}`
+        path: `/material/add/edit/${this.material.id}`
       });
     },
     createCopy() {
-      if (!this.podPodMaterial) return 0;
+      if (!this.material) return 0;
       this.$router.push({
-        path: `/material/add/copy/${this.podPodMaterial.id}`
+        path: `/material/add/copy/${this.material.id}`
       });
     },
     async banPPM() {
-      if (!this.podPodMaterial) return 0;
+      if (!this.material) return 0;
 
       this.loader = true;
-      const res = await this.bannedMaterial(this.podPodMaterial.id);
+      const res = await this.bannedMaterial(this.material.id);
       if (!res) return showMessage('', 'Произошла ошибка', 'e');
       showMessage('', 'Материал перемещен в архив', 's');
       this.loader = false;
     },
-    searchTypeM(str) {
+    searchTypeMaterial(str) {
       this.searchTypeMutation(str);
     },
     searchPT(str) {
-      this.searchPTypeMutation(str);
+      this.searchSubtypeMaterial(str);
     },
     searchM(str) {
       this.searchMaterialMutation(str);

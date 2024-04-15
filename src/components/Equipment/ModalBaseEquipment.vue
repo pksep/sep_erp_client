@@ -117,7 +117,6 @@ export default {
       'fetchAllEquipmentType',
       'getOneEquipmentPType',
       'fetchOneEquipment',
-      'banEquipment',
       'getAllEquipmentPType',
       'fetchAllEquipment'
     ]),

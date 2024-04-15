@@ -214,14 +214,14 @@ export default {
       //     for(let inx in state.typeM) {
       //       if(state.typeM[inx].id == mat.material.id) {
       //         check = true
-      //         state.typeM[inx].podPodMaterials.push(mat)
+      //         state.typeM[inx].materials.push(mat)
       //       }
       //     }
       //     if(!check)
-      //       state.typeM.push({ ...mat.material, podPodMaterials: [mat]})
+      //       state.typeM.push({ ...mat.material, materials: [mat]})
       //       else check = false
       //     if(!state.typeM.length)
-      //       state.typeM.push({ ...mat.material, podPodMaterials: [mat]})
+      //       state.typeM.push({ ...mat.material, materials: [mat]})
       //   }
 
       //   check = false
@@ -229,17 +229,17 @@ export default {
       //     for(let inx in state.podTypeM) {
       //       if(state.podTypeM[inx].id == mat.subtypeMaterial.id) {
       //         check = true
-      //         if(state.subtypeMaterial[inx] && state.subtypeMaterial[inx].podPodMaterials && state.subtypeMaterial[inx].podPodMaterials.length)
-      //           state.subtypeMaterial[inx].podPodMaterials.push(mat)
+      //         if(state.subtypeMaterial[inx] && state.subtypeMaterial[inx].materials && state.subtypeMaterial[inx].materials.length)
+      //           state.subtypeMaterial[inx].materials.push(mat)
       //         else if(state.subtypeMaterial[inx])
-      //           state.subtypeMaterial[inx]['podPodMaterials'] = [mat]
+      //           state.subtypeMaterial[inx]['materials'] = [mat]
       //       }
       //     }
       //     if(!check)
-      //       state.podTypeM.push({ ...mat.subtypeMaterial, podPodMaterials: [mat]})
+      //       state.podTypeM.push({ ...mat.subtypeMaterial, materials: [mat]})
       //       else check = false
       //     if(!state.podTypeM.length)
-      //       state.podTypeM.push({ ...mat.subtypeMaterial, podPodMaterials: [mat]})
+      //       state.podTypeM.push({ ...mat.subtypeMaterial, materials: [mat]})
       //   }
       // }
     },

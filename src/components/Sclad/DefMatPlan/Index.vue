@@ -34,13 +34,13 @@ export default {
     TableMaterial,
     ShipmentList
   },
-  computed: mapGetters(['clearMaterial']),
+  computed: mapGetters(['clearSubtypeMaterial']),
   methods: {
     ...mapActions(['fetchMaterialToShipments']),
     ...mapMutations(['reverseMidlevareDetal', 'unsetSortMaterial']),
     async toSetOrders(shipments) {
       if (!shipments?.id) {
-        this.clearMaterial();
+        this.clearSubtypeMaterial();
         return;
       }
       this.unmount_clear();
