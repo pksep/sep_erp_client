@@ -390,10 +390,10 @@ export default {
 
       state.linkId = instans;
       state.materialTypes = state.instansTypeMaterial.filter(
-        mat => mat.instansTypeMaterial == instans
+        mat => mat.instance_type == instans
       );
       state.subtypeMaterials = state.instansSubtypeMaterial.filter(
-        mat => mat.instansSubtypeMaterial == instans
+        mat => mat.instance_type == instans
       );
       state.materialTypes.forEach(el => {
         el.materials.forEach(e => {

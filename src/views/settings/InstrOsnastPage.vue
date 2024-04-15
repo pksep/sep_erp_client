@@ -4,7 +4,7 @@
     <div class="cont">
       <TableMaterial
         :title="'Тип (инструмента или оснастки)'"
-        :alltypeMaterials="allTInstrument"
+        :items="allTInstrument"
         @clickMat="clickTInstrument"
       />
       <div class="btn-control" v-if="hasAcess">
@@ -20,7 +20,7 @@
     <div class="cont">
       <TableMaterial
         :title="'Подтип'"
-        :alltypeMaterials="allPTInstrument"
+        :items="allPTInstrument"
         :type="'PT'"
         @clickMat="clickPTInstrument"
       />

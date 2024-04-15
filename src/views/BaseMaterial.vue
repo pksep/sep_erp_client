@@ -23,7 +23,7 @@
         <div class="cont">
           <div>
             <TableMaterial
-              :alltypeMaterials="alltypeMaterials"
+              :items="alltypeMaterials"
               :title="
                 instansLet != 0 && instansLet != 1
                   ? 'Тип (Категория)'
@@ -34,7 +34,7 @@
               @clickMat="clickMat"
             />
             <TableMaterial
-              :alltypeMaterials="allSubTypeMaterial"
+              :items="allSubTypeMaterial"
               :title="
                 instansLet != 0 && instansLet != 1
                   ? 'Подтип (Материал)'
@@ -45,7 +45,7 @@
               @clickMat="clickMat"
             />
             <TableMaterial
-              :alltypeMaterials="getOneSubtypeMaterial"
+              :items="getOneSubtypeMaterial"
               :title="'Наименование (Марка / типоразмер)'"
               :type="'material'"
               :attention="true"

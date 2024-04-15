@@ -13,19 +13,19 @@
       <div>
         <TableMaterial
           :title="'Тип (инструмента или оснастки)'"
-          :alltypeMaterials="allTInstrument"
+          :items="allTInstrument"
           @search="serhType"
           @clickMat="clickTInstrument"
         />
         <TableMaterial
           :title="'Подтип'"
-          :alltypeMaterials="allPTInstrument"
+          :items="allPTInstrument"
           @search="serhPType"
           @clickMat="clickPTInstrument"
         />
         <TableMaterial
           :title="' Наименование (Марка / типоразмер)'"
-          :alltypeMaterials="allPPTInstrument"
+          :items="allPPTInstrument"
           :attention="true"
           @unmount_attention="unmount_attention"
           @search="serhName"

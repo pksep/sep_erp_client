@@ -7,19 +7,19 @@
         <div class="body_table_instr">
           <TableMaterial
             :title="'Тип'"
-            :alltypeMaterials="allEquipmentType"
+            :items="allEquipmentType"
             @search="serhType"
             @clickMat="clickEquipmentType"
           />
           <TableMaterial
             :title="'Подтип'"
-            :alltypeMaterials="allEquipmentPType"
+            :items="allEquipmentPType"
             @search="serhPType"
             @clickMat="clickEquipmentPType"
           />
           <TableMaterial
             :title="' Наименование (Марка / типоразмер)'"
-            :alltypeMaterials="allEquipment"
+            :items="allEquipment"
             @search="serhEq"
             @clickMat="clickEquipment"
             @dbClickMat="dbClickEquipment"

@@ -34,14 +34,14 @@
             <TableMaterial
               :title="'Тип'"
               :width="'width-300'"
-              :alltypeMaterials="getTInventary"
+              :items="getTInventary"
               @search="searchT"
               @clickMat="clickTInventary"
             />
             <TableMaterial
               :title="'Подтип'"
               :width="'width-300'"
-              :alltypeMaterials="getPTInventary"
+              :items="getPTInventary"
               @search="searchTP"
               @clickMat="clickPTInventary"
             />

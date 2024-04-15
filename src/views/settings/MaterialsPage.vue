@@ -4,7 +4,7 @@
     <div class="cont">
       <TableMaterial
         :title="'Тип (Тип профиля заготовки)'"
-        :alltypeMaterials="alltypeMaterials"
+        :items="alltypeMaterials"
         :type="'type'"
         @clickMat="clickMat"
       />
@@ -21,7 +21,7 @@
     <div class="cont">
       <TableMaterial
         :title="'Подтип (Материал заготовки)'"
-        :alltypeMaterials="allSubTypeMaterial"
+        :items="allSubTypeMaterial"
         :type="'SUBTYPE'"
         @clickMat="clickMat"
       />
@@ -117,7 +117,7 @@ export default {
 
       if (this.typeObject === 'SUBTYPE') {
         data.density = res.density;
-        data.instansSubtypeMaterial = this.instance;
+        data.instance_type = this.instance;
         data.parentMaterialId = this.material?.id;
 
         if (res?.material) {

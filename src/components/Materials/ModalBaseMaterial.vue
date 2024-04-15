@@ -23,7 +23,7 @@
         </div>
         <div class="body_table_instr">
           <TableMaterial
-            :alltypeMaterials="alltypeMaterials"
+            :items="alltypeMaterials"
             :title="
               instanMaterial != 0 && instanMaterial != 1
                 ? 'Тип (Категория)'
@@ -34,7 +34,7 @@
             @search="searchTypeMaterial"
           />
           <TableMaterial
-            :alltypeMaterials="allSubTypeMaterial"
+            :items="allSubTypeMaterial"
             :title="
               instanMaterial != 0 && instanMaterial != 1
                 ? 'Подтип (Материал)'
@@ -45,7 +45,7 @@
             @clickMat="clickMat"
           />
           <TableMaterial
-            :alltypeMaterials="getOneSubtypeMaterial"
+            :items="getOneSubtypeMaterial"
             :title="'Наименование (Марка / типоразмер)'"
             :type="'material'"
             @search="searchM"

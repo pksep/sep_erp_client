@@ -70,7 +70,7 @@ export default {
     clickMat(mat, type = 'podT', e) {
       this.filterByNameMaterial(mat);
       if (type == 'type') {
-        if (mat.instansTypeMaterial == 1) {
+        if (mat.instance_type == 1) {
           this.getInstansMaterial(1);
           this.instansLet = 1;
         } else this.filterMaterialBySubtype(mat.subtypeMaterial);

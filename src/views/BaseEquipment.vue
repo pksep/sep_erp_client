@@ -5,19 +5,19 @@
       <div>
         <TableMaterial
           :title="'Тип'"
-          :alltypeMaterials="allEquipmentType"
+          :items="allEquipmentType"
           @search="serhType"
           @clickMat="clickEquipmentType"
         />
         <TableMaterial
           :title="'Подтип'"
-          :alltypeMaterials="allEquipmentPType"
+          :items="allEquipmentPType"
           @search="serhPType"
           @clickMat="clickEquipmentPType"
         />
         <TableMaterial
           :title="' Наименование (Марка / типоразмер)'"
-          :alltypeMaterials="allEquipment"
+          :items="allEquipment"
           :attention="true"
           @unmount_attention="unmount_attention"
           @search="serhEq"

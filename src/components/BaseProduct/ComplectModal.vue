@@ -297,7 +297,7 @@ export default {
 
       for (const item of this.list_cbed_detal) {
         if (item.type != 'material') continue;
-        switch (item?.obj?.typeMaterial?.instansTypeMaterial || 3) {
+        switch (item?.obj?.typeMaterial?.instance_type || 3) {
           case '1':
             this.pushAndCheck(this.material_arr.one, item);
             break;

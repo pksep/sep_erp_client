@@ -207,41 +207,6 @@ export default {
   mutations: {
     sortInstrumentToParent(state, result) {
       console.log(result);
-      // state.subtypeMaterial = result
-      // for(let mat of result) {
-      //   let check = false
-      //   if(mat.material) {
-      //     for(let inx in state.typeM) {
-      //       if(state.typeM[inx].id == mat.material.id) {
-      //         check = true
-      //         state.typeM[inx].materials.push(mat)
-      //       }
-      //     }
-      //     if(!check)
-      //       state.typeM.push({ ...mat.material, materials: [mat]})
-      //       else check = false
-      //     if(!state.typeM.length)
-      //       state.typeM.push({ ...mat.material, materials: [mat]})
-      //   }
-
-      //   check = false
-      //   if(mat.subtypeMaterial) {
-      //     for(let inx in state.podTypeM) {
-      //       if(state.podTypeM[inx].id == mat.subtypeMaterial.id) {
-      //         check = true
-      //         if(state.subtypeMaterial[inx] && state.subtypeMaterial[inx].materials && state.subtypeMaterial[inx].materials.length)
-      //           state.subtypeMaterial[inx].materials.push(mat)
-      //         else if(state.subtypeMaterial[inx])
-      //           state.subtypeMaterial[inx]['materials'] = [mat]
-      //       }
-      //     }
-      //     if(!check)
-      //       state.podTypeM.push({ ...mat.subtypeMaterial, materials: [mat]})
-      //       else check = false
-      //     if(!state.podTypeM.length)
-      //       state.podTypeM.push({ ...mat.subtypeMaterial, materials: [mat]})
-      //   }
-      // }
     },
     pushAllNameInstrument(state, data) {
       state.PPTInstrument = data;

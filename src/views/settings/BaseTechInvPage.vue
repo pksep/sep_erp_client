@@ -5,7 +5,7 @@
       <div class="cont scroll-table scrolls-type-490">
         <TableMaterial
           :title="'Тип'"
-          :alltypeMaterials="getTInventary"
+          :items="getTInventary"
           @search="searchT"
           @clickMat="clickTInventary"
         />
@@ -28,7 +28,7 @@
       <div class="cont scroll-table scrolls-type-490">
         <TableMaterial
           :title="'Подтип'"
-          :alltypeMaterials="getPTInventary"
+          :items="getPTInventary"
           :type="'PT'"
           @search="searchTP"
           @clickMat="clickPTInventary"

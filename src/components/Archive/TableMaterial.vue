@@ -25,13 +25,11 @@
       class="td-row"
       @click="e => setObject(mat, e.target.parentElement)"
     >
-      <td v-if="mat?.subtypeMaterial?.instansSubtypeMaterial == 1">
-        Мат. для деталей
-      </td>
-      <td v-else-if="mat?.subtypeMaterial?.instansSubtypeMaterial == 2">
+      <td v-if="mat?.subtypeMaterial?.instance_type == 1">Мат. для деталей</td>
+      <td v-else-if="mat?.subtypeMaterial?.instance_type == 2">
         Покупные детали
       </td>
-      <td v-else-if="mat?.subtypeMaterial?.instansSubtypeMaterial == 3">
+      <td v-else-if="mat?.subtypeMaterial?.instance_type == 3">
         Расходные материалы
       </td>
       <td v-else>-</td>

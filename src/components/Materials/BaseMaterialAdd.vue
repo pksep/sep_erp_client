@@ -38,7 +38,7 @@
           <div>
             <TableMaterial
               :width="'width-260'"
-              :alltypeMaterials="alltypeMaterials"
+              :items="alltypeMaterials"
               :title="'Тип (Тип профиля заготовки)'"
               :type="'type'"
               @search="searchTypeMaterial"
@@ -46,7 +46,7 @@
             />
             <TableMaterial
               :width="'width-260'"
-              :alltypeMaterials="allSubTypeMaterial"
+              :items="allSubTypeMaterial"
               :title="'Подтип (Материал заготовки)'"
               :type="'subtypeMaterial'"
               @search="searchPT"
@@ -595,7 +595,7 @@ export default {
       if (type == 'type') {
         this.rootMaterial = mat;
         this.setOneTypeMaterialMytation(mat);
-        if (mat.subtypeMaterialId && mat.instansSubtypeMaterial != 1)
+        if (mat.subtypeMaterialId && mat.instance_type != 1)
           this.filterMaterialBySubtype(mat.subtypeMaterials);
         this.obj.name = this.rootMaterial.name;
       }
