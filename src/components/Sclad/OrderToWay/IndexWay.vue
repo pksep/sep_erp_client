@@ -192,7 +192,7 @@ export default {
     TableObjects
   },
   methods: {
-    ...mapActions(['fetchGetAllShipmentsPPM', 'fetchAllWorkings']),
+    ...mapActions(['fetchGetAllShipmentsMaterial', 'fetchAllWorkings']),
     ...mapMutations([
       'getInstansMaterial',
       'filterByNameMaterial',
@@ -259,7 +259,7 @@ export default {
   async mounted() {
     this.loader = true;
     this.clearCascheMaterial();
-    await this.fetchGetAllShipmentsPPM();
+    await this.fetchGetAllShipmentsMaterial();
     await this.fetchAllWorkings();
     this.loader = false;
   }

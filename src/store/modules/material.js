@@ -199,7 +199,7 @@ export default {
       const res = await Req(`api/material/podpodtype`);
       if (!res.ok) return false;
       const result = await res.json();
-      ctx.commit('pushAllPPT', result);
+      ctx.commit('pushAllMaterials', result);
       return result;
     },
     async fetchGetArchiveMaterials(ctx) {
@@ -207,7 +207,7 @@ export default {
       if (!res.ok) return false;
       const result = await res.json();
 
-      ctx.commit('pushAllPPT', result);
+      ctx.commit('pushAllMaterials', result);
       return result;
     },
     async fetchMaterialsNoLight(ctx) {
@@ -215,7 +215,7 @@ export default {
       if (!res.ok) return false;
 
       const result = await res.json();
-      ctx.commit('pushAllPPT', result);
+      ctx.commit('pushAllMaterials', result);
       return result;
     },
     async fetchAllProviderMaterial(ctx) {
@@ -223,7 +223,7 @@ export default {
       if (!res.ok) return false;
 
       const result = await res.json();
-      ctx.commit('sortPPMtoParent', result);
+      ctx.commit('sortMaterialbyParent', result);
       return result;
     },
     async fetchAllProviderMaterialById(ctx, id) {
@@ -234,7 +234,7 @@ export default {
       ctx.commit('materialForProvider', result);
       return result;
     },
-    async fetchGetAllShipmentsPPM(ctx) {
+    async fetchGetAllShipmentsMaterial(ctx) {
       const res = await Req(`api/material/materialshipment`);
       if (!res.ok) return false;
 
@@ -243,7 +243,7 @@ export default {
       for (const obj of result) {
         new_result.push({ ...obj.mat, dev: obj.dev });
       }
-      ctx.commit('sortPPMtoParent', new_result);
+      ctx.commit('sortMaterialbyParent', new_result);
       return result;
     },
     async attachFileToMaterial(ctx, data) {
@@ -274,12 +274,12 @@ export default {
   },
   mutations: {
     clearPodmaterial(state) {
-      state.materials = [];
+      state.materialType = [];
     },
     clearMaterial(state) {
       state.clearMaterial = [];
     },
-    sortPPMtoParent(state, result) {
+    sortMaterialbyParent(state, result) {
       state.materials = result;
       state.materialType = [];
       state.subtypeMaterials = [];
@@ -530,7 +530,7 @@ export default {
       });
       state.materials = new_arr.filter(e => e);
     },
-    pushAllPPT(state, data) {
+    pushAllMaterials(state, data) {
       state.materials = data;
     },
     searchTypeMutation(state, tm) {
