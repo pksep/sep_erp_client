@@ -78,7 +78,7 @@
         <div class="container__out-btn-control">
           <div
             class="btn-control out-btn-control wh_20p"
-            v-if="acess && type_open != 'read'"
+            v-if="type_open != 'read'"
           >
             <button class="btn-status" @click="destroyModalF">Отмена</button>
             <button class="btn-status btn-black" @click="archeves">
@@ -112,10 +112,6 @@ export default {
     },
     type_open: {
       type: String
-    },
-    acess: {
-      type: Boolean,
-      default: false
     }
   },
   data() {
@@ -151,15 +147,11 @@ export default {
       this.type_treatment = null;
     },
     async delPos(pos) {
-      if (this.acess) {
-        const res = await this.fetchWorkingItemDelete(pos.id);
-        if (res) {
-          this.komplect = this.komplect.filter(el => el.id !== pos.id);
-          return showMessage('', 'Металлообработка перенесана в архив', 's');
-        } else showMessage('', 'Произошла ошибка', 'e');
-      } else {
-        showMessage('', 'Нет доступа на перенос в архив', 'e');
-      }
+      const res = await this.fetchWorkingItemDelete(pos.id);
+      if (res) {
+        this.komplect = this.komplect.filter(el => el.id !== pos.id);
+        return showMessage('', 'Металлообработка перенесана в архив', 's');
+      } else showMessage('', 'Произошла ошибка', 'e');
     },
     editWorksType(work) {
       this.treatment = work;
@@ -175,12 +167,14 @@ export default {
       this.komplect = this.worker.items;
     },
     async archeves() {
-      this.loader = true;
       if (!this.worker.id) return false;
 
+      this.loader = true;
       const res = await this.fetchBannedWorkers(this.worker.id);
-      if (!res) return showMessage('', 'Произошла ошибка...', 'e');
-      if (!this.worker.ban) await this.deleteOneWorkign(this.worker.id);
+      if (!res) showMessage('', 'Произошла ошибка...', 'e');
+      if (!this.worker.ban) {
+        this.deleteOneWorkign(this.worker.id);
+      }
       this.loader = false;
 
       this.$emit('unmount_working', this.worker.id);

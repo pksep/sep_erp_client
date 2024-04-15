@@ -1,4 +1,4 @@
-import Req from '../../js/req';
+import Req, { Reqi } from '../../js/req';
 
 export default {
   state: {
@@ -60,16 +60,16 @@ export default {
       ctx.dispatch('fetchRoles');
     },
     async fetchUpdateAccessesRole(ctx, data) {
-      const res = await Req(`api/roles/accesses`, {
+      const res = await Reqi(`api/roles/accesses`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: data
+        body: JSON.stringify(data)
       });
 
-      if (!res.ok) return false;
+      if (!res) return false;
       ctx.dispatch('fetchRoles');
       return true;
     }
