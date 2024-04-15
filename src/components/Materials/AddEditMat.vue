@@ -193,7 +193,7 @@
           </div>
         </div>
 
-        <div v-if="typeObject == 'PODTYPE'">
+        <div v-if="typeObject == 'SUBTYPE'">
           <h3>
             {{ typeMaterial ? 'Редактирование' : 'Создание' }} подтипа (Материал
             заготовки)
@@ -330,7 +330,7 @@ export default {
     if (this.typeObject == 'TYPE')
       this.characteristics = this.typeMaterial.characteristics;
 
-    if (this.typeObject == 'PODTYPE') this.density = this.typeMaterial.density;
+    if (this.typeObject == 'SUBTYPE') this.density = this.typeMaterial.density;
   }
 };
 </script>
