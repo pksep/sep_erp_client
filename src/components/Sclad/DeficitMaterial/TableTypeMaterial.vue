@@ -57,7 +57,7 @@ export default {
     ...mapMutations([
       'getInstansMaterial',
       'filterByNameMaterial',
-      'filterMatByPodType',
+      'filterMaterialBySubtype',
       'clearCascheMaterial'
     ]),
     instansMaterial(instans, span) {
@@ -73,7 +73,7 @@ export default {
         if (mat.instansTypeMaterial == 1) {
           this.getInstansMaterial(1);
           this.instansLet = 1;
-        } else this.filterMatByPodType(mat.subtypeMaterial);
+        } else this.filterMaterialBySubtype(mat.subtypeMaterial);
         this.e_type_material = eSelectSpan(this.e_type_material, e);
       } else this.e_ptype_material = eSelectSpan(this.e_ptype_material, e);
     }

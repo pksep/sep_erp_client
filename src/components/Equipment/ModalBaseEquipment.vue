@@ -8,21 +8,18 @@
           <TableMaterial
             :title="'Тип'"
             :alltypeMaterials="allEquipmentType"
-            :type="'T'"
             @search="serhType"
             @clickMat="clickEquipmentType"
           />
           <TableMaterial
             :title="'Подтип'"
             :alltypeMaterials="allEquipmentPType"
-            :type="'PT'"
             @search="serhPType"
             @clickMat="clickEquipmentPType"
           />
           <TableMaterial
             :title="' Наименование (Марка / типоразмер)'"
             :alltypeMaterials="allEquipment"
-            :type="'PPT'"
             @search="serhEq"
             @clickMat="clickEquipment"
             @dbClickMat="dbClickEquipment"

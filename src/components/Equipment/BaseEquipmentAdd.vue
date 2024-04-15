@@ -34,7 +34,6 @@
             <TableMaterial
               :title="'Тип (инструмента или оснастки)'"
               :alltypeMaterials="allEquipmentType"
-              :type="'T'"
               :width="'width-260'"
               @search="serhType"
               @clickMat="clickEquipment"
@@ -43,7 +42,6 @@
               :title="'Подтип'"
               :alltypeMaterials="allEquipmentPType"
               :width="'width-260'"
-              :type="'PT'"
               @search="serhPType"
               @clickMat="clickEquipmentPT"
             />

@@ -198,8 +198,8 @@ export default {
       'getAllPodTypeMaterial'
     ]),
     ...mapMutations([
-      'filterMatByPodType',
-      'filterMatByPodType',
+      'filterMaterialBySubtype',
+      'filterMaterialBySubtype',
       'getInstansMaterial',
       'toEmptyMaterials',
       'searchTypeMutation',
@@ -213,7 +213,7 @@ export default {
         this.typeMaterial = mat;
         this.setOneTypeMaterialMytation(mat);
         if (this.$props.instanMaterial == 2 || this.$props.instanMaterial == 3)
-          this.filterMatByPodType(mat.subtypeMaterial);
+          this.filterMaterialBySubtype(mat.subtypeMaterial);
       }
 
       if (type == 'subtypeMaterial') this.getOneSubType(mat.id);

@@ -14,21 +14,18 @@
         <TableMaterial
           :title="'Тип (инструмента или оснастки)'"
           :alltypeMaterials="allTInstrument"
-          :type="'T'"
           @search="serhType"
           @clickMat="clickTInstrument"
         />
         <TableMaterial
           :title="'Подтип'"
           :alltypeMaterials="allPTInstrument"
-          :type="'PT'"
           @search="serhPType"
           @clickMat="clickPTInstrument"
         />
         <TableMaterial
           :title="' Наименование (Марка / типоразмер)'"
           :alltypeMaterials="allPPTInstrument"
-          :type="'PPT'"
           :attention="true"
           @unmount_attention="unmount_attention"
           @search="serhName"

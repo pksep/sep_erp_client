@@ -5,7 +5,6 @@
       <TableMaterial
         :title="'Тип (инструмента или оснастки)'"
         :alltypeMaterials="allTInstrument"
-        :type="'T'"
         @clickMat="clickTInstrument"
       />
       <div class="btn-control" v-if="hasAcess">

@@ -423,6 +423,7 @@ export default {
       this.instrumentOsnIsShow = false;
     },
     unmount_eq(eq) {
+      console.log(eq);
       this.eqList = [];
       eq.equipmentList.forEach(e =>
         this.eqList.push({ id: e.id, name: e.name })

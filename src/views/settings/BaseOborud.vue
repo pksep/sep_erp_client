@@ -5,7 +5,6 @@
       <TableMaterial
         :title="'Тип'"
         :alltypeMaterials="allEquipmentType"
-        :type="'T'"
         @clickMat="clickEquipmentType"
       />
 

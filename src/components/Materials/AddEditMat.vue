@@ -5,8 +5,8 @@
       <div :style="hiddens">
         <div v-if="typeObject == 'TYPE'">
           <h3>
-            {{ typeMaterial ? 'Редактирование' : 'Создание' }} типа материала (тип
-            профиля заготовки)
+            {{ typeMaterial ? 'Редактирование' : 'Создание' }} типа материала
+            (тип профиля заготовки)
           </h3>
           <div class="block">
             <p class="p_modal_name">

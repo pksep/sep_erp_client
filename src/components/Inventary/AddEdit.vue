@@ -35,7 +35,6 @@
               :title="'Тип'"
               :width="'width-300'"
               :alltypeMaterials="getTInventary"
-              :type="'T'"
               @search="searchT"
               @clickMat="clickTInventary"
             />
@@ -43,7 +42,6 @@
               :title="'Подтип'"
               :width="'width-300'"
               :alltypeMaterials="getPTInventary"
-              :type="'PT'"
               @search="searchTP"
               @clickMat="clickPTInventary"
             />

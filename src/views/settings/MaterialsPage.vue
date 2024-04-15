@@ -22,7 +22,7 @@
       <TableMaterial
         :title="'Подтип (Материал заготовки)'"
         :alltypeMaterials="allSubTypeMaterial"
-        :type="'podT'"
+        :type="'SUBTYPE'"
         @clickMat="clickMat"
       />
       <div class="btn-control" v-if="hasAcess">
@@ -150,7 +150,7 @@ export default {
     },
     clickMat(mat, type) {
       if (type == 'type') this.material = mat;
-      if (type == 'podT') this.subtype = mat;
+      if (type == 'SUBTYPE') this.subtype = mat;
     },
     removeSubtype() {
       if (!this.subtype) return null;

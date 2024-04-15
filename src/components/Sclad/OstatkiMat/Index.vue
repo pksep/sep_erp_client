@@ -204,7 +204,7 @@ export default {
     ]),
     ...mapMutations([
       'filterByNameMaterialById',
-      'filterMatByPodType',
+      'filterMaterialBySubtype',
       'clearCascheMaterial',
       'clearCascheInstrument',
       'clearCascheEquipment',
@@ -255,7 +255,7 @@ export default {
           mat.subtypeMaterials.length &&
           this.instansLet != 1
         )
-          this.filterMatByPodType(mat.subtypeMaterials);
+          this.filterMaterialBySubtype(mat.subtypeMaterials);
         else this.getAllPodTypeMaterial(1);
       }
 

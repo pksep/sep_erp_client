@@ -60,7 +60,7 @@ export default {
       const res = await Req(`api/material/typematerial/${instans}`);
       const result = await res.json();
 
-      await ctx.commit('filterMatByPodType', result);
+      await ctx.commit('filterMaterialBySubtype', result);
       return result;
     },
     async createMaterialType(ctx, materialTypes) {
@@ -413,7 +413,7 @@ export default {
       );
       state.materialTypes.push(newMaterialType);
     },
-    filterMatByPodType(state, subtypeMaterials) {
+    filterMaterialBySubtype(state, subtypeMaterials) {
       state.subtypeMaterials = subtypeMaterials;
     },
     deleteMaterialType(state, id) {

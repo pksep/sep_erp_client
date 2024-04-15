@@ -6,21 +6,18 @@
         <TableMaterial
           :title="'Тип'"
           :alltypeMaterials="getTInventary"
-          :type="'T'"
           @search="searchT"
           @clickMat="clickTInventary"
         />
         <TableMaterial
           :title="'Подтип'"
           :alltypeMaterials="getPTInventary"
-          :type="'PT'"
           @search="searchTP"
           @clickMat="clickPTInventary"
         />
         <TableMaterial
           :title="' Наименование'"
           :alltypeMaterials="getInventary"
-          :type="'PPT'"
           :attention="true"
           @unmount_attention="unmount_attention"
           @search="search"

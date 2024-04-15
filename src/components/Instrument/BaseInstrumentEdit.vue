@@ -26,7 +26,6 @@
             <TableMaterial
               :title="'Тип (инструмента или оснастки)'"
               :alltypeMaterials="allTInstrument"
-              :type="'T'"
               :width="'width-260'"
               @clickMat="clickTInstrument"
             />
@@ -34,7 +33,6 @@
               :title="'Подтип'"
               :alltypeMaterials="allPTInstrument"
               :width="'width-260'"
-              :type="'PT'"
               @clickMat="clickPTInstrument"
             />
           </div>

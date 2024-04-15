@@ -30,13 +30,13 @@
         @click="
           e => {
             active(e.target);
-            $emit('clickMat', mat, type);
+            $emit('clickMat', mat, type ? type : '');
           }
         "
         @dblclick="
           e => {
             active(e.target);
-            $emit('dbClickMat', mat, type);
+            $emit('dbClickMat', mat, type ? type : '');
           }
         "
       >

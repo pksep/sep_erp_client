@@ -29,7 +29,7 @@
                   ? 'Тип (Категория)'
                   : 'Тип (Тип профиля заготовки)'
               "
-              :type="'type'"
+              :type="'typeMaterial'"
               @search="searchTypeMaterial"
               @clickMat="clickMat"
             />
@@ -40,14 +40,14 @@
                   ? 'Подтип (Материал)'
                   : 'Подтип (Материал заготовки)'
               "
-              :type="'podM'"
+              :type="'subtypeMaterial'"
               @search="searchPT"
               @clickMat="clickMat"
             />
             <TableMaterial
               :alltypeMaterials="getOneSubtypeMaterial"
               :title="'Наименование (Марка / типоразмер)'"
-              :type="'podPM'"
+              :type="'material'"
               :attention="true"
               @unmount_attention="unmount_attention"
               @sortToDate="sortToDate"
@@ -131,7 +131,7 @@ export default {
     ]),
     ...mapMutations([
       'filterByNameMaterial',
-      'filterMatByPodType',
+      'filterMaterialBySubtype',
       'getInstansMaterial',
       'searchTypeMutation',
       'searchSubtypeMaterial',
@@ -161,7 +161,7 @@ export default {
     async clickMat(mat, type) {
       this.loader = true;
 
-      if (type == 'type') {
+      if (type == 'typeMaterial') {
         this.typeMaterial = mat;
         this.setOneTypeMaterialMytation(mat);
         this.filterByNameMaterial(mat);
@@ -170,12 +170,12 @@ export default {
           mat.subtypeMaterial.length &&
           this.instansLet != 1
         )
-          this.filterMatByPodType(mat.subtypeMaterial);
+          this.filterMaterialBySubtype(mat.subtypeMaterial);
         else await this.getAllPodTypeMaterial(1);
       }
 
-      if (type == 'podM') await this.getOneSubType(mat.id);
-      if (type == 'podPM') {
+      if (type == 'subtypeMaterial') await this.getOneSubType(mat.id);
+      if (type == 'material') {
         this.material = mat;
         const material = await this.fetchGetOneMaterial({
           id: mat.id,

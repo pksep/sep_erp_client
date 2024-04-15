@@ -6,7 +6,6 @@
         <TableMaterial
           :title="'Тип'"
           :alltypeMaterials="getTInventary"
-          :type="'T'"
           @search="searchT"
           @clickMat="clickTInventary"
         />

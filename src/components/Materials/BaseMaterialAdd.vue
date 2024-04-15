@@ -491,7 +491,7 @@ export default {
       'getIncludeForMaterial'
     ]),
     ...mapMutations([
-      'filterMatByPodType',
+      'filterMaterialBySubtype',
       'filterMaterialById',
       'filterPodMaterialById',
       'searchTypeMutation',
@@ -596,7 +596,7 @@ export default {
         this.rootMaterial = mat;
         this.setOneTypeMaterialMytation(mat);
         if (mat.subtypeMaterialId && mat.instansSubtypeMaterial != 1)
-          this.filterMatByPodType(mat.subtypeMaterials);
+          this.filterMaterialBySubtype(mat.subtypeMaterials);
         this.obj.name = this.rootMaterial.name;
       }
       if (type == 'subtypeMaterial') {
