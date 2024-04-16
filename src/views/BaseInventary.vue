@@ -3,19 +3,19 @@
   <div class="main_content">
     <div class="body_table">
       <div>
-        <TableMaterial
+        <CustomTable
           :title="'Тип'"
           :items="getTInventary"
           @search="searchT"
           @clickMat="clickTInventary"
         />
-        <TableMaterial
+        <CustomTable
           :title="'Подтип'"
           :items="getPTInventary"
           @search="searchTP"
           @clickMat="clickPTInventary"
         />
-        <TableMaterial
+        <CustomTable
           :title="' Наименование'"
           :items="getInventary"
           :attention="true"
@@ -111,7 +111,7 @@ import { random, isEmpty } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import CustomTable from '@/UI/Table.vue';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
 
 export default {
@@ -143,7 +143,7 @@ export default {
     }
   },
   components: {
-    TableMaterial,
+    CustomTable,
     OpensFile,
     ShowProvider,
     MediaSlider

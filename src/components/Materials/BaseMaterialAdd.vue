@@ -36,7 +36,7 @@
       <div class="main-content-block">
         <div class="left-block">
           <div>
-            <TableMaterial
+            <CustomTable
               :width="'width-260'"
               :items="alltypeMaterials"
               :title="'Тип (Тип профиля заготовки)'"
@@ -44,7 +44,7 @@
               @search="searchTypeMaterial"
               @clickMat="clickMat"
             />
-            <TableMaterial
+            <CustomTable
               :width="'width-260'"
               :items="allSubTypeMaterial"
               :title="'Подтип (Материал заготовки)'"
@@ -326,7 +326,7 @@ import { showMessage } from '@/js/';
 import { random, isEmpty } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import CustomTable from '@/UI/Table.vue';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ListProvider from '@/components/BaseProvider/ListProvider';
@@ -461,7 +461,7 @@ export default {
     };
   },
   components: {
-    TableMaterial,
+    CustomTable,
     ListProvider,
     OpensFile,
     BaseFileModal,

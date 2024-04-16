@@ -31,7 +31,7 @@
         <div>
           <h3>Фильтр по материалу</h3>
           <div>
-            <TableMaterial :return="'true'" @unmount="unmount_table_material" />
+            <CustomTable :return="'true'" @unmount="unmount_table_material" />
           </div>
           <div class="btn-control">
             <button class="btn-small" @click="clearFilterByNode">
@@ -210,7 +210,7 @@ import random from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import AddOrder from '@/components/Sclad/OrderSuppliers/AddOrder';
-import TableMaterial from '@/components/BaseProvider/TableMaterila';
+import CustomTable from '@/components/BaseProvider/TableMaterila';
 import TableProvider from '@/components/BaseProvider/TableProvider';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
 
@@ -249,7 +249,7 @@ export default {
   },
   components: {
     OpensFile,
-    TableMaterial,
+    CustomTable,
     TableMaterialFilter,
     TableProvider,
     AddOrder

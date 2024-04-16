@@ -31,14 +31,14 @@
             >
           </h3>
           <div class="table_main">
-            <TableMaterial
+            <CustomTable
               :title="'Тип'"
               :width="'width-300'"
               :items="getTInventary"
               @search="searchT"
               @clickMat="clickTInventary"
             />
-            <TableMaterial
+            <CustomTable
               :title="'Подтип'"
               :width="'width-300'"
               :items="getPTInventary"
@@ -165,7 +165,7 @@ import { showMessage } from '@/js/';
 import { isEmpty, random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import CustomTable from '@/UI/Table.vue';
 import ListProvider from '@/components/BaseProvider/ListProvider';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
@@ -223,7 +223,7 @@ export default {
     }
   },
   components: {
-    TableMaterial,
+    CustomTable,
     ListProvider,
     OpensFile,
     BaseFileModal,

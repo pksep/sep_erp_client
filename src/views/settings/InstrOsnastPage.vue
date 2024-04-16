@@ -2,7 +2,7 @@
   <div class="main-dive">
     <h3>7. База инструмента и оснастки (типы и подтипы)</h3>
     <div class="cont">
-      <TableMaterial
+      <CustomTable
         :title="'Тип (инструмента или оснастки)'"
         :items="allTInstrument"
         @clickMat="clickTInstrument"
@@ -18,7 +18,7 @@
       </div>
     </div>
     <div class="cont">
-      <TableMaterial
+      <CustomTable
         :title="'Подтип'"
         :items="allPTInstrument"
         :type="'PT'"
@@ -46,7 +46,7 @@
 <script>
 import { random } from 'lodash';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import CustomTable from '@/UI/Table.vue';
 import AddEditInstruent from '@/components/Instrument/AddEditInstrument';
 
 export default {
@@ -70,7 +70,7 @@ export default {
       );
     }
   },
-  components: { AddEditInstruent, TableMaterial },
+  components: { AddEditInstruent, CustomTable },
   methods: {
     ...mapActions([
       'addNewTInstrument',

@@ -22,7 +22,7 @@
           >
         </div>
         <div class="body_table_instr">
-          <TableMaterial
+          <CustomTable
             :items="alltypeMaterials"
             :title="
               instanMaterial != 0 && instanMaterial != 1
@@ -33,7 +33,7 @@
             @clickMat="clickMat"
             @search="searchTypeMaterial"
           />
-          <TableMaterial
+          <CustomTable
             :items="allSubTypeMaterial"
             :title="
               instanMaterial != 0 && instanMaterial != 1
@@ -44,7 +44,7 @@
             @search="searchPT"
             @clickMat="clickMat"
           />
-          <TableMaterial
+          <CustomTable
             :items="getOneSubtypeMaterial"
             :title="'Наименование (Марка / типоразмер)'"
             :type="'material'"
@@ -158,7 +158,7 @@ import { random } from 'lodash';
 import MixModal from '@/mixins/mixmodal';
 import { eSelectSpan } from '@/js/methods';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import CustomTable from '@/UI/Table.vue';
 import MaterialInformation from '@/components/Materials/MaterialInformation';
 
 export default {
@@ -189,7 +189,7 @@ export default {
       return this.hasRoleAcess('baseMaterial', 'changeEverything');
     }
   },
-  components: { TableMaterial, MaterialInformation },
+  components: { CustomTable, MaterialInformation },
   methods: {
     ...mapActions([
       'getAllTypeMaterial',

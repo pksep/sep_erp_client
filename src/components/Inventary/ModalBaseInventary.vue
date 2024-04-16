@@ -5,19 +5,19 @@
       <div :style="hiddens">
         <h3>Добавление Техники или инвентаря</h3>
         <div class="body_table_instr">
-          <TableMaterial
+          <CustomTable
             :title="'Тип'"
             :items="getTInventary"
             @search="searchT"
             @clickMat="clickTInventary"
           />
-          <TableMaterial
+          <CustomTable
             :title="'Подтип'"
             :items="getPTInventary"
             @search="searchTP"
             @clickMat="clickPTInventary"
           />
-          <TableMaterial
+          <CustomTable
             :title="' Наименование'"
             :items="getInventary"
             @search="search"
@@ -59,7 +59,7 @@
 <script>
 import { random } from 'lodash';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import CustomTable from '@/UI/Table.vue';
 
 export default {
   props: ['listEquipment', 'get_one'],
@@ -97,7 +97,7 @@ export default {
       );
     }
   },
-  components: { TableMaterial },
+  components: { CustomTable },
   methods: {
     ...mapActions([
       'fetchAllInventary',

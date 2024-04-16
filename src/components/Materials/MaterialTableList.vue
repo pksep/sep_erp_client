@@ -13,7 +13,7 @@
       >
     </div>
     <div class="nav-base-file-page">
-      <TableMaterial
+      <CustomTable
         :items="allTypeMaterials"
         :title="
           instansLet != 0 && instansLet != 1
@@ -24,7 +24,7 @@
         @search="searchTypeMaterial"
         @clickMat="clickMat"
       />
-      <TableMaterial
+      <CustomTable
         :items="allSubTypeMaterial"
         :title="
           instansLet != 0 && instansLet != 1
@@ -35,7 +35,7 @@
         @search="searchPT"
         @clickMat="clickMat"
       />
-      <TableMaterial
+      <CustomTable
         :items="getOneSubtypeMaterial"
         :title="'Наименование (Марка / типоразмер)'"
         :type="'material'"
@@ -62,12 +62,16 @@ import { useStore } from 'vuex';
 import { ref, computed, onMounted } from 'vue';
 import OpensFile from '@/components/FileBase/OpenFile';
 import TableNode from '@/components/Materials/TableNode';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import CustomTable from '@/UI/Table.vue';
 
 const emit = defineEmits(['set_material']);
-
 const store = useStore();
 
+const allTypeMaterials = computed(() => store.getters.alltypeMaterials);
+const allSubTypeMaterial = computed(() => store.getters.allSubTypeMaterial);
+const getOneSubtypeMaterial = computed(
+  () => store.getters.getOneSubtypeMaterial
+);
 const loader = ref(false);
 const typeMaterial = ref(null);
 const material = ref(null);
@@ -75,12 +79,6 @@ const itemFiles = ref(null);
 const keyWhenModalGenerateFileOpen = ref(random(10, 999));
 const span = ref(null);
 const instansLet = ref(0);
-
-const allTypeMaterials = computed(() => store.getters.alltypeMaterials);
-const allSubTypeMaterial = computed(() => store.getters.allSubTypeMaterial);
-const getOneSubtypeMaterial = computed(
-  () => store.getters.getOneSubtypeMaterial
-);
 
 const instansMaterial = (instans, spanRef) => {
   if (!span.value) span.value = spanRef;

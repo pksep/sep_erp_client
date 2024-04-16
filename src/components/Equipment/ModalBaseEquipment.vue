@@ -5,19 +5,19 @@
       <div :style="hiddens">
         <h3>Добавление Оборудования</h3>
         <div class="body_table_instr">
-          <TableMaterial
+          <CustomTable
             :title="'Тип'"
             :items="allEquipmentType"
             @search="serhType"
             @clickMat="clickEquipmentType"
           />
-          <TableMaterial
+          <CustomTable
             :title="'Подтип'"
             :items="allEquipmentPType"
             @search="serhPType"
             @clickMat="clickEquipmentPType"
           />
-          <TableMaterial
+          <CustomTable
             :title="' Наименование (Марка / типоразмер)'"
             :items="allEquipment"
             @search="serhEq"
@@ -79,7 +79,7 @@ import { random } from 'lodash';
 import ModalInformation from './ModalInformation';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import MixModal from '../../mixins/mixmodal';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import CustomTable from '@/UI/Table.vue';
 
 export default {
   props: ['listEquipment', 'get_one'],
@@ -108,7 +108,7 @@ export default {
       return this.hasRoleAcess('baseEquipment', 'changeEverything');
     }
   },
-  components: { TableMaterial, ModalInformation },
+  components: { CustomTable, ModalInformation },
   methods: {
     ...mapActions([
       'fetchAllEquipmentType',

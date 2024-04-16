@@ -11,19 +11,19 @@
   <div class="main_content">
     <div class="body_table">
       <div>
-        <TableMaterial
+        <CustomTable
           :title="'Тип (инструмента или оснастки)'"
           :items="allTInstrument"
           @search="serhType"
           @clickMat="clickTInstrument"
         />
-        <TableMaterial
+        <CustomTable
           :title="'Подтип'"
           :items="allPTInstrument"
           @search="serhPType"
           @clickMat="clickPTInstrument"
         />
-        <TableMaterial
+        <CustomTable
           :title="' Наименование (Марка / типоразмер)'"
           :items="allPPTInstrument"
           :attention="true"
@@ -117,7 +117,7 @@ import { isEmpty, random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import CustomTable from '@/UI/Table';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
 
 export default {
@@ -146,7 +146,7 @@ export default {
       return this.hasRoleAcess('baseTools', 'changeEverything');
     }
   },
-  components: { TableMaterial, OpensFile, ShowProvider, MediaSlider },
+  components: { CustomTable, OpensFile, ShowProvider, MediaSlider },
   methods: {
     ...mapActions([
       'fetchAllInstruments',

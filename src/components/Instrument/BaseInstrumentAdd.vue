@@ -23,14 +23,14 @@
         <div>
           <h3>Выбор типа и подтипа</h3>
           <div>
-            <TableMaterial
+            <CustomTable
               :title="'Тип (инструмента или оснастки)'"
               :items="allTInstrument"
               :width="'width-260'"
               @search="serhType"
               @clickMat="clickTInstrument"
             />
-            <TableMaterial
+            <CustomTable
               :title="'Подтип'"
               :items="allPTInstrument"
               :width="'width-260'"
@@ -141,7 +141,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import CustomTable from '@/UI/Table.vue';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ListProvider from '@/components/BaseProvider/ListProvider';
@@ -188,7 +188,7 @@ export default {
     }
   },
   components: {
-    TableMaterial,
+    CustomTable,
     ListProvider,
     BaseFileModal,
     MiniTableDocuments,

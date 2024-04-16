@@ -21,19 +21,19 @@
           >
         </div>
         <div class="body_table_instr">
-          <TableMaterial
+          <CustomTable
             :title="'Тип (инструмента или оснастки)'"
             :items="allTInstrument"
             @search="serhType"
             @clickMat="clickTInstrument"
           />
-          <TableMaterial
+          <CustomTable
             :title="'Подтип'"
             :items="allPTInstrument"
             @search="serhPType"
             @clickMat="clickPTInstrument"
           />
-          <TableMaterial
+          <CustomTable
             :title="' Наименование (Марка / типоразмер)'"
             :items="allPPTInstrument"
             @search="serhName"
@@ -94,7 +94,7 @@
 import { random } from 'lodash';
 import MixModal from '../../mixins/mixmodal';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import CustomTable from '@/UI/Table.vue';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInformation';
 
 export default {
@@ -124,7 +124,7 @@ export default {
       return this.hasRoleAcess('baseTools', 'changeEverything');
     }
   },
-  components: { TableMaterial, ModalInstrumentInformation },
+  components: { CustomTable, ModalInstrumentInformation },
   mixins: [MixModal],
   methods: {
     ...mapActions([
