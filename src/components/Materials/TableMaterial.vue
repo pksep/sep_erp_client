@@ -30,13 +30,13 @@
         @click="
           e => {
             active(e.target);
-            emit('clickMat', mat, type ? type : '');
+            emit('clickMat', mat, type);
           }
         "
         @dblclick="
           e => {
             active(e.target);
-            emit('dbClickMat', mat, type ? type : '');
+            emit('dbClickMat', mat, type);
           }
         "
       >
@@ -53,7 +53,10 @@
 </template>
 <script setup>
 import { eSelectSpan } from '@/js/methods';
+import { onMounted, ref } from 'vue';
+import { useStore } from 'vuex';
 
+const store = useStore();
 const emit = defineEmits([
   'search',
   'unmount_attention',
@@ -62,16 +65,29 @@ const emit = defineEmits([
   'sortToMyObject',
   'dbClickMat'
 ]);
-const { items, type, title, width, attention, hide_filter_responsibil } =
-  defineProps({
-    items: Array,
-    type: String,
-    title: String,
-    width: String,
-    attention: Boolean,
-    hide_filter_responsibil: Boolean
-  });
+const {
+  items,
+  type,
+  title,
+  width,
+  attention,
+  hide_filter_responsibil,
+  count,
+  pagination_req,
+  instans
+} = defineProps({
+  items: Array,
+  type: String,
+  title: String,
+  width: String,
+  attention: Boolean,
+  hide_filter_responsibil: Boolean,
+  count: Number,
+  pagination_req: String,
+  instans: Number
+});
 
+const page = ref(1);
 let element = null;
 
 const active = e => {
@@ -81,4 +97,10 @@ const active = e => {
 const keySearch = key => {
   emit('search', String(key));
 };
+
+onMounted(async () => {
+  if (pagination_req) {
+    await store.dispatch(pagination_req, { page: page.value, instans });
+  }
+});
 </script>

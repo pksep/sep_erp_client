@@ -50,7 +50,7 @@
       </tr>
       <tr
         class="td-row"
-        v-for="t in getOneSubtypeMaterial"
+        v-for="t in getAllMaterials"
         :key="t"
         @click="clicksGName(t)"
       >
@@ -73,7 +73,7 @@ export default {
   computed: mapGetters([
     'alltypeMaterials',
     'allSubTypeMaterial',
-    'getOneSubtypeMaterial'
+    'getAllMaterials'
   ]),
   methods: {
     ...mapActions(['fetchAllProviderMaterial']),

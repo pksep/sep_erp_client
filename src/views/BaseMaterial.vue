@@ -30,7 +30,6 @@
   </div>
 </template>
 <script>
-import random from 'lodash';
 import { showMessage } from '@/js/';
 import { mapGetters, mapActions } from 'vuex';
 import MaterialTableList from '@/components/Materials/MaterialTableList';

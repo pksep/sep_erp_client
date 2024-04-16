@@ -159,7 +159,7 @@ export default {
   computed: mapGetters([
     'alltypeMaterials',
     'allSubTypeMaterial',
-    'getOneSubtypeMaterial',
+    'getAllMaterials',
 
     'allTInstrument',
     'allPTInstrument',
@@ -286,7 +286,7 @@ export default {
       await this.getAllSubtypeMaterial();
       await this.fetchMaterialsNoLight();
 
-      this.selectItems = this.getOneSubtypeMaterial;
+      this.selectItems = this.getAllMaterials;
     },
     async getOnlyInstrumentDeficit() {
       this.clearAllState();

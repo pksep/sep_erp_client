@@ -15,6 +15,9 @@
     <div class="nav-base-file-page">
       <TableMaterial
         :items="allTypeMaterials"
+        :count="getMaterialTypesCount"
+        :instans="instansLet"
+        :pagination_req="'fetchAllTypeMaterialPagination'"
         :title="
           instansLet != 0 && instansLet != 1
             ? 'Тип (Категория)'
@@ -26,6 +29,9 @@
       />
       <TableMaterial
         :items="allSubTypeMaterial"
+        :count="getSubtypeMaterialsCount"
+        :pagination_req="'fetchAllSubtypeMaterialPagination'"
+        :instans="instansLet"
         :title="
           instansLet != 0 && instansLet != 1
             ? 'Подтип (Материал)'
@@ -36,13 +42,16 @@
         @clickMat="clickMat"
       />
       <TableMaterial
-        :items="getOneSubtypeMaterial"
+        :items="getAllMaterials"
         :title="'Наименование (Марка / типоразмер)'"
         :type="'material'"
         :attention="true"
         @unmount_attention="unmount_attention"
         @sortToDate="sortToDate"
+        :pagination_req="'fetchGetAllMaterialsPagination'"
+        :count="getAllMaterialsCount"
         :hide_filter_responsibil="true"
+        :instans="instansLet"
         @search="searchM"
         @clickMat="clickMat"
       />
@@ -69,16 +78,22 @@ const store = useStore();
 
 const allTypeMaterials = computed(() => store.getters.alltypeMaterials);
 const allSubTypeMaterial = computed(() => store.getters.allSubTypeMaterial);
-const getOneSubtypeMaterial = computed(
-  () => store.getters.getOneSubtypeMaterial
+const getAllMaterials = computed(() => store.getters.getAllMaterials);
+const getAllMaterialsCount = computed(() => store.getters.getMaterialCount);
+const getMaterialTypesCount = computed(
+  () => store.getters.getMaterialTypesCount
 );
-const loader = ref(false);
-const typeMaterial = ref(null);
-const material = ref(null);
-const itemFiles = ref(null);
-const keyWhenModalGenerateFileOpen = ref(random(10, 999));
+const getSubtypeMaterialsCount = computed(
+  () => store.getters.getSubtypeMaterialsCount
+);
+
 const span = ref(null);
 const instansLet = ref(0);
+const loader = ref(false);
+const material = ref(null);
+const itemFiles = ref(null);
+const typeMaterial = ref(null);
+const keyWhenModalGenerateFileOpen = ref(random(10, 999));
 
 const instansMaterial = (instans, spanRef) => {
   if (!span.value) span.value = spanRef;
@@ -164,12 +179,7 @@ const searchM = str => {
 
 onMounted(async () => {
   loader.value = true;
-
   store.commit('clearCascheMaterial');
-  await store.dispatch('getAllTypeMaterial');
-  await store.dispatch('getAllSubtypeMaterial');
-  await store.dispatch('fetchGetAllMaterials');
-
   loader.value = false;
 });
 </script>

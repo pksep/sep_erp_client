@@ -165,7 +165,7 @@ export default {
   },
   mixins: [MixModal],
   computed: {
-    ...mapGetters(['getOneSubtypeMaterial', 'allProduct', 'hasRoleAcess']),
+    ...mapGetters(['getAllMaterials', 'allProduct', 'hasRoleAcess']),
     hasAcess() {
       return this.hasRoleAcess('sclad', 'changeEverything', 'relocation', true);
     }

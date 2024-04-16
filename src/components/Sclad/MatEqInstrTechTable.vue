@@ -123,10 +123,7 @@
             @unmount="keySearch"
           />
         </tr>
-        <tr
-          v-for="subtypeMaterial of getOneSubtypeMaterial"
-          :key="subtypeMaterial"
-        >
+        <tr v-for="subtypeMaterial of getAllMaterials" :key="subtypeMaterial">
           <td
             @click="e => setProd(subtypeMaterial, e.target, 'mat')"
             class="td-row"
@@ -182,7 +179,7 @@ export default {
   computed: mapGetters([
     'alltypeMaterials',
     'allSubTypeMaterial',
-    'getOneSubtypeMaterial',
+    'getAllMaterials',
     'allTInstrument',
     'allPTInstrument',
     'allPPTInstrument',

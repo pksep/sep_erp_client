@@ -79,7 +79,7 @@
           <td colspan="15"></td>
         </tr>
       </tbody>
-      <tbody v-for="(item, inx) of getOneSubtypeMaterial" :key="item.id">
+      <tbody v-for="(item, inx) of getAllMaterials" :key="item.id">
         <tr>
           <td
             class="center"
@@ -274,7 +274,7 @@ export default {
       loader: false
     };
   },
-  computed: mapGetters(['getOneSubtypeMaterial']),
+  computed: mapGetters(['getAllMaterials']),
   mixins: [MaterialMixin],
   components: {
     MaterialParentModal,

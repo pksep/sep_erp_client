@@ -45,7 +45,7 @@
             @clickMat="clickMat"
           />
           <CustomTable
-            :items="getOneSubtypeMaterial"
+            :items="getAllMaterials"
             :title="'Наименование (Марка / типоразмер)'"
             :type="'material'"
             @search="searchM"
@@ -182,7 +182,7 @@ export default {
     ...mapGetters([
       'alltypeMaterials',
       'allSubTypeMaterial',
-      'getOneSubtypeMaterial',
+      'getAllMaterials',
       'hasRoleAcess'
     ]),
     hasAcess() {

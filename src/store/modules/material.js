@@ -12,6 +12,9 @@ export default {
     tmp_attention: [],
 
     materials: [], // материалы
+    materialsCount: 0,
+    subtypeMaterialsCount: 0,
+    materialTypesCount: 0,
     oneMaterial: {},
     linkId: 0,
 
@@ -31,8 +34,17 @@ export default {
     allSubTypeMaterial(state) {
       return state.subtypeMaterials;
     },
-    getOneSubtypeMaterial(state) {
+    getAllMaterials(state) {
       return state.materials;
+    },
+    getMaterialCount(state) {
+      return state.materialsCount;
+    },
+    getMaterialTypesCount(state) {
+      return state.materialsCount;
+    },
+    getSubtypeMaterialsCount(state) {
+      return state.subtypeMaterialsCount;
     },
     getOneMaterial(state) {
       return state.oneMaterial;
@@ -49,6 +61,20 @@ export default {
       await ctx.commit('getTypeMaterial', result);
       return result;
     },
+    async fetchAllTypeMaterialPagination(ctx, data) {
+      const res = await Req(`api/material/pagination/type-material`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      const result = await res.json();
+
+      await ctx.commit('getTypeMaterialPagination', result);
+      return result;
+    },
     async getOneTypeMaterial(ctx, _id) {
       const res = await Req(`api/material/materials/one/${_id}`);
       if (!res.ok) return false;
@@ -61,6 +87,20 @@ export default {
       const result = await res.json();
 
       await ctx.commit('filterMaterialBySubtype', result);
+      return result;
+    },
+    async fetchAllSubtypeMaterialPagination(ctx, data) {
+      const res = await Req(`api/material/pagination/subtype-materials`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      const result = await res.json();
+
+      await ctx.commit('filterMaterialBySubtypePagination', result);
       return result;
     },
     async createMaterialType(ctx, materialTypes) {
@@ -196,6 +236,20 @@ export default {
       if (!res.ok) return false;
       const result = await res.json();
       ctx.commit('pushAllMaterials', result);
+      return result;
+    },
+    async fetchGetAllMaterialsPagination(ctx, data) {
+      const res = await Req(`api/material/material/pagination`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!res.ok) return false;
+      const result = await res.json();
+      ctx.commit('pushAllMaterialsPagination', result);
       return result;
     },
     async fetchGetArchiveMaterials(ctx) {
@@ -407,6 +461,11 @@ export default {
     getTypeMaterial(state, materisls) {
       state.materialTypes = materisls;
     },
+    getTypeMaterialPagination(state, data) {
+      state.materialTypes = state.materialTypes.concat(data.rows);
+      state.materialTypesCount = data.count;
+      if (!data.rows.length) state.materialTypesCount = 0;
+    },
     pushNewMaterialType(state, newMaterialType) {
       state.materialTypes = state.materialTypes.filter(
         mat => mat.id != newMaterialType.id
@@ -415,6 +474,11 @@ export default {
     },
     filterMaterialBySubtype(state, subtypeMaterials) {
       state.subtypeMaterials = subtypeMaterials;
+    },
+    filterMaterialBySubtypePagination(state, data) {
+      state.subtypeMaterials = state.subtypeMaterials.concat(data.rows);
+      state.subtypeMaterialsCount = data.count;
+      if (!data.rows.length) state.subtypeMaterialsCount = 0;
     },
     deleteMaterialType(state, id) {
       state.materialTypes = state.materialTypes.filter(typ => typ.id != id);
@@ -527,6 +591,11 @@ export default {
     },
     pushAllMaterials(state, data) {
       state.materials = data;
+    },
+    pushAllMaterialsPagination(state, data) {
+      state.materials = state.materials.concat(data.rows);
+      state.materialsCount = data.count;
+      if (!data.rows.length) state.materialsCount = 0;
     },
     searchTypeMutation(state, tm) {
       if (!state.searchTypeMaterial.length)
