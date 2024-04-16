@@ -25,12 +25,6 @@
           </div>
         </div>
       </div>
-      <!-- <TableNode v-if="this.material" :izd="material" />
-      <OpensFile
-        :parametrs="itemFiles"
-        v-if="itemFiles != null"
-        :key="keyWhenModalGenerateFileOpen"
-      /> -->
       <Loader v-if="loader" />
     </div>
   </div>
@@ -38,8 +32,6 @@
 <script>
 import random from 'lodash';
 import { showMessage } from '@/js/';
-// import OpensFile from '@/components/FileBase/OpenFile';
-// import TableNode from '@/components/Materials/TableNode';
 import { mapGetters, mapActions } from 'vuex';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
 
@@ -47,16 +39,12 @@ export default {
   data() {
     return {
       materialId: null,
-      // itemFiles: null,
-      keyWhenModalGenerateFileOpen: random(10, 999),
 
       loader: false
     };
   },
   components: {
     MaterialTableList
-    // OpensFile,
-    // TableNode
   },
   computed: {
     ...mapGetters(['hasRoleAcess']),
@@ -67,7 +55,6 @@ export default {
   methods: {
     ...mapActions(['bannedMaterial']),
     onmount_set_material_id(materialId) {
-      console.log(materialId);
       this.materialId = materialId;
     },
 

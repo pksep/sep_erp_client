@@ -13,7 +13,7 @@
       >
     </div>
     <div class="nav-base-file-page">
-      <CustomTable
+      <TableMaterial
         :items="allTypeMaterials"
         :title="
           instansLet != 0 && instansLet != 1
@@ -24,7 +24,7 @@
         @search="searchTypeMaterial"
         @clickMat="clickMat"
       />
-      <CustomTable
+      <TableMaterial
         :items="allSubTypeMaterial"
         :title="
           instansLet != 0 && instansLet != 1
@@ -35,7 +35,7 @@
         @search="searchPT"
         @clickMat="clickMat"
       />
-      <CustomTable
+      <TableMaterial
         :items="getOneSubtypeMaterial"
         :title="'Наименование (Марка / типоразмер)'"
         :type="'material'"
@@ -62,7 +62,7 @@ import { useStore } from 'vuex';
 import { ref, computed, onMounted } from 'vue';
 import OpensFile from '@/components/FileBase/OpenFile';
 import TableNode from '@/components/Materials/TableNode';
-import CustomTable from '@/UI/Table.vue';
+import TableMaterial from '@/components/Materials/TableMaterial';
 
 const emit = defineEmits(['set_material']);
 const store = useStore();
