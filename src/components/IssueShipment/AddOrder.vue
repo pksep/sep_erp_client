@@ -705,7 +705,7 @@ export default {
             'Заказ успешно создан!, Дождитесь обновления...',
             's'
           );
-          this.$router.push(`/addorder/true/false/1968`);
+          this.$router.push(`/addorder/true/false/${res.id}`);
         } else {
           showMessage('', 'Произошла ошибка при создании заказа', 'e');
         }
