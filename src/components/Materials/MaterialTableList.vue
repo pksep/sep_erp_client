@@ -1,9 +1,7 @@
 <template>
   <div>
     <div class="type-issue">
-      <span ref="all" class="active" @click="e => instansMaterial(0, e.target)"
-        >Все</span
-      >
+      <span ref="all" @click="e => instansMaterial(0, e.target)">Все</span>
       <span @click="e => instansMaterial(1, e.target)"
         >Материалы для деталей</span
       >
@@ -102,7 +100,6 @@ const instansMaterial = (instans, spanRef) => {
   spanRef.classList.add('active');
   span.value = spanRef;
 
-  // store.commit('getInstansMaterial', instans);
   instansLet.value = instans;
 };
 
