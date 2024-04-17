@@ -24,7 +24,6 @@
             : 'Тип (Тип профиля заготовки)'
         "
         :type="'typeMaterial'"
-        @search="searchTypeMaterial"
         @clickMat="clickMat"
       />
       <TableMaterial
@@ -38,7 +37,6 @@
             : 'Подтип (Материал заготовки)'
         "
         :type="'subtypeMaterial'"
-        @search="searchPT"
         @clickMat="clickMat"
       />
       <TableMaterial
@@ -52,7 +50,6 @@
         :count="getAllMaterialsCount"
         :hide_filter_responsibil="true"
         :instans="instansLet"
-        @search="searchM"
         @clickMat="clickMat"
       />
       <TableNode v-if="material" :izd="material" />
@@ -102,7 +99,7 @@ const instansMaterial = (instans, spanRef) => {
   spanRef.classList.add('active');
   span.value = spanRef;
 
-  store.commit('getInstansMaterial', instans);
+  // store.commit('getInstansMaterial', instans);
   instansLet.value = instans;
 };
 
@@ -163,18 +160,6 @@ const clickMat = async (mat, type) => {
   }
 
   loader.value = false;
-};
-
-const searchTypeMaterial = str => {
-  store.commit('searchTypeMutation', str);
-};
-
-const searchPT = str => {
-  store.commit('searchSubtypeMaterial', str);
-};
-
-const searchM = str => {
-  store.commit('searchMaterialMutation', str);
 };
 
 onMounted(async () => {

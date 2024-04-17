@@ -329,6 +329,9 @@ export default {
     clearMaterial(state) {
       state.materials = [];
     },
+    clearTypeMaterial(state) {
+      state.materialTypes = [];
+    },
     sortMaterialbyParent(state, result) {
       state.materials = result;
       state.materialTypes = [];

@@ -7,7 +7,8 @@
       @my_object="emit('sortToMyObject')"
       :hide_filter_responsibil="hide_filter_responsibil"
     />
-    <table class="type-table">
+    <MiniLoader v-if="loader" />
+    <table v-else class="type-table">
       <tbody class="fixed_table_10">
         <tr>
           <th :class="width ? width : 'width-350'">
@@ -53,7 +54,7 @@
 </template>
 <script setup>
 import { eSelectSpan } from '@/js/methods';
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, toRefs, watch } from 'vue';
 import { useStore } from 'vuex';
 
 const store = useStore();
@@ -65,17 +66,7 @@ const emit = defineEmits([
   'sortToMyObject',
   'dbClickMat'
 ]);
-const {
-  items,
-  type,
-  title,
-  width,
-  attention,
-  hide_filter_responsibil,
-  count,
-  pagination_req,
-  instans
-} = defineProps({
+const props = defineProps({
   items: Array,
   type: String,
   title: String,
@@ -86,9 +77,42 @@ const {
   pagination_req: String,
   instans: Number
 });
+const {
+  items,
+  type,
+  title,
+  width,
+  attention,
+  hide_filter_responsibil,
+  count,
+  pagination_req,
+  instans
+} = toRefs(props);
 
 const page = ref(1);
+const loader = ref(false);
 let element = null;
+
+watch(instans, async (newValue, oldValue) => {
+  if (newValue !== oldValue) {
+    clearSubtypeMaterial();
+    clearMaterial();
+    clearTypeMaterial();
+    await updateData();
+  }
+});
+
+const clearSubtypeMaterial = () => {
+  store.commit('clearSubtypeMaterial');
+};
+
+const clearMaterial = () => {
+  store.commit('clearMaterial');
+};
+
+const clearTypeMaterial = () => {
+  store.commit('clearTypeMaterial');
+};
 
 const active = e => {
   element = eSelectSpan(element, e);
@@ -98,9 +122,16 @@ const keySearch = key => {
   emit('search', String(key));
 };
 
+const updateData = async () => {
+  loader.value = true;
+  await store.dispatch(pagination_req.value, {
+    page: page.value,
+    instans: instans.value
+  });
+  loader.value = false;
+};
+
 onMounted(async () => {
-  if (pagination_req) {
-    await store.dispatch(pagination_req, { page: page.value, instans });
-  }
+  await updateData();
 });
 </script>
