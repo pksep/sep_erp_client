@@ -228,7 +228,7 @@
               npo-copy
               npo-copy-content
             >
-              {{ metalowork?.detal?.name || 'Нет детали' }}111
+              {{ metalowork?.detal?.name || 'Нет детали' }}
             </td>
             <!-- Наименование Детали -->
             <td id="th5" class="center">
