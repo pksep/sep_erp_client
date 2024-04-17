@@ -18,7 +18,8 @@
           <th></th>
           <th></th>
           <th></th>
-v        </tr>
+          v
+        </tr>
       </thead>
     </table>
   </div>
