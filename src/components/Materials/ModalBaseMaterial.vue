@@ -114,13 +114,9 @@ export default {
   data() {
     return {
       material: null,
-      itemFiles: null,
       keyWhenModalGenerateFileOpen: random(10, 999),
       materialList: [],
-      materialListId: [],
-
-      material_key: random(1, 999),
-      material_id: null
+      materialListId: []
     };
   },
   mixins: [MixModal],
@@ -134,11 +130,6 @@ export default {
   methods: {
     unmount_set_material(newMaterial) {
       this.material = newMaterial;
-    },
-    unmount_open_material(mat) {
-      console.log('hi');
-      this.material_key = random(1, 999);
-      this.material_id = mat.id;
     },
     addMaterialToList() {
       if (!this.material) return 0;

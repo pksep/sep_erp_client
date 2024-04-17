@@ -81,7 +81,7 @@ export default {
       'searchTypeMutation',
       'searchSubtypeMaterial',
       'searchMaterialMutation',
-      'filterByNameMaterialPodMat',
+      'filterByNameMaterialSubtype',
       'filterByNameMaterial'
     ]),
     clicksGName(material) {
@@ -89,7 +89,7 @@ export default {
         this.$emit('unmount', material.providers);
     },
     clickMat(mat, e) {
-      this.filterByNameMaterialPodMat(mat);
+      this.filterByNameMaterialSubtype(mat);
       this.span_m_type = eSelectSpan(this.span_m_type, e);
     },
     clickPodMat(mat, e) {

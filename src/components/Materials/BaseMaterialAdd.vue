@@ -493,7 +493,7 @@ export default {
     ...mapMutations([
       'filterMaterialBySubtype',
       'filterMaterialById',
-      'filterPodMaterialById',
+      'filterSubtypeMaterialById',
       'searchTypeMutation',
       'searchSubtypeMaterial',
       'delitPathNavigate',
@@ -634,7 +634,7 @@ export default {
         return this.$router.push('/basematerial');
 
       this.filterMaterialById(this.getOneMaterial.typeMaterial.id);
-      this.filterPodMaterialById(this.getOneMaterial.subtypeMaterialId);
+      this.filterSubtypeMaterialById(this.getOneMaterial.subtypeMaterialId);
 
       this.subtypeMaterial = this.getOneMaterial.subtypeMaterial;
       this.rootMaterial = this.getOneMaterial.typeMaterial;

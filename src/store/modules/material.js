@@ -100,7 +100,7 @@ export default {
       });
       const result = await res.json();
 
-      await ctx.commit('filterMaterialBySubtypePagination', result);
+      await ctx.commit('addSubtypeMaterialsPagination', result);
       return result;
     },
     async createMaterialType(ctx, materialTypes) {
@@ -478,7 +478,7 @@ export default {
     filterMaterialBySubtype(state, subtypeMaterials) {
       state.subtypeMaterials = subtypeMaterials;
     },
-    filterMaterialBySubtypePagination(state, data) {
+    addSubtypeMaterialsPagination(state, data) {
       state.subtypeMaterials = state.subtypeMaterials.concat(data.rows);
       state.subtypeMaterialsCount = data.count;
       if (!data.rows.length) state.subtypeMaterialsCount = 0;
@@ -539,7 +539,7 @@ export default {
     filterMaterialById(state, id) {
       state.materialTypes = state.materialTypes.filter(m => m.id == id);
     },
-    filterPodMaterialById(state, id) {
+    filterSubtypeMaterialById(state, id) {
       state.subtypeMaterials = state.subtypeMaterials.filter(m => m.id == id);
     },
     deleteOneMaterial(state) {
@@ -558,7 +558,7 @@ export default {
      * @param {*} state
      * @param {*} mat
      */
-    filterByNameMaterialPodMat(state, mat) {
+    filterByNameMaterialSubtype(state, mat) {
       if (state.stateMaterialTime.length == 0)
         state.stateMaterialTime = state.materials;
       if (state.statePodMaterialTime.length == 0)
