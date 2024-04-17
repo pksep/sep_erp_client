@@ -3,7 +3,10 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <div class="right_info_block" v-if="getOneMaterial && getOneMaterial.name">
+        <div
+          class="right_info_block"
+          v-if="getOneMaterial && getOneMaterial.name"
+        >
           <div class="block">
             <h3>Краткая Информация об Материале</h3>
             <p class="name_parg">
@@ -124,7 +127,7 @@ export default {
       this.keyWhenModalGenerateFileOpen = random(10, 999);
     },
     providershow() {
-      if (this.getOneNameInstrument.providers.length > 0) {
+      if (this.getOneMaterial.providers.length > 0) {
         this.keyProvidersModalEq = random(1, 999);
         this.showProvidersEq = true;
       }

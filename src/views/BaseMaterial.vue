@@ -4,7 +4,7 @@
       <div class="left-div-bfp">
         <h3>База материалов</h3>
         <div class="cont">
-          <MaterialTableList @set_material="onmount_set_material_id" />
+          <MaterialTableList @set_material="unmount_set_material" />
 
           <div class="btn-control" style="margin-top: 10px" v-if="hasAcess">
             <button
@@ -37,7 +37,7 @@ import MaterialTableList from '@/components/Materials/MaterialTableList';
 export default {
   data() {
     return {
-      materialId: null,
+      material: null,
 
       loader: false
     };
@@ -53,27 +53,27 @@ export default {
   },
   methods: {
     ...mapActions(['bannedMaterial']),
-    onmount_set_material_id(materialId) {
-      this.materialId = materialId;
+    unmount_set_material(material) {
+      this.material = material;
     },
 
     editMaterial() {
-      if (!this.materialId) return 0;
+      if (!this.material) return 0;
       this.$router.push({
-        path: `/material/add/edit/${this.materialId}`
+        path: `/material/add/edit/${this.material.id}`
       });
     },
     createCopy() {
-      if (!this.materialId) return 0;
+      if (!this.material) return 0;
       this.$router.push({
-        path: `/material/add/copy/${this.materialId}`
+        path: `/material/add/copy/${this.material.id}`
       });
     },
     async banPPM() {
-      if (!this.materialId) return 0;
+      if (!this.material.id) return 0;
 
       this.loader = true;
-      const res = await this.bannedMaterial(this.materialId);
+      const res = await this.bannedMaterial(this.material.id);
       if (!res) return showMessage('', 'Произошла ошибка', 'e');
       showMessage('', 'Материал перемещен в архив', 's');
       this.loader = false;

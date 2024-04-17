@@ -3,8 +3,8 @@
     <div :class="`cont scroll-table scrolls-type-490 ${type}`">
       <QuickFilter
         v-if="attention"
-        @attention="emit('unmount_attention')"
-        @date_first="emit('sortToDate')"
+        @attention="unmount_filter_attention"
+        @date_first="unmount_filter_time"
         @my_object="emit('sortToMyObject')"
         :hide_filter_responsibil="hide_filter_responsibil"
       />
@@ -35,12 +35,6 @@
               emit('clickMat', mat, type);
             }
           "
-          @dblclick="
-            e => {
-              active(e.target);
-              emit('dbClickMat', mat, type);
-            }
-          "
         >
           <td>
             {{ mat.name
@@ -56,19 +50,12 @@
 </template>
 <script setup>
 import { eSelectSpan } from '@/js/methods';
-import { nextTick, onBeforeUnmount, onMounted, ref, toRefs, watch } from 'vue';
+import { onBeforeUnmount, onMounted, ref, toRefs, watch } from 'vue';
 import { handleScroll } from '@/js/pagination';
 import { useStore } from 'vuex';
 
 const store = useStore();
-const emit = defineEmits([
-  'unmount_clear_items',
-  'unmount_attention',
-  'sortToDate',
-  'clickMat',
-  'sortToMyObject',
-  'dbClickMat'
-]);
+const emit = defineEmits(['unmount_clear_items', 'clickMat', 'sortToMyObject']);
 const props = defineProps({
   items: Array,
   type: String,
@@ -78,7 +65,9 @@ const props = defineProps({
   hide_filter_responsibil: Boolean,
   count: Number,
   pagination_req: String,
-  instans: Number
+  instans: Number,
+  subtypeMaterialId: Number,
+  typeMaterialId: Number
 });
 const {
   items,
@@ -89,7 +78,9 @@ const {
   hide_filter_responsibil,
   count,
   pagination_req,
-  instans
+  instans,
+  subtypeMaterialId,
+  typeMaterialId
 } = toRefs(props);
 
 const tableContainerRef = ref(null);
@@ -97,18 +88,51 @@ const page = ref(1);
 const loader = ref(false);
 const seatchString = ref('');
 const isTableScrolling = ref(false);
+const filterByAttention = ref(false);
+const filterByTime = ref(false);
 let element = null;
 
 watch(instans, async (newValue, oldValue) => {
   if (newValue !== oldValue) {
-    seatchString.value = '';
-    emit('unmount_clear_items');
+    clearPaginationData();
+    await updateData();
+  }
+});
+watch(typeMaterialId, async (newValue, oldValue) => {
+  if (newValue !== oldValue) {
+    clearPaginationData();
+    await updateData();
+  }
+});
+watch(subtypeMaterialId, async (newValue, oldValue) => {
+  if (newValue !== oldValue) {
+    clearPaginationData();
     await updateData();
   }
 });
 
+const unmount_filter_attention = async () => {
+  filterByAttention.value = !filterByAttention.value;
+  emit('unmount_clear_items');
+  await updateData();
+};
+
+const unmount_filter_time = async () => {
+  filterByTime.value = !filterByTime.value;
+  emit('unmount_clear_items');
+  await updateData();
+};
+
 const active = e => {
   element = eSelectSpan(element, e);
+};
+
+const clearPaginationData = () => {
+  seatchString.value = '';
+  page.value = 1;
+  filterByTime.value = false;
+  filterByAttention.value = false;
+  emit('unmount_clear_items');
 };
 
 const keySearch = async key => {
@@ -122,7 +146,11 @@ const updateData = async () => {
   await store.dispatch(pagination_req.value, {
     page: page.value,
     instans: instans.value,
-    seatchString: seatchString.value
+    searchString: seatchString.value,
+    subtypeMaterialId: subtypeMaterialId.value,
+    typeMaterialId: typeMaterialId.value,
+    filterByAttention: filterByAttention.value,
+    filterByTime: filterByTime.value
   });
   loader.value = false;
 };
@@ -148,7 +176,7 @@ const callPagination = event => {
   );
 };
 onMounted(async () => {
-  await nextTick();
+  emit('unmount_clear_items');
   await updateData();
   tableContainerRef.value = document.querySelector(`.${type.value}`);
   tableContainerRef.value.addEventListener('scroll', callPagination);

@@ -14,6 +14,8 @@
       <TableMaterial
         :items="allTypeMaterials"
         :count="getMaterialTypesCount"
+        :subtypeMaterialId="subtypeMaterialId"
+        :typeMaterialId="typeMaterialId"
         :instans="instansLet"
         :pagination_req="'fetchAllTypeMaterialPagination'"
         :title="
@@ -29,6 +31,8 @@
         :items="allSubTypeMaterial"
         :count="getSubtypeMaterialsCount"
         :pagination_req="'fetchAllSubtypeMaterialPagination'"
+        :subtypeMaterialId="subtypeMaterialId"
+        :typeMaterialId="typeMaterialId"
         :instans="instansLet"
         :title="
           instansLet != 0 && instansLet != 1
@@ -43,15 +47,16 @@
         :items="getAllMaterials"
         :title="'Наименование (Марка / типоразмер)'"
         :type="'material'"
+        :subtypeMaterialId="subtypeMaterialId"
+        :typeMaterialId="typeMaterialId"
         :attention="true"
-        @unmount_attention="unmount_attention"
-        @sortToDate="sortToDate"
         @unmount_clear_items="clearMaterial"
         :pagination_req="'fetchGetAllMaterialsPagination'"
         :count="getAllMaterialsCount"
         :hide_filter_responsibil="true"
         :instans="instansLet"
         @clickMat="clickMat"
+        @dbClickMat="unmount_db_click"
       />
       <TableNode v-if="material" :izd="material" />
       <OpensFile
@@ -90,8 +95,9 @@ const instansLet = ref(0);
 const loader = ref(false);
 const material = ref(null);
 const itemFiles = ref(null);
-const typeMaterial = ref(null);
 const keyWhenModalGenerateFileOpen = ref(random(10, 999));
+const subtypeMaterialId = ref(null);
+const typeMaterialId = ref(null);
 
 const instansMaterial = (instans, spanRef) => {
   if (!span.value) span.value = spanRef;
@@ -99,7 +105,9 @@ const instansMaterial = (instans, spanRef) => {
   span.value.classList.remove('active');
   spanRef.classList.add('active');
   span.value = spanRef;
-
+  typeMaterialId.value = null;
+  subtypeMaterialId.value = null;
+  material.value = null;
   instansLet.value = instans;
 };
 
@@ -115,34 +123,15 @@ const clearTypeMaterial = () => {
   store.commit('clearTypeMaterial');
 };
 
-const unmount_attention = () => {
-  store.commit('filterToAttentionMat');
-};
-
-const sortToDate = () => {
-  store.commit('filterMaterialToDate');
-};
-
 const clickMat = async (mat, type) => {
   loader.value = true;
-  emit('set_material', mat.id);
+  emit('set_material', mat);
   if (type === 'typeMaterial') {
-    typeMaterial.value = mat;
-    store.commit('setOneTypeMaterialMytation', mat);
-    store.commit('filterByNameMaterial', mat);
-    if (
-      mat.subtypeMaterial &&
-      mat.subtypeMaterial.length &&
-      instansLet.value !== 1
-    ) {
-      store.commit('filterMaterialBySubtype', mat.subtypeMaterial);
-    } else {
-      await store.dispatch('getAllSubtypeMaterial', 1);
-    }
+    typeMaterialId.value = mat.id;
   }
 
   if (type === 'subtypeMaterial') {
-    await store.dispatch('getOneSubType', mat.id);
+    subtypeMaterialId.value = mat.id;
   }
 
   if (type === 'material') {
