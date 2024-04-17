@@ -41,7 +41,7 @@ export default {
       return state.materialsCount;
     },
     getMaterialTypesCount(state) {
-      return state.materialsCount;
+      return state.materialTypesCount;
     },
     getSubtypeMaterialsCount(state) {
       return state.subtypeMaterialsCount;

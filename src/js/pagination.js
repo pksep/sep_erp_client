@@ -18,7 +18,7 @@ const handleScroll = (
 
   const scrollBlock = event.target;
   const scrollBottom =
-    scrollBlock.scrollHeight - scrollBlock.scrollTop - scrollBlock.clientHeight;
+    scrollBlock.scrollHeight - scrollBlock.clientHeight - scrollBlock.scrollTop;
   const currentScrollTop = scrollBlock.scrollTop;
 
   const shoouldFetchFiles =
