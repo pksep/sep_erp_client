@@ -1,6 +1,5 @@
 <template>
   <div>
-    <MiniLoader v-if="loader" />
     <div :class="`cont scroll-table scrolls-type-490 ${type}`">
       <QuickFilter
         v-if="attention"
@@ -9,8 +8,8 @@
         @my_object="emit('sortToMyObject')"
         :hide_filter_responsibil="hide_filter_responsibil"
       />
-
-      <table :class="`type-table`">
+      <MiniLoader v-if="loader" />
+      <table v-else class="type-table">
         <tbody class="fixed_table_10">
           <tr>
             <th :class="width ? width : 'width-350'">
@@ -20,7 +19,7 @@
           <tr>
             <td>
               <Search
-                :placeholder="`Поиск по ${items.length} наименованиям`"
+                :placeholder="`Поиск по наименованиям`"
                 @unmount="keySearch"
               />
             </td>
@@ -63,7 +62,7 @@ import { useStore } from 'vuex';
 
 const store = useStore();
 const emit = defineEmits([
-  'search',
+  'unmount_clear_items',
   'unmount_attention',
   'sortToDate',
   'clickMat',
@@ -96,43 +95,34 @@ const {
 const tableContainerRef = ref(null);
 const page = ref(1);
 const loader = ref(false);
+const seatchString = ref('');
 const isTableScrolling = ref(false);
 let element = null;
 
 watch(instans, async (newValue, oldValue) => {
   if (newValue !== oldValue) {
-    clearSubtypeMaterial();
-    clearMaterial();
-    clearTypeMaterial();
+    seatchString.value = '';
+    emit('unmount_clear_items');
     await updateData();
   }
 });
-
-const clearSubtypeMaterial = () => {
-  store.commit('clearSubtypeMaterial');
-};
-
-const clearMaterial = () => {
-  store.commit('clearMaterial');
-};
-
-const clearTypeMaterial = () => {
-  store.commit('clearTypeMaterial');
-};
 
 const active = e => {
   element = eSelectSpan(element, e);
 };
 
-const keySearch = key => {
-  emit('search', String(key));
+const keySearch = async key => {
+  emit('unmount_clear_items');
+  seatchString.value = String(key);
+  await updateData();
 };
 
 const updateData = async () => {
   loader.value = true;
   await store.dispatch(pagination_req.value, {
     page: page.value,
-    instans: instans.value
+    instans: instans.value,
+    seatchString: seatchString.value
   });
   loader.value = false;
 };
@@ -142,10 +132,7 @@ const changeTableScroll = parametr => {
 const paginationFetch = async () => {
   loader.value = true;
   page.value += 1;
-  await store.dispatch(pagination_req.value, {
-    page: page.value,
-    instans: instans.value
-  });
+  await updateData();
   loader.value = false;
 };
 const callPagination = event => {

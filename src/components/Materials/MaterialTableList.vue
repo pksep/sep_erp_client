@@ -24,6 +24,7 @@
             : 'Тип (Тип профиля заготовки)'
         "
         :type="'typeMaterial'"
+        @unmount_clear_items="clearTypeMaterial"
         @clickMat="clickMat"
       />
       <TableMaterial
@@ -38,6 +39,7 @@
         "
         :type="'subtypeMaterial'"
         @clickMat="clickMat"
+        @unmount_clear_items="clearSubtypeMaterial"
       />
       <TableMaterial
         :items="getAllMaterials"
@@ -46,6 +48,7 @@
         :attention="true"
         @unmount_attention="unmount_attention"
         @sortToDate="sortToDate"
+        @unmount_clear_items="clearMaterial"
         :pagination_req="'fetchGetAllMaterialsPagination'"
         :count="getAllMaterialsCount"
         :hide_filter_responsibil="true"
@@ -101,6 +104,18 @@ const instansMaterial = (instans, spanRef) => {
 
   // store.commit('getInstansMaterial', instans);
   instansLet.value = instans;
+};
+
+const clearSubtypeMaterial = () => {
+  store.commit('clearSubtypeMaterial');
+};
+
+const clearMaterial = () => {
+  store.commit('clearMaterial');
+};
+
+const clearTypeMaterial = () => {
+  store.commit('clearTypeMaterial');
 };
 
 const unmount_attention = () => {
