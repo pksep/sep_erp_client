@@ -257,7 +257,7 @@
       :key="keyProductModal"
       @unmount="unmount_product"
     />
-    <BaseProductModal
+    <BaseProductAllModal
       v-if="showModalDetalCb"
       :key="keyModalDetalCb"
       :enum="'two'"
@@ -324,7 +324,7 @@ import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ProductList from '@/components/BaseProduct/AllProductModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
-import BaseProductModal from '@/components/BaseProduct/BaseProductAllModal';
+import BaseProductAllModal from '@/components/BaseProduct/BaseProductAllModal';
 
 export default {
   data() {
@@ -405,7 +405,7 @@ export default {
   components: {
     DatePicterCustom,
     ProductList,
-    BaseProductModal,
+    BaseProductAllModal,
     OpensFile,
     DetalModal,
     CbedModalInfo,

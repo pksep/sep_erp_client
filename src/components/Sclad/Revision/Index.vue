@@ -65,7 +65,6 @@ export default {
   methods: {
     ...mapActions(['fetchRemains', 'putRemains', 'fetchHistoryRevision']),
     async unmount_table(data) {
-      console.log('unmount_table: ', data);
       if (!data || !this.getAuth?.id) return false;
 
       data.id_user = this.getAuth.id;
@@ -87,7 +86,7 @@ export default {
       );
     },
     async filterType(number) {
-      this.selectItem = number - 1;
+      this.selectItem = number;
 
       this.loader = true;
       switch (this.selectItem) {

@@ -10,7 +10,7 @@
       <span class="sort_span"> </span>
     </div>
 
-    <h4>Сортировка по родителю по родителю:</h4>
+    <h4>Сортировка по родителю:</h4>
     <SelectObject @unmount="unmount_select_object" />
 
     <div class="table_block">
@@ -501,7 +501,7 @@ export default {
     ]),
 
     async unmount_select_object(data) {
-      if (!data) {
+      if (!data || data.select_type === 'detal') {
         this.loader = true;
         this.breackFIlterMetal();
         this.loader = false;

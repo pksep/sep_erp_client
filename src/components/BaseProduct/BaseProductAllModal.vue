@@ -43,11 +43,11 @@
                   </tr>
                 </table>
               </div>
-              <p
-                class="btn_align_p"
-                v-if="$props.enum && $props.enum == 'three'"
-              >
-                <button class="btn-small btn-add" @click="responsProduct">
+              <p class="btn_align_p" v-if="this.enum == 'three'">
+                <button
+                  class="btn-small btn-add"
+                  @click="selectElement('prod')"
+                >
                   Выбрать
                 </button>
               </p>
@@ -89,12 +89,12 @@
               </div>
               <p
                 class="btn_align_p"
-                v-if="
-                  ($props.enum && $props.enum == 'two') ||
-                  $props.enum == 'three'
-                "
+                v-if="this.enum === 'two' || this.enum === 'three'"
               >
-                <button class="btn-small btn-add" @click="responsCbed">
+                <button
+                  class="btn-small btn-add"
+                  @click="selectElement('cbed')"
+                >
                   Выбрать
                 </button>
               </p>
@@ -127,58 +127,77 @@
                 </table>
               </div>
               <p class="btn_align_p">
-                <button class="btn-small btn-add" @click="returnDetalList">
+                <button
+                  class="btn-small btn-add"
+                  @click="selectElement('detal')"
+                >
                   Выбрать
                 </button>
               </p>
             </div>
           </div>
-          <!-- Detal List -->
-          <div v-if="detalList.length > 0">
-            <table>
+          <!-- selected elements lists -->
+          <div v-if="isShowElementsTable">
+            <table style="width: 700px; margin-bottom: 100px">
               <tr>
                 <th>Артикул</th>
-                <th>Выбранное</th>
-                <th>ЕИ</th>
-                <th>Количество</th>
+                <th>Наименование</th>
                 <th>Действие</th>
               </tr>
-              <tr v-for="det of detalList" :key="det">
-                <td class="td_kolvo">
-                  <input
-                    class="inputs-small"
-                    type="text"
-                    :value="det.art"
-                    @change="e => changeArt(e.target, det)"
-                  />
+
+              <tr>
+                <td class="center" colspan="3">Изделия</td>
+              </tr>
+              <tr v-for="item of selectedElements.products" :key="item.id">
+                <td class="td_kolvo">{{ item.articl }}</td>
+                <td>{{ item.name }}</td>
+                <td
+                  class="delete_span"
+                  @click="delSelectedPos('products', item.id)"
+                >
+                  удалить
                 </td>
-                <td>{{ det.det.name }}</td>
-                <td>
-                  <select
-                    class="select-small"
-                    @change="e => selecter(e.target, det)"
-                    v-model="det.ez"
-                  >
-                    <option value="1" v-if="det.ez == 1 || det.ez">шт</option>
-                    <option value="2" v-if="det.ez == 2 || det.ez">л</option>
-                    <option value="3" v-if="det.ez == 3 || det.ez">кг</option>
-                    <option value="4" v-if="det.ez == 4 || det.ez">м</option>
-                    <option value="5" v-if="det.ez == 5 || det.ez">
-                      м.куб
-                    </option>
-                  </select>
+              </tr>
+
+              <tr>
+                <td class="center" colspan="3">Сборки</td>
+              </tr>
+              <tr v-for="item of selectedElements.cbeds" :key="item.id">
+                <td class="td_kolvo">{{ item.articl }}</td>
+                <td>{{ item.name }}</td>
+                <td
+                  class="delete_span"
+                  @click="delSelectedPos('cbeds', item.id)"
+                >
+                  удалить
                 </td>
-                <td class="td_kolvo">
-                  <input
-                    class="inputs-small"
-                    type="text"
-                    :value="det.kol"
-                    @change="e => changeArt(e.target, det)"
-                  />
+              </tr>
+
+              <tr>
+                <td class="center" colspan="3">Детали</td>
+              </tr>
+              <tr v-for="item of selectedElements.detals" :key="item.id">
+                <td class="td_kolvo">{{ item.articl }}</td>
+                <td>{{ item.name }}</td>
+                <td
+                  class="delete_span"
+                  @click="delSelectedPos('detals', item.id)"
+                >
+                  удалить
                 </td>
-                <td class="delete_span" @click="delDet(det.det.id)">удалить</td>
               </tr>
             </table>
+
+            <div class="container__out-btn-control">
+              <div class="btn-control out-btn-control wh_30p">
+                <button
+                  class="btn-status btn-black"
+                  @click="emitToManyElements"
+                >
+                  Выбрать
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -210,14 +229,22 @@ import { mapGetters, mapActions, mapMutations } from 'vuex';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 
 export default {
-  props: ['getListDetal', 'listDetal', 'enum'],
+  props: {
+    enum: {
+      type: String,
+      default: null
+    },
+    selectIsMany: {
+      type: Boolean,
+      default: false
+    }
+  },
   data() {
     return {
       selectedCbEd: null,
       selecteProduct: null,
       tr_cb: null,
       tr_product: null,
-
       selectedDetal: null,
       tr: null,
 
@@ -228,10 +255,24 @@ export default {
       parametrs_product: null,
       productModalKey: random(1, 999),
 
-      detalList: []
+      selectedElements: {
+        products: [],
+        cbeds: [],
+        detals: []
+      }
     };
   },
-  computed: mapGetters(['allDetal', 'allCbed', 'allProduct']),
+  computed: {
+    ...mapGetters(['allDetal', 'allCbed', 'allProduct']),
+    isShowElementsTable() {
+      const condition =
+        this.selectedElements.products.length ||
+        this.selectedElements.cbeds.length ||
+        this.selectedElements.detals.length;
+
+      return condition;
+    }
+  },
   components: {
     DetalModal,
     CbedModalInfo,
@@ -241,7 +282,6 @@ export default {
   methods: {
     ...mapActions([
       'getAllDetals',
-      'deleteDetelyId',
       'getAllProduct',
       'getAllCbed',
       'getOneDetal',
@@ -322,66 +362,46 @@ export default {
     keySearchProduct(v) {
       this.searchProduct(String(v));
     },
-    deleteDetal() {
-      if (!this.selectedDetal) return 0;
-      this.deleteDetelyId(this.selectedDetal.id);
-    },
-    responsDetal() {
-      if (!this.selectedDetal) return 0;
+    /**
+     * Возврашаем emit с объектом и типом
+     * Если передан пропс с множественным выбором - складываем результат в массив
+     */
+    selectElement(type) {
+      let selectObj;
 
-      if (this.$props.getListDetal) {
-        let add = true;
-        if (this.detalList.length > 0) {
-          for (const det of this.detalList) {
-            if (det.det.id == this.selectedDetal.id) add = false;
-          }
-        }
-        if (add) {
-          this.detalList.push({
-            art: this.selectedDetal.articl,
-            det: {
-              name: this.selectedDetal.name,
-              id: this.selectedDetal.id
-            },
-            kol: 1,
-            ez: 1
-          });
-        }
-        return 0;
+      if (type === 'detal') {
+        selectObj = this.selectedDetal;
+        if (this.selectIsMany) this.selectedElements.detals.push(selectObj);
+      } else if (type === 'cbed') {
+        selectObj = this.selectedCbEd;
+        if (this.selectIsMany) this.selectedElements.cbeds.push(selectObj);
+      } else if (type === 'prod') {
+        selectObj = this.selecteProduct;
+        if (this.selectIsMany) this.selectedElements.products.push(selectObj);
       }
-      this.$emit('unmount', this.selectedDetal);
+
+      if (!this.selectIsMany) {
+        return this.emitElememt(selectObj, type);
+      }
+    },
+    emitElememt(selectObj, type) {
+      this.$emit('unmount', { obj: selectObj, type });
       this.destroyModalF();
     },
-    responsCbed() {
-      this.$emit('unmount', { obj: this.selectedCbEd, type: 'cbed' });
-      this.destroyModalF();
+    delSelectedPos(arr, _id) {
+      this.selectedElements[arr] = this.selectedElements[arr].filter(
+        el => el.id !== _id
+      );
     },
-    responsProduct() {
-      this.$emit('unmount', { obj: this.selecteProduct, type: 'product' });
-      this.destroyModalF();
-    },
-    returnDetalList() {
-      this.$emit('unmount', { obj: this.selectedDetal, type: 'detal' });
-      this.destroyModalF();
-    },
-    changeKolvo(val, det) {
-      det.kol = val.value;
-    },
-    changeArt(val, det) {
-      det.art = val.value;
-    },
-    selecter(val, det) {
-      det.ez = val.value;
-    },
-    delDet(id) {
-      this.detalList = this.detalList.filter(det => det.det.id != id);
+    emitToManyElements() {
+      this.$emit('unmount_many', this.selectedElements);
+      return this.destroyModalF();
     }
   },
   async mounted() {
     this.getAllProduct({ light: true });
     this.getAllCbed({ light: true });
     this.getAllDetals({ light: true });
-    if (this.$props.listDetal) this.detalList = this.$props.listDetal;
   }
 };
 </script>

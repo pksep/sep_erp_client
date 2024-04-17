@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div ref="miniNav">
     <div :class="pos == 'x' ? 'pos_x menu_span' : 'pos_y menu_span'">
       <span
         class="td-row"
@@ -25,14 +25,13 @@ import { eSelectSpan } from '@/js/methods';
 
 export default {
   props: {
-    arrData: [],
+    arrData: {
+      type: Array,
+      default: () => []
+    },
     pos: {
       type: String,
       default: 'x' // 'x', 'y'
-    },
-    isAll: {
-      type: String,
-      default: 'all'
     },
     default_item: {
       type: Boolean,
@@ -45,16 +44,18 @@ export default {
     };
   },
   methods: {
-    clcikSpan(number, e, init = false) {
+    clcikSpan(inx, e, init = false) {
+      const selectInx = this.default_item ? inx : --inx;
+
       if (!init) {
-        const all_tr = document.getElementsByClassName('td-row-all');
+        const all_tr = this.$refs.miniNav.getElementsByClassName('td-row-all');
         for (const item of all_tr) {
           item.classList.remove('td-row-all');
         }
       }
 
       this.span = eSelectSpan(this.span, e);
-      this.$emit('unmount', number);
+      this.$emit('unmount', selectInx);
     }
   },
   mounted() {
