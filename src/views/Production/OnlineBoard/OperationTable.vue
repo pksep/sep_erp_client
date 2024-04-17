@@ -6,7 +6,7 @@
           <th>№</th>
           <th>Артикул</th>
           <th>Наименование</th>
-          <th>Зааказано</th>
+          <th>Заказано</th>
           <th>Операция</th>
           <th>Время выполнения</th>
         </tr>
@@ -29,3 +29,9 @@ defineProps({
   }
 });
 </script>
+
+<style scoped>
+table {
+  width: 100%;
+}
+</style>

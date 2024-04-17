@@ -118,11 +118,7 @@
                   width="16"
               /></span>
             </div>
-            <button
-              v-if="hasAcess && is_me != 'me'"
-              class="btn-small btn-add"
-              @click="addProduct"
-            >
+            <button v-if="hasAcess && is_me != 'me'" class="btn-small btn-add">
               Добавить
             </button>
           </div>
@@ -184,11 +180,6 @@
         />
       </div>
     </div>
-    <BaseProductModal
-      v-if="showModalProduct"
-      :key="keyModalProduct"
-      @unmount="responsDetal"
-    />
     <BaseFileModal
       v-if="showModalFile"
       :key="fileModalKey"
@@ -212,7 +203,6 @@ import DatePicterCustom from '@/UI/DatePicter';
 import OpensFile from '@/components/FileBase/OpenFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
-import BaseProductModal from '@/components/BaseProduct/BaseProductAllModal';
 
 export default {
   props: ['parametrs', 'editIssue', 'is_me'],
@@ -222,9 +212,6 @@ export default {
 
       usersList: [],
       typeUserList: '',
-
-      showModalProduct: false,
-      keyModalProduct: random(1, 999),
 
       fileArrModal: [],
       fileModalKey: random(10, 999),
@@ -257,7 +244,6 @@ export default {
   },
   components: {
     ModalUsersList,
-    BaseProductModal,
     BaseFileModal,
     OpensFile,
     DatePicterCustom
@@ -316,19 +302,6 @@ export default {
     responseUserList(addUser) {
       if (this.typeUserList == 'executor') this.executorList = addUser;
       if (this.typeUserList == 'controller') this.controllerList = addUser;
-    },
-    responsDetal(res) {
-      if (res) {
-        this.izdList.push({
-          id: res.obj.id,
-          name: res.obj.name,
-          type: res.type
-        });
-      }
-    },
-    addProduct() {
-      this.showModalProduct = true;
-      this.keyModalProduct = random(1, 999);
     },
     openFileModal() {
       this.fileModalKey = random(10, 999);

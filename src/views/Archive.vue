@@ -90,7 +90,7 @@ export default {
       'fetchFilesArchive'
     ]),
     async filterType(number) {
-      this.selectItem = number - 1;
+      this.selectItem = number;
 
       this.loader = true;
       switch (this.selectItem) {
