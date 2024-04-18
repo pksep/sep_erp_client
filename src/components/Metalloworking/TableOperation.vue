@@ -11,7 +11,7 @@
       </p>
     </div>
     <h4>Сортировка по родителю по родителю:</h4>
-    <SelectObject @unmount="unmount_select_object" />
+    <SelectObject @unmount="unmountSelectObject" />
 
     <div class="body_container">
       <div class="shipments_block">
@@ -701,7 +701,7 @@ export default {
 
       showMessage('', 'Отметка о выполнении успешно создана', 's');
     },
-    async unmount_select_object(data) {
+    async unmountSelectObject(data) {
       if (!data) {
         this.loader = true;
         this.breackFIlterMetal();
@@ -722,13 +722,16 @@ export default {
             });
       this.loader = false;
 
-      if (detals) this.filterMetaloworkingByShipments(detals);
-      else
+      if (!detals) {
         return showMessage(
           '',
           'Не удалось получить детали для выбранного объекта',
           'e'
         );
+      }
+
+      const detal_ids = detals.map(el => el.id);
+      this.filterMetaloworkingByShipments(detal_ids);
     },
     setMetalloworking(metall) {
       this.metallowokingSet = metall;
