@@ -95,9 +95,9 @@ const instansLet = ref(0);
 const loader = ref(false);
 const material = ref(null);
 const itemFiles = ref(null);
-const keyWhenModalGenerateFileOpen = ref(random(10, 999));
 const subtypeMaterialId = ref(null);
 const typeMaterialId = ref(null);
+const keyWhenModalGenerateFileOpen = ref(random(10, 999));
 
 const instansMaterial = (instans, spanRef) => {
   if (!span.value) span.value = spanRef;

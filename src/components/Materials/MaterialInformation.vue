@@ -143,8 +143,6 @@ export default {
       includes: ['documents']
     });
 
-    console.log('material:', this.getOneMaterial);
-
     this.getOneMaterial.documents = documents ? documents : [];
   }
 };

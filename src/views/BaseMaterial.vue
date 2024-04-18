@@ -38,7 +38,6 @@ export default {
   data() {
     return {
       material: null,
-
       loader: false
     };
   },

@@ -61,6 +61,20 @@ export default {
       await ctx.commit('getTypeMaterial', result);
       return result;
     },
+    /**
+     * Функция получает с бекенда список типов материалов по фильтрам.
+     * @param {*} ctx
+     * @param {*} data = {
+     * page: Number,
+     * instans: Number,
+     * searchString: String,
+     * subtypeMaterialId: Number,
+     * typeMaterialId: Number,
+     * filterByAttention: Boolean,
+     * filterByTime: Boolean
+     * }
+     * @returns {count: Number, rows: Array}
+     */
     async fetchAllTypeMaterialPagination(ctx, data) {
       const res = await Req(`api/material/pagination/type-material`, {
         method: 'post',
@@ -89,6 +103,20 @@ export default {
       await ctx.commit('filterMaterialBySubtype', result);
       return result;
     },
+    /**
+     * Функция получает с бекенда список подтипов материалов по фильтрам.
+     * @param {*} ctx
+     * @param {*} data = {
+     * page: Number,
+     * instans: Number,
+     * searchString: String,
+     * subtypeMaterialId: Number,
+     * typeMaterialId: Number,
+     * filterByAttention: Boolean,
+     * filterByTime: Boolean
+     * }
+     * @returns {count: Number, rows: Array}
+     */
     async fetchAllSubtypeMaterialPagination(ctx, data) {
       const res = await Req(`api/material/pagination/subtype-materials`, {
         method: 'post',
@@ -238,6 +266,21 @@ export default {
       ctx.commit('pushAllMaterials', result);
       return result;
     },
+
+    /**
+     * Функция получает с бекенда список материалов по фильтрам.
+     * @param {*} ctx
+     * @param {*} data = {
+     * page: Number,
+     * instans: Number,
+     * searchString: String,
+     * subtypeMaterialId: Number,
+     * typeMaterialId: Number,
+     * filterByAttention: Boolean,
+     * filterByTime: Boolean
+     * }
+     * @returns {count: Number, rows: Array}
+     */
     async fetchGetAllMaterialsPagination(ctx, data) {
       const res = await Req(`api/material/material/pagination`, {
         method: 'POST',

@@ -591,7 +591,6 @@ export default {
       }, 3000);
     },
     async clickMat(mat, type) {
-      console.log(mat);
       if (type == 'type') {
         this.rootMaterial = mat;
         this.setOneTypeMaterialMytation(mat);
@@ -709,7 +708,6 @@ export default {
 
       this.addOneMaterial(material);
       this.editGetDataMaterial();
-      console.log('mounted material: ', material);
     },
     /**
      * Показываем характеристику по ключу
