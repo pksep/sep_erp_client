@@ -99,6 +99,11 @@ const subtypeMaterialId = ref(null);
 const typeMaterialId = ref(null);
 const keyWhenModalGenerateFileOpen = ref(random(10, 999));
 
+/**
+ * Меняем инстанс и изменяем выбранный материал
+ * @param instans: Number
+ * @param spanRef
+ */
 const instansMaterial = (instans, spanRef) => {
   if (!span.value) span.value = spanRef;
   if (spanRef.classList.contains('active')) return 0;
@@ -123,6 +128,11 @@ const clearTypeMaterial = () => {
   store.commit('clearTypeMaterial');
 };
 
+/**
+ * взаимодействуем с выбранным материалом при клике
+ * @param {*} mat
+ * @param {*} type
+ */
 const clickMat = async (mat, type) => {
   loader.value = true;
   emit('set_material', mat);
