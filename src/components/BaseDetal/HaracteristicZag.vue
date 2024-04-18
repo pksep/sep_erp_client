@@ -290,7 +290,6 @@ export default {
           this.calcParametr(material);
         } else this.nullable();
       }
-
       this.table_key = random(1, 999);
       this.emits();
     },
@@ -303,7 +302,6 @@ export default {
       if (!typeMaterial) {
         return showMessage('', 'Не полный материал', 'i');
       }
-
       calculateHaracteristics(
         {
           ...typeMaterial.characteristics
@@ -323,7 +321,6 @@ export default {
       }
     },
     selectHaracteristicFunction(har, inx) {
-      console.log(har, inx);
       this.selectHaracteristic = { har, inx };
     },
     changeHaracteristic(val, inst, inx) {
@@ -336,7 +333,6 @@ export default {
             Number(this.characteristic[0].znach) -
             this.workpiece_characterization.mass;
       }
-
       this.emits();
     },
     emits() {
@@ -397,18 +393,17 @@ export default {
   },
   async mounted() {
     if (!this.parent) return;
-
+    if (this.mat_zag_zam_props) this.mat_zag_zam = this.mat_zag_zam_props;
     this.updateObj(this.parent);
 
     this.characteristic = this.parent.characteristic;
     if (this.mat_zag_props) {
       this.mat_zag = this.mat_zag_props;
-      if (this.mat_zag.materialsId)
+      if (this.mat_zag.typeMaterialsId)
         this.selectTypeMaterial = await this.getOneTypeMaterial(
-          this.mat_zag.materialsId
+          this.mat_zag.typeMaterialsId
         );
     }
-    if (this.mat_zag_zam_props) this.mat_zag_zam = this.mat_zag_zam_props;
 
     this.table_key = random(1, 999);
   }

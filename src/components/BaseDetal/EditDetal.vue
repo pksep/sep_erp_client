@@ -409,7 +409,6 @@ export default {
         'mat_zag_zam',
         this.mat_zag_zam ? this.mat_zag_zam.id : ''
       );
-
       if (this.materialList.length > 0) {
         for (let mat = 0; mat < this.materialList.length; mat++) {
           this.materialList[mat].mat = {
@@ -511,7 +510,6 @@ export default {
     this.attention = detal.attention;
     this.obj.characteristic = detal.characteristic;
     this.obj.responsible = detal.user ? detal.user.id : null;
-
     detal.materials.forEach(e => {
       if (detal?.mat_zag == e.id) this.mat_zag = e;
       if (detal?.mat_zag_zam == e.id) this.mat_zag_zam = e;
