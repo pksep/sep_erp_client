@@ -50,11 +50,11 @@
         :subtypeMaterialId="subtypeMaterialId"
         :typeMaterialId="typeMaterialId"
         :attention="true"
-        @unmount_clear_items="clearMaterial"
         :pagination_req="'fetchGetAllMaterialsPagination'"
         :count="getAllMaterialsCount"
         :hide_filter_responsibil="true"
         :instans="instansLet"
+        @unmount_clear_items="clearMaterial"
         @clickMat="clickMat"
         @dbClickMat="unmount_db_click"
       />
