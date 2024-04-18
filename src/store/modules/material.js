@@ -644,7 +644,7 @@ export default {
       if (!tm) return;
 
       state.materialTypes = state.materialTypes.filter(
-        t => t.name.toLowerCase().indexOf(tm.toLowerCase(), 0) != -1
+        t => t.name?.toLowerCase().indexOf(tm.toLowerCase(), 0) != -1
       );
     },
     searchSubtypeMaterial(state, tm) {
@@ -652,9 +652,8 @@ export default {
         state.searchSubtypeMaterials = state.subtypeMaterials;
       state.subtypeMaterials = state.searchSubtypeMaterials;
       if (!tm) return;
-
       state.subtypeMaterials = state.subtypeMaterials.filter(
-        t => t.name.toLowerCase().indexOf(tm.toLowerCase(), 0) != -1
+        t => t.name?.toLowerCase().indexOf(tm.toLowerCase(), 0) != -1
       );
     },
     searchMaterialMutation(state, tm) {
@@ -663,7 +662,7 @@ export default {
       state.materials = state.searchMaterial;
       if (!tm) return;
       state.materials = state.materials.filter(
-        t => t.name.toLowerCase().indexOf(tm.toLowerCase(), 0) != -1
+        t => t.name?.toLowerCase().indexOf(tm.toLowerCase(), 0) != -1
       );
     },
     clearCascheMaterial(state) {

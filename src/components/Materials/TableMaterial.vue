@@ -8,8 +8,8 @@
         @my_object="emit('sortToMyObject')"
         :hide_filter_responsibil="hide_filter_responsibil"
       />
-      <MiniLoader v-if="loader" />
-      <table v-else class="type-table">
+
+      <table class="type-table">
         <tbody class="fixed_table_10">
           <tr>
             <th :class="width ? width : 'width-350'">
@@ -25,7 +25,9 @@
             </td>
           </tr>
         </tbody>
+        <MiniLoader v-if="loader" />
         <tr
+          v-else
           v-for="mat in items"
           :class="`td-row ${mat?.ban ? 'del_background' : ''}`"
           :key="mat"
@@ -40,9 +42,6 @@
             {{ mat.name
             }}<span class="exclamation_item" v-if="mat.attention">!</span>
           </td>
-        </tr>
-        <tr class="td-row">
-          <td>...</td>
         </tr>
       </table>
     </div>

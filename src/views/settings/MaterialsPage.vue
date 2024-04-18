@@ -6,6 +6,7 @@
         :title="'Тип (Тип профиля заготовки)'"
         :items="alltypeMaterials"
         :type="'type'"
+        @search="searchTypeMutation"
         @clickMat="clickMat"
       />
       <div class="btn-control" v-if="hasAcess">
@@ -24,6 +25,7 @@
         :items="allSubTypeMaterial"
         :type="'SUBTYPE'"
         @clickMat="clickMat"
+        @search="searchSubtypeMaterial"
       />
       <div class="btn-control" v-if="hasAcess">
         <button class="btn-add btn-small" @click="createEditMat('SUBTYPE')">
@@ -94,7 +96,12 @@ export default {
       'updateSubtypeMaterial',
       'getAllSubtypeMaterial'
     ]),
-    ...mapMutations(['getInstansMaterial', 'throwInstans']),
+    ...mapMutations([
+      'getInstansMaterial',
+      'throwInstans',
+      'searchTypeMutation',
+      'searchSubtypeMaterial'
+    ]),
 
     async unmount(res) {
       console.log(res);
