@@ -11,7 +11,7 @@
     </div>
 
     <h4>Сортировка по родителю:</h4>
-    <SelectObject @unmount="unmount_select_object" />
+    <SelectObject @unmount="unmountSelectObject" />
 
     <div class="table_block">
       <ShipmentList
@@ -500,7 +500,7 @@ export default {
       'clearAllMetallworkingData'
     ]),
 
-    async unmount_select_object(data) {
+    async unmountSelectObject(data) {
       if (!data || data.select_type === 'detal') {
         this.loader = true;
         this.breackFIlterMetal();
@@ -522,13 +522,16 @@ export default {
 
       this.loader = false;
 
-      if (detals) this.filterMetaloworkingByShipments(detals);
-      else
+      if (!detals) {
         return showMessage(
           '',
           'Не удалось получить детали для выбранного объекта',
           'e'
         );
+      }
+
+      const detal_ids = detals.map(el => el.id);
+      this.filterMetaloworkingByShipments(detal_ids);
     },
     moreMinNull(num) {
       return moreMinusNum(num);
