@@ -110,8 +110,10 @@ export default {
   async mounted() {
     this.loader = true;
 
-    if (this.$props.id_product)
+    if (this.$props.id_product) {
       await this.fetchAllProviderMaterialById(this.$props.id_product);
+    }
+
     if (this.$props.is_empty) this.clearMaterialCurrentProducts();
 
     this.loader = false;

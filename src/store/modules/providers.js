@@ -242,12 +242,11 @@ export default {
     },
     materialForProvider(state, material) {
       state.material = material;
-
       for (const mat of material) {
         let check = false;
         if (mat.typeMaterial) {
           for (const inx in state.materialT) {
-            if (state.materialT[inx].id == mat.material.id) {
+            if (state.materialT[inx].materials[0].id == mat.typeMaterial.id) {
               check = true;
               state.materialT[inx].materials.push(mat);
             }

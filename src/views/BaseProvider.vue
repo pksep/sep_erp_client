@@ -96,6 +96,7 @@
                     </table>
                   </div>
                 </div>
+
                 <div>
                   <h3>Поставляемый материал</h3>
                   <TableMaterialFilter
@@ -284,7 +285,6 @@ export default {
     },
     setProvider(provider) {
       if (!provider) return false;
-
       this.setProviderState(provider);
       this.materials = provider.materials;
       if (this.materials.length) {

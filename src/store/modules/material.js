@@ -319,14 +319,7 @@ export default {
       ctx.commit('sortMaterialbyParent', result);
       return result;
     },
-    async fetchAllProviderMaterialById(ctx, id) {
-      const res = await Req(`api/material/materialprovider/${id}`);
-      if (!res.ok) return false;
 
-      const result = await res.json();
-      ctx.commit('materialForProvider', result);
-      return result;
-    },
     async fetchGetAllShipmentsMaterial(ctx) {
       const res = await Req(`api/material/materialshipment`);
       if (!res.ok) return false;
