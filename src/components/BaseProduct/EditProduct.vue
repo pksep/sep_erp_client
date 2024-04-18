@@ -504,17 +504,17 @@ export default {
         }
       }
 
-      for (let mat = 0; mat < this.materialList.length; mat++) {
-        this.materialList[mat].mat = {
-          id: this.materialList[mat].mat.id,
-          name: this.materialList[mat].mat.name
-        };
-        if (mat == this.materialList.length - 1)
-          this.formData.append(
-            'materialList',
-            JSON.stringify(this.materialList)
-          );
-      }
+      this.formData.append(
+        'materialList',
+        JSON.stringify(
+          this.materialList.map(currentMaterial => {
+            return {
+              id: currentMaterial.mat.id,
+              name: currentMaterial.mat.name
+            };
+          })
+        )
+      );
 
       const files = this.documentsData.map(file => file.id);
       this.formData.append('file_base', JSON.stringify(files));
