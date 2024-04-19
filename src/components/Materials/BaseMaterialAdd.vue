@@ -38,7 +38,7 @@
           <div>
             <CustomTable
               :width="'width-260'"
-              :items="alltypeMaterials"
+              :items="typeMaterialToShow || []"
               :title="'Тип (Тип профиля заготовки)'"
               :type="'type'"
               @search="searchTypeMaterial"
@@ -46,7 +46,7 @@
             />
             <CustomTable
               :width="'width-260'"
-              :items="allSubTypeMaterial"
+              :items="subtypeMaterialsToShow || []"
               :title="'Подтип (Материал заготовки)'"
               :type="'subtypeMaterial'"
               @search="searchPT"
@@ -340,7 +340,6 @@ export default {
       subtypeMaterial: null,
       arrFileGet: [],
       itemFiles: null,
-      nowFileType: '',
       formData: null,
       showProvider: false,
       providers: [],
@@ -457,7 +456,9 @@ export default {
       },
       click_short_t_pt: false,
       showModalFile: false,
-      fileModalKey: random(1, 999)
+      fileModalKey: random(1, 999),
+      subtypeMaterialsToShow: null,
+      typeMaterialToShow: null
     };
   },
   components: {
@@ -663,9 +664,13 @@ export default {
         }
       }
     },
-    changeTypeForEdit() {
-      this.getAllTypeMaterial();
-      this.getAllSubtypeMaterial();
+    async changeTypeForEdit() {
+      this.loader = true;
+      await this.getAllTypeMaterial();
+      await this.getAllSubtypeMaterial();
+      this.subtypeMaterialsToShow = this.allSubTypeMaterial;
+      this.typeMaterialToShow = this.alltypeMaterials;
+      this.loader = false;
     },
     searchTypeMaterial(val) {
       this.searchTypeMutation(val);
@@ -696,7 +701,8 @@ export default {
       });
       this.loader = false;
       if (!material) return this.exit();
-
+      this.subtypeMaterialsToShow = [material.subtypeMaterial];
+      this.typeMaterialToShow = [material.typeMaterial];
       this.loader = true;
       const includes = await this.getIncludeForMaterial({
         id: material.id,

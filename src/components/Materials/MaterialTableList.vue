@@ -1,7 +1,9 @@
 <template>
   <div>
     <div class="type-issue">
-      <span ref="all" @click="e => instansMaterial(0, e.target)">Все</span>
+      <span ref="all" class="active" @click="e => instansMaterial(0, e.target)"
+        >Все</span
+      >
       <span @click="e => instansMaterial(1, e.target)"
         >Материалы для деталей</span
       >
@@ -103,11 +105,17 @@ const keyWhenModalGenerateFileOpen = ref(random(10, 999));
  * @param spanRef
  */
 const instansMaterial = (instans, spanRef) => {
-  if (!span.value) span.value = spanRef;
-  if (spanRef.classList.contains('active')) return 0;
-  span.value.classList.remove('active');
+  const spans = document.querySelectorAll('.type-issue span');
+  let activeSpan = null;
+  spans.forEach(span => {
+    if (span.classList.contains('active')) {
+      activeSpan = span;
+      activeSpan.classList.remove('active');
+    }
+  });
+
   spanRef.classList.add('active');
-  span.value = spanRef;
+  activeSpan = spanRef;
   typeMaterialId.value = null;
   subtypeMaterialId.value = null;
   material.value = null;
