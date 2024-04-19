@@ -21,7 +21,14 @@
       <UserActionNotificationsVue />
 
       <div class="container">
-        <router-view />
+        <Suspense>
+          <template #default>
+            <router-view />
+          </template>
+          <template #fallback>
+            <Loader />
+          </template>
+        </Suspense>
         <Chat />
       </div>
     </div>

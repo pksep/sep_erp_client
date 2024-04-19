@@ -43,6 +43,12 @@
 import MiniNavigation from '@/UI/MiniNavigation';
 import SelectObject from '@/UI/SelectObject';
 
+const emit = defineEmits(['unmount']);
+
+const filterObject = {
+  productionWorkType: 'metall' // 'ass'
+};
+
 const unmountNavOrder = result => {
   console.log('unmountNavOrder: ', result);
 };
@@ -51,7 +57,8 @@ const unmountNavSort = result => {
 };
 
 const unmountByProductionType = result => {
-  console.log('unmountByProductionType: ', result);
+  filterObject.productionWorkType = ['metall', 'ass'][--result];
+  emit('unmount', filterObject);
 };
 
 const unmountSelectObjects = result => {

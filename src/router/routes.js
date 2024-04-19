@@ -36,7 +36,6 @@ import BaseInventary from '@/views/BaseInventary';
 import Archive from '@/views/Archive';
 import Actions from '@/views/Actions';
 import Production from '@/views/Production/Production';
-import OnlineBoard from '@/views/Production/OnlineBoard/OnlineBoard';
 import ProductionTask from '@/views/Production/ProductionTask/ProductionTask';
 import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask';
 
@@ -521,7 +520,7 @@ export const routes = [
   {
     path: '/online-board',
     name: 'Онлайн табло',
-    component: OnlineBoard
+    component: () => import('@/views/Production/OnlineBoard/OnlineBoard.vue')
   },
   {
     path: '/production-task',
