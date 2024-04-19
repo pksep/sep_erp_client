@@ -70,34 +70,26 @@
               <th v-if="!matLightList">Количество</th>
               <th>Действие</th>
             </tr>
-            <tr v-for="mat of materialList" :key="mat.mat">
+            <tr v-for="item of materialList" :key="item.mat">
               <td class="td_kolvo" v-if="!matLightList">
                 <input
                   class="inputs-small"
-                  @change="e => changeArt(e.target, mat)"
+                  @change="e => changeArt(e.target, item)"
                   type="text"
-                  :value="mat.art"
+                  :value="item.art"
                 />
               </td>
-              <td>{{ mat.mat.name }}</td>
+              <td>{{ item.mat.name }}</td>
               <td v-if="!matLightList" class="center">
                 <select
                   class="select-small"
-                  @change="e => selecter(e.target, mat)"
+                  @change="e => selecter(e.target, item)"
                 >
-                  <option :value="1" v-if="mat.mat?.units_measurement[0]?.used">
-                    шт
-                  </option>
-                  <option :value="2" v-if="mat.mat?.units_measurement[1]?.used">
-                    л
-                  </option>
-                  <option :value="3" v-if="mat.mat?.units_measurement[2]?.used">
-                    кг
-                  </option>
-                  <option :value="4" v-if="mat.mat?.units_measurement[3]?.used">
-                    м
-                  </option>
-                  <option :value="5" v-if="mat.mat?.units_measurement[4]?.used">
+                  <option :value="1" v-if="showUnitByInx(item, 0)">шт</option>
+                  <option :value="2" v-if="showUnitByInx(item, 1)">л</option>
+                  <option :value="3" v-if="showUnitByInx(item, 2)">кг</option>
+                  <option :value="4" v-if="showUnitByInx(item, 3)">м</option>
+                  <option :value="5" v-if="showUnitByInx(item, 4)">
                     м.куб
                   </option>
                 </select>
@@ -105,12 +97,12 @@
               <td class="td_kolvo" v-if="!matLightList">
                 <input
                   class="inputs-small"
-                  @change="e => changeKolvo(e.target, mat)"
+                  @change="e => changeKolvo(e.target, item)"
                   type="number"
-                  :value="mat.kol"
+                  :value="item.kol"
                 />
               </td>
-              <td class="delete_span" @click="delMat(mat.mat.id)">удалить</td>
+              <td class="delete_span" @click="delMat(item.mat.id)">удалить</td>
             </tr>
           </table>
         </div>
@@ -317,6 +309,12 @@ export default {
     openMaterial(mat) {
       this.material_key = random(1, 999);
       this.material_id = mat.id;
+    },
+    showUnitByInx(item, _inx) {
+      const units_measurement = item?.mat?.units_measurement;
+      if (!units_measurement || !units_measurement[_inx]) return false;
+
+      return units_measurement[_inx]?.used;
     }
   },
   async mounted() {

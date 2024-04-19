@@ -494,27 +494,27 @@ export default {
       if (this.listCbed.length)
         this.formData.append('listCbed', JSON.stringify(this.listCbed));
 
-      for (let mat = 0; mat < this.listPokDet.length; mat++) {
-        this.listPokDet[mat].mat = {
-          id: this.listPokDet[mat].mat.id,
-          name: this.listPokDet[mat].mat.name
+      const pokListsPrepend = [];
+      for (const item of this.listPokDet) {
+        item.mat = {
+          id: item.mat.id,
+          name: item.mat.name
         };
-        if (mat == this.listPokDet.length - 1) {
-          this.formData.append('listPokDet', JSON.stringify(this.listPokDet));
-        }
-      }
 
-      for (let mat = 0; mat < this.materialList.length; mat++) {
-        this.materialList[mat].mat = {
-          id: this.materialList[mat].mat.id,
-          name: this.materialList[mat].mat.name
-        };
-        if (mat == this.materialList.length - 1)
-          this.formData.append(
-            'materialList',
-            JSON.stringify(this.materialList)
-          );
+        pokListsPrepend.push(item);
       }
+      this.formData.append('listPokDet', JSON.stringify(pokListsPrepend));
+
+      const matListsPrepend = [];
+      for (const item of this.materialList) {
+        item.mat = {
+          id: item.mat.id,
+          name: item.mat.name
+        };
+
+        matListsPrepend.push(item);
+      }
+      this.formData.append('materialList', JSON.stringify(matListsPrepend));
 
       const files = this.documentsData.map(file => file.id);
       this.formData.append('file_base', JSON.stringify(files));

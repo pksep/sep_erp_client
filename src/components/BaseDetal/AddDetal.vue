@@ -335,7 +335,12 @@ export default {
       if (mat) this.materialList = mat.materialList;
     },
     async saveDetal() {
-      if (this.obj.name.length < 3) return 0;
+      if (this.obj.name.length < 3)
+        return showMessage(
+          '',
+          'Наименование должно быть длинее или равно 3-м символам',
+          'w'
+        );
       if (!this.formData) this.formData = new FormData();
 
       this.formData.append('techProcessID', this.techProcessID || null);
@@ -364,19 +369,16 @@ export default {
       );
 
       // Пробегаемся по материалам и добавляем нужные поля
-      if (this.materialList.length > 0) {
-        for (let mat = 0; mat < this.materialList.length; mat++) {
-          this.materialList[mat].mat = {
-            id: this.materialList[mat].mat.id,
-            name: this.materialList[mat].mat.name
-          };
-          if (mat == this.materialList.length - 1)
-            this.formData.append(
-              'materialList',
-              JSON.stringify(this.materialList)
-            );
-        }
+      const matListsPrepend = [];
+      for (const item of this.materialList) {
+        item.mat = {
+          id: item.mat.id,
+          name: item.mat.name
+        };
+
+        matListsPrepend.push(item);
       }
+      this.formData.append('materialList', JSON.stringify(matListsPrepend));
 
       const res = await this.createNewDetal(this.formData);
       return this.routeToBaseDetal(res);

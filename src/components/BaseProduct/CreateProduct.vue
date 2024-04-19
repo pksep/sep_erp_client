@@ -463,17 +463,16 @@ export default {
           this.formData.append('listPokDet', JSON.stringify(this.listPokDet));
       }
 
-      for (let mat = 0; mat < this.materialList.length; mat++) {
-        this.materialList[mat].mat = {
-          id: this.materialList[mat].mat.id,
-          name: this.materialList[mat].mat.name
+      const matListsPrepend = [];
+      for (const item of this.materialList) {
+        item.mat = {
+          id: item.mat.id,
+          name: item.mat.name
         };
-        if (mat == this.materialList.length - 1)
-          this.formData.append(
-            'materialList',
-            JSON.stringify(this.materialList)
-          );
+
+        matListsPrepend.push(item);
       }
+      this.formData.append('materialList', JSON.stringify(matListsPrepend));
 
       const files = this.documentsData.map(file => file.id);
       this.formData.append('file_base', JSON.stringify(files));
