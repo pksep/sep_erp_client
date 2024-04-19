@@ -31,14 +31,14 @@
         <div>
           <h3>Выбор типа и подтипа</h3>
           <div>
-            <CustomTable
+            <DynamicComponentTable
               :title="'Тип (инструмента или оснастки)'"
               :items="allEquipmentType"
               :width="'width-260'"
               @search="serhType"
               @clickMat="clickEquipment"
             />
-            <CustomTable
+            <DynamicComponentTable
               :title="'Подтип'"
               :items="allEquipmentPType"
               :width="'width-260'"
@@ -170,7 +170,7 @@ import { showMessage } from '@/js/';
 import AddFile from '@/components/FileBase/AddFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
-import CustomTable from '@/UI/Table';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ListProvider from '@/components/BaseProvider/ListProvider';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
@@ -223,7 +223,7 @@ export default {
     }
   },
   components: {
-    CustomTable,
+    DynamicComponentTable,
     AddFile,
     ListProvider,
     BaseTools,

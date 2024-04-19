@@ -23,13 +23,13 @@
         <div>
           <h3>Выбор типа и подтипа</h3>
           <div>
-            <CustomTable
+            <DynamicComponentTable
               :title="'Тип (инструмента или оснастки)'"
               :items="allTInstrument"
               :width="'width-260'"
               @clickMat="clickTInstrument"
             />
-            <CustomTable
+            <DynamicComponentTable
               :title="'Подтип'"
               :items="allPTInstrument"
               :width="'width-260'"
@@ -139,7 +139,7 @@
 import { showMessage } from '@/js/';
 import { isEmpty, random } from 'lodash';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import CustomTable from '@/UI/Table.vue';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ListProvider from '@/components/BaseProvider/ListProvider';
@@ -193,7 +193,7 @@ export default {
     }
   },
   components: {
-    CustomTable,
+    DynamicComponentTable,
     ListProvider,
     MiniTableDocuments,
     BaseFileModal,

@@ -36,7 +36,7 @@
       <div class="main-content-block">
         <div class="left-block">
           <div>
-            <CustomTable
+            <DynamicComponentTable
               :width="'width-260'"
               :items="typeMaterialToShow || []"
               :title="'Тип (Тип профиля заготовки)'"
@@ -44,7 +44,7 @@
               @search="searchTypeMaterial"
               @clickMat="clickMat"
             />
-            <CustomTable
+            <DynamicComponentTable
               :width="'width-260'"
               :items="subtypeMaterialsToShow || []"
               :title="'Подтип (Материал заготовки)'"
@@ -326,7 +326,7 @@ import { showMessage } from '@/js/';
 import { random, isEmpty } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
-import CustomTable from '@/UI/Table.vue';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ListProvider from '@/components/BaseProvider/ListProvider';
@@ -462,7 +462,7 @@ export default {
     };
   },
   components: {
-    CustomTable,
+    DynamicComponentTable,
     ListProvider,
     OpensFile,
     BaseFileModal,

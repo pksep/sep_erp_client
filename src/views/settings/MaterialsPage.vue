@@ -2,7 +2,7 @@
   <div class="main-dive">
     <h3>{{ titlePage }}</h3>
     <div class="cont">
-      <CustomTable
+      <DynamicComponentTable
         :title="'Тип (Тип профиля заготовки)'"
         :items="alltypeMaterials"
         :type="'type'"
@@ -20,7 +20,7 @@
       </div>
     </div>
     <div class="cont">
-      <CustomTable
+      <DynamicComponentTable
         :title="'Подтип (Материал заготовки)'"
         :items="allSubTypeMaterial"
         :type="'SUBTYPE'"
@@ -52,7 +52,7 @@
 import { random } from 'lodash';
 import AddEditMat from '@/components/Materials/AddEditMat';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import CustomTable from '@/UI/Table.vue';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import { showMessage } from '../../js';
 
 export default {
@@ -83,7 +83,7 @@ export default {
   },
   components: {
     AddEditMat,
-    CustomTable
+    DynamicComponentTable
   },
   methods: {
     ...mapActions([

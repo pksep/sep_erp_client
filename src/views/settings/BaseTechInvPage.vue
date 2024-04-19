@@ -3,7 +3,7 @@
     <h3>9. База непроизводственной техники и инвентаря (типы и подтипы)</h3>
     <div class="cont">
       <div class="cont scroll-table scrolls-type-490">
-        <CustomTable
+        <DynamicComponentTable
           :title="'Тип'"
           :items="getTInventary"
           @search="searchT"
@@ -26,7 +26,7 @@
     </div>
     <div class="cont">
       <div class="cont scroll-table scrolls-type-490">
-        <CustomTable
+        <DynamicComponentTable
           :title="'Подтип'"
           :items="getPTInventary"
           :type="'PT'"
@@ -55,7 +55,7 @@
 <script>
 import { random } from 'lodash';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import CustomTable from '@/UI/Table.vue';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import AddEditInventary from '@/components/Inventary/AddEditModal';
 import { showMessage } from '../../js';
 
@@ -69,7 +69,7 @@ export default {
       parametrs: null
     };
   },
-  components: { CustomTable, AddEditInventary },
+  components: { DynamicComponentTable, AddEditInventary },
   computed: {
     ...mapGetters(['getTInventary', 'getPTInventary', 'hasRoleAcess']),
     hasAcess() {

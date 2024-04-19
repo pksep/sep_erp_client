@@ -5,19 +5,19 @@
       <div :style="hiddens">
         <h3>Добавление Техники или инвентаря</h3>
         <div class="body_table_instr">
-          <CustomTable
+          <DynamicComponentTable
             :title="'Тип'"
             :items="getTInventary"
             @search="searchT"
             @clickMat="clickTInventary"
           />
-          <CustomTable
+          <DynamicComponentTable
             :title="'Подтип'"
             :items="getPTInventary"
             @search="searchTP"
             @clickMat="clickPTInventary"
           />
-          <CustomTable
+          <DynamicComponentTable
             :title="' Наименование'"
             :items="getInventary"
             @search="search"
@@ -59,7 +59,7 @@
 <script>
 import { random } from 'lodash';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import CustomTable from '@/UI/Table.vue';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 
 export default {
   props: ['listEquipment', 'get_one'],
@@ -97,7 +97,7 @@ export default {
       );
     }
   },
-  components: { CustomTable },
+  components: { DynamicComponentTable },
   methods: {
     ...mapActions([
       'fetchAllInventary',
