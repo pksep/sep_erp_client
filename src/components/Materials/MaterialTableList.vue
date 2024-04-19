@@ -90,7 +90,6 @@ const getSubtypeMaterialsCount = computed(
   () => store.getters.getSubtypeMaterialsCount
 );
 
-const span = ref(null);
 const instansLet = ref(0);
 const loader = ref(false);
 const material = ref(null);

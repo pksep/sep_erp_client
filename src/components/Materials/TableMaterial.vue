@@ -29,12 +29,12 @@
         <tr
           v-else
           v-for="mat in items"
-          :class="`td-row ${mat?.ban ? 'del_background' : ''}`"
+          :class="`td-row ${mat?.ban ? 'del_background' : ''} ${activeTd === mat.id ? 'td-row-all' : ''}`"
           :key="mat"
           @click="
             e => {
-              active(e.target);
               emit('clickMat', mat, type);
+              active(mat.id);
             }
           "
         >
@@ -48,7 +48,6 @@
   </div>
 </template>
 <script setup>
-import { eSelectSpan } from '@/js/methods';
 import { onBeforeUnmount, onMounted, ref, toRefs, watch } from 'vue';
 import { handleScroll } from '@/js/pagination';
 import { useStore } from 'vuex';
@@ -89,11 +88,12 @@ const seatchString = ref('');
 const isTableScrolling = ref(false);
 const filterByAttention = ref(false);
 const filterByTime = ref(false);
-let element = null;
+const activeTd = ref(null);
 
 watch(instans, async (newValue, oldValue) => {
   if (newValue !== oldValue) {
     clearPaginationData();
+    activeTd.value = null;
     await updateData();
   }
 });
@@ -122,8 +122,8 @@ const unmount_filter_time = async () => {
   await updateData();
 };
 
-const active = e => {
-  element = eSelectSpan(element, e);
+const active = id => {
+  activeTd.value = id;
 };
 
 const clearPaginationData = () => {
