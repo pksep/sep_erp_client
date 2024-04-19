@@ -379,7 +379,12 @@ export default {
       }
     },
     async saveDetal() {
-      if (this.obj.name.length < 3) return 0;
+      if (this.obj.name.length < 3)
+        return showMessage(
+          '',
+          'Наименование должно быть длинее или равно 3-м символам',
+          'w'
+        );
       if (!this.formData) this.formData = new FormData();
 
       this.formData.append('techProcessID', this.techProcessID || null);
@@ -409,54 +414,54 @@ export default {
         this.mat_zag_zam ? this.mat_zag_zam.id : ''
       );
 
-      if (this.materialList.length > 0) {
-        for (const item of this.materialList) {
-          item.mat = {
+      /* записываем в массив matertialList, возвращаемый Array.map() новый массив, 
+      в который возваращается  объектом mat с двумяи полями: id, name
+      */
+      this.materialList = this.materialList.map(item => {
+        return {
+          kol: item.kol,
+          ez: item.ez,
+          art: item.art,
+          mat: {
             id: item.mat.id,
             name: item.mat.name
-          };
-          if (item == this.materialList.length - 1) {
-            this.formData.append(
-              'materialList',
-              JSON.stringify(this.materialList)
-            );
-            if (this.$props.editAndCopt == 'true') {
-              const res = await this.createNewDetal(this.formData);
-              res &&
-                showMessage(
-                  '',
-                  'Деталь усешно создана. Перенаправление на главную страницу...',
-                  's'
-                );
-            } else {
-              const res = await this.fetchUpdateDetal(this.formData);
-              res &&
-                showMessage(
-                  '',
-                  'Деталь усешно обновлена. Перенаправление на главную страницу...',
-                  's'
-                );
-            }
           }
-        }
+        };
+      });
+      /*
+        добавляем в объект формдата, ключ materialList 
+        и записываем в него через метод JSON.stringify() значение массива this.materialList
+      */
+      this.formData.append('materialList', JSON.stringify(this.materialList));
+
+      /*
+        проверяем передаваемый пропс через адресную строку, где есть два значения для пропса
+        editAndCopt (true , false) в первом случае это просто редактирование, во втором создание с копированием
+      */
+      if (this.$props.editAndCopt == 'true') {
+        /*
+      делаем запрос через action createNewDetal() в котором передаем наш объект formData с данными, который с помощью функции Req записывает данные через метод
+      POST на сервер и возвращает результат, который мы записываем в постоянную перменную res, дожидаемся получения.
+      Далее если результат получен выводим сообщение об успешной оперпации
+      */
+        const res = await this.createNewDetal(this.formData);
+        res &&
+          showMessage(
+            '',
+            'Деталь успешно создана. Перенаправление на главную страницу...',
+            's'
+          );
       } else {
-        if (this.$props.editAndCopt == 'true') {
-          const res = await this.createNewDetal(this.formData);
-          res &&
-            showMessage(
-              '',
-              'Деталь усешно создана. Перенаправление на главную страницу...',
-              's'
-            );
-        } else {
-          const res = await this.fetchUpdateDetal(this.formData);
-          res &&
-            showMessage(
-              '',
-              'Деталь усешно обновлена. Перенаправление на главную страницу...',
-              's'
-            );
-        }
+        /*
+      здесь все тоже самое, только обновляем даные.
+      */
+        const res = await this.fetchUpdateDetal(this.formData);
+        res &&
+          showMessage(
+            '',
+            'Деталь успешно обновлена. Перенаправление на главную страницу...',
+            's'
+          );
       }
 
       this.clearData();
