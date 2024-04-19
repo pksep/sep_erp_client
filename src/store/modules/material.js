@@ -181,7 +181,6 @@ export default {
           ...typeMaterial
         })
       });
-
       const result = await res.json();
       ctx.commit('pushNewMaterialType', result);
     },

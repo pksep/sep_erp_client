@@ -104,9 +104,8 @@ export default {
     ]),
 
     async unmount(res) {
-      console.log(res);
       if (!res) return 0;
-
+      console.log(res, 'res', this.typeObject);
       const data = {
         name: res.name
       };
@@ -115,8 +114,8 @@ export default {
       if (this.typeObject === 'TYPE') {
         data.characteristics = res?.characteristics;
 
-        if (res?.material) {
-          data.id = res.material?.id;
+        if (res?.typeMaterial) {
+          data.id = res.typeMaterial?.id;
 
           await this.updateTypeMaterial(data);
         } else await this.createMaterialType(data);
@@ -127,9 +126,9 @@ export default {
         data.instance_type = this.instance;
         data.parentMaterialId = this.material?.id;
 
-        if (res?.material) {
+        if (res?.typeMaterial) {
           data.parentMaterialId = null;
-          data.id = res.material?.id;
+          data.id = res.typeMaterial?.id;
 
           await this.updateSubtypeMaterial(data);
         } else await this.createSubType(data);
