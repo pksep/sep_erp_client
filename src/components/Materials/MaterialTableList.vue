@@ -58,7 +58,6 @@
         @clickMat="clickMat"
         @dbClickMat="unmount_db_click"
       />
-      <TableNode v-if="material" :izd="material" />
       <OpensFile
         :parametrs="itemFiles"
         v-if="itemFiles != null"
@@ -73,7 +72,6 @@ import random from 'lodash';
 import { useStore } from 'vuex';
 import { ref, computed, onMounted } from 'vue';
 import OpensFile from '@/components/FileBase/OpenFile';
-import TableNode from '@/components/Materials/TableNode';
 import TableMaterial from '@/components/Materials/TableMaterial';
 
 const emit = defineEmits(['set_material']);
@@ -135,7 +133,7 @@ const clearTypeMaterial = () => {
  */
 const clickMat = async (mat, type) => {
   loader.value = true;
-  emit('set_material', mat);
+
   if (type === 'typeMaterial') {
     typeMaterialId.value = mat.id;
   }
@@ -169,7 +167,7 @@ const clickMat = async (mat, type) => {
       keyWhenModalGenerateFileOpen.value = random(10, 999);
     }
   }
-
+  emit('set_material', material.value);
   loader.value = false;
 };
 

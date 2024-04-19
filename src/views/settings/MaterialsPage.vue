@@ -105,7 +105,6 @@ export default {
 
     async unmount(res) {
       if (!res) return 0;
-      console.log(res, 'res', this.typeObject);
       const data = {
         name: res.name
       };

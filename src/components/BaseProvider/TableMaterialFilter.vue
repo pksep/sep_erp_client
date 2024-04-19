@@ -18,7 +18,7 @@
         class="td-row"
         @click="e => handleMaterialTypeProvider(t, e.target)"
       >
-        <td>{{ t.name }}</td>
+        <td>{{ t.materials[0].name }}</td>
       </tr>
     </table>
     <table style="width: 33%; height: max-content">

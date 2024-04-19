@@ -3,26 +3,28 @@
     <div class="nav-base-file-page">
       <div class="left-div-bfp">
         <h3>База материалов</h3>
-        <div class="cont">
-          <MaterialTableList @set_material="unmount_set_material" />
-
-          <div class="btn-control" style="margin-top: 10px" v-if="hasAcess">
-            <button
-              class="btn-small btn-add"
-              @click="$router.push({ path: `/material/add/create/0` })"
-            >
-              Создать
-            </button>
-            <button class="btn-small btn-add" @click="createCopy">
-              Создать копированием
-            </button>
-            <button class="btn-small" @click="editMaterial">
-              Редактировать
-            </button>
+        <div class="nav-base-file-page">
+          <div class="cont">
+            <MaterialTableList @set_material="unmount_set_material" />
+            <div class="btn-control" style="margin-top: 10px" v-if="hasAcess">
+              <button
+                class="btn-small btn-add"
+                @click="$router.push({ path: `/material/add/create/0` })"
+              >
+                Создать
+              </button>
+              <button class="btn-small btn-add" @click="createCopy">
+                Создать копированием
+              </button>
+              <button class="btn-small" @click="editMaterial">
+                Редактировать
+              </button>
+            </div>
+            <div class="btn-control" v-if="hasAcess">
+              <button class="btn-small" @click="banPPM">В архив</button>
+            </div>
           </div>
-          <div class="btn-control" v-if="hasAcess">
-            <button class="btn-small" @click="banPPM">В архив</button>
-          </div>
+          <TableNode v-if="material" :izd="material" />
         </div>
       </div>
       <Loader v-if="loader" />
@@ -33,6 +35,7 @@
 import { showMessage } from '@/js/';
 import { mapGetters, mapActions } from 'vuex';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
+import TableNode from '@/components/Materials/TableNode';
 
 export default {
   data() {
@@ -42,7 +45,8 @@ export default {
     };
   },
   components: {
-    MaterialTableList
+    MaterialTableList,
+    TableNode
   },
   computed: {
     ...mapGetters(['hasRoleAcess']),
