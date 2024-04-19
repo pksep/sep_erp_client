@@ -98,13 +98,15 @@ watch(instans, async (newValue, oldValue) => {
   }
 });
 watch(typeMaterialId, async (newValue, oldValue) => {
-  if (newValue !== oldValue) {
+  if (newValue !== oldValue && type.value !== 'typeMaterial') {
+    activeTd.value = null;
     clearPaginationData();
     await updateData();
   }
 });
 watch(subtypeMaterialId, async (newValue, oldValue) => {
-  if (newValue !== oldValue) {
+  if (newValue !== oldValue && type.value === 'material') {
+    activeTd.value = null;
     clearPaginationData();
     await updateData();
   }
