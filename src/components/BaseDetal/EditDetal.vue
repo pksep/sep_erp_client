@@ -379,7 +379,12 @@ export default {
       }
     },
     async saveDetal() {
-      if (this.obj.name.length < 3) return 0;
+      if (this.obj.name.length < 3)
+        return showMessage(
+          '',
+          'Наименование должно быть длинее или равно 3-м символам',
+          'w'
+        );
       if (!this.formData) this.formData = new FormData();
 
       this.formData.append('techProcessID', this.techProcessID || null);
@@ -409,54 +414,34 @@ export default {
         this.mat_zag_zam ? this.mat_zag_zam.id : ''
       );
 
-      if (this.materialList.length > 0) {
-        for (let mat = 0; mat < this.materialList.length; mat++) {
-          this.materialList[mat].mat = {
-            id: this.materialList[mat].mat.id,
-            name: this.materialList[mat].mat.name
-          };
-          if (mat == this.materialList.length - 1) {
-            this.formData.append(
-              'materialList',
-              JSON.stringify(this.materialList)
-            );
-            if (this.$props.editAndCopt == 'true') {
-              const res = await this.createNewDetal(this.formData);
-              res &&
-                showMessage(
-                  '',
-                  'Деталь усешно создана. Перенаправление на главную страницу...',
-                  's'
-                );
-            } else {
-              const res = await this.fetchUpdateDetal(this.formData);
-              res &&
-                showMessage(
-                  '',
-                  'Деталь усешно обновлена. Перенаправление на главную страницу...',
-                  's'
-                );
-            }
+      this.materialList = this.materialList.map(item => {
+        return {
+          kol: item.kol,
+          ez: item.ez,
+          art: item.art,
+          mat: {
+            id: item.mat.id,
+            name: item.mat.name
           }
-        }
+        };
+      });
+      this.formData.append('materialList', JSON.stringify(this.materialList));
+      if (this.$props.editAndCopt == 'true') {
+        const res = await this.createNewDetal(this.formData);
+        res &&
+          showMessage(
+            '',
+            'Деталь успешно создана. Перенаправление на главную страницу...',
+            's'
+          );
       } else {
-        if (this.$props.editAndCopt == 'true') {
-          const res = await this.createNewDetal(this.formData);
-          res &&
-            showMessage(
-              '',
-              'Деталь усешно создана. Перенаправление на главную страницу...',
-              's'
-            );
-        } else {
-          const res = await this.fetchUpdateDetal(this.formData);
-          res &&
-            showMessage(
-              '',
-              'Деталь усешно обновлена. Перенаправление на главную страницу...',
-              's'
-            );
-        }
+        const res = await this.fetchUpdateDetal(this.formData);
+        res &&
+          showMessage(
+            '',
+            'Деталь успешно обновлена. Перенаправление на главную страницу...',
+            's'
+          );
       }
 
       this.clearData();
