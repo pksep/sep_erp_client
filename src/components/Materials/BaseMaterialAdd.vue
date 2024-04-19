@@ -26,11 +26,18 @@
       </div>
       <h3>
         Выбор типа и подипа
+
         <span
-          v-if="$route.params.type == 'edit'"
+          v-if="$route.params.type == 'edit' && !isEditTypeSubtype"
           class="btn-change-type"
           @click="changeTypeForEdit"
           >Изменить тип и подтип</span
+        >
+        <span
+          v-if="$route.params.type == 'edit' && isEditTypeSubtype"
+          class="btn-change-type"
+          @click="clearTypeSubtypeForEdit"
+          >Сбросить тип и подтип</span
         >
       </h3>
       <div class="main-content-block">
@@ -339,6 +346,7 @@ export default {
       rootMaterial: null,
       subtypeMaterial: null,
       arrFileGet: [],
+      isEditTypeSubtype: false,
       itemFiles: null,
       formData: null,
       showProvider: false,
@@ -485,7 +493,6 @@ export default {
     ...mapActions([
       'getAllTypeMaterial',
       'getOneSubType',
-      'subtypeMaterial',
       'createNewMaterial',
       'fetchGetOneMaterial',
       'getAllSubtypeMaterial',
@@ -648,7 +655,6 @@ export default {
 
       if (this.getOneMaterial.units_measurement)
         this.obj.units_measurement = this.getOneMaterial.units_measurement;
-
       this.providers = this.getOneMaterial.providers;
       if (this.providers)
         this.providers.forEach(provider =>
@@ -666,11 +672,16 @@ export default {
     },
     async changeTypeForEdit() {
       this.loader = true;
+      this.isEditTypeSubtype = true;
       await this.getAllTypeMaterial();
       await this.getAllSubtypeMaterial();
       this.subtypeMaterialsToShow = this.allSubTypeMaterial;
       this.typeMaterialToShow = this.alltypeMaterials;
       this.loader = false;
+    },
+    async clearTypeSubtypeForEdit() {
+      this.subtypeMaterialsToShow = [this.getOneMaterial.subtypeMaterial];
+      this.typeMaterialToShow = [this.getOneMaterial.typeMaterial];
     },
     searchTypeMaterial(val) {
       this.searchTypeMutation(val);
@@ -695,6 +706,7 @@ export default {
     },
     async updateVariables() {
       this.loader = true;
+      this.isEditTypeSubtype = false;
       const material = await this.fetchGetOneMaterial({
         id: this.$route.params.id,
         light: true
@@ -706,12 +718,12 @@ export default {
       this.loader = true;
       const includes = await this.getIncludeForMaterial({
         id: material.id,
-        includes: ['documents']
+        includes: ['documents', 'providers']
       });
       this.loader = false;
 
       if (includes?.documents) material.documents = includes.documents;
-
+      if (includes?.providers) material.providers = includes.providers;
       this.addOneMaterial(material);
       this.editGetDataMaterial();
     },

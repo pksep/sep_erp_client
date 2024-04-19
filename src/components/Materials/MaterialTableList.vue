@@ -76,7 +76,7 @@ import { ref, computed, onMounted } from 'vue';
 import OpensFile from '@/components/FileBase/OpenFile';
 import TableMaterial from '@/components/Materials/TableMaterial';
 
-const emit = defineEmits(['set_material']);
+const emit = defineEmits(['set_material', 'unmount_db_click']);
 const store = useStore();
 
 const allTypeMaterials = computed(() => store.getters.alltypeMaterials);

@@ -25,12 +25,10 @@ const handleScroll = (
     scrollBottom < scrollBlock.clientHeight * 0.1 &&
     filesCount > allFilesLength;
   shoouldFetchFiles
-    ? setTimeout(() => {
-        fetchFunction().then(() => {
-          scrollUp(currentScrollTop, scrollElement, el);
-          changeIsScrol(false);
-        });
-      }, 200)
+    ? fetchFunction().then(() => {
+        scrollUp(currentScrollTop, scrollElement, el);
+        changeIsScrol(false);
+      })
     : changeIsScrol(false);
 };
 
