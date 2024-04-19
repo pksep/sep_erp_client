@@ -414,9 +414,6 @@ export default {
         this.mat_zag_zam ? this.mat_zag_zam.id : ''
       );
 
-      /* записываем в массив matertialList, возвращаемый Array.map() новый массив, 
-      в который возваращается  объектом mat с двумяи полями: id, name
-      */
       this.materialList = this.materialList.map(item => {
         return {
           kol: item.kol,
@@ -428,22 +425,8 @@ export default {
           }
         };
       });
-      /*
-        добавляем в объект формдата, ключ materialList 
-        и записываем в него через метод JSON.stringify() значение массива this.materialList
-      */
       this.formData.append('materialList', JSON.stringify(this.materialList));
-
-      /*
-        проверяем передаваемый пропс через адресную строку, где есть два значения для пропса
-        editAndCopt (true , false) в первом случае это просто редактирование, во втором создание с копированием
-      */
       if (this.$props.editAndCopt == 'true') {
-        /*
-      делаем запрос через action createNewDetal() в котором передаем наш объект formData с данными, который с помощью функции Req записывает данные через метод
-      POST на сервер и возвращает результат, который мы записываем в постоянную перменную res, дожидаемся получения.
-      Далее если результат получен выводим сообщение об успешной оперпации
-      */
         const res = await this.createNewDetal(this.formData);
         res &&
           showMessage(
@@ -452,9 +435,6 @@ export default {
             's'
           );
       } else {
-        /*
-      здесь все тоже самое, только обновляем даные.
-      */
         const res = await this.fetchUpdateDetal(this.formData);
         res &&
           showMessage(
