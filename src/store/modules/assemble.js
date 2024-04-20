@@ -1,5 +1,5 @@
 import Req, { Reqi } from '../../js/req';
-import { sortDateShipmentsWorkings } from '../../js/methods';
+import { moreMinusNum, sortDateShipmentsWorkings } from '../../js/methods';
 
 export default {
   state: {
@@ -345,8 +345,11 @@ export default {
       if (val === 'any') return (state.assembles = state.filter_ass_readiness);
 
       state.assembles = state.filter_ass_readiness.filter(ass => {
-        if (val === 'yes' && ass?.KOLVO_COLLECTED > 0) return ass;
-        if (val === 'no' && ass?.KOLVO_COLLECTED <= 0) return ass;
+        const actualCollected = moreMinusNum(
+          ass?.KOLVO_COLLECTED - ass.kolvo_create
+        );
+        if (val === 'yes' && actualCollected) return ass;
+        if (val === 'no' && !actualCollected) return ass;
       });
     },
     kitUpdateResponsible(state, updKit) {

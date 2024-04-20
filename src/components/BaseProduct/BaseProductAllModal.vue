@@ -439,6 +439,7 @@ td {
 }
 table {
   font-size: 14px;
+  width: 100%;
 }
 .main_table_control {
   display: flex;
