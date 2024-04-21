@@ -4,12 +4,12 @@
     <div class="cont">
       <TableMaterial
         :title="'Тип'"
-        :alltypeM="allEquipmentType"
+        :alltypeM="state.allEquipmentType"
         :type="'T'"
         @clickMat="clickEquipmentType"
       />
 
-      <div class="btn-control" v-if="hasAcess">
+      <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-add btn-small" @click="create('TYPE')">
           Создать
         </button>
@@ -22,11 +22,11 @@
     <div class="cont">
       <TableMaterial
         :title="'Подтип'"
-        :alltypeM="allEquipmentPType"
+        :alltypeM="state.allEquipmentPType"
         :type="'PT'"
         @clickMat="clickEquipmentPType"
       />
-      <div class="btn-control" v-if="hasAcess">
+      <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-add btn-small" @click="create('PODTYPE')">
           Создать
         </button>
@@ -38,127 +38,130 @@
     </div>
     <AddEditEquipment
       @unmount="unmount"
-      :parametrs="parametrs"
-      v-if="showIs"
-      :key="keyModals"
+      :parametrs="state.parametrs"
+      v-if="state.showIs"
+      :key="state.keyModals"
     />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
+import { useStore } from 'vuex';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import AddEditEquipment from '@/components/Equipment/AddEditEquipment';
+import { computed, onMounted, reactive } from 'vue';
 
-export default {
-  data() {
-    return {
-      showIs: false,
-      parametrs: null,
-      keyModals: random(20, 999),
-      equipment: null,
-      equipmentPT: null
-    };
-  },
-  computed: {
-    ...mapGetters(['allEquipmentType', 'allEquipmentPType', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'equipment',
-        true
-      );
+const store = useStore();
+const state = reactive({
+  showIs: false,
+  parametrs: null,
+  keyModals: random(20, 999),
+  equipment: null,
+  equipmentPT: null,
+  loader: false,
+
+  allEquipmentType: computed(() => store.getters.allEquipmentType),
+  allEquipmentPType: computed(() => store.getters.allEquipmentPType),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'settings',
+      'changeEverything',
+      'equipment',
+      true
+    )
+  )
+});
+
+const unmount = async res => {
+  if (!res) return 0;
+  console.log('res', res);
+
+  if (res.type == 'TYPE') {
+    if (res.action == 'edit')
+      await store.dispatch('updateEquipmentType', {
+        id: state.equipment.id,
+        name: res.name
+      });
+    if (res.action == 'create')
+      await store.dispatch('addEquipmentType', { name: res.name });
+  }
+
+  if (res.type == 'PODTYPE') {
+    if (res.action == 'create') {
+      if (!state.equipment) return 0;
+      await store.dispatch('createEquipmentPT', {
+        name: res.name,
+        parentId: state.equipment.id
+      });
     }
-  },
-  components: { AddEditEquipment, TableMaterial },
-  methods: {
-    ...mapActions([
-      'fetchAllEquipmentType',
-      'addEquipmentType',
-      'removeEquipmentType',
-      'updateEquipmentType',
-      'createEquipmentPT',
-      'updateEquipmentPType',
-      'removeEquipmentPType',
-      'getAllEquipmentPType'
-    ]),
-    ...mapMutations(['filterAllPTEquipment']),
-
-    unmount(res) {
-      if (!res) return 0;
-      if (res.type == 'TYPE') {
-        if (res.action == 'edit')
-          this.updateEquipmentType({ id: this.equipment.id, name: res.name });
-        if (res.action == 'create') this.addEquipmentType({ name: res.name });
-      }
-      if (res.type == 'PODTYPE') {
-        if (!this.equipment) return 0;
-        if (res.action == 'create')
-          this.createEquipmentPT({
-            name: res.name,
-            parentId: this.equipment.id
-          });
-        if (res.action == 'edit')
-          this.updateEquipmentPType({
-            id: this.equipmentPT.id,
-            name: res.name
-          });
-      }
-    },
-    clickEquipmentType(equipment) {
-      this.equipment = equipment;
-      if (equipment.equipmentsPT) this.filterAllPTEquipment(this.equipment);
-    },
-    clickEquipmentPType(equipmentPT) {
-      this.equipmentPT = equipmentPT;
-    },
-    create(equipment, type = 'create') {
-      if (equipment == 'PODTYPE') {
-        if (!this.equipment) return 0;
-        this.parametrs = { equipment, type, parent: this.equipment };
-      }
-
-      if (equipment == 'TYPE') this.parametrs = { equipment, type };
-
-      this.keyModals = random(1, 999);
-      this.showIs = true;
-    },
-    edit(equipment, type = 'edit') {
-      if (!this.equipment) return 0;
-
-      if (equipment == 'TYPE') {
-        this.parametrs = {
-          equipment,
-          type,
-          data: { name: this.equipment.name }
-        };
-      }
-
-      if (equipment == 'PODTYPE') {
-        if (!this.equipmentPT) return 0;
-
-        this.parametrs = {
-          equipment,
-          type,
-          parent: this.equipment,
-          data: { name: this.equipmentPT.name }
-        };
-      }
-
-      this.keyModals = random(2, 999);
-      this.showIs = true;
-    },
-    remove(type) {
-      if (type == 'TYPE' && this.equipment)
-        this.removeEquipmentType(this.equipment.id);
-      if (type == 'PODTYPE' && this.equipmentPT)
-        this.removeEquipmentPType(this.equipmentPT.id);
+    if (res.action == 'edit') {
+      await store.dispatch('updateEquipmentPType', {
+        id: state.equipmentPT.id,
+        name: res.name
+      });
     }
-  },
-  async mounted() {
-    this.fetchAllEquipmentType();
-    this.getAllEquipmentPType();
   }
 };
+
+const clickEquipmentType = equipment => {
+  state.equipment = equipment;
+  if (equipment.equipmentsPT)
+    store.commit('filterAllPTEquipment', state.equipment);
+};
+
+const clickEquipmentPType = subtype => {
+  state.equipmentPT = subtype;
+};
+
+const create = (equipment, type = 'create') => {
+  if (equipment == 'PODTYPE') {
+    if (!state.equipment) return 0;
+    state.parametrs = { equipment, type, parent: state.equipment };
+  }
+
+  if (equipment == 'TYPE') state.parametrs = { equipment, type };
+
+  state.keyModals = random(1, 999);
+  state.showIs = true;
+};
+
+const edit = (equipment, type = 'edit') => {
+  if (equipment == 'TYPE') {
+    if (!state.equipment) return 0;
+    state.parametrs = {
+      equipment,
+      type,
+      data: { name: state.equipment.name }
+    };
+  }
+
+  if (equipment == 'PODTYPE') {
+    if (!state.equipmentPT) return 0;
+
+    state.parametrs = {
+      equipment,
+      type,
+      parent: state.equipment,
+      data: { name: state.equipmentPT.name }
+    };
+  }
+
+  state.keyModals = random(2, 999);
+  state.showIs = true;
+};
+
+const remove = async type => {
+  if (type == 'TYPE' && state.equipment)
+    await store.dispatch('removeEquipmentType', state.equipment.id);
+  if (type == 'PODTYPE' && state.equipmentPT)
+    await store.dispatch('removeEquipmentPType', state.equipmentPT.id);
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('fetchAllEquipmentType');
+  await store.dispatch('getAllEquipmentPType');
+  state.loader = false;
+});
 </script>

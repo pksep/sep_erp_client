@@ -1,14 +1,14 @@
 <template>
   <div class="main-dive">
-    <h3>{{ titlePage }}</h3>
+    <h3>{{ state.titlePage }}</h3>
     <div class="cont">
       <TableMaterial
         :title="'Тип (Тип профиля заготовки)'"
-        :alltypeM="alltypeM"
+        :alltypeM="state.alltypeM"
         :type="'type'"
         @clickMat="clickMat"
       />
-      <div class="btn-control" v-if="hasAcess">
+      <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-add btn-small" @click="createEditMat('TYPE')">
           Создать
         </button>
@@ -21,11 +21,11 @@
     <div class="cont">
       <TableMaterial
         :title="'Подтип (Материал заготовки)'"
-        :alltypeM="allPodTypeM"
+        :alltypeM="state.allPodTypeM"
         :type="'podT'"
         @clickMat="clickMat"
       />
-      <div class="btn-control" v-if="hasAcess">
+      <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-add btn-small" @click="createEditMat('PODTYPE')">
           Создать
         </button>
@@ -37,154 +37,140 @@
     </div>
     <AddEditMat
       @unmount="unmount"
-      :typeObject="typeObject"
-      :material="selectInstance"
-      v-if="keyModals"
-      :key="keyModals"
-      :instance="instance"
+      :typeObject="state.typeObject"
+      :material="state.selectInstance"
+      v-if="state.keyModals"
+      :key="state.keyModals"
+      :instance="state.instance"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import AddEditMat from '@/components/Materials/AddEditMat';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
+import { useStore } from 'vuex';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import { showMessage } from '../../js';
+import { computed, onMounted, reactive } from 'vue';
+import { useRoute } from 'vue-router';
 
-export default {
-  data() {
-    return {
-      titlePage: '',
-      loader: false,
-      keyModals: null,
+const store = useStore();
 
-      material: null,
-      podType: null,
+const route = useRoute();
 
-      typeObject: 'TYPE', // PODTYPE
-      selectInstance: null,
-      instance: 1
-    };
-  },
-  computed: {
-    ...mapGetters(['alltypeM', 'allPodTypeM', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'material',
-        true
-      );
+const state = reactive({
+  titlePage: '',
+  loader: false,
+  keyModals: null,
+
+  material: null,
+  podType: null,
+
+  typeObject: 'TYPE', // PODTYPE
+  selectInstance: null,
+  instance: 1,
+
+  alltypeM: computed(() => store.getters.alltypeM),
+  allPodTypeM: computed(() => store.getters.allPodTypeM),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('settings', 'changeEverything', 'material', true)
+  )
+});
+
+const unmount = async res => {
+  console.log(res);
+  if (!res) return 0;
+
+  const data = {
+    name: res.name
+  };
+
+  state.loader = true;
+  if (state.typeObject === 'TYPE') {
+    data.characteristics = res?.characteristics;
+
+    if (res?.material) {
+      data.id = res.material?.id;
+
+      await store.dispatch('updateTypeM', data);
+    } else await store.dispatch('createTypeM', data);
+  }
+
+  if (state.typeObject === 'PODTYPE') {
+    data.density = res.density;
+    data.instansMaterial = state.instance;
+    data.parentMaterialId = state.material?.id;
+
+    if (res?.material) {
+      data.parentMaterialId = null;
+      data.id = res.material?.id;
+
+      await store.dispatch('updatePodMaterial', data);
+    } else await store.dispatch('createPodType', data);
+  }
+
+  state.loader = false;
+};
+
+const createEditMat = (typeMat, typeOpen = 'create') => {
+  state.typeObject = typeMat;
+  if (typeOpen === 'create') {
+    state.selectInstance = null;
+    if (typeMat === 'PODTYPE' && !state.material) {
+      return showMessage('', 'Сначала выберите тип', 'i');
     }
-  },
-  components: {
-    AddEditMat,
-    TableMaterial
-  },
-  methods: {
-    ...mapActions([
-      'createTypeM',
-      'getAllTypeMaterial',
-      'updateTypeM',
-      'removeMaterial',
-      'createPodType',
-      'deletePodType',
-      'updatePodMaterial',
-      'getAllPodTypeMaterial'
-    ]),
-    ...mapMutations(['getInstansMaterial', 'throwInstans']),
+  }
 
-    async unmount(res) {
-      console.log(res);
-      if (!res) return 0;
+  if (typeOpen === 'edit') {
+    if (typeMat === 'TYPE') state.selectInstance = state.material;
+    else if (typeMat === 'PODTYPE') {
+      state.selectInstance = state.podType;
+    } else state.selectInstance = null;
+  }
 
-      const data = {
-        name: res.name
-      };
+  state.keyModals = random(1, 999);
+};
 
-      this.loader = true;
-      if (this.typeObject === 'TYPE') {
-        data.characteristics = res?.characteristics;
+const clickMat = (mat, type) => {
+  if (type == 'type') state.material = mat;
+  if (type == 'podT') state.podType = mat;
+};
 
-        if (res?.material) {
-          data.id = res.material?.id;
+const removePodType = () => {
+  if (!state.podType) return null;
+  store.dispatch('deletePodType', state.podType.id);
+};
 
-          await this.updateTypeM(data);
-        } else await this.createTypeM(data);
-      }
+const removeItem = (type = 'TYPE') => {
+  if (!state.material) return 0;
 
-      if (this.typeObject === 'PODTYPE') {
-        data.density = res.density;
-        data.instansMaterial = this.instance;
-        data.parentMaterialId = this.material?.id;
-
-        if (res?.material) {
-          data.parentMaterialId = null;
-          data.id = res.material?.id;
-
-          await this.updatePodMaterial(data);
-        } else await this.createPodType(data);
-      }
-
-      this.loader = false;
-    },
-    createEditMat(typeMat, typeOpen = 'create') {
-      this.typeObject = typeMat;
-      if (typeOpen === 'create') {
-        this.selectInstance = null;
-        if (typeMat === 'PODTYPE' && !this.material) {
-          return showMessage('', 'Сначала выберите тип', 'i');
-        }
-      }
-
-      if (typeOpen === 'edit') {
-        if (typeMat === 'TYPE') this.selectInstance = this.material;
-        else if (typeMat === 'PODTYPE') {
-          this.selectInstance = this.podType;
-        } else this.selectInstance = null;
-      }
-
-      this.keyModals = random(1, 999);
-    },
-    clickMat(mat, type) {
-      if (type == 'type') this.material = mat;
-      if (type == 'podT') this.podType = mat;
-    },
-    removePodType() {
-      if (!this.podType) return null;
-      this.deletePodType(this.podType.id);
-    },
-    removeItem(type = 'TYPE') {
-      if (!this.material) return 0;
-
-      if (type == 'TYPE') {
-        this.removeMaterial(this.material.id);
-        this.material = null;
-      }
-    }
-  },
-  async mounted() {
-    this.titlePage = '';
-
-    const instance = Number(this.$route.params.instance);
-    console.log('this.$route.params: ', this.$route.params);
-    if ([1, 2, 3].includes(instance)) {
-      this.getInstansMaterial(instance);
-      if (instance == 1) this.titlePage = '3. Материалы (типы и подтипы)';
-      if (instance == 2) this.titlePage = '4. Покупные Детали (типы и подтипы)';
-      if (instance == 3)
-        this.titlePage = '5. Расходные материалы (типы и подтипы)';
-    }
-
-    this.instance = instance;
-
-    this.throwInstans();
-    await this.getAllTypeMaterial();
-    await this.getAllPodTypeMaterial();
+  if (type == 'TYPE') {
+    store.dispatch('removeMaterial', state.material.id);
+    state.material = null;
   }
 };
+
+onMounted(async () => {
+  const { instance: instanceType } = route.params;
+
+  store.commit('getInstansMaterial', instanceType);
+
+  if (instanceType == 1) state.titlePage = '3. Материалы (типы и подтипы)';
+  if (instanceType == 2)
+    state.titlePage = '4. Покупные Детали (типы и подтипы)';
+  if (instanceType == 3)
+    state.titlePage = '5. Расходные материалы (типы и подтипы)';
+
+  state.instance = instanceType;
+
+  store.commit('throwInstans');
+
+  state.loader = true;
+  await store.dispatch('getAllTypeMaterial');
+  await store.dispatch('getAllPodTypeMaterial');
+  state.loader = false;
+});
 </script>
 
 <style scoped></style>

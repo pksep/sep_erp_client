@@ -4,11 +4,11 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <div v-if="parametrs.inventary == 'TYPE'">
-          <h3>{{ titleapp }} типа непроизв. техники и инвентаря</h3>
+          <h3>{{ state.titleapp }} типа непроизв. техники и инвентаря</h3>
           <div class="block">
             <p class="p_modal_name">
               <span>Наименование: </span>
-              <input type="text" v-model.trim="inputs" />
+              <input type="text" v-model.trim="state.inputs" />
             </p>
           </div>
         </div>
@@ -21,12 +21,12 @@
           <div class="block">
             <p class="p_modal_name">
               <span>Наименование: </span>
-              <input type="text" v-model.trim="inputs" />
+              <input type="text" v-model.trim="state.inputs" />
             </p>
           </div>
         </div>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control" v-if="hasAcess">
+          <div class="btn-control out-btn-control wh_25p" v-if="state.hasAcess">
             <button
               class="btn-status btn-black"
               v-if="parametrs.type == 'create'"
@@ -48,71 +48,62 @@
     </div>
   </div>
 </template>
-<script>
-import { mapGetters } from 'vuex';
+<script setup>
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
+import { showMessage } from '../../js';
+import { useModal } from '../../mixins/composable/useModal';
 
-export default {
-  props: ['parametrs'],
-  data() {
-    return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'display: none;',
-      titleapp: 'Добавление',
-      inputs: ''
-    };
-  },
-  computed: {
-    ...mapGetters(['hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'nonProductionEquipmentAndInventory',
-        true
-      );
-    }
-  },
-  methods: {
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden';
-      this.destroyModalRight = 'content-modal-right-menu-hidden';
-      this.hiddens = 'display: none;';
-      this.$emit('unmount', 0);
-    },
-    create() {
-      if (this.inputs.length < 3) return 0;
-      this.$emit('unmount', {
-        type: this.parametrs.inventary,
-        action: 'create',
-        name: this.inputs
-      });
-      this.destroyModalF();
-    },
-    update() {
-      if (this.inputs.length < 3) return 0;
-      this.$emit('unmount', {
-        type: this.parametrs.inventary,
-        action: 'edit',
-        name: this.inputs
-      });
-      this.destroyModalF();
-    }
-  },
-  mounted() {
-    this.destroyModalLeft = 'left-block-modal';
-    this.destroyModalRight = 'content-modal-right-menu';
-    this.hiddens = 'opacity: 1;';
-    if (this.parametrs.type != 'create') this.titleapp = 'Редактирование';
-    if (this.parametrs.type == 'edit') this.inputs = this.parametrs.data.name;
-  }
+const emits = defineEmits(['unmount']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
+
+const props = defineProps(['parametrs']);
+const store = useStore();
+const state = reactive({
+  titleapp: 'Добавление',
+  inputs: '',
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'settings',
+      'changeEverything',
+      'nonProductionEquipmentAndInventory',
+      true
+    )
+  )
+});
+
+const create = () => {
+  if (state.inputs.length < 3)
+    return showMessage('', 'Наименование должно быть более 3-х символов', 'w');
+
+  emits('unmount', {
+    type: props.parametrs.inventary,
+    action: 'create',
+    name: state.inputs
+  });
+  destroyModalF();
 };
+
+const update = () => {
+  if (state.inputs.length < 3)
+    return showMessage('', 'Наименование должно быть более 3-х символов', 'w');
+
+  emits('unmount', {
+    type: props.parametrs.inventary,
+    action: 'edit',
+    name: state.inputs
+  });
+  destroyModalF();
+};
+
+onMounted(() => {
+  if (props.parametrs.type != 'create') state.titleapp = 'Редактирование';
+  if (props.parametrs.type == 'edit') state.inputs = props.parametrs.data.name;
+});
 </script>
 
 <style scoped>
-.out-btn-control {
-  width: 96%;
-}
 .block_radio {
   height: 50px;
 }

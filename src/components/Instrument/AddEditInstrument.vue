@@ -4,28 +4,28 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <div v-if="parametrs.instrument == 'TYPE'">
-          <h3>{{ titleapp }} типа инструмента или оснастки</h3>
+          <h3>{{ state.titleapp }} типа инструмента или оснастки</h3>
           <div class="block">
             <p class="p_modal_name">
               <span>Наименование: </span>
-              <input type="text" v-model.trim="inputs" />
+              <input type="text" v-model.trim="state.inputs" />
             </p>
             <div class="block_radio">
               <p class="p_radio">
                 <label for="r1"> Инструмент</label>
-                <input id="r1" type="radio" value="1" v-model="instans" />
+                <input id="r1" type="radio" value="1" v-model="state.instans" />
               </p>
               <p class="p_radio">
                 <label for="r2"> Оснастка</label>
-                <input id="r2" type="radio" value="2" v-model="instans" />
+                <input id="r2" type="radio" value="2" v-model="state.instans" />
               </p>
               <p class="p_radio">
                 <label for="r3"> Мерительный инструмент</label>
-                <input id="r3" type="radio" value="3" v-model="instans" />
+                <input id="r3" type="radio" value="3" v-model="state.instans" />
               </p>
             </div>
           </div>
-          <div class="btn-control out-btn-control" v-if="hasAcess">
+          <div class="btn-control out-btn-control" v-if="state.hasAcess">
             <button
               class="btn-status btn-black"
               v-if="parametrs.type == 'create'"
@@ -52,10 +52,10 @@
           <div class="block">
             <p class="p_modal_name">
               <span>Наименование: </span>
-              <input type="text" v-model.trim="inputs" />
+              <input type="text" v-model.trim="state.inputs" />
             </p>
           </div>
-          <div class="btn-control out-btn-control" v-if="hasAcess">
+          <div class="btn-control out-btn-control wh_25p" v-if="state.hasAcess">
             <button
               class="btn-status btn-black"
               v-if="parametrs.type == 'create'"
@@ -78,61 +78,60 @@
   </div>
 </template>
 
-<script>
-import { mapGetters } from 'vuex';
-import MixModal from '../../mixins/mixmodal';
+<script setup>
+import { computed, onMounted, reactive, defineProps, defineEmits } from 'vue';
+import { useStore } from 'vuex';
+import { showMessage } from '../../js';
+import { useModal } from '../../mixins/composable/useModal';
 
-export default {
-  props: ['parametrs'],
-  data() {
-    return {
-      titleapp: 'Добавление',
-      inputs: '',
-      instans: 1
-    };
-  },
-  mixins: [MixModal],
-  computed: {
-    ...mapGetters(['hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('baseTools', 'changeEverything');
-    }
-  },
-  mounted() {
-    if (this.parametrs.type != 'create') this.titleapp = 'Редактирование';
-    if (this.parametrs.type == 'edit') {
-      this.inputs = this.parametrs.data.name;
-      this.instans = this.parametrs.data.instans;
-    }
-  },
-  methods: {
-    create() {
-      if (this.inputs.length < 3) return 0;
-      this.$emit('unmount', {
-        type: this.parametrs.instrument,
-        action: 'create',
-        name: this.inputs,
-        instans: this.instans
-      });
-      this.destroyModalF();
-    },
-    update() {
-      if (this.inputs.length < 3) return 0;
-      this.$emit('unmount', {
-        type: this.parametrs.instrument,
-        action: 'edit',
-        name: this.inputs,
-        instans: this.instans
-      });
-      this.destroyModalF();
-    }
-  }
+const emits = defineEmits(['unmount']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
+
+const props = defineProps(['parametrs']);
+const store = useStore();
+const state = reactive({
+  titleapp: 'Добавление',
+  inputs: '',
+  instans: 1,
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseTools', 'changeEverything')
+  )
+});
+
+const create = () => {
+  if (state.inputs.length < 3)
+    return showMessage('', 'Наименование должно быть более 3-х символов', 'w');
+  emits('unmount', {
+    type: props.parametrs.instrument,
+    action: 'create',
+    name: state.inputs,
+    instans: state.instans
+  });
+  destroyModalF();
 };
+
+const update = () => {
+  if (state.inputs.length < 3)
+    return showMessage('', 'Наименование должно быть более 3-х символов', 'w');
+  emits('unmount', {
+    type: props.parametrs.instrument,
+    action: 'edit',
+    name: state.inputs,
+    instans: state.instans
+  });
+  destroyModalF();
+};
+
+onMounted(() => {
+  if (props.parametrs.type != 'create') state.titleapp = 'Редактирование';
+  if (props.parametrs.type == 'edit') {
+    state.inputs = props.parametrs.data.name;
+    state.instans = props.parametrs.data.instans;
+  }
+});
 </script>
 <style scoped>
-.out-btn-control {
-  width: 96%;
-}
 .block_radio {
   height: 50px;
 }

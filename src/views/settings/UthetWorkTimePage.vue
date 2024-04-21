@@ -51,25 +51,24 @@
     </div>
   </div>
 </template>
-<script>
-import { mapGetters } from 'vuex';
-export default {
-  data() {
-    return {};
-  },
-  computed: {
-    ...mapGetters(['hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'timeTracking',
-        true
-      );
-    }
-  }
-};
+<script setup>
+import { computed, reactive } from 'vue';
+import { useStore } from 'vuex';
+
+const store = useStore();
+
+reactive({
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'settings',
+      'changeEverything',
+      'employees',
+      true
+    )
+  )
+});
 </script>
+
 <style scoped>
 .cont > span {
   font-size: 21px;

@@ -1,19 +1,19 @@
 <template>
   <div>
     <img
-      v-if="!is_prod"
+      v-if="!state.is_prod"
       src="@/assets/img/test_server.png"
       alt="TEST SERVER!!!"
       class="test_server_logo"
     />
     <InformFolder
-      :title="getTitleInform"
-      :message="getMessageInform"
-      :type="getTypeInform"
-      :key="getKeyInform"
+      :title="state.getTitleInform"
+      :message="state.getMessageInform"
+      :type="state.getTypeInform"
+      :key="state.getKeyInform"
     />
 
-    <div id="nav" v-if="getAuth">
+    <div id="nav" v-if="state.getAuth">
       <HeadersNav @exit="unAuth" />
       <MenuItem />
       <NavigationPanel />
@@ -32,71 +32,49 @@
         <Chat />
       </div>
     </div>
-    <div v-if="!getAuth">
+    <div v-if="!state.getAuth">
       <Authorization />
     </div>
     <div class="garland_image"></div>
   </div>
 </template>
-<script>
+<script setup>
+import { useStore } from 'vuex';
 import '@/assets/style/style.css';
 import PATH_TO_SERVER from '@/js/path';
 import HeadersNav from '@/UI/HeaderNav';
 import * as DarkReader from 'darkreader';
 import Chat from '@/components/Chat/Index';
 import MenuItem from '@/components/MenuLeft';
-import { mapGetters, mapMutations } from 'vuex';
 import Authorization from '@/views/Authorization';
+import { computed, reactive } from 'vue';
 import NavigationPanel from '@/components/NavigationPanel';
 import UserActionNotificationsVue from './UI/UserActionNotifications';
 
-export default {
-  name: 'App',
-  data() {
-    return {
-      avtorization: this.getAuth,
-      inaction: 1,
-      id_inaction_interval: null,
-      io: null,
+const store = useStore();
+const state = reactive({
+  getAuth: computed(() => store.getters.getAuth),
+  getTitleInform: computed(() => store.getters.getTitleInform),
+  getMessageInform: computed(() => store.getters.getMessageInform),
+  getTypeInform: computed(() => store.getters.getTypeInform),
+  getKeyInform: computed(() => store.getters.getKeyInform),
 
-      is_prod: false
-    };
-  },
-  components: {
-    MenuItem,
-    HeadersNav,
-    NavigationPanel,
-    Authorization,
-    UserActionNotificationsVue,
-    Chat
-  },
-  computed: mapGetters([
-    'getAuth',
-    'getTitleInform',
-    'getMessageInform',
-    'getTypeInform',
-    'getKeyInform'
-  ]),
-  methods: {
-    ...mapMutations(['unAuth'])
-  },
-  async created() {
-    this.is_prod = PATH_TO_SERVER === 'http://server.npoamotiv.ru/';
-  },
-  async mounted() {
-    if (localStorage.getItem('dark-mode')) {
-      if (!DarkReader.isEnabled()) {
-        DarkReader.enable({
-          brightness: 90,
-          contrast: 90,
-          sepia: 0
-        });
-      }
-    } else {
-      if (DarkReader.isEnabled()) DarkReader.disable();
-    }
+  is_prod: PATH_TO_SERVER === 'http://server.npoamotiv.ru/'
+});
+
+const unAuth = () => store.commit('unAuth');
+
+if (localStorage.getItem('dark-mode')) {
+  if (!DarkReader.isEnabled()) {
+    DarkReader.enable({
+      brightness: 90,
+      contrast: 90,
+      sepia: 0
+    });
   }
-};
+} else {
+  if (DarkReader.isEnabled()) DarkReader.disable();
+}
 </script>
 
 <style src="@vueform/multiselect/themes/default.css"></style>

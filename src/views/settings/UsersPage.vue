@@ -10,7 +10,7 @@
 
       <div class="btn-control">
         <button @click="userBan" class="btn-small">
-          {{ knowGet ? 'В архив' : 'В Активные' }}
+          {{ state.knowGet ? 'В архив' : 'В Активные' }}
         </button>
         <button @click="editUser" class="btn-small">Редактировать</button>
         <button @click="addUser" class="btn-small btn-add">Добавить</button>
@@ -19,10 +19,10 @@
 
     <div class="inform-content">
       <h3 class="initial-user">
-        {{ initial }}
+        {{ state.initial }}
         <div>
           <span class="last_online"
-            >Заходил в последний раз: {{ last_online }}</span
+            >Заходил в последний раз: {{ state.last_online }}</span
           >
         </div>
       </h3>
@@ -33,32 +33,34 @@
               <div class="p-1">
                 <p>
                   <span>Должность: </span>
-                  <input type="text" :value="roles" />
+                  <input type="text" :value="state.roles" disabled="true" />
                 </p>
                 <p>
                   <span>Табельный номер: </span>
-                  <input type="text" :value="dateWork" />
+                  <input type="text" :value="state.dateWork" disabled="true" />
                 </p>
               </div>
               <p class="p-2">
                 <span>Дата приема на работу: </span>
-                <input type="text" :value="dateWork" />
+                <input type="text" :value="state.dateWork" disabled="true" />
               </p>
               <div class="p-3">
                 <p>
                   <span>Логин: </span>
-                  <input type="text" :value="login" />
+                  <input type="text" :value="state.login" disabled="true" />
                 </p>
                 <p>
                   <span>День рождения: </span>
-                  <input type="text" :value="birthday" />
+                  <input type="text" :value="state.birthday" disabled="true" />
                 </p>
                 <p>
-                  <label for="remote_work"> Удаленное подключение </label>
+                  <label for="remote_work" disabled="true">
+                    Удаленное подключение
+                  </label>
                   <input
                     id="remote_work"
                     type="checkbox"
-                    :checked="remote_work"
+                    :checked="state.remote_work"
                     disabled="true"
                   />
                 </p>
@@ -66,15 +68,19 @@
               <h3>Контактные данные</h3>
               <p class="p-4">
                 <span>Моб. телефон: </span>
-                <input type="text" :value="phone" />
+                <input type="text" :value="state.phone" disabled="true" />
               </p>
               <p class="p-5">
                 <span>Постоянный адрес проживания: </span>
-                <input type="text" :value="adress" />
+                <input type="text" :value="state.adress" disabled="true" />
               </p>
               <p class="p-6">
                 <span>Адрес по прописке: </span>
-                <input type="text" :value="adressProps" />
+                <input type="text" :value="state.adressProps" disabled="true" />
+              </p>
+              <p class="p-6">
+                <span>Email: </span>
+                <input type="text" :value="state.email" disabled="true" />
               </p>
             </div>
             <h3>Примечание</h3>
@@ -83,13 +89,14 @@
               class="textarea-har"
               cols="30"
               rows="10"
-              v-text="primetch"
+              v-text="state.primetch"
+              disabled="true"
             ></textarea>
           </div>
         </div>
         <div class="har-inform">
           <div class="ava-block">
-            <img :src="image" alt="аватарка" />
+            <img :src="state.image" alt="аватарка" />
             <h3>Роль пользователя</h3>
             <h3>Оборот ТМЦ</h3>
           </div>
@@ -100,28 +107,16 @@
               class="textarea-har"
               cols="30"
               rows="10"
-              v-text="haracteristic"
+              v-text="state.haracteristic"
+              disabled="true"
             ></textarea>
-            <h3>Документы</h3>
-            <table>
-              <tr>
-                <th>Файл</th>
-              </tr>
-              <tr class="td-row" v-for="document in documents" :key="document">
-                <td @click="openNewWindow(document.path)">
-                  {{ document.name }}
-                </td>
-              </tr>
-            </table>
-            <button class="btn-small">Скачать</button>
-            <button class="btn-small">Открыть</button>
           </div>
         </div>
       </div>
       <div class="working-block">
         <h3>Объем выполненных работ</h3>
         <div class="result-work header_block">
-          <DatePicterRange @unmount="changeDatePicterRange" />
+          <DatePicterRange />
         </div>
         <div class="scroll-table" style="height: 190px; margin-left: 10px">
           <table>
@@ -152,104 +147,105 @@
         </div>
       </div>
     </div>
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script>
+<script setup>
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import DatePicterRange from '@/UI/DatePicterRange';
 import UserTableList from '@/components/Users/UserTableList.vue';
 import { showMessage, dataFormat, timeFormat } from '@/js/';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
+import { useStore } from 'vuex';
+import { reactive } from 'vue';
+import { useRouter } from 'vue-router';
 
-export default {
-  data() {
-    return {
-      knowGet: true,
-      initial: '',
-      tabel: '',
-      adress: '',
-      adressProps: '',
-      dateUnWork: '',
-      dateWork: '',
-      email: '',
-      haracteristic: '',
-      image: '',
-      login: '',
-      password: '',
-      phone: '',
-      primetch: '',
-      birthday: '',
-      roles: '',
-      id: '',
+const router = useRouter();
+const store = useStore();
 
-      remote_work: false,
+const state = reactive({
+  knowGet: true,
+  initial: '',
+  tabel: '',
+  adress: '',
+  adressProps: '',
+  dateUnWork: '',
+  dateWork: '',
+  email: '',
+  haracteristic: '',
+  image: '',
+  login: '',
+  password: '',
+  phone: '',
+  primetch: '',
+  birthday: '',
+  roles: '',
+  id: '',
 
-      span: null,
+  remote_work: false,
 
-      loader: false
-    };
-  },
-  computed: mapGetters(['getSelectedUser', 'getAuth']),
-  components: {
-    UserTableList,
-    DatePicterRange
-  },
-  methods: {
-    ...mapActions(['getAllUsers', 'banUserById', 'getUserById']),
-    ...mapMutations(['selectedUser']),
+  span: null,
 
-    switchArchive(parametr) {
-      this.knowGet = parametr;
-    },
-    userShow(user) {
-      if (!user) return false;
+  loader: false
+});
 
-      this.roles = user.role ? user.role.description : '';
-      this.initial = user.initial;
-      this.tabel = user.tabel;
-      this.adress = user.adress;
-      this.adressProps = user.adressProps;
-      this.dateUnWork = user.dateUnWork;
-      this.dateWork = user.dateWork;
-      this.email = user.email;
-      this.haracteristic = user.haracteristic;
-      this.image = PATH_TO_FILE_CDN + user.image;
-      this.login = user.login;
-      this.password = user.password;
-      this.phone = user.phone;
-      this.primetch = user.primetch;
-      this.birthday = user.birthday;
-      this.id = user.id;
-      this.documents = user.documents;
-      this.last_online = this.getLastDate(user.last_online);
-      this.remote_work = user.remote_work;
-      this.selectedUser(user);
-    },
-    getLastDate(date) {
-      const nd = Number(date);
-      if (!nd) return 'Очень давно';
-      return `${timeFormat(new Date(nd)) + ' ' + dataFormat(new Date(nd))}`;
-    },
-    async userBan() {
-      if (!this.id) return showMessage('Ошибка', 'Пользователь не выбран', 'w');
+const switchArchive = bools => {
+  state.knowGet = bools;
+};
 
-      const mes = await this.banUserById(this.id);
-      showMessage('', mes.message, mes.type);
-      if (mes.type == 's')
-        this.getAllUsers({ light: true, checked_caсhе: false });
-    },
-    openNewWindow(url) {
-      window.open(PATH_TO_FILE_CDN + url, '_blank');
-    },
-    editUser() {
-      if (!this.getSelectedUser) return 0;
-      this.$router.push({ path: `/employee/edit/${this.getSelectedUser.id}` });
-    },
-    addUser() {
-      this.$router.push({ path: `/employee/add/0` });
-    }
+const getLastDate = date => {
+  const nd = Number(date);
+  if (!nd) return 'Очень давно';
+  return `${timeFormat(new Date(nd)) + ' ' + dataFormat(new Date(nd))}`;
+};
+
+const userShow = async ({ id: _id }) => {
+  if (!_id) return false;
+
+  state.loader = true;
+  const user = await store.dispatch('getUserById', _id);
+  state.loader = false;
+
+  state.roles = user.role ? user.role.description : '';
+  state.initial = user.initial;
+  state.tabel = user.tabel;
+  state.adress = user.adress;
+  state.adressProps = user.adressProps;
+  state.dateUnWork = user.dateUnWork;
+  state.dateWork = user.dateWork;
+  state.email = user.email;
+  state.haracteristic = user.haracteristic;
+  state.image = PATH_TO_FILE_CDN + user.image;
+  state.login = user.login;
+  state.password = user.password;
+  state.phone = user.phone;
+  state.primetch = user.primetch;
+  state.birthday = user.birthday;
+  state.id = user.id;
+  state.documents = user.documents;
+  state.last_online = getLastDate(user.last_online);
+  state.remote_work = user.remote_work;
+};
+
+const userBan = async () => {
+  if (!state.id) return showMessage('Ошибка', 'Пользователь не выбран', 'w');
+
+  const mes = await store.dispatch('banUserById', state.id);
+  showMessage('', mes.message, mes.type);
+
+  if (mes.type == 's') {
+    state.loader = true;
+    await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+    state.loader = false;
   }
+};
+
+const editUser = () => {
+  if (!state.id) return 0;
+  router.push({ path: `/employee/edit/${state.id}` });
+};
+
+const addUser = () => {
+  router.push({ path: `/employee/add/0` });
 };
 </script>
 

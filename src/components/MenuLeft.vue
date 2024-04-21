@@ -2,7 +2,7 @@
   <div class="nav-menu">
     <ul class="menu-ul scroll">
       <li
-        v-if="hasRoleAcess('baseProduct', 'read')"
+        v-if="state.hasAcess('baseProduct', 'read')"
         class="item-lu"
         @click="e => toRouter('/product', e.target.closest('.item-lu'))"
       >
@@ -10,7 +10,7 @@
         <span class="text-item">{{ $tt('leftMenu.products') }}</span>
       </li>
       <li
-        v-if="hasRoleAcess('workResult', 'read')"
+        v-if="state.hasAcess('workResult', 'read')"
         class="item-lu"
         @click="e => toRouter('/resultwork', e.target.closest('.item-lu'))"
       >
@@ -18,7 +18,7 @@
         <span class="text-item">{{ $tt('leftMenu.results') }}</span>
       </li>
       <li
-        v-if="hasRoleAcess('library', 'read')"
+        v-if="state.hasAcess('library', 'read')"
         class="item-lu"
         @click="e => toRouter('/library', e.target.closest('.item-lu'))"
       >
@@ -26,7 +26,7 @@
         <span class="text-item">{{ $tt('leftMenu.library') }}</span>
       </li>
       <li
-        v-if="hasRoleAcess('issue', 'read')"
+        v-if="state.hasAcess('issue', 'read')"
         class="item-lu"
         @click="e => toRouter('/issues', e.target.closest('.item-lu'))"
       >
@@ -34,7 +34,7 @@
         <span class="text-item">{{ $tt('leftMenu.tasks') }}</span>
       </li>
       <li
-        v-if="hasRoleAcess('baseCbed', 'read')"
+        v-if="state.hasAcess('baseCbed', 'read')"
         class="item-lu"
         @click="e => toRouter('/cbed', e.target.closest('.item-lu'))"
       >
@@ -46,7 +46,7 @@
         <span class="text-item">{{ $tt('leftMenu.unitDatabase') }}</span>
       </li>
       <li
-        v-if="hasRoleAcess('baseDetal', 'read')"
+        v-if="state.hasAcess('baseDetal', 'read')"
         class="item-lu"
         @click="e => toRouter('/basedetals', e.target.closest('.item-lu'))"
       >
@@ -54,7 +54,7 @@
         <span class="text-item">{{ $tt('leftMenu.partsDatabase') }}</span>
       </li>
       <li
-        v-if="hasRoleAcess('baseMaterial', 'read')"
+        v-if="state.hasAcess('baseMaterial', 'read')"
         class="item-lu"
         @click="e => toRouter('/basematerial', e.target.closest('.item-lu'))"
       >
@@ -62,7 +62,7 @@
         <span class="text-item">{{ $tt('leftMenu.material') }}</span>
       </li>
       <li
-        v-if="hasRoleAcess('baseTools', 'read')"
+        v-if="state.hasAcess('baseTools', 'read')"
         class="item-lu"
         @click="e => toRouter('/basetools', e.target.closest('.item-lu'))"
       >
@@ -70,7 +70,7 @@
         <span class="text-item">{{ $tt('leftMenu.equipment') }}</span>
       </li>
       <li
-        v-if="hasRoleAcess('baseEquipment', 'read')"
+        v-if="state.hasAcess('baseEquipment', 'read')"
         class="item-lu"
         @click="e => toRouter('/baseequipment', e.target.closest('.item-lu'))"
       >
@@ -78,7 +78,7 @@
         <span class="text-item">{{ $tt('leftMenu.base') }}</span>
       </li>
       <li
-        v-if="hasRoleAcess('baseTech', 'read')"
+        v-if="state.hasAcess('baseTech', 'read')"
         class="item-lu"
         @click="e => toRouter('/inventary', e.target.closest('.item-lu'))"
       >
@@ -86,7 +86,7 @@
         <span class="text-item">{{ $tt('leftMenu.machinery') }}</span>
       </li>
       <li
-        v-if="hasRoleAcess('baseProvider', 'read')"
+        v-if="state.hasAcess('baseProvider', 'read')"
         class="item-lu"
         @click="e => toRouter('/baseprovider', e.target.closest('.item-lu'))"
       >
@@ -94,7 +94,7 @@
         <span class="text-item">{{ $tt('leftMenu.supplier') }}</span>
       </li>
       <li
-        v-if="hasRoleAcess('baseBuyer', 'read')"
+        v-if="state.hasAcess('baseBuyer', 'read')"
         class="item-lu"
         @click="e => toRouter('/basebuyer', e.target.closest('.item-lu'))"
       >
@@ -102,7 +102,7 @@
         <span class="text-item">{{ $tt('leftMenu.buyer') }}</span>
       </li>
       <li
-        v-if="hasRoleAcess('baseFile', 'read')"
+        v-if="state.hasAcess('baseFile', 'read')"
         class="item-lu"
         @click="e => toRouter('/filebase', e.target.closest('.item-lu'))"
       >
@@ -110,7 +110,7 @@
         <span class="text-item">{{ $tt('leftMenu.file') }}</span>
       </li>
       <li
-        v-if="hasRoleAcess('issueShipments', 'read')"
+        v-if="state.hasAcess('issueShipments', 'read')"
         class="item-lu"
         @click="e => toRouter('/issueshipment', e.target.closest('.item-lu'))"
       >
@@ -118,7 +118,7 @@
         <span class="text-item">{{ $tt('leftMenu.issueShipments') }}</span>
       </li>
       <li
-        v-if="hasRoleAcess('sclad', 'read')"
+        v-if="state.hasAcess('sclad', 'read')"
         class="item-lu"
         @click="e => toRouter('/sclad', e.target.closest('.item-lu'))"
       >
@@ -132,24 +132,24 @@
         <img src="@/assets/icons/Production.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.production') }}</span>
       </li>
-      <li v-if="hasRoleAcess('brak', 'read')" class="item-lu">
+      <li v-if="state.hasAcess('brak', 'read')" class="item-lu">
         <img src="@/assets/icons/Reject.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.scrap') }}</span>
       </li>
-      <li v-if="hasRoleAcess('trash', 'read')" class="item-lu">
+      <li v-if="state.hasAcess('trash', 'read')" class="item-lu">
         <img src="@/assets/icons/Recycle.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.waste') }}</span>
       </li>
-      <li v-if="hasRoleAcess('writeOff', 'read')" class="item-lu">
+      <li v-if="state.hasAcess('writeOff', 'read')" class="item-lu">
         <img src="@/assets/icons/Refusal.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.writeOff') }}</span>
       </li>
-      <li v-if="hasRoleAcess('raport', 'read')" class="item-lu">
+      <li v-if="state.hasAcess('raport', 'read')" class="item-lu">
         <img src="@/assets/icons/Reports.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.reports') }}</span>
       </li>
       <li
-        v-if="hasRoleAcess('complaint', 'read')"
+        v-if="state.hasAcess('complaint', 'read')"
         class="item-lu"
         @click="e => toRouter('/layot', e.target.closest('.item-lu'))"
       >
@@ -157,7 +157,7 @@
         <span class="text-item">{{ $tt('leftMenu.reclamation') }}</span>
       </li>
       <li
-        v-if="hasRoleAcess('archive', 'read')"
+        v-if="state.hasAcess('archive', 'read')"
         class="item-lu"
         @click="e => toRouter('/archive', e.target.closest('.item-lu'))"
       >
@@ -171,19 +171,23 @@
   </div>
 </template>
 
-<script>
-import { mapGetters } from 'vuex';
+<script setup>
+import { computed, reactive } from 'vue';
+import { useRouter } from 'vue-router';
+import { useStore } from 'vuex';
 import { eSelectSpan } from '../js/methods';
 
-export default {
-  computed: mapGetters(['hasRoleAcess']),
-  methods: {
-    toRouter(path, element) {
-      this.select_li = eSelectSpan(this.select_li, element, 'li_hover_select');
+const store = useStore();
+const router = useRouter();
+const state = reactive({
+  hasAcess: computed(() => store.getters['hasRoleAcess']),
+  select_li: null
+});
 
-      this.$router.push(path);
-    }
-  }
+const toRouter = (path, element) => {
+  state.select_li = eSelectSpan(state.select_li, element, 'li_hover_select');
+
+  router.push(path);
 };
 </script>
 
