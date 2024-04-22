@@ -43,6 +43,9 @@
             }}<span class="exclamation_item" v-if="mat.attention">!</span>
           </td>
         </tr>
+        <tr>
+          <td>...</td>
+        </tr>
       </table>
     </div>
   </div>
