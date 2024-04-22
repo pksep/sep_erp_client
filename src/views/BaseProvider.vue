@@ -6,7 +6,7 @@
           <h3>База поставщиков</h3>
           <div class="table-scroll">
             <TableProvider
-              :allProvider="allProvider"
+              :allProvider="state.allProvider"
               @unmount="setProvider"
               :attention="true"
               @sortToDate="sortToDate"

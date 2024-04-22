@@ -5,7 +5,7 @@
       <div class="block block_name">
         <p class="name_p">
           <span> Наименование: </span>
-          <input type="text" v-model.trim="obj.name" />
+          <input type="text" v-model.trim="state.obj.name" />
           <label class="label" style="margin: 3px" for="attention"
             >Выделить</label
           >
@@ -13,13 +13,13 @@
             style="width: 10px"
             type="checkbox"
             id="attention"
-            v-model="attention"
+            v-model="state.attention"
           />
         </p>
         <p class="name_p">
           <span> Ответственный: </span>
-          <select class="select-small sle" v-model="obj.responsible">
-            <option v-for="user in getUsers" :key="user" :value="user.id">
+          <select class="select-small sle" v-model="state.obj.responsible">
+            <option v-for="user in state.getUsers" :key="user" :value="user.id">
               {{ user.login }}
             </option>
           </select>
@@ -33,18 +33,18 @@
           <div>
             <TableMaterial
               :title="'Тип (инструмента или оснастки)'"
-              :alltypeM="allEquipmentType"
+              :alltypeM="state.allEquipmentType"
               :type="'T'"
               :width="'width-260'"
-              @search="serhType"
+              @search="searhType"
               @clickMat="clickEquipment"
             />
             <TableMaterial
               :title="'Подтип'"
-              :alltypeM="allEquipmentPType"
+              :alltypeM="state.allEquipmentPType"
               :width="'width-260'"
               :type="'PT'"
-              @search="serhPType"
+              @search="searhPType"
               @clickMat="clickEquipmentPT"
             />
           </div>
@@ -55,7 +55,7 @@
             maxlength="250"
             cols="30"
             rows="10"
-            v-model.trim="obj.description"
+            v-model.trim="state.obj.description"
           ></textarea>
         </div>
         <h3>История изменений</h3>
@@ -67,11 +67,11 @@
           <div class="block inputs_block">
             <p>
               <span>Срок поставки в днях: </span>
-              <input type="text" v-model.trim="obj.deliveryTime" />
+              <input type="text" v-model.trim="state.obj.deliveryTime" />
             </p>
             <p>
               <span>Инвентарный №: </span>
-              <input type="text" v-model.trim="obj.invNymber" />
+              <input type="text" v-model.trim="state.obj.invNymber" />
             </p>
           </div>
         </div>
@@ -82,32 +82,32 @@
               <th>ИНН</th>
               <th>Наименование</th>
             </tr>
-            <tr v-for="prov in providers" :key="prov">
+            <tr v-for="prov in state.providers" :key="prov">
               <td>{{ prov.inn }}</td>
               <td>{{ prov.name }}</td>
             </tr>
           </table>
-          <div class="btn-control" v-if="hasAcess">
+          <div class="btn-control" v-if="state.hasAcess">
             <button class="btn-small btn-add" @click="addProvider">
               Добавить из базы
             </button>
           </div>
         </div>
-        <div v-if="dataMedia">
+        <div v-if="state.dataMedia">
           <h3>Медиа файлы</h3>
           <MediaSlider
-            v-if="dataMedia"
+            v-if="state.dataMedia"
             :static="true"
-            :data="dataMedia"
-            :key="dataMedia.length"
+            :data="state.dataMedia"
+            :key="state.dataMedia.length"
             :width="'width: 30%;'"
             :width_main="'width: 97%;'"
           />
         </div>
         <MiniTableDocuments
-          :arrFileGet="docFiles"
+          :arrFileGet="state.docFiles"
           @unmount="setDocs"
-          :key="docFiles.length"
+          :key="state.docFiles.length"
         />
         <div class="pointer-files-to-add">
           <label for="docsFileSelected"
@@ -132,15 +132,15 @@
           </button>
         </div>
         <AddFile
-          :parametrs="docFiles"
+          :parametrs="state.docFiles"
           :typeGetFile="'getfile'"
-          v-if="isChangeFolderFile"
+          v-if="state.isChangeFolderFile"
           @unmount="file_unmount"
-          :key="keyWhenModalGenerate"
+          :key="state.keyWhenModalGenerate"
         />
       </div>
     </div>
-    <div class="edit-save-block block" v-if="hasAcess">
+    <div class="edit-save-block block" v-if="state.hasAcess">
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="addEquipment">
         Сохранить
@@ -148,29 +148,28 @@
     </div>
     <ListProvider
       @unmount="pushProvider"
-      :key="keyWhenModalListProvider"
-      v-if="showProvider"
+      :key="state.keyWhenModalListProvider"
+      v-if="state.showProvider"
     />
     <BaseTools
-      :listInstrument="listInstrument"
-      :key="instrumentKey"
-      v-if="instrumentIsShow"
+      :listInstrument="state.listInstrument"
+      :key="state.instrumentKey"
+      v-if="state.instrumentIsShow"
       @unmount_instrument="unmount_instrument"
     />
     <BaseFileModal
-      v-if="showModalFile"
-      :key="fileModalKey"
-      :fileArrModal="docFiles"
+      v-if="state.showModalFile"
+      :key="state.fileModalKey"
+      :fileArrModal="state.docFiles"
       @unmount="unmount_filemodal"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import AddFile from '@/components/FileBase/AddFile';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import ListProvider from '@/components/BaseProvider/ListProvider';
@@ -179,184 +178,166 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 
-export default {
-  data() {
-    return {
-      equipmentT: null,
-      equipmentPT: null,
-      docFiles: [],
-      formData: null,
-      isChangeFolderFile: false,
-      showProvider: false,
-      keyWhenModalGenerate: random(10, 999),
-      keyWhenModalListProvider: random(10, 999),
-      providers: [],
-      providersId: [],
-      instrumentKey: random(10, 999),
-      instrumentIsShow: false,
-      fileModalKey: random(1, 999),
-      showModalFile: false,
+import { onMounted, reactive, computed } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
+import { useStore } from 'vuex';
 
-      obj: {
-        name: '',
-        parentId: null,
-        deliveryTime: '',
-        invNymber: '',
-        description: '',
-        responsible: '',
-        instrumentIdList: []
-      },
-      listInstrument: null,
+const store = useStore();
+const router = useRouter();
+const route = useRoute();
+const state = reactive({
+  equipmentT: null,
+  equipmentPT: null,
+  docFiles: [],
+  formData: null,
+  isChangeFolderFile: false,
+  showProvider: false,
+  keyWhenModalGenerate: random(10, 999),
+  keyWhenModalListProvider: random(10, 999),
+  providers: [],
+  providersId: [],
+  instrumentKey: random(10, 999),
+  instrumentIsShow: false,
+  fileModalKey: random(1, 999),
+  showModalFile: false,
 
-      loader: false,
-      attention: false,
-      dataMedia: []
+  obj: {
+    name: '',
+    parentId: null,
+    deliveryTime: '',
+    invNymber: '',
+    description: '',
+    responsible: '',
+    instrumentIdList: []
+  },
+  listInstrument: null,
+
+  loader: false,
+  attention: false,
+  dataMedia: [],
+  allEquipmentType: computed(() => store.getters.allEquipmentType),
+  allEquipmentPType: computed(() => store.getters.allEquipmentPType),
+  getUsers: computed(() => store.getters.getUsers),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseEquipment', 'changeEverything')
+  )
+});
+
+const addProvider = () => {
+  state.showProvider = true;
+  state.keyWhenModalListProvider = random(10, 999);
+};
+
+const pushProvider = provider => {
+  if (!provider) return 0;
+  state.providers.push(provider);
+  state.providersId.push({ id: provider.id });
+};
+
+const addInstrument = () => {
+  state.instrumentKey = random(10, 999);
+  state.instrumentIsShow = true;
+};
+
+const addEquipment = () => {
+  if (!state.equipmentPT) return showMessage('', 'Выберите Подтип', 'w');
+  if (!state.equipmentT) return showMessage('', 'Выберите тип', 'w');
+  if (state.obj.name.length < 3)
+    return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
+
+  if (!state.formData) state.formData = new FormData();
+  state.obj.parentId = state.equipmentPT.id;
+
+  if (state.providersId) state.providersId = JSON.stringify(state.providersId);
+  state.formData.append('name', state.obj.name);
+  state.formData.append('deliveryTime', state.obj.deliveryTime);
+  state.formData.append('invNymber', state.obj.invNymber);
+  state.formData.append('description', state.obj.description);
+  state.formData.append('parentId', state.obj.parentId);
+  state.formData.append('providers', state.providersId);
+  state.formData.append('responsible', state.obj.responsible);
+  state.formData.append(
+    'instrumentIdList',
+    JSON.stringify(state.obj.instrumentIdList)
+  );
+  state.formData.append('rootParentId', state.equipmentT.id);
+  state.formData.append('attention', state.attention);
+
+  const files = state.docFiles.map(file => file.id);
+  state.formData.append('file_base', JSON.stringify(files));
+
+  store.dispatch('createEquipment', state.formData);
+  state.exit();
+};
+
+const clickEquipment = eq => {
+  state.equipmentT = eq;
+  store.commit('filterAllPTEquipment', eq);
+};
+const clickEquipmentPT = eq => {
+  state.equipmentPT = eq;
+};
+
+const addDock = val => {
+  if (!val?.target?.files) return null;
+  [...val.target.files].forEach(f => {
+    state.docFiles.push(f);
+  });
+  state.keyWhenModalGenerate = random(10, 999);
+  state.isChangeFolderFile = true;
+};
+
+const file_unmount = e => {
+  if (!e) return 0;
+  state.formData = e.formData;
+
+  for (const file of state.formData.getAll('document')) {
+    // state.docFiles.push(file);
+    const sliderData = {
+      path: file.url,
+      type: file.typefile,
+      name: file.name
     };
-  },
-  computed: {
-    ...mapGetters([
-      'allEquipmentType',
-      'allEquipmentPType',
-      'getUsers',
-      'hasRoleAcess'
-    ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseEquipment', 'changeEverything');
-    }
-  },
-  components: {
-    TableMaterial,
-    AddFile,
-    ListProvider,
-    BaseTools,
-    BaseFileModal,
-    MediaSlider,
-    MiniTableDocuments
-  },
-  methods: {
-    ...mapActions([
-      'fetchAllEquipmentType',
-      'getAllEquipmentPType',
-      'createEquipment',
-      'getAllUsers'
-    ]),
-    ...mapMutations([
-      'filterAllPTEquipment',
-      'searchTypeEq',
-      'searchPTypeEq',
-      'delitPathNavigate'
-    ]),
-
-    addProvider() {
-      this.showProvider = true;
-      this.keyWhenModalListProvider = random(10, 999);
-    },
-    pushProvider(provider) {
-      if (!provider) return 0;
-      this.providers.push(provider);
-      this.providersId.push({ id: provider.id });
-    },
-    addInstrument() {
-      this.instrumentKey = random(10, 999);
-      this.instrumentIsShow = true;
-    },
-    addEquipment() {
-      if (!this.equipmentPT) return showMessage('', 'Выберите Подтип', 'w');
-      if (!this.equipmentT) return showMessage('', 'Выберите тип', 'w');
-      if (this.obj.name.length < 3)
-        return showMessage(
-          '',
-          'Наименование должно быть длинее 3-символов',
-          'w'
-        );
-
-      if (!this.formData) this.formData = new FormData();
-      this.obj.parentId = this.equipmentPT.id;
-
-      if (this.providersId) this.providersId = JSON.stringify(this.providersId);
-      this.formData.append('name', this.obj.name);
-      this.formData.append('deliveryTime', this.obj.deliveryTime);
-      this.formData.append('invNymber', this.obj.invNymber);
-      this.formData.append('description', this.obj.description);
-      this.formData.append('parentId', this.obj.parentId);
-      this.formData.append('providers', this.providersId);
-      this.formData.append('responsible', this.obj.responsible);
-      this.formData.append(
-        'instrumentIdList',
-        JSON.stringify(this.obj.instrumentIdList)
-      );
-      this.formData.append('rootParentId', this.equipmentT.id);
-      this.formData.append('attention', this.attention);
-
-      const files = this.docFiles.map(file => file.id);
-      this.formData.append('file_base', JSON.stringify(files));
-
-      this.createEquipment(this.formData);
-      this.exit();
-    },
-    clickEquipment(eq) {
-      this.equipmentT = eq;
-      this.filterAllPTEquipment(eq);
-    },
-    clickEquipmentPT(eq) {
-      this.equipmentPT = eq;
-    },
-    addDock(val) {
-      if (!val?.target?.files) return null;
-      [...val.target.files].forEach(f => {
-        this.docFiles.push(f);
-      });
-      this.keyWhenModalGenerate = random(10, 999);
-      this.isChangeFolderFile = true;
-    },
-    file_unmount(e) {
-      if (!e) return 0;
-      this.formData = e.formData;
-
-      for (const file of this.formData.getAll('document')) {
-        // this.docFiles.push(file);
-        const sliderData = {
-          path: file.url,
-          type: file.typefile,
-          name: file.name
-        };
-        this.dataMedia.push(sliderData);
-      }
-    },
-    unmount_instrument(instruement) {
-      this.obj.instrumentIdList = instruement.instrumentListId;
-      this.listInstrument = instruement.instrumentList;
-    },
-    serhType(eq) {
-      this.searchTypeEq(eq);
-    },
-    serhPType(eq) {
-      this.searchPTypeEq(eq);
-    },
-    exit() {
-      this.$router.push('/baseequipment');
-      this.delitPathNavigate(this.$route.path);
-    },
-    unmount_filemodal(res) {
-      if (res) this.docFiles = res;
-
-      this.docFiles.forEach(file =>
-        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
-      );
-    },
-    addFileModal() {
-      this.fileModalKey = random(1, 999);
-      this.showModalFile = true;
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    await this.fetchAllEquipmentType();
-    await this.getAllUsers({ light: true, checked_caсhе: false });
-    await this.getAllEquipmentPType();
-    this.loader = false;
+    state.dataMedia.push(sliderData);
   }
 };
+
+const unmount_instrument = instrument => {
+  state.obj.instrumentIdList = instrument.instrumentListId;
+  state.listInstrument = instrument.instrumentList;
+};
+
+const searhType = eq => {
+  store.commit('searchTypeEq', eq);
+};
+
+const searhPType = eq => {
+  store.commit('delitPathNavigate', eq);
+};
+
+const exit = () => {
+  router.push('/baseequipment');
+  store.commit('delitPathNavigate', route.path);
+};
+const unmount_filemodal = res => {
+  if (res) state.docFiles = res;
+
+  state.docFiles.forEach(file =>
+    state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+  );
+};
+const addFileModal = () => {
+  state.fileModalKey = random(1, 999);
+  state.showModalFile = true;
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('fetchAllEquipmentType');
+  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await store.dispatch('getAllEquipmentPType');
+  state.loader = false;
+});
 </script>
 <style>
 .sle {
