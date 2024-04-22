@@ -8,14 +8,14 @@
       <button class="btn" @click="openOperation">Сборка по операциям</button>
 
       <strong style="margin-left: 20px">Сортировка по типу:</strong>
-      <select class="btn-small select-small" v-model="sort_type">
+      <select class="btn-small select-small" v-model="state.sort_type">
         <option value="all">Все</option>
         <option value="cbed">Сборки</option>
         <option value="prod">Изделия</option>
       </select>
 
       <strong style="margin-left: 20px">Готовность к сборке:</strong>
-      <select class="btn-small select-small" v-model="sort_readiness">
+      <select class="btn-small select-small" v-model="state.sort_readiness">
         <option value="any">Любая</option>
         <option value="yes">Да</option>
         <option value="no">Нет</option>
@@ -38,7 +38,7 @@
               <input
                 type="checkbox"
                 id="checbox_th"
-                v-if="starting_print"
+                v-if="state.starting_print"
                 :checked="showOrHiddenTh('th1')"
                 @change="thToggleShow('th1')"
               />
@@ -48,7 +48,7 @@
               <input
                 type="checkbox"
                 id="checbox_th"
-                v-if="starting_print"
+                v-if="state.starting_print"
                 :checked="showOrHiddenTh('th2')"
                 @change="thToggleShow('th2')"
               />
@@ -58,7 +58,7 @@
               <input
                 type="checkbox"
                 id="checbox_th"
-                v-if="starting_print"
+                v-if="state.starting_print"
                 :checked="showOrHiddenTh('th3')"
                 @change="thToggleShow('th3')"
               />
@@ -68,7 +68,7 @@
               <input
                 type="checkbox"
                 id="checbox_th"
-                v-if="starting_print"
+                v-if="state.starting_print"
                 :checked="showOrHiddenTh('th4')"
                 @change="thToggleShow('th4')"
               />
@@ -78,7 +78,7 @@
               <input
                 type="checkbox"
                 id="checbox_th"
-                v-if="starting_print"
+                v-if="state.starting_print"
                 :checked="showOrHiddenTh('th5')"
                 @change="thToggleShow('th5')"
               />
@@ -88,7 +88,7 @@
               <input
                 type="checkbox"
                 id="checbox_th"
-                v-if="starting_print"
+                v-if="state.starting_print"
                 :checked="showOrHiddenTh('th6')"
                 @change="thToggleShow('th6')"
               />
@@ -98,7 +98,7 @@
               <input
                 type="checkbox"
                 id="checbox_th"
-                v-if="starting_print"
+                v-if="state.starting_print"
                 :checked="showOrHiddenTh('th7')"
                 @change="thToggleShow('th7')"
               />
@@ -108,7 +108,7 @@
               <input
                 type="checkbox"
                 id="checbox_th"
-                v-if="starting_print"
+                v-if="state.starting_print"
                 :checked="showOrHiddenTh('th8')"
                 @change="thToggleShow('th8')"
               />
@@ -118,7 +118,7 @@
               <input
                 type="checkbox"
                 id="checbox_th"
-                v-if="starting_print"
+                v-if="state.starting_print"
                 :checked="showOrHiddenTh('th9')"
                 @change="thToggleShow('th9')"
               />
@@ -128,7 +128,7 @@
               <input
                 type="checkbox"
                 id="checbox_th"
-                v-if="starting_print"
+                v-if="state.starting_print"
                 :checked="showOrHiddenTh('th10')"
                 @change="thToggleShow('th10')"
               />
@@ -141,7 +141,7 @@
               <input
                 type="checkbox"
                 id="checbox_th"
-                v-if="starting_print"
+                v-if="state.starting_print"
                 :checked="showOrHiddenTh('th11')"
                 @change="thToggleShow('th11')"
               />
@@ -151,7 +151,7 @@
               <input
                 type="checkbox"
                 id="checbox_th"
-                v-if="starting_print"
+                v-if="state.starting_print"
                 :checked="showOrHiddenTh('th12')"
                 @change="thToggleShow('th12')"
               />
@@ -161,7 +161,7 @@
               <input
                 type="checkbox"
                 id="checbox_th"
-                v-if="starting_print"
+                v-if="state.starting_print"
                 :checked="showOrHiddenTh('th13')"
                 @change="thToggleShow('th13')"
               />
@@ -171,7 +171,7 @@
               <input
                 type="checkbox"
                 id="checbox_th"
-                v-if="starting_print"
+                v-if="state.starting_print"
                 :checked="showOrHiddenTh('th14')"
                 @change="thToggleShow('th14')"
               />
@@ -187,7 +187,7 @@
             <th colspan="13"></th>
           </tr>
           <tr
-            v-for="(assemble, inx) of getAssembles"
+            v-for="(assemble, inx) of state.getAssembles"
             :key="assemble"
             @click="e => setObject(assemble, e.target.parentElement)"
             @dblclick="openIzd(assemble)"
@@ -199,7 +199,7 @@
                 v-if="assemble?.cbed?.ava_path"
                 width="100"
                 height="100"
-                :src="pathCDN + assemble?.cbed?.ava_path"
+                :src="state.pathCDN + assemble?.cbed?.ava_path"
                 alt=""
               />
               <img
@@ -304,10 +304,10 @@
       </div>
     </div>
     <div class="btn-control">
-      <div v-if="hasAcess">
+      <div v-if="state.hasAcess">
         <button
           class="btn-small btn-del"
-          v-if="!isArchive"
+          v-if="!state.isArchive"
           @click="removeObject"
         >
           Переместить в архив
@@ -315,14 +315,14 @@
 
         <button
           class="btn-small btn-add"
-          v-if="isArchive"
+          v-if="state.isArchive"
           @click="combackArchive"
         >
           Вернуть из Архива
         </button>
         <button
           class="btn-small btn-del"
-          v-if="isArchive"
+          v-if="state.isArchive"
           @click="removeObject"
         >
           Удалить безвозвратно
@@ -331,346 +331,352 @@
       <button class="btn-small" @click="exportToExcel">Экспорт в EXCEL</button>
       <button
         class="btn-small"
-        v-if="!starting_print"
-        @click="starting_print = true"
+        v-if="!state.starting_print"
+        @click="state.starting_print = true"
       >
         Выбрать столбцы для печати
       </button>
       <button class="btn-small" v-else @click="printPage">Печать</button>
     </div>
     <DescriptionModal
-      v-if="descriptionKey"
-      :key="descriptionKey"
-      :parametrs="description"
+      v-if="state.descriptionKey"
+      :key="state.descriptionKey"
+      :parametrs="state.description"
     />
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles.length"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles.length"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
     <OperationPathModal
-      :assemble="assemble_props"
-      v-if="keyOperationPathModal"
-      :key="keyOperationPathModal"
+      :assemble="state.assemble_props"
+      v-if="state.keyOperationPathModal"
+      :key="state.keyOperationPathModal"
     />
     <OperationModal
-      :key="key_operation_m"
-      v-if="key_operation_m && arr_for_operations_modal.length"
-      :working_arr="arr_for_operations_modal"
+      :key="state.key_operation_m"
+      v-if="state.key_operation_m && state.arr_for_operations_modal.length"
+      :working_arr="state.arr_for_operations_modal"
       :is_type="'cb'"
     />
 
     <ShipmentsModal
-      v-if="shipmentKey"
-      :key="shipmentKey"
-      :izd="izdForSchipment"
+      v-if="state.shipmentKey"
+      :key="state.shipmentKey"
+      :izd="state.izdForSchipment"
     />
 
-    <CbedModalInfo :id="open_cbed" :key="cbedModalKey" v-if="open_cbed" />
+    <CbedModalInfo
+      :id="state.open_cbed"
+      :key="state.cbedModalKey"
+      v-if="state.open_cbed"
+    />
     <ProductModalInfo
-      :id="parametrs_product"
-      :key="productModalKey"
-      v-if="parametrs_product"
+      :id="state.parametrs_product"
+      :key="state.productModalKey"
+      v-if="state.parametrs_product"
     />
     <KitsForPrint
-      :typeSortKits="typeSortKits"
-      :key="titleKitsPrintKey"
-      v-if="titleKitsPrintKey"
-      :assemblys="getAssembles"
+      :typeSortKits="state.typeSortKits"
+      :key="state.titleKitsPrintKey"
+      v-if="state.titleKitsPrintKey"
+      :assemblys="state.getAssembles"
     />
 
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
-<script>
+<script setup>
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
+import { useStore } from 'vuex';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { moreMinusNum } from '../js/methods';
-import MixPrintTable from '@/mixins/print_table';
 import { statusWorkings } from '../js/operation';
 import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { precentWorksAsOperation } from '@/js/operation';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
 import KitsForPrint from '@/components/Assembly/KitsForPrint';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import OperationModal from '@/components/Sclad/WorkingsOperations';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Assembly/OperationPathModal';
+import { computed, onMounted, reactive, watch } from 'vue';
+import { usePrintTable } from '../mixins/composable/usePrintTable';
 
-export default {
-  data() {
-    return {
-      assembles: [],
-      descriptionKey: null,
-      description: '',
-      itemFiles: [],
-      keyWhenModalGenerateFileOpen: random(1, 999),
+const store = useStore();
+const state = reactive({
+  assembles: [],
+  descriptionKey: null,
+  description: '',
+  itemFiles: [],
+  keyWhenModalGenerateFileOpen: random(1, 999),
 
-      operation_stack: [],
+  operation_stack: [],
 
-      keyOperationPathModal: null,
-      key_operation_m: false,
-      arr_for_operations_modal: [],
+  keyOperationPathModal: null,
+  key_operation_m: false,
+  arr_for_operations_modal: [],
 
-      izdForSchipment: null,
-      shipmentKey: null,
+  izdForSchipment: null,
+  shipmentKey: null,
 
-      assemblyWorkings: [],
+  assemblyWorkings: [],
 
-      assemble_props: null,
+  assemble_props: null,
 
-      loader: false,
+  loader: false,
 
-      statusWorkings: statusWorkings,
+  statusWorkings: statusWorkings,
 
-      span: null,
-      selectAssembly: null,
-      isArchive: false,
+  span: null,
+  selectAssembly: null,
+  isArchive: false,
 
-      open_cbed: null,
-      cbedModalKey: null,
+  open_cbed: null,
+  cbedModalKey: null,
 
-      parametrs_product: null,
-      productModalKey: null,
+  parametrs_product: null,
+  productModalKey: null,
 
-      sort_type: 'all',
-      sort_readiness: 'any',
+  sort_type: 'all',
+  sort_readiness: 'any',
 
-      hide_ths_print: ['th8', 'th9', 'th12', 'th14'],
-      starting_print: false,
-      typeSortKits: '',
-      titleKitsPrintKey: null
-    };
-  },
-  mixins: [MixPrintTable],
-  computed: {
-    ...mapGetters(['getAssembles', 'hasRoleAcess']),
-    pathCDN() {
-      return PATH_TO_FILE_CDN;
-    }
-  },
-  components: {
-    OperationModal,
-    DescriptionModal,
-    OpensFile,
-    OperationPathModal,
-    ShipmentsModal,
-    ShipmentList,
-    CbedModalInfo,
-    ProductModalInfo,
-    KitsForPrint
-  },
-  watch: {
-    sort_type: function (val) {
-      this.sortAssemblyType(val);
-    },
-    sort_readiness: function (val) {
-      this.sortAssemblyReadiness(val);
-    }
-  },
-  methods: {
-    ...mapActions([
-      'fetchAssemble',
-      'getOneCbEdField',
-      'fetchAssemblyDelete',
-      'fetchCombackAssemble',
+  starting_print: false,
+  typeSortKits: '',
+  titleKitsPrintKey: null,
 
-      'getAllChildrensListCbed',
-      'getAllChildrensListProduct',
+  pathCDN: computed(() => PATH_TO_FILE_CDN),
 
-      'fetchIncludesProduct'
-    ]),
-    ...mapMutations([
-      'filterAssemblByShipments',
-      'sortAssemply',
-      'sortAssemblyType',
-      'sortAssemblyReadiness',
-      'clearAssemble'
-    ]),
-    hasAcess() {
-      return this.hasRoleAcess('assembly', 'changeEverything');
-    },
-    async combackArchive() {
-      if (!this.selectAssembly)
-        return showMessage('', 'Выберите объект для изменения', 'w');
-      const res = await this.fetchCombackAssemble(this.selectAssembly.id);
-      if (res) return showMessage('', 'Сборка возвращена из архива', 's');
-      else return showMessage('', 'Сборку не удалось вернуть из архива', 's');
-    },
-    keySearch(str) {
-      this.sortAssemply(str);
-    },
-    showOperationLength(obj) {
-      return obj?.tech_process?.operations?.length || 0;
-    },
-    showArchive() {
-      this.isArchive = !this.isArchive;
-      this.fetchAssemble(this.isArchive);
-    },
-    setObject(obj, e) {
-      this.span = eSelectSpan(this.span, e);
-      this.selectAssembly = obj;
-    },
-    async removeObject() {
-      if (!this.selectAssembly)
-        return showMessage('', 'Выберите объект для удаления', 'w');
-      await this.fetchAssemblyDelete(this.selectAssembly.id);
+  getAssembles: computed(() => store.getters.getAssembles),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('assembly', 'changeEverything')
+  )
+});
 
-      return showMessage('', 'Статус Сборки изменен', 's');
-    },
-    printPage() {
-      print({
-        printable: 'tablebody',
-        type: 'html',
-        targetStyles: ['*'],
-        documentTitle: 'Сборка',
-        ignoreElements: [...this.hide_ths_print, 'checbox_th', 'search_th'],
-        font_size: '10pt'
-      });
+watch(
+  () => state.sort_type,
+  newVal => {
+    console.log('newVal: ', newVal);
+    store.commit('sortAssemblyType', newVal);
+  }
+);
 
-      this.starting_print = false;
-    },
-    moreMinNull(num) {
-      return moreMinusNum(num);
-    },
-    precentWorks(sclad_issue) {
-      return precentWorksAsOperation(sclad_issue);
-    },
-    returnStatus(status, precent = null) {
-      if (
-        status == this.statusWorkings[1] ||
-        status == this.statusWorkings[4] ||
-        precent == '100%'
-      )
-        return 'success_operation';
-      if (status == this.statusWorkings[0]) return 'work_operation';
-      return 'delete_operation';
-    },
-    toSetOrders(shipments) {
-      this.filterAssemblByShipments(shipments.cbed_ids);
-    },
-    openIzd(ass) {
-      const id = ass.cbed.id;
-      if (!id) return false;
-      if (ass.type_izd == 'cbed') {
-        this.open_cbed = id;
-        this.cbedModalKey = random(1, 999);
-      } else {
-        this.parametrs_product = id;
-        this.productModalKey = random(1, 999);
-      }
-    },
-    openDescription(description) {
-      this.descriptionKey = random(1, 999);
-      this.description = description;
-    },
-    async openDocuments(id, type_izd) {
-      this.loader = true;
-      const obj =
-        type_izd == 'cbed'
-          ? await this.getOneCbEdField({ fields: 'documents', id })
-          : await this.fetchIncludesProduct({ includes: ['documents'], id });
-      this.loader = false;
+watch(
+  () => state.sort_readiness,
+  newVal => {
+    console.log('newVal: ', newVal);
+    store.commit('sortAssemblyReadiness', newVal);
+  }
+);
 
-      if (!obj?.documents?.length)
-        return showMessage('', 'Документов нет', 'w', this);
+const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
+  'th8',
+  'th9',
+  'th12',
+  'th14'
+]);
 
-      this.keyWhenModalGenerateFileOpen = random(1, 999);
-      this.itemFiles = obj.documents;
-    },
-    openOperationPath(assemble) {
-      if (!assemble?.tech_process?.operations)
-        return showMessage('', 'Нет Технологической операции! ', 'w');
+const combackArchive = async () => {
+  if (!state.selectAssembly)
+    return showMessage('', 'Выберите объект для изменения', 'w');
+  const res = await store.dispatch(
+    'fetchCombackAssemble',
+    state.selectAssembly.id
+  );
+  if (res) return showMessage('', 'Сборка возвращена из архива', 's');
+  else return showMessage('', 'Сборку не удалось вернуть из архива', 's');
+};
 
-      this.assemble_props = assemble;
-      this.keyOperationPathModal = random(1, 999);
-    },
-    openOperation() {
-      this.key_operation_m = random(1, 999);
-    },
-    returnFirstDate(ass) {
-      const { shipments } = ass?.cbed;
+const keySearch = str => {
+  store.commit('sortAssemply', str);
+};
 
-      return shipments && shipments.length ? shipments[0].date_shipments : '-';
-    },
-    toSetOrdersAss(work) {
-      this.filterAssemblByShipments(work.cbed_ids);
-    },
-    async returnShipmentsDateModal(izd, type) {
-      this.izdForSchipment = { izd, type: type };
-      this.shipmentKey = random(1, 999);
-    },
-    async exportToExcel() {
-      let dt = new Date().toLocaleString('ru-RU').split(', ');
-      dt = dt.join('_');
+const showOperationLength = obj => {
+  return obj?.tech_process?.operations?.length || 0;
+};
 
-      const tablebody = document.getElementById('tablebody');
-      const formatName = `Сборка от ${dt}`;
+const showArchive = () => {
+  state.isArchive = !state.isArchive;
+  store.dispatch('fetchAssemble', state.isArchive);
+};
 
-      const workbook = XLSX.utils.table_to_book(tablebody, {
-        sheet: 'sheet'
-      });
+const setObject = (obj, e) => {
+  state.span = eSelectSpan(state.span, e);
+  state.selectAssembly = obj;
+};
 
-      const wscols = Array.from({ length: 16 }, (_, inx) => {
-        if (inx === 0) return { wch: 5 };
-        return { wch: 20 };
-      });
+const removeObject = async () => {
+  if (!state.selectAssembly)
+    return showMessage('', 'Выберите объект для удаления', 'w');
+  await store.dispatch('fetchAssemblyDelete', state.selectAssembly.id);
 
-      const sheet = workbook.Sheets['sheet'];
+  return showMessage('', 'Статус Сборки изменен', 's');
+};
 
-      sheet['!rows'][0] = { hpt: 25, hpx: 25, level: 2 };
-      sheet['!rows'][1] = { hpt: 30, hpx: 30, level: 2 };
+const printPage = () => {
+  print({
+    printable: 'tablebody',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Сборка',
+    ignoreElements: [...hide_ths_print.value, 'checbox_th', 'search_th'],
+    font_size: '10pt'
+  });
 
-      sheet['!cols'] = wscols;
-      sheet['!cols'][7] = { hidden: true };
-      sheet['!cols'][8] = { hidden: true };
-      sheet['!cols'][10] = { hidden: true };
-      sheet['!cols'][12] = { hidden: true };
-      sheet['!cols'][15] = { hidden: true };
+  state.starting_print = false;
+};
 
-      sheet['A2'] = { t: 's', v: formatName };
+const moreMinNull = num => {
+  return moreMinusNum(num);
+};
 
-      const wopts = {
-        bookType: 'xlsx',
-        bookSST: false,
-        type: 'base64'
-      };
-      const wbout = XLSX.write(workbook, wopts);
-      const mediaType =
-        'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
-        wbout;
-      window.location.href = mediaType;
-    },
-    openKitsPrint(type) {
-      this.typeSortKits = type;
-      this.titleKitsPrintKey = random(1, 999);
-    },
-    transmittedMinusAccepted({ KOLVO_SUBMITTED, kolvo_create }) {
-      return moreMinusNum(KOLVO_SUBMITTED - kolvo_create);
-    },
-    async clearAllAssemble() {
-      this.loader = true;
-      this.clearAssemble();
-      await this.fetchAssemble();
-      this.loader = false;
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    await this.fetchAssemble();
-    this.arr_for_operations_modal = this.getAssembles;
+const precentWorks = sclad_issue => {
+  return precentWorksAsOperation(sclad_issue);
+};
 
-    this.loader = false;
+const returnStatus = (status, precent = null) => {
+  if (
+    status == state.statusWorkings[1] ||
+    status == state.statusWorkings[4] ||
+    precent == '100%'
+  )
+    return 'success_operation';
+  if (status == state.statusWorkings[0]) return 'work_operation';
+  return 'delete_operation';
+};
+
+const toSetOrders = shipments => {
+  store.commit('filterAssemblByShipments', shipments.cbed_ids);
+};
+
+const openIzd = ass => {
+  const id = ass.cbed.id;
+  if (!id) return false;
+  if (ass.type_izd == 'cbed') {
+    state.open_cbed = id;
+    state.cbedModalKey = random(1, 999);
+  } else {
+    state.parametrs_product = id;
+    state.productModalKey = random(1, 999);
   }
 };
+
+const openDescription = description => {
+  state.descriptionKey = random(1, 999);
+  state.description = description;
+};
+
+const openDocuments = async (id, type_izd) => {
+  state.loader = true;
+  const obj =
+    type_izd == 'cbed'
+      ? await store.dispatch('getOneCbEdField', { fields: 'documents', id })
+      : await store.dispatch('fetchIncludesProduct', {
+          includes: ['documents'],
+          id
+        });
+  state.loader = false;
+
+  if (!obj?.documents?.length) return showMessage('', 'Документов нет', 'w');
+
+  state.keyWhenModalGenerateFileOpen = random(1, 999);
+  state.itemFiles = obj.documents;
+};
+
+const openOperationPath = assemble => {
+  if (!assemble?.tech_process?.operations)
+    return showMessage('', 'Нет Технологической операции! ', 'w');
+
+  state.assemble_props = assemble;
+  state.keyOperationPathModal = random(1, 999);
+};
+
+const openOperation = () => {
+  state.key_operation_m = random(1, 999);
+};
+
+const returnFirstDate = ass => {
+  const { shipments } = ass?.cbed;
+
+  return shipments && shipments.length ? shipments[0].date_shipments : '-';
+};
+
+const toSetOrdersAss = work => {
+  store.commit('filterAssemblByShipments', work.cbed_ids);
+};
+
+const returnShipmentsDateModal = (izd, type) => {
+  state.izdForSchipment = { izd, type: type };
+  state.shipmentKey = random(1, 999);
+};
+
+const exportToExcel = async () => {
+  let dt = new Date().toLocaleString('ru-RU').split(', ');
+  dt = dt.join('_');
+
+  const tablebody = document.getElementById('tablebody');
+  const formatName = `Сборка от ${dt}`;
+
+  const workbook = XLSX.utils.table_to_book(tablebody, {
+    sheet: 'sheet'
+  });
+
+  const wscols = Array.from({ length: 16 }, (_, inx) => {
+    if (inx === 0) return { wch: 5 };
+    return { wch: 20 };
+  });
+
+  const sheet = workbook.Sheets['sheet'];
+
+  sheet['!rows'][0] = { hpt: 25, hpx: 25, level: 2 };
+  sheet['!rows'][1] = { hpt: 30, hpx: 30, level: 2 };
+
+  sheet['!cols'] = wscols;
+  sheet['!cols'][7] = { hidden: true };
+  sheet['!cols'][8] = { hidden: true };
+  sheet['!cols'][10] = { hidden: true };
+  sheet['!cols'][12] = { hidden: true };
+  sheet['!cols'][15] = { hidden: true };
+
+  sheet['A2'] = { t: 's', v: formatName };
+
+  const wopts = {
+    bookType: 'xlsx',
+    bookSST: false,
+    type: 'base64'
+  };
+  const wbout = XLSX.write(workbook, wopts);
+  const mediaType =
+    'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
+    wbout;
+  window.location.href = mediaType;
+};
+
+const transmittedMinusAccepted = ({ KOLVO_SUBMITTED, kolvo_create }) => {
+  return moreMinusNum(KOLVO_SUBMITTED - kolvo_create);
+};
+
+const clearAllAssemble = async () => {
+  state.loader = true;
+  store.commit('clearAssemble');
+  await store.dispatch('fetchAssemble');
+  state.loader = false;
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('fetchAssemble');
+  state.arr_for_operations_modal = state.getAssembles;
+
+  state.loader = false;
+});
 </script>
 <style scoped>
 .table_block > div:first-child {
