@@ -105,8 +105,8 @@ const update = () => {
 };
 
 onMounted(() => {
-  if (state.parametrs.type != 'create') state.titleapp = 'Редактирование';
-  if (state.parametrs.type == 'edit') state.inputs = state.parametrs.data.name;
+  if (props.parametrs.type != 'create') props.titleapp = 'Редактирование';
+  if (props.parametrs.type == 'edit') state.inputs = props.parametrs.data.name;
 });
 </script>
 
