@@ -369,8 +369,8 @@ export default {
     },
     isDisabled(field) {
       if (!this.selectTypeMaterial || !field) return true;
-      return this.selectTypeMaterial?.characteristics[field]?.znach !==
-        'permanent'
+      return this.selectTypeMaterial?.characteristics[field]?.znach ===
+        'variable'
         ? false
         : true;
     },
@@ -382,7 +382,7 @@ export default {
         if (!tmCharacteristics || !materialCharacteristics) return false;
         if (!tmCharacteristics[key] || !materialCharacteristics[key])
           return false;
-        const tm = tmCharacteristics[key].znach !== 'permanent' ? true : false;
+        const tm = tmCharacteristics[key].znach === 'variable' ? true : false;
         const m = materialCharacteristics[key].znach > 0;
 
         return tm || m;
