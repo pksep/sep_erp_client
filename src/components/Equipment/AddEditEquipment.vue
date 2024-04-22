@@ -97,7 +97,7 @@ const update = () => {
   if (state.inputs.length < 3)
     return showMessage('', 'Наименование должно быть более 3-х символов', 'w');
   emits('unmount', {
-    type: state.parametrs.equipment,
+    type: props.parametrs.equipment,
     action: 'edit',
     name: state.inputs
   });
@@ -105,7 +105,7 @@ const update = () => {
 };
 
 onMounted(() => {
-  if (props.parametrs.type != 'create') props.titleapp = 'Редактирование';
+  if (props.parametrs.type != 'create') state.titleapp = 'Редактирование';
   if (props.parametrs.type == 'edit') state.inputs = props.parametrs.data.name;
 });
 </script>

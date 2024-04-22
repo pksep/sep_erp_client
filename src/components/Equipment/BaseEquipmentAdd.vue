@@ -179,11 +179,13 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 
-import { onMounted, useRouter, reactive, computed } from 'vue';
+import { onMounted, reactive, computed } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 
 const store = useStore();
 const router = useRouter();
+const route = useRoute();
 const state = reactive({
   equipmentT: null,
   equipmentPT: null,
