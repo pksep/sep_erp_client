@@ -31,14 +31,14 @@
         <div class="btn-control body_table_instr" v-if="state.hasAcess">
           <button
             class="btn-small btn-add"
-            v-if="!get_one"
+            v-if="!props.get_one"
             @click="addEuipmentToList"
           >
             Выбрать
           </button>
           <button
             class="btn-small btn-add"
-            v-if="get_one"
+            v-if="props.get_one"
             @click="returnOneEquipment"
           >
             Выбрать
@@ -57,7 +57,7 @@
           </table>
         </div>
         <div class="container__out-btn-control" v-if="state.hasAcess">
-          <div class="btn-control out-btn-control" v-if="!get_one">
+          <div class="btn-control out-btn-control" v-if="!props.get_one">
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button
               class="btn-status btn-black"
@@ -81,7 +81,7 @@
 import { random } from 'lodash';
 import ModalInformation from './ModalInformation';
 import TableMaterial from '@/components/Materials/TableMaterial';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, defProps } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '../../mixins/composable/useModal';
 
