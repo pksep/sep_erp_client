@@ -5,7 +5,7 @@
         <h3>База материалов</h3>
         <div class="type-issue">
           <span
-            ref="all"
+            ref="allRefElement"
             class="active"
             @click="e => instansMaterial(0, e.target)"
             >Все</span
@@ -23,9 +23,9 @@
         <div class="cont">
           <div>
             <TableMaterial
-              :alltypeM="alltypeM"
+              :alltypeM="state.alltypeM"
               :title="
-                instansLet != 0 && instansLet != 1
+                state.instansLet != 0 && state.instansLet != 1
                   ? 'Тип (Категория)'
                   : 'Тип (Тип профиля заготовки)'
               "
@@ -34,9 +34,9 @@
               @clickMat="clickMat"
             />
             <TableMaterial
-              :alltypeM="allPodTypeM"
+              :alltypeM="state.allPodTypeM"
               :title="
-                instansLet != 0 && instansLet != 1
+                state.instansLet != 0 && state.instansLet != 1
                   ? 'Подтип (Материал)'
                   : 'Подтип (Материал заготовки)'
               "
@@ -45,7 +45,7 @@
               @clickMat="clickMat"
             />
             <TableMaterial
-              :alltypeM="getOnePodMaterial"
+              :alltypeM="state.getOnePodMaterial"
               :title="'Наименование (Марка / типоразмер)'"
               :type="'podPM'"
               :attention="true"
@@ -56,7 +56,11 @@
               @clickMat="clickMat"
             />
           </div>
-          <div class="btn-control" style="margin-top: 10px" v-if="hasAcess">
+          <div
+            class="btn-control"
+            style="margin-top: 10px"
+            v-if="state.hasAcess"
+          >
             <button
               class="btn-small btn-add"
               @click="$router.push({ path: `/material/add/create/0` })"
@@ -70,178 +74,167 @@
               Редактировать
             </button>
           </div>
-          <div class="btn-control" v-if="hasAcess">
+          <div class="btn-control" v-if="state.hasAcess">
             <button class="btn-small" @click="banPPM">В архив</button>
           </div>
         </div>
       </div>
-      <TableNode v-if="this.podPodMaterial" :izd="podPodMaterial" />
+      <TableNode v-if="state.podPodMaterial" :izd="state.podPodMaterial" />
       <OpensFile
-        :parametrs="itemFiles"
-        v-if="itemFiles != null"
-        :key="keyWhenModalGenerateFileOpen"
+        :parametrs="state.itemFiles"
+        v-if="state.itemFiles != null"
+        :key="state.keyWhenModalGenerateFileOpen"
       />
-      <Loader v-if="loader" />
+      <Loader v-if="state.loader" />
     </div>
   </div>
 </template>
-<script>
+<script setup>
 import random from 'lodash';
 import { showMessage } from '@/js/';
 import OpensFile from '@/components/FileBase/OpenFile';
 import TableNode from '@/components/Materials/TableNode';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
+import { useStore } from 'vuex';
 import TableMaterial from '@/components/Materials/TableMaterial';
+import { computed, onMounted, reactive, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
-export default {
-  data() {
-    return {
-      material: null,
-      podMaterial: null,
-      podPodMaterial: null,
-      itemFiles: null,
-      keyWhenModalGenerateFileOpen: random(10, 999),
-      span: null,
-      instansLet: 0,
+const store = useStore();
+const router = useRouter();
+const state = reactive({
+  material: null,
+  podMaterial: null,
+  podPodMaterial: null,
+  itemFiles: null,
+  keyWhenModalGenerateFileOpen: random(10, 999),
+  span: null,
+  instansLet: 0,
 
-      loader: false
-    };
-  },
-  components: { TableMaterial, OpensFile, TableNode },
-  computed: {
-    ...mapGetters([
-      'alltypeM',
-      'allPodTypeM',
-      'getOnePodMaterial',
-      'hasRoleAcess'
-    ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseMaterial', 'changeEverything');
-    }
-  },
-  methods: {
-    ...mapActions([
-      'getAllTypeMaterial',
-      'getOnePodType',
-      'bannedPPM',
-      'fetchGetOnePPM',
-      'getAllPodTypeMaterial',
-      'fetchGetAllPPM',
-      'getIncludeForMaterial'
-    ]),
-    ...mapMutations([
-      'filterByNameMaterial',
-      'filterMatByPodType',
-      'getInstansMaterial',
-      'searchTypeMutation',
-      'searchPTypeMutation',
-      'searchMaterialMutation',
-      'clearCascheMaterial',
-      'filterToAttentionMat',
-      'setOneTypeMMytation',
-      'filterMaterialToDate'
-    ]),
+  loader: false,
 
-    instansMaterial(instans, span) {
-      if (!this.span) this.span = this.$refs.all;
-      if (span.classList.contains('active')) return 0;
-      this.span.classList.remove('active');
-      span.classList.add('active');
-      this.span = span;
+  alltypeM: computed(() => store.getters.alltypeM),
+  allPodTypeM: computed(() => store.getters.allPodTypeM),
+  getOnePodMaterial: computed(() => store.getters.getOnePodMaterial),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseMaterial', 'changeEverything')
+  )
+});
 
-      this.getInstansMaterial(instans);
-      this.instansLet = instans;
-    },
-    unmount_attention() {
-      this.filterToAttentionMat();
-    },
-    sortToDate() {
-      this.filterMaterialToDate();
-    },
-    async clickMat(mat, type) {
-      this.loader = true;
+const allRefElement = ref(null);
 
-      if (type == 'type') {
-        this.material = mat;
-        this.setOneTypeMMytation(mat);
-        this.filterByNameMaterial(mat);
-        if (mat.podMaterials && mat.podMaterials.length && this.instansLet != 1)
-          this.filterMatByPodType(mat.podMaterials);
-        else await this.getAllPodTypeMaterial(1);
-      }
+const instansMaterial = (instans, span) => {
+  if (!state.span) state.span = allRefElement.value;
 
-      if (type == 'podM') await this.getOnePodType(mat.id);
-      if (type == 'podPM') {
-        this.podPodMaterial = mat;
-        const material = await this.fetchGetOnePPM({ id: mat.id, light: true });
+  if (span.classList.contains('active')) return 0;
+  state.span.classList.remove('active');
+  span.classList.add('active');
+  state.span = span;
 
-        const includes = await this.getIncludeForMaterial({
-          id: material.id,
-          includes: ['documents', 'detals', 'cbeds', 'products', 'providers']
-        });
-        this.podPodMaterial = material;
-
-        if (includes) {
-          this.podPodMaterial.documents = includes.documents;
-          this.podPodMaterial.detals = includes.detals;
-          this.podPodMaterial.cbeds = includes.cbeds;
-          this.podPodMaterial.products = includes.products;
-          this.podPodMaterial.providers = includes.providers;
-        }
-
-        if (
-          this.podPodMaterial.documents &&
-          this.podPodMaterial.documents.length > 0
-        ) {
-          this.itemFiles = this.podPodMaterial.documents;
-          this.keyWhenModalGenerateFileOpen = random(10, 999);
-        }
-      }
-
-      this.loader = false;
-    },
-    editMaterial() {
-      if (!this.podPodMaterial) return 0;
-      this.$router.push({
-        path: `/material/add/edit/${this.podPodMaterial.id}`
-      });
-    },
-    createCopy() {
-      if (!this.podPodMaterial) return 0;
-      this.$router.push({
-        path: `/material/add/copy/${this.podPodMaterial.id}`
-      });
-    },
-    async banPPM() {
-      if (!this.podPodMaterial) return 0;
-
-      this.loader = true;
-      const res = await this.bannedPPM(this.podPodMaterial.id);
-      if (!res) return showMessage('', 'Произошла ошибка', 'e');
-      showMessage('', 'Материал перемещен в архив', 's');
-      this.loader = false;
-    },
-    searchTypeM(str) {
-      this.searchTypeMutation(str);
-    },
-    searchPT(str) {
-      this.searchPTypeMutation(str);
-    },
-    searchM(str) {
-      this.searchMaterialMutation(str);
-    }
-  },
-  async mounted() {
-    this.loader = true;
-
-    this.clearCascheMaterial();
-    await this.getAllTypeMaterial();
-    await this.getAllPodTypeMaterial();
-    await this.fetchGetAllPPM();
-
-    this.loader = false;
-  }
+  store.commit('getInstansMaterial', instans);
+  state.instansLet = instans;
 };
+
+const unmount_attention = () => {
+  store.commit('filterToAttentionMat');
+};
+
+const sortToDate = () => {
+  store.commit('filterMaterialToDate');
+};
+
+const clickMat = async (mat, type) => {
+  state.loader = true;
+
+  if (type == 'type') {
+    state.material = mat;
+    store.commit('setOneTypeMMytation', mat);
+    store.commit('filterByNameMaterial', mat);
+
+    if (mat.podMaterials && mat.podMaterials.length && state.instansLet != 1)
+      store.commit('filterMatByPodType', mat.podMaterials);
+    else await store.dispatch('getAllPodTypeMaterial', 1);
+  }
+
+  if (type == 'podM') await store.dispatch('getOnePodType', mat.id);
+  if (type == 'podPM') {
+    state.podPodMaterial = mat;
+    const material = await store.dispatch('fetchGetOnePPM', {
+      id: mat.id,
+      light: true
+    });
+
+    const includes = await store.dispatch('getIncludeForMaterial', {
+      id: material.id,
+      includes: ['documents', 'detals', 'cbeds', 'products', 'providers']
+    });
+    state.podPodMaterial = material;
+
+    if (includes) {
+      state.podPodMaterial.documents = includes.documents;
+      state.podPodMaterial.detals = includes.detals;
+      state.podPodMaterial.cbeds = includes.cbeds;
+      state.podPodMaterial.products = includes.products;
+      state.podPodMaterial.providers = includes.providers;
+    }
+
+    if (
+      state.podPodMaterial.documents &&
+      state.podPodMaterial.documents.length > 0
+    ) {
+      state.itemFiles = state.podPodMaterial.documents;
+      state.keyWhenModalGenerateFileOpen = random(10, 999);
+    }
+  }
+
+  state.loader = false;
+};
+
+const editMaterial = () => {
+  if (!state.podPodMaterial) return 0;
+  router.push({
+    path: `/material/add/edit/${state.podPodMaterial.id}`
+  });
+};
+
+const createCopy = () => {
+  if (!state.podPodMaterial) return 0;
+  router.push({
+    path: `/material/add/copy/${state.podPodMaterial.id}`
+  });
+};
+
+const banPPM = async () => {
+  if (!state.podPodMaterial) return 0;
+
+  state.loader = true;
+  const res = await store.dispatch('bannedPPM', state.podPodMaterial.id);
+  if (!res) return showMessage('', 'Произошла ошибка', 'e');
+  showMessage('', 'Материал перемещен в архив', 's');
+  state.loader = false;
+};
+
+const searchTypeM = str => {
+  store.commit('searchTypeMutation', str);
+};
+
+const searchPT = str => {
+  store.commit('searchPTypeMutation', str);
+};
+
+const searchM = str => {
+  store.commit('searchMaterialMutation', str);
+};
+
+onMounted(async () => {
+  state.loader = true;
+
+  store.commit('clearCascheMaterial');
+  await store.dispatch('getAllTypeMaterial');
+  await store.dispatch('getAllPodTypeMaterial');
+  await store.dispatch('fetchGetAllPPM');
+
+  state.loader = false;
+});
 </script>
 <style scoped>
 .cont {

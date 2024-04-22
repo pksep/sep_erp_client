@@ -6,7 +6,7 @@
           <h3>База Покупателей</h3>
           <div class="table-scroll">
             <TableBuyer
-              :allBuyer="allBuyer"
+              :allBuyer="state.allBuyer"
               @unmount="setBuyer"
               :attention="true"
               @sortToDate="sortToDate"
@@ -14,22 +14,27 @@
               @unmount_attention="unmount_attention"
             />
           </div>
-          <div class="btn-control" v-if="hasAcess">
+          <div class="btn-control" v-if="state.hasAcess">
             <button class="btn-small btn-add" @click="create">Создать</button>
             <button class="btn-small" @click="edit">Редактировать</button>
             <button class="btn-small" @click="ban">В архив</button>
           </div>
         </div>
       </div>
-      <div class="right-block-bprovider" v-if="buyer">
+      <div class="right-block-bprovider" v-if="state.buyer">
         <h3>Подробная информация о покупателе</h3>
         <div class="block">
           <div class="first-block-description">
             <p>
-              <span>Наименование: </span><input type="text" :value="obj.name" />
+              <span>Наименование: </span
+              ><input type="text" :value="state.obj.name" />
             </p>
-            <p><span>ИНН: </span><input type="text" :value="obj.inn" /></p>
-            <p><span>КПП: </span><input type="text" :value="obj.cpp" /></p>
+            <p>
+              <span>ИНН: </span><input type="text" :value="state.obj.inn" />
+            </p>
+            <p>
+              <span>КПП: </span><input type="text" :value="state.obj.cpp" />
+            </p>
           </div>
           <div>
             <div class="block-d-r">
@@ -37,7 +42,11 @@
                 <div>
                   <h3>Реквизиты</h3>
                   <table class="table_rek">
-                    <tr class="td-row" v-for="rek in obj.rekvisit" :key="rek">
+                    <tr
+                      class="td-row"
+                      v-for="rek in state.obj.rekvisit"
+                      :key="rek"
+                    >
                       <th>{{ rek.name }}</th>
                       <td>{{ rek.description }}</td>
                     </tr>
@@ -46,7 +55,11 @@
                 <div>
                   <h3>Контакты</h3>
                   <table class="table_rek">
-                    <tr class="td-row" v-for="cont in obj.contact" :key="cont">
+                    <tr
+                      class="td-row"
+                      v-for="cont in state.obj.contact"
+                      :key="cont"
+                    >
                       <th>{{ cont.initial }}</th>
                       <th>{{ cont.description }}</th>
                     </tr>
@@ -54,7 +67,10 @@
                 </div>
                 <div>
                   <h3>Описание / примечание</h3>
-                  <textarea maxlength="250" :value="obj.description"></textarea>
+                  <textarea
+                    maxlength="250"
+                    :value="state.obj.description"
+                  ></textarea>
                 </div>
               </div>
               <div>
@@ -67,7 +83,7 @@
                       </tr>
                       <tr
                         class="td-row"
-                        v-for="doc in obj.documents"
+                        v-for="doc in state.obj.documents"
                         :key="doc"
                         @click="clickDoc(doc)"
                       >
@@ -81,10 +97,7 @@
             </div>
             <div>
               <h3>Заказы покупателя</h3>
-              <div
-                class="scroll-table"
-                v-if="buyer.shipments && buyer.shipments.length"
-              >
+              <div class="scroll-table" v-if="state?.buyer?.shipments?.length">
                 <table>
                   <tr>
                     <th>№ Заказа</th>
@@ -97,7 +110,7 @@
                     <th>Статус</th>
                   </tr>
                   <tr
-                    v-for="shipments in buyer.shipments"
+                    v-for="shipments in state.buyer.shipments"
                     :key="shipments"
                     class="td-row"
                   >
@@ -134,136 +147,131 @@
     </div>
     <router-view />
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
     <DescriptionModal
-      v-if="descriptionKey"
-      :key="descriptionKey"
-      :parametrs="description"
+      v-if="state.descriptionKey"
+      :key="state.descriptionKey"
+      :parametrs="state.description"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script>
+<script setup>
 import random from 'lodash';
+import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import TableBuyer from '@/components/BaseBuyer/TableBuyer';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
-import DescriptionModal from '@/UI/DescriptionModal';
+import { useStore } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
+import { useRouter } from 'vue-router';
 
-export default {
-  data() {
-    return {
-      obj: {
-        name: '',
-        inn: '',
-        cpp: '',
-        description: '',
-        contact: [],
-        rekvisit: [],
-        documents: []
-      },
-      buyer: null,
-      descriptionKey: null,
-      description: '',
+const store = useStore();
+const router = useRouter();
 
-      itemFiles: null,
-      keyWhenModalGenerateFileOpen: random(10, 999),
-      loader: false
-    };
+const state = reactive({
+  obj: {
+    name: '',
+    inn: '',
+    cpp: '',
+    description: '',
+    contact: [],
+    rekvisit: [],
+    documents: []
   },
-  computed: {
-    ...mapGetters(['allBuyer', 'allProduct', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('baseBuyer', 'changeEverything');
-    }
-  },
-  components: {
-    OpensFile,
-    DescriptionModal,
-    TableBuyer
-  },
-  methods: {
-    ...mapActions([
-      'fetchAllBuyers',
-      'fetchBuyerBan',
-      'getAllProduct',
-      'fetchIncludesBuyer'
-    ]),
-    ...mapMutations([
-      'setBuyerState',
-      'filterToAttentionBuyer',
-      'filterBuyerToDate'
-    ]),
+  buyer: null,
+  descriptionKey: null,
+  description: '',
 
-    async setBuyer(buyer) {
-      this.loader = true;
-      const { documents, shipments } = await this.fetchIncludesBuyer({
-        includes: ['documents', 'shipments'],
-        id: buyer.id
-      });
-      buyer.documents = documents || [];
-      buyer.shipments = shipments || [];
-      this.loader = false;
+  itemFiles: null,
+  keyWhenModalGenerateFileOpen: random(10, 999),
+  loader: false,
 
-      this.setBuyerState(buyer);
-      this.buyer = buyer;
-      this.obj.name = buyer.name;
-      this.obj.inn = buyer.inn;
-      this.obj.cpp = buyer.cpp;
-      this.obj.description = buyer.description;
-      if (buyer.contacts) this.obj.contact = JSON.parse(buyer.contacts);
+  allBuyer: computed(() => store.getters.allBuyer),
+  allProduct: computed(() => store.getters.allProduct),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseBuyer', 'changeEverything')
+  )
+});
 
-      if (buyer.rekvisit) this.obj.rekvisit = JSON.parse(buyer.rekvisit);
+const setBuyer = async buyer => {
+  state.loader = true;
+  const { documents, shipments } = await store.dispatch('fetchIncludesBuyer', {
+    includes: ['documents', 'shipments'],
+    id: buyer.id
+  });
+  buyer.documents = documents || [];
+  buyer.shipments = shipments || [];
+  state.loader = false;
 
-      if (buyer.documents) this.obj.documents = buyer.documents;
-    },
-    unmount_attention() {
-      this.filterToAttentionBuyer();
-    },
-    sortToDate() {
-      this.filterBuyerToDate();
-    },
-    clickDoc(files) {
-      if (files) {
-        this.itemFiles = files;
-        this.keyWhenModalGenerateFileOpen = random(10, 999);
-      }
-    },
-    create() {
-      this.$router.push({ path: '/buyer/create' });
-    },
-    edit() {
-      if (!this.buyer) return 0;
-      this.$router.push({ path: '/buyer/edit' });
-    },
-    ban() {
-      if (!this.buyer.id) return 0;
-      this.fetchBuyerBan(this.buyer.id);
-    },
-    openDescription(description) {
-      this.descriptionKey = random(1, 999);
-      this.description = description;
-    },
-    returnNameProduct(id) {
-      for (const product of this.allProduct) {
-        if (product.id == id) return product.name;
-      }
-    }
-  },
-  async mounted() {
-    this.loader = true;
+  store.commit('setBuyerState', buyer);
+  state.buyer = buyer;
+  state.obj.name = buyer.name;
+  state.obj.inn = buyer.inn;
+  state.obj.cpp = buyer.cpp;
+  state.obj.description = buyer.description;
+  if (buyer.contacts) state.obj.contact = JSON.parse(buyer.contacts);
 
-    await this.fetchAllBuyers(true);
-    await this.getAllProduct({
-      light: true
-    });
+  if (buyer.rekvisit) state.obj.rekvisit = JSON.parse(buyer.rekvisit);
 
-    this.loader = false;
+  if (buyer.documents) state.obj.documents = buyer.documents;
+};
+
+const unmount_attention = () => {
+  store.commit('filterToAttentionBuyer');
+};
+
+const sortToDate = () => {
+  store.commit('filterBuyerToDate');
+};
+
+const clickDoc = files => {
+  if (files) {
+    state.itemFiles = files;
+    state.keyWhenModalGenerateFileOpen = random(10, 999);
   }
 };
+
+const create = () => {
+  router.push({ path: '/buyer/create' });
+};
+
+const edit = () => {
+  if (!state.buyer) return 0;
+  router.push({ path: '/buyer/edit' });
+};
+
+const ban = async () => {
+  if (!state.buyer.id) return 0;
+
+  state.loader = true;
+  await store.dispatch('fetchBuyerBan', state.buyer.id);
+  state.loader = false;
+};
+
+const openDescription = description => {
+  state.descriptionKey = random(1, 999);
+  state.description = description;
+};
+
+const returnNameProduct = id => {
+  for (const product of state.allProduct) {
+    if (product.id == id) return product.name;
+  }
+};
+
+onMounted(async () => {
+  state.loader = true;
+
+  await store.dispatch('fetchAllBuyers', true);
+  await store.dispatch('getAllProduct', {
+    light: true
+  });
+
+  state.loader = false;
+});
 </script>
 
 <style scoped>

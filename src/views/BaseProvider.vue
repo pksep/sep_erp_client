@@ -205,151 +205,134 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import random from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
+import { useStore } from 'vuex';
 import AddOrder from '@/components/Sclad/OrderSuppliers/AddOrder';
 import TableMaterial from '@/components/BaseProvider/TableMaterila';
 import TableProvider from '@/components/BaseProvider/TableProvider';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
+import { computed, onMounted, reactive } from 'vue';
+import { useRouter } from 'vue-router';
 
-export default {
-  data() {
-    return {
-      obj: {
-        name: '',
-        inn: '',
-        cpp: '',
-        description: '',
-        contact: [],
-        rekvisit: [],
-        documents: []
-      },
-      materials: [],
-      provider: null,
-      id_product: null,
-      table_key: random(1, 999),
-      is_empty: false,
-
-      itemFiles: null,
-      keyWhenModalGenerateFileOpen: random(10, 999),
-      keyDelivModal: random(10, 999),
-      param_deliv: null,
-
-      loader: false,
-      detals_order: []
-    };
+const store = useStore();
+const router = useRouter();
+const state = reactive({
+  obj: {
+    name: '',
+    inn: '',
+    cpp: '',
+    description: '',
+    contact: [],
+    rekvisit: [],
+    documents: []
   },
-  computed: {
-    ...mapGetters([
-      'allProvider',
-      'getMaterialProvider',
-      'getMaterialTProvider',
-      'getMaterialPTProvider',
-      'hasRoleAcess'
-    ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseProvider', 'changeEverything');
-    }
-  },
-  components: {
-    OpensFile,
-    TableMaterial,
-    TableMaterialFilter,
-    TableProvider,
-    AddOrder
-  },
-  methods: {
-    ...mapActions([
-      'fetchGetProviders',
-      'fetchProviderBan',
-      'materialForProvider',
-      'fetchAllProviderMaterial'
-    ]),
-    ...mapMutations([
-      'filterByMaterial',
-      'clearFilterProviders',
-      'setProviderState',
-      'clearCascheMaterial',
-      'filterToAttentionProvider',
-      'filterProviderToDate'
-    ]),
+  materials: [],
+  provider: null,
+  id_product: null,
+  table_key: random(1, 999),
+  is_empty: false,
 
-    unmount_table_material(providers) {
-      this.filterByMaterial(providers);
-    },
-    unmount_attention() {
-      this.filterToAttentionProvider();
-    },
-    sortToDate() {
-      this.filterProviderToDate();
-    },
-    openDeliveries(deliv) {
-      this.param_deliv = deliv;
-      this.keyDelivModal = random(1, 999);
-    },
-    setProvider(provider) {
-      if (!provider) return false;
+  itemFiles: null,
+  keyWhenModalGenerateFileOpen: random(10, 999),
+  keyDelivModal: random(10, 999),
+  param_deliv: null,
 
-      this.setProviderState(provider);
-      this.materials = provider.materials;
-      if (this.materials.length) {
-        this.table_key = random(1, 999);
-        this.id_product = provider.id;
-        this.is_empty = false;
-      } else {
-        this.is_empty = true;
-        this.table_key = random(1, 999);
-      }
+  loader: false,
+  detals_order: [],
 
-      this.provider = provider;
-      this.obj.name = provider.name;
-      this.obj.inn = provider.inn;
-      this.obj.cpp = provider.cpp;
-      this.obj.description = provider.description;
-      if (provider.contacts) this.obj.contact = JSON.parse(provider.contacts);
+  allProvider: computed(() => store.getters.allProvider),
+  getMaterialProvider: computed(() => store.getters.getMaterialProvider),
+  getMaterialTProvider: computed(() => store.getters.getMaterialTProvider),
+  getMaterialPTProvider: computed(() => store.getters.getMaterialPTProvider),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseProvider', 'changeEverything')
+  )
+});
 
-      if (provider.rekvisit) this.obj.rekvisit = JSON.parse(provider.rekvisit);
+const unmount_table_material = providers => {
+  store.commit('filterByMaterial', providers);
+};
 
-      if (provider.documents) this.obj.documents = provider.documents;
-    },
-    clickDoc(files) {
-      if (files) {
-        this.itemFiles = files;
-        this.keyWhenModalGenerateFileOpen = random(1, 999);
-      }
-    },
-    banProvider() {
-      if (!this.provider.id) return 0;
-      this.fetchProviderBan(this.provider.id);
-    },
-    editProvider() {
-      if (!this.provider) return 0;
-      this.$router.push({ path: '/baseprovider/addedit/edit' });
-    },
-    clearFilterByNode() {
-      this.clearFilterProviders();
-      this.fetchAllProviderMaterial();
-    },
-    getDetals(order) {
-      if (order.product) {
-        try {
-          const prod = JSON.parse(order.product);
-          this.detals_order = prod;
-        } catch (e) {
-          console.error(e);
-        }
-      }
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    this.clearCascheMaterial();
-    await this.fetchGetProviders();
-    this.loader = false;
+const unmount_attention = () => {
+  store.commit('filterToAttentionProvider');
+};
+
+const sortToDate = () => {
+  store.commit('filterProviderToDate');
+};
+
+const openDeliveries = deliv => {
+  state.param_deliv = deliv;
+  state.keyDelivModal = random(1, 999);
+};
+
+const setProvider = provider => {
+  if (!provider) return false;
+
+  store.commit('setProviderState', provider);
+  state.materials = provider.materials;
+  if (state.materials.length) {
+    state.table_key = random(1, 999);
+    state.id_product = provider.id;
+    state.is_empty = false;
+  } else {
+    state.is_empty = true;
+    state.table_key = random(1, 999);
+  }
+
+  state.provider = provider;
+  state.obj.name = provider.name;
+  state.obj.inn = provider.inn;
+  state.obj.cpp = provider.cpp;
+  state.obj.description = provider.description;
+  if (provider.contacts) state.obj.contact = JSON.parse(provider.contacts);
+
+  if (provider.rekvisit) state.obj.rekvisit = JSON.parse(provider.rekvisit);
+
+  if (provider.documents) state.obj.documents = provider.documents;
+};
+
+const clickDoc = files => {
+  if (files) {
+    state.itemFiles = files;
+    state.keyWhenModalGenerateFileOpen = random(1, 999);
   }
 };
+
+const banProvider = async () => {
+  if (!state.provider.id) return 0;
+  await store.dispatch('fetchProviderBan', state.provider.id);
+};
+
+const editProvider = () => {
+  if (!state.provider) return 0;
+  router.push({ path: '/baseprovider/addedit/edit' });
+};
+
+const clearFilterByNode = () => {
+  store.commit('clearFilterProviders');
+  store.dispatch('fetchAllProviderMaterial');
+};
+
+const getDetals = order => {
+  if (order.product) {
+    try {
+      const prod = JSON.parse(order.product);
+      state.detals_order = prod;
+    } catch (e) {
+      console.error(e);
+    }
+  }
+};
+
+onMounted(async () => {
+  state.loader = true;
+  store.commit('clearCascheMaterial');
+  await store.dispatch('fetchGetProviders');
+  state.loader = false;
+});
 </script>
 
 <style scoped>
