@@ -3,25 +3,25 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <div v-if="parametrs.equipment == 'TYPE'">
-          <h3>{{ titleapp }} типа оборудования</h3>
+        <div v-if="props.parametrs.equipment == 'TYPE'">
+          <h3>{{ state.titleapp }} типа оборудования</h3>
           <div class="block">
             <p class="p_modal_name">
               <span>Наименование: </span>
-              <input type="text" v-model.trim="inputs" />
+              <input type="text" v-model.trim="state.inputs" />
             </p>
           </div>
-          <div class="btn-control out-btn-control" v-if="hasAcess">
+          <div class="btn-control out-btn-control" v-if="state.hasAcess">
             <button
               class="btn-status btn-black"
-              v-if="parametrs.type == 'create'"
+              v-if="props.parametrs.type == 'create'"
               @click="create"
             >
               Сохранить
             </button>
             <button
               class="btn-status btn-black"
-              v-if="parametrs.type == 'edit'"
+              v-if="props.parametrs.type == 'edit'"
               @click="update"
             >
               Сохранить
@@ -29,29 +29,29 @@
             <button class="btn-status" @click="destroyModalF">Отменить</button>
           </div>
         </div>
-        <p v-if="parametrs.parent">
+        <p v-if="props.parametrs.parent">
           <span style="font-weight: bold">Тип: </span
-          ><span>{{ parametrs.parent.name }}</span>
+          ><span>{{ props.parametrs.parent.name }}</span>
         </p>
-        <div v-if="parametrs.equipment == 'PODTYPE'">
-          <h3>{{ titleapp }} подтипа оборудования</h3>
+        <div v-if="props.parametrs.equipment == 'PODTYPE'">
+          <h3>{{ state.titleapp }} подтипа оборудования</h3>
           <div class="block">
             <p style="align-items: center">
               <span>Наименование: </span>
               <input type="text" v-model.trim="state.inputs" />
             </p>
           </div>
-          <div class="btn-control out-btn-control" v-if="hasAcess">
+          <div class="btn-control out-btn-control" v-if="state.hasAcess">
             <button
               class="btn-status btn-black"
-              v-if="parametrs.type == 'create'"
+              v-if="props.parametrs.type == 'create'"
               @click="create"
             >
               Сохранить
             </button>
             <button
               class="btn-status btn-black"
-              v-if="parametrs.type == 'edit'"
+              v-if="props.parametrs.type == 'edit'"
               @click="update"
             >
               Сохранить

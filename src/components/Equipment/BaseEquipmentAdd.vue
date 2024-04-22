@@ -5,7 +5,7 @@
       <div class="block block_name">
         <p class="name_p">
           <span> Наименование: </span>
-          <input type="text" v-model.trim="obj.name" />
+          <input type="text" v-model.trim="state.obj.name" />
           <label class="label" style="margin: 3px" for="attention"
             >Выделить</label
           >
@@ -13,13 +13,13 @@
             style="width: 10px"
             type="checkbox"
             id="attention"
-            v-model="attention"
+            v-model="state.attention"
           />
         </p>
         <p class="name_p">
           <span> Ответственный: </span>
-          <select class="select-small sle" v-model="obj.responsible">
-            <option v-for="user in getUsers" :key="user" :value="user.id">
+          <select class="select-small sle" v-model="state.obj.responsible">
+            <option v-for="user in state.getUsers" :key="user" :value="user.id">
               {{ user.login }}
             </option>
           </select>
@@ -33,7 +33,7 @@
           <div>
             <TableMaterial
               :title="'Тип (инструмента или оснастки)'"
-              :alltypeM="allEquipmentType"
+              :alltypeM="state.allEquipmentType"
               :type="'T'"
               :width="'width-260'"
               @search="searhType"
@@ -41,7 +41,7 @@
             />
             <TableMaterial
               :title="'Подтип'"
-              :alltypeM="allEquipmentPType"
+              :alltypeM="state.allEquipmentPType"
               :width="'width-260'"
               :type="'PT'"
               @search="searhPType"
@@ -55,7 +55,7 @@
             maxlength="250"
             cols="30"
             rows="10"
-            v-model.trim="obj.description"
+            v-model.trim="state.obj.description"
           ></textarea>
         </div>
         <h3>История изменений</h3>
@@ -67,11 +67,11 @@
           <div class="block inputs_block">
             <p>
               <span>Срок поставки в днях: </span>
-              <input type="text" v-model.trim="obj.deliveryTime" />
+              <input type="text" v-model.trim="state.obj.deliveryTime" />
             </p>
             <p>
               <span>Инвентарный №: </span>
-              <input type="text" v-model.trim="obj.invNymber" />
+              <input type="text" v-model.trim="state.obj.invNymber" />
             </p>
           </div>
         </div>
@@ -82,32 +82,32 @@
               <th>ИНН</th>
               <th>Наименование</th>
             </tr>
-            <tr v-for="prov in providers" :key="prov">
+            <tr v-for="prov in state.providers" :key="prov">
               <td>{{ prov.inn }}</td>
               <td>{{ prov.name }}</td>
             </tr>
           </table>
-          <div class="btn-control" v-if="hasAcess">
+          <div class="btn-control" v-if="state.hasAcess">
             <button class="btn-small btn-add" @click="addProvider">
               Добавить из базы
             </button>
           </div>
         </div>
-        <div v-if="dataMedia">
+        <div v-if="state.dataMedia">
           <h3>Медиа файлы</h3>
           <MediaSlider
-            v-if="dataMedia"
+            v-if="state.dataMedia"
             :static="true"
-            :data="dataMedia"
-            :key="dataMedia.length"
+            :data="state.dataMedia"
+            :key="state.dataMedia.length"
             :width="'width: 30%;'"
             :width_main="'width: 97%;'"
           />
         </div>
         <MiniTableDocuments
-          :arrFileGet="docFiles"
+          :arrFileGet="state.docFiles"
           @unmount="setDocs"
-          :key="docFiles.length"
+          :key="state.docFiles.length"
         />
         <div class="pointer-files-to-add">
           <label for="docsFileSelected"
@@ -132,15 +132,15 @@
           </button>
         </div>
         <AddFile
-          :parametrs="docFiles"
+          :parametrs="state.docFiles"
           :typeGetFile="'getfile'"
-          v-if="isChangeFolderFile"
+          v-if="state.isChangeFolderFile"
           @unmount="file_unmount"
-          :key="keyWhenModalGenerate"
+          :key="state.keyWhenModalGenerate"
         />
       </div>
     </div>
-    <div class="edit-save-block block" v-if="hasAcess">
+    <div class="edit-save-block block" v-if="state.hasAcess">
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="addEquipment">
         Сохранить
@@ -148,22 +148,22 @@
     </div>
     <ListProvider
       @unmount="pushProvider"
-      :key="keyWhenModalListProvider"
-      v-if="showProvider"
+      :key="state.keyWhenModalListProvider"
+      v-if="state.showProvider"
     />
     <BaseTools
-      :listInstrument="listInstrument"
-      :key="instrumentKey"
-      v-if="instrumentIsShow"
+      :listInstrument="state.listInstrument"
+      :key="state.instrumentKey"
+      v-if="state.instrumentIsShow"
       @unmount_instrument="unmount_instrument"
     />
     <BaseFileModal
-      v-if="showModalFile"
-      :key="fileModalKey"
-      :fileArrModal="docFiles"
+      v-if="state.showModalFile"
+      :key="state.fileModalKey"
+      :fileArrModal="state.docFiles"
       @unmount="unmount_filemodal"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup>
