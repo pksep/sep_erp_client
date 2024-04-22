@@ -7,11 +7,11 @@
 
         <select
           name="sel"
-          v-model="selectModel"
+          v-model="state.selectModel"
           @change="e => changeRole(e.target.value)"
           class="role-select"
         >
-          <option v-for="role in allRoles" :key="role" :value="role.id">
+          <option v-for="role in state.allRoles" :key="role" :value="role.id">
             {{ role.description }}
           </option>
         </select>
@@ -21,17 +21,17 @@
         <button
           class="btn-add btn"
           @click="update"
-          v-if="hasAcess && selectRole"
+          v-if="state.hasAcess && state.selectRole"
         >
           Обновить
           <unicon name="history" fill="black" width="22" />
         </button>
       </div>
     </div>
-    <div class="cont-role-user" v-if="selectRole">
+    <div class="cont-role-user" v-if="state.selectRole">
       <div
         class="cont-role-user__item"
-        v-for="(item, inx) of selectRole.accesses"
+        v-for="(item, inx) of state.selectRole.accesses"
         :key="inx"
       >
         <h3 class="cont-role-user__item-title">
@@ -97,86 +97,85 @@
       </div>
     </div>
 
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
 <script setup>
-import { showMessage } from '@/js/';
-import { ref, computed, watchEffect } from 'vue';
-import Checkbox from '@/UI/Checkbox.vue';
 import { useStore } from 'vuex';
+import { showMessage } from '@/js/';
+import Checkbox from '@/UI/Checkbox.vue';
+import { computed, watchEffect, reactive } from 'vue';
 
 const store = useStore();
-const selectModel = ref(null);
-const selectRole = ref(null);
-const loader = ref(false);
-const selectFieldItem = ref(null);
+const state = reactive({
+  selectModel: null,
+  selectRole: null,
+  loader: false,
+  selectFieldItem: null,
 
-const allRoles = computed(() => store.getters['allRoles']);
-const hasAcess = computed(() =>
-  store.getters['hasRoleAcess']('settings', 'changeEverything', 'roles', true)
-);
+  allRoles: computed(() => store.getters.allRoles),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('settings', 'changeEverything', 'roles', true)
+  )
+});
 
 const fetchRoles = async () => {
-  loader.value = true;
+  state.loader = true;
   await store.dispatch('fetchRoles');
-  changeRole(allRoles.value[0]?.id);
-  loader.value = false;
-};
-
-const fetchUpdateAccessesRole = async payload => {
-  return await store.dispatch('fetchUpdateAccessesRole', payload);
+  changeRole(state.allRoles[0]?.id);
+  state.loader = false;
 };
 
 const unmountUpdateAccess = ({ changes, item }) => {
-  if (!Object.hasOwn(item, selectFieldItem.value)) return;
+  if (!Object.hasOwn(item, state.selectFieldItem)) return;
 
-  item[selectFieldItem.value] = changes;
+  item[state.selectFieldItem] = changes;
 
   for (const inx in item.childrens || []) {
     const child = item.childrens[inx];
-    if (Object.hasOwn(child, selectFieldItem.value)) {
-      child[selectFieldItem.value] = changes;
+    if (Object.hasOwn(child, state.selectFieldItem)) {
+      child[state.selectFieldItem] = changes;
     }
   }
 };
 
 const setAccessField = field => {
-  selectFieldItem.value = field;
+  state.selectFieldItem = field;
 };
 
 const changeRole = roleId => {
-  for (const role of allRoles.value) {
+  for (const role of state.allRoles) {
     if (role.id == roleId) {
-      selectModel.value = role.id;
+      state.selectModel = role.id;
       const assets = role.accesses;
-      selectRole.value = { ...role, assets };
+      state.selectRole = { ...role, assets };
       break;
     }
   }
 };
 
 const update = async () => {
-  if (!selectRole.value) return 0;
+  if (!state.selectRole) return 0;
 
-  const result = await fetchUpdateAccessesRole({
-    id: selectRole.value.id,
-    accesses: selectRole.value.accesses
-  });
+  const payload = {
+    id: state.selectRole.id,
+    accesses: state.selectRole.accesses
+  };
+  const result = await await store.dispatch('fetchUpdateAccessesRole', payload);
 
   if (!result) {
     return showMessage('', 'Неудалось обновить доступы для роли.', 'e');
   }
 
-  window.location.reload();
   showMessage('', 'Роль успешно обновлена.', 's');
+  window.location.reload();
 };
 
 watchEffect(async () => {
-  loader.value = true;
+  state.loader = true;
   await fetchRoles();
-  loader.value = false;
+  state.loader = false;
 });
 </script>
 

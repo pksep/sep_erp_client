@@ -5,15 +5,15 @@
       <div class="block">
         <DatePicterRange @unmount="changeDatePicterRange" />
       </div>
-      <button v-if="hasAcess" class="btn-add btn" @click="addIssue">
+      <button v-if="state.hasAcess" class="btn-add btn" @click="addIssue">
         Дать задачу
       </button>
     </div>
-    <IssueForMe v-if="!loader" />
+    <IssueForMe v-if="!state.loader" />
 
-    <IssueMy v-if="!loader" />
+    <IssueMy v-if="!state.loader" />
 
-    <IssueController v-if="!loader" />
+    <IssueController v-if="!state.loader" />
 
     <div>
       <h3>{{ $tt('workType.companyWideTasks') }}</h3>
@@ -39,92 +39,65 @@
       </div>
     </div>
     <AddIssue
-      v-if="showAddIssue"
-      :key="keyAddIssue"
+      v-if="state.showAddIssue"
+      :key="state.keyAddIssue"
       @unmount="unmount_issue"
-      :editIssue="selectedIssue"
-      :is_me="is_me"
+      :editIssue="state.selectedIssue"
+      :is_me="state.is_me"
     />
     <Loader v-if="loader" />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
-import { dateIncrementHors } from '@/js/';
-import { mapActions, mapGetters } from 'vuex';
+import { useStore } from 'vuex';
 import IssueMy from '@/components/Issue/IssueMy';
 import AddIssue from '@/components/Issue/AddIssue';
 import IssueForMe from '@/components/Issue/IssueForMe';
 import DatePicterRange from '@/UI/DatePicterRange';
 import IssueController from '@/components/Issue/IssueController';
+import { computed, onMounted, reactive } from 'vue';
 
-export default {
-  data() {
-    return {
-      showAddIssue: false,
-      keyAddIssue: random(1, 999),
-      is_me: null,
-      srokList: ['Срочно', 'Нормально', 'Отложено', 'На контроль'],
-      statusList: ['Новое', 'В работе', 'Просроченно', 'Выполнено'],
-      selectedIssue: null,
-      loader: false,
-      span_is_me: null,
-      span_to_me: null,
-      span_controler_me: null
-    };
-  },
-  computed: {
-    ...mapGetters(['getAuth', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('issue', 'changeEverything');
-    }
-  },
-  components: {
-    AddIssue,
-    IssueForMe,
-    DatePicterRange,
-    IssueMy,
-    IssueController
-  },
-  methods: {
-    ...mapActions(['fetchIssueList']),
+const store = useStore();
+const state = reactive({
+  showAddIssue: false,
+  keyAddIssue: random(1, 999),
+  is_me: null,
+  srokList: ['Срочно', 'Нормально', 'Отложено', 'На контроль'],
+  statusList: ['Новое', 'В работе', 'Просроченно', 'Выполнено'],
+  selectedIssue: null,
+  loader: false,
+  span_is_me: null,
+  span_to_me: null,
+  span_controler_me: null,
 
-    addIssue() {
-      this.showAddIssue = true;
-      this.keyAddIssue = random(1, 999);
-      this.selectedIssue = null;
-    },
-    unmount_issue() {
-      this.selectedIssue = null;
-    },
-    dateIncrementHors(date, hors) {
-      const dat = dateIncrementHors(date, hors);
-      return `${dat.day}.${dat.mount}.${dat.year}`;
-    },
-    incrementDay(date, hors) {
-      const dat = dateIncrementHors(date, hors);
-      return `${dat.iterationHors}`;
-    },
-    showIssue(issue) {
-      this.addIssue();
-      this.selectedIssue = issue;
-    },
-    showIssueMe(issue) {
-      this.showIssue(issue);
-      this.is_me = 'me';
-    },
-    changeDatePicterRange(val) {
-      console.log(val);
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    if (this.getAuth && this.getAuth.id)
-      await this.fetchIssueList(this.getAuth.id);
+  getAuth: computed(() => store.getters.getAuth),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('issue', 'changeEverything')
+  )
+});
 
-    this.loader = false;
-  }
+const addIssue = () => {
+  state.showAddIssue = true;
+  state.keyAddIssue = random(1, 999);
+  state.selectedIssue = null;
 };
+
+const unmount_issue = () => {
+  state.selectedIssue = null;
+};
+
+const changeDatePicterRange = val => {
+  console.log(val);
+};
+
+onMounted(async () => {
+  state.loader = true;
+  if (state.getAuth && state.getAuth.id)
+    await store.dispatch('fetchIssueList', state.getAuth.id);
+
+  state.loader = false;
+});
 </script>
 <style scoped>
 .select-small {

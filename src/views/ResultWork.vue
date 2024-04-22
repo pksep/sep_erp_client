@@ -6,33 +6,31 @@
       <span>По оборудованию</span>
     </div>
 
-    <TableResultWorkers v-if="!loader" :metall="getMetaloworkings" />
+    <TableResultWorkers
+      v-if="!state.loader"
+      :metall="state.getMetaloworkings"
+    />
 
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
-<script>
-import { mapActions, mapGetters } from 'vuex';
+<script setup>
+import { useStore } from 'vuex';
 import TableResultWorkers from '@/components/ResultWork/Table';
+import { computed, onMounted, reactive } from 'vue';
 
-export default {
-  data() {
-    return {
-      loader: true
-    };
-  },
-  computed: mapGetters(['getMetaloworkings']),
-  components: { TableResultWorkers },
-  methods: {
-    ...mapActions(['fetchResultWorkMetall'])
-  },
-  async mounted() {
-    this.loader = true;
-    await this.fetchResultWorkMetall();
-    this.loader = false;
-  }
-};
+const store = useStore();
+const state = reactive({
+  loader: true,
+  getMetaloworkings: computed(() => store.getters.getMetaloworkings)
+});
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('fetchResultWorkMetall');
+  state.loader = false;
+});
 </script>
 <style scoped>
 .block {

@@ -1,18 +1,18 @@
 <template>
-  <div ref="miniNav">
-    <div :class="pos == 'x' ? 'pos_x menu_span' : 'pos_y menu_span'">
+  <div ref="miniNavRefs">
+    <div :class="props.pos == 'x' ? 'pos_x menu_span' : 'pos_y menu_span'">
       <span
         class="td-row"
         @click="e => clcikSpan(1, e.target)"
-        v-if="default_item"
-        ref="one"
+        v-if="props.default_item"
+        ref="oneRefs"
         >Все</span
       >
       <span
         class="td-row"
-        v-for="(dat, inx) of arrData"
+        v-for="(dat, inx) of props.arrData"
         :key="dat"
-        :class="!default_item && inx === 0 ? 'td-row td-row-all' : ''"
+        :class="!props.default_item && inx === 0 ? 'td-row td-row-all' : ''"
         @click="e => clcikSpan(inx + 2, e.target)"
         >{{ dat }}</span
       >
@@ -20,48 +20,50 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import { eSelectSpan } from '@/js/methods';
+import { onMounted, reactive, ref } from 'vue';
 
-export default {
-  props: {
-    arrData: {
-      type: Array,
-      default: () => []
-    },
-    pos: {
-      type: String,
-      default: 'x' // 'x', 'y'
-    },
-    default_item: {
-      type: Boolean,
-      default: true
-    }
+const props = defineProps({
+  arrData: {
+    type: Array,
+    default: () => []
   },
-  data() {
-    return {
-      span: null
-    };
+  pos: {
+    type: String,
+    default: 'x' // 'x', 'y'
   },
-  methods: {
-    clcikSpan(inx, e, init = false) {
-      const selectInx = this.default_item ? inx : --inx;
-
-      if (!init) {
-        const all_tr = this.$refs.miniNav.getElementsByClassName('td-row-all');
-        for (const item of all_tr) {
-          item.classList.remove('td-row-all');
-        }
-      }
-
-      this.span = eSelectSpan(this.span, e);
-      this.$emit('unmount', selectInx);
-    }
-  },
-  mounted() {
-    if (this.$refs.one) this.clcikSpan(1, this.$refs.one, true);
+  default_item: {
+    type: Boolean,
+    default: true
   }
+});
+const emits = defineEmits(['unmount']);
+
+const state = reactive({
+  span: null
+});
+
+const miniNavRefs = ref(null);
+const oneRefs = ref(null);
+
+const clcikSpan = (inx, e, init = false) => {
+  const selectInx = props.default_item ? inx : --inx;
+
+  if (!init) {
+    const all_tr = miniNavRefs.value.getElementsByClassName('td-row-all');
+    for (const item of all_tr) {
+      item.classList.remove('td-row-all');
+    }
+  }
+
+  state.span = eSelectSpan(state.span, e);
+  emits('unmount', selectInx);
 };
+
+onMounted(() => {
+  if (oneRefs.value) clcikSpan(1, oneRefs.value, true);
+});
 </script>
 
 <style>

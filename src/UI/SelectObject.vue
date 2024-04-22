@@ -1,23 +1,23 @@
 <template>
   <div class="block select_object">
     <span class="placeholder">Выбрать Объект (СБ, Изд, Д): </span>
-    <div v-if="setObject">
+    <div v-if="state.setObject">
       <div>
         <strong>Артикул:</strong><br />
-        <span>{{ setObject?.articl }}</span>
+        <span>{{ state.setObject?.articl }}</span>
       </div>
       <div>
         <strong>Напименование: </strong><br />
-        <span>{{ setObject?.name }}</span>
+        <span>{{ state.setObject?.name }}</span>
       </div>
     </div>
 
-    <div v-if="showManyObjInformations">
+    <div v-if="state.showManyObjInformations">
       <div class="tooltip">
         <p>Наведите чтобы просмотреть выбранные позиции</p>
         <div class="tooltiptext">
           <strong>Изделия</strong>
-          <div v-for="item of manyObjects.products" :key="item.id">
+          <div v-for="item of state.manyObjects.products" :key="item.id">
             <p>
               <strong>Артикул:</strong><br />
               <span>{{ item?.articl }}</span>
@@ -29,7 +29,7 @@
           </div>
 
           <strong>Сборки</strong>
-          <div v-for="item of manyObjects.cbeds" :key="item.id">
+          <div v-for="item of state.manyObjects.cbeds" :key="item.id">
             <p>
               <strong>Артикул:</strong><br />
               <span>{{ item?.articl }}</span>
@@ -41,7 +41,7 @@
           </div>
 
           <strong>Детали</strong>
-          <div v-for="item of manyObjects.detals" :key="item.id">
+          <div v-for="item of state.manyObjects.detals" :key="item.id">
             <p>
               <strong>Артикул:</strong><br />
               <span>{{ item?.articl }}</span>
@@ -56,86 +56,82 @@
     </div>
 
     <button class="btn btn-add" @click="openBaseProduct">Выбрать</button>
-    <button class="btn btn-del" @click="clear" v-if="setObject">X</button>
+    <button class="btn btn-del" @click="clear" v-if="state.setObject">X</button>
   </div>
 
   <BaseProductAllModal
-    v-if="showBaseProductKey"
-    :key="showBaseProductKey"
+    v-if="state.showBaseProductKey"
+    :key="state.showBaseProductKey"
     :enum="'three'"
     @unmount="unmountObjectModal"
     @unmount_many="unmountByManyElements"
-    :selectIsMany="selectIsMany"
+    :selectIsMany="props.selectIsMany"
   />
 </template>
 
-<script>
+<script setup>
 import { random } from 'lodash';
+import { computed, reactive } from 'vue';
 import BaseProductAllModal from '@/components/BaseProduct/BaseProductAllModal';
 
-export default {
-  props: {
-    selectIsMany: {
-      type: Boolean,
-      defaul: false
-    }
-  },
-  data() {
-    return {
-      setObject: null,
-      showBaseProductKey: null,
-      select_type: '',
-
-      manyObjects: this.generateEmptyManyObject()
-    };
-  },
-  computed: {
-    showManyObjInformations() {
-      const conditions =
-        this.manyObjects.products.length ||
-        this.manyObjects.cbeds.length ||
-        this.manyObjects.detals.length;
-      return conditions;
-    }
-  },
-  components: {
-    BaseProductAllModal
-  },
-  methods: {
-    unmountObjectModal(obj) {
-      if (obj?.obj) this.setObject = obj.obj;
-      else return this.clear();
-
-      this.select_type = obj.type;
-
-      this.$emit('unmount', {
-        select_type: this.select_type,
-        obj: this.setObject
-      });
-    },
-    unmountByManyElements(selectedObjects) {
-      if (!selectedObjects) this.manyObjects = this.generateEmptyManyObject();
-      this.manyObjects = selectedObjects;
-
-      this.$emit('unmount', this.manyObjects);
-    },
-    clear() {
-      this.$emit('unmount', null);
-      this.setObject = null;
-      this.select_type = null;
-      this.manyObjects = this.generateEmptyManyObject();
-    },
-    openBaseProduct() {
-      this.showBaseProductKey = random(1, 999);
-    },
-    generateEmptyManyObject() {
-      return {
-        products: [],
-        cbeds: [],
-        detals: []
-      };
-    }
+const props = defineProps({
+  selectIsMany: {
+    type: Boolean,
+    defaul: false
   }
+});
+
+const emits = defineEmits(['unmount']);
+
+const emptyObjectsStructure = {
+  products: [],
+  cbeds: [],
+  detals: []
+};
+
+const state = reactive({
+  setObject: null,
+  showBaseProductKey: null,
+  select_type: '',
+
+  manyObjects: emptyObjectsStructure,
+  showManyObjInformations: computed(() => {
+    const conditions =
+      state.manyObjects.products.length ||
+      state.manyObjects.cbeds.length ||
+      state.manyObjects.detals.length;
+    return conditions;
+  })
+});
+
+const unmountObjectModal = obj => {
+  if (obj?.obj) state.setObject = obj.obj;
+  else return clear();
+
+  state.select_type = obj.type;
+
+  emits('unmount', {
+    select_type: state.select_type,
+    obj: state.setObject
+  });
+};
+
+const unmountByManyElements = selectedObjects => {
+  if (!selectedObjects) state.manyObjects = emptyObjectsStructure;
+  state.manyObjects = selectedObjects;
+
+  emits('unmount', state.manyObjects);
+};
+
+const clear = () => {
+  emits('unmount', null);
+  state.setObject = null;
+  state.select_type = null;
+  state.manyObjects = emptyObjectsStructure;
+};
+
+const openBaseProduct = () => {
+  state.showBaseProductKey = random(1, 999);
 };
 </script>
 

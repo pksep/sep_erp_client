@@ -1,57 +1,50 @@
 <template>
-  <div class="main" v-if="messages.length">
-    <div v-for="(message, inx) of messages" :key="inx">
-      <div class="message-folder-block" :class="getMessageType(message.type)">
+  <div class="main" v-if="state.messages.length">
+    <div v-for="(msg, inx) of state.messages" :key="inx">
+      <div class="message-folder-block" :class="getMessageType(msg.type)">
         <div>
-          <span class="message-block-title">{{ message.title }}</span>
-          <div @click="destroyInformFolder(message.id)">
+          <span class="message-block-title">{{ msg.title }}</span>
+          <div @click="destroyInformFolder(msg.id)">
             <unicon name="times" fill="black" width="25px" />
           </div>
         </div>
-        <p v-html="message.message"></p>
+        <p v-html="msg.message"></p>
       </div>
     </div>
   </div>
 </template>
 
-<script>
-export default {
-  data() {
-    return {
-      messages: []
-    };
-  },
-  watch: {
-    userActionNotified: {
-      immediate: true,
-      handler(newVal) {
-        this.messages = newVal;
-      }
-    }
-  },
-  computed: {
-    userActionNotified() {
-      return this.$store.getters.getUserActionNotified;
-    }
-  },
-  methods: {
-    destroyInformFolder(id) {
-      this.$store.commit('removeUserActionNotified', id);
-    },
-    getMessageType(type) {
-      switch (type) {
-        case 'w':
-          return 'warning-message';
-        case 'e':
-          return 'error-message';
-        case 's':
-          return 'success-message';
-        default:
-          return 'inform-message';
-      }
-    }
+<script setup>
+import { computed, reactive, watch } from 'vue';
+import { useStore } from 'vuex';
+
+const store = useStore();
+const state = reactive({
+  messages: [],
+  userActionNotified: computed(() => store.getters.getUserActionNotified)
+});
+
+const destroyInformFolder = id => {
+  this.$store.commit('removeUserActionNotified', id);
+};
+const getMessageType = type => {
+  switch (type) {
+    case 'w':
+      return 'warning-message';
+    case 'e':
+      return 'error-message';
+    case 's':
+      return 'success-message';
+    default:
+      return 'inform-message';
   }
 };
+
+watch(
+  () => state.userActionNotified,
+  newVal => (state.messages = newVal),
+  { immediate: true }
+);
 </script>
 
 <style scoped>
