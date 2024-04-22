@@ -38,7 +38,7 @@
           <div class="block">
             <p style="align-items: center">
               <span>Наименование: </span>
-              <input type="text" v-model.trim="inputs" />
+              <input type="text" v-model.trim="state.inputs" />
             </p>
           </div>
           <div class="btn-control out-btn-control" v-if="hasAcess">
@@ -66,6 +66,7 @@
 <script setup>
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
+import { showMessage } from '../../js';
 import { useModal } from '../../mixins/composable/useModal';
 
 const emits = defineEmits(['unmount']);
