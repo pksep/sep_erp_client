@@ -36,7 +36,7 @@
               :alltypeM="allEquipmentType"
               :type="'T'"
               :width="'width-260'"
-              @search="serhType"
+              @search="searhType"
               @clickMat="clickEquipment"
             />
             <TableMaterial
@@ -44,7 +44,7 @@
               :alltypeM="allEquipmentPType"
               :width="'width-260'"
               :type="'PT'"
-              @search="serhPType"
+              @search="searhPType"
               @clickMat="clickEquipmentPT"
             />
           </div>
@@ -179,205 +179,165 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 
-import { onMounted, useRouter } from 'vue';
+import { onMounted, useRouter, reactive, computed } from 'vue';
 import { useStore } from 'vuex';
 
 const store = useStore();
 const router = useRouter();
 const state = reactive({
   equipmentT: null,
-      equipmentPT: null,
-      docFiles: [],
-      formData: null,
-      isChangeFolderFile: false,
-      showProvider: false,
-      keyWhenModalGenerate: random(10, 999),
-      keyWhenModalListProvider: random(10, 999),
-      providers: [],
-      providersId: [],
-      instrumentKey: random(10, 999),
-      instrumentIsShow: false,
-      fileModalKey: random(1, 999),
-      showModalFile: false,
+  equipmentPT: null,
+  docFiles: [],
+  formData: null,
+  isChangeFolderFile: false,
+  showProvider: false,
+  keyWhenModalGenerate: random(10, 999),
+  keyWhenModalListProvider: random(10, 999),
+  providers: [],
+  providersId: [],
+  instrumentKey: random(10, 999),
+  instrumentIsShow: false,
+  fileModalKey: random(1, 999),
+  showModalFile: false,
 
-      obj: {
-        name: '',
-        parentId: null,
-        deliveryTime: '',
-        invNymber: '',
-        description: '',
-        responsible: '',
-        instrumentIdList: []
-      },
-      listInstrument: null,
-
-      loader: false,
-      attention: false,
-      dataMedia: [],
-}),
-
-
-const allEquipmentType =
-
-export default {
-  computed: {
-    ...mapGetters([
-      'allEquipmentType',
-      'allEquipmentPType',
-      'getUsers',
-      'hasRoleAcess'
-    ]),
-    hasAcess() {
-      return state.hasRoleAcess('baseEquipment', 'changeEverything');
-    }
+  obj: {
+    name: '',
+    parentId: null,
+    deliveryTime: '',
+    invNymber: '',
+    description: '',
+    responsible: '',
+    instrumentIdList: []
   },
-  components: {
-    TableMaterial,
-    AddFile,
-    ListProvider,
-    BaseTools,
-    BaseFileModal,
-    MediaSlider,
-    MiniTableDocuments
-  },
-  methods: {
-    ...mapActions([
-      'fetchAllEquipmentType',
-      'getAllEquipmentPType',
-      'createEquipment',
-      'getAllUsers'
-    ]),
-    ...mapMutations([
-      'filterAllPTEquipment',
-      'searchTypeEq',
-      'searchPTypeEq',
-      'delitPathNavigate'
-    ]),
-  },
-};
+  listInstrument: null,
 
+  loader: false,
+  attention: false,
+  dataMedia: [],
+  allEquipmentType: computed(() => store.getters.allEquipmentType),
+  allEquipmentPType: computed(() => store.getters.allEquipmentPType),
+  getUsers: computed(() => store.getters.getUsers),
+  allEquipmentType: computed(() => store.getters.allEquipmentType),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseEquipment', 'changeEverything')
+  )
+});
 
 const addProvider = () => {
-      state.showProvider = true;
-      state.keyWhenModalListProvider = random(10, 999);
-    }
+  state.showProvider = true;
+  state.keyWhenModalListProvider = random(10, 999);
+};
 
-const pushProvider = (provider) => {
-      if (!provider) return 0;
-      state.providers.push(provider);
-      state.providersId.push({ id: provider.id });
-    }
+const pushProvider = provider => {
+  if (!provider) return 0;
+  state.providers.push(provider);
+  state.providersId.push({ id: provider.id });
+};
 
 const addInstrument = () => {
-      state.instrumentKey = random(10, 999);
-      state.instrumentIsShow = true;
-    }
+  state.instrumentKey = random(10, 999);
+  state.instrumentIsShow = true;
+};
 
 const addEquipment = () => {
-      if (!state.equipmentPT) return showMessage('', 'Выберите Подтип', 'w');
-      if (!state.equipmentT) return showMessage('', 'Выберите тип', 'w');
-      if (state.obj.name.length < 3)
-        return showMessage(
-          '',
-          'Наименование должно быть длинее 3-символов',
-          'w'
-        );
+  if (!state.equipmentPT) return showMessage('', 'Выберите Подтип', 'w');
+  if (!state.equipmentT) return showMessage('', 'Выберите тип', 'w');
+  if (state.obj.name.length < 3)
+    return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
 
-      if (!state.formData) state.formData = new FormData();
-      state.obj.parentId = state.equipmentPT.id;
+  if (!state.formData) state.formData = new FormData();
+  state.obj.parentId = state.equipmentPT.id;
 
-      if (state.providersId) state.providersId = JSON.stringify(state.providersId);
-      state.formData.append('name', state.obj.name);
-      state.formData.append('deliveryTime', state.obj.deliveryTime);
-      state.formData.append('invNymber', state.obj.invNymber);
-      state.formData.append('description', state.obj.description);
-      state.formData.append('parentId', state.obj.parentId);
-      state.formData.append('providers', state.providersId);
-      state.formData.append('responsible', state.obj.responsible);
-      state.formData.append(
-        'instrumentIdList',
-        JSON.stringify(state.obj.instrumentIdList)
-      );
-      state.formData.append('rootParentId', state.equipmentT.id);
-      state.formData.append('attention', state.attention);
+  if (state.providersId) state.providersId = JSON.stringify(state.providersId);
+  state.formData.append('name', state.obj.name);
+  state.formData.append('deliveryTime', state.obj.deliveryTime);
+  state.formData.append('invNymber', state.obj.invNymber);
+  state.formData.append('description', state.obj.description);
+  state.formData.append('parentId', state.obj.parentId);
+  state.formData.append('providers', state.providersId);
+  state.formData.append('responsible', state.obj.responsible);
+  state.formData.append(
+    'instrumentIdList',
+    JSON.stringify(state.obj.instrumentIdList)
+  );
+  state.formData.append('rootParentId', state.equipmentT.id);
+  state.formData.append('attention', state.attention);
 
-      const files = state.docFiles.map(file => file.id);
-      state.formData.append('file_base', JSON.stringify(files));
+  const files = state.docFiles.map(file => file.id);
+  state.formData.append('file_base', JSON.stringify(files));
 
-      state.createEquipment(state.formData);
-      state.exit();
-    }
+  store.dispatch('createEquipment', state.formData);
+  state.exit();
+};
 
-const clickEquipment = (eq) => {
-      state.equipmentT = eq;
-      state.filterAllPTEquipment(eq);
-    }
-  const clickEquipmentPT = (eq) => {
-    state.equipmentPT = eq;
+const clickEquipment = eq => {
+  state.equipmentT = eq;
+  store.commit('filterAllPTEquipment', eq);
+};
+const clickEquipmentPT = eq => {
+  state.equipmentPT = eq;
+};
+
+const addDock = val => {
+  if (!val?.target?.files) return null;
+  [...val.target.files].forEach(f => {
+    state.docFiles.push(f);
+  });
+  state.keyWhenModalGenerate = random(10, 999);
+  state.isChangeFolderFile = true;
+};
+
+const file_unmount = e => {
+  if (!e) return 0;
+  state.formData = e.formData;
+
+  for (const file of state.formData.getAll('document')) {
+    // state.docFiles.push(file);
+    const sliderData = {
+      path: file.url,
+      type: file.typefile,
+      name: file.name
+    };
+    state.dataMedia.push(sliderData);
   }
+};
 
+const unmount_instrument = instrument => {
+  state.obj.instrumentIdList = instrument.instrumentListId;
+  state.listInstrument = instrument.instrumentList;
+};
 
-const addDock = (val) => {
-      if (!val?.target?.files) return null;
-      [...val.target.files].forEach(f => {
-        state.docFiles.push(f);
-      });
-      state.keyWhenModalGenerate = random(10, 999);
-      state.isChangeFolderFile = true;
-    }
+const searhType = eq => {
+  store.commit('searchTypeEq', eq);
+};
 
-const file_unmount = (e) =>  {
-      if (!e) return 0;
-      state.formData = e.formData;
-
-      for (const file of state.formData.getAll('document')) {
-        // state.docFiles.push(file);
-        const sliderData = {
-          path: file.url,
-          type: file.typefile,
-          name: file.name
-        };
-        state.dataMedia.push(sliderData);
-      }
-    },
-
-const unmount_instrument = (instruement) => {
-      state.obj.instrumentIdList = instruement.instrumentListId;
-      state.listInstrument = instruement.instrumentList;
-    }
-
-
-const serhType = (eq) => {
-      state.searchTypeEq(eq);
-    }
-
-const serhPType = (eq) => {
-      state.searchPTypeEq(eq);
-    }
+const searhPType = eq => {
+  store.commit('delitPathNavigate', eq);
+};
 
 const exit = () => {
-      router.push('/baseequipment');
-      state.delitPathNavigate(route.path);
-    }
-const unmount_filemodal = (res) => {
-      if (res) state.docFiles = res;
+  router.push('/baseequipment');
+  store.commit('delitPathNavigate', route.path);
+};
+const unmount_filemodal = res => {
+  if (res) state.docFiles = res;
 
-      state.docFiles.forEach(file =>
-        state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
-      );
-    }
+  state.docFiles.forEach(file =>
+    state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+  );
+};
 const addFileModal = () => {
-      state.fileModalKey = random(1, 999);
-      state.showModalFile = true;
-}
+  state.fileModalKey = random(1, 999);
+  state.showModalFile = true;
+};
 
 onMounted(async () => {
-    state.loader = true;
-    await state.fetchAllEquipmentType();
-    await state.getAllUsers({ light: true, checked_caсhе: false });
-    await state.getAllEquipmentPType();
-    state.loader = false;
-})
+  state.loader = true;
+  await store.dispatch('fetchAllEquipmentType');
+  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await store.dispatch('getAllEquipmentPType');
+  state.loader = false;
+});
 </script>
 <style>
 .sle {
