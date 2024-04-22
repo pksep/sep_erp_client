@@ -3,24 +3,21 @@
   <div class="main_content">
     <div class="body_table">
       <div>
-        <TableMaterial
+        <DynamicComponentTable
           :title="'Тип'"
-          :alltypeM="allEquipmentType"
-          :type="'T'"
+          :items="allEquipmentType"
           @search="serhType"
           @clickMat="clickEquipmentType"
         />
-        <TableMaterial
+        <DynamicComponentTable
           :title="'Подтип'"
-          :alltypeM="allEquipmentPType"
-          :type="'PT'"
+          :items="allEquipmentPType"
           @search="serhPType"
           @clickMat="clickEquipmentPType"
         />
-        <TableMaterial
+        <DynamicComponentTable
           :title="' Наименование (Марка / типоразмер)'"
-          :alltypeM="allEquipment"
-          :type="'PPT'"
+          :items="allEquipment"
           :attention="true"
           @unmount_attention="unmount_attention"
           @search="serhEq"
@@ -115,7 +112,7 @@ import { isEmpty, random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
 
 export default {
@@ -143,7 +140,7 @@ export default {
       return this.hasRoleAcess('baseEquipment', 'changeEverything');
     }
   },
-  components: { TableMaterial, OpensFile, ShowProvider, MediaSlider },
+  components: { DynamicComponentTable, OpensFile, ShowProvider, MediaSlider },
   methods: {
     ...mapActions([
       'fetchAllEquipmentType',

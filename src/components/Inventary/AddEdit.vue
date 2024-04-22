@@ -31,19 +31,17 @@
             >
           </h3>
           <div class="table_main">
-            <TableMaterial
+            <DynamicComponentTable
               :title="'Тип'"
               :width="'width-300'"
-              :alltypeM="getTInventary"
-              :type="'T'"
+              :items="getTInventary"
               @search="searchT"
               @clickMat="clickTInventary"
             />
-            <TableMaterial
+            <DynamicComponentTable
               :title="'Подтип'"
               :width="'width-300'"
-              :alltypeM="getPTInventary"
-              :type="'PT'"
+              :items="getPTInventary"
               @search="searchTP"
               @clickMat="clickPTInventary"
             />
@@ -167,7 +165,7 @@ import { showMessage } from '@/js/';
 import { isEmpty, random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ListProvider from '@/components/BaseProvider/ListProvider';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
@@ -225,7 +223,7 @@ export default {
     }
   },
   components: {
-    TableMaterial,
+    DynamicComponentTable,
     ListProvider,
     OpensFile,
     BaseFileModal,

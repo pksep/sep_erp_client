@@ -2,10 +2,9 @@
   <div class="main-dive">
     <h3>8. База Оборудования (типы и подтипы)</h3>
     <div class="cont">
-      <TableMaterial
+      <DynamicComponentTable
         :title="'Тип'"
-        :alltypeM="allEquipmentType"
-        :type="'T'"
+        :items="allEquipmentType"
         @clickMat="clickEquipmentType"
       />
 
@@ -20,9 +19,9 @@
       </div>
     </div>
     <div class="cont">
-      <TableMaterial
+      <DynamicComponentTable
         :title="'Подтип'"
-        :alltypeM="allEquipmentPType"
+        :items="allEquipmentPType"
         :type="'PT'"
         @clickMat="clickEquipmentPType"
       />
@@ -47,7 +46,7 @@
 <script>
 import { random } from 'lodash';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import AddEditEquipment from '@/components/Equipment/AddEditEquipment';
 
 export default {
@@ -71,7 +70,7 @@ export default {
       );
     }
   },
-  components: { AddEditEquipment, TableMaterial },
+  components: { AddEditEquipment, DynamicComponentTable },
   methods: {
     ...mapActions([
       'fetchAllEquipmentType',

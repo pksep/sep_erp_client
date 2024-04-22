@@ -31,7 +31,7 @@
         <div>
           <h3>Фильтр по материалу</h3>
           <div>
-            <TableMaterial :return="'true'" @unmount="unmount_table_material" />
+            <CustomTable :return="'true'" @unmount="unmount_table_material" />
           </div>
           <div class="btn-control">
             <button class="btn-small" @click="clearFilterByNode">
@@ -96,6 +96,7 @@
                     </table>
                   </div>
                 </div>
+
                 <div>
                   <h3>Поставляемый материал</h3>
                   <TableMaterialFilter
@@ -210,7 +211,7 @@ import random from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import AddOrder from '@/components/Sclad/OrderSuppliers/AddOrder';
-import TableMaterial from '@/components/BaseProvider/TableMaterila';
+import CustomTable from '@/components/BaseProvider/TableMaterila';
 import TableProvider from '@/components/BaseProvider/TableProvider';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
 
@@ -242,20 +243,14 @@ export default {
     };
   },
   computed: {
-    ...mapGetters([
-      'allProvider',
-      'getMaterialProvider',
-      'getMaterialTProvider',
-      'getMaterialPTProvider',
-      'hasRoleAcess'
-    ]),
+    ...mapGetters(['allProvider', 'hasRoleAcess']),
     hasAcess() {
       return this.hasRoleAcess('baseProvider', 'changeEverything');
     }
   },
   components: {
     OpensFile,
-    TableMaterial,
+    CustomTable,
     TableMaterialFilter,
     TableProvider,
     AddOrder
@@ -264,7 +259,6 @@ export default {
     ...mapActions([
       'fetchGetProviders',
       'fetchProviderBan',
-      'materialForProvider',
       'fetchAllProviderMaterial'
     ]),
     ...mapMutations([
@@ -291,7 +285,6 @@ export default {
     },
     setProvider(provider) {
       if (!provider) return false;
-
       this.setProviderState(provider);
       this.materials = provider.materials;
       if (this.materials.length) {

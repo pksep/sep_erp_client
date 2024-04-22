@@ -3,10 +3,9 @@
     <h3>9. База непроизводственной техники и инвентаря (типы и подтипы)</h3>
     <div class="cont">
       <div class="cont scroll-table scrolls-type-490">
-        <TableMaterial
+        <DynamicComponentTable
           :title="'Тип'"
-          :alltypeM="getTInventary"
-          :type="'T'"
+          :items="getTInventary"
           @search="searchT"
           @clickMat="clickTInventary"
         />
@@ -27,9 +26,9 @@
     </div>
     <div class="cont">
       <div class="cont scroll-table scrolls-type-490">
-        <TableMaterial
+        <DynamicComponentTable
           :title="'Подтип'"
-          :alltypeM="getPTInventary"
+          :items="getPTInventary"
           :type="'PT'"
           @search="searchTP"
           @clickMat="clickPTInventary"
@@ -56,7 +55,7 @@
 <script>
 import { random } from 'lodash';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import AddEditInventary from '@/components/Inventary/AddEditModal';
 import { showMessage } from '../../js';
 
@@ -70,7 +69,7 @@ export default {
       parametrs: null
     };
   },
-  components: { TableMaterial, AddEditInventary },
+  components: { DynamicComponentTable, AddEditInventary },
   computed: {
     ...mapGetters(['getTInventary', 'getPTInventary', 'hasRoleAcess']),
     hasAcess() {

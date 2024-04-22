@@ -23,19 +23,17 @@
         <div>
           <h3>Выбор типа и подтипа</h3>
           <div>
-            <TableMaterial
+            <DynamicComponentTable
               :title="'Тип (инструмента или оснастки)'"
-              :alltypeM="allTInstrument"
-              :type="'T'"
+              :items="allTInstrument"
               :width="'width-260'"
               @search="serhType"
               @clickMat="clickTInstrument"
             />
-            <TableMaterial
+            <DynamicComponentTable
               :title="'Подтип'"
-              :alltypeM="allPTInstrument"
+              :items="allPTInstrument"
               :width="'width-260'"
-              :type="'PT'"
               @search="serhPType"
               @clickMat="clickPTInstrument"
             />
@@ -143,7 +141,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ListProvider from '@/components/BaseProvider/ListProvider';
@@ -190,7 +188,7 @@ export default {
     }
   },
   components: {
-    TableMaterial,
+    DynamicComponentTable,
     ListProvider,
     BaseFileModal,
     MiniTableDocuments,

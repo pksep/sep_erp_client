@@ -9,16 +9,16 @@
       </tr>
       <tr>
         <td>
-          <Search :placeholder="`Поиск `" @unmount="searchT" />
+          <Search :placeholder="`Поиск `" @unmount="searchByType" />
         </td>
       </tr>
       <tr
         v-for="t in getMaterialTProvider"
         :key="t"
         class="td-row"
-        @click="e => clickGType(t, e.target)"
+        @click="e => handleMaterialTypeProvider(t, e.target)"
       >
-        <td>{{ t.name }}</td>
+        <td>{{ t.materials[0].name }}</td>
       </tr>
     </table>
     <table style="width: 33%; height: max-content">
@@ -27,14 +27,14 @@
       </tr>
       <tr>
         <td>
-          <Search :placeholder="`Поиск `" @unmount="searchPT" />
+          <Search :placeholder="`Поиск `" @unmount="searchBySubtype" />
         </td>
       </tr>
       <tr
         v-for="t in getMaterialPTProvider"
         :key="t"
         class="td-row"
-        @click="e => clickGPType(t, e.target)"
+        @click="e => handleMaterialSybtypeProvider(t, e.target)"
       >
         <td>{{ t.name }}</td>
       </tr>
@@ -45,14 +45,14 @@
       </tr>
       <tr>
         <td>
-          <Search :placeholder="`Поиск `" @unmount="searchN" />
+          <Search :placeholder="`Поиск `" @unmount="searchByName" />
         </td>
       </tr>
       <tr
         class="td-row"
         v-for="t in getMaterialProvider"
         :key="t"
-        @click="e => clickGPPT(t, e.target)"
+        @click="e => handleMaterialProvider(t, e.target)"
       >
         <td>{{ t.name }}</td>
       </tr>
@@ -85,27 +85,24 @@ export default {
       'searchProviderMaterial',
       'searchProviderTMaterial',
       'searchProviderPTMaterial',
-      'filterByNameMaterial',
       'clearMaterialCurrentProducts'
     ]),
-    searchN(val) {
+    searchByName(val) {
       this.searchProviderMaterial(val);
     },
-    searchT(val) {
+    searchByType(val) {
       this.searchProviderTMaterial(val);
     },
-    searchPT(val) {
+    searchBySubtype(val) {
       this.searchProviderPTMaterial(val);
     },
-    clickGType(mat, span) {
+    handleMaterialTypeProvider(mat, span) {
       this.span_gt = eSelectSpan(this.span_gt, span);
-      // this.filterByNameMaterial(mat);
     },
-    clickGPType(mat, span) {
+    handleMaterialSybtypeProvider(mat, span) {
       this.span_gpt = eSelectSpan(this.span_gpt, span);
-      // this.filterByNameMaterial(mat);
     },
-    clickGPPT(mat, span) {
+    handleMaterialProvider(mat, span) {
       this.span_gppt = eSelectSpan(this.span_gppt, span);
       this.$emit('unmount_material', mat);
     }
@@ -113,8 +110,10 @@ export default {
   async mounted() {
     this.loader = true;
 
-    if (this.$props.id_product)
+    if (this.$props.id_product) {
       await this.fetchAllProviderMaterialById(this.$props.id_product);
+    }
+
     if (this.$props.is_empty) this.clearMaterialCurrentProducts();
 
     this.loader = false;

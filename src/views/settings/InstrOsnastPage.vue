@@ -2,10 +2,9 @@
   <div class="main-dive">
     <h3>7. База инструмента и оснастки (типы и подтипы)</h3>
     <div class="cont">
-      <TableMaterial
+      <DynamicComponentTable
         :title="'Тип (инструмента или оснастки)'"
-        :alltypeM="allTInstrument"
-        :type="'T'"
+        :items="allTInstrument"
         @clickMat="clickTInstrument"
       />
       <div class="btn-control" v-if="hasAcess">
@@ -19,9 +18,9 @@
       </div>
     </div>
     <div class="cont">
-      <TableMaterial
+      <DynamicComponentTable
         :title="'Подтип'"
-        :alltypeM="allPTInstrument"
+        :items="allPTInstrument"
         :type="'PT'"
         @clickMat="clickPTInstrument"
       />
@@ -47,7 +46,7 @@
 <script>
 import { random } from 'lodash';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import AddEditInstruent from '@/components/Instrument/AddEditInstrument';
 
 export default {
@@ -71,7 +70,7 @@ export default {
       );
     }
   },
-  components: { AddEditInstruent, TableMaterial },
+  components: { AddEditInstruent, DynamicComponentTable },
   methods: {
     ...mapActions([
       'addNewTInstrument',

@@ -5,24 +5,21 @@
       <div :style="hiddens">
         <h3>Добавление Оборудования</h3>
         <div class="body_table_instr">
-          <TableMaterial
+          <DynamicComponentTable
             :title="'Тип'"
-            :alltypeM="allEquipmentType"
-            :type="'T'"
+            :items="allEquipmentType"
             @search="serhType"
             @clickMat="clickEquipmentType"
           />
-          <TableMaterial
+          <DynamicComponentTable
             :title="'Подтип'"
-            :alltypeM="allEquipmentPType"
-            :type="'PT'"
+            :items="allEquipmentPType"
             @search="serhPType"
             @clickMat="clickEquipmentPType"
           />
-          <TableMaterial
+          <DynamicComponentTable
             :title="' Наименование (Марка / типоразмер)'"
-            :alltypeM="allEquipment"
-            :type="'PPT'"
+            :items="allEquipment"
             @search="serhEq"
             @clickMat="clickEquipment"
             @dbClickMat="dbClickEquipment"
@@ -82,7 +79,7 @@ import { random } from 'lodash';
 import ModalInformation from './ModalInformation';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import MixModal from '../../mixins/mixmodal';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 
 export default {
   props: ['listEquipment', 'get_one'],
@@ -111,13 +108,12 @@ export default {
       return this.hasRoleAcess('baseEquipment', 'changeEverything');
     }
   },
-  components: { TableMaterial, ModalInformation },
+  components: { DynamicComponentTable, ModalInformation },
   methods: {
     ...mapActions([
       'fetchAllEquipmentType',
       'getOneEquipmentPType',
       'fetchOneEquipment',
-      'banEquipment',
       'getAllEquipmentPType',
       'fetchAllEquipment'
     ]),

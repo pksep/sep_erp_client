@@ -31,18 +31,16 @@
         <div>
           <h3>Выбор типа и подтипа</h3>
           <div>
-            <TableMaterial
+            <DynamicComponentTable
               :title="'Тип (инструмента или оснастки)'"
-              :alltypeM="allEquipmentType"
-              :type="'T'"
+              :items="allEquipmentType"
               :width="'width-260'"
               @clickMat="clickEquipment"
             />
-            <TableMaterial
+            <DynamicComponentTable
               :title="'Подтип'"
-              :alltypeM="allEquipmentPType"
+              :items="allEquipmentPType"
               :width="'width-260'"
-              :type="'PT'"
               @clickMat="clickEquipmentPT"
             />
           </div>
@@ -191,7 +189,7 @@ import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ListProvider from '@/components/BaseProvider/ListProvider';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
@@ -251,7 +249,7 @@ export default {
     }
   },
   components: {
-    TableMaterial,
+    DynamicComponentTable,
     AddFile,
     OpensFile,
     ListProvider,

@@ -4,54 +4,9 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Добавление материала</h3>
-        <div class="type-issue">
-          <span
-            ref="all"
-            class="active"
-            @click="e => instansMaterial(0, e.target)"
-            >Все</span
-          >
-          <span @click="e => instansMaterial(1, e.target)"
-            >Материалы для деталей</span
-          >
-          <span @click="e => instansMaterial(2, e.target)"
-            >Покупные детали</span
-          >
-          <span @click="e => instansMaterial(3, e.target)"
-            >Расходные материалы</span
-          >
-        </div>
+
         <div class="body_table_instr">
-          <TableMaterial
-            :alltypeM="alltypeM"
-            :title="
-              instanMaterial != 0 && instanMaterial != 1
-                ? 'Тип (Категория)'
-                : 'Тип (Тип профиля заготовки)'
-            "
-            :type="'type'"
-            @clickMat="clickMat"
-            @search="searchTypeM"
-          />
-          <TableMaterial
-            :alltypeM="allPodTypeM"
-            :title="
-              instanMaterial != 0 && instanMaterial != 1
-                ? 'Подтип (Материал)'
-                : 'Подтип (Материал заготовки)'
-            "
-            :type="'podM'"
-            @search="searchPT"
-            @clickMat="clickMat"
-          />
-          <TableMaterial
-            :alltypeM="getOnePodMaterial"
-            :title="'Наименование (Марка / типоразмер)'"
-            :type="'podPM'"
-            @search="searchM"
-            @clickMat="clickMat"
-            @dbClickMat="openMaterial"
-          />
+          <MaterialTableList @set_material="unmount_set_material" />
         </div>
         <div
           class="btn-control body_table_instr"
@@ -138,105 +93,49 @@
         </div>
       </div>
     </div>
-    <MaterialInformation
-      :key="material_key"
-      v-if="material_id"
-      :id="material_id"
-    />
   </div>
 </template>
 <script>
 import { random } from 'lodash';
 import MixModal from '@/mixins/mixmodal';
-import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/Materials/TableMaterial';
-import MaterialInformation from '@/components/Materials/MaterialInformation';
+import { mapGetters } from 'vuex';
+import MaterialTableList from '@/components/Materials/MaterialTableList';
 
 export default {
-  props: ['allMaterial', 'instanMaterial', 'getOneMaterial', 'matLightList'],
+  props: ['getOneMaterial', 'matLightList'],
   data() {
     return {
       material: null,
-      podMaterial: null,
-      podPodMaterial: null,
-      itemFiles: null,
       keyWhenModalGenerateFileOpen: random(10, 999),
       materialList: [],
-      materialListId: [],
-
-      material_key: random(1, 999),
-      material_id: null
+      materialListId: []
     };
   },
   mixins: [MixModal],
   computed: {
-    ...mapGetters([
-      'alltypeM',
-      'allPodTypeM',
-      'getOnePodMaterial',
-      'hasRoleAcess'
-    ]),
+    ...mapGetters(['hasRoleAcess']),
     hasAcess() {
       return this.hasRoleAcess('baseMaterial', 'changeEverything');
     }
   },
-  components: { TableMaterial, MaterialInformation },
+  components: { MaterialTableList },
   methods: {
-    ...mapActions([
-      'getAllTypeMaterial',
-      'getOnePodType',
-      'fetchGetOnePPM',
-      'getAllPodTypeMaterial'
-    ]),
-    ...mapMutations([
-      'filterMatByPodType',
-      'filterMatByPodType',
-      'getInstansMaterial',
-      'toEmptyPPT',
-      'searchTypeMutation',
-      'searchPTypeMutation',
-      'searchMaterialMutation',
-      'setOneTypeMMytation'
-    ]),
-
-    async clickMat(mat, type) {
-      if (type == 'type') {
-        this.material = mat;
-        this.setOneTypeMMytation(mat);
-        if (this.$props.instanMaterial == 2 || this.$props.instanMaterial == 3)
-          this.filterMatByPodType(mat.podMaterials);
-      }
-
-      if (type == 'podM') this.getOnePodType(mat.id);
-      if (type == 'podPM') {
-        this.podPodMaterial = mat;
-        const material = await this.fetchGetOnePPM({ id: mat.id, light: true });
-        this.podPodMaterial = material;
-      }
-    },
-    instansMaterial(instans, span) {
-      if (!this.span) this.span = this.$refs.all;
-      if (span.classList.contains('active')) return 0;
-
-      this.span = eSelectSpan(this.span, span, 'active');
-
-      this.getInstansMaterial(instans);
-      this.instansLet = instans;
+    unmount_set_material(newMaterial) {
+      this.material = newMaterial;
     },
     addMaterialToList() {
-      if (!this.podPodMaterial) return 0;
+      if (!this.material) return 0;
 
       // Проверяем на дублирование
       let add = true;
       if (this.materialList.length > 0) {
         for (const mat of this.materialList) {
-          if (mat.mat.id == this.podPodMaterial.id) add = false;
+          if (mat.mat.id == this.material.id) add = false;
         }
       }
       if (!add) return false;
 
-      const { units_measurement } = this.podPodMaterial;
+      const { units_measurement } = this.material;
       let ez = 1;
 
       if (units_measurement)
@@ -244,10 +143,10 @@ export default {
           if (units.used) ez = units.units_type;
         }
 
-      this.materialListId.push(this.podPodMaterial.id);
+      this.materialListId.push(this.material.id);
       this.materialList.push({
         art: '',
-        mat: this.podPodMaterial,
+        mat: this.material,
         kol: 1,
         ez: ez
       });
@@ -276,9 +175,9 @@ export default {
       });
     },
     returnOneMaterial() {
-      if (!this.podPodMaterial) return 0;
+      if (!this.material) return 0;
       this.$emit('unmount_material', {
-        material: this.podPodMaterial
+        material: this.material
       });
       this.destroyModalF();
     },
@@ -296,55 +195,6 @@ export default {
     },
     selecter(val, mat) {
       mat.ez = val.value;
-    },
-    searchTypeM(val) {
-      this.searchTypeMutation(val);
-    },
-    searchPT(val) {
-      this.searchPTypeMutation(val);
-    },
-    searchM(val) {
-      this.searchMaterialMutation(val);
-    },
-    openMaterial(mat) {
-      this.material_key = random(1, 999);
-      this.material_id = mat.id;
-    },
-    showUnitByInx(item, _inx) {
-      const units_measurement = item?.mat?.units_measurement;
-      if (!units_measurement || !units_measurement[_inx]) return false;
-
-      return units_measurement[_inx]?.used;
-    }
-  },
-  async mounted() {
-    this.toEmptyPPT();
-
-    await this.getAllTypeMaterial();
-    await this.getAllPodTypeMaterial();
-    if (this.$props.instanMaterial)
-      this.getInstansMaterial(this.$props.instanMaterial);
-    if (this.$props.allMaterial) {
-      for (const item of this.$props.allMaterial) {
-        // Пробегаемся по всем переданным материалам и если у них нет поля units_measurement
-        // Идем на сервер и вытаскимваем это поле
-        if (!item.mat?.units_measurement) {
-          const material = await this.fetchGetOnePPM({
-            id: item.mat?.id,
-            light: true
-          });
-          if (material)
-            this.materialList.push({
-              ...item,
-              mat: {
-                ...item.mat,
-                units_measurement: material.units_measurement
-              }
-            });
-        } else this.materialList.push(item);
-
-        this.materialListId.push(item.mat.id);
-      }
     }
   }
 };

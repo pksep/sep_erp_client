@@ -13,7 +13,7 @@
         </td>
       </tr>
       <tr
-        v-for="t in alltypeM"
+        v-for="t in alltypeMaterials"
         :key="t"
         @click="e => clickMat(t, e.target)"
         class="td-row"
@@ -31,7 +31,7 @@
         </td>
       </tr>
       <tr
-        v-for="t in allPodTypeM"
+        v-for="t in allSubTypeMaterial"
         :key="t"
         @click="e => clickPodMat(t, e.target)"
         class="td-row"
@@ -50,7 +50,7 @@
       </tr>
       <tr
         class="td-row"
-        v-for="t in getOnePodMaterial"
+        v-for="t in getAllMaterials"
         :key="t"
         @click="clicksGName(t)"
       >
@@ -70,14 +70,18 @@ export default {
       span_pm_type: null
     };
   },
-  computed: mapGetters(['alltypeM', 'allPodTypeM', 'getOnePodMaterial']),
+  computed: mapGetters([
+    'alltypeMaterials',
+    'allSubTypeMaterial',
+    'getAllMaterials'
+  ]),
   methods: {
     ...mapActions(['fetchAllProviderMaterial']),
     ...mapMutations([
       'searchTypeMutation',
-      'searchPTypeMutation',
+      'searchSubtypeMaterial',
       'searchMaterialMutation',
-      'filterByNameMaterialPodMat',
+      'filterByNameMaterialSubtype',
       'filterByNameMaterial'
     ]),
     clicksGName(material) {
@@ -85,7 +89,7 @@ export default {
         this.$emit('unmount', material.providers);
     },
     clickMat(mat, e) {
-      this.filterByNameMaterialPodMat(mat);
+      this.filterByNameMaterialSubtype(mat);
       this.span_m_type = eSelectSpan(this.span_m_type, e);
     },
     clickPodMat(mat, e) {
@@ -96,7 +100,7 @@ export default {
       this.searchTypeMutation(val);
     },
     searchPT(val) {
-      this.searchPTypeMutation(val);
+      this.searchSubtypeMaterial(val);
     },
     searchN(val) {
       this.searchMaterialMutation(val);

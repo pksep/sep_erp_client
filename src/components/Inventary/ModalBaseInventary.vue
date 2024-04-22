@@ -5,24 +5,21 @@
       <div :style="hiddens">
         <h3>Добавление Техники или инвентаря</h3>
         <div class="body_table_instr">
-          <TableMaterial
+          <DynamicComponentTable
             :title="'Тип'"
-            :alltypeM="getTInventary"
-            :type="'T'"
+            :items="getTInventary"
             @search="searchT"
             @clickMat="clickTInventary"
           />
-          <TableMaterial
+          <DynamicComponentTable
             :title="'Подтип'"
-            :alltypeM="getPTInventary"
-            :type="'PT'"
+            :items="getPTInventary"
             @search="searchTP"
             @clickMat="clickPTInventary"
           />
-          <TableMaterial
+          <DynamicComponentTable
             :title="' Наименование'"
-            :alltypeM="getInventary"
-            :type="'PPT'"
+            :items="getInventary"
             @search="search"
             @clickMat="clickInventary"
           />
@@ -62,7 +59,7 @@
 <script>
 import { random } from 'lodash';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 
 export default {
   props: ['listEquipment', 'get_one'],
@@ -100,7 +97,7 @@ export default {
       );
     }
   },
-  components: { TableMaterial },
+  components: { DynamicComponentTable },
   methods: {
     ...mapActions([
       'fetchAllInventary',

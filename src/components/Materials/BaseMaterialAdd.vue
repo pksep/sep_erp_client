@@ -26,29 +26,36 @@
       </div>
       <h3>
         Выбор типа и подипа
+
         <span
-          v-if="$route.params.type == 'edit'"
+          v-if="$route.params.type == 'edit' && !isEditTypeSubtype"
           class="btn-change-type"
           @click="changeTypeForEdit"
           >Изменить тип и подтип</span
+        >
+        <span
+          v-if="$route.params.type == 'edit' && isEditTypeSubtype"
+          class="btn-change-type"
+          @click="clearTypeSubtypeForEdit"
+          >Сбросить тип и подтип</span
         >
       </h3>
       <div class="main-content-block">
         <div class="left-block">
           <div>
-            <TableMaterial
+            <DynamicComponentTable
               :width="'width-260'"
-              :alltypeM="alltypeM"
+              :items="typeMaterialToShow || []"
               :title="'Тип (Тип профиля заготовки)'"
               :type="'type'"
-              @search="searchTypeM"
+              @search="searchTypeMaterial"
               @clickMat="clickMat"
             />
-            <TableMaterial
+            <DynamicComponentTable
               :width="'width-260'"
-              :alltypeM="allPodTypeM"
+              :items="subtypeMaterialsToShow || []"
               :title="'Подтип (Материал заготовки)'"
-              :type="'podM'"
+              :type="'subtypeMaterial'"
               @search="searchPT"
               @clickMat="clickMat"
             />
@@ -294,7 +301,7 @@
         </button>
         <button
           class="btn-status btn-black"
-          @click="save(this.getOnePPT.id)"
+          @click="save(this.getOneMaterial.id)"
           v-if="$route.params.type == 'edit'"
         >
           Обновить
@@ -326,7 +333,7 @@ import { showMessage } from '@/js/';
 import { random, isEmpty } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { mapActions, mapGetters, mapMutations } from 'vuex';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ListProvider from '@/components/BaseProvider/ListProvider';
@@ -337,10 +344,10 @@ export default {
   data() {
     return {
       rootMaterial: null,
-      podMaterial: null,
+      subtypeMaterial: null,
       arrFileGet: [],
+      isEditTypeSubtype: false,
       itemFiles: null,
-      nowFileType: '',
       formData: null,
       showProvider: false,
       providers: [],
@@ -457,11 +464,13 @@ export default {
       },
       click_short_t_pt: false,
       showModalFile: false,
-      fileModalKey: random(1, 999)
+      fileModalKey: random(1, 999),
+      subtypeMaterialsToShow: null,
+      typeMaterialToShow: null
     };
   },
   components: {
-    TableMaterial,
+    DynamicComponentTable,
     ListProvider,
     OpensFile,
     BaseFileModal,
@@ -470,9 +479,9 @@ export default {
   },
   computed: {
     ...mapGetters([
-      'alltypeM',
-      'allPodTypeM',
-      'getOnePPT',
+      'alltypeMaterials',
+      'allSubTypeMaterial',
+      'getOneMaterial',
       'getLinkId',
       'hasRoleAcess'
     ]),
@@ -483,22 +492,21 @@ export default {
   methods: {
     ...mapActions([
       'getAllTypeMaterial',
-      'getOnePodType',
-      'podMaterial',
-      'createNewPodPodMaterial',
-      'fetchGetOnePPM',
-      'getAllPodTypeMaterial',
+      'getOneSubType',
+      'createNewMaterial',
+      'fetchGetOneMaterial',
+      'getAllSubtypeMaterial',
       'getIncludeForMaterial'
     ]),
     ...mapMutations([
-      'filterMatByPodType',
+      'filterMaterialBySubtype',
       'filterMaterialById',
-      'filterPodMaterialById',
+      'filterSubtypeMaterialById',
       'searchTypeMutation',
-      'searchPTypeMutation',
+      'searchSubtypeMaterial',
       'delitPathNavigate',
-      'setOneTypeMMytation',
-      'addOnePPTyep'
+      'setOneTypeMaterialMytation',
+      'addOneMaterial'
     ]),
 
     unmount_filemodal(res) {
@@ -534,7 +542,7 @@ export default {
       if (this.$route.params.type != 'edit') {
         if (this.obj.name == '')
           return showMessage('', 'У материала должно быть имя', 'w');
-        if (!this.podMaterial)
+        if (!this.subtypeMaterial)
           return showMessage('', 'Выберите Подтип для материала', 'w');
         if (!this.rootMaterial)
           return showMessage('', 'Выберите Тип для материала', 'w');
@@ -549,7 +557,7 @@ export default {
       this.rootMaterial &&
         this.formData.append('rootParentId', this.rootMaterial.id);
 
-      this.formData.append('podTypeId', this.podMaterial.id);
+      this.formData.append('subtypeMaterialId', this.subtypeMaterial.id);
       this.formData.append('name', dat.name);
 
       // 3D печать Трубки, рукава гидравлические TEST
@@ -577,7 +585,7 @@ export default {
 
       this.loader = true;
 
-      const res = await this.createNewPodPodMaterial(this.formData);
+      const res = await this.createNewMaterial(this.formData);
       this.loader = false;
       res &&
         showMessage(
@@ -591,24 +599,24 @@ export default {
       }, 3000);
     },
     async clickMat(mat, type) {
-      console.log(mat);
       if (type == 'type') {
         this.rootMaterial = mat;
-        this.setOneTypeMMytation(mat);
-        if (mat.podMaterials && mat.instansMaterial != 1)
-          this.filterMatByPodType(mat.podMaterials);
+        this.setOneTypeMaterialMytation(mat);
+        if (mat.subtypeMaterialId && mat.instance_type != 1)
+          this.filterMaterialBySubtype(mat.subtypeMaterials);
         this.obj.name = this.rootMaterial.name;
       }
-      if (type == 'podM') {
-        const mats = await this.getOnePodType(mat.id);
+      if (type == 'subtypeMaterial') {
+        const mats = await this.getOneSubType(mat.id);
         if (!mats) return 0;
 
-        this.podMaterial = mats;
-        if (this.podMaterial.density)
-          this.obj.characteristics.density.znach = this.podMaterial.density;
+        this.subtypeMaterial = mats;
+        if (this.subtypeMaterial.density)
+          this.obj.characteristics.density.znach = this.subtypeMaterial.density;
 
         if (this.rootMaterial)
-          this.obj.name = this.rootMaterial.name + ' ' + this.podMaterial.name;
+          this.obj.name =
+            this.rootMaterial.name + ' ' + this.subtypeMaterial.name;
         else {
           this.obj.name = '';
           this.obj.name = this.obj.name + ' ' + mats.name;
@@ -622,40 +630,39 @@ export default {
     updateInputSelect(mat) {
       this.obj.characteristics = mat.characteristics;
     },
-    editGetDataPPT() {
-      this.updateInputSelect(this.getOnePPT);
+    editGetDataMaterial() {
+      this.updateInputSelect(this.getOneMaterial);
 
       if (
-        !this.getOnePPT ||
-        !this.getOnePPT.material ||
-        !this.getOnePPT.podMaterialId
+        !this.getOneMaterial ||
+        !this.getOneMaterial.typeMaterial ||
+        !this.getOneMaterial.subtypeMaterialId
       )
         return this.$router.push('/basematerial');
 
-      this.filterMaterialById(this.getOnePPT.material.id);
-      this.filterPodMaterialById(this.getOnePPT.podMaterialId);
+      this.filterMaterialById(this.getOneMaterial.typeMaterial.id);
+      this.filterSubtypeMaterialById(this.getOneMaterial.subtypeMaterialId);
 
-      this.podMaterial = this.getOnePPT.podMaterial;
-      this.rootMaterial = this.getOnePPT.material;
-      this.attention = this.getOnePPT.attention;
+      this.subtypeMaterial = this.getOneMaterial.subtypeMaterial;
+      this.rootMaterial = this.getOneMaterial.typeMaterial;
+      this.attention = this.getOneMaterial.attention;
 
-      this.obj.description = this.getOnePPT.description;
-      this.obj.name = this.getOnePPT.name;
+      this.obj.description = this.getOneMaterial.description;
+      this.obj.name = this.getOneMaterial.name;
 
-      if (this.getOnePPT.deliveryTime)
-        this.obj.deliveryTime = this.getOnePPT.deliveryTime;
+      if (this.getOneMaterial.deliveryTime)
+        this.obj.deliveryTime = this.getOneMaterial.deliveryTime;
 
-      if (this.getOnePPT.units_measurement)
-        this.obj.units_measurement = this.getOnePPT.units_measurement;
-
-      this.providers = this.getOnePPT.providers;
+      if (this.getOneMaterial.units_measurement)
+        this.obj.units_measurement = this.getOneMaterial.units_measurement;
+      this.providers = this.getOneMaterial.providers;
       if (this.providers)
         this.providers.forEach(provider =>
           this.providersId.push({ id: provider.id })
         );
       if (this.$route.params.type == 'edit') {
-        if (this.getOnePPT.documents) {
-          this.arrFileGet = this.getOnePPT.documents;
+        if (this.getOneMaterial.documents) {
+          this.arrFileGet = this.getOneMaterial.documents;
 
           this.arrFileGet.forEach(file =>
             this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
@@ -663,15 +670,24 @@ export default {
         }
       }
     },
-    changeTypeForEdit() {
-      this.getAllTypeMaterial();
-      this.getAllPodTypeMaterial();
+    async changeTypeForEdit() {
+      this.loader = true;
+      this.isEditTypeSubtype = true;
+      await this.getAllTypeMaterial();
+      await this.getAllSubtypeMaterial();
+      this.subtypeMaterialsToShow = this.allSubTypeMaterial;
+      this.typeMaterialToShow = this.alltypeMaterials;
+      this.loader = false;
     },
-    searchTypeM(val) {
+    async clearTypeSubtypeForEdit() {
+      this.subtypeMaterialsToShow = [this.getOneMaterial.subtypeMaterial];
+      this.typeMaterialToShow = [this.getOneMaterial.typeMaterial];
+    },
+    searchTypeMaterial(val) {
       this.searchTypeMutation(val);
     },
     searchPT(val) {
-      this.searchPTypeMutation(val);
+      this.searchSubtypeMaterial(val);
     },
     isEmptyForPug(obj) {
       return isEmpty(obj);
@@ -690,25 +706,29 @@ export default {
     },
     async updateVariables() {
       this.loader = true;
-      const material = await this.fetchGetOnePPM({
+      this.isEditTypeSubtype = false;
+      const material = await this.fetchGetOneMaterial({
         id: this.$route.params.id,
         light: true
       });
       this.loader = false;
       if (!material) return this.exit();
+      if (this.$route.params.type !== 'add') {
+        this.subtypeMaterialsToShow = [material.subtypeMaterial];
+        this.typeMaterialToShow = [material.typeMaterial];
+      }
 
       this.loader = true;
       const includes = await this.getIncludeForMaterial({
         id: material.id,
-        includes: ['documents']
+        includes: ['documents', 'providers']
       });
       this.loader = false;
 
       if (includes?.documents) material.documents = includes.documents;
-
-      this.addOnePPTyep(material);
-      this.editGetDataPPT();
-      console.log('mounted material: ', material);
+      if (includes?.providers) material.providers = includes.providers;
+      this.addOneMaterial(material);
+      this.editGetDataMaterial();
     },
     /**
      * Показываем характеристику по ключу
@@ -728,7 +748,7 @@ export default {
     if (['edit', 'copy'].includes(this.$route.params.type)) {
       if (!this.$route.params.id) return this.exit();
       await this.updateVariables();
-    }
+    } else await this.changeTypeForEdit();
   }
 };
 </script>

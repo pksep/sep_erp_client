@@ -1,8 +1,8 @@
 <template>
   <div class="main">
     <h3>Заказано / в пути</h3>
-    <div v-if="getOnePodMaterial.length || getWorkings.length">
-      <div class="scroll-table table_material" v-if="getOnePodMaterial.length">
+    <div v-if="getAllMaterials.length || getWorkings.length">
+      <div class="scroll-table table_material" v-if="getAllMaterials.length">
         <TableObjects @unmount="unmount_table" />
 
         <table>
@@ -18,25 +18,41 @@
             <th>Поставщик</th>
             <th>№ счета</th>
           </tr>
-          <tr v-for="(material, inx) of getOnePodMaterial" :key="material">
+          <tr
+            v-for="(subtypeMaterial, inx) of getAllMaterials"
+            :key="subtypeMaterial"
+          >
             <td class="center">{{ (inxMet = inx + 1) }}</td>
-            <td @click="e => setMaterial(material, e.target)" class="td-row">
-              {{ material.name }}
+            <td
+              @click="e => setMaterial(subtypeMaterial, e.target)"
+              class="td-row"
+            >
+              {{ subtypeMaterial.name }}
             </td>
-            <td class="center" v-html="getComing(material, 'ez')"></td>
-            <td class="center">{{ getComing(material, 'kol') }}</td>
+            <td class="center" v-html="getComing(subtypeMaterial, 'ez')"></td>
+            <td class="center">{{ getComing(subtypeMaterial, 'kol') }}</td>
             <td class="center">
-              {{ material.dev ? material.dev.date_shipments : '' }}
+              {{
+                subtypeMaterial.dev ? subtypeMaterial.dev.date_shipments : ''
+              }}
             </td>
-            <td class="center">{{ materialOstat(material) }}</td>
+            <td class="center">{{ materialOstat(subtypeMaterial) }}</td>
             <td>
-              {{ material && material.dev ? material.dev.provider.name : '' }}
+              {{
+                subtypeMaterial && subtypeMaterial.dev
+                  ? subtypeMaterial.dev.provider.name
+                  : ''
+              }}
             </td>
             <td
-              @click="material.dev ? openCheck(material.dev.documents) : false"
+              @click="
+                subtypeMaterial.dev
+                  ? openCheck(subtypeMaterial.dev.documents)
+                  : false
+              "
               class="select_span_href"
             >
-              {{ material.dev ? material.dev.number_check : '' }}
+              {{ subtypeMaterial.dev ? subtypeMaterial.dev.number_check : '' }}
             </td>
           </tr>
         </table>
@@ -163,9 +179,9 @@ export default {
     };
   },
   computed: mapGetters([
-    'getOnePodMaterial',
-    'alltypeM',
-    'allPodTypeM',
+    'getAllMaterials',
+    'alltypeMaterials',
+    'allSubTypeMaterial',
     'getWorkings'
   ]),
   components: {
@@ -173,7 +189,7 @@ export default {
     TableObjects
   },
   methods: {
-    ...mapActions(['fetchGetAllShipmentsPPM', 'fetchAllWorkings']),
+    ...mapActions(['fetchGetAllShipmentsMaterial', 'fetchAllWorkings']),
     ...mapMutations([
       'getInstansMaterial',
       'filterByNameMaterial',
@@ -240,7 +256,7 @@ export default {
   async mounted() {
     this.loader = true;
     this.clearCascheMaterial();
-    await this.fetchGetAllShipmentsPPM();
+    await this.fetchGetAllShipmentsMaterial();
     await this.fetchAllWorkings();
     this.loader = false;
   }

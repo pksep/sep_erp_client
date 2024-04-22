@@ -45,14 +45,7 @@
                 <td>{{ material.kol }}</td>
               </tr>
             </table>
-            <ModalBaseMaterial
-              :key="modalMaterialKey"
-              v-if="modalMaterialIsShow"
-              @unmount_material="unmount_material"
-              :instanMaterial="3"
-              :getOneMaterial="false"
-              :allMaterial="materialList"
-            />
+
             <div class="btn-control" v-if="hasAcess">
               <button class="btn-small btn-add" @click="addPokMat">
                 Добавить
@@ -198,6 +191,14 @@
       :search="getOneSelectDetal().articl"
     />
     <Loader v-if="loader" />
+    <ModalBaseMaterial
+      :key="modalMaterialKey"
+      v-if="modalMaterialIsShow"
+      @unmount_material="unmount_material"
+      :instanMaterial="3"
+      :getOneMaterial="false"
+      :allMaterial="materialList"
+    />
   </div>
 </template>
 <script>
@@ -413,35 +414,54 @@ export default {
         'mat_zag_zam',
         this.mat_zag_zam ? this.mat_zag_zam.id : ''
       );
-
-      this.materialList = this.materialList.map(item => {
-        return {
-          kol: item.kol,
-          ez: item.ez,
-          art: item.art,
-          mat: {
-            id: item.mat.id,
-            name: item.mat.name
+      if (this.materialList.length > 0) {
+        for (let mat = 0; mat < this.materialList.length; mat++) {
+          this.materialList[mat].mat = {
+            id: this.materialList[mat].mat.id,
+            name: this.materialList[mat].mat.name
+          };
+          if (mat == this.materialList.length - 1) {
+            this.formData.append(
+              'materialList',
+              JSON.stringify(this.materialList)
+            );
+            if (this.$props.editAndCopt == 'true') {
+              const res = await this.createNewDetal(this.formData);
+              res &&
+                showMessage(
+                  '',
+                  'Деталь усешно создана. Перенаправление на главную страницу...',
+                  's'
+                );
+            } else {
+              const res = await this.fetchUpdateDetal(this.formData);
+              res &&
+                showMessage(
+                  '',
+                  'Деталь усешно обновлена. Перенаправление на главную страницу...',
+                  's'
+                );
+            }
           }
-        };
-      });
-      this.formData.append('materialList', JSON.stringify(this.materialList));
-      if (this.$props.editAndCopt == 'true') {
-        const res = await this.createNewDetal(this.formData);
-        res &&
-          showMessage(
-            '',
-            'Деталь успешно создана. Перенаправление на главную страницу...',
-            's'
-          );
+        }
       } else {
-        const res = await this.fetchUpdateDetal(this.formData);
-        res &&
-          showMessage(
-            '',
-            'Деталь успешно обновлена. Перенаправление на главную страницу...',
-            's'
-          );
+        if (this.$props.editAndCopt == 'true') {
+          const res = await this.createNewDetal(this.formData);
+          res &&
+            showMessage(
+              '',
+              'Деталь усешно создана. Перенаправление на главную страницу...',
+              's'
+            );
+        } else {
+          const res = await this.fetchUpdateDetal(this.formData);
+          res &&
+            showMessage(
+              '',
+              'Деталь усешно обновлена. Перенаправление на главную страницу...',
+              's'
+            );
+        }
       }
 
       this.clearData();
@@ -495,7 +515,6 @@ export default {
     this.attention = detal.attention;
     this.obj.characteristic = detal.characteristic;
     this.obj.responsible = detal.user ? detal.user.id : null;
-
     detal.materials.forEach(e => {
       if (detal?.mat_zag == e.id) this.mat_zag = e;
       if (detal?.mat_zag_zam == e.id) this.mat_zag_zam = e;

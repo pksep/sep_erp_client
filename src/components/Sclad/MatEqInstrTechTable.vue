@@ -43,7 +43,7 @@
         </tr>
         <tr
           class="td-row"
-          v-for="typ of alltypeM"
+          v-for="typ of alltypeMaterials"
           :key="typ"
           @click="e => clickToSort(e.target, typ, 'type', 'material')"
         >
@@ -81,7 +81,7 @@
         </tr>
         <tr
           class="td-row"
-          v-for="p_type of allPodTypeM"
+          v-for="p_type of allSubTypeMaterial"
           :key="p_type"
           @click="e => clickToSort(e.target, p_type, 'podM', 'material')"
         >
@@ -123,9 +123,12 @@
             @unmount="keySearch"
           />
         </tr>
-        <tr v-for="material of getOnePodMaterial" :key="material">
-          <td @click="e => setProd(material, e.target, 'mat')" class="td-row">
-            {{ material.name }}
+        <tr v-for="subtypeMaterial of getAllMaterials" :key="subtypeMaterial">
+          <td
+            @click="e => setProd(subtypeMaterial, e.target, 'mat')"
+            class="td-row"
+          >
+            {{ subtypeMaterial.name }}
           </td>
         </tr>
         <tr v-for="instrument of allPPTInstrument" :key="instrument">
@@ -174,9 +177,9 @@ export default {
     };
   },
   computed: mapGetters([
-    'alltypeM',
-    'allPodTypeM',
-    'getOnePodMaterial',
+    'alltypeMaterials',
+    'allSubTypeMaterial',
+    'getAllMaterials',
     'allTInstrument',
     'allPTInstrument',
     'allPPTInstrument',
@@ -190,8 +193,8 @@ export default {
   methods: {
     ...mapActions([
       'getAllTypeMaterial',
-      'getAllPodTypeMaterial',
-      'fetchPPMNoLight',
+      'getAllSubtypeMaterial',
+      'fetchMaterialsNoLight',
       'getAllNameInstrument',
       'fetchAllEquipment',
       'fetchAllNameInventary',
@@ -289,8 +292,8 @@ export default {
           break;
         default: // all
           await this.getAllTypeMaterial();
-          await this.getAllPodTypeMaterial();
-          await this.fetchPPMNoLight();
+          await this.getAllSubtypeMaterial();
+          await this.fetchMaterialsNoLight();
       }
 
       this.loader = false;

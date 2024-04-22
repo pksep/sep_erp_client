@@ -2,10 +2,11 @@
   <div class="main-dive">
     <h3>{{ titlePage }}</h3>
     <div class="cont">
-      <TableMaterial
+      <DynamicComponentTable
         :title="'Тип (Тип профиля заготовки)'"
-        :alltypeM="alltypeM"
+        :items="alltypeMaterials"
         :type="'type'"
+        @search="searchTypeMutation"
         @clickMat="clickMat"
       />
       <div class="btn-control" v-if="hasAcess">
@@ -19,26 +20,27 @@
       </div>
     </div>
     <div class="cont">
-      <TableMaterial
+      <DynamicComponentTable
         :title="'Подтип (Материал заготовки)'"
-        :alltypeM="allPodTypeM"
-        :type="'podT'"
+        :items="allSubTypeMaterial"
+        :type="'SUBTYPE'"
         @clickMat="clickMat"
+        @search="searchSubtypeMaterial"
       />
       <div class="btn-control" v-if="hasAcess">
-        <button class="btn-add btn-small" @click="createEditMat('PODTYPE')">
+        <button class="btn-add btn-small" @click="createEditMat('SUBTYPE')">
           Создать
         </button>
-        <button class="btn-small" @click="createEditMat('PODTYPE', 'edit')">
+        <button class="btn-small" @click="createEditMat('SUBTYPE', 'edit')">
           Редактировать
         </button>
-        <button class="btn-small" @click="removePodType">Удалить</button>
+        <button class="btn-small" @click="removeSubtype">Удалить</button>
       </div>
     </div>
     <AddEditMat
       @unmount="unmount"
       :typeObject="typeObject"
-      :material="selectInstance"
+      :typeMaterial="selectInstance"
       v-if="keyModals"
       :key="keyModals"
       :instance="instance"
@@ -50,7 +52,7 @@
 import { random } from 'lodash';
 import AddEditMat from '@/components/Materials/AddEditMat';
 import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import { showMessage } from '../../js';
 
 export default {
@@ -61,15 +63,15 @@ export default {
       keyModals: null,
 
       material: null,
-      podType: null,
+      subtype: null,
 
-      typeObject: 'TYPE', // PODTYPE
+      typeObject: 'TYPE', // SUBTYPE
       selectInstance: null,
       instance: 1
     };
   },
   computed: {
-    ...mapGetters(['alltypeM', 'allPodTypeM', 'hasRoleAcess']),
+    ...mapGetters(['alltypeMaterials', 'allSubTypeMaterial', 'hasRoleAcess']),
     hasAcess() {
       return this.hasRoleAcess(
         'settings',
@@ -81,25 +83,28 @@ export default {
   },
   components: {
     AddEditMat,
-    TableMaterial
+    DynamicComponentTable
   },
   methods: {
     ...mapActions([
-      'createTypeM',
+      'createMaterialType',
       'getAllTypeMaterial',
-      'updateTypeM',
-      'removeMaterial',
-      'createPodType',
-      'deletePodType',
-      'updatePodMaterial',
-      'getAllPodTypeMaterial'
+      'updateTypeMaterial',
+      'removeMaterialType',
+      'createSubType',
+      'deleteSubtype',
+      'updateSubtypeMaterial',
+      'getAllSubtypeMaterial'
     ]),
-    ...mapMutations(['getInstansMaterial', 'throwInstans']),
+    ...mapMutations([
+      'getInstansMaterial',
+      'throwInstans',
+      'searchTypeMutation',
+      'searchSubtypeMaterial'
+    ]),
 
     async unmount(res) {
-      console.log(res);
       if (!res) return 0;
-
       const data = {
         name: res.name
       };
@@ -108,24 +113,24 @@ export default {
       if (this.typeObject === 'TYPE') {
         data.characteristics = res?.characteristics;
 
-        if (res?.material) {
-          data.id = res.material?.id;
+        if (res?.typeMaterial) {
+          data.id = res.typeMaterial?.id;
 
-          await this.updateTypeM(data);
-        } else await this.createTypeM(data);
+          await this.updateTypeMaterial(data);
+        } else await this.createMaterialType(data);
       }
 
-      if (this.typeObject === 'PODTYPE') {
+      if (this.typeObject === 'SUBTYPE') {
         data.density = res.density;
-        data.instansMaterial = this.instance;
+        data.instance_type = this.instance;
         data.parentMaterialId = this.material?.id;
 
-        if (res?.material) {
+        if (res?.typeMaterial) {
           data.parentMaterialId = null;
-          data.id = res.material?.id;
+          data.id = res.typeMaterial?.id;
 
-          await this.updatePodMaterial(data);
-        } else await this.createPodType(data);
+          await this.updateSubtypeMaterial(data);
+        } else await this.createSubType(data);
       }
 
       this.loader = false;
@@ -134,15 +139,15 @@ export default {
       this.typeObject = typeMat;
       if (typeOpen === 'create') {
         this.selectInstance = null;
-        if (typeMat === 'PODTYPE' && !this.material) {
+        if (typeMat === 'SUBTYPE' && !this.material) {
           return showMessage('', 'Сначала выберите тип', 'i');
         }
       }
 
       if (typeOpen === 'edit') {
         if (typeMat === 'TYPE') this.selectInstance = this.material;
-        else if (typeMat === 'PODTYPE') {
-          this.selectInstance = this.podType;
+        else if (typeMat === 'SUBTYPE') {
+          this.selectInstance = this.subtype;
         } else this.selectInstance = null;
       }
 
@@ -150,17 +155,17 @@ export default {
     },
     clickMat(mat, type) {
       if (type == 'type') this.material = mat;
-      if (type == 'podT') this.podType = mat;
+      if (type == 'SUBTYPE') this.subtype = mat;
     },
-    removePodType() {
-      if (!this.podType) return null;
-      this.deletePodType(this.podType.id);
+    removeSubtype() {
+      if (!this.subtype) return null;
+      this.deleteSubtype(this.subtype.id);
     },
     removeItem(type = 'TYPE') {
       if (!this.material) return 0;
 
       if (type == 'TYPE') {
-        this.removeMaterial(this.material.id);
+        this.removeMaterialType(this.material.id);
         this.material = null;
       }
     }
@@ -182,7 +187,7 @@ export default {
 
     this.throwInstans();
     await this.getAllTypeMaterial();
-    await this.getAllPodTypeMaterial();
+    await this.getAllSubtypeMaterial();
   }
 };
 </script>
