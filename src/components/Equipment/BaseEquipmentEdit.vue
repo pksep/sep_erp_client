@@ -195,6 +195,7 @@ import ListProvider from '@/components/BaseProvider/ListProvider';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
+
 import { reactive, computed, onMounted, onUpdated } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useStore } from 'vuex';
