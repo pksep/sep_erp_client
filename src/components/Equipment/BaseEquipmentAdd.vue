@@ -170,7 +170,6 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import AddFile from '@/components/FileBase/AddFile';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import ListProvider from '@/components/BaseProvider/ListProvider';
@@ -219,7 +218,6 @@ const state = reactive({
   allEquipmentType: computed(() => store.getters.allEquipmentType),
   allEquipmentPType: computed(() => store.getters.allEquipmentPType),
   getUsers: computed(() => store.getters.getUsers),
-  allEquipmentType: computed(() => store.getters.allEquipmentType),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('baseEquipment', 'changeEverything')
   )
