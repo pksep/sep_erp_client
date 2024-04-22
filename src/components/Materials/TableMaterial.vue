@@ -164,8 +164,8 @@ const paginationFetch = async () => {
   await updateData();
   loader.value = false;
 };
-const callPagination = event => {
-  handleScroll(
+const callPagination = async event => {
+  await handleScroll(
     event,
     paginationFetch,
     count.value,

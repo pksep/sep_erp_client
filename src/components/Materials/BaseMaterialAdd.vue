@@ -713,8 +713,11 @@ export default {
       });
       this.loader = false;
       if (!material) return this.exit();
-      this.subtypeMaterialsToShow = [material.subtypeMaterial];
-      this.typeMaterialToShow = [material.typeMaterial];
+      if (this.$route.params.type !== 'add') {
+        this.subtypeMaterialsToShow = [material.subtypeMaterial];
+        this.typeMaterialToShow = [material.typeMaterial];
+      }
+
       this.loader = true;
       const includes = await this.getIncludeForMaterial({
         id: material.id,
@@ -745,7 +748,7 @@ export default {
     if (['edit', 'copy'].includes(this.$route.params.type)) {
       if (!this.$route.params.id) return this.exit();
       await this.updateVariables();
-    }
+    } else await this.changeTypeForEdit();
   }
 };
 </script>
