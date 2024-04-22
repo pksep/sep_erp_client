@@ -63,51 +63,51 @@
     </div>
   </div>
 </template>
-<script>
-import { mapGetters } from 'vuex';
-import MixModal from '../../mixins/mixmodal';
+<script setup>
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '../../mixins/composable/useModal';
 
-export default {
-  props: ['parametrs'],
-  data() {
-    return {
-      titleapp: 'Добавление',
-      inputs: ''
-    };
-  },
-  computed: {
-    ...mapGetters(['hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('baseEquipment', 'changeEverything');
-    }
-  },
-  mixins: [MixModal],
-  methods: {
-    create() {
-      if (this.inputs.length < 3) return 0;
-      this.$emit('unmount', {
-        type: this.parametrs.equipment,
-        action: 'create',
-        name: this.inputs
-      });
-      this.destroyModalF();
-    },
+const emits = defineEmits(['unmount']);
+const props = defineProps(['parametrs']);
+const store = useStore();
 
-    update() {
-      if (this.inputs.length < 3) return 0;
-      this.$emit('unmount', {
-        type: this.parametrs.equipment,
-        action: 'edit',
-        name: this.inputs
-      });
-      this.destroyModalF();
-    }
-  },
-  mounted() {
-    if (this.parametrs.type != 'create') this.titleapp = 'Редактирование';
-    if (this.parametrs.type == 'edit') this.inputs = this.parametrs.data.name;
-  }
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
+
+const state = reactive({
+  titleapp: 'Добавление',
+  inputs: '',
+  hasAcess: computed(() => {
+    store.getters.hasRoleAcess('baseEquipment', 'changeEverything');
+  })
+});
+
+const create = () => {
+  if (state.inputs.length < 3)
+    return showMessage('', 'Наименование должно быть более 3-х символов', 'w');
+  emits('unmount', {
+    type: props.parametrs.equipment,
+    action: 'create',
+    name: state.inputs
+  });
+  destroyModalF();
 };
+const update = () => {
+  if (state.inputs.length < 3)
+    return showMessage('', 'Наименование должно быть более 3-х символов', 'w');
+  emits('unmount', {
+    type: state.parametrs.equipment,
+    action: 'edit',
+    name: state.inputs
+  });
+  destroyModalF();
+};
+
+onMounted(() => {
+  if (state.parametrs.type != 'create') state.titleapp = 'Редактирование';
+  if (state.parametrs.type == 'edit') state.inputs = state.parametrs.data.name;
+});
 </script>
 
 <style scoped>

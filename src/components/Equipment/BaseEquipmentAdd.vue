@@ -166,7 +166,7 @@
     <Loader v-if="loader" />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import AddFile from '@/components/FileBase/AddFile';
@@ -179,10 +179,13 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 
-export default {
-  data() {
-    return {
-      equipmentT: null,
+import { onMounted, useRouter } from 'vue';
+import { useStore } from 'vuex';
+
+const store = useStore();
+const router = useRouter();
+const state = reactive({
+  equipmentT: null,
       equipmentPT: null,
       docFiles: [],
       formData: null,
@@ -210,9 +213,13 @@ export default {
 
       loader: false,
       attention: false,
-      dataMedia: []
-    };
-  },
+      dataMedia: [],
+}),
+
+
+const allEquipmentType =
+
+export default {
   computed: {
     ...mapGetters([
       'allEquipmentType',
@@ -221,7 +228,7 @@ export default {
       'hasRoleAcess'
     ]),
     hasAcess() {
-      return this.hasRoleAcess('baseEquipment', 'changeEverything');
+      return state.hasRoleAcess('baseEquipment', 'changeEverything');
     }
   },
   components: {
@@ -246,117 +253,131 @@ export default {
       'searchPTypeEq',
       'delitPathNavigate'
     ]),
+  },
+};
 
-    addProvider() {
-      this.showProvider = true;
-      this.keyWhenModalListProvider = random(10, 999);
-    },
-    pushProvider(provider) {
+
+const addProvider = () => {
+      state.showProvider = true;
+      state.keyWhenModalListProvider = random(10, 999);
+    }
+
+const pushProvider = (provider) => {
       if (!provider) return 0;
-      this.providers.push(provider);
-      this.providersId.push({ id: provider.id });
-    },
-    addInstrument() {
-      this.instrumentKey = random(10, 999);
-      this.instrumentIsShow = true;
-    },
-    addEquipment() {
-      if (!this.equipmentPT) return showMessage('', 'Выберите Подтип', 'w');
-      if (!this.equipmentT) return showMessage('', 'Выберите тип', 'w');
-      if (this.obj.name.length < 3)
+      state.providers.push(provider);
+      state.providersId.push({ id: provider.id });
+    }
+
+const addInstrument = () => {
+      state.instrumentKey = random(10, 999);
+      state.instrumentIsShow = true;
+    }
+
+const addEquipment = () => {
+      if (!state.equipmentPT) return showMessage('', 'Выберите Подтип', 'w');
+      if (!state.equipmentT) return showMessage('', 'Выберите тип', 'w');
+      if (state.obj.name.length < 3)
         return showMessage(
           '',
           'Наименование должно быть длинее 3-символов',
           'w'
         );
 
-      if (!this.formData) this.formData = new FormData();
-      this.obj.parentId = this.equipmentPT.id;
+      if (!state.formData) state.formData = new FormData();
+      state.obj.parentId = state.equipmentPT.id;
 
-      if (this.providersId) this.providersId = JSON.stringify(this.providersId);
-      this.formData.append('name', this.obj.name);
-      this.formData.append('deliveryTime', this.obj.deliveryTime);
-      this.formData.append('invNymber', this.obj.invNymber);
-      this.formData.append('description', this.obj.description);
-      this.formData.append('parentId', this.obj.parentId);
-      this.formData.append('providers', this.providersId);
-      this.formData.append('responsible', this.obj.responsible);
-      this.formData.append(
+      if (state.providersId) state.providersId = JSON.stringify(state.providersId);
+      state.formData.append('name', state.obj.name);
+      state.formData.append('deliveryTime', state.obj.deliveryTime);
+      state.formData.append('invNymber', state.obj.invNymber);
+      state.formData.append('description', state.obj.description);
+      state.formData.append('parentId', state.obj.parentId);
+      state.formData.append('providers', state.providersId);
+      state.formData.append('responsible', state.obj.responsible);
+      state.formData.append(
         'instrumentIdList',
-        JSON.stringify(this.obj.instrumentIdList)
+        JSON.stringify(state.obj.instrumentIdList)
       );
-      this.formData.append('rootParentId', this.equipmentT.id);
-      this.formData.append('attention', this.attention);
+      state.formData.append('rootParentId', state.equipmentT.id);
+      state.formData.append('attention', state.attention);
 
-      const files = this.docFiles.map(file => file.id);
-      this.formData.append('file_base', JSON.stringify(files));
+      const files = state.docFiles.map(file => file.id);
+      state.formData.append('file_base', JSON.stringify(files));
 
-      this.createEquipment(this.formData);
-      this.exit();
-    },
-    clickEquipment(eq) {
-      this.equipmentT = eq;
-      this.filterAllPTEquipment(eq);
-    },
-    clickEquipmentPT(eq) {
-      this.equipmentPT = eq;
-    },
-    addDock(val) {
+      state.createEquipment(state.formData);
+      state.exit();
+    }
+
+const clickEquipment = (eq) => {
+      state.equipmentT = eq;
+      state.filterAllPTEquipment(eq);
+    }
+  const clickEquipmentPT = (eq) => {
+    state.equipmentPT = eq;
+  }
+
+
+const addDock = (val) => {
       if (!val?.target?.files) return null;
       [...val.target.files].forEach(f => {
-        this.docFiles.push(f);
+        state.docFiles.push(f);
       });
-      this.keyWhenModalGenerate = random(10, 999);
-      this.isChangeFolderFile = true;
-    },
-    file_unmount(e) {
-      if (!e) return 0;
-      this.formData = e.formData;
+      state.keyWhenModalGenerate = random(10, 999);
+      state.isChangeFolderFile = true;
+    }
 
-      for (const file of this.formData.getAll('document')) {
-        // this.docFiles.push(file);
+const file_unmount = (e) =>  {
+      if (!e) return 0;
+      state.formData = e.formData;
+
+      for (const file of state.formData.getAll('document')) {
+        // state.docFiles.push(file);
         const sliderData = {
           path: file.url,
           type: file.typefile,
           name: file.name
         };
-        this.dataMedia.push(sliderData);
+        state.dataMedia.push(sliderData);
       }
     },
-    unmount_instrument(instruement) {
-      this.obj.instrumentIdList = instruement.instrumentListId;
-      this.listInstrument = instruement.instrumentList;
-    },
-    serhType(eq) {
-      this.searchTypeEq(eq);
-    },
-    serhPType(eq) {
-      this.searchPTypeEq(eq);
-    },
-    exit() {
-      this.$router.push('/baseequipment');
-      this.delitPathNavigate(this.$route.path);
-    },
-    unmount_filemodal(res) {
-      if (res) this.docFiles = res;
 
-      this.docFiles.forEach(file =>
-        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
-      );
-    },
-    addFileModal() {
-      this.fileModalKey = random(1, 999);
-      this.showModalFile = true;
+const unmount_instrument = (instruement) => {
+      state.obj.instrumentIdList = instruement.instrumentListId;
+      state.listInstrument = instruement.instrumentList;
     }
-  },
-  async mounted() {
-    this.loader = true;
-    await this.fetchAllEquipmentType();
-    await this.getAllUsers({ light: true, checked_caсhе: false });
-    await this.getAllEquipmentPType();
-    this.loader = false;
-  }
-};
+
+
+const serhType = (eq) => {
+      state.searchTypeEq(eq);
+    }
+
+const serhPType = (eq) => {
+      state.searchPTypeEq(eq);
+    }
+
+const exit = () => {
+      router.push('/baseequipment');
+      state.delitPathNavigate(route.path);
+    }
+const unmount_filemodal = (res) => {
+      if (res) state.docFiles = res;
+
+      state.docFiles.forEach(file =>
+        state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      );
+    }
+const addFileModal = () => {
+      state.fileModalKey = random(1, 999);
+      state.showModalFile = true;
+}
+
+onMounted(async () => {
+    state.loader = true;
+    await state.fetchAllEquipmentType();
+    await state.getAllUsers({ light: true, checked_caсhе: false });
+    await state.getAllEquipmentPType();
+    state.loader = false;
+})
 </script>
 <style>
 .sle {
