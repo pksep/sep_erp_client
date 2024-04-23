@@ -43,6 +43,7 @@
       :typeMaterial="selectInstance"
       v-if="keyModals"
       :key="keyModals"
+      :type_open="modalOpentype"
       :instance="instance"
     />
     <Loader v-if="loader" />
@@ -61,6 +62,7 @@ export default {
       titlePage: '',
       loader: false,
       keyModals: null,
+      modalOpentype: null,
 
       material: null,
       subtype: null,
@@ -150,7 +152,7 @@ export default {
           this.selectInstance = this.subtype;
         } else this.selectInstance = null;
       }
-
+      this.modalOpentype = typeOpen;
       this.keyModals = random(1, 999);
     },
     clickMat(mat, type) {

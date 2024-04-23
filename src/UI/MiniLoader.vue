@@ -121,7 +121,7 @@ export default {
 <style scoped>
 .svg-loader {
   height: 10vmin;
-  padding: 3vmin 17vmin;
+  padding: 3vmin 15vmin;
   vertical-align: top;
 }
 .main_svg {

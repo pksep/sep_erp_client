@@ -204,7 +204,8 @@
               <input type="text" v-model.trim="objectName" />
             </p>
           </div>
-          <div v-if="instance === 1">
+
+          <div v-if="instance === 1 && type_open !== 'create'">
             <h4>Характеристики</h4>
             <table style="width: 100%">
               <tr>
@@ -258,6 +259,10 @@ export default {
     typeMaterial: {},
     instance: {
       type: Number
+    },
+    type_open: {
+      type: String,
+      default: 'create'
     }
   },
   data() {

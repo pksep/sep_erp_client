@@ -126,7 +126,7 @@
             </tr>
           </table>
           <h3>Характеристики</h3>
-          <table>
+          <table v-if="$route.params.type === 'edit'">
             <tr>
               <th>Наименование</th>
               <th>ЕИ</th>
