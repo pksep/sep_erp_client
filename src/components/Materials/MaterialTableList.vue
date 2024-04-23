@@ -1,14 +1,25 @@
 <template>
   <div>
     <div class="type-issue">
-      <span ref="all" class="active" @click="e => instansMaterial(0, e.target)"
+      <span
+        ref="all"
+        :class="instansLet === 0 ? 'active' : ''"
+        @click="e => instansMaterial(0, e.target)"
         >Все</span
       >
-      <span @click="e => instansMaterial(1, e.target)"
+      <span
+        :class="instansLet === 1 ? 'active' : ''"
+        @click="e => instansMaterial(1, e.target)"
         >Материалы для деталей</span
       >
-      <span @click="e => instansMaterial(2, e.target)">Покупные детали</span>
-      <span @click="e => instansMaterial(3, e.target)"
+      <span
+        :class="instansLet === 2 ? 'active' : ''"
+        @click="e => instansMaterial(2, e.target)"
+        >Покупные детали</span
+      >
+      <span
+        :class="instansLet === 3 ? 'active' : ''"
+        @click="e => instansMaterial(3, e.target)"
         >Расходные материалы</span
       >
     </div>
@@ -76,6 +87,12 @@ import { ref, computed, onMounted } from 'vue';
 import OpensFile from '@/components/FileBase/OpenFile';
 import TableMaterial from '@/components/Materials/TableMaterial';
 
+const { defaultInstans } = defineProps({
+  defaultInstans: {
+    type: Number,
+    default: 0
+  }
+});
 const emit = defineEmits(['set_material', 'unmount_db_click']);
 const store = useStore();
 
@@ -89,8 +106,7 @@ const getMaterialTypesCount = computed(
 const getSubtypeMaterialsCount = computed(
   () => store.getters.getSubtypeMaterialsCount
 );
-
-const instansLet = ref(0);
+const instansLet = ref(defaultInstans);
 const loader = ref(false);
 const material = ref(null);
 const itemFiles = ref(null);

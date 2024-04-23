@@ -51,7 +51,7 @@
   </div>
 </template>
 <script setup>
-import { onBeforeUnmount, onMounted, ref, toRefs, watch } from 'vue';
+import { onMounted, ref, toRefs, watch } from 'vue';
 import { handleScroll } from '@/js/pagination';
 import { useStore } from 'vuex';
 
@@ -184,8 +184,5 @@ onMounted(async () => {
   await updateData();
   tableContainerRef.value = document.querySelector(`.${type.value}`);
   tableContainerRef.value.addEventListener('scroll', callPagination);
-});
-onBeforeUnmount(() => {
-  tableContainerRef.value.removeEventListener('scroll', callPagination);
 });
 </script>

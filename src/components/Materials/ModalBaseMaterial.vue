@@ -6,7 +6,10 @@
         <h3>Добавление материала</h3>
 
         <div class="body_table_instr">
-          <MaterialTableList @set_material="unmount_set_material" />
+          <MaterialTableList
+            @set_material="unmount_set_material"
+            :defaultInstans="this.$props.instanMaterial"
+          />
         </div>
         <div
           class="btn-control body_table_instr"
@@ -40,21 +43,11 @@
                   class="select-small"
                   @change="e => selecter(e.target, mat)"
                 >
-                  <option :value="1" v-if="mat.mat?.units_measurement[0]?.used">
-                    шт
-                  </option>
-                  <option :value="2" v-if="mat.mat?.units_measurement[1]?.used">
-                    л
-                  </option>
-                  <option :value="3" v-if="mat.mat?.units_measurement[2]?.used">
-                    кг
-                  </option>
-                  <option :value="4" v-if="mat.mat?.units_measurement[3]?.used">
-                    м
-                  </option>
-                  <option :value="5" v-if="mat.mat?.units_measurement[4]?.used">
-                    м.куб
-                  </option>
+                  <option :value="1" v-if="showUnitByInx(mat, 0)">шт</option>
+                  <option :value="2" v-if="showUnitByInx(mat, 1)">л</option>
+                  <option :value="3" v-if="showUnitByInx(mat, 2)">кг</option>
+                  <option :value="4" v-if="showUnitByInx(mat, 3)">м</option>
+                  <option :value="5" v-if="showUnitByInx(mat, 4)">м.куб</option>
                 </select>
               </td>
               <td class="td_kolvo" v-if="!matLightList">
@@ -106,11 +99,11 @@
 <script>
 import { random } from 'lodash';
 import MixModal from '@/mixins/mixmodal';
-import { mapGetters } from 'vuex';
+import { mapActions, mapGetters } from 'vuex';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
 
 export default {
-  props: ['getOneMaterial', 'matLightList'],
+  props: ['getOneMaterial', 'matLightList', 'instanMaterial', 'allMaterial'],
   data() {
     return {
       material: null,
@@ -128,6 +121,7 @@ export default {
   },
   components: { MaterialTableList },
   methods: {
+    ...mapActions(['fetchGetOneMaterial']),
     unmount_set_material(newMaterial) {
       this.material = newMaterial;
     },
@@ -158,6 +152,12 @@ export default {
         kol: 1,
         ez: ez
       });
+    },
+    showUnitByInx(item, _inx) {
+      const units_measurement = item?.mat?.units_measurement;
+      if (!units_measurement || !units_measurement[_inx]) return false;
+
+      return units_measurement[_inx]?.used;
     },
     delMat(id) {
       this.materialList = this.materialList.filter(mat => mat.mat.id != id);
@@ -203,6 +203,28 @@ export default {
     },
     selecter(val, mat) {
       mat.ez = val.value;
+    }
+  },
+  async mounted() {
+    if (this.$props.allMaterial) {
+      for (const item of this.$props.allMaterial) {
+        if (!item.mat?.units_measurement) {
+          const material = await this.fetchGetOneMaterial({
+            id: item.mat?.id,
+            light: true
+          });
+          if (material)
+            this.materialList.push({
+              ...item,
+              mat: {
+                ...item.mat,
+                units_measurement: material.units_measurement
+              }
+            });
+        } else this.materialList.push(item);
+
+        this.materialListId.push(item.mat.id);
+      }
     }
   }
 };
