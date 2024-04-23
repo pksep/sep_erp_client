@@ -109,7 +109,7 @@ const create = () => {
   destroyModalF();
 };
 
-onUpdated(() => {
+const update = () => {
   if (state.inputs.length < 3) return 0;
   emits('unmount', {
     type: props.parametrs.instrument,
@@ -118,7 +118,7 @@ onUpdated(() => {
     instans: state.instans
   });
   destroyModalF();
-});
+};
 
 onMounted(() => {
   if (props.parametrs.type != 'create') state.titleapp = 'Редактирование';
