@@ -140,7 +140,8 @@ const clearPaginationData = () => {
 };
 
 const keySearch = async key => {
-  emit('unmount_clear_items');
+  clearPaginationData();
+  activeTd.value = null;
   seatchString.value = String(key);
   await updateData();
 };
