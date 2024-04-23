@@ -75,8 +75,8 @@
             </h3>
             <ShowProvider
               :allProvider="state.equipment.providers"
-              :key="keyProvidersModalEq"
-              v-if="showProvidersEq"
+              :key="state.keyProvidersModalEq"
+              v-if="state.showProvidersEq"
             />
           </div>
         </div>
@@ -86,8 +86,6 @@
 </template>
 <script setup>
 import { isEmpty, random } from 'lodash';
-import { mapGetters, mapActions } from 'vuex';
-import MixModal from '../../mixins/mixmodal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
@@ -100,6 +98,7 @@ const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 const props = defineProps(['id']);
+const store = useStore();
 const state = reactive({
   inputs: '',
   itemFiles: null,
@@ -107,7 +106,7 @@ const state = reactive({
   showProvidersEq: false,
   keyProvidersModalEq: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
-  equipment: computed(() => store.getter.equipment)
+  equipment: computed(() => store.getters.equipment)
 });
 
 const setDocs = dc => {

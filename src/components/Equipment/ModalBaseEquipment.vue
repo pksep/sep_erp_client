@@ -32,7 +32,7 @@
           <button
             class="btn-small btn-add"
             v-if="!props.get_one"
-            @click="addEuipmentToList"
+            @click="addEquipmentToList"
           >
             Выбрать
           </button>
@@ -82,11 +82,11 @@
 import { random } from 'lodash';
 import ModalInformation from './ModalInformation';
 import TableMaterial from '@/components/Materials/TableMaterial';
-import { computed, onMounted, reactive, defProps } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '../../mixins/composable/useModal';
 
-const emits = defineEmits(['unmount']);
+const emits = defineEmits(['unmount_eq']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 const props = defineProps(['listEquipment', 'get_one']);
@@ -101,6 +101,7 @@ const state = reactive({
   equipmentListId: [],
   allEquipmentType: computed(() => store.getters.allEquipmentType),
   allEquipmentPType: computed(() => store.getters.allEquipmentPType),
+  allEquipment: computed(() => store.getters.allEquipment),
   equipment: computed(() => store.getters.equipment),
   getUsers: computed(() => store.getters.getUsers),
   hasAcess: computed(() =>
@@ -124,7 +125,7 @@ const dbClickEquipment = eq => {
   state.eq_modal_id = eq.id;
   state.keyModalInformation = random(10, 999);
 };
-const addEuipmentToList = () => {
+const addEquipmentToList = () => {
   if (!state.equipment) return 0;
 
   let add = true;
@@ -167,7 +168,7 @@ onMounted(async () => {
   state.loader = true;
   await store.dispatch('fetchAllEquipmentType');
   await store.dispatch('getAllEquipmentPType');
-  await store.commit('fetchAllEquipment', true);
+  await store.dispatch('fetchAllEquipment', true);
   state.loader = false;
   if (props.listEquipment) {
     state.equipmentList = props.listEquipment;

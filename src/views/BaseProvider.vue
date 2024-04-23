@@ -14,7 +14,7 @@
               @unmount_attention="unmount_attention"
             />
           </div>
-          <div class="btn-control" v-if="hasAcess">
+          <div class="btn-control" v-if="state.hasAcess">
             <button
               class="btn-small btn-add"
               @click="$router.push({ path: '/baseprovider/addedit/add' })"
@@ -40,15 +40,20 @@
           </div>
         </div>
       </div>
-      <div class="right-block-bprovider" v-if="provider">
+      <div class="right-block-bprovider" v-if="state.provider">
         <h3>Подробная информация о поставщике</h3>
         <div class="block">
           <div class="first-block-description">
             <p>
-              <span>Наименование: </span><input type="text" :value="obj.name" />
+              <span>Наименование: </span
+              ><input type="text" :value="state.obj.name" />
             </p>
-            <p><span>ИНН: </span><input type="text" :value="obj.inn" /></p>
-            <p><span>КПП: </span><input type="text" :value="obj.cpp" /></p>
+            <p>
+              <span>ИНН: </span><input type="text" :value="state.obj.inn" />
+            </p>
+            <p>
+              <span>КПП: </span><input type="text" :value="state.obj.cpp" />
+            </p>
           </div>
           <div>
             <div class="block-d-r">
@@ -56,7 +61,11 @@
                 <div>
                   <h3>Реквизиты</h3>
                   <table class="table_rek">
-                    <tr class="td-row" v-for="rek in obj.rekvisit" :key="rek">
+                    <tr
+                      class="td-row"
+                      v-for="rek in state.obj.rekvisit"
+                      :key="rek"
+                    >
                       <th>{{ rek.name }}</th>
                       <td>{{ rek.description }}</td>
                     </tr>
@@ -65,7 +74,11 @@
                 <div>
                   <h3>Контакты</h3>
                   <table class="table_rek">
-                    <tr class="td-row" v-for="cont in obj.contact" :key="cont">
+                    <tr
+                      class="td-row"
+                      v-for="cont in state.obj.contact"
+                      :key="cont"
+                    >
                       <th>{{ cont.initial }}</th>
                       <th>{{ cont.description }}</th>
                     </tr>
@@ -73,7 +86,10 @@
                 </div>
                 <div>
                   <h3>Описание / примечание</h3>
-                  <textarea maxlength="250" :value="obj.description"></textarea>
+                  <textarea
+                    maxlength="250"
+                    :value="state.obj.description"
+                  ></textarea>
                   <h3>История изменений</h3>
                 </div>
               </div>
@@ -87,7 +103,7 @@
                       </tr>
                       <tr
                         class="td-row"
-                        v-for="doc in obj.documents"
+                        v-for="doc in state.obj.documents"
                         :key="doc"
                         @click="clickDoc(doc)"
                       >
@@ -99,9 +115,9 @@
                 <div>
                   <h3>Поставляемый материал</h3>
                   <TableMaterialFilter
-                    :id_product="id_product"
-                    :key="table_key"
-                    :is_empty="is_empty"
+                    :id_product="state.id_product"
+                    :key="state.table_key"
+                    :is_empty="state.is_empty"
                   />
                 </div>
               </div>
@@ -110,7 +126,9 @@
               <h3>Поставки поставщиков</h3>
               <div
                 class="scroll-table"
-                v-if="provider.deliveries && provider.deliveries.length"
+                v-if="
+                  state.provider.deliveries && state.provider.deliveries.length
+                "
               >
                 <table>
                   <tr>
@@ -123,7 +141,7 @@
                     <th>Подробнее</th>
                   </tr>
                   <tr
-                    v-for="deliv in provider.deliveries"
+                    v-for="deliv in state.provider.deliveries"
                     :key="deliv"
                     @click="openDeliveries(deliv)"
                     class="td-row"
@@ -146,7 +164,7 @@
                             <th>Примечание</th>
                           </tr>
                           <tr
-                            v-for="material of detals_order"
+                            v-for="material of state.detals_order"
                             :key="material"
                             class="td-row"
                           >
@@ -191,17 +209,17 @@
     </div>
     <router-view />
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
     <AddOrder
-      :key="keyDelivModal"
-      v-if="param_deliv"
+      :key="state.keyDelivModal"
+      v-if="state.param_deliv"
       :only_view="true"
-      :order_parametr="param_deliv"
+      :order_parametr="state.param_deliv"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
