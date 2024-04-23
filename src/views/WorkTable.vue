@@ -67,13 +67,12 @@ export default {
           : '/assembly/operation-assemble/';
       this.$router.push({ path: `${str}${oper.id}/${oper.name}` });
     },
-    async filterTypeWorkers(unmount) {
-      if (unmount === 2) this.isWorker = 1;
-      else if (unmount === 3) this.isWorker = 2;
+    async filterTypeWorkers(selectInx) {
+      this.isWorker = selectInx;
 
       this.loader = true;
       await this.getAllTypeOperationsStatic({
-        forWorking: this.isWorker == 1 ? 'metal' : 'ass'
+        forWorking: this.isWorker === 1 ? 'metal' : 'ass'
       });
 
       this.loader = false;
@@ -87,7 +86,6 @@ export default {
     await this.getAllTypeOperationsStatic({
       forWorking: 'metal'
     });
-    // await this.fetchResultWorkMetall();
     this.loader = false;
   }
 };

@@ -311,7 +311,7 @@ export default {
       }
     },
     async saveData() {
-      const { tabel, password, login, roles } = this.obj;
+      const { tabel, password, login, roles, initial } = this.obj;
 
       if (tabel && tabel.length > 4)
         return showMessage('', 'Тебель не может быть больше 4-х символов', 'w');
@@ -321,6 +321,8 @@ export default {
         return showMessage('', 'Логин не может быть менее 3-х символов', 'w');
       if (!roles)
         return showMessage('', 'Роль должна быть выбрана обязательно!', 'w');
+      if (!initial)
+        return showMessage('', 'Введите инициалы пользователя', 'w');
       if (!Number(tabel))
         return showMessage('', 'Тебель должен быть числом', 'e');
       this.saveContact();
@@ -360,12 +362,10 @@ export default {
       const { type, message } = await this.saveUser(this.formData);
       this.loader = false;
 
-      if (type === 'error') return showMessage('Ошибка', message, 'e');
+      setTimeout(() => this.$router.push('/employee'), 1000);
 
-      if (type == 'success') {
-        showMessage('Успешно', 'Пользователь успешно создан', 's');
-        setTimeout(() => this.$router.push('/employee'), 1000);
-      }
+      if (type === 'error') return showMessage('Ошибка', message, 'e');
+      showMessage('Успешно', 'Пользователь успешно создан', 's');
     },
     setAvatar(e) {
       this.avatarFile = e.target.files[0];

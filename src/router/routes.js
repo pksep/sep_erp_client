@@ -36,6 +36,8 @@ import BaseInventary from '@/views/BaseInventary';
 import Archive from '@/views/Archive';
 import Actions from '@/views/Actions';
 import Production from '@/views/Production/Production';
+import ProductionTask from '@/views/Production/ProductionTask/ProductionTask';
+import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask';
 
 // Components
 import AddMaterialBase from '@/components/Materials/BaseMaterialAdd';
@@ -506,11 +508,6 @@ export const routes = [
     component: MovementObject
   },
   {
-    path: '/:catchAll(.*)',
-    name: 'Страница не найдена',
-    component: NotFound
-  },
-  {
     path: '/actions',
     name: 'Действия пользователей',
     component: Actions
@@ -519,5 +516,25 @@ export const routes = [
     path: '/production',
     name: 'Производство',
     component: Production
+  },
+  {
+    path: '/online-board',
+    name: 'Онлайн табло',
+    component: () => import('@/views/Production/OnlineBoard/OnlineBoard.vue')
+  },
+  {
+    path: '/production-task',
+    name: 'Производственные задания',
+    component: ProductionTask
+  },
+  {
+    path: '/create-production-task',
+    name: 'Создать производственное задание',
+    component: CreateProductionTask
+  },
+  {
+    path: '/:catchAll(.*)',
+    name: 'Страница не найдена',
+    component: NotFound
   }
 ];

@@ -78,19 +78,16 @@ export default {
       photoPreloadUrl(
         file,
         res => {
-          if (!file.ban && (res.type == 'movi' || res.type == 'img')) {
-            if (this.$props.static)
-              this.files.push({
-                path: file.path,
-                type: res.type,
-                name: file.name
-              });
-            else
-              this.files.push({
-                path: PATH_TO_FILE_CDN + file.path,
-                type: res.type,
-                name: file.name
-              });
+          if (res.type == 'movi' || res.type == 'img') {
+            const path = this.$props.static
+              ? file.path
+              : PATH_TO_FILE_CDN + file.path;
+
+            this.files.push({
+              path,
+              type: res.type,
+              name: file.name
+            });
 
             if (file.ava) ava = file;
           }

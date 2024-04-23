@@ -3,7 +3,7 @@
     <h3>Металлообработка склад</h3>
 
     <h4>Сортировка по родителю по родителю:</h4>
-    <SelectObject @unmount="unmount_select_object" />
+    <SelectObject @unmount="unmountSelectObject" />
 
     <div class="table_block">
       <ShipmentList
@@ -480,7 +480,7 @@ export default {
       await this.fetchAllShipmentsMetaloworking({ light: true });
       this.loader = false;
     },
-    async unmount_select_object(data) {
+    async unmountSelectObject(data) {
       if (!data) {
         this.loader = true;
         this.breackFIlterMetal();
@@ -501,13 +501,16 @@ export default {
             });
       this.loader = false;
 
-      if (detals) this.filterMetaloworkingByShipments(detals);
-      else
+      if (!detals) {
         return showMessage(
           '',
           'Не удалось получить детали для выбранного объекта',
           'e'
         );
+      }
+
+      const detal_ids = detals.map(el => el.id);
+      this.filterMetaloworkingByShipments(detal_ids);
     },
     async unmount_promt(isOk) {
       this.promtKeys = 0;

@@ -201,10 +201,15 @@ export default {
 
       state.metaloworkings = arr;
     },
-    filterMetaloworkingByShipments(state, detals) {
+    /**
+     * Фильтрация по массиву id деталей
+     * @param {*} state
+     * @param {*} detal_ids
+     */
+    filterMetaloworkingByShipments(state, detal_ids) {
       const new_arr = [];
       for (const met of state.metaloworkings) {
-        for (const id of detals) {
+        for (const id of detal_ids) {
           if (!met.detal) continue;
           if (id === met.detal.id) new_arr.push(met);
         }

@@ -22,8 +22,12 @@
           </div>
         </div>
         <div>
-          <div class="type-operation">Производственные задания</div>
-          <div class="type-operation">Онлайн табло</div>
+          <div class="type-operation" @click="$router.push('/production-task')">
+            Производственные задания
+          </div>
+          <div class="type-operation" @click="$router.push('/online-board')">
+            Онлайн табло
+          </div>
         </div>
       </div>
     </div>
@@ -39,22 +43,15 @@
   </div>
 </template>
 
-<script>
-import { mapGetters } from 'vuex';
-import EmploymentTable from './EmploymentTable';
-import CurrentTaskTable from './CurrentTaskTable';
+<script setup>
+import EmploymentTable from './EmploymentTable.vue';
+import CurrentTaskTable from './CurrentTaskTable.vue';
+import { computed } from 'vue';
+import { useStore } from 'vuex';
 
-export default {
-  name: 'ProductionPage',
-  data() {
-    return {};
-  },
-  computed: mapGetters(['hasRoleAcess']),
-  components: {
-    EmploymentTable,
-    CurrentTaskTable
-  }
-};
+const store = useStore();
+
+const hasRoleAcess = computed(() => store.getters.hasRoleAcess);
 </script>
 
 <style scoped>

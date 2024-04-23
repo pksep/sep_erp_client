@@ -32,9 +32,11 @@
                     <td class="center" npo-copy npo-copy-content>
                       {{ ass?.cbed?.articl }}
                     </td>
+                    <!-- Обозначение сборки -->
                     <td class="center" npo-copy npo-copy-content>
                       {{ ass?.cbed?.name }}
                     </td>
+                    <!-- Наименование сборки -->
                     <td class="center">
                       {{
                         returnFirstDate(ass?.cbed?.shipments) == '-'
@@ -42,9 +44,11 @@
                           : returnFirstDate(ass?.cbed?.shipments)
                       }}
                     </td>
+                    <!-- Дата отгрузки -->
                     <td class="center">
-                      {{ ass.kolvo_shipments }}
+                      {{ allKolvoLeftToDo }}
                     </td>
+                    <!-- Необходимое кол-во -->
                     <td class="center" v-if="kit_collection">
                       <router-link
                         :to="{ path: `/complect_kit/${ass.id}` }"
@@ -159,10 +163,12 @@
                   <td class="center">№{{ item?.working?.number_order }}</td>
                   <td class="center">{{ item?.working?.date_shipments }}</td>
                   <td class="center">{{ 'Склад' }}</td>
-                  <td class="center">{{ item?.count_shipments }}</td>
+                  <td class="center">
+                    {{ item.count_shipments - item.count_create }}
+                  </td>
                 </tr>
                 <tr>
-                  <th colspan="5">Всего: {{ this.allKolvoSclad }}</th>
+                  <th colspan="5">Всего: {{ this.allKolvoLeftToDo }}</th>
                 </tr>
               </table>
             </div>
@@ -1051,7 +1057,7 @@ export default {
       return `${work.kolvo_shipments} |
         ${work.kolComplitOperation} |
         ${moreMinusNum(work.kolvo_shipments - (work.kolComplitOperation || 0))} |
-        ${work.kolvo_create}  | 
+        ${work.kolvo_create}  |
         ${moreMinusNum(work.kolvo_shipments - work?.kolvo_create)}
         `;
     },
@@ -1255,24 +1261,26 @@ export default {
 
     this.loader = true;
     const assembly = await this.fetchAssembleById(this.assemblyId);
+    this.loader = false;
 
     if (!assembly) {
       showMessage('', 'Не удалось получить сборку', 'i');
       return this.destroyModalF();
     }
-    this.loader = false;
 
     this.ass = assembly;
 
+    this.loader = true;
     const ass = await this.fetchComplitAssembly({
       id: this.ass.cbed.id,
       type_izd: this.ass.type_izd
     });
+    this.loader = false;
     if (!ass) {
       showMessage('', 'Сборка не запущена на производство', 'i');
       return this.destroyModalF();
     }
-
+    this.loader = true;
     const { shipments } =
       this.ass.type_izd === 'cbed'
         ? await this.getOneCbEdField({
@@ -1283,6 +1291,7 @@ export default {
             includes: ['shipments'],
             id: this.ass.cbed.id
           });
+    this.loader = false;
 
     this.ass.shipments;
     if (shipments) {
@@ -1319,20 +1328,24 @@ export default {
     this.materialPok = ass.materialPok;
     this.material = ass.material;
 
+    this.loader = true;
     await this.fetchAllWorkings();
 
     const ava =
       this.ass.type_izd == 'cbed'
         ? await this.fetchCbedAva(this.ass.cbed.id)
         : await this.fetchProductAva(this.ass.cbed.id);
+    this.loader = false;
 
     if (ava) this.ava_path = this.slicePathName(ava?.path);
 
     // Нужно получить все сборки которые только есть у объекта.
+    this.loader = true;
     const wokring = await this.fetchWorkingByObject({
       id_object: this.ass.cbed_id,
       type_object: this.ass.type_izd
     });
+    this.loader = false;
 
     const izd = { izd: this.ass.cbed, type: this.ass.type_izd };
     this.counAllKolvoIzd(izd);
@@ -1340,8 +1353,13 @@ export default {
 
     await this.fetchAllBuyers(true);
 
+    this.loader = true;
     const complitKits = await this.fetchAssembleKitByAssId(this.ass.id);
-    this.me_kolvo = this.ass.kolvo_shipments;
+    this.loader = false;
+
+    this.me_kolvo = moreMinusNum(
+      this.ass.kolvo_shipments - this.ass.kolvo_create
+    );
     if (complitKits && isArray(complitKits)) {
       for (const item of complitKits) {
         if (item.ban) continue;
@@ -1352,8 +1370,6 @@ export default {
     }
 
     this.watchCountsForComplit();
-
-    this.loader = false;
   }
 };
 </script>

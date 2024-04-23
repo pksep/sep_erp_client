@@ -31,8 +31,9 @@ import instruments from './modules/instruments';
 import techprocess from './modules/techprocess';
 import metaloworking from './modules/metaloworking';
 import notifications from './modules/notifications';
-import movement_object from './modules/movement_object';
 import sseNotified from './modules/sseNotifications';
+import productionTask from './modules/production_task';
+import movement_object from './modules/movement_object';
 
 export default createStore({
   modules: {
@@ -69,6 +70,7 @@ export default createStore({
     deficit,
     notifications,
     normHours,
-    sseNotified
+    sseNotified,
+    productionTask
   }
 });

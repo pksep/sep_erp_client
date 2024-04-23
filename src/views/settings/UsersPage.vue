@@ -247,7 +247,7 @@ export default {
       this.$router.push({ path: `/employee/edit/${this.getSelectedUser.id}` });
     },
     addUser() {
-      this.$router.push({ path: `/employee/add/` });
+      this.$router.push({ path: `/employee/add/0` });
     }
   }
 };

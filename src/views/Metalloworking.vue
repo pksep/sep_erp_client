@@ -10,8 +10,8 @@
       <span class="sort_span"> </span>
     </div>
 
-    <h4>Сортировка по родителю по родителю:</h4>
-    <SelectObject @unmount="unmount_select_object" />
+    <h4>Сортировка по родителю:</h4>
+    <SelectObject @unmount="unmountSelectObject" />
 
     <div class="table_block">
       <ShipmentList
@@ -228,7 +228,7 @@
               npo-copy
               npo-copy-content
             >
-              {{ metalowork?.detal?.name || 'Нет детали' }}111
+              {{ metalowork?.detal?.name || 'Нет детали' }}
             </td>
             <!-- Наименование Детали -->
             <td id="th5" class="center">
@@ -500,8 +500,8 @@ export default {
       'clearAllMetallworkingData'
     ]),
 
-    async unmount_select_object(data) {
-      if (!data) {
+    async unmountSelectObject(data) {
+      if (!data || data.select_type === 'detal') {
         this.loader = true;
         this.breackFIlterMetal();
         this.loader = false;
@@ -522,13 +522,16 @@ export default {
 
       this.loader = false;
 
-      if (detals) this.filterMetaloworkingByShipments(detals);
-      else
+      if (!detals) {
         return showMessage(
           '',
           'Не удалось получить детали для выбранного объекта',
           'e'
         );
+      }
+
+      const detal_ids = detals.map(el => el.id);
+      this.filterMetaloworkingByShipments(detal_ids);
     },
     moreMinNull(num) {
       return moreMinusNum(num);

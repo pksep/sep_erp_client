@@ -28,37 +28,39 @@
               <th v-if="!matLightList">Количество</th>
               <th>Действие</th>
             </tr>
-            <tr v-for="mat of materialList" :key="mat.mat">
+            <tr v-for="item of materialList" :key="item.mat">
               <td class="td_kolvo" v-if="!matLightList">
                 <input
                   class="inputs-small"
-                  @change="e => changeArt(e.target, mat)"
+                  @change="e => changeArt(e.target, item)"
                   type="text"
-                  :value="mat.art"
+                  :value="item.art"
                 />
               </td>
-              <td>{{ mat.mat.name }}</td>
+              <td>{{ item.mat.name }}</td>
               <td v-if="!matLightList" class="center">
                 <select
                   class="select-small"
-                  @change="e => selecter(e.target, mat)"
+                  @change="e => selecter(e.target, item)"
                 >
-                  <option :value="1" v-if="showUnitByInx(mat, 0)">шт</option>
-                  <option :value="2" v-if="showUnitByInx(mat, 1)">л</option>
-                  <option :value="3" v-if="showUnitByInx(mat, 2)">кг</option>
-                  <option :value="4" v-if="showUnitByInx(mat, 3)">м</option>
-                  <option :value="5" v-if="showUnitByInx(mat, 4)">м.куб</option>
+                  <option :value="1" v-if="showUnitByInx(item, 0)">шт</option>
+                  <option :value="2" v-if="showUnitByInx(item, 1)">л</option>
+                  <option :value="3" v-if="showUnitByInx(item, 2)">кг</option>
+                  <option :value="4" v-if="showUnitByInx(item, 3)">м</option>
+                  <option :value="5" v-if="showUnitByInx(item, 4)">
+                    м.куб
+                  </option>
                 </select>
               </td>
               <td class="td_kolvo" v-if="!matLightList">
                 <input
                   class="inputs-small"
-                  @change="e => changeKolvo(e.target, mat)"
+                  @change="e => changeKolvo(e.target, item)"
                   type="number"
-                  :value="mat.kol"
+                  :value="item.kol"
                 />
               </td>
-              <td class="delete_span" @click="delMat(mat.mat.id)">удалить</td>
+              <td class="delete_span" @click="delMat(item.mat.id)">удалить</td>
             </tr>
           </table>
         </div>

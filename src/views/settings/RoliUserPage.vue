@@ -7,8 +7,8 @@
 
         <select
           name="sel"
-          v-model="select_model"
-          @change="e => select_model_change(e.target.value)"
+          v-model="selectModel"
+          @change="e => changeRole(e.target.value)"
           class="role-select"
         >
           <option v-for="role in allRoles" :key="role" :value="role.id">
@@ -31,72 +31,64 @@
     <div class="cont-role-user" v-if="selectRole">
       <div
         class="cont-role-user__item"
-        v-for="(item, inx) of Object.keys(selectRole.accesses)"
+        v-for="(item, inx) of selectRole.accesses"
         :key="inx"
       >
         <h3 class="cont-role-user__item-title">
-          {{ selectRole.accesses[item]?.title }}
+          {{ item?.title }}
         </h3>
         <div class="cont-role-user__item-block">
           <div class="cont-role-user__item-subblock">
             <p>Читать</p>
-            <CustomCheckBox
-              :defaultValue="selectRole.accesses[item]?.read"
-              :changeValue="updateAccess"
-              accessType="read"
+            <Checkbox
+              @click="setAccessField('read')"
+              :defaultValue="item.read"
+              @unmount="unmountUpdateAccess"
               :item="item"
+              :key="item.read"
             />
           </div>
           <div class="cont-role-user__item-subblock">
             <p>Изменять все</p>
 
-            <CustomCheckBox
-              :defaultValue="selectRole.accesses[item]?.changeEverything"
-              :changeValue="updateAccess"
-              accessType="changeEverything"
+            <Checkbox
+              @click="setAccessField('changeEverything')"
+              :defaultValue="item.changeEverything"
+              @unmount="unmountUpdateAccess"
               :item="item"
+              :key="item.changeEverything"
             />
           </div>
         </div>
 
-        <div
-          class="cont-role-user cont-role-user-child"
-          v-if="selectRole.accesses[item]?.childrens"
-        >
+        <div class="cont-role-user cont-role-user-child" v-if="item?.childrens">
           <div
             class="cont-role-user__item-children"
-            v-for="(childrenItem, inx) of Object.keys(
-              selectRole.accesses[item]?.childrens
-            )"
+            v-for="(childrenItem, inx) of item.childrens"
             :key="inx"
           >
             <h3 class="cont-role-user__item-title">
-              {{ selectRole.accesses[item].childrens[childrenItem].title }}
+              {{ childrenItem.title }}
             </h3>
             <div class="cont-role-user__item-block">
               <div class="cont-role-user__item-subblock">
                 <p>Читать</p>
-                <CustomCheckBox
-                  :defaultValue="
-                    selectRole.accesses[item].childrens[childrenItem]?.read
-                  "
-                  :changeValue="updateAccess"
-                  accessType="read"
+                <Checkbox
+                  @click="setAccessField('read')"
+                  :defaultValue="childrenItem.read"
+                  @unmount="unmountUpdateAccess"
                   :item="item"
-                  :childrenItem="childrenItem"
+                  :key="childrenItem.read"
                 />
               </div>
               <div class="cont-role-user__item-subblock">
                 <p>Изменять все</p>
-                <CustomCheckBox
-                  :defaultValue="
-                    selectRole.accesses[item].childrens[childrenItem]
-                      .changeEverything
-                  "
-                  :changeValue="updateAccess"
-                  accessType="changeEverything"
+                <Checkbox
+                  @click="setAccessField('changeEverything')"
+                  :defaultValue="childrenItem.changeEverything"
+                  @unmount="unmountUpdateAccess"
                   :item="item"
-                  :childrenItem="childrenItem"
+                  :key="childrenItem.changeEverything"
                 />
               </div>
             </div>
@@ -108,81 +100,84 @@
     <Loader v-if="loader" />
   </div>
 </template>
-<script>
+
+<script setup>
 import { showMessage } from '@/js/';
-import { mapActions, mapGetters } from 'vuex';
-import CustomCheckBox from '@/UI/Checkbox.vue';
-import { reactive } from 'vue';
+import { ref, computed, watchEffect } from 'vue';
+import Checkbox from '@/UI/Checkbox.vue';
+import { useStore } from 'vuex';
 
-export default {
-  data() {
-    return {
-      select_model: reactive(null),
-      selectRole: reactive(null),
+const store = useStore();
+const selectModel = ref(null);
+const selectRole = ref(null);
+const loader = ref(false);
+const selectFieldItem = ref(null);
 
-      loader: false,
-      assetsList: []
-    };
-  },
-  components: {
-    CustomCheckBox
-  },
-  computed: {
-    ...mapGetters(['allRoles', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('settings', 'changeEverything', 'roles', true);
+const allRoles = computed(() => store.getters['allRoles']);
+const hasAcess = computed(() =>
+  store.getters['hasRoleAcess']('settings', 'changeEverything', 'roles', true)
+);
+
+const fetchRoles = async () => {
+  loader.value = true;
+  await store.dispatch('fetchRoles');
+  changeRole(allRoles.value[0]?.id);
+  loader.value = false;
+};
+
+const fetchUpdateAccessesRole = async payload => {
+  return await store.dispatch('fetchUpdateAccessesRole', payload);
+};
+
+const unmountUpdateAccess = ({ changes, item }) => {
+  if (!Object.hasOwn(item, selectFieldItem.value)) return;
+
+  item[selectFieldItem.value] = changes;
+
+  for (const inx in item.childrens || []) {
+    const child = item.childrens[inx];
+    if (Object.hasOwn(child, selectFieldItem.value)) {
+      child[selectFieldItem.value] = changes;
     }
-  },
-  methods: {
-    ...mapActions(['fetchRoles', 'fetchUpdateAccessesRole']),
-
-    updateAccess(accessType, item, newValue, childrenItem = null) {
-      if (childrenItem !== null) {
-        this.selectRole.accesses[item].childrens[childrenItem][accessType] =
-          newValue;
-      } else {
-        this.selectRole.accesses[item][accessType] = newValue;
-        if (this.selectRole.accesses[item]?.childrens) {
-          for (const childItem of Object.keys(
-            this.selectRole.accesses[item].childrens
-          )) {
-            this.selectRole.accesses[item].childrens[childItem][accessType] =
-              newValue;
-          }
-        }
-      }
-    },
-
-    select_model_change(e) {
-      for (const role of this.allRoles) {
-        if (role.id == e) {
-          this.select_model = role.id;
-          const assets = role.accesses;
-          this.selectRole = { ...role, assets };
-        }
-      }
-    },
-    update() {
-      if (!this.selectRole) return 0;
-      this.fetchUpdateAccessesRole(
-        JSON.stringify({
-          id: this.selectRole.id,
-          accesses: this.selectRole.accesses
-        })
-      ).then(res => {
-        res
-          ? window.location.reload()
-          : showMessage('', 'Неудалось обновить доступы для роли.', 'e');
-      });
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    await this.fetchRoles();
-    this.select_model_change(this.allRoles[0].id);
-    this.loader = false;
   }
 };
+
+const setAccessField = field => {
+  selectFieldItem.value = field;
+};
+
+const changeRole = roleId => {
+  for (const role of allRoles.value) {
+    if (role.id == roleId) {
+      selectModel.value = role.id;
+      const assets = role.accesses;
+      selectRole.value = { ...role, assets };
+      break;
+    }
+  }
+};
+
+const update = async () => {
+  if (!selectRole.value) return 0;
+
+  const result = await fetchUpdateAccessesRole({
+    id: selectRole.value.id,
+    accesses: selectRole.value.accesses
+  });
+
+  if (!result) {
+    return showMessage('', 'Неудалось обновить доступы для роли.', 'e');
+  }
+
+  window.location.reload();
+  showMessage('', 'Роль успешно обновлена.', 's');
+};
+
+watchEffect(async () => {
+  loader.value = true;
+  await fetchRoles();
+  loader.value = false;
+});
 </script>
 
 <style scoped>

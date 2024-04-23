@@ -9,8 +9,11 @@
 <script>
 export default {
   props: {
-    default: {
+    defaultValue: {
       default: false
+    },
+    item: {
+      default: () => null
     }
   },
   data() {
@@ -21,11 +24,14 @@ export default {
   methods: {
     emit() {
       this.changes = !this.changes;
-      return this.$emit('unmount', this.changes);
+      return this.$emit('unmount', {
+        changes: this.changes,
+        item: this.item
+      });
     }
   },
   mounted() {
-    if (this.default) this.changes = this.default;
+    this.changes = this.defaultValue;
   }
 };
 </script>
