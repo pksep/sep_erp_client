@@ -3,7 +3,7 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <div v-if="parametrs.instrument == 'TYPE'">
+        <div v-if="props.parametrs.instrument == 'TYPE'">
           <h3>{{ state.titleapp }} типа инструмента или оснастки</h3>
           <div class="block">
             <p class="p_modal_name">
@@ -28,14 +28,14 @@
           <div class="btn-control out-btn-control" v-if="state.hasAcess">
             <button
               class="btn-status btn-black"
-              v-if="parametrs.type == 'create'"
+              v-if="props.parametrs.type == 'create'"
               @click="create"
             >
               Сохранить
             </button>
             <button
               class="btn-status btn-black"
-              v-if="parametrs.type == 'edit'"
+              v-if="props.parametrs.type == 'edit'"
               @click="update"
             >
               Сохранить
@@ -43,29 +43,29 @@
             <button class="btn-status" @click="destroyModalF">Отменить</button>
           </div>
         </div>
-        <p v-if="parametrs.parent">
+        <p v-if="props.parametrs.parent">
           <span style="font-weight: bold">Тип: </span
-          ><span>{{ parametrs.parent.name }}</span>
+          ><span>{{ props.parametrs.parent.name }}</span>
         </p>
-        <div v-if="parametrs.instrument == 'PODTYPE'">
-          <h3>{{ titleapp }} подтипа инструмента или оснастки</h3>
+        <div v-if="props.parametrs.instrument == 'PODTYPE'">
+          <h3>{{ state.titleapp }} подтипа инструмента или оснастки</h3>
           <div class="block">
             <p class="p_modal_name">
               <span>Наименование: </span>
               <input type="text" v-model.trim="state.inputs" />
             </p>
           </div>
-          <div class="btn-control out-btn-control wh_25p" v-if="state.hasAcess">
+          <div class="btn-control out-btn-control" v-if="state.hasAcess">
             <button
               class="btn-status btn-black"
-              v-if="parametrs.type == 'create'"
+              v-if="props.parametrs.type == 'create'"
               @click="create"
             >
               Сохранить
             </button>
             <button
               class="btn-status btn-black"
-              v-if="parametrs.type == 'edit'"
+              v-if="props.parametrs.type == 'edit'"
               @click="update"
             >
               Сохранить
@@ -79,10 +79,9 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, defineProps, defineEmits } from 'vue';
-import { useStore } from 'vuex';
-import { showMessage } from '../../js';
 import { useModal } from '../../mixins/composable/useModal';
+import { computed, onMounted, onUpdated, reactive } from 'vue';
+import { useStore } from 'vuex';
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -94,14 +93,13 @@ const state = reactive({
   titleapp: 'Добавление',
   inputs: '',
   instans: 1,
-  hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseTools', 'changeEverything')
-  )
+  hasAcess: computed(() => {
+    store.getters.hasRoleAcess('baseTools', 'changeEverything');
+  })
 });
 
 const create = () => {
-  if (state.inputs.length < 3)
-    return showMessage('', 'Наименование должно быть более 3-х символов', 'w');
+  if (state.inputs.length < 3) return 0;
   emits('unmount', {
     type: props.parametrs.instrument,
     action: 'create',
@@ -111,9 +109,8 @@ const create = () => {
   destroyModalF();
 };
 
-const update = () => {
-  if (state.inputs.length < 3)
-    return showMessage('', 'Наименование должно быть более 3-х символов', 'w');
+onUpdated(() => {
+  if (state.inputs.length < 3) return 0;
   emits('unmount', {
     type: props.parametrs.instrument,
     action: 'edit',
@@ -121,7 +118,7 @@ const update = () => {
     instans: state.instans
   });
   destroyModalF();
-};
+});
 
 onMounted(() => {
   if (props.parametrs.type != 'create') state.titleapp = 'Редактирование';
@@ -132,6 +129,9 @@ onMounted(() => {
 });
 </script>
 <style scoped>
+.out-btn-control {
+  width: 96%;
+}
 .block_radio {
   height: 50px;
 }

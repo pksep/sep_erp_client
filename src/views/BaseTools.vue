@@ -124,6 +124,9 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
 import { computed, onMounted, reactive } from 'vue';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
 
 const store = useStore();
 const state = reactive({
@@ -168,14 +171,14 @@ const clickPPTInstrument = async PPTInstrument => {
 
 const edit = () => {
   if (!state.getOneNameInstrument) return 0;
-  state.$router.push({
+  router.push({
     path: `/instrument/edit/false/${state.getOneNameInstrument.id}`
   });
 };
 
 const addCopy = () => {
   if (!state.getOneNameInstrument) return 0;
-  state.$router.push({
+  router.push({
     path: `/instrument/edit/true/${state.getOneNameInstrument.id}`
   });
 };
@@ -203,7 +206,7 @@ const providershow = () => {
 };
 
 const instansTools = (tools, span) => {
-  if (!state.span) state.span = state.$refs.all;
+  if (!state.span) state.span = $refs.all;
   if (span.classList.contains('active')) return 0;
   state.span.classList.remove('active');
   span.classList.add('active');
