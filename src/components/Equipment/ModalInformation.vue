@@ -90,7 +90,7 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
 
-import { computed, onMounted, reactive, defProps } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '../../mixins/composable/useModal';
 

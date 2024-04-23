@@ -79,9 +79,9 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 const state = reactive({
   titleapp: 'Добавление',
   inputs: '',
-  hasAcess: computed(() => {
-    store.getters.hasRoleAcess('baseEquipment', 'changeEverything');
-  })
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseEquipment', 'changeEverything')
+  )
 });
 
 const create = () => {

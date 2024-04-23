@@ -299,32 +299,12 @@ const pushProvider = provider => {
   state.providers.push(provider);
   state.providersId.push({ id: provider.id });
 };
-const addInstrument = async () => {
-  if (!state.inventaryT) return showMessage('', 'Выберите Подтип', 'w', state);
-  if (!state.inventaryPT) return showMessage('', 'Выберите тип', 'w', state);
-  if (state.obj.name.length < 3)
-    return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
 
-  if (!state.formData) state.formData = new FormData();
-
-  if (state.providersId) state.providersId = JSON.stringify(state.providersId);
-
-  state.formData.append('rootParentId', state.TInstrument.id);
-  state.formData.append('name', state.obj.name);
-  state.formData.append('deliveryTime', state.obj.deliveryTime);
-  state.formData.append('mountUsed', state.obj.mountUsed);
-  state.formData.append('min_remaining', state.obj.min_remaining);
-  state.formData.append('description', state.obj.description);
-  state.formData.append('parentId', state.PTInstrument.id);
-  state.formData.append('providers', state.providersId);
-  await store.dispatch('addNameInstrument', state.formData);
-
-  exit();
-};
 const setDocs = doc => {
   state.itemFiles = doc;
   state.keyWhenModalGenerateFileOpen = random(1, 999);
 };
+
 const searchT = val => {
   store.commit('searchTInventary', val);
 };

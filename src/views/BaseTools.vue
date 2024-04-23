@@ -1,7 +1,7 @@
 <template>
   <h3>База инструмента и оснастки</h3>
   <div class="type-issue">
-    <span ref="all" class="active" @click="e => instansTools(0, e.target)"
+    <span ref="allRefs" class="active" @click="e => instansTools(0, e.target)"
       >Все</span
     >
     <span @click="e => instansTools(1, e.target)">Инструмент</span>
@@ -123,7 +123,7 @@ import { useStore } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
@@ -149,6 +149,8 @@ const state = reactive({
     store.getters.hasRoleAcess('baseTools', 'changeEverything')
   )
 });
+
+const allRefs = ref(null);
 
 const unmount_attention = () => {
   store.commit('filterToAttentionTools');
@@ -206,7 +208,7 @@ const providershow = () => {
 };
 
 const instansTools = (tools, span) => {
-  if (!state.span) state.span = $refs.all;
+  if (!state.span) state.span = allRefs.value;
   if (span.classList.contains('active')) return 0;
   state.span.classList.remove('active');
   span.classList.add('active');

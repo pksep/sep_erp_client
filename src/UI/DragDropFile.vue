@@ -22,7 +22,7 @@
   <AddFile
     :parametrs="state.docFiles"
     v-if="state.keyWhenModalGenerate"
-    @unmount="emits('unmount')"
+    @unmount="unmount"
     :return_files="'push'"
     :typeGetFile="props.typeGetFile"
     :key="state.keyWhenModalGenerate"
@@ -44,7 +44,9 @@ const state = reactive({
 
 const fileRef = ref(null);
 
-const onChange = () => (state.docFiles = [...fileRef.value]);
+const onChange = () => (state.docFiles = [...fileRef.value.files]);
+
+const unmount = res => emits('unmount', res);
 
 const dragover = event => {
   event.preventDefault();
@@ -59,7 +61,7 @@ const dragleave = event => {
 
 const drop = event => {
   event.preventDefault();
-  fileRef.value = event.dataTransfer.files;
+  fileRef.value.files = event.dataTransfer.files;
   addDock();
   event.currentTarget.children[0].classList.remove('hover_files');
 };

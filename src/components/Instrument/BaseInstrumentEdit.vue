@@ -234,6 +234,7 @@ const addInstrument = async () => {
   }
   exit();
 };
+
 const addFileModal = () => {
   state.fileModalKey = random(1, 999);
   state.showModalFile = true;
@@ -241,7 +242,7 @@ const addFileModal = () => {
 const removeFile = async () => {
   if (isEmpty(state.itemFiles)) return 0;
   await store.dispatch('removeFileInstrument', state.itemFiles.id);
-  state.documents = state.document.filter(dc => dc.id != state.itemFiles.id);
+  state.documents = state.documents.filter(dc => dc.id != state.itemFiles.id);
 };
 
 const pushProvider = provider => {
@@ -249,10 +250,12 @@ const pushProvider = provider => {
   state.providers.push(provider);
   state.providersId.push({ id: provider.id });
 };
+
 const addProvider = () => {
   state.showProvider = true;
   state.keyWhenModalListProvider = random(10, 999);
 };
+
 const setDocs = dc => {
   state.itemFiles = dc;
 };
@@ -286,16 +289,16 @@ const checkedUpdate = () => {
     state.providersId.push({ id: provider.id });
   });
 };
+
 const clickTInstrument = instrument => {
   state.TInstrument = instrument;
   store.commit('filterAllpInstrument', instrument);
 };
+
 const clickPTInstrument = PTInstrument => {
   state.PTInstrument = PTInstrument;
 };
-const clickPPTInstrument = PPTInstrument => {
-  state.PPTInstrument = PPTInstrument;
-};
+
 const file_unmount = e => {
   if (!e) return 0;
   state.formData = e.formData;
@@ -309,6 +312,7 @@ const file_unmount = e => {
     state.dataMedia.push(sliderData);
   }
 };
+
 const exit = () => {
   router.push('/basetools');
   store.commit('delitPathNavigate', route.path);

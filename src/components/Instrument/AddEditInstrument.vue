@@ -80,7 +80,7 @@
 
 <script setup>
 import { useModal } from '../../mixins/composable/useModal';
-import { computed, onMounted, onUpdated, reactive } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 
 const emits = defineEmits(['unmount']);
@@ -93,9 +93,9 @@ const state = reactive({
   titleapp: 'Добавление',
   inputs: '',
   instans: 1,
-  hasAcess: computed(() => {
-    store.getters.hasRoleAcess('baseTools', 'changeEverything');
-  })
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseTools', 'changeEverything')
+  )
 });
 
 const create = () => {

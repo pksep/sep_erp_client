@@ -152,8 +152,7 @@ import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ListProvider from '@/components/BaseProvider/ListProvider';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-
-import { computed, onMounted, onUpdated, reactive } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter, useRoute } from 'vue-router';
 
@@ -163,6 +162,7 @@ const store = useStore();
 const state = reactive({
   TInstrument: null,
   PTInstrument: null,
+
   formData: null,
   showProvider: false,
   keyWhenModalListProvider: random(10, 999),
@@ -248,9 +248,7 @@ const clickTInstrument = instrument => {
 const clickPTInstrument = PTInstrument => {
   state.PTInstrument = PTInstrument;
 };
-const clickPPTInstrument = PPTInstrument => {
-  state.PPTInstrument = PPTInstrument;
-};
+
 const file_unmount = e => {
   if (!e) return 0;
   state.formData = e.formData;
