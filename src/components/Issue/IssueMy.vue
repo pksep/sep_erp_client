@@ -58,7 +58,7 @@
             </select>
           </td>
           <td class="center">{{ srokList[issue.srok] }}</td>
-          <td>{{ dateIncrementHors(issue.dateUse, issue.normTime) }}</td>
+          <td>{{ dateIncrementHours(issue.dateUse, issue.normTime) }}</td>
           <td>{{ issue.status }}</td>
         </tr>
       </table>
@@ -72,55 +72,53 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import { random } from 'lodash';
 import { dateIncrementHors } from '@/js/';
 import { eSelectSpan } from '../../js/methods';
-import { mapGetters, mapMutations } from 'vuex';
 import AddIssue from '@/components/Issue/AddIssue';
 
-export default {
-  data() {
-    return {
-      span_is_me: null,
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
 
-      showAddIssue: false,
-      keyAddIssue: random(1, 999),
-      selectedIssue: null,
-      srokList: ['Срочно', 'Нормально', 'Отложено', 'На контроль']
-    };
-  },
-  computed: mapGetters(['getMyIssues']),
-  components: { AddIssue },
-  methods: {
-    ...mapMutations(['filterIssueToMe']),
-    unmount_issue() {
-      this.selectedIssue = null;
-    },
-    addIssue() {
-      this.showAddIssue = true;
-      this.keyAddIssue = random(1, 999);
-      this.selectedIssue = null;
-    },
-    showIssue(issue) {
-      this.addIssue();
-      this.selectedIssue = issue;
-    },
-    dateIncrementHors(date, hors) {
-      const dat = dateIncrementHors(date, hors);
-      return `${dat.day}.${dat.mount}.${dat.year}`;
-    },
-    incrementDay(date, hors) {
-      const dat = dateIncrementHors(date, hors);
-      return `${dat.iterationHors}`;
-    },
-    issueMy(instans = 0, e = null) {
-      this.filterIssueToMe(instans);
-      this.span_controler_me = eSelectSpan(this.span_to_me, e, 'active');
-    }
-  },
-  async mounted() {
-    this.issueMy(1);
-  }
+const store = useStore();
+
+const state = reactive({
+  span_is_me: null,
+
+  showAddIssue: false,
+  keyAddIssue: random(1, 999),
+  selectedIssue: null,
+  srokList: ['Срочно', 'Нормально', 'Отложено', 'На контроль'],
+  getMyIssues: computed(() => store.getters.getMyIssues)
+});
+
+const unmount_issue = () => {
+  state.selectedIssue = null;
 };
+const addIssue = () => {
+  state.showAddIssue = true;
+  state.keyAddIssue = random(1, 999);
+  state.selectedIssue = null;
+};
+const showIssu = issue => {
+  addIssue();
+  state.selectedIssue = issue;
+};
+const dateIncrementHours = (date, hours) => {
+  const dat = dateIncrementHors(date, hours);
+  return `${dat.day}.${dat.mount}.${dat.year}`;
+};
+const incrementDay = (date, hours) => {
+  const dat = dateIncrementHors(date, hours);
+  return `${dat.iterationHors}`;
+};
+const issueMy = (instans = 0, e = null) => {
+  store.commit('filterIssueToMe', instans);
+  state.span_controler_me = eSelectSpan(state.span_to_me, e, 'active');
+};
+
+onMounted(() => {
+  issueMy(1);
+});
 </script>

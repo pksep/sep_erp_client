@@ -1,50 +1,53 @@
 <template>
   <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
+    <div
+      :class="state.destroyModalLeft"
+      @click="destroyModalF('unmount')"
+    ></div>
+    <div :class="state.destroyModalRight">
+      <div :style="state.hiddens">
         <h3>Добавление Техники или инвентаря</h3>
         <div class="body_table_instr">
           <TableMaterial
             :title="'Тип'"
-            :alltypeM="getTInventary"
+            :alltypeM="state.getTInventary"
             :type="'T'"
             @search="searchT"
             @clickMat="clickTInventary"
           />
           <TableMaterial
             :title="'Подтип'"
-            :alltypeM="getPTInventary"
+            :alltypeM="state.getPTInventary"
             :type="'PT'"
             @search="searchTP"
             @clickMat="clickPTInventary"
           />
           <TableMaterial
             :title="' Наименование'"
-            :alltypeM="getInventary"
+            :alltypeM="state.getInventary"
             :type="'PPT'"
             @search="search"
             @clickMat="clickInventary"
           />
         </div>
-        <div class="btn-control body_table_instr" v-if="hasAcess">
+        <div class="btn-control body_table_instr" v-if="state.hasAcess">
           <button
             class="btn-small btn-add"
-            v-if="!get_one"
+            v-if="!props.get_one"
             @click="addInventaryToList"
           >
             Выбрать
           </button>
           <button
             class="btn-small btn-add"
-            v-if="get_one"
+            v-if="props.get_one"
             @click="returnOneInventary"
           >
             Выбрать
           </button>
         </div>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control" v-if="hasAcess">
+          <div class="btn-control out-btn-control" v-if="state.hasAcess">
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button
               class="btn-status btn-black"
@@ -59,115 +62,96 @@
     </div>
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import TableMaterial from '@/components/Materials/TableMaterial';
 
-export default {
-  props: ['listEquipment', 'get_one'],
-  data() {
-    return {
-      inventaryT: null,
-      inventaryPT: null,
-      inventary: null,
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
 
-      showModalInformationEq: false,
-      keyModalInformation: random(1, 999),
+const store = useStore();
 
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'opacity: 1;',
+const props = defineProps(['get_one']);
+const emits = defineEmits(['unmount']);
 
-      inventaryList: [],
-      inventaryListId: []
-    };
-  },
-  computed: {
-    ...mapGetters([
-      'getTInventary',
-      'getPTInventary',
-      'getInventary',
-      'getOneInventary',
-      'hasRoleAcess'
-    ]),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'nonProductionEquipmentAndInventory',
-        true
-      );
-    }
-  },
-  components: { TableMaterial },
-  methods: {
-    ...mapActions([
-      'fetchAllInventary',
-      'fetchAllPInventary',
-      'fetchOneInventary',
-      'fetchAllNameInventary'
-    ]),
-    ...mapMutations([
-      'filterPTByTInvetary',
-      'resetFilterTInventary',
-      'searchTInventary',
-      'searchPTInventary',
-      'searchInventary',
-      'filterNameMaterialByPT',
-      'resetFilterInventary'
-    ]),
-    destroyModalF() {
-      this.destroyModalLeft = 'left-block-modal-hidden';
-      this.destroyModalRight = 'content-modal-right-menu-hidden';
-      this.hiddens = 'display: none;';
-    },
-    search(val) {
-      this.searchInventary(val);
-    },
-    searchT(val) {
-      this.searchTInventary(val);
-    },
-    searchTP(val) {
-      this.searchPTInventary(val);
-    },
-    clickTInventary(inventary) {
-      if (this.inventaryT && this.inventaryT.id == inventary.id) {
-        this.resetFilterInventary();
-        return this.resetFilterTInventary();
-      }
-      this.inventaryT = inventary;
-      this.filterPTByTInvetary(inventary);
-      if (inventary.inventary) this.filterNameMaterialByPT(inventary.inventary);
-    },
-    clickPTInventary(inventary) {
-      if (this.inventaryPT && this.inventaryPT.id == inventary.id)
-        return this.resetFilterInventary();
-      this.inventaryPT = inventary;
-      if (inventary.inventary) this.filterNameMaterialByPT(inventary.inventary);
-    },
-    clickInventary(inventary) {
-      this.inventary = inventary;
-      this.fetchOneInventary(inventary.id);
-    },
-    addInventaryToList() {
-      if (!this.inventary) return false;
-    },
-    returnOneInventary() {
-      if (!this.inventary) return 0;
-      this.$emit('unmount', this.inventary);
-      return this.destroyModalF();
-    }
-  },
-  async mounted() {
-    this.destroyModalLeft = 'left-block-modal';
-    this.destroyModalRight = 'content-modal-right-menu';
-    this.hiddens = 'opacity: 1;';
-    this.fetchAllInventary();
-    this.fetchAllPInventary();
-    this.fetchAllNameInventary();
-  }
+const state = reactive({
+  inventaryT: null,
+  inventaryPT: null,
+  inventary: null,
+
+  showModalInformationEq: false,
+  keyModalInformation: random(1, 999),
+
+  destroyModalLeft: 'left-block-modal',
+  destroyModalRight: 'content-modal-right-menu',
+  hiddens: 'opacity: 1;',
+
+  inventaryList: [],
+  inventaryListId: [],
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'settings',
+      'changeEverything',
+      'nonProductionEquipmentAndInventory',
+      true
+    )
+  ),
+  getTInventary: computed(() => store.getters.getTInventary),
+  getPTInventary: computed(() => store.getters.getPTInventary),
+  getInventary: computed(() => store.getters.getInventary),
+  getOneInventary: computed(() => store.getters.getOneInventary)
+});
+const destroyModalF = () => {
+  state.destroyModalLeft = 'left-block-modal-hidden';
+  state.destroyModalRight = 'content-modal-right-menu-hidden';
+  state.hiddens = 'display: none;';
 };
+const search = val => {
+  store.commit('searchInventary', val);
+};
+const searchT = val => {
+  store.commit('searchTInventary', val);
+};
+const searchTP = val => {
+  store.commit('searchPTInventary', val);
+};
+const clickTInventary = inventary => {
+  if (state.inventaryT && state.inventaryT.id == inventary.id) {
+    store.commit('resetFilterInventary');
+    return store.commit('resetFilterTInventary');
+  }
+  state.inventaryT = inventary;
+  store.commit('filterPTByTInvetary', inventary);
+  if (inventary.inventary)
+    store.commit('filterNameMaterialByPT', inventary.inventary);
+};
+const clickPTInventary = inventary => {
+  if (state.inventaryPT && state.inventaryPT.id == inventary.id)
+    return store.commit('resetFilterInventary');
+  state.inventaryPT = inventary;
+  if (inventary.inventary)
+    store.commit('filterNameMaterialByPT', inventary.inventary);
+};
+const clickInventary = async inventary => {
+  state.inventary = inventary;
+  await store.dispatch('fetchOneInventary', inventary.id);
+};
+const addInventaryToList = () => {
+  if (!state.inventary) return false;
+};
+const returnOneInventary = () => {
+  if (!state.inventary) return 0;
+  emits('unmount', state.inventary);
+  return destroyModalF();
+};
+onMounted(async () => {
+  state.destroyModalLeft = 'left-block-modal';
+  state.destroyModalRight = 'content-modal-right-menu';
+  state.hiddens = 'opacity: 1;';
+  await store.dispatch('fetchAllInventary');
+  await store.dispatch('fetchAllPInventary');
+  await store.dispatch('fetchAllNameInventary');
+});
 </script>
 
 <style scoped>

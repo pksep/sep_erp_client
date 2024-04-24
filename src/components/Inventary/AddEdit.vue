@@ -313,7 +313,7 @@ const searchTP = val => {
 };
 const clickTInventary = inventary => {
   if (state.inventaryT && state.inventaryT.id == inventary.id)
-    return state.resetFilterTInventary();
+    return store.commit('resetFilterTInventary');
 
   state.inventaryT = inventary;
   store.commit('filterPTByTInvetary', inventary);

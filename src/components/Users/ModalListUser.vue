@@ -8,25 +8,29 @@
         <div class="btn-control">
           <button
             class="btn-add btn-small"
-            v-if="!get_one"
+            v-if="!props.get_one"
             @click="addUserToList"
           >
             Выбрать
           </button>
           <button
             class="btn-add btn-small"
-            v-if="get_one"
+            v-if="props.get_one"
             @click="returnOneUser"
           >
             Выбрать
           </button>
         </div>
-        <div v-if="userListArr.length">
+        <div v-if="state.userListArr.length">
           <table>
-            <tr v-for="(user, inx) in userListArr" :key="user">
+            <tr v-for="(user, inx) in state.userListArr" :key="user">
               <th>{{ inx + 1 }}</th>
               <th>{{ user.login }}</th>
-              <th class="delete_span" v-if="hasAcess" @click="deleteUser(user)">
+              <th
+                class="delete_span"
+                v-if="state.hasAcess"
+                @click="deleteUser(user)"
+              >
                 удалить
               </th>
             </tr>
@@ -37,12 +41,12 @@
           <div
             class="btn-control out-btn-control"
             style="margin-top: 100px"
-            v-if="!get_one"
+            v-if="!props.get_one"
           >
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button
               class="btn-status btn-black"
-              v-if="hasAcess"
+              v-if="state.hasAcess"
               @click="response"
             >
               Сохранить
@@ -52,84 +56,80 @@
       </div>
     </div>
   </div>
-  <Loader v-if="loader" />
+  <Loader v-if="state.loader" />
 </template>
-<script>
-import MixModal from '@/mixins/mixmodal';
+<script setup>
 import { eSelectSpan } from '@/js/methods';
 import UserTableList from './UserTableList.vue';
-import { mapActions, mapGetters } from 'vuex';
 
-export default {
-  props: ['usersList', 'get_one'],
-  data() {
-    return {
-      selectUser: null,
-      tr: null,
-      loader: false,
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '../../mixins/composable/useModal';
 
-      userListArr: []
-    };
-  },
-  mixins: [MixModal],
-  components: { UserTableList },
-  computed: {
-    ...mapGetters(['getUsers', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'employees',
-        true
-      );
-    }
-  },
-  methods: {
-    ...mapActions(['getAllUsers']),
+const emits = defineEmits(['unmount']);
+const props = defineProps(['usersList', 'get_one']);
+const store = useStore();
 
-    setUser(user, e) {
-      this.selectUser = user;
-      this.tr = eSelectSpan(this.tr, e);
-    },
-    response() {
-      this.$emit('unmount', this.userListArr);
-      this.destroyModalF();
-    },
-    addUserToList() {
-      if (!this.selectUser) return 0;
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
 
-      let check = true;
-      for (const user of this.userListArr) {
-        if (user.id == this.selectUser.id) check = false;
-      }
+const state = reactive({
+  selectUser: null,
+  tr: null,
+  loader: false,
+  userListArr: [],
+  getUsers: computed(() => store.getters.getUsers),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'settings',
+      'changeEverything',
+      'employees',
+      true
+    )
+  )
+});
+const setUser = (user, e) => {
+  state.selectUser = user;
+  state.tr = eSelectSpan(state.tr, e);
+};
+const response = () => {
+  emits('unmount', state.userListArr);
+  destroyModalF();
+};
+const addUserToList = () => {
+  if (!state.selectUser) return 0;
 
-      if (check) {
-        this.userListArr.push({
-          id: this.selectUser.id,
-          login: this.selectUser.login,
-          tabel: this.selectUser.tabel
-        });
-      }
-    },
-    returnOneUser() {
-      if (!this.selectUser) return 0;
+  let check = true;
+  for (const user of state.userListArr) {
+    if (user.id == state.selectUser.id) check = false;
+  }
 
-      this.$emit('unmount', this.selectUser);
-      return this.destroyModalF();
-    },
-    deleteUser(user) {
-      this.userListArr = this.userListArr.filter(u => u.id != user.id);
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    await this.getAllUsers({ light: true, checked_caсhе: false });
-    this.loader = false;
-
-    if (this.$props.usersList && this.$props.usersList.length)
-      this.userListArr = this.$props.usersList;
+  if (check) {
+    state.userListArr.push({
+      id: state.selectUser.id,
+      login: state.selectUser.login,
+      tabel: state.selectUser.tabel
+    });
   }
 };
+const returnOneUser = () => {
+  if (!state.selectUser) return 0;
+
+  emits('unmount', state.selectUser);
+  return destroyModalF();
+};
+const deleteUser = user => {
+  state.userListArr = state.userListArr.filter(u => u.id != user.id);
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  state.loader = false;
+
+  if (props.usersList && props.usersList.length)
+    state.userListArr = props.usersList;
+});
 </script>
 
 <style scoped>
