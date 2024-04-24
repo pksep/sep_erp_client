@@ -198,6 +198,7 @@ const pathCDN = () => {
 const keySearch = str => {
   store.commit('searchUser', str);
 };
+
 const sortingMessages = () => {
   for (const item of state.outgoing_msg) {
     item.type = 'outgoing';

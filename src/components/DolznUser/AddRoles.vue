@@ -3,12 +3,12 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3>{{ titleapp }} должности</h3>
+        <h3>{{ state.titleapp }} должности</h3>
         <p class="right-menu-p">
           <span>Наименование: </span
           ><input
             type="text"
-            v-model.trim="inputs"
+            v-model.trim="state.nputs"
             placeholder="Пример: Слесарь"
           />
         </p>
@@ -16,21 +16,11 @@
           <span>Сокращение (EN): </span
           ><input
             type="text"
-            v-model.trim="inputs_short"
+            v-model.trim="state.inputs_short"
             placeholder="Пример: (SLESAR)"
           />
         </p>
-        <div
-          class="container__out-btn-control"
-          v-if="
-            hasRoleAcess(
-              'settings',
-              'changeEverything',
-              'positionEmployees',
-              true
-            )
-          "
-        >
+        <div class="container__out-btn-control" v-if="state.hasAcess">
           <div class="btn-control out-btn-control">
             <button class="btn-status btn-black" @click="addEditRole">
               Сохранить
@@ -42,55 +32,65 @@
     </div>
   </div>
 </template>
-<script>
-import { mapGetters } from 'vuex';
-import MixModal from '../../mixins/mixmodal';
+<script setup>
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
+import { showMessage } from '../../js';
+import { useModal } from '../../mixins/composable/useModal';
 
-export default {
-  props: ['parametrs'],
-  data() {
-    return {
-      inputs: '',
-      inputs_short: '',
-      titleapp: 'Добавление'
-    };
-  },
-  computed: mapGetters(['hasRoleAcess']),
-  mixins: [MixModal],
-  methods: {
-    addEditRole() {
-      if (this.inputs.length > 3 && this.inputs_short.length > 1) {
-        if (this.parametrs.type == 'create') {
-          this.$emit('unmount', {
-            type: 'create',
-            dolzn: this.inputs,
-            short_dolzn: this.inputs_short.toUpperCase()
-          });
-        } else if (this.parametrs.type == 'edit') {
-          this.$emit('unmount', {
-            type: 'edit',
-            id: this.parametrs.id,
-            dolzn: this.inputs,
-            short_dolzn: this.inputs_short.toUpperCase()
-          });
-        }
-        this.destroyModalF();
-      } else {
-        this.$emit('unmount', {
-          type: 'error',
-          message: 'Слишком короткое наименование'
-        });
-      }
+const emits = defineEmits(['unmount']);
+const props = defineProps(['parametrs']);
+const store = useStore();
+
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
+
+const state = reactive({
+  inputs: '',
+  inputs_short: '',
+  titleapp: 'Добавление',
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'settings',
+      'changeEverything',
+      'positionEmployees',
+      true
+    )
+  )
+});
+
+const addEditRole = () => {
+  if (state.inputs.length > 3 && state.inputs_short.length > 1) {
+    if (state.parametrs.type == 'create') {
+      emits('unmount', {
+        type: 'create',
+        dolzn: state.inputs,
+        short_dolzn: state.inputs_short.toUpperCase()
+      });
+    } else if (state.parametrs.type == 'edit') {
+      emits('unmount', {
+        type: 'edit',
+        id: state.parametrs.id,
+        dolzn: state.inputs,
+        short_dolzn: state.inputs_short.toUpperCase()
+      });
     }
-  },
-  mounted() {
-    if (this.parametrs.type == 'create') return 0;
-
-    this.titleapp = 'Редактирование';
-    this.inputs = this.parametrs.description;
-    this.inputs_short = this.parametrs.value;
+    destroyModalF();
+  } else {
+    emits('unmount', {
+      type: 'error',
+      message: 'Слишком короткое наименование'
+    });
   }
 };
+
+onMounted(() => {
+  if (state.parametrs.type == 'create') return 0;
+
+  state.titleapp = 'Редактирование';
+  state.inputs = state.parametrs.description;
+  state.inputs_short = state.parametrs.value;
+});
 </script>
 
 <style scoped>
