@@ -50,11 +50,21 @@ export default {
     /**
      *
      * @param {*} ctx
-     * @param {*} param1 {forWorking: 'ass' || 'metal'}
+     * @param {*} data {
+     *  forWorking: 'ass' || 'metall',
+     *  continueNoWorking: false || true -
+     *     если MO/Assembly нет в работе - то не учитываем в подсчете
+     * }
+     *
      * @returns
      */
-    async getAllTypeOperationsStatic({ commit }, { forWorking = 'metal' }) {
-      const res = await Req(`api/operation/typeoperation/static/${forWorking}`);
+    async getAllTypeOperationsStatic(
+      { commit },
+      { forWorking = 'metall', continueNoWorking = true }
+    ) {
+      const res = await Req(
+        `api/operation/typeoperation/static/${forWorking}/${continueNoWorking}`
+      );
       if (!res.ok) return false;
 
       const result = await res.json();

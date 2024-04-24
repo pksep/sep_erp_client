@@ -383,7 +383,7 @@
       :key="key_operation_m"
       v-if="key_operation_m && arr_for_operations_modal.length"
       :working_arr="arr_for_operations_modal"
-      :is_type="'det'"
+      :is_type="'metall'"
     />
     <ShipmentsModal
       v-if="shipmentKey"
