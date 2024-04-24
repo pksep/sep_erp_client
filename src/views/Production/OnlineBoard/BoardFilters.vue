@@ -22,7 +22,6 @@
         <MiniNavigation
           @unmount="unmounEmployeOrOperation"
           :arrData="['По сотруднику', 'По операции']"
-          :default_item="false"
           :key="randomUUID"
         />
       </div>
@@ -36,57 +35,87 @@
         :key="randomUUID"
       />
     </div>
+    <div class="search">
+      <Search
+        :placeholder="'Поиск по Артиклу и Наименованию'"
+        @unmount="unmountSearch"
+      />
+    </div>
 
-    <OperationModal
+    <WorkingsOperations
+      @unmount="unmountWorkingOperation"
+      :onlySelected="true"
       :key="state.operationModalKey"
       v-if="state.operationModalKey"
       :is_type="state.filterObject.productionWorkType"
+    />
+    <ModalUsersList
+      v-if="state.keyModalUser"
+      :key="state.keyModalUser"
+      :get_one="true"
+      @unmount="unmountUserModal"
     />
   </div>
 </template>
 
 <script setup>
-import { reactive, watch } from 'vue';
+import { reactive } from 'vue';
 import SelectObject from '@/UI/SelectObject';
 import MiniNavigation from '@/UI/MiniNavigation';
-import OperationModal from '@/components/Sclad/WorkingsOperations';
+import ModalUsersList from '@/components/Users/ModalListUser';
+import WorkingsOperations from '@/components/Sclad/WorkingsOperations';
 
 const emit = defineEmits(['unmount']);
 const state = reactive({
   operationModalKey: null,
+  keyModalUser: null,
 
   filterObject: {
     productionWorkType: 'metall', // 'ass',
-    operationId: null,
-    employeId: null
+    typeOperationId: null,
+    employeId: null,
+    searchStr: ''
   }
 });
 
-watch(
-  () => state.filterObject,
-  newVal => {
-    console.log(newVal);
-    emit('unmount', newVal);
-  },
-  { deep: true }
-);
-
 const randomUUID = () => crypto.randomUUID();
+
+const unmountWorkingOperation = oper => {
+  state.filterObject.typeOperationId = oper?.id || null;
+  emit('unmount', state.filterObject);
+};
+
+const unmountUserModal = result => {
+  state.filterObject.employeId = result.id || null;
+  emit('unmount', state.filterObject);
+};
 
 const unmountNavOrder = result => {
   console.log('unmountNavOrder: ', result);
 };
+
 const unmounEmployeOrOperation = result => {
-  if (result === 2) state.operationModalKey = randomUUID();
-  console.log('unmounEmployeOrOperation: ', result);
+  state.filterObject.employeId = null;
+  state.filterObject.typeOperationId = null;
+
+  if (result === 2) state.keyModalUser = randomUUID();
+  if (result === 3) state.operationModalKey = randomUUID();
+  else emit('unmount', state.filterObject);
 };
 
 const unmountByProductionType = result => {
   state.filterObject.productionWorkType = ['metall', 'ass'][--result];
+
+  emit('unmount', state.filterObject);
 };
 
 const unmountSelectObjects = result => {
   console.log('unmountSelectObjects: ', result);
+};
+
+const unmountSearch = str => {
+  state.filterObject.searchStr = str.trim();
+  emit('unmount', state.filterObject);
 };
 </script>
 
@@ -95,5 +124,8 @@ const unmountSelectObjects = result => {
   display: flex;
   width: 100%;
   justify-content: space-between;
+}
+.search {
+  width: 500px;
 }
 </style>

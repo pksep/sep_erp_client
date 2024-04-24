@@ -38,6 +38,9 @@ export default {
     is_type: String, // 'metall' : 'ass'
     working_arr: {
       default: () => []
+    },
+    onlySelected: {
+      default: false
     }
   },
   data() {
@@ -51,6 +54,11 @@ export default {
   methods: {
     ...mapActions(['getAllTypeOperationsStatic']),
     showOperation(oper) {
+      if (this.onlySelected) {
+        this.$emit('unmount', oper);
+        return this.destroyModalF();
+      }
+
       if (this.is_type === 'ass')
         this.$router.replace({
           path: `/assembly/operation-assemble/${oper.id}/${oper.name}`
@@ -96,11 +104,9 @@ export default {
   async mounted() {
     this.loader = true;
 
-    const result = await this.getAllTypeOperationsStatic({
+    await this.getAllTypeOperationsStatic({
       forWorking: this.is_type
     });
-
-    console.log('WorkingsOperations: ', result);
 
     this.loader = false;
 

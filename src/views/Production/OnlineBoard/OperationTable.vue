@@ -1,7 +1,7 @@
 <template>
   <div>
     <table>
-      <thead>
+      <thead class="fixed_table_85">
         <tr>
           <th>№</th>
           <th>Артикул</th>
@@ -21,7 +21,16 @@
             v-for="(operation, operInx) of drawOperations(item)"
             :key="`oper_${operInx}`"
             class="center"
-            :style="!operation && 'background:rgb(227 227 227);'"
+            :style="{
+              background: !operation && 'rgb(227 227 227',
+              border: operation?.selected && '6px solid rgb(0 85 255 / 75%)'
+            }"
+            :class="
+              'center ' +
+              (operation.markCreated >= item.actualCount
+                ? 'success_operation'
+                : 'work_operation')
+            "
           >
             <p v-if="!operation"></p>
             <div v-else>

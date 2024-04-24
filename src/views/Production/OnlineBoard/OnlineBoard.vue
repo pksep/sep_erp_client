@@ -10,10 +10,10 @@
 </template>
 
 <script setup>
-import OperationTable from './OperationTable';
-import BoardFilters from './BoardFilters';
 import { useStore } from 'vuex';
 import { computed, reactive } from 'vue';
+import BoardFilters from './BoardFilters';
+import OperationTable from './OperationTable';
 
 const store = useStore();
 
@@ -22,15 +22,18 @@ const state = reactive({
   getOnlineBoardItems: computed(() => store.getters.getOnlineBoardItems)
 });
 
-await store.dispatch('fetchOnlineBoardItems');
-
 const unmountRefreshFilter = async filters => {
   await store.dispatch('fetchOnlineBoardItems', {
-    type: filters?.productionWorkType || 'metall'
+    workingType: filters?.productionWorkType || 'metall',
+    typeOperationId: filters?.typeOperationId,
+    employeId: filters?.employeId,
+    searchStr: filters?.searchStr
   });
 
   state.keyOperationTable = crypto.randomUUID();
 };
+
+unmountRefreshFilter();
 </script>
 
 <style scoped>

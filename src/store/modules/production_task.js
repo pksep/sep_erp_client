@@ -13,16 +13,17 @@ export default {
     /**
      *
      * @param {*} ctx
-     * @param {*} data : {
-     *   type: string as 'metal' || 'ass'
-     * }
+     * @param {{
+     *  workingType: string,
+     *  typeOperationId: number,
+     *  employeId: number,
+     *  searchStr: string,
+     * }}
      */
     async fetchOnlineBoardItems(ctx, data) {
       const result = await Reqi(`api/online-board/get-list`, {
         method: 'POST',
-        body: JSON.stringify({
-          type: data?.type || 'metall'
-        }),
+        body: JSON.stringify(data),
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
