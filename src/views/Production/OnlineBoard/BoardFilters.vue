@@ -11,7 +11,7 @@
             'По производственному заданию'
           ]"
           :default_item="false"
-          :key="new Date().getTime()"
+          :key="randomUUID"
         />
 
         <h4>Сортировка по родителям:</h4>
@@ -20,10 +20,10 @@
       <div>
         <h4>Сортировка по операции или сотруднику</h4>
         <MiniNavigation
-          @unmount="unmountNavSort"
+          @unmount="unmounEmployeOrOperation"
           :arrData="['По сотруднику', 'По операции']"
           :default_item="false"
-          :key="new Date().getTime() * 5"
+          :key="randomUUID"
         />
       </div>
     </div>
@@ -33,32 +33,56 @@
         @unmount="unmountByProductionType"
         :arrData="['Металлообработка', 'Сборка']"
         :default_item="false"
-        :key="new Date().getTime() * 1"
+        :key="randomUUID"
       />
     </div>
+
+    <OperationModal
+      :key="state.operationModalKey"
+      v-if="state.operationModalKey"
+      :is_type="state.filterObject.productionWorkType"
+    />
   </div>
 </template>
 
 <script setup>
-import MiniNavigation from '@/UI/MiniNavigation';
+import { reactive, watch } from 'vue';
 import SelectObject from '@/UI/SelectObject';
+import MiniNavigation from '@/UI/MiniNavigation';
+import OperationModal from '@/components/Sclad/WorkingsOperations';
 
 const emit = defineEmits(['unmount']);
+const state = reactive({
+  operationModalKey: null,
 
-const filterObject = {
-  productionWorkType: 'metall' // 'ass'
-};
+  filterObject: {
+    productionWorkType: 'metall', // 'ass',
+    operationId: null,
+    employeId: null
+  }
+});
+
+watch(
+  () => state.filterObject,
+  newVal => {
+    console.log(newVal);
+    emit('unmount', newVal);
+  },
+  { deep: true }
+);
+
+const randomUUID = () => crypto.randomUUID();
 
 const unmountNavOrder = result => {
   console.log('unmountNavOrder: ', result);
 };
-const unmountNavSort = result => {
-  console.log('unmountNavSort: ', result);
+const unmounEmployeOrOperation = result => {
+  if (result === 2) state.operationModalKey = randomUUID();
+  console.log('unmounEmployeOrOperation: ', result);
 };
 
 const unmountByProductionType = result => {
-  filterObject.productionWorkType = ['metall', 'ass'][--result];
-  emit('unmount', filterObject);
+  state.filterObject.productionWorkType = ['metall', 'ass'][--result];
 };
 
 const unmountSelectObjects = result => {

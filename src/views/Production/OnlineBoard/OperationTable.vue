@@ -7,16 +7,16 @@
           <th>Артикул</th>
           <th>Наименование</th>
           <th>Заказано</th>
-          <th :colspan="getMaxLengthOperation">Операция</th>
+          <th :colspan="getMaxLengthOperation">Операции</th>
           <th>Время выполнения</th>
         </tr>
       </thead>
       <tbody v-for="(item, inx) of items" :key="inx">
-        <tr>
+        <tr class="td-row" @click="e => console.log(item)">
           <td class="center">{{ inx + 1 }}</td>
-          <td class="center">{{ item[objectKey]?.articl }}</td>
-          <td class="center">{{ item[objectKey]?.name }}</td>
-          <td class="center">{{ item.kolvo_shipments }}</td>
+          <td class="center">{{ item.entity?.articl }}</td>
+          <td class="center">{{ item.entity?.name }}</td>
+          <td class="center">{{ item.actualCount }}</td>
           <td
             v-for="(operation, operInx) of drawOperations(item)"
             :key="`oper_${operInx}`"
@@ -24,7 +24,14 @@
             :style="!operation && 'background:rgb(227 227 227);'"
           >
             <p v-if="!operation"></p>
-            <p v-else>{{ operation.full_name }}</p>
+            <div v-else>
+              <p>
+                <strong>
+                  {{ operation.full_name }}
+                </strong>
+              </p>
+              <span>{{ operation.markCreated }} из {{ item.actualCount }}</span>
+            </div>
           </td>
           <td class="center">-</td>
         </tr>
@@ -43,25 +50,17 @@ const props = defineProps({
   }
 });
 
-const objectKey = computed(() => {
-  return props.items.length && props.items[0].detal ? 'detal' : 'cbed';
-});
-
-const getOperations = item =>
-  item[objectKey.value]?.techProcesses?.operations || [];
-
 const getMaxLengthOperation = computed(() => {
   let maxSize = 1;
   for (const item of props.items) {
-    const size = getOperations(item).length;
+    const size = item.operations.length;
     if (maxSize < size) maxSize = size;
   }
 
   return maxSize;
 });
 
-const drawOperations = item => {
-  const operations = getOperations(item);
+const drawOperations = ({ operations }) => {
   const differenseSize = getMaxLengthOperation.value - operations.length;
   if (differenseSize) {
     const generateEmptyOperation = new Array(differenseSize).fill(0);

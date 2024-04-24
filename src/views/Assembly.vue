@@ -357,7 +357,7 @@
       :key="key_operation_m"
       v-if="key_operation_m && arr_for_operations_modal.length"
       :working_arr="arr_for_operations_modal"
-      :is_type="'cb'"
+      :is_type="'ass'"
     />
 
     <ShipmentsModal

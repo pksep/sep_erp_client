@@ -72,7 +72,7 @@ export default {
 
       this.loader = true;
       await this.getAllTypeOperationsStatic({
-        forWorking: this.isWorker === 1 ? 'metal' : 'ass'
+        forWorking: this.isWorker === 1 ? 'metall' : 'ass'
       });
 
       this.loader = false;
@@ -84,7 +84,7 @@ export default {
       await this.fetchIssueList(this.getAuth.id);
 
     await this.getAllTypeOperationsStatic({
-      forWorking: 'metal'
+      forWorking: 'metall'
     });
     this.loader = false;
   }

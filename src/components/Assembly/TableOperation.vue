@@ -317,7 +317,7 @@
                 id="th5"
                 class="center"
               >
-                {{ variablesKit(ass) }}
+                {{ actualShipments(ass) }}
               </td>
               <!-- Кол-во, шт -->
               <td
@@ -914,11 +914,8 @@ export default {
       if (its[0].beforeCreateCount >= ass.kolvo_shipments) return true;
       return false;
     },
-    variablesKit({ KOLVO_COLLECTED, KOLVO_SUBMITTED, kolvo_shipments }) {
-      const left_collect = moreMinusNum(kolvo_shipments - KOLVO_COLLECTED);
-      const left_sub = moreMinusNum(kolvo_shipments - KOLVO_SUBMITTED);
-
-      return `${kolvo_shipments} | ${KOLVO_COLLECTED} | ${left_collect} | ${KOLVO_SUBMITTED} | ${left_sub}`;
+    actualShipments({ kolvo_shipments, kolvo_create }) {
+      return moreMinusNum(kolvo_shipments - kolvo_create);
     },
     getUserById(user_Id) {
       for (const user of this.getUsers) {
