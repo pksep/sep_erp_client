@@ -1,5 +1,9 @@
 <template>
-  <div class="icon-chat" v-if="!open_chat" @click="open_chat = false">
+  <div
+    class="icon-chat"
+    v-if="!state.open_chat"
+    @click="state.open_chat = true"
+  >
     <unicon name="comment" width="25px" height="25px" fill="black" />
   </div>
 
@@ -11,16 +15,19 @@
         <Search :placeholder="'Поиск по Инициалам'" @unmount="keySearch" />
         <div class="panels">
           <div class="interlocutor">
-            <div class="image-block" v-if="select_user">
+            <div class="image-block" v-if="state.select_user">
               <img
-                v-if="select_user"
-                :src="pathCDN + select_user?.image"
+                v-if="state.select_user"
+                :src="pathCDN + state.select_user?.image"
                 alt=""
               />
             </div>
-            <div v-if="select_user">
-              <p>{{ select_user?.initial }}</p>
-              <div class="status-block" v-if="isConnected(select_user?.id)">
+            <div v-if="state.select_user">
+              <p>{{ state.select_user?.initial }}</p>
+              <div
+                class="status-block"
+                v-if="isConnected(state.select_user?.id)"
+              >
                 <div class="circle-status" style="background: #0f0"></div>
                 <span>online</span>
               </div>
@@ -42,7 +49,7 @@
                 fill="black"
               />
             </div>
-            <div @click="open_chat = false">
+            <div @click="state.open_chat = false">
               <unicon name="times" width="25px" height="25px" fill="black" />
             </div>
           </div>
@@ -53,10 +60,10 @@
       <div class="content-container">
         <!-- MENU -->
 
-        <div class="menu" v-if="!is_loader">
+        <div class="menu" v-if="!state.is_loader">
           <div
             class="menu__item"
-            v-for="user of getUsers"
+            v-for="user of state.getUsers"
             :key="user?.id"
             @click="e => selectedUser(user, e.target.closest('.menu__item'))"
           >
@@ -87,8 +94,8 @@
         <!-- CHAT -->
 
         <div class="chat">
-          <div class="messanger" v-if="sorting_messages.length">
-            <div v-for="item of sorting_messages" :key="item.date">
+          <div class="messanger" v-if="state.sorting_messages.length">
+            <div v-for="item of state.sorting_messages" :key="item.date">
               <div v-if="item.type == 'incoming'" class="incoming-body">
                 <div class="message incoming">{{ item.msg }}</div>
               </div>
@@ -133,191 +140,194 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import { wsPathsEmit } from '../../js/ws';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
 
-export default {
-  data() {
-    return {
-      open_chat: false,
+import { computed, onMounted, reactive, nextTick } from 'vue';
+import { useStore } from 'vuex';
 
-      select_user: null,
-      select_element: null,
-      connected_ids: [],
-      is_loader: true,
+const store = useStore();
 
-      outgoing_msg: [
-        { date: new Date('2022-02-01'), msg: 'Hi there!' },
-        { date: new Date('2022-02-02'), msg: 'How can I help you?' },
-        { date: new Date('2022-02-03'), msg: 'Sure, I can do that.' },
-        { date: new Date('2022-02-04'), msg: 'Give me a moment, please.' },
-        { date: new Date('2022-02-05'), msg: 'Here is what you requested.' },
-        { date: new Date('2022-02-06'), msg: 'Is there anything else?' },
-        { date: new Date('2022-02-07'), msg: 'Understood.' },
-        { date: new Date('2022-02-08'), msg: 'Okay, will do.' },
-        { date: new Date('2022-02-09'), msg: 'Thank you for understanding.' },
-        { date: new Date('2022-02-10'), msg: 'Goodbye!' }
-      ],
-      incoming_msg: [
-        { date: new Date('2022-02-01'), msg: 'Hello!' },
-        { date: new Date('2022-02-02'), msg: 'I need some help.' },
-        { date: new Date('2022-02-03'), msg: 'Can you perform this task?' },
-        { date: new Date('2022-02-04'), msg: 'Sure, take your time.' },
-        {
-          date: new Date('2022-02-05'),
-          msg: 'This is exactly what I need, thanks.'
-        },
-        { date: new Date('2022-02-06'), msg: 'Nothing for now.' },
-        { date: new Date('2022-02-07'), msg: 'I have another request.' },
-        { date: new Date('2022-02-08'), msg: 'Take your time again.' },
-        { date: new Date('2022-02-09'), msg: 'Thanks for your help.' },
-        { date: new Date('2022-02-10'), msg: 'Bye!' }
-      ],
+const state = reactive({
+  open_chat: false,
 
-      sorting_messages: []
-    };
-  },
-  computed: {
-    ...mapGetters(['getUsers', 'getSocket', 'getAuth']),
-    pathCDN() {
-      return PATH_TO_FILE_CDN;
-    }
-  },
-  methods: {
-    ...mapActions(['getAllUsers', 'sendWs', 'connectedUsersWs', 'onMessageWs']),
-    ...mapMutations(['searchUser']),
-    keySearch(str) {
-      this.searchUser(str);
+  select_user: null,
+  select_element: null,
+  connected_ids: [],
+  is_loader: true,
+
+  outgoing_msg: [
+    { date: new Date('2022-02-01'), msg: 'Hi there!' },
+    { date: new Date('2022-02-02'), msg: 'How can I help you?' },
+    { date: new Date('2022-02-03'), msg: 'Sure, I can do that.' },
+    { date: new Date('2022-02-04'), msg: 'Give me a moment, please.' },
+    { date: new Date('2022-02-05'), msg: 'Here is what you requested.' },
+    { date: new Date('2022-02-06'), msg: 'Is there anything else?' },
+    { date: new Date('2022-02-07'), msg: 'Understood.' },
+    { date: new Date('2022-02-08'), msg: 'Okay, will do.' },
+    { date: new Date('2022-02-09'), msg: 'Thank you for understanding.' },
+    { date: new Date('2022-02-10'), msg: 'Goodbye!' }
+  ],
+  incoming_msg: [
+    { date: new Date('2022-02-01'), msg: 'Hello!' },
+    { date: new Date('2022-02-02'), msg: 'I need some help.' },
+    { date: new Date('2022-02-03'), msg: 'Can you perform state task?' },
+    { date: new Date('2022-02-04'), msg: 'Sure, take your time.' },
+    {
+      date: new Date('2022-02-05'),
+      msg: 'state is exactly what I need, thanks.'
     },
-    sortingMessages() {
-      for (const item of this.outgoing_msg) {
-        item.type = 'outgoing';
-        this.sorting_messages.push(item);
-      }
+    { date: new Date('2022-02-06'), msg: 'Nothing for now.' },
+    { date: new Date('2022-02-07'), msg: 'I have another request.' },
+    { date: new Date('2022-02-08'), msg: 'Take your time again.' },
+    { date: new Date('2022-02-09'), msg: 'Thanks for your help.' },
+    { date: new Date('2022-02-10'), msg: 'Bye!' }
+  ],
 
-      for (const item of this.incoming_msg) {
-        item.type = 'incoming';
-        this.sorting_messages.push(item);
-      }
+  sorting_messages: [],
+  getUsers: computed(() => store.getters.getUsers),
+  getSocket: computed(() => store.getters.getSocket),
+  getAuth: computed(() => store.getters.getAuth)
+});
+const pathCDN = () => {
+  return PATH_TO_FILE_CDN;
+};
 
-      this.sorting_messages = this.sorting_messages.sort(
-        (a, b) => a.date.getTime() - b.date.getTime()
-      );
+const keySearch = str => {
+  store.commit('searchUser', str);
+};
+const sortingMessages = () => {
+  for (const item of state.outgoing_msg) {
+    item.type = 'outgoing';
+    state.sorting_messages.push(item);
+  }
 
-      this.$nextTick(() => {
-        this.scrollToBotton();
-      });
-    },
-    selectedUser(user, element) {
-      this.select_user = user;
+  for (const item of state.incoming_msg) {
+    item.type = 'incoming';
+    state.sorting_messages.push(item);
+  }
 
-      this.select_element = eSelectSpan(
-        this.select_element,
-        element,
-        'select_selement'
-      );
-    },
-    isConnected(user_id) {
-      if (!user_id) return false;
+  state.sorting_messages = state.sorting_messages.sort(
+    (a, b) => a.date.getTime() - b.date.getTime()
+  );
 
-      for (const item of this.connected_ids) {
-        if (item == user_id) return true;
-        return false;
-      }
-    },
-    watchUserConnected() {
-      try {
-        this.connectedUsersWs(({ path }) => {
-          this.getSocket.on(path, ({ content }) => {
-            if (!content) return false;
+  nextTick(() => {
+    scrollToBotton();
+  });
+};
 
-            const connected_users = JSON.parse(content);
-            if (!connected_users) return false;
-            this.connected_ids = [];
+const selectedUser = (user, element) => {
+  state.select_user = user;
 
-            for (const user of connected_users) {
-              this.connected_ids.push(user[0]);
-            }
+  state.select_element = eSelectSpan(
+    state.select_element,
+    element,
+    'select_selement'
+  );
+};
 
-            this.is_loader = false;
-          });
-        });
-      } catch (err) {
-        console.error(err);
-      }
+const isConnected = user_id => {
+  if (!user_id) return false;
 
-      this.sendWs({
-        path: wsPathsEmit.connected_users,
-        data: ''
-      });
-    },
-    sendMessage() {
-      const textarea = document.getElementById('textarea');
-
-      const { innerText } = textarea;
-
-      const msg = innerText.trim();
-      if (!msg || !this.select_user) return;
-
-      this.sorting_messages.push({
-        date: new Date(),
-        msg: msg,
-        type: 'outgoing'
-      });
-
-      textarea.innerText = '';
-
-      this.$nextTick(() => {
-        this.scrollToBotton();
-      });
-
-      // create message
-      this.sendWs({
-        path: wsPathsEmit.new_message,
-        data: {
-          recipient_id: this.select_user?.id,
-          message: msg
-        }
-      });
-    },
-    scrollToBotton() {
-      const messanger = document.querySelector('.messanger');
-      if (!messanger) return;
-
-      messanger.scrollTo(0, messanger.scrollHeight);
-    }
-  },
-  async mounted() {
-    await this.getAllUsers({ light: true, checked_caсhе: true });
-
-    if (!this.getAuth?.id) return false;
-
-    this.$nextTick(() => {
-      this.watchUserConnected();
-
-      this.onMessageWs(({ path }) => {
-        this.getSocket.on(path, ({ message, sendler_id }) => {
-          if (message && sendler_id) {
-            this.sorting_messages.push({
-              date: new Date(),
-              msg: message,
-              type: 'incoming'
-            });
-
-            this.$nextTick(() => {
-              this.scrollToBotton();
-            });
-          }
-        });
-      });
-    });
-
-    this.sortingMessages();
+  for (const item of state.connected_ids) {
+    if (item == user_id) return true;
+    return false;
   }
 };
+
+const watchUserConnected = async () => {
+  try {
+    await store.dispatch('connectedUsersWs', ({ path }) => {
+      state.getSocket.on(path, ({ content }) => {
+        if (!content) return false;
+
+        const connected_users = JSON.parse(content);
+        if (!connected_users) return false;
+        state.connected_ids = [];
+
+        for (const user of connected_users) {
+          state.connected_ids.push(user[0]);
+        }
+
+        state.is_loader = false;
+      });
+    });
+  } catch (err) {
+    console.error(err);
+  }
+
+  await store.dispatch('sendWs', {
+    path: wsPathsEmit.connected_users,
+    data: ''
+  });
+};
+
+const sendMessage = async () => {
+  const textarea = document.getElementById('textarea');
+
+  const { innerText } = textarea;
+
+  const msg = innerText.trim();
+  if (!msg || !state.select_user) return;
+
+  state.sorting_messages.push({
+    date: new Date(),
+    msg: msg,
+    type: 'outgoing'
+  });
+
+  textarea.innerText = '';
+
+  nextTick(() => {
+    scrollToBotton();
+  });
+
+  // create message
+  await store.dispatch('sendWs', {
+    path: wsPathsEmit.new_message,
+    data: {
+      recipient_id: state.select_user?.id,
+      message: msg
+    }
+  });
+};
+
+const scrollToBotton = () => {
+  const messanger = document.querySelector('.messanger');
+  if (!messanger) return;
+
+  messanger.scrollTo(0, messanger.scrollHeight);
+};
+
+onMounted(async () => {
+  await store.dispatch('getAllUsers', { light: true, checked_caсhе: true });
+
+  if (!state.getAuth?.id) return false;
+
+  nextTick(() => {
+    watchUserConnected();
+
+    store.dispatch('onMessageWs', ({ path }) => {
+      state.getSocket.on(path, ({ message, sendler_id }) => {
+        if (message && sendler_id) {
+          state.sorting_messages.push({
+            date: new Date(),
+            msg: message,
+            type: 'incoming'
+          });
+
+          nextTick(() => {
+            scrollToBotton();
+          });
+        }
+      });
+    });
+  });
+
+  sortingMessages();
+});
 </script>
 
 <style scoped>

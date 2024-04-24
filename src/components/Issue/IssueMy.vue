@@ -101,7 +101,7 @@ const addIssue = () => {
   state.keyAddIssue = random(1, 999);
   state.selectedIssue = null;
 };
-const showIssu = issue => {
+const showIssue = issue => {
   addIssue();
   state.selectedIssue = issue;
 };
@@ -109,10 +109,10 @@ const dateIncrementHours = (date, hours) => {
   const dat = dateIncrementHors(date, hours);
   return `${dat.day}.${dat.mount}.${dat.year}`;
 };
-const incrementDay = (date, hours) => {
-  const dat = dateIncrementHors(date, hours);
-  return `${dat.iterationHors}`;
-};
+// const incrementDay = (date, hours) => {
+//   const dat = dateIncrementHors(date, hours);
+//   return `${dat.iterationHors}`;
+// };
 const issueMy = (instans = 0, e = null) => {
   store.commit('filterIssueToMe', instans);
   state.span_controler_me = eSelectSpan(state.span_to_me, e, 'active');
