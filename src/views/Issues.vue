@@ -45,7 +45,7 @@
       :editIssue="state.selectedIssue"
       :is_me="state.is_me"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup>
