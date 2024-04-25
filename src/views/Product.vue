@@ -73,7 +73,7 @@
           </table>
         </div>
       </div>
-      <div class="btn-control" v-if="hasAcess">
+      <div class="btn-control" v-if="state.hasAcess">
         <p>
           <button class="btn-small btn-add" @click="createProduct">
             Создать

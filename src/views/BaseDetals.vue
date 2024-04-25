@@ -74,6 +74,9 @@
                 Редактировать
               </button>
             </p>
+            <p>
+              <button class="btn-small" @click="deleteProduct">В архив</button>
+            </p>
           </div>
         </div>
         <div>
@@ -143,6 +146,9 @@
                 Создать копированием
               </button>
               <button class="btn-small" @click="editCbEd">Редактировать</button>
+            </p>
+            <p>
+              <button class="btn-small" @click="deleteCbed">В архив</button>
             </p>
           </div>
         </div>
@@ -349,11 +355,11 @@ const setCbed = async (cbed, e) => {
 
   res.detals = result.detals;
   res.products = result.products;
-  this.getAllDetalByProduct(res);
-  this.selectedCbEd = res;
-  this.setOneCbed(res);
+  store.commit('getAllDetalByProduct', res);
+  state.selectedCbEd = res;
+  store.commit('setOneCbed', res);
 
-  this.tr_cb = eSelectSpan(this.tr_cb, e);
+  state.tr_cb = eSelectSpan(state.tr_cb, e);
 };
 
 const setProduct = async (product, e) => {
@@ -434,6 +440,14 @@ const keySearchProduct = v => {
 const deleteDetal = async () => {
   if (!state.selectedDetal) return 0;
   await store.dispatch('deleteDetelyId', state.selectedDetal.id);
+};
+const deleteCbed = async () => {
+  if (!state.selectedCbEd) return 0;
+  await store.dispatch('deleteCbedById', state.selectedCbEd.id);
+};
+const deleteProduct = async () => {
+  if (!state.selecteProduct) return 0;
+  await store.dispatch('fetchDeleteProduct', state.selecteProduct.id);
 };
 
 const сolNotOperation = (arr_one, arr_two) => {
