@@ -45,7 +45,7 @@
         </button>
         <button class="btn-small" @click="edit">Редактировать</button>
       </div>
-      <div class="btn-control btn-control-eq-w" v-if="hasAcess">
+      <div class="btn-control btn-control-eq-w" v-if="state.hasAcess">
         <button class="btn-small" @click="banned">В архив</button>
       </div>
     </div>

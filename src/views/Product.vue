@@ -217,8 +217,10 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import { computed, onMounted, reactive } from 'vue';
+import { useRouter } from 'vue-router';
 
 const store = useStore();
+const router = useRouter();
 const state = reactive({
   selecteProduct: null,
   tr: null,
@@ -308,19 +310,19 @@ const sortToMyObject = () => {
 const editProduct = () => {
   if (!state.selecteProduct) return 0;
 
-  state.$router.push({
+  router.push({
     path: `/product/edit/false/${state.selecteProduct.id}`
   });
 };
 
 const createProduct = () => {
-  state.$router.push('/createproduct');
+  router.push('/createproduct');
 };
 
 const createCopy = () => {
   if (!state.selecteProduct) return 0;
 
-  state.$router.push({
+  router.push({
     path: `/product/edit/true/${state.selecteProduct.id}`
   });
 };

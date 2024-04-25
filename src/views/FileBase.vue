@@ -41,7 +41,7 @@
             :itemFiles="state.itemFiles"
             @unmount="exitModalAttach"
           />
-          <div class="btn-control" v-if="hasAcess">
+          <div class="btn-control" v-if="state.hasAcess">
             <button
               v-if="state.nowType === 'ban'"
               class="btn-small"
