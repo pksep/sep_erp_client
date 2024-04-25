@@ -1,7 +1,9 @@
 <template>
   <table class="table-base-detal">
     <tr>
-      <th colspan="3" style="font-size: 12px">Кол-во: {{ getUsers.length }}</th>
+      <th colspan="3" style="font-size: 12px">
+        Кол-во: {{ state.getUsers.length }}
+      </th>
     </tr>
     <tbody class="fixed_table_10">
       <tr>
@@ -19,7 +21,7 @@
       </tr>
     </tbody>
     <tr
-      v-for="user in getUsers"
+      v-for="user in state.getUsers"
       :key="user"
       class="td-row"
       @click="e => setObject(user, e.target.parentElement)"
@@ -30,29 +32,26 @@
     </tr>
   </table>
 </template>
-<script>
+<script setup>
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapMutations } from 'vuex';
+import { computed, reactive } from 'vue';
+import { useStore } from 'vuex';
 
-export default {
-  data() {
-    return {
-      selected: null,
-      tr: null
-    };
-  },
-  computed: mapGetters(['getUsers']),
-  methods: {
-    ...mapMutations(['searchUser']),
-    async setObject(user, e) {
-      this.selected = user;
+const store = useStore();
 
-      this.tr = eSelectSpan(this.tr, e);
-    },
-    keySearch(str) {
-      this.searchUser(String(str));
-    }
-  }
+const state = reactive({
+  selected: null,
+  tr: null,
+  getUsers: computed(() => store.getters.getUsers)
+});
+
+const setObject = (user, e) => {
+  state.selected = user;
+  state.tr = eSelectSpan(state.tr, e);
+};
+
+const keySearch = str => {
+  store.commit('searchUser', String(str));
 };
 </script>
 <style>

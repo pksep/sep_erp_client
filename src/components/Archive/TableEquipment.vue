@@ -1,7 +1,7 @@
 <template>
   <table class="table-base-detal">
     <tr>
-      <th style="font-size: 12px">Кол-во: {{ allEquipment.length }}</th>
+      <th style="font-size: 12px">Кол-во: {{ state.allEquipment.length }}</th>
     </tr>
     <tbody class="fixed_table_10">
       <tr>
@@ -17,7 +17,7 @@
       </tr>
     </tbody>
     <tr
-      v-for="eq in allEquipment"
+      v-for="eq in state.allEquipment"
       :key="eq"
       class="td-row"
       @click="e => setObject(eq, e.target.parentElement)"
@@ -26,29 +26,25 @@
     </tr>
   </table>
 </template>
-<script>
+<script setup>
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapMutations } from 'vuex';
+import { computed, reactive } from 'vue';
+import { useStore } from 'vuex';
 
-export default {
-  data() {
-    return {
-      selected: null,
-      tr: null
-    };
-  },
-  computed: mapGetters(['allEquipment']),
-  methods: {
-    ...mapMutations(['searchEq']),
-    async setObject(eq, e) {
-      this.selected = eq;
+const store = useStore();
+const state = reactive({
+  selected: null,
+  tr: null,
+  allEquipment: computed(() => store.getters.allEquipment)
+});
 
-      this.tr = eSelectSpan(this.tr, e);
-    },
-    keySearch(str) {
-      this.searchEq(String(str));
-    }
-  }
+const setObject = (eq, e) => {
+  state.selected = eq;
+  state.tr = eSelectSpan(state.tr, e);
+};
+
+const keySearch = str => {
+  store.commit('searchEq', String(str));
 };
 </script>
 

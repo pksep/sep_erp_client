@@ -6,20 +6,20 @@
         <div class="td">
           <input
             type="text"
-            :placeholder="placeholder"
+            :placeholder="props.placeholder"
             required
-            v-model="input"
+            v-model="state.input"
             @keyup.enter="e => key(e.target.value)"
           />
         </div>
-        <div class="icon" @click="key(input)">
+        <div class="icon" @click="key(state.input)">
           <unicon name="search-alt" fill="gray" />
         </div>
       </div>
       <!-- END finds -->
-      <div class="search_history" v-if="show_history_bar">
+      <div class="search_history" v-if="state.show_history_bar">
         <p
-          v-for="item of getHistorySearch"
+          v-for="item of state.getHistorySearch"
           :key="item"
           @click="showHistoryPanel(item)"
         >
@@ -27,7 +27,7 @@
         </p>
       </div>
       <div
-        v-else-if="mousehover && getHistorySearch.length"
+        v-else-if="state.mousehover && state.getHistorySearch.length"
         class="show_history"
         @click="showHistoryPanel()"
       >
@@ -36,41 +36,44 @@
     </div>
   </div>
 </template>
-<script>
-import { mapGetters, mapMutations } from 'vuex';
+<script setup>
+import { useStore } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
 
-export default {
-  props: ['placeholder', 'search_data'],
-  data() {
-    return {
-      input: '',
-      show_history_bar: false,
-      mousehover: false
-    };
-  },
-  computed: mapGetters(['getHistorySearch']),
-  methods: {
-    ...mapMutations(['addHistorySearch']),
-    key(val) {
-      this.$emit('unmount', val);
-      this.addHistorySearch(val);
-    },
-    showhistory() {
-      this.mousehover = true;
-    },
-    hidehistory() {
-      this.mousehover = false;
-      this.show_history_bar = false;
-    },
-    showHistoryPanel(val = null) {
-      this.show_history_bar = !this.show_history_bar;
-      if (val) this.key(val);
-    }
-  },
-  async mounted() {
-    if (this.$props.search_data) this.input = this.$props.search_data;
-  }
+const store = useStore();
+const state = reactive({
+  input: '',
+  show_history_bar: false,
+  mousehover: false,
+
+  getHistorySearch: computed(() => store.getters.getHistorySearch)
+});
+
+const props = defineProps(['placeholder', 'search_data']);
+const emits = defineEmits(['unmount']);
+
+const key = val => {
+  emits('unmount', val);
+  store.commit('addHistorySearch', val);
 };
+
+const showhistory = () => {
+  state.mousehover = true;
+};
+
+const hidehistory = () => {
+  state.mousehover = false;
+  state.show_history_bar = false;
+};
+
+const showHistoryPanel = (val = null) => {
+  state.show_history_bar = !state.show_history_bar;
+  if (val) key(val);
+};
+
+onMounted(() => {
+  if (props.search_data) state.input = props.search_data;
+});
 </script>
 
 <style scoped>

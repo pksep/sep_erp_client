@@ -1,8 +1,8 @@
 <template>
   <div class="picter">
     <DatePicker
-      :masks="masks"
-      v-model="range"
+      :masks="state.masks"
+      v-model="state.range"
       is-range
       color="gray"
       locale="ru"
@@ -21,65 +21,62 @@
     </DatePicker>
   </div>
 </template>
-<script>
+<script setup>
+import { onMounted, onUpdated, reactive, watch, defineProps } from 'vue';
 import { comparison, dataFormat } from '../js';
 
-export default {
-  props: {
-    set_ranges: {
-      default: null
-    }
-  },
-  data() {
-    return {
-      masks: {
-        input: 'DD.MM.YYYY'
-      },
-      range: {
-        start: new Date(new Date().setHours(0, 0, 0, 0)),
-        end: new Date(new Date().setHours(23, 59, 59, 999))
-      }
-    };
-  },
-
-  methods: {
-    clearDate() {
-      const date40YearsAgo = new Date();
-      date40YearsAgo.setFullYear(date40YearsAgo.getFullYear() - 40);
-      this.range = { start: date40YearsAgo, end: new Date() };
-    },
-    handleDateChange() {
-      this.$emit('unmount', {
-        start: new Date(new Date(this.range.start).setHours(0, 0, 0, 0)),
-        end: new Date(new Date(this.range.end).setHours(23, 59, 59, 999))
-      });
-    }
-  },
-  updated() {
-    if (this.set_ranges) {
-      // Сравниваем если пропс == с уже заданым - ничего не делаем.
-      if (
-        comparison(
-          dataFormat(this.range.start),
-          dataFormat(this.set_ranges.start)
-        ) &&
-        comparison(dataFormat(this.range.end), dataFormat(this.set_ranges.end))
-      )
-        return false;
-
-      this.range = this.set_ranges;
-    }
-  },
-  watch: {
-    range: {
-      handler: 'handleDateChange',
-      deep: true
-    }
-  },
-  mounted() {
-    this.$emit('unmount', this.range);
+const props = defineProps({
+  set_ranges: {
+    default: null
   }
+});
+
+const emits = defineEmits(['unmount']);
+
+const state = reactive({
+  masks: {
+    input: 'DD.MM.YYYY'
+  },
+  range: {
+    start: new Date(new Date().setHours(0, 0, 0, 0)),
+    end: new Date(new Date().setHours(23, 59, 59, 999))
+  }
+});
+
+watch(
+  () => state.range,
+  () => {
+    emits('unmount', {
+      start: new Date(new Date(state.range.start).setHours(0, 0, 0, 0)),
+      end: new Date(new Date(state.range.end).setHours(23, 59, 59, 999))
+    });
+  },
+  { deep: true }
+);
+
+const clearDate = () => {
+  const date40YearsAgo = new Date();
+  date40YearsAgo.setFullYear(date40YearsAgo.getFullYear() - 40);
+  state.range = { start: date40YearsAgo, end: new Date() };
 };
+
+onUpdated(() => {
+  if (props.set_ranges) {
+    // Сравниваем если пропс == с уже заданым - ничего не делаем.
+    if (
+      comparison(
+        dataFormat(state.range.start),
+        dataFormat(props.set_ranges.start)
+      ) &&
+      comparison(dataFormat(state.range.end), dataFormat(props.set_ranges.end))
+    )
+      return false;
+
+    state.range = props.set_ranges;
+  }
+});
+
+onMounted(() => emits('unmount', state.range));
 </script>
 
 <style scoped>

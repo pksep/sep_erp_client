@@ -7,7 +7,7 @@
         <div class="block">
           <p>
             <span>Инициалы ФИО</span>
-            <input type="text" v-model="initial" />
+            <input type="text" v-model="state.initial" />
           </p>
           <p>
             <span>Описаниее, информация для связи: </span>
@@ -15,14 +15,11 @@
               maxlength="250"
               cols="30"
               rows="10"
-              v-model="description"
+              v-model="state.description"
             ></textarea>
           </p>
         </div>
-        <div
-          class="container__out-btn-control"
-          v-if="hasRoleAcess('baseProvider', 'changeEverything')"
-        >
+        <div class="container__out-btn-control" v-if="state.hasRoleAcess">
           <div class="btn-control out-btn-control">
             <button class="btn-status" @click="destroyModalF('unmount')">
               Отменить
@@ -37,41 +34,45 @@
   </div>
 </template>
 
-<script>
-import MixModal from '@/mixins/mixmodal';
-import { mapGetters } from 'vuex';
+<script setup>
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '../../mixins/composable/useModal';
 
-export default {
-  props: ['parametrs'],
-  data() {
-    return {
-      destroyModalLeft: 'left-block-modal',
-      destroyModalRight: 'content-modal-right-menu',
-      hiddens: 'opacity: 1;',
-      typeDocs: ['МД', 'КД', 'ЧЖ', 'СД'],
-      initial: '',
-      description: ''
-    };
-  },
-  computed: mapGetters(['hasRoleAcess']),
-  mixins: [MixModal],
-  methods: {
-    addContact() {
-      if (this.initial.length < 1) return 0;
-      this.$emit('unmount', {
-        initial: this.initial,
-        description: this.description
-      });
-      this.destroyModalF();
-    }
-  },
-  async mounted() {
-    if (this.$props.parametrs) {
-      this.initial = this.$props.parametrs.cont.initial;
-      this.description = this.$props.parametrs.cont.description;
-    }
-  }
+const emits = defineEmits(['unmount']);
+const props = defineProps(['parametrs']);
+const store = useStore();
+
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
+
+const state = reactive({
+  destroyModalLeft: 'left-block-modal',
+  destroyModalRight: 'content-modal-right-menu',
+  hiddens: 'opacity: 1;',
+  typeDocs: ['МД', 'КД', 'ЧЖ', 'СД'],
+  initial: '',
+  description: '',
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseProvider', 'changeEverything')
+  )
+});
+
+const addContact = () => {
+  if (state.initial.length < 1) return 0;
+  emits('unmount', {
+    initial: state.initial,
+    description: state.description
+  });
+  destroyModalF();
 };
+
+onMounted(async () => {
+  if (props.parametrs) {
+    state.initial = props.parametrs.cont.initial;
+    state.description = props.parametrs.cont.description;
+  }
+});
 </script>
 
 <style scoped>

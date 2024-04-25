@@ -97,8 +97,14 @@ import { mapActions, mapGetters, mapMutations } from 'vuex';
 
 export default {
   props: {
-    metall: [],
-    assemply: []
+    metall: {
+      type: Array,
+      default: () => []
+    },
+    assemply: {
+      type: Array,
+      default: () => []
+    }
   },
   data() {
     return {

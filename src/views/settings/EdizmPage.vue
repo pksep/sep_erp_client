@@ -7,7 +7,7 @@
           <th>Краткая запись</th>
           <th>Полная запись</th>
         </tr>
-        <tbody v-for="type in allTypeEdizm" :key="type.id">
+        <tbody v-for="type in state.allTypeEdizm" :key="type.id">
           <tr>
             <th colspan="2" scope="colgroup">
               {{ $tt('typeUnits', type.name) }}
@@ -41,76 +41,82 @@
     </div>
     <AddEdizm
       @unmount="unmount"
-      :parametrs="parametrs"
-      v-if="showIs"
-      :key="keyModals"
+      :parametrs="state.parametrs"
+      v-if="state.showIs"
+      :key="state.keyModals"
     />
+    <Loader v-if="loader" />
   </div>
 </template>
 
-<script>
+<script setup>
 import { random } from 'lodash';
-import { mapGetters, mapActions } from 'vuex';
+import { useStore } from 'vuex';
 import AddEdizm from '@/components/Edizm/AddEdizm';
+import { computed, onMounted, reactive } from 'vue';
 
-export default {
-  data() {
-    return {
-      typeapp: 'create',
-      showIs: false,
-      keyModals: random(20, 999),
-      parametrs: {},
-      itemsSelect: null
+const store = useStore();
+const state = reactive({
+  typeapp: 'create',
+  showIs: false,
+  keyModals: random(20, 999),
+  parametrs: {},
+  itemsSelect: null,
+  loader: false,
+
+  allEdizm: computed(() => store.getters.allEdizm),
+  allTypeEdizm: computed(() => store.getters.allTypeEdizm)
+});
+
+const unmount = async res => {
+  if (!res) return 0;
+
+  state.loader = true;
+  if (res.type == 'create') {
+    await store.dispatch('createEdizm', res);
+  }
+  if (res.type == 'edit') {
+    await store.dispatch('updateEdizm', res);
+  }
+  state.loader = false;
+};
+
+const addEdizm = tip => {
+  state.keyModals = random(20, 999);
+  state.showIs = true;
+
+  if (tip == 'create') {
+    state.parametrs = {
+      type: tip,
+      typeE: state.allTypeEdizm
     };
-  },
-  computed: mapGetters(['allEdizm', 'allTypeEdizm']),
-  components: { AddEdizm },
-  methods: {
-    ...mapActions([
-      'getAllTypeEdizm',
-      'createEdizm',
-      'removeEdizm',
-      'updateEdizm'
-    ]),
-    addEdizm(tip) {
-      this.keyModals = random(20, 999);
-      this.showIs = true;
-      if (tip == 'create') {
-        this.parametrs = {
-          type: tip,
-          typeE: this.allTypeEdizm
-        };
-        return 0;
-      }
-      if (tip == 'edit' && this.itemsSelect) {
-        this.parametrs = {
-          type: tip,
-          obj: this.itemsSelect
-        };
-      }
-    },
-    unmount(res) {
-      if (!res) return 0;
+    return 0;
+  }
 
-      if (res.type == 'create') {
-        this.createEdizm(res);
-      }
-      if (res.type == 'edit') {
-        this.updateEdizm(res);
-      }
-    },
-    selectItems(edizm) {
-      this.itemsSelect = edizm;
-    },
-    delitEdizm() {
-      if (!this.itemsSelect) return 0;
-      this.removeEdizm(this.itemsSelect.id);
-    }
-  },
-  async mounted() {
-    await this.getAllTypeEdizm();
+  if (tip == 'edit' && state.itemsSelect) {
+    state.parametrs = {
+      type: tip,
+      obj: state.itemsSelect
+    };
   }
 };
+
+const selectItems = edizm => {
+  state.itemsSelect = edizm;
+};
+
+const delitEdizm = async () => {
+  if (!state.itemsSelect) return 0;
+  state.loader = true;
+  await store.dispatch('removeEdizm', state.itemsSelect.id);
+  state.loader = false;
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('getAllTypeEdizm');
+  state.loader = false;
+});
 </script>
 <style>
 .cont {

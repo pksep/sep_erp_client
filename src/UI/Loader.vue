@@ -63,9 +63,11 @@
       </svg>
 
       <div>
-        <p class="p_desctiprion">{{ description }}{{ description_append }}</p>
+        <p class="p_desctiprion">
+          {{ props.description }}{{ state.description_append }}
+        </p>
 
-        <div class="btn_block" v-if="time > 15">
+        <div class="btn_block" v-if="state.time > 15">
           <button class="btn-small" @click="reloadToHome">
             Обновить и уйти на главную
           </button>
@@ -76,66 +78,63 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import { showMessage } from '@/js/';
 import { checlMinusTd } from '../workers';
+import { onBeforeUnmount, onMounted, reactive, watch } from 'vue';
 
-export default {
-  props: {
-    description: {
-      type: String,
-      default: 'Получение данных'
-    }
-  },
-  data() {
-    return {
-      time: 0,
-      id_interval: null,
+const props = defineProps({
+  description: {
+    type: String,
+    default: 'Получение данных'
+  }
+});
 
-      description_append: ''
-    };
-  },
-  watch: {
-    time: function (val) {
-      if (val > 15) {
-        showMessage(
-          '',
-          `
-          Загрузка данных превысило: <strong>${this.time} сек</strong>.
+const state = reactive({
+  time: 0,
+  id_interval: null,
+
+  description_append: ''
+});
+
+watch(
+  () => state.time,
+  newVal => {
+    if (newVal > 15) {
+      showMessage(
+        '',
+        `
+          Загрузка данных превысило: <strong>${newVal} сек</strong>.
           Вы можете подождать либо уйти со страницы
         `,
-          'w',
-          'loader'
-        );
-      }
+        'w',
+        'loader'
+      );
     }
-  },
-  methods: {
-    reload() {
-      document.location.reload();
-    },
-    reloadToHome() {
-      document.location.href = '/';
-    },
-    appendDesctiption() {
-      if (this.description_append.length == 1) this.description_append = '..';
-      else if (this.description_append.length == 2)
-        this.description_append = '...';
-      else this.description_append = '.';
-    }
-  },
-  beforeUnmount() {
-    if (this.id_interval) clearInterval(this.id_interval);
-
-    checlMinusTd();
-  },
-  async mounted() {
-    this.id_interval = setInterval(() => {
-      this.time++;
-      this.appendDesctiption();
-    }, 1000);
   }
+);
+
+const reload = () => document.location.reload();
+const reloadToHome = () => (document.location.href = '/');
+const appendDesctiption = () => {
+  if (state.description_append.length == 1) state.description_append = '..';
+  else if (state.description_append.length == 2)
+    state.description_append = '...';
+  else state.description_append = '.';
 };
+
+onBeforeUnmount(() => {
+  if (state.id_interval) clearInterval(state.id_interval);
+
+  checlMinusTd();
+});
+
+onMounted(() => {
+  state.id_interval = setInterval(() => {
+    state.time++;
+    appendDesctiption();
+  }, 1000);
+});
 </script>
 
 <style scoped>

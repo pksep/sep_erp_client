@@ -2,33 +2,35 @@
   <div class="right-menu-modal">
     <div
       :class="destroyModalLeft"
-      @click="destroyModalF('unmount', description)"
+      @click="closeModal('unmount', state.description)"
     ></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Примечание</h3>
-        <textarea maxlength="250" v-model="description"></textarea>
+        <textarea maxlength="250" v-model="state.description"></textarea>
       </div>
     </div>
   </div>
 </template>
-<script>
-import MixModal from '@/mixins/mixmodal';
+<script setup>
+import { reactive, defineEmits, onMounted } from 'vue';
+import { useModal } from '../mixins/composable/useModal';
 
-export default {
-  props: {
-    parametrs: {
-      type: String
-    }
-  },
-  data() {
-    return {
-      description: 'Нет Примечания'
-    };
-  },
-  mixins: [MixModal],
-  mounted() {
-    if (this.parametrs) this.description = this.parametrs;
+const emits = defineEmits(['unmount']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
+
+const props = defineProps({
+  parametrs: {
+    type: String
   }
-};
+});
+const state = reactive({
+  description: 'Нет Примечания'
+});
+
+const closeModal = () => destroyModalF();
+onMounted(() => {
+  if (props.parametrs) state.description = props.parametrs;
+});
 </script>

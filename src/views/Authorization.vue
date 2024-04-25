@@ -17,10 +17,10 @@
           <select
             name="tabel"
             id="tabel"
-            v-model="selectTabel"
+            v-model="state.selectTabel"
             @change="changeTabelUser"
           >
-            <option v-for="user in getUsers" :key="user">
+            <option v-for="user in state.getUsers" :key="user">
               {{ user.tabel }}
             </option>
           </select>
@@ -29,10 +29,10 @@
           <select
             name="initial"
             id="initial"
-            v-model="selectLogin"
+            v-model="state.selectLogin"
             @change="changeSelectUser"
           >
-            <option v-for="user in getUsers" :key="user">
+            <option v-for="user in state.getUsers" :key="user">
               {{ user.login }}
             </option>
           </select>
@@ -43,16 +43,24 @@
             type="password"
             name="password"
             id="password"
-            ref="input_password"
+            ref="inputPassword"
           />
 
           <button type="submit" class="btn blues" @click="login">Войти</button>
 
-          <p class="tabel-placholder" v-if="password_flags">
-            {{ strTabels.length ? strTabels : 'Начните вводить пароль' }}
+          <p class="tabel-placholder" v-if="state.passwordFlags">
+            {{
+              state.strTabels?.length
+                ? state.strTabels
+                : 'Начните вводить пароль'
+            }}
           </p>
           <p class="tabel-placholder" v-else>
-            {{ strTabels.length ? strTabels : 'Начните вводить табель' }}
+            {{
+              state.strTabels?.length
+                ? state.strTabels
+                : 'Начните вводить табель'
+            }}
           </p>
         </div>
         <div class="item-form">
@@ -85,7 +93,7 @@
           type="checkbox"
           class="checkbox"
           @change="changeDevMode()"
-          :checked="devMode"
+          :checked="state.devMode"
         />
         <div class="knobs"></div>
         <div class="layer"></div>
@@ -93,119 +101,127 @@
     </div>
   </div>
 </template>
-<script>
+<script setup>
 import { showMessage } from '@/js/';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
+import { useStore } from 'vuex';
+import { computed, onMounted, reactive, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
-export default {
-  name: 'Authorization',
-  props: {
-    msg: String
-  },
-  data() {
-    return {
-      selectTabel: null,
-      selectLogin: null,
-      strTabels: '',
-      flagsBlocingInput: false,
-      password_flags: false,
-      devMode: sessionStorage.getItem('devMode')
-    };
-  },
-  computed: mapGetters(['getUsers', 'getAuth']),
-  methods: {
-    ...mapActions(['getAllUsers', 'loginAuth', 'getUserById']),
-    ...mapMutations(['unAuth']),
-    changeTabelUser() {
-      this.getUsers.forEach(user => {
-        if (user.tabel == this.selectTabel) this.selectLogin = user.login;
-      });
-    },
-    changeSelectUser() {
-      this.getUsers.forEach(user => {
-        if (user.login == this.selectLogin) this.selectTabel = user.tabel;
-      });
-    },
-    tabelStrSplit(num) {
-      if (this.flagsBlocingInput) return false;
+const store = useStore();
+const router = useRouter();
 
-      if (num === 'del') {
-        if (this.strTabels.length)
-          this.strTabels = this.strTabels.substring(
-            0,
-            this.strTabels.length - 1
-          );
-        return false;
-      }
+const emits = defineEmits(['exit']);
 
-      this.strTabels += num;
-      if (this.password_flags) this.$refs.input_password.value = this.strTabels;
-    },
-    tabelSearch() {
-      let check = false;
-      if (this.password_flags) {
-        this.login();
-        this.$refs.input_password.value = '';
-        this.strTabels = '';
-      }
-      this.getUsers.forEach(user => {
-        if (user.tabel == this.strTabels) {
-          this.selectTabel = user.tabel;
-          this.selectLogin = user.login;
-          this.$refs.input_password.focus();
-          check = true;
-          this.password_flags = true;
-          this.strTabels = '';
-        }
-      });
-      if (!check) {
-        this.flagsBlocingInput = true;
-        setTimeout(() => {
-          this.strTabels = '';
-          this.flagsBlocingInput = false;
-        }, 1500);
-      }
-    },
-    async login() {
-      const password = this.$refs.input_password.value;
-      if (password < 2) return 0;
-      const res = await this.loginAuth({
-        login: this.selectLogin,
-        password
-      });
+const state = reactive({
+  selectTabel: null,
+  selectLogin: null,
+  strTabels: '',
+  flagsBlocingInput: false,
+  passwordFlags: false,
+  devMode: sessionStorage.getItem('devMode'),
 
-      if (res.type != 's') return showMessage('', res.message, res.type);
+  getUsers: computed(() => store.getters.getUsers),
+  getAuth: computed(() => store.getters.getAuth)
+});
 
-      if (!this.getAuth || !this.getAuth.id) {
-        this.unAuth();
-        this.$emit('exit');
-        return this.$router.push('/');
-      }
+const inputPassword = ref(null);
 
-      setTimeout(() => {
-        this.$router.push('/');
-      }, 1000);
+const unAuth = () => store.commit.unAuth;
 
-      return showMessage('', res.message, res.type);
-    },
-    changeDevMode() {
-      this.devMode = sessionStorage.getItem('devMode');
-      if (!this.devMode) sessionStorage.setItem('devMode', true);
-      else sessionStorage.removeItem('devMode');
-      this.devMode = !this.devMode;
+const changeTabelUser = () => {
+  state.getUsers.forEach(user => {
+    if (user.tabel == state.selectTabel) state.selectLogin = user.login;
+  });
+};
 
-      location.reload();
+const changeSelectUser = () => {
+  state.getUsers.forEach(user => {
+    if (user.login == state.selectLogin) state.selectTabel = user.tabel;
+  });
+};
+
+const tabelStrSplit = num => {
+  if (state.flagsBlocingInput) return false;
+
+  if (num === 'del') {
+    if (state.strTabels?.length)
+      state.strTabels = state.strTabels.substring(
+        0,
+        state.strTabels.length - 1
+      );
+    return false;
+  }
+
+  state.strTabels += num;
+  if (state.passwordFlags) inputPassword.value.value = state.strTabels;
+};
+
+const login = async () => {
+  const password = inputPassword.value.value;
+  if (password < 2) return 0;
+  const res = await store.dispatch('loginAuth', {
+    login: state.selectLogin,
+    password
+  });
+
+  if (res.type != 's') return showMessage('', res.message, res.type);
+
+  if (!state.getAuth?.id) {
+    unAuth();
+    emits('exit');
+    return router.push('/');
+  }
+
+  setTimeout(() => {
+    router.push('/');
+  }, 1000);
+
+  return showMessage('', res.message, res.type);
+};
+
+const tabelSearch = () => {
+  let check = false;
+  if (state.passwordFlags) {
+    login();
+    inputPassword.value.value = '';
+    state.strTabels = '';
+  }
+  state.getUsers.forEach(user => {
+    if (user.tabel === state.strTabels) {
+      state.selectTabel = user.tabel;
+      state.selectLogin = user.login;
+      inputPassword.value.focus();
+      check = true;
+      state.passwordFlags = true;
+      state.strTabels = '';
     }
-  },
-  async mounted() {
-    await this.getAllUsers({ light: true, checked_caсhе: false });
-
-    if (this.getUsers.length) {
-      this.selectLogin = this.getUsers[0].login;
-      this.selectTabel = this.getUsers[0].tabel;
-    }
+  });
+  if (!check) {
+    state.flagsBlocingInput = true;
+    setTimeout(() => {
+      state.strTabels = '';
+      state.flagsBlocingInput = false;
+    }, 1500);
   }
 };
+
+const changeDevMode = () => {
+  state.devMode = sessionStorage.getItem('devMode');
+  if (!state.devMode) sessionStorage.setItem('devMode', true);
+  else sessionStorage.removeItem('devMode');
+  state.devMode = !state.devMode;
+
+  location.reload();
+};
+
+onMounted(async () => {
+  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+
+  if (state.getUsers.length) {
+    state.selectLogin = state.getUsers[0].login;
+    state.selectTabel = state.getUsers[0].tabel;
+  }
+});
 </script>
 <style>
 .item_3 {

@@ -1,11 +1,11 @@
 <template>
   <div class="scroll-table">
     <QuickFilter
-      v-if="attention"
+      v-if="props.attention"
       @attention="$emit('unmount_attention')"
       @date_first="$emit('sortToDate')"
       @my_object="$emit('sortToMyObject')"
-      :hide_filter_responsibil="hide_filter_responsibil"
+      :hide_filter_responsibil="props.hide_filter_responsibil"
     />
     <table class="provider_table">
       <tr>
@@ -15,13 +15,13 @@
       <tr>
         <td colspan="2">
           <Search
-            :placeholder="`Поиск по ${allProvider.length} наименованиям`"
+            :placeholder="`Поиск по ${props.allProvider.length} наименованиям`"
             @unmount="keySearch"
           />
         </td>
       </tr>
       <tr
-        v-for="provider in allProvider"
+        v-for="provider in props.allProvider"
         :key="provider"
         class="td-row"
         @click="e => setProvider(provider, e.target.parentElement)"
@@ -39,27 +39,29 @@
     </table>
   </div>
 </template>
-<script>
-import { mapMutations } from 'vuex';
+<script setup>
 import { eSelectSpan } from '../../js/methods';
+import { useStore } from 'vuex';
+import { reactive } from 'vue';
 
-export default {
-  props: ['allProvider', 'attention', 'hide_filter_responsibil'],
-  data() {
-    return {
-      span_provider: null
-    };
-  },
-  methods: {
-    ...mapMutations(['searchProviderMutations']),
-    setProvider(proviedr, e) {
-      this.span_provider = eSelectSpan(this.span_provider, e);
+const emits = defineEmits(['unmount']);
+const props = defineProps([
+  'allProvider',
+  'attention',
+  'hide_filter_responsibil'
+]);
+const store = useStore();
+const state = reactive({
+  span_provider: null
+});
 
-      this.$emit('unmount', proviedr);
-    },
-    keySearch(key) {
-      this.searchProviderMutations(String(key));
-    }
-  }
+const setProvider = (provider, e) => {
+  state.span_provider = eSelectSpan(state.span_provider, e);
+
+  emits('unmount', provider);
+};
+
+const keySearch = key => {
+  store.commit('searchProviderMutations', String(key));
 };
 </script>

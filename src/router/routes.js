@@ -34,7 +34,7 @@ import ResultWork from '@/views/ResultWork';
 import Issues from '@/views/Issues';
 import BaseInventary from '@/views/BaseInventary';
 import Archive from '@/views/Archive';
-import Actions from '@/views/Actions';
+import Actions from '@/views/settings/Actions';
 import Production from '@/views/Production/Production';
 import ProductionTask from '@/views/Production/ProductionTask/ProductionTask';
 import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask';

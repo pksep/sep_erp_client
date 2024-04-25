@@ -21,48 +21,43 @@
           </td>
         </tr>
       </table>
-      <div class="btn-control" style="margin-top: 10px" v-if="hasAcess">
+      <div class="btn-control" style="margin-top: 10px" v-if="state.hasAcess">
         <button class="btn-small btn-add" @click="update">Сохранить</button>
       </div>
     </div>
   </div>
 </template>
 
-<script>
-import { mapActions, mapGetters } from 'vuex';
+<script setup>
+import { useStore } from 'vuex';
 import { showMessage } from '@/js/';
+import { computed, onMounted, reactive } from 'vue';
 
-export default {
-  data() {
-    return {
-      norm_hours: null
-    };
-  },
-  computed: {
-    ...mapGetters(['hasRoleAcess', 'getNormHours']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'normHours',
-        true
-      );
-    }
-  },
-  methods: {
-    ...mapActions(['fetchUpdateNormHours', 'fetchGetNormHourse']),
+const store = useStore();
 
-    async update() {
-      const res = await this.fetchUpdateNormHours(this.norm_hours);
+const state = reactive({
+  norm_hours: null,
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'settings',
+      'changeEverything',
+      'normHours',
+      true
+    )
+  )
+});
 
-      if (res) showMessage('', 'Значение успешно обновлено', 's');
-      else showMessage('', 'Произошла ошибка при обновлении значения', 'e');
-    }
-  },
-  async mounted() {
-    await this.fetchGetNormHourse();
-    this.norm_hours = this.getNormHours;
-    console.log('norm_hours: mounted: ', this.norm_hours);
-  }
+const getNormHours = computed(() => store.getters.getNormHours);
+
+const update = async () => {
+  const res = await store.dispatch('fetchUpdateNormHours', state.norm_hours);
+
+  if (res) showMessage('', 'Значение успешно обновлено', 's');
+  else showMessage('', 'Произошла ошибка при обновлении значения', 'e');
 };
+
+onMounted(async () => {
+  await store.dispatch('fetchGetNormHourse');
+  state.norm_hours = getNormHours;
+});
 </script>

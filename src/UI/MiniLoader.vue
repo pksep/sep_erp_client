@@ -62,7 +62,7 @@
         </path>
       </svg>
 
-      <div class="btn_block" v-if="time > 15">
+      <div class="btn_block" v-if="state.time > 15">
         <button class="btn-small" @click="reloadToHome">
           Обновить и уйти на главную
         </button>
@@ -72,50 +72,45 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import { showMessage } from '@/js/';
 import { checlMinusTd } from '../workers';
+import { onBeforeUnmount, onMounted, onUnmounted, reactive, watch } from 'vue';
 
-export default {
-  data() {
-    return {
-      time: 0,
-      id_interval: null
-    };
-  },
-  watch: {
-    time: function (val) {
-      if (val > 15) {
-        showMessage(
-          '',
-          `
-          Загрузка данных превысило: <strong>${this.time} сек</strong>.
+const state = reactive({
+  time: 0,
+  id_interval: null
+});
+
+const reload = () => document.location.reload();
+const reloadToHome = () => (document.location.href = '/');
+
+onBeforeUnmount(() => {
+  if (state.id_interval) clearInterval(state.id_interval);
+});
+
+onUnmounted(() => setTimeout(() => checlMinusTd(), 1000));
+
+onMounted(() => {
+  state.id_interval = setInterval(() => state.time++, 1000);
+});
+
+watch(
+  () => state.time,
+  newVal => {
+    if (newVal > 15) {
+      showMessage(
+        '',
+        `
+          Загрузка данных превысило: <strong>${newVal} сек</strong>.
           Вы можете подождать либо уйти со страницы
         `,
-          'w',
-          'mini-loader'
-        );
-      }
+        'w',
+        'mini-loader'
+      );
     }
-  },
-  methods: {
-    reload() {
-      document.location.reload();
-    },
-    reloadToHome() {
-      document.location.href = '/';
-    }
-  },
-  beforeUnmount() {
-    if (this.id_interval) clearInterval(this.id_interval);
-  },
-  unmounted() {
-    setTimeout(() => checlMinusTd(), 1000);
-  },
-  async mounted() {
-    this.id_interval = setInterval(() => this.time++, 1000);
   }
-};
+);
 </script>
 
 <style scoped>

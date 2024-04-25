@@ -1,7 +1,7 @@
 <template>
   <table class="table-base-detal">
     <tr>
-      <th style="font-size: 12px">Кол-во: {{ getInventary.length }}</th>
+      <th style="font-size: 12px">Кол-во: {{ state.getInventary.length }}</th>
     </tr>
     <tbody class="fixed_table_10">
       <tr>
@@ -17,7 +17,7 @@
       </tr>
     </tbody>
     <tr
-      v-for="inv in getInventary"
+      v-for="inv in state.getInventary"
       :key="inv"
       class="td-row"
       @click="e => setObject(inv, e.target.parentElement)"
@@ -26,29 +26,25 @@
     </tr>
   </table>
 </template>
-<script>
+<script setup>
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapMutations } from 'vuex';
+import { computed, reactive } from 'vue';
+import { useStore } from 'vuex';
 
-export default {
-  data() {
-    return {
-      selected: null,
-      tr: null
-    };
-  },
-  computed: mapGetters(['getInventary']),
-  methods: {
-    ...mapMutations(['searchInventary']),
-    async setObject(inv, e) {
-      this.selected = inv;
+const store = useStore();
+const state = reactive({
+  selected: null,
+  tr: null,
+  getInventary: computed(() => store.getters.getInventary)
+});
 
-      this.tr = eSelectSpan(this.tr, e);
-    },
-    keySearch(str) {
-      this.searchInventary(String(str));
-    }
-  }
+const setObject = (inv, e) => {
+  state.selected = inv;
+  state.tr = eSelectSpan(state.tr, e);
+};
+
+const keySearch = str => {
+  store.commit('searchInventary', String(str));
 };
 </script>
 <style>

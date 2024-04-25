@@ -14,6 +14,10 @@ export default {
 
     filesByParamsCount(state) {
       return state.filesByParamCount;
+    },
+
+    banFiles(state) {
+      return state.banFiles;
     }
   },
   actions: {

@@ -6,7 +6,7 @@
           <h3>База поставщиков</h3>
           <div class="table-scroll">
             <TableProvider
-              :allProvider="allProvider"
+              :allProvider="state.allProvider"
               @unmount="setProvider"
               :attention="true"
               @sortToDate="sortToDate"
@@ -14,7 +14,7 @@
               @unmount_attention="unmount_attention"
             />
           </div>
-          <div class="btn-control" v-if="hasAcess">
+          <div class="btn-control" v-if="state.hasAcess">
             <button
               class="btn-small btn-add"
               @click="$router.push({ path: '/baseprovider/addedit/add' })"
@@ -40,15 +40,20 @@
           </div>
         </div>
       </div>
-      <div class="right-block-bprovider" v-if="provider">
+      <div class="right-block-bprovider" v-if="state.provider">
         <h3>Подробная информация о поставщике</h3>
         <div class="block">
           <div class="first-block-description">
             <p>
-              <span>Наименование: </span><input type="text" :value="obj.name" />
+              <span>Наименование: </span
+              ><input type="text" :value="state.obj.name" />
             </p>
-            <p><span>ИНН: </span><input type="text" :value="obj.inn" /></p>
-            <p><span>КПП: </span><input type="text" :value="obj.cpp" /></p>
+            <p>
+              <span>ИНН: </span><input type="text" :value="state.obj.inn" />
+            </p>
+            <p>
+              <span>КПП: </span><input type="text" :value="state.obj.cpp" />
+            </p>
           </div>
           <div>
             <div class="block-d-r">
@@ -56,7 +61,11 @@
                 <div>
                   <h3>Реквизиты</h3>
                   <table class="table_rek">
-                    <tr class="td-row" v-for="rek in obj.rekvisit" :key="rek">
+                    <tr
+                      class="td-row"
+                      v-for="rek in state.obj.rekvisit"
+                      :key="rek"
+                    >
                       <th>{{ rek.name }}</th>
                       <td>{{ rek.description }}</td>
                     </tr>
@@ -65,7 +74,11 @@
                 <div>
                   <h3>Контакты</h3>
                   <table class="table_rek">
-                    <tr class="td-row" v-for="cont in obj.contact" :key="cont">
+                    <tr
+                      class="td-row"
+                      v-for="cont in state.obj.contact"
+                      :key="cont"
+                    >
                       <th>{{ cont.initial }}</th>
                       <th>{{ cont.description }}</th>
                     </tr>
@@ -73,7 +86,10 @@
                 </div>
                 <div>
                   <h3>Описание / примечание</h3>
-                  <textarea maxlength="250" :value="obj.description"></textarea>
+                  <textarea
+                    maxlength="250"
+                    :value="state.obj.description"
+                  ></textarea>
                   <h3>История изменений</h3>
                 </div>
               </div>
@@ -87,7 +103,7 @@
                       </tr>
                       <tr
                         class="td-row"
-                        v-for="doc in obj.documents"
+                        v-for="doc in state.obj.documents"
                         :key="doc"
                         @click="clickDoc(doc)"
                       >
@@ -99,9 +115,9 @@
                 <div>
                   <h3>Поставляемый материал</h3>
                   <TableMaterialFilter
-                    :id_product="id_product"
-                    :key="table_key"
-                    :is_empty="is_empty"
+                    :id_product="state.id_product"
+                    :key="state.table_key"
+                    :is_empty="state.is_empty"
                   />
                 </div>
               </div>
@@ -110,7 +126,9 @@
               <h3>Поставки поставщиков</h3>
               <div
                 class="scroll-table"
-                v-if="provider.deliveries && provider.deliveries.length"
+                v-if="
+                  state.provider.deliveries && state.provider.deliveries.length
+                "
               >
                 <table>
                   <tr>
@@ -123,7 +141,7 @@
                     <th>Подробнее</th>
                   </tr>
                   <tr
-                    v-for="deliv in provider.deliveries"
+                    v-for="deliv in state.provider.deliveries"
                     :key="deliv"
                     @click="openDeliveries(deliv)"
                     class="td-row"
@@ -146,7 +164,7 @@
                             <th>Примечание</th>
                           </tr>
                           <tr
-                            v-for="material of detals_order"
+                            v-for="material of state.detals_order"
                             :key="material"
                             class="td-row"
                           >
@@ -191,165 +209,148 @@
     </div>
     <router-view />
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
     <AddOrder
-      :key="keyDelivModal"
-      v-if="param_deliv"
+      :key="state.keyDelivModal"
+      v-if="state.param_deliv"
       :only_view="true"
-      :order_parametr="param_deliv"
+      :order_parametr="state.param_deliv"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
-<script>
+<script setup>
 import random from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
+import { useStore } from 'vuex';
 import AddOrder from '@/components/Sclad/OrderSuppliers/AddOrder';
 import TableMaterial from '@/components/BaseProvider/TableMaterila';
 import TableProvider from '@/components/BaseProvider/TableProvider';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
+import { computed, onMounted, reactive } from 'vue';
+import { useRouter } from 'vue-router';
 
-export default {
-  data() {
-    return {
-      obj: {
-        name: '',
-        inn: '',
-        cpp: '',
-        description: '',
-        contact: [],
-        rekvisit: [],
-        documents: []
-      },
-      materials: [],
-      provider: null,
-      id_product: null,
-      table_key: random(1, 999),
-      is_empty: false,
-
-      itemFiles: null,
-      keyWhenModalGenerateFileOpen: random(10, 999),
-      keyDelivModal: random(10, 999),
-      param_deliv: null,
-
-      loader: false,
-      detals_order: []
-    };
+const store = useStore();
+const router = useRouter();
+const state = reactive({
+  obj: {
+    name: '',
+    inn: '',
+    cpp: '',
+    description: '',
+    contact: [],
+    rekvisit: [],
+    documents: []
   },
-  computed: {
-    ...mapGetters([
-      'allProvider',
-      'getMaterialProvider',
-      'getMaterialTProvider',
-      'getMaterialPTProvider',
-      'hasRoleAcess'
-    ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseProvider', 'changeEverything');
-    }
-  },
-  components: {
-    OpensFile,
-    TableMaterial,
-    TableMaterialFilter,
-    TableProvider,
-    AddOrder
-  },
-  methods: {
-    ...mapActions([
-      'fetchGetProviders',
-      'fetchProviderBan',
-      'materialForProvider',
-      'fetchAllProviderMaterial'
-    ]),
-    ...mapMutations([
-      'filterByMaterial',
-      'clearFilterProviders',
-      'setProviderState',
-      'clearCascheMaterial',
-      'filterToAttentionProvider',
-      'filterProviderToDate'
-    ]),
+  materials: [],
+  provider: null,
+  id_product: null,
+  table_key: random(1, 999),
+  is_empty: false,
 
-    unmount_table_material(providers) {
-      this.filterByMaterial(providers);
-    },
-    unmount_attention() {
-      this.filterToAttentionProvider();
-    },
-    sortToDate() {
-      this.filterProviderToDate();
-    },
-    openDeliveries(deliv) {
-      this.param_deliv = deliv;
-      this.keyDelivModal = random(1, 999);
-    },
-    setProvider(provider) {
-      if (!provider) return false;
+  itemFiles: null,
+  keyWhenModalGenerateFileOpen: random(10, 999),
+  keyDelivModal: random(10, 999),
+  param_deliv: null,
 
-      this.setProviderState(provider);
-      this.materials = provider.materials;
-      if (this.materials.length) {
-        this.table_key = random(1, 999);
-        this.id_product = provider.id;
-        this.is_empty = false;
-      } else {
-        this.is_empty = true;
-        this.table_key = random(1, 999);
-      }
+  loader: false,
+  detals_order: [],
 
-      this.provider = provider;
-      this.obj.name = provider.name;
-      this.obj.inn = provider.inn;
-      this.obj.cpp = provider.cpp;
-      this.obj.description = provider.description;
-      if (provider.contacts) this.obj.contact = JSON.parse(provider.contacts);
+  allProvider: computed(() => store.getters.allProvider),
+  getMaterialProvider: computed(() => store.getters.getMaterialProvider),
+  getMaterialTProvider: computed(() => store.getters.getMaterialTProvider),
+  getMaterialPTProvider: computed(() => store.getters.getMaterialPTProvider),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseProvider', 'changeEverything')
+  )
+});
 
-      if (provider.rekvisit) this.obj.rekvisit = JSON.parse(provider.rekvisit);
+const unmount_table_material = providers => {
+  store.commit('filterByMaterial', providers);
+};
 
-      if (provider.documents) this.obj.documents = provider.documents;
-    },
-    clickDoc(files) {
-      if (files) {
-        this.itemFiles = files;
-        this.keyWhenModalGenerateFileOpen = random(1, 999);
-      }
-    },
-    banProvider() {
-      if (!this.provider.id) return 0;
-      this.fetchProviderBan(this.provider.id);
-    },
-    editProvider() {
-      if (!this.provider) return 0;
-      this.$router.push({ path: '/baseprovider/addedit/edit' });
-    },
-    clearFilterByNode() {
-      this.clearFilterProviders();
-      this.fetchAllProviderMaterial();
-    },
-    getDetals(order) {
-      if (order.product) {
-        try {
-          const prod = JSON.parse(order.product);
-          this.detals_order = prod;
-        } catch (e) {
-          console.error(e);
-        }
-      }
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    this.clearCascheMaterial();
-    await this.fetchGetProviders();
-    this.loader = false;
+const unmount_attention = () => {
+  store.commit('filterToAttentionProvider');
+};
+
+const sortToDate = () => {
+  store.commit('filterProviderToDate');
+};
+
+const openDeliveries = deliv => {
+  state.param_deliv = deliv;
+  state.keyDelivModal = random(1, 999);
+};
+
+const setProvider = provider => {
+  if (!provider) return false;
+
+  store.commit('setProviderState', provider);
+  state.materials = provider.materials;
+  if (state.materials.length) {
+    state.table_key = random(1, 999);
+    state.id_product = provider.id;
+    state.is_empty = false;
+  } else {
+    state.is_empty = true;
+    state.table_key = random(1, 999);
+  }
+
+  state.provider = provider;
+  state.obj.name = provider.name;
+  state.obj.inn = provider.inn;
+  state.obj.cpp = provider.cpp;
+  state.obj.description = provider.description;
+  if (provider.contacts) state.obj.contact = JSON.parse(provider.contacts);
+
+  if (provider.rekvisit) state.obj.rekvisit = JSON.parse(provider.rekvisit);
+
+  if (provider.documents) state.obj.documents = provider.documents;
+};
+
+const clickDoc = files => {
+  if (files) {
+    state.itemFiles = files;
+    state.keyWhenModalGenerateFileOpen = random(1, 999);
   }
 };
+
+const banProvider = async () => {
+  if (!state.provider.id) return 0;
+  await store.dispatch('fetchProviderBan', state.provider.id);
+};
+
+const editProvider = () => {
+  if (!state.provider) return 0;
+  router.push({ path: '/baseprovider/addedit/edit' });
+};
+
+const clearFilterByNode = () => {
+  store.commit('clearFilterProviders');
+  store.dispatch('fetchAllProviderMaterial');
+};
+
+const getDetals = order => {
+  if (order.product) {
+    try {
+      const prod = JSON.parse(order.product);
+      state.detals_order = prod;
+    } catch (e) {
+      console.error(e);
+    }
+  }
+};
+
+onMounted(async () => {
+  state.loader = true;
+  store.commit('clearCascheMaterial');
+  await store.dispatch('fetchGetProviders');
+  state.loader = false;
+});
 </script>
 
 <style scoped>

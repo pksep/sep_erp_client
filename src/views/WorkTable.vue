@@ -15,7 +15,7 @@
       <div class="operation-block">
         <div
           class="type-operation"
-          v-for="(operation, inx) of getTypeOperations"
+          v-for="(operation, inx) of state.getTypeOperations"
           :key="operation"
           @click="openWorkerByOperation(operation)"
         >
@@ -28,67 +28,56 @@
       </div>
     </div>
 
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
-<script>
-import { dateIncrementHors } from '@/js/';
-import { mapGetters, mapActions } from 'vuex';
+<script setup>
+import { useStore } from 'vuex';
 import IssueForMe from '@/components/Issue/IssueForMe';
+import { computed, onMounted, reactive } from 'vue';
+import { useRouter } from 'vue-router';
 
-export default {
-  data() {
-    return {
-      srokList: ['Срочно', 'Нормально', 'Отложено', 'На контроль'],
-      loader: true,
+const store = useStore();
+const router = useRouter();
+const state = reactive({
+  srokList: ['Срочно', 'Нормально', 'Отложено', 'На контроль'],
+  loader: true,
 
-      isWorker: 1 // 1 - metall, 2 - ass
-    };
-  },
-  components: {
-    IssueForMe
-  },
-  computed: mapGetters(['getAuth', 'getTypeOperations']),
-  methods: {
-    ...mapActions(['fetchIssueList', 'getAllTypeOperationsStatic']),
-    dateIncrementHors(date, hors) {
-      const dat = dateIncrementHors(date, hors);
-      return `${dat.day}.${dat.mount}.${dat.year}`;
-    },
-    incrementDay(date, hors) {
-      const dat = dateIncrementHors(date, hors);
-      return `${dat.iterationHors}`;
-    },
-    openWorkerByOperation(oper) {
-      const str =
-        this.isWorker === 1
-          ? '/metalloworking/operation-metall/'
-          : '/assembly/operation-assemble/';
-      this.$router.push({ path: `${str}${oper.id}/${oper.name}` });
-    },
-    async filterTypeWorkers(selectInx) {
-      this.isWorker = selectInx;
+  isWorker: 1, // 1 - metall, 2 - ass
+  getAuth: computed(() => store.getters.getAuth),
+  getTypeOperations: computed(() => store.getters.getTypeOperations)
+});
 
-      this.loader = true;
-      await this.getAllTypeOperationsStatic({
-        forWorking: this.isWorker === 1 ? 'metall' : 'ass'
-      });
-
-      this.loader = false;
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    if (this.getAuth && this.getAuth.id)
-      await this.fetchIssueList(this.getAuth.id);
-
-    await this.getAllTypeOperationsStatic({
-      forWorking: 'metall'
-    });
-    this.loader = false;
-  }
+const openWorkerByOperation = oper => {
+  const str =
+    state.isWorker === 1
+      ? '/metalloworking/operation-metall/'
+      : '/assembly/operation-assemble/';
+  router.push({ path: `${str}${oper.id}/${oper.name}` });
 };
+
+const filterTypeWorkers = async selectInx => {
+  state.isWorker = selectInx;
+
+  state.loader = true;
+  await store.dispatch('getAllTypeOperationsStatic', {
+    forWorking: state.isWorker === 1 ? 'metall' : 'ass'
+  });
+
+  state.loader = false;
+};
+
+onMounted(async () => {
+  state.loader = true;
+  if (state?.getAuth?.id)
+    await store.dispatch('fetchIssueList', state.getAuth.id);
+
+  await store.dispatch('getAllTypeOperationsStatic', {
+    forWorking: 'metall'
+  });
+  state.loader = false;
+});
 </script>
 
 <style>

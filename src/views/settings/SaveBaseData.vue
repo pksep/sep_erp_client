@@ -4,7 +4,7 @@
     <div class="main_db">
       <div class="db_date_block">
         <span class="span_db"
-          >Список резервных копий: {{ getDB.length }} копий.</span
+          >Список резервных копий: {{ state.getDB.length }} копий.</span
         >
         <div class="scroll-table">
           <table class="">
@@ -15,7 +15,7 @@
               <th>Размер</th>
             </tr>
             <tr
-              v-for="(db, inx) of getDB"
+              v-for="(db, inx) of state.getDB"
               :key="db"
               class="td-row"
               @click="e => setDB(db, e.target.parentElement)"
@@ -68,87 +68,88 @@
         <span class="span_db">Бездействие пользователя макс.мин: </span>
         <input type="number" min="1" v-model="inaction" />
         <br />
-        <button v-if="hasAcess" class="btn blues" @click="saveInaction">
+        <button v-if="state.hasAcess" class="btn blues" @click="saveInaction">
           Сохранить
         </button>
       </div>
     </div>
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
-<script>
+<script setup>
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapActions } from 'vuex';
+import { useStore } from 'vuex';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
+import { computed, onMounted, reactive } from 'vue';
 
-export default {
-  data() {
-    return {
-      select_db: null,
-      loader: false,
+const store = useStore();
 
-      inaction: 0,
+const state = reactive({
+  select_db: null,
+  loader: false,
+  inaction: 0,
 
-      tr: null
-    };
-  },
-  computed: {
-    ...mapGetters(['getDB', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('settings', 'changeEverything', 'backup', true);
-    }
-  },
-  methods: {
-    ...mapActions([
-      'fetchDB',
-      'fetchAddDB',
-      'fetchDropDB',
-      'fetchInactionHors',
-      'fetchChangeInaction'
-    ]),
+  tr: null,
 
-    downloadDB() {
-      if (!this.select_db)
-        return showMessage('', 'Резервная копия не выбрана', 's');
-      window.open(`${PATH_TO_FILE_CDN}db/${this.select_db.name}`);
-    },
-    fetchAllDump() {
-      this.fetchDB().then(() => (this.loader = false));
-    },
-    async pushNewDB() {
-      this.loader = true;
-      const res = await this.fetchAddDB();
-      if (res) showMessage('', 'Резервная копия успешно сгенерированна', 's');
-      else showMessage('', 'Произошла ошибка на сервере', 'e');
+  getDB: computed(() => store.getters.getDB),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('settings', 'changeEverything', 'backup', true)
+  )
+});
 
-      this.fetchAllDump();
-    },
-    setDB(db, e) {
-      this.select_db = db;
-      this.tr = eSelectSpan(this.tr, e);
-    },
-    async dropDB() {
-      if (!this.select_db) return false;
-
-      const res = await this.fetchDropDB(this.select_db.name);
-      if (res) showMessage('', 'Резервная копия успешно удалена', 's');
-      this.select_db = null;
-    },
-    async saveInaction() {
-      const res = await this.fetchChangeInaction(this.inaction);
-      if (res) showMessage('', 'Часы бездействия успешно обновлены', 's');
-      else showMessage('', 'Произошла ошибка при обновлении часов', 'e');
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    const res = await this.fetchInactionHors();
-    if (res) this.inaction = res.inaction;
-    this.fetchAllDump();
-  }
+const downloadDB = () => {
+  if (!state.select_db)
+    return showMessage('', 'Резервная копия не выбрана', 's');
+  window.open(`${PATH_TO_FILE_CDN}db/${state.select_db.name}`);
 };
+
+const fetchAllDump = async () => {
+  state.loader = true;
+  await store.dispatch('fetchDB');
+  state.loader = false;
+};
+
+const pushNewDB = async () => {
+  state.loader = true;
+  const res = await store.dispatch('fetchAddDB');
+  if (res) showMessage('', 'Резервная копия успешно сгенерированна', 's');
+  else showMessage('', 'Произошла ошибка на сервере', 'e');
+
+  await fetchAllDump();
+  state.loader = false;
+};
+
+const setDB = (db, e) => {
+  state.select_db = db;
+  state.tr = eSelectSpan(state.tr, e);
+};
+
+const dropDB = async () => {
+  if (!state.select_db) return false;
+
+  state.loader = true;
+  const res = await this.fetchDropDB(this.select_db.name);
+  state.loader = false;
+
+  if (res) showMessage('', 'Резервная копия успешно удалена', 's');
+  state.select_db = null;
+};
+
+const saveInaction = async () => {
+  const res = await store.dispatch('fetchChangeInaction', state.inaction);
+  if (res) showMessage('', 'Часы бездействия успешно обновлены', 's');
+  else showMessage('', 'Произошла ошибка при обновлении часов', 'e');
+};
+
+onMounted(async () => {
+  state.loader = true;
+  const res = await store.dispatch('fetchInactionHors');
+  if (res) state.inaction = res.inaction;
+  await fetchAllDump();
+  state.loader = false;
+});
 </script>
 
 <style scoped>

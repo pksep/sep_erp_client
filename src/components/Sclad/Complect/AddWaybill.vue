@@ -197,7 +197,12 @@
                 <th rowspan="2">Обозначение</th>
                 <th rowspan="2" style="width: 200px">Наименование</th>
                 <th rowspan="2">Кол-во на ед.</th>
-                <th rowspan="2">Потребность</th>
+                <th rowspan="2" class="tooltip">
+                  Потребность
+                  <p class="tooltiptext">
+                    Потребность для текущей комплектации
+                  </p>
+                </th>
                 <th rowspan="2">Общая потребность на склад</th>
                 <th colspan="5">На складе</th>
                 <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>

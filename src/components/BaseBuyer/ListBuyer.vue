@@ -6,16 +6,13 @@
         <h3>Добавить покупателя</h3>
         <h4>База Покупателей</h4>
         <TableBuyer
-          :allBuyer="allBuyer"
+          :allBuyer="state.allBuyer"
           @unmount="setBuyer"
           :attention="true"
           @unmount_attention="unmount_attention"
         />
         <div class="container__out-btn-control">
-          <div
-            class="btn-control out-btn-control"
-            v-if="hasRoleAcess('baseBuyer', 'changeEverything')"
-          >
+          <div class="btn-control out-btn-control" v-if="state.hasAcess">
             <button class="btn-status" @click="destroyModalF('unmount')">
               Отменить
             </button>
@@ -28,37 +25,39 @@
     </div>
   </div>
 </template>
-<script>
+<script setup>
 import TableBuyer from './TableBuyer';
-import MixModal from '@/mixins/mixmodal';
-import { mapGetters, mapActions } from 'vuex';
+import { useModal } from '../../mixins/composable/useModal';
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
 
-export default {
-  props: ['parametrs'],
-  data() {
-    return {
-      buyer: null
-    };
-  },
-  mixins: [MixModal],
-  computed: mapGetters(['allBuyer', 'hasRoleAcess']),
-  components: {
-    TableBuyer
-  },
-  methods: {
-    ...mapActions(['fetchAllBuyers']),
-    setBuyer(buyer) {
-      this.buyer = buyer;
-    },
-    addBuyer() {
-      this.$emit('unmount', this.buyer);
-      this.destroyModalF();
-    }
-  },
-  async mounted() {
-    this.fetchAllBuyers(true);
-  }
+const emits = defineEmits(['unmount']);
+// const props = defineProps(['parametrs']);
+const store = useStore();
+
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
+
+const state = reactive({
+  buyer: null,
+  allBuyer: computed(() => store.getters.allBuyer),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseBuyer', 'changeEverything')
+  )
+});
+
+const setBuyer = buyer => {
+  state.buyer = buyer;
 };
+
+const addBuyer = () => {
+  emits('unmount', state.buyer);
+  destroyModalF();
+};
+
+onMounted(async () => {
+  await store.dispatch('fetchAllBuyers', true);
+});
 </script>
 <style scoped>
 .tr-select {

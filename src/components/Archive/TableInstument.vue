@@ -2,7 +2,7 @@
   <table class="table-base-detal">
     <tr>
       <th colspan="2" style="font-size: 12px">
-        Кол-во: {{ allPPTInstrument.length }}
+        Кол-во: {{ state.allPPTInstrument.length }}
       </th>
     </tr>
     <tbody class="fixed_table_10">
@@ -20,7 +20,7 @@
       </tr>
     </tbody>
     <tr
-      v-for="instr in allPPTInstrument"
+      v-for="instr in state.allPPTInstrument"
       :key="instr"
       class="td-row"
       @click="e => setObject(instr, e.target.parentElement)"
@@ -35,29 +35,25 @@
     </tr>
   </table>
 </template>
-<script>
+<script setup>
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapMutations } from 'vuex';
+import { useStore } from 'vuex';
+import { computed, reactive } from 'vue';
 
-export default {
-  data() {
-    return {
-      selected: null,
-      tr: null
-    };
-  },
-  computed: mapGetters(['allPPTInstrument']),
-  methods: {
-    ...mapMutations(['searchNameInst']),
-    async setObject(instr, e) {
-      this.selected = instr;
+const store = useStore();
+const state = reactive({
+  selected: null,
+  tr: null,
+  allPPTInstrument: computed(() => store.getters.allPPTInstrument)
+});
 
-      this.tr = eSelectSpan(this.tr, e);
-    },
-    keySearch(str) {
-      this.searchNameInst(String(str));
-    }
-  }
+const setObject = (instr, e) => {
+  state.selected = instr;
+  state.tr = eSelectSpan(state.tr, e);
+};
+
+const keySearch = str => {
+  store.commit('searchNameInst', String(str));
 };
 </script>
 <style>

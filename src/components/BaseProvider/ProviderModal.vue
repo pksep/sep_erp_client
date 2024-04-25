@@ -14,7 +14,7 @@
                     <th style="width: 440px">Наименование поставщика</th>
                   </tr>
                   <tr
-                    v-for="provider in allProvider"
+                    v-for="provider in state.allProvider"
                     :key="provider"
                     class="td-row"
                     @click="e => setProvider(provider, e.target?.parentElement)"
@@ -28,7 +28,7 @@
                   </tr>
                 </table>
               </div>
-              <div class="btn-control" v-if="getProvider">
+              <div class="btn-control" v-if="state.getProvider">
                 <button class="btn-small btn-add" @click="returnProvider">
                   Выбрать поставщика
                 </button>
@@ -40,13 +40,15 @@
                 <div class="first-block-description">
                   <p>
                     <span>Наименование: </span
-                    ><input type="text" :value="obj.name" />
+                    ><input type="text" :value="state.obj.name" />
                   </p>
                   <p>
-                    <span>ИНН: </span><input type="text" :value="obj.inn" />
+                    <span>ИНН: </span
+                    ><input type="text" :value="state.obj.inn" />
                   </p>
                   <p>
-                    <span>КПП: </span><input type="text" :value="obj.cpp" />
+                    <span>КПП: </span
+                    ><input type="text" :value="state.obj.cpp" />
                   </p>
                 </div>
                 <div>
@@ -57,7 +59,7 @@
                         <table class="table_rek">
                           <tr
                             class="td-row"
-                            v-for="rek in obj.rekvisit"
+                            v-for="rek in state.obj.rekvisit"
                             :key="rek"
                           >
                             <th>{{ rek.name }}</th>
@@ -70,7 +72,7 @@
                         <table class="table_rek">
                           <tr
                             class="td-row"
-                            v-for="cont in obj.contact"
+                            v-for="cont in state.obj.contact"
                             :key="cont"
                           >
                             <th>{{ cont.initial }}</th>
@@ -82,7 +84,7 @@
                         <h3>Описание / примечание</h3>
                         <textarea
                           maxlength="250"
-                          :value="obj.description"
+                          :value="state.obj.description"
                           class="table_rek"
                         ></textarea>
                         <h3>История изменений</h3>
@@ -101,76 +103,79 @@
             </div>
           </div>
           <OpensFile
-            :parametrs="itemFiles"
-            v-if="itemFiles != null"
+            :parametrs="state.itemFiles"
+            v-if="state.itemFiles != null"
             @unmount="openFile"
-            :key="keyWhenModalGenerateFileOpen"
+            :key="state.keyWhenModalGenerateFileOpen"
           />
         </div>
       </div>
     </div>
   </div>
 </template>
-<script>
+<script setup>
 import random from 'lodash';
-import MixModal from '@/mixins/mixmodal';
+import { useModal } from '../../mixins/composable/useModal';
 import { eSelectSpan } from '../../js/methods';
 import OpensFile from '@/components/FileBase/OpenFile';
 
-export default {
-  props: ['allProvider', 'getProvider'],
-  data() {
-    return {
-      obj: {
-        name: '',
-        inn: '',
-        cpp: '',
-        description: '',
-        contact: [],
-        rekvisit: [],
-        documents: []
-      },
-      provider: null,
-      itemFiles: null,
-      keyWhenModalGenerateFileOpen: random(10, 999),
-      tr: null
-    };
+import { onMounted, reactive } from 'vue';
+
+const emits = defineEmits(['unmount']);
+const props = defineProps(['allProvider', 'getProvider']);
+
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
+
+const state = reactive({
+  obj: {
+    name: '',
+    inn: '',
+    cpp: '',
+    description: '',
+    contact: [],
+    rekvisit: [],
+    documents: []
   },
-  mixins: [MixModal],
-  components: { OpensFile },
-  methods: {
-    clickDoc(files) {
-      if (!files) return false;
+  provider: null,
+  itemFiles: null,
+  keyWhenModalGenerateFileOpen: random(10, 999),
+  tr: null
+});
 
-      this.itemFiles = files;
-      this.keyWhenModalGenerateFileOpen = random(10, 999);
-    },
-    setProvider(provider, e) {
-      this.tr = eSelectSpan(this.tr, e);
-      console.log(e);
+// const clickDoc = files => {
+//   if (!files) return false;
 
-      this.provider = provider;
-      this.obj.name = provider.name;
-      this.obj.inn = provider.inn;
-      this.obj.cpp = provider.cpp;
-      this.obj.description = provider.description;
+//   state.itemFiles = files;
+//   state.keyWhenModalGenerateFileOpen = random(10, 999);
+// };
 
-      if (provider.contacts) this.obj.contact = JSON.parse(provider.contacts);
+const setProvider = (provider, e) => {
+  state.tr = eSelectSpan(state.tr, e);
+  console.log(e);
 
-      if (provider.rekvisit) this.obj.rekvisit = JSON.parse(provider.rekvisit);
+  state.provider = provider;
+  state.obj.name = provider.name;
+  state.obj.inn = provider.inn;
+  state.obj.cpp = provider.cpp;
+  state.obj.description = provider.description;
 
-      if (provider.documents) this.obj.documents = provider.documents;
-    },
-    returnProvider() {
-      if (!this.provider) return 0;
-      this.$emit('unmount', this.provider);
-      this.destroyModalF();
-    }
-  },
-  async mounted() {
-    if (this.$props.allProvider) this.setProvider(this.$props.allProvider[0]);
-  }
+  if (provider.contacts) state.obj.contact = JSON.parse(provider.contacts);
+
+  if (provider.rekvisit) state.obj.rekvisit = JSON.parse(provider.rekvisit);
+
+  if (provider.documents) state.obj.documents = provider.documents;
 };
+
+const returnProvider = () => {
+  if (!state.provider) return 0;
+  emits('unmount', state.provider);
+  destroyModalF();
+};
+
+onMounted(async () => {
+  if (props.allProvider) setProvider(props.allProvider[0]);
+});
 </script>
 
 <style scoped>

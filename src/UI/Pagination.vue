@@ -6,9 +6,11 @@
 
     <div class="container_item">
       <div
-        v-for="item of Array.from({ length: getLength() }, (_, inx) => inx)"
+        v-for="item of Array.from({ length: state.getLength }, (_, inx) => inx)"
         :key="item"
-        :class="'item menu_span td-row ' + (current == item && 'td-row-all')"
+        :class="
+          'item menu_span td-row ' + (state.current == item && 'td-row-all')
+        "
         @click="changePaginate(item)"
       >
         {{ item + 1 }}
@@ -21,34 +23,38 @@
   </div>
 </template>
 
-<script>
-export default {
-  props: {
-    len: Number
-  },
-  data() {
-    return {
-      current: 0
-    };
-  },
-  methods: {
-    changePaginate(item) {
-      this.current = item;
-      this.$emit('unmount', this.current);
-    },
-    paginateIncrement() {
-      if (this.current > 0) this.current--;
-      this.$emit('unmount', this.current);
-    },
-    paginateDecrement() {
-      if (this.current < this.getLength() - 1) this.current++;
-      this.$emit('unmount', this.current);
-    },
-    getLength() {
-      return Math.ceil(this.len / 25);
-    }
+<script setup>
+import { computed, reactive, watch } from 'vue';
+const props = defineProps({
+  len: {
+    type: Number,
+    default: 0
   }
+});
+
+const emits = defineEmits(['unmount']);
+
+const state = reactive({
+  current: 0,
+  getLength: computed(() => Math.ceil(props.len / 25))
+});
+
+const changePaginate = item => {
+  state.current = item;
 };
+
+const paginateIncrement = () => {
+  if (state.current > 0) state.current--;
+};
+
+const paginateDecrement = () => {
+  if (state.current < state.getLength - 1) state.current++;
+};
+
+watch(
+  () => state.current,
+  newVal => emits('unmount', newVal)
+);
 </script>
 
 <style scoped>
