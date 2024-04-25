@@ -187,3 +187,4 @@ onMounted(async () => {
   tableContainerRef.value.addEventListener('scroll', callPagination);
 });
 </script>
+<style></style>

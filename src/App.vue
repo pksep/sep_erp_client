@@ -141,6 +141,7 @@ th {
 td {
   border: 1px solid #d3d3d3;
   padding: 5px;
+  white-space: pre-wrap;
 }
 
 .result-work {
