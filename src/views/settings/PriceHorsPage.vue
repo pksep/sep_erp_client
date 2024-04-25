@@ -8,7 +8,7 @@
           <th>Ед.</th>
           <th>Значение</th>
         </tr>
-        <tr class="td-row" v-if="norm_hours">
+        <tr class="td-row" v-if="state.norm_hours">
           <td>Стоимость норма-часа</td>
           <td>руб.</td>
           <td>
@@ -16,7 +16,7 @@
               style="width: 100px"
               type="number"
               min="1"
-              v-model="norm_hours.value"
+              v-model="state.norm_hours.value"
             />
           </td>
         </tr>

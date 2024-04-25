@@ -3,7 +3,7 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <div v-if="typeObject == 'TYPE'">
+        <div v-if="typeObject === 'TYPE'">
           <h3>
             {{ material ? 'Редактирование' : 'Создание' }} типа материала (тип
             профиля заготовки)
@@ -193,8 +193,9 @@
           </div>
         </div>
 
-        <div v-if="typeObject == 'PODTYPE'">
+        <div v-if="typeObject === 'PODTYPE'">
           <h3>
+            {{ material }}
             {{ material ? 'Редактирование' : 'Создание' }} подтипа (Материал
             заготовки)
           </h3>
@@ -324,6 +325,10 @@ export default {
     }
   },
   mounted() {
+    console.log('typeObject: ', this.typeObject);
+    console.log('material: ', this.material);
+    console.log('instance: ', this.instance);
+
     if (!this.material) return false;
 
     this.objectName = this.material.name;

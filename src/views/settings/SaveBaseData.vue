@@ -37,7 +37,7 @@
             Генерировать новую копию сейчас
           </button>
 
-          <div class="card g4" v-if="select_db">
+          <div class="card g4" v-if="state.select_db">
             <div>
               <img
                 class="img-to-card"
@@ -45,7 +45,7 @@
                 alt="db"
               />
               <span class="date-span-db">
-                {{ select_db.date }}
+                {{ state.select_db.date }}
               </span>
             </div>
             <div>
@@ -66,7 +66,7 @@
     <div class="main_db">
       <div class="block timing">
         <span class="span_db">Бездействие пользователя макс.мин: </span>
-        <input type="number" min="1" v-model="inaction" />
+        <input type="number" min="1" v-model="state.inaction" />
         <br />
         <button v-if="state.hasAcess" class="btn blues" @click="saveInaction">
           Сохранить

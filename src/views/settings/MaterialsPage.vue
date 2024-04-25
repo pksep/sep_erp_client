@@ -79,7 +79,6 @@ const state = reactive({
 });
 
 const unmount = async res => {
-  console.log(res);
   if (!res) return 0;
 
   const data = {
@@ -87,6 +86,7 @@ const unmount = async res => {
   };
 
   state.loader = true;
+  // Сохраняем/Обновляем ТИП
   if (state.typeObject === 'TYPE') {
     data.characteristics = res?.characteristics;
 
@@ -97,7 +97,10 @@ const unmount = async res => {
     } else await store.dispatch('createTypeM', data);
   }
 
+  // Сохраняем/Обновляем ПОДТИП
   if (state.typeObject === 'PODTYPE') {
+    if (!state.material.id)
+      return showMessage('', 'Тип не выбран или произошла ошибка', 'e');
     data.density = res.density;
     data.instansMaterial = state.instance;
     data.parentMaterialId = state.material?.id;
