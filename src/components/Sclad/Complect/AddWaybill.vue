@@ -383,6 +383,21 @@
                 <th rowspan="2">Обозначение</th>
                 <th rowspan="2" style="width: 200px">Наименование</th>
                 <th rowspan="2">Кол-во на ед.</th>
+
+                <th
+                  rowspan="2"
+                  class="th_showZagParam"
+                  @click="showZagParam = !showZagParam"
+                >
+                  <p v-if="showZagParam">Параметры Заготовки</p>
+                  <p v-else class="showZagParam tooltip">
+                    <span class="tooltiptext"
+                      >Показать параметры Заготовки</span
+                    >
+                  </p>
+                </th>
+                <th rowspan="2">Материал</th>
+
                 <th rowspan="2">Потребность</th>
                 <th rowspan="2">Общая потребность на склад</th>
                 <th colspan="5">На складе</th>
@@ -436,6 +451,17 @@
                 </td>
                 <td class="center">{{ det.kolForIzd }}</td>
                 <!-- Кол-во на ед. -->
+                <td class="center" v-if="showZagParam">
+                  <TableZag
+                    :characteristics="det?.workpiece_characterization"
+                  />
+                </td>
+                <td v-else></td>
+                <!-- Параметры Заготовки -->
+                <td class="center">
+                  {{ det.material || 'Нет заготовки' }}
+                </td>
+                <!-- Материал -->
                 <td class="center">{{ det.kolForIzd * me_kolvo }}</td>
                 <!-- Потребность -->
                 <td
@@ -846,6 +872,7 @@ import CbedModalInfo from '@/components/CbEd/CbedModal';
 import WorkerModal from '@/components/Sclad/WorkerModal';
 import MixShimentsForIzd from '@/mixins/shipments_for_izd';
 import DetalModal from '@/components/BaseDetal/DetalModal';
+import TableZag from '@/components/Metalloworking/TableZag';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import { returnShipmentsDate, returnStatus } from '@/js/operation';
 import ShipmentsOpen from '@/components/IssueShipment/ShipmentsModal';
@@ -924,7 +951,9 @@ export default {
       tr_shipments: null,
       shipments_arr: [],
 
-      setToScladKits: false
+      setToScladKits: false,
+
+      showZagParam: false
     };
   },
   mixins: [MixModal, MixShimentsForIzd],
@@ -958,7 +987,8 @@ export default {
     ShipmentsOpen,
     WorkerModal,
     ComingModal,
-    ModalNeedShipmentsToSclad
+    ModalNeedShipmentsToSclad,
+    TableZag
   },
   beforeCreate() {
     this.$options.components.AddWaybill = AddWaybill;
@@ -1327,6 +1357,7 @@ export default {
     for (const item of ass.detal) {
       const ava = await this.fetchDetalAva(item.id);
       if (ava) item.ava_path = this.slicePathName(ava?.path);
+      item.material = item?.metaloworking[0]?.detal?.mat_za_obj?.name || null;
       this.detal.push(item);
     }
 

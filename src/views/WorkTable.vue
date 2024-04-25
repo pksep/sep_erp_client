@@ -62,7 +62,7 @@ const filterTypeWorkers = async selectInx => {
 
   state.loader = true;
   await store.dispatch('getAllTypeOperationsStatic', {
-    forWorking: state.isWorker === 1 ? 'metal' : 'ass'
+    forWorking: state.isWorker === 1 ? 'metall' : 'ass'
   });
 
   state.loader = false;
@@ -74,7 +74,7 @@ onMounted(async () => {
     await store.dispatch('fetchIssueList', state.getAuth.id);
 
   await store.dispatch('getAllTypeOperationsStatic', {
-    forWorking: 'metal'
+    forWorking: 'metall'
   });
   state.loader = false;
 });
