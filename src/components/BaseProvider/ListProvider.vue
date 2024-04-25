@@ -28,11 +28,9 @@
 import { useModal } from '../../mixins/composable/useModal';
 import TableProvider from './TableProvider';
 import { useStore } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
 
 const emits = defineEmits(['unmount']);
-const props = defineProps({
-  parametrs: {}
-});
 const store = useStore();
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =

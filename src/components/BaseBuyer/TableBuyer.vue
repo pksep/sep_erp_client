@@ -1,11 +1,11 @@
 <template>
   <div class="scroll-table">
     <QuickFilter
-      v-if="attention"
+      v-if="props.attention"
       @attention="$emit('unmount_attention')"
       @date_first="$emit('sortToDate')"
       @my_object="$emit('sortToMyObject')"
-      :hide_filter_responsibil="hide_filter_responsibil"
+      :hide_filter_responsibil="props.hide_filter_responsibil"
     />
     <table class="provider_table">
       <tr>
@@ -15,13 +15,13 @@
       <tr>
         <td colspan="2">
           <Search
-            :placeholder="`Поиск по ${allBuyer.length} наименованиям`"
+            :placeholder="`Поиск по ${props.allBuyer.length} наименованиям`"
             @unmount="keySearch"
           />
         </td>
       </tr>
       <tr
-        v-for="buyer in allBuyer"
+        v-for="buyer in props.allBuyer"
         :key="buyer"
         class="td-row"
         @click="e => setBuyer(buyer, e.target.parentElement)"
@@ -39,27 +39,25 @@
     </table>
   </div>
 </template>
-<script>
-import { mapMutations } from 'vuex';
+<script setup>
 import { eSelectSpan } from '@/js/methods';
+import { useStore } from 'vuex';
+import { reactive } from 'vue';
 
-export default {
-  props: ['allBuyer', 'attention', 'hide_filter_responsibil'],
-  data() {
-    return {
-      span_buyer: null
-    };
-  },
-  methods: {
-    ...mapMutations(['searchBuyerMutations']),
-    setBuyer(buyer, e) {
-      this.span_buyer = eSelectSpan(this.span_buyer, e);
+const emits = defineEmits(['unmount']);
+const props = defineProps(['allBuyer', 'attention', 'hide_filter_responsibil']);
 
-      this.$emit('unmount', buyer);
-    },
-    keySearch(key) {
-      this.searchBuyerMutations(String(key));
-    }
-  }
+const store = useStore();
+const state = reactive({
+  span_buyer: null
+});
+
+const setBuyer = (buyer, e) => {
+  state.span_buyer = eSelectSpan(state.span_buyer, e);
+  emits('unmount', buyer);
+};
+
+const keySearch = key => {
+  store.commit('searchBuyerMutations', String(key));
 };
 </script>

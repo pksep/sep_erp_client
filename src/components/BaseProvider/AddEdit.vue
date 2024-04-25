@@ -215,7 +215,7 @@
     />
   </div>
 </template>
-<script scoped setup>
+<script setup>
 import AddContact from './AddContact';
 import { random, isEmpty } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';

@@ -1,7 +1,9 @@
 <template>
   <table class="table-base-detal">
     <tr>
-      <th colspan="2" style="font-size: 12px">Кол-во: {{ allCbed.length }}</th>
+      <th colspan="2" style="font-size: 12px">
+        Кол-во: {{ state.allCbed.length }}
+      </th>
     </tr>
     <tbody class="fixed_table_10">
       <tr>
@@ -21,7 +23,7 @@
       </tr>
     </tbody>
     <tr
-      v-for="cb in allCbed"
+      v-for="cb in state.allCbed"
       :key="cb"
       class="td-row"
       @click="e => setObject(cb, e.target.parentElement)"
@@ -33,42 +35,40 @@
       </td>
     </tr>
   </table>
-  <CbedModalInfo :id="open_cbed" :key="cbedModalKey" v-if="open_cbed" />
+  <CbedModalInfo
+    :id="state.open_cbed"
+    :key="state.cbedModalKey"
+    v-if="state.open_cbed"
+  />
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapMutations } from 'vuex';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
+import { computed, reactive } from 'vue';
+import { useStore } from 'vuex';
 
-export default {
-  data() {
-    return {
-      selected: null,
-      tr: null,
+const store = useStore();
 
-      open_cbed: null,
-      cbedModalKey: null
-    };
-  },
-  components: {
-    CbedModalInfo
-  },
-  computed: mapGetters(['allCbed']),
-  methods: {
-    ...mapMutations(['searchCbed']),
-    async setObject(cbed, e) {
-      this.selected = cbed;
-      this.tr = eSelectSpan(this.tr, e);
+const state = reactive({
+  selected: null,
+  tr: null,
+  open_cbed: null,
+  cbedModalKey: null,
+  allCbed: computed(() => store.getters.allCbed)
+});
 
-      if (!cbed.id) return false;
-      this.open_cbed = cbed.id;
-      this.cbedModalKey = random(1, 999);
-    },
-    keySearch(str) {
-      this.searchCbed(String(str));
-    }
-  }
+const setObject = (cbed, e) => {
+  state.selected = cbed;
+  state.tr = eSelectSpan(state.tr, e);
+
+  if (!cbed.id) return false;
+  state.open_cbed = cbed.id;
+  state.cbedModalKey = random(1, 999);
+};
+
+const keySearch = str => {
+  store.commit('searchCbed', String(str));
 };
 </script>
 

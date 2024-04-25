@@ -143,12 +143,12 @@ const state = reactive({
   tr: null
 });
 
-const clickDoc = files => {
-  if (!files) return false;
+// const clickDoc = files => {
+//   if (!files) return false;
 
-  state.itemFiles = files;
-  state.keyWhenModalGenerateFileOpen = random(10, 999);
-};
+//   state.itemFiles = files;
+//   state.keyWhenModalGenerateFileOpen = random(10, 999);
+// };
 
 const setProvider = (provider, e) => {
   state.tr = eSelectSpan(state.tr, e);

@@ -35,11 +35,11 @@
 <script setup>
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
-import { showMessage } from '../../js';
+// import { showMessage } from '../../js';
 import { useModal } from '../../mixins/composable/useModal';
 
 const emits = defineEmits(['unmount']);
-const props = defineProps(['parametrs']);
+// const props = defineProps(['parametrs']);
 const store = useStore();
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
