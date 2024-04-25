@@ -3,7 +3,6 @@ import Req from '../../js/req';
 export default {
   state: {
     files: [],
-    banFiles: [],
     filesByParams: [],
     filesByParamCount: 0
   },
@@ -14,10 +13,6 @@ export default {
 
     filesByParamsCount(state) {
       return state.filesByParamCount;
-    },
-
-    banFiles(state) {
-      return state.banFiles;
     }
   },
   actions: {
@@ -59,12 +54,8 @@ export default {
       const res = await Req(`api/documents/${id}/${unpin}`, {
         method: 'delete'
       });
-      const result = await res.json();
-      if (!res.ok)
-        return { type: 'e', message: 'Произошла ошика при изменении' };
 
-      const re = await ctx.commit('banFiles', result);
-      return { re, type: 's', message: 'Файл успешно изменен' };
+      if (!res.ok) return { type: 'e', message: 'Произошла ошибка при изменении' };
     },
 
     async fetchFileById(ctx, id) {
