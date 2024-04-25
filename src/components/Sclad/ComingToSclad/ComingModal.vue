@@ -576,7 +576,7 @@ export default {
 
       if (news == 'Металлообработка') {
         this.loader = true;
-        this.fetchMetalNoConduct().then(() => {
+        this.fetchMetaloworking().then(() => {
           this.formingMetatall();
           this.loader = false;
         });
@@ -594,7 +594,7 @@ export default {
       'fetchPushWaybillCreate',
       'fetchGetDeliveriesComing',
       'fetchAssemble',
-      'fetchMetalNoConduct',
+      'fetchMetaloworking',
       'fetchAllWorkings',
       'fetchGetOnePPM',
       'getOneCbEdField',
