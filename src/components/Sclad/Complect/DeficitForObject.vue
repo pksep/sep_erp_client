@@ -467,7 +467,6 @@ export default {
       'fetchIncludesProduct',
       'countValueKitByObj',
       'fetchIncludesDetal',
-      'fetchAssembleById',
       'fetchMetaloworkingById',
       'fetchNeedsByParent'
     ]),

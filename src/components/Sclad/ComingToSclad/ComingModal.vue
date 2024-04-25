@@ -582,7 +582,7 @@ export default {
         });
       } else if (news === 'Сборка') {
         this.loader = true;
-        this.fetchAssNoComing().then(() => {
+        this.fetchAssemble().then(() => {
           this.formingAss();
           this.loader = false;
         });
@@ -593,7 +593,7 @@ export default {
     ...mapActions([
       'fetchPushWaybillCreate',
       'fetchGetDeliveriesComing',
-      'fetchAssNoComing',
+      'fetchAssemble',
       'fetchMetalNoConduct',
       'fetchAllWorkings',
       'fetchGetOnePPM',
