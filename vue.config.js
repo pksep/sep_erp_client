@@ -4,12 +4,5 @@ module.exports = {
     allowedHosts: 'all',
     open: true
   },
-  outputDir: 'build',
-  configureWebpack: {
-    resolve: {
-      fallback: {
-        crypto: require.resolve('crypto-browserify')
-      }
-    }
-  }
+  outputDir: 'build'
 };
