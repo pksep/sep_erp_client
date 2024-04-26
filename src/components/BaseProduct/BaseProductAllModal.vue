@@ -31,7 +31,7 @@
                     </td>
                   </tr>
                   <tr
-                    v-for="product in allProduct"
+                    v-for="product in state.allProduct"
                     :key="product"
                     class="td-row"
                     @click="e => setProduct(product, e.target.parentElement)"
@@ -76,7 +76,7 @@
                     </td>
                   </tr>
                   <tr
-                    v-for="cb in allCbed"
+                    v-for="cb in state.allCbed"
                     :key="cb"
                     class="td-row"
                     @click="e => setCbed(cb, e.target.parentElement)"
@@ -89,7 +89,7 @@
               </div>
               <p
                 class="btn_align_p"
-                v-if="this.enum === 'two' || this.enum === 'three'"
+                v-if="props.enum === 'two' || props.enum === 'three'"
               >
                 <button
                   class="btn-small btn-add"
@@ -115,7 +115,7 @@
                     </td>
                   </tr>
                   <tr
-                    v-for="detal in allDetal()"
+                    v-for="detal in state.allDetal"
                     :key="detal"
                     class="td-row"
                     @click="e => setDetals(detal, e.target.parentElement)"
@@ -137,7 +137,7 @@
             </div>
           </div>
           <!-- selected elements lists -->
-          <div v-if="isShowElementsTable">
+          <div v-if="isShowElementsTable()">
             <table style="width: 700px; margin-bottom: 100px">
               <tr>
                 <th>Артикул</th>
@@ -148,7 +148,10 @@
               <tr>
                 <td class="center" colspan="3">Изделия</td>
               </tr>
-              <tr v-for="item of selectedElements.products" :key="item.id">
+              <tr
+                v-for="item of state.selectedElements.products"
+                :key="item.id"
+              >
                 <td class="td_kolvo">{{ item.articl }}</td>
                 <td>{{ item.name }}</td>
                 <td
@@ -162,7 +165,7 @@
               <tr>
                 <td class="center" colspan="3">Сборки</td>
               </tr>
-              <tr v-for="item of selectedElements.cbeds" :key="item.id">
+              <tr v-for="item of state.selectedElements.cbeds" :key="item.id">
                 <td class="td_kolvo">{{ item.articl }}</td>
                 <td>{{ item.name }}</td>
                 <td
@@ -176,7 +179,7 @@
               <tr>
                 <td class="center" colspan="3">Детали</td>
               </tr>
-              <tr v-for="item of selectedElements.detals" :key="item.id">
+              <tr v-for="item of state.selectedElements.detals" :key="item.id">
                 <td class="td_kolvo">{{ item.articl }}</td>
                 <td>{{ item.name }}</td>
                 <td
@@ -204,206 +207,200 @@
     </div>
   </div>
   <DetalModal
-    :key="detalModalKey"
-    v-if="parametrs_detal"
-    :id="parametrs_detal"
+    :key="state.detalModalKey"
+    v-if="state.parametrs_detal"
+    :id="state.parametrs_detal"
   />
   <CbedModalInfo
-    :id="parametrs_cbed"
-    :key="cbedModalKey"
-    v-if="parametrs_cbed"
+    :id="state.parametrs_cbed"
+    :key="state.cbedModalKey"
+    v-if="state.parametrs_cbed"
   />
   <ProductModalInfo
-    :id="parametrs_product"
-    :key="productModalKey"
-    v-if="parametrs_product"
+    :id="state.parametrs_product"
+    :key="state.productModalKey"
+    v-if="state.parametrs_product"
   />
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import MixModal from '../../mixins/mixmodal';
+import { useModal } from '../../mixins/composable/useModal';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 
-export default {
-  props: {
-    enum: {
-      type: String,
-      default: null
-    },
-    selectIsMany: {
-      type: Boolean,
-      default: false
-    }
+import { useStore } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
+
+const emits = defineEmits(['unmount', 'unmount_many']);
+const store = useStore();
+
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
+
+const props = defineProps({
+  enum: {
+    type: String,
+    default: null
   },
-  data() {
-    return {
-      selectedCbEd: null,
-      selecteProduct: null,
-      tr_cb: null,
-      tr_product: null,
-      selectedDetal: null,
-      tr: null,
+  selectIsMany: {
+    type: Boolean,
+    default: false
+  }
+});
 
-      detalModalKey: random(1, 999),
-      cbedModalKey: random(1, 999),
-      parametrs_cbed: null,
-      parametrs_detal: null,
-      parametrs_product: null,
-      productModalKey: random(1, 999),
+const state = reactive({
+  selectedCbEd: null,
+  selecteProduct: null,
+  tr_cb: null,
+  tr_product: null,
+  selectedDetal: null,
+  tr: null,
 
-      selectedElements: {
-        products: [],
-        cbeds: [],
-        detals: []
-      }
-    };
+  detalModalKey: random(1, 999),
+  cbedModalKey: random(1, 999),
+  parametrs_cbed: null,
+  parametrs_detal: null,
+  parametrs_product: null,
+  productModalKey: random(1, 999),
+
+  selectedElements: {
+    products: [],
+    cbeds: [],
+    detals: []
   },
-  computed: {
-    ...mapGetters(['allDetal', 'allCbed', 'allProduct']),
-    isShowElementsTable() {
-      const condition =
-        this.selectedElements.products.length ||
-        this.selectedElements.cbeds.length ||
-        this.selectedElements.detals.length;
 
-      return condition;
-    }
-  },
-  components: {
-    DetalModal,
-    CbedModalInfo,
-    ProductModalInfo
-  },
-  mixins: [MixModal],
-  methods: {
-    ...mapActions([
-      'getAllDetals',
-      'getAllProduct',
-      'getAllCbed',
-      'getOneDetal',
-      'getOneCbEdById',
-      'getAllProductById'
-    ]),
-    ...mapMutations([
-      'filterDetalToArticle',
-      'searchCbed',
-      'searchProduct',
-      'clearFilterDetalByProduct',
-      'getAllDetalByProduct',
-      'clearFilterCbedByProduct',
-      'getAllCbEdByProduct'
-    ]),
-    async setDetals(detal, e) {
-      const res = await this.getOneDetal(detal.id);
-      this.selectedDetal = res;
+  allDetal: computed(() => store.getters.allDetal),
+  allCbed: computed(() => store.getters.allCbed),
+  allProduct: computed(() => store.getters.allProduct)
+});
 
-      this.tr = eSelectSpan(this.tr, e);
-    },
-    infoDetal() {
-      if (!this.selectedDetal) return false;
+const isShowElementsTable = () => {
+  const condition =
+    state.selectedElements.products.length ||
+    state.selectedElements.cbeds.length ||
+    state.selectedElements.detals.length;
+  return condition;
+};
 
-      this.detalModalKey = random(1, 999);
-      this.parametrs_detal = this.selectedDetal.id;
-    },
-    async setCbed(cbed, e) {
-      if (this.selectedCbEd && this.selectedCbEd.id == cbed.id) {
-        this.clearFilterDetalByProduct();
-        e.classList.remove('td-row-all');
-        return (this.selectedCbEd = null);
-      }
-      this.selectedCbEd = cbed;
+const setDetals = async (detal, e) => {
+  const res = await store.dispatch('getOneDetal', detal.id);
+  state.selectedDetal = res;
 
-      const res = await this.getOneCbEdById(cbed.id);
-      if (!res) return false;
-      this.selectedCbEd = res;
-      this.getAllDetalByProduct(res);
+  state.tr = eSelectSpan(state.tr, e);
+};
 
-      this.tr_cb = eSelectSpan(this.tr_cb, e);
-    },
-    infoModalCbed(cb) {
-      if (!cb) return false;
-      this.parametrs_cbed = cb.id;
-      this.cbedModalKey = random(1, 999);
-    },
-    async setProduct(product, e) {
-      if (this.selecteProduct && this.selecteProduct.id == product.id) {
-        this.clearFilterCbedByProduct();
-        this.clearFilterDetalByProduct();
-        e.classList.remove('td-row-all');
-        this.selecteProduct = null;
-        return;
-      }
+const infoDetal = () => {
+  if (!state.selectedDetal) return false;
 
-      this.selecteProduct = product;
+  state.detalModalKey = random(1, 999);
+  state.parametrs_detal = state.selectedDetal.id;
+};
 
-      const res = await this.getAllProductById(product.id);
-      if (!res) return false;
-      this.selecteProduct = res;
-      this.getAllCbEdByProduct(res);
-      this.getAllDetalByProduct(res);
+const setCbed = async (cbed, e) => {
+  if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
+    store.commit('clearFilterDetalByProduct');
+    e.classList.remove('td-row-all');
+    return (state.selectedCbEd = null);
+  }
+  state.selectedCbEd = cbed;
 
-      this.tr_product = eSelectSpan(this.tr_product, e);
-    },
-    infoModalProduct(product) {
-      if (!product) return false;
-      this.parametrs_product = product.id;
-      this.productModalKey = random(1, 999);
-    },
-    keySearch(v) {
-      this.filterDetalToArticle(String(v));
-    },
-    keySearchCb(v) {
-      this.searchCbed(String(v));
-    },
-    keySearchProduct(v) {
-      this.searchProduct(String(v));
-    },
-    /**
-     * Возврашаем emit с объектом и типом
-     * Если передан пропс с множественным выбором - складываем результат в массив
-     */
-    selectElement(type) {
-      let selectObj;
+  const res = await store.dispatch('getOneCbEdById', cbed.id);
+  if (!res) return false;
+  state.selectedCbEd = res;
+  store.commit('getAllDetalByProduct', res);
 
-      if (type === 'detal') {
-        selectObj = this.selectedDetal;
-        if (this.selectIsMany) this.selectedElements.detals.push(selectObj);
-      } else if (type === 'cbed') {
-        selectObj = this.selectedCbEd;
-        if (this.selectIsMany) this.selectedElements.cbeds.push(selectObj);
-      } else if (type === 'prod') {
-        selectObj = this.selecteProduct;
-        if (this.selectIsMany) this.selectedElements.products.push(selectObj);
-      }
+  state.tr_cb = eSelectSpan(state.tr_cb, e);
+};
 
-      if (!this.selectIsMany) {
-        return this.emitElememt(selectObj, type);
-      }
-    },
-    emitElememt(selectObj, type) {
-      this.$emit('unmount', { obj: selectObj, type });
-      this.destroyModalF();
-    },
-    delSelectedPos(arr, _id) {
-      this.selectedElements[arr] = this.selectedElements[arr].filter(
-        el => el.id !== _id
-      );
-    },
-    emitToManyElements() {
-      this.$emit('unmount_many', this.selectedElements);
-      return this.destroyModalF();
-    }
-  },
-  async mounted() {
-    this.getAllProduct({ light: true });
-    this.getAllCbed({ light: true });
-    this.getAllDetals({ light: true });
+const infoModalCbed = cb => {
+  if (!cb) return false;
+  state.parametrs_cbed = cb.id;
+  state.cbedModalKey = random(1, 999);
+};
+
+const setProduct = async (product, e) => {
+  if (state.selecteProduct && state.selecteProduct.id == product.id) {
+    store.commit('clearFilterCbedByProduct');
+    store.commit('clearFilterDetalByProduct');
+    e.classList.remove('td-row-all');
+    state.selecteProduct = null;
+    return;
+  }
+
+  state.selecteProduct = product;
+
+  const res = await store.dispatch('getAllProductById', product.id);
+  if (!res) return false;
+  state.selecteProduct = res;
+  store.commit('getAllCbEdByProduct', res);
+  store.commit('getAllDetalByProduct', res);
+
+  state.tr_product = eSelectSpan(state.tr_product, e);
+};
+
+const infoModalProduct = product => {
+  if (!product) return false;
+  state.parametrs_product = product.id;
+  state.productModalKey = random(1, 999);
+};
+
+const keySearch = v => {
+  store.commit('filterDetalToArticle', String(v));
+};
+
+const keySearchCb = v => {
+  store.commit('searchCbed', String(v));
+};
+
+const keySearchProduct = v => {
+  store.commit('searchProduct', String(v));
+};
+/**
+ * Возврашаем emit с объектом и типом
+ * Если передан пропс с множественным выбором - складываем результат в массив
+ */
+const selectElement = type => {
+  let selectObj;
+
+  if (type === 'detal') {
+    selectObj = state.selectedDetal;
+    if (state.selectIsMany) state.selectedElements.detals.push(selectObj);
+  } else if (type === 'cbed') {
+    selectObj = state.selectedCbEd;
+    if (state.selectIsMany) state.selectedElements.cbeds.push(selectObj);
+  } else if (type === 'prod') {
+    selectObj = state.selecteProduct;
+    if (state.selectIsMany) state.selectedElements.products.push(selectObj);
+  }
+
+  if (!state.selectIsMany) {
+    return emitElememt(selectObj, type);
   }
 };
+
+const emitElememt = (selectObj, type) => {
+  emits('unmount', { obj: selectObj, type });
+  destroyModalF();
+};
+
+const delSelectedPos = (arr, _id) => {
+  state.selectedElements[arr] = state.selectedElements[arr].filter(
+    el => el.id !== _id
+  );
+};
+
+const emitToManyElements = () => {
+  emits('unmount_many', state.selectedElements);
+  return destroyModalF();
+};
+
+onMounted(async () => {
+  store.dispatch('getAllProduct', { light: true });
+  store.dispatch('getAllCbed', { light: true });
+  store.dispatch('getAllDetals', { light: true });
+});
 </script>
 
 <style scoped>

@@ -13,7 +13,7 @@
               <th>ЕИ</th>
               <th style="width: 50px">Кол-во на изделие</th>
             </tr>
-            <tr v-for="product of $props.parametrs.products" :key="product">
+            <tr v-for="product of props.parametrs.products" :key="product">
               <td>{{ product.articl }}</td>
               <td>{{ product.name }}</td>
               <td>шт</td>
@@ -22,7 +22,7 @@
               </td>
             </tr>
           </table>
-          <div v-if="$props.parametrs.cbeds">
+          <div v-if="props.parametrs.cbeds">
             <h3>Сборочная единица</h3>
             <table>
               <tr>
@@ -31,7 +31,7 @@
                 <th>ЕИ</th>
                 <th>Кол-во на изделие</th>
               </tr>
-              <tr v-for="cbed of $props.parametrs.cbeds" :key="cbed">
+              <tr v-for="cbed of props.parametrs.cbeds" :key="cbed">
                 <td>{{ cbed.articl }}</td>
                 <td>{{ cbed.name }}</td>
                 <td>шт</td>
@@ -46,28 +46,25 @@
     </div>
   </div>
 </template>
-<script>
-import MixModal from '@/mixins/mixmodal';
+<script setup>
+import { useModal } from '../../mixins/composable/useModal';
 
-export default {
-  props: ['parametrs'],
-  data() {},
-  mixins: [MixModal],
-  methods: {
-    parseIzd(cb) {
-      let izdelie;
+const emits = defineEmits(['unmount']);
+const props = defineProps(['parametrs']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
 
-      if (this.$props.parametrs.type == 'cb' && cb.listCbed)
-        izdelie = JSON.parse(cb.listCbed);
-      else if (this.$props.parametrs.type == 'det' && cb.listDetal)
-        izdelie = JSON.parse(cb.listDetal);
-      else return 0;
+const parseIzd = cb => {
+  let izdelie;
 
-      for (const izd of izdelie) {
-        if (izd[this.$props.parametrs.type]?.id == this.$props.parametrs.id)
-          return izd.kol;
-      }
-    }
+  if (props.parametrs.type == 'cb' && cb.listCbed)
+    izdelie = JSON.parse(cb.listCbed);
+  else if (props.parametrs.type == 'det' && cb.listDetal)
+    izdelie = JSON.parse(cb.listDetal);
+  else return 0;
+
+  for (const izd of izdelie) {
+    if (izd[props.parametrs.type]?.id == props.parametrs.id) return izd.kol;
   }
 };
 </script>

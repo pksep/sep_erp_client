@@ -21,7 +21,7 @@
                 >
               </th>
             </tr>
-            <tr v-for="(item, inx) of sortingAssembly" :key="item.id">
+            <tr v-for="(item, inx) of state.sortingAssembly" :key="item.id">
               <td class="center">{{ inx + 1 }}</td>
               <td class="center">
                 {{ item.type_izd == 'cbed' ? 'СБ' : 'Изд.' }}
@@ -60,74 +60,78 @@
         </div>
       </div>
     </div>
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
-<script>
+<script setup>
 import print from 'print-js';
-import MixKits from '@/mixins/kits';
-import MixModal from '@/mixins/mixmodal';
+// import MixKits from '@/mixins/kits';
+import { useModal } from '../../mixins/composable/useModal';
+import { useKits } from '../../mixins/composable/useKits';
+import { onMounted, reactive } from 'vue';
 
-export default {
-  props: {
-    typeSortKits: {}, // 'assembly' | 'sclad',
-    assemblys: []
-  },
-  data() {
-    return {
-      loader: false,
-      sortingAssembly: []
-    };
-  },
-  methods: {
-    // Сортируем сборки наборы которых переданы на сборку
-    sortKitsAssembly() {
-      for (const item of this.assemblys) {
-        if (item.KOLVO_SUBMITTED > 0) this.sortingAssembly.push(item);
-      }
-    },
-    // Сортируе сборки наборы которых не переданы на сборку
-    sprtKitsSclad() {
-      for (const item of this.assemblys) {
-        if (item.KOLVO_COLLECTED > 0 && item.KOLVO_SUBMITTED == 0)
-          this.sortingAssembly.push(item);
-      }
-    },
-    returnFirstDate(ass) {
-      const { shipments } = ass?.cbed;
+const emits = defineEmits(['unmount']);
+const props = defineProps({ typeSortKits: {}, assemblys: [] });
 
-      return shipments && shipments.length ? shipments[0].date_shipments : '-';
-    },
-    printPage() {
-      print({
-        printable: 'tablebodymodal',
-        type: 'html',
-        targetStyles: ['*'],
-        documentTitle: this.title,
-        ignoreElements: [],
-        font_size: '10pt'
-      });
-    }
-  },
-  mixins: [MixModal, MixKits],
-  async mounted() {
-    this.loader = true;
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
+const { kitsVariablesFull } = useKits();
 
-    this.sortingAssembly = [];
+const state = reactive({
+  loader: false,
+  sortingAssembly: [],
+  title: ''
+});
 
-    if (this.typeSortKits === 'assembly') {
-      this.title = 'Наборы на сборке';
-      this.sortKitsAssembly();
-    } else if (this.typeSortKits === 'sclad') {
-      this.title = 'Наборы на складе';
-      this.sprtKitsSclad();
-    } else {
-      return this.destroyModalF();
-    }
-    this.loader = false;
+// Сортируем сборки наборы которых переданы на сборку
+const sortKitsAssembly = () => {
+  for (const item of props.assemblys) {
+    if (item.KOLVO_SUBMITTED > 0) state.sortingAssembly.push(item);
   }
 };
+
+// Сортирует сборки наборы которых не переданы на сборку
+const sprtKitsSclad = () => {
+  for (const item of props.assemblys) {
+    if (item.KOLVO_COLLECTED > 0 && item.KOLVO_SUBMITTED == 0)
+      state.sortingAssembly.push(item);
+  }
+};
+
+const returnFirstDate = ass => {
+  const { shipments } = ass?.cbed;
+
+  return shipments && shipments.length ? shipments[0].date_shipments : '-';
+};
+
+const printPage = () => {
+  return print({
+    printable: 'tablebodymodal',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: state.title,
+    ignoreElements: [],
+    font_size: '10pt'
+  });
+};
+
+onMounted(() => {
+  state.loader = true;
+
+  state.sortingAssembly = [];
+
+  if (props.typeSortKits === 'assembly') {
+    state.title = 'Наборы на сборке';
+    sortKitsAssembly();
+  } else if (props.typeSortKits === 'sclad') {
+    state.title = 'Наборы на складе';
+    sprtKitsSclad();
+  } else {
+    return destroyModalF();
+  }
+  state.loader = false;
+});
 </script>
 
 <style scoped>

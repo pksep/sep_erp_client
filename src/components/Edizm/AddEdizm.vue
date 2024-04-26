@@ -3,15 +3,15 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3>{{ titleapp }} единицы измерения</h3>
+        <h3>{{ state.titleapp }} единицы измерения</h3>
         <select
           class="select-small"
-          v-model="selecter"
-          v-if="parametrs.type == 'create'"
+          v-model="state.selecter"
+          v-if="props.parametrs.type == 'create'"
         >
           <option>Выберите тип ЕИ</option>
           <option
-            v-for="typeE of parametrs.typeE"
+            v-for="typeE of props.parametrs.typeE"
             :key="typeE"
             :value="typeE.id"
           >
@@ -20,16 +20,13 @@
         </select>
         <p class="right-menu-p">
           <span>Ктаркая запись: </span
-          ><input type="text" v-model.trim="inputs_short" />
+          ><input type="text" v-model.trim="state.inputs_short" />
         </p>
         <p class="right-menu-p">
           <span>Полная запись : </span
-          ><input type="text" v-model.trim="inputs" />
+          ><input type="text" v-model.trim="state.inputs" />
         </p>
-        <div
-          class="container__out-btn-control"
-          v-if="hasRoleAcess('settings', 'changeEverything')"
-        >
+        <div class="container__out-btn-control" v-if="state.hasAcess">
           <div class="btn-control out-btn-control">
             <button class="btn-status btn-black" @click="addEditEdizm">
               Сохранить
@@ -41,60 +38,64 @@
     </div>
   </div>
 </template>
-<script>
-import { mapGetters } from 'vuex';
-import MixModal from '../../mixins/mixmodal';
+<script setup>
+import { useStore } from 'vuex';
+import { useModal } from '../../mixins/composable/useModal';
+import { computed, onMounted, reactive } from 'vue';
 
-export default {
-  props: ['parametrs'],
-  data() {
-    return {
-      inputs: '',
-      inputs_short: '',
-      titleapp: 'Добавление',
-      selecter: 'Выберите тип ЕИ'
-    };
-  },
-  computed: mapGetters(['hasRoleAcess']),
-  mixins: [MixModal],
-  mounted() {
-    if (this.parametrs.type != 'create') {
-      this.titleapp = 'Редактирование';
-      this.inputs_short = this.parametrs.obj.short_name;
-      this.inputs = this.parametrs.obj.name;
-    }
-  },
-  methods: {
-    addEditEdizm() {
-      if (typeof this.selecter != 'number' && this.parametrs.type == 'create')
-        return 0;
+const emits = defineEmits(['unmount']);
+const props = defineProps(['parametrs']);
+const store = useStore();
 
-      if (this.inputs.length > 1 && this.inputs_short.length != '') {
-        if (this.parametrs.type == 'create') {
-          this.$emit('unmount', {
-            type: 'create',
-            name: this.inputs,
-            short_name: this.inputs_short,
-            typeEdizmId: this.selecter
-          });
-        } else if (this.parametrs.type == 'edit') {
-          this.$emit('unmount', {
-            type: 'edit',
-            id: this.parametrs.obj.id,
-            name: this.inputs,
-            short_name: this.inputs_short
-          });
-        }
-        this.destroyModalF();
-      } else {
-        this.$emit('unmount', {
-          type: 'error',
-          message: 'Слишком короткое наименование'
-        });
-      }
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
+
+const state = reactive({
+  inputs: '',
+  inputs_short: '',
+  titleapp: 'Добавление',
+  selecter: 'Выберите тип ЕИ',
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('settings', 'changeEverything')
+  )
+});
+
+const addEditEdizm = () => {
+  if (typeof state.selecter != 'number' && props.parametrs.type == 'create')
+    return 0;
+
+  if (state.inputs.length > 1 && state.inputs_short.length != '') {
+    if (props.parametrs.type == 'create') {
+      emits('unmount', {
+        type: 'create',
+        name: state.inputs,
+        short_name: state.inputs_short,
+        typeEdizmId: state.selecter
+      });
+    } else if (props.parametrs.type == 'edit') {
+      emits('unmount', {
+        type: 'edit',
+        id: props.parametrs.obj.id,
+        name: state.inputs,
+        short_name: state.inputs_short
+      });
     }
+    destroyModalF();
+  } else {
+    emits('unmount', {
+      type: 'error',
+      message: 'Слишком короткое наименование'
+    });
   }
 };
+
+onMounted(async () => {
+  if (props.parametrs.type != 'create') {
+    state.titleapp = 'Редактирование';
+    state.inputs_short = props.parametrs.obj.short_name;
+    state.inputs = props.parametrs.obj.name;
+  }
+});
 </script>
 
 <style scoped>
