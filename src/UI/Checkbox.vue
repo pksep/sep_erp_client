@@ -1,39 +1,46 @@
 <template>
   <div class="button r button-3">
-    <input type="checkbox" class="checkbox" @change="emit" :checked="changes" />
+    <input
+      type="checkbox"
+      class="checkbox"
+      @change="toChange"
+      :checked="state.changes"
+    />
     <div class="knobs"></div>
     <div class="layer"></div>
   </div>
 </template>
 
-<script>
-export default {
-  props: {
-    defaultValue: {
-      default: false
-    },
-    item: {
-      default: () => null
-    }
+<script setup>
+import { onMounted, reactive } from 'vue';
+
+const props = defineProps({
+  defaultValue: {
+    type: Boolean,
+    default: false
   },
-  data() {
-    return {
-      changes: false
-    };
-  },
-  methods: {
-    emit() {
-      this.changes = !this.changes;
-      return this.$emit('unmount', {
-        changes: this.changes,
-        item: this.item
-      });
-    }
-  },
-  mounted() {
-    this.changes = this.defaultValue;
+  item: {
+    default: null
   }
+});
+
+const emits = defineEmits(['unmount']);
+
+const state = reactive({
+  changes: false
+});
+
+const toChange = () => {
+  state.changes = !state.changes;
+  emits('unmount', {
+    changes: state.changes,
+    item: props.item
+  });
 };
+
+onMounted(() => {
+  state.changes = props.defaultValue;
+});
 </script>
 
 <style scoped>

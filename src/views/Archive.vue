@@ -6,30 +6,30 @@
       <div>
         <MiniNavigation
           @unmount="filterType"
-          :arrData="arrData"
+          :arrData="state.arrData"
           :pos="'y'"
           :default_item="false"
         />
       </div>
       <div class="table_content">
-        <TableIzd v-if="selectItem == 1" />
-        <TableCbed v-if="selectItem == 2" />
-        <TableDetal v-if="selectItem == 3" />
-        <TableMaterial v-if="selectItem == 4" />
-        <TableUser v-if="selectItem == 5" />
-        <TableInstument v-if="selectItem == 6" />
-        <TableEquipment v-if="selectItem == 7" />
-        <TableInventary v-if="selectItem == 8" />
-        <TableProvider v-if="selectItem == 9" />
-        <TableBuyer v-if="selectItem == 10" />
-        <TableFile v-if="selectItem == 11" />
+        <TableIzd v-if="state.selectItem == 1" />
+        <TableCbed v-if="state.selectItem == 2" />
+        <TableDetal v-if="state.selectItem == 3" />
+        <TableMaterial v-if="state.selectItem == 4" />
+        <TableUser v-if="state.selectItem == 5" />
+        <TableInstument v-if="state.selectItem == 6" />
+        <TableEquipment v-if="state.selectItem == 7" />
+        <TableInventary v-if="state.selectItem == 8" />
+        <TableProvider v-if="state.selectItem == 9" />
+        <TableBuyer v-if="state.selectItem == 10" />
+        <TableFile v-if="state.selectItem == 11" />
       </div>
     </div>
   </div>
-  <Loader v-if="loader" />
+  <Loader v-if="state.loader" />
 </template>
-<script>
-import { mapActions } from 'vuex';
+<script setup>
+import { useStore } from 'vuex';
 import TableIzd from '@/components/Archive/TableIzd';
 import TableFile from '@/components/Archive/TableFile';
 import TableUser from '@/components/Archive/TableUser';
@@ -41,96 +41,67 @@ import TableProvider from '@/components/Archive/TableProvider';
 import TableInstument from '@/components/Archive/TableInstument';
 import TableEquipment from '@/components/Archive/TableEquipment';
 import TableInventary from '@/components/Archive/TableInventary';
+import { reactive } from 'vue';
 
-export default {
-  data() {
-    return {
-      loader: false,
-      arrData: [
-        'Изделия',
-        'Сборки',
-        'Детали',
-        'Материалы',
-        'Пользователи',
-        'Инстумент и Оснастка',
-        'Оборудование',
-        'Техника и Инвентарь',
-        'Поставщики',
-        'Покупатели',
-        'Файлы'
-      ],
-      selectItem: 0
-    };
-  },
-  components: {
-    TableDetal,
-    TableIzd,
-    TableCbed,
-    TableMaterial,
-    TableUser,
-    TableInstument,
-    TableEquipment,
-    TableInventary,
-    TableProvider,
-    TableBuyer,
-    TableFile
-  },
-  methods: {
-    ...mapActions([
-      'getAllProductArchive',
-      'getAllCbedArchive',
-      'getAllDetalsArchive',
-      'fetchGetArchiveMaterials',
-      'getAllUsersArchive',
-      'getAllNameInstrumentArchive',
-      'fetchAllEquipmentArchive',
-      'fetchAllNameInventaryArchive',
-      'fetchGetProvidersArchive',
-      'fetchAllBuyersArchive',
-      'fetchFilesArchive'
-    ]),
-    async filterType(number) {
-      this.selectItem = number;
+const store = useStore();
+const state = reactive({
+  loader: false,
+  arrData: [
+    'Изделия',
+    'Сборки',
+    'Детали',
+    'Материалы',
+    'Пользователи',
+    'Инстумент и Оснастка',
+    'Оборудование',
+    'Техника и Инвентарь',
+    'Поставщики',
+    'Покупатели',
+    'Файлы'
+  ],
+  selectItem: 0
+});
 
-      this.loader = true;
-      switch (this.selectItem) {
-        case 1:
-          await this.getAllProductArchive();
-          break;
-        case 2:
-          await this.getAllCbedArchive();
-          break;
-        case 3:
-          await this.getAllDetalsArchive();
-          break;
-        case 4:
-          await this.fetchGetArchiveMaterials();
-          break;
-        case 5:
-          await this.getAllUsersArchive();
-          break;
-        case 6:
-          await this.getAllNameInstrumentArchive();
-          break;
-        case 7:
-          await this.fetchAllEquipmentArchive();
-          break;
-        case 8:
-          await this.fetchAllNameInventaryArchive();
-          break;
-        case 9:
-          await this.fetchGetProvidersArchive();
-          break;
-        case 10:
-          await this.fetchAllBuyersArchive();
-          break;
-        case 11:
-          await this.fetchFilesArchive();
-          break;
-      }
-      this.loader = false;
-    }
+const filterType = async number => {
+  state.selectItem = number;
+
+  state.loader = true;
+  switch (state.selectItem) {
+    case 1:
+      await store.dispatch('getAllProductArchive');
+      break;
+    case 2:
+      await store.dispatch('getAllCbedArchive');
+      break;
+    case 3:
+      await store.dispatch('getAllDetalsArchive');
+      break;
+    case 4:
+      await store.dispatch('fetchGetArchiveMaterials');
+      break;
+    case 5:
+      await store.dispatch('getAllUsersArchive');
+      break;
+    case 6:
+      await store.dispatch('getAllNameInstrumentArchive');
+      break;
+    case 7:
+      await store.dispatch('fetchAllEquipmentArchive');
+      break;
+    case 8:
+      await store.dispatch('fetchAllNameInventaryArchive');
+      break;
+    case 9:
+      await store.dispatch('fetchGetProvidersArchive');
+      break;
+    case 10:
+      await store.dispatch('fetchAllBuyersArchive');
+      break;
+    case 11:
+      await store.dispatch('fetchFilesArchive');
+      break;
   }
+  state.loader = false;
 };
 </script>
 

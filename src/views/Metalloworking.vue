@@ -2,7 +2,9 @@
   <div>
     <h3>Металлообработка</h3>
     <p class="hover active" style="text-align: end" @click="showArchive">
-      {{ isArchive ? 'все металлообработки' : 'металлообработки в архиве' }}
+      {{
+        state.isArchive ? 'все металлообработки' : 'металлообработки в архиве'
+      }}
     </p>
     <div class="block open_operations">
       <button class="btn" @click="openOperation">Детали по операциям</button>
@@ -28,7 +30,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th1')"
                   @change="thToggleShow('th1')"
                 />
@@ -38,7 +40,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th2')"
                   @change="thToggleShow('th2')"
                 />
@@ -48,7 +50,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th3')"
                   @change="thToggleShow('th3')"
                 />
@@ -58,7 +60,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th4')"
                   @change="thToggleShow('th4')"
                 />
@@ -68,7 +70,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th5')"
                   @change="thToggleShow('th5')"
                 />
@@ -78,7 +80,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th6')"
                   @change="thToggleShow('th6')"
                 />
@@ -88,7 +90,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th7')"
                   @change="thToggleShow('th7')"
                 />
@@ -96,16 +98,16 @@
               <th
                 id="th8"
                 class="th_showZagParam"
-                @click="showZagParam = !showZagParam"
+                @click="state.showZagParam = !state.showZagParam"
               >
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th8')"
                   @change="thToggleShow('th8')"
                 />
-                <p v-if="showZagParam">Параметры Заготовки</p>
+                <p v-if="state.showZagParam">Параметры Заготовки</p>
                 <p v-else class="showZagParam tooltip">
                   <span class="tooltiptext">Показать параметры Заготовки</span>
                 </p>
@@ -115,7 +117,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th9')"
                   @change="thToggleShow('th9')"
                 />
@@ -125,7 +127,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th10')"
                   @change="thToggleShow('th10')"
                 />
@@ -135,7 +137,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th11')"
                   @change="thToggleShow('th11')"
                 />
@@ -145,7 +147,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th12')"
                   @change="thToggleShow('th12')"
                 />
@@ -155,7 +157,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th13')"
                   @change="thToggleShow('th13')"
                 />
@@ -165,7 +167,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th14')"
                   @change="thToggleShow('th14')"
                 />
@@ -175,7 +177,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th15')"
                   @change="thToggleShow('th15')"
                 />
@@ -192,7 +194,7 @@
             </tr>
           </tbody>
           <tr
-            v-for="(metalowork, inx) of getMetaloworkings"
+            v-for="(metalowork, inx) of state.getMetaloworkings"
             :key="metalowork"
             @click="e => setObject(metalowork, e.target.parentElement)"
             :class="
@@ -207,7 +209,7 @@
                 v-if="metalowork?.detal?.ava_path"
                 width="100"
                 height="100"
-                :src="pathCDN + metalowork?.detal?.ava_path"
+                :src="state.pathCDN + metalowork?.detal?.ava_path"
                 alt=""
               />
               <img
@@ -329,9 +331,9 @@
       </div>
     </div>
     <div class="btn-control">
-      <div v-if="hasAcess" class="btn-sub-group">
+      <div v-if="state.hasAcess" class="btn-sub-group">
         <button
-          v-if="!isArchive"
+          v-if="!state.isArchive"
           class="btn-small btn-del"
           @click="removeObject"
         >
@@ -339,14 +341,14 @@
         </button>
         <button
           class="btn-small btn-add"
-          v-if="isArchive"
+          v-if="state.isArchive"
           @click="combackArchive"
         >
           Вернуть из Архива
         </button>
         <button
           class="btn-small btn-del"
-          v-if="isArchive"
+          v-if="state.isArchive"
           @click="removeObject"
         >
           Удалить безвозвратно
@@ -357,358 +359,354 @@
 
       <button
         class="btn-small"
-        v-if="!starting_print"
-        @click="starting_print = true"
+        v-if="!state.starting_print"
+        @click="state.starting_print = true"
       >
         Выбрать столбцы для печати
       </button>
       <button class="btn-small" v-else @click="printPage">Печать</button>
     </div>
     <DescriptionModal
-      v-if="description"
-      :key="descriptionKey"
-      :parametrs="description"
+      v-if="state.description"
+      :key="state.descriptionKey"
+      :parametrs="state.description"
     />
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles.length"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles.length"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
     <OperationPathModal
-      :metaloworking="metaloworking_props"
-      v-if="keyOperationPathModal"
-      :key="keyOperationPathModal"
+      :metaloworking="state.metaloworking_props"
+      v-if="state.keyOperationPathModal"
+      :key="state.keyOperationPathModal"
     />
     <OperationModal
-      :key="key_operation_m"
-      v-if="key_operation_m && arr_for_operations_modal.length"
-      :working_arr="arr_for_operations_modal"
-      :is_type="'det'"
+      :key="state.key_operation_m"
+      v-if="state.key_operation_m && state.arr_for_operations_modal.length"
+      :working_arr="state.arr_for_operations_modal"
+      :is_type="'metall'"
     />
     <ShipmentsModal
-      v-if="shipmentKey"
-      :key="shipmentKey"
-      :izd="izdForSchipment"
+      v-if="state.shipmentKey"
+      :key="state.shipmentKey"
+      :izd="state.izdForSchipment"
     />
     <DetalModal
-      :key="detalModalKey"
-      v-if="parametrs_detal"
-      :id="parametrs_detal"
+      :key="state.detalModalKey"
+      v-if="state.parametrs_detal"
+      :id="state.parametrs_detal"
     />
 
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script>
+<script setup>
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
+import { useStore } from 'vuex';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { moreMinusNum } from '../js/methods';
 import SelectObject from '@/UI/SelectObject';
-import MixPrintTable from '@/mixins/print_table';
 import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import DetalModal from '@/components/BaseDetal/DetalModal';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
 import TableZag from '@/components/Metalloworking/TableZag';
+import { computed, nextTick, onMounted, reactive } from 'vue';
 import { statusWorkings, returnStatus } from '../js/operation';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import OperationModal from '@/components/Sclad/WorkingsOperations';
+import { usePrintTable } from '../mixins/composable/usePrintTable';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
 
-export default {
-  data() {
-    return {
-      metaloworking: [],
+const store = useStore();
+const state = reactive({
+  metaloworking: [],
 
-      descriptionKey: random(1, 999),
-      description: '',
-      itemFiles: [],
-      keyWhenModalGenerateFileOpen: random(1, 999),
-      key_operation_m: null,
+  descriptionKey: random(1, 999),
+  description: '',
+  itemFiles: [],
+  keyWhenModalGenerateFileOpen: random(1, 999),
+  key_operation_m: null,
 
-      shipmentKey: null,
+  shipmentKey: null,
 
-      keyOperationPathModal: null,
-      metaloworking_props: null,
+  keyOperationPathModal: null,
+  metaloworking_props: null,
 
-      loader: false,
-      showZagParam: false,
+  loader: false,
+  showZagParam: false,
 
-      statusWorkings: statusWorkings,
+  statusWorkings: statusWorkings,
 
-      span: null,
-      selectMetalloworking: null,
-      isArchive: false,
-      izdForSchipment: null,
+  span: null,
+  selectMetalloworking: null,
+  isArchive: false,
+  izdForSchipment: null,
 
-      detalModalKey: random(1, 999),
-      parametrs_detal: false,
-      metalloworkingsWorkings: [],
+  detalModalKey: random(1, 999),
+  parametrs_detal: false,
+  metalloworkingsWorkings: [],
 
-      arr_for_operations_modal: [],
+  arr_for_operations_modal: [],
+  starting_print: false,
 
-      hide_ths_print: ['th7', 'th10', 'th12', 'th15'],
-      starting_print: false
-    };
-  },
-  computed: {
-    ...mapGetters([
-      'getShipments',
-      'getMetaloworkings',
-      'ShipmentList',
-      'getWorkings',
-      'hasRoleAcess'
-    ]),
-    pathCDN() {
-      return PATH_TO_FILE_CDN;
-    },
-    hasAcess() {
-      return this.hasRoleAcess('metalloworking', 'changeEverything');
-    }
-  },
-  mixins: [MixPrintTable],
-  components: {
-    DescriptionModal,
-    OpensFile,
-    TableZag,
-    OperationPathModal,
-    OperationModal,
-    ShipmentsModal,
-    ShipmentList,
-    DetalModal,
-    SelectObject
-  },
-  methods: {
-    ...mapActions([
-      'fetchMetaloworking',
-      'fetchMetalloworkingDelete',
-      'fetchCombackMetallowork',
-      'fetchIncludesDetal',
-      'getAllChildrensListCbed',
-      'getAllChildrensListProduct',
-      'fetchExportExcelMetalloworking'
-    ]),
-    ...mapMutations([
-      'filterMetaloworkingByShipments',
-      'breackFIlterMetal',
-      'sortMetallZag',
-      'clearAllMetallworkingData'
-    ]),
+  getShipments: computed(() => store.getters.getShipments),
+  getMetaloworkings: computed(() => store.getters.getMetaloworkings),
+  ShipmentList: computed(() => store.getters.ShipmentList),
+  getWorkings: computed(() => store.getters.getWorkings),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('metalloworking', 'changeEverything')
+  ),
 
-    async unmountSelectObject(data) {
-      if (!data || data.select_type === 'detal') {
-        this.loader = true;
-        this.breackFIlterMetal();
-        this.loader = false;
-        return null;
-      }
-      const { select_type, obj } = data;
+  pathCDN: PATH_TO_FILE_CDN
+});
 
-      this.loader = true;
-      // Получить всех детей по выбранному объекту
-      const { detals } =
-        select_type == 'prod'
-          ? await this.getAllChildrensListProduct({
-              product_id: obj.id
-            })
-          : await this.getAllChildrensListCbed({
-              cbed_id: obj.id
-            });
+const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
+  'th7',
+  'th10',
+  'th12',
+  'th15'
+]);
 
-      this.loader = false;
-
-      if (!detals) {
-        return showMessage(
-          '',
-          'Не удалось получить детали для выбранного объекта',
-          'e'
-        );
-      }
-
-      const detal_ids = detals.map(el => el.id);
-      this.filterMetaloworkingByShipments(detal_ids);
-    },
-    moreMinNull(num) {
-      return moreMinusNum(num);
-    },
-    keySearch(str) {
-      this.sortMetallZag(str);
-    },
-    showOperationLength(obj) {
-      return obj?.tech_process?.operations?.length || 0;
-    },
-    showInformIzdel(id) {
-      if (!id) return false;
-      this.parametrs_detal = id;
-      this.detalModalKey = random(1, 999);
-    },
-    returnStatus(status, precent = 0) {
-      return returnStatus(status, precent);
-    },
-    precentWorks(metal) {
-      return metal.precentCreated + '%';
-    },
-    returnFirstDate(metall) {
-      const { shipments } = metall?.detal;
-      return shipments && shipments.length ? shipments[0].date_shipments : '-';
-    },
-    combackArchive() {
-      if (!this.selectMetalloworking)
-        return showMessage('', 'Выберите объект для изменения', 'w');
-
-      this.fetchCombackMetallowork(this.selectMetalloworking.id)
-        .then(() => {
-          return showMessage('', 'Металлообработка возвращена из архива', 's');
-        })
-        .catch(() => {
-          return showMessage(
-            '',
-            'Металлообработку не удалось вернуть из архива',
-            's'
-          );
-        });
-    },
-    showArchive() {
-      this.isArchive = !this.isArchive;
-      this.fetchMetaloworking(this.isArchive);
-    },
-    setObject(obj, e) {
-      this.span = eSelectSpan(this.span, e);
-      this.selectMetalloworking = obj;
-    },
-    async removeObject() {
-      if (!this.selectMetalloworking)
-        return showMessage('', 'Выберите объект для удаления', 'w');
-      await this.fetchMetalloworkingDelete(this.selectMetalloworking.id);
-      return showMessage('', 'Статус Металлообработки изменен', 's');
-    },
-    printPage() {
-      this.showZagParam = true;
-
-      this.$nextTick(() => {
-        print({
-          printable: 'tablebody',
-          type: 'html',
-          targetStyles: ['*'],
-          documentTitle: 'Металлообработка',
-          ignoreElements: [...this.hide_ths_print, 'checbox_th', 'search_th'],
-          font_size: '10pt'
-        });
-        this.starting_print = false;
-      });
-    },
-    toSetOrders(shipments) {
-      this.filterMetaloworkingByShipments(shipments.detal_ids);
-    },
-    toSetOrdersMetal(work) {
-      this.filterMetaloworkingByShipments(work.detal_ids);
-    },
-    openOperationPath(metalowork) {
-      if (!metalowork.tech_process || !metalowork.tech_process.operations)
-        return showMessage('', 'Нет Технологической операции!', 'w');
-
-      this.metaloworking_props = metalowork;
-      this.keyOperationPathModal = random(1, 999);
-    },
-    async openDocuments(detal) {
-      // Получить документы
-      this.loader = true;
-      const res = await this.fetchIncludesDetal({
-        id: detal.id,
-        includes: ['documents']
-      });
-      if (!res || !res.documents) return showMessage('', 'Нет документов', 'w');
-      this.loader = false;
-
-      this.keyWhenModalGenerateFileOpen = random(1, 999);
-      this.itemFiles = res.documents;
-    },
-    openDescription(description) {
-      this.descriptionKey = random(1, 999);
-      this.description = description;
-    },
-    openOperation() {
-      this.key_operation_m = random(1, 999);
-    },
-    async returnShipmentsDateModal(izd) {
-      this.shipmentKey = random(1, 999);
-      this.izdForSchipment = { izd, type: 'detal' };
-    },
-    async exportToExcel() {
-      // const blob = await this.fetchExportExcelMetalloworking();
-      // if (!blob) return showMessage('', "Не удалось сформировать таблицу", 'e');
-
-      // const link = document.createElement("a");
-      // link.href = URL.createObjectURL(blob);
-
-      // let dt = new Date().toLocaleString('ru-RU').split(', ');
-      // dt = dt.join('_');
-
-      // link.download = `Металлообработка_${dt}.xlsx`;
-      // link.click();
-
-      // URL.revokeObjectURL(link.href);
-      // link.remove();
-
-      let dt = new Date().toLocaleString('ru-RU').split(', ');
-      dt = dt.join('_');
-
-      const tablebody = document.getElementById('tablebody');
-      const formatName = `Металлообработка от ${dt}`;
-
-      const workbook = XLSX.utils.table_to_book(tablebody, {
-        sheet: 'sheet'
-      });
-
-      const wscols = Array.from({ length: 16 }, (_, inx) => {
-        if (inx === 0) return { wch: 5 };
-        return { wch: 20 };
-      });
-
-      const sheet = workbook.Sheets['sheet'];
-
-      sheet['!rows'][0] = { hpt: 25, hpx: 25, level: 2 };
-      sheet['!rows'][1] = { hpt: 30, hpx: 30, level: 2 };
-
-      sheet['!cols'] = wscols;
-      sheet['!cols'][7] = { hidden: true };
-      sheet['!cols'][8] = { hidden: true };
-      sheet['!cols'][10] = { hidden: true };
-      sheet['!cols'][12] = { hidden: true };
-      sheet['!cols'][15] = { hidden: true };
-
-      sheet['A2'] = { t: 's', v: formatName };
-
-      const wopts = {
-        bookType: 'xlsx',
-        bookSST: false,
-        type: 'base64'
-      };
-      const wbout = XLSX.write(workbook, wopts);
-      const mediaType =
-        'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
-        wbout;
-      window.location.href = mediaType;
-    },
-    async clearAllMetallworking() {
-      this.loader = true;
-      this.clearAllMetallworkingData();
-      await this.fetchMetaloworking();
-      this.loader = false;
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    await this.fetchMetaloworking();
-    this.arr_for_operations_modal = this.getMetaloworkings;
-    this.loader = false;
+const unmountSelectObject = async data => {
+  if (!data || data.select_type === 'detal') {
+    state.loader = true;
+    store.commit('breackFIlterMetal');
+    state.loader = false;
+    return null;
   }
+  const { select_type, obj } = data;
+
+  state.loader = true;
+  // Получить всех детей по выбранному объекту
+  const { detals } =
+    select_type == 'prod'
+      ? await store.dispatch('getAllChildrensListProduct', {
+          product_id: obj.id
+        })
+      : await store.dispatch('getAllChildrensListCbed', {
+          cbed_id: obj.id
+        });
+
+  state.loader = false;
+
+  if (!detals) {
+    return showMessage(
+      '',
+      'Не удалось получить детали для выбранного объекта',
+      'e'
+    );
+  }
+
+  const detal_ids = detals.map(el => el.id);
+  store.commit('filterMetaloworkingByShipments', detal_ids);
 };
+
+const moreMinNull = num => {
+  return moreMinusNum(num);
+};
+
+const keySearch = str => {
+  store.commit('sortMetallZag', str);
+};
+
+const showOperationLength = obj => {
+  return obj?.tech_process?.operations?.length || 0;
+};
+
+const showInformIzdel = id => {
+  if (!id) return false;
+  state.parametrs_detal = id;
+  state.detalModalKey = random(1, 999);
+};
+
+const precentWorks = metal => {
+  return metal.precentCreated + '%';
+};
+
+const returnFirstDate = metall => {
+  const { shipments } = metall?.detal;
+  return shipments && shipments.length ? shipments[0].date_shipments : '-';
+};
+
+const combackArchive = async () => {
+  if (!state.selectMetalloworking)
+    return showMessage('', 'Выберите объект для изменения', 'w');
+
+  const res = await store.dispatch(
+    'fetchCombackMetallowork',
+    state.selectMetalloworking.id
+  );
+  if (!res) {
+    return showMessage(
+      '',
+      'Металлообработку не удалось вернуть из архива',
+      's'
+    );
+  }
+
+  return showMessage('', 'Металлообработка возвращена из архива', 's');
+};
+
+const showArchive = async () => {
+  state.isArchive = !state.isArchive;
+
+  state.loader = true;
+  await store.dispatch('fetchMetaloworking', state.isArchive);
+  state.loader = false;
+};
+
+const setObject = (obj, e) => {
+  state.span = eSelectSpan(state.span, e);
+  state.selectMetalloworking = obj;
+};
+
+const removeObject = async () => {
+  if (!state.selectMetalloworking)
+    return showMessage('', 'Выберите объект для удаления', 'w');
+
+  await store.dispatch(
+    'fetchMetalloworkingDelete',
+    state.selectMetalloworking.id
+  );
+  return showMessage('', 'Статус Металлообработки изменен', 's');
+};
+
+const printPage = () => {
+  state.showZagParam = true;
+
+  nextTick(() => {
+    print({
+      printable: 'tablebody',
+      type: 'html',
+      targetStyles: ['*'],
+      documentTitle: 'Металлообработка',
+      ignoreElements: [...hide_ths_print.value, 'checbox_th', 'search_th'],
+      font_size: '10pt'
+    });
+    state.starting_print = false;
+  });
+};
+
+const toSetOrders = shipments => {
+  store.commit('filterMetaloworkingByShipments', shipments.detal_ids);
+};
+
+const toSetOrdersMetal = work => {
+  store.commit('filterMetaloworkingByShipments', work.detal_ids);
+};
+
+const openOperationPath = metalowork => {
+  if (!metalowork.tech_process || !metalowork.tech_process.operations)
+    return showMessage('', 'Нет Технологической операции!', 'w');
+
+  state.metaloworking_props = metalowork;
+  state.keyOperationPathModal = random(1, 999);
+};
+
+const openDocuments = async detal => {
+  // Получить документы
+  state.loader = true;
+  const res = await store.dispatch('fetchIncludesDetal', {
+    id: detal.id,
+    includes: ['documents']
+  });
+  if (!res || !res.documents) return showMessage('', 'Нет документов', 'w');
+  state.loader = false;
+
+  state.keyWhenModalGenerateFileOpen = random(1, 999);
+  state.itemFiles = res.documents;
+};
+
+const openDescription = description => {
+  state.descriptionKey = random(1, 999);
+  state.description = description;
+};
+
+const openOperation = () => {
+  state.key_operation_m = random(1, 999);
+};
+
+const returnShipmentsDateModal = izd => {
+  state.shipmentKey = random(1, 999);
+  state.izdForSchipment = { izd, type: 'detal' };
+};
+
+const exportToExcel = () => {
+  // const blob = await state.fetchExportExcelMetalloworking();
+  // if (!blob) return showMessage('', "Не удалось сформировать таблицу", 'e');
+
+  // const link = document.createElement("a");
+  // link.href = URL.createObjectURL(blob);
+
+  // let dt = new Date().toLocaleString('ru-RU').split(', ');
+  // dt = dt.join('_');
+
+  // link.download = `Металлообработка_${dt}.xlsx`;
+  // link.click();
+
+  // URL.revokeObjectURL(link.href);
+  // link.remove();
+
+  let dt = new Date().toLocaleString('ru-RU').split(', ');
+  dt = dt.join('_');
+
+  const tablebody = document.getElementById('tablebody');
+  const formatName = `Металлообработка от ${dt}`;
+
+  const workbook = XLSX.utils.table_to_book(tablebody, {
+    sheet: 'sheet'
+  });
+
+  const wscols = Array.from({ length: 16 }, (_, inx) => {
+    if (inx === 0) return { wch: 5 };
+    return { wch: 20 };
+  });
+
+  const sheet = workbook.Sheets['sheet'];
+
+  sheet['!rows'][0] = { hpt: 25, hpx: 25, level: 2 };
+  sheet['!rows'][1] = { hpt: 30, hpx: 30, level: 2 };
+
+  sheet['!cols'] = wscols;
+  sheet['!cols'][7] = { hidden: true };
+  sheet['!cols'][8] = { hidden: true };
+  sheet['!cols'][10] = { hidden: true };
+  sheet['!cols'][12] = { hidden: true };
+  sheet['!cols'][15] = { hidden: true };
+
+  sheet['A2'] = { t: 's', v: formatName };
+
+  const wopts = {
+    bookType: 'xlsx',
+    bookSST: false,
+    type: 'base64'
+  };
+  const wbout = XLSX.write(workbook, wopts);
+  const mediaType =
+    'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
+    wbout;
+  window.location.href = mediaType;
+};
+
+const clearAllMetallworking = async () => {
+  state.loader = true;
+  store.commit('clearAllMetallworkingData');
+  await store.dispatch('fetchMetaloworking');
+  state.loader = false;
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('fetchMetaloworking');
+  state.arr_for_operations_modal = state.getMetaloworkings;
+  state.loader = false;
+});
 </script>
 <style scoped>
 .table_block {

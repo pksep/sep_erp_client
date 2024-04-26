@@ -3,17 +3,17 @@
     <h3>Создать покупателя</h3>
     <div class="block">
       <span>Наименование:</span>
-      <input class="input_name" type="text" v-model="obj.name" />
+      <input class="input_name" type="text" v-model="state.obj.name" />
       <span>ИНН:</span>
-      <input type="text" v-model="obj.inn" />
+      <input type="text" v-model="state.obj.inn" />
       <span>КПП:</span>
-      <input type="text" v-model="obj.cpp" />
+      <input type="text" v-model="state.obj.cpp" />
       <label class="label" style="margin: 3px" for="attention">Выделить</label>
       <input
         style="width: 10px"
         type="checkbox"
         id="attention"
-        v-model="attention"
+        v-model="state.attention"
       />
     </div>
     <div class="main_content">
@@ -21,7 +21,7 @@
         <div>
           <h3>Реквизиты</h3>
           <table class="recvizits">
-            <tr v-for="(rek, index) in obj.rekvisit" :key="rek">
+            <tr v-for="(rek, index) in state.obj.rekvisit" :key="rek">
               <th>{{ rek.name }}</th>
               <td class="td-row">
                 <input
@@ -39,7 +39,7 @@
           <table class="recvizits">
             <tr
               class="td-row"
-              v-for="(cont, index) in obj.contact"
+              v-for="(cont, index) in state.obj.contact"
               :key="cont"
               @click="getContact(cont, index)"
             >
@@ -47,11 +47,11 @@
               <td v-text="cont.description"></td>
             </tr>
           </table>
-          <div class="btn-control" v-if="hasAcess">
-            <button class="btn-small" @click="delContact" v-if="contact">
+          <div class="btn-control" v-if="state.hasAcess">
+            <button class="btn-small" @click="delContact" v-if="state.contact">
               Удалить
             </button>
-            <button class="btn-small" @click="editContact" v-if="contact">
+            <button class="btn-small" @click="editContact" v-if="state.contact">
               Редактировать
             </button>
             <button class="btn-small btn-add" @click="addContact">
@@ -63,7 +63,7 @@
           <h3>Описание / Примечание</h3>
           <textarea
             maxlength="250"
-            v-model="obj.description"
+            v-model="state.obj.description"
             cols="30"
             rows="10"
           ></textarea>
@@ -72,13 +72,13 @@
 
       <div class="right_content">
         <div>
-          <div v-if="dataMedia">
+          <div v-if="state.dataMedia">
             <h3>Медиа файлы</h3>
             <MediaSlider
-              v-if="dataMedia"
+              v-if="state.dataMedia"
               :static="true"
-              :data="dataMedia"
-              :key="dataMedia.length"
+              :data="state.dataMedia"
+              :key="state.dataMedia.length"
               :width="'width: 30%;'"
               :width_main="'width: 97%;'"
             />
@@ -90,7 +90,7 @@
             </tr>
             <tr
               class="td-row"
-              v-for="doc in obj.documents"
+              v-for="doc in state.obj.documents"
               :key="doc"
               @click="clickDoc(doc)"
             >
@@ -108,182 +108,186 @@
         </div>
       </div>
     </div>
-    <div class="edit-save-block block" v-if="hasAcess">
+    <div class="edit-save-block block" v-if="state.hasAcess">
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="addbuyer">Сохранить</button>
     </div>
     <AddContact
-      :key="keyModal"
+      :key="state.keyModal"
       @unmount="unmount"
-      v-if="isShow"
-      :parametrs="contact"
+      v-if="state.isShow"
+      :parametrs="state.contact"
     />
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
     <BaseFileModal
-      v-if="showModalFile"
-      :key="fileModalKey"
-      :fileArrModal="obj.documents"
+      v-if="state.showModalFile"
+      :key="state.fileModalKey"
+      :fileArrModal="state.obj.documents"
       @unmount="unmount_filemodal"
     />
   </div>
 </template>
-<script scoped>
+<script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
 import AddContact from '@/components/BaseProvider/AddContact';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 
-export default {
-  data() {
-    return {
-      obj: {
-        id: null,
-        name: '',
-        inn: '',
-        cpp: '',
-        description: '',
-        contact: [],
-        rekvisit: [
-          { name: 'Юр. адрес', description: '' },
-          { name: 'Телефон', description: '' },
-          { name: 'Сайт', description: '' },
-          { name: 'Эл.почта', description: '' }
-        ],
-        documents: []
-      },
-      keyModal: random(1, 2213),
-      isShow: false,
-      contact: null,
-      formData: null,
+import { useStore } from 'vuex';
+import { computed, reactive } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
-      itemFiles: null,
-      keyWhenModalGenerateFileOpen: random(10, 999),
+const route = useRoute();
+const router = useRouter();
+const store = useStore();
 
-      attention: false,
-      showModalFile: false,
-      fileModalKey: random(1, 999),
-      dataMedia: []
-    };
+const state = reactive({
+  obj: {
+    id: null,
+    name: '',
+    inn: '',
+    cpp: '',
+    description: '',
+    contact: [],
+    rekvisit: [
+      { name: 'Юр. адрес', description: '' },
+      { name: 'Телефон', description: '' },
+      { name: 'Сайт', description: '' },
+      { name: 'Эл.почта', description: '' }
+    ],
+    documents: []
   },
-  computed: {
-    ...mapGetters(['hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('baseBuyer', 'changeEverything');
-    }
-  },
-  components: { AddContact, OpensFile, BaseFileModal, MediaSlider },
-  methods: {
-    ...mapActions(['addOneBuyer']),
-    ...mapMutations(['delitPathNavigate']),
-    unmount(data) {
-      if (!data) return 0;
-      if (this.contact)
-        return (this.obj.contact[this.contact.index] = { ...data });
-      this.obj.contact.push({ ...data });
-    },
+  keyModal: random(1, 2213),
+  isShow: false,
+  contact: null,
+  formData: null,
 
-    addContact() {
-      this.contact = null;
-      this.keyModal = random(1, 999);
-      this.isShow = true;
-    },
-    getContact(cont, index) {
-      this.contact = { cont, index };
-    },
-    delContact() {
-      if (!this.contact) return 0;
-      this.obj.contact = this.obj.contact.filter(
-        (a, index) => index != this.contact.index
-      );
-    },
-    editContact() {
-      if (!this.contact) return 0;
-      this.keyModal = random(1, 999);
-      this.isShow = true;
-    },
-    changeRek(e, inx) {
-      this.obj.rekvisit.forEach((rek, index) => {
-        if (index == inx) this.obj.rekvisit[index].description = e.trim();
-      });
-    },
-    addbuyer() {
-      if (this.obj.name.length < 5) return 0;
+  itemFiles: null,
+  keyWhenModalGenerateFileOpen: random(10, 999),
 
-      if (!this.formData) this.formData = new FormData();
+  attention: false,
+  showModalFile: false,
+  fileModalKey: random(1, 999),
+  dataMedia: [],
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseBuyer', 'changeEverything')
+  )
+});
+const unmount = data => {
+  if (!data) return 0;
+  if (state.contact)
+    return (state.obj.contact[state.contact.index] = { ...data });
+  state.obj.contact.push({ ...data });
+};
 
-      this.formData.append('name', this.obj.name);
-      const rekvisit = JSON.stringify(this.obj.rekvisit);
-      this.formData.append('rekvisit', rekvisit);
-      const contact = JSON.stringify(this.obj.contact);
-      this.formData.append('contacts', contact);
-      this.formData.append('inn', this.obj.inn);
-      this.formData.append('cpp', this.obj.cpp);
-      this.formData.append('description', this.obj.description);
-      this.formData.append('attention', this.attention);
+const addContact = () => {
+  state.contact = null;
+  state.keyModal = random(1, 999);
+  state.isShow = true;
+};
 
-      const files = this.obj.documents.map(file => file.id);
-      this.formData.append('file_base', JSON.stringify(files));
+const getContact = (cont, index) => {
+  state.contact = { cont, index };
+};
 
-      this.addOneBuyer(this.formData).then(() =>
-        showMessage(
-          '',
-          'Покупатель успешно создан. Перенаправление на главную страницу...',
-          's'
-        )
-      );
-      setTimeout(() => {
-        this.$router.push('/basebuyer');
-        this.delitPathNavigate(this.$route.path);
-      }, 3000);
-    },
-    file_unmount(e) {
-      if (!e) return 0;
-      if (
-        e.formData.getAll('document') &&
-        e.formData.getAll('document').length
-      ) {
-        for (const file of e.formData.getAll('document')) {
-          this.obj.documents.push(file);
-          const sliderData = {
-            path: file.url,
-            type: file.typefile,
-            name: file.name
-          };
-          this.dataMedia.push(sliderData);
-        }
-      }
-      this.formData = e.formData;
-    },
-    clickDoc(files) {
-      if (files) {
-        this.itemFiles = files;
-        this.keyWhenModalGenerateFileOpen = random(10, 999);
-      }
-    },
-    exit() {
-      this.$router.push('/basebuyer');
-      this.delitPathNavigate(this.$route.path);
-    },
-    unmount_filemodal(res) {
-      if (res) this.obj.documents = res;
+const delContact = () => {
+  if (!state.contact) return 0;
+  state.obj.contact = state.obj.contact.filter(
+    (a, index) => index != state.contact.index
+  );
+};
 
-      this.obj.documents.forEach(file =>
-        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
-      );
-    },
-    addFileModal() {
-      this.fileModalKey = random(1, 999);
-      this.showModalFile = true;
+const editContact = () => {
+  if (!state.contact) return 0;
+  state.keyModal = random(1, 999);
+  state.isShow = true;
+};
+
+const changeRek = (e, inx) => {
+  state.obj.rekvisit.forEach((rek, index) => {
+    if (index == inx) state.obj.rekvisit[index].description = e.trim();
+  });
+};
+
+const addbuyer = () => {
+  if (state.obj.name.length < 5) return 0;
+
+  if (!state.formData) state.formData = new FormData();
+
+  state.formData.append('name', state.obj.name);
+  const rekvisit = JSON.stringify(state.obj.rekvisit);
+  state.formData.append('rekvisit', rekvisit);
+  const contact = JSON.stringify(state.obj.contact);
+  state.formData.append('contacts', contact);
+  state.formData.append('inn', state.obj.inn);
+  state.formData.append('cpp', state.obj.cpp);
+  state.formData.append('description', state.obj.description);
+  state.formData.append('attention', state.attention);
+
+  const files = state.obj.documents.map(file => file.id);
+  state.formData.append('file_base', JSON.stringify(files));
+
+  store
+    .dispatch('addOneBuyer', state.formData)
+    .then(() =>
+      showMessage(
+        '',
+        'Покупатель успешно создан. Перенаправление на главную страницу...',
+        's'
+      )
+    );
+  setTimeout(() => {
+    router.push('/basebuyer');
+    store.commit('delitPathNavigate', route.path);
+  }, 3000);
+};
+
+const file_unmount = e => {
+  if (!e) return 0;
+  if (e.formData.getAll('document') && e.formData.getAll('document').length) {
+    for (const file of e.formData.getAll('document')) {
+      state.obj.documents.push(file);
+      const sliderData = {
+        path: file.url,
+        type: file.typefile,
+        name: file.name
+      };
+      state.dataMedia.push(sliderData);
     }
   }
+  state.formData = e.formData;
+};
+
+const clickDoc = files => {
+  if (files) {
+    state.itemFiles = files;
+    state.keyWhenModalGenerateFileOpen = random(10, 999);
+  }
+};
+
+const exit = () => {
+  router.push('/basebuyer');
+  store.commit('delitPathNavigate', route.path);
+};
+
+const unmount_filemodal = res => {
+  if (res) state.obj.documents = res;
+
+  state.obj.documents.forEach(file =>
+    state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+  );
+};
+
+const addFileModal = () => {
+  state.fileModalKey = random(1, 999);
+  state.showModalFile = true;
 };
 </script>
 <style scoped>

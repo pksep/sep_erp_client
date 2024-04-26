@@ -9,7 +9,7 @@
         </tr>
         <tr
           class="td-row"
-          v-for="role in allRoles"
+          v-for="role in state.allRoles"
           :key="role.id"
           @click="clickRole(role)"
         >
@@ -17,101 +17,106 @@
           <td>{{ role.description }}</td>
         </tr>
       </table>
-      <div class="btn-control" v-if="hasAcess">
+      <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-small btn-add" @click="addRole">Создать</button>
         <button class="btn-small" @click="editRole">Редактировать</button>
         <button class="btn-small" @click="delitRole">Удалить</button>
       </div>
     </div>
     <AddRoles
-      v-if="addPanel"
-      :parametrs="parametrs"
+      v-if="state.addPanel"
+      :parametrs="state.parametrs"
       @unmount="unmountModalData"
     />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
-<script>
+<script setup>
 import { isEmpty } from 'lodash';
 import { showMessage } from '@/js/';
-import { mapGetters, mapActions } from 'vuex';
+import { useStore } from 'vuex';
 import AddRoles from '@/components/DolznUser/AddRoles';
+import { computed, onMounted, reactive } from 'vue';
 
-export default {
-  data() {
-    return {
-      role: Object,
-      addPanel: false,
-      parametrs: ''
-    };
-  },
-  components: {
-    AddRoles
-  },
-  computed: {
-    ...mapGetters(['allRoles', 'hasRoleAcess', 'getAuth']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'positionEmployees',
-        true
-      );
-    }
-  },
-  methods: {
-    ...mapActions(['fetchRoles', 'removeRole', 'createRole', 'editRoleById']),
+const store = useStore();
+const state = reactive({
+  role: Object,
+  addPanel: false,
+  parametrs: '',
+  loader: false,
 
-    addRole() {
-      this.parametrs = { type: 'create' };
-      this.addPanel = true;
-    },
-    editRole() {
-      if (isEmpty(this.role)) {
-        return showMessage('Ошибка', 'Выберите объект для редактирования', 'e');
-      }
-      this.parametrs = {
-        type: 'edit',
-        id: this.role.id,
-        value: this.role.value,
-        description: this.role.description
-      };
-      this.addPanel = true;
-    },
-    unmountModalData(param) {
-      this.addPanel = false;
-      if (isEmpty(param)) return 0;
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'settings',
+      'changeEverything',
+      'positionEmployees',
+      true
+    )
+  ),
+  allRoles: computed(() => store.getters.allRoles)
+});
 
-      if (param.type == 'create') {
-        this.createRole(param).then(mes => {
-          mes == 'error'
-            ? showMessage('', 'Не удалось добавить роль', 'e')
-            : showMessage('', 'Новая роль добавлена', 's');
-        });
-      } else if (param.type == 'edit') {
-        this.editRoleById(param).then(mes => {
-          mes == 'error'
-            ? showMessage('', 'Не удалось обновить роль', 'e')
-            : showMessage('', 'Роль успешно обновлена', 's');
-        });
-      } else if (param.type == 'error') showMessage('', param.message, 'e');
-    },
-    clickRole(role) {
-      this.role = role;
-    },
-    delitRole() {
-      if (isEmpty(this.role)) return 0;
-
-      this.removeRole({ id: this.role.id }).then(m => {
-        if (m == 'error')
-          return showMessage('', 'Не получилось удалить роль', 'e');
-
-        showMessage('', 'Роль успешно удалена', 's');
-      });
-    }
-  },
-  async mounted() {
-    this.fetchRoles();
-  }
+const addRole = () => {
+  state.parametrs = { type: 'create' };
+  state.addPanel = true;
 };
+
+const editRole = () => {
+  if (isEmpty(state.role)) {
+    return showMessage('Ошибка', 'Выберите объект для редактирования', 'e');
+  }
+  state.parametrs = {
+    type: 'edit',
+    id: state.role.id,
+    value: state.role.value,
+    description: state.role.description
+  };
+  state.addPanel = true;
+};
+
+const unmountModalData = async param => {
+  state.addPanel = false;
+  if (isEmpty(param)) return 0;
+
+  state.loader = true;
+
+  if (param.type == 'create') {
+    const message = await store.dispatch('createRole', param);
+
+    message === 'error'
+      ? showMessage('', 'Не удалось добавить роль', 'e')
+      : showMessage('', 'Новая роль добавлена', 's');
+  } else if (param.type == 'edit') {
+    const message = await store.dispatch('editRoleById', param);
+    message === 'error'
+      ? showMessage('', 'Не удалось обновить роль', 'e')
+      : showMessage('', 'Роль успешно обновлена', 's');
+  } else if (param.type == 'error') showMessage('', param.message, 'e');
+
+  state.loader = false;
+};
+
+const clickRole = role => {
+  state.role = role;
+};
+
+const delitRole = async () => {
+  if (isEmpty(state.role)) return 0;
+
+  state.loader = true;
+  const result = await store.dispatch('removeRole', { id: state.role.id });
+  state.loader = false;
+
+  if (result == 'error')
+    return showMessage('', 'Не получилось удалить роль', 'e');
+  showMessage('', 'Роль успешно удалена', 's');
+};
+
+onMounted(async () => {
+  state.loader = true;
+
+  await store.dispatch('fetchRoles');
+  state.loader = false;
+});
 </script>

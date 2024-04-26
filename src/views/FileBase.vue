@@ -14,10 +14,10 @@
           <div style="height: 50px">
             <FileLoader @unmount="unmount" />
           </div>
-          <div class="btn-control" v-if="hasAcess">
+          <div class="btn-control" v-if="state.hasAcess">
             <select
               class="select-small"
-              v-model="changeType"
+              v-model="state.changeType"
               @change="changeTypeF"
             >
               <option value="Изменить тип">Изменить тип</option>
@@ -29,7 +29,7 @@
             </select>
             <button
               class="btn-small"
-              @click="this.showMiniModal = !this.showMiniModal"
+              @click="state.showMiniModal = !state.showMiniModal"
             >
               Присвоить к...
             </button>
@@ -37,13 +37,13 @@
           </div>
 
           <Assign
-            v-if="showMiniModal && itemFiles"
-            :itemFiles="itemFiles"
+            v-if="state.showMiniModal && state.itemFiles"
+            :itemFiles="state.itemFiles"
             @unmount="exitModalAttach"
           />
-          <div class="btn-control" v-if="hasAcess">
+          <div class="btn-control" v-if="state.hasAcess">
             <button
-              v-if="nowType === 'ban'"
+              v-if="state.nowType === 'ban'"
               class="btn-small"
               @click="changeBanned"
             >
@@ -51,7 +51,7 @@
             </button>
             <button
               class="btn-small"
-              v-if="nowType !== 'ban'"
+              v-if="state.nowType !== 'ban'"
               @click="changeBanned"
             >
               В архив
@@ -59,155 +59,151 @@
           </div>
         </div>
       </div>
-      <NodeTable :key="nodeTableKey" v-if="itemFiles" :file="itemFiles" />
+      <NodeTable
+        :key="state.nodeTableKey"
+        v-if="state.itemFiles"
+        :file="state.itemFiles"
+      />
     </div>
     <AddFile
-      :parametrs="docFiles"
-      v-if="isChangeFolderFile"
+      :parametrs="state.docFiles"
+      v-if="state.isChangeFolderFile"
       @unmount="unmount"
-      :return_files="push"
-      :key="keyWhenModalGenerate"
+      :return_files="state.push"
+      :key="state.keyWhenModalGenerate"
     />
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="showModalOpenFile"
+      :parametrs="state.itemFiles"
+      v-if="state.showModalOpenFile"
       @unmount="unmount"
-      :key="keyWhenModalGenerateFileOpen"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
     <PromptMiniModal
-      v-if="promtKeys"
+      v-if="state.promtKeys"
       :text="'Открепить файл от всех объектов?'"
-      :key="promtKeys"
+      :key="state.promtKeys"
       @unmount="unmount_promt"
     />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
+import { useStore } from 'vuex';
 import { showMessage } from '@/js/';
+import { computed, reactive } from 'vue';
 import Assign from '@/components/FileBase/Assign';
 import PromptMiniModal from '@/UI/PromptMiniModal';
 import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
 import NodeTable from '@/components/FileBase/NodeTable';
 import FileWindow from '@/components/FileBase/FileWindow';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 
-export default {
-  data() {
-    return {
-      itemFiles: null,
-      changeType: 'Изменить тип',
-      typeDocs: ['МД', 'КД', 'ЧЖ', 'СД', 'DXF'],
-      targetLink: null,
-      nowType: 'all',
-      docFiles: [],
-      isChangeFolderFile: false,
-      keyWhenModalGenerate: random(10, 999),
-      keyWhenModalGenerateFileOpen: random(10, 999),
-      showModalOpenFile: false,
+const store = useStore();
+const state = reactive({
+  itemFiles: null,
+  changeType: 'Изменить тип',
+  typeDocs: ['МД', 'КД', 'ЧЖ', 'СД', 'DXF'],
+  targetLink: null,
+  nowType: 'all',
+  docFiles: [],
+  isChangeFolderFile: false,
+  keyWhenModalGenerate: random(10, 999),
+  keyWhenModalGenerateFileOpen: random(10, 999),
+  showModalOpenFile: false,
 
-      nodeTableKey: random(10, 999),
+  nodeTableKey: random(10, 999),
 
-      showMiniModal: false,
-      promtKeys: null,
-      isUnpin: false
-    };
-  },
-  computed: {
-    ...mapGetters(['hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('baseFile', 'changeEverything');
-    }
-  },
-  components: {
-    AddFile,
-    PromptMiniModal,
-    OpensFile,
-    NodeTable,
-    Assign,
-    FileWindow
-  },
-  methods: {
-    ...mapActions(['bannedFiles', 'checkedType', 'fetchFileById']),
-    ...mapMutations(['pushFilesMutation']),
+  showMiniModal: false,
+  promtKeys: null,
+  isUnpin: false,
 
-    unmount(res) {
-      if (!res) {
-        this.docFiles = [];
-        this.itemFiles = null;
-        this.showModalOpenFile = false;
-        return 0;
-      }
-      if (res.files && res.files.length) {
-        for (const file of res.files) {
-          this.pushFilesMutation(file);
-        }
-      }
-      showMessage('', res.message, res.type);
-    },
-    async unmount_promt(res) {
-      this.isUnpin = res;
-      const result = await this.bannedFiles({
-        id: this.itemFiles.id,
-        unpin: this.isUnpin
-      });
-      showMessage('', result.message, result.type);
-      this.promtKeys = false;
-    },
-    changeEnv(env) {
-      if (!env) return false;
-      this.nowType = env.nowType;
-    },
-    getFilesToClick(file) {
-      this.fetchFileById(file.id).then(res => {
-        this.itemFiles = { ...res, type_open_modal: 'edit' };
-        this.nodeTableKey = random(5, 999);
-      });
-    },
-    dbPushFile(file) {
-      if (this.itemFiles) {
-        this.keyWhenModalGenerateFileOpen = random(5, 999);
-        this.showModalOpenFile = true;
-      } else {
-        this.fetchFileById(file.id).then(res => {
-          if (!res) return false;
-          this.itemFiles = { ...res, type_open_modal: 'edit' };
-          this.keyWhenModalGenerateFileOpen = random(5, 999);
-          this.showModalOpenFile = true;
-        });
-      }
-    },
-    editFile() {
-      if (!this.itemFiles)
-        return showMessage('', 'Для начала выберите файл', 'w');
-      this.dbPushFile(this.itemFiles);
-    },
-    changeTypeF() {
-      if (!this.itemFiles)
-        return showMessage('', 'Вы не выбрали файл', 'w', this);
-      if (this.itemFiles.type == this.changeType)
-        return showMessage('', 'Файлу уже присвоен выбранный вами Тип', 'w');
-      this.typeDocs.forEach(type => {
-        if (type == this.changeType)
-          this.checkedType({
-            id: this.itemFiles.id,
-            type: this.changeType
-          }).then(f => {
-            showMessage('', f.message, f.type, this);
-            this.changeType = 'Изменить тип';
-          });
-      });
-    },
-    changeBanned() {
-      if (!this.itemFiles) return showMessage('', 'Вы не выбрали файл', 'w');
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseFile', 'changeEverything')
+  )
+});
 
-      this.promtKeys = random(1, 999);
-    },
-    exitModalAttach() {
-      this.showMiniModal = false;
+const unmount = res => {
+  if (!res) {
+    state.docFiles = [];
+    state.itemFiles = null;
+    state.showModalOpenFile = false;
+    return 0;
+  }
+  if (res.files && res.files.length) {
+    for (const file of res.files) {
+      store.commit('pushFilesMutation', file);
     }
   }
+  showMessage('', res.message, res.type);
+};
+
+const unmount_promt = async res => {
+  state.isUnpin = res;
+  const result = await store.dispatch('bannedFiles', {
+    id: state.itemFiles.id,
+    unpin: state.isUnpin
+  });
+  showMessage('', result.message, result.type);
+  state.promtKeys = false;
+};
+
+const changeEnv = env => {
+  if (!env) return false;
+  state.nowType = env.nowType;
+};
+
+const getFilesToClick = file => {
+  store.dispatch('fetchFileById', file.id).then(res => {
+    state.itemFiles = { ...res, type_open_modal: 'edit' };
+    state.nodeTableKey = random(5, 999);
+  });
+};
+
+const dbPushFile = file => {
+  if (state.itemFiles) {
+    state.keyWhenModalGenerateFileOpen = random(5, 999);
+    state.showModalOpenFile = true;
+  } else {
+    state.fetchFileById(file.id).then(res => {
+      if (!res) return false;
+      state.itemFiles = { ...res, type_open_modal: 'edit' };
+      state.keyWhenModalGenerateFileOpen = random(5, 999);
+      state.showModalOpenFile = true;
+    });
+  }
+};
+
+const editFile = () => {
+  if (!state.itemFiles) return showMessage('', 'Для начала выберите файл', 'w');
+  state.dbPushFile(state.itemFiles);
+};
+
+const changeTypeF = () => {
+  if (!state.itemFiles) return showMessage('', 'Вы не выбрали файл', 'w', this);
+  if (state.itemFiles.type == state.changeType)
+    return showMessage('', 'Файлу уже присвоен выбранный вами Тип', 'w');
+  state.typeDocs.forEach(type => {
+    if (type == state.changeType)
+      store
+        .dispatch('checkedType', {
+          id: state.itemFiles.id,
+          type: state.changeType
+        })
+        .then(f => {
+          showMessage('', f.message, f.type, this);
+          state.changeType = 'Изменить тип';
+        });
+  });
+};
+
+const changeBanned = () => {
+  if (!state.itemFiles) return showMessage('', 'Вы не выбрали файл', 'w');
+
+  state.promtKeys = random(1, 999);
+};
+
+const exitModalAttach = () => {
+  state.showMiniModal = false;
 };
 </script>
 

@@ -1,22 +1,22 @@
 <template>
   <div>
     <h3>
-      {{ this.$route.params.type == 'edit' ? 'Редактировать' : 'Создать' }}
+      {{ route.params.type == 'edit' ? 'Редактировать' : 'Создать' }}
       поставщика
     </h3>
     <div class="block">
       <span>Наименование:</span>
-      <input class="input_name" type="text" v-model="obj.name" />
+      <input class="input_name" type="text" v-model="state.obj.name" />
       <span>ИНН:</span>
-      <input type="text" v-model="obj.inn" />
+      <input type="text" v-model="state.obj.inn" />
       <span>КПП:</span>
-      <input type="text" v-model="obj.cpp" />
+      <input type="text" v-model="state.obj.cpp" />
       <label class="label" style="margin: 3px" for="attention">Выделить</label>
       <input
         style="width: 10px"
         type="checkbox"
         id="attention"
-        v-model="attention"
+        v-model="state.attention"
       />
     </div>
     <div class="main_content">
@@ -24,7 +24,7 @@
         <div>
           <h3>Реквизиты</h3>
           <table class="recvizits">
-            <tr v-for="(rek, index) in obj.rekvisit" :key="rek">
+            <tr v-for="(rek, index) in state.obj.rekvisit" :key="rek">
               <th>{{ rek.name }}</th>
               <td class="td-row">
                 <input
@@ -42,7 +42,7 @@
           <table class="recvizits">
             <tr
               class="td-row"
-              v-for="(cont, index) in obj.contact"
+              v-for="(cont, index) in state.obj.contact"
               :key="cont"
               @click="getContact(cont, index)"
             >
@@ -50,11 +50,11 @@
               <td v-text="cont.description"></td>
             </tr>
           </table>
-          <div class="btn-control" v-if="hasAcess">
-            <button class="btn-small" @click="delContact" v-if="contact">
+          <div class="btn-control" v-if="state.hasAcess">
+            <button class="btn-small" @click="delContact" v-if="state.contact">
               Удалить
             </button>
-            <button class="btn-small" @click="editContact" v-if="contact">
+            <button class="btn-small" @click="editContact" v-if="state.contact">
               Редактировать
             </button>
             <button class="btn-small btn-add" @click="addContact">
@@ -66,7 +66,7 @@
           <h3>Описание / Примечание</h3>
           <textarea
             maxlength="250"
-            v-model="obj.description"
+            v-model="state.obj.description"
             cols="30"
             rows="10"
           ></textarea>
@@ -75,13 +75,13 @@
 
       <div class="right_content">
         <div>
-          <div v-if="dataMedia">
+          <div v-if="state.dataMedia">
             <h3>Медиа файлы</h3>
             <MediaSlider
-              v-if="dataMedia"
+              v-if="state.dataMedia"
               :static="true"
-              :data="dataMedia"
-              :key="dataMedia.length"
+              :data="state.dataMedia"
+              :key="state.dataMedia.length"
               :width="'width: 30%;'"
               :width_main="'width: 97%;'"
             />
@@ -93,7 +93,7 @@
             </tr>
             <tr
               class="td-row"
-              v-for="doc in obj.documents"
+              v-for="doc in state.obj.documents"
               :key="doc"
               @click="clickDoc(doc)"
             >
@@ -112,9 +112,9 @@
         <h3 class="link_h3" @click="openMaterial" style="margin-top: 30px">
           Поставляемый материал
         </h3>
-        <TableMaterialFilter :id_product="id_product" />
+        <TableMaterialFilter :id_product="state.id_product" />
 
-        <div v-if="materialList.length">
+        <div v-if="state.materialList.length">
           <h3>Добавленные материалы</h3>
           <div>
             <table style="width: 100%">
@@ -122,7 +122,7 @@
                 <th>Наименование</th>
               </tr>
               <tr
-                v-for="material of materialList"
+                v-for="material of state.materialList"
                 :key="material"
                 class="td-row"
               >
@@ -141,7 +141,7 @@
               <tr>
                 <th>Наименование</th>
               </tr>
-              <tr v-for="tool of toolList" :key="tool" class="td-row">
+              <tr v-for="tool of state.toolList" :key="tool" class="td-row">
                 <td>{{ tool.name }}</td>
               </tr>
             </table>
@@ -158,7 +158,7 @@
                 <th>Наименование</th>
               </tr>
               <tr
-                v-for="equipment of equipmentList"
+                v-for="equipment of state.equipmentList"
                 :key="equipment"
                 class="td-row"
               >
@@ -169,57 +169,56 @@
         </div>
       </div>
     </div>
-    <div class="edit-save-block block" v-if="hasAcess">
+    <div class="edit-save-block block" v-if="state.hasAcess">
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="addProvider">
         Сохранить
       </button>
     </div>
     <AddContact
-      :key="keyModal"
+      :key="state.keyModal"
       @unmount="unmount"
-      :parametrs="contact"
-      v-if="isShow"
+      :parametrs="state.contact"
+      v-if="state.isShow"
     />
     <ModalBaseMaterial
-      :key="modalMaterialKey"
-      v-if="modalMaterialIsShow"
+      :key="state.modalMaterialKey"
+      v-if="state.modalMaterialIsShow"
       @unmount_material="unmount_material"
       :instanMaterial="3"
       :getOneMaterial="false"
       :matLightList="true"
-      :allMaterial="materialList"
+      :allMaterial="state.materialList"
     />
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
     <BaseTools
-      :key="instrumentKey"
-      v-if="instrumentMerIsShow"
+      :key="state.instrumentKey"
+      v-if="state.instrumentMerIsShow"
       @unmount_instrument="unmount_instrument"
-      :listInstrument="toolList"
+      :listInstrument="state.toolList"
     />
     <BaseEquipment
-      :key="eqKey"
-      v-if="eqIsShow"
+      :key="state.eqKey"
+      v-if="state.eqIsShow"
       @unmount_eq="unmount_eq"
-      :listEquipment="equipmentList"
+      :listEquipment="state.equipmentList"
     />
     <BaseFileModal
-      v-if="showModalFile"
-      :key="fileModalKey"
-      :fileArrModal="obj.documents"
+      v-if="state.showModalFile"
+      :key="state.fileModalKey"
+      :fileArrModal="state.obj.documents"
       @unmount="unmount_filemodal"
     />
   </div>
 </template>
-<script scoped>
+<script setup>
 import AddContact from './AddContact';
 import { random, isEmpty } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import BaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
@@ -228,236 +227,241 @@ import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 
-export default {
-  data() {
-    return {
-      obj: {
-        id: null,
-        name: '',
-        inn: '',
-        cpp: '',
-        description: '',
-        contact: [],
-        rekvisit: [
-          { name: 'Юр. адрес', description: '' },
-          { name: 'Телефон', description: '' },
-          { name: 'Сайт', description: '' },
-          { name: 'Эл.почта', description: '' }
-        ],
-        materials: [],
-        documents: []
-      },
-      keyModal: random(1, 999),
-      isShow: false,
-      contact: null,
-      formData: null,
-      materials: [],
-      id_product: null,
+import { useStore } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
-      modalMaterialKey: random(1, 999),
-      modalMaterialIsShow: false,
-      materialList: [],
-      toolList: [],
-      equipmentList: [],
-      toolListId: [],
-      equipmentListId: [],
-
-      itemFiles: null,
-      keyWhenModalGenerateFileOpen: random(10, 999),
-      instrumentKey: random(1, 999),
-      instrumentMerIsShow: false,
-      eqKey: random(1, 999),
-      eqIsShow: false,
-      attention: false,
-      showModalFile: false,
-      fileModalKey: random(1, 999),
-      dataMedia: []
-    };
+const route = useRoute();
+const router = useRouter();
+const store = useStore();
+const state = reactive({
+  obj: {
+    id: null,
+    name: '',
+    inn: '',
+    cpp: '',
+    description: '',
+    contact: [],
+    rekvisit: [
+      { name: 'Юр. адрес', description: '' },
+      { name: 'Телефон', description: '' },
+      { name: 'Сайт', description: '' },
+      { name: 'Эл.почта', description: '' }
+    ],
+    materials: [],
+    documents: []
   },
-  computed: {
-    ...mapGetters(['getSetProvider', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('baseProvider', 'changeEverything');
+  keyModal: random(1, 999),
+  isShow: false,
+  contact: null,
+  formData: null,
+  materials: [],
+  id_product: null,
+
+  modalMaterialKey: random(1, 999),
+  modalMaterialIsShow: false,
+  materialList: [],
+  toolList: [],
+  equipmentList: [],
+  toolListId: [],
+  equipmentListId: [],
+
+  itemFiles: null,
+  keyWhenModalGenerateFileOpen: random(10, 999),
+  instrumentKey: random(1, 999),
+  instrumentMerIsShow: false,
+  eqKey: random(1, 999),
+  eqIsShow: false,
+  attention: false,
+  showModalFile: false,
+  fileModalKey: random(1, 999),
+  dataMedia: [],
+  getSetProvider: computed(() => store.getters.getSetProvider),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseProvider', 'positionEmployees')
+  )
+});
+
+const unmount = data => {
+  if (!data) return 0;
+  if (state.contact)
+    return (state.obj.contact[state.contact.index] = { ...data });
+  state.obj.contact.push({ ...data });
+};
+
+const unmount_material = res => {
+  if (res.materialList) {
+    state.obj.materials = [];
+    for (const e of res.materialList) {
+      state.obj.materials.push(e.mat.id);
     }
-  },
-  components: {
-    BaseTools,
-    BaseEquipment,
-    AddContact,
-    ModalBaseMaterial,
-    OpensFile,
-    TableMaterialFilter,
-    BaseFileModal,
-    MediaSlider
-  },
-  methods: {
-    ...mapActions(['addOneProvider']),
-    ...mapMutations(['delitPathNavigate']),
+    state.materialList = res.materialList;
+  }
+};
 
-    unmount(data) {
-      if (!data) return 0;
-      if (this.contact)
-        return (this.obj.contact[this.contact.index] = { ...data });
-      this.obj.contact.push({ ...data });
-    },
-    unmount_material(res) {
-      if (res.materialList) {
-        this.obj.materials = [];
-        for (const e of res.materialList) {
-          this.obj.materials.push(e.mat.id);
-        }
-        this.materialList = res.materialList;
-      }
-    },
-    unmount_eq(eqs) {
-      this.eqs = [];
-      if (!eqs) return false;
-      this.equipmentList = eqs.equipmentList;
-      this.equipmentListId = eqs.equipmentListId;
-    },
-    unmount_instrument(instrs) {
-      this.toolList = [];
-      if (!instrs) return false;
+const unmount_eq = eqs => {
+  state.eqs = [];
+  if (!eqs) return false;
+  state.equipmentList = eqs.equipmentList;
+  state.equipmentListId = eqs.equipmentListId;
+};
 
-      this.toolList = instrs.instrumentList;
-      this.toolListId = instrs.instrumentListId;
-    },
-    addContact() {
-      this.contact = null;
-      this.keyModal = random(1, 999);
-      this.isShow = true;
-    },
-    getContact(cont, index) {
-      this.contact = { cont, index };
-    },
-    delContact() {
-      if (!this.contact) return 0;
-      this.obj.contact = this.obj.contact.filter(
-        (a, index) => index != this.contact.index
-      );
-    },
-    editContact() {
-      if (!this.contact) return 0;
-      this.keyModal = random(1, 999);
-      this.isShow = true;
-    },
-    changeRek(e, inx) {
-      this.obj.rekvisit.forEach((rek, index) => {
-        if (index == inx) this.obj.rekvisit[index].description = e.trim();
-      });
-    },
-    addProvider() {
-      if (this.obj.name.length < 5) return 0;
+const unmount_instrument = instrs => {
+  state.toolList = [];
+  if (!instrs) return false;
 
-      if (!this.formData) this.formData = new FormData();
+  state.toolList = instrs.instrumentList;
+  state.toolListId = instrs.instrumentListId;
+};
 
-      this.formData.append('name', this.obj.name);
-      const rekvisit = JSON.stringify(this.obj.rekvisit);
-      this.formData.append('rekvisit', rekvisit);
-      const contact = JSON.stringify(this.obj.contact);
-      this.formData.append('contacts', contact);
-      this.formData.append('inn', this.obj.inn);
-      this.formData.append('cpp', this.obj.cpp);
-      this.formData.append('description', this.obj.description);
-      this.formData.append('id', this.obj.id);
-      this.formData.append('attention', this.attention);
-      this.formData.append('materialList', JSON.stringify(this.obj.materials));
-      this.formData.append('toolListId', JSON.stringify(this.toolListId));
-      this.formData.append(
-        'equipmentListId',
-        JSON.stringify(this.equipmentListId)
-      );
+const addContact = () => {
+  state.contact = null;
+  state.keyModal = random(1, 999);
+  state.isShow = true;
+};
 
-      const files = this.obj.documents.map(file => file.id);
-      this.formData.append('file_base', JSON.stringify(files));
+const getContact = (cont, index) => {
+  state.contact = { cont, index };
+};
 
-      this.addOneProvider(this.formData);
-      this.$router.push('/baseprovider');
-      this.delitPathNavigate(this.$route.path);
-    },
-    file_unmount(e) {
-      if (!e) return 0;
-      this.formData = e.formData;
-      if (
-        this.formData.getAll('document') &&
-        this.formData.getAll('document').length
-      ) {
-        for (const file of e.formData.getAll('document')) {
-          this.obj.documents.push(file);
-          const sliderData = {
-            path: file.url,
-            type: file.typefile,
-            name: file.name
-          };
-          this.dataMedia.push(sliderData);
-        }
-      }
-    },
-    openMaterial() {
-      this.modalMaterialKey = random(10, 999);
-      this.modalMaterialIsShow = true;
-    },
-    clickDoc(files) {
-      if (!files) return false;
-      this.itemFiles = files;
-      this.keyWhenModalGenerateFileOpen = random(10, 999);
-    },
-    exit() {
-      this.$router.push('/baseprovider');
-      this.delitPathNavigate(this.$route.path);
-    },
-    addInstrument() {
-      this.instrumentKey = random(1, 999);
-      this.instrumentMerIsShow = true;
-    },
-    addEquipment() {
-      this.eqIsShow = true;
-      this.eqKey = random(10, 999);
-    },
-    unmount_filemodal(res) {
-      if (res) this.obj.documents = res;
-      this.obj.documents.forEach(file =>
-        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
-      );
-    },
-    addFileModal() {
-      this.fileModalKey = random(1, 999);
-      this.showModalFile = true;
-    }
-  },
-  async mounted() {
-    if (this.$route.params.type == 'edit') {
-      if (isEmpty(this.getSetProvider)) this.$router.push('/baseprovider');
+const delContact = () => {
+  if (!state.contact) return 0;
+  state.obj.contact = state.obj.contact.filter(
+    (a, index) => index != state.contact.index
+  );
+};
 
-      const provider = this.getSetProvider;
-      if (provider.equipments && provider.equipments.length) {
-        this.equipmentList = provider.equipments;
-        this.equipmentListId = provider.equipments.map(eq => eq.id);
-      }
-      if (provider.nameInstans && provider.nameInstans.length) {
-        this.toolList = provider.nameInstans;
-        this.toolListId = provider.nameInstans.map(tool => tool.id);
-      }
-      this.materials = provider.materials;
-      this.obj.id = provider.id;
-      this.obj.name = provider.name;
-      this.obj.inn = provider.inn;
-      this.obj.cpp = provider.cpp;
-      this.attention = provider.attention;
-      this.obj.description = provider.description;
+const editContact = () => {
+  if (!state.contact) return 0;
+  state.keyModal = random(1, 999);
+  state.isShow = true;
+};
 
-      if (provider.contacts) this.obj.contact = JSON.parse(provider.contacts);
+const changeRek = (e, inx) => {
+  state.obj.rekvisit.forEach((rek, index) => {
+    if (index == inx) state.obj.rekvisit[index].description = e.trim();
+  });
+};
 
-      if (provider.rekvisit) this.obj.rekvisit = JSON.parse(provider.rekvisit);
-      if (provider.documents) this.obj.documents = provider.documents;
-      this.obj.documents.forEach(file =>
-        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
-      );
+const addProvider = async () => {
+  if (state.obj.name.length < 5) return 0;
 
-      if (provider.materials.length) this.id_product = provider.id;
+  if (!state.formData) state.formData = new FormData();
+
+  state.formData.append('name', state.obj.name);
+  const rekvisit = JSON.stringify(state.obj.rekvisit);
+  state.formData.append('rekvisit', rekvisit);
+  const contact = JSON.stringify(state.obj.contact);
+  state.formData.append('contacts', contact);
+  state.formData.append('inn', state.obj.inn);
+  state.formData.append('cpp', state.obj.cpp);
+  state.formData.append('description', state.obj.description);
+  state.formData.append('id', state.obj.id);
+  state.formData.append('attention', state.attention);
+  state.formData.append('materialList', JSON.stringify(state.obj.materials));
+  state.formData.append('toolListId', JSON.stringify(state.toolListId));
+  state.formData.append(
+    'equipmentListId',
+    JSON.stringify(state.equipmentListId)
+  );
+
+  const files = state.obj.documents.map(file => file.id);
+  state.formData.append('file_base', JSON.stringify(files));
+
+  await store.dispatch('addOneProvider', state.formData);
+  router.push('/baseprovider');
+  store.commit('delitPathNavigate', route.path);
+};
+
+const file_unmount = e => {
+  if (!e) return 0;
+  state.formData = e.formData;
+  if (
+    state.formData.getAll('document') &&
+    state.formData.getAll('document').length
+  ) {
+    for (const file of e.formData.getAll('document')) {
+      state.obj.documents.push(file);
+      const sliderData = {
+        path: file.url,
+        type: file.typefile,
+        name: file.name
+      };
+      state.dataMedia.push(sliderData);
     }
   }
 };
+
+const openMaterial = () => {
+  state.modalMaterialKey = random(10, 999);
+  state.modalMaterialIsShow = true;
+};
+
+const clickDoc = files => {
+  if (!files) return false;
+  state.itemFiles = files;
+  state.keyWhenModalGenerateFileOpen = random(10, 999);
+};
+
+const exit = () => {
+  router.push('/baseprovider');
+  store.commit('delitPathNavigate', route.path);
+};
+
+const addInstrument = () => {
+  state.instrumentKey = random(1, 999);
+  state.instrumentMerIsShow = true;
+};
+
+const addEquipment = () => {
+  state.eqIsShow = true;
+  state.eqKey = random(10, 999);
+};
+
+const unmount_filemodal = res => {
+  if (res) state.obj.documents = res;
+  state.obj.documents.forEach(file =>
+    state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+  );
+};
+
+const addFileModal = () => {
+  state.fileModalKey = random(1, 999);
+  state.showModalFile = true;
+};
+
+onMounted(() => {
+  if (route.params.type == 'edit') {
+    if (isEmpty(state.getSetProvider)) router.push('/baseprovider');
+
+    const provider = state.getSetProvider;
+    if (provider.equipments && provider.equipments.length) {
+      state.equipmentList = provider.equipments;
+      state.equipmentListId = provider.equipments.map(eq => eq.id);
+    }
+    if (provider.nameInstans && provider.nameInstans.length) {
+      state.toolList = provider.nameInstans;
+      state.toolListId = provider.nameInstans.map(tool => tool.id);
+    }
+    state.materials = provider.materials;
+    state.obj.id = provider.id;
+    state.obj.name = provider.name;
+    state.obj.inn = provider.inn;
+    state.obj.cpp = provider.cpp;
+    state.attention = provider.attention;
+    state.obj.description = provider.description;
+
+    if (provider.contacts) state.obj.contact = JSON.parse(provider.contacts);
+
+    if (provider.rekvisit) state.obj.rekvisit = JSON.parse(provider.rekvisit);
+    if (provider.documents) state.obj.documents = provider.documents;
+    state.obj.documents.forEach(file =>
+      state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+    );
+
+    if (provider.materials.length) state.id_product = provider.id;
+  }
+});
 </script>
 
 <style scoped>

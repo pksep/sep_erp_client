@@ -2,7 +2,7 @@
   <table class="table-base-detal">
     <tr>
       <th colspan="2" style="font-size: 12px">
-        Кол-во: {{ getAllMaterials.length }}
+        Кол-во: {{ state.getAllMaterials.length }}
       </th>
     </tr>
     <tbody class="fixed_table_10">
@@ -20,7 +20,7 @@
       </tr>
     </tbody>
     <tr
-      v-for="mat in getAllMaterials"
+      v-for="mat in state.getAllMaterials"
       :key="mat"
       class="td-row"
       @click="e => setObject(mat, e.target.parentElement)"
@@ -37,29 +37,26 @@
     </tr>
   </table>
 </template>
-<script>
+<script setup>
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapMutations } from 'vuex';
+import { useStore } from 'vuex';
+import { computed, reactive } from 'vue';
 
-export default {
-  data() {
-    return {
-      selected: null,
-      tr: null
-    };
-  },
-  computed: mapGetters(['getAllMaterials']),
-  methods: {
-    ...mapMutations(['searchMaterialMutation']),
-    async setObject(mat, e) {
-      this.selected = mat;
+const store = useStore();
 
-      this.tr = eSelectSpan(this.tr, e);
-    },
-    keySearch(str) {
-      this.searchMaterialMutation(String(str));
-    }
-  }
+const state = reactive({
+  selected: null,
+  tr: null,
+  getOnePodMaterial: computed(() => store.getters.getAllMaterials)
+});
+
+const setObject = (mat, e) => {
+  state.selected = mat;
+  state.tr = eSelectSpan(state.tr, e);
+};
+
+const keySearch = str => {
+  store.commit('searchMaterialMutation', String(str));
 };
 </script>
 <style>

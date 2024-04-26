@@ -4,18 +4,13 @@
     <div class="table_block">
       <TableComplect type="prod" />
     </div>
-    <Loader v-if="loader" />
   </div>
 </template>
-<script>
-import TableComplect from '@/components/Sclad/Complect/TableComplect';
 
-export default {
-  components: {
-    TableComplect
-  }
-};
+<script setup>
+import TableComplect from '@/components/Sclad/Complect/TableComplect';
 </script>
+
 <style scoped>
 .block {
   padding: 5px;

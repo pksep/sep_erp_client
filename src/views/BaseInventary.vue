@@ -5,19 +5,19 @@
       <div>
         <DynamicComponentTable
           :title="'Тип'"
-          :items="getTInventary"
+          :items="state.getTInventary"
           @search="searchT"
           @clickMat="clickTInventary"
         />
         <DynamicComponentTable
           :title="'Подтип'"
-          :items="getPTInventary"
+          :items="state.getPTInventary"
           @search="searchTP"
           @clickMat="clickPTInventary"
         />
         <DynamicComponentTable
           :title="' Наименование'"
-          :items="getInventary"
+          :items="state.getInventary"
           :attention="true"
           @unmount_attention="unmount_attention"
           @search="search"
@@ -27,7 +27,7 @@
       <div
         class="btn-control btn-control-tools-w"
         style="margin-top: 10px"
-        v-if="hasAcess"
+        v-if="state.hasAcess"
       >
         <button
           class="btn-small btn-add"
@@ -40,22 +40,22 @@
         </button>
         <button class="btn-small" @click="edit">Редактировать</button>
       </div>
-      <div class="btn-control btn-control-tools-w" v-if="hasAcess">
+      <div class="btn-control btn-control-tools-w" v-if="state.hasAcess">
         <button class="btn-small" @click="banned">В архив</button>
       </div>
     </div>
 
-    <div class="right_info_block" v-if="getOneInventary.name">
+    <div class="right_info_block" v-if="state.getOneInventary.name">
       <div class="block">
         <h3>Краткая Информация</h3>
         <p>
           <span class="title_span">Наименование: </span
-          ><span>{{ getOneInventary.name }}</span>
+          ><span>{{ state.getOneInventary.name }}</span>
         </p>
         <MediaSlider
-          v-if="getOneInventary.documents.length"
-          :data="getOneInventary.documents"
-          :key="getOneInventary.documents"
+          v-if="state.getOneInventary?.documents?.length"
+          :data="state.getOneInventary.documents"
+          :key="state.getOneInventary.documents"
         />
         <div>
           <span>Описание / Примечание</span>
@@ -64,11 +64,11 @@
             style="width: 90%; height: 120px"
             cols="30"
             rows="10"
-            :value="getOneInventary.description"
+            :value="state.getOneInventary.description"
           >
           </textarea>
         </div>
-        <div v-if="getOneInventary.documents.length > 0">
+        <div v-if="state.getOneInventary?.documents?.length">
           <h3>Документы</h3>
           <table style="width: 100%">
             <tr>
@@ -76,7 +76,7 @@
             </tr>
             <tr
               class="td-row"
-              v-for="doc in getOneInventary.documents"
+              v-for="doc in state.getOneInventary.documents"
               :key="doc"
               @click="setDocs(doc)"
             >
@@ -87,155 +87,141 @@
             <button class="btn-small" @click="openDock">Открыть</button>
           </div>
           <OpensFile
-            :parametrs="itemFiles"
-            v-if="showFile"
-            :key="keyWhenModalGenerateFileOpen"
+            :parametrs="state.itemFiles"
+            v-if="state.showFile"
+            :key="state.keyWhenModalGenerateFileOpen"
           />
         </div>
         <h3 @click="providershow" style="cursor: pointer">
-          Поставищики {{ getOneInventary.providers.length }}
+          Поставищики {{ state.getOneInventary?.providers?.length }}
         </h3>
         <ShowProvider
-          :allProvider="getOneInventary.providers"
-          :key="keyProvidersModal"
-          v-if="showProviders"
+          :allProvider="state.getOneInventary.providers"
+          :key="state.keyProvidersModal"
+          v-if="state.showProviders"
         />
       </div>
     </div>
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
-<script>
+<script setup>
 import { random, isEmpty } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
+import { useStore } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
+import { computed, onMounted, reactive } from 'vue';
+import { useRouter } from 'vue-router';
 
-export default {
-  data() {
-    return {
-      inventaryT: null,
-      inventaryPT: null,
-      inventary: null,
+const store = useStore();
+const router = useRouter();
+const state = reactive({
+  inventaryT: null,
+  inventaryPT: null,
+  inventary: null,
 
-      itemFiles: null,
-      showFile: false,
-      showProviders: false,
-      keyProvidersModal: random(1, 999),
-      keyWhenModalGenerateFileOpen: random(1, 999),
-      span: null,
-      loader: false
-    };
-  },
-  computed: {
-    ...mapGetters([
-      'getTInventary',
-      'getPTInventary',
-      'getInventary',
-      'getOneInventary',
-      'hasRoleAcess'
-    ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseTech', 'changeEverything');
-    }
-  },
-  components: {
-    DynamicComponentTable,
-    OpensFile,
-    ShowProvider,
-    MediaSlider
-  },
-  methods: {
-    ...mapActions([
-      'fetchAllInventary',
-      'fetchAllPInventary',
-      'fetchOneInventary',
-      'fetchAllNameInventary',
-      'banInventary'
-    ]),
-    ...mapMutations([
-      'filterPTByTInvetary',
-      'resetFilterTInventary',
-      'searchTInventary',
-      'searchPTInventary',
-      'searchInventary',
-      'filterNameInventaryByPT',
-      'resetFilterInventary',
-      'filterToAttentionInventary'
-    ]),
+  itemFiles: null,
+  showFile: false,
+  showProviders: false,
+  keyProvidersModal: random(1, 999),
+  keyWhenModalGenerateFileOpen: random(1, 999),
+  span: null,
+  loader: false,
 
-    unmount_attention() {
-      this.filterToAttentionInventary();
-    },
-    search(val) {
-      this.searchInventary(val);
-    },
-    searchT(val) {
-      this.searchTInventary(val);
-    },
-    searchTP(val) {
-      this.searchPTInventary(val);
-    },
-    clickTInventary(inventary) {
-      if (this.inventaryT && this.inventaryT.id == inventary.id) {
-        this.resetFilterInventary();
-        return this.resetFilterTInventary();
-      }
-      this.inventaryT = inventary;
-      this.filterPTByTInvetary(inventary);
-      if (inventary.inventary)
-        this.filterNameInventaryByPT(inventary.inventary);
-    },
-    clickPTInventary(inventary) {
-      if (this.inventaryPT && this.inventaryPT.id == inventary.id)
-        return this.resetFilterInventary();
+  getTInventary: computed(() => store.getters.getTInventary),
+  getPTInventary: computed(() => store.getters.getPTInventary),
+  getInventary: computed(() => store.getters.getInventary),
+  getOneInventary: computed(() => store.getters.getOneInventary),
+  hasRoleAcess: computed(() => store.getters.hasRoleAcess),
 
-      this.inventaryPT = inventary;
-      if (inventary.inventary)
-        this.filterNameInventaryByPT(inventary.inventary);
-    },
-    clickInventary(inventary) {
-      this.inventary = inventary;
-      this.fetchOneInventary(inventary.id);
-    },
-    edit() {
-      if (!this.getOneInventary) return 0;
-      this.$router.push({ path: '/inventary/edit' });
-    },
-    copy() {
-      if (!this.getOneInventary) return 0;
-      this.$router.push({ path: '/inventary/copy' });
-    },
-    banned() {
-      if (!this.getOneInventary) return 0;
-      this.banInventary(this.getOneInventary.id);
-    },
-    setDocs(dc) {
-      this.itemFiles = dc;
-    },
-    openDock() {
-      if (isEmpty(this.itemFiles)) return 0;
-      this.showFile = true;
-      this.keyWhenModalGenerateFileOpen = random(10, 999);
-    },
-    providershow() {
-      if (this.getOneInventary.providers.length > 0) {
-        this.keyProvidersModal = random(1, 999);
-        this.showProviders = true;
-      }
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    await this.fetchAllInventary();
-    await this.fetchAllPInventary();
-    await this.fetchAllNameInventary();
-    this.loader = false;
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseTech', 'changeEverything')
+  )
+});
+
+const unmount_attention = () => {
+  store.commit('filterToAttentionInventary');
+};
+
+const search = val => {
+  store.commit('searchInventary', val);
+};
+
+const searchT = val => {
+  store.commit('searchTInventary', val);
+};
+
+const searchTP = val => {
+  store.commit('searchPTInventary', val);
+};
+
+const clickTInventary = inventary => {
+  if (state.inventaryT?.id == inventary?.id) {
+    store.commit('resetFilterInventary');
+    return store.commit('resetFilterTInventary');
+  }
+  state.inventaryT = inventary;
+  store.commit('filterPTByTInvetary', inventary);
+  if (inventary.inventary)
+    store.commit('filterNameInventaryByPT', inventary.inventary);
+};
+
+const clickPTInventary = inventary => {
+  if (state?.inventaryPT?.id == inventary?.id)
+    return store.commit('resetFilterInventary');
+
+  state.inventaryPT = inventary;
+  if (inventary.inventary)
+    store.commit('filterNameInventaryByPT', inventary.inventary);
+};
+
+const clickInventary = async inventary => {
+  state.inventary = inventary;
+  await store.dispatch('fetchOneInventary', inventary.id);
+};
+
+const edit = () => {
+  if (!state.getOneInventary) return 0;
+  router.push({ path: '/inventary/edit' });
+};
+
+const copy = () => {
+  if (!state.getOneInventary) return 0;
+  router.push({ path: '/inventary/copy' });
+};
+
+const banned = async () => {
+  if (!state.getOneInventary) return 0;
+  await store.dispatch('banInventary', state.getOneInventary.id);
+};
+
+const setDocs = dc => {
+  state.itemFiles = dc;
+};
+
+const openDock = () => {
+  if (isEmpty(state.itemFiles)) return 0;
+  state.showFile = true;
+  state.keyWhenModalGenerateFileOpen = random(10, 999);
+};
+
+const providershow = () => {
+  if (state.getOneInventary.providers.length) {
+    state.keyProvidersModal = random(1, 999);
+    state.showProviders = true;
   }
 };
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('fetchAllInventary');
+  await store.dispatch('fetchAllPInventary');
+  await store.dispatch('fetchAllNameInventary');
+  state.loader = false;
+});
 </script>
 
 <style scoped>

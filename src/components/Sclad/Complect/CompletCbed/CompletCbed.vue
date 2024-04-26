@@ -7,50 +7,44 @@
     <div class="table_block">
       <TableComplect
         type="cbed"
-        :parentType="parentType"
+        :parentType="state.parentType"
         @unmount_clear_selected_object="clearSelectedObject"
       />
     </div>
     <Loader v-if="loader" />
   </div>
 </template>
-<script>
-import { mapMutations } from 'vuex';
+<script setup>
+import { useStore } from 'vuex';
 import SelectObject from '@/UI/SelectObject';
 import TableComplect from '@/components/Sclad/Complect/TableComplect';
+import { reactive, ref } from 'vue';
 
-export default {
-  data() {
-    return {
-      loader: false,
-      parentType: null
-    };
-  },
-  components: {
-    SelectObject,
-    TableComplect
-  },
-  methods: {
-    ...mapMutations(['breackFIlterAssembl']),
-    async unmount_select_object(data) {
-      if (!data) {
-        this.loader = true;
-        this.breackFIlterAssembl();
-        this.parentType = null;
-        this.loader = false;
-        return;
-      }
-      const { select_type, obj } = data;
-      this.parentType = {
-        parent_id: obj.id,
-        parent_type: select_type
-      };
-      this.loader = false;
-    },
-    clearSelectedObject() {
-      this.$refs.selectedObjectRef.clear();
-    }
+const store = useStore();
+const state = reactive({
+  loader: false,
+  parentType: null
+});
+const selectedObjectRef = ref(null);
+
+const unmount_select_object = data => {
+  if (!data) {
+    state.loader = true;
+    store.commit('breackFIlterAssembl');
+    state.parentType = null;
+    state.loader = false;
+    return;
   }
+  const { select_type, obj } = data;
+  state.parentType = {
+    parent_id: obj.id,
+    parent_type: select_type
+  };
+  state.loader = false;
+};
+
+const clearSelectedObject = () => {
+  selectedObjectRef.value.clear();
 };
 </script>
 <style scoped>

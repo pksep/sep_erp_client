@@ -5,14 +5,18 @@
       <div>
         <span>Минимальный остаток: </span>
         <p>
-          <input type="text" v-model="minRemainder" @keyup="update" />
+          <input type="text" v-model="state.minRemainder" @keyup="update" />
           <span>мес. потребление</span>
         </p>
       </div>
       <div>
         <span>Рекомендуемый остаток: </span>
         <p>
-          <input type="text" v-model="recommendedRemainder" @keyup="update" />
+          <input
+            type="text"
+            v-model="state.recommendedRemainder"
+            @keyup="update"
+          />
           <span>мес. потребление</span>
         </p>
       </div>
@@ -20,11 +24,11 @@
     <div class="container__out-btn-control">
       <div
         class="btn-control out-btn-control"
-        v-if="updateDeficit"
+        v-if="state.updateDeficit"
         style="margin-top: 30px"
       >
         <button
-          v-if="hasAcess"
+          v-if="state.hasAcess"
           class="btn-status btn-black"
           style="height: 0px"
           @click="setUpdate"
@@ -35,61 +39,63 @@
     </div>
   </div>
 </template>
-<script>
-import { mapGetters, mapActions } from 'vuex';
-export default {
-  data() {
-    return {
-      minRemainder: 0,
-      recommendedRemainder: 0,
-      id: null,
+<script setup>
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
 
-      updateDeficit: false
-    };
-  },
-  computed: {
-    ...mapGetters(['getDeficit', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('settings', 'changeEverything', 'deficit', true);
-    }
-  },
-  methods: {
-    ...mapActions(['fetchDeficit', 'fetchUpdateDeficit']),
+const store = useStore();
+const state = reactive({
+  minRemainder: 0,
+  recommendedRemainder: 0,
+  id: null,
+  loader: false,
 
-    update() {
-      if (
-        isNaN(this.minRemainder) ||
-        isNaN(this.recommendedRemainder) ||
-        this.minRemainder.length > 1 ||
-        this.recommendedRemainder.length > 1
-      ) {
-        if (this.getDeficit && this.getDeficit.length) {
-          this.minRemainder = this.getDeficit[0].minRemainder;
-          this.recommendedRemainder = this.getDeficit[0].recommendedRemainder;
-        }
-        return false;
-      }
-      this.updateDeficit = true;
-    },
-    setUpdate() {
-      this.fetchUpdateDeficit({
-        minRemainder: Number(this.minRemainder),
-        recommendedRemainder: Number(this.recommendedRemainder),
-        id: this.id
-      });
+  updateDeficit: false,
+  getDeficit: computed(() => store.getters.getDeficit),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('settings', 'changeEverything', 'deficit', true)
+  )
+});
 
-      this.updateDeficit = false;
+const update = () => {
+  if (
+    isNaN(state.minRemainder) ||
+    isNaN(state.recommendedRemainder) ||
+    state.minRemainder.length > 1 ||
+    state.recommendedRemainder.length > 1
+  ) {
+    if (state.getDeficit) {
+      state.minRemainder = state.getDeficit.minRemainder;
+      state.recommendedRemainder = state.getDeficit.recommendedRemainder;
     }
-  },
-  async mounted() {
-    await this.fetchDeficit();
-    if (this.getDeficit && this.getDeficit.length) {
-      this.minRemainder = this.getDeficit[0].minRemainder;
-      this.recommendedRemainder = this.getDeficit[0].recommendedRemainder;
-      this.id = this.getDeficit[0].id;
-    }
+    return false;
   }
+  state.updateDeficit = true;
 };
+
+const setUpdate = async () => {
+  state.loader = true;
+  await store.dispatch('fetchUpdateDeficit', {
+    minRemainder: Number(state.minRemainder),
+    recommendedRemainder: Number(state.recommendedRemainder),
+    id: state.id
+  });
+  state.loader = false;
+
+  state.updateDeficit = false;
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('fetchDeficit');
+  state.loader = false;
+
+  if (state.getDeficit.length) {
+    state.minRemainder = state.getDeficit.minRemainder;
+    state.recommendedRemainder = state.getDeficit.recommendedRemainder;
+    state.id = state.getDeficit.id;
+  }
+});
 </script>
 
 <style scoped>

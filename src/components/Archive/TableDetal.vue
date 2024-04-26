@@ -2,7 +2,7 @@
   <table class="table-base-detal">
     <tr>
       <th colspan="2" style="font-size: 12px">
-        Кол-во: {{ allDetal().length }}
+        Кол-во: {{ state.allDetal.length }}
       </th>
     </tr>
     <tbody class="fixed_table_10">
@@ -23,7 +23,7 @@
       </tr>
     </tbody>
     <tr
-      v-for="detal in allDetal()"
+      v-for="detal in state.allDetal"
       :key="detal"
       class="td-row"
       @click="e => setObject(detal, e.target.parentElement)"
@@ -37,45 +37,39 @@
   </table>
 
   <DetalModal
-    :key="detalModalKey"
-    v-if="parametrs_detal"
-    :id="parametrs_detal"
+    :key="state.detalModalKey"
+    v-if="state.parametrs_detal"
+    :id="state.parametrs_detal"
   />
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapMutations } from 'vuex';
 import DetalModal from '@/components/BaseDetal/DetalModal';
+import { computed, reactive } from 'vue';
+import { useStore } from 'vuex';
 
-export default {
-  data() {
-    return {
-      selected: null,
-      tr: null,
+const store = useStore();
 
-      detalModalKey: null,
-      parametrs_detal: null
-    };
-  },
-  components: {
-    DetalModal
-  },
-  computed: mapGetters(['allDetal']),
-  methods: {
-    ...mapMutations(['filterDetalToArticle']),
-    async setObject(detal, e) {
-      this.selected = detal;
-      this.tr = eSelectSpan(this.tr, e);
+const state = reactive({
+  selected: null,
+  tr: null,
+  detalModalKey: null,
+  parametrs_detal: null,
+  allDetal: computed(() => store.getters.allDetal)
+});
 
-      if (!detal.id) return false;
-      this.parametrs_detal = detal.id;
-      this.detalModalKey = random(1, 999);
-    },
-    keySearch(str) {
-      this.filterDetalToArticle(String(str));
-    }
-  }
+const setObject = (detal, e) => {
+  state.selected = detal;
+  state.tr = eSelectSpan(state.tr, e);
+
+  if (!detal.id) return false;
+  state.parametrs_detal = detal.id;
+  state.detalModalKey = random(1, 999);
+};
+
+const keySearch = str => {
+  store.commit('filterDetalToArticle', String(str));
 };
 </script>
 

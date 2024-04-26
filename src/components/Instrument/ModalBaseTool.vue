@@ -3,74 +3,79 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3 v-if="typeInstrument == 3">Добавление меритального инструмента</h3>
-        <h3 v-else-if="typeInstrument == 2">Добавление оснастки</h3>
+        <h3 v-if="props.typeInstrument == 3">
+          Добавление меритального инструмента
+        </h3>
+        <h3 v-else-if="props.typeInstrument == 2">Добавление оснастки</h3>
         <h3 v-else>Добавление инструмента</h3>
         <div class="type-issue">
-          <span ref="all" class="active" @click="e => instansTools(0, e.target)"
+          <span
+            ref="allRefs"
+            class="active"
+            @click="e => instansTools(0, e.target)"
             >Все</span
           >
-          <span ref="ins" @click="e => instansTools(1, e.target)"
+          <span ref="insRefs" @click="e => instansTools(1, e.target)"
             >Инструмент</span
           >
-          <span ref="osn" @click="e => instansTools(2, e.target)"
+          <span ref="osnRefs" @click="e => instansTools(2, e.target)"
             >Оснастка</span
           >
-          <span ref="mer" @click="e => instansTools(3, e.target)"
+          <span ref="merRefs" @click="e => instansTools(3, e.target)"
             >Мерительный инструмент</span
           >
         </div>
         <div class="body_table_instr">
           <DynamicComponentTable
             :title="'Тип (инструмента или оснастки)'"
-            :items="allTInstrument"
-            @search="serhType"
+            :items="state.allTInstrument"
+            @search="searchType"
             @clickMat="clickTInstrument"
           />
           <DynamicComponentTable
             :title="'Подтип'"
-            :items="allPTInstrument"
-            @search="serhPType"
+            :items="state.allPTInstrument"
+            @search="searchPType"
             @clickMat="clickPTInstrument"
           />
           <DynamicComponentTable
             :title="' Наименование (Марка / типоразмер)'"
-            :items="allPPTInstrument"
-            @search="serhName"
+            :items="state.allPPTInstrument"
+            @search="searchName"
             @clickMat="clickPPTInstrument"
             @dbClickMat="dbClickPPTInstrument"
           />
         </div>
-        <div class="btn-control body_table_instr" v-if="hasAcess">
+        <div class="btn-control body_table_instr" v-if="state.hasAcess">
           <button
             class="btn-small btn-add"
-            v-if="!get_one"
+            v-if="!props.get_one"
             @click="addInstrumentToList"
           >
             Выбрать
           </button>
           <button
             class="btn-small btn-add"
-            v-if="get_one"
+            v-if="props.get_one"
             @click="returnOneInstrument"
           >
             Выбрать
           </button>
         </div>
-        <div v-if="instrumentList.length > 0">
+        <div v-if="state.instrumentList.length > 0">
           <table>
             <tr>
               <th>Выбранное</th>
               <th>Действие</th>
             </tr>
-            <tr v-for="instr of instrumentList" :key="instr">
+            <tr v-for="instr of state.instrumentList" :key="instr">
               <td>{{ instr.name }}</td>
               <td class="delete_span" @click="delInstr(instr.id)">удалить</td>
             </tr>
           </table>
         </div>
-        <div class="container__out-btn-control" v-if="hasAcess">
-          <div class="btn-control out-btn-control" v-if="!get_one">
+        <div class="container__out-btn-control" v-if="state.hasAcess">
+          <div class="btn-control out-btn-control" v-if="!props.get_one">
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button
               class="btn-status btn-black"
@@ -84,152 +89,139 @@
       </div>
     </div>
     <ModalInstrumentInformation
-      v-if="showModalInformation"
-      :key="keyModalInformation"
-      :id="PPTInstrument.id"
+      v-if="state.showModalInformation"
+      :key="state.keyModalInformation"
+      :id="state.PPTInstrument.id"
     />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
-import MixModal from '../../mixins/mixmodal';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInformation';
+import { useModal } from '../../mixins/composable/useModal';
+import { computed, onMounted, reactive, ref } from 'vue';
+import { useStore } from 'vuex';
 
-export default {
-  props: ['listInstrument', 'typeInstrument', 'get_one'],
-  data() {
-    return {
-      TInstrument: null,
-      PTInstrument: null,
-      PPTInstrument: null,
-      showModalInformation: false,
-      keyModalInformation: random(1, 999),
-      span: null,
+const emits = defineEmits(['unmount', 'unmount_instrument']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
 
-      instrumentList: [],
-      instrumentListId: []
-    };
-  },
-  computed: {
-    ...mapGetters([
-      'allTInstrument',
-      'allPTInstrument',
-      'allPPTInstrument',
-      'getOneNameInstrument',
-      'hasRoleAcess'
-    ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseTools', 'changeEverything');
-    }
-  },
-  components: { DynamicComponentTable, ModalInstrumentInformation },
-  mixins: [MixModal],
-  methods: {
-    ...mapActions([
-      'fetchAllInstruments',
-      'getAllPTInstances',
-      'banNameInstrument',
-      'getPTInstrumentList',
-      'getAllNameInstrument'
-    ]),
-    ...mapMutations([
-      'filterAllpInstrument',
-      'getInstansTools',
-      'searchTypeInst',
-      'searchPTInst',
-      'searchNameInst'
-    ]),
+const props = defineProps(['listInstrument', 'typeInstrument', 'get_one']);
+const store = useStore();
 
-    destroyModalF() {
-      this.showModalInformation = false;
-    },
-    clickTInstrument(instrument) {
-      this.TInstrument = instrument;
-      this.filterAllpInstrument(instrument);
-    },
-    clickPTInstrument(PTInstrument) {
-      this.PTInstrument = PTInstrument;
-      this.getAllPTInstances(PTInstrument.id);
-    },
-    clickPPTInstrument(PPTInstrument) {
-      this.PPTInstrument = PPTInstrument;
-    },
-    dbClickPPTInstrument() {
-      this.showModalInformation = true;
-      this.keyModalInformation = random(10, 999);
-    },
-    addInstrumentToList() {
-      if (!this.PPTInstrument) return 0;
+const state = reactive({
+  TInstrument: null,
+  PTInstrument: null,
+  PPTInstrument: null,
+  showModalInformation: false,
+  keyModalInformation: random(1, 999),
+  span: null,
 
-      let add = true;
-      if (this.instrumentList.length > 0) {
-        for (const inst of this.instrumentList) {
-          if (inst.id == this.PPTInstrument.id) add = false;
-        }
-      }
-      if (add) {
-        this.instrumentListId.push(this.PPTInstrument.id);
-        this.instrumentList.push(this.PPTInstrument);
-      }
-    },
-    returnOneInstrument() {
-      if (!this.PPTInstrument) return 0;
-      this.$emit('unmount_instrument', this.PPTInstrument);
-      return this.destroyModalF();
-    },
-    delInstr(id) {
-      this.instrumentList = this.instrumentList.filter(inst => inst.id != id);
-      this.instrumentListId = this.instrumentListId.filter(inst => inst != id);
-    },
-    addInstruement() {
-      this.destroyModalF();
-      this.$emit('unmount_instrument', {
-        instrumentListId: this.instrumentListId,
-        instrumentList: this.instrumentList
-      });
-    },
-    instansTools(tools, span) {
-      this.getInstansTools(tools);
+  instrumentList: [],
+  instrumentListId: [],
+  loader: false,
 
-      if (!this.span) this.span = this.$refs.all;
-      this.span.classList.remove('active');
-      span.classList.add('active');
-      this.span = span;
-    },
-    serhType(inst) {
-      this.searchTypeInst(inst);
-    },
-    serhPType(inst) {
-      this.searchPTInst(inst);
-    },
-    serhName(inst) {
-      this.searchNameInst(inst);
-    }
-  },
-  async mounted() {
-    await this.fetchAllInstruments();
-    await this.getPTInstrumentList();
-    await this.getAllNameInstrument();
-    if (this.$props.typeInstrument) {
-      if (this.$props.typeInstrument == 1)
-        this.instansTools(this.$props.typeInstrument, this.$refs.ins);
-      if (this.$props.typeInstrument == 2)
-        this.instansTools(this.$props.typeInstrument, this.$refs.osn);
-      if (this.$props.typeInstrument == 3)
-        this.instansTools(this.$props.typeInstrument, this.$refs.mer);
+  allTInstrument: computed(() => store.getters.allTInstrument),
+  allPTInstrument: computed(() => store.getters.allPTInstrument),
+  allPPTInstrument: computed(() => store.getters.allPPTInstrument),
+  getOneNameInstrument: computed(() => store.getters.getOneNameInstrument),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseEquipment', 'changeEverything')
+  )
+});
 
-      this.getInstansTools(this.$props.typeInstrument);
-    }
-    if (this.$props.listInstrument) {
-      this.instrumentList = this.$props.listInstrument;
-      this.$props.listInstrument.forEach(el => {
-        this.instrumentListId.push(el.id);
-      });
+const allRefs = ref(null);
+const insRefs = ref(null);
+const osnRefs = ref(null);
+const merRefs = ref(null);
+
+const clickTInstrument = instrument => {
+  state.TInstrument = instrument;
+  store.commit('filterAllpInstrument', instrument);
+};
+const clickPTInstrument = async PTInstrument => {
+  state.PTInstrument = PTInstrument;
+  await store.dispatch('getAllPTInstances', PTInstrument.id);
+};
+const clickPPTInstrument = PPTInstrument => {
+  state.PPTInstrument = PPTInstrument;
+};
+const dbClickPPTInstrument = () => {
+  state.showModalInformation = true;
+  state.keyModalInformation = random(10, 999);
+};
+const addInstrumentToList = () => {
+  if (!state.PPTInstrument) return 0;
+
+  let add = true;
+  if (state.instrumentList.length > 0) {
+    for (const inst of state.instrumentList) {
+      if (inst.id == state.PPTInstrument.id) add = false;
     }
   }
+  if (add) {
+    state.instrumentListId.push(state.PPTInstrument.id);
+    state.instrumentList.push(state.PPTInstrument);
+  }
 };
+const returnOneInstrument = () => {
+  if (!state.PPTInstrument) return 0;
+  emits('unmount_instrument', state.PPTInstrument);
+  return destroyModalF();
+};
+const delInstr = id => {
+  state.instrumentList = state.instrumentList.filter(inst => inst.id != id);
+  state.instrumentListId = state.instrumentListId.filter(inst => inst != id);
+};
+const addInstruement = () => {
+  destroyModalF();
+  emits('unmount_instrument', {
+    instrumentListId: state.instrumentListId,
+    instrumentList: state.instrumentList
+  });
+};
+const instansTools = (tools, span) => {
+  store.commit('getInstansTools', tools);
+
+  if (!this.span) state.span = allRefs.value;
+  state.span.classList.remove('active');
+  span.classList.add('active');
+  state.span = span;
+};
+const searchType = inst => {
+  store.commit('searchTypeInst', inst);
+};
+const searchPType = inst => {
+  store.commit('searchPTInst', inst);
+};
+const searchName = inst => {
+  store.commit('searchNameInst', inst);
+};
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('fetchAllInstruments');
+  await store.dispatch('getPTInstrumentList');
+  await store.dispatch('getAllNameInstrument');
+  if (props.typeInstrument) {
+    if (props.typeInstrument == 1)
+      instansTools(props.typeInstrument, insRefs.value);
+    if (props.typeInstrument == 2)
+      instansTools(props.typeInstrument, osnRefs.value);
+    if (props.typeInstrument == 3)
+      instansTools(props.typeInstrument, merRefs.value);
+
+    store.commit('getInstansTools', props.typeInstrument);
+  }
+  if (props.listInstrument) {
+    state.instrumentList = props.listInstrument;
+    props.listInstrument.forEach(el => {
+      state.instrumentListId.push(el.id);
+    });
+  }
+  state.loader = false;
+});
 </script>
 
 <style scoped>

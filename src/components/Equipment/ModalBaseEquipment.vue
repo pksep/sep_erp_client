@@ -7,54 +7,54 @@
         <div class="body_table_instr">
           <DynamicComponentTable
             :title="'Тип'"
-            :items="allEquipmentType"
+            :items="state.allEquipmentType"
             @search="serhType"
             @clickMat="clickEquipmentType"
           />
           <DynamicComponentTable
             :title="'Подтип'"
-            :items="allEquipmentPType"
+            :items="state.allEquipmentPType"
             @search="serhPType"
             @clickMat="clickEquipmentPType"
           />
           <DynamicComponentTable
             :title="' Наименование (Марка / типоразмер)'"
-            :items="allEquipment"
+            :items="state.allEquipment"
             @search="serhEq"
             @clickMat="clickEquipment"
             @dbClickMat="dbClickEquipment"
           />
         </div>
-        <div class="btn-control body_table_instr" v-if="hasAcess">
+        <div class="btn-control body_table_instr" v-if="state.hasAcess">
           <button
             class="btn-small btn-add"
-            v-if="!get_one"
-            @click="addEuipmentToList"
+            v-if="!props.get_one"
+            @click="addEquipmentToList"
           >
             Выбрать
           </button>
           <button
             class="btn-small btn-add"
-            v-if="get_one"
+            v-if="props.get_one"
             @click="returnOneEquipment"
           >
             Выбрать
           </button>
         </div>
-        <div v-if="equipmentList.length > 0">
+        <div v-if="state.equipmentList?.length">
           <table>
             <tr>
               <th>Выбранное</th>
               <th>Действие</th>
             </tr>
-            <tr v-for="eq of equipmentList" :key="eq">
+            <tr v-for="eq of state.equipmentList" :key="eq">
               <td>{{ eq.name }}</td>
               <td class="delete_span" @click="delEQ(eq.id)">удалить</td>
             </tr>
           </table>
         </div>
-        <div class="container__out-btn-control" v-if="hasAcess">
-          <div class="btn-control out-btn-control" v-if="!get_one">
+        <div class="container__out-btn-control" v-if="state.hasAcess">
+          <div class="btn-control out-btn-control" v-if="!props.get_one">
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button
               class="btn-status btn-black"
@@ -68,127 +68,110 @@
       </div>
     </div>
     <ModalInformation
-      v-if="eq_modal_id"
-      :id="eq_modal_id"
-      :key="keyModalInformation"
+      v-if="state.eq_modal_id"
+      :id="state.eq_modal_id"
+      :key="state.keyModalInformation"
     />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import ModalInformation from './ModalInformation';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
-import MixModal from '../../mixins/mixmodal';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '../../mixins/composable/useModal';
 
-export default {
-  props: ['listEquipment', 'get_one'],
-  data() {
-    return {
-      equipmentT: null,
-      equipmentPT: null,
+const emits = defineEmits(['unmount_eq']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
+const props = defineProps(['listEquipment', 'get_one']);
+const store = useStore();
+const state = reactive({
+  loader: false,
+  equipmentT: null,
+  equipmentPT: null,
+  eq_modal_id: null,
+  keyModalInformation: random(1, 999),
+  equipmentList: [],
+  equipmentListId: [],
+  allEquipmentType: computed(() => store.getters.allEquipmentType),
+  allEquipmentPType: computed(() => store.getters.allEquipmentPType),
+  allEquipment: computed(() => store.getters.allEquipment),
+  equipment: computed(() => store.getters.equipment),
+  getUsers: computed(() => store.getters.getUsers),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseEquipment', 'changeEverything')
+  )
+});
 
-      eq_modal_id: null,
-      keyModalInformation: random(1, 999),
+const clickEquipmentType = equipment => {
+  state.equipmentT = equipment;
+  store.commit('filterAllPTEquipment', state.equipmentT);
+};
+const clickEquipmentPType = equipmentPT => {
+  state.equipmentPT = equipmentPT;
+  store.dispatch('getOneEquipmentPType', equipmentPT.id);
+};
 
-      equipmentList: [],
-      equipmentListId: []
-    };
-  },
-  mixins: [MixModal],
-  computed: {
-    ...mapGetters([
-      'allEquipmentType',
-      'allEquipmentPType',
-      'allEquipment',
-      'equipment',
-      'hasRoleAcess'
-    ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseEquipment', 'changeEverything');
-    }
-  },
-  components: { DynamicComponentTable, ModalInformation },
-  methods: {
-    ...mapActions([
-      'fetchAllEquipmentType',
-      'getOneEquipmentPType',
-      'fetchOneEquipment',
-      'getAllEquipmentPType',
-      'fetchAllEquipment'
-    ]),
-    ...mapMutations([
-      'filterAllPTEquipment',
-      'searchTypeEq',
-      'searchPTypeEq',
-      'searchEq'
-    ]),
+const clickEquipment = eq => {
+  store.dispatch('fetchOneEquipment', eq.id);
+};
+const dbClickEquipment = eq => {
+  state.eq_modal_id = eq.id;
+  state.keyModalInformation = random(10, 999);
+};
+const addEquipmentToList = () => {
+  if (!state.equipment) return 0;
 
-    clickEquipmentType(equipment) {
-      this.equipmentT = equipment;
-      this.filterAllPTEquipment(this.equipmentT);
-    },
-    clickEquipmentPType(equipmentPT) {
-      this.equipmentPT = equipmentPT;
-      this.getOneEquipmentPType(equipmentPT.id);
-    },
-    clickEquipment(eq) {
-      this.fetchOneEquipment(eq.id);
-    },
-    dbClickEquipment(eq) {
-      this.eq_modal_id = eq.id;
-      this.keyModalInformation = random(10, 999);
-    },
-    addEuipmentToList() {
-      if (!this.equipment) return 0;
-
-      let add = true;
-      if (this.equipmentList.length > 0) {
-        for (const eq of this.equipmentList) {
-          if (eq.id == this.equipment.id) add = false;
-        }
-      }
-      if (add) {
-        this.equipmentListId.push(this.equipment.id);
-        this.equipmentList.push(this.equipment);
-      }
-    },
-    returnOneEquipment() {
-      if (!this.equipment) return 0;
-      this.$emit('unmount_eq', this.equipment);
-      return this.destroyModalF();
-    },
-    delEQ(id) {
-      this.equipmentList = this.equipmentList.filter(eq => eq.id != id);
-      this.equipmentListId = this.equipmentListId.filter(eq => eq != id);
-    },
-    addEquipment() {
-      this.destroyModalF();
-      this.$emit('unmount_eq', {
-        equipmentListId: this.equipmentListId,
-        equipmentList: this.equipmentList
-      });
-    },
-    serhType(eq) {
-      this.searchTypeEq(eq);
-    },
-    serhPType(eq) {
-      this.searchPTypeEq(eq);
-    },
-    serhEq(eq) {
-      this.searchEq(eq);
-    }
-  },
-  async mounted() {
-    this.fetchAllEquipmentType();
-    this.getAllEquipmentPType();
-    this.fetchAllEquipment(true);
-    if (this.$props.listEquipment) {
-      this.equipmentList = this.$props.listEquipment;
-      this.$props.listEquipment.forEach(el => this.equipmentListId.push(el.id));
+  let add = true;
+  if (state.equipmentList?.length) {
+    for (const eq of state.equipmentList) {
+      if (eq.id == state.equipment.id) add = false;
     }
   }
+  if (add) {
+    state.equipmentListId.push(state.equipment.id);
+    state.equipmentList.push(state.equipment);
+  }
 };
+const returnOneEquipment = () => {
+  if (!state.equipment) return 0;
+  emits('unmount_eq', state.equipment);
+  return destroyModalF();
+};
+const delEQ = id => {
+  state.equipmentList = state.equipmentList.filter(eq => eq.id != id);
+  state.equipmentListId = state.equipmentListId.filter(eq => eq != id);
+};
+const addEquipment = () => {
+  destroyModalF();
+  emits('unmount_eq', {
+    equipmentListId: state.equipmentListId,
+    equipmentList: state.equipmentList
+  });
+};
+const serhType = eq => {
+  store.commit('searchTypeEq', eq);
+};
+const serhPType = eq => {
+  store.commit('searchPTypeEq', eq);
+};
+const serhEq = eq => {
+  store.commit('searchEq', eq);
+};
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('fetchAllEquipmentType');
+  await store.dispatch('getAllEquipmentPType');
+  await store.dispatch('fetchAllEquipment', true);
+  state.loader = false;
+  if (props.listEquipment) {
+    state.equipmentList = props.listEquipment;
+    props.listEquipment.forEach(el => state.equipmentListId.push(el.id));
+  }
+});
 </script>
 
 <style scoped>

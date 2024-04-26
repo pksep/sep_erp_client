@@ -4,10 +4,10 @@
     <div class="cont">
       <DynamicComponentTable
         :title="'Тип (инструмента или оснастки)'"
-        :items="allTInstrument"
+        :items="state.allTInstrument"
         @clickMat="clickTInstrument"
       />
-      <div class="btn-control" v-if="hasAcess">
+      <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-add btn-small" @click="create('TYPE')">
           Создать
         </button>
@@ -20,11 +20,11 @@
     <div class="cont">
       <DynamicComponentTable
         :title="'Подтип'"
-        :items="allPTInstrument"
+        :items="state.allPTInstrument"
         :type="'PT'"
         @clickMat="clickPTInstrument"
       />
-      <div class="btn-control" v-if="hasAcess">
+      <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-add btn-small" @click="create('PODTYPE')">
           Создать
         </button>
@@ -36,132 +36,131 @@
     </div>
     <AddEditInstruent
       @unmount="unmount"
-      :parametrs="parametrs"
-      v-if="showIs"
-      :key="keyModals"
+      :parametrs="state.parametrs"
+      v-if="state.showIs"
+      :key="state.keyModals"
     />
+    <Loader v-if="loader" />
   </div>
 </template>
 
-<script>
+<script setup>
 import { random } from 'lodash';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
+import { useStore } from 'vuex';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import AddEditInstruent from '@/components/Instrument/AddEditInstrument';
+import { computed, onMounted, reactive } from 'vue';
 
-export default {
-  data() {
-    return {
-      showIs: false,
-      parametrs: null,
-      keyModals: random(20, 999),
-      TInstrument: null,
-      PTInstrument: null
-    };
-  },
-  computed: {
-    ...mapGetters(['allTInstrument', 'allPTInstrument', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'toolsAndAccessories',
-        true
-      );
-    }
-  },
-  components: { AddEditInstruent, DynamicComponentTable },
-  methods: {
-    ...mapActions([
-      'addNewTInstrument',
-      'fetchAllInstruments',
-      'removeTInstrument',
-      'updateTInstrument',
-      'addNewPTInstrument',
-      'removePTInstrument',
-      'updatePTInstryment'
-    ]),
-    ...mapMutations(['filterAllpInstrument']),
+const store = useStore();
+const state = reactive({
+  showIs: false,
+  parametrs: null,
+  keyModals: random(20, 999),
+  TInstrument: null,
+  PTInstrument: null,
+  loader: false,
 
-    unmount(res) {
-      if (!res) return 0;
+  allTInstrument: computed(() => store.getters.allTInstrument),
+  allPTInstrument: computed(() => store.getters.allPTInstrument),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'settings',
+      'changeEverything',
+      'toolsAndAccessories',
+      true
+    )
+  )
+});
 
-      if (res.type == 'TYPE') {
-        if (res.action == 'edit')
-          this.updateTInstrument({
-            id: this.TInstrument.id,
-            name: res.name,
-            instans: res.instans
-          });
-        if (res.action == 'create')
-          this.addNewTInstrument({
-            name: res.name,
-            instans: res.instans
-          });
-      }
-      if (res.type == 'PODTYPE') {
-        if (!this.TInstrument) return 0;
-        if (res.action == 'create')
-          this.addNewPTInstrument({
-            name: res.name,
-            parentId: this.TInstrument.id
-          });
-        if (res.action == 'edit')
-          this.updatePTInstryment({ id: this.PTInstrument.id, name: res.name });
-      }
-    },
-    clickTInstrument(instrument) {
-      this.TInstrument = instrument;
-      if (instrument.pInstruments) this.filterAllpInstrument(instrument);
-    },
-    clickPTInstrument(PTInstrument) {
-      this.PTInstrument = PTInstrument;
-    },
-    create(instrument, type = 'create') {
-      if (instrument == 'PODTYPE') {
-        if (!this.TInstrument) return 0;
-        this.parametrs = { instrument, type, parent: this.TInstrument };
-      }
-      if (instrument == 'TYPE') this.parametrs = { instrument, type };
+const unmount = async res => {
+  if (!res) return 0;
 
-      this.keyModals = random(2, 999);
-      this.showIs = true;
-    },
-    edit(instrument, type = 'edit') {
-      if (!this.TInstrument) return 0;
-      if (instrument == 'TYPE') {
-        this.parametrs = {
-          instrument,
-          type,
-          data: {
-            name: this.TInstrument.name,
-            instans: this.TInstrument.instans
-          }
-        };
-      }
-
-      if (instrument == 'PODTYPE') {
-        if (!this.PTInstrument) return 0;
-        this.parametrs = {
-          instrument,
-          type,
-          parent: this.TInstrument,
-          data: { name: this.PTInstrument.name }
-        };
-      }
-
-      this.keyModals = random(2, 999);
-      this.showIs = true;
-    },
-    remove(type) {
-      if (type == 'TYPE' && this.TInstrument)
-        this.removeTInstrument(this.TInstrument.id);
-      if (type == 'PODTYPE' && this.PTInstrument)
-        this.removePTInstrument(this.PTInstrument.id);
-    }
-  },
-  async mounted() {
-    this.fetchAllInstruments();
+  if (res.type == 'TYPE') {
+    if (res.action == 'edit')
+      await store.dispatch('updateTInstrument', {
+        id: state.TInstrument.id,
+        name: res.name,
+        instans: res.instans
+      });
+    if (res.action == 'create')
+      await store.dispatch('addNewTInstrument', {
+        name: res.name,
+        instans: res.instans
+      });
+  }
+  if (res.type == 'PODTYPE') {
+    if (!state.TInstrument) return 0;
+    if (res.action == 'create')
+      await store.dispatch('addNewPTInstrument', {
+        name: res.name,
+        parentId: state.TInstrument.id
+      });
+    if (res.action == 'edit')
+      await store.dispatch('updatePTInstryment', {
+        id: state.PTInstrument.id,
+        name: res.name
+      });
   }
 };
+
+const clickTInstrument = instrument => {
+  state.TInstrument = instrument;
+  if (instrument.pInstruments) store.commit('filterAllpInstrument', instrument);
+};
+
+const clickPTInstrument = PTInstrument => {
+  state.PTInstrument = PTInstrument;
+};
+
+const create = (instrument, type = 'create') => {
+  if (instrument == 'PODTYPE') {
+    if (!state.TInstrument) return 0;
+    state.parametrs = { instrument, type, parent: state.TInstrument };
+  }
+  if (instrument == 'TYPE') state.parametrs = { instrument, type };
+
+  state.keyModals = random(2, 999);
+  state.showIs = true;
+};
+
+const edit = (instrument, type = 'edit') => {
+  if (!state.TInstrument) return 0;
+
+  if (instrument == 'TYPE') {
+    state.parametrs = {
+      instrument,
+      type,
+      data: {
+        name: state.TInstrument.name,
+        instans: state.TInstrument.instans
+      }
+    };
+  }
+
+  if (instrument == 'PODTYPE') {
+    if (!state.PTInstrument) return 0;
+    state.parametrs = {
+      instrument,
+      type,
+      parent: state.TInstrument,
+      data: { name: state.PTInstrument.name }
+    };
+  }
+
+  state.keyModals = random(2, 999);
+  state.showIs = true;
+};
+
+const remove = async type => {
+  if (type == 'TYPE' && state.TInstrument)
+    await store.dispatch('removeTInstrument', state.TInstrument.id);
+  if (type == 'PODTYPE' && state.PTInstrument)
+    await store.dispatch('removePTInstrument', state.PTInstrument.id);
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('fetchAllInstruments');
+  state.loader = false;
+});
 </script>

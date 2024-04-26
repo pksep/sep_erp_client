@@ -3,7 +3,7 @@
     <tbody class="fixed_table_10">
       <tr>
         <td colspan="5" style="font-size: 12px" class="center">
-          Всего: {{ banFiles.length }}
+          Всего: {{ state.banFiles.length }}
         </td>
       </tr>
       <tr>
@@ -20,7 +20,7 @@
       </tr>
     </tbody>
     <tr
-      v-for="(file, inx) in banFiles"
+      v-for="(file, inx) in state.banFiles"
       :key="file"
       class="td-row"
       @click="e => setObject(file, e.target.parentElement)"
@@ -37,33 +37,31 @@
     </tr>
   </table>
 </template>
-<script>
+<script setup>
 import { getReversDate } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapMutations } from 'vuex';
+import { computed, reactive } from 'vue';
+import { useStore } from 'vuex';
 
-export default {
-  data() {
-    return {
-      selected: null,
-      tr: null
-    };
-  },
-  computed: mapGetters(['banFiles']),
-  methods: {
-    ...mapMutations(['searchToBanFiles']),
-    getDateRevers(date) {
-      return getReversDate(date).date;
-    },
-    async setObject(file, e) {
-      this.selected = file;
+const store = useStore();
 
-      this.tr = eSelectSpan(this.tr, e);
-    },
-    keySearch(str) {
-      this.searchToBanFiles(String(str));
-    }
-  }
+const state = reactive({
+  selected: null,
+  tr: null,
+  banFiles: computed(() => store.getters.banFiles)
+});
+
+const getDateRevers = date => {
+  return getReversDate(date).date;
+};
+
+const setObject = (file, e) => {
+  state.selected = file;
+  state.tr = eSelectSpan(state.tr, e);
+};
+
+const keySearch = str => {
+  store.commit('searchToBanFiles', String(str));
 };
 </script>
 <style>

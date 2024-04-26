@@ -3,7 +3,7 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <div v-if="typeObject == 'TYPE'">
+        <div v-if="typeObject === 'TYPE'">
           <h3>
             {{ typeMaterial ? 'Редактирование' : 'Создание' }} типа материала
             (тип профиля заготовки)

@@ -3,25 +3,25 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <div v-if="parametrs.equipment == 'TYPE'">
-          <h3>{{ titleapp }} типа оборудования</h3>
+        <div v-if="props.parametrs.equipment == 'TYPE'">
+          <h3>{{ state.titleapp }} типа оборудования</h3>
           <div class="block">
             <p class="p_modal_name">
               <span>Наименование: </span>
-              <input type="text" v-model.trim="inputs" />
+              <input type="text" v-model.trim="state.inputs" />
             </p>
           </div>
-          <div class="btn-control out-btn-control" v-if="hasAcess">
+          <div class="btn-control out-btn-control" v-if="state.hasAcess">
             <button
               class="btn-status btn-black"
-              v-if="parametrs.type == 'create'"
+              v-if="props.parametrs.type == 'create'"
               @click="create"
             >
               Сохранить
             </button>
             <button
               class="btn-status btn-black"
-              v-if="parametrs.type == 'edit'"
+              v-if="props.parametrs.type == 'edit'"
               @click="update"
             >
               Сохранить
@@ -29,29 +29,29 @@
             <button class="btn-status" @click="destroyModalF">Отменить</button>
           </div>
         </div>
-        <p v-if="parametrs.parent">
+        <p v-if="props.parametrs.parent">
           <span style="font-weight: bold">Тип: </span
-          ><span>{{ parametrs.parent.name }}</span>
+          ><span>{{ props.parametrs.parent.name }}</span>
         </p>
-        <div v-if="parametrs.equipment == 'PODTYPE'">
-          <h3>{{ titleapp }} подтипа оборудования</h3>
+        <div v-if="props.parametrs.equipment == 'PODTYPE'">
+          <h3>{{ state.titleapp }} подтипа оборудования</h3>
           <div class="block">
             <p style="align-items: center">
               <span>Наименование: </span>
-              <input type="text" v-model.trim="inputs" />
+              <input type="text" v-model.trim="state.inputs" />
             </p>
           </div>
-          <div class="btn-control out-btn-control" v-if="hasAcess">
+          <div class="btn-control out-btn-control" v-if="state.hasAcess">
             <button
               class="btn-status btn-black"
-              v-if="parametrs.type == 'create'"
+              v-if="props.parametrs.type == 'create'"
               @click="create"
             >
               Сохранить
             </button>
             <button
               class="btn-status btn-black"
-              v-if="parametrs.type == 'edit'"
+              v-if="props.parametrs.type == 'edit'"
               @click="update"
             >
               Сохранить
@@ -63,51 +63,52 @@
     </div>
   </div>
 </template>
-<script>
-import { mapGetters } from 'vuex';
-import MixModal from '../../mixins/mixmodal';
+<script setup>
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
+import { showMessage } from '../../js';
+import { useModal } from '../../mixins/composable/useModal';
 
-export default {
-  props: ['parametrs'],
-  data() {
-    return {
-      titleapp: 'Добавление',
-      inputs: ''
-    };
-  },
-  computed: {
-    ...mapGetters(['hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('baseEquipment', 'changeEverything');
-    }
-  },
-  mixins: [MixModal],
-  methods: {
-    create() {
-      if (this.inputs.length < 3) return 0;
-      this.$emit('unmount', {
-        type: this.parametrs.equipment,
-        action: 'create',
-        name: this.inputs
-      });
-      this.destroyModalF();
-    },
+const emits = defineEmits(['unmount']);
+const props = defineProps(['parametrs']);
+const store = useStore();
 
-    update() {
-      if (this.inputs.length < 3) return 0;
-      this.$emit('unmount', {
-        type: this.parametrs.equipment,
-        action: 'edit',
-        name: this.inputs
-      });
-      this.destroyModalF();
-    }
-  },
-  mounted() {
-    if (this.parametrs.type != 'create') this.titleapp = 'Редактирование';
-    if (this.parametrs.type == 'edit') this.inputs = this.parametrs.data.name;
-  }
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
+
+const state = reactive({
+  titleapp: 'Добавление',
+  inputs: '',
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseEquipment', 'changeEverything')
+  )
+});
+
+const create = () => {
+  if (state.inputs.length < 3)
+    return showMessage('', 'Наименование должно быть более 3-х символов', 'w');
+  emits('unmount', {
+    type: props.parametrs.equipment,
+    action: 'create',
+    name: state.inputs
+  });
+  destroyModalF();
 };
+const update = () => {
+  if (state.inputs.length < 3)
+    return showMessage('', 'Наименование должно быть более 3-х символов', 'w');
+  emits('unmount', {
+    type: props.parametrs.equipment,
+    action: 'edit',
+    name: state.inputs
+  });
+  destroyModalF();
+};
+
+onMounted(() => {
+  if (props.parametrs.type != 'create') state.titleapp = 'Редактирование';
+  if (props.parametrs.type == 'edit') state.inputs = props.parametrs.data.name;
+});
 </script>
 
 <style scoped>

@@ -5,7 +5,7 @@
       <div class="block block_name">
         <p class="name_p">
           <span> Наименование (Марка/типоразмер): </span>
-          <input type="text" v-model.trim="obj.name" />
+          <input type="text" v-model.trim="state.obj.name" />
           <label class="label" style="margin: 3px" for="attention"
             >Выделить</label
           >
@@ -13,7 +13,7 @@
             style="width: 10px"
             type="checkbox"
             id="attention"
-            v-model="attention"
+            v-model="state.attention"
           />
         </p>
       </div>
@@ -25,14 +25,14 @@
           <div>
             <DynamicComponentTable
               :title="'Тип (инструмента или оснастки)'"
-              :items="allTInstrument"
+              :items="state.allTInstrument"
               :width="'width-260'"
               @search="serhType"
               @clickMat="clickTInstrument"
             />
             <DynamicComponentTable
               :title="'Подтип'"
-              :items="allPTInstrument"
+              :items="state.allPTInstrument"
               :width="'width-260'"
               @search="serhPType"
               @clickMat="clickPTInstrument"
@@ -45,7 +45,7 @@
             maxlength="250"
             cols="30"
             rows="10"
-            v-model.trim="obj.description"
+            v-model.trim="state.obj.description"
           ></textarea>
         </div>
         <h3>История изменений</h3>
@@ -57,15 +57,15 @@
           <div class="block inputs_block">
             <p>
               <span>Срок поставки в днях: </span>
-              <input type="text" v-model.trim="obj.deliveryTime" />
+              <input type="text" v-model.trim="state.obj.deliveryTime" />
             </p>
             <p>
               <span>Среднестатистическое мес. потребление: </span>
-              <input type="text" v-model.trim="obj.mountUsed" />
+              <input type="text" v-model.trim="state.obj.mountUsed" />
             </p>
             <p>
               <span>Мин. остаток на складе: </span>
-              <input type="text" v-model.trim="obj.min_remaining" />
+              <input type="text" v-model.trim="state.obj.min_remaining" />
             </p>
           </div>
         </div>
@@ -76,12 +76,12 @@
               <th>ИНН</th>
               <th>Наименование</th>
             </tr>
-            <tr v-for="prov in providers" :key="prov">
+            <tr v-for="prov in state.providers" :key="prov">
               <td>{{ prov.inn }}</td>
               <td>{{ prov.name }}</td>
             </tr>
           </table>
-          <div class="btn-control" v-if="hasAcess">
+          <div class="btn-control" v-if="state.hasAcess">
             <button class="btn-small btn-add" @click="addProvider">
               Добавить из базы
             </button>
@@ -89,24 +89,28 @@
         </div>
         <!-- Добавить файл из базы файлов -->
         <div>
-          <div v-if="dataMedia">
+          <div v-if="state.dataMedia">
             <h3>Медиа файлы</h3>
             <MediaSlider
-              v-if="dataMedia"
+              v-if="state.dataMedia"
               :static="true"
-              :data="dataMedia"
-              :key="dataMedia.length"
+              :data="state.dataMedia"
+              :key="state.dataMedia.length"
               :width="'width: 30%;'"
               :width_main="'width: 97%;'"
             />
           </div>
           <MiniTableDocuments
-            :arrFileGet="[...arrFileGet, ...documents]"
+            :arrFileGet="[...state.arrFileGet, ...state.documents]"
             @unmount="setDocs"
             :key="new Date().getTime()"
           />
 
-          <div class="btn-control" style="margin-top: 50px" v-if="hasAcess">
+          <div
+            class="btn-control"
+            style="margin-top: 50px"
+            v-if="state.hasAcess"
+          >
             <button class="btn-small" @click="addFileModal">
               Добавить файл из базы
             </button>
@@ -117,7 +121,7 @@
         </div>
       </div>
     </div>
-    <div class="edit-save-block block" v-if="hasAcess">
+    <div class="edit-save-block block" v-if="state.hasAcess">
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="addInstrument">
         Сохранить
@@ -125,185 +129,158 @@
     </div>
     <ListProvider
       @unmount="pushProvider"
-      :key="keyWhenModalListProvider"
-      v-if="showProvider"
+      :key="state.keyWhenModalListProvider"
+      v-if="state.showProvider"
     />
     <BaseFileModal
-      v-if="showModalFile"
-      :key="fileModalKey"
-      :fileArrModal="arrFileGet"
+      v-if="state.showModalFile"
+      :key="state.fileModalKey"
+      :fileArrModal="state.arrFileGet"
       @unmount="unmount_filemodal"
     />
     <Loader v-if="loader" />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ListProvider from '@/components/BaseProvider/ListProvider';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
+import { useRouter, useRoute } from 'vue-router';
 
-export default {
-  data() {
-    return {
-      TInstrument: null,
-      PTInstrument: null,
-      formData: null,
-      showProvider: false,
-      keyWhenModalListProvider: random(10, 999),
-      providers: [],
-      providersId: [],
-      documents: [],
-      obj: {
-        name: '',
-        parentId: null,
-        deliveryTime: '',
-        mountUsed: '',
-        min_remaining: '',
-        description: ''
-      },
-      fileModalKey: random(1, 999),
-      showModalFile: false,
-      arrFileGet: [],
-      dataMedia: [],
+const route = useRoute();
+const router = useRouter();
+const store = useStore();
+const state = reactive({
+  TInstrument: null,
+  PTInstrument: null,
 
-      loader: false,
-      attention: false
+  formData: null,
+  showProvider: false,
+  keyWhenModalListProvider: random(10, 999),
+  providers: [],
+  providersId: [],
+  documents: [],
+  obj: {
+    name: '',
+    parentId: null,
+    deliveryTime: '',
+    mountUsed: '',
+    min_remaining: '',
+    description: ''
+  },
+  fileModalKey: random(1, 999),
+  showModalFile: false,
+  arrFileGet: [],
+  dataMedia: [],
+
+  loader: false,
+  attention: false,
+
+  allTInstrument: computed(() => store.getters.allTInstrument),
+  allPTInstrument: computed(() => store.getters.allPTInstrument),
+  getLinkIdInstrument: computed(() => store.getters.getLinkIdInstrument),
+
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseTools', 'changeEverything')
+  )
+});
+
+const unmount_filemodal = res => {
+  if (res) state.arrFileGet = res;
+  state.arrFileGet.forEach(file =>
+    state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+  );
+};
+const addProvider = () => {
+  state.showProvider = true;
+  state.keyWhenModalListProvider = random(10, 999);
+};
+const pushProvider = provider => {
+  if (!provider) return 0;
+  state.providers.push(provider);
+  state.providersId.push({ id: provider.id });
+};
+const addFileModal = () => {
+  state.fileModalKey = random(1, 999);
+  state.showModalFile = true;
+};
+const addInstrument = async () => {
+  if (!this.PTInstrument) return showMessage('', 'Выберите Подтип', 'w');
+  if (!this.TInstrument) return showMessage('', 'Выберите тип', 'w');
+  if (this.obj.name.length < 3)
+    return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
+
+  if (!this.formData) this.formData = new FormData();
+
+  if (this.providersId) this.providersId = JSON.stringify(this.providersId);
+
+  state.formData.append('rootParentId', state.TInstrument.id);
+  state.formData.append('name', state.obj.name);
+  state.formData.append('deliveryTime', state.obj.deliveryTime);
+  state.formData.append('mountUsed', state.obj.mountUsed);
+  state.formData.append('min_remaining', state.obj.min_remaining);
+  state.formData.append('description', state.obj.description);
+  state.formData.append('parentId', state.PTInstrument.id);
+  state.formData.append('providers', state.providersId);
+  state.formData.append('attention', state.attention);
+
+  const file_arr = state.arrFileGet.map(file => file.id);
+  state.formData.append('documents_base', JSON.stringify(file_arr));
+
+  await store.dispatch('addNameInstrument', state.formData);
+
+  state.exit();
+};
+// ADD FILE and SET INSTRUMENT TO TABLE
+const clickTInstrument = instrument => {
+  state.TInstrument = instrument;
+  store.commit('filterAllpInstrument', instrument);
+};
+const clickPTInstrument = PTInstrument => {
+  state.PTInstrument = PTInstrument;
+};
+
+const file_unmount = e => {
+  if (!e) return 0;
+  state.formData = e.formData;
+  for (const file of state.formData.getAll('document')) {
+    state.documents.push(file);
+    const sliderData = {
+      path: file.url,
+      type: file.typefile,
+      name: file.name
     };
-  },
-  computed: {
-    ...mapGetters([
-      'allTInstrument',
-      'allPTInstrument',
-      'getLinkIdInstrument',
-      'hasRoleAcess'
-    ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseTools', 'changeEverything');
-    }
-  },
-  components: {
-    DynamicComponentTable,
-    ListProvider,
-    BaseFileModal,
-    MiniTableDocuments,
-    MediaSlider
-  },
-  methods: {
-    ...mapActions([
-      'fetchAllInstruments',
-      'addNameInstrument',
-      'getPTInstrumentList'
-    ]),
-    ...mapMutations([
-      'filterAllpInstrument',
-      'getInstansTools',
-      'searchTypeInst',
-      'searchPTInst',
-      'delitPathNavigate'
-    ]),
-
-    unmount_filemodal(res) {
-      if (res) this.arrFileGet = res;
-      this.arrFileGet.forEach(file =>
-        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
-      );
-    },
-    addProvider() {
-      this.showProvider = true;
-      this.keyWhenModalListProvider = random(10, 999);
-    },
-    pushProvider(provider) {
-      if (!provider) return 0;
-      this.providers.push(provider);
-      this.providersId.push({ id: provider.id });
-    },
-    addFileModal() {
-      this.fileModalKey = random(1, 999);
-      this.showModalFile = true;
-    },
-    addInstrument() {
-      if (!this.PTInstrument) return showMessage('', 'Выберите Подтип', 'w');
-      if (!this.TInstrument) return showMessage('', 'Выберите тип', 'w');
-      if (this.obj.name.length < 3)
-        return showMessage(
-          '',
-          'Наименование должно быть длинее 3-символов',
-          'w'
-        );
-
-      if (!this.formData) this.formData = new FormData();
-
-      if (this.providersId) this.providersId = JSON.stringify(this.providersId);
-
-      this.formData.append('rootParentId', this.TInstrument.id);
-      this.formData.append('name', this.obj.name);
-      this.formData.append('deliveryTime', this.obj.deliveryTime);
-      this.formData.append('mountUsed', this.obj.mountUsed);
-      this.formData.append('min_remaining', this.obj.min_remaining);
-      this.formData.append('description', this.obj.description);
-      this.formData.append('parentId', this.PTInstrument.id);
-      this.formData.append('providers', this.providersId);
-      this.formData.append('attention', this.attention);
-
-      const file_arr = this.arrFileGet.map(file => file.id);
-      this.formData.append('documents_base', JSON.stringify(file_arr));
-
-      this.addNameInstrument(this.formData);
-
-      this.exit();
-    },
-    // ADD FILE and SET INSTRUMENT TO TABLE
-    clickTInstrument(instrument) {
-      this.TInstrument = instrument;
-      this.filterAllpInstrument(instrument);
-    },
-    clickPTInstrument(PTInstrument) {
-      this.PTInstrument = PTInstrument;
-    },
-    clickPPTInstrument(PPTInstrument) {
-      this.PPTInstrument = PPTInstrument;
-    },
-    file_unmount(e) {
-      if (!e) return 0;
-      this.formData = e.formData;
-      for (const file of this.formData.getAll('document')) {
-        this.documents.push(file);
-        const sliderData = {
-          path: file.url,
-          type: file.typefile,
-          name: file.name
-        };
-        this.dataMedia.push(sliderData);
-      }
-    },
-    serhType(inst) {
-      this.searchTypeInst(inst);
-    },
-    serhPType(inst) {
-      this.searchPTInst(inst);
-    },
-    exit() {
-      this.$router.push('/basetools');
-      this.delitPathNavigate(this.$route.path);
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    await this.fetchAllInstruments();
-    this.getInstansTools(this.getLinkIdInstrument || 0);
-    if (!this.getLinkIdInstrument) {
-      await this.fetchAllInstruments();
-      await this.getPTInstrumentList();
-    }
-    this.loader = false;
+    state.dataMedia.push(sliderData);
   }
 };
+const serhType = inst => {
+  store.commit('searchTypeInst', inst);
+};
+const serhPType = inst => {
+  store.commit('searchPTInst', inst);
+};
+const exit = () => {
+  router.push('/basetools');
+  store.commit('delitPathNavigate', route.path);
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('fetchAllInstruments');
+  store.commit('getInstansTools', state.getLinkIdInstrument || 0);
+  if (!state.getLinkIdInstrument) {
+    await store.dispatch('fetchAllInstruments');
+    await store.dispatch('getPTInstrumentList');
+  }
+  state.loader = false;
+});
 </script>
 <style>
 .instr_select {

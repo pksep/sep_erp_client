@@ -2,7 +2,7 @@
   <table class="table-base-detal">
     <tr>
       <th colspan="2" style="font-size: 12px">
-        Кол-во: {{ allProvider.length }}
+        Кол-во: {{ state.allProvider.length }}
       </th>
     </tr>
     <tbody class="fixed_table_10">
@@ -20,7 +20,7 @@
       </tr>
     </tbody>
     <tr
-      v-for="provider in allProvider"
+      v-for="provider in state.allProvider"
       :key="provider"
       class="td-row"
       @click="e => setObject(provider, e.target.parentElement)"
@@ -30,29 +30,26 @@
     </tr>
   </table>
 </template>
-<script>
+<script setup>
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapMutations } from 'vuex';
+import { useStore } from 'vuex';
+import { computed, reactive } from 'vue';
 
-export default {
-  data() {
-    return {
-      selected: null,
-      tr: null
-    };
-  },
-  computed: mapGetters(['allProvider']),
-  methods: {
-    ...mapMutations(['searchProviderMutations']),
-    async setObject(provider, e) {
-      this.selected = provider;
+const store = useStore();
 
-      this.tr = eSelectSpan(this.tr, e);
-    },
-    keySearch(str) {
-      this.searchProviderMutations(String(str));
-    }
-  }
+const state = reactive({
+  selected: null,
+  tr: null,
+  allProvider: computed(() => store.getters.allProvider)
+});
+
+const setObject = (provider, e) => {
+  state.selected = provider;
+  state.tr = eSelectSpan(state.tr, e);
+};
+
+const keySearch = str => {
+  store.commit('searchProviderMutations', String(str));
 };
 </script>
 <style>

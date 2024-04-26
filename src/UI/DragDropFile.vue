@@ -15,61 +15,60 @@
       type="file"
       style="display: none"
       required
-      :multiple="!is_one"
-      ref="file"
+      :multiple="!props.is_one"
+      ref="fileRef"
     />
   </div>
   <AddFile
-    :parametrs="docFiles"
-    v-if="keyWhenModalGenerate"
+    :parametrs="state.docFiles"
+    v-if="state.keyWhenModalGenerate"
     @unmount="unmount"
     :return_files="'push'"
-    :typeGetFile="typeGetFile"
-    :key="keyWhenModalGenerate"
+    :typeGetFile="props.typeGetFile"
+    :key="state.keyWhenModalGenerate"
   />
 </template>
 
-<script>
+<script setup>
 import { random } from 'lodash';
 import AddFile from '@/components/FileBase/AddFile';
+import { reactive, ref } from 'vue';
 
-export default {
-  props: ['typeGetFile', 'is_one'],
-  emits: ['unmount'],
-  data() {
-    return {
-      docFiles: [],
-      keyWhenModalGenerate: 0
-    };
-  },
-  components: { AddFile },
-  methods: {
-    unmount(res) {
-      this.$emit('unmount', res);
-    },
-    onChange() {
-      this.docFiles = [...this.$refs.file.files];
-    },
-    dragover(event) {
-      event.preventDefault();
-      const label = event.currentTarget.children[0];
-      if (!label.classList.contains('hover_files'))
-        label.classList.add('hover_files');
-    },
-    dragleave(event) {
-      event.currentTarget.children[0].classList.remove('hover_files');
-    },
-    drop(event) {
-      event.preventDefault();
-      this.$refs.file.files = event.dataTransfer.files;
-      this.addDock();
-      event.currentTarget.children[0].classList.remove('hover_files');
-    },
-    addDock() {
-      this.onChange();
-      this.keyWhenModalGenerate = random(10, 999);
-    }
-  }
+const props = defineProps(['typeGetFile', 'is_one']);
+const emits = defineEmits(['unmount']);
+
+const state = reactive({
+  docFiles: [],
+  keyWhenModalGenerate: 0
+});
+
+const fileRef = ref(null);
+
+const onChange = () => (state.docFiles = [...fileRef.value.files]);
+
+const unmount = res => emits('unmount', res);
+
+const dragover = event => {
+  event.preventDefault();
+  const label = event.currentTarget.children[0];
+  if (!label.classList.contains('hover_files'))
+    label.classList.add('hover_files');
+};
+
+const dragleave = event => {
+  event.currentTarget.children[0].classList.remove('hover_files');
+};
+
+const drop = event => {
+  event.preventDefault();
+  fileRef.value.files = event.dataTransfer.files;
+  addDock();
+  event.currentTarget.children[0].classList.remove('hover_files');
+};
+
+const addDock = () => {
+  onChange();
+  state.keyWhenModalGenerate = random(10, 999);
 };
 </script>
 

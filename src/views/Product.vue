@@ -11,10 +11,12 @@
           />
           <table class="table-base-detal">
             <tr>
-              <th style="font-size: 12px">Кол-во: {{ allProduct.length }}</th>
+              <th style="font-size: 12px">
+                Кол-во: {{ state.allProduct.length }}
+              </th>
               <th style="font-size: 12px">
                 Без операций:
-                {{ сolNotOperation(allProduct, productOperation) }}
+                {{ сolNotOperation(state.allProduct, state.productOperation) }}
               </th>
               <th style="font-size: 12px">
                 <span class="hover tooltip" @click="sortOperationProduct"
@@ -22,7 +24,7 @@
                   <span class="tooltiptext"
                     >Показать
                     {{
-                      allProduct.length == productOperation.length
+                      state.allProduct.length === state.productOperation.length
                         ? 'все'
                         : 'без операций'
                     }}</span
@@ -49,7 +51,7 @@
               </tr>
             </tbody>
             <tr
-              v-for="product in allProduct"
+              v-for="product in state.allProduct"
               :key="product"
               class="td-row"
               @click="e => setProduct(product, e.target.parentElement)"
@@ -87,27 +89,29 @@
       </div>
     </div>
 
-    <div class="right_info_block" v-if="selecteProduct">
+    <div class="right_info_block" v-if="state.selecteProduct">
       <h3>Краткая Информация о изделии</h3>
       <div class="block">
         <p>
           <span class="title_span">Наименование: </span>
-          <span style="font-weight: bold">{{ selecteProduct.name }}</span>
+          <span style="font-weight: bold">{{ state.selecteProduct.name }}</span>
         </p>
         <p>
           <span class="title_span">Артикул: </span>
-          <span style="font-weight: bold">{{ selecteProduct.articl }}</span>
+          <span style="font-weight: bold">{{
+            state.selecteProduct.articl
+          }}</span>
         </p>
         <p>
           <span class="title_span">Ответственный: </span>
           <span style="font-weight: bold">{{
-            selecteProduct.user ? selecteProduct.user.login : ''
+            state.selecteProduct.user ? state.selecteProduct.user.login : ''
           }}</span>
         </p>
         <MediaSlider
-          v-if="selecteProduct.documents.length"
-          :data="selecteProduct.documents"
-          :key="selecteProduct.documents"
+          v-if="state.selecteProduct.documents.length"
+          :data="state.selecteProduct.documents"
+          :key="state.selecteProduct.documents"
         />
         <button
           style="width: 98%"
@@ -120,24 +124,24 @@
         <div>
           <h3>Спецификация Изделия</h3>
           <TableSpetification
-            :listCbed="listCbed"
-            :listDetal="listDetal"
-            :listPokDet="listPokDet"
-            :materialList="materialList"
-            :izd="selecteProduct"
+            :listCbed="state.listCbed"
+            :listDetal="state.listDetal"
+            :listPokDet="state.listPokDet"
+            :materialList="state.materialList"
+            :izd="state.selecteProduct"
             :type_izd="'izd'"
           />
         </div>
-        <div v-if="selecteProduct.characteristic">
+        <div v-if="state.selecteProduct.characteristic">
           <h3>Характеристики</h3>
-          <p v-for="har in selecteProduct.characteristic" :key="har">
+          <p v-for="har in state.selecteProduct.characteristic" :key="har">
             <span>{{ har?.name }}({{ har?.ez }}): </span>
             <span style="font-weight: bold">{{ har?.znach }} </span>
           </p>
         </div>
-        <div v-if="selecteProduct.parametrs">
+        <div v-if="state.selecteProduct.parametrs">
           <h3>Параметры</h3>
-          <p v-for="par in selecteProduct.parametrs" :key="par">
+          <p v-for="par in state.selecteProduct.parametrs" :key="par">
             <span>{{ par?.name }}({{ par?.ez }}): </span>
             <span style="font-weight: bold">{{ par?.znach }} </span>
           </p>
@@ -146,15 +150,12 @@
         <h3
           class="link_h3"
           @click="showTechProcess"
-          v-if="selecteProduct?.techProcesses"
+          v-if="state.selecteProduct?.techProcesses"
         >
           Технологический процес
           <span style="font-size: 12px">
             ({{
-              selecteProduct.techProcesses &&
-              selecteProduct.techProcesses.operations
-                ? selecteProduct.techProcesses.operations.length
-                : '0'
+              state.selecteProduct?.techProcesses?.operations?.length || 0
             }}
             операции)</span
           >
@@ -170,22 +171,22 @@
             style="width: 90%; height: 120px"
             cols="30"
             rows="10"
-            :value="selecteProduct.description"
+            :value="state.selecteProduct.description"
           >
           </textarea>
         </div>
 
         <TableDocument
-          v-if="selecteProduct.documents.length"
-          :documents="selecteProduct.documents"
-          :key="selecteProduct.id"
+          v-if="state.selecteProduct.documents.length"
+          :documents="state.selecteProduct.documents"
+          :key="state.selecteProduct.id"
         />
 
         <h3 class="link_h3" @click="showModalNode">Принадлежность</h3>
         <NodeParent
-          v-if="selecteProduct && show_node_modal"
-          :izd="selecteProduct"
-          :key="key_node_modal"
+          v-if="state.selecteProduct && state.show_node_modal"
+          :izd="state.selecteProduct"
+          :key="state.key_node_modal"
           :no_show_det="'true'"
           :no_show_cb="'true'"
           :css="'full'"
@@ -193,191 +194,177 @@
         />
       </div>
     </div>
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
     <TechProcess
-      v-if="techProcessKey"
-      :key="techProcessKey"
-      :type_open="type_open_techprocess"
-      :izd="selecteProduct"
+      v-if="state.techProcessKey"
+      :key="state.techProcessKey"
+      :type_open="state.type_open_techprocess"
+      :izd="state.selecteProduct"
       :izd_type="'product'"
-      :documents="selecteProduct.documents"
+      :documents="state.selecteProduct.documents"
       @unmount="unmount_tech_process"
-      :techProcessID="this.selecteProduct?.techProcesses?.id"
+      :techProcessID="state.selecteProduct?.techProcesses?.id"
     />
   </div>
 </template>
-<script>
+<script setup>
 import { random, isEmpty } from 'lodash';
 import NodeParent from '@/components/Materials/TableNode';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
+import { useStore } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { eSelectSpan, parseSpetification } from '@/js/methods';
 import TableDocument from '@/components/FileBase/TableDocument';
 import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import TableSpetification from '@/components/CbEd/TableSptification';
+import { computed, onMounted, reactive } from 'vue';
+import { useRouter } from 'vue-router';
 
-export default {
-  data() {
-    return {
-      selecteProduct: null,
-      tr: null,
+const store = useStore();
+const router = useRouter();
+const state = reactive({
+  selecteProduct: null,
+  tr: null,
 
-      itemFiles: null,
-      showFile: false,
-      keyWhenModalGenerateFileOpen: random(1, 999),
-      techProcessID: null,
-      techProcessKey: null,
-      type_open_techprocess: 'edit',
-      show_node_modal: false,
-      key_node_modal: random(1, 999),
+  techProcessID: null,
+  techProcessKey: null,
+  type_open_techprocess: 'edit',
+  show_node_modal: false,
+  key_node_modal: random(1, 999),
 
-      materialList: [],
-      listPokDet: [],
-      listDetal: [],
-      listCbed: [],
+  materialList: [],
+  listPokDet: [],
+  listDetal: [],
+  listCbed: [],
 
-      productOperation: [],
+  productOperation: [],
 
-      loader: false
-    };
-  },
-  computed: {
-    ...mapGetters(['allProduct', 'getAuth', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('baseProduct', 'changeEverything');
-    }
-  },
+  loader: false,
 
-  components: {
-    TableDocument,
-    MediaSlider,
-    TechProcess,
-    TableSpetification,
-    NodeParent
-  },
-  methods: {
-    ...mapActions([
-      'getAllProduct',
-      'getAllProductById',
-      'fetchDeleteProduct',
-      'fetchAllProductOperation',
-      'getOneProductTechProcess'
-    ]),
-    ...mapMutations([
-      'setOneProduct',
-      'searchProduct',
-      'filterToAttentionProduct',
-      'sortByNonOperationProduct',
-      'filterProductToDate',
-      'filterProductToMyObject'
-    ]),
+  allProduct: computed(() => store.getters.allProduct),
+  getAuth: computed(() => store.getters.getAuth),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseProduct', 'changeEverything')
+  )
+});
 
-    unmount_tech_process(tp) {
-      this.type_open_techprocess = null;
-      if (!tp?.id) return false;
+const unmount_tech_process = tp => {
+  state.type_open_techprocess = null;
+  if (!tp?.id) return false;
 
-      this.selecteProduct.techProcesses = tp;
-      this.selecteProduct.techProcesses.operations = tp.opers;
-    },
-    async setProduct(product, e) {
-      this.loader = true;
-
-      this.show_node_modal = false;
-      if (!product) return false;
-      const res = await this.getAllProductById(product.id);
-      if (!res) return false;
-
-      this.selecteProduct = res;
-      this.setOneProduct(res);
-      this.parseSpetification(res);
-
-      const { techProcesses } = await this.getOneProductTechProcess(res.id);
-      if (techProcesses) this.selecteProduct.techProcesses = techProcesses;
-
-      this.tr = eSelectSpan(this.tr, e);
-      this.loader = false;
-    },
-    createTechProcess() {
-      this.techProcessKey = random(1, 999);
-      this.type_open_techprocess = 'create';
-    },
-    showModalNode() {
-      this.show_node_modal = !this.show_node_modal;
-      this.key_node_modal = random(1, 999);
-    },
-    parseSpetification(obj) {
-      const res = parseSpetification(obj);
-      this.materialList = res.materialList;
-      this.listPokDet = res.listPokDet;
-      this.listDetal = res.listDetal;
-      this.listCbed = res.listCbed;
-    },
-    sortToAttention() {
-      this.filterToAttentionProduct();
-    },
-    sortToDate() {
-      this.filterProductToDate();
-    },
-    sortToMyObject() {
-      this.filterProductToMyObject(this.getAuth.id);
-    },
-    editProduct() {
-      if (!this.selecteProduct) return 0;
-
-      this.$router.push({
-        path: `/product/edit/false/${this.selecteProduct.id}`
-      });
-    },
-    createProduct() {
-      this.$router.push('/createproduct');
-    },
-    createCopy() {
-      if (!this.selecteProduct) return 0;
-
-      this.$router.push({
-        path: `/product/edit/true/${this.selecteProduct.id}`
-      });
-    },
-    keySearch(v) {
-      this.searchProduct(String(v));
-    },
-    deleteProduct() {
-      if (!this.selecteProduct) return 0;
-
-      this.fetchDeleteProduct(this.selecteProduct.id);
-    },
-    сolNotOperation(arr_one, arr_two) {
-      let counter = 0;
-      for (const item of arr_one) {
-        for (const id of arr_two) {
-          if (item.id == id) counter++;
-        }
-      }
-      return counter;
-    },
-    sortOperationProduct() {
-      this.sortByNonOperationProduct(this.productOperation);
-    },
-    setDocs(dc) {
-      this.itemFiles = dc;
-      this.showFile = true;
-      this.keyWhenModalGenerateFileOpen = random(1, 999);
-    },
-    showTechProcess() {
-      if (isEmpty(this.selecteProduct)) return false;
-      if (!this.selecteProduct.techProcesses) return false;
-      this.techProcessID = this.selecteProduct.techProcesses.id;
-      this.techProcessKey = random(1, 999);
-      this.type_open_techprocess = 'create';
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    await this.getAllProduct({ light: true });
-    this.productOperation = await this.fetchAllProductOperation();
-    this.loader = false;
-  }
+  state.selecteProduct.techProcesses = tp;
+  state.selecteProduct.techProcesses.operations = tp.opers;
 };
+
+const setProduct = async (product, e) => {
+  state.loader = true;
+
+  state.show_node_modal = false;
+  if (!product) return false;
+  const res = await store.dispatch('getAllProductById', product.id);
+  if (!res) return false;
+
+  state.selecteProduct = res;
+  store.commit('setOneProduct', res);
+  parseLocalSpetification(res);
+
+  const { techProcesses } = await store.dispatch(
+    'getOneProductTechProcess',
+    res.id
+  );
+  if (techProcesses) state.selecteProduct.techProcesses = techProcesses;
+
+  state.tr = eSelectSpan(state.tr, e);
+  state.loader = false;
+};
+
+const createTechProcess = () => {
+  state.techProcessKey = random(1, 999);
+  state.type_open_techprocess = 'create';
+};
+
+const showModalNode = () => {
+  state.show_node_modal = !state.show_node_modal;
+  state.key_node_modal = random(1, 999);
+};
+
+const parseLocalSpetification = obj => {
+  const res = parseSpetification(obj);
+  state.materialList = res.materialList;
+  state.listPokDet = res.listPokDet;
+  state.listDetal = res.listDetal;
+  state.listCbed = res.listCbed;
+};
+
+const sortToAttention = () => {
+  store.commit('filterToAttentionProduct');
+};
+
+const sortToDate = () => {
+  store.commit('filterProductToDate');
+};
+
+const sortToMyObject = () => {
+  store.commit('filterProductToMyObject', state.getAuth.id);
+};
+
+const editProduct = () => {
+  if (!state.selecteProduct) return 0;
+
+  router.push({
+    path: `/product/edit/false/${state.selecteProduct.id}`
+  });
+};
+
+const createProduct = () => {
+  router.push('/createproduct');
+};
+
+const createCopy = () => {
+  if (!state.selecteProduct) return 0;
+
+  router.push({
+    path: `/product/edit/true/${state.selecteProduct.id}`
+  });
+};
+
+const keySearch = v => {
+  store.commit('searchProduct', String(v));
+};
+
+const deleteProduct = async () => {
+  if (!state.selecteProduct) return 0;
+
+  await store.dispatch('fetchDeleteProduct', state.selecteProduct.id);
+};
+
+const сolNotOperation = (arr_one, arr_two) => {
+  let counter = 0;
+  for (const item of arr_one) {
+    for (const id of arr_two) {
+      if (item.id == id) counter++;
+    }
+  }
+  return counter;
+};
+
+const sortOperationProduct = () => {
+  store.commit('sortByNonOperationProduct', state.productOperation);
+};
+
+const showTechProcess = () => {
+  if (isEmpty(state.selecteProduct)) return false;
+  if (!state.selecteProduct.techProcesses) return false;
+  state.techProcessID = state.selecteProduct.techProcesses.id;
+  state.techProcessKey = random(1, 999);
+  state.type_open_techprocess = 'create';
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('getAllProduct', { light: true });
+  state.productOperation = await store.dispatch('fetchAllProductOperation');
+  state.loader = false;
+});
 </script>
 
 <style scoped>

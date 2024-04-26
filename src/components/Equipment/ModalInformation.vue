@@ -3,24 +3,29 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <div class="right_info_block" v-if="equipment && equipment.name">
+        <div
+          class="right_info_block"
+          v-if="state.equipment && state.equipment.name"
+        >
           <div class="block">
             <h3>Краткая Информация об оборудовании</h3>
             <p class="name_parg">
               <span class="title_span">Наименование: </span
-              ><span>{{ equipment.name }}</span>
+              ><span>{{ state.equipment.name }}</span>
             </p>
             <MediaSlider
               :width="'width: 93%;'"
-              v-if="equipment.documents.length"
-              :data="equipment.documents"
-              :key="equipment.documents"
+              v-if="state.equipment.documents.length"
+              :data="state.equipment.documents"
+              :key="state.equipment.documents"
             />
             <button
               style="width: 98%"
-              v-if="equipment"
+              v-if="state.equipment"
               @click="
-                $router.push({ path: `/equipment/edit/false/${equipment.id}` })
+                $router.push({
+                  path: `/equipment/edit/false/${state.equipment.id}`
+                })
               "
               class="btn"
             >
@@ -33,11 +38,11 @@
                 style="width: 90%; height: 120px"
                 cols="30"
                 rows="10"
-                :value="equipment.description"
+                :value="state.equipment.description"
               >
               </textarea>
             </div>
-            <div v-if="equipment.documents.length > 0">
+            <div v-if="state.equipment.documents.length > 0">
               <h3>Документы</h3>
               <table style="width: 100%">
                 <tr>
@@ -45,7 +50,7 @@
                 </tr>
                 <tr
                   class="td-row"
-                  v-for="doc in equipment.documents"
+                  v-for="doc in state.equipment.documents"
                   :key="doc"
                   @click="setDocs(doc)"
                 >
@@ -56,22 +61,22 @@
                 <button class="btn-small" @click="openDock">Открыть</button>
               </div>
               <OpensFile
-                :parametrs="itemFiles"
-                v-if="showFile"
-                :key="keyWhenModalGenerateFileOpen"
+                :parametrs="state.itemFiles"
+                v-if="state.showFile"
+                :key="state.keyWhenModalGenerateFileOpen"
               />
             </div>
             <h3
               @click="providershow"
-              v-if="!equipment.providers.length"
+              v-if="!state.equipment.providers.length"
               style="cursor: pointer"
             >
-              Поставищики {{ equipment.providers.length }}
+              Поставищики {{ state.equipment.providers.length }}
             </h3>
             <ShowProvider
-              :allProvider="equipment.providers"
-              :key="keyProvidersModalEq"
-              v-if="showProvidersEq"
+              :allProvider="state.equipment.providers"
+              :key="state.keyProvidersModalEq"
+              v-if="state.showProvidersEq"
             />
           </div>
         </div>
@@ -79,51 +84,50 @@
     </div>
   </div>
 </template>
-<script>
+<script setup>
 import { isEmpty, random } from 'lodash';
-import { mapGetters, mapActions } from 'vuex';
-import MixModal from '../../mixins/mixmodal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
 
-export default {
-  props: ['id'],
-  data() {
-    return {
-      inputs: '',
-      itemFiles: null,
-      showFile: false,
-      showProvidersEq: false,
-      keyProvidersModalEq: random(1, 999),
-      keyWhenModalGenerateFileOpen: random(1, 999)
-    };
-  },
-  mixins: [MixModal],
-  computed: mapGetters(['equipment']),
-  components: { OpensFile, ShowProvider, MediaSlider },
-  methods: {
-    ...mapActions(['fetchOneEquipment']),
-    setDocs(dc) {
-      this.itemFiles = dc;
-    },
-    openDock() {
-      if (isEmpty(this.itemFiles)) return 0;
-      this.showFile = true;
-      this.keyWhenModalGenerateFileOpen = random(10, 999);
-    },
-    providershow() {
-      if (this.getOneNameInstrument.providers.length > 0) {
-        this.keyProvidersModalEq = random(1, 999);
-        this.showProvidersEq = true;
-      }
-    }
-  },
-  async mounted() {
-    if (!this.$props.id) return this.destroyModalF();
-    await this.fetchOneEquipment(this.$props.id);
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '../../mixins/composable/useModal';
+
+const emits = defineEmits(['unmount']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
+const props = defineProps(['id']);
+const store = useStore();
+const state = reactive({
+  inputs: '',
+  itemFiles: null,
+  showFile: false,
+  showProvidersEq: false,
+  keyProvidersModalEq: random(1, 999),
+  keyWhenModalGenerateFileOpen: random(1, 999),
+  equipment: computed(() => store.getters.equipment)
+});
+
+const setDocs = dc => {
+  state.itemFiles = dc;
+};
+
+const openDock = () => {
+  if (isEmpty(state.itemFiles)) return 0;
+  state.showFile = true;
+  state.keyWhenModalGenerateFileOpen = random(10, 999);
+};
+const providershow = () => {
+  if (state.getOneNameInstrument.providers.length > 0) {
+    state.keyProvidersModalEq = random(1, 999);
+    state.showProvidersEq = true;
   }
 };
+onMounted(async () => {
+  if (!props.id) return destroyModalF();
+  await store.dispatch('fetchOneEquipment', props.id);
+});
 </script>
 
 <style scoped>

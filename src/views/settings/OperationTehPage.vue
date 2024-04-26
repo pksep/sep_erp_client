@@ -23,7 +23,7 @@
           </tr>
           <tr
             class="td-row"
-            v-for="(operation, inx) in operations"
+            v-for="(operation, inx) in state.operations"
             :key="operation"
             @click="e => selectedF(operation, e.target.parentElement)"
           >
@@ -32,68 +32,59 @@
               <input
                 type="text"
                 class="name_input"
-                :value="operation.name"
+                v-model="operation.name"
                 style="font-size: 16px"
-                @change="e => (operations[inx].name = e.target.value)"
               />
             </td>
             <td class="checkeds">
               <input
                 type="checkbox"
-                :value="operation.preTime"
                 :checked="operation.preTime"
-                @change="operations[inx].preTime = !operations[inx].preTime"
+                v-model="operation.preTime"
               />
             </td>
             <td class="checkeds">
               <input
                 type="checkbox"
-                :value="operation.helperTime"
                 :checked="operation.helperTime"
-                @change="
-                  operations[inx].helperTime = !operations[inx].helperTime
-                "
+                v-model="operation.helperTime"
               />
             </td>
             <td class="checkeds">
               <input
                 type="checkbox"
-                :value="operation.mainTime"
                 :checked="operation.mainTime"
-                @change="operations[inx].mainTime = !operations[inx].mainTime"
+                v-model="operation.mainTime"
               />
             </td>
             <td class="checkeds">
               <input
                 type="checkbox"
-                :value="operation.cpu"
                 :checked="operation.cpu"
-                @change="operations[inx].cpu = !operations[inx].cpu"
+                v-model="operation.cpu"
               />
             </td>
             <td class="checkeds">
               <input
                 type="radio"
                 name="square"
-                :value="operation.square"
                 :checked="operation.square"
-                @change="operations[inx].square = !operations[inx].square"
+                v-model="operation.square"
               />
             </td>
             <td class="checkeds">
               <input
                 type="radio"
                 name="list"
-                :value="operation.list"
                 :checked="operation.list"
-                @change="operations[inx].list = !operations[inx].list"
+                v-model="operation.list"
               />
             </td>
             <td class="tooltip">
               <multiselect
                 :key="operation.id"
                 v-model="operation.users"
-                :options="optionsUsers"
+                :options="state.optionsUsers"
                 mode="multiple"
                 :close-on-select="false"
               />
@@ -104,144 +95,143 @@
           </tr>
         </table>
       </div>
-      <div class="btn-control" v-if="hasAcess">
+      <div class="btn-control" v-if="state.hasAcess">
         <button
           class="btn-small btn-add"
           @click="addOperation"
-          v-if="!isCreate"
+          v-if="!state.isCreate"
         >
           Добавить
         </button>
         <button
           class="btn-small btn-add"
           @click="saveOperation"
-          v-if="isCreate"
+          v-if="state.isCreate"
         >
           Создать
         </button>
-        <button class="btn-small" ref="edit" @click="editTO">
+        <button class="btn-small" ref="editButtonRef" @click="editTO">
           Редактировать
         </button>
         <button class="btn-small" @click="deleteTO">Удалить</button>
       </div>
     </div>
   </div>
-  <Loader v-if="loader" />
+  <Loader v-if="state.loader" />
 </template>
-<script>
+<script setup>
 import { eSelectSpan } from '@/js/methods';
-import { mapActions, mapGetters } from 'vuex';
+import { useStore } from 'vuex';
+import { computed, onMounted, reactive, ref } from 'vue';
 
-export default {
-  data() {
-    return {
-      operations: [],
-      isCreate: false,
+const store = useStore();
 
-      selected: null,
-      span: null,
-      loader: false,
+const state = reactive({
+  operations: [],
+  isCreate: false,
 
-      optionsUsers: []
-    };
-  },
-  computed: {
-    ...mapGetters(['getTypeOperations', 'hasRoleAcess', 'getUsers']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'operations',
-        true
-      );
-    }
-  },
-  watch: {
-    value(newVal) {
-      console.log(newVal);
-    }
-  },
-  methods: {
-    ...mapActions([
-      'createTypeOperation',
-      'getAllTypeOperations',
-      'deleteTypeOperation',
-      'updateTypeOperation',
-      'getAllUsers'
-    ]),
+  selected: null,
+  span: null,
+  loader: false,
 
-    addOperation() {
-      this.operations.push({
-        name: '',
-        preTime: false,
-        helperTime: false,
-        mainTime: false,
-        cpu: false,
-        square: false,
-        list: false
-      });
-      this.isCreate = true;
-    },
-    saveOperation() {
-      if (this.operations[this.operations.length - 1].name.length < 2) return 0;
-      this.createTypeOperation(this.operations[this.operations.length - 1]);
-      this.operations.splice(this.operations.length - 1, 1);
-      this.isCreate = false;
-    },
-    selectedF(to, e) {
-      this.selected = to;
+  optionsUsers: [],
 
-      this.span = eSelectSpan(this.span, e);
-      if (this.selected.id) {
-        this.$refs.edit.classList.add('btn-add');
-        this.$refs.edit.innerText =
-          ' Редактировать операцию ' + this.selected.name;
-      }
-    },
-    returnUsersLogin(users) {
-      let str = '\n';
-      if (!users?.length) return str;
-      users.forEach(el => {
-        for (const item of this.optionsUsers) {
-          if (el == item.value) str += `\n\t${item.label}, `;
-        }
-      });
-      return str;
-    },
-    deleteTO() {
-      if (!this.selected) return 0;
+  getUsers: computed(() => store.getters.getUsers),
+  getTypeOperations: computed(() => store.getters.getTypeOperations),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'settings',
+      'changeEverything',
+      'operations',
+      true
+    )
+  )
+});
 
-      this.deleteTypeOperation(this.selected.id);
-      this.operations = this.operations.filter(op => op.id != this.selected.id);
-    },
-    editTO() {
-      if (!this.selected && !this.selected.id) return 0;
+const editButtonRef = ref(null);
 
-      this.updateTypeOperation(this.selected);
-      this.$refs.edit.classList.remove('btn-add');
-      this.$refs.edit.innerText = ' Редактировать';
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    await this.getAllTypeOperations();
-    await this.getAllUsers({ light: true, checked_caсhе: false });
-    if (this.getTypeOperations) this.operations = this.getTypeOperations;
+const addOperation = () => {
+  state.operations.push({
+    name: '',
+    preTime: false,
+    helperTime: false,
+    mainTime: false,
+    cpu: false,
+    square: false,
+    list: false,
+    users: []
+  });
+  state.isCreate = true;
+};
 
-    for (const el of this.operations) {
-      el.users = el.users.map(user => user.id);
-    }
+const saveOperation = () => {
+  const lastOperation = state.operations.at(-1);
 
-    this.getUsers.forEach(element => {
-      this.optionsUsers.push({
-        value: element.id,
-        label: `${element.tabel + ' ' + element.login + ' ' + element.role.description}`
-      });
-    });
+  if (lastOperation?.name?.length < 2) return 0;
 
-    this.loader = false;
+  store.dispatch('createTypeOperation', lastOperation);
+  state.operations.splice(lastOperation, 1);
+  state.isCreate = false;
+};
+
+const selectedF = (to, e) => {
+  state.selected = to;
+
+  state.span = eSelectSpan(state.span, e);
+  if (state.selected.id) {
+    editButtonRef.value.classList.add('btn-add');
+    editButtonRef.value.innerText =
+      ' Редактировать операцию ' + state.selected.name;
   }
 };
+
+const returnUsersLogin = users => {
+  let str = '\n';
+  if (!users?.length) return str;
+  users.forEach(el => {
+    for (const item of state.optionsUsers) {
+      if (el == item.value) str += `\n\t${item.label}, `;
+    }
+  });
+  return str;
+};
+
+const deleteTO = () => {
+  if (!state.selected?.id) return 0;
+
+  store.dispatch('deleteTypeOperation', state.selected.id);
+  state.operations = state.operations.filter(op => op.id != state.selected.id);
+};
+
+const editTO = () => {
+  if (!state.selected?.id) return 0;
+
+  store.dispatch('updateTypeOperation', state.selected);
+  editButtonRef.value.classList.remove('btn-add');
+  editButtonRef.value.innerText = ' Редактировать';
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('getAllTypeOperations');
+  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  if (state.getTypeOperations) state.operations = state.getTypeOperations;
+
+  for (const el of state.operations) {
+    el.users = el.users.map(user => user.id);
+  }
+
+  console.log('getUsers: ', state.getUsers);
+
+  state.getUsers.forEach(element => {
+    state.optionsUsers.push({
+      value: element.id,
+      label: `${element.tabel + ' ' + element.login + ' ' + element.role.description}`
+    });
+  });
+
+  state.loader = false;
+});
 </script>
 
 <style scoped>
