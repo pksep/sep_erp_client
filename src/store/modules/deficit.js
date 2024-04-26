@@ -85,7 +85,7 @@ export default {
      */
     async fetchMaterialToShipments(ctx, data) {
       const res = await Req(
-        `api/deficits/materialdeficit/shipments/${data.id}/${data.type}`
+        `api/deficits/materials/shipments/${data.id}/${data.type}`
       );
       if (!res.ok) return false;
 
