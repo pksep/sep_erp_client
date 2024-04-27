@@ -1,6 +1,9 @@
 <template>
   <div>
-    <div :class="`cont scroll-table scrolls-type-490 ${type}`">
+    <div
+      ref="tableContainerRef"
+      :class="`cont scroll-table scrolls-type-490 ${type}`"
+    >
       <QuickFilter
         v-if="attention"
         @attention="unmount_filter_attention"
@@ -173,6 +176,7 @@ const paginationFetch = async () => {
   loader.value = false;
 };
 const callPagination = async event => {
+  loader.value = true;
   await handleScroll(
     event,
     paginationFetch,
@@ -183,12 +187,27 @@ const callPagination = async event => {
     `.${type.value}`,
     document
   );
+  loader.value = false;
 };
 onMounted(async () => {
   emit('unmount_clear_items');
   await updateData();
-  tableContainerRef.value = document.querySelector(`.${type.value}`);
   tableContainerRef.value.addEventListener('scroll', callPagination);
 });
 </script>
-<style></style>
+<style scoped>
+.scroll-table {
+  height: 490px;
+  overflow-y: scroll;
+  direction: none !important;
+  width: max-content;
+}
+
+.cont {
+  float: none !important;
+}
+
+.scrolls-type-490 {
+  height: 490px !important;
+}
+</style>
