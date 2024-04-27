@@ -5,28 +5,34 @@
       <div :style="hiddens">
         <div class="right_info_block">
           <h3>Краткая Информация о Сборочной Единице</h3>
-          <div class="block" v-if="selectedCbEd">
+          <div class="block" v-if="state.selectedCbEd">
             <p class="name_parg">
               <strong class="title_span">Наименование: </strong
-              ><span npo-copy npo-copy-content>{{ selectedCbEd.name }}</span>
+              ><span npo-copy npo-copy-content>{{
+                state.selectedCbEd.name
+              }}</span>
             </p>
             <p class="name_parg">
               <strong class="title_span">Артикул: </strong
-              ><span npo-copy npo-copy-content>{{ selectedCbEd.articl }}</span>
+              ><span npo-copy npo-copy-content>{{
+                state.selectedCbEd.articl
+              }}</span>
             </p>
             <MediaSlider
               :width="'width: 93%;'"
-              v-if="selectedCbEd.documents.length"
-              :data="selectedCbEd.documents"
-              :key="selectedCbEd.documents"
+              v-if="state.selectedCbEd.documents.length"
+              :data="state.selectedCbEd.documents"
+              :key="state.selectedCbEd.documents"
             />
             <div class="btn-control">
               <button
                 style="width: 98%"
                 class="btn"
-                v-if="selectedCbEd"
+                v-if="state.selectedCbEd"
                 @click="
-                  $router.push({ path: `/cbed/edit/false/${selectedCbEd.id}` })
+                  $router.push({
+                    path: `/cbed/edit/false/${state.selectedCbEd.id}`
+                  })
                 "
               >
                 Полная информация
@@ -43,27 +49,27 @@
             <div>
               <h3>Спецификация Сборочной единицы</h3>
               <TableSpetification
-                :key="selectedCbEd.id + selectedCbEd"
-                :listCbed="listCbed"
-                :listDetal="listDetal"
-                :listPokDet="listPokDet"
-                :materialList="materialList"
-                :izd="selectedCbEd"
+                :key="state.selectedCbEd.id + state.selectedCbEd"
+                :listCbed="state.listCbed"
+                :listDetal="state.listDetal"
+                :listPokDet="state.listPokDet"
+                :materialList="state.materialList"
+                :izd="state.selectedCbEd"
                 :type_izd="'cbed'"
               />
             </div>
             <div>
               <h3>Характеристики</h3>
               <div>
-                <p v-for="har in selectedCbEd.characteristic" :key="har">
+                <p v-for="har in state.selectedCbEd.characteristic" :key="har">
                   <span>{{ har.name }}({{ har.ez }}): </span>
                   <span style="font-weight: bold">{{ har.znach }} </span>
                 </p>
               </div>
             </div>
-            <div v-if="selectedCbEd.parametrs">
+            <div v-if="state.selectedCbEd.parametrs">
               <h3>Параметры</h3>
-              <p v-for="par in selectedCbEd.parametrs" :key="par">
+              <p v-for="par in state.selectedCbEd.parametrs" :key="par">
                 <span>{{ par.name }}({{ par.ez }}): </span>
                 <span style="font-weight: bold">{{ par.znach }} </span>
               </p>
@@ -73,29 +79,29 @@
               <textarea
                 maxlength="250"
                 style="width: 90%; height: 120px"
-                :value="selectedCbEd.description"
+                :value="state.selectedCbEd.description"
               >
               </textarea>
             </div>
 
             <TableDocument
               :title="'Документы'"
-              :documents="selectedCbEd.documents"
-              :key="selectedCbEd.id"
+              :documents="state.selectedCbEd.documents"
+              :key="state.selectedCbEd.id"
             />
 
             <h3
               class="link_h3"
               @click="showTechProcess"
-              v-if="this.selectedCbEd.techProcesses"
+              v-if="state.selectedCbEd.techProcesses"
             >
               Технологический процес
               <span style="font-size: 12px">
                 ({{
-                  selectedCbEd &&
-                  selectedCbEd.techProcesses &&
-                  selectedCbEd.techProcesses.operations
-                    ? selectedCbEd.techProcesses.operations.length
+                  state.selectedCbEd &&
+                  state.selectedCbEd.techProcesses &&
+                  state.selectedCbEd.techProcesses.operations
+                    ? state.selectedCbEd.techProcesses.operations.length
                     : '0'
                 }}
                 операции)</span
@@ -106,9 +112,9 @@
             </h3>
             <h3 class="link_h3" @click="showModalNode">Принадлежность</h3>
             <NodeParent
-              v-if="selectedCbEd && show_node_modal"
-              :izd="selectedCbEd"
-              :key="key_node_modal"
+              v-if="state.selectedCbEd && state.show_node_modal"
+              :izd="state.selectedCbEd"
+              :key="state.key_node_modal"
               :no_show_det="'true'"
               :css="'full'"
               :title="' '"
@@ -119,124 +125,119 @@
     </div>
   </div>
   <TechProcess
-    v-if="techProcessIsShow"
-    :key="techProcessKey"
-    :techProcessID="this.selectedCbEd?.techProcesses?.id"
-    :type_open="type_open_techprocess"
-    :izd="selectedCbEd"
+    v-if="state.techProcessIsShow"
+    :key="state.techProcessKey"
+    :techProcessID="state.selectedCbEd?.techProcesses?.id"
+    :type_open="state.type_open_techprocess"
+    :izd="state.selectedCbEd"
     :izd_type="'cbed'"
-    :documents="selectedCbEd.documents"
+    :documents="state.selectedCbEd.documents"
     @unmount="unmount_tech_process"
   />
-  <Loader v-if="loader" />
+  <Loader v-if="state.loader" />
 </template>
-<script>
-import { mapActions } from 'vuex';
+<script setup>
 import { isEmpty, random } from 'lodash';
-import MixModal from '../../mixins/mixmodal';
 import TableSpetification from './TableSptification';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import TechProcess from '@/components/BaseDetal/TechProcessModal';
 
-export default {
-  props: ['id'],
-  data() {
-    return {
-      loader: false,
-      inputs: '',
-      showProviders: false,
-      keyProvidersModal: random(1, 999),
-      selectedCbEd: null,
-      show_node_modal: false,
-      key_node_modal: random(1, 999),
+import { onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '../../mixins/composable/useModal';
 
-      materialList: [],
-      listPokDet: [],
-      listDetal: [],
-      listCbed: [],
+const emits = defineEmits(['unmount']);
+const store = useStore();
 
-      techProcessIsShow: false,
-      techProcessKey: random(10, 999),
-      type_open_techprocess: 'edit'
-    };
-  },
-  components: {
-    MediaSlider,
-    TechProcess,
-    TableSpetification,
-    TableDocument,
-    NodeParent
-  },
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
+const props = defineProps(['id']);
 
-  mixins: [MixModal],
-  methods: {
-    ...mapActions([
-      'getOneCbEdById',
-      'getOneCbedTechProcess',
-      'openDraftsCbed'
-    ]),
-    unmount_tech_process(tp) {
-      this.type_open_techprocess = null;
-      if (!tp?.id) return false;
+const state = reactive({
+  loader: false,
+  inputs: '',
+  showProviders: false,
+  keyProvidersModal: random(1, 999),
+  selectedCbEd: null,
+  show_node_modal: false,
+  key_node_modal: random(1, 999),
 
-      this.selectedCbEd.techProcesses = tp;
-      this.selectedCbEd.techProcesses.operations = tp.opers;
-    },
-    createTechProcess() {
-      this.techProcessIsShow = true;
-      this.techProcessKey = random(1, 999);
-      this.type_open_techprocess = 'create';
-    },
-    showTechProcess() {
-      this.techProcessIsShow = true;
-      this.techProcessKey = random(1, 999);
-    },
-    showModalNode() {
-      if (!this.selectedCbEd) return false;
-      if (typeof this.selectedCbEd?.cbed == 'string');
-      this.selectedCbEd.cbed = JSON.parse(this.selectedCbEd.cbed);
+  materialList: [],
+  listPokDet: [],
+  listDetal: [],
+  listCbed: [],
 
-      this.show_node_modal = !this.show_node_modal;
-      this.key_node_modal = random(1, 999);
-    },
-    async openDrafts() {
-      this.loader = true;
-      const result = await this.openDraftsCbed(this.selectedCbEd.id);
-      if (result) {
-        window.open(`http://localhost:8082/draft/${result}`);
-      }
-      this.loader = false;
-    }
-  },
-  async mounted() {
-    if (!this.$props.id) return this.destroyModalF();
+  techProcessIsShow: false,
+  techProcessKey: random(10, 999),
+  type_open_techprocess: 'edit'
+});
 
-    this.loader = true;
-    this.selectedCbEd = await this.getOneCbEdById(this.$props.id);
-    const { techProcesses } = await this.getOneCbedTechProcess(this.$props.id);
-    if (techProcesses) this.selectedCbEd.techProcesses = techProcesses;
+const unmount_tech_process = tp => {
+  state.type_open_techprocess = null;
+  if (!tp?.id) return false;
 
-    console.log('this.selectedCbEd: ', this.selectedCbEd);
-
-    this.loader = false;
-    if (isEmpty(this.selectedCbEd)) return this.destroyModalF();
-
-    try {
-      if (this.selectedCbEd.materialList)
-        this.materialList = JSON.parse(this.selectedCbEd.materialList);
-      if (this.selectedCbEd.listPokDet)
-        this.listPokDet = JSON.parse(this.selectedCbEd.listPokDet);
-      if (this.selectedCbEd.listDetal)
-        this.listDetal = JSON.parse(this.selectedCbEd.listDetal);
-      if (this.selectedCbEd.listCbed)
-        this.listCbed = JSON.parse(this.selectedCbEd.listCbed);
-    } catch (e) {
-      console.error(e);
-    }
-  }
+  state.selectedCbEd.techProcesses = tp;
+  state.selectedCbEd.techProcesses.operations = tp.opers;
 };
+
+const createTechProcess = () => {
+  state.techProcessIsShow = true;
+  state.techProcessKey = random(1, 999);
+  state.type_open_techprocess = 'create';
+};
+
+const showTechProcess = () => {
+  state.techProcessIsShow = true;
+  state.techProcessKey = random(1, 999);
+};
+
+const showModalNode = () => {
+  if (!state.selectedCbEd) return false;
+  if (typeof state.selectedCbEd?.cbed == 'string');
+  state.selectedCbEd.cbed = JSON.parse(state.selectedCbEd.cbed);
+
+  state.show_node_modal = !state.show_node_modal;
+  state.key_node_modal = random(1, 999);
+};
+
+const openDrafts = async () => {
+  state.loader = true;
+  const result = await store.dispatch('openDraftsCbed', state.selectedCbEd.id);
+  if (result) {
+    window.open(`http://localhost:8082/draft/${result}`);
+  }
+  state.loader = false;
+};
+
+onMounted(async () => {
+  if (!props.id) return destroyModalF();
+
+  state.loader = true;
+  state.selectedCbEd = await store.dispatch('getOneCbEdById', props.id);
+  const { techProcesses } = await store.dispatch(
+    'getOneCbedTechProcess',
+    props.id
+  );
+  if (techProcesses) state.selectedCbEd.techProcesses = techProcesses;
+
+  state.loader = false;
+  if (isEmpty(state.selectedCbEd)) return destroyModalF();
+
+  try {
+    if (state.selectedCbEd.materialList)
+      state.materialList = JSON.parse(state.selectedCbEd.materialList);
+    if (state.selectedCbEd.listPokDet)
+      state.listPokDet = JSON.parse(state.selectedCbEd.listPokDet);
+    if (state.selectedCbEd.listDetal)
+      state.listDetal = JSON.parse(state.selectedCbEd.listDetal);
+    if (state.selectedCbEd.listCbed)
+      state.listCbed = JSON.parse(state.selectedCbEd.listCbed);
+  } catch (e) {
+    console.error(e);
+  }
+});
 </script>
 <style scoped>
 .informat {
