@@ -9,16 +9,16 @@
       </tr>
       <tr>
         <td>
-          <Search :placeholder="`Поиск `" @unmount="searchT" />
+          <Search :placeholder="`Поиск `" @unmount="searchByType" />
         </td>
       </tr>
       <tr
         v-for="t in state.getMaterialTProvider"
         :key="t"
         class="td-row"
-        @click="e => clickGType(t, e.target)"
+        @click="e => handleMaterialTypeProvider(t, e.target)"
       >
-        <td>{{ t.name }}</td>
+        <td>{{ t.materials[0].name }}</td>
       </tr>
     </table>
     <table style="width: 33%; height: max-content">
@@ -27,14 +27,14 @@
       </tr>
       <tr>
         <td>
-          <Search :placeholder="`Поиск `" @unmount="searchPT" />
+          <Search :placeholder="`Поиск `" @unmount="searchBySubtype" />
         </td>
       </tr>
       <tr
         v-for="t in state.getMaterialPTProvider"
         :key="t"
         class="td-row"
-        @click="e => clickGPType(t, e.target)"
+        @click="e => handleMaterialSybtypeProvider(t, e.target)"
       >
         <td>{{ t.name }}</td>
       </tr>
@@ -45,14 +45,14 @@
       </tr>
       <tr>
         <td>
-          <Search :placeholder="`Поиск `" @unmount="searchN" />
+          <Search :placeholder="`Поиск `" @unmount="searchByName" />
         </td>
       </tr>
       <tr
         class="td-row"
         v-for="t in state.getMaterialProvider"
         :key="t"
-        @click="e => clickGPPT(t, e.target)"
+        @click="e => handleMaterialProvider(t, e.target)"
       >
         <td>{{ t.name }}</td>
       </tr>
@@ -79,29 +79,27 @@ const state = reactive({
   getMaterialPTProvider: computed(() => store.getters.getMaterialPTProvider)
 });
 
-const searchN = val => {
+const searchByName = val => {
   store.commit('searchProviderMaterial', val);
 };
 
-const searchT = val => {
+const searchByType = val => {
   store.commit('searchProviderTMaterial', val);
 };
 
-const searchPT = val => {
+const searchBySubtype = val => {
   store.commit('searchProviderPTMaterial', val);
 };
 
-const clickGType = (mat, span) => {
+const handleMaterialTypeProvider = (mat, span) => {
   state.span_gt = eSelectSpan(state.span_gt, span);
-  // state.filterByNameMaterial(mat);
 };
 
-const clickGPType = (mat, span) => {
+const handleMaterialSybtypeProvider = (mat, span) => {
   state.span_gpt = eSelectSpan(state.span_gpt, span);
-  // state.filterByNameMaterial(mat);
 };
 
-const clickGPPT = (mat, span) => {
+const handleMaterialProvider = (mat, span) => {
   state.span_gppt = eSelectSpan(state.span_gppt, span);
   emits('unmount_material', mat);
 };

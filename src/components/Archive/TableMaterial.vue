@@ -2,7 +2,7 @@
   <table class="table-base-detal">
     <tr>
       <th colspan="2" style="font-size: 12px">
-        Кол-во: {{ state.getOnePodMaterial.length }}
+        Кол-во: {{ state.getAllMaterials.length }}
       </th>
     </tr>
     <tbody class="fixed_table_10">
@@ -20,16 +20,16 @@
       </tr>
     </tbody>
     <tr
-      v-for="mat in state.getOnePodMaterial"
+      v-for="mat in state.getAllMaterials"
       :key="mat"
       class="td-row"
       @click="e => setObject(mat, e.target.parentElement)"
     >
-      <td v-if="mat?.podMaterial?.instansMaterial == 1">Мат. для деталей</td>
-      <td v-else-if="mat?.podMaterial?.instansMaterial == 2">
+      <td v-if="mat?.subtypeMaterial?.instance_type == 1">Мат. для деталей</td>
+      <td v-else-if="mat?.subtypeMaterial?.instance_type == 2">
         Покупные детали
       </td>
-      <td v-else-if="mat?.podMaterial?.instansMaterial == 3">
+      <td v-else-if="mat?.subtypeMaterial?.instance_type == 3">
         Расходные материалы
       </td>
       <td v-else>-</td>
@@ -47,7 +47,7 @@ const store = useStore();
 const state = reactive({
   selected: null,
   tr: null,
-  getOnePodMaterial: computed(() => store.getters.getOnePodMaterial)
+  getOnePodMaterial: computed(() => store.getters.getAllMaterials)
 });
 
 const setObject = (mat, e) => {

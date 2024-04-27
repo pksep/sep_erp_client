@@ -2,10 +2,9 @@
   <div class="main-dive">
     <h3>8. База Оборудования (типы и подтипы)</h3>
     <div class="cont">
-      <TableMaterial
+      <DynamicComponentTable
         :title="'Тип'"
-        :alltypeM="state.allEquipmentType"
-        :type="'T'"
+        :items="state.allEquipmentType"
         @clickMat="clickEquipmentType"
       />
 
@@ -20,9 +19,9 @@
       </div>
     </div>
     <div class="cont">
-      <TableMaterial
+      <DynamicComponentTable
         :title="'Подтип'"
-        :alltypeM="state.allEquipmentPType"
+        :items="state.allEquipmentPType"
         :type="'PT'"
         @clickMat="clickEquipmentPType"
       />
@@ -48,7 +47,7 @@
 <script setup>
 import { random } from 'lodash';
 import { useStore } from 'vuex';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import AddEditEquipment from '@/components/Equipment/AddEditEquipment';
 import { computed, onMounted, reactive } from 'vue';
 

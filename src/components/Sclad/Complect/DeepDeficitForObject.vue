@@ -626,7 +626,7 @@ export default {
     ...mapActions([
       'getOneCbEdById',
       'getOneDetal',
-      'fetchGetOnePPM',
+      'fetchGetOneMaterial',
       'getAllChildrensListProduct',
       'getAllChildrensListCbed',
       'countValueKitByObj',

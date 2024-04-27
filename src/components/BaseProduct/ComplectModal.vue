@@ -300,7 +300,7 @@ const funConcatMaterial = () => {
 
   for (const item of state.list_cbed_detal) {
     if (item.type != 'material') continue;
-    switch (item?.obj?.material?.instansMaterial || 3) {
+    switch (item?.obj?.typeMaterial?.instance_type || 3) {
       case '1':
         pushAndCheck(state.material_arr.one, item);
         break;

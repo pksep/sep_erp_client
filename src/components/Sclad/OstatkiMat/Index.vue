@@ -53,7 +53,7 @@
           </tr>
           <tr
             class="td-row"
-            v-for="typ of alltypeM"
+            v-for="typ of alltypeMaterials"
             :key="typ"
             @click="clickMat(typ, 'type')"
           >
@@ -90,9 +90,9 @@
           </tr>
           <tr
             class="td-row"
-            v-for="p_type of allPodTypeM"
+            v-for="p_type of allSubTypeMaterial"
             :key="p_type"
-            @click="clickMat(p_type, 'podM')"
+            @click="clickMat(p_type, 'subtypeMaterial')"
           >
             <td>{{ p_type.name }}</td>
           </tr>
@@ -157,9 +157,9 @@ export default {
   },
   components: { DatePicterRange, TableItems },
   computed: mapGetters([
-    'alltypeM',
-    'allPodTypeM',
-    'getOnePodMaterial',
+    'alltypeMaterials',
+    'allSubTypeMaterial',
+    'getAllMaterials',
 
     'allTInstrument',
     'allPTInstrument',
@@ -188,8 +188,8 @@ export default {
   methods: {
     ...mapActions([
       'getAllTypeMaterial',
-      'getAllPodTypeMaterial',
-      'fetchPPMNoLight',
+      'getAllSubtypeMaterial',
+      'fetchMaterialsNoLight',
       'getAllNameInstrument',
       'fetchAllEquipment',
       'fetchAllNameInventary',
@@ -204,7 +204,7 @@ export default {
     ]),
     ...mapMutations([
       'filterByNameMaterialById',
-      'filterMatByPodType',
+      'filterMaterialBySubtype',
       'clearCascheMaterial',
       'clearCascheInstrument',
       'clearCascheEquipment',
@@ -212,7 +212,7 @@ export default {
       'filterAllPTEquipment',
       'filterAllpInstrument',
       'filterNameInventaryByPT',
-      'setOneTypeMMytation'
+      'setOneTypeMaterialMytation'
     ]),
     setMaterial(material, span) {
       if (
@@ -248,14 +248,18 @@ export default {
     clickMat(mat, type) {
       if (type == 'type') {
         this.material = mat;
-        this.setOneTypeMMytation(mat);
+        this.setOneTypeMaterialMytation(mat);
         this.filterByNameMaterialById(mat);
-        if (mat.podMaterials && mat.podMaterials.length && this.instansLet != 1)
-          this.filterMatByPodType(mat.podMaterials);
-        else this.getAllPodTypeMaterial(1);
+        if (
+          mat.subtypeMaterials &&
+          mat.subtypeMaterials.length &&
+          this.instansLet != 1
+        )
+          this.filterMaterialBySubtype(mat.subtypeMaterials);
+        else this.getAllSubtypeMaterial(1);
       }
 
-      if (type == 'podM') this.filterByNameMaterialById(mat);
+      if (type == 'subtypeMaterial') this.filterByNameMaterialById(mat);
     },
     clickEq(eq, type) {
       if (type == 'type') this.filterAllPTEquipment(eq);
@@ -279,10 +283,10 @@ export default {
       this.clearAllState();
 
       await this.getAllTypeMaterial();
-      await this.getAllPodTypeMaterial();
-      await this.fetchPPMNoLight();
+      await this.getAllSubtypeMaterial();
+      await this.fetchMaterialsNoLight();
 
-      this.selectItems = this.getOnePodMaterial;
+      this.selectItems = this.getAllMaterials;
     },
     async getOnlyInstrumentDeficit() {
       this.clearAllState();

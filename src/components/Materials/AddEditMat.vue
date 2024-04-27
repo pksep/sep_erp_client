@@ -5,8 +5,8 @@
       <div :style="hiddens">
         <div v-if="typeObject === 'TYPE'">
           <h3>
-            {{ material ? 'Редактирование' : 'Создание' }} типа материала (тип
-            профиля заготовки)
+            {{ typeMaterial ? 'Редактирование' : 'Создание' }} типа материала
+            (тип профиля заготовки)
           </h3>
           <div class="block">
             <p class="p_modal_name">
@@ -193,10 +193,9 @@
           </div>
         </div>
 
-        <div v-if="typeObject === 'PODTYPE'">
+        <div v-if="typeObject == 'SUBTYPE'">
           <h3>
-            {{ material }}
-            {{ material ? 'Редактирование' : 'Создание' }} подтипа (Материал
+            {{ typeMaterial ? 'Редактирование' : 'Создание' }} подтипа (Материал
             заготовки)
           </h3>
           <div class="block">
@@ -205,7 +204,8 @@
               <input type="text" v-model.trim="objectName" />
             </p>
           </div>
-          <div v-if="instance === 1">
+
+          <div v-if="instance === 1 && type_open !== 'create'">
             <h4>Характеристики</h4>
             <table style="width: 100%">
               <tr>
@@ -256,9 +256,13 @@ export default {
     typeObject: {
       type: String
     },
-    material: {},
+    typeMaterial: {},
     instance: {
       type: Number
+    },
+    type_open: {
+      type: String,
+      default: 'create'
     }
   },
   data() {
@@ -318,24 +322,20 @@ export default {
         name: this.objectName,
         density: this.density,
         characteristics: this.characteristics,
-        material: this.material
+        typeMaterial: this.typeMaterial
       });
 
       return this.destroyModalF();
     }
   },
   mounted() {
-    console.log('typeObject: ', this.typeObject);
-    console.log('material: ', this.material);
-    console.log('instance: ', this.instance);
+    if (!this.typeMaterial) return false;
 
-    if (!this.material) return false;
-
-    this.objectName = this.material.name;
+    this.objectName = this.typeMaterial.name;
     if (this.typeObject == 'TYPE')
-      this.characteristics = this.material.characteristics;
+      this.characteristics = this.typeMaterial.characteristics;
 
-    if (this.typeObject == 'PODTYPE') this.density = this.material.density;
+    if (this.typeObject == 'SUBTYPE') this.density = this.typeMaterial.density;
   }
 };
 </script>

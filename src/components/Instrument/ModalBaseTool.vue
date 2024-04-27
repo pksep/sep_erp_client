@@ -26,24 +26,21 @@
           >
         </div>
         <div class="body_table_instr">
-          <TableMaterial
+          <DynamicComponentTable
             :title="'Тип (инструмента или оснастки)'"
-            :alltypeM="state.allTInstrument"
-            :type="'T'"
+            :items="state.allTInstrument"
             @search="searchType"
             @clickMat="clickTInstrument"
           />
-          <TableMaterial
+          <DynamicComponentTable
             :title="'Подтип'"
-            :alltypeM="state.allPTInstrument"
-            :type="'PT'"
+            :items="state.allPTInstrument"
             @search="searchPType"
             @clickMat="clickPTInstrument"
           />
-          <TableMaterial
+          <DynamicComponentTable
             :title="' Наименование (Марка / типоразмер)'"
-            :alltypeM="state.allPPTInstrument"
-            :type="'PPT'"
+            :items="state.allPPTInstrument"
             @search="searchName"
             @clickMat="clickPPTInstrument"
             @dbClickMat="dbClickPPTInstrument"
@@ -101,7 +98,7 @@
 </template>
 <script setup>
 import { random } from 'lodash';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInformation';
 import { useModal } from '../../mixins/composable/useModal';
 import { computed, onMounted, reactive, ref } from 'vue';

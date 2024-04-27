@@ -23,7 +23,7 @@
       </tr>
       <tr
         class="td-row"
-        v-for="typ of alltypeM"
+        v-for="typ of alltypeMaterials"
         :key="typ"
         @click="e => clickMat(typ, 'type', e.target)"
       >
@@ -36,7 +36,7 @@
       </tr>
       <tr
         class="td-row"
-        v-for="p_type of allPodTypeM"
+        v-for="p_type of allSubTypeMaterial"
         :key="p_type"
         @click="e => clickMat(p_type, undefined, e.target)"
       >
@@ -51,13 +51,13 @@ import { eSelectSpan } from '@/js/methods';
 import { mapGetters, mapMutations, mapActions } from 'vuex';
 
 export default {
-  computed: mapGetters(['alltypeM', 'allPodTypeM']),
+  computed: mapGetters(['alltypeMaterials', 'allSubTypeMaterial']),
   methods: {
-    ...mapActions(['getAllTypeMaterial', 'getAllPodTypeMaterial']),
+    ...mapActions(['getAllTypeMaterial', 'getAllSubtypeMaterial']),
     ...mapMutations([
       'getInstansMaterial',
       'filterByNameMaterial',
-      'filterMatByPodType',
+      'filterMaterialBySubtype',
       'clearCascheMaterial'
     ]),
     instansMaterial(instans, span) {
@@ -70,10 +70,10 @@ export default {
     clickMat(mat, type = 'podT', e) {
       this.filterByNameMaterial(mat);
       if (type == 'type') {
-        if (mat.instansMaterial == 1) {
+        if (mat.instance_type == 1) {
           this.getInstansMaterial(1);
           this.instansLet = 1;
-        } else this.filterMatByPodType(mat.podMaterials);
+        } else this.filterMaterialBySubtype(mat.subtypeMaterial);
         this.e_type_material = eSelectSpan(this.e_type_material, e);
       } else this.e_ptype_material = eSelectSpan(this.e_ptype_material, e);
     }
@@ -82,7 +82,7 @@ export default {
     this.clearCascheMaterial();
 
     await this.getAllTypeMaterial();
-    await this.getAllPodTypeMaterial();
+    await this.getAllSubtypeMaterial();
   }
 };
 </script>
