@@ -441,10 +441,12 @@ const deleteDetal = async () => {
   if (!state.selectedDetal) return 0;
   await store.dispatch('deleteDetelyId', state.selectedDetal.id);
 };
+
 const deleteCbed = async () => {
   if (!state.selectedCbEd) return 0;
   await store.dispatch('deleteCbedById', state.selectedCbEd.id);
 };
+
 const deleteProduct = async () => {
   if (!state.selecteProduct) return 0;
   await store.dispatch('fetchDeleteProduct', state.selecteProduct.id);
