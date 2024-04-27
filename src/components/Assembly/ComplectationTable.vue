@@ -98,7 +98,10 @@ export default {
       try {
         const pd = JSON.parse(this.izdel.listPokDet);
         for (const iz of pd) {
-          const mat = await this.fetchGetOneMaterial({ id: iz.mat.id, light: true });
+          const mat = await this.fetchGetOneMaterial({
+            id: iz.mat.id,
+            light: true
+          });
           if (!mat) continue;
           this.komplect.push({
             type: 'ПД',
@@ -119,7 +122,10 @@ export default {
         const ml = JSON.parse(this.izdel.materialList);
 
         for (const iz of ml) {
-          const mat = await this.fetchGetOneMaterial({ id: iz.mat.id, light: true });
+          const mat = await this.fetchGetOneMaterial({
+            id: iz.mat.id,
+            light: true
+          });
           if (!mat) continue;
 
           this.komplect.push({
