@@ -4,17 +4,18 @@
       <h3>Создать сборочную единицу</h3>
       <div class="block title_block">
         <p>
-          <span>Артикул: </span><input type="text" v-model.trim="obj.articl" />
+          <span>Артикул: </span
+          ><input type="text" v-model.trim="state.obj.articl" />
           <span>Наименование: </span
-          ><input type="text" v-model.trim="obj.name" />
+          ><input type="text" v-model.trim="state.obj.name" />
           <span>Ответственный: </span>
-          <select class="select-small sle" v-model="obj.responsible">
-            <option v-for="user in getUsers" :key="user" :value="user.id">
+          <select class="select-small sle" v-model="state.obj.responsible">
+            <option v-for="user in state.getUsers" :key="user" :value="user.id">
               {{ user.login }}
             </option>
           </select>
           <label class="label" for="attention">Выделить</label>
-          <input type="checkbox" id="attention" v-model="attention" />
+          <input type="checkbox" id="attention" v-model="state.attention" />
         </p>
       </div>
 
@@ -23,32 +24,32 @@
           <div>
             <h3>Комплектация</h3>
             <TableSpetification
-              :listCbed="listCbed"
-              :listDetal="listDetal"
-              :listPokDet="listPokDet"
-              :materialList="materialList"
+              :listCbed="state.listCbed"
+              :listDetal="state.li0stDetal"
+              :listPokDet="state.listPokDet"
+              :materialList="state.materialList"
               :type_izd="'cbed'"
             />
             <!-- Покупные Детали -->
             <ModalBaseMaterial
-              :key="modalMaterialKey"
-              v-if="modalMaterialIsShow"
+              :key="state.modalMaterialKey"
+              v-if="state.modalMaterialIsShow"
               @unmount_material="unmount_material"
-              :instanMaterial="instanMaterial"
+              :instanMaterial="state.instanMaterial"
               :getOneMaterial="false"
-              :allMaterial="listMaterials"
+              :allMaterial="state.listMaterials"
             />
             <BaseDetalModal
-              v-if="showBFM"
-              :key="generateKeyBFM"
+              v-if="state.showBFM"
+              :key="state.generateKeyBFM"
               @responsDetal="responsDetal"
               :getListDetal="true"
-              :listDetal="listDetal"
+              :listDetal="state.listDetal"
             />
             <div class="btn-control">
               <select
                 class="btn-add select-small"
-                v-model="select_model"
+                v-model="state.select_model"
                 @change="changeSelected"
               >
                 <option value="1">Добавить</option>
@@ -68,7 +69,7 @@
             <textarea
               maxlength="250"
               class="textarea"
-              v-model.trim="obj.description"
+              v-model.trim="state.obj.description"
               cols="30"
               rows="10"
             ></textarea>
@@ -77,20 +78,20 @@
             <div class="slider">
               <h3>Фото и видео</h3>
               <MediaSlider
-                v-if="dataMedia.length"
+                v-if="state.dataMedia.length"
                 :static="true"
-                :data="dataMedia"
-                :key="dataMedia.length"
+                :data="state.dataMedia"
+                :key="state.dataMedia.length"
                 :width="'width: 30%;'"
                 :width_main="'width: 97%;'"
               />
             </div>
             <h3>Документы</h3>
             <MiniTableDocument
-              :arrFileGet="documentsData"
+              :arrFileGet="state.documentsData"
               @unmount="setDocs"
               style="margin-top: 50px"
-              :key="documentsData.length"
+              :key="state.documentsData.length"
             />
             <div style="height: 50px">
               <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
@@ -105,17 +106,20 @@
             Технологический процес
           </h3>
           <TechProcess
-            v-if="techProcessIsShow"
-            :key="techProcessKey"
+            v-if="state.techProcessIsShow"
+            :key="state.techProcessKey"
             :izd_type="'cbed'"
             @unmount="unmount_tech_process"
-            :techProcessID="techProcessID"
+            :techProcessID="state.techProcessID"
           />
           <h3 class="link_h3">Себестоимость</h3>
           <h3 class="link_h3">История изменений</h3>
         </div>
       </div>
-      <div class="btn-control out-btn-control control-save" v-if="hasAcess">
+      <div
+        class="btn-control out-btn-control control-save"
+        v-if="state.hasAcess"
+      >
         <button class="btn-status" @click="exit">Отменить</button>
         <button
           class="btn-status btn-black"
@@ -138,7 +142,7 @@
           </tr>
           <tr
             class="tr_haracteristic td-row"
-            v-for="(par, inx) in obj.parametrs"
+            v-for="(par, inx) in state.obj.parametrs"
             :key="par"
             @click="selectParametrs = { par, inx }"
           >
@@ -170,7 +174,7 @@
             </td>
           </tr>
         </table>
-        <div class="btn-control" v-if="hasAcess">
+        <div class="btn-control" v-if="state.hasAcess">
           <button class="btn-add btn-small" @click="addParametrs">
             Добавить
           </button>
@@ -187,7 +191,7 @@
           </tr>
           <tr
             class="tr_haracteristic td-row"
-            v-for="(har, inx) in obj.characteristic"
+            v-for="(har, inx) in state.obj.characteristic"
             :key="har"
             @click="selectHaracteristic = { har, inx }"
           >
@@ -219,7 +223,7 @@
             </td>
           </tr>
         </table>
-        <div class="btn-control" v-if="hasAcess">
+        <div class="btn-control" v-if="state.hasAcess">
           <button class="btn-add btn-small" @click="addHaracteristic">
             Добавить
           </button>
@@ -231,27 +235,26 @@
       <h3 class="link_h3">Принадлежность</h3>
     </div>
     <BaseCbedModal
-      v-if="showCbed"
-      :key="generateKeyCbed"
+      v-if="state.showCbed"
+      :key="state.generateKeyCbed"
       @responsCbed="responsCbed"
       :getListCbed="true"
-      :listCbed="listCbed"
+      :listCbed="state.listCbed"
     />
     <BaseFileModal
-      v-if="showModalFile"
-      :key="fileModalKey"
-      :fileArrModal="documentsData"
+      v-if="state.showModalFile"
+      :key="state.fileModalKey"
+      :fileArrModal="state.documentsData"
       @unmount="unmount_filemodal"
-      :search="this.obj.articl"
+      :search="state.obj.articl"
     />
     <Loader v-if="loader" />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import TableSpetification from './TableSptification';
-import { mapActions, mapMutations, mapGetters } from 'vuex';
 import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
 import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
@@ -261,290 +264,286 @@ import MiniTableDocument from '@/components/FileBase/MiniTable';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
 
-export default {
-  data() {
-    return {
-      obj: {
-        articl: '',
-        name: '',
-        responsible: '',
-        description: '',
-        parametrs: [{ name: 'Норма времени на сборку', ez: 'ч', znach: 0 }],
-        characteristic: [{ name: 'Масса детали', ez: 'кг', znach: 0 }]
-      },
-      attention: false,
-      docFiles: [],
-      formData: null,
-      modalMaterialKey: random(10, 999),
-      modalMaterialIsShow: false,
-      materialList: [],
-      listPokDet: [],
-      listDetal: [],
-      listCbed: [],
+import { onMounted, reactive, watch, computed } from 'vue';
+import { useStore } from 'vuex';
+import { useRouter, useRoute } from 'vue-router';
 
-      listMaterials: [],
+const store = useStore();
+const router = useRouter();
+const route = useRoute();
 
-      selectHaracteristic: null,
-      selectParametrs: null,
-
-      techProcessIsShow: false,
-      techProcessKey: random(10, 999),
-      variableDensity: 0,
-      techProcessID: localStorage.getItem('tpID') || null,
-      documentsData: [],
-
-      data_arr: [],
-
-      select_model: 1,
-
-      showBFM: false,
-      generateKeyBFM: random(1, 999),
-
-      showCbed: false,
-      generateKeyCbed: random(1, 999),
-
-      showModalFile: false,
-      fileModalKey: random(1, 999),
-      loader: false,
-      dataMedia: []
-    };
+const state = reactive({
+  obj: {
+    articl: '',
+    name: '',
+    responsible: '',
+    description: '',
+    parametrs: [{ name: 'Норма времени на сборку', ez: 'ч', znach: 0 }],
+    characteristic: [{ name: 'Масса детали', ez: 'кг', znach: 0 }]
   },
-  computed: {
-    ...mapGetters(['getUsers', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('baseCbed', 'changeEverything');
-    }
-  },
-  components: {
-    ModalBaseMaterial,
-    TechProcess,
-    BaseDetalModal,
-    BaseCbedModal,
-    BaseFileModal,
-    TableSpetification,
-    MediaSlider,
-    MiniTableDocument
-  },
-  watch: {
-    'obj.articl': function (val, last_val) {
-      if (!last_val) return false;
-      for (const art of this.data_arr) {
-        if (art?.articl?.toLowerCase() == val?.trim()?.toLowerCase())
-          return showMessage(
-            '',
-            'Объект с такими характеристиками уже существует',
-            'w'
-          );
-      }
-    }
-  },
-  methods: {
-    ...mapActions([
-      'createNewDetal',
-      'getAllUsers',
-      'createNewCbEd',
-      'getAllCbedArticl'
-    ]),
-    ...mapMutations(['delitPathNavigate']),
-    unmount_articl(articl) {
-      this.obj.articl = articl;
-    },
+  attention: false,
+  docFiles: [],
+  formData: null,
+  modalMaterialKey: random(10, 999),
+  modalMaterialIsShow: false,
+  materialList: [],
+  listPokDet: [],
+  listDetal: [],
+  listCbed: [],
 
-    unmount_filemodal(res) {
-      if (res) this.documentsData = res;
-      this.documentsData.forEach(file =>
-        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
-      );
-    },
-    file_unmount(e) {
-      if (!e) return 0;
-      this.formData = e.formData;
-      for (const file of this.formData.getAll('document')) {
-        this.documentsData.push(file);
-        const sliderData = {
-          path: file.url,
-          type: file.typefile,
-          name: file.name
-        };
-        this.dataMedia.push(sliderData);
-      }
-    },
-    unmount_material(mat) {
-      if (this.instanMaterial == 2) this.listPokDet = mat.materialList;
-      if (this.instanMaterial == 3) this.materialList = mat.materialList;
-    },
-    unmount_tech_process(tp) {
-      if (!tp?.id) return false;
+  listMaterials: [],
 
-      this.techProcessID = tp.id;
-      localStorage.setItem('tpID', this.techProcessID);
-      if (tp.opers.length) {
-        this.obj.parametrs[0].znach = 0;
-        tp.opers.forEach(op => {
-          this.obj.parametrs[0].znach =
-            Number(this.obj.parametrs[0].znach) +
-            (Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime));
-        });
-        this.obj.parametrs[0].znach = (
-          this.obj.parametrs[0].znach / 60
-        ).toFixed(2);
-      }
-    },
-    saveCbed() {
-      if (this.obj.name.length < 3)
-        return showMessage(
-          '',
-          'Наименование должно быть длинее или равно 3-м символам',
-          'w'
-        );
+  selectHaracteristic: null,
+  selectParametrs: null,
 
-      if (!this.formData) this.formData = new FormData();
+  techProcessIsShow: false,
+  techProcessKey: random(10, 999),
+  variableDensity: 0,
+  techProcessID: localStorage.getItem('tpID') || null,
+  documentsData: [],
 
-      this.formData.append('techProcessID', this.techProcessID || null);
-      this.formData.append('name', this.obj.name);
-      this.formData.append('articl', this.obj.articl);
-      this.formData.append('responsible', this.obj.responsible);
-      this.formData.append('description', this.obj.description);
-      this.formData.append('parametrs', JSON.stringify(this.obj.parametrs));
-      this.formData.append(
-        'characteristic',
-        JSON.stringify(this.obj.characteristic)
-      );
-      this.formData.append('attention', this.attention);
+  data_arr: [],
 
-      if (this.listDetal.length)
-        this.formData.append('listDetal', JSON.stringify(this.listDetal));
-      if (this.listCbed.length)
-        this.formData.append('listCbed', JSON.stringify(this.listCbed));
+  select_model: 1,
 
-      this.listPokDet = this.listPokDet.map(item => {
-        return {
-          kol: item.kol,
-          ez: item.ez,
-          art: item.art,
-          mat: {
-            id: item.mat.id,
-            name: item.mat.name
-          }
-        };
-      });
+  showBFM: false,
+  generateKeyBFM: random(1, 999),
 
-      if (this.listPokDet.length) {
-        this.formData.append('listPokDet', JSON.stringify(this.listPokDet));
-      }
+  showCbed: false,
+  generateKeyCbed: random(1, 999),
 
-      this.materialList = this.materialList.map(item => {
-        return {
-          kol: item.kol,
-          ez: item.ez,
-          art: item.art,
-          mat: {
-            id: item.mat.id,
-            name: item.mat.name
-          }
-        };
-      });
+  showModalFile: false,
+  fileModalKey: random(1, 999),
+  loader: false,
+  dataMedia: [],
+  getUsers: computed(() => store.getters.getUsers),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseCbed', 'changeEverything')
+  )
+});
 
-      if (this.materialList.length) {
-        this.formData.append('materialList', JSON.stringify(this.materialList));
-      }
-
-      const files = this.documentsData.map(file => file.id);
-      this.formData.append('file_base', JSON.stringify(files));
-
-      showMessage(
+watch(state.obj.articl, function (val, last_val) {
+  if (!last_val) return false;
+  for (const art of state.data_arr) {
+    if (art?.articl?.toLowerCase() == val?.trim()?.toLowerCase())
+      return showMessage(
         '',
-        'Сборочная единица усешно создана. Перенаправление на главную страницу...',
-        's'
+        'Объект с такими характеристиками уже существует',
+        'w'
       );
+  }
+});
 
-      this.createNewCbEd(this.formData);
-      setTimeout(() => {
-        this.$router.back();
-        this.delitPathNavigate(this.$route.path);
-      }, 3000);
-    },
-    changeSelected() {
-      switch (this.select_model) {
-        case '2':
-          this.showCbed = true;
-          this.generateKeyCbed = random(1, 999);
-          break;
-        case '3':
-          this.showBFM = true;
-          this.generateKeyBFM = random(1, 999);
-          break;
-        case '4':
-          this.instanMaterial = 2;
-          this.listMaterials = this.listPokDet;
-          this.modalMaterialKey = random(10, 999);
-          this.modalMaterialIsShow = true;
-          break;
-        case '5':
-          this.instanMaterial = 3;
-          this.listMaterials = this.materialList;
-          this.modalMaterialKey = random(10, 999);
-          this.modalMaterialIsShow = true;
-          break;
-      }
-      this.select_model = 1;
-    },
-    responsCbed(res) {
-      this.listCbed = res;
-    },
-    responsDetal(detal) {
-      this.listDetal = detal;
-    },
-    addHaracteristic() {
-      this.obj.characteristic.push({ name: '', ez: '', znach: '' });
-    },
-    addParametrs() {
-      this.obj.parametrs.push({ name: '', ez: '', znach: '' });
-    },
-    removeHaracteristic() {
-      if (this.selectHaracteristic) {
-        this.obj.characteristic.splice(this.selectHaracteristic.inx, 1);
-        this.selectHaracteristic = null;
-      }
-    },
-    removeParametrs() {
-      if (this.selectParametrs) {
-        this.obj.parametrs.splice(this.selectParametrs.inx, 1);
-        this.selectParametrs = null;
-      }
-    },
-    changeHaracteristic(val, inst, inx) {
-      if (inst == 'name') this.obj.characteristic[inx].name = val;
-      if (inst == 'ez') this.obj.characteristic[inx].ez = val;
-      if (inst == 'znach') this.obj.characteristic[inx].znach = val;
-    },
-    changeParametrs(val, inst, inx) {
-      if (inst == 'name') this.obj.parametrs[inx].name = val;
-      if (inst == 'ez') this.obj.parametrs[inx].ez = val;
-      if (inst == 'znach') {
-        this.obj.parametrs[inx].znach = val;
-      }
-    },
-    showTechProcess() {
-      this.techProcessIsShow = true;
-      this.techProcessKey = random(1, 999);
-    },
-    exit() {
-      this.$router.back();
-      this.delitPathNavigate(this.$route.path);
-    },
-    addFileModal() {
-      this.fileModalKey = random(1, 999);
-      this.showModalFile = true;
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    await this.getAllUsers({ light: true, checked_caсhе: false });
-    this.data_arr = await this.getAllCbedArticl();
-    this.loader = false;
+const unmount_filemodal = res => {
+  if (res) state.documentsData = res;
+  state.documentsData.forEach(file =>
+    state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+  );
+};
+
+const file_unmount = e => {
+  if (!e) return 0;
+  state.formData = e.formData;
+  for (const file of state.formData.getAll('document')) {
+    state.documentsData.push(file);
+    const sliderData = {
+      path: file.url,
+      type: file.typefile,
+      name: file.name
+    };
+    state.dataMedia.push(sliderData);
   }
 };
+
+const unmount_material = mat => {
+  if (state.instanMaterial == 2) state.listPokDet = mat.materialList;
+  if (state.instanMaterial == 3) state.materialList = mat.materialList;
+};
+
+const unmount_tech_process = tp => {
+  if (!tp?.id) return false;
+
+  state.techProcessID = tp.id;
+  localStorage.setItem('tpID', state.techProcessID);
+  if (tp.opers.length) {
+    state.obj.parametrs[0].znach = 0;
+    tp.opers.forEach(op => {
+      state.obj.parametrs[0].znach =
+        Number(state.obj.parametrs[0].znach) +
+        (Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime));
+    });
+    state.obj.parametrs[0].znach = (state.obj.parametrs[0].znach / 60).toFixed(
+      2
+    );
+  }
+};
+
+const saveCbed = async () => {
+  if (state.obj.name.length < 3)
+    return showMessage(
+      '',
+      'Наименование должно быть длинее или равно 3-м символам',
+      'w'
+    );
+
+  if (!state.formData) state.formData = new FormData();
+
+  state.formData.append('techProcessID', state.techProcessID || null);
+  state.formData.append('name', state.obj.name);
+  state.formData.append('articl', state.obj.articl);
+  state.formData.append('responsible', state.obj.responsible);
+  state.formData.append('description', state.obj.description);
+  state.formData.append('parametrs', JSON.stringify(state.obj.parametrs));
+  state.formData.append(
+    'characteristic',
+    JSON.stringify(state.obj.characteristic)
+  );
+  state.formData.append('attention', state.attention);
+
+  if (state.listDetal.length)
+    state.formData.append('listDetal', JSON.stringify(state.listDetal));
+  if (state.listCbed.length)
+    state.formData.append('listCbed', JSON.stringify(state.listCbed));
+
+  state.listPokDet = state.listPokDet.map(item => {
+    return {
+      kol: item.kol,
+      ez: item.ez,
+      art: item.art,
+      mat: {
+        id: item.mat.id,
+        name: item.mat.name
+      }
+    };
+  });
+
+  if (state.listPokDet.length) {
+    state.formData.append('listPokDet', JSON.stringify(state.listPokDet));
+  }
+
+  state.materialList = state.materialList.map(item => {
+    return {
+      kol: item.kol,
+      ez: item.ez,
+      art: item.art,
+      mat: {
+        id: item.mat.id,
+        name: item.mat.name
+      }
+    };
+  });
+
+  if (state.materialList.length) {
+    state.formData.append('materialList', JSON.stringify(state.materialList));
+  }
+
+  const files = state.documentsData.map(file => file.id);
+  state.formData.append('file_base', JSON.stringify(files));
+
+  showMessage(
+    '',
+    'Сборочная единица усешно создана. Перенаправление на главную страницу...',
+    's'
+  );
+
+  await store.dispatch('createNewCbEd', state.formData);
+  setTimeout(() => {
+    router.back();
+    store.commit('delitPathNavigate', route.path);
+  }, 3000);
+};
+
+const changeSelected = () => {
+  switch (state.select_model) {
+    case '2':
+      state.showCbed = true;
+      state.generateKeyCbed = random(1, 999);
+      break;
+    case '3':
+      state.showBFM = true;
+      state.generateKeyBFM = random(1, 999);
+      break;
+    case '4':
+      state.instanMaterial = 2;
+      state.listMaterials = state.listPokDet;
+      state.modalMaterialKey = random(10, 999);
+      state.modalMaterialIsShow = true;
+      break;
+    case '5':
+      state.instanMaterial = 3;
+      state.listMaterials = state.materialList;
+      state.modalMaterialKey = random(10, 999);
+      state.modalMaterialIsShow = true;
+      break;
+  }
+  state.select_model = 1;
+};
+
+const responsCbed = res => {
+  state.listCbed = res;
+};
+
+const responsDetal = detal => {
+  state.listDetal = detal;
+};
+
+const addHaracteristic = () => {
+  state.obj.characteristic.push({ name: '', ez: '', znach: '' });
+};
+
+const addParametrs = () => {
+  state.obj.parametrs.push({ name: '', ez: '', znach: '' });
+};
+
+const removeHaracteristic = () => {
+  if (state.selectHaracteristic) {
+    state.obj.characteristic.splice(state.selectHaracteristic.inx, 1);
+    state.selectHaracteristic = null;
+  }
+};
+
+const removeParametrs = () => {
+  if (state.selectParametrs) {
+    state.obj.parametrs.splice(state.selectParametrs.inx, 1);
+    state.selectParametrs = null;
+  }
+};
+
+const changeHaracteristic = (val, inst, inx) => {
+  if (inst == 'name') state.obj.characteristic[inx].name = val;
+  if (inst == 'ez') state.obj.characteristic[inx].ez = val;
+  if (inst == 'znach') state.obj.characteristic[inx].znach = val;
+};
+
+const changeParametrs = (val, inst, inx) => {
+  if (inst == 'name') state.obj.parametrs[inx].name = val;
+  if (inst == 'ez') state.obj.parametrs[inx].ez = val;
+  if (inst == 'znach') {
+    state.obj.parametrs[inx].znach = val;
+  }
+};
+
+const showTechProcess = () => {
+  state.techProcessIsShow = true;
+  state.techProcessKey = random(1, 999);
+};
+
+const exit = () => {
+  router.back();
+  store.commit('delitPathNavigate', route.path);
+};
+
+const addFileModal = () => {
+  state.fileModalKey = random(1, 999);
+  state.showModalFile = true;
+};
+
+onMounted(async () => {
+  store.loader = true;
+  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  store.data_arr = await store.dispatch('getAllCbedArticl');
+  store.loader = false;
+});
 </script>
 
 <style scoped>
