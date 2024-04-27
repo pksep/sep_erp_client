@@ -97,9 +97,6 @@ const filterType = async number => {
     case 10:
       await store.dispatch('fetchAllBuyersArchive');
       break;
-    case 11:
-      await store.dispatch('fetchFilesArchive');
-      break;
   }
   state.loader = false;
 };
