@@ -13,7 +13,7 @@
         </td>
       </tr>
       <tr
-        v-for="t in state.alltypeM"
+        v-for="t in state.alltypeMaterials"
         :key="t"
         @click="e => clickMat(t, e.target)"
         class="td-row"
@@ -31,7 +31,7 @@
         </td>
       </tr>
       <tr
-        v-for="t in state.allPodTypeM"
+        v-for="t in state.allSubTypeMaterial"
         :key="t"
         @click="e => clickPodMat(t, e.target)"
         class="td-row"
@@ -50,7 +50,7 @@
       </tr>
       <tr
         class="td-row"
-        v-for="t in state.getOnePodMaterial"
+        v-for="t in state.getAllMaterials"
         :key="t"
         @click="clicksGName(t)"
       >
@@ -64,16 +64,15 @@ import { useStore } from 'vuex';
 import { eSelectSpan } from '../../js/methods';
 import { computed, onMounted, reactive } from 'vue';
 
-// const props = defineProps(['return']);
 const emits = defineEmits(['unmount']);
 
 const store = useStore();
 const state = reactive({
   span_m_type: null,
   span_pm_type: null,
-  alltypeM: computed(() => store.getters.alltypeM),
-  allPodTypeM: computed(() => store.getters.allPodTypeM),
-  getOnePodMaterial: computed(() => store.getters.getOnePodMaterial)
+  alltypeMaterials: computed(() => store.getters.alltypeMaterials),
+  allSubTypeMaterial: computed(() => store.getters.allSubTypeMaterial),
+  getAllMaterials: computed(() => store.getters.getAllMaterials)
 });
 
 const clicksGName = material => {
@@ -82,7 +81,7 @@ const clicksGName = material => {
 };
 
 const clickMat = (mat, e) => {
-  store.commit('filterByNameMaterialPodMat', mat);
+  store.commit('filterByNameMaterialSubtype', mat);
   state.span_m_type = eSelectSpan(state.span_m_type, e);
 };
 
@@ -96,20 +95,12 @@ const searchT = val => {
 };
 
 const searchPT = val => {
-  store.commit('searchPTypeMutation', val);
+  store.commit('searchSubtypeMaterial', val);
 };
 
 const searchN = val => {
   store.commit('searchMaterialMutation', val);
 };
-
-// const clickGType = mat => {
-//   store.commit('filterByNameMaterial', mat);
-// };
-
-// const clickGPType = mat => {
-//   store.commit('filterByNameMaterial', mat);
-// };
 
 onMounted(async () => {
   await store.dispatch('fetchAllProviderMaterial');

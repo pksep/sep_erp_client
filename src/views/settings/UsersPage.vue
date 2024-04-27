@@ -37,7 +37,7 @@
                 </p>
                 <p>
                   <span>Табельный номер: </span>
-                  <input type="text" :value="state.dateWork" disabled="true" />
+                  <input type="text" :value="state.tabel" disabled="true" />
                 </p>
               </div>
               <p class="p-2">
@@ -204,6 +204,7 @@ const userShow = async ({ id: _id }) => {
   state.loader = true;
   const user = await store.dispatch('getUserById', _id);
   state.loader = false;
+  console.log('selectUser: ', user);
 
   state.roles = user.role ? user.role.description : '';
   state.initial = user.initial;

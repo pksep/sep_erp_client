@@ -87,8 +87,12 @@
           <p>
             <!-- status -->
             <span>Статус: </span>
-            <select class="select-small" v-model="status">
-              <option v-for="srok in statusList" :key="srok" :value="srok">
+            <select class="select-small" v-model="state.status">
+              <option
+                v-for="srok in state.statusList"
+                :key="srok"
+                :value="srok"
+              >
                 {{ srok }}
               </option>
             </select>
@@ -100,7 +104,7 @@
             <div v-for="scren in state.docFilesPreload" :key="scren">
               <img class="screen_size" :src="scren.url" alt="Изображение" />
             </div>
-            <div :disabled="is_me == 'me'">
+            <div :disabled="props.is_me == 'me'">
               <label for="add_block" class="add_block screen_size">+</label>
               <input
                 id="add_block"

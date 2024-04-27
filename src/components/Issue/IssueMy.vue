@@ -23,7 +23,7 @@
           <th>Статус</th>
         </tr>
         <tr
-          v-for="issue of getMyIssues"
+          v-for="issue of state.getMyIssues"
           :key="issue"
           @click="showIssue(issue)"
           class="td-row"
@@ -64,10 +64,10 @@
       </table>
     </div>
     <AddIssue
-      v-if="showAddIssue"
-      :key="keyAddIssue"
+      v-if="state.showAddIssue"
+      :key="state.keyAddIssue"
       @unmount="unmount_issue"
-      :editIssue="selectedIssue"
+      :editIssue="state.selectedIssue"
     />
   </div>
 </template>
@@ -109,10 +109,7 @@ const dateIncrementHours = (date, hours) => {
   const dat = dateIncrementHors(date, hours);
   return `${dat.day}.${dat.mount}.${dat.year}`;
 };
-// const incrementDay = (date, hours) => {
-//   const dat = dateIncrementHors(date, hours);
-//   return `${dat.iterationHors}`;
-// };
+
 const issueMy = (instans = 0, e = null) => {
   store.commit('filterIssueToMe', instans);
   state.span_controler_me = eSelectSpan(state.span_to_me, e, 'active');

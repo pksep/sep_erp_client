@@ -33,7 +33,7 @@
         <span>Дата приема на работу: </span>
         <DatePicterCustom
           :key="obj.dateWork"
-          @unmount="change_date_picter"
+          @unmount="result => (obj.dateWork = result)"
           :dateStart="obj.dateWork"
         />
       </p>
@@ -41,7 +41,7 @@
         <span>Дата увольнения: </span>
         <DatePicterCustom
           :key="obj.dateUnWork"
-          @unmount="change_date_picter"
+          @unmount="result => (obj.dateUnWork = result)"
           :dateStart="obj.dateUnWork"
         />
       </p>
@@ -57,7 +57,7 @@
         <span>День рождения: </span>
         <DatePicterCustom
           :key="obj.birthday"
-          @unmount="change_date_picter"
+          @unmount="result => (obj.birthday = result)"
           :dateStart="obj.birthday"
         />
       </p>
@@ -112,7 +112,7 @@
               <th class="width-350" style="width: 520px">Файл</th>
             </tr>
             <tr
-              v-for="file in file_base"
+              v-for="file in state.file_base"
               class="td-row"
               @click="setDocs(file)"
               :key="file"
@@ -158,8 +158,8 @@
         <h3>История изменений</h3>
       </div>
       <div class="img-ava-block">
-        <img :src="urlImg" alt="avatar" v-if="imgShow" />
-        <div v-if="!imgShow">
+        <img :src="state.urlImg" alt="avatar" v-if="state.imgShow" />
+        <div v-if="!state.imgShow">
           <label for="avatarFile" class="toltip"
             >Нажмите чтобы загрузить фото</label
           >
@@ -170,7 +170,7 @@
             style="display: none"
           />
         </div>
-        <div v-if="imgShow" class="uploadPhoto">
+        <div v-if="state.imgShow" class="uploadPhoto">
           <label for="avatarFile2">Изменить фото</label>
           <input
             type="file"
@@ -196,14 +196,14 @@
       <button class="btn-status btn-black" @click="saveData">Сохранить</button>
     </div>
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="keyWhenModalGenerateFileOpen"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.keyWhenModalGenerateFileOpen"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
     <BaseFileModal
-      v-if="fileModalKey"
-      :key="fileModalKey"
-      :fileArrModal="file_base"
+      v-if="state.fileModalKey"
+      :key="state.fileModalKey"
+      :fileArrModal="state.file_base"
       @unmount="unmount_filemodal"
     />
     <Loader v-if="loader" />
@@ -211,7 +211,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 import DatePicterCustom from '@/UI/DatePicter';
@@ -226,6 +226,16 @@ const router = useRouter();
 const store = useStore();
 
 const state = reactive({
+  urlImg: '',
+  imgShow: false,
+  avatarFil: null,
+  id: null,
+  itemFiles: null,
+  formData: new FormData(),
+  keyWhenModalGenerateFileOpe: null,
+  file_base: [],
+  fileModalKe: null,
+  loader: false,
   allRoles: computed(() => store.getters.allRoles),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess(
@@ -234,7 +244,8 @@ const state = reactive({
       'employees',
       true
     )
-  )
+  ),
+  avatarFile: null
 });
 
 const obj = reactive({
@@ -255,23 +266,12 @@ const obj = reactive({
   remote_work: false
 });
 
-const urlImg = ref('');
-const imgShow = ref(false);
-const avatarFile = ref(null);
-const id = ref(null);
-const itemFiles = ref(null);
-const formData = ref(new FormData());
-const keyWhenModalGenerateFileOpen = ref(null);
-const file_base = ref([]);
-const fileModalKey = ref(null);
-const loader = ref(false);
-
 const file_unmount = val => {
   if (!val) return false;
 
-  formData.value = val.formData;
-  for (const data of formData.value.getAll('document')) {
-    file_base.value.push(data);
+  state.formData = val.formData;
+  for (const data of state.formData.getAll('document')) {
+    state.file_base.push(data);
   }
 };
 /**
@@ -297,19 +297,19 @@ const saveData = async () => {
     const condisions = action === 'edit' && dat === 'password';
     if (condisions) continue;
 
-    formData.value.append(dat, obj[dat]);
+    state.formData.append(dat, obj[dat]);
   }
 
-  if (avatarFile.value) formData.value.append('image', avatarFile.value);
+  if (state.avatarFile) state.formData.append('image', state.avatarFile);
 
   const documentIds = [];
-  file_base.value.forEach(el => el?.id && documentIds.push(el.id));
-  formData.value.append('file_base', JSON.stringify(documentIds));
+  state.file_base.forEach(el => el?.id && documentIds.push(el.id));
+  state.formData.append('file_base', JSON.stringify(documentIds));
 
   if (action === 'edit') {
-    formData.value.append('id', id.value);
+    state.formData.append('id', state.id);
 
-    const res = await store.dispatch('updateUser', formData.value);
+    const res = await store.dispatch('updateUser', state.formData);
 
     setTimeout(() => router.push('/employee/'), 4000);
     if (res.ok) {
@@ -319,9 +319,9 @@ const saveData = async () => {
     return showMessage('', 'Произошла ошибка на сервере', 'e');
   }
 
-  loader.value = true;
-  const { type, message } = await store.dispatch('saveUser', formData.value);
-  loader.value = false;
+  state.loader = true;
+  const { type, message } = await store.dispatch('saveUser', state.formData);
+  state.loader = false;
 
   setTimeout(() => router.push('/employee/'), 1000);
 
@@ -330,44 +330,44 @@ const saveData = async () => {
 };
 
 const setAvatar = e => {
-  avatarFile.value = e.target.files[0];
-  photoPreloadUrl(avatarFile.value, res => {
+  state.avatarFile = e.target.files[0];
+  photoPreloadUrl(state.avatarFile, res => {
     if (res && res.url) {
-      imgShow.value = true;
-      urlImg.value = res.url;
+      state.imgShow = true;
+      state.urlImg = res.url;
     }
   });
 };
 
 const bannedUser = async () => {
-  if (isEmpty(id.value))
+  if (isEmpty(state.id))
     return showMessage('', 'Передан пустой ID пользователя', 'w');
 
-  loader.value = true;
-  const { message, type } = await store.dispatch('banUserById', id.value);
-  loader.value = false;
+  state.loader = true;
+  const { message, type } = await store.dispatch('banUserById', state.id);
+  state.loader = false;
 
   showMessage('', message, type);
   setTimeout(() => router.push('/employee/'), 1000);
 };
 
 const setDocs = dc => {
-  itemFiles.value = dc;
-  if (isEmpty(itemFiles.value)) return 0;
+  state.itemFiles = dc;
+  if (isEmpty(state.itemFiles)) return 0;
 
-  keyWhenModalGenerateFileOpen.value = random(10, 999);
+  state.keyWhenModalGenerateFileOpen = random(10, 999);
 };
 
 const addInBaseFile = () => {
-  fileModalKey.value = random(10, 999);
+  state.fileModalKey = random(10, 999);
 };
 
 const unmount_filemodal = file_base => {
-  file_base.value = file_base;
+  state.file_base = file_base;
 };
 
 const updateVariables = user => {
-  id.value = user.id;
+  state.id = user.id;
 
   obj.adress = user.adress;
   obj.adressProps = user.adressProps;
@@ -385,12 +385,12 @@ const updateVariables = user => {
   obj.primetch = user.primetch;
   obj.remote_work = user.remote_work;
 
-  file_base.value = user.documents || [];
+  state.file_base = user.documents || [];
 
-  file_base.value.forEach(doc => {
+  state.file_base.forEach(doc => {
     if (doc.ava) {
-      imgShow.value = true;
-      urlImg.value = PATH_TO_FILE_CDN + doc.path;
+      state.imgShow = true;
+      state.urlImg = PATH_TO_FILE_CDN + doc.path;
     }
   });
 };
@@ -403,9 +403,9 @@ onMounted(async () => {
   if (action === 'edit') {
     if (!Number(user_id)) router.push('/employee/');
 
-    loader.value = true;
+    state.loader = true;
     const user = await store.dispatch('getUserById', user_id);
-    loader.value = false;
+    state.loader = false;
 
     updateVariables(user);
   }

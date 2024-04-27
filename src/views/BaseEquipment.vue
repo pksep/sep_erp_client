@@ -3,24 +3,21 @@
   <div class="main_content">
     <div class="body_table">
       <div>
-        <TableMaterial
+        <DynamicComponentTable
           :title="'Тип'"
-          :alltypeM="state.allEquipmentType"
-          :type="'T'"
+          :items="state.allEquipmentType"
           @search="serhType"
           @clickMat="clickEquipmentType"
         />
-        <TableMaterial
+        <DynamicComponentTable
           :title="'Подтип'"
-          :alltypeM="state.allEquipmentPType"
-          :type="'PT'"
+          :items="state.allEquipmentPType"
           @search="serhPType"
           @clickMat="clickEquipmentPType"
         />
-        <TableMaterial
+        <DynamicComponentTable
           :title="' Наименование (Марка / типоразмер)'"
-          :alltypeM="state.allEquipment"
-          :type="'PPT'"
+          :items="state.allEquipment"
           :attention="true"
           @unmount_attention="unmount_attention"
           @search="serhEq"
@@ -115,7 +112,7 @@ import { useStore } from 'vuex';
 import { isEmpty, random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';

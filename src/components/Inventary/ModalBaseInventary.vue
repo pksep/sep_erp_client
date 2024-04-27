@@ -8,24 +8,21 @@
       <div :style="state.hiddens">
         <h3>Добавление Техники или инвентаря</h3>
         <div class="body_table_instr">
-          <TableMaterial
+          <DynamicComponentTable
             :title="'Тип'"
-            :alltypeM="state.getTInventary"
-            :type="'T'"
+            :items="state.getTInventary"
             @search="searchT"
             @clickMat="clickTInventary"
           />
-          <TableMaterial
+          <DynamicComponentTable
             :title="'Подтип'"
-            :alltypeM="state.getPTInventary"
-            :type="'PT'"
+            :items="state.getPTInventary"
             @search="searchTP"
             @clickMat="clickPTInventary"
           />
-          <TableMaterial
+          <DynamicComponentTable
             :title="' Наименование'"
-            :alltypeM="state.getInventary"
-            :type="'PPT'"
+            :items="state.getInventary"
             @search="search"
             @clickMat="clickInventary"
           />
@@ -64,7 +61,7 @@
 </template>
 <script setup>
 import { random } from 'lodash';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';

@@ -2,7 +2,7 @@
   <table class="table-base-detal">
     <tr>
       <th colspan="4" style="font-size: 12px">
-        Кол-во: {{ getOnePodMaterial.length }}
+        Кол-во: {{ getAllMaterials.length }}
       </th>
     </tr>
     <tbody class="fixed_table_10">
@@ -22,7 +22,7 @@
         </td>
       </tr>
     </tbody>
-    <tr v-for="mat in getOnePodMaterial" :key="mat" class="td-row">
+    <tr v-for="mat in getAllMaterials" :key="mat" class="td-row">
       <td @click="e => setObject(mat, e.target.parentElement)">
         {{ mat?.material?.name }}
       </td>
@@ -65,7 +65,7 @@ export default {
     PromptMiniModal
   },
   mixins: [MixRevision],
-  computed: mapGetters(['getOnePodMaterial']),
+  computed: mapGetters(['getAllMaterials']),
   methods: {
     ...mapMutations(['searchMaterialMutation']),
     async setObject(mat, e) {
