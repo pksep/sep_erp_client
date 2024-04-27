@@ -101,14 +101,18 @@ watch(instans, async (newValue, oldValue) => {
   }
 });
 watch(typeMaterialId, async (newValue, oldValue) => {
-  if (newValue !== oldValue && type.value !== 'typeMaterial') {
+  if (
+    newValue !== oldValue &&
+    type.value !== 'typeMaterial' &&
+    newValue !== null
+  ) {
     activeTd.value = null;
     clearPaginationData();
     await updateData();
   }
 });
 watch(subtypeMaterialId, async (newValue, oldValue) => {
-  if (newValue !== oldValue && type.value === 'material') {
+  if (newValue !== oldValue && type.value === 'material' && newValue !== null) {
     activeTd.value = null;
     clearPaginationData();
     await updateData();

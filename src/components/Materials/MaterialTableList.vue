@@ -158,6 +158,7 @@ const clickMat = async (mat, type) => {
   loader.value = true;
 
   if (type === 'typeMaterial') {
+    subtypeMaterialId.value = null;
     typeMaterialId.value = mat.id;
   }
 
