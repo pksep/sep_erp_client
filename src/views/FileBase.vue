@@ -143,6 +143,7 @@ const unmount_promt = async res => {
     id: state.itemFiles.id,
     unpin: state.isUnpin
   });
+
   showMessage('', result.message, result.type);
   state.promtKeys = false;
 };
@@ -175,7 +176,7 @@ const dbPushFile = file => {
 
 const editFile = () => {
   if (!state.itemFiles) return showMessage('', 'Для начала выберите файл', 'w');
-  state.dbPushFile(state.itemFiles);
+  dbPushFile(state.itemFiles);
 };
 
 const changeTypeF = () => {

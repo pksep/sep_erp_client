@@ -284,7 +284,7 @@ const unmount_material = ({ material }) => {
   } else {
     state.mat_zag = material;
     if (material) {
-      state.selectTypeMaterial = material.material;
+      state.selectTypeMaterial = material.typeMaterial;
       calcParametr(material);
     } else nullable();
   }
@@ -407,10 +407,10 @@ onMounted(async () => {
   state.characteristic = props.parent.characteristic;
   if (props.mat_zag_props) {
     state.mat_zag = props.mat_zag_props;
-    if (state.mat_zag.materialsId)
+    if (state.mat_zag.typeMaterialsId)
       state.selectTypeMaterial = await store.dispatch(
         'getOneTypeMaterial',
-        state.mat_zag.materialsId
+        state.mat_zag.typeMaterialsId
       );
   }
   if (props.mat_zag_zam_props) state.mat_zag_zam = props.mat_zag_zam_props;

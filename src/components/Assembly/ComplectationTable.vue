@@ -95,7 +95,7 @@ onMounted(async () => {
     try {
       const pd = JSON.parse(props.izdel.listPokDet);
       for (const iz of pd) {
-        const mat = await store.dispatch('fetchGetOnePPM', {
+        const mat = await store.dispatch('fetchGetOneMaterial', {
           id: iz.mat.id,
           light: true
         });
@@ -119,7 +119,7 @@ onMounted(async () => {
       const ml = JSON.parse(props.izdel.materialList);
 
       for (const iz of ml) {
-        const mat = await store.dispatch('fetchGetOnePPM', {
+        const mat = await store.dispatch('fetchGetOneMaterial', {
           id: iz.mat.id,
           light: true
         });

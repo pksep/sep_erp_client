@@ -228,12 +228,12 @@ async function pushElement(
         ava_path = `${ava_path?.path ? PATH_TO_FILE_CDN + ava_path.path : ''}`;
 
       if (type == 'material') {
-        const res = await ctx.$store.dispatch('fetchGetOnePPM', {
+        const res = await ctx.$store.dispatch('fetchGetOneMaterial', {
           id: element.id,
           light: true
         });
-        element['podMaterial'] = res?.podMaterial || null;
-        element['material'] = res?.material || null;
+        element['subtypeMaterial'] = res?.subtypeMaterial || null;
+        element['typeMaterial'] = res?.typeMaterial || null;
         const check_dublecate = checkDublecate(arr, element);
         if (!check_dublecate) {
           arr.push({

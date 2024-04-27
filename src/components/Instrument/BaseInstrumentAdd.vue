@@ -23,19 +23,17 @@
         <div>
           <h3>Выбор типа и подтипа</h3>
           <div>
-            <TableMaterial
+            <DynamicComponentTable
               :title="'Тип (инструмента или оснастки)'"
-              :alltypeM="state.allTInstrument"
-              :type="'T'"
+              :items="state.allTInstrument"
               :width="'width-260'"
               @search="serhType"
               @clickMat="clickTInstrument"
             />
-            <TableMaterial
+            <DynamicComponentTable
               :title="'Подтип'"
-              :alltypeM="state.allPTInstrument"
+              :items="state.allPTInstrument"
               :width="'width-260'"
-              :type="'PT'"
               @search="serhPType"
               @clickMat="clickPTInstrument"
             />
@@ -146,7 +144,7 @@
 <script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ListProvider from '@/components/BaseProvider/ListProvider';

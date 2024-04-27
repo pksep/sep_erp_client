@@ -77,7 +77,8 @@ export default {
       if (type_object === 'detal') ctx.commit('setDetalMutation', result);
       else if (type_object === 'product') ctx.commit('addAllProduct', result);
       else if (type_object === 'cbed') ctx.commit('addAllCbed', result);
-      else if (type_object === 'material') ctx.commit('pushAllPPT', result);
+      else if (type_object === 'material')
+        ctx.commit('pushAllMaterials', result);
 
       return result;
     },

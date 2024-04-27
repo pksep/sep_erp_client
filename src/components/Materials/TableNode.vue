@@ -179,7 +179,6 @@ export default {
 </script>
 <style scoped>
 .right-div-bfp {
-  width: 414px;
   margin-left: 10px;
 }
 th {

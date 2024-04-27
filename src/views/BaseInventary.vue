@@ -3,24 +3,21 @@
   <div class="main_content">
     <div class="body_table">
       <div>
-        <TableMaterial
+        <DynamicComponentTable
           :title="'Тип'"
-          :alltypeM="state.getTInventary"
-          :type="'T'"
+          :items="state.getTInventary"
           @search="searchT"
           @clickMat="clickTInventary"
         />
-        <TableMaterial
+        <DynamicComponentTable
           :title="'Подтип'"
-          :alltypeM="state.getPTInventary"
-          :type="'PT'"
+          :items="state.getPTInventary"
           @search="searchTP"
           @clickMat="clickPTInventary"
         />
-        <TableMaterial
+        <DynamicComponentTable
           :title="' Наименование'"
-          :alltypeM="state.getInventary"
-          :type="'PPT'"
+          :items="state.getInventary"
           :attention="true"
           @unmount_attention="unmount_attention"
           @search="search"
@@ -114,7 +111,7 @@ import { random, isEmpty } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { useStore } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';

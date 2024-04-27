@@ -31,19 +31,17 @@
             >
           </h3>
           <div class="table_main">
-            <TableMaterial
+            <DynamicComponentTable
               :title="'Тип'"
               :width="'width-300'"
-              :alltypeM="state.getTInventary"
-              :type="'T'"
+              :items="state.getTInventary"
               @search="searchT"
               @clickMat="clickTInventary"
             />
-            <TableMaterial
+            <DynamicComponentTable
               :title="'Подтип'"
               :width="'width-300'"
-              :alltypeM="state.getPTInventary"
-              :type="'PT'"
+              :items="state.getPTInventary"
               @search="searchTP"
               @clickMat="clickPTInventary"
             />
@@ -166,7 +164,7 @@
 import { showMessage } from '@/js/';
 import { isEmpty, random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ListProvider from '@/components/BaseProvider/ListProvider';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import { PATH_TO_FILE_CDN } from '@/js/path';

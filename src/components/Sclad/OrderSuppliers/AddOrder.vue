@@ -392,7 +392,7 @@ export default {
 
       selected_material: null,
 
-      select_m: null,
+      select_material: null,
       key_position: random(1, 999),
       show_position: false,
       id_product: null,
@@ -428,7 +428,7 @@ export default {
   },
   computed: {
     ...mapGetters([
-      'getOnePodMaterial',
+      'getAllMaterials',
       'allDetal',
       'allCbed',
       'allProduct',
@@ -466,7 +466,7 @@ export default {
       'fetchNewDeliveries',
       'updateDeliveries',
       'getAllTypeMaterial',
-      'getAllPodTypeMaterial',
+      'getAllSubtypeMaterial',
 
       'fetchRemains'
     ]),
@@ -485,7 +485,7 @@ export default {
       this.clearCascheMaterial();
       this.fetchGetAllDeficitPPM();
       this.getAllTypeMaterial();
-      this.getAllPodTypeMaterial();
+      this.getAllSubtypeMaterial();
 
       if (mat_l && mat_l.length) {
         for (const mat of mat_l) {
@@ -617,13 +617,13 @@ export default {
       this.count = 0;
     },
     clearToSelect() {
-      if (!this.select_m) return 0;
+      if (!this.select_material) return 0;
       this.position_lists = this.position_lists.filter(
-        e => e.id != this.select_m.id
+        e => e.id != this.select_material.id
       );
     },
     setSelected(material) {
-      this.select_m = material;
+      this.select_material = material;
     },
     checkMaterialList() {
       if (!this.position_lists.length) return false;
