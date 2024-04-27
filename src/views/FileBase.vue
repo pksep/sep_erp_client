@@ -175,7 +175,7 @@ const dbPushFile = file => {
 
 const editFile = () => {
   if (!state.itemFiles) return showMessage('', 'Для начала выберите файл', 'w');
-  state.dbPushFile(state.itemFiles);
+  dbPushFile(state.itemFiles);
 };
 
 const changeTypeF = () => {
