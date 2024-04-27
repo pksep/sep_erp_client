@@ -143,6 +143,7 @@ const unmount_promt = async res => {
     id: state.itemFiles.id,
     unpin: state.isUnpin
   });
+
   showMessage('', result.message, result.type);
   state.promtKeys = false;
 };

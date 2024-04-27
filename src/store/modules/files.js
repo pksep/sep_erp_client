@@ -55,7 +55,10 @@ export default {
         method: 'delete'
       });
 
-      if (!res.ok) return { type: 'e', message: 'Произошла ошибка при изменении' };
+      if (!res.ok)
+        return { type: 'e', message: 'Произошла ошибка при изменении' };
+
+      return { type: 's', message: 'Файл отправлен в архи' };
     },
 
     async fetchFileById(ctx, id) {
