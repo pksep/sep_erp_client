@@ -268,12 +268,9 @@ const CbedModalInfo = defineAsyncComponent(
   () => import('@/components/CbEd/CbedModal')
 );
 
-watch(
-  () => state.list_cbed_detal.value.length,
-  () => {
-    concatArrs();
-  }
-);
+watch(state.list_cbed_detal.value.length, () => {
+  concatArrs();
+});
 
 const printPage = () => {
   print({

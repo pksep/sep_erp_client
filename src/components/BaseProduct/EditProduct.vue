@@ -4,23 +4,25 @@
     <div class="block title_block">
       <p>
         <span>Заводской номер: </span
-        ><input type="text" v-model.trim="obj.fabricNumber" />
+        ><input type="text" v-model.trim="state.obj.fabricNumber" />
       </p>
       <p>
-        <span>Артикул: </span><input type="text" v-model.trim="obj.articl" />
+        <span>Артикул: </span
+        ><input type="text" v-model.trim="state.obj.articl" />
       </p>
       <p>
-        <span>Наименование: </span><input type="text" v-model.trim="obj.name" />
+        <span>Наименование: </span
+        ><input type="text" v-model.trim="state.obj.name" />
       </p>
       <span>Ответственный: </span>
-      <select class="select-small sle" v-model="obj.responsible">
-        <option v-for="user in getUsers" :key="user" :value="user.id">
+      <select class="select-small sle" v-model="state.obj.responsible">
+        <option v-for="user in state.getUsers" :key="user" :value="user.id">
           {{ user.login }}
         </option>
       </select>
       <p>
         <label class="label" for="attention">Выделить</label>
-        <input type="checkbox" id="attention" v-model="attention" />
+        <input type="checkbox" id="attention" v-model="state.attention" />
       </p>
     </div>
     <div class="content_block">
@@ -30,32 +32,32 @@
             <div>
               <h3>Комплектация</h3>
               <TableSpetification
-                :listCbed="listCbed"
-                :listDetal="listDetal"
-                :listPokDet="listPokDet"
-                :materialList="materialList"
-                :izd="getOneSelectProduct"
+                :listCbed="state.listCbed"
+                :listDetal="state.listDetal"
+                :listPokDet="state.listPokDet"
+                :materialList="state.materialList"
+                :izd="state.getOneSelectProduct"
                 :type_izd="'izd'"
               />
               <ModalBaseMaterial
-                :key="modalMaterialKey"
-                v-if="modalMaterialIsShow"
+                :key="state.modalMaterialKey"
+                v-if="state.modalMaterialIsShow"
                 @unmount_material="unmount_material"
-                :instanMaterial="instanMaterial"
+                :instanMaterial="state.instanMaterial"
                 :getOneMaterial="false"
-                :allMaterial="listMaterials"
+                :allMaterial="state.listMaterials"
               />
               <BaseDetalModal
-                v-if="showBFM"
-                :key="generateKeyBFM"
+                v-if="state.showBFM"
+                :key="state.generateKeyBFM"
                 @responsDetal="responsDetal"
                 :getListDetal="true"
-                :listDetal="listDetal"
+                :listDetal="state.listDetal"
               />
               <div class="btn-control">
                 <select
                   class="btn-add select-small"
-                  v-model="select_model"
+                  v-model="state.select_model"
                   @change="changeSelected"
                 >
                   <option value="1">Добавить</option>
@@ -77,7 +79,7 @@
                   </tr>
                   <tr
                     class="tr_haracteristic td-row"
-                    v-for="(par, inx) in obj.parametrs"
+                    v-for="(par, inx) in state.obj.parametrs"
                     :key="par"
                     @click="selectParametrs = { par, inx }"
                   >
@@ -115,7 +117,7 @@
                     </td>
                   </tr>
                 </table>
-                <div class="btn-control" v-if="hasAcess">
+                <div class="btn-control" v-if="state.hasAcess">
                   <button class="btn-add btn-small" @click="addParametrs">
                     Добавить
                   </button>
@@ -132,17 +134,17 @@
               <textarea
                 maxlength="250"
                 class="textarea"
-                v-model.trim="obj.description"
+                v-model.trim="state.obj.description"
                 cols="30"
                 rows="10"
               ></textarea>
             </div>
             <div>
               <TableDocument
-                v-if="documentsData.length"
+                v-if="state.documentsData.length"
                 :title="''"
-                :documents="documentsData"
-                :key="table_document_key"
+                :documents="state.documentsData"
+                :key="state.table_document_key"
               />
             </div>
             <div>
@@ -156,12 +158,16 @@
                 </button>
               </div>
             </div>
-            <h3 class="link_h3" @click="showTechProcess" v-if="techProcesses">
+            <h3
+              class="link_h3"
+              @click="showTechProcess"
+              v-if="state.techProcesses"
+            >
               Технологический процес
               <span style="font-size: 12px">
                 ({{
-                  techProcesses && techProcesses.operations
-                    ? techProcesses.operations.length
+                  state.techProcesses && state.techProcesses.operations
+                    ? state.techProcesses.operations.length
                     : '0'
                 }}
                 операции)</span
@@ -174,7 +180,7 @@
             <h3 class="link_h3" @click="historyAction">История изменений</h3>
           </div>
         </div>
-        <div class="container__out-btn-control" v-if="hasAcess">
+        <div class="container__out-btn-control" v-if="state.hasAcess">
           <div class="btn-control out-btn-control control-save">
             <button class="btn-status" @click="exit">Отменить</button>
             <button
@@ -189,13 +195,13 @@
       </div>
 
       <div class="right_content">
-        <div v-if="dataMedia">
+        <div v-if="state.dataMedia">
           <h3>Медиа файлы</h3>
           <MediaSlider
-            v-if="dataMedia"
+            v-if="state.dataMedia"
             :static="true"
-            :data="dataMedia"
-            :key="dataMedia.length"
+            :data="state.dataMedia"
+            :key="state.dataMedia.length"
             :width="'width: 30%;'"
             :width_main="'width: 97%;'"
           />
@@ -210,7 +216,7 @@
             </tr>
             <tr
               class="tr_haracteristic td-row"
-              v-for="(har, inx) in obj.characteristic"
+              v-for="(har, inx) in state.obj.characteristic"
               :key="har"
               @click="selectHaracteristic = { har, inx }"
             >
@@ -246,7 +252,7 @@
               </td>
             </tr>
           </table>
-          <div class="btn-control" v-if="hasAcess">
+          <div class="btn-control" v-if="state.hasAcess">
             <button class="btn-add btn-small" @click="addHaracteristic">
               Добавить
             </button>
@@ -257,9 +263,9 @@
         </div>
         <h3 class="link_h3" @click="showModalNode">Принадлежность</h3>
         <NodeParent
-          v-if="getOneSelectProduct && show_node_modal"
-          :izd="getOneSelectProduct"
-          :key="key_node_modal"
+          v-if="state.getOneSelectProduct && state.show_node_modal"
+          :izd="state.getOneSelectProduct"
+          :key="state.key_node_modal"
           :no_show_det="'true'"
           :no_show_cb="'true'"
           :css="'full'"
@@ -268,37 +274,37 @@
       </div>
     </div>
     <BaseCbedModal
-      v-if="showCbed"
-      :key="generateKeyCbed"
+      v-if="state.howCbed"
+      :key="state.generateKeyCbed"
       @responsCbed="responsCbed"
       :getListCbed="true"
-      :listCbed="listCbed"
+      :listCbed="state.listCbed"
     />
     <BaseFileModal
-      v-if="showModalFile"
-      :key="fileModalKey"
-      :fileArrModal="documentsData"
+      v-if="state.showModalFile"
+      :key="state.fileModalKey"
+      :fileArrModal="state.documentsData"
       @unmount="unmount_filemodal"
       :search="state.obj.articl"
     />
     <TechProcess
-      v-if="techProcessKey"
-      :key="techProcessKey"
-      :type_open="type_open_techprocess"
+      v-if="state.techProcessKey"
+      :key="state.techProcessKey"
+      :type_open="state.type_open_techprocess"
       :izd_type="'product'"
-      :documents="documentsData"
-      :izd="getOneSelectProduct"
+      :documents="state.documentsData"
+      :izd="state.getOneSelectProduct"
       @unmount="unmount_tech_process"
-      :techProcessID="techProcesses?.id"
+      :techProcessID="state.techProcesses?.id"
     />
     <HistoryActions
-      v-if="action_modal_key"
-      :key="action_modal_key"
-      :name="`Артикул: ${obj.articl}, Наименование: ${obj.name}`"
+      v-if="state.action_modal_key"
+      :key="state.action_modal_key"
+      :name="`Артикул: ${state.obj.articl}, Наименование: ${state.obj.name}`"
       :type="'product'"
-      :object_id="getOneSelectProduct.id"
+      :object_id="state.getOneSelectProduct.id"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup>
