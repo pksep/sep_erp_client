@@ -135,7 +135,7 @@ const createEditMat = (typeMat, typeOpen = 'create') => {
       state.selectInstance = state.subtype;
     } else state.selectInstance = null;
   }
-  this.modalOpentype = typeOpen;
+  state.modalOpentype = typeOpen;
   state.keyModals = random(1, 999);
 };
 

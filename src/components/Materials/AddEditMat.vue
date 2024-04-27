@@ -15,7 +15,7 @@
             </p>
           </div>
 
-          <div v-if="instance === 1">
+          <div v-if="instance == 1">
             <h4>Характеристики</h4>
             <table style="width: 100%">
               <tr>
@@ -193,7 +193,7 @@
           </div>
         </div>
 
-        <div v-if="typeObject == 'SUBTYPE'">
+        <div v-if="typeObject === 'SUBTYPE'">
           <h3>
             {{ typeMaterial ? 'Редактирование' : 'Создание' }} подтипа (Материал
             заготовки)
@@ -205,7 +205,7 @@
             </p>
           </div>
 
-          <div v-if="instance === 1 && type_open !== 'create'">
+          <div v-if="instance == 1 && type_open !== 'create'">
             <h4>Характеристики</h4>
             <table style="width: 100%">
               <tr>
@@ -332,6 +332,7 @@ export default {
     if (!this.typeMaterial) return false;
 
     this.objectName = this.typeMaterial.name;
+
     if (this.typeObject == 'TYPE')
       this.characteristics = this.typeMaterial.characteristics;
 
