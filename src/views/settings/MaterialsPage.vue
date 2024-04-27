@@ -2,10 +2,11 @@
   <div class="main-dive">
     <h3>{{ state.titlePage }}</h3>
     <div class="cont">
-      <TableMaterial
+      <DynamicComponentTable
         :title="'Тип (Тип профиля заготовки)'"
-        :alltypeM="state.alltypeM"
+        :items="state.alltypeMaterials"
         :type="'type'"
+        @search="searchTypeMutation"
         @clickMat="clickMat"
       />
       <div class="btn-control" v-if="state.hasAcess">
@@ -19,28 +20,30 @@
       </div>
     </div>
     <div class="cont">
-      <TableMaterial
+      <DynamicComponentTable
         :title="'Подтип (Материал заготовки)'"
-        :alltypeM="state.allPodTypeM"
-        :type="'podT'"
+        :items="state.allSubTypeMaterial"
+        :type="'SUBTYPE'"
         @clickMat="clickMat"
+        @search="searchSubtypeMaterial"
       />
       <div class="btn-control" v-if="state.hasAcess">
-        <button class="btn-add btn-small" @click="createEditMat('PODTYPE')">
+        <button class="btn-add btn-small" @click="createEditMat('SUBTYPE')">
           Создать
         </button>
-        <button class="btn-small" @click="createEditMat('PODTYPE', 'edit')">
+        <button class="btn-small" @click="createEditMat('SUBTYPE', 'edit')">
           Редактировать
         </button>
-        <button class="btn-small" @click="removePodType">Удалить</button>
+        <button class="btn-small" @click="removeSubtype">Удалить</button>
       </div>
     </div>
     <AddEditMat
       @unmount="unmount"
       :typeObject="state.typeObject"
-      :material="state.selectInstance"
+      :typeMaterial="state.selectInstance"
       v-if="state.keyModals"
       :key="state.keyModals"
+      :type_open="modalOpentype"
       :instance="state.instance"
     />
     <Loader v-if="state.loader" />
@@ -50,7 +53,7 @@
 import { random } from 'lodash';
 import AddEditMat from '@/components/Materials/AddEditMat';
 import { useStore } from 'vuex';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import { showMessage } from '../../js';
 import { computed, onMounted, reactive } from 'vue';
 import { useRoute } from 'vue-router';
@@ -63,16 +66,17 @@ const state = reactive({
   titlePage: '',
   loader: false,
   keyModals: null,
+  modalOpentype: null,
 
   material: null,
-  podType: null,
+  subtype: null,
 
-  typeObject: 'TYPE', // PODTYPE
+  typeObject: 'TYPE', // SUBTYPE
   selectInstance: null,
   instance: 1,
 
-  alltypeM: computed(() => store.getters.alltypeM),
-  allPodTypeM: computed(() => store.getters.allPodTypeM),
+  alltypeMaterials: computed(() => store.getters.alltypeMaterials),
+  allSubTypeMaterial: computed(() => store.getters.allSubTypeMaterial),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('settings', 'changeEverything', 'material', true)
   )
@@ -90,27 +94,27 @@ const unmount = async res => {
   if (state.typeObject === 'TYPE') {
     data.characteristics = res?.characteristics;
 
-    if (res?.material) {
-      data.id = res.material?.id;
+    if (res?.typeMaterial) {
+      data.id = res.typeMaterial?.id;
 
-      await store.dispatch('updateTypeM', data);
-    } else await store.dispatch('createTypeM', data);
+      await store.dispatch('updateTypeMaterial', data);
+    } else await store.dispatch('createMaterialType', data);
   }
 
   // Сохраняем/Обновляем ПОДТИП
-  if (state.typeObject === 'PODTYPE') {
+  if (state.typeObject === 'SUBTYPE') {
     if (!state.material.id)
       return showMessage('', 'Тип не выбран или произошла ошибка', 'e');
     data.density = res.density;
-    data.instansMaterial = state.instance;
+    data.instance_type = state.instance;
     data.parentMaterialId = state.material?.id;
 
-    if (res?.material) {
+    if (res?.typeMaterial) {
       data.parentMaterialId = null;
-      data.id = res.material?.id;
+      data.id = res.typeMaterial?.id;
 
-      await store.dispatch('updatePodMaterial', data);
-    } else await store.dispatch('createPodType', data);
+      await store.dispatch('updateSubtypeMaterial', data);
+    } else await store.dispatch('createSubType', data);
   }
 
   state.loader = false;
@@ -120,36 +124,36 @@ const createEditMat = (typeMat, typeOpen = 'create') => {
   state.typeObject = typeMat;
   if (typeOpen === 'create') {
     state.selectInstance = null;
-    if (typeMat === 'PODTYPE' && !state.material) {
+    if (typeMat === 'SUBTYPE' && !state.material) {
       return showMessage('', 'Сначала выберите тип', 'i');
     }
   }
 
   if (typeOpen === 'edit') {
     if (typeMat === 'TYPE') state.selectInstance = state.material;
-    else if (typeMat === 'PODTYPE') {
-      state.selectInstance = state.podType;
+    else if (typeMat === 'SUBTYPE') {
+      state.selectInstance = state.subtype;
     } else state.selectInstance = null;
   }
-
+  this.modalOpentype = typeOpen;
   state.keyModals = random(1, 999);
 };
 
 const clickMat = (mat, type) => {
   if (type == 'type') state.material = mat;
-  if (type == 'podT') state.podType = mat;
+  if (type == 'SUBTYPE') state.subtype = mat;
 };
 
-const removePodType = () => {
-  if (!state.podType) return null;
-  store.dispatch('deletePodType', state.podType.id);
+const removeSubtype = () => {
+  if (!state.subtype) return null;
+  store.dispatch('deleteSubtype', state.subtype.id);
 };
 
 const removeItem = (type = 'TYPE') => {
   if (!state.material) return 0;
 
   if (type == 'TYPE') {
-    store.dispatch('removeMaterial', state.material.id);
+    store.dispatch('removeMaterialType', state.material.id);
     state.material = null;
   }
 };
@@ -171,7 +175,7 @@ onMounted(async () => {
 
   state.loader = true;
   await store.dispatch('getAllTypeMaterial');
-  await store.dispatch('getAllPodTypeMaterial');
+  await store.dispatch('getAllSubtypeMaterial');
   state.loader = false;
 });
 </script>

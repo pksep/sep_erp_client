@@ -286,11 +286,10 @@ export default {
       } else {
         this.mat_zag = material;
         if (material) {
-          this.selectTypeMaterial = material.material;
+          this.selectTypeMaterial = material.typeMaterial;
           this.calcParametr(material);
         } else this.nullable();
       }
-
       this.table_key = random(1, 999);
       this.emits();
     },
@@ -299,14 +298,13 @@ export default {
       this.modalMaterialKey = random(1, 999);
       this.getIsZagZam = getIsZagZam;
     },
-    calcParametr(material) {
-      if (!material) {
+    calcParametr(typeMaterial) {
+      if (!typeMaterial) {
         return showMessage('', 'Не полный материал', 'i');
       }
-
       calculateHaracteristics(
         {
-          ...material.characteristics
+          ...typeMaterial.characteristics
         },
         this
       );
@@ -323,7 +321,6 @@ export default {
       }
     },
     selectHaracteristicFunction(har, inx) {
-      console.log(har, inx);
       this.selectHaracteristic = { har, inx };
     },
     changeHaracteristic(val, inst, inx) {
@@ -336,7 +333,6 @@ export default {
             Number(this.characteristic[0].znach) -
             this.workpiece_characterization.mass;
       }
-
       this.emits();
     },
     emits() {
@@ -386,9 +382,9 @@ export default {
         if (!tmCharacteristics || !materialCharacteristics) return false;
         if (!tmCharacteristics[key] || !materialCharacteristics[key])
           return false;
-
         const tm = tmCharacteristics[key].znach === 'variable' ? true : false;
         const m = materialCharacteristics[key].znach > 0;
+
         return tm || m;
       } catch (err) {
         console.error(err);
@@ -397,18 +393,17 @@ export default {
   },
   async mounted() {
     if (!this.parent) return;
-
+    if (this.mat_zag_zam_props) this.mat_zag_zam = this.mat_zag_zam_props;
     this.updateObj(this.parent);
 
     this.characteristic = this.parent.characteristic;
     if (this.mat_zag_props) {
       this.mat_zag = this.mat_zag_props;
-      if (this.mat_zag.materialsId)
+      if (this.mat_zag.typeMaterialsId)
         this.selectTypeMaterial = await this.getOneTypeMaterial(
-          this.mat_zag.materialsId
+          this.mat_zag.typeMaterialsId
         );
     }
-    if (this.mat_zag_zam_props) this.mat_zag_zam = this.mat_zag_zam_props;
 
     this.table_key = random(1, 999);
   }

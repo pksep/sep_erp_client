@@ -18,7 +18,7 @@ export default {
 
     material: [],
     materialT: [],
-    materialPT: [],
+    subtypeMaterial: [],
 
     sMaterial: [],
     sMaterialT: [],
@@ -53,7 +53,7 @@ export default {
       return state.materialT;
     },
     getMaterialPTProvider(state) {
-      return state.materialPT;
+      return state.subtypeMaterial;
     }
   },
   actions: {
@@ -242,46 +242,45 @@ export default {
     },
     materialForProvider(state, material) {
       state.material = material;
-
       for (const mat of material) {
         let check = false;
-        if (mat.material) {
+        if (mat.typeMaterial) {
           for (const inx in state.materialT) {
-            if (state.materialT[inx].id == mat.material.id) {
+            if (state.materialT[inx].materials[0].id == mat.typeMaterial.id) {
               check = true;
-              state.materialT[inx].podPodMaterials.push(mat);
+              state.materialT[inx].materials.push(mat);
             }
           }
           if (!check)
-            state.materialT.push({ ...mat.material, podPodMaterials: [mat] });
+            state.materialT.push({ ...mat.material, materials: [mat] });
           else check = false;
           if (!state.materialT.length)
-            state.materialT.push({ ...mat.material, podPodMaterials: [mat] });
+            state.materialT.push({ ...mat.material, materials: [mat] });
         }
 
         check = false;
-        if (mat.podMaterial) {
-          for (const inx in state.materialPT) {
-            if (state.materialPT[inx].id == mat.podMaterial.id) {
+        if (mat.subtypeMaterial) {
+          for (const inx in state.subtypeMaterial) {
+            if (state.subtypeMaterial[inx].id == mat.subtypeMaterial.id) {
               check = true;
               if (
-                state.materialPT[inx].podPodMaterials &&
-                state.materialPT[inx].podPodMaterials.length
+                state.subtypeMaterial[inx].materials &&
+                state.subtypeMaterial[inx].materials.length
               )
-                state.materialPT[inx].podPodMaterials.push(mat);
-              else state.materialPT[inx].podPodMaterials = [mat];
+                state.subtypeMaterial[inx].materials.push(mat);
+              else state.subtypeMaterial[inx].materials = [mat];
             }
           }
           if (!check)
-            state.materialPT.push({
-              ...mat.podMaterial,
-              podPodMaterials: [mat]
+            state.subtypeMaterial.push({
+              ...mat.subtypeMaterial,
+              materials: [mat]
             });
           else check = false;
-          if (!state.materialPT.length)
-            state.materialPT.push({
-              ...mat.podMaterial,
-              podPodMaterials: [mat]
+          if (!state.subtypeMaterial.length)
+            state.subtypeMaterial.push({
+              ...mat.subtypeMaterial,
+              materials: [mat]
             });
         }
       }
@@ -305,18 +304,18 @@ export default {
       );
     },
     searchProviderPTMaterial(state, tm) {
-      if (!state.sMaterialPT.length) state.sMaterialPT = state.materialPT;
+      if (!state.sMaterialPT.length) state.sMaterialPT = state.subtypeMaterial;
 
-      state.materialPT = state.sMaterialPT;
+      state.subtypeMaterial = state.sMaterialPT;
       if (!tm) return;
-      state.materialPT = state.materialPT.filter(
+      state.subtypeMaterial = state.subtypeMaterial.filter(
         t => t.name.slice(0, tm.length).toLowerCase() == tm.toLowerCase()
       );
     },
     clearMaterialCurrentProducts(state) {
       state.material = [];
       state.materialT = [];
-      state.materialPT = [];
+      state.subtypeMaterial = [];
 
       state.sMaterial = [];
       state.sMaterialT = [];

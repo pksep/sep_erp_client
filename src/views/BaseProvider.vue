@@ -31,7 +31,7 @@
         <div>
           <h3>Фильтр по материалу</h3>
           <div>
-            <TableMaterial :return="'true'" @unmount="unmount_table_material" />
+            <CustomTable :return="'true'" @unmount="unmount_table_material" />
           </div>
           <div class="btn-control">
             <button class="btn-small" @click="clearFilterByNode">
@@ -112,6 +112,7 @@
                     </table>
                   </div>
                 </div>
+
                 <div>
                   <h3>Поставляемый материал</h3>
                   <TableMaterialFilter
@@ -228,7 +229,7 @@ import random from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { useStore } from 'vuex';
 import AddOrder from '@/components/Sclad/OrderSuppliers/AddOrder';
-import TableMaterial from '@/components/BaseProvider/TableMaterila';
+import CustomTable from '@/components/BaseProvider/TableMaterila';
 import TableProvider from '@/components/BaseProvider/TableProvider';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
 import { computed, onMounted, reactive } from 'vue';
@@ -261,9 +262,6 @@ const state = reactive({
   detals_order: [],
 
   allProvider: computed(() => store.getters.allProvider),
-  getMaterialProvider: computed(() => store.getters.getMaterialProvider),
-  getMaterialTProvider: computed(() => store.getters.getMaterialTProvider),
-  getMaterialPTProvider: computed(() => store.getters.getMaterialPTProvider),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('baseProvider', 'changeEverything')
   )

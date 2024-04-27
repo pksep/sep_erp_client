@@ -596,7 +596,7 @@ export default {
       'fetchAssNoComing',
       'fetchMetalNoConduct',
       'fetchAllWorkings',
-      'fetchGetOnePPM',
+      'fetchGetOneMaterial',
       'getOneCbEdField',
       'fetchIncludesDetal',
       'fetchIncludesProduct',
@@ -652,7 +652,7 @@ export default {
 
         for (const item of product) {
           if (item.type == 'mat') {
-            const material = await this.fetchGetOnePPM({
+            const material = await this.fetchGetOneMaterial({
               id: item.id,
               light: true
             });

@@ -3,10 +3,9 @@
     <h3>9. База непроизводственной техники и инвентаря (типы и подтипы)</h3>
     <div class="cont">
       <div class="cont scroll-table scrolls-type-490">
-        <TableMaterial
+        <DynamicComponentTable
           :title="'Тип'"
-          :alltypeM="state.getTInventary"
-          :type="'T'"
+          :items="state.getTInventary"
           @search="searchT"
           @clickMat="clickTInventary"
         />
@@ -27,9 +26,9 @@
     </div>
     <div class="cont">
       <div class="cont scroll-table scrolls-type-490">
-        <TableMaterial
+        <DynamicComponentTable
           :title="'Подтип'"
-          :alltypeM="state.getPTInventary"
+          :items="state.getPTInventary"
           :type="'PT'"
           @search="searchTP"
           @clickMat="clickPTInventary"
@@ -56,7 +55,7 @@
 <script setup>
 import { random } from 'lodash';
 import { useStore } from 'vuex';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import AddEditInventary from '@/components/Inventary/AddEditModal';
 import { showMessage } from '../../js';
 import { computed, onMounted, reactive } from 'vue';

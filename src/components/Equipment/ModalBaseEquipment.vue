@@ -5,24 +5,21 @@
       <div :style="hiddens">
         <h3>Добавление Оборудования</h3>
         <div class="body_table_instr">
-          <TableMaterial
+          <DynamicComponentTable
             :title="'Тип'"
-            :alltypeM="state.allEquipmentType"
-            :type="'T'"
+            :items="state.allEquipmentType"
             @search="serhType"
             @clickMat="clickEquipmentType"
           />
-          <TableMaterial
+          <DynamicComponentTable
             :title="'Подтип'"
-            :alltypeM="state.allEquipmentPType"
-            :type="'PT'"
+            :items="state.allEquipmentPType"
             @search="serhPType"
             @clickMat="clickEquipmentPType"
           />
-          <TableMaterial
+          <DynamicComponentTable
             :title="' Наименование (Марка / типоразмер)'"
-            :alltypeM="state.allEquipment"
-            :type="'PPT'"
+            :items="state.allEquipment"
             @search="serhEq"
             @clickMat="clickEquipment"
             @dbClickMat="dbClickEquipment"
@@ -81,7 +78,7 @@
 <script setup>
 import { random } from 'lodash';
 import ModalInformation from './ModalInformation';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '../../mixins/composable/useModal';

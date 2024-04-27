@@ -45,14 +45,7 @@
                 <td>{{ material.kol }}</td>
               </tr>
             </table>
-            <ModalBaseMaterial
-              :key="modalMaterialKey"
-              v-if="modalMaterialIsShow"
-              @unmount_material="unmount_material"
-              :instanMaterial="3"
-              :getOneMaterial="false"
-              :allMaterial="materialList"
-            />
+
             <div class="btn-control" v-if="hasAcess">
               <button class="btn-small btn-add" @click="addPokMat">
                 Добавить
@@ -198,6 +191,14 @@
       :search="getOneSelectDetal().articl"
     />
     <Loader v-if="loader" />
+    <ModalBaseMaterial
+      :key="modalMaterialKey"
+      v-if="modalMaterialIsShow"
+      @unmount_material="unmount_material"
+      :instanMaterial="3"
+      :getOneMaterial="false"
+      :allMaterial="materialList"
+    />
   </div>
 </template>
 <script>
@@ -495,7 +496,6 @@ export default {
     this.attention = detal.attention;
     this.obj.characteristic = detal.characteristic;
     this.obj.responsible = detal.user ? detal.user.id : null;
-
     detal.materials.forEach(e => {
       if (detal?.mat_zag == e.id) this.mat_zag = e;
       if (detal?.mat_zag_zam == e.id) this.mat_zag_zam = e;
