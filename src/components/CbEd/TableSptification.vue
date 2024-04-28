@@ -105,13 +105,11 @@
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
-      :is="ModalCbed"
     />
     <DetalModal
-      :key="props.DetalModalKey"
+      :key="state.DetalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
-      :is="DetalModal"
     />
     <MaterialInformation
       :key="state.material_key"
@@ -164,6 +162,9 @@ const ModalCbed = defineAsyncComponent(
 const openComplectModal = () => {
   state.show_complect_modal = true;
   state.key_complect_modal = random(1, 999);
+  console.log('sattss');
+  console.log(state.show_complect_modal, 'show');
+  console.log(props.izd, 'izd');
 };
 
 const openCbed = id => {

@@ -217,7 +217,8 @@ const changeRek = (e, inx) => {
 };
 
 const addbuyer = () => {
-  if (state.obj.name.length < 5) return 0;
+  if (state.obj.name.length < 5)
+    return showMessage('', 'Необходимо наименование больше 4 символов', 'w');
 
   if (!state.formData) state.formData = new FormData();
 

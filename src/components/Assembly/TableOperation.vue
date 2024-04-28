@@ -549,7 +549,7 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Assembly/OperationPathModal';
 
-import printTable from '@/mixins/composable/printTable';
+import usePrintTable from '@/mixins/composable/usePrintTable';
 import { onMounted, reactive, computed, watch, nextTick } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
@@ -559,7 +559,12 @@ const props = defineProps({
   name_operaiton: String
 });
 const store = useStore();
-const { showOrHiddenTh, thToggleShow } = printTable();
+const { showOrHiddenTh, thToggleShow } = usePrintTable([
+  'th8',
+  'th9',
+  'th12',
+  'th14'
+]);
 const router = useRouter();
 
 const state = reactive({

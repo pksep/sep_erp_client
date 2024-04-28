@@ -160,7 +160,7 @@
                 <th>Наименование</th>
                 <th>Кол-во</th>
               </tr>
-              <tbody v-for="obj of material_arr.two" :key="obj">
+              <tbody v-for="obj of state.material_arr.two" :key="obj">
                 <th colspan="4">{{ obj?.name }}</th>
                 <tr
                   v-for="mat of obj.material"
@@ -179,7 +179,7 @@
                 <th>Наименование</th>
                 <th>Кол-во</th>
               </tr>
-              <tbody v-for="obj of material_arr.free" :key="obj">
+              <tbody v-for="obj of state.material_arr.free" :key="obj">
                 <th colspan="4">{{ obj?.name }}</th>
                 <tr
                   v-for="mat of obj.material"
@@ -213,7 +213,7 @@
       v-if="state.material_id"
       :id="state.material_id"
     />
-    <Loader v-if="loader" :key="loader_key" />
+    <Loader v-if="state.loader" :key="state.loader_key" />
   </div>
 </template>
 <script setup>
@@ -268,9 +268,12 @@ const CbedModalInfo = defineAsyncComponent(
   () => import('@/components/CbEd/CbedModal')
 );
 
-watch(state.list_cbed_detal.value.length, () => {
-  concatArrs();
-});
+watch(
+  () => state.list_cbed_detal.length,
+  () => {
+    concatArrs();
+  }
+);
 
 const printPage = () => {
   print({
