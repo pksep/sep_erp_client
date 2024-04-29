@@ -186,9 +186,9 @@ export default {
     async unmount_shpment() {
       this.loader = true;
       this.currentPageShipments = 1;
+      this.pushAddShipments(this.varShipment);
       await this.fetchData();
       this.loader = false;
-      this.pushAddShipments(this.varShipment);
     },
     mouseLeave() {
       this.miniData = false;
@@ -275,7 +275,7 @@ export default {
         this.span_ship = null;
       }
 
-      if (!this.getShipments || !this.getShipments.length) return false;
+      // if (!this.getShipments || !this.getShipments.length) return false;
       this.breackFIlterMetal();
       this.breackFIlterAssembl();
       this.keySearch('');
