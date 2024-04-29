@@ -51,6 +51,7 @@
     <div style="width: max-content">
       <div class="scroll-table table_material">
         <ShipmentList
+          :modelsInclude="['product', 'cbed', 'detal']"
           @unmount_set="unmount_order"
           @unmount_clear="unmount_clear"
           @update_data="clearAllMaterial"

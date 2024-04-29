@@ -36,6 +36,7 @@
 
     <div class="table_block">
       <ShipmentList
+        :modelsInclude="['product', 'cbed']"
         @unmount_set_work="toSetOrdersAss"
         @unmount_set="toSetOrders"
         @update_data="clearAllKomplect"

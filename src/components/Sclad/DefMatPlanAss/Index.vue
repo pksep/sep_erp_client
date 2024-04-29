@@ -5,6 +5,7 @@
     <div class="table_block">
       <div>
         <ShipmentList
+          :modelsInclude="['cbed', 'product']"
           @unmount_set="toSetOrders"
           @unmount_clear="unmount_clear"
         />

@@ -5,6 +5,7 @@
       @unmount_set_work="toUnmountSetOrdersAss"
       @clear_sets="clearFilter"
       @update_data="updateAssemble"
+      :modelsInclude="modelsInclude"
       ref="shipmentListRef"
     />
 
@@ -297,6 +298,10 @@ export default {
     parentType: {
       type: Object,
       default: null
+    },
+    modelsInclude: {
+      type: Array,
+      default: () => []
     }
   },
   data() {
