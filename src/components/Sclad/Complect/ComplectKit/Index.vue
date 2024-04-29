@@ -36,10 +36,12 @@
 
     <div class="table_block">
       <ShipmentList
+        ref="shipmentListRef"
         :modelsInclude="['product', 'cbed']"
         @unmount_set_work="toSetOrdersAss"
         @unmount_set="toSetOrders"
         @update_data="clearAllKomplect"
+        @clear_sets="clearAssembleFilters"
       />
 
       <div class="table-scroll table-scroll__listener" style="margin-left: 5px">
@@ -314,6 +316,7 @@ export default {
       currentPage: 1,
       isAssembleScroll: false,
       cbedsIds: [],
+      productIds: [],
 
       izdForSchipment: null,
       shipmentKey: null,
@@ -366,7 +369,10 @@ export default {
       if (newValue !== oldValue) {
         this.loader = true;
         this.clearAssemble();
+        this.val_search_str = '';
         this.currentPage = 1;
+        this.cbedsIds = [];
+        this.productIds = [];
         await this.updateData();
         this.loader = false;
       }
@@ -374,7 +380,12 @@ export default {
     '$route.params.assembly_id': async function () {
       this.loader = true;
       this.clearAssemble();
+      this.responsible_user = null;
+      this.sort_kit_count = 'all';
+      this.val_search_str = '';
       this.currentPage = 1;
+      this.cbedsIds = [];
+      this.productIds = [];
       await this.updateData();
       this.loader = false;
     }
@@ -416,38 +427,36 @@ export default {
       this.val_search_str = '';
       this.currentPage = 1;
       this.cbedsIds = [];
+      this.productIds = [];
       await this.updateData();
       this.loader = false;
     },
+
     async toSetOrdersAss(work) {
-      if (!work.cbed_ids.length) {
-        this.clearAssemble();
-        return null;
-      }
+      console.log(work, 'work');
       this.loader = true;
+      this.responsible_user = null;
+      this.val_search_str = '';
+      this.productIds = work.product_ids;
       this.cbedsIds = work.cbed_ids;
       this.clearAssemble();
       this.currentPage = 1;
       await this.updateData();
       this.loader = false;
-      this.cbedsIds = [];
     },
     async toSetOrders(shipments) {
-      if (!shipments.cbed_ids.length) {
-        this.clearAssemble();
-        return null;
-      }
-      this.cbedsIds = shipments.cbed_ids;
-      if (!this.cbedsIds.length) {
-        this.clearAssemble();
-        return false;
-      }
+      console.log(shipments, 'shipments');
       this.loader = true;
+      this.responsible_user = null;
+      this.sort_kit_count = 'all';
+      this.val_search_str = '';
+      this.cbedsIds = shipments.cbed_ids;
+      this.productIds = [shipments.product_id];
+
       this.clearAssemble();
       this.currentPage = 1;
       await this.updateData();
       this.loader = false;
-      this.cbedsIds = [];
     },
     unmount_uncomplect() {
       this.toProductionArr = [];
@@ -475,6 +484,10 @@ export default {
         this.loader = true;
         this.clearAssemble();
         this.currentPage = 1;
+        this.sort_kit_count = 'all';
+        this.val_search_str = '';
+        this.cbedsIds = [];
+        this.productIds = [];
         this.responsible_user = user;
         await this.updateData();
         this.loader = false;
@@ -546,24 +559,13 @@ export default {
       const dt = getReversDate(str);
       return dt.date;
     },
-    precentWorks(ass) {
-      return ass.precentCreated + '%';
-    },
 
     returnFirstDate(ass) {
       const { shipments } = ass?.cbed;
 
       return shipments && shipments.length ? shipments[0].date_shipments : '-';
     },
-    showOperationLength(obj) {
-      return obj?.tech_process?.operations?.length || 0;
-    },
-    async returnShipmentsDateModal(izd, type) {
-      if (!izd.id) return false;
 
-      this.izdForSchipment = { izd, type };
-      this.shipmentKey = random(1, 999);
-    },
     returnStatus(status, precent = 0) {
       return returnStatus(status, precent);
     },
@@ -577,42 +579,25 @@ export default {
       this.parametrs_cbed = cbed.id;
       this.cbedModalKey = random(1, 999);
     },
-    async openDocuments(ass) {
-      if (!ass?.cbed) return false;
-      if (ass.type_izd !== 'cbed') return false;
 
-      const cb =
-        ass.type_izd == 'prod'
-          ? await this.getAllProductById(ass.cbed.id)
-          : await this.getOneCbEdField({
-              fields: 'documents',
-              id: ass.cbed.id
-            });
-
-      if (cb.documents && cb.documents.length) {
-        this.keyWhenModalGenerateFileOpen = random(1, 999);
-        this.itemFiles = cb.documents;
-      } else showMessage('', 'Документов нет', 'w');
-    },
     async keySearch(str) {
+      this.loader = true;
       this.val_search_str = str;
+      this.currentPage = 1;
+      this.sort_kit_count = 'all';
+      this.cbedsIds = [];
+      this.productIds = [];
+      this.responsible_user = null;
       this.clearAssemble();
       this.currentPage = 1;
       await this.updateData();
+      this.loader = false;
     },
     async uncomplect() {
       if (!this.toProductionArr.length)
         return showMessage('', 'Выберите скомплектованный набор', 'w');
 
       this.keyModalUncomplect = random(1, 999);
-    },
-    async unmount_pagination(el) {
-      this.loader = true;
-      this.val_change_offset = el;
-      this.clearAssemble();
-      this.currentPage = 1;
-      await this.updateData();
-      this.loader = false;
     },
     routerAssemblyId() {
       return parseInt(this.$route.params.assembly_id);
@@ -629,20 +614,14 @@ export default {
         sort_kit_count: this.sort_kit_count,
         responsible_id: this.responsible_user?.id,
         assembly_id: this.routerAssemblyId(),
-        cbeds_ids: this.cbedsIds
+        cbeds_ids: this.cbedsIds,
+        product_ids: this.productIds
       });
 
       this.new_request_for_table = random(1, 999);
       this.loader = false;
     },
 
-    cuteObjectName(name) {
-      if (!name) return '';
-
-      if (name.length > 30) return name.substring(0, 30) + '...';
-
-      return name;
-    },
     selectObject(ass) {
       console.log(ass);
     },
@@ -654,10 +633,7 @@ export default {
     collectedInSclad({ KOLVO_COLLECTED, KOLVO_SUBMITTED }) {
       return moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED);
     },
-    firstKits({ assembly_kits }) {
-      const [kit] = assembly_kits;
-      return kit;
-    },
+
     leftSubmitted({ KOLVO_SUBMITTED, KOLVO_COLLECTED }) {
       const left_submited = moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED);
       return left_submited;
