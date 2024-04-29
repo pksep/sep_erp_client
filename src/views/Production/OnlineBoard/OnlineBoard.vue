@@ -19,7 +19,7 @@ import OperationTable from './OperationTable';
 const store = useStore();
 
 const state = reactive({
-  keyOperationTable: crypto.randomUUID(),
+  keyOperationTable: uuidv4(),
   getOnlineBoardItems: computed(() => store.getters.getOnlineBoardItems)
 });
 
