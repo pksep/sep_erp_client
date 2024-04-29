@@ -7,7 +7,7 @@
     <div class="table_block">
       <TableComplect
         type="cbed"
-        :modelsInclude="['product', 'cbed']"
+        :modelsInclude="['cbed']"
         :parentType="state.parentType"
         @unmount_clear_selected_object="clearSelectedObject"
       />

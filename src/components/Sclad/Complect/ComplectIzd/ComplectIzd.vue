@@ -2,7 +2,7 @@
   <div>
     <h3>Комплектация Изделий на план</h3>
     <div class="table_block">
-      <TableComplect type="prod" :modelsInclude="['product', 'cbed']" />
+      <TableComplect type="prod" :modelsInclude="['cbed']" />
     </div>
   </div>
 </template>
