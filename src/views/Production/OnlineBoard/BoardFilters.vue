@@ -60,6 +60,7 @@
 
 <script setup>
 import { reactive } from 'vue';
+import { v4 as uuidv4 } from 'uuid';
 import SelectObject from '@/UI/SelectObject';
 import MiniNavigation from '@/UI/MiniNavigation';
 import ModalUsersList from '@/components/Users/ModalListUser';
@@ -78,7 +79,7 @@ const state = reactive({
   }
 });
 
-const randomUUID = () => crypto.randomUUID();
+const randomUUID = () => uuidv4();
 
 const unmountWorkingOperation = oper => {
   state.filterObject.typeOperationId = oper?.id || null;

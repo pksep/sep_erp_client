@@ -11,6 +11,7 @@
 
 <script setup>
 import { useStore } from 'vuex';
+import { v4 as uuidv4 } from 'uuid';
 import { computed, reactive } from 'vue';
 import BoardFilters from './BoardFilters';
 import OperationTable from './OperationTable';
@@ -30,7 +31,7 @@ const unmountRefreshFilter = async filters => {
     searchStr: filters?.searchStr
   });
 
-  state.keyOperationTable = crypto.randomUUID();
+  state.keyOperationTable = uuidv4();
 };
 
 unmountRefreshFilter();
