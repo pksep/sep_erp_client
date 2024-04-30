@@ -7,7 +7,11 @@
           <div id="spec_table">
             <div class="head_block">
               <div class="img_main_bloc">
-                <img class="img_main" v-if="ava_path" :src="ava_path" />
+                <img
+                  class="img_main"
+                  v-if="state.ava_path"
+                  :src="state.ava_path"
+                />
                 <img
                   class="img_main"
                   v-else
@@ -17,10 +21,11 @@
               <div class="description_main_bloc">
                 <div>
                   <h3>
-                    Наименование: <strong>{{ parametrs.obj.name }}</strong>
+                    Наименование:
+                    <strong>{{ props.parametrs.obj.name }}</strong>
                   </h3>
                   <h3>
-                    Артикул: <strong>{{ parametrs.obj.articl }}</strong>
+                    Артикул: <strong>{{ props.parametrs.obj.articl }}</strong>
                   </h3>
                 </div>
                 <button
@@ -44,7 +49,11 @@
                 <th>Наименование СБ</th>
                 <th>Кол-во</th>
               </tr>
-              <tr v-for="(obj, inx) of izd_cbed_arr" :key="obj" class="td-row">
+              <tr
+                v-for="(obj, inx) of state.izd_cbed_arr"
+                :key="obj"
+                class="td-row"
+              >
                 <td class="center">{{ inx + 1 }}</td>
                 <td class="center">
                   <img
@@ -80,7 +89,7 @@
                 <th>Кол-во</th>
               </tr>
               <tr
-                v-for="(obj, inx) of detals"
+                v-for="(obj, inx) of state.detals"
                 :key="obj"
                 class="td-row"
                 @click="showInformIzdel(obj.obj.id, obj.type)"
@@ -131,7 +140,7 @@
                 <th>кг</th>
                 <th>м</th>
               </tr>
-              <tbody v-for="obj of material_arr.one" :key="obj">
+              <tbody v-for="obj of state.material_arr.one" :key="obj">
                 <th colspan="4">{{ obj?.name }}</th>
                 <tr
                   v-for="mat of obj.material"
@@ -151,7 +160,7 @@
                 <th>Наименование</th>
                 <th>Кол-во</th>
               </tr>
-              <tbody v-for="obj of material_arr.two" :key="obj">
+              <tbody v-for="obj of state.material_arr.two" :key="obj">
                 <th colspan="4">{{ obj?.name }}</th>
                 <tr
                   v-for="mat of obj.material"
@@ -170,7 +179,7 @@
                 <th>Наименование</th>
                 <th>Кол-во</th>
               </tr>
-              <tbody v-for="obj of material_arr.free" :key="obj">
+              <tbody v-for="obj of state.material_arr.free" :key="obj">
                 <th colspan="4">{{ obj?.name }}</th>
                 <tr
                   v-for="mat of obj.material"
@@ -188,261 +197,256 @@
       </div>
     </div>
     <DetalModal
-      :key="detalModalKey"
-      v-if="parametrs_detal"
-      :id="parametrs_detal"
+      :key="state.detalModalKey"
+      v-if="state.paraments_detal"
+      :id="state.paraments_detal"
+      :is="DetalModal"
     />
     <CbedModalInfo
-      :id="parametrs_cbed"
-      :key="cbedModalKey"
-      v-if="parametrs_cbed"
+      :id="state.paraments_cbed"
+      :key="state.cbedModalKey"
+      v-if="state.paraments_cbed"
+      :is="CbedModalInfo"
     />
     <MaterialInformation
-      :key="material_key"
-      v-if="material_id"
-      :id="material_id"
+      :key="state.material_key"
+      v-if="state.material_id"
+      :id="state.material_id"
     />
-    <Loader v-if="loader" :key="loader_key" />
+    <Loader v-if="state.loader" :key="state.loader_key" />
   </div>
 </template>
-<script>
+<script setup>
 import print from 'print-js';
-import { mapActions } from 'vuex';
 import { showMessage } from '../../js';
 import { isEmpty, random } from 'lodash';
-import MixModal from '@/mixins/mixmodal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import TableZag from '@/components/Metalloworking/TableZag';
 import { checkedJsonList } from '@/components/IssueShipment/js/index';
 import MaterialInformation from '@/components/Materials/MaterialInformation';
 
-export default {
-  props: {
-    parametrs: {}
-  },
-  data() {
-    return {
-      list_cbed_detal: [],
-      list_material: [],
+import { onMounted, reactive, defineAsyncComponent, watch } from 'vue';
+import { useModal } from '../../mixins/composable/useModal';
+import { useStore } from 'vuex';
 
-      parametrs_cbed: null,
-      cbedModalKey: random(1, 999),
-      parametrs_detal: null,
-      detalModalKey: random(1, 999),
-      material_key: random(1, 999),
-      material_id: null,
+const store = useStore();
+const emits = defineEmits(['unmount']);
 
-      material_arr: {
-        one: [],
-        two: [],
-        free: []
-      },
-      izd_cbed_arr: [],
-      /**
-       * this.izd_detal_arr = [{
-       *  kol: Number,
-       *  obj: {name: String, articl: String, type: String, id: Number, obj: {...}},
-       *  type: String,
-       *  ava_path: String,
-       *  CB: {ava_path: String, articl: String}
-       * }]
-       */
-      izd_detal_arr: [],
-      detals: [],
-      loader_key: random(1, 999),
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
 
-      ava_path: ''
-    };
+const props = defineProps({ parametrs: {} });
+
+const state = reactive({
+  list_cbed_detal: [],
+  list_material: [],
+
+  parametrs_cbed: null,
+  cbedModalKey: random(1, 999),
+  parametrs_detal: null,
+  detalModalKey: random(1, 999),
+  material_key: random(1, 999),
+  material_id: null,
+
+  material_arr: {
+    one: [],
+    two: [],
+    free: []
   },
-  components: {
-    MaterialInformation,
-    TableZag
-  },
-  mixins: [MixModal],
-  beforeCreate() {
-    this.$options.components.DetalModal =
-      require('@/components/BaseDetal/DetalModal').default;
-    this.$options.components.CbedModalInfo =
-      require('@/components/CbEd/CbedModal').default;
-  },
-  watch: {
-    'list_cbed_detal.length': function () {
-      this.concatArrs();
+  izd_cbed_arr: [],
+  izd_detal_arr: [],
+  detals: [],
+  loader_key: random(1, 999),
+
+  ava_path: ''
+});
+
+const DetalModal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/DetalModal')
+);
+const CbedModalInfo = defineAsyncComponent(
+  () => import('@/components/CbEd/CbedModal')
+);
+
+watch(
+  () => state.list_cbed_detal.length,
+  () => {
+    concatArrs();
+  }
+);
+
+const printPage = () => {
+  print({
+    printable: 'spec_table',
+    type: 'html',
+    targetStyles: ['*'],
+    ignoreElements: ['button'],
+    documentTitle:
+      'Комплектация для "' + props.paraments?.obj?.name + '"' || '-',
+    font_size: '10pt'
+  });
+};
+
+const concatArrs = () => {
+  state.izd_cbed_arr = state.list_cbed_detal.filter(el => el.type == 'cbed');
+  state.izd_detal_arr = state.list_cbed_detal.filter(el => el.type == 'detal');
+  funConcatMaterial();
+};
+
+const funConcatMaterial = () => {
+  state.material_arr.one = [];
+  state.material_arr.two = [];
+  state.material_arr.free = [];
+
+  for (const item of state.list_cbed_detal) {
+    if (item.type != 'material') continue;
+    switch (item?.obj?.typeMaterial?.instance_type || 3) {
+      case '1':
+        pushAndCheck(state.material_arr.one, item);
+        break;
+      case '2':
+        pushAndCheck(state.material_arr.two, item);
+        break;
+      case '3':
+        pushAndCheck(state.material_arr.free, item);
+        break;
     }
-  },
-  methods: {
-    ...mapActions(['getOneCbEdField', 'fetchProductAva', 'fetchCbedAva']),
-    printPage() {
-      print({
-        printable: 'spec_table',
-        type: 'html',
-        targetStyles: ['*'],
-        ignoreElements: ['button'],
-        documentTitle:
-          'Комплектация для "' + this.parametrs?.obj?.name + '"' || '-',
-        font_size: '10pt'
-      });
-    },
-    concatArrs() {
-      this.izd_cbed_arr = this.list_cbed_detal.filter(el => el.type == 'cbed');
-      this.izd_detal_arr = this.list_cbed_detal.filter(
-        el => el.type == 'detal'
-      );
-      this.funConcatMaterial();
-    },
-    funConcatMaterial() {
-      this.material_arr.one = [];
-      this.material_arr.two = [];
-      this.material_arr.free = [];
-
-      for (const item of this.list_cbed_detal) {
-        if (item.type != 'material') continue;
-        switch (item?.obj?.typeMaterial?.instance_type || 3) {
-          case '1':
-            this.pushAndCheck(this.material_arr.one, item);
-            break;
-          case '2':
-            this.pushAndCheck(this.material_arr.two, item);
-            break;
-          case '3':
-            this.pushAndCheck(this.material_arr.free, item);
-            break;
-        }
-      }
-    },
-    pushAndCheck(arr, item) {
-      let check = true;
-      for (const inx in arr) {
-        if (arr[inx].name == item?.obj?.material?.name || '') {
-          arr[inx].material.push(item);
-          check = false;
-        }
-      }
-      if (check) {
-        arr.push({
-          name: item?.obj?.material?.name || '',
-          material: [item]
-        });
-      } else check = true;
-    },
-    showInformIzdel(id, type) {
-      if (type == 'cbed') {
-        if (id) {
-          this.parametrs_cbed = id;
-          this.cbedModalKey = random(1, 999);
-        }
-      }
-      if (type == 'detal') {
-        if (id) {
-          this.parametrs_detal = id;
-          this.detalModalKey = random(1, 999);
-        }
-      }
-    },
-    openMaterial(id) {
-      this.material_key = random(1, 999);
-      this.material_id = id;
-    },
-    sortDetals() {
-      this.detals = [];
-
-      try {
-        // Пробегаемся по всем сборкам
-        for (const item of this.izd_cbed_arr) {
-          // Парсим список деталей у борок чтобы добавить к неайденым фото сборки
-          const pars = item.obj?.listDetal
-            ? JSON.parse(item.obj.listDetal)
-            : [];
-          for (const det of this.izd_detal_arr) {
-            /**
-             * pars = [{
-             *  kol: Number,
-             *  det: {name: String, id: Number},
-             *  articl: String,
-             *  ez: Number,
-             * }]
-             */
-            for (const parsDetal of pars) {
-              if (parsDetal.det.id == det.obj.id) {
-                det.CB = {
-                  ava_path: item.ava_path,
-                  articl: item.obj.articl
-                };
-                det.kol = Number(parsDetal.kol) * Number(item.kol);
-              }
-            }
-
-            const find = this.detals.find(el => el.obj.id === det.obj.id);
-            if (!find) this.detals.push(det);
-          }
-        }
-
-        if (!this.izd_cbed_arr.length) this.detals = this.izd_detal_arr;
-
-        // Ищем детали для открытого Продукта/Сборки
-        const pars = this.parametrs.obj?.listDetal
-          ? JSON.parse(this.parametrs.obj.listDetal)
-          : [];
-        for (const item of this.detals) {
-          const find = pars.find(el => el.det.id == item.obj.id);
-
-          if (find) {
-            item.CB = {
-              ava_path: this.ava_path,
-              articl: this.parametrs.obj.articl
-            };
-          }
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    }
-  },
-  async mounted() {
-    if (isEmpty(this.parametrs)) return this.destroyModalF('unmount');
-    const obj = this.parametrs.obj;
-
-    const ava =
-      this.parametrs.type == 'cbed'
-        ? await this.fetchCbedAva(obj.id)
-        : await this.fetchProductAva(obj.id);
-
-    if (ava?.path) this.ava_path = PATH_TO_FILE_CDN + ava.path;
-    this.loader = true;
-
-    if (
-      (obj && this.parametrs.type == 'izd') ||
-      this.parametrs.type == 'cbed'
-    ) {
-      if (this.parametrs.type == 'cbed') {
-        // Получаем сборку
-        let izd_detals = await this.getOneCbEdField({
-          fields: 'detals',
-          id: obj.id
-        });
-        !izd_detals ? (izd_detals = []) : (izd_detals = izd_detals.detals);
-        let izd_materials = await this.getOneCbEdField({
-          fields: 'materials',
-          id: obj.id
-        });
-        !izd_materials
-          ? (izd_materials = [])
-          : (izd_materials = izd_materials.materials);
-        obj.detals = [...izd_detals];
-        obj.materials = [...izd_materials];
-        await checkedJsonList(obj, this);
-      } else await checkedJsonList(obj, this);
-    }
-
-    showMessage('', 'Загрузка фотографий...', 'i');
-    setTimeout(() => {
-      this.sortDetals();
-      this.loader = false;
-    }, 3000);
-
-    this.loader_key = random(1, 999);
   }
 };
+
+const pushAndCheck = (arr, item) => {
+  let check = true;
+  for (const inx in arr) {
+    if (arr[inx].name == item?.obj?.material?.name || '') {
+      arr[inx].material.push(item);
+      check = false;
+    }
+  }
+  if (check) {
+    arr.push({
+      name: item?.obj?.material?.name || '',
+      material: [item]
+    });
+  } else check = true;
+};
+
+const showInformIzdel = (id, type) => {
+  if (type == 'cbed') {
+    if (id) {
+      state.paraments_cbed = id;
+      state.cbedModalKey = random(1, 999);
+    }
+  }
+  if (type == 'detal') {
+    if (id) {
+      state.paraments_detal = id;
+      state.detalModalKey = random(1, 999);
+    }
+  }
+};
+
+const openMaterial = id => {
+  state.material_key = random(1, 999);
+  state.material_id = id;
+};
+
+const sortDetals = () => {
+  state.detals = [];
+
+  try {
+    // Пробегаемся по всем сборкам
+    for (const item of state.izd_cbed_arr) {
+      // Парсим список деталей у борок чтобы добавить к неайденым фото сборки
+      const pars = item.obj?.listDetal ? JSON.parse(item.obj.listDetal) : [];
+      for (const det of state.izd_detal_arr) {
+        /**
+         * pars = [{
+         *  kol: Number,
+         *  det: {name: String, id: Number},
+         *  articl: String,
+         *  ez: Number,
+         * }]
+         */
+        for (const parsDetal of pars) {
+          if (parsDetal.det.id == det.obj.id) {
+            det.CB = {
+              ava_path: item.ava_path,
+              articl: item.obj.articl
+            };
+            det.kol = Number(parsDetal.kol) * Number(item.kol);
+          }
+        }
+
+        const find = state.detals.find(el => el.obj.id === det.obj.id);
+        if (!find) state.detals.push(det);
+      }
+    }
+
+    if (!state.izd_cbed_arr.length) state.detals = state.izd_detal_arr;
+
+    // Ищем детали для открытого Продукта/Сборки
+    const pars = props.paraments.obj?.listDetal
+      ? JSON.parse(props.paraments.obj.listDetal)
+      : [];
+    for (const item of state.detals) {
+      const find = pars.find(el => el.det.id == item.obj.id);
+
+      if (find) {
+        item.CB = {
+          ava_path: state.ava_path,
+          articl: props.paraments.obj.articl
+        };
+      }
+    }
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+onMounted(async () => {
+  if (isEmpty(props.paraments)) return destroyModalF('unmount');
+  const obj = props.paraments.obj;
+
+  const ava =
+    props.paraments.type == 'cbed'
+      ? await store.dispatch('fetchCbedAva', obj.id)
+      : await store.dispatch('fetchProductAva', obj.id);
+
+  if (ava?.path) state.ava_path = PATH_TO_FILE_CDN + ava.path;
+  state.loader = true;
+
+  if (
+    (obj && props.paraments.type == 'izd') ||
+    props.paraments.type == 'cbed'
+  ) {
+    if (props.paraments.type == 'cbed') {
+      // Получаем сборку
+      let izd_detals = await store.dispatch('getOneCbEdField', {
+        fields: 'detals',
+        id: obj.id
+      });
+      !izd_detals ? (izd_detals = []) : (izd_detals = izd_detals.detals);
+      let izd_materials = await store.dispatch('getOneCbEdField', {
+        fields: 'materials',
+        id: obj.id
+      });
+      !izd_materials
+        ? (izd_materials = [])
+        : (izd_materials = izd_materials.materials);
+      obj.detals = [...izd_detals];
+      obj.materials = [...izd_materials];
+      await checkedJsonList(obj, state);
+    } else await checkedJsonList(obj, state);
+  }
+
+  showMessage('', 'Загрузка фотографий...', 'i');
+  setTimeout(() => {
+    sortDetals();
+    state.loader = false;
+  }, 3000);
+
+  state.loader_key = random(1, 999);
+});
 </script>
 
 <style scoped>

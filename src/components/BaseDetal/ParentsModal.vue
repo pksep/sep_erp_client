@@ -4,30 +4,27 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <TableNode
-          v-if="izd"
-          :izd="izd"
+          v-if="props.izd"
+          :izd="props.izd"
           :css="'full'"
-          :no_show_izd="no_show_izd"
-          :no_show_cb="no_show_cb"
-          :no_show_det="no_show_det"
+          :no_show_izd="props.no_show_izd"
+          :no_show_cb="props.no_show_cb"
+          :no_show_det="props.no_show_det"
         />
       </div>
     </div>
   </div>
 </template>
 
-<script>
-import MixModal from '../../mixins/mixmodal';
+<script setup>
 import TableNode from '@/components/Materials/TableNode';
+import { useModal } from '../../mixins/composable/useModal';
 
-export default {
-  props: ['izd', 'no_show_izd', 'no_show_cb', 'no_show_det'],
-  data() {
-    return {};
-  },
-  mixins: [MixModal],
-  components: { TableNode }
-};
+const emits = defineEmits(['unmount']);
+const props = defineProps(['izd', 'no_show_izd', 'no_show_cb', 'no_show_det']);
+
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
 </script>
 
 <style scoped>

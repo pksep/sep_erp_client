@@ -1,35 +1,33 @@
 <template>
   <div>
-    <h3>Операция: {{ name_operaiton }}</h3>
+    <h3>Операция: {{ state.name_operaiton }}</h3>
 
     <TableOperation
-      v-if="type_operation_id && name_operaiton"
-      :type_operation_id="type_operation_id"
-      :name_operaiton="name_operaiton"
+      v-if="state.type_operation_id && state.name_operaiton"
+      :type_operation_id="state.type_operation_id"
+      :name_operaiton="state.name_operaiton"
     />
   </div>
 </template>
 
-<script>
+<script setup>
 import TableOperation from './TableOperation';
+import { onMounted, reactive } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
 
-export default {
-  data() {
-    return {
-      name_operaiton: null,
-      type_operation_id: null
-    };
-  },
-  components: {
-    TableOperation
-  },
-  async mounted() {
-    this.type_operation_id = this.$route.params.operation;
-    this.name_operaiton = this.$route.params.name_operation;
-    if (!this.type_operation_id || !this.name_operaiton)
-      return this.$router.back();
-  }
-};
+const router = useRouter();
+const route = useRoute();
+
+const state = reactive({
+  name_operaiton: null,
+  type_operation_id: null
+});
+
+onMounted(async () => {
+  state.type_operation_id = route.params.operation;
+  state.name_operaiton = route.params.name_operation;
+  if (!state.type_operation_id || !state.name_operaiton) return router.back();
+});
 </script>
 <style scoped>
 th {

@@ -17,7 +17,7 @@
             <th>Мерительный инструмент</th>
           </tr>
           <tr
-            v-for="(operation, inx) in allOperationNewList"
+            v-for="(operation, inx) in state.allOperationNewList"
             :key="operation"
             class="td-row"
             draggable="true"
@@ -33,7 +33,7 @@
                 style="font-weight: bold"
               >
                 <option
-                  v-for="op in getTypeOperations"
+                  v-for="op in state.getTypeOperations"
                   :key="op"
                   :value="op.id"
                 >
@@ -116,7 +116,7 @@
             </td>
           </tr>
         </table>
-        <div class="btn-control" v-if="hasAcess">
+        <div class="btn-control" v-if="state.hasAcess">
           <button class="btn-small btn-add" @click="addNewOperation">
             Добавить операцию
           </button>
@@ -129,10 +129,10 @@
           <div class="slider">
             <h3>Фото и видео</h3>
             <MediaSlider
-              v-if="dataMedia"
+              v-if="state.dataMedia"
               :static="true"
-              :data="dataMedia"
-              :key="randomDataMedia"
+              :data="state.dataMedia"
+              :key="state.randomDataMedia"
               :width="'width: 47%;'"
               :width_main="'width: 97%;'"
             />
@@ -144,14 +144,14 @@
                 <th>Файл</th>
               </tr>
               <tr
-                v-for="doc in formData ? formData.getAll('document') : []"
+                v-for="doc in state.formData ? formData.getAll('document') : []"
                 :key="doc"
                 class="td-row"
               >
                 <td>{{ doc.name }}</td>
               </tr>
               <tr
-                v-for="doc in documentsData"
+                v-for="doc in state.documentsData"
                 :key="doc"
                 class="td-row"
                 @click="setDocs(doc)"
@@ -159,7 +159,7 @@
                 <td>{{ doc.name }}</td>
               </tr>
             </table>
-            <div class="btn-control" style="width: 100%" v-if="hasAcess">
+            <div class="btn-control" style="width: 100%" v-if="state.hasAcess">
               <button class="btn-small" @click="openDock">Открыть</button>
               <button class="btn-small">Удалить</button>
               <button class="btn-small">Добавить из базы</button>
@@ -179,11 +179,11 @@
               />
             </div>
             <AddFile
-              :parametrs="docFiles"
+              :parametrs="state.docFiles"
               :typeGetFile="'getfile'"
-              v-if="isChangeFolderFile"
+              v-if="state.isChangeFolderFile"
               @unmount="file_unmount"
-              :key="keyWhenModalGenerate"
+              :key="state.keyWhenModalGenerate"
             />
           </div>
         </div>
@@ -194,7 +194,7 @@
               maxlength="250"
               cols="30"
               rows="10"
-              v-model="description"
+              v-model="state.description"
             ></textarea>
           </div>
           <div>
@@ -217,7 +217,7 @@
             Печать технологического процесса
           </button>
           <button
-            v-if="hasAcess"
+            v-if="state.hasAcess"
             class="btn-status btn-black"
             style="height: 0px"
             @click="saveTechProcess"
@@ -228,257 +228,259 @@
       </div>
     </div>
     <AddOperation
-      v-if="operationPanelShow"
-      :key="operationKey"
-      :operation="operationSelect"
+      v-if="state.operationPanelShow"
+      :key="state.operationKey"
+      :operation="state.operationSelect"
     />
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="showFile"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.showFile"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
   </div>
 </template>
-<script>
+<script setup>
 import { showMessage } from '@/js/';
 import { photoPreloadUrl } from '@/js/';
 import { random, isEmpty } from 'lodash';
-import MixModal from '@/mixins/mixmodal';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import AddOperation from '@/components/BaseDetal/AddOperation';
 
-export default {
-  props: ['techProcessID', 'izd', 'type_open', 'izd_type', 'documents'],
-  data() {
-    return {
-      docFiles: [],
-      keyWhenModalGenerate: random(10, 999),
-      isChangeFolderFile: false,
-      formData: null,
-      dataMedia: [],
-      randomDataMedia: random(10, 999),
-      operationPanelShow: false,
-      operationKey: random(10, 999),
-      tr: null,
-      operationSelect: null,
-      description: '',
-      documentsData: [],
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '../../mixins/composable/useModal';
 
-      itemFiles: null,
-      showFile: false,
-      keyWhenModalGenerateFileOpen: random(10, 999),
-      screenY: 0
-    };
-  },
-  computed: {
-    ...mapGetters(['allOperationNewList', 'getTypeOperations', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('baseDetal', 'changeEverything');
-    }
-  },
-  components: { AddFile, AddOperation, MediaSlider, OpensFile },
-  mixins: [MixModal],
-  methods: {
-    ...mapActions([
-      'updateOperationTech',
-      'banOperation',
-      'createTechProcess',
-      'fetchTechProcess',
-      'getAllTypeOperations'
-    ]),
-    ...mapMutations([
-      'allOperationMutations',
-      'removeOperationStorage',
-      'movingOperation'
-    ]),
+const emits = defineEmits(['unmount']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
 
-    addDock(val) {
-      if (!val?.target?.files) return null;
-      [...val.target.files].forEach(f => {
-        this.docFiles.push(f);
-      });
-      this.keyWhenModalGenerate = random(10, 999);
-      this.isChangeFolderFile = true;
-    },
-    file_unmount(e) {
-      if (!e) return 0;
-      this.formData = e.formData;
-      const all = this.formData.getAll('document');
+const store = useStore();
+const props = defineProps([
+  'techProcessID',
+  'izd',
+  'type_open',
+  'izd_type',
+  'documents'
+]);
 
-      if (all) {
-        all.forEach(f => {
-          this.dataMedia.push({ name: f.name, path: f.url, ban: f.ban });
-          this.randomDataMedia = random(10, 999);
-        });
-      }
-    },
-    addNewOperation() {
-      this.operationSelect = null;
-      this.operationPanelShow = true;
-      this.operationKey = random(10, 999);
-    },
-    selectTr(e, operation) {
-      this.tr = eSelectSpan(this.tr, e.parentElement);
-      this.operationSelect = operation;
-    },
-    editOperation() {
-      if (!this.operationSelect) return 0;
-      this.operationPanelShow = true;
-      this.operationKey = random(10, 999);
-    },
-    changeOperation(val, operation, type) {
-      let eqID = operation.eqID;
-      let instrumentID = operation.instrumentID;
-      let instrumentMerID = operation.instrumentMerID;
-      let instrumentOsnID = operation.instrumentOsnID;
+const state = reactive({
+  docFiles: [],
+  keyWhenModalGenerate: random(10, 999),
+  isChangeFolderFile: false,
+  formData: null,
+  dataMedia: [],
+  randomDataMedia: random(10, 999),
+  operationPanelShow: false,
+  operationKey: random(10, 999),
+  tr: null,
+  operationSelect: null,
+  description: '',
+  documentsData: [],
 
-      if (type == 'eq') eqID = val;
-      if (type == 'inst') instrumentID = val;
-      if (type == 'mer') instrumentMerID = val;
-      if (type == 'osn') instrumentOsnID = val;
+  itemFiles: null,
+  showFile: false,
+  keyWhenModalGenerateFileOpen: random(10, 999),
+  screenY: 0,
+  allOperationNewList: computed(() => store.getters.allOperationNewList),
+  getTypeOperations: computed(() => store.getters.getTypeOperations),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseDetal', 'changeEverything')
+  )
+});
+const addDock = val => {
+  if (!val?.target?.files) return null;
+  [...val.target.files].forEach(f => {
+    state.docFiles.push(f);
+  });
+  state.keyWhenModalGenerate = random(10, 999);
+  state.isChangeFolderFile = true;
+};
 
-      this.updateOperationTech({
-        eqID,
-        instrumentID,
-        instrumentMerID,
-        instrumentOsnID,
-        id: operation.id
-      });
-    },
-    bannedOperation() {
-      if (!this.operationSelect) return 0;
+const file_unmount = e => {
+  if (!e) return 0;
+  state.formData = e.formData;
+  const all = state.formData.getAll('document');
 
-      this.banOperation(this.operationSelect.id);
-    },
-    async saveTechProcess() {
-      if (!this.formData) this.formData = new FormData();
-      if (isEmpty(this.allOperationNewList))
-        return showMessage(
-          '',
-          'Добавьте операции чтобы сохранить Тех Процесс',
-          'w'
-        );
-
-      const operListBeforeDestroy = this.allOperationNewList;
-
-      const operationList = [];
-      for (let tp = 0; tp < this.allOperationNewList.length; tp++) {
-        operationList.push({ id: this.allOperationNewList[tp].id });
-      }
-      this.formData.append('operationList', JSON.stringify(operationList));
-      this.formData.append('description', this.description);
-
-      if (this.$props.techProcessID)
-        this.formData.append('id', this.$props.techProcessID);
-
-      if (this.$props.izd && this.$props.izd_type) {
-        this.formData.append('izd_type', this.$props.izd_type);
-        this.formData.append('izd_id', this.$props.izd.id);
-      }
-
-      this.deleteStorage();
-      const res = await this.createTechProcess(this.formData);
-      if (!res)
-        return showMessage(
-          '',
-          'Не удалось обновить Технологический процесс',
-          'e'
-        );
-      this.$emit('unmount', {
-        id: res.id,
-        opers: operListBeforeDestroy,
-        operations: operListBeforeDestroy
-      });
-      showMessage('', 'Удалось обновить Технологический процесс', 's');
-      return this.destroyModalF();
-    },
-    deleteStorage(close = false) {
-      localStorage.removeItem('tpID');
-      this.removeOperationStorage();
-      if (close) return this.destroyModalF('unmount');
-    },
-    setDocs(dc) {
-      this.itemFiles = dc;
-    },
-    openDock() {
-      if (isEmpty(this.itemFiles)) return 0;
-      this.showFile = true;
-      this.keyWhenModalGenerateFileOpen = random(10, 999);
-    },
-    dragstartOperation(position) {
-      if (position.screenY) this.screenY = position.screenY;
-    },
-    dragleaveOperation(position, inx) {
-      if (this.screenY && position.screenY) {
-        if (this.screenY > position.screenY)
-          this.movingOperation({ inx, positionTo: 'top' });
-        if (this.screenY < position.screenY)
-          this.movingOperation({ inx, positionTo: 'bottom' });
-      }
-      this.screenY = 0;
-    }
-  },
-  async mounted() {
-    await this.getAllTypeOperations();
-
-    // Добавляем документы
-    if (this.$props?.documents?.length) {
-      for (const doc of this.$props.documents) {
-        photoPreloadUrl(
-          { name: doc.path },
-          respons => {
-            if (respons.type == 'img') this.documentsData.push(doc);
-          },
-          true
-        );
-      }
-      this.documentsData.forEach(d => {
-        this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path });
-      });
-    }
-
-    // если технологический процесс уже создан - получаем его
-    if (this.$props.techProcessID) {
-      this.fetchTechProcess(this.$props.techProcessID)
-        .then(res => {
-          console.log('TechProcess: ', res);
-
-          if (!res) return 0;
-          if (res.operations) this.allOperationMutations(res.operations);
-          this.description = res.description;
-
-          let document_izd = [];
-          if (res.detal && res.detal.documents)
-            document_izd = res.detal.documents;
-          if (res.product && res.product.documents)
-            document_izd = res.product.documents;
-          if (res.cbed && res.cbed.documents) document_izd = res.cbed.documents;
-          this.documentsData = res.documents;
-
-          for (const doc of document_izd) {
-            photoPreloadUrl(
-              { name: doc.path },
-              respons => {
-                if (respons.type == 'img') this.documentsData.push(doc);
-              },
-              true
-            );
-          }
-
-          this.documentsData.forEach(d => {
-            this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path });
-          });
-          this.randomDataMedia = random(10, 999);
-        })
-        .catch(() => this.removeOperationStorage());
-    }
+  if (all) {
+    all.forEach(f => {
+      state.dataMedia.push({ name: f.name, path: f.url, ban: f.ban });
+      state.randomDataMedia = random(10, 999);
+    });
   }
 };
+
+const addNewOperation = () => {
+  state.operationSelect = null;
+  state.operationPanelShow = true;
+  state.operationKey = random(10, 999);
+};
+
+const selectTr = (e, operation) => {
+  state.tr = eSelectSpan(state.tr, e.parentElement);
+  state.operationSelect = operation;
+};
+
+const editOperation = () => {
+  if (!state.operationSelect) return 0;
+  state.operationPanelShow = true;
+  state.operationKey = random(10, 999);
+};
+
+const changeOperation = (val, operation, type) => {
+  let eqID = operation.eqID;
+  let instrumentID = operation.instrumentID;
+  let instrumentMerID = operation.instrumentMerID;
+  let instrumentOsnID = operation.instrumentOsnID;
+
+  if (type == 'eq') eqID = val;
+  if (type == 'inst') instrumentID = val;
+  if (type == 'mer') instrumentMerID = val;
+  if (type == 'osn') instrumentOsnID = val;
+
+  state.updateOperationTech({
+    eqID,
+    instrumentID,
+    instrumentMerID,
+    instrumentOsnID,
+    id: operation.id
+  });
+};
+
+const bannedOperation = () => {
+  if (!state.operationSelect) return 0;
+
+  state.banOperation(state.operationSelect.id);
+};
+
+const saveTechProcess = async () => {
+  if (!state.formData) state.formData = new FormData();
+  if (isEmpty(state.allOperationNewList))
+    return showMessage(
+      '',
+      'Добавьте операции чтобы сохранить Тех Процесс',
+      'w'
+    );
+
+  const operListBeforeDestroy = state.allOperationNewList;
+
+  const operationList = [];
+  for (let tp = 0; tp < state.allOperationNewList.length; tp++) {
+    operationList.push({ id: state.allOperationNewList[tp].id });
+  }
+  state.formData.append('operationList', JSON.stringify(operationList));
+  state.formData.append('description', state.description);
+
+  if (props.techProcessID) state.formData.append('id', props.techProcessID);
+
+  if (props.izd && props.izd_type) {
+    state.formData.append('izd_type', props.izd_type);
+    state.formData.append('izd_id', props.izd.id);
+  }
+
+  state.deleteStorage();
+  const res = await store.dispatch('createTechProcess', state.formData);
+  if (!res)
+    return showMessage('', 'Не удалось обновить Технологический процесс', 'e');
+  emits('unmount', {
+    id: res.id,
+    opers: operListBeforeDestroy,
+    operations: operListBeforeDestroy
+  });
+  showMessage('', 'Удалось обновить Технологический процесс', 's');
+  return destroyModalF();
+};
+
+const deleteStorage = (close = false) => {
+  localStorage.removeItem('tpID');
+  store.commit('removeOperationStorage');
+  if (close) return destroyModalF('unmount');
+};
+
+const setDocs = dc => {
+  state.itemFiles = dc;
+};
+
+const openDock = () => {
+  if (isEmpty(state.itemFiles)) return 0;
+  state.showFile = true;
+  state.keyWhenModalGenerateFileOpen = random(10, 999);
+};
+
+const dragstartOperation = position => {
+  if (position.screenY) state.screenY = position.screenY;
+};
+
+const dragleaveOperation = (position, inx) => {
+  if (state.screenY && position.screenY) {
+    if (state.screenY > position.screenY)
+      store.commit('movingOperation', { inx, positionTo: 'top' });
+    if (state.screenY < position.screenY)
+      store.commit('movingOperation', { inx, positionTo: 'bottom' });
+  }
+  state.screenY = 0;
+};
+
+onMounted(async () => {
+  await store.dispatch('getAllTypeOperations');
+
+  // Добавляем документы
+  if (props?.documents?.length) {
+    for (const doc of props.documents) {
+      photoPreloadUrl(
+        { name: doc.path },
+        respons => {
+          if (respons.type == 'img') state.documentsData.push(doc);
+        },
+        true
+      );
+    }
+    state.documentsData.forEach(d => {
+      state.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path });
+    });
+  }
+
+  // если технологический процесс уже создан - получаем его
+  if (props.techProcessID) {
+    store
+      .dispatch('fetchTechProcess', props.techProcessID)
+      .then(res => {
+        console.log('TechProcess: ', res);
+
+        if (!res) return 0;
+        if (res.operations)
+          store.commit('allOperationMutations', res.operations);
+        state.description = res.description;
+
+        let document_izd = [];
+        if (res.detal && res.detal.documents)
+          document_izd = res.detal.documents;
+        if (res.product && res.product.documents)
+          document_izd = res.product.documents;
+        if (res.cbed && res.cbed.documents) document_izd = res.cbed.documents;
+        state.documentsData = res.documents;
+
+        for (const doc of document_izd) {
+          photoPreloadUrl(
+            { name: doc.path },
+            respons => {
+              if (respons.type == 'img') state.documentsData.push(doc);
+            },
+            true
+          );
+        }
+
+        state.documentsData.forEach(d => {
+          state.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path });
+        });
+        state.randomDataMedia = random(10, 999);
+      })
+      .catch(() => store.commit('removeOperationStorage'));
+  }
+});
 </script>
 <style scoped>
 .operation_select {
