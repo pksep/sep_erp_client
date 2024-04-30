@@ -168,10 +168,10 @@
         <div class="slider">
           <h3>Фото и видео</h3>
           <MediaSlider
-            v-if="dataMedia"
+            v-if="state.dataMedia"
             :static="true"
-            :data="dataMedia"
-            :key="dataMedia.length"
+            :data="state.dataMedia"
+            :key="state.dataMedia.length"
             :width="'width: 30%;'"
             :width_main="'width: 97%;'"
           />

@@ -222,7 +222,7 @@
             <p>
               <button
                 class="btn-small btn-add"
-                @click="$router.push('/detal/add')"
+                @click="router.push('/detal/add')"
               >
                 Создать
               </button>
