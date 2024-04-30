@@ -376,13 +376,6 @@
       :key="state.productModalKey"
       v-if="state.parametrs_product"
     />
-    <KitsForPrint
-      :typeSortKits="state.typeSortKits"
-      :key="state.titleKitsPrintKey"
-      v-if="state.titleKitsPrintKey"
-      :assemblys="state.getAssembles"
-    />
-
     <Loader v-if="state.loader" />
   </div>
 </template>
@@ -401,7 +394,6 @@ import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { precentWorksAsOperation } from '@/js/operation';
-import KitsForPrint from '@/components/Assembly/KitsForPrint';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import OperationModal from '@/components/Sclad/WorkingsOperations';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
@@ -449,8 +441,6 @@ const state = reactive({
   sort_readiness: 'any',
 
   starting_print: false,
-  typeSortKits: '',
-  titleKitsPrintKey: null,
 
   pathCDN: computed(() => PATH_TO_FILE_CDN),
 

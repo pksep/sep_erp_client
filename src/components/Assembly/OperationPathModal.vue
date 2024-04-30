@@ -13,7 +13,7 @@
               <th>Готовность %</th>
               <th>Готовность к сборке</th>
             </tr>
-            <tr v-for="ship of shipments || []" :key="ship.id">
+            <tr v-for="ship of state.shipments || []" :key="ship.id">
               <td>{{ ship?.number_order }}</td>
               <td>{{ ship?.date_shipments }}</td>
               <td class="center">{{ ship?.kol }}</td>
@@ -23,16 +23,19 @@
           </table>
         </div>
 
-        <ComplectationCbed :izdel="assemble.cbed" v-if="assemble.cbed" />
+        <ComplectationCbed
+          :izdel="props.assemble.cbed"
+          v-if="props.assemble.cbed"
+        />
 
         <div class="pb_100">
           <OperationTable
             ref="operationTable"
             @unmount_mark="unmount_select_mark"
             @unmount_operation="unmount_select_operation"
-            :tp="props_tp"
-            :izdeles="props_izdeles"
-            v-if="props_tp"
+            :tp="state.props_tp"
+            :izdeles="state.props_izdeles"
+            v-if="state.props_tp"
           />
         </div>
         <div class="container__out-btn-control">
@@ -63,92 +66,96 @@
         </div>
       </div>
     </div>
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
-<script>
-import { mapActions } from 'vuex';
-import MixModal from '@/mixins/mixmodal';
+<script setup>
 import ComplectationCbed from './ComplectationTable';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
 import { showMessage } from '../../js';
 
-export default {
-  props: {
-    assemble: {}
-  },
-  data() {
-    return {
-      shipments: [],
-      tp: null,
+import { useModal } from '../../mixins/composable/useModal';
+import { onMounted, reactive, ref } from 'vue';
+import { useStore } from 'vuex';
 
-      loader: false,
-      props_tp: null,
-      props_izdeles: null,
+const emits = defineEmits(['unmount']);
+const store = useStore();
 
-      typeOperation: null,
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
+const props = defineProps({
+  assemble: {}
+});
 
-      markSelected: null,
-      selectedOperation: null
-    };
-  },
-  components: { OperationTable, ComplectationCbed },
-  mixins: [MixModal],
-  methods: {
-    ...mapActions(['fetchAllShipmentsById']),
-    unmount_select_operation(operation) {
-      console.log('unmount_select_operation: ', operation);
-      if (!operation.id) return;
+const refsOperationTable = ref(null);
 
-      this.markSelected = null;
-      this.selectedOperation = operation;
-    },
-    unmount_select_mark(mark) {
-      console.log('unmount_select_mark: ', mark);
-      if (!mark.id) return;
+const state = reactive({
+  shipments: [],
+  tp: null,
 
-      this.selectedOperation = null;
-      this.markSelected = mark;
-    },
-    deleteMarkChild() {
-      if (!this.markSelected?.id)
-        return showMessage('', 'Отметка выполнения не выбрана', 'w');
+  loader: false,
+  props_tp: null,
+  props_izdeles: null,
 
-      this.$refs.operationTable.deleteMarkChild(this.markSelected.id);
+  typeOperation: null,
 
-      if (this.markSelected?.oper_id && this.props_tp) {
-        const parentOperation = this.props_tp?.operations.find(
-          oper => oper.id === this.markSelected.oper_id
-        );
-        if (parentOperation?.marks)
-          parentOperation.marks = parentOperation.marks?.filter(
-            mark => mark.id !== this.markSelected.id
-          );
-      }
-    },
-    addMarkChild() {
-      if (!this.selectedOperation?.id) return;
-      this.$refs.operationTable.addMark(this.selectedOperation);
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    if (this.assemble?.tech_process) {
-      this.props_izdeles = this.assemble;
-      this.props_tp = this.assemble.tech_process;
-    }
+  markSelected: null,
+  selectedOperation: null
+});
 
-    for (const item of this.assemble?.cbed?.shipments || []) {
-      const ships = await this.fetchAllShipmentsById({
-        id: item.id,
-        light: true
-      });
-      if (ships) this.shipments.push(ships);
-    }
-    this.loader = false;
+const unmount_select_operation = operation => {
+  if (!operation.id) return;
+
+  state.markSelected = null;
+  state.selectedOperation = operation;
+};
+
+const unmount_select_mark = mark => {
+  if (!mark.id) return;
+
+  state.selectedOperation = null;
+  state.markSelected = mark;
+};
+
+const deleteMarkChild = () => {
+  if (!state.markSelected?.id)
+    return showMessage('', 'Отметка выполнения не выбрана', 'w');
+
+  refsOperationTable.value.deleteMarkChild(state.markSelected.id);
+
+  if (state.markSelected?.oper_id && state.props_tp) {
+    const parentOperation = state.props_tp?.operations.find(
+      oper => oper.id === state.markSelected.oper_id
+    );
+    if (parentOperation?.marks)
+      parentOperation.marks = parentOperation.marks?.filter(
+        mark => mark.id !== state.markSelected.id
+      );
   }
 };
+
+const addMarkChild = () => {
+  if (!state.selectedOperation?.id) return;
+  refsOperationTable.value.addMark(state.selectedOperation);
+};
+
+onMounted(async () => {
+  state.loader = true;
+  if (state.assemble?.tech_process) {
+    state.props_izdeles = state.assemble;
+    state.props_tp = state.assemble.tech_process;
+  }
+
+  for (const item of state.assemble?.cbed?.shipments || []) {
+    const ships = await store.dispatch('fetchAllShipmentsById', {
+      id: item.id,
+      light: true
+    });
+    if (ships) state.shipments.push(ships);
+  }
+  state.loader = false;
+});
 </script>
 
 <style scoped>

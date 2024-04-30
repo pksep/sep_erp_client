@@ -219,8 +219,13 @@ const changeRek = (e, inx) => {
   });
 };
 
-const addbuyer = () => {
-  if (state.obj.name.length < 5) return 0;
+const addbuyer = async () => {
+  if (state.obj.name.length < 5)
+    return showMessage(
+      '',
+      'Наименование должно быть от 5 символов и больше',
+      'w'
+    );
 
   if (!state.formData) state.formData = new FormData();
 
@@ -239,19 +244,20 @@ const addbuyer = () => {
   const files = state.obj.documents.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
-  store
-    .dispatch('updateOneBuyer', state.formData)
-    .then(() =>
-      showMessage(
-        '',
-        'Покупатель успешно обновлен. Перенаправление на главную страницу...',
-        's'
-      )
+  try {
+    await store.dispatch('updateOneBuyer', state.formData);
+    showMessage(
+      '',
+      'Покупатель успешно обновлен. Перенаправление на главную страницу...',
+      's'
     );
-  setTimeout(() => {
-    router.push('/basebuyer');
-    store.commit('delitPathNavigate', route.path);
-  }, 3000);
+    setTimeout(() => {
+      router.push('/basebuyer');
+      store.commit('delitPathNavigate', route.path);
+    }, 3000);
+  } catch (error) {
+    console.error('Произошла ошибка при обновлении данных покупателя:', error);
+  }
 };
 
 const file_unmount = e => {

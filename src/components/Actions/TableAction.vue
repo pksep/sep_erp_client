@@ -21,7 +21,7 @@
           <td class="center">{{ typeObjectsHandle(item) }}</td>
           <td
             class="center action-description"
-            v-html="formatForTable(item.action)"
+            v-html="formatForTables(item.action)"
           ></td>
         </tr>
       </tbody>
@@ -29,28 +29,24 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import { formatForTable } from './js/methods';
 
-export default {
-  props: {
-    actions: Array,
-    typeObjects: Object
-  },
-  data() {
-    return {};
-  },
-  methods: {
-    typeObjectsHandle({ type_object }) {
-      return Object.assign(this.typeObjects)[type_object];
-    },
-    showAction(item) {
-      console.log(item);
-    },
-    formatForTable(actions) {
-      return formatForTable(actions);
-    }
-  }
+const props = defineProps({
+  actions: Array,
+  typeObjects: Object
+});
+
+const typeObjectsHandle = ({ type_object }) => {
+  return Object.assign(props.typeObjects)[type_object];
+};
+
+const showAction = item => {
+  console.log(item);
+};
+
+const formatForTables = actions => {
+  return formatForTable(actions);
 };
 </script>
 

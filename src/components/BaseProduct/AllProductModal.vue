@@ -24,7 +24,7 @@
               </td>
             </tr>
             <tr
-              v-for="product in allProduct"
+              v-for="product in state.allProduct"
               :key="product"
               class="td-row"
               @click="e => setProduct(product, e.target.parentElement)"
@@ -41,10 +41,7 @@
             </tr>
           </table>
         </div>
-        <div
-          class="container__out-btn-control"
-          v-if="hasRoleAcess('baseProduct', 'changeEverything')"
-        >
+        <div class="container__out-btn-control" v-if="state.hasAcess">
           <div class="btn-control out-btn-control">
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button class="btn-status btn-black" @click="responseProduct">
@@ -55,65 +52,70 @@
       </div>
     </div>
     <ProductModalInfo
-      :id="parametrs_product"
-      :key="productModalKey"
-      v-if="parametrs_product"
+      :id="state.parametrs_product"
+      :key="state.productModalKey"
+      v-if="state.parametrs_product"
     />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
-import MixModal from '../../mixins/mixmodal';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 
-export default {
-  props: ['parametrs'],
-  data() {
-    return {
-      parametrs_product: null,
-      productModalKey: random(1, 999),
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '../../mixins/composable/useModal';
 
-      selecteProduct: null,
-      tr: null
-    };
-  },
-  mixins: [MixModal],
-  components: { ProductModalInfo },
-  computed: mapGetters(['allProduct', 'hasRoleAcess']),
-  methods: {
-    ...mapActions(['getAllProduct', 'getAllProductById']),
-    ...mapMutations(['searchProduct']),
-    setProduct(product, e) {
-      this.selecteProduct = product;
-      if (this.tr) this.tr.classList.remove('td-row-all');
+const emits = defineEmits(['unmount']);
+const store = useStore();
 
-      this.getAllProductById(product.id).then(res => {
-        if (!res) return false;
-        this.selecteProduct = res;
-      });
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
 
-      this.tr = e;
-      this.tr.classList.add('td-row-all');
-    },
-    infoModalProduct(product) {
-      if (!product) return false;
-      this.parametrs_product = product.id;
-      this.productModalKey = random(1, 999);
-    },
-    keySearch(v) {
-      this.searchProduct(String(v));
-    },
-    responseProduct() {
-      if (!this.selecteProduct) return 0;
-      this.destroyModalF();
-      this.$emit('unmount', this.selecteProduct);
-    }
-  },
-  async mounted() {
-    this.getAllProduct({ light: true });
-  }
+const state = reactive({
+  parametrs_product: null,
+  productModalKey: random(1, 999),
+
+  selecteProduct: null,
+  tr: null,
+  allProduct: computed(() => store.getters.allProduct),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseProduct', 'changeEverything')
+  )
+});
+
+const setProduct = (product, e) => {
+  this.selecteProduct = product;
+  if (this.tr) this.tr.classList.remove('td-row-all');
+
+  store.dispatch('getAllProductById', product.id).then(res => {
+    if (!res) return false;
+    this.selecteProduct = res;
+  });
+
+  this.tr = e;
+  this.tr.classList.add('td-row-all');
 };
+
+const infoModalProduct = product => {
+  if (!product) return false;
+  this.parametrs_product = product.id;
+  this.productModalKey = random(1, 999);
+};
+
+const keySearch = v => {
+  store.commit('searchProduct', String(v));
+};
+
+const responseProduct = () => {
+  if (!this.selecteProduct) return 0;
+  this.destroyModalF();
+  this.$emit('unmount', this.selecteProduct);
+};
+
+onMounted(async () => {
+  await store.dispatch('getAllProduct', { light: true });
+});
 </script>
 
 <style scoped>
