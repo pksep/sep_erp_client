@@ -166,142 +166,143 @@
     />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
-import MixModal from '@/mixins/mixmodal';
 import { eSelectSpan } from '@/js/methods';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 
-export default {
-  props: ['getListCbed', 'listCbed', 'get_one'],
-  data() {
-    return {
-      selectedCbed: null,
-      tr: null,
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '../../mixins/composable/useModal';
 
-      parametrs_cbed: null,
-      parametrs_detal: null,
-      parametrs_product: null,
-      productModalKey: random(1, 999),
+const emits = defineEmits(['unmount', 'responsCbed']);
+const store = useStore();
 
-      cbedList: []
-    };
-  },
-  computed: mapGetters(['allCbed', 'allProduct']),
-  components: {
-    CbedModalInfo,
-    ProductModalInfo
-  },
-  mixins: [MixModal],
-  methods: {
-    ...mapActions([
-      'getAllCbed',
-      'deleteCbedById',
-      'getAllProduct',
-      'getAllProductById',
-      'getOneCbEdById'
-    ]),
-    ...mapMutations([
-      'searchCbed',
-      'searchProduct',
-      'setOneProduct',
-      'getAllCbEdByProduct',
-      'clearFilterCbedByProduct',
-      'setOneCbed'
-    ]),
-    async setCbed(cbed, e) {
-      this.selectedCbed = cbed;
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
 
-      const res = await this.getOneCbEdById(cbed.id);
-      if (!res) return false;
-      this.selectedCbed = res;
-      this.setOneCbed(res);
+const props = defineProps(['getListCbed', 'listCbed', 'get_one']);
 
-      this.tr_cb = eSelectSpan(this.tr_cb, e);
-    },
-    infoModalCbed(cb) {
-      if (!cb) return false;
-      this.parametrs_cbed = cb.id;
-      this.cbedModalKey = random(1, 999);
-    },
-    async setProduct(product, e) {
-      if (this.selecteProduct && this.selecteProduct.id == product.id) {
-        this.clearFilterCbedByProduct();
-        e.classList.remove('td-row-all');
-        this.selecteProduct = null;
-        return;
-      }
-      this.selecteProduct = product;
+const state = reactive({
+  selectedCbed: null,
+  selectedProduct: null,
+  tr: null,
+  tr_cb: null,
+  tr_product: null,
 
-      const res = await this.getAllProductById(product.id);
-      if (!res) return false;
-      this.selecteProduct = res;
-      this.getAllCbEdByProduct(res);
+  parametrs_cbed: null,
+  parametrs_detal: null,
+  parametrs_product: null,
+  productModalKey: random(1, 999),
 
-      this.tr_product = eSelectSpan(this.tr_product, e);
-    },
-    infoModalProduct(product) {
-      if (!product) return false;
-      this.parametrs_product = product.id;
-      this.productModalKey = random(1, 999);
-    },
-    keySearch(v) {
-      this.searchCbed(String(v));
-    },
-    keySearchProduct(v) {
-      this.searchProduct(String(v));
-    },
-    responsCbed() {
-      if (!this.selectedCbed) return 0;
+  cbedList: [],
+  allCbed: computed(() => store.getters.allCbed),
+  allProduct: computed(() => store.getters.allProduct)
+});
 
-      if (this.$props.getListCbed) {
-        let add = true;
-        if (this.cbedList.length > 0) {
-          for (const cb of this.cbedList) {
-            if (cb.cb.id == this.selectedCbed.id) add = false;
-          }
-        }
-        if (add) {
-          this.cbedList.push({
-            art: this.selectedCbed.articl,
-            cb: {
-              name: this.selectedCbed.name,
-              id: this.selectedCbed.id
-            },
-            kol: 1,
-            ez: 1
-          });
-        }
-        return 0;
-      }
-      this.$emit('responsCbed', this.selectedCbed);
-      this.destroyModalF();
-    },
-    returnCbedList() {
-      this.$emit('responsCbed', this.cbedList);
-      this.destroyModalF();
-    },
-    changeKolvo(val, cb) {
-      cb.kol = Number(val.value);
-    },
-    changeArt(val, cb) {
-      cb.art = val.value;
-    },
-    selecter(val, cb) {
-      cb.ez = val.value;
-    },
-    delCbed(id) {
-      this.cbedList = this.cbedList.filter(cb => cb.cb.id != id);
-    }
-  },
-  async mounted() {
-    this.getAllProduct({ light: true });
-    this.getAllCbed({ light: true });
-    if (this.$props.listCbed) this.cbedList = this.$props.listCbed;
-  }
+const setCbed = async (cbed, e) => {
+  state.selectedCbed = cbed;
+
+  const res = await store.dispatch('getOneCbEdById', cbed.id);
+  if (!res) return false;
+  state.selectedCbed = res;
+  store.commit('setOneCbed', res);
+
+  state.tr_cb = eSelectSpan(state.tr_cb, e);
 };
+
+const infoModalCbed = cb => {
+  if (!cb) return false;
+  state.parametrs_cbed = cb.id;
+  state.cbedModalKey = random(1, 999);
+};
+
+const setProduct = async (product, e) => {
+  if (state.selectedProduct && state.selectedProduct.id == product.id) {
+    store.commit('clearFilterCbedByProduct');
+    e.classList.remove('td-row-all');
+    state.selectedProduct = null;
+    return;
+  }
+
+  state.selectedProduct = product;
+
+  const res = await store.dispatch('getAllProductById', product.id);
+  if (!res) return false;
+  state.selectedProduct = res;
+  store.commit('getAllCbEdByProduct', res);
+
+  state.tr_product = eSelectSpan(state.tr_product, e);
+};
+
+const infoModalProduct = product => {
+  if (!product) return false;
+  state.parametrs_product = product.id;
+  state.productModalKey = random(1, 999);
+};
+
+const keySearch = v => {
+  store.commit('searchCbed', String(v));
+};
+
+const keySearchProduct = v => {
+  store.commit('searchProduct', String(v));
+};
+
+const responsCbed = () => {
+  if (!state.selectedCbed) return 0;
+
+  if (props.getListCbed) {
+    let add = true;
+    if (state.cbedList.length > 0) {
+      for (const cb of state.cbedList) {
+        if (cb.cb.id == state.selectedCbed.id) add = false;
+      }
+    }
+    if (add) {
+      state.cbedList.push({
+        art: state.selectedCbed.articl,
+        cb: {
+          name: state.selectedCbed.name,
+          id: state.selectedCbed.id
+        },
+        kol: 1,
+        ez: 1
+      });
+    }
+    return 0;
+  }
+  emits('responsCbed', state.selectedCbed);
+  destroyModalF();
+};
+
+const returnCbedList = () => {
+  emits('responsCbed', state.cbedList);
+  destroyModalF();
+};
+
+const changeKolvo = (val, cb) => {
+  cb.kol = Number(val.value);
+};
+
+const changeArt = (val, cb) => {
+  cb.art = val.value;
+};
+
+const selecter = (val, cb) => {
+  cb.ez = val.value;
+};
+
+const delCbed = id => {
+  state.cbedList = state.cbedList.filter(cb => cb.cb.id != id);
+};
+
+onMounted(async () => {
+  await store.dispatch('getAllProduct', { light: true });
+  await store.dispatch('getAllCbed', { light: true });
+  if (props.listCbed) state.cbedList = props.listCbed;
+});
 </script>
 
 <style scoped>

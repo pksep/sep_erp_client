@@ -4,7 +4,7 @@
     <div class="operation-block">
       <router-link
         to="/employee"
-        v-if="hasRoleAcess('settings', 'read', 'employees', true)"
+        v-if="state.hasRoleAcess('settings', 'read', 'employees', true)"
       >
         <div class="type-operation">
           <span>1.</span>
@@ -19,7 +19,7 @@
       </router-link>
       <router-link
         to="/materials/1"
-        v-if="hasRoleAcess('settings', 'read', 'material', true)"
+        v-if="state.hasRoleAcess('settings', 'read', 'material', true)"
       >
         <div class="type-operation">
           <span>3.</span>
@@ -27,7 +27,7 @@
         </div>
       </router-link>
       <router-link
-        v-if="hasRoleAcess('settings', 'read', 'material', true)"
+        v-if="state.hasRoleAcess('settings', 'read', 'material', true)"
         to="/materials/2"
       >
         <div class="type-operation">
@@ -37,7 +37,7 @@
       </router-link>
       <router-link
         to="/materials/3"
-        v-if="hasRoleAcess('settings', 'read', 'material', true)"
+        v-if="state.hasRoleAcess('settings', 'read', 'material', true)"
       >
         <div class="type-operation">
           <span>5.</span>
@@ -46,7 +46,7 @@
       </router-link>
       <router-link
         to="/opertechproc"
-        v-if="hasRoleAcess('settings', 'read', 'operations', true)"
+        v-if="state.hasRoleAcess('settings', 'read', 'operations', true)"
       >
         <div class="type-operation">
           <span>6.</span>
@@ -54,7 +54,9 @@
         </div>
       </router-link>
       <router-link
-        v-if="hasRoleAcess('settings', 'read', 'toolsAndAccessories', true)"
+        v-if="
+          state.hasRoleAcess('settings', 'read', 'toolsAndAccessories', true)
+        "
         to="/instrosn"
       >
         <div class="type-operation">
@@ -63,7 +65,7 @@
         </div>
       </router-link>
       <router-link
-        v-if="hasRoleAcess('settings', 'read', 'equipment', true)"
+        v-if="state.hasRoleAcess('settings', 'read', 'equipment', true)"
         to="/baseoborud"
       >
         <div class="type-operation">
@@ -74,7 +76,7 @@
       <router-link
         to="/basetech"
         v-if="
-          hasRoleAcess(
+          state.hasRoleAcess(
             'settings',
             'read',
             'nonProductionEquipmentAndInventory',
@@ -89,7 +91,7 @@
       </router-link>
       <router-link
         to="/diffsklad"
-        v-if="hasRoleAcess('settings', 'read', 'deficit', true)"
+        v-if="state.hasRoleAcess('settings', 'read', 'deficit', true)"
       >
         <div class="type-operation">
           <span>10.</span>
@@ -98,7 +100,7 @@
       </router-link>
       <router-link
         to="/uthetwtime"
-        v-if="hasRoleAcess('settings', 'read', 'timeTracking', true)"
+        v-if="state.hasRoleAcess('settings', 'read', 'timeTracking', true)"
       >
         <div class="type-operation">
           <span>11.</span>
@@ -107,7 +109,7 @@
       </router-link>
       <router-link
         to="/rolesuser"
-        v-if="hasRoleAcess('settings', 'read', 'roles', true)"
+        v-if="state.hasRoleAcess('settings', 'read', 'roles', true)"
       >
         <div class="type-operation">
           <span>12.</span>
@@ -116,7 +118,7 @@
       </router-link>
       <router-link
         to="/dolznuser"
-        v-if="hasRoleAcess('settings', 'read', 'positionEmployees', true)"
+        v-if="state.hasRoleAcess('settings', 'read', 'positionEmployees', true)"
       >
         <div class="type-operation">
           <span>13.</span>
@@ -125,7 +127,7 @@
       </router-link>
       <router-link
         to="/libbarysetting"
-        v-if="hasRoleAcess('settings', 'read', 'libraryChapter', true)"
+        v-if="state.hasRoleAcess('settings', 'read', 'libraryChapter', true)"
       >
         <div class="type-operation">
           <span>14.</span>
@@ -134,7 +136,7 @@
       </router-link>
       <router-link
         to="/pricehors"
-        v-if="hasRoleAcess('settings', 'read', 'normHours', true)"
+        v-if="state.hasRoleAcess('settings', 'read', 'normHours', true)"
       >
         <div class="type-operation">
           <span>15.</span>
@@ -155,51 +157,42 @@
       </router-link>
     </div>
     <h3>Отображение</h3>
-    <div v-if="!loader">
+    <div v-if="!state.loader">
       <div>
         <h4>Темная тема</h4>
         <div>
-          <Checkbox :default="blackTheme" @unmount="unmount_theme" />
+          <Checkbox :default="state.blackTheme" @unmount="unmount_theme" />
         </div>
       </div>
     </div>
   </div>
 </template>
 
-<script>
+<script setup>
+import { useStore } from 'vuex';
+import { useRouter } from 'vue-router';
 import Checkbox from '@/UI/Checkbox.vue';
-import { mapGetters } from 'vuex';
+import { computed, nextTick, onMounted, reactive } from 'vue';
 
-export default {
-  data() {
-    return {
-      blackTheme: false,
-      loader: true
-    };
-  },
-  computed: mapGetters(['hasRoleAcess']),
-  components: { Checkbox },
-  methods: {
-    unmount_theme(event) {
-      this.blackTheme = event;
+const store = useStore();
+const router = useRouter();
+const state = reactive({
+  blackTheme: false,
+  loader: true,
+  hasRoleAcess: computed(() => store.getters.hasRoleAcess)
+});
 
-      if (event) {
-        localStorage.setItem('dark-mode', true);
-      } else {
-        localStorage.removeItem('dark-mode');
-      }
+const unmount_theme = event => {
+  state.blackTheme = event;
 
-      this.$nextTick(() => this.$router.go());
-    }
-  },
-  mounted() {
-    if (localStorage.getItem('dark-mode')) {
-      this.blackTheme = true;
-    }
+  event
+    ? localStorage.setItem('dark-mode', true)
+    : localStorage.removeItem('dark-mode');
 
-    this.loader = false;
-  }
+  nextTick(() => router.go());
 };
-</script>
 
-<style scoped></style>
+onMounted(() => {
+  state.loader = false;
+});
+</script>

@@ -5,7 +5,7 @@
       <div class="block block_name">
         <p class="name_p">
           <span> Наименование: </span>
-          <input type="text" v-model.trim="obj.name" />
+          <input type="text" v-model.trim="state.obj.name" />
           <label class="label" style="margin: 3px" for="attention"
             >Выделить</label
           >
@@ -13,7 +13,7 @@
             style="width: 10px"
             type="checkbox"
             id="attention"
-            v-model="attention"
+            v-model="state.attention"
           />
         </p>
       </div>
@@ -31,19 +31,17 @@
             >
           </h3>
           <div class="table_main">
-            <TableMaterial
+            <DynamicComponentTable
               :title="'Тип'"
               :width="'width-300'"
-              :alltypeM="getTInventary"
-              :type="'T'"
+              :items="state.getTInventary"
               @search="searchT"
               @clickMat="clickTInventary"
             />
-            <TableMaterial
+            <DynamicComponentTable
               :title="'Подтип'"
               :width="'width-300'"
-              :alltypeM="getPTInventary"
-              :type="'PT'"
+              :items="state.getPTInventary"
               @search="searchTP"
               @clickMat="clickPTInventary"
             />
@@ -55,7 +53,7 @@
             maxlength="250"
             cols="30"
             rows="10"
-            v-model.trim="obj.description"
+            v-model.trim="state.obj.description"
           ></textarea>
         </div>
         <h3>История изменений</h3>
@@ -67,15 +65,15 @@
           <div class="block inputs_block">
             <p>
               <span>Срок поставки в днях: </span>
-              <input type="text" v-model.trim="obj.deliveryTime" />
+              <input type="text" v-model.trim="state.obj.deliveryTime" />
             </p>
             <p>
               <span>Среднестатистическое мес. потребление: </span>
-              <input type="text" v-model.trim="obj.mountUsed" />
+              <input type="text" v-model.trim="state.obj.mountUsed" />
             </p>
             <p>
               <span>Мин. остаток на складе: </span>
-              <input type="text" v-model.trim="obj.min_remaining" />
+              <input type="text" v-model.trim="state.obj.min_remaining" />
             </p>
           </div>
         </div>
@@ -86,18 +84,18 @@
               <th>ИНН</th>
               <th>Наименование</th>
             </tr>
-            <tr v-for="prov in providers" :key="prov">
+            <tr v-for="prov in state.providers" :key="prov">
               <td>{{ prov.inn }}</td>
               <td>{{ prov.name }}</td>
             </tr>
           </table>
-          <div class="btn-control" v-if="hasAcess">
+          <div class="btn-control" v-if="state.hasAcess">
             <button class="btn-small btn-add" @click="addProvider">
               Добавить из базы
             </button>
           </div>
         </div>
-        <div v-if="docFiles.length">
+        <div v-if="state.docFiles.length">
           <h3>Файлы</h3>
           <table style="width: 100%">
             <tr>
@@ -105,7 +103,7 @@
             </tr>
             <tr
               class="td-row"
-              v-for="doc of docFiles"
+              v-for="doc of state.docFiles"
               :key="doc"
               @click="openDock(doc)"
             >
@@ -113,21 +111,21 @@
             </tr>
           </table>
         </div>
-        <div v-if="dataMedia">
+        <div v-if="state.dataMedia">
           <h3>Медиа файлы</h3>
           <MediaSlider
-            v-if="dataMedia"
+            v-if="state.dataMedia"
             :static="true"
-            :data="dataMedia"
-            :key="dataMedia.length"
+            :data="state.dataMedia"
+            :key="state.dataMedia.length"
             :width="'width: 30%;'"
             :width_main="'width: 97%;'"
           />
         </div>
         <MiniTableDocuments
-          :arrFileGet="docFiles"
+          :arrFileGet="state.docFiles"
           @unmount="setDocs"
-          :key="docFiles.length"
+          :key="state.docFiles.length"
         />
         <div style="height: 50px">
           <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
@@ -139,290 +137,241 @@
         </div>
       </div>
     </div>
-    <div class="edit-save-block block" v-if="hasAcess">
+    <div class="edit-save-block block" v-if="state.hasAcess">
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="create">Сохранить</button>
     </div>
     <ListProvider
       @unmount="pushProvider"
-      :key="keyWhenModalListProvider"
-      v-if="showProvider"
+      :key="state.keyWhenModalListProvider"
+      v-if="state.showProvider"
     />
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
     <BaseFileModal
-      v-if="showModalFile"
-      :key="fileModalKey"
-      :fileArrModal="docFiles"
+      v-if="state.showModalFile"
+      :key="state.fileModalKey"
+      :fileArrModal="state.docFiles"
       @unmount="unmount_filemodal"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script>
+<script setup>
 import { showMessage } from '@/js/';
 import { isEmpty, random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ListProvider from '@/components/BaseProvider/ListProvider';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 
-export default {
-  data() {
-    return {
-      inventaryT: null,
-      inventaryPT: null,
-      docFiles: [],
-      formData: new FormData(),
-      showProvider: false,
-      keyWhenModalListProvider: random(10, 999),
-      providers: [],
-      providersId: [],
-      obj: {
-        name: '',
-        deliveryTime: 0,
-        mountUsed: 0,
-        min_remaining: 0,
-        description: '',
-        id: null
-      },
-      components: {
-        BaseFileModal
-      },
+import { computed, onMounted, reactive } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
+import { useStore } from 'vuex';
 
-      loader: false,
+const route = useRoute();
+const router = useRouter();
+const store = useStore();
 
-      itemFiles: null,
-      keyWhenModalGenerateFileOpen: random(1, 999),
-      attention: false,
-      showModalFile: false,
-      fileModalKey: random(1, 999),
-      dataMedia: []
-    };
-  },
-  computed: {
-    ...mapGetters([
-      'getRoleAccesses',
-      'getTInventary',
-      'getPTInventary',
-      'getOneInventary',
-      'hasRoleAcess'
-    ]),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'nonProductionEquipmentAndInventory',
-        true
-      );
-    }
+const state = reactive({
+  inventaryT: null,
+  inventaryPT: null,
+  docFiles: [],
+  formData: new FormData(),
+  showProvider: false,
+  keyWhenModalListProvider: random(10, 999),
+  providers: [],
+  providersId: [],
+  obj: {
+    name: '',
+    deliveryTime: 0,
+    mountUsed: 0,
+    min_remaining: 0,
+    description: '',
+    id: null
   },
   components: {
-    TableMaterial,
-    ListProvider,
-    OpensFile,
-    BaseFileModal,
-    MediaSlider,
-    MiniTableDocuments
+    BaseFileModal
   },
-  methods: {
-    ...mapActions([
-      'fetchAllInventary',
-      'fetchAllPInventary',
-      'createNewInventary',
-      'fetchUpdateInventary'
-    ]),
-    ...mapMutations([
-      'filterPTByTInvetary',
-      'resetFilterTInventary',
-      'searchTInventary',
-      'searchPTInventary',
-      'delitPathNavigate',
-      'filterByTypeInventary',
-      'filterByPTypeInventary',
-      'clearFilterTypeInventary',
-      'clearFilterPTypeInventary'
-    ]),
-    async create() {
-      if (this.obj.name.length < 1)
-        return showMessage('', 'Укажите наименование', 'w');
-      if (!this.inventaryT) return showMessage('', 'Выберите тип', 'w');
-      if (!this.inventaryPT) return showMessage('', 'Выберите подтип', 'w');
-      const fd = this.formData;
 
-      fd.append('name', this.obj.name);
-      fd.append('parent_t_id', this.inventaryT.id);
-      fd.append('parent_pt_id', this.inventaryPT.id);
-      fd.append('delivery_time', this.obj.deliveryTime);
-      fd.append('mount_used', this.obj.mountUsed);
-      fd.append('min_remaining', this.obj.min_remaining);
-      fd.append('description', this.obj.description);
-      fd.append('providers', JSON.stringify(this.providersId));
-      fd.append('attention', this.attention);
+  loader: false,
 
-      const files = this.docFiles.map(file => file.id);
-      fd.append('file_base', JSON.stringify(files));
+  itemFiles: null,
+  keyWhenModalGenerateFileOpen: random(1, 999),
+  attention: false,
+  showModalFile: false,
+  fileModalKey: random(1, 999),
+  dataMedia: [],
+  getRoleAccesses: computed(() => store.getters.getRoleAccesses),
+  getTInventary: computed(() => store.getters.getTInventary),
+  getPTInventary: computed(() => store.getters.getPTInventary),
+  getOneInventary: computed(() => store.getters.getOneInventary),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'settings',
+      'changeEverything',
+      'nonProductionEquipmentAndInventory',
+      true
+    )
+  )
+});
+const create = async () => {
+  if (state.obj.name.length < 1)
+    return showMessage('', 'Укажите наименование', 'w');
+  if (!state.inventaryT) return showMessage('', 'Выберите тип', 'w');
+  if (!state.inventaryPT) return showMessage('', 'Выберите подтип', 'w');
+  const fd = state.formData;
 
-      if (this.$route.params.edit == 'edit') {
-        fd.append('id', this.obj.id);
+  fd.append('name', state.obj.name);
+  fd.append('parent_t_id', state.inventaryT.id);
+  fd.append('parent_pt_id', state.inventaryPT.id);
+  fd.append('delivery_time', state.obj.deliveryTime);
+  fd.append('mount_used', state.obj.mountUsed);
+  fd.append('min_remaining', state.obj.min_remaining);
+  fd.append('description', state.obj.description);
+  fd.append('providers', JSON.stringify(state.providersId));
+  fd.append('attention', state.attention);
 
-        await this.fetchUpdateInventary(fd);
-        setTimeout(() => this.exit(), 3000);
-        return showMessage(
-          '',
-          'Успешно обновлено. Перенаправление на главную страницу...',
-          's'
-        );
-      }
+  const files = state.docFiles.map(file => file.id);
+  fd.append('file_base', JSON.stringify(files));
 
-      if (this.$route.params.edit != 'edit') {
-        await this.createNewInventary(fd);
-        setTimeout(() => this.exit(), 3000);
-        return showMessage(
-          '',
-          'Успешно создан. Перенаправление на главную страницу...',
-          's'
-        );
-      }
-    },
-    updateVariable() {
-      const inv = this.getOneInventary;
-      this.obj.name = inv.name;
-      this.obj.deliveryTime = inv.delivery_time;
-      this.obj.description = inv.description;
-      this.obj.mountUsed = inv.mount_used;
-      this.obj.min_remaining = inv.min_remaining;
-      this.inventaryT = inv.parent_type;
-      this.inventaryPT = inv.parent_pt;
-      this.obj.id = inv.id;
-      this.attention = inv.attention;
+  if (route.params.edit == 'edit') {
+    fd.append('id', state.obj.id);
 
-      this.filterByTypeInventary(this.inventaryT.id);
-      this.filterByPTypeInventary(this.inventaryPT.id);
+    await store.dispatch('fetchUpdateInventary', fd);
+    setTimeout(() => exit(), 3000);
+    return showMessage(
+      '',
+      'Успешно обновлено. Перенаправление на главную страницу...',
+      's'
+    );
+  }
 
-      this.providers = inv.providers;
-      for (const prov of this.providers) {
-        this.providersId.push({ id: prov.id });
-      }
-      if (this.$route.params.edit == 'edit') this.docFiles = inv.documents;
-
-      this.docFiles.forEach(file =>
-        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
-      );
-    },
-    addProvider() {
-      this.showProvider = true;
-      this.keyWhenModalListProvider = random(10, 999);
-    },
-    pushProvider(provider) {
-      if (!provider) return 0;
-      this.providers.push(provider);
-      this.providersId.push({ id: provider.id });
-    },
-    addInstrument() {
-      if (!this.inventaryT)
-        return showMessage('', 'Выберите Подтип', 'w', this);
-      if (!this.inventaryPT) return showMessage('', 'Выберите тип', 'w', this);
-      if (this.obj.name.length < 3)
-        return showMessage(
-          '',
-          'Наименование должно быть длинее 3-символов',
-          'w'
-        );
-
-      if (!this.formData) this.formData = new FormData();
-
-      if (this.providersId) this.providersId = JSON.stringify(this.providersId);
-
-      this.formData.append('rootParentId', this.TInstrument.id);
-      this.formData.append('name', this.obj.name);
-      this.formData.append('deliveryTime', this.obj.deliveryTime);
-      this.formData.append('mountUsed', this.obj.mountUsed);
-      this.formData.append('min_remaining', this.obj.min_remaining);
-      this.formData.append('description', this.obj.description);
-      this.formData.append('parentId', this.PTInstrument.id);
-      this.formData.append('providers', this.providersId);
-      this.addNameInstrument(this.formData);
-
-      this.exit();
-    },
-    searchT(val) {
-      this.searchTInventary(val);
-    },
-    searchTP(val) {
-      this.searchPTInventary(val);
-    },
-    clickTInventary(inventary) {
-      if (this.inventaryT && this.inventaryT.id == inventary.id)
-        return this.resetFilterTInventary();
-
-      this.inventaryT = inventary;
-      this.filterPTByTInvetary(inventary);
-    },
-    clickPTInventary(inventary) {
-      this.inventaryPT = inventary;
-    },
-    file_unmount(e) {
-      if (!e) return 0;
-      this.formData = e.formData;
-
-      for (const file of this.formData.getAll('document')) {
-        this.docFiles.push(file);
-        const sliderData = {
-          path: file.url,
-          type: file.typefile,
-          name: file.name
-        };
-        this.dataMedia.push(sliderData);
-      }
-    },
-    exit() {
-      this.$router.push('/inventary');
-      this.delitPathNavigate(this.$route.path);
-    },
-    openDock(files) {
-      this.itemFiles = files;
-      this.keyWhenModalGenerateFileOpen = random(10, 999);
-    },
-    changeTypeForEdit() {
-      this.clearFilterTypeInventary();
-      this.clearFilterPTypeInventary();
-    },
-    unmount_filemodal(res) {
-      if (res) this.docFiles = res;
-
-      this.docFiles.forEach(file =>
-        this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
-      );
-    },
-    addFileModal() {
-      this.fileModalKey = random(1, 999);
-      this.showModalFile = true;
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    await this.fetchAllInventary();
-    await this.fetchAllPInventary();
-
-    if (
-      this.$route.params.edit &&
-      (this.$route.params.edit == 'copy' || this.$route.params.edit == 'edit')
-    ) {
-      if (isEmpty(this.getOneInventary)) return this.exit();
-
-      this.updateVariable();
-    }
-    this.loader = false;
+  if (route.params.edit != 'edit') {
+    await store.dispatch('createNewInventary', fd);
+    setTimeout(() => exit(), 3000);
+    return showMessage(
+      '',
+      'Успешно создан. Перенаправление на главную страницу...',
+      's'
+    );
   }
 };
+const updateVariable = () => {
+  const inv = state.getOneInventary;
+  state.obj.name = inv.name;
+  state.obj.deliveryTime = inv.delivery_time;
+  state.obj.description = inv.description;
+  state.obj.mountUsed = inv.mount_used;
+  state.obj.min_remaining = inv.min_remaining;
+  state.inventaryT = inv.parent_type;
+  state.inventaryPT = inv.parent_pt;
+  state.obj.id = inv.id;
+  state.attention = inv.attention;
+
+  store.commit('filterByTypeInventary', state.inventaryT.id);
+  store.commit('filterByPTypeInventary', state.inventaryPT.id);
+
+  state.providers = inv.providers;
+  for (const prov of state.providers) {
+    state.providersId.push({ id: prov.id });
+  }
+  if (route.params.edit == 'edit') state.docFiles = inv.documents;
+
+  state.docFiles.forEach(file =>
+    state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+  );
+};
+const addProvider = () => {
+  state.showProvider = true;
+  state.keyWhenModalListProvider = random(10, 999);
+};
+const pushProvider = provider => {
+  if (!provider) return 0;
+  state.providers.push(provider);
+  state.providersId.push({ id: provider.id });
+};
+
+const setDocs = doc => {
+  state.itemFiles = doc;
+  state.keyWhenModalGenerateFileOpen = random(1, 999);
+};
+
+const searchT = val => {
+  store.commit('searchTInventary', val);
+};
+const searchTP = val => {
+  store.commit('searchPTInventary', val);
+};
+const clickTInventary = inventary => {
+  if (state.inventaryT && state.inventaryT.id == inventary.id)
+    return store.commit('resetFilterTInventary');
+
+  state.inventaryT = inventary;
+  store.commit('filterPTByTInvetary', inventary);
+};
+const clickPTInventary = inventary => {
+  state.inventaryPT = inventary;
+};
+const file_unmount = e => {
+  if (!e) return 0;
+  state.formData = e.formData;
+
+  for (const file of state.formData.getAll('document')) {
+    state.docFiles.push(file);
+    const sliderData = {
+      path: file.url,
+      type: file.typefile,
+      name: file.name
+    };
+    state.dataMedia.push(sliderData);
+  }
+};
+const exit = () => {
+  router.push('/inventary');
+  store.commit('delitPathNavigate', route.path);
+};
+const openDock = files => {
+  state.itemFiles = files;
+  state.keyWhenModalGenerateFileOpen = random(10, 999);
+};
+const changeTypeForEdit = () => {
+  store.commit('clearFilterTypeInventary');
+  store.commit('clearFilterPTypeInventary');
+};
+const unmount_filemodal = res => {
+  if (res) state.docFiles = res;
+
+  state.docFiles.forEach(file =>
+    state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+  );
+};
+const addFileModal = () => {
+  state.fileModalKey = random(1, 999);
+  state.showModalFile = true;
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('fetchAllInventary');
+  await store.dispatch('fetchAllPInventary');
+
+  if (
+    route.params.edit &&
+    (route.params.edit == 'copy' || route.params.edit == 'edit')
+  ) {
+    if (isEmpty(state.getOneInventary)) return exit();
+
+    updateVariable();
+  }
+  state.loader = false;
+});
 </script>
 <style>
 .table_main {

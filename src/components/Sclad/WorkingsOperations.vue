@@ -4,7 +4,7 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>
-          {{ is_type == 'cb' ? 'Сборочные единицы' : 'Детали' }} по операциям
+          {{ is_type === 'ass' ? 'Сборочные единицы' : 'Детали' }} по операциям
         </h3>
         <span>Всего: {{ operation_stack.length }}</span>
         <div class="operation-block">
@@ -35,9 +35,12 @@ export default {
     parametrs: {
       default: () => []
     },
-    is_type: String,
+    is_type: String, // 'metall' : 'ass'
     working_arr: {
       default: () => []
+    },
+    onlySelected: {
+      default: false
     }
   },
   data() {
@@ -51,11 +54,16 @@ export default {
   methods: {
     ...mapActions(['getAllTypeOperationsStatic']),
     showOperation(oper) {
-      if (this.is_type == 'cb')
+      if (this.onlySelected) {
+        this.$emit('unmount', oper);
+        return this.destroyModalF();
+      }
+
+      if (this.is_type === 'ass')
         this.$router.replace({
           path: `/assembly/operation-assemble/${oper.id}/${oper.name}`
         });
-      if (this.is_type == 'det')
+      if (this.is_type === 'metall')
         this.$router.replace({
           path: `/metalloworking/operation-metall/${oper.id}/${oper.name}`
         });
@@ -95,11 +103,12 @@ export default {
   },
   async mounted() {
     this.loader = true;
+
     await this.getAllTypeOperationsStatic({
-      forWorking: this.is_type == 'det' ? 'metal' : 'ass'
+      forWorking: this.is_type
     });
+
     this.loader = false;
-    console.log(this.working_arr);
 
     if (this.working_arr.length) this.filterOperation();
     else if (this.parametrs.length) this.operation_stack = this.parametrs;

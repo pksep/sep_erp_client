@@ -3,24 +3,21 @@
   <div class="main_content">
     <div class="body_table">
       <div>
-        <TableMaterial
+        <DynamicComponentTable
           :title="'Тип'"
-          :alltypeM="allEquipmentType"
-          :type="'T'"
+          :items="state.allEquipmentType"
           @search="serhType"
           @clickMat="clickEquipmentType"
         />
-        <TableMaterial
+        <DynamicComponentTable
           :title="'Подтип'"
-          :alltypeM="allEquipmentPType"
-          :type="'PT'"
+          :items="state.allEquipmentPType"
           @search="serhPType"
           @clickMat="clickEquipmentPType"
         />
-        <TableMaterial
+        <DynamicComponentTable
           :title="' Наименование (Марка / типоразмер)'"
-          :alltypeM="allEquipment"
-          :type="'PPT'"
+          :items="state.allEquipment"
           :attention="true"
           @unmount_attention="unmount_attention"
           @search="serhEq"
@@ -32,7 +29,7 @@
       <div
         class="btn-control btn-control-eq-w"
         style="margin-top: 10px"
-        v-if="hasAcess"
+        v-if="state.hasAcess"
       >
         <button
           class="btn-small btn-add"
@@ -45,22 +42,22 @@
         </button>
         <button class="btn-small" @click="edit">Редактировать</button>
       </div>
-      <div class="btn-control btn-control-eq-w" v-if="hasAcess">
+      <div class="btn-control btn-control-eq-w" v-if="state.hasAcess">
         <button class="btn-small" @click="banned">В архив</button>
       </div>
     </div>
 
-    <div class="right_info_block" v-if="equipment.name">
+    <div class="right_info_block" v-if="state.equipment.name">
       <div class="block">
         <h3>Краткая Информация об оборудовании</h3>
         <p>
           <span class="title_span">Наименование: </span
-          ><span>{{ equipment.name }}</span>
+          ><span>{{ state.equipment.name }}</span>
         </p>
         <MediaSlider
-          v-if="equipment.documents.length"
-          :data="equipment.documents"
-          :key="equipment.documents"
+          v-if="state.equipment.documents.length"
+          :data="state.equipment.documents"
+          :key="state.equipment.documents"
         />
         <div>
           <span>Описание / Примечание</span>
@@ -69,11 +66,11 @@
             style="width: 90%; height: 120px"
             cols="30"
             rows="10"
-            :value="equipment.description"
+            :value="state.equipment.description"
           >
           </textarea>
         </div>
-        <div v-if="equipment.documents.length > 0">
+        <div v-if="state.equipment.documents.length > 0">
           <h3>Документы</h3>
           <table style="width: 100%">
             <tr>
@@ -81,7 +78,7 @@
             </tr>
             <tr
               class="td-row"
-              v-for="doc in equipment.documents"
+              v-for="doc in state.equipment.documents"
               :key="doc"
               @click="setDocs(doc)"
             >
@@ -92,138 +89,134 @@
             <button class="btn-small" @click="openDock">Открыть</button>
           </div>
           <OpensFile
-            :parametrs="itemFiles"
-            v-if="showFile"
-            :key="keyWhenModalGenerateFileOpen"
+            :parametrs="state.itemFiles"
+            v-if="state.showFile"
+            :key="state.keyWhenModalGenerateFileOpen"
           />
         </div>
         <h3 @click="providershow" style="cursor: pointer">
-          Поставищики {{ equipment.providers.length }}
+          Поставищики {{ state.equipment.providers.length }}
         </h3>
         <ShowProvider
-          :allProvider="equipment.providers"
-          :key="keyProvidersModal"
-          v-if="showProviders"
+          :allProvider="state.equipment.providers"
+          :key="state.keyProvidersModal"
+          v-if="state.showProviders"
         />
       </div>
     </div>
   </div>
 </template>
 
-<script>
+<script setup>
+import { useStore } from 'vuex';
 import { isEmpty, random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
+import { computed, onMounted, reactive } from 'vue';
+import { useRouter } from 'vue-router';
 
-export default {
-  data() {
-    return {
-      equipmentT: null,
-      equipmentPT: null,
-      itemFiles: null,
-      showFile: false,
-      showProviders: false,
-      keyProvidersModal: random(1, 999),
-      keyWhenModalGenerateFileOpen: random(1, 999)
-    };
-  },
-  computed: {
-    ...mapGetters([
-      'allEquipmentType',
-      'allEquipmentPType',
-      'allEquipment',
-      'equipment',
-      'getAuth',
-      'hasRoleAcess'
-    ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseEquipment', 'changeEverything');
-    }
-  },
-  components: { TableMaterial, OpensFile, ShowProvider, MediaSlider },
-  methods: {
-    ...mapActions([
-      'fetchAllEquipmentType',
-      'getOneEquipmentPType',
-      'fetchOneEquipment',
-      'banEquipment',
-      'getAllEquipmentPType',
-      'fetchAllEquipment'
-    ]),
-    ...mapMutations([
-      'filterAllPTEquipment',
-      'searchTypeEq',
-      'searchPTypeEq',
-      'searchEq',
-      'filterToAttentionEq',
-      'filterEquipmentToDate',
-      'filterEquipmentToMyObject'
-    ]),
-    unmount_attention() {
-      this.filterToAttentionEq();
-    },
-    sortToDate() {
-      this.filterEquipmentToDate();
-    },
-    sortToMyObject() {
-      this.filterEquipmentToMyObject(this.getAuth.id);
-    },
-    clickEquipmentType(equipment) {
-      this.equipmentT = equipment;
-      this.filterAllPTEquipment(this.equipmentT);
-    },
-    clickEquipmentPType(equipmentPT) {
-      this.equipmentPT = equipmentPT;
-      this.getOneEquipmentPType(equipmentPT.id);
-    },
-    clickEquipment(eq) {
-      this.fetchOneEquipment(eq.id);
-    },
-    edit() {
-      if (isEmpty(this.equipment)) return 0;
-      this.$router.push({ path: `/equipment/edit/false/${this.equipment.id}` });
-    },
-    copyEquipment() {
-      if (isEmpty(this.equipment)) return 0;
-      this.$router.push({ path: `/equipment/edit/true/${this.equipment.id}` });
-    },
-    banned() {
-      if (isEmpty(this.equipment)) return 0;
-      this.banEquipment(this.equipment.id);
-    },
-    setDocs(dc) {
-      this.itemFiles = dc;
-    },
-    openDock() {
-      if (isEmpty(this.itemFiles)) return 0;
-      this.showFile = true;
-      this.keyWhenModalGenerateFileOpen = random(10, 999);
-    },
-    providershow() {
-      if (this.equipment.providers.length > 0) {
-        this.keyProvidersModal = random(1, 999);
-        this.showProviders = true;
-      }
-    },
-    serhType(eq) {
-      this.searchTypeEq(eq);
-    },
-    serhPType(eq) {
-      this.searchPTypeEq(eq);
-    },
-    serhEq(eq) {
-      this.searchEq(eq);
-    }
-  },
-  async mounted() {
-    this.fetchAllEquipmentType();
-    this.getAllEquipmentPType();
-    this.fetchAllEquipment(true);
+const store = useStore();
+const router = useRouter();
+const state = reactive({
+  loader: false,
+  equipmentT: null,
+  equipmentPT: null,
+  itemFiles: null,
+  showFile: false,
+  showProviders: false,
+  keyProvidersModal: random(1, 999),
+  keyWhenModalGenerateFileOpen: random(1, 999),
+
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseEquipment', 'changeEverything')
+  ),
+
+  allEquipmentType: computed(() => store.getters.allEquipmentType),
+  allEquipmentPType: computed(() => store.getters.allEquipmentPType),
+  allEquipment: computed(() => store.getters.allEquipment),
+  equipment: computed(() => store.getters.equipment),
+  getAuth: computed(() => store.getters.getAuth)
+});
+
+const unmount_attention = () => {
+  store.commit('filterToAttentionEq');
+};
+
+const sortToDate = () => {
+  store.commit('filterEquipmentToDate');
+};
+
+const sortToMyObject = () => {
+  store.commit('filterEquipmentToMyObject', state.getAuth.id);
+};
+
+const clickEquipmentType = equipment => {
+  state.equipmentT = equipment;
+  store.commit('filterAllPTEquipment', state.equipmentT);
+};
+
+const clickEquipmentPType = async equipmentPT => {
+  state.equipmentPT = equipmentPT;
+  await store.dispatch('getOneEquipmentPType', equipmentPT.id);
+};
+
+const clickEquipment = async eq => {
+  await store.dispatch('fetchOneEquipment', eq.id);
+};
+
+const edit = () => {
+  if (isEmpty(state.equipment)) return 0;
+  router.push({ path: `/equipment/edit/false/${state.equipment.id}` });
+};
+
+const copyEquipment = () => {
+  if (isEmpty(state.equipment)) return 0;
+  router.push({ path: `/equipment/edit/true/${state.equipment.id}` });
+};
+
+const banned = async () => {
+  if (isEmpty(state.equipment)) return 0;
+  await store.dispatch('banEquipment', state.equipment.id);
+};
+
+const setDocs = dc => {
+  state.itemFiles = dc;
+};
+
+const openDock = () => {
+  if (isEmpty(state.itemFiles)) return 0;
+  state.showFile = true;
+  state.keyWhenModalGenerateFileOpen = random(10, 999);
+};
+
+const providershow = () => {
+  if (state.equipment.providers.length > 0) {
+    state.keyProvidersModal = random(1, 999);
+    state.showProviders = true;
   }
 };
+
+const serhType = eq => {
+  store.commit('searchTypeEq', eq);
+};
+
+const serhPType = eq => {
+  store.commit('searchPTypeEq', eq);
+};
+
+const serhEq = eq => {
+  store.commit('searchEq', eq);
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('fetchAllEquipmentType');
+  await store.dispatch('getAllEquipmentPType');
+  await store.dispatch('fetchAllEquipment', true);
+  state.loader = false;
+});
 </script>
 
 <style scoped>

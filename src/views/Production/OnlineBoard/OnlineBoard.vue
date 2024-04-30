@@ -3,30 +3,38 @@
     <h3>Онлайн табло</h3>
     <BoardFilters @unmount="unmountRefreshFilter" />
     <OperationTable
-      :items="store.getters.getOnlineBoardItems"
-      :key="keyOperationTable"
+      :items="state.getOnlineBoardItems"
+      :key="state.keyOperationTable"
     />
   </div>
 </template>
 
 <script setup>
-import OperationTable from './OperationTable';
-import BoardFilters from './BoardFilters';
 import { useStore } from 'vuex';
-import { ref } from 'vue';
-import { random } from 'lodash';
+import { v4 as uuidv4 } from 'uuid';
+import { computed, reactive } from 'vue';
+import BoardFilters from './BoardFilters';
+import OperationTable from './OperationTable';
 
 const store = useStore();
-await store.dispatch('fetchOnlineBoardItems');
-const keyOperationTable = ref(random(1, 999));
+
+const state = reactive({
+  keyOperationTable: uuidv4(),
+  getOnlineBoardItems: computed(() => store.getters.getOnlineBoardItems)
+});
 
 const unmountRefreshFilter = async filters => {
   await store.dispatch('fetchOnlineBoardItems', {
-    type: filters?.productionWorkType || 'metall'
+    workingType: filters?.productionWorkType || 'metall',
+    typeOperationId: filters?.typeOperationId,
+    employeId: filters?.employeId,
+    searchStr: filters?.searchStr
   });
 
-  keyOperationTable.value = random(1, 999);
+  state.keyOperationTable = uuidv4();
 };
+
+unmountRefreshFilter();
 </script>
 
 <style scoped>

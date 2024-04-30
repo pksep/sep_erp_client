@@ -1,7 +1,7 @@
 <template>
   <h3>База инструмента и оснастки</h3>
   <div class="type-issue">
-    <span ref="all" class="active" @click="e => instansTools(0, e.target)"
+    <span ref="allRefs" class="active" @click="e => instansTools(0, e.target)"
       >Все</span
     >
     <span @click="e => instansTools(1, e.target)">Инструмент</span>
@@ -11,24 +11,21 @@
   <div class="main_content">
     <div class="body_table">
       <div>
-        <TableMaterial
+        <DynamicComponentTable
           :title="'Тип (инструмента или оснастки)'"
-          :alltypeM="allTInstrument"
-          :type="'T'"
+          :items="state.allTInstrument"
           @search="serhType"
           @clickMat="clickTInstrument"
         />
-        <TableMaterial
+        <DynamicComponentTable
           :title="'Подтип'"
-          :alltypeM="allPTInstrument"
-          :type="'PT'"
+          :items="state.allPTInstrument"
           @search="serhPType"
           @clickMat="clickPTInstrument"
         />
-        <TableMaterial
+        <DynamicComponentTable
           :title="' Наименование (Марка / типоразмер)'"
-          :alltypeM="allPPTInstrument"
-          :type="'PPT'"
+          :items="state.allPPTInstrument"
           :attention="true"
           @unmount_attention="unmount_attention"
           @search="serhName"
@@ -38,7 +35,7 @@
       <div
         class="btn-control btn-control-tools-w"
         style="margin-top: 10px"
-        v-if="hasAcess"
+        v-if="state.hasAcess"
       >
         <button
           class="btn-small btn-add"
@@ -51,22 +48,22 @@
         </button>
         <button class="btn-small" @click="edit">Редактировать</button>
       </div>
-      <div class="btn-control btn-control-tools-w" v-if="hasAcess">
+      <div class="btn-control btn-control-tools-w" v-if="state.hasAcess">
         <button class="btn-small" @click="banned">В архив</button>
       </div>
     </div>
 
-    <div class="right_info_block" v-if="getOneNameInstrument.name">
+    <div class="right_info_block" v-if="state.getOneNameInstrument.name">
       <div class="block">
         <h3>Краткая Информация о инструменте или оснастки</h3>
         <p>
           <span class="title_span">Наименование: </span
-          ><span>{{ getOneNameInstrument.name }}</span>
+          ><span>{{ state.getOneNameInstrument.name }}</span>
         </p>
         <MediaSlider
-          v-if="getOneNameInstrument.documents.length"
-          :data="getOneNameInstrument.documents"
-          :key="getOneNameInstrument.documents"
+          v-if="state.getOneNameInstrument.documents.length"
+          :data="state.getOneNameInstrument.documents"
+          :key="state.getOneNameInstrument.documents"
         />
         <div>
           <span>Описание / Примечание</span>
@@ -75,11 +72,11 @@
             style="width: 90%; height: 120px"
             cols="30"
             rows="10"
-            :value="getOneNameInstrument.description"
+            :value="state.getOneNameInstrument.description"
           >
           </textarea>
         </div>
-        <div v-if="getOneNameInstrument.documents.length > 0">
+        <div v-if="state.getOneNameInstrument.documents.length">
           <h3>Документы</h3>
           <table style="width: 100%">
             <tr>
@@ -87,7 +84,7 @@
             </tr>
             <tr
               class="td-row"
-              v-for="doc in getOneNameInstrument.documents"
+              v-for="doc in state.getOneNameInstrument.documents"
               :key="doc"
               @click="setDocs(doc)"
             >
@@ -98,147 +95,144 @@
             <button class="btn-small" @click="openDock">Открыть</button>
           </div>
           <OpensFile
-            :parametrs="itemFiles"
-            v-if="showFile"
-            :key="keyWhenModalGenerateFileOpen"
+            :parametrs="state.itemFiles"
+            v-if="state.showFile"
+            :key="state.keyWhenModalGenerateFileOpen"
           />
         </div>
         <h3 @click="providershow" style="cursor: pointer">
-          Поставищики {{ getOneNameInstrument.providers.length }}
+          Поставищики {{ state.getOneNameInstrument.providers.length }}
         </h3>
         <ShowProvider
-          :allProvider="getOneNameInstrument.providers"
-          :key="keyProvidersModal"
-          v-if="showProviders"
+          :allProvider="state.getOneNameInstrument.providers"
+          :key="state.keyProvidersModal"
+          v-if="state.showProviders"
         />
       </div>
     </div>
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script>
+<script setup>
 import { isEmpty, random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
+import { useStore } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
+import { computed, onMounted, reactive, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
-export default {
-  data() {
-    return {
-      TInstrument: null,
-      PTInstrument: null,
-      PPTInstrument: null,
-      itemFiles: null,
-      showFile: false,
-      showProviders: false,
-      keyProvidersModal: random(1, 999),
-      keyWhenModalGenerateFileOpen: random(1, 999),
-      span: null
-    };
-  },
-  computed: {
-    ...mapGetters([
-      'allTInstrument',
-      'allPTInstrument',
-      'allPPTInstrument',
-      'getOneNameInstrument',
-      'hasRoleAcess'
-    ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseTools', 'changeEverything');
-    }
-  },
-  components: { TableMaterial, OpensFile, ShowProvider, MediaSlider },
-  methods: {
-    ...mapActions([
-      'fetchAllInstruments',
-      'getAllPTInstances',
-      'fetchOneNameInstrument',
-      'banNameInstrument',
-      'getPTInstrumentList',
-      'getAllNameInstrument'
-    ]),
-    ...mapMutations([
-      'filterAllpInstrument',
-      'getInstansTools',
-      'throwInstansInstruments',
-      'searchTypeInst',
-      'searchPTInst',
-      'searchNameInst',
-      'filterToAttentionTools'
-    ]),
+const router = useRouter();
 
-    unmount_attention() {
-      this.filterToAttentionTools();
-    },
-    clickTInstrument(instrument) {
-      this.TInstrument = instrument;
-      this.filterAllpInstrument(instrument);
-    },
-    clickPTInstrument(PTInstrument) {
-      this.PTInstrument = PTInstrument;
-      this.getAllPTInstances(PTInstrument.id);
-    },
-    clickPPTInstrument(PPTInstrument) {
-      this.PPTInstrument = PPTInstrument;
-      this.fetchOneNameInstrument(PPTInstrument.id);
-    },
-    edit() {
-      if (!this.getOneNameInstrument) return 0;
-      this.$router.push({
-        path: `/instrument/edit/false/${this.getOneNameInstrument.id}`
-      });
-    },
-    addCopy() {
-      if (!this.getOneNameInstrument) return 0;
-      this.$router.push({
-        path: `/instrument/edit/true/${this.getOneNameInstrument.id}`
-      });
-    },
-    banned() {
-      if (!this.getOneNameInstrument) return 0;
-      this.banNameInstrument(this.getOneNameInstrument.id);
-    },
-    setDocs(dc) {
-      this.itemFiles = dc;
-    },
-    openDock() {
-      if (isEmpty(this.itemFiles)) return 0;
-      this.showFile = true;
-      this.keyWhenModalGenerateFileOpen = random(10, 999);
-    },
-    providershow() {
-      if (this.getOneNameInstrument.providers.length > 0) {
-        this.keyProvidersModal = random(1, 999);
-        this.showProviders = true;
-      }
-    },
-    instansTools(tools, span) {
-      if (!this.span) this.span = this.$refs.all;
-      if (span.classList.contains('active')) return 0;
-      this.span.classList.remove('active');
-      span.classList.add('active');
-      this.span = span;
-      this.getInstansTools(tools);
-    },
-    serhType(inst) {
-      this.searchTypeInst(inst);
-    },
-    serhPType(inst) {
-      this.searchPTInst(inst);
-    },
-    serhName(inst) {
-      this.searchNameInst(inst);
-    }
-  },
-  async mounted() {
-    this.throwInstansInstruments();
-    this.fetchAllInstruments();
-    this.getPTInstrumentList();
-    this.getAllNameInstrument();
+const store = useStore();
+const state = reactive({
+  TInstrument: null,
+  PTInstrument: null,
+  PPTInstrument: null,
+  itemFiles: null,
+  showFile: false,
+  showProviders: false,
+  keyProvidersModal: random(1, 999),
+  keyWhenModalGenerateFileOpen: random(1, 999),
+  span: null,
+  loader: false,
+
+  allTInstrument: computed(() => store.getters.allTInstrument),
+  allPTInstrument: computed(() => store.getters.allPTInstrument),
+  allPPTInstrument: computed(() => store.getters.allPPTInstrument),
+  getOneNameInstrument: computed(() => store.getters.getOneNameInstrument),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseTools', 'changeEverything')
+  )
+});
+
+const allRefs = ref(null);
+
+const unmount_attention = () => {
+  store.commit('filterToAttentionTools');
+};
+
+const clickTInstrument = instrument => {
+  state.TInstrument = instrument;
+  store.commit('filterAllpInstrument', instrument);
+};
+
+const clickPTInstrument = async PTInstrument => {
+  state.PTInstrument = PTInstrument;
+  await store.dispatch('getAllPTInstances', PTInstrument.id);
+};
+
+const clickPPTInstrument = async PPTInstrument => {
+  state.PPTInstrument = PPTInstrument;
+  await store.dispatch('fetchOneNameInstrument', PPTInstrument.id);
+};
+
+const edit = () => {
+  if (!state.getOneNameInstrument) return 0;
+  router.push({
+    path: `/instrument/edit/false/${state.getOneNameInstrument.id}`
+  });
+};
+
+const addCopy = () => {
+  if (!state.getOneNameInstrument) return 0;
+  router.push({
+    path: `/instrument/edit/true/${state.getOneNameInstrument.id}`
+  });
+};
+
+const banned = async () => {
+  if (!state.getOneNameInstrument) return 0;
+  await store.dispatch('banNameInstrument', state.getOneNameInstrument.id);
+};
+
+const setDocs = dc => {
+  state.itemFiles = dc;
+};
+
+const openDock = () => {
+  if (isEmpty(state.itemFiles)) return 0;
+  state.showFile = true;
+  state.keyWhenModalGenerateFileOpen = random(10, 999);
+};
+
+const providershow = () => {
+  if (state.getOneNameInstrument.providers.length > 0) {
+    state.keyProvidersModal = random(1, 999);
+    state.showProviders = true;
   }
 };
+
+const instansTools = (tools, span) => {
+  if (!state.span) state.span = allRefs.value;
+  if (span.classList.contains('active')) return 0;
+  state.span.classList.remove('active');
+  span.classList.add('active');
+  state.span = span;
+  store.commit('getInstansTools', tools);
+};
+
+const serhType = inst => {
+  store.commit('searchTypeInst', inst);
+};
+
+const serhPType = inst => {
+  store.commit('searchPTInst', inst);
+};
+
+const serhName = inst => {
+  store.commit('searchNameInst', inst);
+};
+
+onMounted(async () => {
+  state.loader = true;
+  store.commit('throwInstansInstruments');
+  await store.dispatch('fetchAllInstruments');
+  await store.dispatch('getPTInstrumentList');
+  await store.dispatch('getAllNameInstrument');
+  state.loader = false;
+});
 </script>
 
 <style scoped>

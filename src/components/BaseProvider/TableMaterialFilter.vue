@@ -9,16 +9,16 @@
       </tr>
       <tr>
         <td>
-          <Search :placeholder="`Поиск `" @unmount="searchT" />
+          <Search :placeholder="`Поиск `" @unmount="searchByType" />
         </td>
       </tr>
       <tr
-        v-for="t in getMaterialTProvider"
+        v-for="t in state.getMaterialTProvider"
         :key="t"
         class="td-row"
-        @click="e => clickGType(t, e.target)"
+        @click="e => handleMaterialTypeProvider(t, e.target)"
       >
-        <td>{{ t.name }}</td>
+        <td>{{ t.materials[0].name }}</td>
       </tr>
     </table>
     <table style="width: 33%; height: max-content">
@@ -27,14 +27,14 @@
       </tr>
       <tr>
         <td>
-          <Search :placeholder="`Поиск `" @unmount="searchPT" />
+          <Search :placeholder="`Поиск `" @unmount="searchBySubtype" />
         </td>
       </tr>
       <tr
-        v-for="t in getMaterialPTProvider"
+        v-for="t in state.getMaterialPTProvider"
         :key="t"
         class="td-row"
-        @click="e => clickGPType(t, e.target)"
+        @click="e => handleMaterialSybtypeProvider(t, e.target)"
       >
         <td>{{ t.name }}</td>
       </tr>
@@ -45,79 +45,72 @@
       </tr>
       <tr>
         <td>
-          <Search :placeholder="`Поиск `" @unmount="searchN" />
+          <Search :placeholder="`Поиск `" @unmount="searchByName" />
         </td>
       </tr>
       <tr
         class="td-row"
-        v-for="t in getMaterialProvider"
+        v-for="t in state.getMaterialProvider"
         :key="t"
-        @click="e => clickGPPT(t, e.target)"
+        @click="e => handleMaterialProvider(t, e.target)"
       >
         <td>{{ t.name }}</td>
       </tr>
     </table>
   </div>
-  <MiniLoader v-if="loader" />
+  <MiniLoader v-if="state.loader" />
 </template>
-<script>
+<script setup>
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
+import { useStore } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
 
-export default {
-  props: ['id_product', 'is_empty'],
-  data() {
-    return {
-      loader: false,
-      span_gt: null,
-      span_gpt: null,
-      span_gppt: null
-    };
-  },
-  computed: mapGetters([
-    'getMaterialProvider',
-    'getMaterialTProvider',
-    'getMaterialPTProvider'
-  ]),
-  methods: {
-    ...mapActions(['fetchAllProviderMaterialById']),
-    ...mapMutations([
-      'searchProviderMaterial',
-      'searchProviderTMaterial',
-      'searchProviderPTMaterial',
-      'filterByNameMaterial',
-      'clearMaterialCurrentProducts'
-    ]),
-    searchN(val) {
-      this.searchProviderMaterial(val);
-    },
-    searchT(val) {
-      this.searchProviderTMaterial(val);
-    },
-    searchPT(val) {
-      this.searchProviderPTMaterial(val);
-    },
-    clickGType(mat, span) {
-      this.span_gt = eSelectSpan(this.span_gt, span);
-      // this.filterByNameMaterial(mat);
-    },
-    clickGPType(mat, span) {
-      this.span_gpt = eSelectSpan(this.span_gpt, span);
-      // this.filterByNameMaterial(mat);
-    },
-    clickGPPT(mat, span) {
-      this.span_gppt = eSelectSpan(this.span_gppt, span);
-      this.$emit('unmount_material', mat);
-    }
-  },
-  async mounted() {
-    this.loader = true;
+const emits = defineEmits(['unmount_material']);
+const props = defineProps(['id_product', 'is_empty']);
 
-    if (this.$props.id_product)
-      await this.fetchAllProviderMaterialById(this.$props.id_product);
-    if (this.$props.is_empty) this.clearMaterialCurrentProducts();
+const store = useStore();
+const state = reactive({
+  loader: false,
+  span_gt: null,
+  span_gpt: null,
+  span_gppt: null,
+  getMaterialProvider: computed(() => store.getters.getMaterialProvider),
+  getMaterialTProvider: computed(() => store.getters.getMaterialTProvider),
+  getMaterialPTProvider: computed(() => store.getters.getMaterialPTProvider)
+});
 
-    this.loader = false;
-  }
+const searchByName = val => {
+  store.commit('searchProviderMaterial', val);
 };
+
+const searchByType = val => {
+  store.commit('searchProviderTMaterial', val);
+};
+
+const searchBySubtype = val => {
+  store.commit('searchProviderPTMaterial', val);
+};
+
+const handleMaterialTypeProvider = (mat, span) => {
+  state.span_gt = eSelectSpan(state.span_gt, span);
+};
+
+const handleMaterialSybtypeProvider = (mat, span) => {
+  state.span_gpt = eSelectSpan(state.span_gpt, span);
+};
+
+const handleMaterialProvider = (mat, span) => {
+  state.span_gppt = eSelectSpan(state.span_gppt, span);
+  emits('unmount_material', mat);
+};
+
+onMounted(async () => {
+  state.loader = true;
+
+  if (props.id_product)
+    await store.dispatch('fetchAllProviderMaterialById', props.id_product);
+  if (props.is_empty) store.commit('clearMaterialCurrentProducts');
+
+  state.loader = false;
+});
 </script>

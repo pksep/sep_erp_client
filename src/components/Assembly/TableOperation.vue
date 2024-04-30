@@ -3,8 +3,12 @@
     <div class="block header_block">
       <p class="p_select_header">
         <label for="statusOperation">Сортировать по Статусу</label>
-        <select id="" class="select-small" v-model="selectStatusOperation">
-          <option v-for="stat of statusOperation" :key="stat">
+        <select
+          id=""
+          class="select-small"
+          v-model="state.selectStatusOperation"
+        >
+          <option v-for="stat of state.statusOperation" :key="stat">
             {{ stat }}
           </option>
         </select>
@@ -32,7 +36,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th1')"
                   @change="thToggleShow('th1')"
                 />
@@ -42,7 +46,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th2')"
                   @change="thToggleShow('th2')"
                 />
@@ -52,7 +56,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th3')"
                   @change="thToggleShow('th3')"
                 />
@@ -62,7 +66,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th4')"
                   @change="thToggleShow('th4')"
                 />
@@ -72,7 +76,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th5')"
                   @change="thToggleShow('th5')"
                 />
@@ -85,7 +89,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th6')"
                   @change="thToggleShow('th6')"
                 />
@@ -95,7 +99,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th7')"
                   @change="thToggleShow('th7')"
                 />
@@ -105,7 +109,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th8')"
                   @change="thToggleShow('th8')"
                 />
@@ -115,7 +119,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th9')"
                   @change="thToggleShow('th9')"
                 />
@@ -125,7 +129,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th10')"
                   @change="thToggleShow('th10')"
                 />
@@ -135,7 +139,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th11')"
                   @change="thToggleShow('th11')"
                 />
@@ -144,8 +148,8 @@
               <th
                 id="th12"
                 class="th_showZagParam"
-                v-if="!showNormTime"
-                @click="showNormTime = !showNormTime"
+                v-if="!state.showNormTime"
+                @click="state.showNormTime = !state.showNormTime"
               >
                 <p class="showZagParam tooltip">
                   <span class="tooltiptext">Показать Норма времени</span>
@@ -154,7 +158,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th12')"
                   @change="thToggleShow('th12')"
                 />
@@ -162,43 +166,43 @@
 
               <th
                 id="th13"
-                v-if="showNormTime"
-                @click="showNormTime = !showNormTime"
+                v-if="state.showNormTime"
+                @click="state.showNormTime = !state.showNormTime"
               >
                 Норма времени (подготовительное), шт
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th13')"
                   @change="thToggleShow('th13')"
                 />
               </th>
               <th
                 id="th14"
-                v-if="showNormTime"
-                @click="showNormTime = !showNormTime"
+                v-if="state.showNormTime"
+                @click="state.showNormTime = !state.showNormTime"
               >
                 Норма времени (вспомогательное), шт
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th14')"
                   @change="thToggleShow('th14')"
                 />
               </th>
               <th
                 id="th15"
-                v-if="showNormTime"
-                @click="showNormTime = !showNormTime"
+                v-if="state.showNormTime"
+                @click="state.showNormTime = !state.showNormTime"
               >
                 Норма времени (основное), шт
 
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th15')"
                   @change="thToggleShow('th15')"
                 />
@@ -208,7 +212,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th16')"
                   @change="thToggleShow('th16')"
                 />
@@ -218,7 +222,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th17')"
                   @change="thToggleShow('th17')"
                 />
@@ -228,7 +232,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th18')"
                   @change="thToggleShow('th18')"
                 />
@@ -238,7 +242,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th19')"
                   @change="thToggleShow('th19')"
                 />
@@ -248,7 +252,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="starting_print"
+                  v-if="state.starting_print"
                   :checked="showOrHiddenTh('th20')"
                   @change="thToggleShow('th20')"
                 />
@@ -264,7 +268,7 @@
               <th colspan="20"></th>
             </tr>
           </tbody>
-          <tbody v-for="(ass, inx) of getAssembles" :key="ass">
+          <tbody v-for="(ass, inx) of state.getAssembles" :key="ass">
             <tr
               :class="
                 ass.cbed.ban || ass.ban === true ? 'delete_operation' : ''
@@ -287,7 +291,7 @@
                   v-if="ass?.cbed?.ava_path"
                   width="100"
                   height="100"
-                  :src="pathCDN + ass?.cbed?.ava_path"
+                  :src="state.pathCDN + ass?.cbed?.ava_path"
                   alt=""
                 />
                 <img
@@ -317,7 +321,7 @@
                 id="th5"
                 class="center"
               >
-                {{ variablesKit(ass) }}
+                {{ actualShipments(ass) }}
               </td>
               <!-- Кол-во, шт -->
               <td
@@ -359,7 +363,7 @@
               <td
                 :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
                 id="th9"
-                v-if="ass.kolvo_shipments - returnKolvoCreate(ass) <= 0"
+                v-if="ass.kolvo_shipments - returnKolvoCreates(ass) <= 0"
                 class="success_operation center"
               >
                 {{ returnStatus(ass) }}
@@ -367,7 +371,7 @@
               <td
                 :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
                 id="th9"
-                v-else-if="returnKolvoCreate(ass) > 0"
+                v-else-if="returnKolvoCreates(ass) > 0"
                 class="process_operation center"
               >
                 {{ returnStatus(ass) }}
@@ -386,7 +390,7 @@
                 id="th10"
                 class="center"
               >
-                {{ returnKolvoCreate(ass) }}
+                {{ returnKolvoCreates(ass) }}
               </td>
               <!-- Сделано шт. -->
               <td
@@ -394,19 +398,19 @@
                 id="th11"
                 class="center"
               >
-                {{ returnFloor(ass.kolvo_shipments - returnKolvoCreate(ass)) }}
+                {{ returnFloor(ass.kolvo_shipments - returnKolvoCreates(ass)) }}
               </td>
               <!-- Осталось шт. -->
               <td
                 :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
                 id="th12"
-                v-if="!showNormTime"
+                v-if="!state.showNormTime"
               ></td>
               <td
                 :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
                 id="th13"
                 class="center"
-                v-if="showNormTime"
+                v-if="state.showNormTime"
               >
                 {{ getTime(ass).pt }}
               </td>
@@ -414,7 +418,7 @@
                 :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
                 id="th14"
                 class="center"
-                v-if="showNormTime"
+                v-if="state.showNormTime"
               >
                 {{ getTime(ass).ht }}
               </td>
@@ -422,7 +426,7 @@
                 :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
                 id="th15"
                 class="center"
-                v-if="showNormTime"
+                v-if="state.showNormTime"
               >
                 {{ getTime(ass).mt }}
               </td>
@@ -460,17 +464,13 @@
         </table>
 
         <div class="btn-control">
-          <button
-            class="btn-small"
-            @click="shapeBid"
-            v-if="hasRoleAcess('baseBuyer', 'changeEverything')"
-          >
+          <button class="btn-small" @click="shapeBid" v-if="state.hasAcess">
             Сформировать заявку
           </button>
           <button
             class="btn-small"
-            v-if="!starting_print"
-            @click="starting_print = true"
+            v-if="!state.starting_print"
+            @click="state.starting_print = true"
           >
             Выбрать столбцы для печати
           </button>
@@ -486,485 +486,406 @@
       Операций не найдено
     </div>
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles.length"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles.length"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
     <DescriptionModal
-      v-if="description"
-      :key="descriptionKey"
-      :parametrs="description"
+      v-if="state.description"
+      :key="state.descriptionKey"
+      :parametrs="state.description"
     />
     <CreateMark
-      v-if="mark_data"
-      :key="mark_key"
-      :parametrs="mark_data"
+      v-if="state.mark_data"
+      :key="state.mark_key"
+      :parametrs="state.mark_data"
       :type_izd="'cb'"
       @unmount="unmount_marks"
     />
     <ShipmentsModal
-      v-if="shipmentKey"
-      :key="shipmentKey"
-      :izd="izdForSchipment"
+      v-if="state.shipmentKey"
+      :key="state.shipmentKey"
+      :izd="state.izdForSchipment"
     />
     <ProductModalInfo
-      :id="parametrs_obj"
-      :key="modal_product_key"
-      v-if="modal_product_key"
+      :id="state.parametrs_obj"
+      :key="state.modal_product_key"
+      v-if="state.modal_product_key"
     />
     <CbedModalInfo
-      :id="parametrs_obj"
-      :key="modal_cbed_key"
-      v-if="modal_cbed_key"
+      :id="state.parametrs_obj"
+      :key="state.modal_cbed_key"
+      v-if="state.modal_cbed_key"
     />
     <OperationPathModal
-      :assemble="assemble_props"
-      v-if="keyOperationPathModal"
-      :key="keyOperationPathModal"
+      :assemble="state.assemble_props"
+      v-if="state.keyOperationPathModal"
+      :key="state.keyOperationPathModal"
     />
 
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
-<script>
+<script setup>
 import random from 'lodash';
 import print from 'print-js';
 import * as XLSX from 'xlsx';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { moreMinusNum } from '@/js/methods';
-import MixPrintTable from '@/mixins/print_table';
 import {
   afterAndBeforeOperation,
   OperationTime,
-  returnKolvoCreate,
-  workingForMarks
+  returnKolvoCreate
 } from '@/js/operation';
 import SelectObject from '@/UI/SelectObject';
 import CreateMark from '@/components/Sclad/MarkModal';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { showMessage, dateIncrementHors } from '@/js/';
+import { showMessage } from '@/js/';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import DescriptionModal from '@/UI/DescriptionModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Assembly/OperationPathModal';
 
-export default {
-  props: {
-    type_operation_id: Number,
-    name_operaiton: String
+import usePrintTable from '@/mixins/composable/usePrintTable';
+import { onMounted, reactive, computed, watch, nextTick } from 'vue';
+import { useStore } from 'vuex';
+import { useRouter } from 'vue-router';
+
+const props = defineProps({
+  type_operation_id: Number,
+  name_operaiton: String
+});
+const store = useStore();
+const { showOrHiddenTh, thToggleShow } = usePrintTable([
+  'th8',
+  'th9',
+  'th12',
+  'th14'
+]);
+const router = useRouter();
+
+const state = reactive({
+  loader: true,
+
+  itemFiles: [],
+  keyWhenModalGenerateFileOpen: random(1, 999),
+  descriptionKey: random(1, 999),
+  description: '',
+
+  mark_key: random(1, 999),
+  mark_data: null,
+  shipmentKey: null,
+
+  showNormTime: false,
+
+  izdForSchipment: null,
+  beforesOperations: [],
+
+  statusOperation: ['Все', 'В работе', 'Выполняется', 'Готово'],
+  selectStatusOperation: 'Все',
+  assemblyWorkings: [],
+  assembly_set: null,
+
+  modal_cbed_key: null,
+  modal_product_key: null,
+  parametrs_obj: null,
+
+  assemble_props: null,
+  keyOperationPathModal: null,
+
+  hide_ths_print: ['th7', 'th8', 'th16'],
+  starting_print: false,
+
+  css: {
+    tbody_header: 'fixed_table_85'
   },
-  data() {
-    return {
-      loader: true,
+  getAssembles: computed(() => store.getters.getAssembles),
+  getUsers: computed(() => store.getters.getUsers),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseBuyer', 'changeEverything')
+  ),
+  pathCDN: computed(() => PATH_TO_FILE_CDN)
+});
 
-      itemFiles: [],
-      keyWhenModalGenerateFileOpen: random(1, 999),
-      descriptionKey: random(1, 999),
-      description: '',
+watch(state.selectStatusOperation, function (val) {
+  console.log('RRRRRR');
+  store.commit('sortMaterialStatus', val);
+});
 
-      mark_key: random(1, 999),
-      mark_data: null,
-      shipmentKey: null,
-
-      showNormTime: false,
-
-      izdForSchipment: null,
-      beforesOperations: [],
-
-      statusOperation: ['Все', 'В работе', 'Выполняется', 'Готово'],
-      selectStatusOperation: 'Все',
-      assemblyWorkings: [],
-      assembly_set: null,
-
-      modal_cbed_key: null,
-      modal_product_key: null,
-      parametrs_obj: null,
-
-      assemble_props: null,
-      keyOperationPathModal: null,
-
-      hide_ths_print: ['th7', 'th8', 'th16'],
-      starting_print: false,
-
-      css: {
-        tbody_header: 'fixed_table_85'
-      }
-    };
-  },
-  mixins: [MixPrintTable],
-  computed: {
-    ...mapGetters(['getAssembles', 'getUsers', 'hasRoleAcess']),
-    pathCDN() {
-      return PATH_TO_FILE_CDN;
-    }
-  },
-  components: {
-    OpensFile,
-    DescriptionModal,
-    CreateMark,
-    ShipmentsModal,
-    ShipmentList,
-    ProductModalInfo,
-    CbedModalInfo,
-    SelectObject,
-    OperationPathModal
-  },
-  watch: {
-    selectStatusOperation: function (val) {
-      this.sortMaterialStatus(val);
-    }
-  },
-  methods: {
-    ...mapActions([
-      'fetchAllAssembleTypeOperation',
-      'fetchOneOperationById',
-      'getAllUsers',
-      'fetchMetalloworkShapeBid',
-      'fetchMarksByOperation',
-
-      'getAllChildrensListProduct',
-      'getAllChildrensListCbed'
-    ]),
-    ...mapMutations([
-      'sortMaterialStatus',
-      'filterAssemblByShipments',
-      'sortAssemply',
-      'breackFIlterAssembl',
-      'addMarksForAssembly',
-      'clearAssemble'
-    ]),
-    async unmount_select_object(data) {
-      if (!data) {
-        this.loader = true;
-        this.breackFIlterAssembl();
-        this.loader = false;
-        return null;
-      }
-      const { select_type, obj } = data;
-
-      this.loader = true;
-
-      let children_cbeds = null;
-      // Получить всех детей по выбранному объекту
-      if (select_type == 'prod') {
-        const { cbeds } = await this.getAllChildrensListProduct({
-          product_id: obj.id
-        });
-        if (cbeds) children_cbeds = cbeds;
-      } else if (select_type == 'cbed') {
-        const { cbeds } = await this.getAllChildrensListCbed({
-          cbed_id: obj.id
-        });
-        if (cbeds) children_cbeds = cbeds;
-      }
-      this.loader = false;
-
-      if (children_cbeds) this.filterAssemblByShipments(children_cbeds);
-      else
-        return showMessage(
-          '',
-          'Не удалось получить детали для выбранного объекта',
-          'e'
-        );
-    },
-    unmount_marks(res) {
-      if (res === 'closed') return false;
-      if (res) {
-        if (this.assembly_set && this.assembly_set.marks)
-          this.assembly_set.marks.push(res);
-
-        console.log(res);
-        this.addMarksForAssembly(res);
-        showMessage('', 'Отметка о выполнении успешно создана', 's');
-      } else showMessage('', 'Произошла ошибка при обработки запроса', 'e');
-    },
-    async unmount_get_all() {
-      console.log('unmount_get_all');
-    },
-    setObject(ass) {
-      console.log(ass);
-      this.assembly_set = ass;
-    },
-    filterWorks(work) {
-      this.filterAssemblByShipments(work.cbed_ids);
-    },
-    keySearch(str) {
-      this.sortAssemply(str);
-    },
-    returnDateShipments(ass) {
-      const shipments = ass?.cbed?.shipments;
-
-      if (!shipments?.length) return '-';
-      return shipments[0]?.date_shipments;
-    },
-    toSetOrders(shipments) {
-      this.filterAssemblByShipments(shipments.cbed_ids);
-    },
-    // Формируем заявку в архиве
-    async shapeBid() {
-      const data = this.getAssembles.map(el => {
-        return {
-          name: el?.cbed?.name || null,
-          id: el?.cbed?.id || null,
-          kilvo: el.kolvo_shipments || 0
-        };
-      });
-
-      showMessage('', 'Обработка началась, дождитесь результата...', '');
-
-      const res = await this.fetchMetalloworkShapeBid(data);
-      if (!res || !res.pathZip)
-        return showMessage('', 'Не удалось сформировать заявку', 'w');
-      showMessage('', 'Заявка сформирована. Дождитесь загрузки.', 's');
-      window.open(`${PATH_TO_FILE_CDN}/${res.pathZip}`, '_blank');
-    },
-    async printPage() {
-      this.showNormTime = true;
-      this.css.tbody_header = '';
-
-      await this.$nextTick();
-
-      print({
-        printable: 'tablebody',
-        type: 'html',
-        targetStyles: ['*'],
-        documentTitle: 'Операция: ' + this.$props.name_operaiton,
-        ignoreElements: [...this.hide_ths_print, 'checbox_th', 'search_th'],
-        font_size: '10pt',
-        maxWidth: '10%',
-        onLoadingEnd: () => {
-          this.css.tbody_header = 'fixed_table_85';
-          this.starting_print = false;
-        }
-      });
-    },
-    uploadToExcel() {
-      let dt = new Date().toLocaleString('ru-RU').split(', ');
-      dt = dt.join('_');
-
-      const tablebody = document.getElementById('tablebody');
-      const formatName = `Операция "${this.name_operaiton}" от ${dt}`;
-
-      const workbook = XLSX.utils.table_to_book(tablebody, {
-        sheet: 'sheet'
-      });
-
-      const wscols = Array.from({ length: 16 }, (_, inx) => {
-        if (inx === 0) return { wch: 5 };
-        return { wch: 20 };
-      });
-
-      const sheet = workbook.Sheets['sheet'];
-
-      sheet['!cols'] = wscols;
-      sheet['!cols'][5] = { hidden: true };
-      sheet['!cols'][10] = { hidden: true };
-      sheet['!cols'][16] = { hidden: true };
-      sheet['!cols'][17] = { hidden: true };
-      sheet['!cols'][18] = { hidden: true };
-
-      sheet['!rows'][0] = { hpt: 25, hpx: 25, level: 2 };
-      sheet['!rows'][1] = { hpt: 30, hpx: 30, level: 2 };
-
-      sheet['A2'] = { t: 's', v: formatName };
-
-      const wopts = {
-        bookType: 'xlsx',
-        bookSST: false,
-        type: 'base64'
-      };
-      const wbout = XLSX.write(workbook, wopts);
-      const mediaType =
-        'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
-        wbout;
-      window.location.href = mediaType;
-    },
-    openObject(cbed, type) {
-      if (!cbed || !cbed.id) return showMessage('', 'Нет детали!', 'w');
-
-      this.parametrs_obj = cbed.id;
-      if (type === 'cbed') this.modal_cbed_key = random(1, 999);
-      else this.modal_product_key = random(1, 999);
-    },
-    showOperation(ass, type) {
-      if (!ass.tech_process || !ass.operation_id) return 'Нет операций';
-      return afterAndBeforeOperation(ass.tech_process, ass.operation_id, type)
-        .full_name;
-    },
-    openOperation(ass, type) {
-      if (!type) return false;
-      if (!ass.tech_process || !ass.operation_id)
-        return showMessage('', 'Нет операций', 'w');
-      const operation = afterAndBeforeOperation(
-        ass.tech_process,
-        ass.operation_id,
-        type
-      );
-      if (operation.full_name == 'Нет' || !operation.tOperationId)
-        return showMessage('', 'Нет операций', 'w');
-      window.open(
-        `${window.location.origin}/assembly/operation-assemble/${operation.tOperationId}/${operation.full_name}`
-      );
-    },
-    openDocuments(id) {
-      if (!id) return false;
-      this.fetchOneOperationById(id).then(res => {
-        if (res.documents && res.documents.length) {
-          this.keyWhenModalGenerateFileOpen = random(1, 999);
-          this.itemFiles = res.documents;
-        } else showMessage('', 'Документов нет', 'w');
-      });
-    },
-    openDescription(description) {
-      this.descriptionKey = random(1, 999);
-      this.description = description;
-    },
-    getTime(operation) {
-      if (!operation) return showMessage('', 'Нет операций', 'w');
-      const ot = new OperationTime(operation);
-      return ot;
-    },
-    manyIzdTime(operation, kol_create_detal) {
-      if (!operation) return showMessage('', 'Нет операций', 'w');
-      const ot = new OperationTime(operation, kol_create_detal);
-      return ot.count;
-    },
-    dateIncrementHors(date = new Date().toLocaleDateString('ru-RU'), hrs) {
-      const dat = dateIncrementHors(date, hrs);
-      return `${dat.day}.${dat.mount}.${dat.year}`;
-    },
-    returnStatus(ass) {
-      const count_shipments = ass.kolvo_shipments;
-      const count_create = this.returnKolvoCreate(ass);
-
-      if (count_shipments - count_create <= 0) return 'Готово';
-      if (count_create) return 'Выполняется';
-      else return 'В работе';
-    },
-    workingForMarks(operation, marks) {
-      if (!operation) return showMessage('', 'Нет операций', 'w');
-      return workingForMarks(operation, marks);
-    },
-    returnKolvoCreate(operation, brak = false) {
-      if (!operation) return showMessage('', 'Нет операций', 'w');
-      return returnKolvoCreate(operation, brak);
-    },
-    returnFloor(number) {
-      return number < 0 ? 0 : number;
-    },
-    async returnShipmentsDateModal(ass) {
-      if (!ass?.cbed?.id) return showMessage('', 'Ошибка', 'e');
-
-      this.shipmentKey = random(1, 999);
-      this.izdForSchipment = { izd: ass.cbed, type: ass.type_izd };
-    },
-    responsible(metal) {
-      if (!metal.marks || !metal.marks.length) return '-';
-      const mark = this.findMarks(metal.operation_id, metal.marks);
-      if (!mark) return '-';
-
-      const user_login = this.getUserById(mark.user_id);
-      return user_login;
-    },
-    findMarks(operation_id, marks) {
-      let find = null;
-      for (const mark of marks) {
-        if (operation_id == mark.oper_id) find = mark;
-      }
-      return find;
-    },
-    returnDateExist(metal) {
-      if (!metal.marks || !metal.marks.length) return '-';
-      const mark = this.findMarks(metal.operation_id, metal.marks);
-      if (!mark) return '-';
-
-      return mark.date_build;
-    },
-    addMark(ass) {
-      this.mark_key = random(1, 999);
-      this.mark_data = ass;
-    },
-    // return 1 из 13
-    beforeOperationCount(ass) {
-      const its = this.beforesOperations.filter(item => item.id == ass.id);
-      if (!its[0]) return false;
-
-      const str = `${its[0].beforeCreateCount} из ${ass.kolvo_shipments}`;
-      return str;
-    },
-    showOperationLength(obj) {
-      return obj?.tech_process?.operations?.length || 0;
-    },
-    openOperationPath(assemble) {
-      if (!assemble?.tech_process?.operations)
-        return showMessage('', 'Нет Технологической операции! ', 'w');
-
-      this.assemble_props = assemble;
-      this.keyOperationPathModal = random(1, 999);
-    },
-    // return true || false
-    statusBeforeOperation(ass, before_name) {
-      const its = this.beforesOperations.filter(item => item.id == ass.id);
-      if (!its[0] || its[0].beforeName != before_name) return false;
-
-      if (its[0].beforeCreateCount >= ass.kolvo_shipments) return true;
-      return false;
-    },
-    variablesKit({ KOLVO_COLLECTED, KOLVO_SUBMITTED, kolvo_shipments }) {
-      const left_collect = moreMinusNum(kolvo_shipments - KOLVO_COLLECTED);
-      const left_sub = moreMinusNum(kolvo_shipments - KOLVO_SUBMITTED);
-
-      return `${kolvo_shipments} | ${KOLVO_COLLECTED} | ${left_collect} | ${KOLVO_SUBMITTED} | ${left_sub}`;
-    },
-    getUserById(user_Id) {
-      for (const user of this.getUsers) {
-        if (user.id == user_Id) return user.login;
-      }
-      return '-';
-    },
-    async clearAllAssembly() {
-      this.loader = true;
-      this.clearAssemble();
-      await this.initialAssembleTypeOperation();
-      this.loader = false;
-    },
-    async initialAssembleTypeOperation() {
-      this.loader = true;
-      await this.fetchAllAssembleTypeOperation(this.type_operation_id);
-      await this.getAllUsers({ light: true, checked_caсhе: false });
-
-      for (const item of this.getAssembles) {
-        const newItem = { id: item.id, beforeCreateCount: 0, beforeName: '' };
-        const beforeOperation = afterAndBeforeOperation(
-          item.tech_process,
-          item.operation_id,
-          'before'
-        );
-        if (!beforeOperation || !beforeOperation.id) continue;
-        // Получаем все марки для текузей операции
-        const marks = await this.fetchMarksByOperation(beforeOperation.id);
-
-        if (marks && marks.length) {
-          for (const mark of marks) {
-            newItem.beforeName = beforeOperation.full_name;
-            newItem.beforeCreateCount += Number(mark.kol);
-          }
-        }
-
-        this.beforesOperations.push(newItem);
-      }
-      this.loader = false;
-    }
-  },
-  async mounted() {
-    if (!this.type_operation_id) return this.$router.back();
-    await this.initialAssembleTypeOperation();
+const unmount_select_object = async data => {
+  if (!data) {
+    state.loader = true;
+    store.commit('breackFIlterAssembl');
+    state.loader = false;
+    return null;
   }
+  const { select_type, obj } = data;
+
+  state.loader = true;
+
+  let children_cbeds = null;
+  // Получить всех детей по выбранному объекту
+  if (select_type == 'prod') {
+    const { cbeds } = await store.dispatch('getAllChildrensListProduct', {
+      product_id: obj.id
+    });
+    if (cbeds) children_cbeds = cbeds;
+  } else if (select_type == 'cbed') {
+    const { cbeds } = await store.dispatch('getAllChildrensListCbed', {
+      cbed_id: obj.id
+    });
+    if (cbeds) children_cbeds = cbeds;
+  }
+  state.loader = false;
+
+  if (children_cbeds) store.commit('filterAssemblByShipments', children_cbeds);
+  else
+    return showMessage(
+      '',
+      'Не удалось получить детали для выбранного объекта',
+      'e'
+    );
 };
+
+const unmount_marks = res => {
+  if (res === 'closed') return false;
+  if (res) {
+    if (state.assembly_set && state.assembly_set.marks)
+      state.assembly_set.marks.push(res);
+
+    console.log(res);
+    store.commit('addMarksForAssembly', res);
+    showMessage('', 'Отметка о выполнении успешно создана', 's');
+  } else showMessage('', 'Произошла ошибка при обработки запроса', 'e');
+};
+
+const setObject = ass => {
+  console.log(ass);
+  state.assembly_set = ass;
+};
+
+const filterWorks = work => {
+  store.commit('filterAssemblByShipments', work.cbed_ids);
+};
+
+const keySearch = str => {
+  store.commit('sortAssemply', str);
+};
+
+const returnDateShipments = ass => {
+  const shipments = ass?.cbed?.shipments;
+
+  if (!shipments?.length) return '-';
+  return shipments[0]?.date_shipments;
+};
+
+const toSetOrders = shipments => {
+  store.commit('filterAssemblByShipments', shipments.cbed_ids);
+};
+
+// Формируем заявку в архиве
+const shapeBid = async () => {
+  const data = state.getAssembles.map(el => {
+    return {
+      name: el?.cbed?.name || null,
+      id: el?.cbed?.id || null,
+      kilvo: el.kolvo_shipments || 0
+    };
+  });
+
+  showMessage('', 'Обработка началась, дождитесь результата...', '');
+
+  const res = await store.dispatch('fetchMetalloworkShapeBid', data);
+  if (!res || !res.pathZip)
+    return showMessage('', 'Не удалось сформировать заявку', 'w');
+  showMessage('', 'Заявка сформирована. Дождитесь загрузки.', 's');
+  window.open(`${PATH_TO_FILE_CDN}/${res.pathZip}`, '_blank');
+};
+
+const printPage = async () => {
+  state.showNormTime = true;
+  state.css.tbody_header = '';
+
+  await nextTick();
+
+  print({
+    printable: 'tablebody',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Операция: ' + props.name_operaiton,
+    ignoreElements: [...state.hide_ths_print, 'checbox_th', 'search_th'],
+    font_size: '10pt',
+    maxWidth: '10%',
+    onLoadingEnd: () => {
+      state.css.tbody_header = 'fixed_table_85';
+      state.starting_print = false;
+    }
+  });
+};
+
+const uploadToExcel = () => {
+  let dt = new Date().toLocaleString('ru-RU').split(', ');
+  dt = dt.join('_');
+
+  const tablebody = document.getElementById('tablebody');
+  const formatName = `Операция "${props.name_operaiton}" от ${dt}`;
+
+  const workbook = XLSX.utils.table_to_book(tablebody, {
+    sheet: 'sheet'
+  });
+
+  const wscols = Array.from({ length: 16 }, (_, inx) => {
+    if (inx === 0) return { wch: 5 };
+    return { wch: 20 };
+  });
+
+  const sheet = workbook.Sheets['sheet'];
+
+  sheet['!cols'] = wscols;
+  sheet['!cols'][5] = { hidden: true };
+  sheet['!cols'][10] = { hidden: true };
+  sheet['!cols'][16] = { hidden: true };
+  sheet['!cols'][17] = { hidden: true };
+  sheet['!cols'][18] = { hidden: true };
+
+  sheet['!rows'][0] = { hpt: 25, hpx: 25, level: 2 };
+  sheet['!rows'][1] = { hpt: 30, hpx: 30, level: 2 };
+
+  sheet['A2'] = { t: 's', v: formatName };
+
+  const wopts = {
+    bookType: 'xlsx',
+    bookSST: false,
+    type: 'base64'
+  };
+  const wbout = XLSX.write(workbook, wopts);
+  const mediaType =
+    'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
+    wbout;
+  window.location.href = mediaType;
+};
+
+const openObject = (cbed, type) => {
+  if (!cbed || !cbed.id) return showMessage('', 'Нет детали!', 'w');
+
+  state.parametrs_obj = cbed.id;
+  if (type === 'cbed') state.modal_cbed_key = random(1, 999);
+  else state.modal_product_key = random(1, 999);
+};
+
+const openDescription = description => {
+  state.descriptionKey = random(1, 999);
+  state.description = description;
+};
+
+const getTime = operation => {
+  if (!operation) return showMessage('', 'Нет оп =>ераций', 'w');
+  const ot = new OperationTime(operation);
+  return ot;
+};
+
+const returnStatus = ass => {
+  const count_shipments = ass.kolvo_shipments;
+  const count_create = returnKolvoCreates(ass);
+
+  if (count_shipments - count_create <= 0) return 'Готово';
+  if (count_create) return 'Выполняется';
+  else return 'В работе';
+};
+
+const returnKolvoCreates = (operation, brak = false) => {
+  if (!operation) return showMessage('', 'Нет операций', 'w');
+  return returnKolvoCreate(operation, brak);
+};
+
+const returnFloor = number => {
+  return number < 0 ? 0 : number;
+};
+
+const returnShipmentsDateModal = ass => {
+  if (!ass?.cbed?.id) return showMessage('', 'Ошибка', 'e');
+
+  state.shipmentKey = random(1, 999);
+  state.izdForSchipment = { izd: ass.cbed, type: ass.type_izd };
+};
+
+const addMark = ass => {
+  state.mark_key = random(1, 999);
+  state.mark_data = ass;
+};
+
+// return 1 из 13
+const showOperationLength = obj => {
+  return obj?.tech_process?.operations?.length || 0;
+};
+
+const openOperationPath = assemble => {
+  if (!assemble?.tech_process?.operations)
+    return showMessage('', 'Нет Технологической операции! ', 'w');
+
+  state.assemble_props = assemble;
+  state.keyOperationPathModal = random(1, 999);
+};
+
+const actualShipments = ({ kolvo_shipments, kolvo_create }) => {
+  return moreMinusNum(kolvo_shipments - kolvo_create);
+};
+
+const getUserById = user_Id => {
+  for (const user of state.getUsers) {
+    if (user.id == user_Id) return user.login;
+  }
+  return '-';
+};
+
+const clearAllAssembly = async () => {
+  state.loader = true;
+  store.commit('clearAssemble');
+  await initialAssembleTypeOperation();
+  state.loader = false;
+};
+
+const initialAssembleTypeOperation = async () => {
+  state.loader = true;
+  await store.dispatch(
+    'fetchAllAssembleTypeOperation',
+    props.type_operation_id
+  );
+  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+
+  for (const item of state.getAssembles) {
+    const newItem = { id: item.id, beforeCreateCount: 0, beforeName: '' };
+    const beforeOperation = afterAndBeforeOperation(
+      item.tech_process,
+      item.operation_id,
+      'before'
+    );
+    if (!beforeOperation || !beforeOperation.id) continue;
+    // Получаем все марки для текузей операции
+    const marks = await store.dispatch(
+      'fetchMarksByOperation',
+      beforeOperation.id
+    );
+
+    if (marks && marks.length) {
+      for (const mark of marks) {
+        newItem.beforeName = beforeOperation.full_name;
+        newItem.beforeCreateCount += Number(mark.kol);
+      }
+    }
+
+    state.beforesOperations.push(newItem);
+  }
+  state.loader = false;
+};
+
+onMounted(async () => {
+  if (!props.type_operation_id) return router.back();
+  await initialAssembleTypeOperation();
+});
 </script>
 
 <style scoped>

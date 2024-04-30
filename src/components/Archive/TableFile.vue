@@ -1,70 +1,143 @@
 <template>
-  <table>
-    <tbody class="fixed_table_10">
-      <tr>
-        <td colspan="5" style="font-size: 12px" class="center">
-          Всего: {{ banFiles.length }}
+  <div class="scroll-table" style="height: 600px" ref="scrollRef">
+    <table>
+      <tbody class="fixed_table_10">
+        <tr>
+          <td colspan="5" style="font-size: 12px" class="center">
+            Всего: {{ store.getters.filesByParamsCount }}
+          </td>
+        </tr>
+        <tr>
+          <th>№</th>
+          <th>Тип</th>
+          <th>Наименование</th>
+          <th>Дата</th>
+          <th>Примечание</th>
+        </tr>
+        <tr>
+          <td colspan="5">
+            <Search
+              :placeholder="'Поиск по Наименованию'"
+              @unmount="keySearch"
+            />
+          </td>
+        </tr>
+      </tbody>
+      <tr
+        v-for="(file, inx) in store.getters.filesByParams"
+        :key="file"
+        class="td-row"
+        @click="e => setObject(file, e.target.parentElement)"
+        :class="file.ban ? 'del_background' : ''"
+        :style="file.ava ? 'background: orange;' : ''"
+      >
+        <td class="center" style="width: 10px">{{ inx + 1 }}</td>
+        <td style="width: 10px">{{ file.type }}</td>
+        <td width="400px">{{ file.name }}</td>
+        <td width="100px">
+          {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
         </td>
+        <td class="width-350">{{ file.description }}</td>
       </tr>
-      <tr>
-        <th>№</th>
-        <th>Тип</th>
-        <th>Наименование</th>
-        <th>Дата</th>
-        <th>Примечание</th>
-      </tr>
-      <tr>
-        <td colspan="5">
-          <Search :placeholder="'Поиск по Наименованию'" @unmount="keySearch" />
-        </td>
-      </tr>
-    </tbody>
-    <tr
-      v-for="(file, inx) in banFiles"
-      :key="file"
-      class="td-row"
-      @click="e => setObject(file, e.target.parentElement)"
-      :class="file.ban ? 'del_background' : ''"
-      :style="file.ava ? 'background: orange;' : ''"
-    >
-      <td class="center" style="width: 10px">{{ inx + 1 }}</td>
-      <td style="width: 10px">{{ file.type }}</td>
-      <td width="400px">{{ file.name }}</td>
-      <td width="100px">
-        {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
-      </td>
-      <td class="width-350">{{ file.description }}</td>
-    </tr>
-  </table>
+    </table>
+  </div>
+  <Loader v-if="state.loader" />
 </template>
-<script>
+<script setup>
 import { getReversDate } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapMutations } from 'vuex';
+import { handleScroll } from '@/js/pagination';
 
-export default {
-  data() {
-    return {
-      selected: null,
-      tr: null
-    };
-  },
-  computed: mapGetters(['banFiles']),
-  methods: {
-    ...mapMutations(['searchToBanFiles']),
-    getDateRevers(date) {
-      return getReversDate(date).date;
-    },
-    async setObject(file, e) {
-      this.selected = file;
+import { reactive, onMounted, onUnmounted, ref, nextTick } from 'vue';
+import { useStore } from 'vuex';
 
-      this.tr = eSelectSpan(this.tr, e);
-    },
-    keySearch(str) {
-      this.searchToBanFiles(String(str));
-    }
+const store = useStore();
+const state = reactive({
+  selected: null,
+  tr: null,
+  loader: false,
+  searchData: '',
+  currentParam: 'all',
+  isScrolling: false
+});
+
+const scrollRef = ref(null);
+const currentPage = ref(1);
+
+const getDateRevers = date => {
+  return getReversDate(date).date;
+};
+
+const setObject = (file, e) => {
+  state.selected = file;
+  state.tr = eSelectSpan(state.tr, e);
+};
+
+const keySearch = async str => {
+  if (str === state.searchData) return;
+  state.loader = true;
+  store.commit('cleaerAllFiles');
+  state.searchData = str;
+
+  await fetchFiles();
+  state.loader = false;
+};
+
+const paginationFetch = async () => {
+  state.loader = true;
+  currentPage.value += 1;
+  const res = await fetchFiles();
+  state.loader = false;
+  return res;
+};
+
+const changeScroll = parametr => {
+  state.isScrolling = parametr;
+};
+
+const callPagination = event => {
+  if (scrollRef.value) {
+    handleScroll(
+      event,
+      paginationFetch,
+      store.getters.filesByParamsCount,
+      store.getters.filesByParams.length,
+      changeScroll,
+      state.isScrolling,
+      '.scroll-table',
+      document
+    );
   }
 };
+
+const fetchFiles = async () => {
+  await store.dispatch('fetchFilesByParams', {
+    ban: true,
+    searchString: state.searchData,
+    currentPage: currentPage.value,
+    currentParam: state.currentParam
+  });
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await fetchFiles();
+  state.loader = false;
+  scrollRef.value = document.querySelector('scroll-table');
+  nextTick(() => {
+    if (scrollRef.value) {
+      scrollRef.value.addEventListener('scroll', callPagination);
+    }
+  });
+});
+
+onUnmounted(() => {
+  nextTick(() => {
+    if (scrollRef.value) {
+      scrollRef.value.removeEventListener('scroll', callPagination);
+    }
+  });
+});
 </script>
 <style>
 .table_content {

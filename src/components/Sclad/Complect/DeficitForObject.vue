@@ -461,7 +461,7 @@ export default {
     ...mapActions([
       'getOneCbEdById',
       'getOneDetal',
-      'fetchGetOnePPM',
+      'fetchGetOneMaterial',
       'fetchAssembleById',
       'getOneCbEdField',
       'fetchIncludesProduct',
@@ -566,7 +566,10 @@ export default {
       if (this.izdel.listPokDet) {
         const pd = JSON.parse(this.izdel.listPokDet);
         for (const iz of pd) {
-          const mat = await this.fetchGetOnePPM({ id: iz.mat.id, light: true });
+          const mat = await this.fetchGetOneMaterial({
+            id: iz.mat.id,
+            light: true
+          });
           if (!mat) continue;
 
           mat.KOLVO_COLLECTED = this.assembly.KOLVO_COLLECTED;
@@ -586,7 +589,10 @@ export default {
         const ml = JSON.parse(this.izdel.materialList);
 
         for (const iz of ml) {
-          const mat = await this.fetchGetOnePPM({ id: iz.mat.id, light: true });
+          const mat = await this.fetchGetOneMaterial({
+            id: iz.mat.id,
+            light: true
+          });
           if (!mat) continue;
 
           mat.KOLVO_COLLECTED = this.assembly.KOLVO_COLLECTED;

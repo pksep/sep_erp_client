@@ -1,38 +1,26 @@
 <template>
   <div class="main_filter exclamation">
-    <span class="tooltip" @click="sortToAttention">
+    <span class="tooltip" @click="emits('attention')">
       <unicon name="exclamation" fill="red" />
       <span class="tooltiptext">Соритировать по отметке</span>
     </span>
-    <span class="tooltip" @click="sortToDate">
+    <span class="tooltip" @click="emits('date_first')">
       <unicon name="align-center-v" fill="blue" width="20" />
       <span class="tooltiptext">Соритировать по дате создания</span>
     </span>
     <span
       class="tooltip"
-      @click="sortToMyObject"
-      v-if="!hide_filter_responsibil"
+      @click="emits('my_object')"
+      v-if="!props.hide_filter_responsibil"
     >
       <unicon name="okta" fill="black" width="20" />
       <span class="tooltiptext">Показать мои</span>
     </span>
   </div>
 </template>
-<script>
-export default {
-  props: ['hide_filter_responsibil'],
-  methods: {
-    sortToAttention() {
-      this.$emit('attention');
-    },
-    sortToDate() {
-      this.$emit('date_first');
-    },
-    sortToMyObject() {
-      this.$emit('my_object');
-    }
-  }
-};
+<script setup>
+const props = defineProps(['hide_filter_responsibil']);
+const emits = defineEmits(['attention', 'date_first', 'my_object']);
 </script>
 
 <style scoped>

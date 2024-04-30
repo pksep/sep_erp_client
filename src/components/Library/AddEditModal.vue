@@ -7,14 +7,11 @@
         <div class="block">
           <p class="p_modal_name">
             <span>Наименование: </span>
-            <input type="text" v-model.trim="name" />
+            <input type="text" v-model.trim="state.name" />
           </p>
         </div>
         <div class="container__out-btn-control">
-          <div
-            class="btn-control out-btn-control"
-            v-if="hasRoleAcess('library', 'changeEverything')"
-          >
+          <div class="btn-control out-btn-control wh_25p" v-if="state.hasAcess">
             <button
               class="btn-status btn-black"
               v-if="type == 'create'"
@@ -32,42 +29,44 @@
   </div>
 </template>
 
-<script>
-import { mapActions, mapGetters } from 'vuex';
-import MixModal from '../../mixins/mixmodal';
+<script setup>
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '../../mixins/composable/useModal';
 
-export default {
-  props: ['chapter', 'type'],
-  mixins: [MixModal],
-  computed: mapGetters(['hasRoleAcess']),
-  methods: {
-    ...mapActions(['createChapter', 'updateChapter']),
-    create() {
-      if (this.name.length < 2) return 0;
-      this.createChapter(this.name);
-      this.destroyModalF();
-    },
-    update() {
-      if (this.name.length < 2 || !this.$props.chapter) return 0;
+const store = useStore();
+const props = defineProps(['chapter', 'type']);
+const emits = defineEmits(['unmount']);
 
-      const data = {
-        id: this.chapter.id,
-        name: this.name
-      };
-      this.updateChapter(data);
-      this.destroyModalF();
-    }
-  },
-  mounted() {
-    if (this.$props.type != 'create' && !this.$props.chapter)
-      this.destroyModalF();
-    if (this.$props.type != 'create') this.name = this.$props.chapter.name;
-  }
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
+
+const state = reactive({
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('library', 'changeEverything')
+  ),
+  name: ''
+});
+
+onMounted(() => {
+  if (props.type != 'create' && !props.chapter) destroyModalF();
+  if (props.type != 'create') state.name = props.chapter.name;
+});
+
+const create = async () => {
+  if (state.name.length < 2) return 0;
+  await store.dispatch('createChapter', state.name);
+  destroyModalF();
+};
+
+const update = async () => {
+  if (state.name.length < 2 || !props.chapter) return 0;
+
+  const data = {
+    id: props.chapter.id,
+    name: state.name
+  };
+  await store.dispatch('updateChapter', data);
+  destroyModalF();
 };
 </script>
-
-<style scoped>
-.out-btn-control {
-  width: 96%;
-}
-</style>

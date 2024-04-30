@@ -7,10 +7,14 @@
           <div class="scroll-table">
             <table class="table-base-detal">
               <tr>
-                <th style="font-size: 12px">Кол-во: {{ allProduct.length }}</th>
+                <th style="font-size: 12px">
+                  Кол-во: {{ state.allProduct.length }}
+                </th>
                 <th style="font-size: 12px">
                   Без операций:
-                  {{ сolNotOperation(allProduct, productOperation) }}
+                  {{
+                    сolNotOperation(state.allProduct, state.productOperation)
+                  }}
                 </th>
                 <th style="font-size: 12px">
                   <span class="hover tooltip" @click="sortOperationProduct"
@@ -18,7 +22,8 @@
                     <span class="tooltiptext"
                       >Показать
                       {{
-                        allProduct.length == productOperation.length
+                        state.allProduct.length ===
+                        state.productOperation.length
                           ? 'все'
                           : 'без операций'
                       }}</span
@@ -45,7 +50,7 @@
                 </tr>
               </tbody>
               <tr
-                v-for="product in allProduct"
+                v-for="product in state.allProduct"
                 :key="product"
                 class="td-row"
                 @click="e => setProduct(product, e.target.parentElement)"
@@ -57,7 +62,7 @@
               </tr>
             </table>
           </div>
-          <div class="btn-control" v-if="hasAcess">
+          <div class="btn-control" v-if="state.hasAcess">
             <p>
               <button class="btn-small btn-add" @click="createProduct">
                 Создать
@@ -69,15 +74,21 @@
                 Редактировать
               </button>
             </p>
+            <p>
+              <button class="btn-small" @click="deleteProduct">В архив</button>
+            </p>
           </div>
         </div>
         <div>
           <div class="scroll-table">
             <table class="table-base-detal">
               <tr>
-                <th style="font-size: 12px">Кол-во: {{ allCbed.length }}</th>
                 <th style="font-size: 12px">
-                  Без операций: {{ сolNotOperation(allCbed, cbedOperation) }}
+                  Кол-во: {{ state.allCbed.length }}
+                </th>
+                <th style="font-size: 12px">
+                  Без операций:
+                  {{ сolNotOperation(state.allCbed, state.cbedOperation) }}
                 </th>
                 <th style="font-size: 12px">
                   <span class="hover tooltip" @click="sortOperationCbed"
@@ -85,7 +96,7 @@
                     <span class="tooltiptext"
                       >Показать
                       {{
-                        allCbed.length == cbedOperation.length
+                        state.allCbed.length === state.cbedOperation.length
                           ? 'все'
                           : 'без операций'
                       }}</span
@@ -112,7 +123,7 @@
                 </tr>
               </tbody>
               <tr
-                v-for="cb in allCbed"
+                v-for="cb in state.allCbed"
                 :key="cb"
                 class="td-row"
                 @click="e => setCbed(cb, e.target.parentElement)"
@@ -126,7 +137,7 @@
               </tr>
             </table>
           </div>
-          <div class="btn-control" v-if="hasAcess">
+          <div class="btn-control" v-if="state.hasAcess">
             <p>
               <button class="btn-small btn-add" @click="createCbed">
                 Создать
@@ -135,6 +146,9 @@
                 Создать копированием
               </button>
               <button class="btn-small" @click="editCbEd">Редактировать</button>
+            </p>
+            <p>
+              <button class="btn-small" @click="deleteCbed">В архив</button>
             </p>
           </div>
         </div>
@@ -147,10 +161,12 @@
             />
             <table class="table-base-detal">
               <tr>
-                <th style="font-size: 12px">Кол-во: {{ allDetal().length }}</th>
+                <th style="font-size: 12px">
+                  Кол-во: {{ state.allDetal.length }}
+                </th>
                 <th style="font-size: 12px">
                   Без операций:
-                  {{ сolNotOperation(allDetal(), detalOperation) }}
+                  {{ сolNotOperation(state.allDetal, state.detalOperation) }}
                 </th>
                 <th style="font-size: 12px">
                   <span class="hover tooltip" @click="sortOperationDetal"
@@ -158,7 +174,7 @@
                     <span class="tooltiptext"
                       >Показать
                       {{
-                        allDetal().length == detalOperation.length
+                        state.allDetal.length === state.detalOperation.length
                           ? 'все'
                           : 'без операций'
                       }}</span
@@ -185,7 +201,7 @@
                 </tr>
               </tbody>
               <tr
-                v-for="detal in allDetal()"
+                v-for="detal in state.allDetal"
                 :key="detal"
                 class="td-row"
                 @click="e => setDetals(detal, e.target.parentElement)"
@@ -202,7 +218,7 @@
               </tr>
             </table>
           </div>
-          <div class="btn-control" v-if="hasAcess">
+          <div class="btn-control" v-if="state.hasAcess">
             <p>
               <button
                 class="btn-small btn-add"
@@ -225,252 +241,251 @@
       </div>
     </div>
     <DetalModal
-      :key="detalModalKey"
-      v-if="parametrs_detal"
-      :id="parametrs_detal"
+      :key="state.detalModalKey"
+      v-if="state.parametrs_detal"
+      :id="state.parametrs_detal"
     />
     <CbedModalInfo
-      :id="parametrs_cbed"
-      :key="cbedModalKey"
-      v-if="parametrs_cbed"
+      :id="state.parametrs_cbed"
+      :key="state.cbedModalKey"
+      v-if="state.parametrs_cbed"
     />
     <ProductModalInfo
-      :id="parametrs_product"
-      :key="productModalKey"
-      v-if="parametrs_product"
+      :id="state.parametrs_product"
+      :key="state.productModalKey"
+      v-if="state.parametrs_product"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
+import { useStore } from 'vuex';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import { computed, onMounted, reactive } from 'vue';
+import { useRouter } from 'vue-router';
 
-export default {
-  data() {
-    return {
-      selectedCbEd: null,
-      selecteProduct: null,
-      tr_cb: null,
-      tr_product: null,
+const store = useStore();
+const router = useRouter();
 
-      selectedDetal: null,
-      tr: null,
-      detalModalKey: random(1, 999),
-      cbedModalKey: random(1, 999),
-      parametrs_cbed: null,
-      parametrs_detal: null,
-      parametrs_product: null,
-      productModalKey: random(1, 999),
+const state = reactive({
+  selectedCbEd: null,
+  selecteProduct: null,
+  tr_cb: null,
+  tr_product: null,
 
-      productOperation: [],
-      cbedOperation: [],
-      detalOperation: [],
+  selectedDetal: null,
+  tr: null,
+  detalModalKey: random(1, 999),
+  cbedModalKey: random(1, 999),
+  parametrs_cbed: null,
+  parametrs_detal: null,
+  parametrs_product: null,
+  productModalKey: random(1, 999),
 
-      loader: false
-    };
-  },
-  computed: {
-    ...mapGetters([
-      'allDetal',
-      'allCbed',
-      'allProduct',
-      'getAuth',
-      'hasRoleAcess'
-    ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseDetal', 'changeEverything');
-    }
-  },
-  components: { DetalModal, CbedModalInfo, ProductModalInfo },
-  methods: {
-    ...mapActions([
-      'getAllDetals',
-      'deleteDetelyId',
-      'getAllProduct',
-      'getAllCbed',
-      'getAllProductById',
-      'getOneCbEdById',
-      'getOneDetal',
-      'fetchAllProductOperation',
-      'fetchAllCbedOperation',
-      'fetchAllDetalOperation',
-      'getOneCbEdBelongs'
-    ]),
-    ...mapMutations([
-      'filterDetalToArticle',
-      'clearFilterCbedByProduct',
-      'getAllCbEdByProduct',
-      'searchCbed',
-      'searchProduct',
-      'getAllDetalByProduct',
-      'clearFilterDetalByProduct',
-      'filterToAttention',
-      'setOneProduct',
-      'setOneCbed',
-      'addOneSelectDetal',
-      'sortByNonOperationProduct',
-      'sortByNonOperationCbed',
-      'sortByNonOperationDetal',
-      'filterDetalToDate',
-      'filterDetalToMyObject'
-    ]),
+  productOperation: [],
+  cbedOperation: [],
+  detalOperation: [],
 
-    infoModalCbed(cb) {
-      if (!cb) return false;
-      this.parametrs_cbed = cb.id;
-      this.cbedModalKey = random(1, 999);
-    },
-    infoModalProduct(product) {
-      if (!product) return false;
-      this.parametrs_product = product.id;
-      this.productModalKey = random(1, 999);
-    },
-    async setDetals(detal, e) {
-      const res = await this.getOneDetal(detal.id);
-      this.selectedDetal = res;
-      this.addOneSelectDetal(res);
+  loader: false,
 
-      this.tr = eSelectSpan(this.tr, e);
-    },
-    sortToAttention() {
-      this.filterToAttention();
-    },
-    sortToDate() {
-      this.filterDetalToDate();
-    },
-    sortToMyObject() {
-      this.filterDetalToMyObject(this.getAuth.id);
-    },
-    infoDetal() {
-      if (!this.selectedDetal) return false;
+  allDetal: computed(() => store.getters.allDetal()),
+  allCbed: computed(() => store.getters.allCbed),
+  allProduct: computed(() => store.getters.allProduct),
+  getAuth: computed(() => store.getters.getAuth),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseDetal', 'changeEverything')
+  )
+});
 
-      this.detalModalKey = random(1, 999);
-      this.parametrs_detal = this.selectedDetal.id;
-    },
-    async setCbed(cbed, e) {
-      if (this.selectedCbEd && this.selectedCbEd.id == cbed.id) {
-        this.clearFilterDetalByProduct();
-        e.classList.remove('td-row-all');
-        return (this.selectedCbEd = null);
-      }
-
-      const res = await this.getOneCbEdById(cbed.id);
-      if (!res) return false;
-
-      const result = await this.getOneCbEdBelongs(res.id);
-      if (!result) return false;
-
-      res.detals = result.detals;
-      res.products = result.products;
-      this.getAllDetalByProduct(res);
-      this.selectedCbEd = res;
-      this.setOneCbed(res);
-
-      this.tr_cb = eSelectSpan(this.tr_cb, e);
-    },
-    async setProduct(product, e) {
-      if (this.selecteProduct && this.selecteProduct.id == product.id) {
-        this.clearFilterCbedByProduct();
-        this.clearFilterDetalByProduct();
-        e.classList.remove('td-row-all');
-        this.selecteProduct = null;
-        return;
-      }
-
-      const res = await this.getAllProductById(product.id);
-      if (!res) return false;
-      this.selecteProduct = res;
-      this.setOneProduct(res);
-      this.getAllCbEdByProduct(res);
-      this.getAllDetalByProduct(res);
-
-      this.tr_product = eSelectSpan(this.tr_product, e);
-    },
-    editDetal() {
-      if (!this.selectedDetal) return 0;
-      this.$router.push({ path: `/detal/edit/false/${this.selectedDetal.id}` });
-    },
-    createCopy() {
-      if (!this.selectedDetal) return 0;
-      this.$router.push({ path: `/detal/edit/true/${this.selectedDetal.id}` });
-    },
-    createProduct() {
-      this.$router.push('/createproduct');
-    },
-    createCopyProduct() {
-      if (!this.selecteProduct) return 0;
-      this.$router.push({
-        path: `/product/edit/true/${this.selecteProduct.id}`
-      });
-    },
-    editProduct() {
-      if (!this.selecteProduct) return 0;
-      this.$router.push({
-        path: `/product/edit/false/${this.selecteProduct.id}`
-      });
-    },
-    createCbed() {
-      this.$router.push({ path: '/cbed/create' });
-    },
-    createCopyCbed() {
-      if (!this.selectedCbEd?.id) return 0;
-
-      this.$router.push({ path: `/cbed/edit/true/${this.selectedCbEd?.id}` });
-    },
-    editCbEd() {
-      if (!this.selectedCbEd) return 0;
-      this.$router.push({ path: `/cbed/edit/false/${this.selectedCbEd?.id}` });
-    },
-    keySearch(v) {
-      this.filterDetalToArticle(String(v));
-    },
-    keySearchCb(v) {
-      this.searchCbed(String(v));
-    },
-    keySearchProduct(v) {
-      this.searchProduct(String(v));
-    },
-    deleteDetal() {
-      if (!this.selectedDetal) return 0;
-      this.deleteDetelyId(this.selectedDetal.id);
-    },
-    сolNotOperation(arr_one, arr_two) {
-      let counter = 0;
-      for (const item of arr_one) {
-        for (const id of arr_two) {
-          if (item.id == id) counter++;
-        }
-      }
-      return counter;
-    },
-    sortOperationProduct() {
-      this.sortByNonOperationProduct(this.productOperation);
-    },
-    sortOperationCbed() {
-      this.sortByNonOperationCbed(this.cbedOperation);
-    },
-    sortOperationDetal() {
-      this.sortByNonOperationDetal(this.detalOperation);
-    }
-  },
-  async mounted() {
-    this.loader = true;
-
-    await this.getAllProduct({ light: true });
-    await this.getAllCbed({ light: true });
-    await this.getAllDetals({ light: true });
-    this.productOperation = await this.fetchAllProductOperation();
-    this.cbedOperation = await this.fetchAllCbedOperation();
-    this.detalOperation = await this.fetchAllDetalOperation();
-
-    this.loader = false;
-  }
+const infoModalCbed = cb => {
+  if (!cb) return false;
+  state.parametrs_cbed = cb.id;
+  state.cbedModalKey = random(1, 999);
 };
+
+const infoModalProduct = product => {
+  if (!product) return false;
+  state.parametrs_product = product.id;
+  state.productModalKey = random(1, 999);
+};
+
+const setDetals = async (detal, e) => {
+  const res = await store.dispatch('getOneDetal', detal.id);
+  state.selectedDetal = res;
+  store.commit('addOneSelectDetal', res);
+
+  state.tr = eSelectSpan(state.tr, e);
+};
+
+const sortToAttention = () => {
+  store.commit('filterToAttention');
+};
+
+const sortToDate = () => {
+  store.commit('filterDetalToDate');
+};
+
+const sortToMyObject = () => {
+  store.commit('filterDetalToMyObject', state.getAuth.id);
+};
+
+const infoDetal = () => {
+  if (!state.selectedDetal) return false;
+
+  state.detalModalKey = random(1, 999);
+  state.parametrs_detal = state.selectedDetal.id;
+};
+
+const setCbed = async (cbed, e) => {
+  if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
+    store.commit('clearFilterDetalByProduct');
+    e.classList.remove('td-row-all');
+    return (state.selectedCbEd = null);
+  }
+
+  const res = await store.dispatch('getOneCbEdById', cbed.id);
+  if (!res) return false;
+
+  const result = await store.dispatch('getOneCbEdBelongs', res.id);
+  if (!result) return false;
+
+  res.detals = result.detals;
+  res.products = result.products;
+  store.commit('getAllDetalByProduct', res);
+  state.selectedCbEd = res;
+  store.commit('setOneCbed', res);
+
+  state.tr_cb = eSelectSpan(state.tr_cb, e);
+};
+
+const setProduct = async (product, e) => {
+  if (state?.selecteProduct?.id === product.id) {
+    store.commit('clearFilterCbedByProduct');
+    store.commit('clearFilterDetalByProduct');
+    e.classList.remove('td-row-all');
+    state.selecteProduct = null;
+    return;
+  }
+
+  const res = await store.dispatch('getAllProductById', product.id);
+  if (!res) return false;
+  state.selecteProduct = res;
+  store.commit('setOneProduct', res);
+  store.commit('getAllCbEdByProduct', res);
+  store.commit('getAllDetalByProduct', res);
+
+  state.tr_product = eSelectSpan(state.tr_product, e);
+};
+
+const editDetal = () => {
+  if (!state.selectedDetal) return 0;
+  router.push({ path: `/detal/edit/false/${state.selectedDetal.id}` });
+};
+
+const createCopy = () => {
+  if (!state.selectedDetal) return 0;
+  router.push({ path: `/detal/edit/true/${state.selectedDetal.id}` });
+};
+
+const createProduct = () => {
+  router.push('/createproduct');
+};
+
+const createCopyProduct = () => {
+  if (!state.selecteProduct) return 0;
+  router.push({
+    path: `/product/edit/true/${state.selecteProduct.id}`
+  });
+};
+
+const editProduct = () => {
+  if (!state.selecteProduct) return 0;
+
+  router.push({
+    path: `/product/edit/false/${state.selecteProduct.id}`
+  });
+};
+
+const createCbed = () => {
+  router.push({ path: '/cbed/create' });
+};
+
+const createCopyCbed = () => {
+  if (!state.selectedCbEd?.id) return 0;
+
+  router.push({ path: `/cbed/edit/true/${state.selectedCbEd?.id}` });
+};
+
+const editCbEd = () => {
+  if (!state.selectedCbEd) return 0;
+  router.push({ path: `/cbed/edit/false/${state.selectedCbEd?.id}` });
+};
+
+const keySearch = v => {
+  store.commit('filterDetalToArticle', String(v));
+};
+
+const keySearchCb = v => {
+  store.commit('searchCbed', String(v));
+};
+
+const keySearchProduct = v => {
+  store.commit('searchProduct', String(v));
+};
+
+const deleteDetal = async () => {
+  if (!state.selectedDetal) return 0;
+  await store.dispatch('deleteDetelyId', state.selectedDetal.id);
+};
+
+const deleteCbed = async () => {
+  if (!state.selectedCbEd) return 0;
+  await store.dispatch('deleteCbedById', state.selectedCbEd.id);
+};
+
+const deleteProduct = async () => {
+  if (!state.selecteProduct) return 0;
+  await store.dispatch('fetchDeleteProduct', state.selecteProduct.id);
+};
+
+const сolNotOperation = (arr_one, arr_two) => {
+  let counter = 0;
+  for (const item of arr_one) {
+    for (const id of arr_two) {
+      if (item.id == id) counter++;
+    }
+  }
+  return counter;
+};
+
+const sortOperationProduct = () => {
+  store.commit('sortByNonOperationProduct', state.productOperation);
+};
+
+const sortOperationCbed = () => {
+  store.commit('sortByNonOperationCbed', state.cbedOperation);
+};
+
+const sortOperationDetal = () => {
+  store.commit('sortByNonOperationDetal', state.detalOperation);
+};
+
+onMounted(async () => {
+  state.loader = true;
+
+  await store.dispatch('getAllProduct', { light: true });
+  await store.dispatch('getAllCbed', { light: true });
+  await store.dispatch('getAllDetals', { light: true });
+  state.productOperation = await store.dispatch('fetchAllProductOperation');
+  state.cbedOperation = await store.dispatch('fetchAllCbedOperation');
+  state.detalOperation = await store.dispatch('fetchAllDetalOperation');
+
+  state.loader = false;
+});
 </script>
 
 <style scoped>

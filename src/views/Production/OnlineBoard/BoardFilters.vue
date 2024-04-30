@@ -11,7 +11,7 @@
             'По производственному заданию'
           ]"
           :default_item="false"
-          :key="new Date().getTime()"
+          :key="randomUUID"
         />
 
         <h4>Сортировка по родителям:</h4>
@@ -20,10 +20,9 @@
       <div>
         <h4>Сортировка по операции или сотруднику</h4>
         <MiniNavigation
-          @unmount="unmountNavSort"
+          @unmount="unmounEmployeOrOperation"
           :arrData="['По сотруднику', 'По операции']"
-          :default_item="false"
-          :key="new Date().getTime() * 5"
+          :key="randomUUID"
         />
       </div>
     </div>
@@ -33,36 +32,91 @@
         @unmount="unmountByProductionType"
         :arrData="['Металлообработка', 'Сборка']"
         :default_item="false"
-        :key="new Date().getTime() * 1"
+        :key="randomUUID"
       />
     </div>
+    <div class="search">
+      <Search
+        :placeholder="'Поиск по Артиклу и Наименованию'"
+        @unmount="unmountSearch"
+      />
+    </div>
+
+    <WorkingsOperations
+      @unmount="unmountWorkingOperation"
+      :onlySelected="true"
+      :key="state.operationModalKey"
+      v-if="state.operationModalKey"
+      :is_type="state.filterObject.productionWorkType"
+    />
+    <ModalUsersList
+      v-if="state.keyModalUser"
+      :key="state.keyModalUser"
+      :get_one="true"
+      @unmount="unmountUserModal"
+    />
   </div>
 </template>
 
 <script setup>
-import MiniNavigation from '@/UI/MiniNavigation';
+import { reactive } from 'vue';
+import { v4 as uuidv4 } from 'uuid';
 import SelectObject from '@/UI/SelectObject';
+import MiniNavigation from '@/UI/MiniNavigation';
+import ModalUsersList from '@/components/Users/ModalListUser';
+import WorkingsOperations from '@/components/Sclad/WorkingsOperations';
 
 const emit = defineEmits(['unmount']);
+const state = reactive({
+  operationModalKey: null,
+  keyModalUser: null,
 
-const filterObject = {
-  productionWorkType: 'metall' // 'ass'
+  filterObject: {
+    productionWorkType: 'metall', // 'ass',
+    typeOperationId: null,
+    employeId: null,
+    searchStr: ''
+  }
+});
+
+const randomUUID = () => uuidv4();
+
+const unmountWorkingOperation = oper => {
+  state.filterObject.typeOperationId = oper?.id || null;
+  emit('unmount', state.filterObject);
+};
+
+const unmountUserModal = result => {
+  state.filterObject.employeId = result.id || null;
+  emit('unmount', state.filterObject);
 };
 
 const unmountNavOrder = result => {
   console.log('unmountNavOrder: ', result);
 };
-const unmountNavSort = result => {
-  console.log('unmountNavSort: ', result);
+
+const unmounEmployeOrOperation = result => {
+  state.filterObject.employeId = null;
+  state.filterObject.typeOperationId = null;
+
+  if (result === 2) state.keyModalUser = randomUUID();
+  if (result === 3) state.operationModalKey = randomUUID();
+  else emit('unmount', state.filterObject);
 };
 
 const unmountByProductionType = result => {
-  filterObject.productionWorkType = ['metall', 'ass'][--result];
-  emit('unmount', filterObject);
+  state.filterObject.productionWorkType = ['metall', 'ass'][--result];
+
+  emit('unmount', state.filterObject);
 };
 
 const unmountSelectObjects = result => {
   console.log('unmountSelectObjects: ', result);
+};
+
+const unmountSearch = str => {
+  state.filterObject.searchStr = str.trim();
+  emit('unmount', state.filterObject);
 };
 </script>
 
@@ -71,5 +125,8 @@ const unmountSelectObjects = result => {
   display: flex;
   width: 100%;
   justify-content: space-between;
+}
+.search {
+  width: 500px;
 }
 </style>

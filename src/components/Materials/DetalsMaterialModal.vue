@@ -8,13 +8,13 @@
           <div>
             <p>Тип:</p>
             <p style="font-weight: bold">
-              {{ material ? material.material.name : '' }}
+              {{ material ? material.typeMaterial.name : '' }}
             </p>
           </div>
           <div>
             <p>Подтип:</p>
             <p style="font-weight: bold">
-              {{ material ? material.podMaterial.name : '' }}
+              {{ material ? material.subtypeMaterial.name : '' }}
             </p>
           </div>
           <div>

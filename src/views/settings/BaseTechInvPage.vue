@@ -3,17 +3,16 @@
     <h3>9. База непроизводственной техники и инвентаря (типы и подтипы)</h3>
     <div class="cont">
       <div class="cont scroll-table scrolls-type-490">
-        <TableMaterial
+        <DynamicComponentTable
           :title="'Тип'"
-          :alltypeM="getTInventary"
-          :type="'T'"
+          :items="state.getTInventary"
           @search="searchT"
           @clickMat="clickTInventary"
         />
       </div>
       <div class="btn-control">
         <button
-          v-if="hasAcess"
+          v-if="state.hasAcess"
           class="btn-add btn-small"
           @click="create('TYPE')"
         >
@@ -27,15 +26,15 @@
     </div>
     <div class="cont">
       <div class="cont scroll-table scrolls-type-490">
-        <TableMaterial
+        <DynamicComponentTable
           :title="'Подтип'"
-          :alltypeM="getPTInventary"
+          :items="state.getPTInventary"
           :type="'PT'"
           @search="searchTP"
           @clickMat="clickPTInventary"
         />
       </div>
-      <div class="btn-control" v-if="hasAcess">
+      <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-add btn-small" @click="create('PODTYPE')">
           Создать
         </button>
@@ -46,147 +45,138 @@
       </div>
     </div>
     <AddEditInventary
-      :key="keyModalInventary"
-      v-if="showModalInventary"
-      :parametrs="parametrs"
+      :key="state.keyModalInventary"
+      v-if="state.showModalInventary"
+      :parametrs="state.parametrs"
       @unmount="unmount"
     />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import { useStore } from 'vuex';
+import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import AddEditInventary from '@/components/Inventary/AddEditModal';
 import { showMessage } from '../../js';
+import { computed, onMounted, reactive } from 'vue';
 
-export default {
-  data() {
-    return {
-      keyModalInventary: random(1, 999),
-      showModalInventary: false,
-      inventaryT: null,
-      inventaryPT: null,
-      parametrs: null
-    };
-  },
-  components: { TableMaterial, AddEditInventary },
-  computed: {
-    ...mapGetters(['getTInventary', 'getPTInventary', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'nonProductionEquipmentAndInventory',
-        true
-      );
+const store = useStore();
+const state = reactive({
+  keyModalInventary: random(1, 999),
+  showModalInventary: false,
+  inventaryT: null,
+  inventaryPT: null,
+  parametrs: null,
+  loader: false,
+
+  getTInventary: computed(() => store.getters.getTInventary),
+  getPTInventary: computed(() => store.getters.getPTInventary),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'settings',
+      'changeEverything',
+      'nonProductionEquipmentAndInventory',
+      true
+    )
+  )
+});
+
+const unmount = res => {
+  if (!res) return 0;
+
+  if (res.type == 'TYPE') {
+    if (res.action == 'edit')
+      store.dispatch('updateNewTInventary', {
+        id: state.inventaryT.id,
+        name: res.name
+      });
+    if (res.action == 'create')
+      store.dispatch('addNewTInventary', {
+        name: res.name
+      });
+  }
+  if (res.type == 'PODTYPE') {
+    if (res.action == 'create') {
+      if (!state.inventaryT)
+        return showMessage('', 'Сначала выберите тип', 'w');
+
+      store.dispatch('addNewPTInventary', {
+        name: res.name,
+        inventary_type_id: state.inventaryT.id
+      });
     }
-  },
-  methods: {
-    ...mapActions([
-      'addNewTInventary',
-      'fetchAllInventary',
-      'updateNewTInventary',
-      'removeTInventary',
-      'addNewPTInventary',
-      'updatePTInventary',
-      'fetchAllPInventary',
-      'removePTInventary'
-    ]),
-    ...mapMutations([
-      'filterPTByTInvetary',
-      'resetFilterTInventary',
-      'searchTInventary',
-      'searchPTInventary'
-    ]),
-
-    unmount(res) {
-      if (!res) return 0;
-
-      if (res.type == 'TYPE') {
-        if (res.action == 'edit')
-          this.updateNewTInventary({
-            id: this.inventaryT.id,
-            name: res.name
-          });
-        if (res.action == 'create')
-          this.addNewTInventary({
-            name: res.name
-          });
-      }
-      if (res.type == 'PODTYPE') {
-        if (res.action == 'create') {
-          if (!this.inventaryT)
-            return showMessage('', 'Сначала выберите тип', 'w');
-
-          this.addNewPTInventary({
-            name: res.name,
-            inventary_type_id: this.inventaryT.id
-          });
-        }
-        if (res.action == 'edit')
-          this.updatePTInventary({ id: this.inventaryPT.id, name: res.name });
-      }
-    },
-    searchT(val) {
-      this.searchTInventary(val);
-    },
-    searchTP(val) {
-      this.searchPTInventary(val);
-    },
-    clickTInventary(inventary) {
-      if (this.inventaryT && this.inventaryT.id == inventary.id)
-        return this.resetFilterTInventary();
-      this.inventaryT = inventary;
-      this.filterPTByTInvetary(inventary);
-    },
-    clickPTInventary(inventary) {
-      this.inventaryPT = inventary;
-    },
-    create(inventary, type = 'create') {
-      if (inventary == 'PODTYPE') {
-        if (!this.inventaryT) return 0;
-        this.parametrs = { inventary, type, parent: this.inventaryT };
-      }
-      if (inventary == 'TYPE') this.parametrs = { inventary, type };
-
-      this.keyModalInventary = random(2, 999);
-      this.showModalInventary = true;
-    },
-    edit(inventary, type = 'edit') {
-      if (inventary == 'TYPE') {
-        if (!this.inventaryT) return 0;
-        this.parametrs = {
-          inventary,
-          type,
-          data: { name: this.inventaryT.name }
-        };
-      }
-
-      if (inventary == 'PODTYPE') {
-        if (!this.inventaryPT) return 0;
-        this.parametrs = {
-          inventary,
-          type,
-          parent: this.inventaryT,
-          data: { name: this.inventaryPT.name }
-        };
-      }
-      this.keyModalInventary = random(2, 999);
-      this.showModalInventary = true;
-    },
-    remove(type) {
-      if (type == 'TYPE' && this.inventaryT)
-        this.removeTInventary(this.inventaryT.id);
-      if (type == 'PODTYPE' && this.inventaryPT)
-        this.removePTInventary(this.inventaryPT.id);
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    await this.fetchAllInventary();
-    await this.fetchAllPInventary();
-    this.loader = false;
+    if (res.action == 'edit')
+      store.dispatch('updatePTInventary', {
+        id: state.inventaryPT.id,
+        name: res.name
+      });
   }
 };
+
+const searchT = val => {
+  store.commit('searchTInventary', val);
+};
+
+const searchTP = val => {
+  store.commit('searchPTInventary', val);
+};
+
+const clickTInventary = inventary => {
+  if (state.inventaryT && state.inventaryT.id == inventary.id)
+    return store.commit('resetFilterTInventary');
+  state.inventaryT = inventary;
+  store.commit('filterPTByTInvetary', inventary);
+};
+
+const clickPTInventary = inventary => {
+  state.inventaryPT = inventary;
+};
+
+const create = (inventary, type = 'create') => {
+  if (inventary == 'PODTYPE') {
+    if (!state.inventaryT) return 0;
+    state.parametrs = { inventary, type, parent: state.inventaryT };
+  }
+  if (inventary == 'TYPE') state.parametrs = { inventary, type };
+
+  state.keyModalInventary = random(2, 999);
+  state.showModalInventary = true;
+};
+
+const edit = (inventary, type = 'edit') => {
+  if (inventary == 'TYPE') {
+    if (!state.inventaryT) return 0;
+    state.parametrs = {
+      inventary,
+      type,
+      data: { name: state.inventaryT.name }
+    };
+  }
+
+  if (inventary == 'PODTYPE') {
+    if (!state.inventaryPT) return 0;
+    state.parametrs = {
+      inventary,
+      type,
+      parent: state.inventaryT,
+      data: { name: state.inventaryPT.name }
+    };
+  }
+  state.keyModalInventary = random(2, 999);
+  state.showModalInventary = true;
+};
+
+const remove = async type => {
+  if (type == 'TYPE' && state.inventaryT)
+    await store.dispatch('removeTInventary', state.inventaryT.id);
+  if (type == 'PODTYPE' && state.inventaryPT)
+    await store.dispatch('removePTInventary', state.inventaryPT.id);
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('fetchAllInventary');
+  await store.dispatch('fetchAllPInventary');
+  state.loader = false;
+});
 </script>

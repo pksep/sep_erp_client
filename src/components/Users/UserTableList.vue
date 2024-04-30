@@ -2,12 +2,12 @@
   <div>
     <div class="type-issue">
       <span @click="switchIsArchiveUsersHandle">{{
-        isArchiveUsers
-          ? 'Архив: ' + getUsersCount
-          : 'Активные пользователи: ' + getUsersCount
+        state.isArchiveUsers
+          ? 'Архив: ' + state.getUsersCount
+          : 'Активные пользователи: ' + state.getUsersCount
       }}</span>
     </div>
-    <div class="scroll-table" style="height: 450px">
+    <div class="scroll-table" style="height: 450px" ref="scrollTable">
       <table>
         <tr>
           <th>Табельный номер</th>
@@ -24,7 +24,7 @@
         </tr>
         <tr
           class="td-row"
-          v-for="user in getUsersPaginate"
+          v-for="user in state.getUsersPaginate"
           :key="user"
           @click="e => getUsersAllFolder(user, e.target.parentElement)"
         >
@@ -42,117 +42,119 @@
       </table>
     </div>
 
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script>
+<script setup>
 import { eSelectSpan } from '@/js/methods';
 import { handleScroll } from '../../js/pagination';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 
-export default {
-  props: {
-    //если переданы, то фильтруются юзеры только по этим id
-    ids: {
-      type: Array,
-      default: () => []
-    },
-    //нужен ли рассширенный объект юзера
-    isLight: {
-      type: Boolean,
-      default: true
-    }
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
+import { useStore } from 'vuex';
+
+const props = defineProps({
+  ids: {
+    type: Array,
+    default: () => []
   },
-  data() {
-    return {
-      isArchiveUsers: false,
-      loader: false,
-
-      //для пагинации
-      isScrolling: false,
-      currentPage: 1,
-      searchStr: ''
-    };
-  },
-  computed: mapGetters(['getUsersPaginate', 'getUserBan', 'getUsersCount']),
-  methods: {
-    ...mapActions(['getAllUsersPagination', 'getUserById']),
-    ...mapMutations(['clearUsersFromPagination']),
-    async switchIsArchiveUsersHandle() {
-      this.loader = true;
-      this.searchStr = '';
-      this.currentPage = 1;
-      this.clearUsersFromPagination();
-      this.isArchiveUsers = !this.isArchiveUsers;
-      this.$emit('unmount_switch_archive', this.isArchiveUsers);
-      await this.fetchUsersWithPagination();
-      this.loader = false;
-    },
-    async keySearch(str) {
-      this.loader = true;
-      this.searchStr = str;
-      this.currentPage = 1;
-      this.clearUsersFromPagination();
-      await this.fetchUsersWithPagination();
-      this.loader = false;
-    },
-    async getUsersAllFolder(user, e = null) {
-      this.loader = true;
-      this.span = eSelectSpan(this.span, e);
-      const res = await this.getUserById(user.id);
-      if (res) this.$emit('unmount_user_to_show', user);
-      this.loader = false;
-    },
-
-    async fetchUsersWithPagination() {
-      return this.getAllUsersPagination({
-        light: this.isLight,
-        searchSring: this.searchStr,
-        ban: this.isArchiveUsers,
-        page: this.currentPage,
-        ids: this.ids
-      });
-    },
-
-    async paginationFetch() {
-      this.currentPage++;
-      const res = await this.fetchUsersWithPagination();
-      return res;
-    },
-    changeScroll(parametr) {
-      this.isScrolling = parametr;
-    },
-    callPagination(event) {
-      handleScroll(
-        event,
-        this.paginationFetch,
-        this.getUsersCount,
-        this.getUsersPaginate.length,
-        this.changeScroll,
-        this.isScrolling,
-        '.scroll-table',
-        this.$el
-      );
-    }
-  },
-
-  async mounted() {
-    this.loader = true;
-    const res = await this.fetchUsersWithPagination();
-    if (res?.rows?.length) {
-      const user = await this.getUserById(res.rows[0].id);
-      this.$emit('unmount_user_to_show', user);
-    }
-    this.$el
-      .querySelector('.scroll-table')
-      .addEventListener('scroll', this.callPagination);
-    this.loader = false;
-  },
-  beforeUnmount() {
-    this.$el
-      .querySelector('.scroll-table')
-      .removeEventListener('scroll', this.callPagination);
+  isLight: {
+    type: Boolean,
+    default: true
   }
+});
+const store = useStore();
+const emits = defineEmits(['unmount_switch_archive', 'unmount_user_to_show']);
+
+const state = reactive({
+  isArchiveUsers: false,
+  loader: false,
+  //для пагинации
+  isScrolling: false,
+  currentPage: 1,
+  searchStr: '',
+  span: null,
+  getUsersPaginate: computed(() => store.getters.getUsersPaginate),
+  getUserBan: computed(() => store.getters.getUserBan),
+  getUsersCount: computed(() => store.getters.getUsersCount)
+});
+
+const scrollTable = ref(null);
+
+const switchIsArchiveUsersHandle = async () => {
+  state.loader = true;
+  state.searchStr = '';
+  state.currentPage = 1;
+  store.commit('clearUsersFromPagination');
+  state.isArchiveUsers = !state.isArchiveUsers;
+  emits('unmount_switch_archive', state.isArchiveUsers);
+  await fetchUsersWithPagination();
+  state.loader = false;
 };
+const keySearch = async str => {
+  state.loader = true;
+  state.searchStr = str;
+  state.currentPage = 1;
+  store.commit('clearUsersFromPagination');
+  await fetchUsersWithPagination();
+  state.loader = false;
+};
+const getUsersAllFolder = async (user, e = null) => {
+  state.loader = true;
+  state.span = eSelectSpan(state.span, e);
+  const res = await store.dispatch('getUserById', user.id);
+  if (res) emits('unmount_user_to_show', user);
+  state.loader = false;
+};
+
+const fetchUsersWithPagination = async () => {
+  const res = await store.dispatch('getAllUsersPagination', {
+    light: props.isLight,
+    searchSring: state.searchStr,
+    ban: state.isArchiveUsers,
+    page: state.currentPage,
+    ids: props.ids
+  });
+
+  return res;
+};
+
+const paginationFetch = async () => {
+  state.currentPage++;
+  const res = await fetchUsersWithPagination();
+  return res;
+};
+const changeScroll = parametr => {
+  state.isScrolling = parametr;
+};
+const callPagination = event => {
+  handleScroll(
+    event,
+    paginationFetch,
+    state.getUsersCount,
+    state.getUsersPaginate.length,
+    changeScroll,
+    state.isScrolling,
+    '.scroll-table',
+    scrollTable
+  );
+};
+
+onMounted(async () => {
+  state.loader = true;
+  const res = await fetchUsersWithPagination();
+  if (res?.rows?.length) {
+    const user = await store.dispatch('getUserById', res.rows[0].id);
+    emits('unmount_user_to_show', user);
+  }
+  if (scrollTable.value) {
+    scrollTable.value.addEventListener('scroll', callPagination);
+  }
+  state.loader = false;
+});
+onUnmounted(() => {
+  if (scrollTable.value) {
+    scrollTable.value.removeEventListener('scroll', callPagination);
+  }
+});
 </script>
 <style scoped></style>

@@ -6,8 +6,13 @@ export default {
     deficit: []
   },
   getters: {
+    /**
+     * В БД хранится только единственная запись
+     * @param {*} state
+     * @returns
+     */
     getDeficit(state) {
-      return state.deficit;
+      return state.deficit[0];
     }
   },
   actions: {

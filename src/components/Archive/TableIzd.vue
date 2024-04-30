@@ -2,7 +2,7 @@
   <table class="table-base-detal">
     <tr>
       <th colspan="3" style="font-size: 12px">
-        Кол-во: {{ allProduct.length }}
+        Кол-во: {{ state.allProduct.length }}
       </th>
     </tr>
     <tbody class="fixed_table_10">
@@ -24,7 +24,7 @@
       </tr>
     </tbody>
     <tr
-      v-for="prod in allProduct"
+      v-for="prod in state.allProduct"
       :key="prod"
       class="td-row"
       @click="e => setObject(prod, e.target.parentElement)"
@@ -36,46 +36,39 @@
   </table>
 
   <ProductModalInfo
-    :id="parametrs_product"
-    :key="productModalKey"
-    v-if="parametrs_product"
+    :id="state.parametrs_product"
+    :key="state.productModalKey"
+    v-if="state.parametrs_product"
   />
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapMutations } from 'vuex';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import { computed, reactive } from 'vue';
+import { useStore } from 'vuex';
 
-export default {
-  data() {
-    return {
-      selected: null,
-      tr: null,
+const store = useStore();
+const state = reactive({
+  selected: null,
+  tr: null,
+  parametrs_product: null,
+  productModalKey: null,
+  allProduct: computed(() => store.getters.allProduct)
+});
 
-      parametrs_product: null,
-      productModalKey: null
-    };
-  },
-  components: {
-    ProductModalInfo
-  },
-  computed: mapGetters(['allProduct']),
-  methods: {
-    ...mapMutations(['searchProduct']),
-    async setObject(prod, e) {
-      this.selected = prod;
-      this.tr = eSelectSpan(this.tr, e);
+const setObject = (prod, e) => {
+  state.selected = prod;
+  state.tr = eSelectSpan(state.tr, e);
 
-      if (!prod.id) return false;
+  if (!prod.id) return false;
 
-      this.parametrs_product = prod.id;
-      this.productModalKey = random(1, 999);
-    },
-    keySearch(str) {
-      this.searchProduct(String(str));
-    }
-  }
+  state.parametrs_product = prod.id;
+  state.productModalKey = random(1, 999);
+};
+
+const keySearch = str => {
+  store.commit('searchProduct', String(str));
 };
 </script>
 <style>

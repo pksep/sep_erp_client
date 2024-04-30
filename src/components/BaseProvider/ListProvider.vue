@@ -5,13 +5,13 @@
       <div :style="hiddens">
         <h3>Добавить поставщика</h3>
         <h4>База поставщиков</h4>
-        <TableProvider :allProvider="allProvider" @unmount="unmount_provider" />
+        <TableProvider
+          :allProvider="state.allProvider"
+          @unmount="unmount_provider"
+        />
 
         <div class="container__out-btn-control">
-          <div
-            class="btn-control out-btn-control"
-            v-if="hasRoleAcess('baseProvider', 'changeEverything')"
-          >
+          <div class="btn-control out-btn-control" v-if="state.hasAcess">
             <button class="btn-status" @click="destroyModalF('unmount')">
               Отменить
             </button>
@@ -24,37 +24,37 @@
     </div>
   </div>
 </template>
-<script>
-import MixModal from '@/mixins/mixmodal';
+<script setup>
+import { useModal } from '../../mixins/composable/useModal';
 import TableProvider from './TableProvider';
-import { mapGetters, mapActions } from 'vuex';
+import { useStore } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
 
-export default {
-  props: {
-    parametrs: {}
-  },
-  data() {
-    return {
-      provider: null
-    };
-  },
-  mixins: [MixModal],
-  computed: mapGetters(['allProvider', 'hasRoleAcess']),
-  components: { TableProvider },
-  methods: {
-    ...mapActions(['fetchGetProviders']),
-    unmount_provider(prov) {
-      this.provider = prov;
-    },
-    addProvider() {
-      this.$emit('unmount', this.provider);
-      this.destroyModalF();
-    }
-  },
-  async mounted() {
-    await this.fetchGetProviders();
-  }
+const emits = defineEmits(['unmount']);
+const store = useStore();
+
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
+
+const state = reactive({
+  provider: null,
+  allProvider: computed(() => store.getters.allProvider),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseProvider', 'changeEverything')
+  )
+});
+
+const unmount_provider = prov => {
+  state.provider = prov;
 };
+const addProvider = () => {
+  emits('unmount', state.provider);
+  destroyModalF();
+};
+
+onMounted(async () => {
+  await store.dispatch('fetchGetProviders');
+});
 </script>
 
 <style scoped>

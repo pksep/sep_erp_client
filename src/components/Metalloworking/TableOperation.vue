@@ -366,7 +366,7 @@
               <td id="th4" class="td-row" @click="openDetal(metal.detal)">
                 {{ metal.detal ? metal.detal.name : 'Нет детали' }}
               </td>
-              <td id="th5" class="center">{{ metal.kolvo_shipments }}</td>
+              <td id="th5" class="center">{{ actualShipments(metal) }}</td>
               <td id="th6" class="center">
                 {{ returnDateShipments(metal) }}
               </td>
@@ -595,6 +595,7 @@ import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ProductListModal from '@/components/BaseProduct/ProductListModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
+import { moreMinusNum } from '../../js/methods';
 
 export default {
   props: ['type_operation_id', 'name_operaiton'],
@@ -734,6 +735,7 @@ export default {
       this.filterMetaloworkingByShipments(detal_ids);
     },
     setMetalloworking(metall) {
+      console.log(metall);
       this.metallowokingSet = metall;
     },
     toSetOrdersMetal(work) {
@@ -1009,6 +1011,9 @@ export default {
         this.beforesOperations.push(newItem);
       }
       this.loader = false;
+    },
+    actualShipments({ kolvo_shipments, kolvo_create }) {
+      return moreMinusNum(kolvo_shipments - kolvo_create);
     }
   },
   async mounted() {

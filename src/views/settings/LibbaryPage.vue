@@ -9,7 +9,7 @@
         </tr>
         <tr
           class="td-row"
-          v-for="(chapt, inx) of getChapter"
+          v-for="(chapt, inx) of state.getChapter"
           @click="selected(chapt)"
           :key="chapt"
         >
@@ -17,82 +17,86 @@
           <td>{{ chapt.name }}</td>
         </tr>
       </table>
-      <div class="btn-control" v-if="hasAcess">
+      <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-small btn-add" @click="create">Создать</button>
         <button class="btn-small" @click="edit">Редактировать</button>
         <button class="btn-small" @click="remove">Удалить</button>
       </div>
     </div>
     <AddEditModal
-      :key="keyGenerateModal"
-      v-if="showGenerateModal"
-      :type="type_open"
-      :chapter="chapter_selected"
+      :key="state.keyGenerateModal"
+      v-if="state.showGenerateModal"
+      :type="state.type_open"
+      :chapter="state.chapter_selected"
       @unmount="unmount_chapter"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
-<script>
+<script setup>
 import { random } from 'lodash';
-import { mapActions, mapGetters } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
 import AddEditModal from '@/components/Library/AddEditModal';
 
-export default {
-  data() {
-    return {
-      keyGenerateModal: random(1, 999),
-      showGenerateModal: false,
-      chapter_selected: null,
-      type_open: 'create',
+const store = useStore();
 
-      loader: false
-    };
-  },
-  computed: {
-    ...mapGetters(['hasRoleAcess', 'getChapter']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'settings',
-        'changeEverything',
-        'libraryChapter',
-        true
-      );
-    }
-  },
-  components: { AddEditModal },
-  methods: {
-    ...mapActions(['getAllChapter', 'removeChapter']),
+const state = reactive({
+  keyGenerateModal: random(1, 999),
+  showGenerateModal: false,
+  chapter_selected: null,
+  type_open: 'create',
 
-    unmount_chapter() {
-      this.getAllChapter();
-    },
-    create() {
-      this.keyGenerateModal = random(1, 999);
-      this.showGenerateModal = true;
-      this.type_open = 'create';
-    },
-    edit() {
-      if (!this.chapter_selected) return false;
+  loader: false,
 
-      this.keyGenerateModal = random(1, 999);
-      this.showGenerateModal = true;
-      this.type_open = 'edit';
-    },
-    remove() {
-      if (!this.chapter_selected) return false;
+  getChapter: computed(() => store.getters.getChapter),
 
-      this.removeChapter(this.chapter_selected.id);
-    },
-    selected(chapted) {
-      this.chapter_selected = chapted;
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    await this.getAllChapter();
-    this.loader = false;
-  }
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'settings',
+      'changeEverything',
+      'libraryChapter',
+      true
+    )
+  )
+});
+
+const unmount_chapter = async () => {
+  state.loader = true;
+  await store.dispatch('getAllChapter');
+  state.loader = false;
 };
+
+const create = () => {
+  state.keyGenerateModal = random(1, 999);
+  state.showGenerateModal = true;
+  state.type_open = 'create';
+};
+
+const edit = () => {
+  if (!state.chapter_selected) return false;
+
+  state.keyGenerateModal = random(1, 999);
+  state.showGenerateModal = true;
+  state.type_open = 'edit';
+};
+
+const remove = async () => {
+  if (!state.chapter_selected) return false;
+
+  state.loader = true;
+  await store.dispatch('removeChapter', state.chapter_selected.id);
+  state.loader = false;
+};
+
+const selected = chapted => {
+  state.chapter_selected = chapted;
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('getAllChapter');
+  state.loader = false;
+});
 </script>

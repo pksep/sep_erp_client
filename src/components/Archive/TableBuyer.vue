@@ -1,7 +1,9 @@
 <template>
   <table class="table-base-detal">
     <tr>
-      <th colspan="2" style="font-size: 12px">Кол-во: {{ allBuyer.length }}</th>
+      <th colspan="2" style="font-size: 12px">
+        Кол-во: {{ state.allBuyer.length }}
+      </th>
     </tr>
     <tbody class="fixed_table_10">
       <tr>
@@ -18,7 +20,7 @@
       </tr>
     </tbody>
     <tr
-      v-for="buyer in allBuyer"
+      v-for="buyer in state.allBuyer"
       :key="buyer"
       class="td-row"
       @click="e => setObject(buyer, e.target.parentElement)"
@@ -28,29 +30,26 @@
     </tr>
   </table>
 </template>
-<script>
+<script setup>
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapMutations } from 'vuex';
+import { useStore } from 'vuex';
+import { computed, reactive } from 'vue';
 
-export default {
-  data() {
-    return {
-      selected: null,
-      tr: null
-    };
-  },
-  computed: mapGetters(['allBuyer']),
-  methods: {
-    ...mapMutations(['searchBuyerMutations']),
-    async setObject(buyer, e) {
-      this.selected = buyer;
+const store = useStore();
 
-      this.tr = eSelectSpan(this.tr, e);
-    },
-    keySearch(str) {
-      this.searchBuyerMutations(String(str));
-    }
-  }
+const state = reactive({
+  selected: null,
+  tr: null,
+  allBuyer: computed(() => store.getters.allBuyer)
+});
+
+const setObject = (buyer, e) => {
+  state.selected = buyer;
+  state.tr = eSelectSpan(state.tr, e);
+};
+
+const keySearch = str => {
+  store.commit('searchBuyerMutations', String(str));
 };
 </script>
 <style>

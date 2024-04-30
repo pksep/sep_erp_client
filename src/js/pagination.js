@@ -18,19 +18,17 @@ const handleScroll = (
 
   const scrollBlock = event.target;
   const scrollBottom =
-    scrollBlock.scrollHeight - scrollBlock.scrollTop - scrollBlock.clientHeight;
+    scrollBlock.scrollHeight - scrollBlock.clientHeight - scrollBlock.scrollTop;
   const currentScrollTop = scrollBlock.scrollTop;
 
   const shoouldFetchFiles =
     scrollBottom < scrollBlock.clientHeight * 0.1 &&
     filesCount > allFilesLength;
   shoouldFetchFiles
-    ? setTimeout(() => {
-        fetchFunction().then(() => {
-          scrollUp(currentScrollTop, scrollElement, el);
-          changeIsScrol(false);
-        });
-      }, 200)
+    ? fetchFunction().then(() => {
+        scrollUp(currentScrollTop, scrollElement, el);
+        changeIsScrol(false);
+      })
     : changeIsScrol(false);
 };
 

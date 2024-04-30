@@ -9,9 +9,9 @@
       </div>
     </div>
     <div class="clock">
-      <DatePicker v-model="date" color="gray">
+      <DatePicker v-model="state.date" color="gray">
         <template v-slot="{ inputEvents }">
-          <span class="data" v-on="inputEvents">{{ clocks }}</span>
+          <span class="data" v-on="inputEvents">{{ state.clocks }}</span>
         </template>
       </DatePicker>
     </div>
@@ -20,17 +20,17 @@
         <unicon name="user" fill="white" />
         <p style="padding-right: 15px; padding-left: 10px">
           <span class="initial">
-            {{ getAuth ? getAuth.login : '' }}
+            {{ state.getAuth ? state.getAuth.login : '' }}
             <span class="status_online_circle tooltip">
               <span class="tooltiptext">Сотрудник в системе</span>
             </span>
           </span>
           <span class="role">
-            {{ getAuth && getAuth.role ? getAuth.role.description : '' }}
+            {{ state.getAuth?.role?.description || '' }}
           </span>
         </p>
       </div>
-      <a @click="exit">
+      <a @click="emits('exit')">
         <unicon name="power" fill="white" />
       </a>
     </div>
@@ -41,40 +41,25 @@
     </router-link>
   </div>
 </template>
-<script>
-import { dataFormat, timeFormat } from '@/js/';
-import { mapGetters, mapMutations } from 'vuex';
+<script setup>
+import { useStore } from 'vuex';
+import { computed, onBeforeUnmount, reactive } from 'vue';
 
-export default {
-  data() {
-    return {
-      clocks: '',
-      idInterval: Number,
-      date: new Date()
-    };
-  },
-  computed: mapGetters(['getAuth']),
-  created() {
-    this.clocks = this.getClock();
+const store = useStore();
+const state = reactive({
+  clocks: new Date().toLocaleString('ru-RU'),
+  date: new Date(),
 
-    this.idInterval = setInterval(() => {
-      this.clocks = this.getClock();
-    }, 1000);
-  },
-  beforeUnmount() {
-    clearInterval(this.idInterval);
-  },
-  methods: {
-    ...mapMutations(['unAuth']),
-    getClock() {
-      const strDat = dataFormat() + ' ' + timeFormat();
-      return strDat;
-    },
-    exit() {
-      this.$emit('exit');
-    }
-  }
-};
+  getAuth: computed(() => store.getters.getAuth)
+});
+
+const emits = defineEmits(['exit']);
+
+const idInterval = () =>
+  setInterval(() => (state.clocks = new Date().toLocaleString('ru-RU')), 1000);
+idInterval();
+
+onBeforeUnmount(() => clearInterval(idInterval()));
 </script>
 
 <style>

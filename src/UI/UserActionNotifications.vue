@@ -1,6 +1,6 @@
 <template>
-  <div class="main" v-if="messages?.length">
-    <div v-for="(item, inx) of messages" :key="inx">
+  <div class="main" v-if="state.messages?.length">
+    <div v-for="(item, inx) of state.messages" :key="inx">
       <div class="message-folder-block">
         <div class="header">
           <div class="data">
@@ -29,45 +29,36 @@
     </div>
   </div>
 </template>
-<script>
-import { mapMutations } from 'vuex';
+<script setup>
+import { computed, reactive, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import { useStore } from 'vuex';
 
-export default {
-  data() {
-    return {
-      messages: []
-    };
-  },
-  watch: {
-    userActionNotified: {
-      immediate: true,
-      handler(newVal) {
-        this.messages = newVal;
-        newVal.forEach(message => {
-          this.removeMessageAfterDelay(message.id);
-        });
-      }
-    }
-  },
-  computed: {
-    userActionNotified() {
-      return this.$store.getters.getSseNotified;
-    }
-  },
-  methods: {
-    ...mapMutations(['removeSseNotified']),
-    destroyInformFolder({ id }) {
-      this.removeSseNotified(id);
-    },
-    reloadPage() {
-      this.$router.go(0);
-    },
-    removeMessageAfterDelay(id) {
-      setTimeout(() => {
-        this.$store.commit('removeSseNotified', id);
-      }, 7000);
-    }
+const store = useStore();
+const router = useRouter();
+const state = reactive({
+  messages: [],
+
+  userActionNotified: computed(() => store.getters.getSseNotified)
+});
+
+watch(
+  () => store.userActionNotified,
+  newVal => {
+    state.messages = newVal;
+    console.log(newVal);
+    newVal.forEach(message => {
+      setTimeout(() => destroyInformFolder(message), 7000);
+    });
   }
+);
+
+function destroyInformFolder({ id }) {
+  store.commit('removeSseNotified', id);
+}
+
+const reloadPage = () => {
+  router.go(0);
 };
 </script>
 

@@ -12,7 +12,7 @@
         <table style="width: 300px">
           <tr
             class="td-row"
-            v-for="chapt of getChapter"
+            v-for="chapt of state.getChapter"
             :key="chapt"
             @click="e => setChapter(chapt, e.target)"
           >
@@ -32,7 +32,7 @@
               <th>Просмотреть или перейти</th>
             </tr>
             <tr
-              v-for="link of getLinks"
+              v-for="link of state.getLinks"
               :key="link"
               class="td-row"
               @click="e => setLinks(link, e.target.parentElement)"
@@ -65,23 +65,27 @@
           <button
             class="btn-small"
             v-if="
-              hasAcess &&
-              select_link &&
-              select_link.responsible_id == getAuth.id
+              state.hasAcess &&
+              state.select_link &&
+              state.select_link.responsible_id == state.getAuth.id
             "
             @click="toBan"
           >
             В архив
           </button>
           <!-- <button class="btn-small" v-if='select_link'>Забрать себе</button> -->
-          <button class="btn-small" @click="editFileLink" v-if="select_link">
+          <button
+            class="btn-small"
+            @click="editFileLink"
+            v-if="state.select_link"
+          >
             Редактировать
           </button>
           <button class="btn-small" @click="addFileLink">
             Добавить файл или ссылку
           </button>
           <button
-            v-if="select_link && !select_link.is_link"
+            v-if="state.select_link && !state.select_link.is_link"
             class="btn-small btn-add"
             @click="saveDocunment"
           >
@@ -90,143 +94,135 @@
         </div>
       </div>
     </div>
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
     <AddFileLink
-      :key="keyLinlFile"
-      v-if="showLinkFile"
-      :select_chapter="select_chapter"
-      :type_open="type_open"
-      :links="select_link"
+      :key="state.keyLinlFile"
+      v-if="state.showLinkFile"
+      :select_chapter="state.select_chapter"
+      :type_open="state.type_open"
+      :links="state.select_link"
     />
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
+import { useStore } from 'vuex';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
+import { computed, onMounted, reactive } from 'vue';
 import OpensFile from '@/components/FileBase/OpenFile';
 import AddFileLink from '@/components/Library/AddFile';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 
-export default {
-  data() {
-    return {
-      loader: false,
-      select_chapter: null,
-      select_link: null,
-      span_chapter: null,
-      span_link: null,
-      keyLinlFile: random(1, 999),
-      showLinkFile: false,
-      itemFiles: null,
-      keyWhenModalGenerateFileOpen: random(10, 999),
+const store = useStore();
+const state = reactive({
+  loader: false,
+  select_chapter: null,
+  select_link: null,
+  span_chapter: null,
+  span_link: null,
+  keyLinlFile: random(1, 999),
+  showLinkFile: false,
+  itemFiles: null,
+  keyWhenModalGenerateFileOpen: random(10, 999),
 
-      type_open: 'create'
-    };
-  },
-  computed: {
-    ...mapGetters(['getChapter', 'getLinks', 'getAuth', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('library', 'changeEverything');
-    }
-  },
-  components: { AddFileLink, OpensFile },
-  methods: {
-    ...mapActions([
-      'getAllChapter',
-      'getAllLinks',
-      'fetchToBanLinks',
-      'addLinkToFavorite'
-    ]),
-    ...mapMutations(['filterLinksToChapter', 'returnAllLinks']),
+  type_open: 'create',
 
-    setChapter(chapter, e) {
-      if (this.select_chapter && chapter.id == this.select_chapter.id)
-        return this.returnAllLinks();
-      this.select_chapter = chapter;
+  getChapter: computed(() => store.getters.getChapter),
+  getLinks: computed(() => store.getters.getLinks),
+  getAuth: computed(() => store.getters.getAuth),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('library', 'changeEverything')
+  )
+});
 
-      this.span_chapter = eSelectSpan(this.span_chapter, e);
+const setChapter = (chapter, e) => {
+  if (state.select_chapter && chapter.id == state.select_chapter.id)
+    return store.commit('returnAllLinks');
+  state.select_chapter = chapter;
 
-      this.filterLinksToChapter(chapter);
-    },
-    setLinks(link, e) {
-      this.select_link = link;
-      this.span_link = eSelectSpan(this.span_link, e);
-    },
-    addFileLink() {
-      if (!this.select_chapter) return showMessage('', 'Выберите раздел', 'w');
-      this.keyLinlFile = random(1, 999);
-      this.showLinkFile = true;
-      this.type_open = 'create';
-    },
-    editFileLink() {
-      if (!this.select_link)
-        return showMessage(
-          '',
-          'Сначала выберите что хотите отредактировать',
-          'w'
-        );
-      this.keyLinlFile = random(1, 999);
-      this.showLinkFile = true;
-      this.type_open = 'edit';
-    },
-    openDocuments(documents) {
-      if (!documents.length) return false;
-      this.itemFiles = documents[0];
-      this.keyWhenModalGenerateFileOpen = random(1, 999);
-    },
-    getFormat(link) {
-      if (link.documents && link.documents.length) {
-        const doc = link.documents[0].name;
-        return doc.split('.')[doc.split('.').length - 1].toUpperCase();
-      }
-    },
-    async toBan() {
-      if (!this.select_link) return false;
-      await this.fetchToBanLinks(this.select_link.id);
+  state.span_chapter = eSelectSpan(state.span_chapter, e);
 
-      showMessage('', 'Успешно перенесено в архив', 's');
-    },
-    saveDocunment() {
-      if (!this.select_link) return false;
-      if (!this.select_link.documents || !this.select_link.documents.length)
-        return false;
-      window
-        .open(
-          `${PATH_TO_FILE_CDN + this.select_link.documents[0].path}`,
-          '_blank'
-        )
-        .focus();
-    },
-    isFavorites(link) {
-      if (!link.users || !link.users.length) return false;
-      for (const user of link.users) {
-        if (user.id == this.getAuth.id) return true;
-      }
-      return false;
-    },
-    async addToFavorites(link) {
-      if (!this.getAuth.id) return false;
-      await this.addLinkToFavorite({
-        user_id: this.getAuth.id,
-        links_id: link.id
-      });
-      showMessage('', 'Избранное изменено!', 's');
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    await this.getAllChapter();
-    await this.getAllLinks();
-    this.loader = false;
+  store.commit('filterLinksToChapter', chapter);
+};
+
+const setLinks = (link, e) => {
+  state.select_link = link;
+  state.span_link = eSelectSpan(state.span_link, e);
+};
+
+const addFileLink = () => {
+  if (!state.select_chapter) return showMessage('', 'Выберите раздел', 'w');
+  state.keyLinlFile = random(1, 999);
+  state.showLinkFile = true;
+  state.type_open = 'create';
+};
+
+const editFileLink = () => {
+  if (!state.select_link)
+    return showMessage('', 'Сначала выберите что хотите отредактировать', 'w');
+  state.keyLinlFile = random(1, 999);
+  state.showLinkFile = true;
+  state.type_open = 'edit';
+};
+
+const openDocuments = documents => {
+  if (!documents.length) return false;
+  state.itemFiles = documents[0];
+  state.keyWhenModalGenerateFileOpen = random(1, 999);
+};
+
+const getFormat = link => {
+  if (link.documents && link.documents.length) {
+    const doc = link.documents[0].name;
+    return doc.split('.')[doc.split('.').length - 1].toUpperCase();
   }
 };
+
+const toBan = async () => {
+  if (!state.select_link) return false;
+  await store.dispatch('fetchToBanLinks', state.select_link.id);
+
+  showMessage('', 'Успешно перенесено в архив', 's');
+};
+
+const saveDocunment = () => {
+  if (!state.select_link) return false;
+  if (!state.select_link.documents || !state.select_link.documents.length)
+    return false;
+  window
+    .open(`${PATH_TO_FILE_CDN + state.select_link.documents[0].path}`, '_blank')
+    .focus();
+};
+
+const isFavorites = link => {
+  if (!link.users || !link.users.length) return false;
+  for (const user of link.users) {
+    if (user.id == state.getAuth.id) return true;
+  }
+  return false;
+};
+
+const addToFavorites = async link => {
+  if (!state.getAuth.id) return false;
+  await store.dispatch('addLinkToFavorite', {
+    user_id: state.getAuth.id,
+    links_id: link.id
+  });
+  showMessage('', 'Избранное изменено!', 's');
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('getAllChapter');
+  await store.dispatch('getAllLinks');
+  state.loader = false;
+});
 </script>
 
 <style scoped>

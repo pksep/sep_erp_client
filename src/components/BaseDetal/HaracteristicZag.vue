@@ -42,7 +42,7 @@
           </td>
         </tr>
       </table>
-      <div class="btn-control" v-if="acess">
+      <div class="btn-control" v-if="props.acess">
         <button class="btn-add btn-small" @click="addHaracteristic">
           Добавить
         </button>
@@ -214,205 +214,209 @@
     />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
-import { mapActions } from 'vuex';
 import { showMessage } from '@/js';
 import { moreMinusNum } from '@/js/methods';
 import { calculateHaracteristics } from '@/components/BaseDetal/js/';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
+import { useStore } from 'vuex';
+import { onMounted, reactive, watch } from 'vue';
 
-export default {
-  props: {
-    parent: {},
-    mat_zag_props: {},
-    mat_zag_zam_props: {},
-    acess: {
-      type: Boolean,
-      default: false
-    }
+const emits = defineEmits(['unmount_har_zam']);
+const store = useStore();
+const props = defineProps({
+  parent: {},
+  mat_zag_props: {},
+  mat_zag_zam_props: {},
+  acess: {
+    type: Boolean,
+    default: false
+  }
+});
+
+const state = reactive({
+  modalMaterialKey: null,
+  selectHaracteristic: null,
+  mat_zag: null,
+  mat_zag_zam: null,
+  selectTypeMaterial: null,
+  getIsZagZam: false,
+
+  characteristic: [{ name: 'Масса детали', ez: 'кг', znach: 0 }],
+
+  workpiece_characterization: {
+    dxl: {
+      d: 0,
+      l: 0
+    },
+    length: 0,
+    width: 0,
+    height: 0,
+    wallThickness: 0,
+    outsideDiameter: 0,
+    thickness: 0,
+    areaCrossSectional: 0,
+    density: 0,
+    mass: 0,
+    trash: 0
   },
-  data() {
-    return {
-      modalMaterialKey: null,
-      selectHaracteristic: null,
-      mat_zag: null,
-      mat_zag_zam: null,
-      selectTypeMaterial: null,
-      getIsZagZam: false,
 
-      characteristic: [{ name: 'Масса детали', ez: 'кг', znach: 0 }],
+  table_key: null
+});
 
-      workpiece_characterization: {
-        dxl: {
-          d: 0,
-          l: 0
-        },
-        length: 0,
-        width: 0,
-        height: 0,
-        wallThickness: 0,
-        outsideDiameter: 0,
-        thickness: 0,
-        areaCrossSectional: 0,
-        density: 0,
-        mass: 0,
-        trash: 0
-      },
+watch(state.workpiece_characterization, {
+  handler(newValue) {
+    const mass =
+      newValue.density * (newValue.areaCrossSectional * newValue.length);
 
-      table_key: null
-    };
+    state.workpiece_characterization.mass = mass || 0;
+    const trash = mass - Number(state.characteristic[0].znach) || 0;
+    state.workpiece_characterization.trash = moreMinusNum(trash) || 0;
+    doemits();
   },
-  components: { ModalBaseMaterial },
-  watch: {
-    workpiece_characterization: {
-      handler(newValue) {
-        const mass =
-          newValue.density * (newValue.areaCrossSectional * newValue.length);
+  deep: true
+});
 
-        this.workpiece_characterization.mass = mass || 0;
-        const trash = mass - Number(this.characteristic[0].znach) || 0;
-        this.workpiece_characterization.trash = moreMinusNum(trash) || 0;
-        this.emits();
-      },
-      deep: true
-    }
-  },
-  methods: {
-    ...mapActions(['getOneTypeMaterial']),
-    unmount_material({ material }) {
-      if (this.getIsZagZam) {
-        this.mat_zag_zam = material;
-      } else {
-        this.mat_zag = material;
-        if (material) {
-          this.selectTypeMaterial = material.material;
-          this.calcParametr(material);
-        } else this.nullable();
-      }
+const unmount_material = ({ material }) => {
+  if (state.getIsZagZam) {
+    state.mat_zag_zam = material;
+  } else {
+    state.mat_zag = material;
+    if (material) {
+      state.selectTypeMaterial = material.typeMaterial;
+      calcParametr(material);
+    } else nullable();
+  }
 
-      this.table_key = random(1, 999);
-      this.emits();
-    },
-    // ТОЛЬКО ПЕРЕМЕННЫЕ ЗНАЧЕНИЯ МОЖНО РЕДАКТИРОВАТЬ !!!
-    getMaterialForDetal(getIsZagZam = false) {
-      this.modalMaterialKey = random(1, 999);
-      this.getIsZagZam = getIsZagZam;
-    },
-    calcParametr(material) {
-      if (!material) {
-        return showMessage('', 'Не полный материал', 'i');
-      }
+  state.table_key = random(1, 999);
+  doemits();
+};
+// ТОЛЬКО ПЕРЕМЕННЫЕ ЗНАЧЕНИЯ МОЖНО РЕДАКТИРОВАТЬ !!!
+const getMaterialForDetal = (getIsZagZam = false) => {
+  state.modalMaterialKey = random(1, 999);
+  state.getIsZagZam = getIsZagZam;
+};
 
-      calculateHaracteristics(
-        {
-          ...material.characteristics
-        },
-        this
-      );
-      this.emits();
-    },
-    addHaracteristic() {
-      this.characteristic.push({ name: 'Масса', ez: 'кг', znach: 0 });
-    },
-    removeHaracteristic() {
-      if (this.selectHaracteristic?.inx == 0) return false;
-      if (this.selectHaracteristic) {
-        this.characteristic.splice(this.selectHaracteristic.inx, 1);
-        this.selectHaracteristic = null;
-      }
-    },
-    selectHaracteristicFunction(har, inx) {
-      console.log(har, inx);
-      this.selectHaracteristic = { har, inx };
-    },
-    changeHaracteristic(val, inst, inx) {
-      if (inst == 'name') this.characteristic[inx].name = val;
-      if (inst == 'ez') this.characteristic[inx].ez = val;
-      if (inst == 'znach') {
-        this.characteristic[inx].znach = val;
-        if (inx == 0)
-          this.workpiece_characterization.trash =
-            Number(this.characteristic[0].znach) -
-            this.workpiece_characterization.mass;
-      }
+const calcParametr = material => {
+  if (!material) {
+    return showMessage('', 'Не полный материал', 'i');
+  }
 
-      this.emits();
+  calculateHaracteristics(
+    {
+      ...material.characteristics
     },
-    emits() {
-      this.$emit('unmount_har_zam', {
-        workpiece_characterization: this.workpiece_characterization,
-        mat_zag: this.mat_zag,
-        mat_zag_zam: this.mat_zag_zam,
-        characteristic: this.characteristic
-      });
-    },
-    updateObj(data) {
-      this.workpiece_characterization = {
-        dxl: {
-          d: data?.workpiece_characterization?.dxl?.d || 0,
-          l: data?.workpiece_characterization?.dxl?.l || 0
-        },
-        length: data?.workpiece_characterization['length'] || 0,
-        width: data?.workpiece_characterization?.width || 0,
-        height: data?.workpiece_characterization?.height || 0,
-        wallThickness: data?.workpiece_characterization?.wallThickness || 0,
-        outsideDiameter: data?.workpiece_characterization?.outsideDiameter || 0,
-        thickness: data?.workpiece_characterization?.thickness || 0,
-        areaCrossSectional:
-          data?.workpiece_characterization?.areaCrossSectional || 0,
-        mass: data?.workpiece_characterization?.mass || 0,
-        trash: data?.workpiece_characterization?.trash || 0,
-        density: data?.workpiece_characterization?.density || 0
-      };
-    },
-    // ОБнуляет заготовку материала
-    nullable() {
-      this.updateObj(null);
-      this.emits();
-    },
-    isDisabled(field) {
-      if (!this.selectTypeMaterial || !field) return true;
-      return this.selectTypeMaterial?.characteristics[field]?.znach ===
-        'variable'
-        ? false
-        : true;
-    },
-    isShowHaracteristics(key) {
-      try {
-        const tmCharacteristics = this.selectTypeMaterial?.characteristics;
-        const materialCharacteristics = this.mat_zag?.characteristics;
+    state
+  );
+  doemits();
+};
 
-        if (!tmCharacteristics || !materialCharacteristics) return false;
-        if (!tmCharacteristics[key] || !materialCharacteristics[key])
-          return false;
+const addHaracteristic = () => {
+  state.characteristic.push({ name: 'Масса', ez: 'кг', znach: 0 });
+};
 
-        const tm = tmCharacteristics[key].znach === 'variable' ? true : false;
-        const m = materialCharacteristics[key].znach > 0;
-        return tm || m;
-      } catch (err) {
-        console.error(err);
-      }
-    }
-  },
-  async mounted() {
-    if (!this.parent) return;
-
-    this.updateObj(this.parent);
-
-    this.characteristic = this.parent.characteristic;
-    if (this.mat_zag_props) {
-      this.mat_zag = this.mat_zag_props;
-      if (this.mat_zag.materialsId)
-        this.selectTypeMaterial = await this.getOneTypeMaterial(
-          this.mat_zag.materialsId
-        );
-    }
-    if (this.mat_zag_zam_props) this.mat_zag_zam = this.mat_zag_zam_props;
-
-    this.table_key = random(1, 999);
+const removeHaracteristic = () => {
+  if (state.selectHaracteristic?.inx == 0) return false;
+  if (state.selectHaracteristic) {
+    state.characteristic.splice(state.selectHaracteristic.inx, 1);
+    state.selectHaracteristic = null;
   }
 };
+
+const selectHaracteristicFunction = (har, inx) => {
+  state.selectHaracteristic = { har, inx };
+};
+
+const changeHaracteristic = (val, inst, inx) => {
+  if (inst == 'name') state.characteristic[inx].name = val;
+  if (inst == 'ez') state.characteristic[inx].ez = val;
+  if (inst == 'znach') {
+    state.characteristic[inx].znach = val;
+    if (inx == 0)
+      state.workpiece_characterization.trash =
+        Number(state.characteristic[0].znach) -
+        state.workpiece_characterization.mass;
+  }
+
+  doemits();
+};
+
+const doemits = () => {
+  emits('unmount_har_zam', {
+    workpiece_characterization: state.workpiece_characterization,
+    mat_zag: state.mat_zag,
+    mat_zag_zam: state.mat_zag_zam,
+    characteristic: state.characteristic
+  });
+};
+
+const updateObj = data => {
+  state.workpiece_characterization = {
+    dxl: {
+      d: data?.workpiece_characterization?.dxl?.d || 0,
+      l: data?.workpiece_characterization?.dxl?.l || 0
+    },
+    length: data?.workpiece_characterization['length'] || 0,
+    width: data?.workpiece_characterization?.width || 0,
+    height: data?.workpiece_characterization?.height || 0,
+    wallThickness: data?.workpiece_characterization?.wallThickness || 0,
+    outsideDiameter: data?.workpiece_characterization?.outsideDiameter || 0,
+    thickness: data?.workpiece_characterization?.thickness || 0,
+    areaCrossSectional:
+      data?.workpiece_characterization?.areaCrossSectional || 0,
+    mass: data?.workpiece_characterization?.mass || 0,
+    trash: data?.workpiece_characterization?.trash || 0,
+    density: data?.workpiece_characterization?.density || 0
+  };
+};
+// ОБнуляет заготовку материала
+const nullable = () => {
+  updateObj(null);
+  doemits();
+};
+
+const isDisabled = field => {
+  if (!state.selectTypeMaterial || !field) return true;
+  return state.selectTypeMaterial?.characteristics[field]?.znach === 'variable'
+    ? false
+    : true;
+};
+
+const isShowHaracteristics = key => {
+  try {
+    const tmCharacteristics = state.selectTypeMaterial?.characteristics;
+    const materialCharacteristics = state.mat_zag?.characteristics;
+
+    if (!tmCharacteristics || !materialCharacteristics) return false;
+    if (!tmCharacteristics[key] || !materialCharacteristics[key]) return false;
+
+    const tm = tmCharacteristics[key].znach === 'variable' ? true : false;
+    const m = materialCharacteristics[key].znach > 0;
+    return tm || m;
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+onMounted(async () => {
+  if (!props.parent) return;
+
+  updateObj(props.parent);
+
+  state.characteristic = props.parent.characteristic;
+  if (props.mat_zag_props) {
+    state.mat_zag = props.mat_zag_props;
+    if (state.mat_zag.typeMaterialsId)
+      state.selectTypeMaterial = await store.dispatch(
+        'getOneTypeMaterial',
+        state.mat_zag.typeMaterialsId
+      );
+  }
+  if (props.mat_zag_zam_props) state.mat_zag_zam = props.mat_zag_zam_props;
+
+  state.table_key = random(1, 999);
+});
 </script>
 
 <style scoped>
