@@ -5,26 +5,26 @@
       <div :style="hiddens">
         <div
           class="right_info_block"
-          v-if="getOneMaterial && getOneMaterial.name"
+          v-if="state.getOneMaterial && state.getOneMaterial.name"
         >
           <div class="block">
             <h3>Краткая Информация об Материале</h3>
             <p class="name_parg">
               <span class="title_span">Наименование: </span
-              ><span>{{ getOneMaterial.name }}</span>
+              ><span>{{ state.getOneMaterial.name }}</span>
             </p>
             <MediaSlider
               :width="'width: 93%;'"
-              v-if="getOneMaterial.documents?.length"
-              :data="getOneMaterial?.documents"
-              :key="getOneMaterial?.documents"
+              v-if="state.getOneMaterial.documents?.length"
+              :data="state.getOneMaterial?.documents"
+              :key="state.getOneMaterial?.documents"
             />
             <button
               style="width: 98%"
-              v-if="getOneMaterial"
+              v-if="state.getOneMaterial"
               @click="
-                $router.push({
-                  path: `/material/add/edit/${this.getOneMaterial.id}`
+                router.push({
+                  path: `/material/add/edit/${state.getOneMaterial.id}`
                 })
               "
               class="btn"
@@ -38,11 +38,11 @@
                 style="width: 90%; height: 120px"
                 cols="30"
                 rows="10"
-                :value="getOneMaterial.description"
+                :value="state.getOneMaterial.description"
               >
               </textarea>
             </div>
-            <div v-if="getOneMaterial.documents?.length > 0">
+            <div v-if="state.getOneMaterial.documents?.length > 0">
               <h3>Документы</h3>
               <table style="width: 100%">
                 <tr>
@@ -50,7 +50,7 @@
                 </tr>
                 <tr
                   class="td-row"
-                  v-for="doc in getOneMaterial.documents"
+                  v-for="doc in state.getOneMaterial.documents"
                   :key="doc"
                   @click="setDocs(doc)"
                 >
@@ -61,22 +61,22 @@
                 <button class="btn-small" @click="openDock">Открыть</button>
               </div>
               <OpensFile
-                :parametrs="itemFiles"
-                v-if="showFile"
-                :key="keyWhenModalGenerateFileOpen"
+                :parametrs="state.itemFiles"
+                v-if="state.showFile"
+                :key="state.keyWhenModalGenerateFileOpen"
               />
             </div>
             <h3
               @click="providershow"
-              v-if="getOneMaterial?.providers?.length"
+              v-if="state.getOneMaterial?.providers?.length"
               style="cursor: pointer"
             >
-              Поставищики {{ getOneMaterial.providers.length }}
+              Поставищики {{ state.getOneMaterial.providers.length }}
             </h3>
             <ShowProvider
-              :allProvider="getOneMaterial.providers"
-              :key="keyProvidersModalEq"
-              v-if="showProvidersEq"
+              :allProvider="state.getOneMaterial.providers"
+              :key="state.keyProvidersModalEq"
+              v-if="state.showProvidersEq"
             />
             <ModalInformation
               v-if="showModalInformation"
@@ -88,64 +88,62 @@
     </div>
   </div>
 </template>
-<script>
+<script setup>
 import { isEmpty, random } from 'lodash';
-import MixModal from '../../mixins/mixmodal';
-import { mapGetters, mapActions } from 'vuex';
 import OpensFile from '@/components/FileBase/OpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '../../mixins/composable/useModal';
+import { useRouter } from 'vue-router';
 
-export default {
-  props: ['id'],
-  data() {
-    return {
-      inputs: '',
-      itemFiles: null,
-      showFile: false,
-      showProvidersEq: false,
-      keyProvidersModalEq: random(1, 999),
-      keyWhenModalGenerateFileOpen: random(1, 999)
-    };
-  },
-  computed: mapGetters(['getOneMaterial']),
-  mixins: [MixModal],
-  components: {
-    OpensFile,
-    ShowProvider,
-    MediaSlider
-  },
-  methods: {
-    ...mapActions(['fetchGetOneMaterial', 'getIncludeForMaterial']),
-    setDocs(dc) {
-      this.itemFiles = dc;
-    },
-    openDock() {
-      if (isEmpty(this.itemFiles)) return 0;
+const emits = defineEmits(['unmount']);
+const store = useStore();
+const router = useRouter();
 
-      this.showFile = true;
-      this.keyWhenModalGenerateFileOpen = random(10, 999);
-    },
-    providershow() {
-      if (this.getOneMaterial.providers.length > 0) {
-        this.keyProvidersModalEq = random(1, 999);
-        this.showProvidersEq = true;
-      }
-    }
-  },
-  async mounted() {
-    if (!this.$props.id) return this.destroyModalF();
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
+const props = defineProps({
+  id: String
+});
 
-    await this.fetchGetOneMaterial({ id: this.$props.id, light: false });
+const state = reactive({
+  itemFiles: null,
+  showFile: false,
+  showProvidersEq: false,
+  keyProvidersModalEq: random(1, 999),
+  keyWhenModalGenerateFileOpen: random(1, 999),
+  getOneMaterial: computed(() => store.getters.getOneMaterial)
+});
+const setDocs = dc => {
+  state.itemFiles = dc;
+};
+const openDock = () => {
+  if (isEmpty(state.itemFiles)) return 0;
 
-    const { documents } = await this.getIncludeForMaterial({
-      id: this.$props.id,
-      includes: ['documents']
-    });
-
-    this.getOneMaterial.documents = documents ? documents : [];
+  state.showFile = true;
+  state.keyWhenModalGenerateFileOpen = random(10, 999);
+};
+const providershow = () => {
+  if (state.getOneMaterial.providers.length > 0) {
+    state.keyProvidersModalEq = random(1, 999);
+    state.showProvidersEq = true;
   }
 };
+
+onMounted(async () => {
+  if (!props.id) return destroyModalF();
+
+  await store.dispatch('fetchGetOneMaterial', { id: props.id, light: false });
+
+  const { documents } = await store.dispatch('getIncludeForMaterial', {
+    id: props.id,
+    includes: ['documents']
+  });
+
+  state.getOneMaterial.documents = documents ? documents : [];
+});
 </script>
 
 <style scoped>

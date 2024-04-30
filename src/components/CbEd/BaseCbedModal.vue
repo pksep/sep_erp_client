@@ -30,7 +30,7 @@
                   </td>
                 </tr>
                 <tr
-                  v-for="product in allProduct"
+                  v-for="product in state.allProduct"
                   :key="product"
                   class="td-row"
                   @click="e => setProduct(product, e.target.parentElement)"
@@ -66,7 +66,7 @@
                   </td>
                 </tr>
                 <tr
-                  v-for="cb in allCbed"
+                  v-for="cb in state.allCbed"
                   :key="cb"
                   class="td-row"
                   @click="e => setCbed(cb, e.target.parentElement)"
@@ -94,7 +94,7 @@
             </p>
           </div>
           <!-- Cbed List -->
-          <div v-if="cbedList.length > 0">
+          <div v-if="state.cbedList.length > 0">
             <table>
               <tr>
                 <th>Артикул</th>
@@ -103,7 +103,7 @@
                 <th>Количество</th>
                 <th>Действие</th>
               </tr>
-              <tr v-for="cb of cbedList" :key="cb">
+              <tr v-for="cb of state.cbedList" :key="cb">
                 <td class="td_kolvo">
                   <input
                     class="inputs-small"
@@ -146,7 +146,7 @@
               class="btn-status btn-black"
               style="height: 0px"
               @click="returnCbedList"
-              v-if="cbedList"
+              v-if="state.cbedList"
             >
               Добавить выбранное
             </button>

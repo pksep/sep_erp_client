@@ -16,7 +16,7 @@
       </p>
       <p>
         <span>Ответственный: </span>
-        <select class="select-small sle" v-model="obj.responsible">
+        <select class="select-small sle" v-model="state.obj.responsible">
           <option v-for="user in state.getUsers" :key="user" :value="user.id">
             {{ user.login }}
           </option>
@@ -264,6 +264,7 @@
         <h3 class="link_h3">Принадлежность</h3>
       </div>
     </div>
+    {{ console.log(state.listCbed, 'list') }}
     <BaseCbedModal
       v-if="state.showCbed"
       :key="state.generateKeyCbed"
@@ -449,7 +450,7 @@ const saveProduct = () => {
 
   if (state.listDetal.length)
     state.formData.append('listDetal', JSON.stringify(state.listDetal));
-  if (state.listCbed.length)
+  if (state.listCbed?.length)
     state.formData.append('listCbed', JSON.stringify(state.listCbed));
 
   for (let mat = 0; mat < state.listPokDet.length; mat++) {
@@ -574,7 +575,7 @@ const addFileModal = () => {
 };
 onMounted(async () => {
   state.loader = true;
-  await state.getAllUsers({ light: true, checked_caсhе: false });
+  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
   state.data_arr = await store.dispatch('getAllArticlProduct');
   state.loader = false;
 });
