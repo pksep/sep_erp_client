@@ -25,7 +25,7 @@ const state = reactive({
 });
 
 const destroyInformFolder = id => {
-  this.$store.commit('removeUserActionNotified', id);
+  store.commit('removeUserActionNotified', id);
 };
 const getMessageType = type => {
   switch (type) {
