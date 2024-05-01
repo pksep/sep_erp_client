@@ -1,76 +1,87 @@
 <template>
-  <div :class="border_show ? '' + css : 'right-div-bfp ' + css">
-    <h3>{{ title ? title : 'Принадлежность' }}</h3>
-    <div :class="border_show ? 'node_item' + css : 'block node_item' + css">
+  <div
+    :class="props.border_show ? '' + props.css : 'right-div-bfp ' + props.css"
+  >
+    <h3>{{ props.title ? props.title : 'Принадлежность' }}</h3>
+    <div
+      :class="
+        props.border_show
+          ? 'node_item' + props.css
+          : 'block node_item' + props.css
+      "
+    >
       <h3
         class="link_h3"
-        @click="showIzd = !showIzd"
-        v-if="izd.products && !no_show_izd"
+        @click="state.showIzd = !state.showIzd"
+        v-if="props.izd.products && !props.no_show_izd"
       >
-        Изделие: {{ izd.products.length }}
+        Изделие: {{ props.izd.products.length }}
       </h3>
-      <div class="scroll-table table-fbp" v-if="showIzd">
+      <div class="scroll-table table-fbp" v-if="state.showIzd">
         <table>
           <tr>
             <th>Артикул</th>
             <th>Наименование</th>
-            <th v-if="type_izd">Кол-во на 1 x Мин. Потребность</th>
+            <th v-if="props.type_izd">Кол-во на 1 x Мин. Потребность</th>
           </tr>
           <tr
-            v-for="product in izd.products"
+            v-for="product in props.izd.products"
             :key="product"
             :class="product.ban ? 'del_background td-row' : 'td-row'"
             @click="e => setProduct(product, e.target.parentElement)"
           >
             <td>{{ product.articl }}</td>
             <td>{{ product.name }}</td>
-            <td class="center" v-if="type_izd">{{ kolvoForOne(product) }}</td>
+            <td class="center" v-if="props.type_izd">
+              {{ kolvoForOne(product) }}
+            </td>
           </tr>
         </table>
       </div>
       <h3
         class="link_h3"
-        @click="showSB = !showSB"
-        v-if="(!no_show_cb && izd.cbeds) || izd.cbed"
+        @click="state.showSB = !state.showSB"
+        v-if="(!props.no_show_cb && props.izd.cbeds) || props.izd.cbed"
       >
-        Сборочная единица: {{ izd.cbeds ? izd.cbeds.length : izd.cbed.length }}
+        Сборочная единица:
+        {{ props.izd.cbeds ? props.izd.cbeds.length : props.izd.cbed.length }}
       </h3>
-      <div class="scroll-table table-fbp" v-if="showSB">
+      <div class="scroll-table table-fbp" v-if="state.showSB">
         <table>
           <tr class="td-row">
             <th>Артикул</th>
             <th>Наименование</th>
-            <th class="center" v-if="type_izd">
+            <th class="center" v-if="props.type_izd">
               Кол-во на 1 x Мин. Потребность
             </th>
           </tr>
           <tr
-            v-for="cbed in izd.cbeds || izd.cbed"
+            v-for="cbed in props.izd.cbeds || props.izd.cbed"
             :key="cbed"
             @click="e => setCbed(cbed, e.target.parentElement)"
             :class="cbed.ban ? 'del_background td-row' : 'td-row'"
           >
             <td>{{ cbed.articl }}</td>
             <td>{{ cbed.name }}</td>
-            <td v-if="type_izd">{{ kolvoForOne(cbed) }}</td>
+            <td v-if="props.type_izd">{{ kolvoForOne(cbed) }}</td>
           </tr>
         </table>
       </div>
       <h3
         class="link_h3"
-        @click="showDetal = !showDetal"
+        @click="state.showDetal = !state.showDetal"
         v-if="izd.detals && !no_show_det"
       >
-        Деталь: {{ izd.detals.length }}
+        Деталь: {{ props.izd.detals.length }}
       </h3>
-      <div class="scroll-table table-fbp" v-if="showDetal">
+      <div class="scroll-table table-fbp" v-if="state.showDetal">
         <table>
           <tr class="td-row">
             <th>Артикул</th>
             <th>Наименование</th>
           </tr>
           <tr
-            v-for="detal in izd.detals"
+            v-for="detal in props.izd.detals"
             :key="detal"
             :class="detal.ban ? 'del_background td-row' : 'td-row'"
             @click="e => setDetals(detal, e.target.parentElement)"
@@ -85,95 +96,99 @@
       <button class="btn-small">Сохранить в виде отчета EXEL</button>
     </div>
     <DetalModal
-      :key="detalModalKey"
-      :id="parametrs_detal"
-      v-if="parametrs_detal"
+      :key="state.detalModalKey"
+      :id="state.parametrs_detal"
+      v-if="state.parametrs_detal"
     />
-    <ModalCbed :id="parametrs_cbed" :key="cbedModalKey" v-if="parametrs_cbed" />
+    <ModalCbed
+      :id="state.parametrs_cbed"
+      :key="state.cbedModalKey"
+      v-if="state.parametrs_cbed"
+    />
     <ModalProduct
-      :id="parametrs_product"
-      :key="product_modal_key"
-      v-if="parametrs_product"
+      :id="state.parametrs_product"
+      :key="state.product_modal_key"
+      v-if="state.parametrs_product"
     />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters } from 'vuex';
+import { reactive } from 'vue';
+import { defineAsyncComponent } from 'vue';
 
-export default {
-  props: [
-    'izd',
-    'border_show',
-    'css',
-    'no_show_izd',
-    'no_show_cb',
-    'no_show_det',
-    'title',
-    'type_izd'
-  ],
-  data() {
-    return {
-      showIzd: false,
-      showSB: false,
-      showDetal: false,
+const DetalModal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/DetalModal')
+);
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/CbedModal')
+);
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ProductModal')
+);
 
-      tr: null,
-      detalModalKey: random(1, 999),
-      parametrs_detal: null,
-      cbedModalKey: random(1, 999),
-      parametrs_cbed: null,
-      parametrs_product: null,
-      product_modal_key: random(1, 999)
-    };
-  },
-  components: {},
-  computed: mapGetters(['hasRoleAcess']),
-  beforeCreate() {
-    this.$options.components.DetalModal =
-      require('@/components/BaseDetal/DetalModal').default;
-    this.$options.components.ModalCbed =
-      require('@/components/CbEd/CbedModal').default;
-    this.$options.components.ModalProduct =
-      require('@/components/BaseProduct/ProductModal').default;
-  },
-  methods: {
-    setDetals(detal, e) {
-      this.setTr(e);
-      this.parametrs_detal = detal.id;
-      this.detalModalKey = random(1, 999);
-    },
-    setCbed(cbed, e) {
-      this.setTr(e);
-      this.cbedModalKey = random(1, 999);
-      this.parametrs_cbed = cbed.id;
-    },
-    setProduct(prod, e) {
-      this.setTr(e);
-      this.product_modal_key = random(1, 999);
-      this.parametrs_product = prod.id;
-    },
-    setTr(e) {
-      this.tr = eSelectSpan(this.tr, e);
-    },
-    kolvoForOne(izd) {
-      try {
-        let pars;
-        let col;
-        if (this.$props.type_izd == 'detal') pars = JSON.parse(izd.listDetal);
+const props = defineProps({
+  izd: {},
+  border_show: {},
+  css: {},
+  no_show_izd: {},
+  no_show_cb: {},
+  no_show_det: {},
+  title: {},
+  type_izd: {}
+});
 
-        if (!pars) return '-';
+const state = reactive({
+  showIzd: false,
+  showSB: false,
+  showDetal: false,
+  tr: null,
+  detalModalKey: random(1, 999),
+  parametrs_detal: null,
+  cbedModalKey: random(1, 999),
+  parametrs_cbed: null,
+  parametrs_product: null,
+  product_modal_key: random(1, 999)
+});
 
-        for (const item of pars) {
-          if (item.det.id == this.$props.izd.id) col = Number(item.kol);
-        }
+const setTr = e => {
+  state.tr = eSelectSpan(state.tr, e);
+};
 
-        return `${col}x${izd.min_remaining}=${col * izd.min_remaining}`;
-      } catch (err) {
-        console.error('Error pars JSON TableNode.vue');
-      }
+const setDetals = (detal, e) => {
+  setTr(e);
+  state.parametrs_detal = detal.id;
+  state.detalModalKey = random(1, 999);
+};
+
+const setCbed = (cbed, e) => {
+  setTr(e);
+  state.cbedModalKey = random(1, 999);
+  state.parametrs_cbed = cbed.id;
+};
+
+const setProduct = (prod, e) => {
+  setTr(e);
+  state.product_modal_key = random(1, 999);
+  state.parametrs_product = prod.id;
+};
+
+const kolvoForOne = izd => {
+  try {
+    let pars;
+    let col;
+    if (props.type_izd == 'detal') pars = JSON.parse(izd.listDetal);
+
+    if (!pars) return '-';
+
+    for (const item of pars) {
+      if (item.det.id == props.izd.id) col = Number(item.kol);
     }
+
+    return `${col}x${izd.min_remaining}=${col * izd.min_remaining}`;
+  } catch (err) {
+    console.error('Error pars JSON TableNode.vue');
   }
 };
 </script>
