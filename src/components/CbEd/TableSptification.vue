@@ -33,7 +33,7 @@
         <th colspan="4">Детали (Тип Д)</th>
       </tr>
       <tr
-        v-for="(detal, inx) in state.listDetal"
+        v-for="(detal, inx) in props.listDetal"
         :key="detal.det"
         @click="openDetal(detal.det.id)"
         class="td-row"

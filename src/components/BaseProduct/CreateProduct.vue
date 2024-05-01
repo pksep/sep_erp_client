@@ -264,7 +264,6 @@
         <h3 class="link_h3">Принадлежность</h3>
       </div>
     </div>
-    {{ console.log(state.listCbed, 'list') }}
     <BaseCbedModal
       v-if="state.showCbed"
       :key="state.generateKeyCbed"
