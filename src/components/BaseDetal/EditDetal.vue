@@ -85,7 +85,9 @@
                   Норма времени подготовительная (учитывается только один раз
                   при изготовлении партии)
                 </td>
-                <td class="td_center">{{ state.obj.parametrs.preTime.ez }}</td>
+                <td class="td_center">
+                  {{ state.obj.parametrs.preTime.ez }}
+                </td>
                 <td class="td_center">
                   {{ state.obj.parametrs.preTime.znach }}
                 </td>
@@ -141,7 +143,7 @@
           <NodeParent
             v-if="state.getOneSelectDetal && state.show_node_modal"
             :izd="state.getOneSelectDetal"
-            :key="key_node_modal"
+            :key="state.key_node_modal"
             :no_show_det="'true'"
             :css="'full'"
             :title="' '"
@@ -149,7 +151,10 @@
         </div>
       </div>
       <div class="container__out-btn-control">
-        <div class="btn-control out-btn-control control-save" v-if="hasAcess">
+        <div
+          class="btn-control out-btn-control control-save"
+          v-if="state.hasAcess"
+        >
           <button class="btn-status" @click="exit">Отменить</button>
           <button
             class="btn-status btn-black"
@@ -177,9 +182,9 @@
           />
         </div>
         <TableDocument
-          v-if="documentsData.length"
+          v-if="state.documentsData.length"
           :title="''"
-          :documents="documentsData"
+          :documents="state.documentsData"
           :key="table_document_key"
         />
         <div class="btn-control" style="width: 100%">
@@ -284,7 +289,7 @@ const state = reactive({
   data_arr: [],
   loader: false,
   show_harater_zag: false,
-  getOneSelectDetal: computed(() => store.getters.getOneSelectDetal),
+  getOneSelectDetal: computed(() => store.getters.getOneSelectDetal()),
   getUsers: computed(() => store.getters.getUsers),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('baseDetal', 'changeEverything')
@@ -486,8 +491,7 @@ onMounted(async () => {
   state.loader = true;
   await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
 
-  const detal = state.state.getOneSelectDetal;
-
+  const detal = state.getOneSelectDetal;
   state.obj.articl = detal.articl;
   state.obj.name = detal.name;
   state.obj.description = detal.description;
