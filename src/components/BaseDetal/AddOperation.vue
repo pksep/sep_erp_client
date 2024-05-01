@@ -7,9 +7,9 @@
         <div class="block">
           <div class="title_p">
             <span>Выберите операцию из списка: </span>
-            <select class="select-small" v-model="name">
+            <select class="select-small" v-model="state.name">
               <option
-                v-for="operation in getTypeOperations"
+                v-for="operation in state.getTypeOperations"
                 :key="operation"
                 :value="operation.id"
               >
@@ -17,14 +17,16 @@
               </option>
             </select>
             <div>Подготовительно время, н.м.:</div>
-            <input type="number" v-model="preTime" />
+            <input type="number" v-model="state.preTime" />
             <div>Вспомогательное время, н.м.:</div>
-            <input type="number" v-model="helperTime" />
+            <input type="number" v-model="state.helperTime" />
             <div>Основное время, н.м.:</div>
-            <input type="number" v-model="mainTime" />
+            <input type="number" v-model="state.mainTime" />
             <div>Общее число время, м.:</div>
             <span class="gen_time">{{
-              Number(preTime) + Number(helperTime) + Number(mainTime)
+              Number(state.preTime) +
+              Number(state.helperTime) +
+              Number(state.mainTime)
             }}</span>
             <div></div>
           </div>
@@ -39,7 +41,7 @@
                   <tr>
                     <th>Выбранное оборудование</th>
                   </tr>
-                  <tr v-for="(eq, inx) in eqList" :key="eq">
+                  <tr v-for="(eq, inx) in state.eqList" :key="eq">
                     <td>{{ inx + 1 }}. {{ eq.name }}</td>
                   </tr>
                   <tr>
@@ -47,8 +49,10 @@
                   </tr>
                 </table>
               </div>
-              <div class="btn-control" v-if="hasAcess">
-                <button clas="btn-small" @click="eqList = []">Сбросить</button>
+              <div class="btn-control" v-if="state.hasAcess">
+                <button clas="btn-small" @click="state.eqList = []">
+                  Сбросить
+                </button>
                 <button class="btn-add btn-small" @click="addEquipment">
                   Добавить
                 </button>
@@ -61,7 +65,7 @@
                   <tr>
                     <th>Выбранная оснастка</th>
                   </tr>
-                  <tr v-for="(ins, inx) in instrumentOsnList" :key="ins">
+                  <tr v-for="(ins, inx) in state.instrumentOsnList" :key="ins">
                     <td>{{ inx + 1 }}. {{ ins.name }}</td>
                   </tr>
                   <tr>
@@ -69,8 +73,8 @@
                   </tr>
                 </table>
               </div>
-              <div class="btn-control" v-if="hasAcess">
-                <button clas="btn-small" @click="instrumentOsnList = []">
+              <div class="btn-control" v-if="state.hasAcess">
+                <button clas="btn-small" @click="state.instrumentOsnList = []">
                   Сбросить
                 </button>
                 <button class="btn-add btn-small" @click="addInstrument('osn')">
@@ -87,7 +91,7 @@
                   <tr>
                     <th>Выбранный инструмент</th>
                   </tr>
-                  <tr v-for="(ins, inx) in instrumentList" :key="ins">
+                  <tr v-for="(ins, inx) in state.instrumentList" :key="ins">
                     <td>{{ inx + 1 }}. {{ ins.name }}</td>
                   </tr>
                   <tr>
@@ -95,8 +99,8 @@
                   </tr>
                 </table>
               </div>
-              <div class="btn-control" v-if="hasAcess">
-                <button clas="btn-small" @click="instrumentList = []">
+              <div class="btn-control" v-if="state.hasAcess">
+                <button clas="btn-small" @click="state.instrumentList = []">
                   Сбросить
                 </button>
                 <button class="btn-add btn-small" @click="addInstrument('ins')">
@@ -111,7 +115,7 @@
                   <tr>
                     <th>Выбранный мерительный инструмент</th>
                   </tr>
-                  <tr v-for="(ins, inx) in instrumentMerList" :key="ins">
+                  <tr v-for="(ins, inx) in state.instrumentMerList" :key="ins">
                     <td>{{ inx + 1 }}. {{ ins.name }}</td>
                   </tr>
                   <tr>
@@ -119,8 +123,8 @@
                   </tr>
                 </table>
               </div>
-              <div class="btn-control" v-if="hasAcess">
-                <button clas="btn-small" @click="instrumentMerList = []">
+              <div class="btn-control" v-if="state.hasAcess">
+                <button clas="btn-small" @click="state.instrumentMerList = []">
                   Сбросить
                 </button>
                 <button class="btn-add btn-small" @click="addInstrument('mer')">
@@ -134,10 +138,10 @@
           <div>
             <h3>Фото и видео</h3>
             <MediaSlider
-              v-if="dataMedia"
+              v-if="state.dataMedia"
               :static="true"
-              :data="dataMedia"
-              :key="randomDataMedia"
+              :data="state.dataMedia"
+              :key="state.randomDataMedia"
               :width="'width: 31%;'"
               :width_main="'width: 100%;'"
             />
@@ -149,14 +153,16 @@
                 <th>Файл</th>
               </tr>
               <tr
-                v-for="doc in formData ? formData.getAll('document') : []"
+                v-for="doc in state.formData
+                  ? state.formData.getAll('document')
+                  : []"
                 :key="doc"
                 class="td-row"
               >
                 <td>{{ doc.name }}</td>
               </tr>
               <tr
-                v-for="doc in documentsOperationList"
+                v-for="doc in state.documentsOperationList"
                 :key="doc"
                 class="td-row"
                 @click="setDocs(doc)"
@@ -164,7 +170,7 @@
                 <td>{{ doc.name }}</td>
               </tr>
             </table>
-            <div class="btn-control" style="width: 100%" v-if="hasAcess">
+            <div class="btn-control" style="width: 100%" v-if="state.hasAcess">
               <button class="btn-small" @click="openDock">Открыть</button>
               <button class="btn-small">Удалить</button>
               <button class="btn-small">Добавить из базы</button>
@@ -184,11 +190,11 @@
               />
             </div>
             <AddFile
-              :parametrs="docFiles"
+              :parametrs="state.docFiles"
               :typeGetFile="'getfile'"
-              v-if="isChangeFolderFile"
+              v-if="state.isChangeFolderFile"
               @unmount="file_unmount"
-              :key="keyWhenModalGenerate"
+              :key="state.keyWhenModalGenerate"
             />
           </div>
           <div>
@@ -197,7 +203,7 @@
               maxlength="250"
               cols="30"
               rows="10"
-              v-model="description"
+              v-model="state.description"
             ></textarea>
           </div>
         </div>
@@ -209,7 +215,7 @@
               Печать технологического процесса
             </button>
             <button
-              v-if="hasAcess"
+              v-if="state.hasAcess"
               class="btn-status btn-black"
               style="height: 0px"
               @click="saveOperation"
@@ -221,262 +227,259 @@
       </div>
     </div>
     <BaseTools
-      :key="instrumentKey"
-      v-if="instrumentIsShow"
+      :key="state.instrumentKey"
+      v-if="state.instrumentIsShow"
       @unmount_instrument="unmount_instrument"
-      :listInstrument="instrumentList"
+      :listInstrument="state.instrumentList"
       :typeInstrument="1"
     />
     <BaseTools
-      :key="metInstrumentKey"
-      v-if="instrumentMerIsShow"
+      :key="state.metInstrumentKey"
+      v-if="state.instrumentMerIsShow"
       @unmount_instrument="unmount_instrument_mer"
-      :listInstrument="instrumentMerList"
+      :listInstrument="state.instrumentMerList"
       :typeInstrument="3"
     />
     <BaseTools
-      :key="osnInstrumentKey"
-      v-if="instrumentOsnIsShow"
+      :key="state.osnInstrumentKey"
+      v-if="state.instrumentOsnIsShow"
       @unmount_instrument="unmount_instrument_osn"
-      :listInstrument="instrumentOsnList"
+      :listInstrument="state.instrumentOsnList"
       :typeInstrument="2"
     />
     <BaseEquipment
-      :key="eqKey"
-      v-if="eqIsShow"
+      :key="state.eqKey"
+      v-if="state.eqIsShow"
       @unmount_eq="unmount_eq"
-      :listEquipment="eqList"
+      :listEquipment="state.eqList"
     />
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="showFile"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.showFile"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
   </div>
 </template>
-<script>
+<script setup>
 import { random, isEmpty } from 'lodash';
-import MixModal from '@/mixins/mixmodal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import { mapActions, mapGetters } from 'vuex';
 import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import BaseEquipment from '@/components/Equipment/ModalBaseEquipment';
+import { useModal } from '../../mixins/composable/useModal';
+import { useStore } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
 
-export default {
-  props: ['operation'],
-  data() {
-    return {
-      docFiles: [],
-      keyWhenModalGenerate: random(10, 999),
-      isChangeFolderFile: false,
-      formData: null,
-      dataMedia: [],
-      randomDataMedia: random(10, 999),
-      instrumentKey: random(10, 999),
-      metInstrumentKey: random(10, 999),
-      osnInstrumentKey: random(10, 999),
-      instrumentIsShow: false,
-      instrumentMerIsShow: false,
-      instrumentOsnIsShow: false,
-      instrumentList: [],
-      instrumentMerList: [],
-      instrumentOsnList: [],
-      eqIsShow: false,
-      eqList: [],
-      eqKey: random(1, 999),
-      documentsOperationList: [],
-      itemFiles: null,
-      showFile: false,
-      keyWhenModalGenerateFileOpen: random(10, 999),
+const store = useStore();
 
-      preTime: 0,
-      helperTime: 0,
-      mainTime: 0,
-      generalCountTime: 0,
+const emit = defineEmits(['unmount']);
+const props = defineProps({
+  operation: {}
+});
 
-      name: 1,
-      description: '',
-      id: null
-    };
-  },
-  computed: {
-    ...mapGetters(['getTypeOperations', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('baseDetal', 'changeEverything');
-    }
-  },
-  mixins: [MixModal],
-  components: { AddFile, MediaSlider, BaseTools, BaseEquipment, OpensFile },
-  methods: {
-    ...mapActions([
-      'createOperation',
-      'updateOperation',
-      'fetchOneOperationById',
-      'getAllTypeOperations'
-    ]),
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
 
-    saveOperation() {
-      if (!this.formData) this.formData = new FormData();
+const state = reactive({
+  docFiles: [],
+  keyWhenModalGenerate: random(10, 999),
+  isChangeFolderFile: false,
+  formData: null,
+  dataMedia: [],
+  randomDataMedia: random(10, 999),
+  instrumentKey: random(10, 999),
+  metInstrumentKey: random(10, 999),
+  osnInstrumentKey: random(10, 999),
+  instrumentIsShow: false,
+  instrumentMerIsShow: false,
+  instrumentOsnIsShow: false,
+  instrumentList: [],
+  instrumentMerList: [],
+  instrumentOsnList: [],
+  eqIsShow: false,
+  eqList: [],
+  eqKey: random(1, 999),
+  documentsOperationList: [],
+  itemFiles: null,
+  showFile: false,
+  keyWhenModalGenerateFileOpen: random(10, 999),
 
-      this.formData.append('name', this.name);
-      this.formData.append('preTime', this.preTime);
-      this.formData.append('helperTime', this.helperTime);
-      this.formData.append('mainTime', this.mainTime);
-      this.formData.append(
-        'generalCountTime',
-        Number(this.preTime) + Number(this.helperTime) + Number(this.mainTime)
-      );
-      this.formData.append('description', this.description);
-      this.formData.append(
-        'instrumentList',
-        this.instrumentList.length ? JSON.stringify(this.instrumentList) : null
-      );
-      this.formData.append(
-        'instrumentMerList',
-        this.instrumentMerList.length
-          ? JSON.stringify(this.instrumentMerList)
-          : null
-      );
-      this.formData.append(
-        'instrumentOsnList',
-        this.instrumentOsnList.length
-          ? JSON.stringify(this.instrumentOsnList)
-          : null
-      );
-      this.formData.append(
-        'eqList',
-        this.eqList.length ? JSON.stringify(this.eqList) : null
-      );
+  preTime: 0,
+  helperTime: 0,
+  mainTime: 0,
+  generalCountTime: 0,
 
-      if (this.$props.operation && this.id) {
-        this.formData.append('id', this.id);
-        this.updateOperation(this.formData);
-        this.destroyModalF();
-        this.$emit('unmount');
-      } else {
-        this.createOperation(this.formData);
-        this.destroyModalF();
-        this.$emit('unmount');
-      }
-    },
-    addDock(val) {
-      if (!val?.target?.files) return null;
-      [...val.target.files].forEach(f => {
-        this.docFiles.push(f);
-      });
-      this.keyWhenModalGenerate = random(10, 999);
-      this.isChangeFolderFile = true;
-    },
-    file_unmount(e) {
-      if (!e) return 0;
-      this.formData = e.formData;
-      const all = this.formData.getAll('document');
-      if (all)
-        all?.forEach(f => {
-          this.dataMedia.push({ ...f, path: f.url });
-          this.randomDataMedia = random(10, 999);
-        });
-    },
-    addInstrument(t = 'ins') {
-      if (t == 'mer') {
-        this.metInstrumentKey = random(1, 999);
-        this.instrumentMerIsShow = true;
-      }
+  name: 1,
+  description: '',
+  id: null,
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseDetal', 'changeEverything')
+  ),
+  getTypeOperations: computed(() => store.getters.getTypeOperations)
+});
 
-      if (t == 'ins') {
-        this.instrumentKey = random(10, 999);
-        this.instrumentIsShow = true;
-      }
+const file_unmount = e => {
+  if (!e) return 0;
+  state.formData = e.formData;
+  const all = state.formData.getAll('document');
+  if (all)
+    all?.forEach(f => {
+      state.dataMedia.push({ ...f, path: f.url });
+      state.randomDataMedia = random(10, 999);
+    });
+};
 
-      if (t == 'osn') {
-        this.osnInstrumentKey = random(10, 999);
-        this.instrumentOsnIsShow = true;
-      }
-    },
-    addEquipment() {
-      this.eqIsShow = true;
-      this.eqKey = random(10, 999);
-    },
-    unmount_instrument(inst) {
-      this.instrumentList = [];
-      inst.instrumentList.forEach(e =>
-        this.instrumentList.push({ id: e.id, name: e.name })
-      );
+const unmount_instrument = inst => {
+  state.instrumentList = [];
+  inst.instrumentList.forEach(e =>
+    state.instrumentList.push({ id: e.id, name: e.name })
+  );
 
-      this.instrumentIsShow = false;
-    },
-    unmount_instrument_mer(inst) {
-      this.instrumentMerList = [];
-      inst.instrumentList.forEach(e =>
-        this.instrumentMerList.push({ id: e.id, name: e.name })
-      );
-      this.instrumentMerIsShow = false;
-    },
-    unmount_instrument_osn(inst) {
-      this.instrumentOsnList = [];
-      inst.instrumentList.forEach(e =>
-        this.instrumentOsnList.push({ id: e.id, name: e.name })
-      );
-      this.instrumentOsnIsShow = false;
-    },
-    unmount_eq(eq) {
-      this.eqList = [];
-      eq.equipmentList.forEach(e =>
-        this.eqList.push({ id: e.id, name: e.name })
-      );
-      this.eqIsShow = false;
-    },
-    changeGenTime(e) {
-      console.log(e);
-    },
-    setDocs(dc) {
-      this.itemFiles = dc;
-    },
-    openDock() {
-      if (isEmpty(this.itemFiles)) return 0;
-      this.showFile = true;
-      this.keyWhenModalGenerateFileOpen = random(10, 999);
-    }
-  },
-  async mounted() {
-    this.getAllTypeOperations();
+  state.instrumentIsShow = false;
+};
 
-    if (this.$props.operation) {
-      const op = this.$props.operation;
-      this.id = op.id;
-      this.name = op.name;
-      this.preTime = op.preTime;
-      this.helperTime = op.helperTime;
-      this.mainTime = op.mainTime;
-      this.generalCountTime =
-        Number(this.preTime) + Number(this.helperTime) + Number(this.mainTime);
-      this.description = op.description;
+const unmount_instrument_mer = inst => {
+  state.instrumentMerList = [];
+  inst.instrumentList.forEach(e =>
+    state.instrumentMerList.push({ id: e.id, name: e.name })
+  );
+  state.instrumentMerIsShow = false;
+};
+const unmount_instrument_osn = inst => {
+  state.instrumentOsnList = [];
+  inst.instrumentList.forEach(e =>
+    state.instrumentOsnList.push({ id: e.id, name: e.name })
+  );
+  state.instrumentOsnIsShow = false;
+};
+const unmount_eq = eq => {
+  state.eqList = [];
+  eq.equipmentList.forEach(e => state.eqList.push({ id: e.id, name: e.name }));
+  state.eqIsShow = false;
+};
 
-      if (op.instrumentList)
-        this.instrumentList = JSON.parse(op.instrumentList);
-      if (op.instrumentMerList)
-        this.instrumentMerList = JSON.parse(op.instrumentMerList);
+const saveOperation = () => {
+  if (!state.formData) state.formData = new FormData();
 
-      if (op.instrumentOsnList)
-        this.instrumentOsnList = JSON.parse(op.instrumentOsnList);
-      if (op.eqList) this.eqList = JSON.parse(op.eqList);
+  state.formData.append('name', state.name);
+  state.formData.append('preTime', state.preTime);
+  state.formData.append('helperTime', state.helperTime);
+  state.formData.append('mainTime', state.mainTime);
+  state.formData.append(
+    'generalCountTime',
+    Number(state.preTime) + Number(state.helperTime) + Number(state.mainTime)
+  );
+  state.formData.append('description', state.description);
+  state.formData.append(
+    'instrumentList',
+    state.instrumentList.length ? JSON.stringify(state.instrumentList) : null
+  );
+  state.formData.append(
+    'instrumentMerList',
+    state.instrumentMerList.length
+      ? JSON.stringify(state.instrumentMerList)
+      : null
+  );
+  state.formData.append(
+    'instrumentOsnList',
+    state.instrumentOsnList.length
+      ? JSON.stringify(state.instrumentOsnList)
+      : null
+  );
+  state.formData.append(
+    'eqList',
+    state.eqList.length ? JSON.stringify(state.eqList) : null
+  );
 
-      // получать полностью всю операцию для отрисовки документов
-      const res = await this.fetchOneOperationById(op.id);
-      this.documentsOperationList = res.documents;
-
-      if (res.documents)
-        res.documents.forEach(d =>
-          this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path })
-        );
-
-      this.randomDataMedia = random(10, 999);
-    }
+  if (props.operation && state.id) {
+    state.formData.append('id', state.id);
+    store.dispatch('updateOperation', state.formData);
+    destroyModalF();
+    emit('unmount');
+  } else {
+    store.dispatch('createOperation', state.formData);
+    destroyModalF();
+    emit('unmount');
   }
 };
+
+const addDock = val => {
+  if (!val?.target?.files) return null;
+  [...val.target.files].forEach(f => {
+    state.docFiles.push(f);
+  });
+  state.keyWhenModalGenerate = random(10, 999);
+  state.isChangeFolderFile = true;
+};
+
+const addInstrument = (t = 'ins') => {
+  if (t == 'mer') {
+    state.metInstrumentKey = random(1, 999);
+    state.instrumentMerIsShow = true;
+  }
+
+  if (t == 'ins') {
+    state.instrumentKey = random(10, 999);
+    state.instrumentIsShow = true;
+  }
+
+  if (t == 'osn') {
+    state.osnInstrumentKey = random(10, 999);
+    state.instrumentOsnIsShow = true;
+  }
+};
+
+const addEquipment = () => {
+  state.eqIsShow = true;
+  state.eqKey = random(10, 999);
+};
+
+const setDocs = dc => {
+  state.itemFiles = dc;
+};
+
+const openDock = () => {
+  if (isEmpty(state.itemFiles)) return 0;
+  state.showFile = true;
+  state.keyWhenModalGenerateFileOpen = random(10, 999);
+};
+
+onMounted(async () => {
+  store.dispatch('getAllTypeOperations');
+
+  if (props.operation) {
+    const op = props.operation;
+    state.id = op.id;
+    state.name = op.name;
+    state.preTime = op.preTime;
+    state.helperTime = op.helperTime;
+    state.mainTime = op.mainTime;
+    state.generalCountTime =
+      Number(state.preTime) + Number(state.helperTime) + Number(state.mainTime);
+    state.description = op.description;
+
+    if (op.instrumentList) state.instrumentList = JSON.parse(op.instrumentList);
+    if (op.instrumentMerList)
+      state.instrumentMerList = JSON.parse(op.instrumentMerList);
+
+    if (op.instrumentOsnList)
+      state.instrumentOsnList = JSON.parse(op.instrumentOsnList);
+    if (op.eqList) state.eqList = JSON.parse(op.eqList);
+
+    // получать полностью всю операцию для отрисовки документов
+    const res = await store.dispatch('fetchOneOperationById', op.id);
+    state.documentsOperationList = res.documents;
+
+    if (res.documents)
+      res.documents.forEach(d =>
+        state.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path })
+      );
+
+    state.randomDataMedia = random(10, 999);
+  }
+});
 </script>
 
 <style scoped>

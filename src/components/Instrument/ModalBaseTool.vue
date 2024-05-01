@@ -185,7 +185,7 @@ const addInstruement = () => {
 const instansTools = (tools, span) => {
   store.commit('getInstansTools', tools);
 
-  if (!this.span) state.span = allRefs.value;
+  if (!state.span) state.span = allRefs.value;
   state.span.classList.remove('active');
   span.classList.add('active');
   state.span = span;

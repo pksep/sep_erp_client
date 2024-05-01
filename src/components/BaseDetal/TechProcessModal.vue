@@ -144,7 +144,9 @@
                 <th>Файл</th>
               </tr>
               <tr
-                v-for="doc in state.formData ? formData.getAll('document') : []"
+                v-for="doc in state.formData
+                  ? state.formData.getAll('document')
+                  : []"
                 :key="doc"
                 class="td-row"
               >
@@ -356,6 +358,12 @@ const bannedOperation = () => {
   state.banOperation(state.operationSelect.id);
 };
 
+const deleteStorage = (close = false) => {
+  localStorage.removeItem('tpID');
+  store.commit('removeOperationStorage');
+  if (close) return destroyModalF('unmount');
+};
+
 const saveTechProcess = async () => {
   if (!state.formData) state.formData = new FormData();
   if (isEmpty(state.allOperationNewList))
@@ -381,7 +389,7 @@ const saveTechProcess = async () => {
     state.formData.append('izd_id', props.izd.id);
   }
 
-  state.deleteStorage();
+  deleteStorage();
   const res = await store.dispatch('createTechProcess', state.formData);
   if (!res)
     return showMessage('', 'Не удалось обновить Технологический процесс', 'e');
@@ -392,12 +400,6 @@ const saveTechProcess = async () => {
   });
   showMessage('', 'Удалось обновить Технологический процесс', 's');
   return destroyModalF();
-};
-
-const deleteStorage = (close = false) => {
-  localStorage.removeItem('tpID');
-  store.commit('removeOperationStorage');
-  if (close) return destroyModalF('unmount');
 };
 
 const setDocs = dc => {
