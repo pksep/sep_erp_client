@@ -6,17 +6,17 @@
         <h3>Принадлежность материала.</h3>
         <div class="block">
           <p>
-            <strong>Поставщики: </strong><span>{{ this.countProviders }}</span>
+            <strong>Поставщики: </strong><span>{{ state.countProviders }}</span>
           </p>
           <p>
-            <strong>Инстремент: </strong><span>{{ this.countTools }}</span>
+            <strong>Инстремент: </strong><span>{{ state.countTools }}</span>
           </p>
           <p>
             <strong>Оборудование: </strong
-            ><span>{{ this.countEquipment }}</span>
+            ><span>{{ state.countEquipment }}</span>
           </p>
           <p>
-            <strong>Сотрудник: </strong><span>{{ this.countUsers }}</span>
+            <strong>Сотрудник: </strong><span>{{ state.countUsers }}</span>
           </p>
 
           <div class="table_block">
@@ -36,7 +36,7 @@
                   <th class="tooltip">Дефицит по заказам покупателя</th>
                 </tr>
               </tbody>
-              <tbody v-for="product of products" :key="product">
+              <tbody v-for="product of state.products" :key="product">
                 <tr>
                   <td :rowspan="product.materialList.length + 2" class="center">
                     {{ product.name }}
@@ -80,7 +80,7 @@
                   <th class="tooltip">Дефицит по заказам покупателя</th>
                 </tr>
               </tbody>
-              <tbody v-for="cbed of cbeds" :key="cbed">
+              <tbody v-for="cbed of state.cbeds" :key="cbed">
                 <tr>
                   <td :rowspan="cbed.materialList.length + 2" class="center">
                     {{ cbed.name }}
@@ -135,7 +135,7 @@
                   <th class="tooltip">Дефицит по заказам покупателя</th>
                 </tr>
               </tbody>
-              <tbody v-for="detal of detals" :key="detal">
+              <tbody v-for="detal of state.detals" :key="detal">
                 <tr>
                   <td :rowspan="detal.materialList.length + 2" class="center">
                     {{ detal.name }}
@@ -176,65 +176,62 @@
     </div>
   </div>
 </template>
-<script>
-import { mapActions } from 'vuex';
-import MixModal from '@/mixins/mixmodal';
+<script setup>
+import { useModal } from '../../mixins/composable/useModal';
 
-export default {
-  props: {
-    mat_id: {
-      type: Number
-    }
-  },
-  data() {
-    return {
-      parents: [],
+import { reactive, onMounted } from 'vue';
+import { useStore } from 'vuex';
 
-      products: [],
-      cbeds: [],
-      detals: [],
+const emits = defineEmits(['unmount']);
+const store = useStore();
 
-      countProviders: 0,
-      countUsers: 0,
-      countEquipment: 0,
-      countTools: 0
-    };
-  },
-  mixins: [MixModal],
-  methods: {
-    ...mapActions(['fetchMatRemParent']),
-    returnEz(ez) {
-      let str = '(шт)';
-      if (ez == 1) str = '(шт)';
-      if (ez == 2) str = '(л)';
-      if (ez == 3) str = '(кг)';
-      if (ez == 4) str = '(м)';
-      if (ez == 5) str = '(м.куб)';
-
-      return str;
-    }
-  },
-  async mounted() {
-    if (!this.mat_id) return this.destroyModalF();
-
-    this.parents = await this.fetchMatRemParent(this.mat_id);
-    if (!this.parents) return this.destroyModalF();
-    console.log('this.parents: ', this.parents);
-
-    this.products = this.parents.filter(el => el.type == 'prod');
-    this.cbeds = this.parents.filter(el => el.type == 'cbed');
-    this.detals = this.parents.filter(el => el.type == 'detal');
-
-    console.log('this.product: ', this.products);
-    console.log('this.cbeds: ', this.cbeds);
-    console.log('this.detals: ', this.detals);
-
-    for (const item of this.parents) {
-      if (item.type == 'provider' && item.count)
-        this.countProviders == item.count;
-    }
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
+const props = defineProps({
+  mat_id: {
+    type: Number
   }
+});
+
+const state = reactive({
+  parents: [],
+
+  products: [],
+  cbeds: [],
+  detals: [],
+
+  countProviders: 0,
+  countUsers: 0,
+  countEquipment: 0,
+  countTools: 0
+});
+
+const returnEz = ez => {
+  let str = '(шт)';
+  if (ez == 1) str = '(шт)';
+  if (ez == 2) str = '(л)';
+  if (ez == 3) str = '(кг)';
+  if (ez == 4) str = '(м)';
+  if (ez == 5) str = '(м.куб)';
+
+  return str;
 };
+
+onMounted(async () => {
+  if (!props.mat_id) return destroyModalF();
+
+  state.parents = await store.dispatch('fetchMatRemParent', props.mat_id);
+  if (!state.parents) return destroyModalF();
+
+  state.products = state.parents.filter(el => el.type == 'prod');
+  state.cbeds = state.parents.filter(el => el.type == 'cbed');
+  state.detals = state.parents.filter(el => el.type == 'detal');
+
+  for (const item of state.parents) {
+    if (item.type == 'provider' && item.count)
+      state.countProviders == item.count;
+  }
+});
 </script>
 
 <style scoped>
