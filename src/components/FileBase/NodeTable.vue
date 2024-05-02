@@ -2,16 +2,20 @@
   <div class="right-div-bfp">
     <h3>Принадлежность</h3>
     <div class="block scroll-table node_item">
-      <h3 class="link_h3" @click="showIzd = !showIzd">
-        Изделие {{ file.products ? file.products.length : '' }}
+      <h3 class="link_h3" @click="state.showIzd = !state.showIzd">
+        Изделие {{ props.file.products ? props.file.products.length : '' }}
       </h3>
-      <div class="scroll-table table-fbp" v-if="showIzd">
+      <div class="scroll-table table-fbp" v-if="state.showIzd">
         <table>
           <tr>
             <th>Артикул</th>
             <th>Наименование</th>
           </tr>
-          <tr v-for="product in file.products" :key="product" class="td-row">
+          <tr
+            v-for="product in props.file.products"
+            :key="product"
+            class="td-row"
+          >
             <td>{{ product.articl }}</td>
             <td>{{ product.name }}</td>
           </tr>
@@ -21,16 +25,16 @@
           </tr>
         </table>
       </div>
-      <h3 class="link_h3" @click="showSB = !showSB">
-        Сборочная единица {{ file.cbeds ? file.cbeds.length : '' }}
+      <h3 class="link_h3" @click="state.showSB = !state.showSB">
+        Сборочная единица {{ props.file.cbeds ? props.file.cbeds.length : '' }}
       </h3>
-      <div class="scroll-table table-fbp" v-if="showSB">
+      <div class="scroll-table table-fbp" v-if="state.showSB">
         <table>
           <tr class="td-row">
             <th>Артикул</th>
             <th>Наименование</th>
           </tr>
-          <tr v-for="cbed in file.cbeds" :key="cbed" class="td-row">
+          <tr v-for="cbed in props.file.cbeds" :key="cbed" class="td-row">
             <td>{{ cbed.articl }}</td>
             <td>{{ cbed.name }}</td>
           </tr>
@@ -40,17 +44,17 @@
           </tr>
         </table>
       </div>
-      <h3 class="link_h3" @click="showDetal = !showDetal">
-        Деталь {{ file.detals ? file.detals.length : '' }}
+      <h3 class="link_h3" @click="state.showDetal = !state.showDetal">
+        Деталь {{ props.file.detals ? props.file.detals.length : '' }}
       </h3>
-      <div class="scroll-table table-fbp" v-if="showDetal">
+      <div class="scroll-table table-fbp" v-if="state.showDetal">
         <table>
           <tr class="td-row">
             <th>Артикул</th>
             <th>Наименование</th>
           </tr>
           <tr
-            v-for="detal in file.detals"
+            v-for="detal in props.file.detals"
             :key="detal"
             class="td-row"
             @click="e => setDetals(detal, e.target.parentElement)"
@@ -65,16 +69,16 @@
         </table>
       </div>
 
-      <h3 class="link_h3" @click="showMat = !showMat">
-        Материал {{ file.materials ? file.materials.length : '' }}
+      <h3 class="link_h3" @click="state.showMat = !state.showMat">
+        Материал {{ props.file.materials ? props.file.materials.length : '' }}
       </h3>
-      <div class="scroll-table table-fbp" v-if="showMat">
+      <div class="scroll-table table-fbp" v-if="state.showMat">
         <table>
           <tr class="td-row">
             <th>Наименование</th>
           </tr>
           <tr
-            v-for="material in file.materials"
+            v-for="material in props.file.materials"
             :key="material"
             class="td-row"
             @click="e => setTr(e.target.parentElement)"
@@ -87,16 +91,17 @@
         </table>
       </div>
 
-      <h3 class="link_h3" @click="showEQ = !showEQ">
-        Оборудование {{ file.equipments ? file.equipments.length : '' }}
+      <h3 class="link_h3" @click="state.showEQ = !state.showEQ">
+        Оборудование
+        {{ props.file.equipments ? props.file.equipments.length : '' }}
       </h3>
-      <div class="scroll-table table-fbp" v-if="showEQ">
+      <div class="scroll-table table-fbp" v-if="state.showEQ">
         <table>
           <tr class="td-row">
             <th>Наименование</th>
           </tr>
           <tr
-            v-for="equipment in file.equipments"
+            v-for="equipment in props.file.equipments"
             :key="equipment"
             class="td-row"
             @click="e => setEq(equipment, e.target.parentElement)"
@@ -109,16 +114,17 @@
         </table>
       </div>
 
-      <h3 class="link_h3" @click="showProvider = !showProvider">
-        Поставищики {{ file.providers ? file.providers.length : '' }}
+      <h3 class="link_h3" @click="state.showProvider = !state.showProvider">
+        Поставищики
+        {{ props.file.providers ? props.file.providers.length : '' }}
       </h3>
-      <div class="scroll-table table-fbp" v-if="showProvider">
+      <div class="scroll-table table-fbp" v-if="state.showProvider">
         <table>
           <tr class="td-row">
             <th>Наименование</th>
           </tr>
           <tr
-            v-for="provider in file.providers"
+            v-for="provider in props.file.providers"
             :key="provider"
             class="td-row"
             @click="e => setProvider(provider, e.target.parentElement)"
@@ -131,16 +137,16 @@
         </table>
       </div>
 
-      <h3 class="link_h3" @click="showUsers = !showUsers">
-        Пользователи {{ file.users ? file.users.length : '' }}
+      <h3 class="link_h3" @click="state.showUsers = !state.showUsers">
+        Пользователи {{ props.file.users ? props.file.users.length : '' }}
       </h3>
-      <div class="scroll-table table-fbp" v-if="showUsers">
+      <div class="scroll-table table-fbp" v-if="state.showUsers">
         <table>
           <tr class="td-row">
             <th>Инициалы</th>
           </tr>
           <tr
-            v-for="user in file.users"
+            v-for="user in props.file.users"
             :key="user"
             class="td-row"
             @click="e => setTr(e.target.parentElement)"
@@ -153,16 +159,17 @@
         </table>
       </div>
 
-      <h3 class="link_h3" @click="showInstrument = !showInstrument">
-        Инструмент и оснатка {{ file.instrument ? file.instrument.length : '' }}
+      <h3 class="link_h3" @click="state.showInstrument = !state.showInstrument">
+        Инструмент и оснатка
+        {{ props.file.instrument ? props.file.instrument.length : '' }}
       </h3>
-      <div class="scroll-table table-fbp" v-if="showInstrument">
+      <div class="scroll-table table-fbp" v-if="state.showInstrument">
         <table>
           <tr class="td-row">
             <th>Инициалы</th>
           </tr>
           <tr
-            v-for="instr in file.instrument"
+            v-for="instr in props.file.instrument"
             :key="instr"
             class="td-row"
             @click="e => setTr(e.target.parentElement)"
@@ -175,16 +182,17 @@
         </table>
       </div>
 
-      <h3 class="link_h3" @click="showInventary = !showInventary">
-        Техника и Инвентарь {{ file.inventary ? file.inventary.length : '' }}
+      <h3 class="link_h3" @click="state.showInventary = !state.showInventary">
+        Техника и Инвентарь
+        {{ props.file.inventary ? props.file.inventary.length : '' }}
       </h3>
-      <div class="scroll-table table-fbp" v-if="showInventary">
+      <div class="scroll-table table-fbp" v-if="state.showInventary">
         <table>
           <tr class="td-row">
             <th>Инициалы</th>
           </tr>
           <tr
-            v-for="inv in file.inventary"
+            v-for="inv in props.file.inventary"
             :key="inv"
             class="td-row"
             @click="e => setTr(e.target.parentElement)"
@@ -196,17 +204,18 @@
           </tr>
         </table>
       </div>
-      <h3 class="link_h3" @click="showShipments = !showShipments">
-        Задачи на отгрузку {{ file.shipments ? file.shipments.length : '' }}
+      <h3 class="link_h3" @click="state.showShipments = !state.showShipments">
+        Задачи на отгрузку
+        {{ props.file.shipments ? props.file.shipments.length : '' }}
       </h3>
-      <div class="scroll-table table-fbp" v-if="showShipments">
+      <div class="scroll-table table-fbp" v-if="state.showShipments">
         <table>
           <tr class="td-row">
             <th>Номер заказа</th>
             <th>Дата отгрузки</th>
           </tr>
           <tr
-            v-for="shipment in file.shipments"
+            v-for="shipment in props.file.shipments"
             :key="shipment"
             class="td-row"
             @click="e => setTr(e.target.parentElement)"
@@ -220,17 +229,17 @@
           </tr>
         </table>
       </div>
-      <h3 class="link_h3" @click="showDelivery = !showDelivery">
-        Поставки {{ file.deliveries ? file.deliveries.length : '' }}
+      <h3 class="link_h3" @click="state.showDelivery = !state.showDelivery">
+        Поставки {{ props.file.deliveries ? props.file.deliveries.length : '' }}
       </h3>
-      <div class="scroll-table table-fbp" v-if="showDelivery">
+      <div class="scroll-table table-fbp" v-if="state.showDelivery">
         <table>
           <tr class="td-row">
             <th>Номер чека</th>
             <th>Дата отгрузки</th>
           </tr>
           <tr
-            v-for="(delivery, inx) in file.deliveries"
+            v-for="(delivery, inx) in props.file.deliveries"
             :key="inx"
             class="td-row"
             @click="e => setTr(e.target.parentElement)"
@@ -244,16 +253,16 @@
           </tr>
         </table>
       </div>
-      <h3 class="link_h3" @click="showIssues = !showIssues">
-        Задачи {{ file.issues ? file.issues.length : '' }}
+      <h3 class="link_h3" @click="state.showIssues = !state.showIssues">
+        Задачи {{ props.file.issues ? props.file.issues.length : '' }}
       </h3>
-      <div class="scroll-table table-fbp" v-if="showDelivery">
+      <div class="scroll-table table-fbp" v-if="state.showDelivery">
         <table>
           <tr class="td-row">
             <th>Названия</th>
           </tr>
           <tr
-            v-for="issue in file.issues"
+            v-for="issue in props.file.issues"
             :key="issue"
             class="td-row"
             @click="e => setTr(e.target.parentElement)"
@@ -265,16 +274,16 @@
           </tr>
         </table>
       </div>
-      <h3 class="link_h3" @click="showWaybill = !showWaybill">
-        Накладная {{ file.waybills ? file.waybills.length : '' }}
+      <h3 class="link_h3" @click="state.showWaybill = !state.showWaybill">
+        Накладная {{ props.file.waybills ? props.file.waybills.length : '' }}
       </h3>
-      <div class="scroll-table table-fbp" v-if="showWaybill">
+      <div class="scroll-table table-fbp" v-if="state.showWaybill">
         <table>
           <tr class="td-row">
             <th>Названия</th>
           </tr>
           <tr
-            v-for="waybill in file.waybills"
+            v-for="waybill in props.file.waybills"
             :key="waybill"
             class="td-row"
             @click="e => setTr(e.target.parentElement)"
@@ -286,16 +295,16 @@
           </tr>
         </table>
       </div>
-      <h3 class="link_h3" @click="showBuyers = !showBuyers">
-        Покупатели {{ file.buyers ? file.buyers.length : '' }}
+      <h3 class="link_h3" @click="state.showBuyers = !state.showBuyers">
+        Покупатели {{ props.file.buyers ? props.file.buyers.length : '' }}
       </h3>
-      <div class="scroll-table table-fbp" v-if="showBuyers">
+      <div class="scroll-table table-fbp" v-if="state.showBuyers">
         <table>
           <tr class="td-row">
             <th>Названия</th>
           </tr>
           <tr
-            v-for="buyer in file.buyers"
+            v-for="buyer in props.file.buyers"
             :key="buyer"
             class="td-row"
             @click="e => setTr(e.target.parentElement)"
@@ -312,79 +321,83 @@
       <button class="btn-small">Сохранить в виде отчета EXEL</button>
     </div>
     <DetalModal
-      :key="detalModalKey"
-      :id="parametrs_detal"
-      v-if="parametrs_detal"
+      :key="state.detalModalKey"
+      :id="state.parametrs_detal"
+      v-if="state.parametrs_detal"
     />
-    <EquipmentModal :key="eqModalKey" v-if="eq_modal_id" :id="eq_modal_id" />
+    <EquipmentModal
+      :key="state.eqModalKey"
+      v-if="state.eq_modal_id"
+      :id="state.eq_modal_id"
+    />
     <ShowProvider
-      :allProvider="provider"
-      :key="keyProvidersModal"
-      v-if="provider"
+      :allProvider="state.provider"
+      :key="state.keyProvidersModal"
+      v-if="state.provider"
     />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import EquipmentModal from '@/components/Equipment/ModalInformation';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
+import { reactive } from 'vue';
 
-export default {
-  props: ['file'],
-  data() {
-    return {
-      showIzd: false,
-      showSB: false,
-      showDetal: false,
-      showMat: false,
-      showEQ: false,
-      showProvider: false,
-      showUsers: false,
-      showBuyers: false,
-      showWaybill: false,
-      showInstrument: false,
-      showInventary: false,
-      showShipments: false,
-      showDelivery: false,
-      showIssues: false,
+const props = defineProps(['file']);
 
-      tr: null,
+const state = reactive({
+  showIzd: false,
+  showSB: false,
+  showDetal: false,
+  showMat: false,
+  showEQ: false,
+  showProvider: false,
+  showUsers: false,
+  showBuyers: false,
+  showWaybill: false,
+  showInstrument: false,
+  showInventary: false,
+  showShipments: false,
+  showDelivery: false,
+  showIssues: false,
 
-      detalModalKey: random(1, 999),
-      parametrs_detal: null,
+  tr: null,
 
-      eqModalKey: random(1, 999),
-      eq_modal_id: null,
+  detalModalKey: random(1, 999),
+  parametrs_detal: null,
 
-      keyProvidersModal: random(10, 999),
-      provider: null
-    };
-  },
-  components: { DetalModal, EquipmentModal, ShowProvider },
-  methods: {
-    setDetals(detal, e) {
-      this.setTr(e);
-      this.parametrs_detal = detal.id;
-      this.detalModalKey = random(1, 999);
-    },
-    setEq(eq, e) {
-      this.setTr(e);
-      this.eq_modal_id = eq.id;
-      this.eqModalKey = random(1, 999);
-    },
-    setProvider(provider, e) {
-      this.setTr(e);
-      this.provider = [provider];
-      this.keyProvidersModal = random(1, 999);
-    },
-    setTr(e) {
-      this.tr = eSelectSpan(this.tr, e);
-    }
-  }
+  eqModalKey: random(1, 999),
+  eq_modal_id: null,
+
+  keyProvidersModal: random(10, 999),
+  provider: null
+});
+
+const setTr = e => {
+  state.tr = eSelectSpan(state.tr, e);
+};
+
+const setDetals = (detal, e) => {
+  setTr(e);
+  state.parametrs_detal = detal.id;
+  state.detalModalKey = random(1, 999);
+};
+
+const setEq = (eq, e) => {
+  setTr(e);
+  state.eq_modal_id = eq.id;
+  state.eqModalKey = random(1, 999);
+};
+
+const setProvider = (provider, e) => {
+  setTr(e);
+  state.provider = [provider];
+  state.keyProvidersModal = random(1, 999);
 };
 </script>
+
 <style scoped>
 .right-div-bfp {
   width: 414px;
