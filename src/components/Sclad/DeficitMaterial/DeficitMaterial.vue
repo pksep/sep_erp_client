@@ -60,11 +60,15 @@
         <div class="typemateiral-body">
           <h4>Фильтр по категориям</h4>
           <div class="menu_span" @click="isShowTableFilter">
-            <span>{{ is_show_table_filter ? 'Скрыть' : 'Показать' }}</span>
+            <span>{{
+              state.is_show_table_filter ? 'Скрыть' : 'Показать'
+            }}</span>
           </div>
-          <TableTypeMaterial v-if="!loader && is_show_table_filter" />
+          <TableTypeMaterial
+            v-if="!state.loader && state.is_show_table_filter"
+          />
         </div>
-        <TableMaterial :type_view="'def'" v-if="!loader" />
+        <TableMaterial :type_view="'def'" v-if="!state.loader" />
       </div>
       <div class="container__out-btn-control">
         <div class="btn-control out-btn-control wh_80p">
@@ -75,108 +79,103 @@
         </div>
       </div>
     </div>
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script>
+<script setup>
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import TableMaterial from './TableMaterial';
 import TableTypeMaterial from './TableTypeMaterial';
-import { mapActions, mapMutations } from 'vuex';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 
-export default {
-  data() {
-    return {
-      filter_order: false,
-      all_type_order: true,
-      loader: false,
+import { reactive } from 'vue';
+import { useStore } from 'vuex';
 
-      is_show_table_filter: true
-    };
-  },
-  components: {
-    TableTypeMaterial,
-    TableMaterial,
-    ShipmentList
-  },
-  methods: {
-    ...mapMutations([
-      'filterMaterialStatus',
-      'filterMaterialBySpetification',
-      'clearMaterial'
-    ]),
-    ...mapActions(['fetchGetAllDeficitPPM']),
-    unmount_order(order) {
-      this.filterMaterialBySpetification([
-        ...order.cbed_ids,
-        order.product_id,
-        order.detal_ids
-      ]);
-    },
-    async unmount_clear() {
-      this.loader = true;
-      setTimeout(() => (this.loader = false), 1000);
-    },
-    printPage() {
-      print({
-        printable: 'tablebody',
-        type: 'html',
-        targetStyles: ['*'],
-        documentTitle: 'Дефицит материалов',
-        ignoreElements: ['operation', 'doc', 'discription'],
-        font_size: '10pt'
-      });
-    },
-    async clearAllMaterial() {
-      this.loader = true;
-      this.clearMaterial();
-      await this.fetchGetAllDeficitPPM({
-        default: 'all'
-      });
-      this.loader = false;
-    },
-    exportExcel() {
-      const workbook = XLSX.utils.table_to_book(
-        document.getElementById('tablebody'),
-        {
-          header: ['dsf', 'fdg'],
-          sheet: 'Дефицит Материалов'
-        }
-      );
+const store = useStore();
 
-      const wscols = [{ wch: 1 }, { wch: 40 }];
-      workbook.Sheets['Дефицит Материалов']['!cols'] = wscols;
-      workbook.Sheets['Дефицит Материалов']['!cols'][0] = { hidden: true };
-      workbook.Sheets['Дефицит Материалов']['!cols'][2] = { hidden: true };
-      workbook.Sheets['Дефицит Материалов']['!cols'][3] = { hidden: true };
-      workbook.Sheets['Дефицит Материалов']['!cols'][17] = { wch: 15 };
-      workbook.Sheets['Дефицит Материалов']['!cols'][18] = { hidden: true };
+const state = reactive({
+  filter_order: false,
+  all_type_order: true,
+  loader: false,
 
-      const wopts = {
-        bookType: 'xlsx',
-        bookSST: false,
-        type: 'base64'
-      };
-      const wbout = XLSX.write(workbook, wopts);
-      const mediaType =
-        'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
-        wbout;
-      window.location.href = mediaType;
-    },
-    filterOrder(check, val) {
-      this.all_type_order = !check;
-      this.filterMaterialStatus({ status: 'order', val });
-    },
-    filterAll(val) {
-      this.filter_order = false;
-      this.filterMaterialStatus({ status: 'all', val });
-    },
-    isShowTableFilter() {
-      this.is_show_table_filter = !this.is_show_table_filter;
+  is_show_table_filter: true
+});
+
+const unmount_order = order => {
+  store.commit('filterMaterialBySpetification', [
+    ...order.cbed_ids,
+    order.product_id,
+    order.detal_ids
+  ]);
+};
+
+const unmount_clear = async () => {
+  state.loader = true;
+  setTimeout(() => (state.loader = false), 1000);
+};
+
+const printPage = () => {
+  print({
+    printable: 'tablebody',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Дефицит материалов',
+    ignoreElements: ['operation', 'doc', 'discription'],
+    font_size: '10pt'
+  });
+};
+
+const clearAllMaterial = async () => {
+  state.loader = true;
+  store.commit('clearMaterial');
+  await store.dispatch('fetchGetAllDeficitPPM', { default: 'all' });
+  state.loader = false;
+};
+
+const exportExcel = () => {
+  const workbook = XLSX.utils.table_to_book(
+    document.getElementById('tablebody'),
+    {
+      header: ['dsf', 'fdg'],
+      sheet: 'Дефицит Материалов'
     }
-  }
+  );
+
+  const wscols = [{ wch: 1 }, { wch: 40 }];
+  workbook.Sheets['Дефицит Материалов']['!cols'] = wscols;
+  workbook.Sheets['Дефицит Материалов']['!cols'][0] = { hidden: true };
+  workbook.Sheets['Дефицит Материалов']['!cols'][2] = { hidden: true };
+  workbook.Sheets['Дефицит Материалов']['!cols'][3] = { hidden: true };
+  workbook.Sheets['Дефицит Материалов']['!cols'][17] = { wch: 15 };
+  workbook.Sheets['Дефицит Материалов']['!cols'][18] = { hidden: true };
+
+  const wopts = {
+    bookType: 'xlsx',
+    bookSST: false,
+    type: 'base64'
+  };
+
+  const wbout = XLSX.write(workbook, wopts);
+
+  const mediaType =
+    'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
+    wbout;
+  window.location.href = mediaType;
+};
+
+const filterOrder = (check, val) => {
+  state.all_type_order = !check;
+  store.commit('filterMaterialStatus', { status: 'order', val });
+};
+
+const filterAll = val => {
+  state.filter_order = false;
+  store.commit('filterMaterialStatus', { status: 'all', val });
+};
+
+const isShowTableFilter = () => {
+  state.is_show_table_filter = !state.is_show_table_filter;
 };
 </script>
 
