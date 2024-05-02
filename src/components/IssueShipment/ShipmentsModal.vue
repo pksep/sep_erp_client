@@ -11,14 +11,20 @@
 
           <div id="tablebody">
             <div>
-              <div v-if="childrens && childrens.length && getOneShipments?.id">
+              <div
+                v-if="
+                  state.childrens &&
+                  state.childrens.length &&
+                  state.getOneShipments?.id
+                "
+              >
                 <h4>Позиции по Счету:</h4>
                 <TableShipments
-                  v-if="childrens.length"
+                  v-if="state.childrens.length"
                   :fixed_table="'fixed_table_10'"
-                  :shipmentsArr="childrens"
+                  :shipmentsArr="state.childrens"
                   :cheked_show="true"
-                  :select_sh="getOneShipments?.id"
+                  :select_sh="state.getOneShipments?.id"
                   @unmount_dbclick="unmount_dbclick"
                   @unmount_sh="unmount_sh"
                   :return_dbclick="true"
@@ -26,35 +32,35 @@
                   :is_search="false"
                 />
                 <ComplectIzd
-                  v-if="print_click"
-                  :list_cbed_detal="list_cbed_detal"
+                  v-if="state.print_click"
+                  :list_cbed_detal="state.list_cbed_detal"
                 />
               </div>
 
-              <div v-if="shipment_sclad" id="tablebody_select">
-                <div v-if="selected_sh && selected_sh.length">
+              <div v-if="props.shipment_sclad" id="tablebody_select">
+                <div v-if="state.selected_sh && state.selected_sh.length">
                   <h4>Выбранные на отгрузку :</h4>
                   <TableShipments
                     :fixed_table="'fixed_table_10'"
-                    :shipmentsArr="selected_sh"
+                    :shipmentsArr="state.selected_sh"
                     :remove_show="true"
                     :return_dbclick="true"
                     @unmount_dbclick="unmount_dbclick"
-                    :select_sh="getOneShipments?.id"
+                    :select_sh="state.getOneShipments?.id"
                     @unmount_sh_remove="unmount_sh_remove"
                     :no_set="true"
                     :is_search="false"
                   />
                 </div>
                 <ComplectIzd
-                  v-if="print_click"
-                  :list_cbed_detal="list_cbed_detal"
+                  v-if="state.print_click"
+                  :list_cbed_detal="state.list_cbed_detal"
                 />
               </div>
             </div>
           </div>
 
-          <div class="table_block" v-if="!shipment_sclad">
+          <div class="table_block" v-if="!props.shipment_sclad">
             <div>
               <h3>Комплектация изделия</h3>
               <table>
@@ -65,7 +71,7 @@
                   <th>Кол-во</th>
                 </tr>
                 <tr
-                  v-for="(obj, inx) of list_cbed_detal"
+                  v-for="(obj, inx) of state.list_cbed_detal"
                   :key="obj"
                   class="td-row"
                   @click="e => selectTr(inx, e.target.parentElement)"
@@ -90,7 +96,7 @@
               <h3>Примечание</h3>
               <textarea
                 maxlength="250"
-                v-model="getOneShipments.description"
+                v-model="state.getOneShipments.description"
                 disabled
               ></textarea>
               <h3
@@ -107,8 +113,8 @@
               <h3>Документы</h3>
               <div
                 v-if="
-                  this.getOneShipments.documents &&
-                  this.getOneShipments.documents.length
+                  state.getOneShipments.documents &&
+                  state.getOneShipments.documents.length
                 "
               >
                 <table>
@@ -116,7 +122,7 @@
                     <th>Файл</th>
                   </tr>
                   <tr
-                    v-for="fil of this.getOneShipments.documents"
+                    v-for="fil of state.getOneShipments.documents"
                     :key="fil"
                     class="td-row"
                     @click="setDocs(fil)"
@@ -127,8 +133,8 @@
               </div>
             </div>
           </div>
-          <div v-if="shipment_sclad && getOneShipments?.id">
-            <div class="btn-control" v-if="hasAcess">
+          <div v-if="props.shipment_sclad && state.getOneShipments?.id">
+            <div class="btn-control" v-if="state.hasAcess">
               <button class="btn-small btn-add" @click="openShipment">
                 Отгрузить
               </button>
@@ -138,7 +144,7 @@
             <button
               class="btn-small btn-add"
               @click="printPage('tablebody_select')"
-              v-if="shipment_sclad"
+              v-if="props.shipment_sclad"
             >
               Печать c выбранными
             </button>
@@ -149,60 +155,57 @@
 
           <h3>Информация об отгрузке</h3>
           <ShComplit
-            v-if="getOneShipments.sh_complit_id"
-            :sh_complit_id="getOneShipments.sh_complit_id"
-            :ship="getOneShipments"
+            v-if="state.getOneShipments.sh_complit_id"
+            :sh_complit_id="state.getOneShipments.sh_complit_id"
+            :ship="state.getOneShipments"
           />
           <OpensFile
-            :parametrs="itemFiles"
-            v-if="itemFiles"
-            :key="keyWhenModalGenerateFileOpen"
+            :parametrs="state.itemFiles"
+            v-if="state.itemFiles"
+            :key="state.keyWhenModalGenerateFileOpen"
           />
           <DetalModal
-            :key="detalModalKey"
-            v-if="parametrs_detal"
-            :id="parametrs_detal"
+            :key="state.detalModalKey"
+            v-if="state.parametrs_detal"
+            :id="state.parametrs_detal"
           />
           <CbedModalInfo
-            :id="parametrs_cbed"
-            :key="cbedModalKey"
-            v-if="parametrs_cbed"
+            :id="state.parametrs_cbed"
+            :key="state.cbedModalKey"
+            v-if="state.parametrs_cbed"
           />
           <BaseFileModal
-            v-if="showModalFile"
-            :key="fileModalKey"
-            :fileArrModal="documentsData"
+            v-if="state.showModalFile"
+            :key="state.fileModalKey"
+            :fileArrModal="state.documentsData"
             @unmount="unmount_filemodal"
           />
           <Shipment
-            v-if="showShipmentModal && getOneShipments"
-            :key="shipmentKey"
-            :selected_sh="selected_sh"
-            @unmount="unmount_sh_complit"
+            v-if="state.showShipmentModal && state.getOneShipments"
+            :key="state.shipmentKey"
+            :selected_sh="state.selected_sh"
+            @unmount="unmount_sh_complit_handle"
           />
           <HistoryActions
-            v-if="action_modal_key && getOneShipments.number_order"
-            :key="action_modal_key"
+            v-if="state.action_modal_key && state.getOneShipments.number_order"
+            :key="state.action_modal_key"
             :type="'shipment'"
-            :object_id="getOneShipments.id"
-            :name="`Номер заказа: ${getOneShipments.number_order}`"
+            :object_id="state.getOneShipments.id"
+            :name="`Номер заказа: ${state.getOneShipments.number_order}`"
           />
-          <Loader v-if="loader" :description="'Загрузка Заказов'" />
+          <Loader v-if="state.loader" :description="'Загрузка Заказов'" />
         </div>
       </div>
     </div>
   </div>
 </template>
-<script>
+<script setup>
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import ShComplit from './ShComplit';
 import ComplectIzd from './ComplectIzd';
-import MixModal from '@/mixins/mixmodal';
 import { eSelectSpan } from '@/js/methods';
-import MixShipments from '@/mixins/shipments';
-import { mapActions, mapGetters } from 'vuex';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import HistoryActions from '@/components/HistoryAction';
@@ -210,155 +213,151 @@ import DetalModal from '@/components/BaseDetal/DetalModal';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import Shipment from '@/components/Sclad/IssueToPull/ShComlitModal';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
+import { useStore } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
+import { useModal } from '../../mixins/composable/useModal';
+import TableShipments from '@/components/IssueShipment/TableKomplect';
 
-export default {
-  props: {
-    id_shipments: {},
-    shipment_sclad: {
-      type: Boolean
+const store = useStore();
+
+const props = defineProps({
+  id_shipments: {},
+  shipment_sclad: {
+    type: Boolean
+  }
+});
+
+const emit = defineEmits(['unmount_sh_complit']);
+const { destroyModalLeft, hiddens, destroyModalRight, destroyModalF } =
+  useModal(emit);
+
+const state = reactive({
+  keyWhenModalGenerate: random(1, 999),
+  keyWhenModalGenerateFileOpen: random(1, 999),
+
+  select_tr_inx: null,
+  tr: null,
+  formData: new FormData(),
+  baseFormData: new FormData(),
+  itemFiles: null,
+
+  detalModalKey: random(1, 999),
+  parametrs_detal: false,
+  parametrs_cbed: null,
+  cbedModalKey: random(1, 999),
+  documentsData: [],
+
+  is_not_product: false,
+
+  showShipmentModal: false,
+  shipmentKey: random(1, 999),
+
+  showModalFile: false,
+  fileModalKey: random(1, 999),
+  selectedBaseProvesses: false,
+
+  loader: false,
+  selected_sh: [],
+  print_click: false,
+  action_modal_key: null,
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('issueShipments', 'changeEverything')
+  ),
+  getOneShipments: computed(() => store.getters.getOneShipments)
+});
+
+const unmount_dbclick = id => {
+  store.dispatch('childrenSord', id);
+};
+
+const unmount_sh = sh => {
+  if (sh.status === 'Отгружено')
+    return showMessage('', 'Задача уже отгружена!', 'w');
+  for (const item of state.selected_sh) {
+    if (item.id == sh.id) return showMessage('', 'Задача уже выбранная', 'w');
+  }
+  state.selected_sh.push(sh);
+};
+
+const unmount_sh_remove = sh => {
+  state.selected_sh = state.selected_sh.filter(el => el.id != sh.id);
+};
+
+const unmount_sh_complit_handle = async is_true => {
+  state.loader = true;
+  if (is_true) {
+    for (const item of state.selected_sh) {
+      item.status = 'Отгружено';
     }
-  },
-  data() {
-    return {
-      keyWhenModalGenerate: random(1, 999),
-      keyWhenModalGenerateFileOpen: random(1, 999),
+  } else emit('unmount_sh_complit');
+  state.loader = false;
+};
 
-      select_tr_inx: null,
-      tr: null,
-      formData: new FormData(),
-      baseFormData: new FormData(),
-      itemFiles: null,
+const printPage = id_name => {
+  state.print_click = true;
+  setTimeout(() => {
+    print({
+      printable: id_name,
+      type: 'html',
+      targetStyles: ['*'],
+      documentTitle: 'Комплектация заказа',
+      ignoreElements: ['complect', 'check', 'description'],
+      font_size: '10pt',
+      maxWidth: '10%'
+    });
+  });
+  setTimeout(() => (state.print_click = false), 1000);
+};
 
-      detalModalKey: random(1, 999),
-      parametrs_detal: false,
-      parametrs_cbed: null,
-      cbedModalKey: random(1, 999),
-      documentsData: [],
+const historyAction = () => {
+  state.action_modal_key = random(1, 888);
+};
 
-      is_not_product: false,
+const setDocs = dc => {
+  state.itemFiles = dc;
+  state.keyWhenModalGenerateFileOpen = random(10, 999);
+};
 
-      showShipmentModal: false,
-      shipmentKey: random(1, 999),
+const selectTr = (inx, e) => {
+  if (state.select_tr_inx == inx && state.tr)
+    return (state.select_tr_inx = null);
 
-      showModalFile: false,
-      fileModalKey: random(1, 999),
-      selectedBaseProvesses: false,
+  state.tr = eSelectSpan(state.tr, e);
+  state.select_tr_inx = inx;
+};
 
-      loader: false,
-      selected_sh: [],
-      print_click: false,
-      action_modal_key: null
-    };
-  },
-  beforeCreate() {
-    this.$options.components.TableShipments =
-      require('@/components/IssueShipment/TableKomplect').default;
-  },
-  mixins: [MixShipments, MixModal],
-  computed: {
-    ...mapGetters(['getOneShipments', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('issueShipments', 'changeEverything');
+const showInformIzdel = (id, type) => {
+  if (type == 'cbed') {
+    if (id) {
+      state.parametrs_cbed = id;
+      state.cbedModalKey = random(1, 999);
     }
-  },
-  components: {
-    OpensFile,
-    DetalModal,
-    CbedModalInfo,
-    BaseFileModal,
-    Shipment,
-    ShComplit,
-    ComplectIzd,
-    ShipmentsHeader,
-    HistoryActions
-  },
-  methods: {
-    ...mapActions(['fetchAllBuyers']),
-    unmount_dbclick(id) {
-      this.childrenSord(id);
-    },
-    unmount_sh(sh) {
-      if (sh.status === 'Отгружено')
-        return showMessage('', 'Задача уже отгружена!', 'w');
-      for (const item of this.selected_sh) {
-        if (item.id == sh.id)
-          return showMessage('', 'Задача уже выбранная', 'w');
-      }
-      this.selected_sh.push(sh);
-    },
-    unmount_sh_remove(sh) {
-      this.selected_sh = this.selected_sh.filter(el => el.id != sh.id);
-    },
-    async unmount_sh_complit(is_true) {
-      this.loader = true;
-      if (is_true) {
-        for (const item of this.selected_sh) {
-          item.status = 'Отгружено';
-        }
-      } else this.$emit('unmount_sh_complit');
-      this.loader = false;
-    },
-    printPage(id_name) {
-      this.print_click = true;
-      setTimeout(() => {
-        print({
-          printable: id_name,
-          type: 'html',
-          targetStyles: ['*'],
-          documentTitle: 'Комплектация заказа',
-          ignoreElements: ['complect', 'check', 'description'],
-          font_size: '10pt',
-          maxWidth: '10%'
-        });
-      });
-      setTimeout(() => (this.print_click = false), 1000);
-    },
-    historyAction() {
-      this.action_modal_key = random(1, 888);
-    },
-    setDocs(dc) {
-      this.itemFiles = dc;
-      this.keyWhenModalGenerateFileOpen = random(10, 999);
-    },
-    selectTr(inx, e) {
-      if (this.select_tr_inx == inx && this.tr)
-        return (this.select_tr_inx = null);
-
-      this.tr = eSelectSpan(this.tr, e);
-      this.select_tr_inx = inx;
-    },
-    showInformIzdel(id, type) {
-      if (type == 'cbed') {
-        if (id) {
-          this.parametrs_cbed = id;
-          this.cbedModalKey = random(1, 999);
-        }
-      }
-      if (type == 'detal') {
-        if (id) {
-          this.parametrs_detal = id;
-          this.detalModalKey = random(1, 999);
-        }
-      }
-    },
-    openShipment() {
-      this.showShipmentModal = true;
-      this.shipmentKey = random(1, 999);
+  }
+  if (type == 'detal') {
+    if (id) {
+      state.parametrs_detal = id;
+      state.detalModalKey = random(1, 999);
     }
-  },
-  async mounted() {
-    this.loader = true;
-
-    try {
-      if (!this.id_shipments) return this.destroyModalF('unmount_shpment');
-      await this.childrenSord(this.id_shipments);
-    } catch (err) {
-      console.error(err, 'shipments modal mounted');
-    }
-
-    this.loader = false;
   }
 };
+
+const openShipment = () => {
+  state.showShipmentModal = true;
+  state.shipmentKey = random(1, 999);
+};
+
+onMounted(async () => {
+  state.loader = true;
+
+  try {
+    if (!props.id_shipments) return destroyModalF('unmount_shpment');
+    await store.dispatch('childrenSord', props.id_shipments);
+  } catch (err) {
+    console.error(err, 'shipments modal mounted');
+  }
+
+  state.loader = false;
+});
 </script>
 
 <style scoped>

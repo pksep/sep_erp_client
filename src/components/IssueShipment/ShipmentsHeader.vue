@@ -13,7 +13,7 @@
           v-if="state.select_product && !state.is_not_product"
           class="select_span_href"
           @click="openIzd(state.select_product)"
-          >{{ sliceName(state.select_product.name) }}</span
+          >{{ sliceNameHandle(state.select_product.name) }}</span
         >
         <label for="is_not_product">Заказ без изделия:</label>
         <input
@@ -79,6 +79,7 @@
 <script setup>
 import { random } from 'lodash';
 // import MixShipments from '@/mixins/shipments';
+import { sliceName } from '@/js/methods';
 import DatePicterCustom from '@/UI/DatePicter';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { computed, onMounted, reactive } from 'vue';
@@ -111,6 +112,10 @@ const openIzd = izd => {
 
   state.parametrs_product = izd.id;
   state.productModalKey = random(1, 999);
+};
+
+const sliceNameHandle = str => {
+  return sliceName(str, 32);
 };
 
 const returnObj = () => {
