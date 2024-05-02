@@ -17,7 +17,7 @@
           <Search :placeholder="'Поиск по Наименованию'" @unmount="keySearch" />
         </td>
       </tr>
-      <tr v-for="(item, key) of sort_revision" :key="key">
+      <tr v-for="(item, key) of state.sort_revision" :key="key">
         <td class="center">{{ key + 1 }}</td>
         <td v-if="isFabricNumber()">{{ item.fabric_number }}</td>
         <td v-if="isArticl()">{{ item.articl }}</td>
@@ -31,56 +31,65 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import { getReversDate } from '@/js/';
-import { mapActions, mapGetters } from 'vuex';
 
-export default {
-  props: {
-    sort_revision: [],
-    type_object: {
-      type: String,
-      default: ''
-    }
-  },
-  computed: mapGetters(['getUsers']),
-  methods: {
-    ...mapActions(['getAllUsers']),
-    getTimer(dateCreate) {
-      const { date, time } = getReversDate(dateCreate);
-      return `<strong>${date}</strong> <br> <small>${time}</small>`;
-    },
-    keySearch(key) {
-      this.$emit('unmount', key);
-    },
-    getUserLogin(user_id) {
-      for (const user of this.getUsers) {
-        if (user_id == user.id) return user.login;
-      }
+import { reactive, onMounted, computed } from 'vue';
+import { useStore } from 'vuex';
 
-      return '-';
-    },
-    isFabricNumber() {
-      if (this.$props.type_object === 'product') return true;
+const emits = defineEmits(['unmount']);
+const store = useStore();
+
+const props = defineProps({
+  sort_revision: [],
+  type_object: {
+    type: String,
+    default: ''
+  }
+});
+
+const state = reactive({
+  getUsers: computed(() => store.getters.getUsers)
+});
+
+const getTimer = dateCreate => {
+  const { date, time } = getReversDate(dateCreate);
+  return `<strong>${date}</strong> <br> <small>${time}</small>`;
+};
+
+const keySearch = key => {
+  emits('unmount', key);
+};
+
+const getUserLogin = user_id => {
+  for (const user of this.getUsers) {
+    if (user_id == user.id) return user.login;
+  }
+
+  return '-';
+};
+
+const isFabricNumber = () => {
+  if (props.type_object === 'product') return true;
+  return false;
+};
+
+const isArticl = () => {
+  switch (props.type_object) {
+    case 'cbed':
+      return true;
+    case 'detal':
+      return true;
+    case 'product':
+      return true;
+    default:
       return false;
-    },
-    isArticl() {
-      switch (this.$props.type_object) {
-        case 'cbed':
-          return true;
-        case 'detal':
-          return true;
-        case 'product':
-          return true;
-        default:
-          return false;
-      }
-    }
-  },
-  async mounted() {
-    await this.getAllUsers({ light: true, checked_caсhе: false });
   }
 };
+
+onMounted(async () => {
+  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+});
 </script>
 
 <style></style>

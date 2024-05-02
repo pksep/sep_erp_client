@@ -12,114 +12,112 @@
       <div class="mini_navigation">
         <MiniNavigation
           @unmount="filterType"
-          :arrData="arrData"
+          :arrData="state.arrData"
           :pos="'x'"
           :default_item="false"
         />
       </div>
       <div class="main_container">
         <div class="table_content">
-          <TableIzd v-if="selectItem == 1" @unmount="unmount_table" />
-          <TableCbed v-if="selectItem == 2" @unmount="unmount_table" />
-          <TableDetal v-if="selectItem == 3" @unmount="unmount_table" />
-          <TableMaterial v-if="selectItem == 4" @unmount="unmount_table" />
+          <TableIzd v-if="state.selectItem == 1" @unmount="unmount_table" />
+          <TableCbed v-if="state.selectItem == 2" @unmount="unmount_table" />
+          <TableDetal v-if="state.selectItem == 3" @unmount="unmount_table" />
+          <TableMaterial
+            v-if="state.selectItem == 4"
+            @unmount="unmount_table"
+          />
         </div>
 
         <TableRevision
-          :sort_revision="sort_revision"
-          :type_object="type_object"
+          :sort_revision="state.sort_revision"
+          :type_object="state.type_object"
           @unmount="unmount_keysearch"
         />
       </div>
     </div>
   </div>
-  <Loader v-if="loader" />
+  <Loader v-if="state.loader" />
 </template>
-<script>
+<script setup>
 import TableIzd from './TableIzd';
 import { showMessage } from '@/js/';
 import TableCbed from './TableCbed';
 import TableDetal from './TableDetal';
 import TableRevision from './TableRevision';
 import TableMaterial from './TableMaterial';
-import { mapActions, mapGetters } from 'vuex';
 
-export default {
-  data() {
-    return {
-      loader: false,
-      arrData: ['Изделия', 'Сборки', 'Детали', 'Материалы'],
-      selectItem: 0,
-      sort_revision: [],
-      type_object: ''
-    };
-  },
-  components: {
-    TableDetal,
-    TableIzd,
-    TableCbed,
-    TableMaterial,
-    TableRevision
-  },
-  computed: mapGetters(['getAuth', 'getRevisions']),
-  methods: {
-    ...mapActions(['fetchRemains', 'putRemains', 'fetchHistoryRevision']),
-    async unmount_table(data) {
-      if (!data || !this.getAuth?.id) return false;
+import { reactive, onMounted, computed } from 'vue';
+import { useStore } from 'vuex';
 
-      data.id_user = this.getAuth.id;
-      const result = await this.putRemains(data);
-      if (result) {
-        this.filterType(this.selectItem + 1);
-        return showMessage('', 'Количество изменено', 's');
-      }
+const store = useStore();
 
-      showMessage('', 'Произошла ошибка при изменении количества', 'e');
-    },
-    unmount_keysearch(str) {
-      if (!str) this.filterType(this.selectItem + 1);
+const state = reactive({
+  loader: false,
+  arrData: ['Изделия', 'Сборки', 'Детали', 'Материалы'],
+  selectItem: 0,
+  sort_revision: [],
+  type_object: '',
+  getAuth: computed(() => store.getters.getAuth),
+  getRevisions: computed(() => store.getters.getRevisions)
+});
 
-      this.sort_revision = this.sort_revision.filter(
-        el =>
-          el.name.toLocaleLowerCase().indexOf(str.toLocaleLowerCase()) != -1 ||
-          el.articl.toLocaleLowerCase().indexOf(str.toLocaleLowerCase()) != -1
-      );
-    },
-    async filterType(number) {
-      this.selectItem = number;
+const unmount_table = async data => {
+  if (!data || !state.getAuth?.id) return false;
 
-      this.loader = true;
-      switch (this.selectItem) {
-        case 1:
-          this.type_object = 'product';
-          break;
-        case 2:
-          this.type_object = 'cbed';
-          break;
-        case 3:
-          this.type_object = 'detal';
-          break;
-        case 4:
-          this.type_object = 'material';
-          break;
-        default:
-          return false;
-      }
-      this.sort_revision = this.getRevisions.filter(
-        el => el.type_object === this.type_object
-      );
-      await this.fetchRemains(this.type_object);
-      this.loader = false;
-    }
-  },
-  async mounted() {
-    await this.filterType(2);
-    await this.fetchHistoryRevision();
-    this.sort_revision = this.getRevisions.filter(
-      el => el.type_object === 'product'
-    );
+  data.id_user = state.getAuth.id;
+  const result = await store.dispatch('putRemains', data);
+  if (result) {
+    state.filterType(state.selectItem + 1);
+    return showMessage('', 'Количество изменено', 's');
   }
+
+  showMessage('', 'Произошла ошибка при изменении количества', 'e');
 };
+
+const unmount_keysearch = str => {
+  if (!str) state.filterType(state.selectItem + 1);
+
+  state.sort_revision = state.sort_revision.filter(
+    el =>
+      el.name.toLocaleLowerCase().indexOf(str.toLocaleLowerCase()) != -1 ||
+      el.articl.toLocaleLowerCase().indexOf(str.toLocaleLowerCase()) != -1
+  );
+};
+
+const filterType = async number => {
+  state.selectItem = number;
+
+  state.loader = true;
+  switch (state.selectItem) {
+    case 1:
+      state.type_object = 'product';
+      break;
+    case 2:
+      state.type_object = 'cbed';
+      break;
+    case 3:
+      state.type_object = 'detal';
+      break;
+    case 4:
+      state.type_object = 'material';
+      break;
+    default:
+      return false;
+  }
+  state.sort_revision = state.getRevisions.filter(
+    el => el.type_object === state.type_object
+  );
+  await store.dispatch('fetchRemains', state.type_object);
+  state.loader = false;
+};
+
+onMounted(async () => {
+  await state.filterType(2);
+  await store.dispatch('fetchHistoryRevision');
+  state.sort_revision = state.getRevisions.filter(
+    el => el.type_object === 'product'
+  );
+});
 </script>
 
 <style scoped>

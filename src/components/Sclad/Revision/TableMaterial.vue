@@ -22,7 +22,7 @@
         </td>
       </tr>
     </tbody>
-    <tr v-for="mat in getAllMaterials" :key="mat" class="td-row">
+    <tr v-for="mat in state.getAllMaterials" :key="mat" class="td-row">
       <td @click="e => setObject(mat, e.target.parentElement)">
         {{ mat?.material?.name }}
       </td>
@@ -43,44 +43,39 @@
   </table>
 
   <PromptMiniModal
-    v-if="keyPromptModal"
-    :key="keyPromptModal"
-    :text="'Изменить количество на: ' + update_kolvo + ' ?'"
+    v-if="state.keyPromptModal"
+    :key="state.keyPromptModal"
+    :text="'Изменить количество на: ' + state.update_kolvo + ' ?'"
     @unmount="unmount_prompt"
   />
 </template>
-<script>
+<script setup>
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapMutations } from 'vuex';
-import MixRevision from '@/mixins/revision_table';
 import PromptMiniModal from '@/UI/PromptMiniModal';
 
-export default {
-  data() {
-    return {
-      tr: null
-    };
-  },
-  components: {
-    PromptMiniModal
-  },
-  mixins: [MixRevision],
-  computed: mapGetters(['getAllMaterials']),
-  methods: {
-    ...mapMutations(['searchMaterialMutation']),
-    async setObject(mat, e) {
-      this.selected = mat;
+import { reactive, onMounted, computed } from 'vue';
+import { useStore } from 'vuex';
 
-      this.tr = eSelectSpan(this.tr, e);
-    },
-    keySearch(str) {
-      this.searchMaterialMutation(String(str));
-    }
-  },
-  mounted() {
-    this.type_object = 'material';
-  }
+const store = useStore();
+
+const state = reactive({
+  tr: null,
+  getAllMaterials: computed(() => store.getters.getAllMaterials)
+});
+
+const setObject = async (mat, e) => {
+  state.selected = mat;
+
+  state.tr = eSelectSpan(state.tr, e);
 };
+
+const keySearch = str => {
+  store.commit('searchMaterialMutation', String(str));
+};
+
+onMounted(() => {
+  state.type_object = 'material';
+});
 </script>
 
 <style>
