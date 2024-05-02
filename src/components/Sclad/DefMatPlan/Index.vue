@@ -40,7 +40,7 @@ const toSetOrders = async shipments => {
     state.clearSubtypeMaterial();
     return;
   }
-  state.unmount_clear();
+  unmount_clear();
   state.loader = true;
   await store.dispatch('fetchMaterialToShipments', {
     id: shipments.id,
