@@ -5,14 +5,24 @@
     <OperationTable
       :items="state.getOnlineBoardItems"
       :key="state.keyOperationTable"
+      :workingType="state.workingType"
     />
+
+    <div class="container__out-btn-control">
+      <div class="btn-control out-btn-control wh_70p">
+        <button class="btn-small btn-add" @click="printPage">Печать</button>
+      </div>
+    </div>
+
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
 <script setup>
+import print from 'print-js';
 import { useStore } from 'vuex';
 import { v4 as uuidv4 } from 'uuid';
-import { computed, reactive } from 'vue';
+import { computed, nextTick, reactive } from 'vue';
 import BoardFilters from './BoardFilters';
 import OperationTable from './OperationTable';
 
@@ -20,18 +30,45 @@ const store = useStore();
 
 const state = reactive({
   keyOperationTable: uuidv4(),
-  getOnlineBoardItems: computed(() => store.getters.getOnlineBoardItems)
+  getOnlineBoardItems: computed(() => store.getters.getOnlineBoardItems),
+  workingType: 'metall',
+  loader: false
 });
 
 const unmountRefreshFilter = async filters => {
+  console.log('filters:', filters);
+  state.loader = true;
+
+  state.workingType = filters?.productionWorkType || 'metall';
+
   await store.dispatch('fetchOnlineBoardItems', {
-    workingType: filters?.productionWorkType || 'metall',
+    workingType: state.workingType,
     typeOperationId: filters?.typeOperationId,
     employeId: filters?.employeId,
-    searchStr: filters?.searchStr
+    searchStr: filters?.searchStr,
+    byParents: filters?.byParents
   });
 
+  state.loader = false;
+
   state.keyOperationTable = uuidv4();
+};
+
+const printPage = () => {
+  state.loader = true;
+
+  nextTick(() => {
+    print({
+      printable: 'tablebody',
+      type: 'html',
+      targetStyles: ['*'],
+      documentTitle: 'Онлайн табло',
+      ignoreElements: ['checbox_th', 'search_th'],
+      font_size: '10pt'
+    });
+
+    state.loader = false;
+  });
 };
 
 unmountRefreshFilter();

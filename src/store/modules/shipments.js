@@ -76,7 +76,9 @@ export default {
       return result;
     },
     async fetchCombackComplit(ctx, id) {
-      const res = await Req(`api/shipments/combackcomplit/${id}`);
+      const res = await Req(`api/shipments/combackcomplit/${id}`, {
+        method: 'delete'
+      });
       if (!res.ok) return false;
       ctx.commit('deleteComplit', id);
       return true;
@@ -226,20 +228,7 @@ export default {
       const result = res.json();
       return result;
     },
-    async fetchIncludesAttributesSh(ctx, data) {
-      const res = await Req(`api/shipments/getattribute/${data.id}/`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) return false;
 
-      const result = res.json();
-      return result;
-    },
     async fetchAllShipmentsById(ctx, obj) {
       const res = await Req(`api/shipments/light/${obj.id}/${obj.light}`);
       if (!res.ok) return false;
@@ -266,13 +255,19 @@ export default {
 
     async fetchAllShipmentsAssemblePagination(
       ctx,
-      { light = false, currentPage, searchString }
+      { light = false, currentPage, searchString, modelsInclude }
     ) {
       const res = await Req(`api/shipments/assemble/pagination/${light}`, {
-        query: {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          modelsInclude,
           page: currentPage,
           searchString
-        }
+        })
       });
       if (!res.ok) return false;
 

@@ -7,6 +7,7 @@
 
     <div class="table_block">
       <ShipmentList
+        :modelsInclude="['detal']"
         @unmount_set="toSetOrders"
         @unmount_set_work="toSetOrdersMetal"
         @unmount_get_all="unmount_get_all"

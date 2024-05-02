@@ -165,7 +165,7 @@ const dbPushFile = file => {
     state.keyWhenModalGenerateFileOpen = random(5, 999);
     state.showModalOpenFile = true;
   } else {
-    state.fetchFileById(file.id).then(res => {
+    store.dispatch('fetchFileById', file.id).then(res => {
       if (!res) return false;
       state.itemFiles = { ...res, type_open_modal: 'edit' };
       state.keyWhenModalGenerateFileOpen = random(5, 999);

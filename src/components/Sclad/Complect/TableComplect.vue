@@ -3,8 +3,9 @@
     <ShipmentList
       @unmount_set="toUnmountSetOrders"
       @unmount_set_work="toUnmountSetOrdersAss"
-      @clear_sets="clearFilter"
+      @clear_sets="clearSets"
       @update_data="updateAssemble"
+      :modelsInclude="modelsInclude"
       ref="shipmentListRef"
     />
 
@@ -297,6 +298,10 @@ export default {
     parentType: {
       type: Object,
       default: null
+    },
+    modelsInclude: {
+      type: Array,
+      default: () => []
     }
   },
   data() {
@@ -394,7 +399,7 @@ export default {
 
       this.loader = false;
     },
-    clearFilter() {
+    clearSets() {
       this.cbed_ids = [];
       this.cbed_ids_workers = [];
       this.product_ids = [];

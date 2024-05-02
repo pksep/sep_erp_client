@@ -28,6 +28,7 @@
     <div class="table_block">
       <div style="width: 400px">
         <ShipmentList
+          :modelsInclude="['product']"
           @unmount_set="toSetOrders"
           @unmount_set_work="toSetOrdersAss"
           @update_data="clearAllProducts"

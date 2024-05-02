@@ -576,13 +576,13 @@ export default {
 
       if (news == 'Металлообработка') {
         this.loader = true;
-        this.fetchMetalNoConduct().then(() => {
+        this.fetchMetaloworking().then(() => {
           this.formingMetatall();
           this.loader = false;
         });
       } else if (news === 'Сборка') {
         this.loader = true;
-        this.fetchAssNoComing().then(() => {
+        this.fetchAssemble().then(() => {
           this.formingAss();
           this.loader = false;
         });
@@ -593,8 +593,8 @@ export default {
     ...mapActions([
       'fetchPushWaybillCreate',
       'fetchGetDeliveriesComing',
-      'fetchAssNoComing',
-      'fetchMetalNoConduct',
+      'fetchAssemble',
+      'fetchMetaloworking',
       'fetchAllWorkings',
       'fetchGetOneMaterial',
       'getOneCbEdField',

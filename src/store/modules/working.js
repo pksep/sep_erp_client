@@ -32,13 +32,19 @@ export default {
     },
     async fetchAllWorkingsPagination(
       ctx,
-      { archive = false, currentPage, searchString }
+      { archive = false, currentPage, searchString, modelsInclude }
     ) {
       const res = await Req(`api/working/pagination/${archive}`, {
-        query: {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          modelsInclude,
           page: currentPage,
           searchString
-        }
+        })
       });
       if (!res.ok) return false;
 

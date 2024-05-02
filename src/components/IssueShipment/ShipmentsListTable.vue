@@ -133,6 +133,10 @@ export default {
     isShowWorkers: {
       type: Boolean,
       default: true
+    },
+    modelsInclude: {
+      type: Array,
+      default: () => []
     }
   },
   data() {
@@ -182,14 +186,12 @@ export default {
     async unmount_shpment() {
       this.loader = true;
       this.currentPageShipments = 1;
-      await this.fetchAllShipmentsAssemblePagination({
-        sort: undefined,
-        light: true,
-        searchString: this.serchDataShipment,
-        currentPage: this.currentPageShipments
-      });
+      this.serchDataShipment = '';
+      this.currentPageShipments = 1;
+      this.clearShipments();
+      this.clearWorkings();
+      await this.fetchData();
       this.loader = false;
-      this.pushAddShipments(this.varShipment);
     },
     mouseLeave() {
       this.miniData = false;
@@ -232,7 +234,8 @@ export default {
       });
       res.product_id = res?.product?.id;
       this.$emit('unmount_set', res);
-      if (shipments.number_order) await this.keySearch(shipments.number_order);
+      if (shipments.number_order)
+        await this.keySearch(shipments.number_order, true);
     },
     toSetWorks(work, e) {
       if (this.span_ship) {
@@ -270,37 +273,33 @@ export default {
     returnShipmentsKolvo(shipments, znach_return = 1) {
       return returnShipmentsDate(shipments, znach_return);
     },
-    clearFilter() {
+    async clearFilter() {
+      this.loader = true;
       if (this.span_ship) {
         this.span_ship.classList.remove('checkbox_block_select');
         this.span_ship = null;
       }
 
-      if (!this.getShipments || !this.getShipments.length) return false;
       this.breackFIlterMetal();
       this.breackFIlterAssembl();
-      this.keySearch('');
+      this.serchDataShipment = '';
+      this.currentPageShipments = 1;
+      await this.fetchData();
       this.$emit('clear_sets');
+      this.loader = false;
     },
-    cleanSelectedShipments() {
-      this.clearFilter();
+    async cleanSelectedShipments() {
+      await this.clearFilter();
       this.$emit('update_data');
     },
-    async keySearch(str) {
+    async keySearch(str, filterByOrder = false) {
       this.loader = true;
       this.serchDataShipment = str;
       this.currentPageShipments = 1;
       this.clearShipments();
       this.clearWorkings();
-      await this.fetchAllShipmentsAssemblePagination({
-        light: true,
-        currentPage: this.currentPageShipments,
-        searchString: this.serchDataShipment
-      });
-      await this.fetchAllWorkingsPagination({
-        currentPage: this.currentPageShipments,
-        searchString: this.serchDataShipment
-      });
+      if (!filterByOrder) this.$emit('update_data');
+      await this.fetchData();
       this.loader = false;
     },
     openScladShipments(work) {
@@ -309,20 +308,27 @@ export default {
       this.key_worker = random(1, 999);
     },
     async paginationFetch() {
+      this.loader = true;
       this.currentPageShipments++;
-      const res = await this.fetchAllShipmentsAssemblePagination({
-        searchString: this.serchDataShipment,
-        light: true,
-        currentPage: this.currentPageShipments
-      });
-      await this.fetchAllWorkingsPagination({
-        searchString: this.serchDataShipment,
-        currentPage: this.currentPageShipments
-      });
+      const res = await this.fetchData();
+      this.loader = false;
       return res;
     },
     changeScrollShipments(parametr) {
       this.isShipmentsScroll = parametr;
+    },
+    async fetchData() {
+      await this.fetchAllShipmentsAssemblePagination({
+        searchString: this.serchDataShipment,
+        light: true,
+        modelsInclude: JSON.stringify(this.modelsInclude),
+        currentPage: this.currentPageShipments
+      });
+      await this.fetchAllWorkingsPagination({
+        searchString: this.serchDataShipment,
+        modelsInclude: JSON.stringify(this.modelsInclude),
+        currentPage: this.currentPageShipments
+      });
     },
     callPagination(event) {
       handleScroll(
@@ -342,15 +348,7 @@ export default {
     this.varShipment = this.getShipments;
     this.clearShipments();
     this.clearWorkings();
-    await this.fetchAllShipmentsAssemblePagination({
-      searchString: this.serchDataShipment,
-      light: true,
-      currentPage: this.currentPageShipments
-    });
-    await this.fetchAllWorkingsPagination({
-      searchString: this.serchDataShipment,
-      currentPage: this.currentPageShipments
-    });
+    await this.fetchData();
     const scrollBlock = this.$el.querySelector('.shipment_container');
     scrollBlock.addEventListener('scroll', this.callPagination);
     this.loader = false;
