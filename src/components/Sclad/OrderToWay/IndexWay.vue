@@ -1,8 +1,11 @@
 <template>
   <div class="main">
     <h3>Заказано / в пути</h3>
-    <div v-if="getAllMaterials.length || getWorkings.length">
-      <div class="scroll-table table_material" v-if="getAllMaterials.length">
+    <div v-if="state.getAllMaterials.length || state.getWorkings.length">
+      <div
+        class="scroll-table table_material"
+        v-if="state.getAllMaterials.length"
+      >
         <TableObjects @unmount="unmount_table" />
 
         <table>
@@ -19,7 +22,7 @@
             <th>№ счета</th>
           </tr>
           <tr
-            v-for="(subtypeMaterial, inx) of getAllMaterials"
+            v-for="(subtypeMaterial, inx) of state.getAllMaterials"
             :key="subtypeMaterial"
           >
             <td class="center">{{ (inxMet = inx + 1) }}</td>
@@ -58,7 +61,7 @@
         </table>
       </div>
 
-      <div class="scroll-table" v-if="getWorkings.length">
+      <div class="scroll-table" v-if="state.getWorkings.length">
         <table>
           <tr class="fixed_table_10">
             <th>№</th>
@@ -72,9 +75,9 @@
             <th>Статус</th>
             <th>Подробнее</th>
           </tr>
-          <tbody v-for="(works, inx) of getWorkings" :key="works">
+          <tbody v-for="(works, inx) of state.getWorkings" :key="works">
             <tr class="td-row" @click="setWorkers(works)">
-              <td class="center">{{ (inxWork = inx + 1 + inxMet) }}</td>
+              <td class="center">{{ (state.inxWork = inx + 1 + inxMet) }}</td>
               <td class="center">{{ works.number_order }}</td>
               <!-- Номер заказа -->
               <td class="center">{{ works.date_order }}</td>
@@ -141,126 +144,104 @@
       </div>
     </div>
     <div v-else class="center">Ничего не найдено...</div>
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
 
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
   </div>
 </template>
 
-<script>
+<script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import { returnShipmentsDate } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 
-export default {
-  data() {
-    return {
-      span: null,
-      instansLet: 0,
+import { reactive, onMounted, computed } from 'vue';
+import { useStore } from 'vuex';
 
-      material: null,
-      span_material: null,
+const store = useStore();
 
-      itemFiles: null,
-      keyWhenModalGenerateFileOpen: random(1, 999),
+const state = reactive({
+  span: null,
+  instansLet: 0,
 
-      loader: false,
+  material: null,
+  span_material: null,
 
-      select_worker: null,
-      inxMet: 0,
-      inxWork: 0
-    };
-  },
-  computed: mapGetters([
-    'getAllMaterials',
-    'alltypeMaterials',
-    'allSubTypeMaterial',
-    'getWorkings'
-  ]),
-  components: {
-    OpensFile,
-    TableObjects
-  },
-  methods: {
-    ...mapActions(['fetchGetAllShipmentsMaterial', 'fetchAllWorkings']),
-    ...mapMutations([
-      'getInstansMaterial',
-      'filterByNameMaterial',
-      'clearCascheMaterial'
-    ]),
-    unmount_working(_id) {
-      if (!_id) return false;
-      this.select_worker = null;
-    },
-    setWorkers(workers) {
-      console.log(workers);
-    },
-    instansMaterial(instans, span) {
-      if (this.instansLet == instans) return 0;
+  itemFiles: null,
+  keyWhenModalGenerateFileOpen: random(1, 999),
 
-      this.span = eSelectSpan(this.span, span);
+  loader: false,
 
-      this.getInstansMaterial(instans);
-      this.instansLet = instans;
-    },
-    clickMat(mat) {
-      this.filterByNameMaterial(mat);
-    },
-    setMaterial(material, span) {
-      if (
-        this.material &&
-        this.material.id == material.id &&
-        this.span_material
-      ) {
-        this.material = null;
-        return (this.span_material = null);
+  select_worker: null,
+  inxMet: 0,
+  inxWork: 0,
+  getAllMaterials: computed(() => store.getters.getAllMaterials),
+  alltypeMaterials: computed(() => store.getters.alltypeMaterials),
+  allSubTypeMaterial: computed(() => store.getters.allSubTypeMaterial),
+  getWorkings: computed(() => store.getters.getWorkings)
+});
+
+const setWorkers = workers => {
+  console.log(workers);
+};
+
+const setMaterial = (material, span) => {
+  if (
+    state.material &&
+    state.material.id == material.id &&
+    state.span_material
+  ) {
+    state.material = null;
+    return (state.span_material = null);
+  }
+
+  state.span_material = eSelectSpan(state.span_material, span);
+  state.material = material;
+};
+
+const returnShipmentsKolvo = (shipments, znach_return = 1) => {
+  return returnShipmentsDate(shipments, znach_return);
+};
+
+const getComing = (mat, type) => {
+  if (!mat.dev) return 0;
+  try {
+    const pars_str = JSON.parse(mat.dev.product);
+    for (const prod of pars_str) {
+      if (prod.id == mat.id) {
+        if (type == 'kol') return prod.kol;
+        if (type == 'ez') return prod.ez;
       }
-
-      this.span_material = eSelectSpan(this.span_material, span);
-      this.material = material;
-    },
-    returnShipmentsKolvo(shipments, znach_return = 1) {
-      return returnShipmentsDate(shipments, znach_return);
-    },
-    getComing(mat, type) {
-      if (!mat.dev) return 0;
-      try {
-        const pars_str = JSON.parse(mat.dev.product);
-        for (const prod of pars_str) {
-          if (prod.id == mat.id) {
-            if (type == 'kol') return prod.kol;
-            if (type == 'ez') return prod.ez;
-          }
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    },
-    materialOstat(material) {
-      const res = material.shipments_kolvo - this.getComing(material, 'kol');
-      return res < 0 ? -res : res;
-    },
-    openCheck(documents) {
-      if (!documents || documents.length == 0) return 0;
-      this.itemFiles = documents[0];
-      this.keyWhenModalGenerateFileOpen = random(1, 999);
     }
-  },
-  async mounted() {
-    this.loader = true;
-    this.clearCascheMaterial();
-    await this.fetchGetAllShipmentsMaterial();
-    await this.fetchAllWorkings();
-    this.loader = false;
+  } catch (e) {
+    console.error(e);
   }
 };
+
+const materialOstat = material => {
+  const res = material.shipments_kolvo - getComing(material, 'kol');
+  return res < 0 ? -res : res;
+};
+
+const openCheck = documents => {
+  if (!documents || documents.length == 0) return 0;
+  state.itemFiles = documents[0];
+  state.keyWhenModalGenerateFileOpen = random(1, 999);
+};
+
+onMounted(async () => {
+  state.loader = true;
+  store.commit('clearCascheMaterial');
+  await store.dispatch('fetchGetAllShipmentsMaterial');
+  await store.dispatch('fetchAllWorkings');
+  state.loader = false;
+});
 </script>
 
 <style scoped>
