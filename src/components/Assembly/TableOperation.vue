@@ -610,7 +610,7 @@ const state = reactive({
   pathCDN: computed(() => PATH_TO_FILE_CDN)
 });
 
-watch(state.selectStatusOperation, function (val) {
+watch(state.selectStatusOperation, val => {
   console.log('RRRRRR');
   store.commit('sortMaterialStatus', val);
 });
