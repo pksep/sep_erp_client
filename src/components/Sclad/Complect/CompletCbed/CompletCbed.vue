@@ -7,6 +7,7 @@
     <div class="table_block">
       <TableComplect
         type="cbed"
+        :modelsInclude="['cbed']"
         :parentType="state.parentType"
         @unmount_clear_selected_object="clearSelectedObject"
       />
@@ -25,7 +26,7 @@ const state = reactive({
   loader: false,
   parentType: null
 });
-const selectedObjectRef = ref(null);
+const selectedObjectRef = ref();
 
 const unmount_select_object = data => {
   if (!data) {

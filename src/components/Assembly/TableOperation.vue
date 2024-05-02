@@ -21,6 +21,7 @@
     <div class="body_container">
       <div class="shipments_block">
         <ShipmentList
+          :modelsInclude="['detal']"
           @unmount_set="toSetOrders"
           @unmount_set_work="filterWorks"
           @update_data="clearAllAssembly"

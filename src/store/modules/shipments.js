@@ -255,13 +255,19 @@ export default {
 
     async fetchAllShipmentsAssemblePagination(
       ctx,
-      { light = false, currentPage, searchString }
+      { light = false, currentPage, searchString, modelsInclude }
     ) {
       const res = await Req(`api/shipments/assemble/pagination/${light}`, {
-        query: {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          modelsInclude,
           page: currentPage,
           searchString
-        }
+        })
       });
       if (!res.ok) return false;
 

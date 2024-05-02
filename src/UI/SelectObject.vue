@@ -134,6 +134,9 @@ const clear = () => {
 const openBaseProduct = () => {
   state.showBaseProductKey = random(1, 999);
 };
+defineExpose({
+  clear
+});
 </script>
 
 <style scoped>
