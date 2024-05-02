@@ -278,7 +278,7 @@ const state = reactive({
   dataMedia: [],
   getSetProvider: computed(() => store.getters.getSetProvider),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseProvider', 'positionEmployees')
+    store.getters.hasRoleAcess('baseProvider', 'changeEverything')
   )
 });
 

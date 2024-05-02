@@ -19,7 +19,7 @@
             ></textarea>
           </p>
         </div>
-        <div class="container__out-btn-control" v-if="state.hasRoleAcess">
+        <div class="container__out-btn-control" v-if="state.hasAcess">
           <div class="btn-control out-btn-control">
             <button class="btn-status" @click="destroyModalF('unmount')">
               Отменить
