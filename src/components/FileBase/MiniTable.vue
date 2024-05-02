@@ -5,7 +5,7 @@
         <th>Файл</th>
       </tr>
       <tr
-        v-for="doc in arrFileGet"
+        v-for="doc in props.arrFileGet"
         :key="doc"
         class="td-row"
         @click="element => select(doc, element.target)"
@@ -16,46 +16,42 @@
       </tr>
     </table>
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="showFile"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.showFile"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
   </div>
 </template>
 
-<script>
+<script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import OpensFile from '@/components/FileBase/OpenFile';
+import { reactive } from 'vue';
 
-export default {
-  props: {
-    arrFileGet: {
-      type: Array,
-      default: () => []
-    }
-  },
-  data() {
-    return {
-      tr: null,
-      itemFiles: null,
-      showFile: false,
-      keyWhenModalGenerateFileOpen: random(10, 999)
-    };
-  },
-  components: {
-    OpensFile
-  },
-  methods: {
-    select(doc, element) {
-      this.tr = eSelectSpan(this.tr, element);
-      this.$emit('unmount', doc);
-    },
-    openFiles(doc) {
-      this.itemFiles = doc;
-      this.keyWhenModalGenerateFileOpen = random(1, 999);
-      this.showFile = true;
-    }
+const emit = defineEmits(['unmount']);
+const props = defineProps({
+  arrFileGet: {
+    type: Array,
+    default: () => []
   }
+});
+
+const state = reactive({
+  tr: null,
+  itemFiles: null,
+  showFile: false,
+  keyWhenModalGenerateFileOpen: random(10, 999)
+});
+
+const select = (doc, element) => {
+  state.tr = eSelectSpan(state.tr, element);
+  emit('unmount', doc);
+};
+
+const openFiles = doc => {
+  state.itemFiles = doc;
+  state.keyWhenModalGenerateFileOpen = random(1, 999);
+  state.showFile = true;
 };
 </script>
