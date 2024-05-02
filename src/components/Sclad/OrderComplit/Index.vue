@@ -2,11 +2,16 @@
   <div>
     <h3>
       Отгруженные задачи
-      <label style="color: black">(всего: {{ getShComplits.length }})</label>
+      <label style="color: black"
+        >(всего: {{ state.getShComplits.length }})</label
+      >
     </h3>
     <div>
       <div class="block header_block">
-        <DatePicterRange @unmount="changeDatePicterRange" v-if="!loader" />
+        <DatePicterRange
+          @unmount="changeDatePicterRange"
+          v-if="!state.loader"
+        />
       </div>
     </div>
     <div>
@@ -34,7 +39,7 @@
             </tr>
           </tbody>
           <tr
-            v-for="(sh_complit, inx) of getShComplits"
+            v-for="(sh_complit, inx) of state.getShComplits"
             :key="sh_complit"
             class="td-row"
             @click="e => setComplit(sh_complit, e.target.parentElement)"
@@ -82,126 +87,125 @@
       </div>
     </div>
     <DescriptionModal
-      v-if="showDescriptionModal"
-      :key="descriptionKey"
-      :parametrs="description"
+      v-if="state.showDescriptionModal"
+      :key="state.descriptionKey"
+      :parametrs="state.description"
     />
     <KomplectModal
-      v-if="parametrs_komplect"
-      :key="komplect_generate_key"
-      :parametrs="parametrs_komplect"
-      :shipments="select_shipments"
+      v-if="state.parametrs_komplect"
+      :key="state.komplect_generate_key"
+      :parametrs="state.parametrs_komplect"
+      :shipments="state.select_shipments"
     />
     <Shipment
-      v-if="selected_complit"
-      :key="shipment_key"
-      :complit="selected_complit"
+      v-if="state.selected_complit"
+      :key="state.shipment_key"
+      :complit="state.selected_complit"
       @unmount="unmount_complit_modal"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
-<script>
+<script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import DatePicterRange from '@/UI/DatePicterRange';
 import DescriptionModal from '@/UI/DescriptionModal';
 import KomplectModal from '@/components/IssueShipment/KomplectModal';
 import Shipment from '@/components/Sclad/IssueToPull/ShComlitUpdateModal';
 
-export default {
-  data() {
-    return {
-      showShipmentModal: false,
-      shipmentKey: random(1, 999),
-      select_shipments: null,
-      loader: false,
+import { reactive, onMounted, computed } from 'vue';
+import { useStore } from 'vuex';
 
-      tr: null,
+const store = useStore();
 
-      showDescriptionModal: false,
-      descriptionKey: random(1, 999),
-      description: '',
+const state = reactive({
+  showShipmentModal: false,
+  shipmentKey: random(1, 999),
+  select_shipments: null,
+  loader: false,
 
-      parametrs_komplect: null,
-      komplect_generate_key: random(1, 999),
+  tr: null,
 
-      shipment_key: random(1, 999),
-      selected_complit: null
-    };
-  },
-  components: {
-    DatePicterRange,
-    DescriptionModal,
-    KomplectModal,
-    Shipment
-  },
-  computed: {
-    ...mapGetters(['getShComplits'])
-  },
-  methods: {
-    ...mapActions(['fetchShComplit']),
-    ...mapMutations(['filterShComplitData', 'searchComplitSh']),
-    async unmount_complit_modal() {
-      this.loader = true;
-      await this.fetchShComplit();
-      this.loader = false;
-    },
-    getBuyer(ship = []) {
-      if (!ship.length) return 'На склад';
-      return ship[0]?.buyer?.name || 'На склад';
-    },
-    getNumberShipments(ship = []) {
-      if (!ship.length) return 'Нет заказа';
-      for (const item of ship) {
-        if (item.number_order) return item.number_order;
-      }
-      return 'Нет номера';
-    },
-    getProduct(ship = []) {
-      if (!ship.length) return '-';
-      return {
-        name: ship[0]?.product?.name || '-',
-        articl: ship[0]?.product?.articl || '-'
-      };
-    },
-    changeDatePicterRange(val) {
-      this.filterShComplitData(val);
-    },
-    keySearch(str) {
-      this.searchComplitSh(String(str));
-    },
-    openDescription(description) {
-      this.showDescriptionModal = true;
-      this.descriptionKey = random(1, 999);
-      this.description = description;
-    },
-    setComplit(complit, e) {
-      this.selected_complit = complit;
-      this.tr = eSelectSpan(this.tr, e);
-    },
-    openComplectation(sh) {
-      if (!sh || !sh.list_cbed_detal) return false;
+  showDescriptionModal: false,
+  descriptionKey: random(1, 999),
+  description: '',
 
-      this.komplect_generate_key = random(1, 999);
-      this.parametrs_komplect = sh.list_cbed_detal;
-      this.select_shipments = sh;
-    },
-    openComplitModal(sh_complit) {
-      if (!sh_complit) return showMessage('', 'Выберите отгрузку', 'w');
-      this.selected_complit = sh_complit;
-      this.shipment_key = random(1, 999);
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    await this.fetchShComplit();
-    this.loader = false;
-  }
+  parametrs_komplect: null,
+  komplect_generate_key: random(1, 999),
+
+  shipment_key: random(1, 999),
+  selected_complit: null,
+  getShComplits: computed(() => store.getters.getShComplits)
+});
+
+const unmount_complit_modal = async () => {
+  state.loader = true;
+  await store.dispatch('fetchShComplit');
+  state.loader = false;
 };
+
+const getBuyer = (ship = []) => {
+  if (!ship.length) return 'На склад';
+  return ship[0]?.buyer?.name || 'На склад';
+};
+
+const getNumberShipments = (ship = []) => {
+  if (!ship.length) return 'Нет заказа';
+  for (const item of ship) {
+    if (item.number_order) return item.number_order;
+  }
+  return 'Нет номера';
+};
+
+const getProduct = (ship = []) => {
+  if (!ship.length) return '-';
+  return {
+    name: ship[0]?.product?.name || '-',
+    articl: ship[0]?.product?.articl || '-'
+  };
+};
+
+const changeDatePicterRange = val => {
+  store.commit('filterShComplitData', val);
+};
+
+const keySearch = str => {
+  store.commit('searchComplitSh', String(str));
+};
+
+const openDescription = description => {
+  state.showDescriptionModal = true;
+  state.descriptionKey = random(1, 999);
+  state.description = description;
+};
+
+const setComplit = (complit, e) => {
+  state.selected_complit = complit;
+  state.tr = eSelectSpan(state.tr, e);
+};
+
+const openComplectation = sh => {
+  if (!sh || !sh.list_cbed_detal) return false;
+
+  state.komplect_generate_key = random(1, 999);
+  state.parametrs_komplect = sh.list_cbed_detal;
+  state.select_shipments = sh;
+};
+
+const openComplitModal = sh_complit => {
+  if (!sh_complit) return showMessage('', 'Выберите отгрузку', 'w');
+  state.selected_complit = sh_complit;
+  state.shipment_key = random(1, 999);
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('fetchShComplit');
+  state.loader = false;
+});
 </script>
 
 <style scoped>
