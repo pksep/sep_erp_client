@@ -1,6 +1,6 @@
 <template>
   <div class="mini_modal_background"></div>
-  <div class="mini-modal" v-if="hasRoleAcess('baseFile', 'changeEverything')">
+  <div class="mini-modal" v-if="state.hasAcess">
     <div class="cross" @click="exitModal">
       <span>Присвоить</span>
       <unicon name="times" fill="gray" />
@@ -37,67 +37,68 @@
     </button>
   </div>
   <BaseDetalModal
-    v-if="showBFM"
-    :key="generateKeyBFM"
+    v-if="state.showBFM"
+    :key="state.generateKeyBFM"
     :get_one="true"
     @responsDetal="responsDetal"
   />
   <BaseCbedModal
-    v-if="showBFCbed"
-    :key="generateKeyBFCbed"
+    v-if="state.showBFCbed"
+    :key="state.generateKeyBFCbed"
     :get_one="true"
     @responsCbed="responsCbed"
   />
   <BaseProductModal
-    v-if="showBFProduct"
-    :key="generateKeyBFProduct"
+    v-if="state.showBFProduct"
+    :key="state.generateKeyBFProduct"
     @unmount="responsProduct"
   />
   <BaseEquipment
-    :key="generateKeyBFEquipment"
-    v-if="showBFEquipment"
+    :key="state.generateKeyBFEquipment"
+    v-if="state.showBFEquipment"
     @unmount_eq="responsEquipment"
     :get_one="true"
   />
   <BaseTools
-    :key="generateKeyBFTools"
-    v-if="showBFTools"
+    :key="state.generateKeyBFTools"
+    v-if="state.showBFTools"
     @unmount_instrument="responsTools"
     :get_one="true"
   />
   <ModalBaseMaterial
-    :key="generateKeyBFMaterial"
-    v-if="showBFMaterial"
+    :key="state.generateKeyBFMaterial"
+    v-if="state.showBFMaterial"
     @unmount_material="responsMaterials"
     :getOneMaterial="true"
   />
   <ListProvider
     @unmount="responsProvider"
-    :key="generateKeyBFProvider"
-    v-if="showBFProvider"
+    :key="state.generateKeyBFProvider"
+    v-if="state.showBFProvider"
   />
   <ListBuyer
     @unmount="responsBuyer"
-    :key="generateKeyBFBuyer"
-    v-if="showBFBuyer"
+    :key="state.generateKeyBFBuyer"
+    v-if="state.showBFBuyer"
   />
   <BaseInventary
-    :key="generateKeyBFInventary"
-    v-if="showBFInventary"
+    :key="state.generateKeyBFInventary"
+    v-if="state.showBFInventary"
     @unmount="responsInventary"
     :get_one="true"
   />
   <ModalUsersList
-    v-if="showBFUser"
-    :key="generateKeyBFUser"
+    v-if="state.showBFUser"
+    :key="state.generateKeyBFUser"
     :get_one="true"
     @unmount="responsUser"
   />
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
-import { mapActions, mapGetters } from 'vuex';
+import { useStore } from 'vuex';
 import { showMessage } from '@/js/';
+import { computed, onMounted, reactive } from 'vue';
 import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import ListBuyer from '@/components/BaseBuyer/BaseBuyerModal';
@@ -109,183 +110,196 @@ import BaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import BaseProductModal from '@/components/BaseProduct/AllProductModal';
 
-export default {
-  props: ['itemFiles'],
-  data() {
-    return {
-      generateKeyBFM: random(1, 999),
-      showBFM: false,
-      //Cbed
-      generateKeyBFCbed: random(1, 999),
-      showBFCbed: false,
-      //Product
-      generateKeyBFProduct: random(1, 999),
-      showBFProduct: false,
-      //Equipment
-      generateKeyBFEquipment: random(1, 999),
-      showBFEquipment: false,
-      //Tools
-      generateKeyBFTools: random(1, 999),
-      showBFTools: false,
-      //Material
-      generateKeyBFMaterial: random(1, 999),
-      showBFMaterial: false,
-      //Provider
-      generateKeyBFProvider: random(1, 999),
-      showBFProvider: false,
-      //Buyer
-      generateKeyBFBuyer: random(1, 999),
-      showBFBuyer: false,
-      //Inventary
-      generateKeyBFInventary: random(1, 999),
-      showBFInventary: false,
-      //User
-      generateKeyBFUser: random(1, 999),
-      showBFUser: false
-    };
-  },
-  computed: mapGetters(['hasRoleAcess']),
-  components: {
-    BaseDetalModal,
-    BaseCbedModal,
-    BaseProductModal,
-    BaseEquipment,
-    BaseTools,
-    ModalBaseMaterial,
-    ListProvider,
-    ListBuyer,
-    BaseInventary,
-    ModalUsersList
-  },
-  methods: {
-    ...mapActions([
-      'setDetalForFile',
-      'attachFileToCbed',
-      'attachFileToProduct',
-      'attachFileToEquipment',
-      'attachFileToInstrument',
-      'attachFileToMaterial',
-      'attachFileToProvider',
-      'attachFileToBuyer',
-      'attachFileToInventary',
-      'attachFileToUser'
-    ]),
-    addingFileToDetal() {
-      this.generateKeyBFM = random(5, 999);
-      this.showBFM = true;
-    },
-    addingFileToCbed() {
-      this.generateKeyBFCbed = random(1, 999);
-      this.showBFCbed = true;
-    },
-    addingFileToProduct() {
-      this.generateKeyBFProduct = random(1, 999);
-      this.showBFProduct = true;
-    },
-    addingFileToEquipment() {
-      this.generateKeyBFEquipment = random(1, 999);
-      this.showBFEquipment = true;
-    },
-    addingFileToTools() {
-      this.generateKeyBFTools = random(1, 999);
-      this.showBFTools = true;
-    },
-    addingFileToMaterial() {
-      this.generateKeyBFMaterial = random(1, 999);
-      this.showBFMaterial = true;
-    },
-    addingFileToProvider() {
-      this.generateKeyBFProvider = random(1, 999);
-      this.showBFProvider = true;
-    },
-    addingFileToBuyer() {
-      this.generateKeyBFBuyer = random(1, 999);
-      this.showBFBuyer = true;
-    },
-    addingFileToInventary() {
-      this.generateKeyBFInventary = random(1, 999);
-      this.showBFInventary = true;
-    },
-    addingFileToUser() {
-      this.generateKeyBFUser = random(1, 999);
-      this.showBFUser = true;
-    },
-    responsDetal(detal) {
-      if (!detal || !this.itemFiles.id) return 0;
-      this.setDetalForFile({
-        id_detal: detal.id,
-        id_document: this.itemFiles.id
-      }).then(() => showMessage('', 'Файл успешно прекреплен', 's'));
-    },
-    responsCbed(cbed) {
-      if (!cbed || !this.itemFiles.id) return 0;
-      this.attachFileToCbed({
-        cbed_id: cbed.id,
-        file_id: this.itemFiles.id
-      }).then(() => showMessage('', 'Файл успешно прекреплен', 's'));
-    },
-    responsProduct(product) {
-      if (!product || !this.itemFiles.id) return 0;
-      this.attachFileToProduct({
-        product_id: product.id,
-        file_id: this.itemFiles.id
-      }).then(() => showMessage('', 'Файл успешно прекреплен', 's'));
-    },
-    responsEquipment(eq) {
-      if (!eq || !this.itemFiles.id) return 0;
-      this.attachFileToEquipment({
-        eq_id: eq.id,
-        file_id: this.itemFiles.id
-      }).then(() => showMessage('', 'Файл успешно прекреплен', 's'));
-    },
-    responsTools(tools) {
-      if (!tools || !this.itemFiles.id) return 0;
-      this.attachFileToInstrument({
-        instr_id: tools.id,
-        file_id: this.itemFiles.id
-      }).then(() => showMessage('', 'Файл успешно прекреплен', 's'));
-    },
-    responsMaterials(mat) {
-      if (!mat.material || !this.itemFiles.id) return 0;
-      this.attachFileToMaterial({
-        mat_id: mat.material.id,
-        file_id: this.itemFiles.id
-      }).then(() => showMessage('', 'Файл успешно прекреплен', 's'));
-    },
-    responsProvider(provider) {
-      if (!provider || !this.itemFiles.id) return 0;
-      this.attachFileToProvider({
-        provider_id: provider.id,
-        file_id: this.itemFiles.id
-      }).then(() => showMessage('', 'Файл успешно прекреплен', 's'));
-    },
-    responsBuyer(buyer) {
-      if (!buyer || !this.itemFiles.id) return 0;
-      this.attachFileToBuyer({
-        buyer_id: buyer.id,
-        file_id: this.itemFiles.id
-      }).then(() => showMessage('', 'Файл успешно прекреплен', 's'));
-    },
-    responsInventary(inventary) {
-      if (!inventary || !this.itemFiles.id) return 0;
-      this.attachFileToInventary({
-        inventary_id: inventary.id,
-        file_id: this.itemFiles.id
-      }).then(() => showMessage('', 'Файл успешно прекреплен', 's'));
-    },
-    responsUser(user) {
-      if (!user || !this.itemFiles.id) return 0;
-      this.attachFileToUser({
-        user_id: user.id,
-        file_id: this.itemFiles.id
-      }).then(() => showMessage('', 'Файл успешно прекреплен', 's'));
-    },
-    exitModal() {
-      this.$emit('unmount', false);
-    }
-  },
-  async mounted() {
-    if (!this.$props.itemFiles) return false;
-  }
+const store = useStore();
+
+const props = defineProps(['itemFiles']);
+const emit = defineEmits(['unmount']);
+
+const state = reactive({
+  generateKeyBFM: random(1, 999),
+  showBFM: false,
+  //Cbed
+  generateKeyBFCbed: random(1, 999),
+  showBFCbed: false,
+  //Product
+  generateKeyBFProduct: random(1, 999),
+  showBFProduct: false,
+  //Equipment
+  generateKeyBFEquipment: random(1, 999),
+  showBFEquipment: false,
+  //Tools
+  generateKeyBFTools: random(1, 999),
+  showBFTools: false,
+  //Material
+  generateKeyBFMaterial: random(1, 999),
+  showBFMaterial: false,
+  //Provider
+  generateKeyBFProvider: random(1, 999),
+  showBFProvider: false,
+  //Buyer
+  generateKeyBFBuyer: random(1, 999),
+  showBFBuyer: false,
+  //Inventary
+  generateKeyBFInventary: random(1, 999),
+  showBFInventary: false,
+  //User
+  generateKeyBFUser: random(1, 999),
+  showBFUser: false,
+
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseFile', 'changeEverything')
+  )
+});
+
+const addingFileToDetal = () => {
+  state.generateKeyBFM = random(5, 999);
+  state.showBFM = true;
 };
+
+const addingFileToCbed = () => {
+  state.generateKeyBFCbed = random(1, 999);
+  state.showBFCbed = true;
+};
+
+const addingFileToProduct = () => {
+  state.generateKeyBFProduct = random(1, 999);
+  state.showBFProduct = true;
+};
+
+const addingFileToEquipment = () => {
+  state.generateKeyBFEquipment = random(1, 999);
+  state.showBFEquipment = true;
+};
+const addingFileToTools = () => {
+  state.generateKeyBFTools = random(1, 999);
+  state.showBFTools = true;
+};
+const addingFileToMaterial = () => {
+  state.generateKeyBFMaterial = random(1, 999);
+  state.showBFMaterial = true;
+};
+const addingFileToProvider = () => {
+  state.generateKeyBFProvider = random(1, 999);
+  state.showBFProvider = true;
+};
+const addingFileToBuyer = () => {
+  state.generateKeyBFBuyer = random(1, 999);
+  state.showBFBuyer = true;
+};
+const addingFileToInventary = () => {
+  state.generateKeyBFInventary = random(1, 999);
+  state.showBFInventary = true;
+};
+const addingFileToUser = () => {
+  state.generateKeyBFUser = random(1, 999);
+  state.showBFUser = true;
+};
+
+const responsDetal = detal => {
+  if (!detal || !props.itemFiles.id) return 0;
+  store
+    .dispatch('setDetalForFile', {
+      id_detal: detal.id,
+      id_document: props.itemFiles.id
+    })
+    .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
+};
+
+const responsCbed = cbed => {
+  if (!cbed || !props.itemFiles.id) return 0;
+  store
+    .dispatch('attachFileToCbed', {
+      cbed_id: cbed.id,
+      file_id: props.itemFiles.id
+    })
+    .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
+};
+
+const responsProduct = product => {
+  if (!product || !props.itemFiles.id) return 0;
+  store
+    .dispatch('attachFileToProduct', {
+      product_id: product.id,
+      file_id: props.itemFiles.id
+    })
+    .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
+};
+
+const responsEquipment = eq => {
+  if (!eq || !props.itemFiles.id) return 0;
+  store
+    .dispatch('attachFileToEquipment', {
+      eq_id: eq.id,
+      file_id: props.itemFiles.id
+    })
+    .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
+};
+
+const responsTools = tools => {
+  if (!tools || !props.itemFiles.id) return 0;
+  store
+    .dispatch('attachFileToInstrument', {
+      instr_id: tools.id,
+      file_id: props.itemFiles.id
+    })
+    .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
+};
+
+const responsMaterials = mat => {
+  if (!mat.material || !props.itemFiles.id) return 0;
+  store
+    .dispatch('attachFileToMaterial', {
+      mat_id: mat.material.id,
+      file_id: props.itemFiles.id
+    })
+    .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
+};
+
+const responsProvider = provider => {
+  if (!provider || !props.itemFiles.id) return 0;
+  store
+    .dispatch('attachFileToProvider', {
+      provider_id: provider.id,
+      file_id: props.itemFiles.id
+    })
+    .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
+};
+
+const responsBuyer = buyer => {
+  if (!buyer || !props.itemFiles.id) return 0;
+  store
+    .dispatch('attachFileToBuyer', {
+      buyer_id: buyer.id,
+      file_id: props.itemFiles.id
+    })
+    .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
+};
+
+const responsInventary = inventary => {
+  if (!inventary || !props.itemFiles.id) return 0;
+  store
+    .dispatch('attachFileToInventary', {
+      inventary_id: inventary.id,
+      file_id: props.itemFiles.id
+    })
+    .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
+};
+
+const responsUser = user => {
+  if (!user || !props.itemFiles.id) return 0;
+  store
+    .dispatch('attachFileToUser', {
+      user_id: user.id,
+      file_id: props.itemFiles.id
+    })
+    .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
+};
+
+const exitModal = () => {
+  emit('unmount', false);
+};
+
+onMounted(async () => {
+  if (!props.itemFiles) return false;
+});
 </script>
