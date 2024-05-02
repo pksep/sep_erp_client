@@ -5,16 +5,20 @@
       <div class="block header_block">
         <span>Статусы: </span>
         <div>
-          <select class="select-small" v-model="selectEnumStatus">
-            <option v-for="item of statusWorkings" :key="item" :value="item">
+          <select class="select-small" v-model="state.selectEnumStatus">
+            <option
+              v-for="item of state.statusWorkings"
+              :key="item"
+              :value="item"
+            >
               {{ item }}
             </option>
           </select>
         </div>
         <span>Дефициты: </span>
         <div>
-          <select class="select-small" v-model="selectEnumDeficit">
-            <option v-for="item of enumDeficit" :key="item" :value="item">
+          <select class="select-small" v-model="state.selectEnumDeficit">
+            <option v-for="item of state.enumDeficit" :key="item" :value="item">
               {{ item }}
             </option>
           </select>
@@ -236,7 +240,11 @@
 
           <div class="container__out-btn-control">
             <div class="btn-control out-btn-control wh_70p">
-              <button class="btn-small btn-add" @click="start" v-if="hasAcess">
+              <button
+                class="btn-small btn-add"
+                @click="start"
+                v-if="state.hasAcess"
+              >
                 Запустить в производство
               </button>
             </div>
@@ -245,52 +253,51 @@
       </div>
     </div>
     <StartPraduction
-      v-if="parametrs"
-      :key="startProductionModalKey"
-      :acess="hasAcess"
-      :parametrs="parametrs"
+      v-if="state.parametrs"
+      :key="state.startProductionModalKey"
+      :acess="state.hasAcess"
+      :parametrs="state.parametrs"
       @unmount="unmount_start_production"
     />
     <DescriptionModal
-      v-if="showDescriptionModal"
-      :key="descriptionKey"
-      :parametrs="description"
+      v-if="state.showDescriptionModal"
+      :key="state.descriptionKey"
+      :parametrs="state.description"
     />
     <DetalModal
-      :key="detalModalKey"
-      v-if="parametrs_detal"
-      :id="parametrs_detal"
+      :key="state.detalModalKey"
+      v-if="state.parametrs_detal"
+      :id="state.parametrs_detal"
     />
     <ShipmentsModal
-      :izd="izdForSchipment"
-      v-if="shipmentKey"
-      :key="shipmentKey"
-      :acess="hasAcess"
+      :izd="state.izdForSchipment"
+      v-if="state.shipmentKey"
+      :key="state.shipmentKey"
+      :acess="state.hasAcess"
     />
     <TechProcess
-      v-if="techProcessID"
-      :key="techProcessKey"
+      v-if="state.techProcessID"
+      :key="state.techProcessKey"
       :izd_type="'detal'"
       @unmount="unmount_tech_process"
-      :techProcessID="techProcessID"
+      :techProcessID="state.techProcessID"
     />
     <ModalNeedShipmentsToSclad
       :id="select_izd?.id"
-      :key="modal_need_ship_key"
+      :key="state.modal_need_ship_key"
       :type="'detal'"
-      v-if="modal_need_ship_key && select_izd"
+      v-if="state.modal_need_ship_key && state.select_izd"
     />
 
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
-<script>
+<script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { lessPlusNum } from '@/js/methods';
 import DescriptionModal from '@/UI/DescriptionModal';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import TechProcess from '@/components/BaseDetal/TechProcessModal';
@@ -298,216 +305,216 @@ import StartPraduction from '@/components/Sclad/StartProductionModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 
-export default {
-  data() {
-    return {
-      showProductionModal: false,
-      startProductionModalKey: random(1, 999),
+import { onMounted, reactive, watch, computed } from 'vue';
+import { useStore } from 'vuex';
 
-      showDescriptionModal: false,
-      descriptionKey: random(1, 999),
+const store = useStore();
 
-      parametrs: null,
+const state = reactive({
+  showProductionModal: false,
+  startProductionModalKey: random(1, 999),
 
-      description: '',
+  showDescriptionModal: false,
+  descriptionKey: random(1, 999),
 
-      selectShipment: [],
-      toProductionArr: [],
+  parametrs: null,
 
-      select_izd: null,
+  description: '',
 
-      detalModalKey: random(1, 999),
-      parametrs_detal: false,
+  selectShipment: [],
+  toProductionArr: [],
 
-      kolvo_all: 0,
-      loader: false,
-      izdForSchipment: null,
+  select_izd: null,
 
-      selectEnumStatus: 'Все',
-      selectEnumDeficit: 'Все',
-      statusWorkings: ['Все', 'Заказано', 'Не заказано'],
-      enumDeficit: ['Все', 'Общий', 'По заказам покупателя'],
+  detalModalKey: random(1, 999),
+  parametrs_detal: false,
 
-      techProcessKey: random(1, 999),
-      techProcessID: null,
+  kolvo_all: 0,
+  loader: false,
+  izdForSchipment: null,
 
-      shipmentKey: null,
-      modal_need_ship_key: null
-    };
-  },
-  computed: {
-    ...mapGetters(['allDetal', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'deficitDetal',
-        true
+  selectEnumStatus: 'Все',
+  selectEnumDeficit: 'Все',
+  statusWorkings: ['Все', 'Заказано', 'Не заказано'],
+  enumDeficit: ['Все', 'Общий', 'По заказам покупателя'],
+
+  techProcessKey: random(1, 999),
+  techProcessID: null,
+
+  shipmentKey: null,
+  modal_need_ship_key: null,
+  allDetal: computed(() => store.getters.allDetal),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'sclad',
+      'changeEverything',
+      'deficitDetal',
+      true
+    )
+  )
+});
+
+watch(
+  () => state.selectEnumStatus,
+  function (val) {
+    store.commit('changeStatusDeficitDetal', val);
+  }
+);
+
+watch(
+  () => state.selectEnumDeficit,
+  function (val) {
+    store.commit('changeDeficitDetal', { status: val });
+  }
+);
+
+const unmount_start_production = data => {
+  if (!data) return;
+  state.toProductionArr.forEach(el => {
+    el.metalloworking_kolvo += Number(el?.my_kolvo) || 0;
+  });
+};
+
+const returnZnachCPU = detal => {
+  if (!detal?.techProcesses?.operations?.length) return 'нет';
+  const op = detal.techProcesses.operations;
+  for (const item of op) {
+    if (item?.typeOperation?.cpu) return 'да';
+  }
+  return 'нет';
+};
+
+const returnMinPlus = num => {
+  return lessPlusNum(num);
+};
+
+const toSetOrders = shipments => {
+  store.commit('reverseMidlevareDetal');
+  store.commit('detalToShipmentsSort', shipments.detal_ids);
+};
+
+const toSetOrdersMetal = work => {
+  store.commit('reverseMidlevareDetal');
+  store.commit('detalToShipmentsSort', work.detal_ids);
+};
+
+const keySearch = v => {
+  store.commit('filterDetalToArticle', String(v));
+};
+
+const unmount_tech_process = () => {
+  state.techProcessID = null;
+};
+
+const returnShipmentsDateModal = async izd => {
+  state.izdForSchipment = { izd, type: 'detal' };
+  state.shipmentKey = random(1, 999);
+};
+
+const start = () => {
+  if (!state.toProductionArr.length)
+    return showMessage('', 'Для начала выберите Д и заказ', 'w');
+  state.parametrs = {
+    izd: state.toProductionArr,
+    type: 'detal'
+  };
+  state.startProductionModalKey = random(1, 999);
+};
+
+const toProduction = (izd, e) => {
+  e.classList.toggle('checkbox_block_select');
+  let check = true;
+  for (const izdd of state.toProductionArr) {
+    if (izdd.id == izd.id) {
+      state.toProductionArr = state.toProductionArr.filter(
+        iz => iz.id != izd.id
       );
+      check = false;
     }
-  },
-  components: {
-    StartPraduction,
-    DescriptionModal,
-    DetalModal,
-    ShipmentList,
-    ShipmentsModal,
-    TechProcess,
-    ModalNeedShipmentsToSclad
-  },
-  watch: {
-    selectEnumStatus: function (val) {
-      this.changeStatusDeficitDetal(val);
-    },
-    selectEnumDeficit: function (val) {
-      this.changeDeficitDetal({ status: val });
-    }
-  },
-  methods: {
-    ...mapActions(['fetchDeficitDetal']),
-    ...mapMutations([
-      'filterDetalToArticle',
-      'detalToShipmentsSort',
-      'reverseMidlevareDetal',
-      'changeStatusDeficitDetal',
-      'changeDeficitDetal',
-      'clearDetal'
-    ]),
+  }
+  if (check) state.toProductionArr.push(izd);
+};
 
-    unmount_start_production(data) {
-      if (!data) return;
-      this.toProductionArr.forEach(el => {
-        el.metalloworking_kolvo += Number(el?.my_kolvo) || 0;
-      });
-    },
-    returnZnachCPU(detal) {
-      if (!detal?.techProcesses?.operations?.length) return 'нет';
-      const op = detal.techProcesses.operations;
-      for (const item of op) {
-        if (item?.typeOperation?.cpu) return 'да';
-      }
-      return 'нет';
-    },
-    returnMinPlus(num) {
-      return lessPlusNum(num);
-    },
-    toSetOrders(shipments) {
-      this.reverseMidlevareDetal();
-      this.detalToShipmentsSort(shipments.detal_ids);
-    },
-    toSetOrdersMetal(work) {
-      this.reverseMidlevareDetal();
-      this.detalToShipmentsSort(work.detal_ids);
-    },
-    keySearch(v) {
-      this.filterDetalToArticle(String(v));
-    },
-    unmount_tech_process() {
-      this.techProcessID = null;
-    },
-    async returnShipmentsDateModal(izd) {
-      this.izdForSchipment = { izd, type: 'detal' };
-      this.shipmentKey = random(1, 999);
-    },
-    start() {
-      if (!this.toProductionArr.length)
-        return showMessage('', 'Для начала выберите Д и заказ', 'w');
-      this.parametrs = {
-        izd: this.toProductionArr,
-        type: 'detal'
-      };
-      this.startProductionModalKey = random(1, 999);
-    },
-    toProduction(izd, e) {
-      e.classList.toggle('checkbox_block_select');
-      let check = true;
-      for (const izdd of this.toProductionArr) {
-        if (izdd.id == izd.id) {
-          this.toProductionArr = this.toProductionArr.filter(
-            iz => iz.id != izd.id
-          );
-          check = false;
-        }
-      }
-      if (check) this.toProductionArr.push(izd);
-    },
-    setIzdels(izd) {
-      this.select_izd = izd;
-    },
-    selectAllItem() {
-      if (this.toProductionArr.length < this.allDetal().length) {
-        this.toProductionArr = this.allDetal();
-        document
-          .querySelectorAll('#defdet_table .checkbox_block')
-          .forEach(el => el.classList.add('checkbox_block_select'));
-      } else {
-        this.toProductionArr = [];
-        document
-          .querySelectorAll('#defdet_table .checkbox_block')
-          .forEach(el => el.classList.remove('checkbox_block_select'));
-      }
-    },
-    getTimming(param, kol = 1) {
-      if (!param) return 0;
-      try {
-        const calculate = (
-          Number(param.preTime.znach) +
-          (Number(param.helperTime.znach) + Number(param.mainTime.znach)) * kol
-        ).toFixed(2);
-        return calculate;
-      } catch (e) {
-        console.error(e);
-      }
-    },
-    openDescription(description) {
-      this.showDescriptionModal = true;
-      this.descriptionKey = random(1, 999);
-      this.description = description;
-    },
-    alt(e) {
-      if (!this.select_izd)
-        return showMessage(
-          '',
-          'Для начала выберите Деталь, иначе данные не сохранятся!',
-          'w'
-        );
-      this.select_izd.my_kolvo = Number(e.innerText);
-    },
-    showInformIzdel(id) {
-      if (!id) return false;
-      this.parametrs_detal = id;
-      this.detalModalKey = random(1, 999);
-    },
-    changeDatePicterRange(val) {
-      console.log(val);
-    },
-    showTechProcess(detal) {
-      if (!detal.techProcesses)
-        return showMessage('', 'Нет Технологического процесса', 'w');
-      this.techProcessID = detal.techProcesses.id;
-      this.techProcessKey = random(1, 999);
-    },
-    openNeedsShipmentsToSclad(izd) {
-      this.select_izd = izd;
-      if (!this.select_izd?.id)
-        return showMessage('', 'Деталь не выбрана', 'w');
+const setIzdels = izd => {
+  state.select_izd = izd;
+};
 
-      this.modal_need_ship_key = random(1, 999);
-    },
-    async clearAllDetal() {
-      this.loader = true;
-      this.clearDetal();
-      await this.fetchDeficitDetal();
-      this.loader = false;
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    this.reverseMidlevareDetal();
-    await this.fetchDeficitDetal();
-    this.loader = false;
+const selectAllItem = () => {
+  if (state.toProductionArr.length < state.allDetal().length) {
+    state.toProductionArr = state.allDetal();
+    document
+      .querySelectorAll('#defdet_table .checkbox_block')
+      .forEach(el => el.classList.add('checkbox_block_select'));
+  } else {
+    state.toProductionArr = [];
+    document
+      .querySelectorAll('#defdet_table .checkbox_block')
+      .forEach(el => el.classList.remove('checkbox_block_select'));
   }
 };
+
+const getTimming = (param, kol = 1) => {
+  if (!param) return 0;
+  try {
+    const calculate = (
+      Number(param.preTime.znach) +
+      (Number(param.helperTime.znach) + Number(param.mainTime.znach)) * kol
+    ).toFixed(2);
+    return calculate;
+  } catch (e) {
+    console.error(e);
+  }
+};
+
+const openDescription = description => {
+  state.showDescriptionModal = true;
+  state.descriptionKey = random(1, 999);
+  state.description = description;
+};
+
+const alt = e => {
+  if (!state.select_izd)
+    return showMessage(
+      '',
+      'Для начала выберите Деталь, иначе данные не сохранятся!',
+      'w'
+    );
+  state.select_izd.my_kolvo = Number(e.innerText);
+};
+
+const showInformIzdel = id => {
+  if (!id) return false;
+  state.parametrs_detal = id;
+  state.detalModalKey = random(1, 999);
+};
+
+const showTechProcess = detal => {
+  if (!detal.techProcesses)
+    return showMessage('', 'Нет Технологического процесса', 'w');
+  state.techProcessID = detal.techProcesses.id;
+  state.techProcessKey = random(1, 999);
+};
+
+const openNeedsShipmentsToSclad = izd => {
+  state.select_izd = izd;
+  if (!state.select_izd?.id) return showMessage('', 'Деталь не выбрана', 'w');
+
+  state.modal_need_ship_key = random(1, 999);
+};
+
+const clearAllDetal = async () => {
+  state.loader = true;
+  store.commit('clearDetal');
+  await store.dispatch('fetchDeficitDetal');
+  state.loader = false;
+};
+
+onMounted(async () => {
+  state.loader = true;
+  store.commit('reverseMidlevareDetal');
+  await store.dispatch('fetchDeficitDetal');
+  state.loader = false;
+});
 </script>
 
 <style scoped>
