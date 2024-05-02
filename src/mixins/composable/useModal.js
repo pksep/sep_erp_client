@@ -4,12 +4,12 @@ import { ref, onMounted } from 'vue';
  * Функция расширения модальных окон.
  * @returns
  */
-export function useModal() {
+export function useModal(emits) {
   const destroyModalLeft = ref('left-block-modal');
   const destroyModalRight = ref('content-modal-right-menu');
   const hiddens = ref('display: none;');
 
-  const destroyModalF = (emits, methodsName = '', ...params) => {
+  const destroyModalF = (methodsName = '', ...params) => {
     destroyModalLeft.value = 'left-block-modal-hidden';
     destroyModalRight.value = 'content-modal-right-menu-hidden';
     hiddens.value = 'display: none;';

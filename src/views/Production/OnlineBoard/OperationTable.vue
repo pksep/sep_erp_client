@@ -1,21 +1,29 @@
 <template>
   <div>
-    <table>
-      <thead class="fixed_table_85">
+    <table id="tablebody">
+      <thead class="fixed_table_10">
         <tr>
           <th>№</th>
           <th>Артикул</th>
           <th>Наименование</th>
+          <th v-if="props.workingType === 'ass'">Тип</th>
           <th>Заказано</th>
           <th :colspan="getMaxLengthOperation">Операции</th>
           <th>Время выполнения</th>
         </tr>
       </thead>
-      <tbody v-for="(item, inx) of items" :key="inx">
-        <tr class="td-row" @click="e => console.log(item)">
+      <tbody
+        v-for="(item, inx) of items"
+        :key="inx"
+        @click.once="e => selectItem(item, e.target)"
+      >
+        <tr class="td-row" @dblclick="openModal(item)">
           <td class="center">{{ inx + 1 }}</td>
           <td class="center">{{ item.entity?.articl }}</td>
           <td class="center">{{ item.entity?.name }}</td>
+          <td class="center" v-if="props.workingType === 'ass'">
+            <strong> {{ item?.type_izd === 'cbed' ? 'СБ' : 'Изд.' }}</strong>
+          </td>
           <td class="center">{{ item.actualCount }}</td>
           <td
             v-for="(operation, operInx) of drawOperations(item)"
@@ -46,17 +54,53 @@
         </tr>
       </tbody>
     </table>
+
+    <CbedModalInfo
+      :id="state.selectCbed?.id"
+      :key="state.cbedModalKey"
+      v-if="state.selectCbed?.id"
+    />
+    <ProductModalInfo
+      :id="state.selectProduct?.id"
+      :key="state.productModalKey"
+      v-if="state.selectProduct?.id"
+    />
+    <DetalModal
+      :id="state.selectDetal?.id"
+      :key="state.detalModalKey"
+      v-if="state.selectDetal?.id"
+    />
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, reactive } from 'vue';
+import { eSelectSpan } from '@/js/methods';
+import CbedModalInfo from '@/components/CbEd/CbedModal';
+import DetalModal from '@/components/BaseDetal/DetalModal';
+import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import { random } from 'lodash';
 
 const props = defineProps({
   items: {
     type: Array,
     default: () => []
+  },
+  workingType: {
+    type: String,
+    default: ''
   }
+});
+
+const state = reactive({
+  selectCbed: null,
+  cbedModalKey: null,
+  selectProduct: null,
+  productModalKey: null,
+  selectDetal: null,
+  detalModalKey: null,
+
+  tdSelect: null
 });
 
 const getMaxLengthOperation = computed(() => {
@@ -77,6 +121,28 @@ const drawOperations = ({ operations }) => {
   }
 
   return operations;
+};
+
+const selectItem = (item, e) => {
+  state.tdSelect = eSelectSpan(state.tdSelect, e);
+};
+
+const openModal = item => {
+  if (props.workingType === 'metall') {
+    state.selectDetal = item?.entity;
+    state.detalModalKey = random(1, 999);
+    return;
+  }
+
+  if (item?.type_izd === 'cbed') {
+    state.selectCbed = item?.entity;
+    state.cbedModalKey = random(1, 999);
+  }
+
+  if (item?.type_izd === 'prod') {
+    state.selectProduct = item?.entity;
+    state.productModalKey = random(1, 999);
+  }
 };
 </script>
 
