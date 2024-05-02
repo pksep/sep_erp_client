@@ -276,7 +276,8 @@ const state = reactive({
       'shippingTasks',
       true
     )
-  )
+  ),
+  getOneShipments: computed(() => store.getters.getOneShipments)
 });
 
 const TableShipments = defineAsyncComponent(

@@ -83,7 +83,8 @@ import { useModal } from '../../mixins/composable/useModal';
 const store = useStore();
 
 const emit = defineEmits([]);
-const { destroyModalLeft, hiddens, destroyModalF } = useModal(emit);
+const { destroyModalLeft, hiddens, destroyModalRight, destroyModalF } =
+  useModal(emit);
 const props = defineProps({
   parametrs: {},
   change_complect: {},
@@ -97,7 +98,6 @@ const state = reactive({
   cbedModalKey: random(1, 999),
   parametrs_detal: null,
   detalModalKey: random(1, 999),
-  destroyModalRight: 'content-modal-right-menu',
 
   print_show: false,
   hasAcess: computed(() =>
@@ -107,12 +107,10 @@ const state = reactive({
 
 const unmount_print = () => {
   state.print_show = false;
-  state.destroyModalRight = 'content-modal-right-menu';
 };
 
 const printComplit = () => {
   state.print_show = true;
-  state.destroyModalRight = 'content-modal-right-menu_90';
 };
 
 const openModal = (id, type) => {
