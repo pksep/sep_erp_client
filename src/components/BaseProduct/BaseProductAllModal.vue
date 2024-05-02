@@ -43,7 +43,7 @@
                   </tr>
                 </table>
               </div>
-              <p class="btn_align_p" v-if="this.enum == 'three'">
+              <p class="btn_align_p" v-if="props.enum == 'three'">
                 <button
                   class="btn-small btn-add"
                   @click="selectElement('prod')"
@@ -271,7 +271,7 @@ const state = reactive({
     detals: []
   },
 
-  allDetal: computed(() => store.getters.allDetal),
+  allDetal: computed(() => store.getters.allDetal()),
   allCbed: computed(() => store.getters.allCbed),
   allProduct: computed(() => store.getters.allProduct)
 });
