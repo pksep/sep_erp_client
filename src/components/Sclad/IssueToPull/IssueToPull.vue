@@ -5,25 +5,28 @@
       <div class="block header_block">
         <DatePicterRange
           @unmount="unmount_datepicter_range"
-          v-if="key_data_pickter"
-          :set_ranges="range"
+          v-if="state.key_data_pickter"
+          :set_ranges="state.range"
         />
         <strong style="margin-left: 10px">Фильтр по статусу: </strong>
-        <SortStatus :key="status_sort_key" @unmount="unmount_sort_status" />
-        <SortBuyer :key="sort_buyer_key" @unmount="unmount_sort_buyer" />
+        <SortStatus
+          :key="state.status_sort_key"
+          @unmount="unmount_sort_status"
+        />
+        <SortBuyer :key="state.sort_buyer_key" @unmount="unmount_sort_buyer" />
       </div>
     </div>
     <div>
       <Pagination
-        :len="count_pagination"
+        :len="state.count_pagination"
         style="margin-top: 10px"
         @unmount="unmount_pagination"
       />
       <div style="width: fit-content">
         <TableShipmentsSclad
-          :is_print="is_print"
-          :key="new_request_for_table"
-          :shipmentsArr="getShipments"
+          :is_print="state.is_print"
+          :key="state.new_request_for_table"
+          :shipmentsArr="state.getShipments"
           :shipment_sclad="true"
           @unmount_sh_complit="unmount_sh_complit"
           @unmount="unmount_table_shipments"
@@ -37,7 +40,7 @@
             Сбросить все фильтры
           </button>
           <button
-            v-if="hasAcess"
+            v-if="state.hasAcess"
             class="btn-small btn-add"
             @click="openShipment"
           >
@@ -47,163 +50,161 @@
       </div>
     </div>
     <Shipment
-      v-if="showShipmentModal && select_shipments"
-      :key="shipmentKey"
+      v-if="state.showShipmentModal && state.select_shipments"
+      :key="state.shipmentKey"
       :is_change_komplit="true"
       :shipments_id="select_shipments.id"
       @unmount="unmount_sh_complit"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
-<script>
+<script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import Shipment from './ShComlitModal';
 import DatePicterRange from '@/UI/DatePicterRange';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import SortBuyer from '@/components/IssueShipment/SortBuyer';
 import SortStatus from '@/components/IssueShipment/SortStatus';
 import TableShipmentsSclad from '@/components/IssueShipment/TableComplectSclad';
 
-export default {
-  data() {
-    return {
-      showShipmentModal: false,
-      shipmentKey: random(1, 999),
-      select_shipments: null,
-      loader: false,
+import { reactive, onMounted, computed } from 'vue';
+import { useStore } from 'vuex';
 
-      tr: null,
-      is_print: false,
-      sort_buyer_key: random(1, 999),
-      status_sort_key: random(1, 999),
-      status: '',
+const store = useStore();
 
-      key_data_pickter: 0,
-      range: null,
+const state = reactive({
+  showShipmentModal: false,
+  shipmentKey: random(1, 999),
+  select_shipments: null,
+  loader: false,
 
-      count_pagination: 0,
-      val_change_offset: 0,
-      val_sort_buyer_id: 0,
-      val_sort_status: 'Просрочено,Заказано',
-      val_search_str: null,
-      new_request_for_table: 0
-    };
-  },
-  components: {
-    DatePicterRange,
-    Shipment,
-    TableShipmentsSclad,
-    SortStatus,
-    SortBuyer
-  },
-  computed: {
-    ...mapGetters(['getShipments', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'shippingTasks',
-        true
-      );
-    }
-  },
-  methods: {
-    ...mapActions(['fetchAllShipmentsPagination', 'fetchShipmentsStatusCount']),
-    ...mapMutations(['clearFilters']),
+  tr: null,
+  is_print: false,
+  sort_buyer_key: random(1, 999),
+  status_sort_key: random(1, 999),
+  status: '',
 
-    unmount_table_shipments(sh) {
-      this.select_shipments = sh;
-    },
-    async unmount_datepicter_range(range) {
-      this.key_data_pickter = random(1, 999);
-      this.range = range;
+  key_data_pickter: 0,
+  range: null,
 
-      await this.updateData();
-    },
-    async unmount_sort_status(val) {
-      this.val_sort_status = val;
-      await this.updateData();
-    },
-    async unmount_sort_buyer(num) {
-      this.val_sort_buyer_id = num;
-      await this.updateData();
-    },
-    async unmount_table_search(str) {
-      this.val_search_str = str ? str : null;
-      await this.updateData();
-    },
-    async unmount_pagination(el) {
-      this.loader = true;
+  count_pagination: 0,
+  val_change_offset: 0,
+  val_sort_buyer_id: 0,
+  val_sort_status: 'Просрочено,Заказано',
+  val_search_str: null,
+  new_request_for_table: 0,
+  getShipments: () => store.getters.getShipments,
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'sclad',
+      'changeEverything',
+      'shippingTasks',
+      true
+    )
+  )
+});
 
-      this.val_change_offset = el;
-      await this.updateData();
-
-      this.status_sort_key = random(1, 999);
-      this.new_request_for_table = random(1, 999);
-      this.key_data_pickter = random(1, 999);
-
-      this.loader = false;
-    },
-    openShipment() {
-      if (!this.select_shipments || !this.select_shipments.id)
-        return showMessage('', 'Для начала выберите задачу', 'w');
-
-      this.showShipmentModal = true;
-      this.shipmentKey = random(1, 999);
-    },
-    printPage() {
-      this.is_print = true;
-      setTimeout(() => (this.is_print = false));
-    },
-    async unmount_sh_complit(result = false) {
-      if (!result) return false;
-
-      this.loader = true;
-      await this.updateData();
-      this.status = 'Отгружено';
-      this.status_sort_key = random(1, 999);
-      this.loader = false;
-    },
-    async clearFiltersF() {
-      this.sort_buyer_key = random(1, 999);
-      this.clearFilters();
-      await this.unmount_sh_complit();
-    },
-    async updateData() {
-      this.loader = true;
-
-      this.count_pagination = await this.fetchShipmentsStatusCount({
-        status: this.val_sort_status,
-        date_range: this.range,
-        buyer_id: this.val_sort_buyer_id,
-        search_str: this.val_search_str
-      });
-
-      await this.fetchAllShipmentsPagination({
-        offset: this.val_change_offset,
-        status: this.val_sort_status,
-        date_range: this.range,
-        buyer_id: this.val_sort_buyer_id,
-        search_str: this.val_search_str
-      });
-
-      this.loader = false;
-    }
-  },
-  async mounted() {
-    this.loader = true;
-
-    await this.updateData();
-
-    this.status_sort_key = random(1, 999);
-    this.key_data_pickter = random(1, 999);
-    this.new_request_for_table = random(1, 999);
-    this.loader = false;
-  }
+const unmount_table_shipments = sh => {
+  state.select_shipments = sh;
 };
+
+const unmount_datepicter_range = async range => {
+  state.key_data_pickter = random(1, 999);
+  state.range = range;
+
+  await updateData();
+};
+
+const unmount_sort_status = async val => {
+  state.val_sort_status = val;
+  await updateData();
+};
+
+const unmount_sort_buyer = async num => {
+  state.val_sort_buyer_id = num;
+  await updateData();
+};
+
+const unmount_table_search = async str => {
+  state.val_search_str = str ? str : null;
+  await updateData();
+};
+
+const unmount_pagination = async el => {
+  state.loader = true;
+
+  state.val_change_offset = el;
+  await updateData();
+
+  state.status_sort_key = random(1, 999);
+  state.new_request_for_table = random(1, 999);
+  state.key_data_pickter = random(1, 999);
+
+  state.loader = false;
+};
+
+const openShipment = () => {
+  if (!state.select_shipments || !state.select_shipments.id)
+    return showMessage('', 'Для начала выберите задачу', 'w');
+
+  state.showShipmentModal = true;
+  state.shipmentKey = random(1, 999);
+};
+
+const printPage = () => {
+  state.is_print = true;
+  setTimeout(() => (state.is_print = false));
+};
+
+const unmount_sh_complit = async (result = false) => {
+  if (!result) return false;
+
+  state.loader = true;
+  await updateData();
+  state.status = 'Отгружено';
+  state.status_sort_key = random(1, 999);
+  state.loader = false;
+};
+
+const clearFiltersF = async () => {
+  state.sort_buyer_key = random(1, 999);
+  store.commit('clearFilters');
+  await unmount_sh_complit();
+};
+
+const updateData = async () => {
+  state.loader = true;
+
+  state.count_pagination = await store.dispatch('fetchShipmentsStatusCount', {
+    status: state.val_sort_status,
+    date_range: state.range,
+    buyer_id: state.val_sort_buyer_id,
+    search_str: state.val_search_str
+  });
+
+  await store.dispatch('fetchAllShipmentsPagination', {
+    offset: state.val_change_offset,
+    status: state.val_sort_status,
+    date_range: state.range,
+    buyer_id: state.val_sort_buyer_id,
+    search_str: state.val_search_str
+  });
+
+  state.loader = false;
+};
+
+onMounted(async () => {
+  state.loader = true;
+
+  await updateData();
+
+  state.status_sort_key = random(1, 999);
+  state.key_data_pickter = random(1, 999);
+  state.new_request_for_table = random(1, 999);
+  state.loader = false;
+});
 </script>
 
 <style scoped>
