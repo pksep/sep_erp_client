@@ -4,44 +4,45 @@
       <button class="btn-small" @click="openBuyerModal">
         Выбрать Покупателя:
       </button>
-      <span>{{ set_buyer ? sliceName(set_buyer.name) : 'все' }}</span>
+      <span>{{
+        state.set_buyer ? sliceNameHandle(state.set_buyer.name) : 'все'
+      }}</span>
     </p>
-    <BuyerModal :key="buyer_key" v-if="buyer_show" @unmount="unmount_buyer" />
+    <BuyerModal
+      :key="state.buyer_key"
+      v-if="state.buyer_show"
+      @unmount="unmount_buyer"
+    />
   </div>
 </template>
 
-<script>
+<script setup>
 import { random } from 'lodash';
-import { mapMutations } from 'vuex';
 import { sliceName } from '@/js/methods';
 import BuyerModal from '@/components/BaseBuyer/ListBuyer';
+import { reactive } from 'vue';
 
-export default {
-  data() {
-    return {
-      set_buyer: null,
-      buyer_key: random(1, 999),
-      buyer_show: false
-    };
-  },
-  components: {
-    BuyerModal
-  },
-  methods: {
-    ...mapMutations(['filterShipmentsToBuyer']),
-    unmount_buyer(buyer) {
-      this.set_buyer = buyer;
-      this.$emit('unmount', buyer?.id || 0);
-    },
-    sliceName(str) {
-      return sliceName(str);
-    },
-    openBuyerModal() {
-      this.set_buyer = null;
-      this.buyer_key = random(1, 999);
-      this.buyer_show = true;
-    }
-  }
+const emit = defineEmits(['unmount']);
+
+const state = reactive({
+  set_buyer: null,
+  buyer_key: random(1, 999),
+  buyer_show: false
+});
+
+const unmount_buyer = buyer => {
+  state.set_buyer = buyer;
+  emit('unmount', buyer?.id || 0);
+};
+
+const sliceNameHandle = str => {
+  return sliceName(str);
+};
+
+const openBuyerModal = () => {
+  state.set_buyer = null;
+  state.buyer_key = random(1, 999);
+  state.buyer_show = true;
 };
 </script>
 
