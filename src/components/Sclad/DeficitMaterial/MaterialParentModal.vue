@@ -177,7 +177,7 @@
   </div>
 </template>
 <script setup>
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/mixins/composable/useModal';
 
 import { reactive, onMounted } from 'vue';
 import { useStore } from 'vuex';

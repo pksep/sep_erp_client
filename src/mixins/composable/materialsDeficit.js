@@ -3,7 +3,7 @@ import { lessPlusNum, moreMinusNum } from '../js/methods';
 
 export function getMaterialDeficit() {
   // Получаем количество строк = кол-во единиц измерения у объекта
-  const getRowspanCount = (item) => {
+  const getRowspanCount = item => {
     let rowspan = 2;
     if (this.typeCategory == 'mat') {
       let useds = 0;
@@ -14,7 +14,7 @@ export function getMaterialDeficit() {
     }
 
     return rowspan;
-  }
+  };
 
   const getUsedUnitsMeasurement = (item, inx) => {
     const filtered_used_unit = item.units_measurement.filter(el => el.used);
@@ -29,7 +29,7 @@ export function getMaterialDeficit() {
       min_remaining: find_item?.min_remaining || 0,
       working_quantity: find_item?.working_quantity || 0
     };
-  }
+  };
 
   // Получаем остаток
   const getQuantity = (item, inx) => {
@@ -39,7 +39,7 @@ export function getMaterialDeficit() {
     }
 
     return item.quantity;
-  }
+  };
 
   // Получаем единицу измерения
   const getUnit = (item, inx) => {
@@ -49,7 +49,7 @@ export function getMaterialDeficit() {
     }
 
     return 'шт';
-  }
+  };
 
   // Дефицит
   const getDeficit = (item, inx) => {
@@ -63,7 +63,7 @@ export function getMaterialDeficit() {
     return lessPlusNum(
       item.quantity - (item.shipments_kolvo + item.min_remaining)
     );
-  }
+  };
 
   /**
    * Потребность по заказам склада
@@ -76,7 +76,7 @@ export function getMaterialDeficit() {
     }
 
     return moreMinusNum(this.getDeficit(item, inx));
-  }
+  };
 
   /**
    * Получаем стоимость
@@ -93,34 +93,34 @@ export function getMaterialDeficit() {
     const price = Number(item.price);
     if (!isNaN(price)) return price;
     return 0;
-  }
+  };
 
   // Дефицит в рублях
   const getDeficitInPrice = (item, inx) => {
     const deficit = -this.getDeficit(item, inx);
 
     return deficit * this.getCostForItem(item, inx);
-  }
+  };
 
   // Расход на план
   const getPlanResidue = (item, inx) => {
     return this.getDeficit(item, inx);
-  }
+  };
 
   // Остаток на дату
   const getBalanceDate = (item, inx) => {
     return this.getDeficit(item, inx);
-  }
+  };
 
   // План Остаток
   const getPlanBalance = (item, inx) => {
     return this.getDeficit(item, inx);
-  }
+  };
 
   // Cреднестат расход
   const getAverageConsumption = (item, inx) => {
     return this.getDeficit(item, inx);
-  }
+  };
 
   // Мин остаток
   const getMinRemaining = (item, inx) => {
@@ -130,12 +130,12 @@ export function getMaterialDeficit() {
     }
 
     return item.min_remaining;
-  }
+  };
 
   // Рекомендуемый остаток
   const getRecommendedResidual = (item, inx) => {
     return this.getMinRemaining(item, inx) * 3;
-  }
+  };
 
   /**
    * Рекомендуемый заказ
@@ -145,7 +145,7 @@ export function getMaterialDeficit() {
    */
   const getRecommendedOrder = (item, inx) => {
     return -this.getDeficit(item, inx);
-  }
+  };
 
   /**
    * Дата прихода
@@ -165,7 +165,7 @@ export function getMaterialDeficit() {
     if (!isNaN(ds.getTime())) return new Date(ds).toLocaleDateString('ru-RU');
 
     return '-';
-  }
+  };
 
   // План остаток после план прихода
   const getPlanBalabceAfterIncomePlan = (item, inx) => {
@@ -178,12 +178,12 @@ export function getMaterialDeficit() {
     }
 
     return deficit + item.deliveries_kolvo;
-  }
+  };
 
   // План дефицит/профицит
   const getPlanDeficitSurplus = (item, inx) => {
     return this.getPlanBalabceAfterIncomePlan(item, inx);
-  }
+  };
 
   // Статус
   const getStatus = (item, inx) => {
@@ -191,7 +191,27 @@ export function getMaterialDeficit() {
 
     if (!balance || balance < 0) return false;
     return true;
-  }
+  };
 
-  return { getRowspanCount, getUsedUnitsMeasurement, getQuantity, getUnit, getDeficit, warehouseRequirement, getCostForItem, getDeficitInPrice, getPlanResidue, getBalanceDate, getPlanBalance, getAverageConsumption, getMinRemaining, getRecommendedResidual, getRecommendedOrder, getDateComing, getPlanBalabceAfterIncomePlan, getPlanDeficitSurplus, getStatus };
+  return {
+    getRowspanCount,
+    getUsedUnitsMeasurement,
+    getQuantity,
+    getUnit,
+    getDeficit,
+    warehouseRequirement,
+    getCostForItem,
+    getDeficitInPrice,
+    getPlanResidue,
+    getBalanceDate,
+    getPlanBalance,
+    getAverageConsumption,
+    getMinRemaining,
+    getRecommendedResidual,
+    getRecommendedOrder,
+    getDateComing,
+    getPlanBalabceAfterIncomePlan,
+    getPlanDeficitSurplus,
+    getStatus
+  };
 }
