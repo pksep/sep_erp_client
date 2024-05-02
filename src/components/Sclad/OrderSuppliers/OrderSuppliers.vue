@@ -9,12 +9,12 @@
 
     <MiniNavigation
       @unmount="filterType"
-      :key="update_mini_nav"
+      :key="state.update_mini_nav"
       :arrData="[
         'От Поставщика',
         'Только Сборки',
         'Только Металлообработка',
-        !arhives ? 'Архив' : 'Не Архив'
+        !state.arhives ? 'Архив' : 'Не Архив'
       ]"
     />
 
@@ -39,10 +39,10 @@
               />
             </td>
           </tr>
-          <tbody v-for="order of getAllDeliveries" :key="order">
+          <tbody v-for="order of state.getAllDeliveries" :key="order">
             <tr
               class="td-row"
-              v-if="show_dev"
+              v-if="state.show_dev"
               @click="e => selectOrder(order, e.target.parentElement)"
             >
               <td class="center">П{{ order.name }}</td>
@@ -70,7 +70,7 @@
                       <th>Примечание</th>
                     </tr>
                     <tr
-                      v-for="pos of detals_order"
+                      v-for="pos of state.detals_order"
                       :key="pos?.id"
                       class="td-row"
                     >
@@ -105,8 +105,8 @@
           </tbody>
 
           <!-- Workers-->
-          <tbody v-for="work of getWorkings" :key="work">
-            <tr class="td-row" v-if="show_all" @click="openWorkers(work)">
+          <tbody v-for="work of state.getWorkings" :key="work">
+            <tr class="td-row" v-if="state.show_all" @click="openWorkers(work)">
               <td class="center">
                 {{ work.type == 'ass' ? 'C' : 'M' }}{{ work.number_order }}
               </td>
@@ -167,8 +167,8 @@
           </tbody>
 
           <!-- Assembly-->
-          <tbody v-for="ass of assembles" :key="ass">
-            <tr class="td-row" v-if="show_ass" @click="openWorkers(ass)">
+          <tbody v-for="ass of state.assembles" :key="ass">
+            <tr class="td-row" v-if="state.show_ass" @click="openWorkers(ass)">
               <td class="center">C{{ ass.number_order }}</td>
               <!-- Номер заказа -->
               <td class="center">{{ ass.date_order }}</td>
@@ -212,8 +212,12 @@
             </tr>
           </tbody>
           <!-- Metalloworking-->
-          <tbody v-for="metal of metalloworkings" :key="metal">
-            <tr class="td-row" v-if="show_metall" @click="openWorkers(metal)">
+          <tbody v-for="metal of state.metalloworkings" :key="metal">
+            <tr
+              class="td-row"
+              v-if="state.show_metall"
+              @click="openWorkers(metal)"
+            >
               <td class="center">М{{ metal.number_order }}</td>
               <!-- Номер заказа -->
               <td class="center">{{ metal.date_order }}</td>
@@ -260,286 +264,265 @@
           </tbody>
         </table>
       </div>
-      <div class="btn-control" v-if="hasAcess">
+      <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-small btn-add" @click="addOrder">
           Создать заказ
         </button>
       </div>
     </div>
     <AddOrder
-      v-if="showAddOrder"
-      :key="AddOrderKey"
+      v-if="state.showAddOrder"
+      :key="state.AddOrderKey"
       @unmount="unmount_order"
-      :order_parametr="order_parametr"
+      :order_parametr="state.order_parametr"
     />
     <WorkerModal
-      :select_worker_id="select_worker_id"
-      v-if="show_worker && select_worker_id"
-      :acess="hasAcess"
-      :key="key_worker"
+      :select_worker_id="state.select_worker_id"
+      v-if="state.show_worker && state.select_worker_id"
+      :acess="state.hasAcess"
+      :key="state.key_worker"
       @unmount_working="unmount_working"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import AddOrder from './AddOrder';
-import { comparison } from '@/js/';
 import WorkerModal from '../WorkerModal';
 import { eSelectSpan } from '@/js/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 
-export default {
-  data() {
-    return {
-      showAddOrder: false,
-      AddOrderKey: random(1, 999),
+import { reactive, onMounted, computed, nextTick } from 'vue';
+import { useStore } from 'vuex';
 
-      detals_order: [],
-      span: null,
-      order: null,
-      order_parametr: null,
+const store = useStore();
 
-      loader: false,
+const state = reactive({
+  showAddOrder: false,
+  AddOrderKey: random(1, 999),
 
-      assembles: [],
-      metalloworkings: [],
+  detals_order: [],
+  span: null,
+  order: null,
+  order_parametr: null,
 
-      show_dev: true,
-      show_ass: true,
-      show_all: true,
-      show_metall: true,
+  loader: false,
 
-      select_worker_id: null,
-      show_worker: false,
-      key_worker: random(1, 999),
-      arhives: false,
-      select_nav: 1,
+  assembles: [],
+  metalloworkings: [],
 
-      middleware_ass: [],
-      middleware_metal: [],
-      middleware_delivery: [],
+  show_dev: true,
+  show_ass: true,
+  show_all: true,
+  show_metall: true,
 
-      update_mini_nav: 0
-    };
-  },
-  computed: {
-    ...mapGetters([
-      'getAllDeliveries',
-      'getAssembles',
-      'getMetaloworkings',
-      'getWorkings',
-      'hasRoleAcess'
-    ]),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'orderingSuppliers',
-        true
-      );
-    }
-  },
-  components: {
-    AddOrder,
-    DatePicterRange,
-    WorkerModal
-  },
-  methods: {
-    ...mapActions([
-      'fetchGetDeliveries',
-      'fetchAssemble',
-      'fetchMetaloworking',
-      'fetchAllWorkings',
-      'fetchOneWorking'
-    ]),
-    ...mapMutations(['deleteOneWorkign', 'filterToSearchWorkings']),
+  select_worker_id: null,
+  show_worker: false,
+  key_worker: random(1, 999),
+  arhives: false,
+  select_nav: 1,
 
-    unmount_order() {
-      this.fetchGetDeliveries();
-      this.order_parametr = null;
-    },
-    async unmount_working(_id) {
-      if (!_id) return false;
-      this.deleteOneWorkign(_id);
-      const works = await this.fetchOneWorking(_id);
-      this.openWorkers(works);
+  middleware_ass: [],
+  middleware_metal: [],
+  middleware_delivery: [],
 
-      this.sortWorkers();
-    },
-    addOrder() {
-      this.showAddOrder = true;
-      this.AddOrderKey = random(1, 999);
+  update_mini_nav: 0,
+  getAllDeliveries: computed(() => store.getters.getAllDeliveries),
+  getAssembles: computed(() => store.getters.getAssembles),
+  getMetaloworkings: computed(() => store.getters.getMetaloworkings),
+  getWorkings: computed(() => store.getters.getWorkings),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'sclad',
+      'changeEverything',
+      'orderingSuppliers',
+      true
+    )
+  )
+});
 
-      this.order_parametr = null;
-    },
-    getDetals(order) {
-      if (order.delivery_position_list)
-        this.detals_order = order.delivery_position_list;
-    },
-    selectOrder(order, span) {
-      console.log('order material: ', order);
-      this.order = order;
-      this.span = eSelectSpan(this.span, span);
-    },
-    changeDatePicterRange(val) {
-      console.log(val);
-    },
-    returnShipmentsKolvo(shipments) {
-      if (!shipments || shipments.length == 0) return '-';
-      let end_date = shipments[0];
-      for (const ship1 of shipments) {
-        for (const ship2 of shipments) {
-          if (comparison(ship1.date_shipments, ship2.date_shipments, '<'))
-            end_date = ship1;
-        }
-      }
-      return end_date;
-    },
-    filterType(number) {
-      this.show_all = false;
-      this.show_ass = false;
-      this.show_metall = false;
-      this.show_dev = false;
-      this.select_nav = number;
+const unmount_order = () => {
+  store.dispatch('fetchGetDeliveries');
+  this.order_parametr = null;
+};
 
-      // Очищаем временныйе массивы
-      this.filterToSearchWorkings('');
-      this.filterStrAss('');
-      this.filterStrMetall('');
+const unmount_working = async _id => {
+  if (!_id) return false;
+  store.commit('deleteOneWorkign', _id);
+  const works = await store.dispatch('fetchOneWorking', _id);
+  openWorkers(works);
 
-      switch (number) {
-        case 1: // Показать все
-          this.show_dev = true;
-          this.show_all = true;
-          break;
-        case 2: // Показать от поставщика
-          this.show_dev = true;
-          break;
-        case 3: // Показать от Сборки
-          this.show_ass = true;
-          break;
-        case 4: // Показать от Металлообработки
-          this.show_metall = true;
-          break;
-        case 5: // Получаем архив и заменяем все на Архив
-          this.arhives = !this.arhives;
+  sortWorkers();
+};
 
-          if (!this.arhives) {
-            this.update_mini_nav = 1;
-            this.$nextTick(() => (this.update_mini_nav = 0));
-            this.filterType(1);
-          } else this.getArchives();
+const addOrder = () => {
+  this.showAddOrder = true;
+  this.AddOrderKey = random(1, 999);
 
-          break;
-      }
-    },
-    async getArchives() {
-      this.loader = true;
-      await this.fetchAllWorkings(this.arhives);
-      this.sortWorkers();
-      this.loader = false;
-    },
-    openWorkers(obj) {
-      this.select_worker_id = obj.id;
-      this.show_worker = true;
-      this.key_worker = random(1, 999);
-    },
-    sortWorkers() {
-      this.assembles = this.getWorkings.filter(
-        el => el?.type && el.type == 'ass' && el.ban == this.arhives
-      );
-      this.metalloworkings = this.getWorkings.filter(
-        el => el?.type && el.type == 'metall' && el.ban == this.arhives
-      );
-    },
-    keySearch(str) {
-      switch (this.select_nav) {
-        case 1: // Показать все
-          this.filterToSearchWorkings(str);
-          this.filterStrAss(str);
-          this.filterStrMetall(str);
-          break;
-        case 2: // Показать от поставщика
-          this.show_dev = true;
-          break;
-        case 3: // Показать от Сборки
-          this.show_ass = true;
-          this.filterStrAss(str);
-          break;
-        case 4: // Показать от Металлообработки
-          this.filterStrMetall(str);
-          this.show_metall = true;
-          break;
-        case 5: // Получаем архив и заменяем все на Архив
-          this.filterToSearchWorkings(str);
-          this.filterStrAss(str);
-          this.filterStrMetall(str);
-          break;
-      }
-    },
-    filterStrAss(str) {
-      if (!this.middleware_ass.length) this.middleware_ass = this.assembles;
+  this.order_parametr = null;
+};
 
-      if (!str) return (this.assembles = this.middleware_ass);
+const getDetals = order => {
+  if (order.delivery_position_list)
+    this.detals_order = order.delivery_position_list;
+};
 
-      this.assembles = this.middleware_ass.filter(its => {
-        let is_find = false;
-        if (!its?.items) return is_find;
+const selectOrder = (order, span) => {
+  console.log('order material: ', order);
+  this.order = order;
+  this.span = eSelectSpan(this.span, span);
+};
 
-        for (const item of its.items) {
-          const obj = item?.cbed || item?.product;
-          if (!obj) continue;
+const changeDatePicterRange = val => {
+  console.log(val);
+};
 
-          const find =
-            obj.articl?.slice(0, str.length).toLowerCase() ==
-              str.toLowerCase() ||
-            obj.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1;
+const filterType = number => {
+  this.show_all = false;
+  this.show_ass = false;
+  this.show_metall = false;
+  this.show_dev = false;
+  this.select_nav = number;
 
-          if (find) is_find = true;
-        }
+  // Очищаем временныйе массивы
+  store.commit('filterToSearchWorkings', '');
+  filterStrAss('');
+  filterStrMetall('');
 
-        return is_find;
-      });
-    },
-    filterStrMetall(str) {
-      if (!this.middleware_metal.length)
-        this.middleware_metal = this.metalloworkings;
+  switch (number) {
+    case 1: // Показать все
+      this.show_dev = true;
+      this.show_all = true;
+      break;
+    case 2: // Показать от поставщика
+      this.show_dev = true;
+      break;
+    case 3: // Показать от Сборки
+      this.show_ass = true;
+      break;
+    case 4: // Показать от Металлообработки
+      this.show_metall = true;
+      break;
+    case 5: // Получаем архив и заменяем все на Архив
+      this.arhives = !this.arhives;
 
-      if (!str) return (this.metalloworkings = this.middleware_metal);
+      if (!this.arhives) {
+        this.update_mini_nav = 1;
+        nextTick(() => (this.update_mini_nav = 0));
+        filterType(1);
+      } else getArchives();
 
-      this.metalloworkings = this.middleware_metal.filter(its => {
-        let is_find = false;
-        if (!its?.items) return is_find;
-
-        for (const item of its.items) {
-          const obj = item?.detal;
-          if (!obj) continue;
-
-          const find =
-            obj.articl?.slice(0, str.length).toLowerCase() ==
-              str.toLowerCase() ||
-            obj.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1;
-
-          if (find) is_find = true;
-        }
-
-        return is_find;
-      });
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    await this.fetchGetDeliveries();
-    await this.fetchAllWorkings();
-
-    this.sortWorkers();
-
-    this.loader = false;
+      break;
   }
 };
+
+const getArchives = async () => {
+  this.loader = true;
+  await store.dispatch('fetchAllWorkings', this.arhives);
+  sortWorkers();
+  this.loader = false;
+};
+
+const openWorkers = obj => {
+  this.select_worker_id = obj.id;
+  this.show_worker = true;
+  this.key_worker = random(1, 999);
+};
+
+const sortWorkers = () => {
+  this.assembles = this.getWorkings.filter(
+    el => el?.type && el.type == 'ass' && el.ban == this.arhives
+  );
+  this.metalloworkings = this.getWorkings.filter(
+    el => el?.type && el.type == 'metall' && el.ban == this.arhives
+  );
+};
+
+const keySearch = str => {
+  switch (this.select_nav) {
+    case 1: // Показать все
+      store.commit('filterToSearchWorkings', str);
+      filterStrAss(str);
+      filterStrMetall(str);
+      break;
+    case 2: // Показать от поставщика
+      this.show_dev = true;
+      break;
+    case 3: // Показать от Сборки
+      this.show_ass = true;
+      filterStrAss(str);
+      break;
+    case 4: // Показать от Металлообработки
+      filterStrMetall(str);
+      this.show_metall = true;
+      break;
+    case 5: // Получаем архив и заменяем все на Архив
+      store.commit('filterToSearchWorkings', str);
+      filterStrAss(str);
+      filterStrMetall(str);
+      break;
+  }
+};
+
+const filterStrAss = str => {
+  if (!this.middleware_ass.length) this.middleware_ass = this.assembles;
+
+  if (!str) return (this.assembles = this.middleware_ass);
+
+  this.assembles = this.middleware_ass.filter(its => {
+    let is_find = false;
+    if (!its?.items) return is_find;
+
+    for (const item of its.items) {
+      const obj = item?.cbed || item?.product;
+      if (!obj) continue;
+
+      const find =
+        obj.articl?.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
+        obj.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1;
+
+      if (find) is_find = true;
+    }
+
+    return is_find;
+  });
+};
+
+const filterStrMetall = str => {
+  if (!this.middleware_metal.length)
+    this.middleware_metal = this.metalloworkings;
+
+  if (!str) return (this.metalloworkings = this.middleware_metal);
+
+  this.metalloworkings = this.middleware_metal.filter(its => {
+    let is_find = false;
+    if (!its?.items) return is_find;
+
+    for (const item of its.items) {
+      const obj = item?.detal;
+      if (!obj) continue;
+
+      const find =
+        obj.articl?.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
+        obj.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1;
+
+      if (find) is_find = true;
+    }
+
+    return is_find;
+  });
+};
+
+onMounted(async () => {
+  this.loader = true;
+  await store.dispatch('fetchGetDeliveries');
+  await store.dispatch('fetchAllWorkings');
+
+  sortWorkers();
+
+  this.loader = false;
+});
 </script>
 
 <style scoped>
