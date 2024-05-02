@@ -75,7 +75,12 @@ const state = reactive({
     productionWorkType: 'metall', // 'ass',
     typeOperationId: null,
     employeId: null,
-    searchStr: ''
+    searchStr: '',
+    byParents: {
+      productIds: [],
+      cbedIds: [],
+      detalIds: []
+    }
   }
 });
 
@@ -112,6 +117,12 @@ const unmountByProductionType = result => {
 
 const unmountSelectObjects = result => {
   console.log('unmountSelectObjects: ', result);
+
+  state.filterObject.byParents.productIds = result.products.map(el => el.id);
+  state.filterObject.byParents.cbedIds = result.cbeds.map(el => el.id);
+  state.filterObject.byParents.detalIds = result.detals.map(el => el.id);
+
+  emit('unmount', state.filterObject);
 };
 
 const unmountSearch = str => {

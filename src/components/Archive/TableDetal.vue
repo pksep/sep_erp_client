@@ -56,7 +56,7 @@ const state = reactive({
   tr: null,
   detalModalKey: null,
   parametrs_detal: null,
-  allDetal: computed(() => store.getters.allDetal)
+  allDetal: computed(() => store.getters.allDetal())
 });
 
 const setObject = (detal, e) => {
