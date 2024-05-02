@@ -9,21 +9,21 @@
             <span style="display: flex; align-items: center; float: left">
               <span>Дата фактический отгрузки: </span>
               <DatePicterCustom
-                :key="date_shipments_fakt"
-                :dateStart="date_shipments_fakt"
+                :key="state.date_shipments_fakt"
+                :dateStart="state.date_shipments_fakt"
               />
             </span>
             <span>№ Отгрузки: </span>
-            <input type="text" v-model="number_complit" />
+            <input type="text" v-model="state.number_complit" />
             <span>Транспортная компания: </span>
-            <input type="text" v-model="transport" />
+            <input type="text" v-model="state.transport" />
           </p>
         </div>
 
         <div class="flex_direction">
           <div>
             <h3>Примечание</h3>
-            <textarea maxlength="250" v-model="description"></textarea>
+            <textarea maxlength="250" v-model="state.description"></textarea>
           </div>
 
           <div class="wh_50p">
@@ -31,8 +31,8 @@
             <TableDocument
               v-if="documentsData.length"
               :title="''"
-              :key="table_document_key"
-              :documents="documentsData"
+              :key="state.table_document_key"
+              :documents="state.documentsData"
             />
           </div>
         </div>
@@ -57,7 +57,7 @@
                 <th>ФИО сборщика</th>
                 <th>ФИО контроль</th>
               </tr>
-              <tr v-for="sh of child" :key="sh">
+              <tr v-for="sh of state.child" :key="sh">
                 <td class="center">{{ sh.number_order }}</td>
                 <!-- № Заказа/подзаказа -->
                 <td class="center">{{ sh?.product?.articl }}</td>
@@ -83,14 +83,20 @@
                 <!-- Комплектация -->
                 <td class="center">{{ sh?.product?.fabricNumber }}</td>
                 <!-- Заводской номер -->
-                <td class="center">{{ date_shipments_fakt }}</td>
+                <td class="center">{{ state.date_shipments_fakt }}</td>
                 <!-- Дата факт. отгрузки -->
                 <td class="center cursor" @click="selectUser('executor')">
-                  {{ creater_user ? creater_user?.initial : 'Выбрать' }}
+                  {{
+                    state.creater_user ? state.creater_user?.initial : 'Выбрать'
+                  }}
                 </td>
                 <!-- ФИО сборщика -->
                 <td class="center cursor" @click="selectUser('controller')">
-                  {{ responsible_user ? responsible_user?.initial : 'Выбрать' }}
+                  {{
+                    state.responsible_user
+                      ? state.responsible_user?.initial
+                      : 'Выбрать'
+                  }}
                 </td>
                 <!-- ФИО контроль -->
               </tr>
@@ -103,14 +109,20 @@
 
           <ShipmentsHeader />
 
-          <div v-if="childrens && childrens.length && getOneShipments?.id">
+          <div
+            v-if="
+              state.childrens &&
+              state.childrens.length &&
+              state.getOneShipments?.id
+            "
+          >
             <h4>Позиции по Счету:</h4>
             <TableShipments
-              v-if="childrens.length"
+              v-if="state.childrens.length"
               :fixed_table="'fixed_table_10'"
-              :shipmentsArr="childrens"
+              :shipmentsArr="state.childrens"
               :cheked_show="true"
-              :select_sh="getOneShipments?.id"
+              :select_sh="state.getOneShipments?.id"
               @unmount_dbclick="unmount_dbclick"
               @unmount_sh="unmount_sh"
               :return_dbclick="true"
@@ -118,8 +130,8 @@
               :is_search="false"
             />
             <ComplectIzd
-              v-if="print_click"
-              :list_cbed_detal="list_cbed_detal"
+              v-if="state.print_click"
+              :list_cbed_detal="state.list_cbed_detal"
             />
           </div>
         </div>
@@ -127,14 +139,18 @@
         <div width="300px;" class="flex_direction">
           <div>
             <h3>Примечание</h3>
-            <textarea maxlength="250" v-model="description" disabled></textarea>
+            <textarea
+              maxlength="250"
+              v-model="state.description"
+              disabled
+            ></textarea>
           </div>
           <div class="file_content">
             <h3>Документы</h3>
             <div
               v-if="
-                this.getOneShipments.documents &&
-                this.getOneShipments.documents.length
+                state.getOneShipments.documents &&
+                state.getOneShipments.documents.length
               "
             >
               <table>
@@ -142,7 +158,7 @@
                   <th>Файл</th>
                 </tr>
                 <tr
-                  v-for="fil of this.getOneShipments.documents"
+                  v-for="fil of state.getOneShipments.documents"
                   :key="fil"
                   class="td-row"
                   @click="setDocs(fil)"
@@ -155,7 +171,7 @@
         </div>
 
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control" v-if="hasAcess">
+          <div class="btn-control out-btn-control" v-if="state.hasAcess">
             <button class="btn-status" @click="destroyModalF()">
               Отменить
             </button>
@@ -169,215 +185,191 @@
         </div>
       </div>
       <KomplectModal
-        v-if="parametrs_komplect"
-        :key="komplect_generate_key"
-        :parametrs="parametrs_komplect"
-        :change_complect="change_complect"
+        v-if="state.parametrs_komplect"
+        :key="state.komplect_generate_key"
+        :parametrs="state.parametrs_komplect"
+        :change_complect="state.change_complect"
       />
       <AddFile
-        :parametrs="docFiles"
-        v-if="isChangeFolderFile"
+        :parametrs="state.docFiles"
+        v-if="state.isChangeFolderFile"
         @unmount="unmount"
         :typeGetFile="'getfile'"
-        :key="keyWhenModalGenerate"
+        :key="state.keyWhenModalGenerate"
       />
       <OpensFile
-        :parametrs="docFiles"
-        v-if="showModalFiles"
-        :key="keyWhenModalGenerateFileOpen"
+        :parametrs="state.docFiles"
+        v-if="state.showModalFiles"
+        :key="state.keyWhenModalGenerateFileOpen"
       />
       <ModalUsersList
-        v-if="showModalUser"
-        :key="keyModalUser"
+        v-if="state.showModalUser"
+        :key="state.keyModalUser"
         :get_one="true"
         @unmount="unmount_user_modal"
       />
-      <Loader v-if="loader" />
+      <Loader v-if="state.loader" />
     </div>
   </div>
 </template>
 
-<script>
+<script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import MixModal from '@/mixins/mixmodal';
-import MixShipments from '@/mixins/shipments';
 import DatePicterCustom from '@/UI/DatePicter';
 import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import TableDocument from '@/components/FileBase/TableDocument';
 import KomplectModal from '@/components/IssueShipment/KomplectModal';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
 
-export default {
-  props: {
-    complit: {}
-  },
-  data() {
-    return {
-      docFiles: [],
-      keyWhenModalGenerate: random(1, 999),
-      keyWhenModalGenerateFileOpen: random(1, 999),
-      showModalFiles: false,
-      isChangeFolderFile: false,
-      formData: new FormData(),
+import { useModal } from '@/mixins/composable/useModal';
+import { reactive, onMounted, computed, defineAsyncComponent } from 'vue';
+import { useStore } from 'vuex';
 
-      parametrs_komplect: null,
-      komplect_generate_key: random(1, 999),
-      showModalUser: false,
-      keyModalUser: random(1, 999),
+const emits = defineEmits(['unmount']);
+const store = useStore();
 
-      child: [],
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
 
-      number_complit: '',
-      date_shipments: new Date().toLocaleDateString('ru-RU'),
-      description: '',
+const props = defineProps({
+  complit: {}
+});
 
-      name_check: '',
+const state = reactive({
+  docFiles: [],
+  keyWhenModalGenerate: random(1, 999),
+  keyWhenModalGenerateFileOpen: random(1, 999),
+  showModalFiles: false,
+  isChangeFolderFile: false,
+  formData: new FormData(),
 
-      responsible_user: '',
-      creater_user: '',
-      typeOpen: '',
+  parametrs_komplect: null,
+  komplect_generate_key: random(1, 999),
+  showModalUser: false,
+  keyModalUser: random(1, 999),
 
-      loader: false,
-      transport: '',
-      lastFormData: null,
-      documentsData: [],
-      table_document_key: random(10, 999),
-      date_shipments_fakt: new Date().toLocaleDateString('ru-RU')
-    };
-  },
-  computed: {
-    ...mapGetters(['hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'shippingTasks',
-        true
-      );
-    }
-  },
-  components: {
-    KomplectModal,
-    OpensFile,
-    AddFile,
-    ModalUsersList,
-    DatePicterCustom,
-    TableDocument,
-    ShipmentsHeader
-  },
-  mixins: [MixModal, MixShipments],
-  beforeCreate() {
-    this.$options.components.TableShipments =
-      require('@/components/IssueShipment/TableKomplect').default;
-  },
-  methods: {
-    ...mapActions([
-      'fetchDocumentsShipments',
-      'fetchCreateShUpdate',
-      'fetchCombackComplit'
-    ]),
-    ...mapMutations(['setStatusShipments']),
+  child: [],
 
-    unmount_user_modal(data) {
-      if (!data) return false;
+  number_complit: '',
+  date_shipments: new Date().toLocaleDateString('ru-RU'),
+  description: '',
 
-      if (this.typeOpen == 'executor') this.creater_user = data;
-      if (this.typeOpen == 'controller') this.responsible_user = data;
-      this.typeOpen = '';
-    },
-    file_unmount(e) {
-      if (!e) return 0;
-      this.formData = e.formData;
-      this.name_check = '';
-      this.lastFormData = this.formData;
-      this.table_document_key = random(1, 999);
-      for (const fd of this.formData.getAll('document')) {
-        this.documentsData.push(fd);
-        this.name_check += ` ${fd.name}`;
-      }
-    },
-    async update() {
-      this.date_shipments = this.complit.date_shipments;
-      this.date_shipments_fakt = this.complit.date_shipments_fakt;
-      this.transport = this.complit.transport;
-      this.number_complit = this.complit.number_complit;
+  name_check: '',
 
-      this.child = this.complit.shipments;
+  responsible_user: '',
+  creater_user: '',
+  typeOpen: '',
 
-      let find = null;
-      for (const item of this.child) {
-        if (!item.parent_id) find = item;
-      }
+  loader: false,
+  transport: '',
+  lastFormData: null,
+  documentsData: [],
+  table_document_key: random(10, 999),
+  date_shipments_fakt: new Date().toLocaleDateString('ru-RU'),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'sclad',
+      'changeEverything',
+      'shippingTasks',
+      true
+    )
+  )
+});
 
-      if (find) await this.childrenSord(find.id);
-      else if (this.child.length) await this.childrenSord(this.child[0].id);
+const TableShipments = defineAsyncComponent(
+  () => import('@/components/IssueShipment/TableKomplect')
+);
 
-      this.description = this.complit.description;
-      this.documentsData = this.complit.documents;
-    },
-    async combackComplit() {
-      if (!this.complit.id) return showMessage('', 'Нет отгрузки', 'w');
-      const result = await this.fetchCombackComplit(this.complit.id);
-      if (result) showMessage('', 'Статус Задачи на загрузку изменен.', 's');
-      else showMessage('', 'Не удалось поменять статус', 'e');
+const unmount_user_modal = data => {
+  if (!data) return false;
 
-      return this.destroyModalF();
-    },
-    openComplectation(komplect) {
-      this.komplect_generate_key = random(1, 999);
-      this.parametrs_komplect = komplect;
-    },
-    openFiles() {
-      this.keyWhenModalGenerateFileOpen = random(1, 999);
-      this.showModalFiles = true;
-    },
-    selectUser(type) {
-      this.typeOpen = type;
+  if (state.typeOpen == 'executor') state.creater_user = data;
+  if (state.typeOpen == 'controller') state.responsible_user = data;
+  state.typeOpen = '';
+};
 
-      this.showModalUser = true;
-      this.keyModalUser = random(1, 999);
-    },
-    async fetchUpdate() {
-      this.formData.append('id', this.complit.id);
-      this.formData.append('description', this.description);
-
-      const updateResult = await this.fetchCreateShUpdate(this.formData);
-      if (updateResult)
-        showMessage(
-          '',
-          'Обновление произошло успешно ' + this.number_complit,
-          's'
-        );
-      else showMessage('', 'Произошла ошибка при Отгрузке!', 'e');
-
-      return this.destroyModalF();
-    },
-    async openDocuments(shipments) {
-      if (!shipments.id) return showMessage('', 'Документов нет', 'w');
-      const ships = await this.fetchDocumentsShipments(shipments.id);
-
-      if (ships.documents && ships.documents.length) {
-        for (const doc of ships.documents) {
-          if (doc.name == shipments.base) {
-            this.keyWhenModalGenerateFileOpen = random(1, 999);
-            this.itemFiles = [doc];
-          }
-        }
-      } else showMessage('', 'Документов нет', 'w');
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    if (!this.complit) return this.destroyModalF();
-    await this.update();
-
-    this.loader = false;
+const file_unmount = e => {
+  if (!e) return 0;
+  state.formData = e.formData;
+  state.name_check = '';
+  state.lastFormData = state.formData;
+  state.table_document_key = random(1, 999);
+  for (const fd of state.formData.getAll('document')) {
+    state.documentsData.push(fd);
+    state.name_check += ` ${fd.name}`;
   }
 };
+
+const update = async () => {
+  state.date_shipments = props.complit.date_shipments;
+  state.date_shipments_fakt = props.complit.date_shipments_fakt;
+  state.transport = props.complit.transport;
+  state.number_complit = props.complit.number_complit;
+
+  state.child = props.complit.shipments;
+
+  let find = null;
+  for (const item of state.child) {
+    if (!item.parent_id) find = item;
+  }
+
+  if (find) await state.childrenSord(find.id);
+  else if (state.child.length) await state.childrenSord(state.child[0].id);
+
+  state.description = props.complit.description;
+  state.documentsData = props.complit.documents;
+};
+
+const combackComplit = async () => {
+  if (!props.complit.id) return showMessage('', 'Нет отгрузки', 'w');
+  const result = await store.dispatch('fetchCombackComplit', props.complit.id);
+  if (result) showMessage('', 'Статус Задачи на загрузку изменен.', 's');
+  else showMessage('', 'Не удалось поменять статус', 'e');
+
+  return destroyModalF();
+};
+
+const openComplectation = komplect => {
+  state.komplect_generate_key = random(1, 999);
+  state.parametrs_komplect = komplect;
+};
+
+const selectUser = type => {
+  state.typeOpen = type;
+
+  state.showModalUser = true;
+  state.keyModalUser = random(1, 999);
+};
+
+const fetchUpdate = async () => {
+  state.formData.append('id', props.complit.id);
+  state.formData.append('description', state.description);
+
+  const updateResult = await store.dispatch(
+    'fetchCreateShUpdate',
+    state.formData
+  );
+  if (updateResult)
+    showMessage(
+      '',
+      'Обновление произошло успешно ' + state.number_complit,
+      's'
+    );
+  else showMessage('', 'Произошла ошибка при Отгрузке!', 'e');
+
+  return destroyModalF();
+};
+
+onMounted(async () => {
+  state.loader = true;
+  if (!props.complit) return destroyModalF();
+  await update();
+
+  state.loader = false;
+});
 </script>
 
 <style scoped>
