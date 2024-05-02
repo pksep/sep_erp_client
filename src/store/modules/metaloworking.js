@@ -26,13 +26,6 @@ export default {
       commit('allMetaloworking', result);
       return result;
     },
-    async fetchMetalNoConduct({ commit }, isBan = false) {
-      const res = await Req(`api/metaloworking/allnocomducted/${isBan}`);
-      if (!res.ok) return false;
-      const result = await res.json();
-      commit('allMetaloworking', result);
-      return result;
-    },
     async fetchCreateMetaloworking(_, data) {
       const res = await Req(`api/metaloworking`, {
         headers: {

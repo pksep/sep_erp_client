@@ -24,13 +24,7 @@ export default {
       const result = await res.json();
       ctx.commit('allAssemble', result);
     },
-    async fetchAssNoComing(ctx, isBan = false) {
-      const res = await Req(`api/assemble/allnocomducted/${isBan}`);
-      if (!res.ok) return false;
 
-      const result = await res.json();
-      ctx.commit('allAssemble', result);
-    },
     async fetchAssemblePlan(ctx, data) {
       const res = await Req(`api/assemble/asstoplan`, {
         headers: {
