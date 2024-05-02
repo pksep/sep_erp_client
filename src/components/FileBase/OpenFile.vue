@@ -4,25 +4,28 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Карточка файла</h3>
-        <div class="block" v-if="file.length">
+        <div class="block" v-if="state.file.length">
           <div>
             <h4>Библиотека документов</h4>
             <div>
               <div
                 class="span-type-files-pdf"
-                v-if="docType.typename == 'docx'"
+                v-if="state.docType.typename == 'docx'"
               >
                 <iframe
                   id="viewer-frame-pdf"
-                  :src="`https://docs.google.com/viewer?url=${urlImg}&embedded=true`"
+                  :src="`https://docs.google.com/viewer?url=${state.urlImg}&embedded=true`"
                   frameborder="0"
                   scrolling="no"
                 ></iframe>
               </div>
-              <div class="span-type-files-pdf" v-if="docType.typename == 'pdf'">
+              <div
+                class="span-type-files-pdf"
+                v-if="state.docType.typename == 'pdf'"
+              >
                 <iframe
                   id="viewer-frame-pdf"
-                  :src="urlImg"
+                  :src="state.urlImg"
                   frameborder="0"
                   scrolling="no"
                 ></iframe>
@@ -30,27 +33,31 @@
               <div
                 class="fb-img-block"
                 v-if="
-                  docType.type == 'doc' &&
-                  docType.typename != 'pdf' &&
-                  docType.typename != 'docx'
+                  state.docType.type == 'doc' &&
+                  state.docType.typename != 'pdf' &&
+                  state.docType.typename != 'docx'
                 "
               >
-                <span class="span-type-files"> .{{ docType.typename }} </span>
+                <span class="span-type-files">
+                  .{{ state.docType.typename }}
+                </span>
               </div>
-              <div class="fb-img-block" v-if="docType.type == 'img'">
+              <div class="fb-img-block" v-if="state.docType.type == 'img'">
                 <div class="imgShow-modal-div">
-                  <img class="imgShow-modal" :src="urlImg" alt="" />
+                  <img class="imgShow-modal" :src="state.urlImg" alt="" />
                 </div>
               </div>
-              <div class="fb-img-block" v-if="docType.type == 'movi'">
+              <div class="fb-img-block" v-if="state.docType.type == 'movi'">
                 <div class="imgShow-modal-div">
                   <video controls="controls">
-                    <source :src="urlImg" />
+                    <source :src="state.urlImg" />
                   </video>
                 </div>
               </div>
-              <div class="slider" v-if="file.length > 1">
-                <span> {{ file_increment }} / {{ file.length - 1 }}</span>
+              <div class="slider" v-if="state.file.length > 1">
+                <span>
+                  {{ state.file_increment }} / {{ state.file.length - 1 }}</span
+                >
                 <span class="btn-small btn-add abnf" @click="nextFile"
                   >Следующий</span
                 >
@@ -62,8 +69,8 @@
                 <tr>
                   <td>
                     {{
-                      this.file[file_increment]
-                        ? this.file[file_increment].name
+                      state.file[file_increment]
+                        ? state.file[file_increment].name
                         : ''
                     }}
                   </td>
@@ -73,8 +80,7 @@
                 <button
                   class="btn-small"
                   v-if="
-                    hasRoleAcess('baseFile', 'changeEverything') &&
-                    parametrs.type_open_modal == 'edit'
+                    state.hasAcess && props.parametrs.type_open_modal == 'edit'
                   "
                   @click="e => edit(e.target)"
                 >
@@ -82,38 +88,41 @@
                 </button>
                 <button
                   class="btn-small"
-                  v-if="docType.type == 'img' || docType.typename == 'pdf'"
-                  @click="printDocument(urlImg, docType.typename)"
+                  v-if="
+                    state.docType.type == 'img' ||
+                    state.docType.typename == 'pdf'
+                  "
+                  @click="printDocument(state.urlImg, state.docType.typename)"
                 >
                   На печать
                 </button>
                 <button
                   class="btn-small"
-                  v-if="file && file.length > 1"
+                  v-if="state.file && state.file.length > 1"
                   @click="printAllDoc"
                 >
                   Печать всего
                 </button>
-                <button class="btn-small" @click="openfile(urlImg)">
+                <button class="btn-small" @click="openfile(state.urlImg)">
                   Открыть / Скачать
                 </button>
               </div>
-              <div class="main-fb-modal-block" v-if="!is_edit">
+              <div class="main-fb-modal-block" v-if="!state.is_edit">
                 <div class="left-block">
                   <h4>Детальная информация</h4>
                   <p>
-                    <b>Файл: </b><span> {{ docType.typename }}</span>
+                    <b>Файл: </b><span> {{ state.docType.typename }}</span>
                   </p>
                   <p>
                     <b>Ответственный: </b>
-                    <span>{{ responsible_name }}</span>
+                    <span>{{ state.responsible_name }}</span>
                   </p>
                   <p>
                     <b>Версия: </b>
                     <span>
                       {{
-                        this.file[file_increment]
-                          ? this.file[file_increment].version
+                        state.file[state.file_increment]
+                          ? state.file[state.file_increment].version
                           : ''
                       }}
                     </span>
@@ -122,18 +131,18 @@
                     <b>Тип: </b
                     ><span>
                       {{
-                        this.file[file_increment]
-                          ? this.file[file_increment].type
+                        state.file[state.file_increment]
+                          ? state.file[state.file_increment].type
                           : ''
                       }}</span
                     >
                   </p>
-                  <p @click="changeAvaFile(this.file[file_increment])">
+                  <p @click="changeAvaFile(state.file[state.file_increment])">
                     <label class="label">Главный: </label>
                     <span>
                       <input
                         type="checkbox"
-                        v-model="this.file[file_increment].ava"
+                        v-model="state.file[state.file_increment].ava"
                       />
                     </span>
                   </p>
@@ -147,8 +156,8 @@
                     cols="30"
                     rows="10"
                     :value="
-                      this.file[file_increment]
-                        ? this.file[file_increment].description
+                      state.file[state.file_increment]
+                        ? state.file[state.file_increment].description
                         : ''
                     "
                   ></textarea>
@@ -162,25 +171,28 @@
                 <div>
                   <p>
                     <span>Наименование: </span>
-                    <input type="text" v-model="name" />
+                    <input type="text" v-model="state.name" />
                   </p>
                   <p>
                     <span>Версия: </span>
-                    <input type="text" v-model="version" />
+                    <input type="text" v-model="state.version" />
                   </p>
                   <p>
                     <span>Тип:</span>
-                    <select v-model="type_document" class="select-small">
-                      <option v-for="docs of typeDocs" :key="docs">
+                    <select v-model="state.type_document" class="select-small">
+                      <option v-for="docs of state.typeDocs" :key="docs">
                         {{ docs }}
                       </option>
                     </select>
                   </p>
                   <p>
                     <span>Ответственный: </span>
-                    <select v-model="responsible_user_id" class="select-small">
+                    <select
+                      v-model="state.responsible_user_id"
+                      class="select-small"
+                    >
                       <option
-                        v-for="user of getUsers"
+                        v-for="user of state.getUsers"
                         :key="user"
                         :value="user.id"
                       >
@@ -193,7 +205,7 @@
                     maxlength="250"
                     cols="30"
                     rows="10"
-                    v-model="description"
+                    v-model="state.description"
                   ></textarea>
                 </div>
               </div>
@@ -204,165 +216,172 @@
     </div>
   </div>
 </template>
-<script>
+<script setup>
 import print from 'print-js';
 import { isArray } from 'lodash';
-import MixModal from '@/mixins/mixmodal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import { mapActions, mapGetters } from 'vuex';
 import { photoPreloadUrl, showMessage } from '@/js/';
 
-export default {
-  props: ['parametrs'],
-  data() {
-    return {
-      typeDocs: ['МД', 'КД', 'ЧЖ', 'СД', 'DXF'],
-      urlImg: '',
-      imgShow: false,
-      showDocType: false,
-      docType: {},
-      file: [],
-      file_increment: 0,
-      is_edit: false,
-      responsible_name: '',
+import { computed, onMounted, reactive } from 'vue';
+import { useModal } from '../../mixins/composable/useModal';
+import { useStore } from 'vuex';
 
-      description: '',
-      version: '',
-      type_document: '',
-      responsible_user_id: 0,
-      name: '',
-      id: null
-    };
-  },
-  computed: mapGetters(['getUsers', 'hasRoleAcess']),
-  mixins: [MixModal],
-  methods: {
-    ...mapActions(['getAllUsers', 'updateDataFile', 'fetchAvaChange']),
-    async changeAvaFile(file) {
-      file.ava = !file.ava;
-      this.$emit('unmount_ava', { id: file.id, ava: file.ava });
-      if (!file || !file.id)
-        return showMessage('', 'Файл не передан для отправки на сервер', 'e');
-      const result = await this.fetchAvaChange(file.id);
-      if (result) return showMessage('', 'Файл Изменен на основной', 's');
-      return showMessage('', 'Произошла ошибка при изменении Файла', 'e');
-    },
-    nextFile() {
-      if (this.file_increment == this.file.length - 1) this.file_increment = 0;
-      else this.file_increment++;
+const store = useStore();
 
-      this.showDocs(this.file[this.file_increment]);
+const props = defineProps(['parametrs']);
+const emit = defineEmits(['unmount', 'unmount_ava']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
+
+const state = reactive({
+  typeDocs: ['МД', 'КД', 'ЧЖ', 'СД', 'DXF'],
+  urlImg: '',
+  imgShow: false,
+  showDocType: false,
+  docType: {},
+  file: [],
+  file_increment: 0,
+  is_edit: false,
+  responsible_name: '',
+
+  description: '',
+  version: '',
+  type_document: '',
+  responsible_user_id: 0,
+  name: '',
+  id: null,
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseFile', 'changeEverything')
+  ),
+  getUsers: computed(() => store.getters.getUsers)
+});
+
+const changeAvaFile = async file => {
+  file.ava = !file.ava;
+  emit('unmount_ava', { id: file.id, ava: file.ava });
+  if (!file || !file.id)
+    return showMessage('', 'Файл не передан для отправки на сервер', 'e');
+  const result = await store.dispatch('fetchAvaChange', file.id);
+  if (result) return showMessage('', 'Файл Изменен на основной', 's');
+  return showMessage('', 'Произошла ошибка при изменении Файла', 'e');
+};
+
+const showDocs = file => {
+  if (!file) return 0;
+  photoPreloadUrl(
+    file,
+    res => {
+      state.docType = { ...res };
     },
-    showDocs(file) {
-      if (!file) return 0;
-      photoPreloadUrl(
-        file,
-        res => {
-          this.docType = { ...res };
-        },
-        true
-      );
-      this.urlImg = PATH_TO_FILE_CDN + file.path;
-    },
-    addFiles() {
-      this.destroyModalF();
-    },
-    openfile(url) {
-      window.open(url, '_blank');
-    },
-    edit(e) {
-      if (this.is_edit) {
-        this.is_edit = false;
-        e.innerText = 'Редактировать';
-        this.update();
-      } else {
-        this.is_edit = true;
-        e.innerText = 'Сохранить';
-      }
-    },
-    printDocument(image, tp) {
-      print({
-        printable: image,
-        type: tp == 'pdf' ? 'pdf' : 'image',
-        imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
+    true
+  );
+  state.urlImg = PATH_TO_FILE_CDN + file.path;
+};
+
+const nextFile = () => {
+  if (state.file_increment == state.file.length - 1) state.file_increment = 0;
+  else state.file_increment++;
+
+  showDocs(state.file[state.file_increment]);
+};
+
+const openfile = url => {
+  window.open(url, '_blank');
+};
+
+const update = async () => {
+  const data = {
+    name: state.name,
+    version: state.version,
+    type: state.type_document,
+    responsible_user_id: state.responsible_user_id,
+    id: state.id,
+    description: state.description
+  };
+
+  const res = await store.dispatch('updateDataFile', data);
+  if (res) {
+    setTimeout(() => {
+      destroyModalF();
+      emit('unmount', {
+        message: 'Документ успено обновлен',
+        type: 's'
       });
-    },
-    printAllDoc() {
-      if (!this.file.length) return showMessage('', 'Нет документов', 'w');
-      const array_img = [];
-      for (const doc of this.file) {
-        photoPreloadUrl(
-          { name: doc.path },
-          res => {
-            if (res.type == 'img')
-              array_img.push(`${PATH_TO_FILE_CDN}${doc.path}`);
-          },
-          true
-        );
-      }
+    }, 1000);
+  } else
+    emit('unmount', {
+      message: 'Произошла ошибка при обновлении документа',
+      type: 'e'
+    });
+};
 
-      if (!array_img.length)
-        return showMessage('', 'Нет объектов для печати', 'w');
-      print({
-        printable: array_img,
-        type: 'image',
-        imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
-      });
-    },
-    async update() {
-      const data = {
-        name: this.name,
-        version: this.version,
-        type: this.type_document,
-        responsible_user_id: this.responsible_user_id,
-        id: this.id,
-        description: this.description
-      };
-
-      const res = await this.updateDataFile(data);
-      if (res) {
-        setTimeout(() => {
-          this.destroyModalF();
-          this.$emit('unmount', {
-            message: 'Документ успено обновлен',
-            type: 's'
-          });
-        }, 1000);
-      } else
-        this.$emit('unmount', {
-          message: 'Произошла ошибка при обновлении документа',
-          type: 'e'
-        });
-    }
-  },
-  async mounted() {
-    this.getAllUsers({ light: true, checked_caсhе: false });
-    if (this.parametrs.type == 'create') return 0;
-
-    if (this.parametrs.type_open_modal == 'edit') {
-      this.titleapp = 'Редактирование';
-      this.type_document = this.parametrs.type;
-      this.description = this.parametrs.description;
-      this.responsible_user_id = this.parametrs.responsible_user_id;
-      this.name = this.parametrs.name;
-      this.version = this.parametrs.version;
-      this.id = this.parametrs.id;
-    }
-    if (this.$props.parametrs && this.$props.parametrs.responsible_user_id) {
-      for (const user of this.getUsers) {
-        if (user.id == this.$props.parametrs.responsible_user_id) {
-          this.responsible_name = user.login;
-        }
-      }
-    }
-
-    const file = this.$props.parametrs;
-    if (isArray(file)) this.file = file;
-    else this.file.push(file);
-
-    this.showDocs(this.file[0]);
+const edit = e => {
+  if (state.is_edit) {
+    state.is_edit = false;
+    e.innerText = 'Редактировать';
+    update();
+  } else {
+    state.is_edit = true;
+    e.innerText = 'Сохранить';
   }
 };
+
+const printDocument = (image, tp) => {
+  print({
+    printable: image,
+    type: tp == 'pdf' ? 'pdf' : 'image',
+    imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
+  });
+};
+
+const printAllDoc = () => {
+  if (!state.file.length) return showMessage('', 'Нет документов', 'w');
+  const array_img = [];
+  for (const doc of state.file) {
+    photoPreloadUrl(
+      { name: doc.path },
+      res => {
+        if (res.type == 'img') array_img.push(`${PATH_TO_FILE_CDN}${doc.path}`);
+      },
+      true
+    );
+  }
+
+  if (!array_img.length) return showMessage('', 'Нет объектов для печати', 'w');
+  print({
+    printable: array_img,
+    type: 'image',
+    imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
+  });
+};
+
+onMounted(async () => {
+  store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  if (props.parametrs.type == 'create') return 0;
+
+  if (props.parametrs.type_open_modal == 'edit') {
+    state.titleapp = 'Редактирование';
+    state.type_document = props.parametrs.type;
+    state.description = props.parametrs.description;
+    state.responsible_user_id = props.parametrs.responsible_user_id;
+    state.name = props.parametrs.name;
+    state.version = props.parametrs.version;
+    state.id = props.parametrs.id;
+  }
+  if (props.parametrs && props.parametrs.responsible_user_id) {
+    for (const user of state.getUsers) {
+      if (user.id == props.parametrs.responsible_user_id) {
+        state.responsible_name = user.login;
+      }
+    }
+  }
+
+  const file = props.parametrs;
+  if (isArray(file)) state.file = file;
+  else state.file.push(file);
+
+  showDocs(state.file[0]);
+});
 </script>
 
 <style scoped>
