@@ -1,52 +1,65 @@
 <template>
   <div>
-    <h3>Заказ {{ pretterNumberOrder }}</h3>
+    <h3>Заказ {{ state.pretterNumberOrder }}</h3>
     <div class="block">
       <p class="p_flex">
         <span>Дата заказа:</span>
         <DatePicterCustom
-          :key="getOneShipments.date_order"
-          :dateStart="getOneShipments.date_order"
+          :key="state.getOneShipments.date_order"
+          :dateStart="state.getOneShipments.date_order"
         />
         <span>Выбранное изделие: </span>
         <span
-          v-if="select_product && !is_not_product"
+          v-if="state.select_product && !state.is_not_product"
           class="select_span_href"
-          @click="openIzd(select_product)"
-          >{{ sliceName(select_product.name) }}</span
+          @click="openIzd(state.select_product)"
+          >{{ sliceName(state.select_product.name) }}</span
         >
         <label for="is_not_product">Заказ без изделия:</label>
         <input
           id="is_not_product"
           type="checkbox"
-          v-model="is_not_product"
+          v-model="state.is_not_product"
           disabled
         />
         <span>Количество:</span>
-        <input type="number" min="1" v-model="getOneShipments.kol" disabled />
+        <input
+          type="number"
+          min="1"
+          v-model="state.getOneShipments.kol"
+          disabled
+        />
       </p>
       <p class="p_flex">
         <span>Дата План. отгрузки:</span>
         <DatePicterCustom
-          :key="getOneShipments.date_shipments"
-          :dateStart="getOneShipments.date_shipments"
+          :key="state.getOneShipments.date_shipments"
+          :dateStart="state.getOneShipments.date_shipments"
         />
         <label for="bran">Бронь:</label>
         <input
           id="bran"
           type="checkbox"
-          v-model="getOneShipments.bron"
+          v-model="state.getOneShipments.bron"
           disabled
         />
         <label for="file_folder" class="hover">Основание:</label>
         <span class="active" style="margin-left: 20px; margin-right: 20px">{{
-          getOneShipments.base
+          state.getOneShipments.base
         }}</span>
 
         <span class="hover">Покупатель:</span>
-        <span class="tooltip" v-if="buyer">
-          <select class="select-small buyer_select" v-model="buyer" disabled>
-            <option v-for="buyer in allBuyer" :key="buyer" :value="buyer.id">
+        <span class="tooltip" v-if="state.buyer">
+          <select
+            class="select-small buyer_select"
+            v-model="state.buyer"
+            disabled
+          >
+            <option
+              v-for="buyer in state.allBuyer"
+              :key="buyer"
+              :value="buyer.id"
+            >
               {{ buyer.name }}
             </option>
           </select>
@@ -63,59 +76,73 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import { random } from 'lodash';
-import MixShipments from '@/mixins/shipments';
+// import MixShipments from '@/mixins/shipments';
 import DatePicterCustom from '@/UI/DatePicter';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
 
-export default {
-  data() {
-    return {
-      select_product: null,
-      is_not_product: false,
-      buyer: null,
+const store = useStore();
 
-      productModalKey: random(1, 999),
-      parametrs_product: null
-    };
-  },
-  components: {
-    DatePicterCustom,
-    ProductModalInfo
-  },
-  computed: {
-    pretterNumberOrder() {
-      if (!this.getOneShipments || !this.getOneShipments.number_order)
-        return '';
-      let str = this.getOneShipments.number_order.split('/');
-      if (str.length == 2) str = str[0].concat([str[1].substring(2)]);
-      else str = str[0];
+const state = reactive({
+  select_product: null,
+  is_not_product: false,
+  buyer: null,
 
-      return str;
-    }
-  },
-  mixins: [MixShipments],
-  methods: {
-    openIzd(izd) {
-      if (!izd || !izd.id) return false;
+  productModalKey: random(1, 999),
+  parametrs_product: null,
+  getOneShipments: computed(() => store.getters.getOneShipments),
+  allBuyer: computed(() => store.getters.allBuyer),
+  pretterNumberOrder: computed(() => {
+    if (!state.getOneShipments || !state.getOneShipments.number_order)
+      return '';
+    let str = state.getOneShipments.number_order.split('/');
+    if (str.length == 2) str = str[0].concat([str[1].substring(2)]);
+    else str = str[0];
 
-      this.parametrs_product = izd.id;
-      this.productModalKey = random(1, 999);
-    }
-  },
-  async mounted() {
-    if (this.getOneShipments.productId) {
-      const res = await this.getAllProductByIdLight(
-        this.getOneShipments.productId
-      );
-      this.select_product = res;
-    } else this.is_not_product = true;
+    return str;
+  })
+});
 
-    if (this.getOneShipments?.buyer?.id)
-      this.buyer = this.getOneShipments.buyer.id;
-  }
+const openIzd = izd => {
+  if (!izd || !izd.id) return false;
+
+  state.parametrs_product = izd.id;
+  state.productModalKey = random(1, 999);
 };
+
+const returnObj = () => {
+  if (!state.buyer) return 'нет';
+  const buyer = state.allBuyer.filter(e => e.id == state.buyer);
+  if (!buyer || !buyer.length) return 'нет';
+  return buyer[0]?.name || 'нет';
+};
+
+onMounted(async () => {
+  if (state.getOneShipments.productId) {
+    const res = await store.dispatch(
+      'getAllProductByIdLight',
+      state.getOneShipments.productId
+    );
+    state.select_product = res;
+  } else state.is_not_product = true;
+
+  if (state.getOneShipments?.buyer?.id)
+    state.buyer = state.getOneShipments.buyer.id;
+});
+
+// export default {
+
+//   mixins: [MixShipments],
+//   methods: {
+
+//   },
+//   async mounted() {
+
+//   }
+// };
 </script>
 
 <style scoped>
