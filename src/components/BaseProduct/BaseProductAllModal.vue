@@ -233,7 +233,7 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 
-const emits = defineEmits(['unmount', 'unmount_many']);
+const emits = defineEmits(['unmount']);
 const store = useStore();
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -357,6 +357,7 @@ const keySearchCb = v => {
 const keySearchProduct = v => {
   store.commit('searchProduct', String(v));
 };
+
 /**
  * Возврашаем emit с объектом и типом
  * Если передан пропс с множественным выбором - складываем результат в массив
@@ -366,16 +367,16 @@ const selectElement = type => {
 
   if (type === 'detal') {
     selectObj = state.selectedDetal;
-    if (state.selectIsMany) state.selectedElements.detals.push(selectObj);
+    if (props.selectIsMany) state.selectedElements.detals.push(selectObj);
   } else if (type === 'cbed') {
     selectObj = state.selectedCbEd;
-    if (state.selectIsMany) state.selectedElements.cbeds.push(selectObj);
+    if (props.selectIsMany) state.selectedElements.cbeds.push(selectObj);
   } else if (type === 'prod') {
     selectObj = state.selecteProduct;
-    if (state.selectIsMany) state.selectedElements.products.push(selectObj);
+    if (props.selectIsMany) state.selectedElements.products.push(selectObj);
   }
 
-  if (!state.selectIsMany) {
+  if (!props.selectIsMany) {
     return emitElememt(selectObj, type);
   }
 };
@@ -392,7 +393,7 @@ const delSelectedPos = (arr, _id) => {
 };
 
 const emitToManyElements = () => {
-  emits('unmount_many', state.selectedElements);
+  emits('unmount', state.selectedElements);
   return destroyModalF();
 };
 

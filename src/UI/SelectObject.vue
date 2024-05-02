@@ -64,7 +64,6 @@
     :key="state.showBaseProductKey"
     :enum="'three'"
     @unmount="unmountObjectModal"
-    @unmount_many="unmountByManyElements"
     :selectIsMany="props.selectIsMany"
   />
 </template>
@@ -104,11 +103,17 @@ const state = reactive({
   })
 });
 
-const unmountObjectModal = obj => {
-  if (obj?.obj) state.setObject = obj.obj;
-  else return clear();
+const unmountObjectModal = result => {
+  if (!result) return clear();
 
-  state.select_type = obj.type;
+  if (props.selectIsMany) {
+    state.manyObjects = result;
+    return emits('unmount', state.manyObjects);
+  }
+
+  if (result?.obj) state.setObject = result.obj;
+
+  state.select_type = result.type;
 
   emits('unmount', {
     select_type: state.select_type,
@@ -116,23 +121,22 @@ const unmountObjectModal = obj => {
   });
 };
 
-const unmountByManyElements = selectedObjects => {
-  if (!selectedObjects) state.manyObjects = emptyObjectsStructure;
-  state.manyObjects = selectedObjects;
-
-  emits('unmount', state.manyObjects);
-};
-
 const clear = () => {
-  emits('unmount', null);
   state.setObject = null;
   state.select_type = null;
   state.manyObjects = emptyObjectsStructure;
+
+  if (props.selectIsMany) return emits('unmount', state.manyObjects);
+
+  emits('unmount', null);
 };
 
 const openBaseProduct = () => {
   state.showBaseProductKey = random(1, 999);
 };
+defineExpose({
+  clear
+});
 </script>
 
 <style scoped>

@@ -17,6 +17,7 @@
 
     <div class="table_block">
       <ShipmentList
+        :modelsInclude="['detal']"
         @unmount_set="toSetOrders"
         @unmount_set_work="toSetOrdersMetal"
         @update_data="clearAllMetallworking"

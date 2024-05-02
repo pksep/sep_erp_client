@@ -18,6 +18,11 @@ export default {
      *  typeOperationId: number,
      *  employeId: number,
      *  searchStr: string,
+     *  byParents: {
+     *    productIds: number[],
+     *    cbedIds: number[],
+     *    detalIds: number[],
+     *  }
      * }}
      */
     async fetchOnlineBoardItems(ctx, data) {
