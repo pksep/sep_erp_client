@@ -234,7 +234,8 @@ export default {
       });
       res.product_id = res?.product?.id;
       this.$emit('unmount_set', res);
-      if (shipments.number_order) await this.keySearch(shipments.number_order);
+      if (shipments.number_order)
+        await this.keySearch(shipments.number_order, true);
     },
     toSetWorks(work, e) {
       if (this.span_ship) {
@@ -272,7 +273,8 @@ export default {
     returnShipmentsKolvo(shipments, znach_return = 1) {
       return returnShipmentsDate(shipments, znach_return);
     },
-    clearFilter() {
+    async clearFilter() {
+      this.loader = true;
       if (this.span_ship) {
         this.span_ship.classList.remove('checkbox_block_select');
         this.span_ship = null;
@@ -280,19 +282,23 @@ export default {
 
       this.breackFIlterMetal();
       this.breackFIlterAssembl();
-      this.keySearch('');
+      this.serchDataShipment = '';
+      this.currentPageShipments = 1;
+      await this.fetchData();
       this.$emit('clear_sets');
+      this.loader = false;
     },
-    cleanSelectedShipments() {
-      this.clearFilter();
+    async cleanSelectedShipments() {
+      await this.clearFilter();
       this.$emit('update_data');
     },
-    async keySearch(str) {
+    async keySearch(str, filterByOrder = false) {
       this.loader = true;
       this.serchDataShipment = str;
       this.currentPageShipments = 1;
       this.clearShipments();
       this.clearWorkings();
+      if (!filterByOrder) this.$emit('update_data');
       await this.fetchData();
       this.loader = false;
     },

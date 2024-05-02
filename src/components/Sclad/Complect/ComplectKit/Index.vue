@@ -433,7 +433,6 @@ export default {
     },
 
     async toSetOrdersAss(work) {
-      console.log(work, 'work');
       this.loader = true;
       this.responsible_user = null;
       this.val_search_str = '';
@@ -445,7 +444,6 @@ export default {
       this.loader = false;
     },
     async toSetOrders(shipments) {
-      console.log(shipments, 'shipments');
       this.loader = true;
       this.responsible_user = null;
       this.sort_kit_count = 'all';
