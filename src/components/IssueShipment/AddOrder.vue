@@ -451,7 +451,7 @@ const unmount_product = async product => {
   state.loader = true;
   state.select_product = await store.dispatch('getAllProductById', product.id);
 
-  await checkedJsonList(state.select_product, this, true);
+  await checkedJsonList(state.select_product, state, true);
   state.loader = false;
 };
 
@@ -467,7 +467,7 @@ const changeKolStart = async () => {
   state.loader = true;
   state.list_cbed_detal = [];
   state.list_hidden_cbed_detal = [];
-  await checkedJsonList(state.select_product, this, true);
+  await checkedJsonList(state.select_product, state, true);
   state.loader = false;
 
   const arr = state.list_cbed_detal.concat(state.list_hidden_cbed_detal);
@@ -622,7 +622,7 @@ const responseDetalCb = async (res, kolvo = 1) => {
 
   if (res && res.type == 'cbed') {
     state.loader = true;
-    await parserListIzd(res.obj, kolvo, this);
+    await parserListIzd(res.obj, kolvo, state);
     pushElement(
       [res.obj],
       [
@@ -635,7 +635,7 @@ const responseDetalCb = async (res, kolvo = 1) => {
         }
       ],
       'cbed',
-      this,
+      state,
       true
     );
     return (state.loader = false);

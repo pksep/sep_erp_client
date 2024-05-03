@@ -1,4 +1,6 @@
 import { PATH_TO_FILE_CDN } from '@/js/path';
+import store from '@/store/index';
+import router from '@/router/index';
 
 let recursive = false;
 
@@ -6,9 +8,10 @@ let recursive = false;
  * Сюда попадает очередное ИЗДЕЛИЕ
  * Рекурсивно подсчитывает количество СБ и Д в изделии или СБ
  */
-async function checkedJsonList(izd, ctx, firstCalled = false) {
-  if (!ctx) return false;
-  recursive = checkPath(ctx);
+async function checkedJsonList(izd, state, firstCalled = false) {
+  if (!state) return false;
+
+  recursive = checkPath();
 
   if (izd.listCbed) {
     const list_cbed = JSON.parse(izd.listCbed);
@@ -22,26 +25,26 @@ async function checkedJsonList(izd, ctx, firstCalled = false) {
       });
 
     // Добавляем каждую сборку в список
-    await pushElement(izd.cbeds, list_cbed, 'cbed', ctx, firstCalled);
+    await pushElement(izd.cbeds, list_cbed, 'cbed', state, firstCalled);
 
     // Пробегаемся по писку сборок и получаем для
     // них полные данне, чтобы рекурсивно получить содержимое
     for (const cb of list_cbed) {
-      const res = await ctx.$store.dispatch('getOneCbEdSpetification', {
+      const res = await store.dispatch('getOneCbEdSpetification', {
         id: cb.cb.id,
         is_full: true
       });
-
+      console.log(res, 'res');
       const materials = recursive
         ? { materials: [] }
-        : await ctx.$store.dispatch('getOneCbEdField', {
+        : await store.dispatch('getOneCbEdField', {
             fields: 'materials',
             id: cb.cb.id
           });
 
       if (!res) continue;
       res.materials = materials.materials;
-      await parserListIzd(res, cb.kol, ctx);
+      await parserListIzd(res, cb.kol, state);
     }
   }
 
@@ -49,7 +52,7 @@ async function checkedJsonList(izd, ctx, firstCalled = false) {
   if (izd.detals && izd.detals.length && izd.listDetal) {
     const list_detals = JSON.parse(izd.listDetal);
     for (const det in list_detals) {
-      const res = await ctx.$store.dispatch('getOneDetalSpetification', {
+      const res = await store.dispatch('getOneDetalSpetification', {
         id: list_detals[det].det.id,
         is_full: true
       });
@@ -104,26 +107,26 @@ async function checkedJsonList(izd, ctx, firstCalled = false) {
             ]);
 
           mat_true = false;
-          await checkedJsonList({ ...res, materialList: parse_str }, ctx);
-        } else await checkedJsonList(res, ctx);
+          await checkedJsonList({ ...res, materialList: parse_str }, state);
+        } else await checkedJsonList(res, state);
       }
       if (det == list_detals.length - 1)
-        await pushElement(izd.detals, list_detals, 'detal', ctx, firstCalled);
+        await pushElement(izd.detals, list_detals, 'detal', state, firstCalled);
     }
   }
 
   // Проходим по материалам
   if (izd.materials && izd.materials.length && izd.materialList && !recursive)
-    await parseMaterialList(izd, izd.materialList, ctx);
+    await parseMaterialList(izd, izd.materialList, state);
 
   if (izd.materials && izd.materials.length && izd.listPokDet && !recursive)
-    await parseMaterialList(izd, izd.listPokDet, ctx);
+    await parseMaterialList(izd, izd.listPokDet, state);
 }
 
-async function parseMaterialList(izd, materialJson, ctx) {
+async function parseMaterialList(izd, materialJson, state) {
   try {
     const list_material = JSON.parse(materialJson);
-    await pushElement(izd.materials, list_material, 'material', ctx);
+    await pushElement(izd.materials, list_material, 'material', state);
   } catch (e) {
     console.error(e);
   }
@@ -134,17 +137,17 @@ async function parseMaterialList(izd, materialJson, ctx) {
  * @param {} elements Список самих элементов в связях
  * @param {*} list_pars Список элементов в Спецификации
  * @param {*} type Тип cbed, detal or material
- * @param {*} ctx
+ * @param {*} state
  * @returns
  */
 async function pushElement(
   elements,
   list_pars,
   type,
-  ctx,
+  state,
   firstCalled = false
 ) {
-  if (!ctx) return false;
+  if (!state) return false;
   // Проходим по массиву полных объектов
   for (const element of elements) {
     let kol = 1;
@@ -180,8 +183,8 @@ async function pushElement(
 
     const arr =
       recursive && !firstCalled
-        ? ctx.list_hidden_cbed_detal
-        : ctx.list_cbed_detal;
+        ? state.list_hidden_cbed_detal
+        : state.list_cbed_detal;
 
     // Проверяем на повторение в основном массиве
     let check = true;
@@ -199,19 +202,19 @@ async function pushElement(
       check = false;
     }
 
-    if (check) await chechAndAddElement(arr, element, kol, type, ctx);
+    if (check) await chechAndAddElement(arr, element, kol, type);
   }
 
   // Проверка и добавление элемента
-  async function chechAndAddElement(arr, element, kol, type, ctx) {
+  async function chechAndAddElement(arr, element, kol, type) {
     const check_dublecate = checkDublecate(arr, element);
     if (check_dublecate) arr[check_dublecate].kol += Number(kol);
     else {
       let ava_path;
       if (type == 'detal' || type == 'cbed') {
         if (type == 'detal') {
-          ava_path = await ctx.$store.dispatch('fetchDetalAva', element.id);
-          const detalFolder = await ctx.$store.dispatch(
+          ava_path = await store.dispatch('fetchDetalAva', element.id);
+          const detalFolder = await store.dispatch(
             'fetchIncludesAttributesDetal',
             {
               id: element.id,
@@ -222,13 +225,13 @@ async function pushElement(
         }
 
         if (type == 'cbed')
-          ava_path = await ctx.$store.dispatch('fetchCbedAva', element.id);
+          ava_path = await store.dispatch('fetchCbedAva', element.id);
       }
       if (ava_path)
         ava_path = `${ava_path?.path ? PATH_TO_FILE_CDN + ava_path.path : ''}`;
 
       if (type == 'material') {
-        const res = await ctx.$store.dispatch('fetchGetOneMaterial', {
+        const res = await store.dispatch('fetchGetOneMaterial', {
           id: element.id,
           light: true
         });
@@ -269,13 +272,13 @@ function checkDublecate(arr, res) {
  * Сюда попадает изделие с сборками и деталями
  * Парсит комплектацию СБ или Д
  */
-async function parserListIzd(res, kol = 1, ctx) {
+async function parserListIzd(res, kol = 1, state) {
   try {
     const cbeds = res.listCbed ? JSON.parse(res.listCbed) : [];
     const detals = res.listDetal ? JSON.parse(res.listDetal) : [];
     if (cbeds.length) {
       for (const inx in cbeds) {
-        const ress = await ctx.$store.dispatch('getOneCbEdSpetification', {
+        const ress = await store.dispatch('getOneCbEdSpetification', {
           id: cbeds[inx].cb.id,
           is_full: false
         });
@@ -289,16 +292,17 @@ async function parserListIzd(res, kol = 1, ctx) {
       }
     }
     for (let i = 0; i < kol; i++)
-      await checkedJsonList({ ...res, cbeds, detals }, ctx, false);
+      await checkedJsonList({ ...res, cbeds, detals }, state, false);
   } catch (e) {
     console.error(e);
   }
 }
 
-function checkPath(ctx) {
-  const path = ctx.$route.path.split('/');
-  if (path.length && path.length > 1) if (path[1] == 'addorder') return true;
-
+function checkPath() {
+  const path = router.currentRoute.value.path.split('/');
+  if (path.length && path.length > 1 && path[1] == 'addorder') {
+    return true;
+  }
   return false;
 }
 
