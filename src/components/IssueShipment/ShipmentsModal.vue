@@ -213,10 +213,12 @@ import DetalModal from '@/components/BaseDetal/DetalModal';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import Shipment from '@/components/Sclad/IssueToPull/ShComlitModal';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
-import { useStore } from 'vuex';
-import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '../../mixins/composable/useModal';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
+import { childrenSord } from '@/mixins/shipments.js';
+
+import { useStore } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
 
 const store = useStore();
 
@@ -267,7 +269,7 @@ const state = reactive({
 });
 
 const unmount_dbclick = id => {
-  store.dispatch('childrenSord', id);
+  childrenSord(id);
 };
 
 const unmount_sh = sh => {
@@ -351,7 +353,7 @@ onMounted(async () => {
 
   try {
     if (!props.id_shipments) return destroyModalF('unmount_shpment');
-    await store.dispatch('childrenSord', props.id_shipments);
+    await childrenSord(props.id_shipments);
   } catch (err) {
     console.error(err, 'shipments modal mounted');
   }

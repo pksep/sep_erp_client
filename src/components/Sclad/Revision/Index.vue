@@ -67,7 +67,7 @@ const unmount_table = async data => {
   data.id_user = state.getAuth.id;
   const result = await store.dispatch('putRemains', data);
   if (result) {
-    state.filterType(state.selectItem + 1);
+    filterType(state.selectItem + 1);
     return showMessage('', 'Количество изменено', 's');
   }
 
@@ -75,7 +75,7 @@ const unmount_table = async data => {
 };
 
 const unmount_keysearch = str => {
-  if (!str) state.filterType(state.selectItem + 1);
+  if (!str) filterType(state.selectItem + 1);
 
   state.sort_revision = state.sort_revision.filter(
     el =>
@@ -112,7 +112,7 @@ const filterType = async number => {
 };
 
 onMounted(async () => {
-  await state.filterType(2);
+  await filterType(2);
   await store.dispatch('fetchHistoryRevision');
   state.sort_revision = state.getRevisions.filter(
     el => el.type_object === 'product'
