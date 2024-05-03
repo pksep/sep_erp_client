@@ -9,7 +9,7 @@
           v-if="state.select_product && !state.is_not_product"
           class="select_span_href"
           @click="openIzd(state.select_product)"
-          >{{ sliceName(state.select_product.name) }}</span
+          >{{ sliceName(state.select_product.name, 32) }}</span
         >
         <label for="is_not_product">Заказ без изделия:</label>
         <input
@@ -107,12 +107,15 @@
 
 <script setup>
 import random from 'lodash';
+import { sliceName } from '@/js/methods';
+import { differencesShipments } from '@/js/';
 import print from 'print-js';
 import { shipmentsNullOne } from '@/js/';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
 import { computed, onMounted, reactive } from 'vue';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { useStore } from 'vuex';
+import { useModal } from '../../mixins/composable/useModal';
 
 const store = useStore();
 
@@ -121,11 +124,16 @@ const props = defineProps({
 });
 const emit = defineEmits(['unmount_print']);
 
+const { destroyModalF } = useModal(emit);
+
 const state = reactive({
   parametrs_product: false,
   productModalKey: random(1, 999),
   is_not_product: false,
   select_product: null,
+  list_cbed_detal: [],
+  childrens: [],
+  buyer: null,
   getOneShipments: computed(() => store.getters.getOneShipments)
 });
 
@@ -155,10 +163,39 @@ const printInit = () => {
     });
   });
 };
+const childrenSord = async id => {
+  try {
+    state.list_cbed_detal = [];
 
+    const result = await store.dispatch('fetchAllShipmentsById', {
+      id,
+      light: true
+    });
+
+    if (!result) return destroyModalF();
+    store.commit('setOneShipment', result);
+    if (result.list_cbed_detal)
+      state.list_cbed_detal = JSON.parse(result.list_cbed_detal);
+
+    const ship_id_for_children = result.parent_id || result.id;
+
+    const childrens = await store.dispatch('fetchIncludesFolderSh', {
+      id: ship_id_for_children,
+      includes: ['childrens']
+    });
+    if (childrens) {
+      const child = childrens.childrens.filter(el => el.id != result.id);
+      state.childrens = differencesShipments(child);
+    }
+    const res = differencesShipments([result]);
+    state.childrens.push(res[0]);
+  } catch (err) {
+    console.error(err, 'shipments modal beforeCreateF');
+  }
+};
 onMounted(async () => {
   if (props.shipments && props.shipments.id)
-    await store.dispatch('childrenSord', props.shipments.id);
+    await childrenSord(props.shipments.id);
 
   if (state.getOneShipments.productId) {
     const res = await this.getAllProductByIdLight(
@@ -169,10 +206,4 @@ onMounted(async () => {
 
   printInit();
 });
-
-//   },
-//   async mounted() {
-
-//   }
-// };
 </script>

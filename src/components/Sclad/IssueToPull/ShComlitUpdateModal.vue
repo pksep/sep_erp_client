@@ -223,7 +223,7 @@ import ModalUsersList from '@/components/Users/ModalListUser';
 import TableDocument from '@/components/FileBase/TableDocument';
 import KomplectModal from '@/components/IssueShipment/KomplectModal';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
-
+import { differencesShipments } from '@/js/';
 import { useModal } from '@/mixins/composable/useModal';
 import { reactive, onMounted, computed, defineAsyncComponent } from 'vue';
 import { useStore } from 'vuex';
@@ -264,6 +264,9 @@ const state = reactive({
   typeOpen: '',
 
   loader: false,
+  list_cbed_detal: [],
+  childrens: [],
+  buyer: null,
   transport: '',
   lastFormData: null,
   documentsData: [],
@@ -304,6 +307,37 @@ const file_unmount = e => {
   }
 };
 
+const childrenSord = async id => {
+  try {
+    state.list_cbed_detal = [];
+
+    const result = await state.dispatch('fetchAllShipmentsById', {
+      id,
+      light: true
+    });
+
+    if (!result) return destroyModalF();
+    store.commit('setOneShipment', result);
+    if (result.list_cbed_detal)
+      state.list_cbed_detal = JSON.parse(result.list_cbed_detal);
+
+    const ship_id_for_children = result.parent_id || result.id;
+
+    const childrens = await state.dispatch('fetchIncludesFolderSh', {
+      id: ship_id_for_children,
+      includes: ['childrens']
+    });
+    if (childrens) {
+      const child = childrens.childrens.filter(el => el.id != result.id);
+      state.childrens = differencesShipments(child);
+    }
+    const res = differencesShipments([result]);
+    state.childrens.push(res[0]);
+  } catch (err) {
+    console.error(err, 'shipments modal beforeCreateF');
+  }
+};
+
 const update = async () => {
   state.date_shipments = props.complit.date_shipments;
   state.date_shipments_fakt = props.complit.date_shipments_fakt;
@@ -317,8 +351,8 @@ const update = async () => {
     if (!item.parent_id) find = item;
   }
 
-  if (find) await state.childrenSord(find.id);
-  else if (state.child.length) await state.childrenSord(state.child[0].id);
+  if (find) await childrenSord(find.id);
+  else if (state.child.length) await childrenSord(state.child[0].id);
 
   state.description = props.complit.description;
   state.documentsData = props.complit.documents;
@@ -367,6 +401,7 @@ const fetchUpdate = async () => {
 onMounted(async () => {
   state.loader = true;
   if (!props.complit) return destroyModalF();
+  await store.dispatch('fetchAllBuyers', true);
   await update();
 
   state.loader = false;

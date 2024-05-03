@@ -822,6 +822,7 @@ onMounted(async () => {
   }
 
   state.loader = true;
+
   await store.dispatch('fetchAllBuyers', true);
 
   state.list_cbed_detal = [];
