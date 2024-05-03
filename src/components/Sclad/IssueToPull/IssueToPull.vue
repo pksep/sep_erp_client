@@ -53,7 +53,7 @@
       v-if="state.showShipmentModal && state.select_shipments"
       :key="state.shipmentKey"
       :is_change_komplit="true"
-      :shipments_id="select_shipments.id"
+      :shipments_id="state.select_shipments.id"
       @unmount="unmount_sh_complit"
     />
     <Loader v-if="state.loader" />
@@ -95,7 +95,7 @@ const state = reactive({
   val_sort_status: 'Просрочено,Заказано',
   val_search_str: null,
   new_request_for_table: 0,
-  getShipments: () => store.getters.getShipments,
+  getShipments: computed(() => store.getters.getShipments),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess(
       'sclad',

@@ -80,7 +80,7 @@
                   class="click center active"
                   @click="openDocuments(state.shipments)"
                 >
-                  {{ shipments.base }}
+                  {{ state.shipments.base }}
                 </td>
                 <td class="center">{{ state.shipments?.buyer?.name }}</td>
                 <td class="center">0</td>
