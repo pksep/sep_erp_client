@@ -344,7 +344,7 @@ const state = reactive({
 
 const unmount_order = () => {
   store.dispatch('fetchGetDeliveries');
-  this.order_parametr = null;
+  state.order_parametr = null;
 };
 
 const unmount_working = async _id => {
@@ -357,21 +357,21 @@ const unmount_working = async _id => {
 };
 
 const addOrder = () => {
-  this.showAddOrder = true;
-  this.AddOrderKey = random(1, 999);
+  state.showAddOrder = true;
+  state.AddOrderKey = random(1, 999);
 
-  this.order_parametr = null;
+  state.order_parametr = null;
 };
 
 const getDetals = order => {
   if (order.delivery_position_list)
-    this.detals_order = order.delivery_position_list;
+    state.detals_order = order.delivery_position_list;
 };
 
 const selectOrder = (order, span) => {
   console.log('order material: ', order);
-  this.order = order;
-  this.span = eSelectSpan(this.span, span);
+  state.order = order;
+  state.span = eSelectSpan(state.span, span);
 };
 
 const changeDatePicterRange = val => {
@@ -379,11 +379,11 @@ const changeDatePicterRange = val => {
 };
 
 const filterType = number => {
-  this.show_all = false;
-  this.show_ass = false;
-  this.show_metall = false;
-  this.show_dev = false;
-  this.select_nav = number;
+  state.show_all = false;
+  state.show_ass = false;
+  state.show_metall = false;
+  state.show_dev = false;
+  state.select_nav = number;
 
   // Очищаем временныйе массивы
   store.commit('filterToSearchWorkings', '');
@@ -392,24 +392,24 @@ const filterType = number => {
 
   switch (number) {
     case 1: // Показать все
-      this.show_dev = true;
-      this.show_all = true;
+      state.show_dev = true;
+      state.show_all = true;
       break;
     case 2: // Показать от поставщика
-      this.show_dev = true;
+      state.show_dev = true;
       break;
     case 3: // Показать от Сборки
-      this.show_ass = true;
+      state.show_ass = true;
       break;
     case 4: // Показать от Металлообработки
-      this.show_metall = true;
+      state.show_metall = true;
       break;
     case 5: // Получаем архив и заменяем все на Архив
-      this.arhives = !this.arhives;
+      state.arhives = !state.arhives;
 
-      if (!this.arhives) {
-        this.update_mini_nav = 1;
-        nextTick(() => (this.update_mini_nav = 0));
+      if (!state.arhives) {
+        state.update_mini_nav = 1;
+        nextTick(() => (state.update_mini_nav = 0));
         filterType(1);
       } else getArchives();
 
@@ -418,44 +418,44 @@ const filterType = number => {
 };
 
 const getArchives = async () => {
-  this.loader = true;
-  await store.dispatch('fetchAllWorkings', this.arhives);
+  state.loader = true;
+  await store.dispatch('fetchAllWorkings', state.arhives);
   sortWorkers();
-  this.loader = false;
+  state.loader = false;
 };
 
 const openWorkers = obj => {
-  this.select_worker_id = obj.id;
-  this.show_worker = true;
-  this.key_worker = random(1, 999);
+  state.select_worker_id = obj.id;
+  state.show_worker = true;
+  state.key_worker = random(1, 999);
 };
 
 const sortWorkers = () => {
-  this.assembles = this.getWorkings.filter(
-    el => el?.type && el.type == 'ass' && el.ban == this.arhives
+  state.assembles = state.getWorkings.filter(
+    el => el?.type && el.type == 'ass' && el.ban == state.arhives
   );
-  this.metalloworkings = this.getWorkings.filter(
-    el => el?.type && el.type == 'metall' && el.ban == this.arhives
+  state.metalloworkings = state.getWorkings.filter(
+    el => el?.type && el.type == 'metall' && el.ban == state.arhives
   );
 };
 
 const keySearch = str => {
-  switch (this.select_nav) {
+  switch (state.select_nav) {
     case 1: // Показать все
       store.commit('filterToSearchWorkings', str);
       filterStrAss(str);
       filterStrMetall(str);
       break;
     case 2: // Показать от поставщика
-      this.show_dev = true;
+      state.show_dev = true;
       break;
     case 3: // Показать от Сборки
-      this.show_ass = true;
+      state.show_ass = true;
       filterStrAss(str);
       break;
     case 4: // Показать от Металлообработки
       filterStrMetall(str);
-      this.show_metall = true;
+      state.show_metall = true;
       break;
     case 5: // Получаем архив и заменяем все на Архив
       store.commit('filterToSearchWorkings', str);
@@ -466,11 +466,11 @@ const keySearch = str => {
 };
 
 const filterStrAss = str => {
-  if (!this.middleware_ass.length) this.middleware_ass = this.assembles;
+  if (!state.middleware_ass.length) state.middleware_ass = state.assembles;
 
-  if (!str) return (this.assembles = this.middleware_ass);
+  if (!str) return (state.assembles = state.middleware_ass);
 
-  this.assembles = this.middleware_ass.filter(its => {
+  state.assembles = state.middleware_ass.filter(its => {
     let is_find = false;
     if (!its?.items) return is_find;
 
@@ -490,12 +490,12 @@ const filterStrAss = str => {
 };
 
 const filterStrMetall = str => {
-  if (!this.middleware_metal.length)
-    this.middleware_metal = this.metalloworkings;
+  if (!state.middleware_metal.length)
+    state.middleware_metal = state.metalloworkings;
 
-  if (!str) return (this.metalloworkings = this.middleware_metal);
+  if (!str) return (state.metalloworkings = state.middleware_metal);
 
-  this.metalloworkings = this.middleware_metal.filter(its => {
+  state.metalloworkings = state.middleware_metal.filter(its => {
     let is_find = false;
     if (!its?.items) return is_find;
 
@@ -515,13 +515,13 @@ const filterStrMetall = str => {
 };
 
 onMounted(async () => {
-  this.loader = true;
+  state.loader = true;
   await store.dispatch('fetchGetDeliveries');
   await store.dispatch('fetchAllWorkings');
 
   sortWorkers();
 
-  this.loader = false;
+  state.loader = false;
 });
 </script>
 
