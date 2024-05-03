@@ -550,7 +550,7 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Assembly/OperationPathModal';
 
-import usePrintTable from '@/mixins/composable/usePrintTable';
+import { usePrintTable } from '@/mixins/composable/usePrintTable';
 import { onMounted, reactive, computed, watch, nextTick } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
@@ -611,7 +611,7 @@ const state = reactive({
   pathCDN: computed(() => PATH_TO_FILE_CDN)
 });
 
-watch(state.selectStatusOperation, function (val) {
+watch(state.selectStatusOperation, val => {
   console.log('RRRRRR');
   store.commit('sortMaterialStatus', val);
 });

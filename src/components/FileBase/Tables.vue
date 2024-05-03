@@ -13,13 +13,13 @@
           <Search
             :placeholder="'Поиск по Наименованию'"
             @unmount="keySearch"
-            :search_data="search_data"
+            :search_data="props.search_data"
           />
         </td>
       </tr>
     </tbody>
     <tr
-      v-for="(file, inx) in documents"
+      v-for="(file, inx) in props.documents"
       :key="file"
       class="td-row"
       @click="e => propEvent(file, e.target.parentElement)"
@@ -44,36 +44,37 @@
     </tr>
   </table>
 </template>
-
-<script>
+<script setup>
 import { getReversDate } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
+import { reactive } from 'vue';
 
-export default {
-  props: ['documents', 'search_data'],
-  data() {
-    return {
-      td: null
-    };
-  },
-  methods: {
-    getDateRevers(date) {
-      return getReversDate(date).date;
-    },
-    propEvent(file, e) {
-      this.td = eSelectSpan(this.td, e);
+const props = defineProps(['documents', 'search_data']);
+const emit = defineEmits(['dbPushFile', 'pushFile', 'keySearch']);
 
-      this.$emit('pushFile', file);
-    },
-    dbEvent(file) {
-      this.$emit('dbPushFile', file);
-    },
-    keySearch(str) {
-      this.$emit('keySearch', String(str));
-    }
-  }
+const state = reactive({
+  td: null
+});
+
+const getDateRevers = date => {
+  return getReversDate(date).date;
+};
+
+const propEvent = (file, e) => {
+  state.td = eSelectSpan(state.td, e);
+
+  emit('pushFile', file);
+};
+
+const dbEvent = file => {
+  emit('dbPushFile', file);
+};
+
+const keySearch = str => {
+  emit('keySearch', String(str));
 };
 </script>
+
 <style scoped>
 table {
   user-select: none;

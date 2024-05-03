@@ -5,16 +5,20 @@
       <div class="block header_block">
         <span>Статусы: </span>
         <div>
-          <select class="select-small" v-model="selectEnumStatus">
-            <option v-for="item of statusWorkings" :key="item" :value="item">
+          <select class="select-small" v-model="state.selectEnumStatus">
+            <option
+              v-for="item of state.statusWorkings"
+              :key="item"
+              :value="item"
+            >
               {{ item }}
             </option>
           </select>
         </div>
         <span>Дефициты: </span>
         <div>
-          <select class="select-small" v-model="selectEnumDeficit">
-            <option v-for="item of enumDeficit" :key="item" :value="item">
+          <select class="select-small" v-model="state.selectEnumDeficit">
+            <option v-for="item of state.enumDeficit" :key="item" :value="item">
               {{ item }}
             </option>
           </select>
@@ -85,7 +89,7 @@
           </tbody>
           <tbody>
             <tr
-              v-for="(product, inx) of allProduct"
+              v-for="(product, inx) of state.allProduct"
               :key="product"
               class="td-row"
               @click="setIzdels(product)"
@@ -199,7 +203,7 @@
           </tbody>
         </table>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_70p" v-if="hasAcess">
+          <div class="btn-control out-btn-control wh_70p" v-if="state.hasAcess">
             <button class="btn-small" @click="normTimeOperation">
               Норма времени по операциям
             </button>
@@ -211,255 +215,223 @@
       </div>
     </div>
     <DescriptionModal
-      v-if="showDescriptionModal"
-      :key="descriptionKey"
-      :parametrs="description"
+      v-if="state.showDescriptionModal"
+      :key="state.descriptionKey"
+      :parametrs="state.description"
     />
     <NormTimeOperation
-      v-if="showNormTimeOperation"
-      :key="normTimeOperationKey"
-      :izdelie="select_izd"
+      v-if="state.showNormTimeOperation"
+      :key="state.normTimeOperationKey"
+      :izdelie="state.select_izd"
       :type="'prod'"
     />
     <ShipmentsModal
-      :izd="izdForSchipment"
-      v-if="shipmentKey"
-      :key="shipmentKey"
-      :acess="hasAcess"
+      :izd="state.izdForSchipment"
+      v-if="state.shipmentKey"
+      :key="state.shipmentKey"
+      :acess="state.hasAcess"
     />
     <ProductModalInfo
-      :id="parametrs_product"
-      :key="productModalKey"
-      v-if="parametrs_product"
+      :id="state.parametrs_product"
+      :key="state.productModalKey"
+      v-if="state.parametrs_product"
     />
     <StartProduction
-      v-if="parametrs"
-      :key="startProductionModalKey"
-      :parametrs="parametrs"
+      v-if="state.parametrs"
+      :key="state.startProductionModalKey"
+      :parametrs="state.parametrs"
       @unmount="unmount_start_production"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
-import { showMessage, comparison } from '@/js/';
-import { lessPlusNum } from '@/js/methods';
+import { showMessage } from '@/js/';
 import DescriptionModal from '@/UI/DescriptionModal';
 import { returnShipmentsDate } from '@/js/operation';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import StartProduction from '@/components/Sclad/StartProductionModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import NormTimeOperation from '@/components/Sclad/NormTimeOperationModal';
 
-export default {
-  data() {
-    return {
-      showDescriptionModal: false,
-      descriptionKey: random(1, 999),
-      description: '',
+import { onMounted, reactive, watch, computed } from 'vue';
+import { useStore } from 'vuex';
 
-      shipmentKey: null,
+const store = useStore();
 
-      showNormTimeOperation: false,
-      normTimeOperationKey: random(1, 999),
+const state = reactive({
+  showDescriptionModal: false,
+  descriptionKey: random(1, 999),
+  description: '',
 
-      parametrs: null,
-      startProductionModalKey: random(1, 888),
+  shipmentKey: null,
 
-      select_izd: null,
+  showNormTimeOperation: false,
+  normTimeOperationKey: random(1, 999),
 
-      loader: false,
+  parametrs: null,
+  startProductionModalKey: random(1, 888),
 
-      izdForSchipment: null,
-      toProductionArr: [],
+  select_izd: null,
 
-      selectEnumStatus: 'Все',
-      selectEnumDeficit: 'Все',
-      statusWorkings: ['Все', 'Заказано', 'Не заказано'],
-      enumDeficit: ['Все', 'Общий', 'По заказам покупателя'],
+  loader: false,
 
-      parametrs_product: null,
-      productModalKey: random(1, 999)
-    };
-  },
-  computed: {
-    ...mapGetters(['allProduct', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'deficitProduction',
-        true
+  izdForSchipment: null,
+  toProductionArr: [],
+
+  selectEnumStatus: 'Все',
+  selectEnumDeficit: 'Все',
+  statusWorkings: ['Все', 'Заказано', 'Не заказано'],
+  enumDeficit: ['Все', 'Общий', 'По заказам покупателя'],
+
+  parametrs_product: null,
+  productModalKey: random(1, 999),
+  allProduct: computed(() => store.getters.allProduct),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'sclad',
+      'changeEverything',
+      'deficitProduction',
+      true
+    )
+  )
+});
+
+watch(
+  () => state.selectEnumStatus,
+  function (val) {
+    store.commit('changeStatusDeficitProduct', val);
+  }
+);
+
+watch(
+  () => state.selectEnumDeficit,
+  function (val) {
+    store.commit('changeKolDeficitProduct', { status: val });
+  }
+);
+
+// Меняем параметры с учетом заказа
+const unmount_start_production = data => {
+  if (!data) return;
+  state.toProductionArr.forEach(el => {
+    el.assemble_kolvo += Number(el?.my_kolvo) || 0;
+  });
+};
+
+const keySearch = v => {
+  store.commit('searchProduct', String(v));
+};
+
+const showInformIzdel = product => {
+  if (!product || !product.id) return false;
+  state.parametrs_product = product.id;
+  state.productModalKey = random(1, 999);
+};
+
+const toSetOrders = shipments => {
+  store.commit('reverseMidlevareProduct');
+  store.commit('productToShipmentsSort', [shipments.product_id]);
+  state.loader = false;
+};
+
+const openDescription = description => {
+  state.showDescriptionModal = true;
+  state.descriptionKey = random(1, 999);
+  state.description = description;
+};
+
+const normTimeOperation = () => {
+  if (!state.select_izd)
+    return showMessage('', 'Для начала выберите Изделие', 'w');
+
+  state.showNormTimeOperation = true;
+  state.normTimeOperationKey = random(1, 999);
+};
+
+const returnFirstDate = (shipments, znach_return = 1) => {
+  return returnShipmentsDate(shipments, znach_return);
+};
+
+const returnShipmentsDateModal = async izd => {
+  if (!izd?.id) return false;
+
+  state.izdForSchipment = { izd, type: 'prod' };
+  state.shipmentKey = random(1, 999);
+};
+
+const setIzdels = izd => {
+  state.select_izd = izd;
+};
+
+const alt = e => {
+  if (!state.select_izd)
+    return showMessage(
+      '',
+      'Для начала выберите Изделие, иначе данные не сохранятся!',
+      'w'
+    );
+  state.select_izd.my_kolvo = e.innerText;
+};
+
+const toProduction = (izd, e) => {
+  e.classList.toggle('checkbox_block_select');
+  let check = true;
+  for (const izdd of state.toProductionArr) {
+    if (izdd.id == izd.id) {
+      state.toProductionArr = state.toProductionArr.filter(
+        iz => iz.id != izd.id
       );
+      check = false;
     }
-  },
-  components: {
-    ProductModalInfo,
-    DescriptionModal,
-    NormTimeOperation,
-    ShipmentsModal,
-    ShipmentList,
-    StartProduction
-  },
-  watch: {
-    selectEnumStatus: function (val) {
-      this.changeStatusDeficitProduct(val);
-    },
-    selectEnumDeficit: function (val) {
-      this.changeKolDeficitProduct({ status: val });
-    }
-  },
-  methods: {
-    ...mapActions(['fetchDeficitProducts']),
-    ...mapMutations([
-      'searchProduct',
-      'changeStatusDeficitProduct',
-      'reverseMidlevareProduct',
-      'productToShipmentsSort',
-      'clearProduct',
-      'changeKolDeficitProduct'
-    ]),
+  }
+  if (check) state.toProductionArr.push(izd);
+};
 
-    // Меняем параметры с учетом заказа
-    unmount_start_production(data) {
-      if (!data) return;
-      this.toProductionArr.forEach(el => {
-        el.assemble_kolvo += Number(el?.my_kolvo) || 0;
-      });
-    },
-    keySearch(v) {
-      this.searchProduct(String(v));
-    },
-    lessPlusNum(val) {
-      return lessPlusNum(val);
-    },
-    showInformIzdel(product) {
-      if (!product || !product.id) return false;
-      this.parametrs_product = product.id;
-      this.productModalKey = random(1, 999);
-    },
-    toSetOrders(shipments) {
-      this.reverseMidlevareProduct();
-      this.productToShipmentsSort([shipments.product_id]);
-      this.loader = false;
-    },
-    openDescription(description) {
-      this.showDescriptionModal = true;
-      this.descriptionKey = random(1, 999);
-      this.description = description;
-    },
-    normTimeOperation() {
-      if (!this.select_izd)
-        return showMessage('', 'Для начала выберите Изделие', 'w');
+const start = () => {
+  if (!state.toProductionArr.length)
+    return showMessage('', 'Для начала выберите Изделие', 'w');
+  state.parametrs = {
+    izd: state.toProductionArr,
+    type: 'prod'
+  };
+  state.startProductionModalKey = random(1, 999);
+};
 
-      this.showNormTimeOperation = true;
-      this.normTimeOperationKey = random(1, 999);
-    },
-    returnFirstDate(shipments, znach_return = 1) {
-      return returnShipmentsDate(shipments, znach_return);
-    },
-    returnShipmentsKolvo(shipments) {
-      if (!shipments || shipments.length == 0) return '-';
-      let end_date = shipments[0]?.number_order.split('от')[0] || '-';
-      for (const ship1 of shipments) {
-        for (const ship2 of shipments) {
-          if (!ship1.number_order) continue;
-          if (comparison(ship1.date_shipments, ship2.date_shipments, '<'))
-            end_date = ship1.number_order.split('от')[0];
-        }
-      }
-      return end_date;
-    },
-    async returnShipmentsDateModal(izd) {
-      if (!izd?.id) return false;
+const toSetOrdersAss = work => {
+  store.commit('productToShipmentsSort', work.product_ids);
+  state.loader = false;
+};
 
-      this.izdForSchipment = { izd, type: 'prod' };
-      this.shipmentKey = random(1, 999);
-    },
-    getTimming(param, kol = 1) {
-      if (!param) return 0;
-      try {
-        const pars = JSON.parse(param);
-        if (pars)
-          return (
-            Number(pars.preTime.znach) +
-            (Number(pars.helperTime.znach) + Number(pars.mainTime.znach)) * kol
-          ).toFixed(2);
-      } catch (e) {
-        console.error(e);
-      }
-    },
-    setIzdels(izd) {
-      this.select_izd = izd;
-    },
-    alt(e) {
-      if (!this.select_izd)
-        return showMessage(
-          '',
-          'Для начала выберите Изделие, иначе данные не сохранятся!',
-          'w'
-        );
-      this.select_izd.my_kolvo = e.innerText;
-    },
-    toProduction(izd, e) {
-      e.classList.toggle('checkbox_block_select');
-      let check = true;
-      for (const izdd of this.toProductionArr) {
-        if (izdd.id == izd.id) {
-          this.toProductionArr = this.toProductionArr.filter(
-            iz => iz.id != izd.id
-          );
-          check = false;
-        }
-      }
-      if (check) this.toProductionArr.push(izd);
-    },
-    start() {
-      if (!this.toProductionArr.length)
-        return showMessage('', 'Для начала выберите Изделие', 'w');
-      this.parametrs = {
-        izd: this.toProductionArr,
-        type: 'prod'
-      };
-      this.startProductionModalKey = random(1, 999);
-    },
-    toSetOrdersAss(work) {
-      console.log(work);
-      this.productToShipmentsSort(work.product_ids);
-      this.loader = false;
-    },
-    selectAllItem() {
-      if (this.toProductionArr.length < this.allProduct.length) {
-        this.toProductionArr = this.allProduct;
-        document
-          .querySelectorAll('#defizd_table .checkbox_block')
-          .forEach(el => {
-            el.classList.add('checkbox_block_select');
-          });
-      } else {
-        this.toProductionArr = [];
-        document
-          .querySelectorAll('#defizd_table .checkbox_block')
-          .forEach(el => el.classList.remove('checkbox_block_select'));
-      }
-    },
-    async clearAllProducts() {
-      this.loader = true;
-      this.clearProduct();
-      await this.fetchDeficitProducts();
-      this.loader = false;
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    await this.fetchDeficitProducts();
-
-    this.loader = false;
+const selectAllItem = () => {
+  if (state.toProductionArr.length < state.allProduct.length) {
+    state.toProductionArr = state.allProduct;
+    document.querySelectorAll('#defizd_table .checkbox_block').forEach(el => {
+      el.classList.add('checkbox_block_select');
+    });
+  } else {
+    state.toProductionArr = [];
+    document
+      .querySelectorAll('#defizd_table .checkbox_block')
+      .forEach(el => el.classList.remove('checkbox_block_select'));
   }
 };
+
+const clearAllProducts = async () => {
+  state.loader = true;
+  store.commit('clearProduct');
+  await store.dispatch('fetchDeficitProducts');
+  state.loader = false;
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('fetchDeficitProducts');
+
+  state.loader = false;
+});
 </script>
 <style scoped>
 .table_block {

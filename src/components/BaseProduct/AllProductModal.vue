@@ -66,11 +66,11 @@ import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '../../mixins/composable/useModal';
 
-const emits = defineEmits(['unmount']);
+const emit = defineEmits(['unmount']);
 const store = useStore();
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emits);
+  useModal(emit);
 
 const state = reactive({
   parametrs_product: null,
@@ -85,22 +85,22 @@ const state = reactive({
 });
 
 const setProduct = (product, e) => {
-  this.selecteProduct = product;
-  if (this.tr) this.tr.classList.remove('td-row-all');
+  state.selecteProduct = product;
+  if (state.tr) state.tr.classList.remove('td-row-all');
 
   store.dispatch('getAllProductById', product.id).then(res => {
     if (!res) return false;
-    this.selecteProduct = res;
+    state.selecteProduct = res;
   });
 
-  this.tr = e;
-  this.tr.classList.add('td-row-all');
+  state.tr = e;
+  state.tr.classList.add('td-row-all');
 };
 
 const infoModalProduct = product => {
   if (!product) return false;
-  this.parametrs_product = product.id;
-  this.productModalKey = random(1, 999);
+  state.parametrs_product = product.id;
+  state.productModalKey = random(1, 999);
 };
 
 const keySearch = v => {
@@ -108,9 +108,9 @@ const keySearch = v => {
 };
 
 const responseProduct = () => {
-  if (!this.selecteProduct) return 0;
-  this.destroyModalF();
-  this.$emit('unmount', this.selecteProduct);
+  if (!state.selecteProduct) return 0;
+  destroyModalF();
+  emit('unmount', state.selecteProduct);
 };
 
 onMounted(async () => {

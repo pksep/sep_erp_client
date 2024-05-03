@@ -30,7 +30,7 @@
                   </td>
                 </tr>
                 <tr
-                  v-for="product in allProduct"
+                  v-for="product in state.allProduct"
                   :key="product"
                   class="td-row"
                   @click="e => setProduct(product, e.target.parentElement)"
@@ -70,7 +70,7 @@
                   </td>
                 </tr>
                 <tr
-                  v-for="cb in allCbed"
+                  v-for="cb in state.allCbed"
                   :key="cb"
                   class="td-row"
                   @click="e => setCbed(cb, e.target.parentElement)"
@@ -101,7 +101,7 @@
                   </td>
                 </tr>
                 <tr
-                  v-for="detal in allDetal()"
+                  v-for="detal in state.allDetal"
                   :key="detal"
                   class="td-row"
                   @click="e => setDetals(detal, e.target.parentElement)"
@@ -126,7 +126,7 @@
             </p>
           </div>
           <!-- Detal List -->
-          <div v-if="detalList.length > 0">
+          <div v-if="state.detalList.length > 0">
             <table>
               <tr>
                 <th>Артикул</th>
@@ -135,7 +135,7 @@
                 <th>Количество</th>
                 <th>Действие</th>
               </tr>
-              <tr v-for="det of detalList" :key="det">
+              <tr v-for="det of state.detalList" :key="det">
                 <td class="td_kolvo">
                   <input
                     class="inputs-small"
@@ -174,13 +174,13 @@
           </div>
         </div>
 
-        <div class="container__out-btn-control" v-if="hasAcess">
-          <div class="btn-control out-btn-control wh_60p" v-if="!get_one">
+        <div class="container__out-btn-control" v-if="state.hasAcess">
+          <div class="btn-control out-btn-control wh_60p" v-if="!props.get_one">
             <button
               class="btn-status btn-black"
               style="height: 0px"
               @click="returnDetalList"
-              v-if="detalList"
+              v-if="state.detalList"
             >
               Добавить выбранное
             </button>
@@ -189,203 +189,195 @@
       </div>
     </div>
     <DetalModal
-      :key="detalModalKey"
-      v-if="parametrs_detal"
-      :id="parametrs_detal"
+      :key="state.detalModalKey"
+      v-if="state.parametrs_detal"
+      :id="state.parametrs_detal"
     />
     <CbedModalInfo
-      :id="parametrs_cbed"
-      :key="cbedModalKey"
-      v-if="parametrs_cbed"
+      :id="state.parametrs_cbed"
+      :key="state.cbedModalKey"
+      v-if="state.parametrs_cbed"
     />
     <ProductModalInfo
-      :id="parametrs_product"
-      :key="productModalKey"
-      v-if="parametrs_product"
+      :id="state.parametrs_product"
+      :key="state.productModalKey"
+      v-if="state.parametrs_product"
     />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
-import MixModal from '@/mixins/mixmodal';
 import { eSelectSpan } from '@/js/methods';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import { useModal } from '../../mixins/composable/useModal';
+import { useStore } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
 
-export default {
-  props: ['getListDetal', 'listDetal', 'get_one'],
-  data() {
-    return {
-      selectedCbEd: null,
-      selecteProduct: null,
-      tr_cb: null,
-      tr_product: null,
+const store = useStore();
 
-      selectedDetal: null,
-      tr: null,
-      detalModalKey: random(1, 999),
-      cbedModalKey: random(1, 999),
-      parametrs_cbed: null,
-      parametrs_detal: null,
-      parametrs_product: null,
-      productModalKey: random(1, 999),
+const emit = defineEmits(['responsDetal']);
+const props = defineProps({
+  getListDetal: {},
+  listDetal: {},
+  get_one: {}
+});
 
-      detalList: []
-    };
-  },
-  computed: {
-    ...mapGetters(['allDetal', 'allCbed', 'allProduct', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('baseDetal', 'changeEverything');
-    }
-  },
-  components: { DetalModal, CbedModalInfo, ProductModalInfo },
-  mixins: [MixModal],
-  methods: {
-    ...mapActions([
-      'getAllDetals',
-      'deleteDetelyId',
-      'getAllProduct',
-      'getOneDetal',
-      'getAllCbed',
-      'getAllProductById',
-      'getOneCbEdById'
-    ]),
-    ...mapMutations([
-      'filterDetalToArticle',
-      'searchCbed',
-      'searchProduct',
-      'clearFilterDetalByProduct',
-      'getAllDetalByProduct',
-      'clearFilterCbedByProduct',
-      'getAllCbEdByProduct'
-    ]),
-    async setDetals(detal, e) {
-      const res = await this.getOneDetal(detal.id);
-      this.selectedDetal = res;
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
 
-      this.tr = eSelectSpan(this.tr, e);
-    },
+const state = reactive({
+  selectedCbEd: null,
+  selecteProduct: null,
+  tr_cb: null,
+  tr_product: null,
 
-    infoDetal(detal) {
-      this.detalModalKey = random(1, 999);
-      this.parametrs_detal = detal.id;
-    },
-    async setCbed(cbed, e) {
-      if (this.selectedCbEd && this.selectedCbEd.id == cbed.id) {
-        this.clearFilterDetalByProduct();
-        e.classList.remove('td-row-all');
-        this.selectedCbEd = null;
-        return;
-      }
-      this.selectedCbEd = cbed;
+  selectedDetal: null,
+  tr: null,
+  detalModalKey: random(1, 999),
+  cbedModalKey: random(1, 999),
+  parametrs_cbed: null,
+  parametrs_detal: null,
+  parametrs_product: null,
+  productModalKey: random(1, 999),
 
-      const res = await this.getOneCbEdById(cbed.id);
-      if (!res) return false;
-      this.selectedCbEd = res;
-      this.getAllDetalByProduct(res);
+  detalList: [],
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseDetal', 'changeEverything')
+  ),
+  allDetal: computed(() => store.getters.allDetal()),
+  allCbed: computed(() => store.getters.allCbed),
+  allProduct: computed(() => store.getters.allProduct)
+});
 
-      this.tr_cb = eSelectSpan(this.tr_cb, e);
-    },
-    infoModalCbed(cb) {
-      if (!cb) return false;
-      this.parametrs_cbed = cb.id;
-      this.cbedModalKey = random(1, 999);
-    },
-    async setProduct(product, e) {
-      if (this.selecteProduct && this.selecteProduct.id == product.id) {
-        this.clearFilterCbedByProduct();
-        this.clearFilterDetalByProduct();
-        e.classList.remove('td-row-all');
-        this.selecteProduct = null;
-        return;
-      }
-      this.selecteProduct = product;
+const setDetals = async (detal, e) => {
+  const res = await store.dispatch('getOneDetal', detal.id);
+  state.selectedDetal = res;
 
-      const res = await this.getAllProductById(product.id);
-      if (!res) return false;
-      this.selecteProduct = res;
-      this.getAllCbEdByProduct(res);
-      this.getAllDetalByProduct(res);
-
-      this.tr_product = eSelectSpan(this.tr_product, e);
-    },
-    infoModalProduct(product) {
-      if (!product) return false;
-      this.parametrs_product = product.id;
-      this.productModalKey = random(1, 999);
-    },
-    editDetal() {
-      if (!this.selectedDetal) return 0;
-
-      this.$router.push(`/detal/edit/false/${this.selectedDetal.id}`);
-    },
-    keySearch(v) {
-      this.filterDetalToArticle(String(v));
-    },
-    keySearchCb(v) {
-      this.searchCbed(String(v));
-    },
-    keySearchProduct(v) {
-      this.searchProduct(String(v));
-    },
-    deleteDetal() {
-      if (!this.selectedDetal) return 0;
-      this.deleteDetelyId(this.selectedDetal.id);
-    },
-    responsDetal() {
-      if (!this.selectedDetal) return 0;
-
-      if (this.$props.getListDetal) {
-        let add = true;
-        if (this.detalList.length > 0) {
-          for (const det of this.detalList) {
-            if (det.det.id == this.selectedDetal.id) add = false;
-          }
-        }
-        if (add) {
-          this.detalList.push({
-            art: this.selectedDetal.articl,
-            det: {
-              name: this.selectedDetal.name,
-              id: this.selectedDetal.id
-            },
-            kol: 1,
-            ez: 1
-          });
-        }
-        return 0;
-      }
-      this.$emit('responsDetal', this.selectedDetal);
-      this.destroyModalF();
-    },
-    returnDetalList() {
-      this.$emit('responsDetal', this.detalList);
-      this.destroyModalF();
-    },
-    changeKolvo(val, det) {
-      det.kol = Number(val.value);
-    },
-    changeArt(val, det) {
-      det.art = val.value;
-    },
-    selecter(val, det) {
-      det.ez = val.value;
-    },
-    delDet(id) {
-      this.detalList = this.detalList.filter(det => det.det.id != id);
-    }
-  },
-  async mounted() {
-    this.getAllProduct({ light: true });
-    this.getAllCbed({ light: true });
-    this.getAllDetals({ light: true });
-    if (this.$props.listDetal) this.detalList = this.$props.listDetal;
-  }
+  state.tr = eSelectSpan(state.tr, e);
 };
+
+const infoDetal = detal => {
+  state.detalModalKey = random(1, 999);
+  state.parametrs_detal = detal.id;
+};
+
+const setCbed = async (cbed, e) => {
+  if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
+    store.commit('clearFilterDetalByProduct');
+    e.classList.remove('td-row-all');
+    state.selectedCbEd = null;
+    return;
+  }
+  state.selectedCbEd = cbed;
+
+  const res = await store.dispatch('getOneCbEdById', cbed.id);
+  if (!res) return false;
+  state.selectedCbEd = res;
+  store.commit('getAllDetalByProduct', res);
+
+  state.tr_cb = eSelectSpan(state.tr_cb, e);
+};
+
+const infoModalCbed = cb => {
+  if (!cb) return false;
+  state.parametrs_cbed = cb.id;
+  state.cbedModalKey = random(1, 999);
+};
+
+const setProduct = async (product, e) => {
+  if (state.selecteProduct && state.selecteProduct.id == product.id) {
+    store.commit('clearFilterCbedByProduct');
+    store.commit('clearFilterDetalByProduct');
+    e.classList.remove('td-row-all');
+    state.selecteProduct = null;
+    return;
+  }
+  state.selecteProduct = product;
+
+  const res = await store.dispatch('getAllProductById', product.id);
+  if (!res) return false;
+  state.selecteProduct = res;
+  store.commit('getAllCbEdByProduct', res);
+  store.commit('getAllDetalByProduct', res);
+  state.tr_product = eSelectSpan(state.tr_product, e);
+};
+
+const infoModalProduct = product => {
+  if (!product) return false;
+  state.parametrs_product = product.id;
+  state.productModalKey = random(1, 999);
+};
+
+const keySearch = v => {
+  store.commit('filterDetalToArticle', String(v));
+};
+
+const keySearchCb = v => {
+  store.commit('searchCbed', String(v));
+};
+
+const keySearchProduct = v => {
+  store.commit('searchProduct', String(v));
+};
+
+const responsDetal = () => {
+  if (!state.selectedDetal) return 0;
+
+  if (props.getListDetal) {
+    let add = true;
+    if (state.detalList.length > 0) {
+      for (const det of state.detalList) {
+        if (det.det.id == state.selectedDetal.id) add = false;
+      }
+    }
+    if (add) {
+      state.detalList.push({
+        art: state.selectedDetal.articl,
+        det: {
+          name: state.selectedDetal.name,
+          id: state.selectedDetal.id
+        },
+        kol: 1,
+        ez: 1
+      });
+    }
+    return 0;
+  }
+  emit('responsDetal', state.selectedDetal);
+  destroyModalF();
+};
+
+const returnDetalList = () => {
+  emit('responsDetal', state.detalList);
+  destroyModalF();
+};
+
+const changeKolvo = (val, det) => {
+  det.kol = Number(val.value);
+};
+
+const changeArt = (val, det) => {
+  det.art = val.value;
+};
+
+const selecter = (val, det) => {
+  det.ez = val.value;
+};
+
+const delDet = id => {
+  state.detalList = state.detalList.filter(det => det.det.id != id);
+};
+
+onMounted(async () => {
+  store.dispatch('getAllProduct', { light: true });
+  store.dispatch('getAllCbed', { light: true });
+  store.dispatch('getAllDetals', { light: true });
+  if (props.listDetal) state.detalList = props.listDetal;
+});
 </script>
+
 <style scoped>
 .main_table_control > div {
   width: 32%;

@@ -12,32 +12,32 @@
               @dbPushFile="dbPushFile"
             />
 
-            <div class="btn-control wh_100p" v-if="hasAcess">
+            <div class="btn-control wh_100p" v-if="state.hasAcess">
               <button class="btn-small btn-add" @click="addFile">
                 Выбрать
               </button>
             </div>
 
             <!-- File List -->
-            <div class="table_select" v-if="modalArrFiles.length > 0">
+            <div class="table_select" v-if="state.modalArrFiles.length > 0">
               <table>
                 <tr>
                   <th>Выбранное</th>
                   <th>Действие</th>
                 </tr>
-                <tr v-for="file of modalArrFiles" :key="file">
+                <tr v-for="file of state.modalArrFiles" :key="file">
                   <td>{{ file.name }}</td>
                   <td class="delete_span" @click="delFile(file.id)">удалить</td>
                 </tr>
               </table>
             </div>
             <div class="container__out-btn-control">
-              <div class="btn-control out-btn-control" v-if="hasAcess">
+              <div class="btn-control out-btn-control" v-if="state.hasAcess">
                 <button
                   class="btn-status btn-black"
                   style="height: 0px"
                   @click="returmFileSelectList"
-                  v-if="modalArrFiles"
+                  v-if="state.modalArrFiles"
                 >
                   Добавить выбранное
                 </button>
@@ -46,84 +46,82 @@
           </div>
         </div>
         <OpensFile
-          :parametrs="itemFiles"
-          v-if="WhenModalGenerateFileOpenShow"
+          :parametrs="state.itemFiles"
+          v-if="state.WhenModalGenerateFileOpenShow"
           @unmount="unmount"
-          :key="keyWhenModalGenerateFileOpen"
+          :key="state.keyWhenModalGenerateFileOpen"
         />
       </div>
     </div>
   </div>
 </template>
-
-<script>
+<script setup>
 import { random } from 'lodash';
-import { mapActions, mapGetters } from 'vuex';
-import MixModal from '@/mixins/mixmodal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import FileWindow from '@/components/FileBase/FileWindow';
+import { computed, onMounted, reactive } from 'vue';
+import { useModal } from '../../mixins/composable/useModal';
+import { useStore } from 'vuex';
 
-export default {
-  props: ['fileArrModal', 'search'],
-  data() {
-    return {
-      itemFiles: null,
+const store = useStore();
 
-      keyWhenModalGenerate: random(10, 99),
-      keyWhenModalGenerateFileOpen: random(10, 99),
-      WhenModalGenerateFileOpenShow: false,
+const props = defineProps(['fileArrModal', 'search']);
+const emit = defineEmits(['unmount']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
 
-      modalArrFiles: []
-    };
-  },
-  computed: {
-    ...mapGetters(['hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('baseFile', 'changeEverything');
-    }
-  },
-  mixins: [MixModal],
-  components: { OpensFile, FileWindow },
-  methods: {
-    ...mapActions(['fetchFileById']),
-    getFilesToClick(file) {
-      this.itemFiles = file;
-    },
+const state = reactive({
+  itemFiles: null,
 
-    addFile() {
-      if (!this.itemFiles) return false;
+  keyWhenModalGenerate: random(10, 99),
+  keyWhenModalGenerateFileOpen: random(10, 99),
+  WhenModalGenerateFileOpenShow: false,
 
-      let change = true;
-      for (const file of this.modalArrFiles) {
-        if (file.id == this.itemFiles.id) change = false;
-      }
-      if (change) this.modalArrFiles.push(this.itemFiles);
-    },
-    delFile(id) {
-      this.modalArrFiles = this.modalArrFiles.filter(file => file.id != id);
-    },
-    dbPushFile(file) {
-      if (this.itemFiles) {
-        this.keyWhenModalGenerateFileOpen = random(5, 99);
-        this.WhenModalGenerateFileOpenShow = true;
-      } else {
-        this.fetchFileById(file.id).then(res => {
-          this.itemFiles = res;
-          this.keyWhenModalGenerateFileOpen = random(5, 99);
-          this.WhenModalGenerateFileOpenShow = true;
-        });
-      }
-    },
-    returmFileSelectList() {
-      console.log(this.modalArrFiles, 'array');
-      this.$emit('unmount', this.modalArrFiles);
-      this.destroyModalF();
-    }
-  },
-  async mounted() {
-    if (this.$props.fileArrModal) this.modalArrFiles = this.$props.fileArrModal;
+  modalArrFiles: [],
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseFile', 'changeEverything')
+  )
+});
+
+const getFilesToClick = file => {
+  state.itemFiles = file;
+};
+
+const addFile = () => {
+  if (!state.itemFiles) return false;
+
+  let change = true;
+  for (const file of state.modalArrFiles) {
+    if (file.id == state.itemFiles.id) change = false;
+  }
+  if (change) state.modalArrFiles.push(state.itemFiles);
+};
+
+const delFile = id => {
+  state.modalArrFiles = state.modalArrFiles.filter(file => file.id != id);
+};
+
+const dbPushFile = file => {
+  if (state.itemFiles) {
+    state.keyWhenModalGenerateFileOpen = random(5, 99);
+    state.WhenModalGenerateFileOpenShow = true;
+  } else {
+    store.dispatch('fetchFileById', file.id).then(res => {
+      state.itemFiles = res;
+      state.keyWhenModalGenerateFileOpen = random(5, 99);
+      state.WhenModalGenerateFileOpenShow = true;
+    });
   }
 };
+
+const returmFileSelectList = () => {
+  emit('unmount', state.modalArrFiles);
+  destroyModalF();
+};
+
+onMounted(async () => {
+  if (props.fileArrModal) state.modalArrFiles = props.fileArrModal;
+});
 </script>
 
 <style scoped>

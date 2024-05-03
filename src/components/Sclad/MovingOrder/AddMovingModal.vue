@@ -7,24 +7,34 @@
           Создание Перемещение от
           {{ new Date().toLocaleString('ru-RU').split(',')[0] }}
         </h3>
-        <div class="block header_block" v-if="hasAcess">
+        <div class="block header_block" v-if="state.hasAcess">
           <p>
             <span>Выбор отправителя:</span>
-            <input type="text" :value="to_user ? to_user.login : ''" />
+            <input
+              type="text"
+              :value="state.to_user ? state.to_user.login : ''"
+            />
             <button class="btn-small" @click="openUserModal('to')">
               Выбрать
             </button>
           </p>
           <p>
             <span>Выбор получаеля:</span>
-            <input type="text" :value="from_user ? from_user.login : ''" />
+            <input
+              type="text"
+              :value="state.from_user ? state.from_user.login : ''"
+            />
             <button class="btn-small" @click="openUserModal('from')">
               Выбрать
             </button>
           </p>
           <p>
             <label for="cause">Причина перемещения </label>
-            <select id="cause" class="select-small btn-add" v-model="cause">
+            <select
+              id="cause"
+              class="select-small btn-add"
+              v-model="state.cause"
+            >
               <option value="Возврат на склад (товар в годном сосотоянии)">
                 Возврат на склад (товар в годном сосотоянии)
               </option>
@@ -53,7 +63,7 @@
               <th>Кол-во</th>
               <th>Кол-во на перемещение</th>
             </tr>
-            <tr v-for="(prod, inx) of all_product" :key="prod">
+            <tr v-for="(prod, inx) of state.all_product" :key="prod">
               <td
                 class="center_block checkbox_parent"
                 style="border: none; border-bottom: 1px solid #e4e4e4ce"
@@ -81,7 +91,7 @@
           <textarea
             maxlength="250"
             class="textarea"
-            v-model="description"
+            v-model="state.description"
           ></textarea>
         </div>
 
@@ -105,7 +115,7 @@
             <div>
               <button class="btn-status" @click="destroyModalF">Отменить</button
               ><button
-                v-if="hasAcess"
+                v-if="state.hasAcess"
                 class="btn-status btn-black"
                 @click="save"
               >
@@ -119,128 +129,128 @@
       </div>
     </div>
     <AddFile
-      :parametrs="docFiles"
-      v-if="isChangeFolderFile"
+      :parametrs="state.docFiles"
+      v-if="state.isChangeFolderFile"
       @unmount="unmount"
       :typeGetFile="'getfile'"
-      :key="keyWhenModalGenerate"
+      :key="state.keyWhenModalGenerate"
     />
     <ModalUsersList
-      v-if="showModalUser"
-      :key="keyModalUser"
+      v-if="state.showModalUser"
+      :key="state.keyModalUser"
       :get_one="true"
       @unmount="response_user_list"
     />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import MixModal from '@/mixins/mixmodal';
-import { mapActions, mapGetters } from 'vuex';
 import AddFile from '@/components/FileBase/AddFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
 
-export default {
-  props: ['parametrs'],
-  data() {
-    return {
-      docFiles: [],
-      keyWhenModalGenerate: random(1, 999),
-      isChangeFolderFile: false,
-      showModalUser: false,
-      keyModalUser: random(1, 999),
-      formData: new FormData(),
+import { useModal } from '@/mixins/composable/useModal';
+import { reactive, onMounted, computed } from 'vue';
+import { useStore } from 'vuex';
 
-      cause: 'Возврат на склад (товар в годном сосотоянии)',
-      to_user: null,
-      from_user: null,
-      from_sklad: false,
-      description: '',
-      from_is_to: '',
+const emits = defineEmits(['unmount']);
+const store = useStore();
 
-      all_product: [],
-      new_arr_product: []
-    };
-  },
-  mixins: [MixModal],
-  computed: {
-    ...mapGetters(['getAllMaterials', 'allProduct', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('sclad', 'changeEverything', 'relocation', true);
-    }
-  },
-  components: {
-    AddFile,
-    ModalUsersList
-  },
-  methods: {
-    ...mapActions(['fetchCreateMoving', 'getAllProduct']),
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
 
-    save() {
-      if (!this.to_user) return showMessage('', 'Выберите отправителя', 'w');
-      if (!this.from_user && !this.from_sklad)
-        return showMessage('', 'Выберите получателя', 'w');
+const state = reactive({
+  docFiles: [],
+  keyWhenModalGenerate: random(1, 999),
+  isChangeFolderFile: false,
+  showModalUser: false,
+  keyModalUser: random(1, 999),
+  formData: new FormData(),
 
-      this.formData.append('arr_product', JSON.stringify(this.new_arr_product));
-      this.formData.append('description', this.description);
-      this.formData.append('to_user', this.to_user);
-      this.formData.append('from_user', this.from_user);
-      this.formData.append('from_sklad', this.from_sklad);
-      this.formData.append('cause', this.cause);
+  cause: 'Возврат на склад (товар в годном сосотоянии)',
+  to_user: null,
+  from_user: null,
+  from_sklad: false,
+  description: '',
+  from_is_to: '',
 
-      this.fetchCreateMoving(this.formData);
-    },
-    response_user_list(user) {
-      if (this.from_is_to == 'to') this.to_user = user;
-      if (this.from_is_to == 'from') this.from_user = user;
-    },
-    unmount(e) {
-      if (!e) return 0;
-      this.formData = e.formData;
-    },
-    addDock(val) {
-      val.files.forEach(f => {
-        this.docFiles.push(f);
-      });
-      this.keyWhenModalGenerate = random(10, 999);
-      this.isChangeFolderFile = true;
-    },
-    openUserModal(from_is_to) {
-      this.from_is_to = from_is_to;
-      this.showModalUser = true;
-      this.keyModalUser = random(1, 999);
-    },
-    editVariables() {},
-    editMove(inx, e) {
-      if (!Number(e.innerText)) return false;
-      this.all_product[inx].movind_kolvo = Number(e.innerText);
-      for (const prod in this.new_arr_product) {
-        if (this.new_arr_product[prod].id == this.all_product[inx].id)
-          this.new_arr_product[prod].movind_kolvo = Number(e.innerText);
-      }
-    },
-    toElements(prod, e) {
-      e.classList.toggle('checkbox_block_select');
-      for (const nap of this.new_arr_product) {
-        if (nap.id == prod.id) {
-          this.new_arr_product = this.new_arr_product.filter(
-            p => p.id !== prod.id
-          );
-          return false;
-        }
-      }
-      this.new_arr_product.push(prod);
-    }
-  },
-  async mounted() {
-    await this.getAllProduct();
-    this.all_product = this.allProduct;
-    for (const prod in this.all_product) {
-      this.all_product[prod].movind_kolvo = 0;
-    }
+  all_product: [],
+  new_arr_product: [],
+  getAllMaterials: computed(() => store.getters.getAllMaterials),
+  allProduct: computed(() => store.getters.allProduct),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('sclad', 'changeEverything', 'relocation', true)
+  )
+});
+
+const save = () => {
+  if (!state.to_user) return showMessage('', 'Выберите отправителя', 'w');
+  if (!state.from_user && !state.from_sklad)
+    return showMessage('', 'Выберите получателя', 'w');
+
+  state.formData.append('arr_product', JSON.stringify(state.new_arr_product));
+  state.formData.append('description', state.description);
+  state.formData.append('to_user', state.to_user);
+  state.formData.append('from_user', state.from_user);
+  state.formData.append('from_sklad', state.from_sklad);
+  state.formData.append('cause', state.cause);
+
+  store.dispatch('fetchCreateMoving', state.formData);
+};
+
+const response_user_list = user => {
+  if (state.from_is_to == 'to') state.to_user = user;
+  if (state.from_is_to == 'from') state.from_user = user;
+};
+
+const unmount = e => {
+  if (!e) return 0;
+  state.formData = e.formData;
+};
+
+const addDock = val => {
+  val.files.forEach(f => {
+    state.docFiles.push(f);
+  });
+  state.keyWhenModalGenerate = random(10, 999);
+  state.isChangeFolderFile = true;
+};
+
+const openUserModal = from_is_to => {
+  state.from_is_to = from_is_to;
+  state.showModalUser = true;
+  state.keyModalUser = random(1, 999);
+};
+
+const editMove = (inx, e) => {
+  if (!Number(e.innerText)) return false;
+  state.all_product[inx].movind_kolvo = Number(e.innerText);
+  for (const prod in state.new_arr_product) {
+    if (state.new_arr_product[prod].id == state.all_product[inx].id)
+      state.new_arr_product[prod].movind_kolvo = Number(e.innerText);
   }
 };
+
+const toElements = (prod, e) => {
+  e.classList.toggle('checkbox_block_select');
+  for (const nap of state.new_arr_product) {
+    if (nap.id == prod.id) {
+      state.new_arr_product = state.new_arr_product.filter(
+        p => p.id !== prod.id
+      );
+      return false;
+    }
+  }
+  state.new_arr_product.push(prod);
+};
+
+onMounted(async () => {
+  await store.dispatch('getAllProduct');
+  state.all_product = state.allProduct;
+  for (const prod in state.all_product) {
+    state.all_product[prod].movind_kolvo = 0;
+  }
+});
 </script>
 
 <style scoped>

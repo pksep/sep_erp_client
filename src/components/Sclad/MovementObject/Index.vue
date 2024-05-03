@@ -8,7 +8,7 @@
       <DatePicterRange @unmount="changeDatePicterRange" />
     </div>
 
-    <table id="defizd_table" v-if="movementObjectsHistory.length">
+    <table id="defizd_table" v-if="state.movementObjectsHistory.length">
       <tbody class="fixed_table_85">
         <tr>
           <th>№</th>
@@ -21,7 +21,7 @@
       </tbody>
       <tbody>
         <tr
-          v-for="(hist, inx) of movementObjectsHistory"
+          v-for="(hist, inx) of state.movementObjectsHistory"
           :key="hist.id"
           class="td-row"
         >
@@ -44,58 +44,52 @@
     <h3 v-else>Истории движений не найдены</h3>
 
     <UpdateComingModal
-      :key="key_up_coming"
-      v-if="key_up_coming"
-      :waybill_id="waybill_id"
+      :key="state.key_up_coming"
+      v-if="state.key_up_coming"
+      :waybill_id="state.waybill_id"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
-<script>
+<script setup>
 import { random } from 'lodash';
 import { showMessage } from '../../../js';
-import { mapActions, mapGetters } from 'vuex';
 import SelectObject from '@/UI/SelectObject';
 import DatePicterRange from '@/UI/DatePicterRange';
 import UpdateComingModal from '@/components/Sclad/ComingToSclad/UpComingModal';
 
-export default {
-  data() {
-    return {
-      loader: false,
+import { reactive, computed } from 'vue';
+import { useStore } from 'vuex';
 
-      waybill_id: null,
-      key_up_coming: null
-    };
-  },
-  components: {
-    UpdateComingModal,
-    DatePicterRange,
-    SelectObject
-  },
-  computed: mapGetters(['movementObjectsHistory']),
-  methods: {
-    ...mapActions(['fetchOneObjectHistory', 'fetchComingByHistory']),
-    openComing(hist) {
-      const { waybill_id } = hist;
-      if (!waybill_id) return showMessage('', 'Приход не найден', 'w');
+const store = useStore();
 
-      this.waybill_id = waybill_id;
-      this.key_up_coming = random(1, 999);
-    },
-    async unmount_select_object(data) {
-      if (!data) return false;
-      const { select_type, obj } = data;
+const state = reactive({
+  loader: false,
 
-      this.loader = true;
-      await this.fetchOneObjectHistory({
-        type: select_type,
-        object_id: obj.id
-      });
-      this.loader = false;
-    }
-  }
+  waybill_id: null,
+  key_up_coming: null,
+  movementObjectsHistory: computed(() => store.getters.movementObjectsHistory)
+});
+
+const openComing = hist => {
+  const { waybill_id } = hist;
+  if (!waybill_id) return showMessage('', 'Приход не найден', 'w');
+
+  state.waybill_id = waybill_id;
+  state.key_up_coming = random(1, 999);
+};
+
+const unmount_select_object = async data => {
+  if (!data) return false;
+  const { select_type, obj } = data;
+
+  state.loader = true;
+  await store.dispatch('fetchOneObjecstatetory', {
+    type: select_type,
+    object_id: obj.id
+  });
+  state.loader = false;
 };
 </script>
 

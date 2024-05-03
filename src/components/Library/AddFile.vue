@@ -4,23 +4,24 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>
-          {{ type_open == 'create' ? 'Добавление' : 'Редактирование' }} файла
+          {{ props.type_open == 'create' ? 'Добавление' : 'Редактирование' }}
+          файла
         </h3>
 
         <div class="block">
           <div class="block">
             <p>
-              <span>Имя {{ is_link ? 'ссылки' : 'файла' }}</span>
-              <input type="text" v-model="name" />
+              <span>Имя {{ state.is_link ? 'ссылки' : 'файла' }}</span>
+              <input type="text" v-model="state.name" />
               <label for="link">Ссылка:</label>
-              <input type="checkbox" id="link" v-model="is_link" />
+              <input type="checkbox" id="link" v-model="state.is_link" />
             </p>
-            <p v-if="is_link">
+            <p v-if="state.is_link">
               <span>Ссылка</span>
-              <input type="text" v-model="link" />
+              <input type="text" v-model="state.link" />
             </p>
           </div>
-          <div style="height: 50px" v-if="!is_link">
+          <div style="height: 50px" v-if="!state.is_link">
             <FileLoader
               :typeGetFile="'getfile'"
               @unmount="file_unmount"
@@ -28,7 +29,7 @@
             />
           </div>
           <div
-            v-if="document"
+            v-if="state.document"
             style="
               margin-top: 50px;
               display: flex;
@@ -42,25 +43,26 @@
                 <th>Наименование файла</th>
               </tr>
               <tr @click="openDocuments" class="td-row">
-                <td>{{ document.name }}</td>
+                <td>{{ state.document.name }}</td>
               </tr>
             </table>
           </div>
           <div style="margin-top: 50px">
             <h3>Описание</h3>
-            <textarea maxlength="250" rows="6" v-model="description"></textarea>
+            <textarea
+              maxlength="250"
+              rows="6"
+              v-model="state.description"
+            ></textarea>
           </div>
         </div>
         <div class="container__out-btn-control">
-          <div
-            class="btn-control out-btn-control"
-            v-if="hasRoleAcess('library', 'changeEverything')"
-          >
+          <div class="btn-control out-btn-control" v-if="state.hasAcess">
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button
               class="btn-status btn-black"
               @click="loadToServer"
-              v-if="type_open == 'create'"
+              v-if="props.type_open == 'create'"
             >
               Сохранить
             </button>
@@ -72,87 +74,98 @@
       </div>
     </div>
     <OpensFile
-      :parametrs="document"
-      v-if="isShowFileModal"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.document"
+      v-if="state.isShowFileModal"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
-import MixModal from '../../mixins/mixmodal';
-import { mapGetters, mapActions } from 'vuex';
+import { showMessage } from '@/js/';
 import OpensFile from '@/components/FileBase/OpenFile';
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '../../mixins/composable/useModal';
 
-export default {
-  props: ['select_chapter', 'type_open', 'links'],
-  data() {
-    return {
-      formData: new FormData(),
-      is_link: false,
-      name: '',
-      link: '',
-      description: '',
-      id: '',
-      document: null,
-      isShowFileModal: false,
-      keyWhenModalGenerateFileOpen: random(10, 999)
-    };
-  },
-  mixins: [MixModal],
-  computed: {
-    ...mapGetters(['getAuth', 'hasRoleAcess'])
-  },
-  components: { OpensFile },
-  methods: {
-    ...mapActions(['saveNewLink', 'updateFileLink']),
-    loadToServer() {
-      this.appendFormData();
-      this.formData.append('chapter_id', this.$props.select_chapter.id);
-      this.formData.append('user_id', this.getAuth.id);
-      this.saveNewLink(this.formData).then(() => this.destroyModalF());
-    },
-    openDocuments() {
-      this.isShowFileModal = true;
-      this.keyWhenModalGenerateFileOpen = random(1, 999);
-    },
-    editFileLink() {
-      this.appendFormData();
-      if (!this.id) return false;
-      this.formData.append('id', this.id);
-      this.updateFileLink(this.formData).then(() => this.destroyModalF());
-    },
-    appendFormData() {
-      if (!this.getAuth.id) return false;
-      if (!this.name) return false;
-      if (!this.link && this.is_link) return false;
-      this.formData.append('is_link', this.is_link);
-      this.formData.append('name', this.name);
-      this.formData.append('link', this.link);
-      this.formData.append('description', this.description);
-    },
-    updateVariable() {
-      if (!this.$props.links) return this.destroyModalF();
+const store = useStore();
+const props = defineProps(['select_chapter', 'type_open', 'links']);
+const emit = defineEmits(['unmount']);
 
-      const lin = this.$props.links;
-      this.is_link = lin.is_link;
-      this.name = lin.name;
-      this.id = lin.id;
-      this.link = lin.link;
-      this.description = lin.description;
-      if (lin.documents && lin.documents.length)
-        this.document = lin.documents[0];
-    },
-    file_unmount(e) {
-      if (!e) return 0;
-      this.formData = e.formData;
-    }
-  },
-  async mounted() {
-    if (this.$props.type_open == 'edit' && this.$props.links)
-      this.updateVariable();
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
+
+const state = reactive({
+  formData: new FormData(),
+  is_link: false,
+  name: '',
+  link: '',
+  description: '',
+  id: '',
+  document: null,
+  isShowFileModal: false,
+  keyWhenModalGenerateFileOpen: random(10, 999),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('library', 'changeEverything')
+  ),
+  getAuth: computed(() => store.getters.getAuth)
+});
+
+const file_unmount = e => {
+  if (!e) return 0;
+  state.formData = e.formData;
+};
+
+const appendFormData = () => {
+  if (!state.getAuth.id) return false;
+  if (!state.name) return false;
+  if (!state.link && state.is_link) return false;
+  state.formData.append('is_link', state.is_link);
+  state.formData.append('name', state.name);
+  state.formData.append('link', state.link);
+  state.formData.append('description', state.description);
+  return true;
+};
+
+const loadToServer = () => {
+  const res = appendFormData();
+  state.formData.append('chapter_id', props.select_chapter.id);
+  state.formData.append('user_id', state.getAuth.id);
+  if (res) {
+    store.dispatch('saveNewLink', state.formData).then(() => destroyModalF());
+  } else {
+    showMessage('', 'Не удалось загрузить файл', 'w');
+    destroyModalF();
   }
 };
+
+const openDocuments = () => {
+  state.isShowFileModal = true;
+  state.keyWhenModalGenerateFileOpen = random(1, 999);
+};
+
+const editFileLink = () => {
+  appendFormData();
+  if (!state.id) return false;
+  state.formData.append('id', state.id);
+  store.dispatch('updateFileLink', state.formData).then(() => destroyModalF());
+};
+
+const updateVariable = () => {
+  if (!props.links) return destroyModalF();
+
+  const lin = props.links;
+  state.is_link = lin.is_link;
+  state.name = lin.name;
+  state.id = lin.id;
+  state.link = lin.link;
+  state.description = lin.description;
+  if (lin.documents && lin.documents.length) state.document = lin.documents[0];
+};
+
+onMounted(async () => {
+  if (props.type_open == 'edit' && props.links) updateVariable();
+});
 </script>
 
 <style scoped>

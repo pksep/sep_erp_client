@@ -3,12 +3,12 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3 v-if="parametrs.length > 1">
-          Добавление документов всего: {{ parametrs.length }} шт
+        <h3 v-if="props.parametrs.length > 1">
+          Добавление документов всего: {{ props.parametrs.length }} шт
         </h3>
         <h3 v-else>Добавление документа</h3>
         <div class="block scroll-table">
-          <div v-for="(file, index) of arrItemsFile" :key="file">
+          <div v-for="(file, index) of state.arrItemsFile" :key="file">
             <h4>Файл {{ index + 1 }}</h4>
             <div class="main_info">
               <div class="fb-img-block">
@@ -128,23 +128,20 @@
             </div>
           </div>
         </div>
-        <div
-          class="container__out-btn-control"
-          v-if="hasRoleAcess('baseFile', 'changeEverything')"
-        >
+        <div class="container__out-btn-control" v-if="state.hasAcess">
           <div class="btn-control out-btn-control">
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button
               class="btn-status btn-black"
               @click="addFiles('getfile')"
-              v-if="typeGetFile == 'getfile'"
+              v-if="props.typeGetFile == 'getfile'"
             >
               Загрузить файлы
             </button>
             <button
               class="btn-status btn-black"
               @click="addFiles"
-              v-if="typeGetFile !== 'getfile'"
+              v-if="props.typeGetFile !== 'getfile'"
             >
               Загрузить все файлы
             </button>
@@ -154,130 +151,122 @@
     </div>
   </div>
 </template>
-<script>
-/**
- * Using Examples: 
- * typeGetFile = "getfile" : ""
- <AddFile 
-    :parametrs='docFiles' 
-    v-if="docFiles.lngth" 
-    @unmount='unmount_add_file'
-    :return_files="'push'"
-    :typeGetFile='typeGetFile' 
-    :key='keyWhenModalGenerate'
-  />
- */
-
+<script setup>
 import { photoPreloadUrl } from '@/js/';
-import MixModal from '@/mixins/mixmodal';
-import { mapActions, mapGetters } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
+import { useModal } from '../../mixins/composable/useModal';
+import { useStore } from 'vuex';
 
-export default {
-  props: ['parametrs', 'typeGetFile'],
-  data() {
-    return {
-      typeDocs: ['МД', 'КД', 'ЧЖ', 'СД'],
-      urlImg: '',
-      imgShow: false,
-      showDocType: false,
-      docType: '',
-      arrItemsFile: [],
+const store = useStore();
 
-      data_names: []
-    };
-  },
-  computed: mapGetters(['hasRoleAcess']),
-  mixins: [MixModal],
-  methods: {
-    ...mapActions(['pushDocuments', 'fetchFilesNames']),
-    async addFiles(getFormData = 'pushfile') {
-      const formData = new FormData();
-      const dataArr = [];
-      for (const doc of this.arrItemsFile) {
-        formData.append('document', doc);
+const emit = defineEmits(['unmount']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
+const props = defineProps(['parametrs', 'typeGetFile']);
 
-        dataArr.push({
-          type: doc.TypeDocument,
-          version: doc.VersionDocument,
-          description: doc.DescriptionDocument,
-          name: doc.NameDocument,
-          newVersion: doc.newVersion,
-          ava: doc.ava
-        });
-      }
-      formData.append('docs', JSON.stringify(dataArr));
+const state = reactive({
+  typeDocs: ['МД', 'КД', 'ЧЖ', 'СД'],
+  urlImg: '',
+  imgShow: false,
+  showDocType: false,
+  docType: '',
+  arrItemsFile: [],
+  data_names: [],
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseFile', 'changeEverything')
+  )
+});
 
-      if (getFormData == 'getfile') {
-        this.$emit('unmount', {
-          formData
-        });
+const addFiles = async (getFormData = 'pushfile') => {
+  const formData = new FormData();
+  const dataArr = [];
+  for (const doc of state.arrItemsFile) {
+    formData.append('document', doc);
 
-        this.destroyModalF();
-        return 0;
-      }
-
-      const res = await this.pushDocuments(formData);
-      this.$emit('unmount', {
-        files: res,
-        type: 'w',
-        message: 'Файлы переданы на сервер для обработки'
-      });
-      this.destroyModalF();
-    },
-    fileRead(val, folder, index) {
-      this.arrItemsFile[index][folder] = val;
-    },
-    returnZnachName(file_name) {
-      for (const name of this.data_names) {
-        if (name.name?.toLocaleLowerCase() == file_name.toLocaleLowerCase())
-          return false;
-      }
-      return true;
-    },
-    returnNamesExist(file_name) {
-      const arr_names = [];
-      for (const name of this.data_names) {
-        if (name.name == file_name) arr_names.push(name.name);
-      }
-      return arr_names;
-    }
-  },
-  async mounted() {
-    if (this.parametrs.type == 'create') {
-      return 0;
-    } else {
-      this.titleapp = 'Редактирование';
-      this.inputs = this.parametrs.description;
-      this.inputs_short = this.parametrs.value;
-    }
-
-    const arr = this.$props.parametrs;
-    arr.forEach((doc, index) => {
-      photoPreloadUrl(doc, res => {
-        if (res.type == 'img') {
-          arr[index].TypeDocument = '';
-          arr[index].VersionDocument = 1;
-          arr[index].DescriptionDocument = '';
-          arr[index].url = res.url;
-          arr[index].NameDocument = '';
-          arr[index].newVersion = false;
-          arr[index].typefile = res.type;
-          this.arrItemsFile.push(...[arr[index]]);
-        } else {
-          arr[index].TypeDocument = '';
-          arr[index].VersionDocument = 1;
-          arr[index].DescriptionDocument = '';
-          arr[index].NameDocument = '';
-          arr[index].typename = res.typename;
-          arr[index].newVersion = false;
-          arr[index].typefile = res.type;
-          this.arrItemsFile.push(...[arr[index]]);
-        }
-      });
+    dataArr.push({
+      type: doc.TypeDocument,
+      version: doc.VersionDocument,
+      description: doc.DescriptionDocument,
+      name: doc.NameDocument,
+      newVersion: doc.newVersion,
+      ava: doc.ava
     });
-    this.data_names = await this.fetchFilesNames();
   }
+  formData.append('docs', JSON.stringify(dataArr));
+
+  if (getFormData == 'getfile') {
+    emit('unmount', {
+      formData
+    });
+
+    destroyModalF();
+    return 0;
+  }
+
+  const res = await store.dispatch('pushDocuments', formData);
+  emit('unmount', {
+    files: res,
+    type: 'w',
+    message: 'Файлы переданы на сервер для обработки'
+  });
+  destroyModalF();
 };
+
+const fileRead = (val, folder, index) => {
+  state.arrItemsFile[index][folder] = val;
+};
+
+const returnZnachName = file_name => {
+  for (const name of state.data_names) {
+    if (name.name?.toLocaleLowerCase() == file_name.toLocaleLowerCase())
+      return false;
+  }
+  return true;
+};
+
+const returnNamesExist = file_name => {
+  const arr_names = [];
+  for (const name of state.data_names) {
+    if (name.name == file_name) arr_names.push(name.name);
+  }
+  return arr_names;
+};
+
+onMounted(async () => {
+  if (props.parametrs.type == 'create') {
+    return 0;
+  } else {
+    state.titleapp = 'Редактирование';
+    state.inputs = props.parametrs.description;
+    state.inputs_short = props.parametrs.value;
+  }
+
+  const arr = props.parametrs;
+  arr.forEach((doc, index) => {
+    photoPreloadUrl(doc, res => {
+      if (res.type == 'img') {
+        arr[index].TypeDocument = '';
+        arr[index].VersionDocument = 1;
+        arr[index].DescriptionDocument = '';
+        arr[index].url = res.url;
+        arr[index].NameDocument = '';
+        arr[index].newVersion = false;
+        arr[index].typefile = res.type;
+        state.arrItemsFile.push(...[arr[index]]);
+      } else {
+        arr[index].TypeDocument = '';
+        arr[index].VersionDocument = 1;
+        arr[index].DescriptionDocument = '';
+        arr[index].NameDocument = '';
+        arr[index].typename = res.typename;
+        arr[index].newVersion = false;
+        arr[index].typefile = res.type;
+        state.arrItemsFile.push(...[arr[index]]);
+      }
+    });
+  });
+  state.data_names = await store.dispatch('fetchFilesNames');
+});
 </script>
 
 <style scoped>

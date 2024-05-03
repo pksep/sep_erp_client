@@ -22,36 +22,28 @@
     </div>
   </div>
 </template>
-<script>
-import { mapActions, mapMutations } from 'vuex';
+<script setup>
 import TableMaterial from '../DeficitMaterial/TableMaterial';
 import TableTypeMaterial from '../DeficitMaterial/TableTypeMaterial';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 
-export default {
-  components: {
-    TableTypeMaterial,
-    TableMaterial,
-    ShipmentList
-  },
-  methods: {
-    ...mapActions(['fetchAllShipmentsNoStatus', 'fetchMaterialToShipments']),
-    ...mapMutations([
-      'reverseMidlevareProduct',
-      'reverseMidlevareCbed',
-      'unsetSortMaterial'
-    ]),
-    async toSetOrders(shipments) {
-      this.unmount_clear();
-      if (!shipments) return false;
-      await this.fetchMaterialToShipments({ id: shipments.id, type: 'cbed' });
-    },
-    unmount_clear() {
-      this.reverseMidlevareProduct();
-      this.reverseMidlevareCbed();
-      this.unsetSortMaterial();
-    }
-  }
+import { useStore } from 'vuex';
+
+const store = useStore();
+
+const toSetOrders = async shipments => {
+  unmount_clear();
+  if (!shipments) return false;
+  await store.dispatch('fetchMaterialToShipments', {
+    id: shipments.id,
+    type: 'cbed'
+  });
+};
+
+const unmount_clear = () => {
+  store.commit('reverseMidlevareProduct');
+  store.commit('reverseMidlevareCbed');
+  store.commit('unsetSortMaterial');
 };
 </script>
 

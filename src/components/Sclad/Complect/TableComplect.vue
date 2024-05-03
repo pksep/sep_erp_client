@@ -4,7 +4,7 @@
       @unmount_set="toUnmountSetOrders"
       @unmount_set_work="toUnmountSetOrdersAss"
       @clear_sets="clearSets"
-      @update_data="updateAssemble"
+      @update_data="clearFetchAssemble"
       :modelsInclude="modelsInclude"
       ref="shipmentListRef"
     />
@@ -482,7 +482,7 @@ export default {
       await this.$emit('unmount_clear_selected_object');
       await this.$refs.shipmentListRef.clearFilter();
       this.assemblesSearchString = str;
-      this.parentTypeFromProp = null;
+      (this.assemblesCurrentPage = 1), (this.parentTypeFromProp = null);
       this.clearAssemble();
       await this.updateAssemble();
       this.loader = false;
@@ -512,6 +512,11 @@ export default {
         if (user.id == user_Id) return user.login;
       }
       return '-';
+    },
+
+    async clearFetchAssemble() {
+      this.clearSets();
+      await this.updateAssemble();
     },
 
     async updateAssemble() {

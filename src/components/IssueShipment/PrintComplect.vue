@@ -1,36 +1,36 @@
 <template>
-  <div id="tablebody2" v-if="shipments">
-    <div class="block" v-if="getOneShipments">
+  <div id="tablebody2" v-if="ptops.shipments">
+    <div class="block" v-if="state.getOneShipments">
       <p class="p_flex">
         <span>Дата заказа:</span>
-        <DatePicterCustom :dateStart="getOneShipments.date_order" />
+        <DatePicterCustom :dateStart="state.getOneShipments.date_order" />
         <span>Выбранное изделие: </span>
         <span
-          v-if="select_product && !is_not_product"
+          v-if="state.select_product && !state.is_not_product"
           class="select_span_href"
-          @click="openIzd(select_product)"
-          >{{ sliceName(select_product.name) }}</span
+          @click="openIzd(state.select_product)"
+          >{{ sliceName(state.select_product.name) }}</span
         >
         <label for="is_not_product">Заказ без изделия:</label>
         <input
           id="is_not_product"
           type="checkbox"
-          v-model="is_not_product"
+          v-model="state.is_not_product"
           disabled
         />
-        <span>Количество: {{ getOneShipments.kol }}</span>
+        <span>Количество: {{ state.getOneShipments.kol }}</span>
       </p>
       <p class="p_flex">
         <span>Дата План. отгрузки:</span>
         <DatePicterCustom
-          :key="getOneShipments.date_shipments"
-          :dateStart="getOneShipments.date_shipments"
+          :key="state.getOneShipments.date_shipments"
+          :dateStart="state.getOneShipments.date_shipments"
         />
         <label for="bran">Бронь:</label>
         <input
           id="bran"
           type="checkbox"
-          v-model="getOneShipments.bron"
+          v-model="state.getOneShipments.bron"
           disabled
         />
         <label for="file_folder" class="hover">Основание:</label>
@@ -42,17 +42,19 @@
           disabled
         />
         <span class="active" style="margin-left: 20px; margin-right: 20px">{{
-          getOneShipments.base
+          state.getOneShipments.base
         }}</span>
 
-        <span class="hover">Покупатель: {{ getOneShipments.buyerId }} </span>
-        <span v-if="getOneShipments?.buyer?.name">{{
-          getOneShipments?.buyer?.name
+        <span class="hover"
+          >Покупатель: {{ state.getOneShipments.buyerId }}
+        </span>
+        <span v-if="state.getOneShipments?.buyer?.name">{{
+          state.getOneShipments?.buyer?.name
         }}</span>
         <span class="tooltip" v-else>
           <select
             class="select-small buyer_select"
-            v-model="getOneShipments.buyerId"
+            v-model="state.getOneShipments.buyerId"
             disabled
           >
             <option v-for="buyer in allBuyer" :key="buyer" :value="buyer.id">
@@ -64,14 +66,14 @@
       </p>
     </div>
 
-    <div v-if="childrens && childrens.length">
+    <div v-if="state.childrens && state.childrens.length">
       <h4>Позиции по Счету:</h4>
       <TableShipments
         v-if="childrens.length"
         :fixed_table="'fixed_table_10'"
-        :shipmentsArr="childrens"
+        :shipmentsArr="state.childrens"
         :cheked_show="true"
-        :select_sh="getOneShipments.id"
+        :select_sh="state.getOneShipments.id"
         :return_dbclick="true"
         :no_set="true"
       />
@@ -79,7 +81,7 @@
 
     <h4>
       Комплектация для заказа
-      {{ shipmentsNullOne(getOneShipments.number_order) }}
+      {{ shipmentsNullOneHandle(state.getOneShipments.number_order) }}
     </h4>
     <table>
       <tr>
@@ -96,83 +98,81 @@
       </tr>
     </table>
     <ProductModalInfo
-      :id="parametrs_product"
-      :key="productModalKey"
-      v-if="parametrs_product"
+      :id="state.parametrs_product"
+      :key="state.productModalKey"
+      v-if="state.parametrs_product"
     />
   </div>
 </template>
 
-<script>
+<script setup>
 import random from 'lodash';
 import print from 'print-js';
 import { shipmentsNullOne } from '@/js/';
-import MixShipments from '@/mixins/shipments';
-import { getBuyerFilter } from '@/js/methods';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
+import { computed, onMounted, reactive } from 'vue';
+import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import { useStore } from 'vuex';
 
-export default {
-  props: {
-    shipments: {}
-  },
-  data() {
-    return {
-      parametrs_product: false,
-      productModalKey: random(1, 999),
-      is_not_product: false,
-      select_product: null
-    };
-  },
-  components: {
-    TableShipments
-  },
-  beforeCreate() {
-    this.$options.components.ProductModalInfo =
-      require('@/components/BaseProduct/ProductModal').default;
-  },
-  mixins: [MixShipments],
-  methods: {
-    getBuyerFilter(_id) {
-      return getBuyerFilter(_id);
-    },
-    shipmentsNullOne(str) {
-      return shipmentsNullOne(str);
-    },
-    openIzd(izd) {
-      if (!izd || !izd.id) return false;
-      this.parametrs_product = izd.id;
-      this.productModalKey = random(1, 999);
-    },
-    printInit() {
-      const emit = this.$emit;
-      setTimeout(() => {
-        print({
-          printable: 'tablebody2',
-          type: 'html',
-          targetStyles: ['*'],
-          documentTitle: 'Комплектация заказа',
-          ignoreElements: ['complect', 'check', 'description'],
-          font_size: '10pt',
-          maxWidth: '100%',
-          onLoadingEnd() {
-            emit('unmount_print');
-          }
-        });
-      });
-    }
-  },
-  async mounted() {
-    if (this.shipments && this.shipments.id)
-      await this.childrenSord(this.shipments.id);
+const store = useStore();
 
-    if (this.getOneShipments.productId) {
-      const res = await this.getAllProductByIdLight(
-        this.getOneShipments.productId
-      );
-      if (res) this.select_product = res;
-    } else this.is_not_product = true;
+const props = defineProps({
+  shipments: {}
+});
+const emit = defineEmits(['unmount_print']);
 
-    this.printInit();
-  }
+const state = reactive({
+  parametrs_product: false,
+  productModalKey: random(1, 999),
+  is_not_product: false,
+  select_product: null,
+  getOneShipments: computed(() => store.getters.getOneShipments)
+});
+
+const shipmentsNullOneHandle = str => {
+  return shipmentsNullOne(str);
 };
+
+const openIzd = izd => {
+  if (!izd || !izd.id) return false;
+  state.parametrs_product = izd.id;
+  state.productModalKey = random(1, 999);
+};
+
+const printInit = () => {
+  setTimeout(() => {
+    print({
+      printable: 'tablebody2',
+      type: 'html',
+      targetStyles: ['*'],
+      documentTitle: 'Комплектация заказа',
+      ignoreElements: ['complect', 'check', 'description'],
+      font_size: '10pt',
+      maxWidth: '100%',
+      onLoadingEnd() {
+        emit('unmount_print');
+      }
+    });
+  });
+};
+
+onMounted(async () => {
+  if (props.shipments && props.shipments.id)
+    await store.dispatch('childrenSord', props.shipments.id);
+
+  if (state.getOneShipments.productId) {
+    const res = await this.getAllProductByIdLight(
+      state.getOneShipments.productId
+    );
+    if (res) state.select_product = res;
+  } else state.is_not_product = true;
+
+  printInit();
+});
+
+//   },
+//   async mounted() {
+
+//   }
+// };
 </script>

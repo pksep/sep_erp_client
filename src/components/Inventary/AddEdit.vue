@@ -25,7 +25,7 @@
             Выбор типа и подтипа
             <span
               class="btn-change-type"
-              v-if="$route.params.edit != 'create'"
+              v-if="route.params.edit != 'create'"
               @click="changeTypeForEdit"
               >Изменить тип и подтип</span
             >

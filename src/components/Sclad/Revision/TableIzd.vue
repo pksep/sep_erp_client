@@ -26,7 +26,7 @@
         </td>
       </tr>
     </tbody>
-    <tr v-for="prod in allProduct" :key="prod" class="td-row">
+    <tr v-for="prod in state.allProduct" :key="prod" class="td-row">
       <td @dblclick="e => setObject(prod, e.target.parentElement)">
         {{ prod.fabricNumber }}
       </td>
@@ -50,59 +50,53 @@
   </table>
 
   <ProductModalInfo
-    :id="parametrs_product"
-    :key="productModalKey"
-    v-if="parametrs_product"
+    :id="state.parametrs_product"
+    :key="state.productModalKey"
+    v-if="state.parametrs_product"
   />
   <PromptMiniModal
-    v-if="keyPromptModal"
-    :key="keyPromptModal"
-    :text="'Изменить количество на: ' + update_kolvo + ' ?'"
+    v-if="state.keyPromptModal"
+    :key="state.keyPromptModal"
+    :text="'Изменить количество на: ' + state.update_kolvo + ' ?'"
     @unmount="unmount_prompt"
   />
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapMutations } from 'vuex';
-import MixRevision from '@/mixins/revision_table';
 import PromptMiniModal from '@/UI/PromptMiniModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 
-export default {
-  data() {
-    return {
-      tr: null,
+import { reactive, onMounted, computed } from 'vue';
+import { useStore } from 'vuex';
 
-      parametrs_product: null,
-      productModalKey: null
-    };
-  },
-  components: {
-    ProductModalInfo,
-    PromptMiniModal
-  },
-  mixins: [MixRevision],
-  computed: mapGetters(['allProduct']),
-  methods: {
-    ...mapMutations(['searchProduct']),
-    async setObject(prod, e) {
-      this.selected = prod;
-      this.tr = eSelectSpan(this.tr, e);
+const store = useStore();
 
-      if (!prod.id) return false;
+const state = reactive({
+  tr: null,
 
-      this.parametrs_product = prod.id;
-      this.productModalKey = random(1, 999);
-    },
-    keySearch(str) {
-      this.searchProduct(String(str));
-    }
-  },
-  mounted() {
-    this.type_object = 'product';
-  }
+  parametrs_product: null,
+  productModalKey: null,
+  allProduct: computed(() => store.getters.allProduct)
+});
+
+const setObject = async (prod, e) => {
+  state.selected = prod;
+  state.tr = eSelectSpan(state.tr, e);
+
+  if (!prod.id) return false;
+
+  state.parametrs_product = prod.id;
+  state.productModalKey = random(1, 999);
 };
+
+const keySearch = str => {
+  store.commit('searchProduct', String(str));
+};
+
+onMounted(() => {
+  state.type_object = 'product';
+});
 </script>
 <style>
 .table_content {

@@ -21,7 +21,7 @@
           <th>Статус</th>
         </tr>
       </tbody>
-      <tbody v-for="item of items" :key="item.id">
+      <tbody v-for="item of props.items" :key="item.id">
         <tr>
           <td
             style="width: 100px"
@@ -99,33 +99,27 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import { eSelectSpan } from '../../../js/methods';
-import MaterialMixin from '@/mixins/materials_deficit';
+import { reactive } from 'vue';
 
-export default {
-  props: {
-    items: {
-      type: Array,
-      default: () => []
-    },
-    typeCategory: {
-      type: String,
-      default: 'mat'
-    }
+const props = defineProps({
+  items: {
+    type: Array,
+    default: () => []
   },
-  data() {
-    return {
-      tr: null
-    };
-  },
-  mixins: [MaterialMixin],
-  methods: {
-    setObject(obj, e) {
-      console.log(obj);
-      this.tr = eSelectSpan(this.tr, e);
-    }
+  typeCategory: {
+    type: String,
+    default: 'mat'
   }
+});
+
+const state = reactive({
+  tr: null
+});
+
+const setObject = (obj, e) => {
+  state.tr = eSelectSpan(state.tr, e);
 };
 </script>
 

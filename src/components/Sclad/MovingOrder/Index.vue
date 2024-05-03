@@ -21,7 +21,7 @@
           </tr>
           <tr
             class="td-row"
-            v-for="order of getAllDeliveries"
+            v-for="order of state.getAllDeliveries"
             @click="e => selectOrder(order, e.target.parentElement)"
             :key="order"
           >
@@ -44,7 +44,7 @@
                     <th>Примечание</th>
                   </tr>
                   <tr
-                    v-for="material of detals_order"
+                    v-for="material of state.detals_order"
                     :key="material"
                     class="td-row"
                   >
@@ -74,49 +74,51 @@
       </div>
       <div class="btn-control">
         <button class="btn-small" @click="editOrder">Печать</button>
-        <button v-if="hasAcess" class="btn-small btn-add" @click="newMoving">
+        <button
+          v-if="state.hasAcess"
+          class="btn-small btn-add"
+          @click="newMoving"
+        >
           Создать перемещение
         </button>
       </div>
     </div>
-    <AddMovind v-if="showAddMoving" :key="keyAddMovind" />
+    <AddMovind v-if="state.showAddMoving" :key="state.keyAddMovind" />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import AddMovind from './AddMovingModal';
-import { mapGetters } from 'vuex';
 import DatePicterRange from '@/UI/DatePicterRange';
-export default {
-  data() {
-    return {
-      detals_order: [],
-      span: null,
-      order: null,
-      order_parametr: null,
 
-      showAddMoving: false,
-      keyAddMovind: random(1, 999)
-    };
-  },
-  computed: {
-    ...mapGetters(['getAllDeliveries', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('sclad', 'changeEverything', 'relocation', true);
-    }
-  },
-  components: { DatePicterRange, AddMovind },
-  methods: {
-    newMoving() {
-      this.showAddMoving = true;
-      this.keyAddMovind = random(1, 999);
-    },
-    changeDatePicterRange(val) {
-      console.log(val);
-    }
-  },
-  async mounted() {}
+import { reactive, onMounted, computed } from 'vue';
+import { useStore } from 'vuex';
+const store = useStore();
+
+const state = reactive({
+  detals_order: [],
+  span: null,
+  order: null,
+  order_parametr: null,
+
+  showAddMoving: false,
+  keyAddMovind: random(1, 999),
+  getAllDeliveries: computed(() => store.getters.getAllDeliveries),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('sclad', 'changeEverything', 'relocation', true)
+  )
+});
+
+const newMoving = () => {
+  state.showAddMoving = true;
+  state.keyAddMovind = random(1, 999);
 };
+
+const changeDatePicterRange = val => {
+  console.log(val);
+};
+
+onMounted(async () => {});
 </script>
 
 <style scoped>

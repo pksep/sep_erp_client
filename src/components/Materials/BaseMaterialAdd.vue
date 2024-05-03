@@ -3,7 +3,7 @@
     <div class="content-left">
       <h3>
         {{
-          $route.params.type == 'create'
+          route.params.type == 'create'
             ? 'Создать'
             : 'Редактировать' || 'Создать с копированием'
         }}
@@ -12,15 +12,15 @@
       <div class="block">
         <div>
           <span class="span-title">Наименование: </span
-          ><input type="text" v-model.trim="obj.name" />
+          ><input type="text" v-model.trim="state.obj.name" />
           <span class="span-title">Материал: </span>
-          <span v-if="getLinkId == 0">Все типы</span>
-          <span v-if="getLinkId == 1">Материалы для деталей</span>
-          <span v-if="getLinkId == 2">Покупные детали </span>
-          <span v-if="getLinkId == 3">Расходные материалы</span>
+          <span v-if="state.getLinkId == 0">Все типы</span>
+          <span v-if="state.getLinkId == 1">Материалы для деталей</span>
+          <span v-if="state.getLinkId == 2">Покупные детали </span>
+          <span v-if="state.getLinkId == 3">Расходные материалы</span>
           <p>
             <label class="label" for="attention">Выделить</label>
-            <input type="checkbox" id="attention" v-model="attention" />
+            <input type="checkbox" id="attention" v-model="state.attention" />
           </p>
         </div>
       </div>
@@ -28,13 +28,13 @@
         Выбор типа и подипа
 
         <span
-          v-if="$route.params.type == 'edit' && !isEditTypeSubtype"
+          v-if="route.params.type == 'edit' && !state.isEditTypeSubtype"
           class="btn-change-type"
           @click="changeTypeForEdit"
           >Изменить тип и подтип</span
         >
         <span
-          v-if="$route.params.type == 'edit' && isEditTypeSubtype"
+          v-if="route.params.type == 'edit' && state.isEditTypeSubtype"
           class="btn-change-type"
           @click="clearTypeSubtypeForEdit"
           >Сбросить тип и подтип</span
@@ -45,7 +45,7 @@
           <div>
             <DynamicComponentTable
               :width="'width-260'"
-              :items="typeMaterialToShow || []"
+              :items="state.typeMaterialToShow || []"
               :title="'Тип (Тип профиля заготовки)'"
               :type="'type'"
               @search="searchTypeMaterial"
@@ -53,10 +53,10 @@
             />
             <DynamicComponentTable
               :width="'width-260'"
-              :items="subtypeMaterialsToShow || []"
+              :items="state.subtypeMaterialsToShow || []"
               :title="'Подтип (Материал заготовки)'"
               :type="'subtypeMaterial'"
-              @search="searchPT"
+              @search="searchSubtype"
               @clickMat="clickMat"
             />
           </div>
@@ -65,7 +65,7 @@
             maxlength="250"
             cols="30"
             rows="10"
-            v-model="obj.description"
+            v-model="state.obj.description"
           ></textarea>
           <h3>История изменений</h3>
           <h3>Принадлежность</h3>
@@ -85,7 +85,7 @@
                 <input
                   type="text"
                   class="select-small"
-                  v-model.trim="obj.deliveryTime"
+                  v-model.trim="state.obj.deliveryTime"
                 />
               </td>
             </tr>
@@ -95,38 +95,38 @@
                 <input
                   value="1"
                   type="checkbox"
-                  v-model="obj.units_measurement[0].used"
+                  v-model="state.obj.units_measurement[0].used"
                 />
                 шт
                 <input
                   value="2"
                   type="checkbox"
-                  v-model="obj.units_measurement[1].used"
+                  v-model="state.obj.units_measurement[1].used"
                 />
                 л
                 <input
                   value="3"
                   type="checkbox"
-                  v-model="obj.units_measurement[2].used"
+                  v-model="state.obj.units_measurement[2].used"
                 />
                 кг
                 <input
                   value="4"
                   type="checkbox"
-                  v-model="obj.units_measurement[3].used"
+                  v-model="state.obj.units_measurement[3].used"
                 />
                 м
                 <input
                   value="5"
                   type="checkbox"
-                  v-model="obj.units_measurement[4].used"
+                  v-model="state.obj.units_measurement[4].used"
                 />
                 м.куб
               </td>
             </tr>
           </table>
           <h3>Характеристики</h3>
-          <table v-if="$route.params.type === 'edit'">
+          <table v-if="route.params.type === 'edit'">
             <tr>
               <th>Наименование</th>
               <th>ЕИ</th>
@@ -140,7 +140,7 @@
                 <input
                   type="text"
                   class="select-small"
-                  v-model.trim="obj.characteristics['length'].znach"
+                  v-model.trim="state.obj.characteristics['length'].znach"
                 />
               </td>
             </tr>
@@ -152,7 +152,7 @@
                 <input
                   type="text"
                   class="select-small"
-                  v-model.trim="obj.characteristics.width.znach"
+                  v-model.trim="state.obj.characteristics.width.znach"
                 />
               </td>
             </tr>
@@ -164,7 +164,7 @@
                 <input
                   type="text"
                   class="select-small"
-                  v-model.trim="obj.characteristics.height.znach"
+                  v-model.trim="state.obj.characteristics.height.znach"
                 />
               </td>
             </tr>
@@ -176,7 +176,7 @@
                 <input
                   type="text"
                   class="select-small"
-                  v-model.trim="obj.characteristics.wallThickness.znach"
+                  v-model.trim="state.obj.characteristics.wallThickness.znach"
                 />
               </td>
             </tr>
@@ -188,7 +188,7 @@
                 <input
                   type="text"
                   class="select-small"
-                  v-model.trim="obj.characteristics.outsideDiameter.znach"
+                  v-model.trim="state.obj.characteristics.outsideDiameter.znach"
                 />
               </td>
             </tr>
@@ -200,7 +200,7 @@
                 <input
                   type="text"
                   class="select-small"
-                  v-model.trim="obj.characteristics.thickness.znach"
+                  v-model.trim="state.obj.characteristics.thickness.znach"
                 />
               </td>
             </tr>
@@ -212,7 +212,9 @@
                 <input
                   type="text"
                   class="select-small"
-                  v-model.trim="obj.characteristics.areaCrossSectional.znach"
+                  v-model.trim="
+                    state.obj.characteristics.areaCrossSectional.znach
+                  "
                 />
               </td>
             </tr>
@@ -224,7 +226,7 @@
                 <input
                   type="text"
                   class="select-small"
-                  v-model.trim="obj.characteristics.density.znach"
+                  v-model.trim="state.obj.characteristics.density.znach"
                 />
               </td>
             </tr>
@@ -240,7 +242,7 @@
               <th>ИНН</th>
               <th>Наименование</th>
             </tr>
-            <tr v-for="prov in providers" :key="prov">
+            <tr v-for="prov in state.providers" :key="prov">
               <td
                 class="center_block checkbox_parent"
                 style="border: none; border-bottom: 1px solid #e4e4e4ce"
@@ -251,7 +253,7 @@
               <td>{{ prov.name }}</td>
             </tr>
           </table>
-          <div class="btn-control" v-if="hasAcess" style="width: 84%">
+          <div class="btn-control" v-if="state.hasAcess" style="width: 84%">
             <button class="btn-small btn-add" @click="addProvider">
               Добавить из базы
             </button>
@@ -260,10 +262,10 @@
           <div class="slider">
             <h3>Фото и видео</h3>
             <MediaSlider
-              v-if="dataMedia.length"
+              v-if="state.dataMedia.length"
               :static="true"
-              :data="dataMedia"
-              :key="dataMedia.length"
+              :data="state.dataMedia"
+              :key="state.dataMedia.length"
               :width="'width: 30%;'"
               :width_main="'width: 97%;'"
             />
@@ -273,12 +275,16 @@
           </div>
           <div>
             <MiniTableDocument
-              :arrFileGet="arrFileGet"
-              @unmount="setDocs"
+              :arrFileGet="state.arrFileGet"
+              @unmount="unmount_set_docs"
               style="margin-top: 50px"
-              :key="arrFileGet.length"
+              :key="state.arrFileGet.length"
             />
-            <div class="btn-control" style="margin-top: 50px" v-if="hasAcess">
+            <div
+              class="btn-control"
+              style="margin-top: 50px"
+              v-if="state.hasAcess"
+            >
               <button class="btn-small" @click="addFileModal">
                 Добавить из базы
               </button>
@@ -291,18 +297,18 @@
     <div class="edit-save-block block">
       <button class="btn-status" @click="exit">Назад</button>
       <button class="btn-status" @click="exit">Отменить</button>
-      <div v-if="hasAcess">
+      <div v-if="state.hasAcess">
         <button
           class="btn-status btn-black"
           @click="save"
-          v-if="$route.params.type != 'edit'"
+          v-if="route.params.type != 'edit'"
         >
           Сохранить
         </button>
         <button
           class="btn-status btn-black"
-          @click="save(this.getOneMaterial.id)"
-          v-if="$route.params.type == 'edit'"
+          @click="save(state.getOneMaterial.id)"
+          v-if="route.params.type == 'edit'"
         >
           Обновить
         </button>
@@ -310,447 +316,415 @@
     </div>
     <ListProvider
       @unmount="pushProvider"
-      :key="keyWhenModalListProvider"
-      v-if="showProvider"
+      :key="state.keyWhenModalListProvider"
+      v-if="state.showProvider"
     />
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
     <BaseFileModal
-      v-if="showModalFile"
-      :key="fileModalKey"
-      :fileArrModal="arrFileGet"
+      v-if="state.showModalFile"
+      :key="state.fileModalKey"
+      :fileArrModal="state.arrFileGet"
       @unmount="unmount_filemodal"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
-<script>
+<script setup>
 import { showMessage } from '@/js/';
-import { random, isEmpty } from 'lodash';
+import { random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
+import { reactive, computed, onMounted } from 'vue';
+import { useStore } from 'vuex';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ListProvider from '@/components/BaseProvider/ListProvider';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
+import { useRoute, useRouter } from 'vue-router';
 
-export default {
-  data() {
-    return {
-      rootMaterial: null,
-      subtypeMaterial: null,
-      arrFileGet: [],
-      isEditTypeSubtype: false,
-      itemFiles: null,
-      formData: null,
-      showProvider: false,
-      providers: [],
-      providersId: [],
-      keyWhenModalListProvider: random(10, 999),
-      keyWhenModalGenerateFileOpen: random(1, 999),
-      attention: false,
-      loader: false,
-      dataMedia: [],
+const store = useStore();
+const route = useRoute();
+const router = useRouter();
 
-      obj: {
-        name: '',
-        description: '',
-        rootParentId: null,
-        deliveryTime: 0,
+const state = reactive({
+  rootMaterial: null,
+  subtypeMaterial: null,
+  arrFileGet: [],
+  isEditTypeSubtype: false,
+  itemFiles: null,
+  formData: null,
+  showProvider: false,
+  providers: [],
+  providersId: [],
+  keyWhenModalListProvider: random(10, 999),
+  keyWhenModalGenerateFileOpen: random(1, 999),
+  attention: false,
+  loader: false,
+  dataMedia: [],
+  obj: {
+    name: '',
+    description: '',
+    rootParentId: null,
+    deliveryTime: 0,
 
-        units_measurement: [
-          {
-            units_type: 1,
-            shipments: 0,
-            delivery: 0,
-            quantity: 0,
-            price: 0,
-            used: true,
-            min_remaining: 0
-          },
-          {
-            units_type: 2,
-            shipments: 0,
-            delivery: 0,
-            quantity: 0,
-            price: 0,
-            used: false,
-            min_remaining: 0
-          },
-          {
-            units_type: 3,
-            shipments: 0,
-            delivery: 0,
-            quantity: 0,
-            price: 0,
-            used: false,
-            min_remaining: 0
-          },
-          {
-            units_type: 4,
-            shipments: 0,
-            delivery: 0,
-            quantity: 0,
-            price: 0,
-            used: false,
-            min_remaining: 0
-          },
-          {
-            units_type: 5,
-            shipments: 0,
-            delivery: 0,
-            quantity: 0,
-            price: 0,
-            used: false,
-            min_remaining: 0
-          }
-        ],
-        characteristics: {
-          density: {
-            used: false,
-            edizmId: 9,
-            znach: 0,
-            shortName: 'kg/m3'
-          },
-          length: {
-            used: false,
-            edizmId: 6,
-            znach: 0,
-            shortName: 'mm'
-          },
-          width: {
-            used: false,
-            edizmId: 6,
-            znach: 0,
-            shortName: 'mm'
-          },
-          height: {
-            used: false,
-            edizmId: 6,
-            znach: 0,
-            shortName: 'mm'
-          },
-          wallThickness: {
-            used: false,
-            edizmId: 6,
-            znach: 0,
-            shortName: 'mm'
-          },
-          outsideDiameter: {
-            used: false,
-            edizmId: 6,
-            znach: 0,
-            shortName: 'mm'
-          },
-          thickness: {
-            used: false,
-            edizmId: 6,
-            znach: 0,
-            shortName: 'mm'
-          },
-          areaCrossSectional: {
-            used: false,
-            edizmId: 8,
-            znach: 0,
-            shortName: 'm2'
-          }
-        }
+    units_measurement: [
+      {
+        units_type: 1,
+        shipments: 0,
+        delivery: 0,
+        quantity: 0,
+        price: 0,
+        used: true,
+        min_remaining: 0
       },
-      click_short_t_pt: false,
-      showModalFile: false,
-      fileModalKey: random(1, 999),
-      subtypeMaterialsToShow: null,
-      typeMaterialToShow: null
-    };
-  },
-  components: {
-    DynamicComponentTable,
-    ListProvider,
-    OpensFile,
-    BaseFileModal,
-    MiniTableDocument,
-    MediaSlider
-  },
-  computed: {
-    ...mapGetters([
-      'alltypeMaterials',
-      'allSubTypeMaterial',
-      'getOneMaterial',
-      'getLinkId',
-      'hasRoleAcess'
-    ]),
-    hasAcess() {
-      return this.hasRoleAcess('baseMaterial', 'changeEverything');
+      {
+        units_type: 2,
+        shipments: 0,
+        delivery: 0,
+        quantity: 0,
+        price: 0,
+        used: false,
+        min_remaining: 0
+      },
+      {
+        units_type: 3,
+        shipments: 0,
+        delivery: 0,
+        quantity: 0,
+        price: 0,
+        used: false,
+        min_remaining: 0
+      },
+      {
+        units_type: 4,
+        shipments: 0,
+        delivery: 0,
+        quantity: 0,
+        price: 0,
+        used: false,
+        min_remaining: 0
+      },
+      {
+        units_type: 5,
+        shipments: 0,
+        delivery: 0,
+        quantity: 0,
+        price: 0,
+        used: false,
+        min_remaining: 0
+      }
+    ],
+    characteristics: {
+      density: {
+        used: false,
+        edizmId: 9,
+        znach: 0,
+        shortName: 'kg/m3'
+      },
+      length: {
+        used: false,
+        edizmId: 6,
+        znach: 0,
+        shortName: 'mm'
+      },
+      width: {
+        used: false,
+        edizmId: 6,
+        znach: 0,
+        shortName: 'mm'
+      },
+      height: {
+        used: false,
+        edizmId: 6,
+        znach: 0,
+        shortName: 'mm'
+      },
+      wallThickness: {
+        used: false,
+        edizmId: 6,
+        znach: 0,
+        shortName: 'mm'
+      },
+      outsideDiameter: {
+        used: false,
+        edizmId: 6,
+        znach: 0,
+        shortName: 'mm'
+      },
+      thickness: {
+        used: false,
+        edizmId: 6,
+        znach: 0,
+        shortName: 'mm'
+      },
+      areaCrossSectional: {
+        used: false,
+        edizmId: 8,
+        znach: 0,
+        shortName: 'm2'
+      }
     }
   },
-  methods: {
-    ...mapActions([
-      'getAllTypeMaterial',
-      'getOneSubType',
-      'createNewMaterial',
-      'fetchGetOneMaterial',
-      'getAllSubtypeMaterial',
-      'getIncludeForMaterial'
-    ]),
-    ...mapMutations([
-      'filterMaterialBySubtype',
-      'filterMaterialById',
-      'filterSubtypeMaterialById',
-      'searchTypeMutation',
-      'searchSubtypeMaterial',
-      'delitPathNavigate',
-      'setOneTypeMaterialMytation',
-      'addOneMaterial'
-    ]),
+  click_short_t_pt: false,
+  showModalFile: false,
+  fileModalKey: random(1, 999),
+  subtypeMaterialsToShow: null,
+  typeMaterialToShow: null,
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseMaterial', 'changeEverything')
+  ),
+  allTypeMaterials: computed(() => store.getters.alltypeMaterials),
+  allSubTypeMaterial: computed(() => store.getters.allSubTypeMaterial),
+  getOneMaterial: computed(() => store.getters.getOneMaterial),
+  getLinkId: computed(() => store.getters.getLinkId)
+});
 
-    unmount_filemodal(res) {
-      if (res) this.arrFileGet = res;
-      this.arrFileGet.forEach(d =>
-        this.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path })
-      );
-    },
-    pushProvider(provider) {
-      if (!provider) return 0;
-      this.providers.push(provider);
-      this.providersId.push({ id: provider.id });
-    },
-    addProvider() {
-      this.showProvider = true;
-      this.keyWhenModalListProvider = random(10, 999);
-    },
-    file_unmount(e) {
-      if (!e) return 0;
-      this.formData = e.formData;
-      const form = this.formData;
-      const file = form.get('document');
-      this.arrFileGet.push(file);
+const unmount_filemodal = res => {
+  if (res) state.arrFileGet = res;
+  state.arrFileGet.forEach(d =>
+    state.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path })
+  );
+};
 
-      const sliderData = {
-        path: file.url,
-        type: file.typefile,
-        name: file.name
-      };
-      this.dataMedia.push(sliderData);
-    },
-    async save(id = null) {
-      if (this.$route.params.type != 'edit') {
-        if (this.obj.name == '')
-          return showMessage('', 'У материала должно быть имя', 'w');
-        if (!this.subtypeMaterial)
-          return showMessage('', 'Выберите Подтип для материала', 'w');
-        if (!this.rootMaterial)
-          return showMessage('', 'Выберите Тип для материала', 'w');
-      }
+const unmount_set_docs = doc => {
+  state.itemFiles = doc;
+  state.keyWhenModalGenerateFileOpen = random(1, 999);
+};
 
-      const dat = this.obj;
+const file_unmount = e => {
+  if (!e) return 0;
+  state.formData = e.formData;
+  const form = state.formData;
+  const file = form.get('document');
+  state.arrFileGet.push(file);
 
-      if (!this.formData) this.formData = new FormData();
+  const sliderData = {
+    path: file.url,
+    type: file.typefile,
+    name: file.name
+  };
+  state.dataMedia.push(sliderData);
+};
 
-      id && this.formData.append('id', Number(id));
+const pushProvider = provider => {
+  if (!provider) return 0;
+  state.providers.push(provider);
+  state.providersId.push({ id: provider.id });
+};
 
-      this.rootMaterial &&
-        this.formData.append('rootParentId', this.rootMaterial.id);
+const addProvider = () => {
+  state.showProvider = true;
+  state.keyWhenModalListProvider = random(10, 999);
+};
 
-      this.formData.append('subtypeMaterialId', this.subtypeMaterial.id);
-      this.formData.append('name', dat.name);
+const save = async (id = null) => {
+  if (route.params.type != 'edit') {
+    if (state.obj.name == '')
+      return showMessage('', 'У материала должно быть имя', 'w');
+    if (!state.subtypeMaterial)
+      return showMessage('', 'Выберите Подтип для материала', 'w');
+    if (!state.rootMaterial)
+      return showMessage('', 'Выберите Тип для материала', 'w');
+  }
 
-      // 3D печать Трубки, рукава гидравлические TEST
-      Object.values(dat.characteristics).forEach(el => {
-        el.used = el.znach ? true : false;
-        return el;
-      });
-      this.formData.append(
-        'characteristics',
-        JSON.stringify(dat.characteristics)
-      );
+  const dat = state.obj;
 
-      this.formData.append('deliveryTime', dat.deliveryTime);
+  if (!state.formData) state.formData = new FormData();
 
-      this.formData.append(
-        'units_measurement',
-        JSON.stringify(dat.units_measurement)
-      );
-      this.formData.append('providers', this.providersId);
-      this.formData.append('description', dat.description);
-      this.formData.append('attention', this.attention);
+  id && state.formData.append('id', Number(id));
 
-      const files = this.arrFileGet.map(file => file.id);
-      this.formData.append('file_base', JSON.stringify(files));
+  state.rootMaterial &&
+    state.formData.append('rootParentId', state.rootMaterial.id);
 
-      this.loader = true;
+  state.formData.append('subtypeMaterialId', state.subtypeMaterial.id);
+  state.formData.append('name', dat.name);
 
-      const res = await this.createNewMaterial(this.formData);
-      this.loader = false;
-      res &&
-        showMessage(
-          '',
-          'Успешно!. Перенаправление на главную страницу...',
-          's'
-        );
-      setTimeout(() => {
-        this.$router.push('/basematerial');
-        this.delitPathNavigate(this.$route.path);
-      }, 3000);
-    },
-    async clickMat(mat, type) {
-      if (type == 'type') {
-        this.rootMaterial = mat;
-        this.setOneTypeMaterialMytation(mat);
-        if (mat.subtypeMaterialId && mat.instance_type != 1)
-          this.filterMaterialBySubtype(mat.subtypeMaterials);
-        this.obj.name = this.rootMaterial.name;
-      }
-      if (type == 'subtypeMaterial') {
-        const mats = await this.getOneSubType(mat.id);
-        if (!mats) return 0;
+  // 3D печать Трубки, рукава гидравлические TEST
+  Object.values(dat.characteristics).forEach(el => {
+    el.used = el.znach ? true : false;
+    return el;
+  });
+  state.formData.append('characteristics', JSON.stringify(dat.characteristics));
 
-        this.subtypeMaterial = mats;
-        if (this.subtypeMaterial.density)
-          this.obj.characteristics.density.znach = this.subtypeMaterial.density;
+  state.formData.append('deliveryTime', dat.deliveryTime);
 
-        if (this.rootMaterial)
-          this.obj.name =
-            this.rootMaterial.name + ' ' + this.subtypeMaterial.name;
-        else {
-          this.obj.name = '';
-          this.obj.name = this.obj.name + ' ' + mats.name;
-        }
-      }
-    },
-    delProvider(prov) {
-      this.providers = this.providers.filter(pro => pro.id != prov.id);
-      this.providersId = this.providersId.filter(el => el.id != prov.id);
-    },
-    updateInputSelect(mat) {
-      this.obj.characteristics = mat.characteristics;
-    },
-    editGetDataMaterial() {
-      this.updateInputSelect(this.getOneMaterial);
+  state.formData.append(
+    'units_measurement',
+    JSON.stringify(dat.units_measurement)
+  );
+  state.formData.append('providers', state.providersId);
+  state.formData.append('description', dat.description);
+  state.formData.append('attention', state.attention);
 
-      if (
-        !this.getOneMaterial ||
-        !this.getOneMaterial.typeMaterial ||
-        !this.getOneMaterial.subtypeMaterialId
-      )
-        return this.$router.push('/basematerial');
+  const files = state.arrFileGet.map(file => file.id);
+  state.formData.append('file_base', JSON.stringify(files));
 
-      this.filterMaterialById(this.getOneMaterial.typeMaterial.id);
-      this.filterSubtypeMaterialById(this.getOneMaterial.subtypeMaterialId);
+  state.loader = true;
 
-      this.subtypeMaterial = this.getOneMaterial.subtypeMaterial;
-      this.rootMaterial = this.getOneMaterial.typeMaterial;
-      this.attention = this.getOneMaterial.attention;
+  const res = await store.dispatch('createNewMaterial', state.formData);
+  state.loader = false;
+  res &&
+    showMessage('', 'Успешно!. Перенаправление на главную страницу...', 's');
+  setTimeout(() => {
+    router.push('/basematerial');
+    store.commit('delitPathNavigate', route.path);
+  }, 3000);
+};
 
-      this.obj.description = this.getOneMaterial.description;
-      this.obj.name = this.getOneMaterial.name;
+const clickMat = async (mat, type) => {
+  if (type == 'type') {
+    state.rootMaterial = mat;
+    store.commit('setOneTypeMaterialMytation', mat);
+    if (mat.subtypeMaterialId && mat.instance_type != 1)
+      store.commit('filterMaterialBySubtype', mat.subtypeMaterials);
+    state.obj.name = state.rootMaterial.name;
+  }
+  if (type == 'subtypeMaterial') {
+    const mats = await store.dispatch('getOneSubType', mat.id);
+    if (!mats) return 0;
 
-      if (this.getOneMaterial.deliveryTime)
-        this.obj.deliveryTime = this.getOneMaterial.deliveryTime;
+    state.subtypeMaterial = mats;
+    if (state.subtypeMaterial.density)
+      state.obj.characteristics.density.znach = state.subtypeMaterial.density;
 
-      if (this.getOneMaterial.units_measurement)
-        this.obj.units_measurement = this.getOneMaterial.units_measurement;
-      this.providers = this.getOneMaterial.providers;
-      if (this.providers)
-        this.providers.forEach(provider =>
-          this.providersId.push({ id: provider.id })
-        );
-      if (this.$route.params.type == 'edit') {
-        if (this.getOneMaterial.documents) {
-          this.arrFileGet = this.getOneMaterial.documents;
-
-          this.arrFileGet.forEach(file =>
-            this.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
-          );
-        }
-      }
-    },
-    async changeTypeForEdit() {
-      this.loader = true;
-      this.isEditTypeSubtype = true;
-      await this.getAllTypeMaterial();
-      await this.getAllSubtypeMaterial();
-      this.subtypeMaterialsToShow = this.allSubTypeMaterial;
-      this.typeMaterialToShow = this.alltypeMaterials;
-      this.loader = false;
-    },
-    async clearTypeSubtypeForEdit() {
-      this.subtypeMaterialsToShow = [this.getOneMaterial.subtypeMaterial];
-      this.typeMaterialToShow = [this.getOneMaterial.typeMaterial];
-    },
-    searchTypeMaterial(val) {
-      this.searchTypeMutation(val);
-    },
-    searchPT(val) {
-      this.searchSubtypeMaterial(val);
-    },
-    isEmptyForPug(obj) {
-      return isEmpty(obj);
-    },
-    setDocs(doc) {
-      this.itemFiles = doc;
-      this.keyWhenModalGenerateFileOpen = random(1, 999);
-    },
-    addFileModal() {
-      this.fileModalKey = random(1, 999);
-      this.showModalFile = true;
-    },
-    exit() {
-      this.$router.back();
-      this.delitPathNavigate(this.$route.path);
-    },
-    async updateVariables() {
-      this.loader = true;
-      this.isEditTypeSubtype = false;
-      const material = await this.fetchGetOneMaterial({
-        id: this.$route.params.id,
-        light: true
-      });
-      this.loader = false;
-      if (!material) return this.exit();
-      if (this.$route.params.type !== 'add') {
-        this.subtypeMaterialsToShow = [material.subtypeMaterial];
-        this.typeMaterialToShow = [material.typeMaterial];
-      }
-
-      this.loader = true;
-      const includes = await this.getIncludeForMaterial({
-        id: material.id,
-        includes: ['documents', 'providers']
-      });
-      this.loader = false;
-
-      if (includes?.documents) material.documents = includes.documents;
-      if (includes?.providers) material.providers = includes.providers;
-      this.addOneMaterial(material);
-      this.editGetDataMaterial();
-    },
-    /**
-     * Показываем характеристику по ключу
-     */
-    isShowCharacteristics(key) {
-      const rootChars =
-        this.rootMaterial?.characteristics &&
-        this.rootMaterial?.characteristics[key]?.znach === 'permanent';
-
-      const matChars =
-        this.obj.characteristics && this.obj.characteristics[key]?.used;
-
-      return rootChars || matChars ? true : false;
+    if (state.rootMaterial)
+      state.obj.name =
+        state.rootMaterial.name + ' ' + state.subtypeMaterial.name;
+    else {
+      state.obj.name = '';
+      state.obj.name = state.obj.name + ' ' + mats.name;
     }
-  },
-  async mounted() {
-    if (['edit', 'copy'].includes(this.$route.params.type)) {
-      if (!this.$route.params.id) return this.exit();
-      await this.updateVariables();
-    } else await this.changeTypeForEdit();
   }
 };
+const delProvider = prov => {
+  state.providers = state.providers.filter(pro => pro.id != prov.id);
+  state.providersId = state.providersId.filter(el => el.id != prov.id);
+};
+const updateInputSelect = mat => {
+  state.obj.characteristics = mat.characteristics;
+};
+const editGetDataMaterial = () => {
+  updateInputSelect(state.getOneMaterial);
+
+  if (
+    !state.getOneMaterial ||
+    !state.getOneMaterial.typeMaterial ||
+    !state.getOneMaterial.subtypeMaterialId
+  )
+    return router.push('/basematerial');
+
+  store.commit('filterMaterialById', state.getOneMaterial.typeMaterial.id);
+  store.commit(
+    'filterSubtypeMaterialById',
+    state.getOneMaterial.subtypeMaterialId
+  );
+
+  state.subtypeMaterial = state.getOneMaterial.subtypeMaterial;
+  state.rootMaterial = state.getOneMaterial.typeMaterial;
+  state.attention = state.getOneMaterial.attention;
+
+  state.obj.description = state.getOneMaterial.description;
+  state.obj.name = state.getOneMaterial.name;
+
+  if (state.getOneMaterial.deliveryTime)
+    state.obj.deliveryTime = state.getOneMaterial.deliveryTime;
+
+  if (state.getOneMaterial.units_measurement)
+    state.obj.units_measurement = state.getOneMaterial.units_measurement;
+  state.providers = state.getOneMaterial.providers;
+  if (state.providers)
+    state.providers.forEach(provider =>
+      state.providersId.push({ id: provider.id })
+    );
+  if (route.params.type == 'edit') {
+    if (state.getOneMaterial.documents) {
+      state.arrFileGet = state.getOneMaterial.documents;
+
+      state.arrFileGet.forEach(file =>
+        state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      );
+    }
+  }
+};
+const changeTypeForEdit = async () => {
+  state.loader = true;
+  state.isEditTypeSubtype = true;
+  await store.dispatch('getAllTypeMaterial');
+  await store.dispatch('getAllSubtypeMaterial');
+  state.subtypeMaterialsToShow = state.allSubTypeMaterial;
+  state.typeMaterialToShow = state.allTypeMaterials;
+  state.loader = false;
+};
+const clearTypeSubtypeForEdit = async () => {
+  state.subtypeMaterialsToShow = [state.getOneMaterial.subtypeMaterial];
+  state.typeMaterialToShow = [state.getOneMaterial.typeMaterial];
+};
+const searchTypeMaterial = val => {
+  store.commit('searchTypeMutation', val);
+};
+const searchSubtype = val => {
+  store.commit('searchSubtypeMaterial', val);
+};
+
+const addFileModal = () => {
+  state.fileModalKey = random(1, 999);
+  state.showModalFile = true;
+};
+const exit = () => {
+  router.back();
+  store.commit('delitPathNavigate', route.path)();
+};
+const updateVariables = async () => {
+  state.loader = true;
+  state.isEditTypeSubtype = false;
+  const material = await store.dispatch('fetchGetOneMaterial', {
+    id: route.params.id,
+    light: true
+  });
+  state.loader = false;
+  if (!material) return exit();
+  if (route.params.type !== 'add') {
+    state.subtypeMaterialsToShow = [material.subtypeMaterial];
+    state.typeMaterialToShow = [material.typeMaterial];
+  }
+
+  state.loader = true;
+  const includes = await store.dispatch('getIncludeForMaterial', {
+    id: material.id,
+    includes: ['documents', 'providers']
+  });
+  state.loader = false;
+
+  if (includes?.documents) material.documents = includes.documents;
+  if (includes?.providers) material.providers = includes.providers;
+  store.commit('addOneMaterial', material);
+  editGetDataMaterial();
+};
+/**
+ * Показываем характеристику по ключу
+ */
+const isShowCharacteristics = key => {
+  const rootChars =
+    state.rootMaterial?.characteristics &&
+    state.rootMaterial?.characteristics[key]?.znach === 'permanent';
+
+  const matChars =
+    state.obj.characteristics && state.obj.characteristics[key]?.used;
+
+  return rootChars || matChars ? true : false;
+};
+onMounted(async () => {
+  if (['edit', 'copy'].includes(route.params.type)) {
+    if (!route.params.id) return exit();
+    await updateVariables();
+  } else await changeTypeForEdit();
+});
 </script>
 <style scoped>
 .hover {

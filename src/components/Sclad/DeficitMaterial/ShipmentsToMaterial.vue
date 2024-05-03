@@ -4,7 +4,7 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Список заказов</h3>
-        <p v-if="izd">
+        <p v-if="props.izd">
           Для
           <strong>Материала:</strong>
           {{ izd?.name }}
@@ -19,7 +19,7 @@
               <th>Кол-во Изделий на Заказ</th>
             </tr>
             <tr
-              v-for="shipment of shipments_arr"
+              v-for="shipment of state.shipments_arr"
               :key="shipment"
               class="td-row"
               @click="openShipments(shipment.id)"
@@ -33,87 +33,74 @@
           <span v-else>Заказов нет </span>
         </div>
         <div style="margin: 10px">
-          <strong>Итого: {{ allKolvo }}</strong>
+          <strong>Итого: {{ state.allKolvo }}</strong>
         </div>
       </div>
     </div>
   </div>
   <ShipmentsModal
-    :key="key_modal_shipments"
-    v-if="shipments_id"
-    :id_shipments="shipments_id"
+    :key="state.key_modal_shipments"
+    v-if="state.shipments_id"
+    :id_shipments="state.shipments_id"
   />
   <WorkerModal
-    :select_worker_id="select_worker_id"
-    v-if="select_worker_id"
-    :key="key_worker"
-    :acess="hasAcess"
+    :select_worker_id="state.select_worker_id"
+    v-if="state.select_worker_id"
+    :key="state.key_worker"
+    :acess="state.hasAcess"
   />
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import WorkerModal from '../WorkerModal';
-import MixModal from '@/mixins/mixmodal';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
-import { mapGetters } from 'vuex';
+import { useModal } from '@/mixins/composable/useModal';
 
-export default {
-  props: {
-    izd: {},
-    shipments: []
-  },
-  data() {
-    return {
-      key_modal_shipments: random(1, 999),
-      shipments_id: null,
+import { reactive, onMounted, computed } from 'vue';
+import { useStore } from 'vuex';
 
-      select_worker_id: null,
-      key_worker: random(1, 999),
+const emits = defineEmits(['unmount']);
+const store = useStore();
 
-      shipments_arr: [],
-      allKolvo: 0
-    };
-  },
-  components: { ShipmentsModal, WorkerModal },
-  computed: {
-    ...mapGetters(['hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'deficitMaterial',
-        true
-      );
-    }
-  },
-  mixins: [MixModal],
-  methods: {
-    openShipments(id) {
-      this.key_modal_shipments = random(1, 999);
-      this.shipments_id = id;
-    },
-    openScladShipments(work) {
-      if (!work?.id) return false;
-      this.select_worker_id = work.id;
-      this.key_worker = random(1, 999);
-    },
-    returnShipmentsKolvo(shipments) {
-      for (const item of shipments) {
-        if (item.date_shipments) return item.date_shipments;
-      }
-    }
-  },
-  async mounted() {
-    if (this.shipments.length) {
-      this.shipments_arr = this.$props.shipments;
-      this.shipments_arr.map(el =>
-        isNaN(Number(el?.quantity))
-          ? 0
-          : (this.allKolvo += Number(el?.quantity))
-      );
-    }
-  }
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
+const props = defineProps({
+  izd: {},
+  shipments: []
+});
+
+const state = reactive({
+  key_modal_shipments: random(1, 999),
+  shipments_id: null,
+
+  select_worker_id: null,
+  key_worker: random(1, 999),
+
+  shipments_arr: [],
+  allKolvo: 0,
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'sclad',
+      'changeEverything',
+      'deficitMaterial',
+      true
+    )
+  )
+});
+
+const openShipments = id => {
+  state.key_modal_shipments = random(1, 999);
+  state.shipments_id = id;
 };
+
+onMounted(async () => {
+  if (state.shipments.length) {
+    state.shipments_arr = props.shipments;
+    state.shipments_arr.map(el =>
+      isNaN(Number(el?.quantity)) ? 0 : (state.allKolvo += Number(el?.quantity))
+    );
+  }
+});
 </script>
 
 <style scoped>

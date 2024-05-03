@@ -1,36 +1,31 @@
 <template>
   <div>
-    <select class="select-small" v-model="selectEnumShipments">
-      <option v-for="item of enumShipments" :key="item" :value="item">
+    <select class="select-small" v-model="state.selectEnumShipments">
+      <option v-for="item of state.enumShipments" :key="item" :value="item">
         {{ item }}
       </option>
     </select>
   </div>
 </template>
 
-<script>
-import { mapMutations } from 'vuex';
+<script setup>
+import { onMounted, reactive, watch } from 'vue';
 
-export default {
-  props: {
-    status_on: {}
-  },
-  data() {
-    return {
-      enumShipments: ['Все', 'Просрочено,Заказано', 'Отгружено', 'Удалено'],
-      selectEnumShipments: 'Просрочено,Заказано'
-    };
-  },
-  watch: {
-    selectEnumShipments: function (val) {
-      this.$emit('unmount', val);
-    }
-  },
-  methods: {
-    ...mapMutations(['filterShipmentsToStatus'])
-  },
-  mounted() {
-    if (this.status_on) this.selectEnumShipments = this.status_on;
-  }
-};
+const props = defineProps({
+  status_on: {}
+});
+const emit = defineEmits(['unmount']);
+
+const state = reactive({
+  enumShipments: ['Все', 'Просрочено,Заказано', 'Отгружено', 'Удалено'],
+  selectEnumShipments: 'Просрочено,Заказано'
+});
+
+watch(state.selectEnumShipments, val => {
+  emit('unmount', val);
+});
+
+onMounted(() => {
+  if (props.status_on) state.selectEnumShipments = props.status_on;
+});
 </script>

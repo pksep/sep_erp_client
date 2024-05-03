@@ -10,7 +10,7 @@
         </tr>
         <tr
           class="tr_haracteristic td-row"
-          v-for="(har, inx) in characteristic"
+          v-for="(har, inx) in state.characteristic"
           :key="har"
           @click="selectHaracteristicFunction(har, inx)"
         >
@@ -64,7 +64,7 @@
         <td
           class="td_link center"
           @click="getMaterialForDetal()"
-          v-text="mat_zag?.name || 'Задать'"
+          v-text="state.mat_zag?.name || 'Задать'"
         ></td>
       </tr>
       <tr>
@@ -73,10 +73,10 @@
         <td
           class="td_link center"
           @click="getMaterialForDetal(true)"
-          v-text="mat_zag_zam?.name || 'Задать'"
+          v-text="state.mat_zag_zam?.name || 'Задать'"
         ></td>
       </tr>
-      <tr v-if="table_key && isShowHaracteristics('length')">
+      <tr v-if="state.table_key && isShowHaracteristics('length')">
         <td>Длина (Д)</td>
         <td class="center">мм</td>
         <td class="center">
@@ -84,12 +84,12 @@
             type="number"
             style="width: 100px"
             class="inputs-small center"
-            v-model="workpiece_characterization['length']"
+            v-model="state.workpiece_characterization['length']"
             :disabled="isDisabled('length')"
           />
         </td>
       </tr>
-      <tr v-if="table_key && isShowHaracteristics('width')">
+      <tr v-if="state.table_key && isShowHaracteristics('width')">
         <td>Ширина (Ш)</td>
         <td class="center">мм</td>
         <td class="center">
@@ -97,12 +97,12 @@
             type="number"
             style="width: 100px"
             class="inputs-small center"
-            v-model="workpiece_characterization.width"
+            v-model="state.workpiece_characterization.width"
             :disabled="isDisabled('width')"
           />
         </td>
       </tr>
-      <tr v-if="table_key && isShowHaracteristics('height')">
+      <tr v-if="state.table_key && isShowHaracteristics('height')">
         <td>Высота (В)</td>
         <td class="center">мм</td>
         <td class="center">
@@ -110,12 +110,12 @@
             type="number"
             style="width: 100px"
             class="inputs-small center"
-            v-model="workpiece_characterization.height"
+            v-model="state.workpiece_characterization.height"
             :disabled="isDisabled('height')"
           />
         </td>
       </tr>
-      <tr v-if="table_key && isShowHaracteristics('wallThickness')">
+      <tr v-if="state.table_key && isShowHaracteristics('wallThickness')">
         <td>Толщина стенки (ТС)</td>
         <td class="center">мм</td>
         <td class="center">
@@ -123,12 +123,12 @@
             type="number"
             style="width: 100px"
             class="inputs-small center"
-            v-model="workpiece_characterization.wallThickness"
+            v-model="state.workpiece_characterization.wallThickness"
             :disabled="isDisabled('wallThickness')"
           />
         </td>
       </tr>
-      <tr v-if="table_key && isShowHaracteristics('outsideDiameter')">
+      <tr v-if="state.table_key && isShowHaracteristics('outsideDiameter')">
         <td>Диаметр (НД)</td>
         <td class="center">мм</td>
         <td class="center">
@@ -136,12 +136,12 @@
             type="number"
             style="width: 100px"
             class="inputs-small center"
-            v-model="workpiece_characterization.outsideDiameter"
+            v-model="state.workpiece_characterization.outsideDiameter"
             :disabled="isDisabled('outsideDiameter')"
           />
         </td>
       </tr>
-      <tr v-if="table_key && isShowHaracteristics('thickness')">
+      <tr v-if="state.table_key && isShowHaracteristics('thickness')">
         <td>Толщина (Т)</td>
         <td class="center">мм</td>
         <td class="center">
@@ -149,12 +149,12 @@
             type="number"
             style="width: 100px"
             class="inputs-small center"
-            v-model="workpiece_characterization.thickness"
+            v-model="state.workpiece_characterization.thickness"
             :disabled="isDisabled('thickness')"
           />
         </td>
       </tr>
-      <tr v-if="table_key && isShowHaracteristics('areaCrossSectional')">
+      <tr v-if="state.table_key && isShowHaracteristics('areaCrossSectional')">
         <td>Площадь сечения (ПС)</td>
         <td class="center">м.кв</td>
         <td class="center">
@@ -162,12 +162,12 @@
             type="number"
             style="width: 100px"
             class="inputs-small center"
-            v-model="workpiece_characterization.areaCrossSectional"
+            v-model="state.workpiece_characterization.areaCrossSectional"
             :disabled="isDisabled('areaCrossSectional')"
           />
         </td>
       </tr>
-      <tr v-if="table_key && isShowHaracteristics('areaCrossSectional')">
+      <tr v-if="state.table_key && isShowHaracteristics('areaCrossSectional')">
         <td>Плотность (П)</td>
         <td class="center">кг/м.куб</td>
         <td class="center">
@@ -175,7 +175,7 @@
             type="number"
             style="width: 100px"
             class="inputs-small center"
-            v-model="workpiece_characterization.density"
+            v-model="state.workpiece_characterization.density"
             :disabled="true"
           />
         </td>
@@ -188,7 +188,7 @@
             type="number"
             style="width: 100px"
             class="inputs-small center"
-            v-model="workpiece_characterization.mass"
+            v-model="state.workpiece_characterization.mass"
           />
         </td>
       </tr>
@@ -200,14 +200,14 @@
             type="number"
             style="width: 100px; text-align: center"
             class="inputs-small center"
-            v-model="workpiece_characterization.trash"
+            v-model="state.workpiece_characterization.trash"
           />
         </td>
       </tr>
     </table>
     <ModalBaseMaterial
-      :key="modalMaterialKey"
-      v-if="modalMaterialKey"
+      :key="state.modalMaterialKey"
+      v-if="state.modalMaterialKey"
       @unmount_material="unmount_material"
       :instanMaterial="1"
       :getOneMaterial="true"

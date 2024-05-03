@@ -8,28 +8,28 @@
         <div class="body_table_instr">
           <MaterialTableList
             @set_material="unmount_set_material"
-            :defaultInstans="this.$props.instanMaterial"
+            :defaultInstans="props.instanMaterial"
           />
         </div>
         <div
           class="btn-control body_table_instr"
-          v-if="hasAcess && !getOneMaterial"
+          v-if="state.hasAcess && !props.getOneMaterial"
         >
           <button class="btn-small btn-add" @click="addMaterialToList">
             Выбрать
           </button>
         </div>
-        <div v-if="materialList.length > 0 && !getOneMaterial">
+        <div v-if="state.materialList.length > 0 && !props.getOneMaterial">
           <table>
             <tr>
-              <th v-if="!matLightList">Артикул</th>
+              <th v-if="!props.matLightList">Артикул</th>
               <th>Выбранное</th>
-              <th v-if="!matLightList">ЕИ</th>
-              <th v-if="!matLightList">Количество</th>
+              <th v-if="!props.matLightList">ЕИ</th>
+              <th v-if="!props.matLightList">Количество</th>
               <th>Действие</th>
             </tr>
-            <tr v-for="item of materialList" :key="item.mat">
-              <td class="td_kolvo" v-if="!matLightList">
+            <tr v-for="item of state.materialList" :key="item.mat">
+              <td class="td_kolvo" v-if="!props.matLightList">
                 <input
                   class="inputs-small"
                   @change="e => changeArt(e.target, item)"
@@ -38,7 +38,7 @@
                 />
               </td>
               <td>{{ item.mat.name }}</td>
-              <td v-if="!matLightList" class="center">
+              <td v-if="!props.matLightList" class="center">
                 <select
                   class="select-small"
                   @change="e => selecter(e.target, item)"
@@ -52,7 +52,7 @@
                   </option>
                 </select>
               </td>
-              <td class="td_kolvo" v-if="!matLightList">
+              <td class="td_kolvo" v-if="!props.matLightList">
                 <input
                   class="inputs-small"
                   @change="e => changeKolvo(e.target, item)"
@@ -65,11 +65,11 @@
           </table>
         </div>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_70p" v-if="hasAcess">
+          <div class="btn-control out-btn-control wh_70p" v-if="state.hasAcess">
             <button
               class="btn-status"
               @click="destroyModalF"
-              v-if="!getOneMaterial"
+              v-if="!props.getOneMaterial"
             >
               Отменить
             </button>
@@ -77,18 +77,22 @@
               class="btn-status btn-black"
               style="height: 0px"
               @click="addMaterials"
-              v-if="!getOneMaterial"
+              v-if="!props.getOneMaterial"
             >
               Добавить выбранное
             </button>
-            <button class="btn-status" @click="exit" v-if="getOneMaterial">
+            <button
+              class="btn-status"
+              @click="exit"
+              v-if="props.getOneMaterial"
+            >
               Отменить
             </button>
             <button
               class="btn-status btn-black"
               style="height: 0px"
               @click="returnOneMaterial"
-              v-if="getOneMaterial"
+              v-if="props.getOneMaterial"
             >
               Добавить выбранное
             </button>
@@ -98,138 +102,151 @@
     </div>
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
-import MixModal from '@/mixins/mixmodal';
-import { mapActions, mapGetters } from 'vuex';
+import { reactive, computed, onMounted } from 'vue';
+import { useStore } from 'vuex';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
+import { useModal } from '../../mixins/composable/useModal';
 
-export default {
-  props: ['getOneMaterial', 'matLightList', 'instanMaterial', 'allMaterial'],
-  data() {
-    return {
-      material: null,
-      keyWhenModalGenerateFileOpen: random(10, 999),
-      materialList: [],
-      materialListId: []
-    };
-  },
-  mixins: [MixModal],
-  computed: {
-    ...mapGetters(['hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('baseMaterial', 'changeEverything');
+const store = useStore();
+
+const props = defineProps({
+  getOneMaterial: {},
+  matLightList: {},
+  instanMaterial: {},
+  allMaterial: {}
+});
+
+const emit = defineEmits(['unmount_material']);
+
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
+
+const state = reactive({
+  material: null,
+  keyWhenModalGenerateFileOpen: random(10, 999),
+  materialList: [],
+  materialListId: [],
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseMaterial', 'changeEverything')
+  )
+});
+
+const unmount_set_material = newMaterial => {
+  state.material = newMaterial;
+};
+
+const addMaterialToList = () => {
+  if (!state.material) return 0;
+
+  // Проверяем на дублирование
+  let add = true;
+  if (state.materialList.length > 0) {
+    for (const mat of state.materialList) {
+      if (mat.mat.id == state.material.id) add = false;
     }
-  },
-  components: { MaterialTableList },
-  methods: {
-    ...mapActions(['fetchGetOneMaterial']),
-    unmount_set_material(newMaterial) {
-      this.material = newMaterial;
-    },
-    addMaterialToList() {
-      if (!this.material) return 0;
+  }
+  if (!add) return false;
 
-      // Проверяем на дублирование
-      let add = true;
-      if (this.materialList.length > 0) {
-        for (const mat of this.materialList) {
-          if (mat.mat.id == this.material.id) add = false;
-        }
-      }
-      if (!add) return false;
+  const { units_measurement } = state.material;
+  let ez = 1;
 
-      const { units_measurement } = this.material;
-      let ez = 1;
-
-      if (units_measurement)
-        for (const units of units_measurement) {
-          if (units.used) ez = units.units_type;
-        }
-
-      this.materialListId.push(this.material.id);
-      this.materialList.push({
-        art: '',
-        mat: this.material,
-        kol: 1,
-        ez: ez
-      });
-    },
-    showUnitByInx(item, _inx) {
-      const units_measurement = item?.mat?.units_measurement;
-      if (!units_measurement || !units_measurement[_inx]) return false;
-
-      return units_measurement[_inx]?.used;
-    },
-    delMat(id) {
-      this.materialList = this.materialList.filter(mat => mat.mat.id != id);
-      this.materialListId = this.materialListId.filter(mat => mat != id);
-    },
-    addMaterials() {
-      for (const mat in this.materialList) {
-        if (!Number(this.materialList[mat].ez)) {
-          let count = 1;
-          for (const obj in this.materialList[mat].ez) {
-            if (this.materialList[mat].ez[obj]) {
-              this.materialList[mat].ez = count;
-              break;
-            }
-            count++;
-          }
-        }
-      }
-      this.destroyModalF();
-      this.$emit('unmount_material', {
-        materialListId: this.materialListId,
-        materialList: this.materialList
-      });
-    },
-    returnOneMaterial() {
-      if (!this.material) return 0;
-      this.$emit('unmount_material', {
-        material: this.material
-      });
-      this.destroyModalF();
-    },
-    exit() {
-      this.$emit('unmount_material', {
-        material: null
-      });
-      this.destroyModalF();
-    },
-    changeKolvo(val, mat) {
-      mat.kol = val.value;
-    },
-    changeArt(val, mat) {
-      mat.art = val.value;
-    },
-    selecter(val, mat) {
-      mat.ez = val.value;
+  if (units_measurement)
+    for (const units of units_measurement) {
+      if (units.used) ez = units.units_type;
     }
-  },
-  async mounted() {
-    if (this.$props.allMaterial) {
-      for (const item of this.$props.allMaterial) {
-        if (!item.mat?.units_measurement) {
-          const material = await this.fetchGetOneMaterial({
-            id: item.mat?.id,
-            light: true
-          });
-          if (material)
-            this.materialList.push({
-              ...item,
-              mat: {
-                ...item.mat,
-                units_measurement: material.units_measurement
-              }
-            });
-        } else this.materialList.push(item);
 
-        this.materialListId.push(item.mat.id);
+  state.materialListId.push(state.material.id);
+  state.materialList.push({
+    art: '',
+    mat: state.material,
+    kol: 1,
+    ez: ez
+  });
+};
+
+const showUnitByInx = (item, _inx) => {
+  const units_measurement = item?.mat?.units_measurement;
+  if (!units_measurement || !units_measurement[_inx]) return false;
+
+  return units_measurement[_inx]?.used;
+};
+
+const delMat = id => {
+  state.materialList = state.materialList.filter(mat => mat.mat.id != id);
+  state.materialListId = state.materialListId.filter(mat => mat != id);
+};
+
+const addMaterials = () => {
+  for (const mat in state.materialList) {
+    if (!Number(state.materialList[mat].ez)) {
+      let count = 1;
+      for (const obj in state.materialList[mat].ez) {
+        if (state.materialList[mat].ez[obj]) {
+          state.materialList[mat].ez = count;
+          break;
+        }
+        count++;
       }
     }
   }
+  destroyModalF();
+  emit('unmount_material', {
+    materialListId: state.materialListId,
+    materialList: state.materialList
+  });
 };
+
+const returnOneMaterial = () => {
+  if (!state.material) return 0;
+  emit('unmount_material', {
+    material: state.material
+  });
+  destroyModalF();
+};
+
+const exit = () => {
+  emit('unmount_material', {
+    material: null
+  });
+  destroyModalF();
+};
+
+const changeKolvo = (val, mat) => {
+  mat.kol = val.value;
+};
+
+const changeArt = (val, mat) => {
+  mat.art = val.value;
+};
+
+const selecter = (val, mat) => {
+  mat.ez = val.value;
+};
+
+onMounted(async () => {
+  if (props.allMaterial) {
+    for (const item of props.allMaterial) {
+      if (!item.mat?.units_measurement) {
+        const material = await store.dispatch('fetchGetOneMaterial', {
+          id: item.mat?.id,
+          light: true
+        });
+        if (material)
+          state.materialList.push({
+            ...item,
+            mat: {
+              ...item.mat,
+              units_measurement: material.units_measurement
+            }
+          });
+      } else state.materialList.push(item);
+
+      state.materialListId.push(item.mat.id);
+    }
+  }
+});
 </script>
 
 <style scoped>

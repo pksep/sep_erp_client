@@ -34,7 +34,7 @@
         <th colspan="13"></th>
       </tr>
       <tr
-        v-for="shipments of shipmentsArr"
+        v-for="shipments of props.shipmentsArr"
         :key="shipments"
         class="td-row"
         @click="e => toSelect(shipments, e.target.parentElement)"
@@ -51,7 +51,7 @@
             ></p>
           </div>
         </td>
-        <td>{{ shipmentsNullOne(shipments.number_order) }}</td>
+        <td>{{ shipmentsNullOneHandle(shipments.number_order) }}</td>
         <td>
           {{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}
         </td>
@@ -69,7 +69,9 @@
         </td>
         <td class="center">{{ shipments.kol }}</td>
         <td class="center">
-          {{ dateDifference(shipments.date_order, shipments.date_shipments) }}
+          {{
+            dateDifferenceHandle(shipments.date_order, shipments.date_shipments)
+          }}
         </td>
         <td class="center">{{ shipments.difference }}</td>
         <td
@@ -98,32 +100,32 @@
         </td>
         <td class="center">0</td>
         <td
-          v-if="shipments.status == enumShipments[0]"
+          v-if="shipments.status == state.enumShipments[0]"
           class="work_operation center"
         >
           {{ shipments.status }}
         </td>
         <td
-          v-if="shipments.status == enumShipments[1]"
+          v-if="shipments.status == state.enumShipments[1]"
           class="delete_operation center"
         >
           {{ shipments.status }}
         </td>
         <td
-          v-if="shipments.status == enumShipments[2]"
+          v-if="shipments.status == state.enumShipments[2]"
           class="success_operation center"
         >
           {{ shipments.status }}
         </td>
         <td
-          v-if="shipments.status == enumShipments[3]"
+          v-if="shipments.status == state.enumShipments[3]"
           class="delete_operation center"
         >
           {{ shipments.status }}
         </td>
         <td>{{ shipments.date_shipments }}</td>
         <td>{{ shipments?.sh_complit?.date_shipments_fakt }}</td>
-        <td class="center fix_size" v-if="!description_show">
+        <td class="center fix_size" v-if="!state.description_show">
           <img
             src="@/assets/img/link.jpg"
             @click="openDescription(shipments.description)"
@@ -135,202 +137,199 @@
       </tr>
     </table>
     <DescriptionModal
-      v-if="showDescriptionModal"
-      :key="descriptionKey"
-      :parametrs="description"
+      v-if="state.showDescriptionModal"
+      :key="state.descriptionKey"
+      :parametrs="state.description"
     />
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles.length"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles.length"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
     <KomplectModal
-      v-if="parametrs_komplect"
-      :key="komplect_generate_key"
-      :parametrs="parametrs_komplect"
-      :shipments="selectShipments"
+      v-if="state.parametrs_komplect"
+      :key="state.komplect_generate_key"
+      :parametrs="state.parametrs_komplect"
+      :shipments="state.selectShipments"
     />
     <ShipmentsModal
-      :key="key_modal_shipments"
-      v-if="show_modal_shipments && selectShipments.id"
-      :id_shipments="selectShipments.id"
-      :shipment_sclad="shipment_sclad"
+      :key="state.key_modal_shipments"
+      v-if="state.show_modal_shipments && state.selectShipments.id"
+      :id_shipments="state.selectShipments.id"
+      :shipment_sclad="props.shipment_sclad"
       @unmount_sh_complit="unmount_sh_complit"
       @unmount_shpment="unmount_shpment"
     />
     <AddWaybill
-      v-if="keyAddWaybill && selectedAss?.id"
-      :key="keyAddWaybill"
+      v-if="state.keyAddWaybill && state.selectedAss?.id"
+      :key="state.keyAddWaybill"
       :type_open="'open'"
-      :assemblyId="selectedAss?.id"
+      :assemblyId="state.selectedAss?.id"
     />
   </div>
 </template>
-<script>
+<script setup>
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { dateDifference } from '@/js/';
 import { shipmentsNullOne } from '@/js/';
-import { dateIncrementHors } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import KomplectModal from './KomplectModal';
 import ShipmentsModal from './ShipmentsModal';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { mapMutations, mapGetters, mapActions } from 'vuex';
 import DescriptionModal from '@/UI/DescriptionModal';
 import AddWaybill from '@/components/Sclad/Complect/AddWaybill';
+import { reactive, computed, watch } from 'vue';
+import { useStore } from 'vuex';
 
-export default {
-  props: {
-    shipmentsArr: {
-      type: Array,
-      default: () => []
-    },
-    shipment_sclad: {},
-    is_print: {
-      type: Boolean,
-      default: false
-    }
+const store = useStore();
+
+const emit = defineEmits(['unmount', 'unmount_sh_complit', 'unmount_search']);
+const props = defineProps({
+  shipmentsArr: {
+    type: Array,
+    default: () => []
   },
-  data() {
-    return {
-      selectShipments: null,
-      tr: null,
-      select_tr: null,
-      description_show: false,
-
-      arrShipmentsState: [],
-
-      parametrs_komplect: null,
-      komplect_generate_key: random(1, 999),
-
-      showDescriptionModal: false,
-      descriptionKey: random(1, 999),
-      description: '',
-
-      itemFiles: [],
-      keyWhenModalGenerateFileOpen: random(1, 999),
-
-      loader: false,
-
-      key_modal_shipments: random(1, 999),
-      show_modal_shipments: false,
-
-      enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
-      keyAddWaybill: random(1, 999),
-      selectedAss: null
-    };
-  },
-  watch: {
-    is_print: function (val) {
-      if (!val) return false;
-      this.description_show = true;
-
-      setTimeout(() => {
-        print({
-          printable: 'tableshipments',
-          type: 'html',
-          targetStyles: ['*'],
-          documentTitle: 'Задачи на отгрузку',
-          ignoreElements: ['complect', 'check'],
-          font_size: '10pt'
-        });
-        this.description_show = false;
-      });
-    }
-  },
-  components: {
-    DescriptionModal,
-    OpensFile,
-    KomplectModal,
-    ShipmentsModal,
-    AddWaybill
-  },
-  computed: mapGetters(['getShipments']),
-  methods: {
-    ...mapActions(['fetchDocumentsShipments', 'fetchAsseblyByIzdId']),
-    ...mapMutations(['pushAddShipments']),
-    async unmount_shpment() {
-      this.$emit('unmount');
-      this.pushAddShipments(this.arrShipmentsState);
-    },
-    unmount_sh_complit() {
-      console.log('unmount_sh_complit');
-      this.$emit('unmount_sh_complit');
-    },
-    keySearch(str) {
-      this.$emit('unmount_search', String(str));
-    },
-    async openWaybillModal(shipments) {
-      this.loader = true;
-      const { productId } = shipments;
-      const assembly = await this.fetchAsseblyByIzdId({
-        id: productId,
-        type_izd: 'prod'
-      });
-      this.selectedAss = assembly;
-      this.loader = false;
-    },
-    shipmentsModal() {
-      if (this.selectShipments) {
-        this.arrShipmentsState = this.getShipments;
-        this.key_modal_shipments = random(1, 999);
-        this.show_modal_shipments = true;
-      }
-    },
-    shipmentsNullOne(sh) {
-      return shipmentsNullOne(sh);
-    },
-    toSelect(shipments, e) {
-      this.tr = eSelectSpan(this.tr, e);
-      this._select(shipments);
-    },
-    toSetShipments(shipments, e) {
-      this.select_tr = eSelectSpan(this.select_tr, e, 'checkbox_block_select');
-      this._select(shipments);
-      setTimeout(() => this.tr?.classList.remove('td-row-all'), 0);
-    },
-    _select(shipments) {
-      if (this.selectShipments && this.selectShipments.id == shipments.id);
-      this.selectShipments = null;
-
-      this.selectShipments = shipments;
-      this.$emit('unmount', this.selectShipments);
-    },
-    openDescription(description) {
-      this.showDescriptionModal = true;
-      this.descriptionKey = random(1, 999);
-      this.description = description;
-    },
-    dateIncrementHors(date, day) {
-      const dat = dateIncrementHors(date, day * 24);
-      return `${dat.day}.${dat.mount}.${dat.year}`;
-    },
-    dateDifference(date1, date2) {
-      return dateDifference(date1, date2);
-    },
-    openComplectation(sh) {
-      if (!sh.list_cbed_detal) return false;
-
-      this.komplect_generate_key = random(1, 999);
-      this.parametrs_komplect = sh.list_cbed_detal;
-      this.selectShipments = sh;
-    },
-    async openDocuments(shipments) {
-      if (!shipments.id) return showMessage('', 'Документов нет', 'w');
-      const ships = await this.fetchDocumentsShipments(shipments.id);
-
-      if (ships.documents && ships.documents.length) {
-        for (const doc of ships.documents) {
-          if (doc.name == shipments.base) {
-            this.keyWhenModalGenerateFileOpen = random(1, 999);
-            this.itemFiles = [doc];
-          }
-        }
-      } else showMessage('', 'Документов нет', 'w');
-    }
+  shipment_sclad: {},
+  is_print: {
+    type: Boolean,
+    default: false
   }
+});
+
+const state = reactive({
+  selectShipments: null,
+  tr: null,
+  select_tr: null,
+  description_show: false,
+
+  arrShipmentsState: [],
+
+  parametrs_komplect: null,
+  komplect_generate_key: random(1, 999),
+
+  showDescriptionModal: false,
+  descriptionKey: random(1, 999),
+  description: '',
+
+  itemFiles: [],
+  keyWhenModalGenerateFileOpen: random(1, 999),
+
+  loader: false,
+
+  key_modal_shipments: random(1, 999),
+  show_modal_shipments: false,
+
+  enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
+  keyAddWaybill: random(1, 999),
+  selectedAss: null,
+  getShipments: computed(() => store.getters.getShipments)
+});
+
+watch(props.is_print, val => {
+  if (!val) return false;
+  state.description_show = true;
+
+  setTimeout(() => {
+    print({
+      printable: 'tableshipments',
+      type: 'html',
+      targetStyles: ['*'],
+      documentTitle: 'Задачи на отгрузку',
+      ignoreElements: ['complect', 'check'],
+      font_size: '10pt'
+    });
+    state.description_show = false;
+  });
+});
+
+const unmount_shpment = async () => {
+  emit('unmount');
+  store.commit('pushAddShipments', state.arrShipmentsState);
+};
+
+const unmount_sh_complit = () => {
+  console.log('unmount_sh_complit');
+  emit('unmount_sh_complit');
+};
+
+const keySearch = str => {
+  emit('unmount_search', String(str));
+};
+
+const openWaybillModal = async shipments => {
+  state.loader = true;
+  const { productId } = shipments;
+  const assembly = await store.dispatch('fetchAsseblyByIzdId', {
+    id: productId,
+    type_izd: 'prod'
+  });
+  state.selectedAss = assembly;
+  state.loader = false;
+};
+
+const shipmentsModal = () => {
+  if (state.selectShipments) {
+    state.arrShipmentsState = state.getShipments;
+    state.key_modal_shipments = random(1, 999);
+    state.show_modal_shipments = true;
+  }
+};
+
+const shipmentsNullOneHandle = sh => {
+  return shipmentsNullOne(sh);
+};
+
+const _select = shipments => {
+  if (state.selectShipments && state.selectShipments.id == shipments.id);
+  state.selectShipments = null;
+
+  state.selectShipments = shipments;
+  emit('unmount', state.selectShipments);
+};
+
+const toSelect = (shipments, e) => {
+  state.tr = eSelectSpan(state.tr, e);
+  _select(shipments);
+};
+
+const toSetShipments = (shipments, e) => {
+  state.select_tr = eSelectSpan(state.select_tr, e, 'checkbox_block_select');
+  _select(shipments);
+  setTimeout(() => state.tr?.classList.remove('td-row-all'), 0);
+};
+
+const openDescription = description => {
+  state.showDescriptionModal = true;
+  state.descriptionKey = random(1, 999);
+  state.description = description;
+};
+
+const dateDifferenceHandle = (date1, date2) => {
+  return dateDifference(date1, date2);
+};
+
+const openComplectation = sh => {
+  if (!sh.list_cbed_detal) return false;
+
+  state.komplect_generate_key = random(1, 999);
+  state.parametrs_komplect = sh.list_cbed_detal;
+  state.selectShipments = sh;
+};
+
+const openDocuments = async shipments => {
+  if (!shipments.id) return showMessage('', 'Документов нет', 'w');
+  const ships = await store.dispatch('fetchDocumentsShipments', shipments.id);
+
+  if (ships.documents && ships.documents.length) {
+    for (const doc of ships.documents) {
+      if (doc.name == shipments.base) {
+        state.keyWhenModalGenerateFileOpen = random(1, 999);
+        state.itemFiles = [doc];
+      }
+    }
+  } else showMessage('', 'Документов нет', 'w');
 };
 </script>
 

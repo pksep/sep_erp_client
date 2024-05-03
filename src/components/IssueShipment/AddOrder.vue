@@ -1,43 +1,43 @@
 <template>
   <div>
-    <h4 v-if="Number(this.$route.params.parent)">Прикрепить к заказу</h4>
+    <h4 v-if="Number(route.params.parent)">Прикрепить к заказу</h4>
     <TableShipments
-      v-if="getParentsShipments.length && Number(this.$route.params.parent)"
-      :shipmentsArr="getParentsShipments"
+      v-if="state.getParentsShipments.length && Number(route.params.parent)"
+      :shipmentsArr="state.getParentsShipments"
       :no_set="true"
     />
 
     <h3>
-      {{ $route.params?.edit == 'true' ? 'Изменить' : 'Создать' }} заказ
-      {{ number_order }}
+      {{ route.params?.edit == 'true' ? 'Изменить' : 'Создать' }} заказ
+      {{ state.number_order }}
     </h3>
     <div class="block">
       <p class="p_flex">
         <span>Дата заказа:</span>
         <DatePicterCustom
-          :key="date_order"
+          :key="state.date_order"
           @unmount="changeDatePicter"
-          :dateStart="date_order"
+          :dateStart="state.date_order"
         />
         <span>Выбрать изделие: </span>
         <span
-          v-if="select_product && !is_custom_product"
+          v-if="state.select_product && !state.is_custom_product"
           class="select_span_href"
-          @click="openIzd(select_product)"
-          >{{ sliceName(select_product.name) }}</span
+          @click="openIzd(state.select_product)"
+          >{{ sliceNameHandle(state.select_product.name) }}</span
         >
         <button
           class="btn-small btn-add"
           @click="selectProduct"
-          :disabled="is_custom_product"
-          v-if="!is_custom_product"
+          :disabled="state.is_custom_product"
+          v-if="!state.is_custom_product"
         >
           Выбрать
         </button>
 
         <input
           type="text"
-          v-model="name_custom_product"
+          v-model="state.name_custom_product"
           v-else
           placeholder="Введите название изделия"
           style="width: 200px"
@@ -46,18 +46,18 @@
         <input
           id="is_custom_product"
           type="checkbox"
-          v-model="is_custom_product"
+          v-model="state.is_custom_product"
         />
 
         <span>Количество:</span>
         <input
           type="number"
           min="1"
-          v-model="kol"
-          :disabled="is_custom_product"
+          v-model="state.kol"
+          :disabled="state.is_custom_product"
         />
         <button
-          v-if="hasAcess && changeKol"
+          v-if="state.hasAcess && state.changeKol"
           class="btn-add"
           @click="changeKolStart"
         >
@@ -67,12 +67,12 @@
       <p class="p_flex">
         <span>Дата План. отгрузки:</span>
         <DatePicterCustom
-          :key="date_shipments"
+          :key="state.date_shipments"
           @unmount="changeDatePicterShipments"
-          :dateStart="date_shipments"
+          :dateStart="state.date_shipments"
         />
         <label for="bran">Бронь:</label>
-        <input id="bran" type="checkbox" v-model="bron" />
+        <input id="bran" type="checkbox" v-model="state.bron" />
 
         <label for="file_folder">Основание:</label>
         <span class="active" style="margin-left: 20px; margin-right: 20px">{{
@@ -82,8 +82,12 @@
         <span class="hover" @click="selectBuyer">Покупатель:</span>
 
         <span class="tooltip">
-          <select class="select-small buyer_select" v-model="buyer">
-            <option v-for="buyer in allBuyer" :key="buyer" :value="buyer.id">
+          <select class="select-small buyer_select" v-model="state.buyer">
+            <option
+              v-for="buyer in state.allBuyer"
+              :key="buyer"
+              :value="buyer.id"
+            >
               {{ buyer.name }}
             </option>
           </select>
@@ -103,7 +107,7 @@
             <th style="width: 400px">Наименование СБ или детали</th>
             <th>Кол-во</th>
           </tr>
-          <tbody v-for="(obj, inx) of list_cbed_detal" :key="obj">
+          <tbody v-for="(obj, inx) of state.list_cbed_detal" :key="obj">
             <tr
               style="position: relative"
               class="td-row"
@@ -125,14 +129,20 @@
                   :value="obj.kol"
                   class="input_kol center"
                   min="1"
-                  @change="e => editKolVo(inx, e.target.value, list_cbed_detal)"
+                  @change="
+                    e => editKolVo(inx, e.target.value, state.list_cbed_detal)
+                  "
                 />
               </td>
             </tr>
           </tbody>
         </table>
-        <div class="btn-control" v-if="hasAcess">
-          <button class="btn-small btn-add" v-if="tr" @click="updateKolvo">
+        <div class="btn-control" v-if="state.hasAcess">
+          <button
+            class="btn-small btn-add"
+            v-if="state.tr"
+            @click="updateKolvo"
+          >
             Обновить спетификацию
           </button>
           <button class="btn-small" @click="deleteCbEdDetal">Удалить</button>
@@ -143,11 +153,14 @@
 
         <!-- Комплектация -->
         <div class="scroll-table">
-          <div class="card" @click="showAllComplect = !showAllComplect">
-            {{ showAllComplect ? 'Закрыть' : 'Открыть' }} спетификацию Задачи на
-            отгрузку
+          <div
+            class="card"
+            @click="state.showAllComplect = !state.showAllComplect"
+          >
+            {{ state.showAllComplect ? 'Закрыть' : 'Открыть' }} спетификацию
+            Задачи на отгрузку
           </div>
-          <table v-if="showAllComplect">
+          <table v-if="state.showAllComplect">
             <tr>
               <th>№</th>
               <th>Тип</th>
@@ -156,7 +169,7 @@
               <th>Кол-во</th>
             </tr>
             <tr
-              v-for="(obj, inx) of list_hidden_cbed_detal"
+              v-for="(obj, inx) of state.list_hidden_cbed_detal"
               :key="obj"
               class="td-row"
             >
@@ -173,18 +186,18 @@
       </div>
       <div>
         <h3>Примечание</h3>
-        <textarea maxlength="250" v-model="description"></textarea>
+        <textarea maxlength="250" v-model="state.description"></textarea>
         <h3 class="link_h3" @click="historyAction()">История изменений</h3>
       </div>
       <div class="file_content">
         <h3>Документы</h3>
-        <div v-if="documents.length">
+        <div v-if="state.documents.length">
           <table>
             <tr>
               <th>Файл</th>
             </tr>
             <tr
-              v-for="fil of documents"
+              v-for="fil of state.documents"
               :key="fil"
               class="td-row"
               @click="setDocs(fil)"
@@ -200,7 +213,11 @@
         </div>
         <div style="height: 50px">
           <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
-          <div class="btn-control" style="margin-top: 20px" v-if="hasAcess">
+          <div
+            class="btn-control"
+            style="margin-top: 20px"
+            v-if="state.hasAcess"
+          >
             <button class="btn-small" @click="addFileModal">
               Добавить из базы
             </button>
@@ -209,19 +226,19 @@
       </div>
     </div>
 
-    <div v-if="childrens.length">
+    <div v-if="state.childrens.length">
       <h4>Остальные заказы</h4>
       <TableShipments
-        v-if="childrens.length"
-        :shipmentsArr="childrens"
-        :select_sh="getOneShipments.id"
+        v-if="state.childrens.length"
+        :shipmentsArr="state.childrens"
+        :select_sh="state.getOneShipments.id"
         :no_set="true"
       />
     </div>
 
     <PrintComplect
-      v-if="tablebody"
-      :shipments="getOneShipments"
+      v-if="state.tablebody"
+      :shipments="state.getOneShipments"
       @unmount_print="unmount_print"
     />
 
@@ -230,10 +247,10 @@
         <button class="btn-status" style="height: 0px" @click="printPage()">
           Печать
         </button>
-        <button class="btn-status" style="height: 0px" @click="$router.back()">
+        <button class="btn-status" style="height: 0px" @click="router.back()">
           Отменить
         </button>
-        <div v-if="hasAcess">
+        <div v-if="state.hasAcess">
           <button
             class="btn-status"
             style="height: 0px"
@@ -253,59 +270,58 @@
     </div>
 
     <ProductList
-      v-if="showProduct"
-      :key="keyProductModal"
+      v-if="state.showProduct"
+      :key="state.keyProductModal"
       @unmount="unmount_product"
     />
     <BaseProductAllModal
-      v-if="showModalDetalCb"
-      :key="keyModalDetalCb"
+      v-if="state.showModalDetalCb"
+      :key="state.keyModalDetalCb"
       :enum="'two'"
       @unmount="responseDetalCb"
     />
     <ProductModalInfo
-      :id="parametrs_product"
-      :key="productModalKey"
-      v-if="parametrs_product"
+      :id="state.parametrs_product"
+      :key="state.productModalKey"
+      v-if="state.parametrs_product"
     />
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
     <DetalModal
-      :key="detalModalKey"
-      v-if="parametrs_detal"
-      :id="parametrs_detal"
+      :key="state.detalModalKey"
+      v-if="state.parametrs_detal"
+      :id="state.parametrs_detal"
     />
     <CbedModalInfo
-      :id="parametrs_cbed"
-      :key="cbedModalKey"
-      v-if="parametrs_cbed"
+      :id="state.parametrs_cbed"
+      :key="state.cbedModalKey"
+      v-if="state.parametrs_cbed"
     />
     <BaseBuyer
-      :key="keyGenerateBuyer"
-      v-if="showBuyer"
+      :key="state.keyGenerateBuyer"
+      v-if="state.showBuyer"
       @unmount="unmount_buyer"
     />
     <BaseFileModal
-      v-if="showModalFile"
-      :key="fileModalKey"
-      :fileArrModal="documentsData"
+      v-if="state.showModalFile"
+      :key="state.fileModalKey"
+      :fileArrModal="state.documentsData"
       @unmount="unmount_filemodal"
     />
     <HistoryActions
-      v-if="action_modal_key && number_order"
-      :key="action_modal_key"
+      v-if="state.action_modal_key && state.number_order"
+      :key="state.action_modal_key"
       :type="'shipment'"
-      :object_id="getOneShipments.id"
-      :name="`Номер заказа: ${number_order}`"
+      :object_id="state.getOneShipments.id"
+      :name="`Номер заказа: ${state.number_order}`"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-
-<script>
+<script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { pushElement } from './js/';
@@ -319,510 +335,509 @@ import CbedModalInfo from '@/components/CbEd/CbedModal';
 import HistoryActions from '@/components/HistoryAction';
 import BaseBuyer from '@/components/BaseBuyer/ListBuyer';
 import DetalModal from '@/components/BaseDetal/DetalModal';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ProductList from '@/components/BaseProduct/AllProductModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
 import BaseProductAllModal from '@/components/BaseProduct/BaseProductAllModal';
+import { useStore } from 'vuex';
+import { computed, nextTick, onMounted, reactive, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
-export default {
-  data() {
-    return {
-      showProduct: false,
-      keyProductModal: random(1, 999),
+const store = useStore();
+const route = useRoute();
+const router = useRouter();
 
-      showModalDetalCb: false,
-      keyModalDetalCb: random(1, 999),
-      isChangeFolderFile: false,
-      keyWhenModalGenerate: random(1, 999),
-      keyWhenModalGenerateFileOpen: random(1, 999),
+const state = reactive({
+  showProduct: false,
+  keyProductModal: random(1, 999),
 
-      loader: false,
+  showModalDetalCb: false,
+  keyModalDetalCb: random(1, 999),
+  isChangeFolderFile: false,
+  keyWhenModalGenerate: random(1, 999),
+  keyWhenModalGenerateFileOpen: random(1, 999),
 
-      select_tr_inx: null,
-      tr: null,
-      formData: new FormData(),
-      documents: [],
-      itemFiles: null,
+  loader: false,
 
-      detalModalKey: random(1, 999),
-      parametrs_detal: false,
-      parametrs_cbed: null,
-      cbedModalKey: random(1, 999),
-      showBuyer: false,
-      keyGenerateBuyer: random(1, 999),
-      documentsData: [],
+  select_tr_inx: null,
+  tr: null,
+  formData: new FormData(),
+  documents: [],
+  itemFiles: null,
 
-      date_order: new Date().toLocaleDateString('ru-RU'),
-      date_shipments: new Date().toLocaleDateString('ru-RU'),
-      kol: 1,
-      bron: false,
-      base: '',
-      buyer: 0,
-      select_product: null,
-      description: '',
-      name_custom_product: '',
-      list_cbed_detal: [],
-      list_hidden_cbed_detal: [],
-      is_custom_product: false,
-      parametrs_product: false,
-      productModalKey: random(1, 999),
+  detalModalKey: random(1, 999),
+  parametrs_detal: false,
+  parametrs_cbed: null,
+  cbedModalKey: random(1, 999),
+  showBuyer: false,
+  keyGenerateBuyer: random(1, 999),
+  documentsData: [],
 
-      number_order: null,
+  date_order: new Date().toLocaleDateString('ru-RU'),
+  date_shipments: new Date().toLocaleDateString('ru-RU'),
+  kol: 1,
+  bron: false,
+  base: '',
+  buyer: 0,
+  select_product: null,
+  description: '',
+  name_custom_product: '',
+  list_cbed_detal: [],
+  list_hidden_cbed_detal: [],
+  is_custom_product: false,
+  parametrs_product: false,
+  productModalKey: random(1, 999),
 
-      showModalFile: false,
-      fileModalKey: random(1, 999),
+  number_order: null,
 
-      tablebody: false,
-      childrens: [],
+  showModalFile: false,
+  fileModalKey: random(1, 999),
 
-      showAllComplect: false,
+  tablebody: false,
+  childrens: [],
 
-      changeKol: false,
-      action_modal_key: null
-    };
-  },
-  watch: {
-    kol: async function () {
-      this.changeKol = true;
-    },
-    is_custom_product: function (val) {
-      if (val) this.select_product = null;
-    }
-  },
-  computed: {
-    ...mapGetters([
-      'allBuyer',
-      'getOneShipments',
-      'getParentsShipments',
-      'hasRoleAcess'
-    ]),
-    hasAcess() {
-      return this.hasRoleAcess('issueShipments', 'changeEverything');
-    }
-  },
-  components: {
-    DatePicterCustom,
-    ProductList,
-    BaseProductAllModal,
-    OpensFile,
-    DetalModal,
-    CbedModalInfo,
-    TableShipments,
-    BaseBuyer,
-    BaseFileModal,
-    ProductModalInfo,
-    PrintComplect,
-    HistoryActions
-  },
-  updated() {
-    if (!this.getOneShipments) return false;
-  },
-  methods: {
-    ...mapActions([
-      'fetchCreateShipments',
-      'fetchAllBuyers',
-      'getAllProductByIdLight',
-      'getAllProductById',
-      'fetchUpdateShipments',
-      'fetchAllShipmentsById',
-      'fetchIncludesFolderSh'
-    ]),
-    ...mapMutations(['setOneShipment', 'filterToParentShipments']),
-    unmount_buyer(buyer) {
-      if (buyer) this.buyer = buyer.id;
-    },
-    file_unmount(e) {
-      if (!e) return 0;
-      this.formData = e.formData;
+  showAllComplect: false,
 
-      for (const doc of e.formData.getAll('document')) {
-        this.documents.push(doc);
-      }
-    },
-    unmount_filemodal(res) {
-      if (res) res.forEach(doc => this.documents.push(doc));
-    },
-    unmount_print() {
-      this.tablebody = false;
-    },
-    async changeKolStart() {
-      this.changeKol = false;
+  changeKol: false,
+  action_modal_key: null,
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('issueShipments', 'changeEverything')
+  ),
+  allBuyer: computed(() => store.getters.allBuyer),
+  getOneShipments: computed(() => store.getters.getOneShipments),
+  getParentsShipments: computed(() => store.getters.getParentsShipments)
+});
 
-      if (!this.select_product) return 0;
-      this.loader = true;
-      this.list_cbed_detal = [];
-      this.list_hidden_cbed_detal = [];
-      await checkedJsonList(this.select_product, this, true);
-      this.loader = false;
+watch(state.kol, () => {
+  state.changeKol = true;
+});
 
-      const arr = this.list_cbed_detal.concat(this.list_hidden_cbed_detal);
-      for (const item of arr) {
-        const kol = Number(item.kol) * Number(this.kol);
-        item.kol = kol;
-      }
-    },
-    historyAction() {
-      this.action_modal_key = random(1, 888);
-    },
-    returnObj() {
-      if (!this.buyer) return 'нет';
-      const buyer = this.allBuyer.filter(e => e.id == this.buyer);
-      if (!buyer || !buyer.length) return 'нет';
-      return buyer[0]?.name || 'нет';
-    },
-    printPage() {
-      this.tablebody = true;
-    },
-    addFileModal() {
-      this.fileModalKey = random(1, 999);
-      this.showModalFile = true;
-    },
-    selectBuyer() {
-      this.showBuyer = true;
-      this.keyGenerateBuyer = random(1, 999);
-    },
-    async addNewPositionProduct() {
-      if (this.$route.params.edit != 'true')
-        return showMessage('', 'Сначала сохраните заказ', 'w');
-      if (!this.$route.params.id)
-        return showMessage(
-          '',
-          'Выберите заказ к которому хотите присвоить изделие',
-          'w'
-        );
+watch(state.is_custom_product, val => {
+  if (val) state.select_product = null;
+});
 
-      const id = this.getOneShipments.parent_id || this.$route.params.id;
+watch(state.getOneShipments, val => {
+  if (!val) return false;
+});
 
-      this.loader = true;
-      await this.updateData(id);
-      this.loader = false;
+const unmount_buyer = buyer => {
+  if (buyer) state.buyer = buyer.id;
+};
 
-      this.filterToParentShipments(id);
+const file_unmount = e => {
+  if (!e) return 0;
+  state.formData = e.formData;
 
-      this.$router.push(`/addorder/false/${id}/${0}`);
-    },
-    addCbEdDetal() {
-      this.showModalDetalCb = true;
-      this.keyModalDetalCb = random(1, 999);
-    },
-    changeDatePicter(date) {
-      this.date_order = date;
-    },
-    changeDatePicterShipments(date) {
-      this.date_shipments = date;
-    },
-    selectProduct() {
-      this.kol = 1;
-      this.showProduct = true;
-      this.keyProductModal = random(1, 999);
-    },
-    async unmount_product(product) {
-      if (!product) return 0;
-      this.list_cbed_detal = [];
-      this.list_hidden_cbed_detal = [];
-      this.kol = 1;
-
-      this.loader = true;
-      this.select_product = await this.getAllProductById(product.id);
-
-      await checkedJsonList(this.select_product, this, true);
-      this.loader = false;
-    },
-    setDocs(dc) {
-      this.itemFiles = dc;
-      this.keyWhenModalGenerateFileOpen = random(10, 999);
-    },
-    /**
-     * Добавляем СБ или Д
-     */
-    async responseDetalCb(res, kolvo = 1) {
-      if (!res) return false;
-
-      if (res && res.type == 'cbed') {
-        this.loader = true;
-        await parserListIzd(res.obj, kolvo, this);
-        pushElement(
-          [res.obj],
-          [
-            {
-              id: res.obj?.id,
-              name: res.obj?.name,
-              cb: res.obj,
-              kol: kolvo,
-              ez: 1
-            }
-          ],
-          'cbed',
-          this,
-          true
-        );
-        return (this.loader = false);
-      }
-
-      const check_dublecate = this.checkDublecate(this.list_cbed_detal, res);
-      if (check_dublecate != null) {
-        this.list_cbed_detal[check_dublecate].kol = Number(
-          this.list_cbed_detal[check_dublecate].kol
-        );
-        this.list_cbed_detal[check_dublecate].kol += kolvo;
-      }
-      this.list_cbed_detal.push({
-        ...res,
-        obj: { id: res.obj.id, name: res.obj.name, articl: res.obj.articl },
-        kol: kolvo
-      });
-    },
-    /**
-     * Осуществляем проверку на дублирование
-     */
-    checkDublecate(arr, res) {
-      for (const inx in arr) {
-        if (arr[inx].obj.id == res.obj.id && arr[inx].type == res.type)
-          return inx;
-      }
-      return null;
-    },
-    // ТО DO: Изменение работает только для определенного элемента на детей оно не распростроняется!!!
-    editKolVo(inx, val, arr) {
-      if (!arr[inx].kol) return false;
-
-      const new_kol = Number(val);
-      arr[inx].kol = new_kol;
-    },
-    async updateKolvo() {
-      this.loader = true;
-
-      const difference_array = this.list_cbed_detal;
-      this.list_cbed_detal = [];
-      this.list_hidden_cbed_detal = [];
-
-      for (const item of difference_array) {
-        if (item.type != 'cbed') {
-          this.list_cbed_detal.push(item);
-        } else await this.responseDetalCb(item, item.kol);
-      }
-
-      this.tr = null;
-      this.loader = false;
-    },
-    deleteCbEdDetal() {
-      if (this.select_tr_inx == null) return 0;
-
-      this.list_cbed_detal = this.list_cbed_detal.filter(
-        (_, inx) => inx != this.select_tr_inx
-      );
-      this.select_tr_inx = null;
-    },
-    selectTr(inx, e) {
-      if (this.select_tr_inx == inx && this.tr) {
-        this.tr.classList.remove('td-row-all');
-        return (this.select_tr_inx = null);
-      }
-
-      this.tr = eSelectSpan(this.tr, e);
-      this.select_tr_inx = inx;
-    },
-    async saveOrder() {
-      if (!this.is_custom_product && !this.select_product)
-        return showMessage('', 'Выберите Изделие', 'w');
-
-      if (this.tr)
-        return showMessage(
-          '',
-          'Вы не обновили Комплектацию изделия которое изменяли!',
-          'w'
-        );
-
-      if (!this.buyer)
-        return showMessage('', 'Выберите Покупателя или склад', 'w');
-
-      const data = {
-        date_order: this.date_order,
-        date_shipments: this.date_shipments,
-        kol: this.kol,
-        bron: this.bron,
-        base: this.base,
-        buyer: this.buyer,
-        is_custom_product: this.is_custom_product,
-        description: this.description,
-        list_cbed_detal: JSON.stringify(this.list_cbed_detal),
-        list_hidden_cbed_detal: JSON.stringify(this.list_hidden_cbed_detal),
-        name_custom_product: this.name_custom_product
-      };
-
-      if (this.documentsData.length) {
-        const new_arr = [];
-        for (const dat of this.documentsData) {
-          new_arr.push(dat.id);
-        }
-        data['documentsData'] = JSON.stringify(new_arr);
-      }
-
-      if (this.select_product) {
-        data['product'] = {
-          id: this.select_product.id,
-          name: this.select_product.name
-        };
-      }
-
-      try {
-        if (this.$route.params.edit === 'true') {
-          data['id'] = this.getOneShipments.id;
-          this.formData.append('data', JSON.stringify(data));
-
-          this.loader = true;
-          const res = await this.fetchUpdateShipments(this.formData);
-          this.loader = false;
-
-          if (res) {
-            showMessage(
-              '',
-              'Заказ успешно обновлен!, Перенаправление на страницу заказов.',
-              's'
-            );
-          } else {
-            showMessage('', 'Произошла ошибка при создании заказа', 'e');
-          }
-
-          return this.$router.push('/issueshipment');
-        }
-
-        if (Number(this.$route.params.parent))
-          data['parent_id'] = Number(this.$route.params.parent);
-
-        this.formData.append('data', JSON.stringify(data));
-
-        this.loader = true;
-        const res = await this.fetchCreateShipments(this.formData);
-        console.log('res: ', res);
-        this.loader = false;
-
-        if (res) {
-          showMessage(
-            '',
-            'Заказ успешно создан!, Дождитесь обновления...',
-            's'
-          );
-          this.$router.push(`/addorder/true/false/${res.id}`);
-        } else {
-          showMessage('', 'Произошла ошибка при создании заказа', 'e');
-        }
-
-        this.$nextTick(() => {
-          setTimeout(() => window.location.reload(), 1000);
-        });
-      } catch (err) {
-        showMessage('', 'Произошла ошибка', 'e');
-        console.error(err);
-      }
-    },
-    async editVariable() {
-      this.date_order = this.getOneShipments.date_order;
-      this.date_shipments = this.getOneShipments.date_shipments;
-      this.kol = this.getOneShipments.kol;
-      this.bron = this.getOneShipments.bron;
-      this.base = this.getOneShipments.base;
-      this.buyer = this.getOneShipments.buyer?.id;
-      this.number_order = this.getOneShipments.number_order;
-      this.is_custom_product = this.getOneShipments.is_custom_product;
-
-      if (this.getOneShipments.productId) {
-        const res = await this.getAllProductByIdLight(
-          this.getOneShipments.productId
-        );
-        if (res) this.select_product = res;
-
-        if (this.is_custom_product && this.select_product) {
-          const { name } = this.select_product;
-          const chank = name?.split('№')[0];
-          this.name_custom_product = chank?.split('КИ')[1]?.trim();
-        }
-      }
-      if (this.getOneShipments.documents)
-        this.documents = this.getOneShipments.documents;
-      try {
-        if (this.getOneShipments.list_cbed_detal)
-          this.list_cbed_detal = JSON.parse(
-            this.getOneShipments.list_cbed_detal
-          );
-        if (this.getOneShipments.list_hidden_cbed_detal)
-          this.list_hidden_cbed_detal = JSON.parse(
-            this.getOneShipments.list_hidden_cbed_detal
-          );
-      } catch (e) {
-        console.error(e);
-      }
-      this.description = this.getOneShipments.description;
-    },
-    showInformIzdel(id, type) {
-      if (type == 'cbed') {
-        if (id) {
-          this.parametrs_cbed = id;
-          this.cbedModalKey = random(1, 999);
-        }
-      }
-      if (type == 'detal') {
-        if (id) {
-          this.parametrs_detal = id;
-          this.detalModalKey = random(1, 999);
-        }
-      }
-    },
-    openIzd(izd) {
-      if (!izd || !izd.id) return false;
-      this.parametrs_product = izd.id;
-      this.productModalKey = random(1, 999);
-    },
-    sliceName(str) {
-      return sliceName(str, 32);
-    },
-    async updateData(id = this.$route.params.id) {
-      const shipments = await this.fetchAllShipmentsById({ id, light: true });
-      if (!shipments) {
-        this.loader = false;
-        return this.$router.back();
-      }
-      this.setOneShipment(shipments);
-      this.editVariable();
-
-      const ship_id_for_children = shipments.parent_id || shipments.id;
-
-      const childrens = await this.fetchIncludesFolderSh({
-        id: ship_id_for_children,
-        includes: ['childrens']
-      });
-      if (childrens)
-        this.childrens = childrens.childrens.filter(
-          el => el.id != shipments.id
-        );
-      this.childrens.push(shipments);
-    }
-  },
-  async mounted() {
-    const { parent: parent_id, edit, id: params_id } = this.$route.params;
-
-    if (edit === 'true' && !params_id) {
-      return this.$router.back();
-    }
-
-    this.loader = true;
-    await this.fetchAllBuyers(true);
-
-    this.list_cbed_detal = [];
-    this.list_hidden_cbed_detal = [];
-
-    if (edit === 'true') {
-      await this.updateData();
-    } else if (Number(parent_id)) {
-      this.filterToParentShipments(Number(parent_id));
-    }
-
-    this.loader = false;
+  for (const doc of e.formData.getAll('document')) {
+    state.documents.push(doc);
   }
 };
+
+const unmount_filemodal = res => {
+  if (res) res.forEach(doc => state.documents.push(doc));
+};
+
+const unmount_print = () => {
+  state.tablebody = false;
+};
+
+const unmount_product = async product => {
+  if (!product) return 0;
+  state.list_cbed_detal = [];
+  state.list_hidden_cbed_detal = [];
+  state.kol = 1;
+
+  state.loader = true;
+  state.select_product = await store.dispatch('getAllProductById', product.id);
+
+  await checkedJsonList(state.select_product, this, true);
+  state.loader = false;
+};
+
+const setDocs = dc => {
+  state.itemFiles = dc;
+  state.keyWhenModalGenerateFileOpen = random(10, 999);
+};
+
+const changeKolStart = async () => {
+  state.changeKol = false;
+
+  if (!state.select_product) return 0;
+  state.loader = true;
+  state.list_cbed_detal = [];
+  state.list_hidden_cbed_detal = [];
+  await checkedJsonList(state.select_product, this, true);
+  state.loader = false;
+
+  const arr = state.list_cbed_detal.concat(state.list_hidden_cbed_detal);
+  for (const item of arr) {
+    const kol = Number(item.kol) * Number(state.kol);
+    item.kol = kol;
+  }
+};
+
+const historyAction = () => {
+  state.action_modal_key = random(1, 888);
+};
+
+const returnObj = () => {
+  if (!state.buyer) return 'нет';
+  const buyer = state.allBuyer.filter(e => e.id == state.buyer);
+  if (!buyer || !buyer.length) return 'нет';
+  return buyer[0]?.name || 'нет';
+};
+
+const printPage = () => {
+  state.tablebody = true;
+};
+
+const addFileModal = () => {
+  state.fileModalKey = random(1, 999);
+  state.showModalFile = true;
+};
+
+const selectBuyer = () => {
+  state.showBuyer = true;
+  state.keyGenerateBuyer = random(1, 999);
+};
+
+const editVariable = async () => {
+  state.date_order = state.getOneShipments.date_order;
+  state.date_shipments = state.getOneShipments.date_shipments;
+  state.kol = state.getOneShipments.kol;
+  state.bron = state.getOneShipments.bron;
+  state.base = state.getOneShipments.base;
+  state.buyer = state.getOneShipments.buyer?.id;
+  state.number_order = state.getOneShipments.number_order;
+  state.is_custom_product = state.getOneShipments.is_custom_product;
+
+  if (state.getOneShipments.productId) {
+    const res = await store.dispatch(
+      'getAllProductByIdLight',
+      state.getOneShipments.productId
+    );
+    if (res) state.select_product = res;
+
+    if (state.is_custom_product && state.select_product) {
+      const { name } = state.select_product;
+      const chank = name?.split('№')[0];
+      state.name_custom_product = chank?.split('КИ')[1]?.trim();
+    }
+  }
+  if (state.getOneShipments.documents)
+    state.documents = state.getOneShipments.documents;
+  try {
+    if (state.getOneShipments.list_cbed_detal)
+      state.list_cbed_detal = JSON.parse(state.getOneShipments.list_cbed_detal);
+    if (state.getOneShipments.list_hidden_cbed_detal)
+      state.list_hidden_cbed_detal = JSON.parse(
+        state.getOneShipments.list_hidden_cbed_detal
+      );
+  } catch (e) {
+    console.error(e);
+  }
+  state.description = state.getOneShipments.description;
+};
+
+const updateData = async (id = route.params.id) => {
+  const shipments = await store.dispatch('fetchAllShipmentsById', {
+    id,
+    light: true
+  });
+  if (!shipments) {
+    state.loader = false;
+    return router.back();
+  }
+  store.commit('setOneShipment', shipments);
+  editVariable();
+
+  const ship_id_for_children = shipments.parent_id || shipments.id;
+
+  const childrens = await store.dispatch('fetchIncludesFolderSh', {
+    id: ship_id_for_children,
+    includes: ['childrens']
+  });
+  if (childrens)
+    state.childrens = childrens.childrens.filter(el => el.id != shipments.id);
+  state.childrens.push(shipments);
+};
+
+const addNewPositionProduct = async () => {
+  if (route.params.edit != 'true')
+    return showMessage('', 'Сначала сохраните заказ', 'w');
+  if (!route.params.id)
+    return showMessage(
+      '',
+      'Выберите заказ к которому хотите присвоить изделие',
+      'w'
+    );
+
+  const id = state.getOneShipments.parent_id || route.params.id;
+
+  state.loader = true;
+  await updateData(id);
+  state.loader = false;
+
+  store.commit('filterToParentShipments', id);
+
+  router.push(`/addorder/false/${id}/${0}`);
+};
+
+const addCbEdDetal = () => {
+  state.showModalDetalCb = true;
+  state.keyModalDetalCb = random(1, 999);
+};
+
+const changeDatePicter = date => {
+  state.date_order = date;
+};
+
+const changeDatePicterShipments = date => {
+  state.date_shipments = date;
+};
+
+const selectProduct = () => {
+  state.kol = 1;
+  state.showProduct = true;
+  state.keyProductModal = random(1, 999);
+};
+
+/**
+ * Осуществляем проверку на дублирование
+ */
+const checkDublecate = (arr, res) => {
+  for (const inx in arr) {
+    if (arr[inx].obj.id == res.obj.id && arr[inx].type == res.type) return inx;
+  }
+  return null;
+};
+
+/**
+ * Добавляем СБ или Д
+ */
+const responseDetalCb = async (res, kolvo = 1) => {
+  if (!res) return false;
+  console.log(res, 'res');
+
+  if (res && res.type == 'cbed') {
+    state.loader = true;
+    await parserListIzd(res.obj, kolvo, this);
+    pushElement(
+      [res.obj],
+      [
+        {
+          id: res.obj?.id,
+          name: res.obj?.name,
+          cb: res.obj,
+          kol: kolvo,
+          ez: 1
+        }
+      ],
+      'cbed',
+      this,
+      true
+    );
+    return (state.loader = false);
+  }
+
+  const check_dublecate = checkDublecate(state.list_cbed_detal, res);
+  if (check_dublecate != null) {
+    state.list_cbed_detal[check_dublecate].kol = Number(
+      state.list_cbed_detal[check_dublecate].kol
+    );
+    state.list_cbed_detal[check_dublecate].kol += kolvo;
+  }
+  state.list_cbed_detal.push({
+    ...res,
+    obj: { id: res.obj.id, name: res.obj.name, articl: res.obj.articl },
+    kol: kolvo
+  });
+};
+
+// ТО DO: Изменение работает только для определенного элемента на детей оно не распростроняется!!!
+const editKolVo = (inx, val, arr) => {
+  if (!arr[inx].kol) return false;
+
+  const new_kol = Number(val);
+  arr[inx].kol = new_kol;
+};
+
+const updateKolvo = async () => {
+  state.loader = true;
+
+  const difference_array = state.list_cbed_detal;
+  state.list_cbed_detal = [];
+  state.list_hidden_cbed_detal = [];
+
+  for (const item of difference_array) {
+    if (item.type != 'cbed') {
+      state.list_cbed_detal.push(item);
+    } else await responseDetalCb(item, item.kol);
+  }
+
+  state.tr = null;
+  state.loader = false;
+};
+
+const deleteCbEdDetal = () => {
+  if (state.select_tr_inx == null) return 0;
+
+  state.list_cbed_detal = state.list_cbed_detal.filter(
+    (_, inx) => inx != state.select_tr_inx
+  );
+  state.select_tr_inx = null;
+};
+
+const selectTr = (inx, e) => {
+  if (state.select_tr_inx == inx && state.tr) {
+    state.tr.classList.remove('td-row-all');
+    return (state.select_tr_inx = null);
+  }
+
+  state.tr = eSelectSpan(state.tr, e);
+  state.select_tr_inx = inx;
+};
+
+const saveOrder = async () => {
+  if (!state.is_custom_product && !state.select_product)
+    return showMessage('', 'Выберите Изделие', 'w');
+
+  if (state.tr)
+    return showMessage(
+      '',
+      'Вы не обновили Комплектацию изделия которое изменяли!',
+      'w'
+    );
+
+  if (!state.buyer)
+    return showMessage('', 'Выберите Покупателя или склад', 'w');
+
+  const data = {
+    date_order: state.date_order,
+    date_shipments: state.date_shipments,
+    kol: state.kol,
+    bron: state.bron,
+    base: state.base,
+    buyer: state.buyer,
+    is_custom_product: state.is_custom_product,
+    description: state.description,
+    list_cbed_detal: JSON.stringify(state.list_cbed_detal),
+    list_hidden_cbed_detal: JSON.stringify(state.list_hidden_cbed_detal),
+    name_custom_product: state.name_custom_product
+  };
+
+  if (state.documentsData.length) {
+    const new_arr = [];
+    for (const dat of state.documentsData) {
+      new_arr.push(dat.id);
+    }
+    data['documentsData'] = JSON.stringify(new_arr);
+  }
+
+  if (state.select_product) {
+    data['product'] = {
+      id: state.select_product.id,
+      name: state.select_product.name
+    };
+  }
+
+  try {
+    if (route.params.edit === 'true') {
+      data['id'] = state.getOneShipments.id;
+      state.formData.append('data', JSON.stringify(data));
+
+      state.loader = true;
+      const res = await store.dispatch('fetchUpdateShipments', state.formData);
+      state.loader = false;
+
+      if (res) {
+        showMessage(
+          '',
+          'Заказ успешно обновлен!, Перенаправление на страницу заказов.',
+          's'
+        );
+      } else {
+        showMessage('', 'Произошла ошибка при создании заказа', 'e');
+      }
+
+      return router.push('/issueshipment');
+    }
+
+    if (Number(route.params.parent))
+      data['parent_id'] = Number(route.params.parent);
+
+    state.formData.append('data', JSON.stringify(data));
+
+    state.loader = true;
+    const res = await store.dispatch('fetchCreateShipments', state.formData);
+
+    state.loader = false;
+
+    if (res) {
+      showMessage('', 'Заказ успешно создан!, Дождитесь обновления...', 's');
+      router.push(`/addorder/true/false/${res.id}`);
+    } else {
+      showMessage('', 'Произошла ошибка при создании заказа', 'e');
+    }
+
+    nextTick(() => {
+      setTimeout(() => window.location.reload(), 1000);
+    });
+  } catch (err) {
+    showMessage('', 'Произошла ошибка', 'e');
+    console.error(err);
+  }
+};
+
+const showInformIzdel = (id, type) => {
+  if (type == 'cbed') {
+    if (id) {
+      state.parametrs_cbed = id;
+      state.cbedModalKey = random(1, 999);
+    }
+  }
+  if (type == 'detal') {
+    if (id) {
+      state.parametrs_detal = id;
+      state.detalModalKey = random(1, 999);
+    }
+  }
+};
+
+const openIzd = izd => {
+  if (!izd || !izd.id) return false;
+  state.parametrs_product = izd.id;
+  state.productModalKey = random(1, 999);
+};
+
+const sliceNameHandle = str => {
+  return sliceName(str, 32);
+};
+
+onMounted(async () => {
+  const { parent: parent_id, edit, id: params_id } = route.params;
+
+  if (edit === 'true' && !params_id) {
+    return router.back();
+  }
+
+  state.loader = true;
+  await store.dispatch('fetchAllBuyers', true);
+
+  state.list_cbed_detal = [];
+  state.list_hidden_cbed_detal = [];
+
+  if (edit === 'true') {
+    await updateData();
+  } else if (Number(parent_id)) {
+    store.commit('filterToParentShipments', Number(parent_id));
+  }
+
+  state.loader = false;
+});
 </script>
+
 <style scoped>
 .card {
   width: 90%;

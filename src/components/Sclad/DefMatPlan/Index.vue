@@ -23,37 +23,36 @@
     </div>
   </div>
 </template>
-<script>
-import { mapActions, mapGetters, mapMutations } from 'vuex';
+<script setup>
 import TableMaterial from '../DeficitMaterial/TableMaterial';
 import TableTypeMaterial from '../DeficitMaterial/TableTypeMaterial';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 
-export default {
-  components: {
-    TableTypeMaterial,
-    TableMaterial,
-    ShipmentList
-  },
-  computed: mapGetters(['clearSubtypeMaterial']),
-  methods: {
-    ...mapActions(['fetchMaterialToShipments']),
-    ...mapMutations(['reverseMidlevareDetal', 'unsetSortMaterial']),
-    async toSetOrders(shipments) {
-      if (!shipments?.id) {
-        this.clearSubtypeMaterial();
-        return;
-      }
-      this.unmount_clear();
-      this.loader = true;
-      await this.fetchMaterialToShipments({ id: shipments.id, type: 'detal' });
-      this.loader = false;
-    },
-    unmount_clear() {
-      this.reverseMidlevareDetal();
-      this.unsetSortMaterial();
-    }
+import { useStore } from 'vuex';
+import { reactive, computed } from 'vue';
+const store = useStore();
+
+const state = reactive({
+  clearSubtypeMaterial: computed(() => store.getters.clearSubtypeMaterial)
+});
+
+const toSetOrders = async shipments => {
+  if (!shipments?.id) {
+    state.clearSubtypeMaterial();
+    return;
   }
+  unmount_clear();
+  state.loader = true;
+  await store.dispatch('fetchMaterialToShipments', {
+    id: shipments.id,
+    type: 'detal'
+  });
+  state.loader = false;
+};
+
+const unmount_clear = () => {
+  store.commit('reverseMidlevareDetal');
+  store.commit('unsetSortMaterial');
 };
 </script>
 

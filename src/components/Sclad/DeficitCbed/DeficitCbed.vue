@@ -5,16 +5,20 @@
       <div class="block header_block">
         <span>Статусы: </span>
         <div>
-          <select class="select-small" v-model="selectEnumStatus">
-            <option v-for="item of statusWorkings" :key="item" :value="item">
+          <select class="select-small" v-model="state.selectEnumStatus">
+            <option
+              v-for="item of state.statusWorkings"
+              :key="item"
+              :value="item"
+            >
               {{ item }}
             </option>
           </select>
         </div>
         <span>Дефициты: </span>
         <div>
-          <select class="select-small" v-model="selectEnumDeficit">
-            <option v-for="item of enumDeficit" :key="item" :value="item">
+          <select class="select-small" v-model="state.selectEnumDeficit">
+            <option v-for="item of state.enumDeficit" :key="item" :value="item">
               {{ item }}
             </option>
           </select>
@@ -87,7 +91,7 @@
             </tr>
           </tbody>
           <tr
-            v-for="(cbed, inx) of allCbed"
+            v-for="(cbed, inx) of state.allCbed"
             :key="cbed"
             class="td-row"
             @click="setIzdels(cbed)"
@@ -201,7 +205,7 @@
           </tr>
         </table>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_70p" v-if="hasAcess">
+          <div class="btn-control out-btn-control wh_70p" v-if="state.hasAcess">
             <button class="btn-small" @click="normTimeOperation">
               Норма времени по операциям
             </button>
@@ -213,50 +217,48 @@
       </div>
     </div>
     <StartProduction
-      v-if="parametrs"
-      :key="startProductionModalKey"
-      :parametrs="parametrs"
-      :acess="hasAcess"
+      v-if="state.parametrs"
+      :key="state.startProductionModalKey"
+      :parametrs="state.parametrs"
+      :acess="state.hasAcess"
       @unmount="unmount_start_production"
     />
     <DescriptionModal
-      v-if="showDescriptionModal"
-      :key="descriptionKey"
-      :parametrs="description"
+      v-if="state.showDescriptionModal"
+      :key="state.descriptionKey"
+      :parametrs="state.description"
     />
     <NormTimeOperation
-      v-if="showNormTimeOperation"
-      :key="normTimeOperationKey"
-      :izdelie="select_izd"
+      v-if="state.showNormTimeOperation"
+      :key="state.normTimeOperationKey"
+      :izdelie="state.select_izd"
       :type="'cbed'"
     />
     <CbedModalInfo
-      :id="parametrs_cbed"
-      :key="cbedModalKey"
-      v-if="parametrs_cbed"
+      :id="state.parametrs_cbed"
+      :key="state.cbedModalKey"
+      v-if="state.parametrs_cbed"
     />
     <ShipmentsModal
-      :izd="izdForSchipment"
-      v-if="shipmentKey"
-      :key="shipmentKey"
-      :acess="hasAcess"
+      :izd="state.izdForSchipment"
+      v-if="state.shipmentKey"
+      :key="state.shipmentKey"
+      :acess="state.hasAcess"
     />
     <ModalNeedShipmentsToSclad
       :id="select_izd?.id"
-      :key="modal_need_ship_key"
+      :key="state.modal_need_ship_key"
       :type="'cbed'"
-      v-if="modal_need_ship_key && select_izd"
+      v-if="state.modal_need_ship_key && state.select_izd"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
-import { lessPlusNum } from '@/js/methods';
-import { showMessage, comparison } from '@/js/';
+import { showMessage } from '@/js/';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { returnShipmentsDate } from '../../../js/operation';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import DescriptionModal from '@/UI/DescriptionModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import StartProduction from '@/components/Sclad/StartProductionModal';
@@ -264,216 +266,186 @@ import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import NormTimeOperation from '@/components/Sclad/NormTimeOperationModal';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 
-export default {
-  data() {
-    return {
-      parametrs: null,
-      startProductionModalKey: random(1, 888),
+import { onMounted, reactive, watch, computed } from 'vue';
+import { useStore } from 'vuex';
 
-      showDescriptionModal: false,
-      descriptionKey: random(1, 999),
-      description: '',
+const store = useStore();
 
-      toProductionArr: [],
-      shipmentKey: null,
-      assemblyWorkings: [],
+const state = reactive({
+  parametrs: null,
+  startProductionModalKey: random(1, 888),
 
-      showNormTimeOperation: false,
-      normTimeOperationKey: random(1, 999),
+  showDescriptionModal: false,
+  descriptionKey: random(1, 999),
+  description: '',
 
-      parametrs_cbed: null,
-      cbedModalKey: random(1, 999),
+  toProductionArr: [],
+  shipmentKey: null,
+  assemblyWorkings: [],
 
-      select_izd: null,
+  showNormTimeOperation: false,
+  normTimeOperationKey: random(1, 999),
 
-      loader: false,
+  parametrs_cbed: null,
+  cbedModalKey: random(1, 999),
 
-      izdForSchipment: null,
+  select_izd: null,
 
-      selectEnumStatus: 'Все',
-      selectEnumDeficit: 'Все',
-      statusWorkings: ['Все', 'Заказано', 'Не заказано'],
-      enumDeficit: ['Все', 'Общий', 'По заказам покупателя'],
+  loader: false,
 
-      modal_need_ship_key: null
-    };
-  },
-  computed: {
-    ...mapGetters(['allCbed', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'deficitCbed',
-        true
+  izdForSchipment: null,
+
+  selectEnumStatus: 'Все',
+  selectEnumDeficit: 'Все',
+  statusWorkings: ['Все', 'Заказано', 'Не заказано'],
+  enumDeficit: ['Все', 'Общий', 'По заказам покупателя'],
+
+  modal_need_ship_key: null,
+  allCbed: computed(() => store.getters.allCbed),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('sclad', 'changeEverything', 'deficitCbed', true)
+  )
+});
+
+watch(
+  () => state.selectEnumStatus,
+  function (val) {
+    store.commit('changeStatusDeficitCbed', val);
+  }
+);
+watch(
+  () => state.selectEnumDeficit,
+  function (val) {
+    store.commit('changeDeficitCbed', { status: val });
+  }
+);
+
+const unmount_start_production = data => {
+  if (!data) return;
+  state.toProductionArr.forEach(el => {
+    el.assemble_kolvo += Number(el?.my_kolvo) || 0;
+  });
+};
+
+const returnFirstDate = (shipments, znach_return = 1) => {
+  return returnShipmentsDate(shipments, znach_return);
+};
+
+const keySearchCb = v => {
+  store.commit('searchCbed', String(v));
+};
+
+const toSetOrders = shipments => {
+  store.commit('reverseMidlevareCbed');
+  store.commit('cbedToShipmentsSort', shipments.cbed_ids);
+};
+
+const start = () => {
+  if (!state.toProductionArr.length)
+    return showMessage('', 'Для начала выберите СБ и заказ', 'w');
+  state.parametrs = {
+    izd: state.toProductionArr,
+    type: 'cbed'
+  };
+  state.startProductionModalKey = random(1, 999);
+};
+
+const openDescription = description => {
+  state.showDescriptionModal = true;
+  state.descriptionKey = random(1, 999);
+  state.description = description;
+};
+
+const normTimeOperation = () => {
+  if (!state.select_izd || !state.select_izd?.id)
+    return showMessage('', 'Для начала выберите СБ', 'w');
+
+  state.showNormTimeOperation = true;
+  state.normTimeOperationKey = random(1, 999);
+};
+
+const returnShipmentsDateModal = async izd => {
+  if (!izd.id) return false;
+
+  state.izdForSchipment = {
+    izd,
+    type: 'cbed'
+  };
+  state.shipmentKey = random(1, 999);
+};
+
+const toProduction = (izd, e) => {
+  e.classList.toggle('checkbox_block_select');
+  let check = true;
+  for (const izdd of state.toProductionArr) {
+    if (izdd.id == izd.id) {
+      state.toProductionArr = state.toProductionArr.filter(
+        iz => iz.id != izd.id
       );
+      check = false;
     }
-  },
-  components: {
-    StartProduction,
-    DescriptionModal,
-    NormTimeOperation,
-    ShipmentsModal,
-    CbedModalInfo,
-    ShipmentList,
-    ModalNeedShipmentsToSclad
-  },
-  watch: {
-    selectEnumStatus: function (val) {
-      this.changeStatusDeficitCbed(val);
-    },
-    selectEnumDeficit: function (val) {
-      this.changeDeficitCbed({ status: val });
-    }
-  },
-  methods: {
-    ...mapActions(['fetchDeficitCbed', 'getOneCbEdField']),
-    ...mapMutations([
-      'searchCbed',
-      'cbedToShipmentsSort',
-      'reverseMidlevareCbed',
-      'clearCbed',
-      'changeStatusDeficitCbed',
-      'changeDeficitCbed'
-    ]),
+  }
+  if (check) state.toProductionArr.push(izd);
+};
 
-    unmount_start_production(data) {
-      if (!data) return;
-      this.toProductionArr.forEach(el => {
-        el.assemble_kolvo += Number(el?.my_kolvo) || 0;
-      });
-    },
-    returnFirstDate(shipments, znach_return = 1) {
-      return returnShipmentsDate(shipments, znach_return);
-    },
-    keySearchCb(v) {
-      this.searchCbed(String(v));
-    },
-    lessPlusNum(val) {
-      return lessPlusNum(val);
-    },
-    toSetOrders(shipments) {
-      this.reverseMidlevareCbed();
-      this.cbedToShipmentsSort(shipments.cbed_ids);
-    },
-    start() {
-      if (!this.toProductionArr.length)
-        return showMessage('', 'Для начала выберите СБ и заказ', 'w');
-      this.parametrs = {
-        izd: this.toProductionArr,
-        type: 'cbed'
-      };
-      this.startProductionModalKey = random(1, 999);
-    },
-    openDescription(description) {
-      this.showDescriptionModal = true;
-      this.descriptionKey = random(1, 999);
-      this.description = description;
-    },
-    normTimeOperation() {
-      if (!this.select_izd || !this.select_izd?.id)
-        return showMessage('', 'Для начала выберите СБ', 'w');
+const setIzdels = izd => {
+  state.select_izd = izd;
+};
 
-      this.showNormTimeOperation = true;
-      this.normTimeOperationKey = random(1, 999);
-    },
-    returnShipmentsKolvo(shipments) {
-      if (!shipments || shipments.length == 0) return '-';
-      let end_date = shipments[0]?.number_order.split('от')[0] || '-';
+const alt = e => {
+  if (!state.select_izd)
+    return showMessage(
+      '',
+      'Для начала выберите Изделие, иначе данные не сохранятся!',
+      'w'
+    );
+  state.select_izd.my_kolvo = e.innerText;
+};
 
-      for (const ship1 of shipments) {
-        for (const ship2 of shipments) {
-          if (!ship1.number_order) continue;
-          if (comparison(ship1.date_shipments, ship2.date_shipments, '<'))
-            end_date = ship1.number_order.split('от')[0];
-        }
-      }
-      return end_date;
-    },
-    async returnShipmentsDateModal(izd) {
-      if (!izd.id) return false;
-
-      this.izdForSchipment = {
-        izd,
-        type: 'cbed'
-      };
-      this.shipmentKey = random(1, 999);
-    },
-    getTimming(param, kol = 1) {
-      if (!param) return 0;
-
-      return (
-        Number(param.preTime.znach) +
-        (Number(param.helperTime.znach) + Number(param.mainTime.znach)) * kol
-      ).toFixed(2);
-    },
-    toProduction(izd, e) {
-      e.classList.toggle('checkbox_block_select');
-      let check = true;
-      for (const izdd of this.toProductionArr) {
-        if (izdd.id == izd.id) {
-          this.toProductionArr = this.toProductionArr.filter(
-            iz => iz.id != izd.id
-          );
-          check = false;
-        }
-      }
-      if (check) this.toProductionArr.push(izd);
-    },
-    setIzdels(izd) {
-      this.select_izd = izd;
-    },
-    alt(e) {
-      if (!this.select_izd)
-        return showMessage(
-          '',
-          'Для начала выберите Изделие, иначе данные не сохранятся!',
-          'w'
-        );
-      this.select_izd.my_kolvo = e.innerText;
-    },
-    selectAllItem() {
-      if (this.toProductionArr.length < this.allCbed.length) {
-        this.toProductionArr = this.allCbed;
-        document
-          .querySelectorAll('#defcb_table .checkbox_block')
-          .forEach(el => el.classList.add('checkbox_block_select'));
-      } else {
-        this.toProductionArr = [];
-        document
-          .querySelectorAll('#defcb_table .checkbox_block')
-          .forEach(el => el.classList.remove('checkbox_block_select'));
-      }
-    },
-    showInformIzdel(id) {
-      if (!id) return false;
-      this.parametrs_cbed = id;
-      this.cbedModalKey = random(1, 999);
-    },
-    toSetOrdersAss(work) {
-      this.cbedToShipmentsSort(work.cbed_ids);
-    },
-    openNeedsShipmentsToSclad(izd) {
-      this.select_izd = izd;
-      if (!this.select_izd?.id)
-        return showMessage('', 'Сборка не выбрана', 'w');
-
-      this.modal_need_ship_key = random(1, 999);
-    },
-    async clearAllCbed() {
-      this.loader = true;
-      this.clearCbed();
-      await this.fetchDeficitCbed();
-      this.loader = false;
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    this.clearCbed();
-    await this.fetchDeficitCbed();
-    this.loader = false;
+const selectAllItem = () => {
+  if (state.toProductionArr.length < state.allCbed.length) {
+    state.toProductionArr = state.allCbed;
+    document
+      .querySelectorAll('#defcb_table .checkbox_block')
+      .forEach(el => el.classList.add('checkbox_block_select'));
+  } else {
+    state.toProductionArr = [];
+    document
+      .querySelectorAll('#defcb_table .checkbox_block')
+      .forEach(el => el.classList.remove('checkbox_block_select'));
   }
 };
+
+const showInformIzdel = id => {
+  if (!id) return false;
+  state.parametrs_cbed = id;
+  state.cbedModalKey = random(1, 999);
+};
+
+const toSetOrdersAss = work => {
+  store.commit('cbedToShipmentsSort', work.cbed_ids);
+};
+
+const openNeedsShipmentsToSclad = izd => {
+  state.select_izd = izd;
+  if (!state.select_izd?.id) return showMessage('', 'Сборка не выбрана', 'w');
+
+  state.modal_need_ship_key = random(1, 999);
+};
+
+const clearAllCbed = async () => {
+  state.loader = true;
+  store.commit('clearCbed');
+  await store.dispatch('fetchDeficitCbed');
+  state.loader = false;
+};
+
+onMounted(async () => {
+  state.loader = true;
+  store.commit('clearCbed');
+  await store.dispatch('fetchDeficitCbed');
+  state.loader = false;
+});
 </script>
 <style scoped>
 .table_block {

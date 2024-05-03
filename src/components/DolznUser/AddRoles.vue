@@ -35,13 +35,12 @@
 <script setup>
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
-// import { showMessage } from '../../js';
 import { useModal } from '../../mixins/composable/useModal';
 
-const emits = defineEmits(['unmount']);
-// const props = defineProps(['parametrs']);
 const store = useStore();
 
+const emits = defineEmits(['unmount']);
+const props = defineProps(['parametrs']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -61,16 +60,16 @@ const state = reactive({
 
 const addEditRole = () => {
   if (state.inputs.length > 3 && state.inputs_short.length > 1) {
-    if (state.parametrs.type == 'create') {
+    if (props.parametrs.type == 'create') {
       emits('unmount', {
         type: 'create',
         dolzn: state.inputs,
         short_dolzn: state.inputs_short.toUpperCase()
       });
-    } else if (state.parametrs.type == 'edit') {
+    } else if (props.parametrs.type == 'edit') {
       emits('unmount', {
         type: 'edit',
-        id: state.parametrs.id,
+        id: props.parametrs.id,
         dolzn: state.inputs,
         short_dolzn: state.inputs_short.toUpperCase()
       });
@@ -85,11 +84,11 @@ const addEditRole = () => {
 };
 
 onMounted(() => {
-  if (state.parametrs.type == 'create') return 0;
+  if (props.parametrs.type == 'create') return 0;
 
   state.titleapp = 'Редактирование';
-  state.inputs = state.parametrs.description;
-  state.inputs_short = state.parametrs.value;
+  state.inputs = props.parametrs.description;
+  state.inputs_short = props.parametrs.value;
 });
 </script>
 

@@ -1,11 +1,11 @@
 <template>
   <div class="table-scroll">
     <table id="tableshipments">
-      <tr :class="fixed_table">
-        <th v-if="cheked_show" id="check">
+      <tr :class="props.fixed_table">
+        <th v-if="props.cheked_show" id="check">
           <unicon name="check" fill="royalblue" />
         </th>
-        <th v-if="remove_show" id="check">
+        <th v-if="props.remove_show" id="check">
           <unicon name="glass-tea" fill="#ee0942d0" width="20" />
         </th>
         <th>№</th>
@@ -28,7 +28,7 @@
         <th>Н/Ч осталось</th>
         <th class="fix_size" id="description">Примечание</th>
       </tr>
-      <tr v-if="is_search">
+      <tr v-if="props.is_search">
         <th colspan="4">
           <Search
             :placeholder="'Поиск по Номеру заказа, артиклу или наименованию'"
@@ -38,13 +38,15 @@
         <th colspan="15"></th>
       </tr>
       <tr
-        v-for="(shipments, inx) of shipmentsArr"
+        v-for="(shipments, inx) of props.shipmentsArr"
         :key="shipments?.id"
-        :class="'td-row ' + (shipments.id == select_sh ? 'td-row-all' : '')"
+        :class="
+          'td-row ' + (shipments.id == props.select_sh ? 'td-row-all' : '')
+        "
         @click="e => setShipments(shipments, e.target.parentElement)"
         @dblclick="openShipmentsModal(shipments)"
       >
-        <td v-if="cheked_show" id="check">
+        <td v-if="props.cheked_show" id="check">
           <div
             class="center_block checkbox_parent"
             style="border: none; border-bottom: 1px solid #e4e4e4ce"
@@ -52,7 +54,7 @@
             <p class="checkbox_block" @click="responseShipments(shipments)"></p>
           </div>
         </td>
-        <td v-if="remove_show" id="check">
+        <td v-if="props.remove_show" id="check">
           <div
             class="center_block checkbox_parent"
             style="border: none; border-bottom: 1px solid #e4e4e4ce"
@@ -66,7 +68,7 @@
         <td class="center">
           {{ returnOffsetInx(inx) }}
         </td>
-        <td>{{ shipmentsNullOne(shipments.number_order) }}</td>
+        <td>{{ shipmentsNullOneHandle(shipments.number_order) }}</td>
         <!-- Заказ -->
         <td>
           {{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}
@@ -89,7 +91,9 @@
         <td class="center">{{ shipments.kol }}</td>
         <!-- Количество -->
         <td class="center">
-          {{ dateDifference(shipments.date_order, shipments.date_shipments) }}
+          {{
+            dateDifferenceHandle(shipments.date_order, shipments.date_shipments)
+          }}
         </td>
         <!-- Кол-во Дней -->
         <td class="center">{{ shipments.difference }}</td>
@@ -115,25 +119,25 @@
         <td class="center">0</td>
         <!-- Готовность к отгрузки в % -->
         <td
-          v-if="shipments.status == enumShipments[0]"
+          v-if="shipments.status == state.enumShipments[0]"
           class="work_operation center"
         >
           {{ shipments.status }}
         </td>
         <td
-          v-if="shipments.status == enumShipments[1]"
+          v-if="shipments.status == state.enumShipments[1]"
           class="delete_operation center"
         >
           {{ shipments.status }}
         </td>
         <td
-          v-if="shipments.status == enumShipments[2]"
+          v-if="shipments.status == state.enumShipments[2]"
           class="success_operation center"
         >
           {{ shipments.status }}
         </td>
         <td
-          v-if="shipments.status == enumShipments[3]"
+          v-if="shipments.status == state.enumShipments[3]"
           class="delete_operation center"
         >
           {{ shipments.status }}
@@ -148,7 +152,7 @@
         <td></td>
         <td
           class="center fix_size attemtion_spetification_td"
-          v-if="!description_show"
+          v-if="!state.description_show"
           id="description"
         >
           <p
@@ -169,190 +173,188 @@
       </tr>
     </table>
     <DescriptionModal
-      v-if="showDescriptionModal"
-      :key="descriptionKey"
-      :parametrs="description"
+      v-if="state.showDescriptionModal"
+      :key="state.descriptionKey"
+      :parametrs="state.description"
     />
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles.length"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles.length"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
     <KomplectModal
-      v-if="parametrs_komplect"
-      :key="komplect_generate_key"
-      :parametrs="parametrs_komplect"
-      :shipments="selectShipments"
+      v-if="state.parametrs_komplect"
+      :key="state.komplect_generate_key"
+      :parametrs="state.parametrs_komplect"
+      :shipments="state.selectShipments"
     />
     <ShipmentsModal
-      v-if="show_modal_shipments && selectShipments.id"
-      :key="key_modal_shipments"
-      :id_shipments="selectShipments.id"
+      v-if="state.show_modal_shipments && state.selectShipments.id"
+      :key="state.key_modal_shipments"
+      :id_shipments="state.selectShipments.id"
     />
   </div>
 </template>
-<script>
+<script setup>
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { dateDifference } from '@/js/';
 import { shipmentsNullOne } from '@/js/';
-import { dateIncrementHors } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { mapMutations, mapGetters, mapActions } from 'vuex';
+import { reactive, computed, watch } from 'vue';
+import { useStore } from 'vuex';
+import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
+import KomplectModal from '@/components/IssueShipment/KomplectModal';
 
-export default {
-  props: {
-    shipmentsArr: {
-      type: Array,
-      default: () => []
-    },
-    no_set: {},
-    fixed_table: {
-      type: String,
-      default: 'fixed_table_85'
-    },
-    cheked_show: {},
-    remove_show: {},
-    select_sh: {},
-    return_dbclick: {},
-    is_print: {
-      type: Boolean,
-      default: false
-    },
-    is_search: {
-      type: Boolean,
-      default: true
-    },
-    pagination_offset: {
-      default: 0
-    }
+const store = useStore();
+
+const emit = defineEmits([
+  'unmount',
+  'unmount_dbclick',
+  'unmount_sh',
+  'unmount_sh_remove'
+]);
+const props = defineProps({
+  shipmentsArr: {
+    type: Array,
+    default: () => []
   },
-  data() {
-    return {
-      selectShipments: null,
-      tr: null,
-      description_show: false,
-
-      parametrs_komplect: null,
-      komplect_generate_key: random(1, 999),
-
-      showDescriptionModal: false,
-      descriptionKey: random(1, 999),
-      description: '',
-
-      itemFiles: [],
-      keyWhenModalGenerateFileOpen: random(1, 999),
-
-      loader: false,
-
-      key_modal_shipments: random(1, 999),
-      show_modal_shipments: false,
-
-      enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено']
-    };
+  no_set: {},
+  fixed_table: {
+    type: String,
+    default: 'fixed_table_85'
   },
-  watch: {
-    is_print: function (val) {
-      if (!val) return false;
-      this.description_show = true;
-
-      setTimeout(() => {
-        print({
-          printable: 'tableshipments',
-          type: 'html',
-          targetStyles: ['*'],
-          documentTitle: 'Задачи на отгрузку',
-          ignoreElements: ['complect', 'check'],
-          font_size: '10pt'
-        });
-        this.description_show = false;
-      });
-    }
+  cheked_show: {},
+  remove_show: {},
+  select_sh: {},
+  return_dbclick: {},
+  is_print: {
+    type: Boolean,
+    default: false
   },
-  components: {
-    DescriptionModal,
-    OpensFile
+  is_search: {
+    type: Boolean,
+    default: true
   },
-  beforeCreate() {
-    this.$options.components.ShipmentsModal =
-      require('@/components/IssueShipment/ShipmentsModal').default;
-    this.$options.components.KomplectModal =
-      require('@/components/IssueShipment/KomplectModal').default;
-  },
-  computed: mapGetters(['getShipments']),
-  methods: {
-    ...mapActions(['fetchDocumentsShipments']),
-    ...mapMutations(['setOneShipment']),
-    returnOffsetInx(inx) {
-      return inx + (this.pagination_offset * 25 + 1);
-    },
-    keySearch(str) {
-      this.$emit('unmount_search', String(str));
-    },
-    shipmentsNullOne(sh) {
-      return shipmentsNullOne(sh);
-    },
-    openShipmentsModal(sh) {
-      if (this.return_dbclick) return this.$emit('unmount_dbclick', sh.id);
-      this.selectShipments = sh;
-
-      this.key_modal_shipments = random(1, 999);
-      this.show_modal_shipments = true;
-    },
-    responseShipments(sh) {
-      this.$emit('unmount_sh', sh);
-    },
-    removeShipments(sh) {
-      this.$emit('unmount_sh_remove', sh);
-    },
-    setShipments(shipments, e) {
-      console.log(shipments);
-      if (this.no_set) return false;
-
-      if (this.selectShipments && this.selectShipments.id == shipments.id)
-        this.selectShipments = null;
-      this.tr = eSelectSpan(this.tr, e);
-
-      this.setOneShipment(shipments);
-      this.selectShipments = shipments;
-      this.$emit('unmount', this.selectShipments);
-    },
-    openDescription(description) {
-      this.showDescriptionModal = true;
-      this.descriptionKey = random(1, 999);
-      this.description = description;
-    },
-    dateIncrementHors(date, day) {
-      const dat = dateIncrementHors(date, day * 24);
-      return `${dat.day}.${dat.mount}.${dat.year}`;
-    },
-    dateDifference(date1, date2) {
-      return dateDifference(date1, date2);
-    },
-    openComplectation(sh) {
-      if (!sh.list_cbed_detal) return false;
-
-      this.komplect_generate_key = random(1, 999);
-      this.parametrs_komplect = sh.list_cbed_detal;
-      this.selectShipments = sh;
-    },
-    async openDocuments(shipments) {
-      if (!shipments.id) return showMessage('', 'Документов нет', 'w');
-      const ships = await this.fetchDocumentsShipments(shipments.id);
-
-      if (ships.documents && ships.documents.length) {
-        for (const doc of ships.documents) {
-          if (doc.name == shipments.base) {
-            this.keyWhenModalGenerateFileOpen = random(1, 999);
-            this.itemFiles = [doc];
-          }
-        }
-      } else showMessage('', 'Документов нет', 'w');
-    }
+  pagination_offset: {
+    default: 0
   }
+});
+
+const state = reactive({
+  selectShipments: null,
+  tr: null,
+  description_show: false,
+
+  parametrs_komplect: null,
+  komplect_generate_key: random(1, 999),
+
+  showDescriptionModal: false,
+  descriptionKey: random(1, 999),
+  description: '',
+
+  itemFiles: [],
+  keyWhenModalGenerateFileOpen: random(1, 999),
+
+  loader: false,
+
+  key_modal_shipments: random(1, 999),
+  show_modal_shipments: false,
+
+  enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
+  getShipments: computed(() => store.getters.getShipments)
+});
+
+watch(props.is_print, val => {
+  if (!val) return false;
+  state.description_show = true;
+
+  setTimeout(() => {
+    print({
+      printable: 'tableshipments',
+      type: 'html',
+      targetStyles: ['*'],
+      documentTitle: 'Задачи на отгрузку',
+      ignoreElements: ['complect', 'check'],
+      font_size: '10pt'
+    });
+    state.description_show = false;
+  });
+});
+
+const returnOffsetInx = inx => {
+  return inx + (props.pagination_offset * 25 + 1);
+};
+
+const keySearch = str => {
+  emit('unmount_search', String(str));
+};
+
+const shipmentsNullOneHandle = sh => {
+  return shipmentsNullOne(sh);
+};
+
+const openShipmentsModal = sh => {
+  if (props.return_dbclick) return emit('unmount_dbclick', sh.id);
+  state.selectShipments = sh;
+
+  state.key_modal_shipments = random(1, 999);
+  state.show_modal_shipments = true;
+};
+
+const responseShipments = sh => {
+  emit('unmount_sh', sh);
+};
+
+const removeShipments = sh => {
+  emit('unmount_sh_remove', sh);
+};
+
+const setShipments = (shipments, e) => {
+  if (props.no_set) return false;
+
+  if (state.selectShipments && state.selectShipments.id == shipments.id)
+    state.selectShipments = null;
+  state.tr = eSelectSpan(state.tr, e);
+
+  store.commit('setOneShipment', shipments);
+  state.selectShipments = shipments;
+  emit('unmount', state.selectShipments);
+};
+
+const openDescription = description => {
+  state.showDescriptionModal = true;
+  state.descriptionKey = random(1, 999);
+  state.description = description;
+};
+
+const dateDifferenceHandle = (date1, date2) => {
+  return dateDifference(date1, date2);
+};
+
+const openComplectation = sh => {
+  if (!sh.list_cbed_detal) return false;
+
+  state.komplect_generate_key = random(1, 999);
+  state.parametrs_komplect = sh.list_cbed_detal;
+  state.selectShipments = sh;
+};
+
+const openDocuments = async shipments => {
+  if (!shipments.id) return showMessage('', 'Документов нет', 'w');
+  const ships = await store.dispatch('fetchDocumentsShipments', shipments.id);
+
+  if (ships.documents && ships.documents.length) {
+    for (const doc of ships.documents) {
+      if (doc.name == shipments.base) {
+        state.keyWhenModalGenerateFileOpen = random(1, 999);
+        state.itemFiles = [doc];
+      }
+    }
+  } else showMessage('', 'Документов нет', 'w');
 };
 </script>
 

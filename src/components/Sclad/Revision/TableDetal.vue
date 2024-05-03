@@ -2,7 +2,7 @@
   <table class="table-base-detal">
     <tr>
       <th colspan="4" style="font-size: 12px">
-        Кол-во: {{ allDetal().length }}
+        Кол-во: {{ state.allDetal.length }}
       </th>
     </tr>
     <tbody class="fixed_table_10">
@@ -25,7 +25,7 @@
         </td>
       </tr>
     </tbody>
-    <tr v-for="detal in allDetal()" :key="detal" class="td-row">
+    <tr v-for="detal in state.allDetal" :key="detal" class="td-row">
       <td @dblclick="e => setObject(detal, e.target.parentElement)">
         {{ detal.articl }}
       </td>
@@ -47,64 +47,55 @@
   </table>
 
   <DetalModal
-    :key="detalModalKey"
-    v-if="parametrs_detal"
-    :id="parametrs_detal"
+    :key="state.detalModalKey"
+    v-if="state.parametrs_detal"
+    :id="state.parametrs_detal"
   />
   <PromptMiniModal
-    v-if="keyPromptModal"
-    :key="keyPromptModal"
-    :text="'Изменить количество на: ' + update_kolvo + ' ?'"
+    v-if="state.keyPromptModal"
+    :key="state.keyPromptModal"
+    :text="'Изменить количество на: ' + state.update_kolvo + ' ?'"
     @unmount="unmount_prompt"
   />
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import { mapGetters, mapMutations } from 'vuex';
-import MixRevision from '@/mixins/revision_table';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import PromptMiniModal from '@/UI/PromptMiniModal';
 
-export default {
-  data() {
-    return {
-      tr: null,
+import { reactive, onMounted, computed } from 'vue';
+import { useStore } from 'vuex';
 
-      detalModalKey: null,
-      parametrs_detal: null
-    };
-  },
-  components: {
-    DetalModal,
-    PromptMiniModal
-  },
-  mixins: [MixRevision],
-  computed: {
-    ...mapGetters(['allDetal', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('sclad', 'changeEverything', 'revision', true);
-    }
-  },
-  methods: {
-    ...mapMutations(['filterDetalToArticle']),
+const store = useStore();
 
-    async setObject(detal, e) {
-      this.selected = detal;
-      this.tr = eSelectSpan(this.tr, e);
+const state = reactive({
+  tr: null,
 
-      if (!detal.id) return false;
-      this.parametrs_detal = detal.id;
-      this.detalModalKey = random(1, 999);
-    },
-    keySearch(str) {
-      this.filterDetalToArticle(String(str));
-    }
-  },
-  mounted() {
-    this.type_object = 'detal';
-  }
+  detalModalKey: null,
+  parametrs_detal: null,
+  allDetal: computed(() => store.getters.allDetal),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('sclad', 'changeEverything', 'revision', true)
+  )
+});
+
+const setObject = async (detal, e) => {
+  this.selected = detal;
+  this.tr = eSelectSpan(this.tr, e);
+
+  if (!detal.id) return false;
+  this.parametrs_detal = detal.id;
+  this.detalModalKey = random(1, 999);
 };
+
+const keySearch = str => {
+  store.commit('filterDetalToArticle', String(str));
+};
+
+onMounted(() => {
+  this.type_object = 'detal';
+});
 </script>
 
 <style>
