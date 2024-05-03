@@ -359,21 +359,27 @@ const state = reactive({
   )
 });
 
-watch(state.obj.articl, function (val, last_val) {
-  if (!last_val) return false;
-  for (const art of state.data_arr) {
-    if (art.articl?.toLowerCase() == val?.trim()?.toLowerCase())
-      return showMessage(
-        '',
-        'Объект с такими характеристиками уже существует',
-        'w'
-      );
+watch(
+  () => state.obj.articl,
+  function (val, last_val) {
+    if (!last_val) return false;
+    for (const art of state.data_arr) {
+      if (art.articl?.toLowerCase() == val?.trim()?.toLowerCase())
+        return showMessage(
+          '',
+          'Объект с такими характеристиками уже существует',
+          'w'
+        );
+    }
   }
-});
+);
 
-watch(state.documentsData.length, function () {
-  state.table_document_key = random(1, 999);
-});
+watch(
+  () => state.documentsData.length,
+  function () {
+    state.table_document_key = random(1, 999);
+  }
+);
 
 const unmount_filemodal = res => {
   if (res) state.documentsData = res;
@@ -505,7 +511,7 @@ const saveCbed = async () => {
 
   setTimeout(() => {
     router.back();
-    state.delitPathNavigate(route.path);
+    store.commit('delitPathNavigate', route.path);
   }, 3000);
 };
 
@@ -619,7 +625,8 @@ const updateForEdit = async () => {
     );
     state.id = state.getOneSelectCbEd.id;
 
-    const { techProcesses } = await state.getOneCbedTechProcess(
+    const { techProcesses } = await store.dispatch(
+      'getOneCbedTechProcess',
       state.getOneSelectCbEd.id
     );
     if (techProcesses) state.techProcesses = techProcesses;
@@ -642,8 +649,8 @@ const showModalNode = () => {
 onMounted(async () => {
   if (!route.params?.id) return router.back();
 
-  const res = await state.getOneCbEdById(route.params.id);
-  state.setOneCbed(res);
+  const res = await store.dispatch('getOneCbEdById', route.params.id);
+  store.commit('setOneCbed', res);
 
   state.loader = true;
   await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
