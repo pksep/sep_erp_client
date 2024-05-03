@@ -3,7 +3,7 @@
     <span
       class="home-link tooltip"
       @dblclick="clearAllNav"
-      @click="$router.push('/')"
+      @click="router.push('/')"
     >
       <span class="tooltiptext"
         >Кликните 2 раза чтобы очистить все вкладки</span
@@ -12,17 +12,17 @@
     </span>
 
     <div
-      v-for="(nav, inx) in getNav"
+      v-for="(nav, inx) in state.getNav"
       :key="nav"
       :class="inx == 0 ? 'links link_gradient' : 'links'"
     >
       <span
-        class="span_name active-span"
+        class="span_name active-span first_span"
         v-if="inx == 0"
-        ref="firstSpan"
         @click="e => pushNavigate(e.target, nav.path)"
-        >{{ nav.name }}</span
       >
+        {{ nav.name }}
+      </span>
       <span
         class="span_name"
         v-if="inx != 0"
@@ -35,79 +35,82 @@
     </div>
   </div>
 </template>
-<script>
+<script setup>
 import { showMessage } from '@/js/';
 import assetsFunction from '@/js/assets';
-import { mapGetters, mapMutations } from 'vuex';
+import { computed, onMounted, reactive, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { useStore } from 'vuex';
 
-export default {
-  data() {
-    return {
-      span: null,
-      toClick: false
-    };
-  },
-  computed: {
-    ...mapGetters(['getNav', 'getRoleAccesses'])
-  },
-  methods: {
-    ...mapMutations(['delitPathNavigate', 'pushPathNavigate', 'deleteAllNav']),
-    pushNavigate(span, path) {
-      if (this.span) this.span.classList.remove('active-span');
+const store = useStore();
+const router = useRouter();
 
-      if (this.span && this.span.parentElement)
-        this.span.parentElement.classList.remove('link_gradient');
+const state = reactive({
+  span: null,
+  toClick: false,
+  getRoleAccesses: computed(() => store.getters.getRoleAccesses),
+  getNav: computed(() => store.getters.getNav)
+});
+const firstSpan = ref();
 
-      this.span = span;
+const pushNavigate = (span, path) => {
+  if (span) span.parentElement.classList.remove('active-span');
 
-      this.$refs.firstSpan[0].parentElement.classList.remove('link_gradient');
-      this.$refs.firstSpan[0].classList.remove('active-span');
+  if (span && span.parentElement)
+    span.parentElement.classList.remove('link_gradient');
 
-      this.span.parentElement.classList.add('link_gradient');
-      this.span.classList.add('active-span');
-      this.toClick = true;
-      this.$router.push(path);
-    },
-    clearAllNav() {
-      this.deleteAllNav();
-    },
-    unactiveClass() {
-      if (this.span) this.span.classList.remove('active-span');
+  state.span = span;
 
-      if (this.span && this.span.parentElement)
-        this.span.parentElement.classList.remove('link_gradient');
+  firstSpan.value.classList.remove('active-span');
 
-      if (this.$refs.firstSpan)
-        this.$refs.firstSpan.parentElement.classList.add('link_gradient');
-    },
-    delPuth(nav) {
-      if (this.getNav.length < 2) this.$router.push('/');
-
-      this.delitPathNavigate(nav.path);
-      if (this.getNav.length < 0) this.$router.push('/');
-    }
-  },
-  async mounted() {
-    this.$router.beforeEach(async (to, from, next) => {
-      if (this.getRoleAccesses) {
-        const assets = await assetsFunction(
-          to.path,
-          this.getRoleAccesses.accesses
-        );
-        if (!assets) {
-          next(false);
-          return showMessage('', 'Недостаточно Прав!', 'w');
-        } else next();
-      } else next();
-
-      if (!this.toClick) {
-        this.pushPathNavigate(to);
-        this.unactiveClass();
-      }
-      this.toClick = false;
-    });
-  }
+  state.span.parentElement.classList.add('link_gradient');
+  state.span.parentElement.classList.add('active-span');
+  state.toClick = true;
+  router.push(path);
 };
+
+const clearAllNav = () => {
+  store.commit('deleteAllNav');
+};
+
+const unactiveClass = () => {
+  if (state.span) state.span.classList.remove('active-span');
+
+  if (state.span && state.span.parentElement)
+    state.span.parentElement.classList.remove('link_gradient');
+
+  if (firstSpan.value)
+    firstSpan.value.parentElement.classList.add('link_gradient');
+};
+
+const delPuth = nav => {
+  if (state.getNav.length < 2) router.push('/');
+
+  store.commit('delitPathNavigate', nav.path);
+  if (state.getNav.length < 0) router.push('/');
+};
+
+onMounted(async () => {
+  router.beforeEach(async (to, from, next) => {
+    if (state.getRoleAccesses) {
+      const assets = await assetsFunction(
+        to.path,
+        state.getRoleAccesses.accesses
+      );
+      if (!assets) {
+        next(false);
+        return showMessage('', 'Недостаточно Прав!', 'w');
+      } else next();
+    } else next();
+
+    if (!state.toClick) {
+      store.commit('pushPathNavigate', to);
+      unactiveClass();
+    }
+    state.toClick = false;
+  });
+  firstSpan.value = await document.querySelector('.first_span');
+});
 </script>
 <style>
 .active-span {
