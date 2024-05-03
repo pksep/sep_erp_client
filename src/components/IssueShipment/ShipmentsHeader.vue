@@ -67,7 +67,6 @@
         </span>
       </p>
     </div>
-
     <ProductModalInfo
       :id="parametrs_product"
       :key="productModalKey"
@@ -78,7 +77,6 @@
 
 <script setup>
 import { random } from 'lodash';
-// import MixShipments from '@/mixins/shipments';
 import { sliceName } from '@/js/methods';
 import DatePicterCustom from '@/UI/DatePicter';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
@@ -137,17 +135,6 @@ onMounted(async () => {
   if (state.getOneShipments?.buyer?.id)
     state.buyer = state.getOneShipments.buyer.id;
 });
-
-// export default {
-
-//   mixins: [MixShipments],
-//   methods: {
-
-//   },
-//   async mounted() {
-
-//   }
-// };
 </script>
 
 <style scoped>
