@@ -224,7 +224,7 @@ const state = reactive({
   enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
   keyAddWaybill: random(1, 999),
   selectedAss: null,
-  hasAcess: computed(() => store.getters.getShipments)
+  getShipments: computed(() => store.getters.getShipments)
 });
 
 watch(props.is_print, val => {
