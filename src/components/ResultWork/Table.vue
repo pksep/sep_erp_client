@@ -1,11 +1,11 @@
 <template>
   <div class="block header_block">
-    <DatePicterRange @unmount="changeDatePicterRange" v-if="!loader" />
+    <DatePicterRange @unmount="changeDatePicterRange" v-if="!state.loader" />
     <span>Кол-во рабочих дней в период:</span>
     <input type="text" />
   </div>
 
-  <div v-if="!loader">
+  <div v-if="!state.loader">
     <div class="table-scroll" style="margin-left: 5px">
       <table>
         <tr>
@@ -44,7 +44,7 @@
           <th>Итого по сотруднику за период, н.ч.</th>
           <th>Потери выработки за период, н.ч.</th>
         </tr>
-        <tr v-for="(met, idx) of metall" :key="met.id">
+        <tr v-for="(met, idx) of props.metall" :key="met.id">
           <td class="center">
             <string>{{ idx + 1 }}</string>
           </td>
@@ -86,57 +86,56 @@
       <button class="btn-small">Печать</button>
     </div>
 
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
-<script>
+<script setup>
 import { OperationTime } from '@/js/operation';
 import DatePicterRange from '@/UI/DatePicterRange';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
+import { useStore } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
 
-export default {
-  props: {
-    metall: {
-      type: Array,
-      default: () => []
-    },
-    assemply: {
-      type: Array,
-      default: () => []
-    }
-  },
-  data() {
-    return {
-      loader: true
-    };
-  },
-  components: { DatePicterRange },
-  computed: mapGetters(['getUsers']),
-  methods: {
-    ...mapActions(['getAllUsers']),
-    ...mapMutations(['filterRangeResultM']),
-    userObject(id) {
-      for (const user of this.getUsers) {
-        if (user.id == id) return user;
-      }
-      return null;
-    },
-    getTime(operation) {
-      if (!operation) return { pt: 0, ht: 0, mt: 0 };
-      const ot = new OperationTime(operation);
-      return ot;
-    },
-    changeDatePicterRange(val) {
-      this.filterRangeResultM(val);
-    }
-  },
-  async mounted() {
-    this.loader = true;
+const store = useStore();
 
-    await this.getAllUsers({ light: true, checked_caсhе: false });
-
-    this.loader = false;
+const props = defineProps({
+  metall: {
+    type: Array,
+    default: () => []
+  },
+  assemply: {
+    type: Array,
+    default: () => []
   }
+});
+
+const state = reactive({
+  loader: true,
+  getUsers: computed(() => store.getters.getUsers)
+});
+
+const userObject = id => {
+  for (const user of state.getUsers) {
+    if (user.id == id) return user;
+  }
+  return null;
 };
+
+const getTime = operation => {
+  if (!operation) return { pt: 0, ht: 0, mt: 0 };
+  const ot = new OperationTime(operation);
+  return ot;
+};
+
+const changeDatePicterRange = val => {
+  store.commit('filterRangeResultM', val);
+};
+
+onMounted(async () => {
+  state.loader = true;
+
+  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+
+  state.loader = false;
+});
 </script>
