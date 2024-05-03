@@ -34,7 +34,6 @@ async function checkedJsonList(izd, state, firstCalled = false) {
         id: cb.cb.id,
         is_full: true
       });
-      console.log(res, 'res');
       const materials = recursive
         ? { materials: [] }
         : await store.dispatch('getOneCbEdField', {

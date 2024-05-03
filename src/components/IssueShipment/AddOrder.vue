@@ -618,7 +618,6 @@ const checkDublecate = (arr, res) => {
  */
 const responseDetalCb = async (res, kolvo = 1) => {
   if (!res) return false;
-  console.log(res, 'res');
 
   if (res && res.type == 'cbed') {
     state.loader = true;
