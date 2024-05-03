@@ -33,20 +33,15 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import DatePicterRange from '@/UI/DatePicterRange';
-export default {
-  data() {
-    return {};
-  },
-  components: { DatePicterRange },
-  methods: {
-    changeDatePicterRange(val) {
-      console.log(val);
-    }
-  },
-  async mounted() {}
+import { onMounted } from 'vue';
+
+const changeDatePicterRange = val => {
+  console.log(val);
 };
+
+onMounted(async () => {});
 </script>
 
 <style scoped></style>
