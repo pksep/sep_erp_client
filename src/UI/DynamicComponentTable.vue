@@ -78,7 +78,7 @@ const state = reactive({
 });
 
 const active = e => {
-  state.element = eSelectSpan(this.element, e);
+  state.element = eSelectSpan(state.element, e);
 };
 
 const keySearch = key => {
