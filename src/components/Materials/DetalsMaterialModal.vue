@@ -8,47 +8,51 @@
           <div>
             <p>Тип:</p>
             <p style="font-weight: bold">
-              {{ material ? material.typeMaterial.name : '' }}
+              {{ state.material ? state.material.typeMaterial.name : '' }}
             </p>
           </div>
           <div>
             <p>Подтип:</p>
             <p style="font-weight: bold">
-              {{ material ? material.subtypeMaterial.name : '' }}
+              {{ state.material ? state.material.subtypeMaterial.name : '' }}
             </p>
           </div>
           <div>
             <p>Наименование:</p>
-            <p style="font-weight: bold">{{ material ? material.name : '' }}</p>
+            <p style="font-weight: bold">
+              {{ state.material ? state.material.name : '' }}
+            </p>
           </div>
         </div>
         <div>
           <h3>Примечание</h3>
           <textarea
             maxlength="250"
-            :value="material ? material.description : ''"
+            :value="state.material ? state.material.description : ''"
           ></textarea>
         </div>
       </div>
     </div>
   </div>
 </template>
-<script>
-import MixModal from '../../mixins/mixmodal';
+<script setup>
+import { onMounted, reactive } from 'vue';
+import { useModal } from '../../mixins/composable/useModal';
 
-export default {
-  props: ['parametrs'],
-  data() {
-    return {
-      komplect: [],
-      material: null
-    };
-  },
-  mixins: [MixModal],
-  async mounted() {
-    if (this.$props.parametrs) this.material = this.$props.parametrs;
-  }
-};
+const props = defineProps(['parametrs']);
+const emit = defineEmits([]);
+
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
+
+const state = reactive({
+  komplect: [],
+  material: null
+});
+
+onMounted(async () => {
+  if (props.parametrs) state.material = props.parametrs;
+});
 </script>
 
 <style scoped>
