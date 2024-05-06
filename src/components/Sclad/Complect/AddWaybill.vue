@@ -900,7 +900,6 @@ import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import WorkerModal from '@/components/Sclad/WorkerModal';
-import MixShimentsForIzd from '@/mixins/shipments_for_izd';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
@@ -1096,24 +1095,6 @@ const openOperationPathMetall = detal => {
 
   state.metal_props = metal;
   state.keyOperationPathMetall = random(1, 999);
-};
-
-const notNullWork = working => {
-  const work = getOneWorks(working);
-  if (!work) return false;
-  return true;
-};
-
-const returnCreaterWork = working => {
-  const work = getOneWorks(working);
-  if (!work) return '0 | 0 | 0 | 0 | 0';
-
-  return `${work.kolvo_shipments} |
-        ${work.kolComplitOperation} |
-        ${moreMinusNum(work.kolvo_shipments - (work.kolComplitOperation || 0))} |
-        ${work.kolvo_create}  |
-        ${moreMinusNum(work.kolvo_shipments - work?.kolvo_create)}
-        `;
 };
 
 const morePlusNums = nums => {
@@ -1411,13 +1392,6 @@ onMounted(async () => {
 
   // Нужно получить все сборки которые только есть у объекта.
   state.loader = true;
-  const wokring = await store.dispatch('fetchWorkingByObject', {
-    id_object: state.ass.cbed_id,
-    type_object: state.ass.type_izd
-  });
-  state.loader = false;
-
-  const izd = { izd: state.ass.cbed, type: state.ass.type_izd };
 
   await store.dispatch('fetchAllBuyers', true);
 
