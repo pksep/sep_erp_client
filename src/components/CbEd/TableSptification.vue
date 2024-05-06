@@ -162,9 +162,6 @@ const ModalCbed = defineAsyncComponent(
 const openComplectModal = () => {
   state.show_complect_modal = true;
   state.key_complect_modal = random(1, 999);
-  console.log('sattss');
-  console.log(state.show_complect_modal, 'show');
-  console.log(props.izd, 'izd');
 };
 
 const openCbed = id => {
