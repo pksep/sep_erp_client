@@ -172,14 +172,13 @@
             <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
           </div>
         </div>
-
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control" v-if="state.hasAcess">
             <button class="btn-status" @click="destroyModal">Отменить</button>
             <button
               class="btn-status btn-black"
               @click="save"
-              v-if="state.ready_to_shipment"
+              v-if="Number(state.shipments?.lvl_complectation) >= 100"
             >
               Отгрузить
             </button>
@@ -392,18 +391,6 @@ const openDocuments = async shipments => {
   } else showMessage('', 'Документов нет', 'w');
 };
 
-// Функция должна проверять, хватает ли продукта для отгрузки
-// Если не хватает - не даем отгрузить продукт
-const getComplitedKolvo = () => {
-  if (!state.selected_sh) return false;
-  for (const item of props.selected_sh) {
-    if (item.product.product_kolvo < item.kol) state.ready_to_shipment = false;
-  }
-
-  if (state.shipments.product.product_kolvo < state.shipments.kol)
-    state.ready_to_shipment = false;
-};
-
 const readyShipments = sh => {
   if (!sh?.product) return 0;
   return sh.product.product_kolvo;
@@ -433,8 +420,6 @@ onMounted(async () => {
         el => el.id !== state.shipments.id
       );
     }
-
-    getComplitedKolvo();
 
     update();
   } catch (err) {

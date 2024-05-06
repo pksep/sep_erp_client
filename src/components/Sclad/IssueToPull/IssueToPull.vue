@@ -49,6 +49,7 @@
         </div>
       </div>
     </div>
+
     <Shipment
       v-if="state.showShipmentModal && state.select_shipments"
       :key="state.shipmentKey"
