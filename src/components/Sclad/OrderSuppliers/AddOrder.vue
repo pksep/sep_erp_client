@@ -8,19 +8,24 @@
         <SelectTypeObject
           :typeComing="state.typeComing"
           :key="state.typeComing"
-          @unmount="e => (typeComing = e)"
+          @unmount="e => (state.typeComing = e)"
         />
 
         <div class="block header_block">
           <div>
             <span>Поставщик: </span>
             <p v-if="state.typeComing == 'Поставщики'">
-              <input type="text" :value="state.provider ? provider.name : ''" />
+              <input
+                type="text"
+                :value="state.provider ? state.provider.name : ''"
+              />
               <button class="btn-small" @click="addProvider">Выбрать</button>
             </p>
             <p v-else style="font-weight: bold">{{ state.typeComing }}</p>
           </div>
-          <button class="btn" @click="typeComing = ''">Изменить выбор</button>
+          <button class="btn" @click="state.typeComing = ''">
+            Изменить выбор
+          </button>
         </div>
 
         <!-- Приход от поставщиков -->
@@ -436,6 +441,7 @@ const state = reactive({
     )
   )
 });
+
 watch(
   () => state.typeComing,
   async function (news) {
@@ -696,6 +702,7 @@ const editVariables = order => {
   state.nds = order.nds;
   state.count = order.count;
   state.description = order.description;
+
   if (order.product) {
     try {
       state.position_lists = JSON.parse(order.product);
@@ -742,7 +749,9 @@ const showProd = izd => {
 };
 
 onMounted(async () => {
-  store.dispatch('fetchGetAllDeficitPPM');
+  state.loader = true;
+  await store.dispatch('fetchGetAllDeficitPPM');
+  state.loader = false;
 
   if (props.order_parametr) editVariables(props.order_parametr);
 });

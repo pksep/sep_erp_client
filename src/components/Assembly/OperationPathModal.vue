@@ -47,7 +47,7 @@
               Печать
             </button>
             <button
-              v-if="markSelected?.id"
+              v-if="state.markSelected?.id"
               class="btn-status btn-black"
               style="height: 0px"
               @click="deleteMarkChild"
@@ -55,7 +55,7 @@
               В архив
             </button>
             <button
-              v-if="selectedOperation?.id"
+              v-if="state.selectedOperation?.id"
               class="btn-status btn-black"
               style="height: 0px"
               @click="addMarkChild"
@@ -84,6 +84,7 @@ const store = useStore();
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
+
 const props = defineProps({
   assemble: {}
 });
@@ -142,16 +143,18 @@ const addMarkChild = () => {
 
 onMounted(async () => {
   state.loader = true;
-  if (state.assemble?.tech_process) {
-    state.props_izdeles = state.assemble;
-    state.props_tp = state.assemble.tech_process;
+  if (props.assemble?.tech_process) {
+    state.props_izdeles = props.assemble;
+
+    state.props_tp = props.assemble.tech_process;
   }
 
-  for (const item of state.assemble?.cbed?.shipments || []) {
+  for (const item of props.assemble?.cbed?.shipments || []) {
     const ships = await store.dispatch('fetchAllShipmentsById', {
       id: item.id,
       light: true
     });
+
     if (ships) state.shipments.push(ships);
   }
   state.loader = false;
