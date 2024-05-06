@@ -30,7 +30,7 @@
 
         <div class="pb_100">
           <OperationTable
-            ref="operationTable"
+            ref="refsOperationTable"
             @unmount_mark="unmount_select_mark"
             @unmount_operation="unmount_select_operation"
             :tp="state.props_tp"
