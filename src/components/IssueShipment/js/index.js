@@ -55,7 +55,6 @@ async function checkedJsonList(izd, state, firstCalled = false) {
         id: list_detals[det].det.id,
         is_full: true
       });
-
       for (const item of izd.detals) {
         if (item.id == res.id) item.articl = res.articl;
       }
