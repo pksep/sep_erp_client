@@ -84,6 +84,7 @@ export default {
       // if (!res.ok) return false;
       // const result = await res.json();
       // ctx.commit('sortAllForeficitMaterial', result);
+      console.log(data);
       return [];
     },
     /**

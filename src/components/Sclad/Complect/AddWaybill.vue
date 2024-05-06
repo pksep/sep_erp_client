@@ -155,7 +155,7 @@
                   </td>
                 </tr>
                 <tr>
-                  <th colspan="5">Всего: {{ allKolvo }}</th>
+                  <th colspan="5">Всего: {{ state.allKolvo }}</th>
                 </tr>
                 <tr>
                   <th colspan="5">Заказы склада</th>
@@ -180,7 +180,11 @@
             </div>
           </div>
           <div class="main_img_container">
-            <img v-if="this.ava_path" :src="this.ava_path" alt="Изображение" />
+            <img
+              v-if="state.ava_path"
+              :src="state.ava_path"
+              alt="Изображение"
+            />
             <img
               v-else
               src="@/assets/img/not_fount_img.jpg"
@@ -274,7 +278,7 @@
                 </td>
                 <!-- Общая потребность на склад -->
                 <td class="center">
-                  {{ moreMinusNum(cbed.cbed_kolvo - cbed.in_kit) }}
+                  {{ moreMinusANum(cbed.cbed_kolvo - cbed.in_kit) }}
                 </td>
                 <!-- Свободное кол-во -->
                 <td class="center">{{ cbed.cbed_kolvo }}</td>
@@ -485,7 +489,7 @@
                 </td>
                 <!-- Общая потребность на склад -->
                 <td class="center">
-                  {{ moreMinusNum(det.detal_kolvo - det.in_kit) }}
+                  {{ moreMinusANum(det.detal_kolvo - det.in_kit) }}
                 </td>
                 <!-- Свободное кол-во -->
                 <td class="center">{{ det.detal_kolvo }}</td>
