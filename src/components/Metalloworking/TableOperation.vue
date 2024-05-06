@@ -385,9 +385,6 @@
                   atl="Показать"
                 />
               </td>
-              {{
-                console.log(metal)
-              }}
               <!-- Заказ -->
               <td class="center" id="th8">
                 <img
