@@ -46,7 +46,7 @@
 import { returnTypePosition } from '@/js/methods';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 
-import { onMounted, reactive, computed } from 'vue';
+import { reactive, computed } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 

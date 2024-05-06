@@ -5,18 +5,20 @@
       <div :style="hiddens">
         <h3>
           Накладная
-          {{ waybill?.name }}
+          {{ state.waybill?.name }}
         </h3>
         <div class="block header_block">
           <div>
             <span>Поставщик:</span>
-            <p v-if="!sclad">
+            <p v-if="!state.sclad">
               <input
                 type="text"
-                :value="waybill?.provider ? waybill.provider.name : ''"
+                :value="
+                  state.waybill?.provider ? state.waybill.provider.name : ''
+                "
               />
             </p>
-            <p v-else style="font-weight: bold">{{ typeComing }}</p>
+            <p v-else style="font-weight: bold">{{ state.typeComing }}</p>
           </div>
         </div>
 
@@ -24,7 +26,7 @@
         <div>
           <h3>Выбранные позиции</h3>
           <div class="table-scroll">
-            <table v-if="typeComing === 'Постащики'">
+            <table v-if="state.typeComing === 'Постащики'">
               <tr>
                 <th>Артикул</th>
                 <th>Тип</th>
@@ -34,12 +36,16 @@
                 <th>Стоимость за ед., руб</th>
                 <th>Сумма, руб</th>
               </tr>
-              <tr v-for="prod of selected_products" :key="prod" class="td-row">
+              <tr
+                v-for="prod of state.selected_products"
+                :key="prod"
+                class="td-row"
+              >
                 <td>{{ prod.art }}</td>
-                <td>{{ returnTypePosition(prod.type) }}</td>
+                <td>{{ returnTypePositions(prod.type) }}</td>
                 <td>{{ prod.name }}</td>
                 <td class="center">
-                  <span :value="prod.ez" v-text="returnEzName(prod.ez)"></span>
+                  <span :value="prod.ez" v-text="returnEzNames(prod.ez)"></span>
                 </td>
                 <td class="center">{{ prod.kol }}</td>
                 <td class="center">{{ prod.sum }}</td>
@@ -56,7 +62,7 @@
                 <th>План. дата прихода</th>
               </tr>
               <tr
-                v-for="(prod, inx) of scladArrSelected"
+                v-for="(prod, inx) of state.scladArrSelected"
                 :key="prod"
                 class="td-row"
               >
@@ -67,7 +73,7 @@
                   <input
                     type="number"
                     @change="
-                      e => editKol(inx, e.target.value, scladArrSelected)
+                      e => editKol(inx, e.target.value, state.scladArrSelected)
                     "
                     min="1"
                     :value="prod.kol"
@@ -81,16 +87,16 @@
           <textarea
             maxlength="250"
             class="textarea"
-            v-model="description"
+            v-model="state.description"
           ></textarea>
         </div>
 
         <div class="block" style="padding: 5px">
           <MediaSlider
             :width="'width: 93%;'"
-            v-if="waybill?.documents && waybill.documents.length"
-            :data="waybill.documents"
-            :key="waybill.documents"
+            v-if="state.waybill?.documents && state.waybill.documents.length"
+            :data="state.waybill.documents"
+            :key="state.waybill.documents"
           />
         </div>
 
@@ -102,26 +108,24 @@
       </div>
     </div>
     <AddFile
-      :parametrs="docFiles"
-      v-if="isChangeFolderFile"
+      :parametrs="state.docFiles"
+      v-if="state.isChangeFolderFile"
       @unmount="unmount"
       :typeGetFile="'getfile'"
-      :key="keyWhenModalGenerate"
+      :key="state.keyWhenModalGenerate"
     />
     <ProviderList
-      :key="key_provider_modal"
-      v-if="allProvider.length"
-      :allProvider="allProvider"
+      :key="state.key_provider_modal"
+      v-if="state.allProvider.length"
+      :allProvider="state.allProvider"
       :getProvider="true"
       @unmount="unmount_provider"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script>
-import { mapActions } from 'vuex';
+<script setup>
 import { showMessage } from '@/js/';
-import MixModal from '@/mixins/mixmodal';
 import { random, toNumber } from 'lodash';
 import { returnEzName } from '@/js/edizm';
 import { returnTypePosition } from '@/js/methods';
@@ -129,148 +133,110 @@ import AddFile from '@/components/FileBase/AddFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import ProviderList from '@/components/BaseProvider/ProviderModal';
 
-export default {
-  props: {
-    order: {},
-    waybill_id: Number
-  },
-  data() {
-    return {
-      docFiles: [],
-      keyWhenModalGenerate: random(1, 999),
-      isChangeFolderFile: false,
-      document: '',
-      fd: null,
+import { onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '@/mixins/composable/useModal';
 
-      waybill: null,
+const emits = defineEmits(['unmount']);
+const store = useStore();
 
-      key_provider_modal: random(1, 999),
-      allProvider: [],
-      provider: null,
-      sclad: false,
+const props = defineProps({
+  order: {},
+  waybill_id: Number
+});
 
-      product: [],
-      selected_products: [],
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
 
-      scladArr: [],
-      scladArrSelected: [],
-      description: '',
+const state = reactive({
+  docFiles: [],
+  keyWhenModalGenerate: random(1, 999),
+  isChangeFolderFile: false,
+  document: '',
+  fd: null,
 
-      loader: false,
-      typeComing: 'Постащики'
-    };
-  },
-  mixins: [MixModal],
-  components: {
-    AddFile,
-    ProviderList,
-    MediaSlider
-  },
-  methods: {
-    ...mapActions([
-      'fetchPushWaybillUpdate',
-      'deleteComingById',
-      'fetchWaybillById'
-    ]),
-    unmount(e) {
-      if (!e) return 0;
-      this.fd = e.formData;
-      if (this.fd.get('document')) this.document = this.fd.get('document').name;
-    },
-    unmount_provider(provider) {
-      if (provider && provider.product) {
-        this.provider = provider;
-        this.product = provider.product;
-      }
-    },
-    returnEzName(ez) {
-      return returnEzName(ez);
-    },
-    editVariable() {
-      this.typeComing = this.waybill.type_сoming;
-      this.sclad = this.typeComing == 'Постащики' ? false : true;
-      this.description = this.waybill.description;
-      try {
-        const pars = JSON.parse(this.waybill.product);
-        if (this.sclad) this.scladArrSelected = pars;
-      } catch (err) {
-        return this.destroyModalF();
-      }
-    },
-    returnTypePosition(type) {
-      return returnTypePosition(type)[0];
-    },
-    async updateComing() {
-      if (!this.selected_products.length && !this.scladArrSelected.length)
-        return showMessage('', 'Нельзя сохранить без выбранных позиций', 'w');
-      if (!this.waybill.id)
-        return showMessage(
-          '',
-          'Произошла ошибка - перезагрузите страницу',
-          'w'
-        );
-      this.loader = true;
+  waybill: null,
 
-      const fd = {
-        order_id: this.waybill.id,
-        description: this.description,
-        product_list: this.sclad
-          ? this.scladArrSelected
-          : this.selected_products,
-        type_сoming: this.typeComing
-      };
+  key_provider_modal: random(1, 999),
+  allProvider: [],
+  provider: null,
+  sclad: false,
 
-      await this.fetchPushWaybillUpdate(fd);
-      this.loader = false;
-      this.$emit('unmount', null);
-      this.destroyModalF();
-    },
-    async delitComing() {
-      if (!this.waybill.id)
-        return showMessage('', 'Произошла ошибка при удалении Отгрузки', 'e');
-      this.loader = true;
-      const res = await this.deleteComingById(this.waybill.id);
-      this.loader = false;
+  product: [],
+  selected_products: [],
 
-      if (!res)
-        return showMessage('', 'Произошла ошибка при удалении Отгрузки', 'e');
+  scladArr: [],
+  scladArrSelected: [],
+  description: '',
 
-      showMessage('', 'Приход удален', 's');
-      this.$emit('unmount', { action_type: 'del', id: this.waybill.id });
-      return this.destroyModalF();
-    },
-    editKol(inx, val, arr) {
-      const check = toNumber(val);
-      if (!check) return (arr[inx].kol = 1);
+  loader: false,
+  typeComing: 'Постащики'
+});
 
-      arr[inx].kol = toNumber(val);
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    if (!this.order && !this.waybill_id) {
-      this.loader = false;
-      return this.destroyModalF();
-    }
+const unmount = e => {
+  if (!e) return 0;
+  state.fd = e.formData;
+  if (state.fd.get('document')) state.document = state.fd.get('document').name;
+};
 
-    if (this.order) this.waybill = this.order;
-    else if (this.waybill_id) {
-      const waybill = await this.fetchWaybillById(this.waybill_id);
-      this.loader = false;
-
-      if (!waybill) this.destroyModalF();
-      console.log('waybill: ', waybill);
-      this.waybill = waybill;
-    }
-    this.loader = false;
-
-    showMessage(
-      '',
-      'Обновление кол-ва при обновлении или удалении Накладной работает только с деталями.'
-    );
-    this.editVariable();
+const unmount_provider = provider => {
+  if (provider && provider.product) {
+    state.provider = provider;
+    state.product = provider.product;
   }
 };
+
+const returnEzNames = ez => {
+  return returnEzName(ez);
+};
+
+const editVariable = () => {
+  state.typeComing = state.waybill.type_сoming;
+  state.sclad = state.typeComing == 'Постащики' ? false : true;
+  state.description = state.waybill.description;
+  try {
+    const pars = JSON.parse(state.waybill.product);
+    if (state.sclad) state.scladArrSelected = pars;
+  } catch (err) {
+    return state.destroyModalF();
+  }
+};
+
+const returnTypePositions = type => {
+  return returnTypePosition(type)[0];
+};
+
+const editKol = (inx, val, arr) => {
+  const check = toNumber(val);
+  if (!check) return (arr[inx].kol = 1);
+
+  arr[inx].kol = toNumber(val);
+};
+
+onMounted(async () => {
+  state.loader = true;
+  if (!props.order && !props.waybill_id) {
+    state.loader = false;
+    return destroyModalF();
+  }
+
+  if (props.order) state.waybill = props.order;
+  else if (props.waybill_id) {
+    const waybill = await store.dispatch('fetchWaybillById', props.waybill_id);
+    state.loader = false;
+
+    if (!waybill) destroyModalF();
+    console.log('waybill: ', waybill);
+    state.waybill = waybill;
+  }
+  state.loader = false;
+
+  showMessage(
+    '',
+    'Обновление кол-ва при обновлении или удалении Накладной работает только с деталями.'
+  );
+  editVariable();
+});
 </script>
 
 <style scoped>
