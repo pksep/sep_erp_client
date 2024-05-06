@@ -654,7 +654,7 @@ onMounted(async () => {
 
   state.loader = true;
   await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
-  state.data_arr = await store.dispatch('getAllCbedArtic');
+  state.data_arr = await store.dispatch('getAllCbedArticl');
   let izd_products = await store.dispatch('getOneCbEdField', {
     fields: 'products',
     id: state.getOneSelectCbEd.id
