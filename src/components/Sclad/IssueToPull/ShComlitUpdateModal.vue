@@ -311,7 +311,7 @@ const childrenSord = async id => {
   try {
     state.list_cbed_detal = [];
 
-    const result = await state.dispatch('fetchAllShipmentsById', {
+    const result = await store.dispatch('fetchAllShipmentsById', {
       id,
       light: true
     });
@@ -323,7 +323,7 @@ const childrenSord = async id => {
 
     const ship_id_for_children = result.parent_id || result.id;
 
-    const childrens = await state.dispatch('fetchIncludesFolderSh', {
+    const childrens = await store.dispatch('fetchIncludesFolderSh', {
       id: ship_id_for_children,
       includes: ['childrens']
     });
