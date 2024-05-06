@@ -227,9 +227,9 @@ const changeDatePicterRange = val => {
 const getOnlyMaterialDeficit = async () => {
   clearAllState();
 
-  await state.dispatch('getAllTypeMaterial');
-  await state.dispatch('getAllSubtypeMaterial');
-  await state.dispatch('fetchMaterialsNoLight');
+  await store.dispatch('getAllTypeMaterial');
+  await store.dispatch('getAllSubtypeMaterial');
+  await store.dispatch('fetchMaterialsNoLight');
 
   state.selectItems = state.getAllMaterials;
 };
@@ -237,9 +237,9 @@ const getOnlyMaterialDeficit = async () => {
 const getOnlyInstrumentDeficit = async () => {
   clearAllState();
 
-  await state.dispatch('getAllNameInstrument');
-  await state.dispatch('fetchAllInstruments');
-  await state.dispatch('getPTInstrumentList');
+  await store.dispatch('getAllNameInstrument');
+  await store.dispatch('fetchAllInstruments');
+  await store.dispatch('getPTInstrumentList');
 
   state.selectItems = state.allPPTInstrument;
 };

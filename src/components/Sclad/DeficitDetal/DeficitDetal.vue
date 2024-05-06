@@ -103,7 +103,7 @@
               </tr>
             </tbody>
             <tr
-              v-for="(detal, inx) of allDetal()"
+              v-for="(detal, inx) of state.allDetal()"
               :key="detal"
               class="td-row"
               @click="setIzdels(detal)"
