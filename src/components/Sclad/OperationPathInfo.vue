@@ -1,6 +1,7 @@
 <template>
   <div v-if="operation_list.length">
     <h3>Детали операций</h3>
+
     <MiniLoader v-if="loader" />
     <table class="table-end" v-else>
       <tr class="fixed_table">
