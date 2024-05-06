@@ -3,7 +3,7 @@
     <h3>Скомплектованные наборы</h3>
     <div class="block">
       <strong style="margin-left: 20px">Фильтрация по наборам:</strong>
-      <select class="btn-small select-small" v-model="sort_kit_count">
+      <select class="btn-small select-small" v-model="state.sort_kit_count">
         <option value="all">Все</option>
         <option value="no_transfer">Не переданы на производство</option>
         <option value="no_ship">Не отгружены полностью</option>
@@ -19,7 +19,7 @@
             atl="Показать"
           />
         </div>
-        <span>{{ responsible_user?.initial }}</span>
+        <span>{{ state.responsible_user?.initial }}</span>
       </div>
       <div class="filter-resp-body">
         <div class="filter-resp">
@@ -87,7 +87,7 @@
             </th>
             <th colspan="17"></th>
           </tr>
-          <tbody v-for="(ass, inx) of getAssembles" :key="ass.id">
+          <tbody v-for="(ass, inx) of state.getAssembles" :key="ass.id">
             <tr @click="selectObject(ass)" class="td-row">
               <td :rowspan="kitsLength(ass) + 1">
                 <div
@@ -108,7 +108,7 @@
                   v-if="ass?.cbed?.ava_path"
                   width="100"
                   height="100"
-                  :src="pathCDN + ass?.cbed?.ava_path"
+                  :src="state.pathCDN + ass?.cbed?.ava_path"
                   alt=""
                 />
                 <img
@@ -231,7 +231,7 @@
     </div>
 
     <div class="container__out-btn-control">
-      <div class="btn-control out-btn-control wh_70p" v-if="hasAcess">
+      <div class="btn-control out-btn-control wh_70p" v-if="state.hasAcess">
         <button class="btn-small" v-if="routerAssemblyId()">
           <router-link to="/complect_kit/0"> Показать все наборы </router-link>
         </button>
@@ -245,64 +245,62 @@
     </div>
 
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles.length"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles.length"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
     <ShipmentsModal
-      v-if="shipmentKey"
-      :key="shipmentKey"
-      :izd="izdForSchipment"
-      :acess="hasAcess"
+      v-if="state.shipmentKey"
+      :key="state.shipmentKey"
+      :izd="state.izdForSchipment"
+      :acess="state.hasAcess"
     />
     <DescriptionModal
-      v-if="description"
-      :key="descriptionKey"
-      :parametrs="description"
+      v-if="state.description"
+      :key="state.descriptionKey"
+      :parametrs="state.description"
     />
     <CbedModalInfo
-      :id="parametrs_cbed"
-      :key="cbedModalKey"
-      v-if="parametrs_cbed"
+      :id="state.parametrs_cbed"
+      :key="state.cbedModalKey"
+      v-if="state.parametrs_cbed"
     />
     <ComplectKitModal
-      v-if="keyComplectKitModal"
-      :key="keyComplectKitModal"
-      :arr="toProductionArr"
+      v-if="state.keyComplectKitModal"
+      :key="state.keyComplectKitModal"
+      :arr="state.toProductionArr"
     />
     <ModalUsersList
-      v-if="keyModalUser"
-      :key="keyModalUser"
+      v-if="state.keyModalUser"
+      :key="state.keyModalUser"
       :get_one="true"
       @unmount="unmount_user"
     />
     <UncomplectKitModal
-      v-if="keyModalUncomplect"
-      :key="keyModalUncomplect"
-      :arr="toProductionArr"
+      v-if="state.keyModalUncomplect"
+      :key="state.keyModalUncomplect"
+      :arr="state.toProductionArr"
       @unmount="unmount_uncomplect"
     />
     <ListWaybillForStock
-      v-if="listWaybillKey && selectOneAssKit?.id"
-      :key="listWaybillKey"
-      :stock_id="selectOneAssKit.id"
+      v-if="state.listWaybillKey && state.selectOneAssKit?.id"
+      :key="state.listWaybillKey"
+      :stock_id="state.selectOneAssKit.id"
       :stock_type="'assembly'"
     />
 
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script>
-import { showMessage, getReversDate } from '@/js/';
+<script setup>
+import { showMessage } from '@/js/';
 import { random } from 'lodash';
 import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import { returnStatus } from '@/js/operation';
 import ComplectKitModal from './ComplectKitModal';
 import UncomplectKitModal from './UncomplectKitModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import DescriptionModal from '@/UI/DescriptionModal';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
@@ -310,394 +308,402 @@ import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ListWaybillForStock from '@/components/Sclad/Complect/ListWaybillForStock';
 import { handleScroll } from '@/js/pagination';
 
-export default {
-  data() {
-    return {
-      currentPage: 1,
-      isAssembleScroll: false,
-      cbedsIds: [],
-      productIds: [],
+import {
+  computed,
+  onMounted,
+  reactive,
+  onBeforeUnmount,
+  nextTick,
+  ref,
+  watch
+} from 'vue';
+import { useRoute } from 'vue-router';
+import { useStore } from 'vuex';
 
-      izdForSchipment: null,
-      shipmentKey: null,
-      loader: false,
-      keyWhenModalGenerateFileOpen: random(1, 999),
-      itemFiles: [],
+const store = useStore();
+const route = useRoute();
+const scrollRef = ref(null);
 
-      span: null,
-      type_open: 'open',
+const state = reactive({
+  currentPage: 1,
+  isAssembleScroll: false,
+  cbedsIds: [],
+  productIds: [],
 
-      description: '',
-      descriptionKey: random(1, 999),
+  izdForSchipment: null,
+  shipmentKey: null,
+  loader: false,
+  keyWhenModalGenerateFileOpen: random(1, 999),
+  itemFiles: [],
 
-      parametrs_cbed: null,
-      cbedModalKey: null,
+  span: null,
+  type_open: 'open',
 
-      toProductionArr: [],
-      keyComplectKitModal: 0,
-      keyModalUser: 0,
-      selectUserIndex: 0,
-      type_open_user: 'set_for_kits', // filter_responsible
-      selectOneAssKit: null,
-      kolvo_uncomplit: 1,
+  description: '',
+  descriptionKey: random(1, 999),
 
-      val_status: 'Собрано',
-      val_search_str: '',
-      val_change_offset: 0,
+  parametrs_cbed: null,
+  cbedModalKey: null,
 
-      sort_kit_count: 'all',
+  toProductionArr: [],
+  keyComplectKitModal: 0,
+  keyModalUser: 0,
+  selectUserIndex: 0,
+  type_open_user: 'set_for_kits', // filter_responsible
+  selectOneAssKit: null,
+  kolvo_uncomplit: 1,
 
-      responsible_user: null,
-      keyModalUncomplect: null,
+  val_status: 'Собрано',
+  val_search_str: '',
+  val_change_offset: 0,
 
-      listWaybillKey: null
-    };
-  },
-  components: {
-    OpensFile,
-    ShipmentList,
-    ShipmentsModal,
-    DescriptionModal,
-    CbedModalInfo,
-    ComplectKitModal,
-    ModalUsersList,
-    UncomplectKitModal,
-    ListWaybillForStock
-  },
-  watch: {
-    sort_kit_count: async function (newValue, oldValue) {
-      if (newValue !== oldValue) {
-        this.loader = true;
-        this.clearAssemble();
-        this.val_search_str = '';
-        this.currentPage = 1;
-        this.cbedsIds = [];
-        this.productIds = [];
-        await this.updateData();
-        this.loader = false;
-      }
-    },
-    '$route.params.assembly_id': async function () {
-      this.loader = true;
-      this.clearAssemble();
-      this.responsible_user = null;
-      this.sort_kit_count = 'all';
-      this.val_search_str = '';
-      this.currentPage = 1;
-      this.cbedsIds = [];
-      this.productIds = [];
-      await this.updateData();
-      this.loader = false;
+  sort_kit_count: 'all',
+
+  responsible_user: null,
+  keyModalUncomplect: null,
+
+  listWaybillKey: null,
+  getAssembles: computed(() => store.getters.getAssembles),
+  getUsers: computed(() => store.getters.getUsers),
+  getAssemblesCount: computed(() => store.getters.getAssemblesCount),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'sclad',
+      'changeEverything',
+      'completeSets',
+      true
+    )
+  ),
+  pathCDN: computed(() => PATH_TO_FILE_CDN)
+});
+
+watch(
+  () => state.sort_kit_count,
+  async function (newValue, oldValue) {
+    if (newValue !== oldValue) {
+      state.loader = true;
+      store.commit('clearAssemble');
+      state.val_search_str = '';
+      state.currentPage = 1;
+      state.cbedsIds = [];
+      state.productIds = [];
+      await updateData();
+      state.loader = false;
     }
-  },
+  }
+);
 
-  computed: {
-    ...mapGetters([
-      'getAssembles',
-      'getUsers',
-      'getAssemblesCount',
-      'hasRoleAcess'
-    ]),
-    pathCDN() {
-      return PATH_TO_FILE_CDN;
-    },
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'completeSets',
-        true
-      );
-    }
-  },
+watch(
+  () => route.params.assembly_id,
+  async function () {
+    state.loader = true;
+    store.commit('clearAssemble');
+    state.responsible_user = null;
+    state.sort_kit_count = 'all';
+    state.val_search_str = '';
+    state.currentPage = 1;
+    state.cbedsIds = [];
+    state.productIds = [];
+    await updateData();
+    state.loader = false;
+  }
+);
 
-  methods: {
-    ...mapActions([
-      'fetchGetAssembleKit',
-      'getOneCbEdField',
-      'getAllUsers',
-      'fetchUpdateAssembleKitResponsible'
-    ]),
-    ...mapMutations(['clearAssemble']),
+const clearAssembleFilters = async () => {
+  store.commit('clearAssemble');
+  state.responsible_user = null;
+  state.sort_kit_count = 'all';
+  state.val_search_str = '';
+  state.currentPage = 1;
+  state.cbedsIds = [];
+  state.productIds = [];
+  await updateData();
+  state.loader = false;
+};
 
-    async clearAssembleFilters() {
-      this.clearAssemble();
-      this.responsible_user = null;
-      this.sort_kit_count = 'all';
-      this.val_search_str = '';
-      this.currentPage = 1;
-      this.cbedsIds = [];
-      this.productIds = [];
-      await this.updateData();
-      this.loader = false;
-    },
+const toSetOrdersAss = async work => {
+  state.loader = true;
+  state.responsible_user = null;
+  state.val_search_str = '';
+  state.productIds = work.product_ids;
+  state.cbedsIds = work.cbed_ids;
+  store.commit('clearAssemble');
+  state.currentPage = 1;
+  await updateData();
+  state.loader = false;
+};
 
-    async toSetOrdersAss(work) {
-      this.loader = true;
-      this.responsible_user = null;
-      this.val_search_str = '';
-      this.productIds = work.product_ids;
-      this.cbedsIds = work.cbed_ids;
-      this.clearAssemble();
-      this.currentPage = 1;
-      await this.updateData();
-      this.loader = false;
-    },
-    async toSetOrders(shipments) {
-      this.loader = true;
-      this.responsible_user = null;
-      this.sort_kit_count = 'all';
-      this.val_search_str = '';
-      this.cbedsIds = shipments.cbed_ids;
-      this.productIds = [shipments.product_id];
+const toSetOrders = async shipments => {
+  state.loader = true;
+  state.responsible_user = null;
+  state.sort_kit_count = 'all';
+  state.val_search_str = '';
+  state.cbedsIds = shipments.cbed_ids;
+  state.productIds = [shipments.product_id];
 
-      this.clearAssemble();
-      this.currentPage = 1;
-      await this.updateData();
-      this.loader = false;
-    },
-    unmount_uncomplect() {
-      this.toProductionArr = [];
-      this.selectOneAssKit = null;
+  store.commit('clearAssemble');
+  state.currentPage = 1;
+  await updateData();
+  state.loader = false;
+};
 
-      document
-        .querySelectorAll('.checkbox_block_select')
-        .forEach(e => e.classList.remove('checkbox_block_select'));
-    },
-    returnOffsetInx(inx) {
-      return inx + this.val_change_offset * 25 + 1;
-    },
-    moreMinNull(num) {
-      return moreMinusNum(num);
-    },
+const unmount_uncomplect = () => {
+  state.toProductionArr = [];
+  state.selectOneAssKit = null;
 
-    async unmount_user(user) {
-      if (this.type_open_user === 'set_for_kits') {
-        this.fetchUpdateAssembleKitResponsible({
-          id: this.getAssembles[this.selectUserIndex]?.kit?.id,
-          user_id: user?.id
-        });
-      }
-      if (this.type_open_user === 'filter_responsible') {
-        this.loader = true;
-        this.clearAssemble();
-        this.currentPage = 1;
-        this.sort_kit_count = 'all';
-        this.val_search_str = '';
-        this.cbedsIds = [];
-        this.productIds = [];
-        this.responsible_user = user;
-        await this.updateData();
-        this.loader = false;
-      }
-    },
-    uncomplectPrepare() {
-      if (!this.toProductionArr.length) {
-        this.selectOneAssKit = null;
-        this.kolvo_uncomplit = 0;
-        return false;
-      }
+  document
+    .querySelectorAll('.checkbox_block_select')
+    .forEach(e => e.classList.remove('checkbox_block_select'));
+};
 
-      this.selectOneAssKit =
-        this.toProductionArr[this.toProductionArr.length - 1];
-    },
-    toProduction(ass, e = null) {
-      if (e) {
-        if (e.classList.contains('checkbox_block_select')) {
-          this.span = null;
-          e.classList.remove('checkbox_block_select');
-        } else e.classList.add('checkbox_block_select');
-      }
+const returnOffsetInx = inx => {
+  return inx + state.val_change_offset * 25 + 1;
+};
 
-      let check = true;
-      // Проверяем на дублирование
-      for (const izdd of this.toProductionArr) {
-        if (izdd?.id == ass?.id) {
-          this.toProductionArr = this.toProductionArr.filter(
-            iz => iz.id != ass.id
-          );
-          check = false;
-        }
-      }
-      if (check) {
-        const [kit] = ass.assembly_kits;
-        ass.kit = kit;
+const moreMinNull = num => {
+  return moreMinusNum(num);
+};
 
-        this.selectOneAssKit = ass;
-        ass.kolvo_uncomplit = ass?.kit?.kolvo_collected;
-        this.toProductionArr.push(ass);
-      }
-
-      this.uncomplectPrepare();
-    },
-    showUserInitial(user_id) {
-      if (!user_id) return 'Не выбран';
-      for (const item of this.getUsers) {
-        if (item.id == user_id) return item.login;
-      }
-
-      return 'Не выбран';
-    },
-    start() {
-      if (!this.selectOneAssKit) return showMessage('', 'Выберите набор', 'i');
-      this.keyComplectKitModal = random(1, 999);
-    },
-    /**
-     * set_for_kits - Для выбора исполнителя для набора, передается с индексом
-     * filter_responsible - пользователь по которому будут отсортированы наборы
-     */
-    selectUser(type_open = 'set_for_kits', inx = null) {
-      if (type_open === 'set_for_kits') this.selectUserIndex = inx;
-
-      this.type_open_user = type_open;
-      this.keyModalUser = random(1, 999);
-    },
-    getReversDate(str) {
-      if (!str) return '';
-      const dt = getReversDate(str);
-      return dt.date;
-    },
-
-    returnFirstDate(ass) {
-      const { shipments } = ass?.cbed;
-
-      return shipments && shipments.length ? shipments[0].date_shipments : '-';
-    },
-
-    returnStatus(status, precent = 0) {
-      return returnStatus(status, precent);
-    },
-    openDescription(description) {
-      this.description = description;
-      this.descriptionKey = random(1, 999);
-    },
-    showInformIzdel(cbed) {
-      if (!cbed || !cbed.id)
-        return showMessage('', 'Ошибка при открытии подробной информации', 'w');
-      this.parametrs_cbed = cbed.id;
-      this.cbedModalKey = random(1, 999);
-    },
-
-    async keySearch(str) {
-      this.loader = true;
-      this.val_search_str = str;
-      this.currentPage = 1;
-      this.sort_kit_count = 'all';
-      this.cbedsIds = [];
-      this.productIds = [];
-      this.responsible_user = null;
-      this.clearAssemble();
-      this.currentPage = 1;
-      await this.updateData();
-      this.loader = false;
-    },
-    async uncomplect() {
-      if (!this.toProductionArr.length)
-        return showMessage('', 'Выберите скомплектованный набор', 'w');
-
-      this.keyModalUncomplect = random(1, 999);
-    },
-    routerAssemblyId() {
-      return parseInt(this.$route.params.assembly_id);
-    },
-
-    async updateData() {
-      this.loader = true;
-
-      await this.fetchGetAssembleKit({
-        currentPage: this.currentPage,
-        offset: 0,
-        status: this.val_status,
-        search_str: this.val_search_str,
-        sort_kit_count: this.sort_kit_count,
-        responsible_id: this.responsible_user?.id,
-        assembly_id: this.routerAssemblyId(),
-        cbeds_ids: this.cbedsIds,
-        product_ids: this.productIds
-      });
-
-      this.new_request_for_table = random(1, 999);
-      this.loader = false;
-    },
-
-    selectObject(ass) {
-      console.log(ass);
-    },
-    needCollect({ KOLVO_COLLECTED, kolvo_shipments, kolvo_create }) {
-      const actualShipments = moreMinusNum(kolvo_shipments - kolvo_create);
-      const actualCollected = moreMinusNum(KOLVO_COLLECTED - kolvo_create);
-      return moreMinusNum(actualShipments - actualCollected);
-    },
-    collectedInSclad({ KOLVO_COLLECTED, KOLVO_SUBMITTED }) {
-      return moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED);
-    },
-
-    leftSubmitted({ KOLVO_SUBMITTED, KOLVO_COLLECTED }) {
-      const left_submited = moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED);
-      return left_submited;
-    },
-    kitsLength(ass) {
-      return ass.assembly_kits?.length || 0;
-    },
-    numShipmentsKit({ shipments }) {
-      if (!shipments?.length) return '-';
-      return shipments.map(el => el.number_order).join(', ');
-    },
-    openListWaybillForStock(assembly) {
-      this.selectOneAssKit = assembly;
-      this.listWaybillKey = random(1, 999);
-    },
-
-    async paginationAssembleFetch() {
-      this.currentPage++;
-      const res = await this.updateData();
-      return res;
-    },
-    changeScrollAssemble(parametr) {
-      this.isAssembleScroll = parametr;
-    },
-    callPaginationAssmeble(event) {
-      handleScroll(
-        event,
-        this.paginationAssembleFetch,
-        this.getAssemblesCount,
-        this.getAssembles.length,
-        this.changeScrollAssemble,
-        this.isAssembleScroll,
-        '.table-scroll__listener',
-        this.$el
-      );
-    },
-    async clearAllKomplect() {
-      this.loader = true;
-      this.val_search_str = '';
-      this.clearAssemble();
-      this.currentPage = 1;
-      await this.updateData();
-      this.loader = false;
-    }
-  },
-  async mounted() {
-    this.loader = true;
-
-    this.clearAssemble();
-    this.currentPage = 1;
-    await this.updateData();
-
-    await this.getAllUsers({ light: true, checked_caсhе: false });
-
-    this.loader = false;
-
-    this.$el
-      .querySelector('.table-scroll__listener')
-      .addEventListener('scroll', this.callPaginationAssmeble);
-  },
-  beforeUnmount() {
-    this.$el
-      .querySelector('.table-scroll__listener')
-      .removeEventListener('scroll', this.callPaginationAssmeble);
+const unmount_user = async user => {
+  if (state.type_open_user === 'set_for_kits') {
+    store.dispatch('fetchUpdateAssembleKitResponsible', {
+      id: state.getAssembles[state.selectUserIndex]?.kit?.id,
+      user_id: user?.id
+    });
+  }
+  if (state.type_open_user === 'filter_responsible') {
+    state.loader = true;
+    store.commit('clearAssemble');
+    state.currentPage = 1;
+    state.sort_kit_count = 'all';
+    state.val_search_str = '';
+    state.cbedsIds = [];
+    state.productIds = [];
+    state.responsible_user = user;
+    await updateData();
+    state.loader = false;
   }
 };
+
+const uncomplectPrepare = () => {
+  if (!state.toProductionArr.length) {
+    state.selectOneAssKit = null;
+    state.kolvo_uncomplit = 0;
+    return false;
+  }
+
+  state.selectOneAssKit =
+    state.toProductionArr[state.toProductionArr.length - 1];
+};
+
+const toProduction = (ass, e = null) => {
+  if (e) {
+    if (e.classList.contains('checkbox_block_select')) {
+      state.span = null;
+      e.classList.remove('checkbox_block_select');
+    } else e.classList.add('checkbox_block_select');
+  }
+
+  let check = true;
+  // Проверяем на дублирование
+  for (const izdd of state.toProductionArr) {
+    if (izdd?.id == ass?.id) {
+      state.toProductionArr = state.toProductionArr.filter(
+        iz => iz.id != ass.id
+      );
+      check = false;
+    }
+  }
+  if (check) {
+    const [kit] = ass.assembly_kits;
+    ass.kit = kit;
+
+    state.selectOneAssKit = ass;
+    ass.kolvo_uncomplit = ass?.kit?.kolvo_collected;
+    state.toProductionArr.push(ass);
+  }
+
+  uncomplectPrepare();
+};
+
+const showUserInitial = user_id => {
+  if (!user_id) return 'Не выбран';
+  for (const item of state.getUsers) {
+    if (item.id == user_id) return item.login;
+  }
+
+  return 'Не выбран';
+};
+
+const start = () => {
+  if (!state.selectOneAssKit) return showMessage('', 'Выберите набор', 'i');
+  state.keyComplectKitModal = random(1, 999);
+};
+
+/**
+ * set_for_kits - Для выбора исполнителя для набора, передается с индексом
+ * filter_responsible - пользователь по которому будут отсортированы наборы
+ */
+const selectUser = (type_open = 'set_for_kits', inx = null) => {
+  if (type_open === 'set_for_kits') state.selectUserIndex = inx;
+
+  state.type_open_user = type_open;
+  state.keyModalUser = random(1, 999);
+};
+
+const returnFirstDate = ass => {
+  const { shipments } = ass?.cbed;
+
+  return shipments && shipments.length ? shipments[0].date_shipments : '-';
+};
+
+const openDescription = description => {
+  state.description = description;
+  state.descriptionKey = random(1, 999);
+};
+
+const showInformIzdel = cbed => {
+  if (!cbed || !cbed.id)
+    return showMessage('', 'Ошибка при открытии подробной информации', 'w');
+  state.parametrs_cbed = cbed.id;
+  state.cbedModalKey = random(1, 999);
+};
+
+const keySearch = async str => {
+  state.loader = true;
+  state.val_search_str = str;
+  state.currentPage = 1;
+  state.sort_kit_count = 'all';
+  state.cbedsIds = [];
+  state.productIds = [];
+  state.responsible_user = null;
+  store.commit('clearAssemble');
+  state.currentPage = 1;
+  await updateData();
+  state.loader = false;
+};
+
+const uncomplect = async () => {
+  if (!state.toProductionArr.length)
+    return showMessage('', 'Выберите скомплектованный набор', 'w');
+
+  state.keyModalUncomplect = random(1, 999);
+};
+
+const routerAssemblyId = () => {
+  return parseInt(route.params.assembly_id);
+};
+
+const updateData = async () => {
+  state.loader = true;
+
+  await store.dispatch('fetchGetAssembleKit', {
+    currentPage: state.currentPage,
+    offset: 0,
+    status: state.val_status,
+    search_str: state.val_search_str,
+    sort_kit_count: state.sort_kit_count,
+    responsible_id: state.responsible_user?.id,
+    assembly_id: routerAssemblyId(),
+    cbeds_ids: state.cbedsIds,
+    product_ids: state.productIds
+  });
+
+  state.new_request_for_table = random(1, 999);
+  state.loader = false;
+};
+
+const selectObject = ass => {
+  console.log(ass);
+};
+
+const needCollect = ({ KOLVO_COLLECTED, kolvo_shipments, kolvo_create }) => {
+  const actualShipments = moreMinusNum(kolvo_shipments - kolvo_create);
+  const actualCollected = moreMinusNum(KOLVO_COLLECTED - kolvo_create);
+  return moreMinusNum(actualShipments - actualCollected);
+};
+
+const collectedInSclad = ({ KOLVO_COLLECTED, KOLVO_SUBMITTED }) => {
+  return moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED);
+};
+
+const leftSubmitted = ({ KOLVO_SUBMITTED, KOLVO_COLLECTED }) => {
+  const left_submited = moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED);
+  return left_submited;
+};
+
+const kitsLength = ass => {
+  return ass.assembly_kits?.length || 0;
+};
+
+const numShipmentsKit = ({ shipments }) => {
+  if (!shipments?.length) return '-';
+  return shipments.map(el => el.number_order).join(', ');
+};
+
+const openListWaybillForStock = assembly => {
+  state.selectOneAssKit = assembly;
+  state.listWaybillKey = random(1, 999);
+};
+
+const paginationAssembleFetch = async () => {
+  state.currentPage++;
+  const res = await updateData();
+  return res;
+};
+
+const changeScrollAssemble = parametr => {
+  state.isAssembleScroll = parametr;
+};
+
+const callPaginationAssmeble = event => {
+  handleScroll(
+    event,
+    paginationAssembleFetch,
+    state.getAssemblesCount,
+    state.getAssembles.length,
+    changeScrollAssemble,
+    state.isAssembleScroll,
+    '.table-scroll__listener',
+    document
+  );
+};
+
+const clearAllKomplect = async () => {
+  state.loader = true;
+  state.val_search_str = '';
+  store.commit('clearAssemble');
+  state.currentPage = 1;
+  await updateData();
+  state.loader = false;
+};
+
+onMounted(async () => {
+  state.loader = true;
+
+  store.commit('clearAssemble');
+  state.currentPage = 1;
+  await updateData();
+
+  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+
+  state.loader = false;
+  scrollRef.value = document.querySelector('.table-scroll__listener');
+
+  nextTick(() => {
+    if (scrollRef.value) {
+      scrollRef.value.addEventListener('scroll', callPaginationAssmeble);
+    }
+  });
+});
+
+onBeforeUnmount(() => {
+  nextTick(() => {
+    if (scrollRef.value) {
+      scrollRef.value.removeEventListener('scroll', callPaginationAssmeble);
+    }
+  });
+});
 </script>
 <style scoped>
 .fixed_table_85-1,

@@ -4,7 +4,7 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <div>
-          <div v-for="(item, inx) of assembles" :key="inx" class="block">
+          <div v-for="(item, inx) of state.assembles" :key="inx" class="block">
             <h3>Отметка о передачи набора на сборку № {{ inx + 1 }}</h3>
             <p>
               <strong>Наименование: </strong>
@@ -85,7 +85,7 @@
               />
             </p>
 
-            <div class="btn-control" v-if="hasAcess">
+            <div class="btn-control" v-if="state.hasAcess">
               <button class="btn-small btn-add" @click="startToWokring(inx)">
                 ПРОВЕСТИ
               </button>
@@ -98,130 +98,131 @@
   </div>
 
   <ModalUsersList
-    v-if="keyModalUser"
-    :key="keyModalUser"
+    v-if="state.keyModalUser"
+    :key="state.keyModalUser"
     :get_one="true"
     @unmount="unmount_user"
   />
   <AddFile
-    v-if="docFiles.length"
-    :key="keyWhenModalGenerate"
-    :parametrs="docFiles"
+    v-if="state.docFiles.length"
+    :key="state.keyWhenModalGenerate"
+    :parametrs="state.docFiles"
     @unmount="unmount_add_file"
     :return_files="'push'"
     :typeGetFile="'getfile'"
   />
-  <Loader v-if="loader" />
+  <Loader v-if="state.loader" />
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js';
-import MixModal from '@/mixins/mixmodal';
+import { useModal } from '@/mixins/composable/useModal';
 import AddFile from '@/components/FileBase/AddFile';
-import { mapGetters, mapActions } from 'vuex';
 import ModalUsersList from '@/components/Users/ModalListUser';
 
-export default {
-  props: {
-    arr: []
-  },
-  data() {
-    return {
-      loader: false,
-      keyModalUser: 0,
-      selectUserIndex: 0,
-      assembles: [],
-      docFiles: [],
-      keyWhenModalGenerate: 0
-    };
-  },
-  computed: {
-    ...mapGetters(['getUsers', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'completeSets',
-        true
-      );
-    }
-  },
-  mixins: [MixModal],
-  components: {
-    ModalUsersList,
-    AddFile
-  },
-  methods: {
-    ...mapActions(['getAllUsers', 'fetchUpdateAssembleKit']),
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
 
-    unmount_add_file(fd) {
-      if (fd?.formData) this.assembles[this.selectUserIndex].fd = fd.formData;
-      else this.assembles[this.selectUserIndex].fd = new FormData();
-    },
-    unmount_user(user) {
-      if (user) this.selectKit.receiving_user_id = user.id;
-      else this.selectKit.receiving_user_id = null;
-    },
-    addDock(val, inx) {
-      if (!val?.target?.files) return null;
-      [...val.target.files].forEach(f => this.docFiles.push(f));
+const store = useStore();
 
-      (this.keyWhenModalGenerate = random(1, 999)), 1000;
-      this.selectUserIndex = inx;
-    },
-    selectUser(kit) {
-      this.keyModalUser = random(1, 999);
-      this.selectKit = kit;
-    },
-    showReceivingInitial(kit) {
-      if (!kit) return 'Не выбран';
+const emit = defineEmits(['unmount']);
+const props = defineProps({
+  arr: []
+});
 
-      for (const item of this.getUsers) {
-        if (item.id === kit?.receiving_user_id) return item.login;
-      }
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
 
-      return 'Не выбран';
-    },
-    async startToWokring(inx) {
-      const fd = this.assembles[inx]?.fd
-        ? this.assembles[inx]?.fd
-        : new FormData();
-      const { assembly_kits } = this.assembles[inx];
+const state = reactive({
+  loader: false,
+  keyModalUser: 0,
+  selectUserIndex: 0,
+  assembles: [],
+  docFiles: [],
+  keyWhenModalGenerate: 0,
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'sclad',
+      'changeEverything',
+      'completeSets',
+      true
+    )
+  ),
+  getUsers: computed(() => store.getters.getUsers)
+});
 
-      for (const kit of assembly_kits) {
-        const { description, receiving_user_id, setValue, id } = kit;
-        if (!setValue) continue;
+const unmount_add_file = fd => {
+  if (fd?.formData) state.assembles[state.selectUserIndex].fd = fd.formData;
+  else state.assembles[state.selectUserIndex].fd = new FormData();
+};
 
-        fd.append('description', description || '');
-        fd.append('receiving_user_id', receiving_user_id || 0);
-        fd.append('id_kit', id);
-        fd.append('added_quantity', kit.setValue);
+const unmount_user = user => {
+  if (user) state.selectKit.receiving_user_id = user.id;
+  else state.selectKit.receiving_user_id = null;
+};
 
-        this.loader = true;
-        const res = await this.fetchUpdateAssembleKit(fd);
-        this.loader = false;
+const addDock = (val, inx) => {
+  if (!val?.target?.files) return null;
+  [...val.target.files].forEach(f => state.docFiles.push(f));
 
-        if (res) return showMessage('', 'Сборочный набор изменен', 's');
-        else return showMessage('', 'Произошла ошибка при обновлении', 'e');
-      }
-    }
-  },
-  async mounted() {
-    this.loader = true;
+  (state.keyWhenModalGenerate = random(1, 999)), 1000;
+  state.selectUserIndex = inx;
+};
 
-    this.assembles = this.arr.map(item => {
-      item.assembly_kits = item.assembly_kits.map(kit => {
-        kit.setValue = 0;
-        return kit;
-      });
+const selectUser = kit => {
+  state.keyModalUser = random(1, 999);
+  state.selectKit = kit;
+};
 
-      return item;
-    });
-    await this.getAllUsers({ light: true, checked_caсhе: false });
+const showReceivingInitial = kit => {
+  if (!kit) return 'Не выбран';
 
-    this.loader = false;
+  for (const item of state.getUsers) {
+    if (item.id === kit?.receiving_user_id) return item.login;
+  }
+
+  return 'Не выбран';
+};
+
+const startToWokring = async inx => {
+  const fd = state.assembles[inx]?.fd
+    ? state.assembles[inx]?.fd
+    : new FormData();
+  const { assembly_kits } = state.assembles[inx];
+
+  for (const kit of assembly_kits) {
+    const { description, receiving_user_id, setValue, id } = kit;
+    if (!setValue) continue;
+
+    fd.append('description', description || '');
+    fd.append('receiving_user_id', receiving_user_id || 0);
+    fd.append('id_kit', id);
+    fd.append('added_quantity', kit.setValue);
+
+    state.loader = true;
+    const res = await store.dispatch('fetchUpdateAssembleKit', fd);
+    state.loader = false;
+
+    if (res) return showMessage('', 'Сборочный набор изменен', 's');
+    else return showMessage('', 'Произошла ошибка при обновлении', 'e');
   }
 };
+
+onMounted(async () => {
+  state.loader = true;
+
+  state.assembles = props.arr.map(item => {
+    item.assembly_kits = item.assembly_kits.map(kit => {
+      kit.setValue = 0;
+      return kit;
+    });
+
+    return item;
+  });
+  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+
+  state.loader = false;
+});
 </script>
 
 <style scoped>
