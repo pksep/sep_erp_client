@@ -14,7 +14,7 @@
                     <th style="width: 440px">Наименование поставщика</th>
                   </tr>
                   <tr
-                    v-for="provider in state.allProvider"
+                    v-for="provider in props.allProvider"
                     :key="provider"
                     class="td-row"
                     @click="e => setProvider(provider, e.target?.parentElement)"
@@ -28,7 +28,7 @@
                   </tr>
                 </table>
               </div>
-              <div class="btn-control" v-if="state.getProvider">
+              <div class="btn-control" v-if="props.getProvider">
                 <button class="btn-small btn-add" @click="returnProvider">
                   Выбрать поставщика
                 </button>
@@ -174,6 +174,7 @@ const returnProvider = () => {
 };
 
 onMounted(async () => {
+  console.log(props.allProvider, 'props provider');
   if (props.allProvider) setProvider(props.allProvider[0]);
 });
 </script>

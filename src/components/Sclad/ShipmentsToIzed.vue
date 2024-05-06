@@ -4,21 +4,21 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Список заказов</h3>
-        <p v-if="izdels">
+        <p v-if="state.izdels">
           Для
-          <strong v-if="izd?.type == 'cbed'">Сборки:</strong>
-          <strong v-if="izd?.type == 'detal'">Детали:</strong>
-          <strong v-if="izd?.type == 'prod'">Изделия:</strong>
-          <strong v-if="izd?.type == 'material'">Материала:</strong>
-          {{ izd?.izd?.name }}
+          <strong v-if="props.izd?.type == 'cbed'">Сборки:</strong>
+          <strong v-if="props.izd?.type == 'detal'">Детали:</strong>
+          <strong v-if="props.izd?.type == 'prod'">Изделия:</strong>
+          <strong v-if="props.izd?.type == 'material'">Материала:</strong>
+          {{ props.izd?.izd?.name }}
         </p>
-        Артикул: <strong>{{ izdels?.articl }}</strong> <br /><span
+        Артикул: <strong>{{ state.izdels?.articl }}</strong> <br /><span
           class="title_block"
           >Заказы покупателей:</span
         >
 
         <div class="block">
-          <table v-if="shipments_arr.length">
+          <table v-if="state.shipments_arr.length">
             <tr>
               <th>№ Заказа</th>
               <th>Дата Заказа</th>
@@ -26,7 +26,7 @@
               <th>Кол-во Изделий на Заказ</th>
             </tr>
             <tr
-              v-for="shipment of shipments_arr"
+              v-for="shipment of state.shipments_arr"
               :key="shipment?.id"
               class="td-row"
               @click="openShipments(shipment.id)"
@@ -40,13 +40,13 @@
           <span v-else>Заказов нет </span>
         </div>
         <div style="margin: 10px">
-          <strong>Всего: {{ allKolvo }}</strong>
+          <strong>Всего: {{ state.allKolvo }}</strong>
         </div>
 
-        <div v-if="!only_byer_order">
+        <div v-if="!props.only_byer_order">
           <p>Заказы склада:</p>
           <div class="block">
-            <table v-if="sclad_arr.length">
+            <table v-if="state.sclad_arr.length">
               <tr>
                 <th>№ Заказа</th>
                 <th>Дата Заказа</th>
@@ -55,7 +55,7 @@
                 <th>Отгружено по заказу</th>
               </tr>
               <tr
-                v-for="work of sclad_arr"
+                v-for="work of state.sclad_arr"
                 :key="work.id"
                 @click="openScladShipments(work)"
                 class="td-row"
@@ -64,7 +64,7 @@
                 <td class="center">{{ work?.working?.date_order }}</td>
                 <td class="center">
                   {{
-                    returnShipmentsKolvo(shipments_arr) ||
+                    returnShipmentsKolvo(state.shipments_arr) ||
                     work?.working?.date_shipments
                   }}
                 </td>
@@ -76,10 +76,10 @@
           </div>
           <div style="margin: 10px">
             <p>
-              <strong>Итого по заказам: {{ allKolvoSclad }}</strong>
+              <strong>Итого по заказам: {{ state.allKolvoSclad }}</strong>
             </p>
             <p>
-              <strong>Осталось сделать: {{ allKolvoLeftToDo }}</strong>
+              <strong>Осталось сделать: {{ state.allKolvoLeftToDo }}</strong>
             </p>
           </div>
         </div>
@@ -87,119 +87,130 @@
     </div>
   </div>
   <ShipmentsModal
-    :key="key_modal_shipments"
-    v-if="shipments_id"
-    :id_shipments="shipments_id"
+    :key="state.key_modal_shipments"
+    v-if="state.shipments_id"
+    :id_shipments="state.shipments_id"
   />
   <WorkerModal
-    :select_worker_id="select_worker_id"
-    v-if="select_worker_id"
-    :key="key_worker"
-    :acess="acess"
+    :select_worker_id="state.select_worker_id"
+    v-if="state.select_worker_id"
+    :key="state.key_worker"
+    :acess="props.acess"
   />
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
-import { mapActions } from 'vuex';
 import WorkerModal from './WorkerModal';
-import MixModal from '@/mixins/mixmodal';
-import MixShimentsForIzd from '@/mixins/shipments_for_izd';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
+import { reactive, onMounted } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '@/mixins/composable/useModal';
+import shipmentForIzd from '@/mixins/composable/shipmentsForIzd';
 
-export default {
-  props: {
-    izd: {},
-    only_byer_order: {
-      type: Boolean,
-      default: false
-    },
-    acess: {
-      type: Boolean,
-      default: false
-    }
+const store = useStore();
+
+const emit = defineEmits([]);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
+const props = defineProps({
+  izd: {},
+  only_byer_order: {
+    type: Boolean,
+    default: false
   },
-  data() {
-    return {
-      key_modal_shipments: random(1, 999),
-      shipments_id: null,
+  acess: {
+    type: Boolean,
+    default: false
+  }
+});
 
-      select_worker_id: null,
-      key_worker: random(1, 999),
+const state = reactive({
+  key_modal_shipments: random(1, 999),
+  shipments_id: null,
+  sclad_arr: [],
+  shipments_arr: [],
 
-      izdels: null
-    };
-  },
-  components: { ShipmentsModal, WorkerModal },
-  mixins: [MixModal, MixShimentsForIzd],
-  methods: {
-    ...mapActions([
-      'fetchIncludesDetal',
-      'fetchIncludesProduct',
-      'getOneCbEdField'
-    ]),
-    openShipments(id) {
-      this.key_modal_shipments = random(1, 999);
-      this.shipments_id = id;
-    },
-    openScladShipments(work) {
-      if (!work?.working?.id) return false;
-      this.select_worker_id = work.working.id;
-      this.key_worker = random(1, 999);
-    },
-    returnShipmentsKolvo(shipments) {
-      for (const item of shipments) {
-        if (item.date_shipments) return item.date_shipments;
-      }
-    }
-  },
-  async mounted() {
-    const { type } = this.izd;
-    this.izdels = this.izd?.izd;
+  allKolvo: 0,
+  allKolvoSclad: 0,
+  allKolvoLeftToDo: 0,
 
-    let WI = [];
-    switch (type) {
-      case 'detal':
-        {
-          const { shipments, working_items } = await this.fetchIncludesDetal({
-            id: this.izdels?.id,
-            includes: ['shipments', 'working_items']
-          });
-          WI = working_items || [];
-          this.shipments_arr = shipments || [];
-        }
-        break;
-      case 'cbed':
-        {
-          const { shipments } = await this.getOneCbEdField({
-            id: this.izdels?.id,
-            fields: 'shipments'
-          });
-          const { working_items } = await this.getOneCbEdField({
-            id: this.izdels?.id,
-            fields: 'working_items'
-          });
-          WI = working_items || [];
-          this.shipments_arr = shipments || [];
-        }
-        break;
-      case 'prod':
-        {
-          const { shipments, working_items } = await this.fetchIncludesProduct({
-            id: this.izdels?.id,
-            includes: ['shipments', 'working_items']
-          });
-          WI = working_items || [];
-          this.shipments_arr = shipments || [];
-        }
-        break;
-      default:
-        return this.destroyModalF();
-    }
+  select_worker_id: null,
+  key_worker: random(1, 999),
 
-    this.counAllKolvoIzd(this.izd);
-    this.sortedShipmentsAndWorkings(this.izd, WI);
+  izdels: null
+});
+const { sortedShipmentsAndWorkings, counAllKolvoIzd } = shipmentForIzd(state);
+
+const openShipments = id => {
+  state.key_modal_shipments = random(1, 999);
+  state.shipments_id = id;
+};
+
+const openScladShipments = work => {
+  if (!work?.working?.id) return false;
+  state.select_worker_id = work.working.id;
+  state.key_worker = random(1, 999);
+};
+
+const returnShipmentsKolvo = shipments => {
+  for (const item of shipments) {
+    if (item.date_shipments) return item.date_shipments;
   }
 };
+
+onMounted(async () => {
+  const { type } = props.izd;
+  state.izdels = props.izd?.izd;
+
+  let WI = [];
+  switch (type) {
+    case 'detal':
+      {
+        const { shipments, working_items } = await store.dispatch(
+          'fetchIncludesDetal',
+          {
+            id: state.izdels?.id,
+            includes: ['shipments', 'working_items']
+          }
+        );
+        WI = working_items || [];
+        state.shipments_arr = shipments || [];
+      }
+      break;
+    case 'cbed':
+      {
+        const { shipments } = await store.dispatch('getOneCbEdField', {
+          id: state.izdels?.id,
+          fields: 'shipments'
+        });
+        const { working_items } = await store.dispatch('getOneCbEdField', {
+          id: state.izdels?.id,
+          fields: 'working_items'
+        });
+        WI = working_items || [];
+        state.shipments_arr = shipments || [];
+      }
+      break;
+    case 'prod':
+      {
+        const { shipments, working_items } = await store.dispatch(
+          'fetchIncludesProduct',
+          {
+            id: state.izdels?.id,
+            includes: ['shipments', 'working_items']
+          }
+        );
+        WI = working_items || [];
+        state.shipments_arr = shipments || [];
+      }
+      break;
+    default:
+      return destroyModalF();
+  }
+
+  counAllKolvoIzd(props.izd);
+  sortedShipmentsAndWorkings(props.izd, WI);
+});
 </script>
 
 <style scoped>

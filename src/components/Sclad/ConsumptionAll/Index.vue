@@ -42,28 +42,22 @@
         </div>
       </div>
     </div>
-    <Graph v-if="show_graph" :key="key_graph" />
+    <Graph v-if="state.show_graph" :key="state.key_graph" />
   </div>
 </template>
 
-<script>
+<script setup>
+import { reactive } from 'vue';
 import Graph from './Graph';
 import { random } from 'lodash';
-export default {
-  data() {
-    return {
-      show_graph: false,
-      key_graph: random(1, 999)
-    };
-  },
-  components: { Graph },
-  methods: {
-    openGraph() {
-      this.show_graph = true;
-      this.key_graph = random(1, 999);
-    }
-  },
-  async mounted() {}
+const state = reactive({
+  show_graph: false,
+  key_graph: random(1, 999)
+});
+
+const openGraph = () => {
+  state.show_graph = true;
+  state.key_graph = random(1, 999);
 };
 </script>
 

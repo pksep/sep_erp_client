@@ -51,17 +51,17 @@ const state = reactive({
   getRoleAccesses: computed(() => store.getters.getRoleAccesses),
   getNav: computed(() => store.getters.getNav)
 });
-const firstSpan = ref();
-
+const firstSpan = ref(null);
 const pushNavigate = (span, path) => {
-  if (span) span.parentElement.classList.remove('active-span');
+  if (state.span) state.span.parentElement.classList.remove('active-span');
 
-  if (span && span.parentElement)
+  if (state.span && state.span.parentElement)
     span.parentElement.classList.remove('link_gradient');
 
   state.span = span;
+  console.log(firstSpan.value, 'firstSpan');
 
-  firstSpan.value.classList.remove('active-span');
+  if (firstSpan.value) firstSpan.value.classList.remove('active-span');
 
   state.span.parentElement.classList.add('link_gradient');
   state.span.parentElement.classList.add('active-span');

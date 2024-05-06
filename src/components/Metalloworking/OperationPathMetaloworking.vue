@@ -5,7 +5,9 @@
       <div :style="hiddens">
         <h3>Производственный путь Детали</h3>
         <div class="block">
-          <table v-if="metaloworking && shipments && props_izdeles">
+          <table
+            v-if="props.metaloworking && state.shipments && state.props_izdeles"
+          >
             <tr>
               <th>№ Заказа</th>
               <th>Срок отгрузки</th>
@@ -16,17 +18,17 @@
               <th>Готовность %</th>
             </tr>
             <tr>
-              <td>{{ props_izdeles.shipments?.number_order || '' }}</td>
-              <td>{{ props_izdeles.shipments?.date_shipments || '' }}</td>
-              <td>{{ props_izdeles.product?.name || '' }}</td>
-              <td>{{ props_izdeles.detal?.name || '' }}</td>
-              <td>{{ props_izdeles.detal?.articl || '' }}</td>
-              <td>{{ props_izdeles.kolvo_all }}</td>
+              <td>{{ state.props_izdeles.shipments?.number_order || '' }}</td>
+              <td>{{ state.props_izdeles.shipments?.date_shipments || '' }}</td>
+              <td>{{ state.props_izdeles.product?.name || '' }}</td>
+              <td>{{ state.props_izdeles.detal?.name || '' }}</td>
+              <td>{{ state.props_izdeles.detal?.articl || '' }}</td>
+              <td>{{ state.props_izdeles.kolvo_all }}</td>
               <td class="center">{{ 0 }}</td>
             </tr>
           </table>
 
-          <table v-if="metaloworking">
+          <table v-if="props.metaloworking">
             <tr>
               <th>Материал</th>
               <th>Тип заготовки</th>
@@ -38,35 +40,39 @@
               <th>Кол-во отходов, кг</th>
             </tr>
             <tr>
-              <td>{{ metaloworking.detal?.mat_za_obj?.name || '' }}</td>
+              <td>{{ props.metaloworking.detal?.mat_za_obj?.name || '' }}</td>
               <td>
-                {{ metaloworking.detal?.mat_za_obj?.material?.name || '' }}
+                {{
+                  props.metaloworking.detal?.mat_za_obj?.material?.name || ''
+                }}
               </td>
               <td class="center">
                 {{
-                  characteristic.dxl
-                    ? characteristic.dxl.d + 'x' + characteristic.dxl?.l
+                  state.characteristic.dxl
+                    ? state.characteristic.dxl.d +
+                      'x' +
+                      state.characteristic.dxl?.l
                     : ''
                 }}
               </td>
-              <td class="center">{{ characteristic.mass || '' }}</td>
-              <td class="center">{{ mass_detal }}</td>
+              <td class="center">{{ state.characteristic.mass || '' }}</td>
+              <td class="center">{{ state.mass_detal }}</td>
               <td class="center">
                 {{
-                  metaloworking.detal
+                  props.metaloworking.detal
                     ? (
-                        Number(characteristic.trash) *
-                        metaloworking.kolvo_shipments
+                        Number(state.characteristic.trash) *
+                        props.metaloworking.kolvo_shipments
                       )?.toFixed(3)
                     : ''
                 }}
               </td>
               <td class="center">
                 {{
-                  metaloworking.detal
+                  props.metaloworking.detal
                     ? (
-                        Number(characteristic.trash) *
-                        metaloworking.kolvo_shipments
+                        Number(state.characteristic.trash) *
+                        props.metaloworking.kolvo_shipments
                       )?.toFixed(3)
                     : ''
                 }}
@@ -79,9 +85,9 @@
             ref="operationTable"
             @unmount_mark="unmount_select_mark"
             @unmount_operation="unmount_select_operation"
-            :tp="props_tp"
-            :izdeles="props_izdeles"
-            v-if="props_tp && props_izdeles"
+            :tp="state.props_tp"
+            :izdeles="state.props_izdeles"
+            v-if="state.props_tp && state.props_izdeles"
           />
         </div>
         <div class="btn-control out-btn-control">
@@ -89,7 +95,7 @@
             Печать
           </button>
           <button
-            v-if="markSelected?.id"
+            v-if="state.markSelected?.id"
             class="btn-status btn-black"
             style="height: 0px"
             @click="deleteMarkChild"
@@ -97,7 +103,7 @@
             В архив
           </button>
           <button
-            v-if="selectedOperation?.id"
+            v-if="state.selectedOperation?.id"
             class="btn-status btn-black"
             style="height: 0px"
             @click="addMarkChild"
@@ -106,107 +112,107 @@
           </button>
         </div>
       </div>
-      <Loader v-if="loader" />
+      <Loader v-if="state.loader" />
     </div>
   </div>
 </template>
-<script>
-import MixModal from '@/mixins/mixmodal';
+<script setup>
 import OperationTable from '@/components/Sclad/OperationPathInfo';
 import { showMessage } from '../../js';
+import { computed, onMounted, reactive, ref } from 'vue';
+import { useModal } from '@/mixins/composable/useModal';
 
-export default {
-  props: {
-    metaloworking: {}
-  },
-  data() {
-    return {
-      props_tp: null,
-      props_izdeles: null,
+const emit = defineEmits([]);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
+const props = defineProps({
+  metaloworking: {}
+});
 
-      shipments: null,
-      komplect: [],
-      mass_detal: 0,
-      markSelected: null,
-      selectedOperation: null,
+const state = reactive({
+  props_tp: null,
+  props_izdeles: null,
 
-      loader: false
-    };
-  },
-  mixins: [MixModal],
-  components: {
-    OperationTable
-  },
-  computed: {
-    characteristic() {
-      if (!this.metaloworking.detal?.workpiece_characterization) return '';
-      return this.metaloworking.detal?.workpiece_characterization;
-    }
-  },
-  methods: {
-    unmount_select_operation(operation) {
-      if (!operation.id) return;
+  shipments: null,
+  komplect: [],
+  mass_detal: 0,
+  markSelected: null,
+  selectedOperation: null,
 
-      this.markSelected = null;
-      this.selectedOperation = operation;
-    },
-    unmount_select_mark(mark) {
-      if (!mark.id) return;
+  loader: false,
+  characteristic: computed(() => {
+    if (!props.metaloworking.detal?.workpiece_characterization) return '';
+    return props.metaloworking.detal?.workpiece_characterization;
+  })
+});
+const operationTable = ref();
 
-      this.selectedOperation = null;
-      this.markSelected = mark;
-    },
-    addMarkChild() {
-      if (!this.selectedOperation?.id) return;
-      this.$refs.operationTable.addMark(this.selectedOperation);
-    },
-    deleteMarkChild() {
-      if (!this.markSelected?.id)
-        return showMessage('', 'Отметка выполнения не выбрана', 'w');
+const unmount_select_operation = operation => {
+  if (!operation.id) return;
 
-      this.$refs.operationTable.deleteMarkChild(this.markSelected.id);
+  state.markSelected = null;
+  state.selectedOperation = operation;
+};
 
-      if (this.markSelected?.oper_id && this.props_tp) {
-        const parentOperation = this.props_tp?.operations.find(
-          oper => oper.id === this.markSelected.oper_id
-        );
-        if (parentOperation?.marks)
-          parentOperation.marks = parentOperation.marks?.filter(
-            mark => mark.id !== this.markSelected.id
-          );
-      }
-    }
-  },
-  async mounted() {
-    const work = this.metaloworking;
-    if (!work) return this.destroyModalF();
+const unmount_select_mark = mark => {
+  if (!mark.id) return;
 
-    this.props_tp = work.tech_process;
-    this.props_izdeles = work;
+  state.selectedOperation = null;
+  state.markSelected = mark;
+};
 
-    try {
-      if (work?.detal) {
-        const izd = work.detal;
-        this.mass_detal = izd.characteristic[0].znach;
+const addMarkChild = () => {
+  if (!state.selectedOperation?.id) return;
 
-        if (izd.materialList) {
-          const mat = JSON.parse(izd.materialList);
-          for (const m of mat) {
-            this.komplect.push({
-              type: 'РМ',
-              art: m.art,
-              name: m.mat.name,
-              kol: m.kol,
-              ez: m.ez
-            });
-          }
-        }
-      }
-    } catch (e) {
-      console.error(e);
-    }
+  operationTable.value.addMark(state.selectedOperation);
+};
+
+const deleteMarkChild = () => {
+  if (!state.markSelected?.id)
+    return showMessage('', 'Отметка выполнения не выбрана', 'w');
+
+  operationTable.value.deleteMarkChild(state.markSelected.id);
+
+  if (state.markSelected?.oper_id && state.props_tp) {
+    const parentOperation = state.props_tp?.operations.find(
+      oper => oper.id === state.markSelected.oper_id
+    );
+    if (parentOperation?.marks)
+      parentOperation.marks = parentOperation.marks?.filter(
+        mark => mark.id !== state.markSelected.id
+      );
   }
 };
+
+onMounted(async () => {
+  const work = props.metaloworking;
+  if (!work) return destroyModalF();
+
+  state.props_tp = work.tech_process;
+  state.props_izdeles = work;
+
+  try {
+    if (work?.detal) {
+      const izd = work.detal;
+      state.mass_detal = izd.characteristic[0].znach;
+
+      if (izd.materialList) {
+        const mat = JSON.parse(izd.materialList);
+        for (const m of mat) {
+          state.komplect.push({
+            type: 'РМ',
+            art: m.art,
+            name: m.mat.name,
+            kol: m.kol,
+            ez: m.ez
+          });
+        }
+      }
+    }
+  } catch (e) {
+    console.error(e);
+  }
+});
 </script>
 
 <style scoped>

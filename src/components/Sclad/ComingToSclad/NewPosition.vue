@@ -6,7 +6,7 @@
         <h3>Добавить поставку</h3>
         <TableObjects @unmount="unmount_table" />
 
-        <div v-if="position_list.length">
+        <div v-if="state.position_list.length">
           <table style="width: 90%">
             <tr>
               <th>Выбранное</th>
@@ -16,9 +16,9 @@
                 <unicon name="glass-tea" fill="#ee0942d0" width="20" />
               </th>
             </tr>
-            <tr v-for="pos of position_list" :key="pos">
+            <tr v-for="pos of state.position_list" :key="pos">
               <td>{{ pos.name }}</td>
-              <td>{{ returnTypePosition(pos.type) }}</td>
+              <td>{{ returnTypePositions(pos.type) }}</td>
               <td class="center">{{ pos.kol }}</td>
               <td
                 class="center_block checkbox_parent"
@@ -31,7 +31,7 @@
         </div>
 
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control" v-if="hasAcess">
+          <div class="btn-control out-btn-control" v-if="state.hasAcess">
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button class="btn-status btn-black" @click="pushMaterial">
               Добавить выбранное
@@ -42,76 +42,74 @@
     </div>
   </div>
 </template>
-<script scoped>
-import { mapGetters } from 'vuex';
-import MixModal from '../../../mixins/mixmodal';
+<script setup>
 import { returnTypePosition } from '@/js/methods';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 
-export default {
-  data() {
-    return {
-      position_list: [],
+import { reactive, computed } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '@/mixins/composable/useModal';
 
-      loader: false
-    };
-  },
-  computed: {
-    ...mapGetters(['hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'receiptsWarehouseForSuppliersAndProduction',
-        true
-      );
-    }
-  },
-  components: {
-    TableObjects
-  },
-  mixins: [MixModal],
-  methods: {
-    unmount_table(data) {
-      if (!data) return false;
+const emits = defineEmits(['unmount']);
+const store = useStore();
 
-      const { obj, type } = data;
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
 
-      let check = true;
-      for (const mat of this.position_list) {
-        if (mat.obj.id == obj.id && mat.type == type) check = false;
-      }
-      // units_measurement
-      if (check)
-        this.position_list.push({
-          kol: 1,
-          name: obj.name,
-          obj: obj,
-          type: type
-        });
-      else check = true;
-    },
+const state = reactive({
+  position_list: [],
 
-    returnTypePosition(type) {
-      return returnTypePosition(type)[0];
-    },
-    delProd(mat) {
-      const arr = [];
-      for (const item of this.position_list) {
-        if (item.obj.id == mat.obj.id && item.obj.type == mat.obj.type)
-          continue;
-        arr.push(item);
-      }
-      this.position_list = arr;
-    },
-    allItemsDel() {
-      this.position_list = [];
-    },
-    pushMaterial() {
-      this.$emit('unmount', this.position_list);
-      this.destroyModalF();
-    }
+  loader: false,
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'sclad',
+      'changeEverything',
+      'receiptsWarehouseForSuppliersAndProduction',
+      true
+    )
+  )
+});
+
+const unmount_table = data => {
+  if (!data) return false;
+
+  const { obj, type } = data;
+
+  let check = true;
+  for (const mat of state.position_list) {
+    if (mat.obj.id == obj.id && mat.type == type) check = false;
   }
+  // units_measurement
+  if (check)
+    state.position_list.push({
+      kol: 1,
+      name: obj.name,
+      obj: obj,
+      type: type
+    });
+  else check = true;
+};
+
+const returnTypePositions = type => {
+  return returnTypePosition(type)[0];
+};
+
+const delProd = mat => {
+  const arr = [];
+  for (const item of state.position_list) {
+    if (item.obj.id == mat.obj.id && item.obj.type == mat.obj.type) continue;
+    arr.push(item);
+  }
+  state.position_list = arr;
+};
+
+const allItemsDel = () => {
+  state.position_list = [];
+};
+
+const pushMaterial = () => {
+  emits('unmount', state.position_list);
+  destroyModalF();
 };
 </script>
 

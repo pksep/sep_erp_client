@@ -5,20 +5,22 @@
       <div :style="hiddens">
         <div class="block">
           <p>
-            <span>Артикул: </span><strong>{{ izd?.articl }}</strong>
+            <span>Артикул: </span><strong>{{ props.izd?.articl }}</strong>
           </p>
           <p>
-            <span>Наименование: </span><strong>{{ izd?.name }}</strong>
+            <span>Наименование: </span><strong>{{ props.izd?.name }}</strong>
           </p>
           <p>
-            <span>Всего заказано: </span><strong>{{ shipments_kolvo }}</strong>
+            <span>Всего заказано: </span
+            ><strong>{{ state.shipments_kolvo }}</strong>
           </p>
           <p>
-            <span>Всего Сделано: </span><strong>{{ create_kolvo }}</strong>
+            <span>Всего Сделано: </span
+            ><strong>{{ state.create_kolvo }}</strong>
           </p>
         </div>
-        <h3 v-if="type">
-          {{ worker?.type == 'metall' ? 'Металлообработки' : 'Сборки' }}
+        <h3 v-if="state.type">
+          {{ state.type == 'metall' ? 'Металлообработки' : 'Сборки' }}
         </h3>
         <table>
           <tbody class="fixed_table_85">
@@ -30,7 +32,7 @@
               <th>Перенести в архив</th>
             </tr>
           </tbody>
-          <tr v-for="(work, inx) of komplect" :key="inx" class="td-row">
+          <tr v-for="(work, inx) of state.komplect" :key="inx" class="td-row">
             <th class="center">{{ inx + 1 }}</th>
             <td class="center">{{ work?.working?.number_order }}</td>
             <td class="center">{{ work?.working?.date_order }}</td>
@@ -52,108 +54,102 @@
         </table>
       </div>
     </div>
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script>
-import { mapActions } from 'vuex';
+<script setup>
 import { showMessage } from '@/js/';
-import MixModal from '@/mixins/mixmodal';
+import { reactive, onMounted } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '@/mixins/composable/useModal';
 
-export default {
-  props: {
-    metall: [],
-    ass: [],
-    izd: null,
-    acess: {
-      type: Boolean,
-      default: false
-    }
-  },
-  data() {
-    return {
-      komplect: [],
-      loader: false,
-      shipments_kolvo: 0,
-      create_kolvo: 0,
-      type: '', // ass || metall
-      work: null
-    };
-  },
-  mixins: [MixModal],
-  methods: {
-    ...mapActions([
-      'fetchUpdateWorkerItem',
-      'fetchWorkingByObject',
-      'fetchWorkingItemDelete'
-    ]),
-    async delPos(pos) {
-      if (!pos?.id || !this.acess) return false;
-      this.loader = true;
+const store = useStore();
 
-      const res = await this.fetchWorkingItemDelete(pos.id);
-
-      this.loader = false;
-      if (res) {
-        this.komplect = this.komplect.filter(el => el.id !== pos.id);
-        return showMessage('', 'Заказ склада перенесен в архив', 's');
-      } else showMessage('', 'Произошла ошибка', 'e');
-    },
-    async changeKolShipments(val, inx) {
-      if (!this.acess) return false;
-      this.loader = true;
-
-      setTimeout(async () => {
-        const _id = this.komplect[inx].id;
-
-        if (val < this.komplect[inx]?.count_create)
-          return showMessage(
-            '',
-            'Число не может быть меньше уже созданных',
-            'e'
-          );
-
-        this.komplect[inx].shipments_kolvo = val;
-
-        const data = {
-          count_shipments: Number(val),
-          description: this.komplect[inx].description,
-          id: _id
-        };
-
-        const res = await this.fetchUpdateWorkerItem(data);
-
-        res
-          ? showMessage('', 'Успешно', 's')
-          : showMessage('', 'Произошла ошибка при изменении', 'e');
-
-        this.loader = false;
-      }, 2000);
-    }
-  },
-  async mounted() {
-    this.work = null;
-    if (this.ass) {
-      this.work = this.ass;
-      this.type = this.ass.type_izd;
-    } else {
-      this.work = this.metall;
-      this.type = 'metall';
-    }
-
-    if (!this.work || !this.izd?.id) return this.destroyModalF();
-
-    this.komplect = await this.fetchWorkingByObject({
-      id_object: this.izd.id,
-      type_object: this.type
-    });
-
-    for (const item of this.komplect) {
-      this.shipments_kolvo += item.count_shipments;
-      this.create_kolvo += item.count_create;
-    }
+const emit = defineEmits(['unmount']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
+const props = defineProps({
+  metall: [],
+  ass: [],
+  izd: null,
+  acess: {
+    type: Boolean,
+    default: false
   }
+});
+
+const state = reactive({
+  komplect: [],
+  loader: false,
+  shipments_kolvo: 0,
+  create_kolvo: 0,
+  type: '', // ass || metall
+  work: null
+});
+
+const delPos = async pos => {
+  if (!pos?.id || !props.acess) return false;
+  state.loader = true;
+
+  const res = await store.dispatch('fetchWorkingItemDelete', pos.id);
+
+  state.loader = false;
+  if (res) {
+    state.komplect = state.komplect.filter(el => el.id !== pos.id);
+    return showMessage('', 'Заказ склада перенесен в архив', 's');
+  } else showMessage('', 'Произошла ошибка', 'e');
 };
+
+const changeKolShipments = async (val, inx) => {
+  if (!props.acess) return false;
+  state.loader = true;
+
+  setTimeout(async () => {
+    const _id = state.komplect[inx].id;
+
+    if (val < state.komplect[inx]?.count_create)
+      return showMessage('', 'Число не может быть меньше уже созданных', 'e');
+
+    state.komplect[inx].shipments_kolvo = val;
+
+    const data = {
+      count_shipments: Number(val),
+      description: state.komplect[inx].description,
+      id: _id
+    };
+
+    const res = await store.dispatch('fetchUpdateWorkerItem', data);
+
+    res
+      ? showMessage('', 'Успешно', 's')
+      : showMessage('', 'Произошла ошибка при изменении', 'e');
+
+    state.loader = false;
+  }, 2000);
+};
+
+onMounted(async () => {
+  state.work = null;
+  if (props.ass) {
+    state.work = props.ass;
+    state.type = props.ass.type_izd;
+  } else {
+    state.work = props.metall;
+    state.type = 'metall';
+  }
+
+  if (!state.work || !props.izd?.id) return destroyModalF();
+
+  state.komplect = await store.dispatch('fetchWorkingByObject', {
+    id_object: props.izd.id,
+    type_object: state.type
+  });
+
+  for (const item of state.komplect) {
+    state.shipments_kolvo += item.count_shipments;
+    state.create_kolvo += item.count_create;
+  }
+});
 </script>
 
 <style scoped>

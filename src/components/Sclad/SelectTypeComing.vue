@@ -1,15 +1,15 @@
 <template>
-  <div class="select_type_coming" v-if="!tc">
-    <div class="type-operation" @click="tc = 'Поставщики'">
+  <div class="select_type_coming" v-if="!state.tc">
+    <div class="type-operation" @click="state.tc = 'Поставщики'">
       <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li" />
       Поставщик
     </div>
     <div>
-      <div class="type-operation" @click="tc = 'Металлообработка'">
+      <div class="type-operation" @click="state.tc = 'Металлообработка'">
         <img src="@/assets/icons/Production.png" alt="" class="icon-li" />
         Металлообработка
       </div>
-      <div class="type-operation" @click="tc = 'Сборка'">
+      <div class="type-operation" @click="state.tc = 'Сборка'">
         <img src="@/assets/icons/Аssembly.png" alt="" class="icon-li" />
         Сборка
       </div>
@@ -17,28 +17,29 @@
   </div>
 </template>
 
-<script>
-export default {
-  props: {
-    typeComing: {
-      type: String,
-      default: ''
-    }
-  },
-  data() {
-    return {
-      tc: ''
-    };
-  },
-  watch: {
-    tc: function (news) {
-      return this.$emit('unmount', news);
-    }
-  },
-  mounted() {
-    this.tc = this.typeComing;
+<script setup>
+import { onMounted, reactive, watch } from 'vue';
+
+const emit = defineEmits(['unmount']);
+
+const props = defineProps({
+  typeComing: {
+    type: String,
+    default: ''
   }
-};
+});
+
+const state = reactive({
+  tc: ''
+});
+
+watch(news => {
+  return emit('unmount', news);
+});
+
+onMounted(() => {
+  state.tc = props.typeComing;
+});
 </script>
 
 <style scoped>

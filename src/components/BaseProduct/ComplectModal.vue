@@ -224,7 +224,6 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import TableZag from '@/components/Metalloworking/TableZag';
 import { checkedJsonList } from '@/components/IssueShipment/js/index';
 import MaterialInformation from '@/components/Materials/MaterialInformation';
-
 import { onMounted, reactive, defineAsyncComponent, watch } from 'vue';
 import { useModal } from '@/mixins/composable/useModal';
 import { useStore } from 'vuex';
@@ -301,13 +300,13 @@ const funConcatMaterial = () => {
   for (const item of state.list_cbed_detal) {
     if (item.type != 'material') continue;
     switch (item?.obj?.typeMaterial?.instance_type || 3) {
-      case '1':
+      case 1:
         pushAndCheck(state.material_arr.one, item);
         break;
-      case '2':
+      case 2:
         pushAndCheck(state.material_arr.two, item);
         break;
-      case '3':
+      case 3:
         pushAndCheck(state.material_arr.free, item);
         break;
     }

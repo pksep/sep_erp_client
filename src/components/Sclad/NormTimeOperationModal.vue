@@ -5,12 +5,12 @@
       <div :style="hiddens">
         <h3>Норма времени по операциям</h3>
         <div class="block">
-          <table v-if="operations.length">
+          <table v-if="state.operations.length">
             <tr>
               <th>Операция</th>
               <th>Норма времени, ч</th>
             </tr>
-            <tr v-for="operation of operations" :key="operation">
+            <tr v-for="operation of state.operations" :key="operation">
               <td>{{ operation.full_name }}</td>
               <td class="center">{{ oneIzdTime(operation) }}</td>
             </tr>
@@ -21,59 +21,57 @@
     </div>
   </div>
 </template>
-<script>
-import { mapActions } from 'vuex';
-import MixModal from '@/mixins/mixmodal';
+<script setup>
 import { OperationTime } from '@/js/operation';
+import { useStore } from 'vuex';
+import { onMounted, reactive } from 'vue';
+import { useModal } from '@/mixins/composable/useModal';
 
-export default {
-  props: ['type', 'izdelie'],
-  data() {
-    return {
-      tp: null,
-      operations: []
-    };
-  },
-  mixins: [MixModal],
-  methods: {
-    ...mapActions([
-      'fetchTechProcess',
-      'getOneCbedTechProcess',
-      'getOneDetalTechProcess',
-      'getOneProductTechProcess'
-    ]),
-    oneIzdTime(operation) {
-      const ot = new OperationTime(operation);
-      return ot.count;
-    }
-  },
-  async mounted() {
-    const { type } = this.$props;
+const store = useStore();
 
-    if (type == 'cbed') {
-      const { techProcesses } = await this.getOneCbedTechProcess(
-        this.$props.izdelie.id
-      );
-      this.tp = techProcesses;
-    } else if (type == 'det') {
-      const { techProcesses } = await this.getOneDetalTechProcess(
-        this.$props.izdelie.id
-      );
-      this.tp = techProcesses;
-    } else if (type == 'prod') {
-      const { techProcesses } = await this.getOneProductTechProcess(
-        this.$props.izdelie.id
-      );
-      console.log(techProcesses);
-      this.tp = techProcesses;
-    } else return this.destroyModalF();
+const props = defineProps(['type', 'izdelie']);
+const emit = defineEmits([]);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
 
-    if (this.tp && this.tp?.id) {
-      this.tp = await this.fetchTechProcess(this.tp.id);
-      if (this.tp) this.operations = this.tp.operations;
-    }
-  }
+const state = reactive({
+  tp: null,
+  operations: []
+});
+
+const oneIzdTime = operation => {
+  const ot = new OperationTime(operation);
+  return ot.count;
 };
+
+onMounted(async () => {
+  const { type } = props;
+
+  if (type == 'cbed') {
+    const { techProcesses } = await store.dispatch(
+      'getOneCbedTechProcess',
+      props.izdelie.id
+    );
+    state.tp = techProcesses;
+  } else if (type == 'det') {
+    const { techProcesses } = await store.dispatch(
+      'getOneDetalTechProcess',
+      props.izdelie.id
+    );
+    state.tp = techProcesses;
+  } else if (type == 'prod') {
+    const { techProcesses } = await store.dispatch(
+      'getOneProductTechProcess',
+      props.izdelie.id
+    );
+    state.tp = techProcesses;
+  } else return destroyModalF();
+
+  if (state.tp && state.tp?.id) {
+    state.tp = await store.dispatch('fetchTechProcess', state.tp.id);
+    if (state.tp) state.operations = state.tp.operations;
+  }
+});
 </script>
 
 <style scoped>

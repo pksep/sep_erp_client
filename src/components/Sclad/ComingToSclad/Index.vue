@@ -3,7 +3,10 @@
     <h3>Приход на склад от поставщика и производства</h3>
     <div>
       <div class="block header_block">
-        <DatePicterRange @unmount="changeDatePicterRange" v-if="!loader" />
+        <DatePicterRange
+          @unmount="changeDatePicterRange"
+          v-if="!state.loader"
+        />
       </div>
     </div>
     <div style="width: fit-content">
@@ -33,7 +36,7 @@
           </tbody>
           <tr
             class="td-row"
-            v-for="(waybill, inx) of getAllWaybills"
+            v-for="(waybill, inx) of state.getAllWaybills"
             @dblclick="e => selectOrder(waybill, e.target.parentElement)"
             :key="waybill"
           >
@@ -84,7 +87,11 @@
                     <th>Сумма, руб (за шт.)</th>
                     <th>Примечание</th>
                   </tr>
-                  <tr v-for="prod of detals_order" :key="prod" class="td-row">
+                  <tr
+                    v-for="prod of state.detals_order"
+                    :key="prod"
+                    class="td-row"
+                  >
                     <td>{{ prod.art }}</td>
                     <td>{{ prod.name }}</td>
                     <td>
@@ -117,39 +124,43 @@
       </div>
       <div class="btn-control">
         <button class="btn-small">Печать</button>
-        <button class="btn-small btn-add" v-if="hasAcess" @click="startComing">
+        <button
+          class="btn-small btn-add"
+          v-if="state.hasAcess"
+          @click="startComing"
+        >
           Создать Приход
         </button>
       </div>
     </div>
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
     <DescriptionModal
-      :key="key_description"
-      v-if="description"
+      :key="state.key_description"
+      v-if="state.description"
       @unmount="unmount_description"
-      :parametrs="description"
+      :parametrs="state.description"
     />
     <ComingModal
-      :key="key_coming"
-      v-if="show_coming"
-      :parametrs="parametrs"
+      :key="state.key_coming"
+      v-if="state.show_coming"
+      :parametrs="state.parametrs"
       @unmount="unmount_waybill"
     />
     <UpdateComingModal
-      :key="key_up_coming"
-      v-if="key_up_coming"
-      :order="order"
+      :key="state.key_up_coming"
+      v-if="state.key_up_coming"
+      :order="state.order"
       @unmount="unmount_waybill"
     />
 
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import ComingModal from './ComingModal';
 import { eSelectSpan } from '@/js/methods';
@@ -158,180 +169,189 @@ import DatePicterRange from '@/UI/DatePicterRange';
 import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { handleScroll } from '@/js/pagination';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 
-export default {
-  data() {
-    return {
-      showAddOrder: false,
-      AddOrderKey: random(1, 999),
+import {
+  onMounted,
+  reactive,
+  ref,
+  computed,
+  onBeforeUnmount,
+  nextTick
+} from 'vue';
+import { useStore } from 'vuex';
 
-      searchStr: '',
-      currentPage: 1,
-      range: null,
-      isScrolling: false,
+const store = useStore();
+const scrollRef = ref(null);
 
-      detals_order: [],
-      span: null,
-      order: null,
-      order_parametr: null,
-      itemFiles: null,
-      keyWhenModalGenerateFileOpen: random(1, 999),
+const state = reactive({
+  showAddOrder: false,
+  AddOrderKey: random(1, 999),
 
-      description: '',
-      key_description: random(1, 999),
+  searchStr: '',
+  currentPage: 1,
+  range: null,
+  isScrolling: false,
 
-      key_coming: random(1, 999),
-      show_coming: false,
+  detals_order: [],
+  span: null,
+  order: null,
+  order_parametr: null,
+  itemFiles: null,
+  keyWhenModalGenerateFileOpen: random(1, 999),
 
-      loader: false,
-      parametrs: 0,
-      key_up_coming: null
-    };
-  },
-  computed: {
-    ...mapGetters(['getAllWaybills', 'getAllWaybillsCount', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'receiptsWarehouseForSuppliersAndProduction',
-        true
-      );
-    }
-  },
-  components: {
-    DatePicterRange,
-    OpensFile,
-    DescriptionModal,
-    ComingModal,
-    UpdateComingModal
-  },
-  methods: {
-    ...mapActions(['fetchWaybill']),
-    ...mapMutations(['removeWaybillById', 'clearWaybill']),
+  description: '',
+  key_description: random(1, 999),
 
-    async unmount_waybill(res) {
-      this.loader = true;
-      if (res && res?.action_type && res.action_type == 'del')
-        this.removeWaybillById(res.id);
-      this.loader = false;
-    },
-    unmount_description() {
-      this.description = '';
-    },
-    keySearch(str) {
-      this.loader = true;
-      this.clearWaybill();
-      this.searchStr = str;
-      this.currentPage = 1;
-      this.getWaybills();
-      this.loader = false;
-    },
-    addOrder() {
-      this.showAddOrder = true;
-      this.AddOrderKey = random(1, 999);
-    },
-    getDetals(order) {
-      if (!order.product) return false;
-      try {
-        const prod = JSON.parse(order.product);
-        this.detals_order = prod;
-      } catch (e) {
-        console.error(e);
-      }
-    },
-    getAllSum(product) {
-      if (!product) return 0;
+  key_coming: random(1, 999),
+  show_coming: false,
 
-      try {
-        let count = 0;
-        const pars = JSON.parse(product);
-        for (const prod of pars) {
-          count = count + Number(prod.kol) * Number(prod.sum);
-        }
-        return count;
-      } catch (e) {
-        console.error(e);
-      }
-    },
-    selectOrder(order, span) {
-      this.order = order;
-      this.key_up_coming = random(1, 999);
-      this.span = eSelectSpan(this.span, span);
-    },
-    editOrder() {
-      if (!this.order) return 0;
-      this.showAddOrder = true;
-      this.AddOrderKey = random(1, 999);
-      this.order_parametr = this.order;
-    },
-    changeDatePicterRange(range) {
-      if (
-        range.end.toString() !== this.range?.end.toString() ||
-        range.start.toString() !== this.range?.start.toString()
-      ) {
-        this.loader = true;
-        this.clearWaybill();
-        this.range = range;
-        this.searchStr = '';
-        this.currentPage = 1;
-        this.getWaybills();
-        this.loader = false;
-      }
-    },
-    async getWaybills() {
-      await this.fetchWaybill({
-        searchString: this.searchStr,
-        currentPage: this.currentPage,
-        start: this.range.end,
-        end: this.range.start
-      });
-    },
-    async paginationFetch() {
-      this.currentPage++;
-      const res = await this.getWaybills();
-      return res;
-    },
-    changeScroll(parametr) {
-      this.isScrolling = parametr;
-    },
-    callPagination(event) {
-      handleScroll(
-        event,
-        this.paginationFetch,
-        this.getAllWaybillsCount,
-        this.getAllWaybills.length,
-        this.changeScroll,
-        this.isScrolling,
-        '.table-scroll',
-        this.$el
-      );
-    },
-    openCheck(documents) {
-      if (!documents || documents.length == 0) return 0;
-      this.itemFiles = documents[0];
-      this.keyWhenModalGenerateFileOpen = random(1, 999);
-    },
-    OpenDescription(val) {
-      this.description = val;
-      this.key_description = random(1, 999);
-    },
-    startComing() {
-      this.parametrs = this.getAllWaybills.length;
-      this.key_coming = random(1, 999);
-      this.show_coming = true;
-    }
-  },
-  async mounted() {
-    const scrollBlock = this.$el.querySelector('.table-scroll');
-    scrollBlock.addEventListener('scroll', this.callPagination);
-  },
-  beforeUnmount() {
-    const scrollBlock = this.$el.querySelector('.table-scroll');
-    scrollBlock.removeEventListener('scroll', this.callPagination);
+  loader: false,
+  parametrs: 0,
+  key_up_coming: null,
+  getAllWaybills: computed(() => store.getters.getAllWaybills),
+  getAllWaybillsCount: computed(() => store.getters.getAllWaybillsCount),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'sclad',
+      'changeEverything',
+      'receiptsWarehouseForSuppliersAndProduction',
+      true
+    )
+  )
+});
+
+const unmount_waybill = async res => {
+  state.loader = true;
+  if (res && res?.action_type && res.action_type == 'del')
+    store.commit('removeWaybillById', res.id);
+  state.loader = false;
+};
+
+const unmount_description = () => {
+  state.description = '';
+};
+
+const keySearch = str => {
+  state.loader = true;
+  store.commit('clearWaybill');
+  state.searchStr = str;
+  state.currentPage = 1;
+  getWaybills();
+  state.loader = false;
+};
+
+const getDetals = order => {
+  if (!order.product) return false;
+  try {
+    const prod = JSON.parse(order.product);
+    state.detals_order = prod;
+  } catch (e) {
+    console.error(e);
   }
 };
+
+const getAllSum = product => {
+  if (!product) return 0;
+
+  try {
+    let count = 0;
+    const pars = JSON.parse(product);
+    for (const prod of pars) {
+      count = count + Number(prod.kol) * Number(prod.sum);
+    }
+    return count;
+  } catch (e) {
+    console.error(e);
+  }
+};
+
+const selectOrder = (order, span) => {
+  state.order = order;
+  state.key_up_coming = random(1, 999);
+  state.span = eSelectSpan(state.span, span);
+};
+
+const changeDatePicterRange = range => {
+  if (
+    range.end.toString() !== state.range?.end.toString() ||
+    range.start.toString() !== state.range?.start.toString()
+  ) {
+    state.loader = true;
+    store.commit('clearWaybill');
+    state.range = range;
+    state.searchStr = '';
+    state.currentPage = 1;
+    getWaybills();
+    state.loader = false;
+  }
+};
+
+const getWaybills = async () => {
+  await store.dispatch('fetchWaybill', {
+    searchString: state.searchStr,
+    currentPage: state.currentPage,
+    start: state.range.end,
+    end: state.range.start
+  });
+};
+
+const paginationFetch = async () => {
+  state.currentPage++;
+  const res = await getWaybills();
+  return res;
+};
+
+const changeScroll = parametr => {
+  state.isScrolling = parametr;
+};
+
+const callPagination = event => {
+  handleScroll(
+    event,
+    paginationFetch,
+    state.getAllWaybillsCount,
+    state.getAllWaybills.length,
+    changeScroll,
+    state.isScrolling,
+    '.table-scroll',
+    document
+  );
+};
+
+const openCheck = documents => {
+  if (!documents || documents.length == 0) return 0;
+  state.itemFiles = documents[0];
+  state.keyWhenModalGenerateFileOpen = random(1, 999);
+};
+
+const OpenDescription = val => {
+  state.description = val;
+  state.key_description = random(1, 999);
+};
+
+const startComing = () => {
+  state.parametrs = state.getAllWaybills.length;
+  state.key_coming = random(1, 999);
+  state.show_coming = true;
+};
+
+onMounted(async () => {
+  scrollRef.value = document.querySelector('.scroll-table');
+
+  nextTick(() => {
+    if (scrollRef.value) {
+      scrollRef.value.addEventListener('scroll', callPagination);
+    }
+  });
+});
+
+onBeforeUnmount(() => {
+  nextTick(() => {
+    if (scrollRef.value) {
+      scrollRef.value.removeEventListener('scroll', callPagination);
+    }
+  });
+});
 </script>
 
 <style scoped>

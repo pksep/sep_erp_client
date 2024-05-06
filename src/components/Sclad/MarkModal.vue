@@ -7,10 +7,10 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Отметка о выполнении</h3>
-        <div class="head_block" v-if="!update">
+        <div class="head_block" v-if="!props.update">
           <div class="first_b">
             <p>
-              <span>{{ type_izd == 'cb' ? 'СБ:' : 'Д' }} </span>
+              <span>{{ props.type_izd == 'cb' ? 'СБ:' : 'Д' }} </span>
               <span style="font-weight: bold; margin-left: 10px">{{
                 obj_name
               }}</span>
@@ -24,14 +24,15 @@
           </div>
           <p>
             <span>Операция: </span>
-            <span class="small_hide">{{ obj_before }} ></span>
-            <span style="font-weight: bold">{{ obj_curent }} ></span>
-            <span class="small_hide">{{ obj_after }}</span>
+            <span class="small_hide">{{ state.obj_before }} ></span>
+            <span style="font-weight: bold">{{ state.obj_curent }} ></span>
+            <span class="small_hide">{{ state.obj_after }}</span>
           </p>
           <p>
             <span>Выполнено: </span>
             <span style="font-weight: bold"
-              >{{ obj_kolvo_create_in_operation }} из {{ obj_kolvo_all }}</span
+              >{{ state.obj_kolvo_create_in_operation }} из
+              {{ state.obj_kolvo_all }}</span
             >
           </p>
         </div>
@@ -41,17 +42,17 @@
           <p class="flex_p">
             <span style="font-weight: bold">Дата исполнения:</span>
             <DatePicterCustom
-              :ket="date"
+              :ket="state.date"
               @unmount="change_date_picter"
-              :dateStart="date"
+              :dateStart="state.date"
               :classs="'select_big'"
             />
           </p>
           <p>
             <span style="font-weight: bold">Исполнитель:</span>
-            <select class="sle" v-model="user_id">
+            <select class="sle" v-model="state.user_id">
               <option
-                v-for="user in user_optaions"
+                v-for="user in state.user_optaions"
                 :class="user?.used ? 'select_user' : ''"
                 :key="user"
                 :value="user.id"
@@ -63,32 +64,42 @@
           <p>
             <span style="font-weight: bold"
               >Количество выполненных
-              {{ type_izd == 'det' ? 'деталей' : 'сборочных едениц' }}:</span
+              {{
+                props.type_izd == 'det' ? 'деталей' : 'сборочных едениц'
+              }}:</span
             >
             <input
               type="number"
-              :min="min_det"
-              :max="obj_max_det"
-              v-model="kol"
+              :min="state.min_det"
+              :max="state.obj_max_det"
+              v-model="state.kol"
             />
           </p>
           <p>
             <span style="font-weight: bold">Брак: </span>
             <span style="font-weight: bold">
-              <input type="checkbox" v-model="brak" />
+              <input type="checkbox" v-model="state.brak" />
             </span>
           </p>
         </div>
 
         <h3>Примечание</h3>
-        <textarea maxlength="250" v-model="description"></textarea>
+        <textarea maxlength="250" v-model="state.description"></textarea>
 
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control">
-            <button class="btn-status" @click="historyActions" v-if="update">
+            <button
+              class="btn-status"
+              @click="historyActions"
+              v-if="props.update"
+            >
               История изменений
             </button>
-            <button class="btn-status btn-black" @click="save" v-if="!update">
+            <button
+              class="btn-status btn-black"
+              @click="save"
+              v-if="!props.update"
+            >
               Сохранить Отметку
             </button>
             <button class="btn-status btn-black" @click="fethUpdate" v-else>
@@ -98,203 +109,202 @@
         </div>
       </div>
     </div>
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
     <HistoryActions
-      v-if="action_modal_key"
-      :key="action_modal_key"
+      v-if="state.action_modal_key"
+      :key="state.action_modal_key"
       :type="'mark'"
-      :object_id="mark_id"
-      :name="`Отпетка об выполнении от ${date}`"
+      :object_id="props.mark_id"
+      :name="`Отпетка об выполнении от ${state.date}`"
     />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js';
-import MixModal from '@/mixins/mixmodal';
-import { mapActions, mapGetters } from 'vuex';
 import DatePicterCustom from '@/UI/DatePicter';
 import HistoryActions from '@/components/HistoryAction';
 import { afterAndBeforeOperation, returnKolvoCreate } from '@/js/operation';
+import { useStore } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
+import { useModal } from '@/mixins/composable/useModal';
 
-export default {
-  props: ['parametrs', 'type_izd', 'mark_id', 'update'],
-  data() {
-    return {
-      loader: false,
+const store = useStore();
 
-      obj_name: null,
-      obj_max_det: 1,
-      obj_before: '',
-      obj_curent: '',
-      obj_after: '',
-      obj_kolvo_create_in_operation: 0,
-      obj_kolvo_all: 0,
-      min_det: 1,
-      assemble_id: null,
-      metaloworking_id: null,
+const emit = defineEmits(['unmount']);
+const props = defineProps(['parametrs', 'type_izd', 'mark_id', 'update']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
 
-      description: '',
-      user_id: 1,
-      kol: 1,
-      brak: false,
-      date: new Date().toLocaleDateString('ru-RU'),
-      operation_id: null,
-      user_optaions: [],
+const state = reactive({
+  loader: false,
 
-      action_modal_key: null
-    };
-  },
-  computed: mapGetters(['getUsers', 'getTypeOperations']),
-  components: { DatePicterCustom, HistoryActions },
-  mixins: [MixModal],
-  methods: {
-    ...mapActions([
-      'getAllUsers',
-      'getAllTypeOperations',
-      'fetchCreateMarks',
-      'fetchOneMark',
-      'fetchUpdateMarks'
-    ]),
-    change_date_picter(date) {
-      this.date = date;
-    },
-    historyActions() {
-      this.action_modal_key = random(1, 999);
-    },
-    async save() {
-      if (!this.min_det) return showMessage('', 'Вы выполнили все', 'w');
-      if (this.obj_max_det < this.kol)
-        return showMessage(
-          '',
-          `Вы указали слишком большое кол-во выполненных\n 
-						Максимальное кол-во выполненных не может быть более: ${this.obj_max_det}`,
-          'w'
-        );
+  obj_name: null,
+  obj_max_det: 1,
+  obj_before: '',
+  obj_curent: '',
+  obj_after: '',
+  obj_kolvo_create_in_operation: 0,
+  obj_kolvo_all: 0,
+  min_det: 1,
+  assemble_id: null,
+  metaloworking_id: null,
 
-      const data = {
-        kol: this.kol,
-        brak: this.brak,
-        date_build: this.date,
-        user_id: this.user_id,
-        oper_id: this.operation_id,
-        assemble_id: this.assemble_id,
-        description: this.description,
-        metaloworking_id: this.metaloworking_id
-      };
+  description: '',
+  user_id: 1,
+  kol: 1,
+  brak: false,
+  date: new Date().toLocaleDateString('ru-RU'),
+  operation_id: null,
+  user_optaions: [],
 
-      const res = await this.fetchCreateMarks(data);
-      this.$emit('unmount', res);
-      this.destroyModalF();
-    },
+  action_modal_key: null,
+  getUsers: computed(() => store.getters.getUsers),
+  getTypeOperations: computed(() => store.getters.getTypeOperations)
+});
 
-    async fethUpdate() {
-      if (!this.$props.mark_id) return showMessage('', 'Произошла ошибка', 'e');
+const change_date_picter = date => {
+  state.date = date;
+};
 
-      this.loader = true;
-      const res = await this.fetchUpdateMarks({
-        id: this.$props.mark_id,
-        kol: this.kol,
-        date_build: this.date,
-        description: this.description,
-        user_id: this.user_id,
-        brak: this.brak
-      });
-      this.loader = false;
-      if (!res) return showMessage('', 'Не получилось обновить отметку', 'e');
-      showMessage('', 'Отметка успешно обновлена', 's');
-      this.$emit('unmount', res);
-      return this.destroyModalF();
-    },
-    showOperationStep(obj) {
-      this.obj_curent = `${obj.name}. ${obj.full_name}`;
-      const res = afterAndBeforeOperation(obj.tech_process, obj.operation_id);
-      if (res) {
-        if (res.before)
-          if (res.before.id != obj.name)
-            this.obj_before = `${res.before.name}. ${res.before.full_name}`;
-        if (res.after)
-          if (res.after.id != obj.operation_id)
-            this.obj_after = `${res.after.name}. ${res.after.full_name}`;
-      }
-    },
-    updateVarilables(mark) {
-      this.date = mark.date_build;
-      this.kol = mark.kol;
-      this.description = mark.description;
-      this.user_id = mark.user_id;
-      this.obj_max_det = 999999999;
-      this.brak = mark.brak;
+const historyActions = () => {
+  state.action_modal_key = random(1, 999);
+};
 
-      this.user_optaions = this.getUsers;
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    await this.getAllUsers({ light: true, checked_caсhе: false });
+const save = async () => {
+  if (!state.min_det) return showMessage('', 'Вы выполнили все', 'w');
+  if (state.obj_max_det < state.kol)
+    return showMessage(
+      '',
+      `Вы указали слишком большое кол-во выполненных\n
+						Максимальное кол-во выполненных не может быть более: ${state.obj_max_det}`,
+      'w'
+    );
 
-    if (this.$props.update) {
-      if (!this.$props.mark_id) return this.destroyModalF();
-      const mark = await this.fetchOneMark(this.$props.mark_id);
-      this.loader = false;
-      return this.updateVarilables(mark);
-    }
+  const data = {
+    kol: state.kol,
+    brak: state.brak,
+    date_build: state.date,
+    user_id: state.user_id,
+    oper_id: state.operation_id,
+    assemble_id: state.assemble_id,
+    description: state.description,
+    metaloworking_id: state.metaloworking_id
+  };
 
-    await this.getAllTypeOperations();
+  const res = await store.dispatch('fetchCreateMarks', data);
+  emit('unmount', res);
+  destroyModalF();
+};
 
-    if (this.$props.parametrs) {
-      const izd = this.$props.parametrs;
+const fethUpdate = async () => {
+  if (!props.mark_id) return showMessage('', 'Произошла ошибка', 'e');
 
-      // Сортируем пользователей по отношению к операции
-      for (const item of this.getTypeOperations) {
-        if (item.id == izd.tOperationId) {
-          const responsibleUsers = [];
-          const otherUsers = [];
-          for (const user of item.users) {
-            responsibleUsers.push({ used: true, ...user });
-          }
+  state.loader = true;
+  const res = await store.dispatch('fetchUpdateMarks', {
+    id: props.mark_id,
+    kol: state.kol,
+    date_build: state.date,
+    description: state.description,
+    user_id: state.user_id,
+    brak: state.brak
+  });
+  state.loader = false;
+  if (!res) return showMessage('', 'Не получилось обновить отметку', 'e');
+  showMessage('', 'Отметка успешно обновлена', 's');
+  emit('unmount', res);
+  return destroyModalF();
+};
 
-          for (const user of this.getUsers) {
-            let find = false;
-            for (const userRes of responsibleUsers) {
-              if (userRes.id == user.id) find = true;
-            }
-            if (!find) otherUsers.push(user);
-          }
-
-          this.user_optaions = responsibleUsers.concat(otherUsers);
-          break;
-        }
-      }
-
-      this.kolvo_create = izd.kolvo_create;
-      this.kolvo_shipments = izd.kolvo_shipments;
-
-      if (this.$props.type_izd == 'cb') {
-        this.obj_name = izd.cbed.name;
-        this.assemble_id = izd.id;
-      } else {
-        this.obj_name = izd.detal.name;
-        this.metaloworking_id = izd.id;
-      }
-
-      if (izd.kolvo_create > returnKolvoCreate(izd)) {
-        this.obj_max_det = izd.kolvo_shipments - izd.kolvo_create;
-        this.obj_kolvo_create_in_operation = izd.kolvo_create;
-      } else {
-        this.obj_max_det = izd.kolvo_shipments - returnKolvoCreate(izd);
-        this.obj_kolvo_create_in_operation = returnKolvoCreate(izd);
-      }
-
-      this.obj_kolvo_all = izd.kolvo_shipments;
-      this.operation_id = izd.operation_id;
-      this.showOperationStep(izd);
-
-      if (this.obj_max_det <= 0) this.min_det = 0;
-    }
-    this.loader = false;
+const showOperationStep = obj => {
+  state.obj_curent = `${obj.name}. ${obj.full_name}`;
+  const res = afterAndBeforeOperation(obj.tech_process, obj.operation_id);
+  if (res) {
+    if (res.before)
+      if (res.before.id != obj.name)
+        state.obj_before = `${res.before.name}. ${res.before.full_name}`;
+    if (res.after)
+      if (res.after.id != obj.operation_id)
+        state.obj_after = `${res.after.name}. ${res.after.full_name}`;
   }
 };
+
+const updateVarilables = mark => {
+  state.date = mark.date_build;
+  state.kol = mark.kol;
+  state.description = mark.description;
+  state.user_id = mark.user_id;
+  state.obj_max_det = 999999999;
+  state.brak = mark.brak;
+
+  state.user_optaions = state.getUsers;
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+
+  if (props.update) {
+    if (!props.mark_id) return destroyModalF();
+    const mark = await store.dispatch('fetchOneMark', props.mark_id);
+    state.loader = false;
+    return updateVarilables(mark);
+  }
+
+  await store.dispatch('getAllTypeOperations');
+
+  if (props.parametrs) {
+    const izd = props.parametrs;
+
+    // Сортируем пользователей по отношению к операции
+    for (const item of state.getTypeOperations) {
+      if (item.id == izd.tOperationId) {
+        const responsibleUsers = [];
+        const otherUsers = [];
+        for (const user of item.users) {
+          responsibleUsers.push({ used: true, ...user });
+        }
+
+        for (const user of state.getUsers) {
+          let find = false;
+          for (const userRes of responsibleUsers) {
+            if (userRes.id == user.id) find = true;
+          }
+          if (!find) otherUsers.push(user);
+        }
+
+        state.user_optaions = responsibleUsers.concat(otherUsers);
+        break;
+      }
+    }
+
+    state.kolvo_create = izd.kolvo_create;
+    state.kolvo_shipments = izd.kolvo_shipments;
+
+    if (props.type_izd == 'cb') {
+      state.obj_name = izd.cbed.name;
+      state.assemble_id = izd.id;
+    } else {
+      state.obj_name = izd.detal.name;
+      state.metaloworking_id = izd.id;
+    }
+
+    if (izd.kolvo_create > returnKolvoCreate(izd)) {
+      state.obj_max_det = izd.kolvo_shipments - izd.kolvo_create;
+      state.obj_kolvo_create_in_operation = izd.kolvo_create;
+    } else {
+      state.obj_max_det = izd.kolvo_shipments - returnKolvoCreate(izd);
+      state.obj_kolvo_create_in_operation = returnKolvoCreate(izd);
+    }
+
+    state.obj_kolvo_all = izd.kolvo_shipments;
+    state.operation_id = izd.operation_id;
+    showOperationStep(izd);
+
+    if (state.obj_max_det <= 0) state.min_det = 0;
+  }
+  state.loader = false;
+});
 </script>
 
 <style scoped>
