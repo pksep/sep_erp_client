@@ -66,12 +66,11 @@ export default {
      * @param {*} ctx
      * @returns
      */
-    async fetchGetAllDeficitPPM(
-      ctx,
-      data = {
-        working: 'all'
-      }
-    ) {
+    async fetchGetAllDeficitPPM() {
+      // ctx,
+      // data = {
+      //   working: 'all'
+      // }
       // const res = await Req(`api/deficits/materialdeficit`, {
       //   method: 'POST',
       //   headers: {

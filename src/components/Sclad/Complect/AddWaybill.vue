@@ -268,7 +268,7 @@
                   {{ cbed.name }}
                 </td>
                 <td class="center">{{ cbed.kolForIzd }}</td>
-                <td class="center">{{ cbed.kolForIzd * me_kolvo }}</td>
+                <td class="center">{{ cbed.kolForIzd * state.me_kolvo }}</td>
                 <!-- Потребность -->
                 <td
                   class="center"
@@ -337,7 +337,7 @@
                       -1
                   "
                   :class="
-                    returnAStatus(
+                    returnStatusHandle(
                       getOneWorks(cbed.assemble)?.status,
                       precentWorks(getOneWorks(cbed.assemble))
                     ) + ' tooltip center'
@@ -351,7 +351,7 @@
                 <td
                   v-else
                   :class="
-                    returnAStatus(getOneWorks(cbed.assemble)?.status) +
+                    returnStatusHandle(getOneWorks(cbed.assemble)?.status) +
                     ' tooltip center'
                   "
                 >
@@ -547,7 +547,7 @@
                       -1
                   "
                   :class="
-                    returnAStatus(
+                    returnStatusHandle(
                       getOneWorks(det.metaloworking)?.status,
                       precentWorks(getOneWorks(det.metaloworking))
                     ) + ' tooltip center'
@@ -563,7 +563,7 @@
                 <td
                   v-else
                   :class="
-                    returnAStatus(getOneWorks(det.metaloworking)?.status) +
+                    returnStatusHandle(getOneWorks(det.metaloworking)?.status) +
                     ' tooltip center'
                   "
                 >
@@ -867,8 +867,8 @@
     <AddWaybill
       v-if="state.selected_assembly?.id"
       :key="state.keyAddWaybill"
-      :type_open="state.type_open"
-      :assemblyId="selected_assembly?.id"
+      :type_open="props.type_open"
+      :assemblyId="state.selected_assembly?.id"
     />
     <ComingModal
       :key="state.key_coming"
@@ -909,23 +909,17 @@ import ComingModal from '@/components/Sclad/ComingToSclad/ComingModal';
 import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
-// import AddWaybill from './AddWaybill';
-
-import {
-  computed,
-  onMounted,
-  reactive,
-  watch,
-  defineAsyncComponent
-} from 'vue';
+import AddWaybill from './AddWaybill';
 import { useStore } from 'vuex';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { useModal } from '@/mixins/composable/useModal';
+import shipmentForIzd from '../../../mixins/composable/shipmentsForIzd';
 
-const emits = defineEmits(['unmount']);
 const store = useStore();
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emits);
 
+const emit = defineEmits([]);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
 const props = defineProps({
   assemblyId: {
     type: Number
@@ -939,6 +933,12 @@ const props = defineProps({
 const state = reactive({
   ass: null,
   izdels: null,
+
+  sclad_arr: [],
+
+  allKolvo: 0,
+  allKolvoSclad: 0,
+  allKolvoLeftToDo: 0,
 
   detal: [],
   cbed: [],
@@ -1007,30 +1007,51 @@ const state = reactive({
     )
   )
 });
-watch(
-  () => state.me_kolvo,
-  function (num) {
-    if (num > state.ass.kolvo_shipments - state.kit_collection) {
-      if (state.me_kolvo > 0) state.me_kolvo--;
-      return showMessage(
-        '',
-        'Скомплектованных наборов не может быть больше заказанных',
-        'w'
-      );
-    }
-    (state.is_all_kompillet = true),
-      setTimeout(() => {
-        state.miniLoader = true;
-        watchCountsForComplit();
-        setTimeout(() => (state.miniLoader = false), 1000);
-      }, 1000);
+const { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd } =
+  shipmentForIzd(state);
+
+watch(state.me_kolvo, num => {
+  if (num > state.ass.kolvo_shipments - state.kit_collection) {
+    if (state.me_kolvo > 0) state.me_kolvo--;
+    return showMessage(
+      '',
+      'Скомплектованных наборов не может быть больше заказанных',
+      'w'
+    );
   }
-);
+  state.is_all_kompillet = true;
 
-const AddWaybill = defineAsyncComponent(() => import('./AddWaybill.vue'));
+  setTimeout(() => {
+    state.miniLoader = true;
+    watchCountsForComplit();
+    setTimeout(() => (state.miniLoader = false), 1000);
+  }, 1000);
+});
 
-const moreMinusANum = num => {
-  return moreMinusNum(num);
+const unmount_waybill = data => {
+  if (!data) return;
+  const { selected_works, selected_products, type_coming } = data;
+  if (!selected_works || !selected_products || !type_coming) return;
+  // type_coming = 'Постащики' | 'Сборка' | 'Металлообработка'
+  if (type_coming == 'Сборка' || type_coming == 'Металлообработка') {
+    for (const item of selected_works) {
+      const { kol, art, id } = item;
+      for (const obj of [...state.cbed, ...state.detal]) {
+        if (obj.articl != art && obj.id != id) continue;
+
+        if (type_coming == 'Сборка') {
+          obj.cbed_kolvo += Number(kol);
+          getOneWorks(obj.assemble).kolvo_create += Number(kol);
+        }
+        if (type_coming == 'Металлообработка') {
+          obj.detal_kolvo += Number(kol);
+          getOneWorks(obj.metaloworking).kolvo_create += Number(kol);
+        }
+
+        obj.deficit = lessPlusNum(obj.deficit + Number(kol));
+      }
+    }
+  }
 };
 
 const openNeedsShipmentsToSclad = (izd, type) => {
@@ -1067,10 +1088,6 @@ const falseStatus = () => {
   return 'Не заказано';
 };
 
-const trueStatus = () => {
-  return 'Заказано';
-};
-
 const openOperationPathAssembly = cbed => {
   const ass = getOneWorks(cbed.assemble);
   if (!ass) return showMessage('', 'СБ не отправлена на сборку', 'i');
@@ -1081,6 +1098,10 @@ const openOperationPathAssembly = cbed => {
 
   state.assembly_props = ass;
   state.keyOperationPathAssembly = random(1, 999);
+};
+
+const trueStatus = () => {
+  return 'Заказано';
 };
 
 const openOperationPathMetall = detal => {
@@ -1106,7 +1127,7 @@ const precentWorks = work => {
   return work.precentCreated + '%';
 };
 
-const returnAStatus = (status, precent = 0) => {
+const returnStatusHandle = (status, precent = 0) => {
   return returnStatus(status, precent);
 };
 
@@ -1237,32 +1258,6 @@ const createWaybill = () => {
   state.key_coming = random(1, 999);
 };
 
-const unmount_waybill = data => {
-  if (!data) return;
-  const { selected_works, selected_products, type_coming } = data;
-  if (!selected_works || !selected_products || !type_coming) return;
-  // type_coming = 'Постащики' | 'Сборка' | 'Металлообработка'
-  if (type_coming == 'Сборка' || type_coming == 'Металлообработка') {
-    for (const item of selected_works) {
-      const { kol, art, id } = item;
-      for (const obj of [...state.cbed, ...state.detal]) {
-        if (obj.articl != art && obj.id != id) continue;
-
-        if (type_coming == 'Сборка') {
-          obj.cbed_kolvo += Number(kol);
-          getOneWorks(obj.assemble).kolvo_create += Number(kol);
-        }
-        if (type_coming == 'Металлообработка') {
-          obj.detal_kolvo += Number(kol);
-          getOneWorks(obj.metaloworking).kolvo_create += Number(kol);
-        }
-
-        obj.deficit = lessPlusNum(obj.deficit + Number(kol));
-      }
-    }
-  }
-};
-
 const addShipments = (item, e) => {
   e.classList.toggle('checkbox_block_select');
 
@@ -1348,7 +1343,7 @@ onMounted(async () => {
     try {
       for (const item of shipments) {
         if (state.ass.type_izd === 'cbed')
-          item.kol = state.returnCountIzd(
+          item.kol = returnCountIzd(
             item,
             state.ass.cbed,
             'cbed',
@@ -1392,6 +1387,15 @@ onMounted(async () => {
 
   // Нужно получить все сборки которые только есть у объекта.
   state.loader = true;
+  const wokring = await store.dispatch('fetchWorkingByObject', {
+    id_object: state.ass.cbed_id,
+    type_object: state.ass.type_izd
+  });
+  state.loader = false;
+
+  const izd = { izd: state.ass.cbed, type: state.ass.type_izd };
+  counAllKolvoIzd(izd);
+  sortedShipmentsAndWorkings(izd, wokring);
 
   await store.dispatch('fetchAllBuyers', true);
 

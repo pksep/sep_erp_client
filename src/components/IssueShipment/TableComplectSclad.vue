@@ -250,7 +250,6 @@ const unmount_shpment = async () => {
 };
 
 const unmount_sh_complit = () => {
-  console.log('unmount_sh_complit');
   emit('unmount_sh_complit');
 };
 
