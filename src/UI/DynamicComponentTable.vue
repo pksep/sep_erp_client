@@ -1,42 +1,42 @@
 <template>
   <div class="cont scroll-table scrolls-type-490">
     <QuickFilter
-      v-if="attention"
-      @attention="$emit('unmount_attention')"
-      @date_first="$emit('sortToDate')"
-      @my_object="$emit('sortToMyObject')"
-      :hide_filter_responsibil="hide_filter_responsibil"
+      v-if="props.attention"
+      @attention="emit('unmount_attention')"
+      @date_first="emit('sortToDate')"
+      @my_object="emit('sortToMyObject')"
+      :hide_filter_responsibil="props.hide_filter_responsibil"
     />
     <table class="type-table">
       <tbody class="fixed_table_10">
         <tr>
-          <th :class="width ? width : 'width-350'">
-            {{ title }}
+          <th :class="props.width ? props.width : 'width-350'">
+            {{ props.title }}
           </th>
         </tr>
         <tr>
           <td>
             <Search
-              :placeholder="`Поиск по ${items.length} наименованиям`"
+              :placeholder="`Поиск по ${props.items.length} наименованиям`"
               @unmount="keySearch"
             />
           </td>
         </tr>
       </tbody>
       <tr
-        v-for="mat in items"
+        v-for="mat in props.items"
         :class="`td-row ${mat?.ban ? 'del_background' : ''}`"
         :key="mat"
         @click="
           e => {
             active(e.target);
-            $emit('clickMat', mat, type ? type : '');
+            emit('clickMat', mat, props.type ? props.type : '');
           }
         "
         @dblclick="
           e => {
             active(e.target);
-            $emit('dbClickMat', mat, type ? type : '');
+            emit('dbClickMat', mat, props.type ? props.type : '');
           }
         "
       >
@@ -51,30 +51,37 @@
     </table>
   </div>
 </template>
-<script>
+<script setup>
 import { eSelectSpan } from '@/js/methods';
+import { reactive } from 'vue';
 
-export default {
-  props: [
-    'items',
-    'type',
-    'title',
-    'width',
-    'attention',
-    'hide_filter_responsibil'
-  ],
-  data() {
-    return {
-      element: null
-    };
-  },
-  methods: {
-    active(e) {
-      this.element = eSelectSpan(this.element, e);
-    },
-    keySearch(key) {
-      this.$emit('search', String(key));
-    }
-  }
+const emit = defineEmits([
+  'search',
+  'unmount_attention',
+  'sortToDate',
+  'sortToMyObject',
+  'clickMat',
+  'dbClickMat'
+]);
+
+const props = defineProps([
+  'items',
+  'type',
+  'title',
+  'width',
+  'attention',
+  'hide_filter_responsibil'
+]);
+
+const state = reactive({
+  element: null
+});
+
+const active = e => {
+  state.element = eSelectSpan(this.element, e);
+};
+
+const keySearch = key => {
+  emit('search', String(key));
 };
 </script>
