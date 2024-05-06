@@ -4,7 +4,7 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <div>
-          <div v-for="(item, inx) of assembles" :key="inx" class="block">
+          <div v-for="(item, inx) of state.assembles" :key="inx" class="block">
             <h3>Набор для разкомплектовки № {{ inx + 1 }}</h3>
             <p>
               <strong>Наименование: </strong>
@@ -54,7 +54,7 @@
               равняться нулю
             </p>
 
-            <div class="btn-control" v-if="hasAcess">
+            <div class="btn-control" v-if="state.hasAcess">
               <button class="btn-small btn-add" @click="startToWokring(inx)">
                 Разкомплектовать
               </button>
@@ -66,76 +66,74 @@
     </div>
   </div>
 
-  <Loader v-if="loader" />
+  <Loader v-if="state.loader" />
 </template>
-<script>
+<script setup>
 import { showMessage } from '@/js';
-import { mapActions, mapGetters } from 'vuex';
-import MixModal from '@/mixins/mixmodal';
+import { useModal } from '@/mixins/composable/useModal';
+import { useStore } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
 
-export default {
-  props: {
-    arr: []
-  },
-  data() {
-    return {
-      loader: false,
-      assembles: []
-    };
-  },
-  mixins: [MixModal],
-  computed: {
-    ...mapGetters(['hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'completeSets',
-        true
-      );
-    }
-  },
-  methods: {
-    ...mapActions(['fetchAssenblyKitBan']),
+const store = useStore();
 
-    async startToWokring(inx) {
-      const { assembly_kits, id: assembly_id } = this.assembles[inx];
+const emit = defineEmits(['unmount']);
+const props = defineProps({
+  arr: []
+});
 
-      for (const kit of assembly_kits) {
-        const { uncomplectQuntity, id } = kit;
-        if (!uncomplectQuntity) continue;
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
 
-        this.loader = true;
-        const res = await this.fetchAssenblyKitBan({
-          kit_id: id,
-          uncomplect_quntity: uncomplectQuntity
-        });
-        this.loader = false;
+const state = reactive({
+  loader: false,
+  assembles: [],
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'sclad',
+      'changeEverything',
+      'completeSets',
+      true
+    )
+  )
+});
 
-        this.assembles = this.assembles.filter(a => assembly_id != a.id);
+const startToWokring = async inx => {
+  const { assembly_kits, id: assembly_id } = state.assembles[inx];
 
-        if (res) showMessage('', 'Сборочный набор изменен', 's');
-        else showMessage('', 'Произошла ошибка при обновлении', 'e');
+  for (const kit of assembly_kits) {
+    const { uncomplectQuntity, id } = kit;
+    if (!uncomplectQuntity) continue;
 
-        if (this.assembles.length <= 0) return this.destroyModalF();
-      }
-    }
-  },
-  async mounted() {
-    this.loader = true;
-
-    this.assembles = this.arr.map(item => {
-      item.assembly_kits = item.assembly_kits.map(kit => {
-        kit.uncomplectQuntity = kit.kolvo_collected;
-        return kit;
-      });
-
-      return item;
+    state.loader = true;
+    const res = await store.dispatch('fetchAssenblyKitBan', {
+      kit_id: id,
+      uncomplect_quntity: uncomplectQuntity
     });
+    state.loader = false;
 
-    this.loader = false;
+    state.assembles = state.assembles.filter(a => assembly_id != a.id);
+
+    if (res) showMessage('', 'Сборочный набор изменен', 's');
+    else showMessage('', 'Произошла ошибка при обновлении', 'e');
+
+    if (state.assembles.length <= 0) return destroyModalF();
   }
 };
+
+onMounted(async () => {
+  state.loader = true;
+
+  state.assembles = props.arr.map(item => {
+    item.assembly_kits = item.assembly_kits.map(kit => {
+      kit.uncomplectQuntity = kit.kolvo_collected;
+      return kit;
+    });
+
+    return item;
+  });
+
+  state.loader = false;
+});
 </script>
 
 <style scoped>
