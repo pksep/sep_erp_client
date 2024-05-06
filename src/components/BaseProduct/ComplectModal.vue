@@ -224,7 +224,6 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import TableZag from '@/components/Metalloworking/TableZag';
 import { checkedJsonList } from '@/components/IssueShipment/js/index';
 import MaterialInformation from '@/components/Materials/MaterialInformation';
-
 import { onMounted, reactive, defineAsyncComponent, watch } from 'vue';
 import { useModal } from '@/mixins/composable/useModal';
 import { useStore } from 'vuex';
