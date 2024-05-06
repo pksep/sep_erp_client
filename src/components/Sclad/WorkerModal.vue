@@ -8,28 +8,30 @@
           <p class="tooltip">
             <span
               >Дата заказа:
-              <span style="font-weight: bold">{{ date_order }}</span>
+              <span style="font-weight: bold">{{ state.date_order }}</span>
             </span>
           </p>
           <p class="tooltip">
             <span
               >№ Заказа:
-              <span style="font-weight: bold">{{ number_order }}</span>
+              <span style="font-weight: bold">{{ state.number_order }}</span>
             </span>
           </p>
           <p>
             <span> Дата план отгрузки: </span>
-            <span style="font-weight: bold"> {{ date_shipments || '-' }} </span>
+            <span style="font-weight: bold">
+              {{ state.date_shipments || '-' }}
+            </span>
           </p>
         </div>
         <div>
           <h3>Примечание</h3>
-          <textarea maxlength="250" v-model="description"></textarea>
+          <textarea maxlength="250" v-model="state.description"></textarea>
         </div>
         <div>
           <h3>
             Комплектация ({{
-              worker?.type == 'metall' ? 'Металлообработки' : 'Сборки'
+              state.worker?.type == 'metall' ? 'Металлообработки' : 'Сборки'
             }})
           </h3>
           <table>
@@ -52,12 +54,12 @@
               </th>
             </tr>
             <tr
-              v-for="item of komplect"
+              v-for="item of state.komplect"
               :key="item.id"
               class="td-row"
               @dblclick="editWorksType(item)"
             >
-              <td class="center">{{ number_order + '_' + item.id }}</td>
+              <td class="center">{{ state.number_order + '_' + item.id }}</td>
               <td v-if="item.detal">{{ item.detal?.articl }}</td>
               <td v-if="item.cbed">{{ item.cbed?.articl }}</td>
               <td v-if="item.product">{{ item.product?.articl }}</td>
@@ -78,142 +80,142 @@
         <div class="container__out-btn-control">
           <div
             class="btn-control out-btn-control wh_20p"
-            v-if="type_open != 'read'"
+            v-if="props.type_open != 'read'"
           >
             <button class="btn-status" @click="destroyModalF">Отмена</button>
             <button class="btn-status btn-black" @click="archeves">
-              {{ worker?.ban ? 'Вернуть из Архива' : 'В Архив' }}
+              {{ state.worker?.ban ? 'Вернуть из Архива' : 'В Архив' }}
             </button>
           </div>
         </div>
       </div>
     </div>
     <TreatmentEdit
-      v-if="treatment"
-      :type_treatment="type_treatment"
-      :treatment="treatment"
-      :key="treatment_key"
+      v-if="state.treatment"
+      :type_treatment="state.type_treatment"
+      :treatment="state.treatment"
+      :key="state.treatment_key"
       @unmount_treatment="unmount_treatment"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import MixModal from '../../mixins/mixmodal';
-import { mapActions, mapMutations } from 'vuex';
 import TreatmentEdit from '@/components/Sclad/EditTreatment';
 
-export default {
-  props: {
-    select_worker_id: {
-      type: Number
-    },
-    type_open: {
-      type: String
-    }
+import { onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '../../mixins/composable/useModal';
+
+const store = useStore();
+
+const emit = defineEmits(['unmount_working']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
+const props = defineProps({
+  select_worker_id: {
+    type: Number
   },
-  data() {
-    return {
-      date_order: '',
-      number_order: '',
-      description: '',
-      date_shipments: '',
-
-      komplect: [],
-      middeware_komplect: [],
-      worker: null,
-
-      type_treatment: null,
-      treatment: null,
-      treatment_key: random(1, 999),
-      loader: false
-    };
-  },
-
-  mixins: [MixModal],
-  components: { TreatmentEdit },
-  methods: {
-    ...mapActions([
-      'fetchBannedWorkers',
-      'fetchWorkingItemDelete',
-      'fetchOneWorking'
-    ]),
-    ...mapMutations(['deleteOneWorkign']),
-    unmount_treatment() {
-      this.$emit('unmount_working', this.select_worker_id);
-      this.treatment = null;
-      this.type_treatment = null;
-    },
-    async delPos(pos) {
-      const res = await this.fetchWorkingItemDelete(pos.id);
-      if (res) {
-        this.komplect = this.komplect.filter(el => el.id !== pos.id);
-        return showMessage('', 'Металлообработка перенесана в архив', 's');
-      } else showMessage('', 'Произошла ошибка', 'e');
-    },
-    editWorksType(work) {
-      this.treatment = work;
-      this.type_treatment = work.type;
-      this.treatment_key = random(1, 999);
-    },
-    init() {
-      this.date_order = this.worker.date_order;
-      this.number_order = this.worker.number_order;
-      this.description = this.worker.description;
-      this.date_shipments = this.worker.date_shipments;
-
-      this.komplect = this.worker.items;
-    },
-    async archeves() {
-      if (!this.worker.id) return false;
-
-      this.loader = true;
-      const res = await this.fetchBannedWorkers(this.worker.id);
-      if (!res) showMessage('', 'Произошла ошибка...', 'e');
-      if (!this.worker.ban) {
-        this.deleteOneWorkign(this.worker.id);
-      }
-      this.loader = false;
-
-      this.$emit('unmount_working', this.worker.id);
-    },
-    keySearch(str) {
-      if (!str) this.komplect = this.middeware_komplect;
-      if (this.middeware_komplect.length == 0)
-        this.middeware_komplect = this.komplect;
-
-      this.komplect = this.middeware_komplect.filter(work => {
-        let izd = null;
-
-        if (work.type == 'detal') {
-          izd = work.detal;
-        } else if (work.type == 'cbed') {
-          izd = work.cbed;
-        } else izd = work.product;
-
-        if (!izd) return false;
-
-        return (
-          izd.articl.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
-          izd.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
-        );
-      });
-    }
-  },
-  async mounted() {
-    if (!this.select_worker_id) return this.destroyModalF();
-
-    this.loader = true;
-    const res = await this.fetchOneWorking(this.select_worker_id);
-    this.loader = false;
-
-    if (!res) return this.destroyModalF();
-    this.worker = res;
-    this.init();
+  type_open: {
+    type: String
   }
+});
+
+const state = reactive({
+  date_order: '',
+  number_order: '',
+  description: '',
+  date_shipments: '',
+
+  komplect: [],
+  middeware_komplect: [],
+  worker: null,
+
+  type_treatment: null,
+  treatment: null,
+  treatment_key: random(1, 999),
+  loader: false
+});
+
+const unmount_treatment = () => {
+  emit('unmount_working', props.select_worker_id);
+  state.treatment = null;
+  state.type_treatment = null;
 };
+
+const delPos = async pos => {
+  const res = await store.dispatch('fetchWorkingItemDelete', pos.id);
+  if (res) {
+    state.komplect = state.komplect.filter(el => el.id !== pos.id);
+    return showMessage('', 'Металлообработка перенесана в архив', 's');
+  } else showMessage('', 'Произошла ошибка', 'e');
+};
+
+const editWorksType = work => {
+  state.treatment = work;
+  state.type_treatment = work.type;
+  state.treatment_key = random(1, 999);
+};
+
+const init = () => {
+  state.date_order = state.worker.date_order;
+  state.number_order = state.worker.number_order;
+  state.description = state.worker.description;
+  state.date_shipments = state.worker.date_shipments;
+
+  state.komplect = state.worker.items;
+};
+
+const archeves = async () => {
+  if (!state.worker.id) return false;
+
+  state.loader = true;
+  const res = await store.dispatch('fetchBannedWorkers', state.worker.id);
+  if (!res) showMessage('', 'Произошла ошибка...', 'e');
+  if (!state.worker.ban) {
+    store.commit('deleteOneWorkign', state.worker.id);
+  }
+  state.loader = false;
+
+  emit('unmount_working', state.worker.id);
+};
+
+const keySearch = str => {
+  if (!str) state.komplect = state.middeware_komplect;
+  if (state.middeware_komplect.length == 0)
+    state.middeware_komplect = state.komplect;
+
+  state.komplect = state.middeware_komplect.filter(work => {
+    let izd = null;
+
+    if (work.type == 'detal') {
+      izd = work.detal;
+    } else if (work.type == 'cbed') {
+      izd = work.cbed;
+    } else izd = work.product;
+
+    if (!izd) return false;
+
+    return (
+      izd.articl.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
+      izd.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
+    );
+  });
+};
+
+onMounted(async () => {
+  if (!props.select_worker_id) return destroyModalF();
+
+  state.loader = true;
+  const res = await store.dispatch('fetchOneWorking', props.select_worker_id);
+  state.loader = false;
+
+  if (!res) return destroyModalF();
+  state.worker = res;
+  init();
+});
 </script>
 
 <style scoped>
