@@ -1,8 +1,8 @@
 <template>
-  <div v-if="operation_list.length">
+  <div v-if="state.operation_list.length">
     <h3>Детали операций</h3>
 
-    <MiniLoader v-if="loader" />
+    <MiniLoader v-if="state.loader" />
     <table class="table-end" v-else>
       <tr class="fixed_table">
         <th>№</th>
@@ -20,7 +20,7 @@
         <th>Обновить отметку</th>
       </tr>
       <tbody
-        v-for="(operation, inx) of operation_list"
+        v-for="(operation, inx) of state.operation_list"
         :key="operation.id"
         @click="e => setOperation(operation, e.target.parentElement)"
       >
@@ -35,19 +35,19 @@
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             class="center"
           >
-            {{ worksHors(operation) }}
+            {{ worksHorsHandle(operation) }}
           </td>
           <td
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             class="center"
           >
-            {{ worksHors(operation, izdeles.shipments_kolvo) }}
+            {{ worksHorsHandle(operation, props.izdeles.shipments_kolvo) }}
           </td>
           <td
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             class="center"
           >
-            {{ workingForMarks(operation, operation.marks) }}
+            {{ workingForMarksHandle(operation, operation.marks) }}
           </td>
           <td
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
@@ -112,32 +112,29 @@
       </tbody>
     </table>
     <DescriptionModal
-      v-if="show_des"
-      :key="descriptionKey"
-      :parametrs="description"
+      v-if="state.show_des"
+      :key="state.descriptionKey"
+      :parametrs="state.description"
     />
 
     <UpdateMark
-      v-if="mark_key && mark_id && isUpdate"
-      :key="mark_key"
+      v-if="state.mark_key && state.mark_id && state.isUpdate"
+      :key="state.mark_key"
       :update="true"
-      :mark_id="mark_id"
-      :acess="acess"
+      :mark_id="state.mark_id"
       @unmount="unmount_marks_update"
     />
     <CreateMark
-      v-if="mark_key && mark_data && !isUpdate"
-      :key="mark_key"
-      :parametrs="mark_data"
-      :type_izd="type_izd"
-      :acess="acess"
+      v-if="state.mark_key && state.mark_data && !state.isUpdate"
+      :key="state.mark_key"
+      :parametrs="state.mark_data"
+      :type_izd="state.type_izd"
       @unmount="unmount_marks_create"
     />
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
-import { mapActions, mapGetters } from 'vuex';
 import { returnKolvoCreate } from '@/js/operation';
 import UpdateMark from '@/components/Sclad/MarkModal';
 import CreateMark from '@/components/Sclad/MarkModal';
@@ -145,139 +142,153 @@ import DescriptionModal from '@/UI/DescriptionModal';
 import { worksHors, workingForMarks } from '@/js/operation';
 import { showMessage } from '../../js';
 import { eSelectSpan } from '../../js/methods';
+import { useStore } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
 
-export default {
-  props: {
-    tp: {},
-    izdeles: {}
-  },
-  data() {
-    return {
-      description: '',
-      descriptionKey: random(1, 999),
-      show_des: false,
-      operation_list: [],
+const store = useStore();
+const props = defineProps({
+  tp: {},
+  izdeles: {}
+});
+const emit = defineEmits(['unmount_operation', 'unmount_mark']);
 
-      mark_key: null,
-      mark_id: null,
-      isUpdate: null,
-      mark_data: null,
+const state = reactive({
+  description: '',
+  descriptionKey: random(1, 999),
+  show_des: false,
+  operation_list: [],
 
-      type_izd: 'det',
-      set_operation: null,
+  mark_key: null,
+  mark_id: null,
+  isUpdate: null,
+  mark_data: null,
 
-      tr_operation: null,
-      tr_mark: null,
+  type_izd: 'det',
+  set_operation: null,
 
-      loader: false
-    };
-  },
-  components: {
-    DescriptionModal,
-    UpdateMark,
-    CreateMark
-  },
-  computed: mapGetters(['getUsers']),
-  methods: {
-    ...mapActions(['getAllUsers', 'fetchBanMarks']),
-    unmount_marks_update(res) {
-      if (!res || res == 'closed') return false;
-      for (const oper of this.operation_list) {
-        for (const mark of oper.marks) {
-          if (mark.id == res.id) {
-            mark.date_build = res.date_build;
-            mark.kol = res.kol;
-            mark.user_id = res.user_id;
-            mark.description = res.description;
-          }
-        }
+  tr_operation: null,
+  tr_mark: null,
+
+  loader: false,
+  getUsers: computed(() => store.getters.getUsers)
+});
+
+const unmount_marks_update = res => {
+  if (!res || res == 'closed') return false;
+  for (const oper of state.operation_list) {
+    for (const mark of oper.marks) {
+      if (mark.id == res.id) {
+        mark.date_build = res.date_build;
+        mark.kol = res.kol;
+        mark.user_id = res.user_id;
+        mark.description = res.description;
       }
-    },
-    unmount_marks_create(result) {
-      if (!result || result == 'closed') return false;
-      if (result) this.set_operation.marks.push(result);
-    },
-    addMark(operation) {
-      this.isUpdate = false;
-      this.set_operation = operation;
-
-      const obj = {
-        ...operation,
-        ...this.izdeles,
-        description: operation.description,
-        operation_id: operation.id,
-        mark: operation.marks
-      };
-      this.mark_key = random(1, 999);
-      this.mark_data = obj;
-    },
-    async deleteMarkChild(markId) {
-      this.loader = true;
-      const res = await this.fetchBanMarks(markId);
-      this.loader = false;
-      if (!res) {
-        return showMessage('', 'Не получилось перенести отметку в архив', 'e');
-      }
-
-      showMessage('', 'Отметка успешно отправлена в архив', 's');
-    },
-    returnStatus(oper) {
-      const creater = this.returnKolvoCreateMark(oper, false);
-      if (creater >= this.izdeles.kolvo_shipments) return 1;
-      else return 0;
-    },
-    returnStatusMarks(mark) {
-      if (mark.brak) return 'delete_operation';
-    },
-    openMark(mark_id) {
-      this.isUpdate = true;
-      this.mark_id = mark_id;
-      this.mark_key = random(1, 999);
-    },
-    openDescription(des) {
-      this.descriptionKey = random(1, 999);
-      this.show_des = true;
-      this.description = des;
-    },
-    worksHors(operation, kolvo_all = 1) {
-      return worksHors(operation, kolvo_all);
-    },
-    workingForMarks(operation, marks) {
-      return workingForMarks(operation, marks);
-    },
-    returnKolvoBefore(oper) {
-      const create = this.returnKolvoCreateMark(oper, false);
-      return this.izdeles.kolvo_shipments - create < 0
-        ? 0
-        : this.izdeles.kolvo_shipments - create;
-    },
-    returnKolvoCreateMark(oper, brak = true) {
-      return returnKolvoCreate(oper, brak);
-    },
-    returnUser(user_id) {
-      for (const user of this.getUsers) {
-        if (user.id == user_id) return user.login;
-      }
-    },
-    setOperation(operation, e) {
-      this.$emit('unmount_operation', operation);
-      this.tr_operation = eSelectSpan(this.tr_operation, e);
-    },
-    setMark(mark, e) {
-      this.$emit('unmount_mark', mark);
-      this.tr_mark = eSelectSpan(this.tr_mark, e);
     }
-  },
-  async mounted() {
-    if (!this.tp) return 0;
-
-    if (this.izdeles?.cbed_id) this.type_izd = 'cb';
-    else this.type_izd = 'det';
-
-    this.operation_list = this.tp.operations;
-    await this.getAllUsers({ light: true, checked_caсhе: false });
   }
 };
+
+const unmount_marks_create = result => {
+  if (!result || result == 'closed') return false;
+  if (result) state.set_operation.marks.push(result);
+};
+
+const addMark = operation => {
+  state.isUpdate = false;
+  state.set_operation = operation;
+
+  const obj = {
+    ...operation,
+    ...props.izdeles,
+    description: operation.description,
+    operation_id: operation.id,
+    mark: operation.marks
+  };
+  state.mark_key = random(1, 999);
+  state.mark_data = obj;
+};
+
+const deleteMarkChild = async markId => {
+  state.loader = true;
+  const res = await store.dispatch('fetchBanMarks', markId);
+  state.loader = false;
+  if (!res) {
+    return showMessage('', 'Не получилось перенести отметку в архив', 'e');
+  }
+
+  showMessage('', 'Отметка успешно отправлена в архив', 's');
+};
+
+const returnKolvoCreateMark = (oper, brak = true) => {
+  return returnKolvoCreate(oper, brak);
+};
+
+const returnStatus = oper => {
+  const creater = returnKolvoCreateMark(oper, false);
+  if (creater >= props.izdeles.kolvo_shipments) return 1;
+  else return 0;
+};
+
+const returnStatusMarks = mark => {
+  if (mark.brak) return 'delete_operation';
+};
+
+const openMark = mark_id => {
+  state.isUpdate = true;
+  state.mark_id = mark_id;
+  state.mark_key = random(1, 999);
+};
+
+const openDescription = des => {
+  state.descriptionKey = random(1, 999);
+  state.show_des = true;
+  state.description = des;
+};
+
+const worksHorsHandle = (operation, kolvo_all = 1) => {
+  return worksHors(operation, kolvo_all);
+};
+
+const workingForMarksHandle = (operation, marks) => {
+  return workingForMarks(operation, marks);
+};
+
+const returnKolvoBefore = oper => {
+  const create = returnKolvoCreateMark(oper, false);
+  return props.izdeles.kolvo_shipments - create < 0
+    ? 0
+    : props.izdeles.kolvo_shipments - create;
+};
+
+const returnUser = user_id => {
+  for (const user of state.getUsers) {
+    if (user.id == user_id) return user.login;
+  }
+};
+
+const setOperation = (operation, e) => {
+  emit('unmount_operation', operation);
+  state.tr_operation = eSelectSpan(state.tr_operation, e);
+};
+
+const setMark = (mark, e) => {
+  emit('unmount_mark', mark);
+  state.tr_mark = eSelectSpan(state.tr_mark, e);
+};
+
+onMounted(async () => {
+  if (!props.tp) return 0;
+
+  if (props.izdeles?.cbed_id) state.type_izd = 'cb';
+  else state.type_izd = 'det';
+
+  state.operation_list = props.tp.operations;
+  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+});
+
+defineExpose({
+  deleteMarkChild,
+  addMark
+});
 </script>
 
 <style scoped>

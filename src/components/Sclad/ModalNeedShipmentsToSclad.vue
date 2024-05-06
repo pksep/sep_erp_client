@@ -7,12 +7,14 @@
           <h3>Принадлежность</h3>
 
           <p>
-            <strong>{{ type === 'detal' ? 'Деталь' : 'Сборка' }}: </strong>
-            {{ izd?.name }}
+            <strong
+              >{{ props.type === 'detal' ? 'Деталь' : 'Сборка' }}:
+            </strong>
+            {{ state.izd?.name }}
           </p>
           <p>
             <strong>Артикул: </strong>
-            {{ izd?.articl }}
+            {{ state.izd?.articl }}
           </p>
         </div>
 
@@ -33,7 +35,7 @@
               <th>ЗС</th>
               <th>На 1 шт</th>
             </tr>
-            <tbody v-for="(item, inx) of parents" :key="item.id">
+            <tbody v-for="(item, inx) of state.parents" :key="item.id">
               <tr
                 class="td-row"
                 @dblclick="openModalInformation(item.type, item.id)"
@@ -64,131 +66,128 @@
           </table>
         </div>
 
-        <p><strong>Итого: </strong>{{ all_needs_count }}</p>
+        <p><strong>Итого: </strong>{{ state.all_needs_count }}</p>
 
-        <MiniLoader v-if="loader" />
+        <MiniLoader v-if="state.loader" />
         <ShipmentsModal
-          v-if="shipments_key"
-          :key="shipments_key"
-          :izd="izd_for_shipments"
-          :acess="acess"
+          v-if="state.shipments_key"
+          :key="state.shipments_key"
+          :izd="state.izd_for_shipments"
+          :acess="props.acess"
         />
         <CbedModalInfo
-          v-if="modal_info_props_id && cbed_info_key"
-          :id="modal_info_props_id"
-          :key="cbed_info_key"
+          v-if="state.modal_info_props_id && state.cbed_info_key"
+          :id="state.modal_info_props_id"
+          :key="state.cbed_info_key"
         />
         <ProductModalInfo
-          v-if="modal_info_props_id && product_info_key"
-          :id="modal_info_props_id"
-          :key="product_info_key"
+          v-if="state.modal_info_props_id && state.product_info_key"
+          :id="state.modal_info_props_id"
+          :key="state.product_info_key"
         />
       </div>
     </div>
   </div>
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
-import { mapActions } from 'vuex';
 import { showMessage } from '@/js/';
-import MixModal from '@/mixins/mixmodal';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import { useStore } from 'vuex';
+import { onMounted, reactive } from 'vue';
+import { useModal } from '@/mixins/composable/useModal';
 
-export default {
-  props: {
-    type: String,
-    id: Number,
-    acess: {
-      type: Boolean,
-      default: false
+const store = useStore();
+
+const emit = defineEmits([]);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
+const props = defineProps({
+  type: String,
+  id: Number,
+  acess: {
+    type: Boolean,
+    default: false
+  }
+});
+
+const state = reactive({
+  loader: false,
+
+  parents: [],
+  izd: null,
+
+  shipments_key: null,
+  izd_for_shipments: null,
+
+  all_needs_count: 0,
+
+  cbed_info_key: null,
+  product_info_key: null,
+
+  modal_info_props_id: 0
+});
+
+const getCountForIzd = izd => {
+  const prefix = props.type == 'detal' ? 'det' : 'cb';
+
+  for (const item of izd.childrens) {
+    if (item[prefix].id === props.id) {
+      return Number(item.kol);
     }
-  },
-  data() {
-    return {
-      loader: false,
-
-      parents: [],
-      izd: null,
-
-      shipments_key: null,
-      izd_for_shipments: null,
-
-      all_needs_count: 0,
-
-      cbed_info_key: null,
-      product_info_key: null,
-
-      modal_info_props_id: 0
-    };
-  },
-  components: {
-    ShipmentsModal,
-    CbedModalInfo,
-    ProductModalInfo
-  },
-  mixins: [MixModal],
-  methods: {
-    ...mapActions(['fetchNeedsByParents']),
-    getCountForIzd(izd) {
-      const prefix = this.type == 'detal' ? 'det' : 'cb';
-
-      for (const item of izd.childrens) {
-        if (item[prefix].id === this.id) {
-          return Number(item.kol);
-        }
-      }
-    },
-    showShipments(izd, type) {
-      this.izd_for_shipments = { izd, type };
-      this.shipments_key = random(1, 999);
-    },
-    openModalInformation(type, _id) {
-      console.log('_id:', _id, type);
-      this.modal_info_props_id = _id;
-
-      if (type == 'prod') this.product_info_key = random(1, 999);
-      else if (type == 'cbed') this.cbed_info_key = random(1, 999);
-    }
-  },
-  async mounted() {
-    this.loader = true;
-
-    const data = await this.fetchNeedsByParents({
-      type: this.type,
-      id: this.id
-    });
-    if (!data) {
-      showMessage('', 'Произошла ошибка', 'e');
-      return this.destroyModalF();
-    }
-
-    this.izd = data.izd;
-
-    for (const item of data.products) {
-      item.needs_for_izd = this.getCountForIzd(item);
-      item.needs_for_izd_sclad = item.needs_for_izd * item.assemble_kolvo;
-
-      item.type = 'prod';
-      this.parents.push(item);
-
-      this.all_needs_count += item.needs_for_izd_sclad;
-    }
-
-    for (const item of data.cbeds) {
-      item.needs_for_izd = this.getCountForIzd(item);
-      item.needs_for_izd_sclad = item.needs_for_izd * item.assemble_kolvo;
-
-      item.type = 'cbed';
-      this.parents.push(item);
-
-      this.all_needs_count += item.needs_for_izd_sclad;
-    }
-
-    this.loader = false;
   }
 };
+
+const showShipments = (izd, type) => {
+  state.izd_for_shipments = { izd, type };
+  state.shipments_key = random(1, 999);
+};
+
+const openModalInformation = (type, _id) => {
+  state.modal_info_props_id = _id;
+
+  if (type == 'prod') state.product_info_key = random(1, 999);
+  else if (type == 'cbed') state.cbed_info_key = random(1, 999);
+};
+
+onMounted(async () => {
+  state.loader = true;
+
+  const data = await store.dispatch('fetchNeedsByParents', {
+    type: props.type,
+    id: props.id
+  });
+  if (!data) {
+    showMessage('', 'Произошла ошибка', 'e');
+    return destroyModalF();
+  }
+
+  state.izd = data.izd;
+
+  for (const item of data.products) {
+    item.needs_for_izd = getCountForIzd(item);
+    item.needs_for_izd_sclad = item.needs_for_izd * item.assemble_kolvo;
+
+    item.type = 'prod';
+    state.parents.push(item);
+
+    state.all_needs_count += item.needs_for_izd_sclad;
+  }
+
+  for (const item of data.cbeds) {
+    item.needs_for_izd = getCountForIzd(item);
+    item.needs_for_izd_sclad = item.needs_for_izd * item.assemble_kolvo;
+
+    item.type = 'cbed';
+    state.parents.push(item);
+
+    state.all_needs_count += item.needs_for_izd_sclad;
+  }
+
+  state.loader = false;
+});
 </script>
 
 <style scoped>
