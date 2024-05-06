@@ -213,10 +213,11 @@ import DetalModal from '@/components/BaseDetal/DetalModal';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import Shipment from '@/components/Sclad/IssueToPull/ShComlitModal';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
-import { useStore } from 'vuex';
-import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '../../mixins/composable/useModal';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
+import { differencesShipments } from '@/js/';
+import { useStore } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
 
 const store = useStore();
 
@@ -259,6 +260,9 @@ const state = reactive({
   loader: false,
   selected_sh: [],
   print_click: false,
+  list_cbed_detal: [],
+  childrens: [],
+  buyer: null,
   action_modal_key: null,
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('issueShipments', 'changeEverything')
@@ -267,7 +271,7 @@ const state = reactive({
 });
 
 const unmount_dbclick = id => {
-  store.dispatch('childrenSord', id);
+  childrenSord(id);
 };
 
 const unmount_sh = sh => {
@@ -291,6 +295,37 @@ const unmount_sh_complit_handle = async is_true => {
     }
   } else emit('unmount_sh_complit');
   state.loader = false;
+};
+
+const childrenSord = async id => {
+  try {
+    state.list_cbed_detal = [];
+
+    const result = await store.dispatch('fetchAllShipmentsById', {
+      id,
+      light: true
+    });
+
+    if (!result) return destroyModalF();
+    store.commit('setOneShipment', result);
+    if (result.list_cbed_detal)
+      state.list_cbed_detal = JSON.parse(result.list_cbed_detal);
+
+    const ship_id_for_children = result.parent_id || result.id;
+
+    const childrens = await store.dispatch('fetchIncludesFolderSh', {
+      id: ship_id_for_children,
+      includes: ['childrens']
+    });
+    if (childrens) {
+      const child = childrens.childrens.filter(el => el.id != result.id);
+      state.childrens = differencesShipments(child);
+    }
+    const res = differencesShipments([result]);
+    state.childrens.push(res[0]);
+  } catch (err) {
+    console.error(err, 'shipments modal beforeCreateF');
+  }
 };
 
 const printPage = id_name => {
@@ -348,10 +383,10 @@ const openShipment = () => {
 
 onMounted(async () => {
   state.loader = true;
-
+  await store.dispatch('fetchAllBuyers', true);
   try {
     if (!props.id_shipments) return destroyModalF('unmount_shpment');
-    await store.dispatch('childrenSord', props.id_shipments);
+    await childrenSord(props.id_shipments);
   } catch (err) {
     console.error(err, 'shipments modal mounted');
   }

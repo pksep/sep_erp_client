@@ -9,32 +9,32 @@
           <div>
             <p>
               <span>№ Заказа: </span>
-              <span>{{ treatment?.id || '-' }}</span>
+              <span>{{ props.treatment?.id || '-' }}</span>
             </p>
 
             <p>
               <span>{{
                 type_treatment === 'detal' ? 'Деталь:' : 'Сборка:'
               }}</span>
-              <span v-if="treatment?.detal?.name">{{
-                treatment.detal?.name
+              <span v-if="props.treatment?.detal?.name">{{
+                props.treatment.detal?.name
               }}</span>
-              <span v-else-if="treatment?.cbed?.name">{{
-                treatment.cbed?.name
+              <span v-else-if="props.treatment?.cbed?.name">{{
+                props.treatment.cbed?.name
               }}</span>
-              <span v-else-if="treatment?.product?.name">{{
-                treatment.product?.name
+              <span v-else-if="props.treatment?.product?.name">{{
+                props.treatment.product?.name
               }}</span>
             </p>
           </div>
           <div>
             <p>
               <span>Количество готовых:</span>
-              <span>{{ treatment?.count_create }}</span>
+              <span>{{ props.treatment?.count_create }}</span>
             </p>
             <p class="tooltip">
               <span>Количество заказанных:</span>
-              <input type="number" v-model="count_shipments" :min="0" />
+              <input type="number" v-model="state.count_shipments" :min="0" />
               <span class="tooltiptext" style="top: 10px; right: 100px"
                 >Количество не может быть меньще количества изделий
                 задейственных в Технологических операциях</span
@@ -44,9 +44,9 @@
         </div>
 
         <h3>Примечание:</h3>
-        <textarea maxlength="250" v-model="description"></textarea>
+        <textarea maxlength="250" v-model="state.description"></textarea>
 
-        <div class="btn-control out-btn-control" v-if="hasAcess">
+        <div class="btn-control out-btn-control" v-if="state.hasAcess">
           <button class="btn-status" @click="destroyModalF">Отменить</button>
           <button class="btn-status btn-black" @click="save">Сохранить</button>
         </div>
@@ -54,65 +54,61 @@
     </div>
   </div>
 </template>
-<script>
+<script setup>
 import { showMessage } from '@/js/';
-import MixModal from '@/mixins/mixmodal';
-import { mapActions, mapGetters } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '../../mixins/composable/useModal';
 
-export default {
-  props: {
-    treatment: {
-      type: Object
-    },
-    type_treatment: {
-      type: String
-    }
+const store = useStore();
+
+const emit = defineEmits(['unmount_treatment', 'unmount']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
+const props = defineProps({
+  treatment: {
+    type: Object
   },
-  data() {
-    return {
-      count_shipments: 0,
-      description: ''
-    };
-  },
-  computed: {
-    ...mapGetters(['hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'stockOrderAssembly',
-        true
-      );
-    }
-  },
-  mixins: [MixModal],
-  methods: {
-    ...mapActions(['fetchUpdateWorkerItem']),
-
-    async save() {
-      const data = {
-        count_shipments: this.count_shipments,
-        description: this.description,
-        id: this.treatment.id
-      };
-
-      const res = await this.fetchUpdateWorkerItem(data);
-      res
-        ? showMessage('', 'Успешно', 's')
-        : showMessage('', 'Произошла ошибка при изменении', 'e');
-
-      this.$emit('unmount_treatment', this.treatment.id);
-      return this.destroyModalF();
-    }
-  },
-  async mounted() {
-    if (!this.treatment) return this.destroyModalF();
-    if (!this.type_treatment) return this.destroyModalF();
-
-    this.count_shipments = this.treatment.count_shipments;
-    this.description = this.treatment.description;
+  type_treatment: {
+    type: String
   }
+});
+
+const state = reactive({
+  count_shipments: 0,
+  description: '',
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'sclad',
+      'changeEverything',
+      'stockOrderAssembly',
+      true
+    )
+  )
+});
+
+const save = async () => {
+  const data = {
+    count_shipments: state.count_shipments,
+    description: state.description,
+    id: state.treatment.id
+  };
+
+  const res = await store.dispatch('fetchUpdateWorkerItem', data);
+  res
+    ? showMessage('', 'Успешно', 's')
+    : showMessage('', 'Произошла ошибка при изменении', 'e');
+
+  emit('unmount_treatment', state.treatment.id);
+  return destroyModalF();
 };
+onMounted(async () => {
+  if (!props.treatment) return destroyModalF();
+  if (!props.type_treatment) return destroyModalF();
+
+  state.count_shipments = props.treatment.count_shipments;
+  state.description = props.treatment.description;
+});
 </script>
 
 <style scoped>

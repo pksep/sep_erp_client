@@ -6,21 +6,23 @@
         <div>
           <h3>История изменений</h3>
           <p>
-            <span style="font-weight: bold">&nbsp;{{ name }}</span>
+            <span style="font-weight: bold">&nbsp;{{ props.name }}</span>
           </p>
 
-          <table v-if="actions_arr.length">
+          <table v-if="state.actions_arr.length">
             <tr>
               <th>Дата</th>
               <th>Пользователь</th>
               <th>Дейстие</th>
             </tr>
-            <tr v-for="action in actions_arr" :key="action.id">
-              <td style="width: 25%">{{ parseDate(action.createdAt) }}</td>
+            <tr v-for="action in state.actions_arr" :key="action.id">
+              <td style="width: 25%">
+                {{ parseDateHandle(action.createdAt) }}
+              </td>
               <td>{{ action?.user.login }}</td>
               <td
                 style="width: 50%"
-                v-html="formatForTable(action.action)"
+                v-html="formatForTableHandle(action.action)"
               ></td>
             </tr>
           </table>
@@ -28,61 +30,59 @@
             Нет сохраненных действий пользователей.
           </p>
 
-          <MiniLoader v-if="loader" />
+          <MiniLoader v-if="state.loader" />
         </div>
       </div>
     </div>
   </div>
 </template>
-<script>
-import { mapActions } from 'vuex';
+<script setup>
 import { parseDate } from '@/js/';
-import MixModal from '../mixins/mixmodal';
-import translateTypeObject from '@/js/type_object';
 import { formatForTable } from './Actions/js/methods';
+import { onMounted, reactive } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '../mixins/composable/useModal';
 
-export default {
-  props: {
-    type: String,
-    object_id: Number,
-    name: String
-  },
-  data() {
-    return {
-      actions_arr: [],
-      translate_type: '',
-      loader: false
-    };
-  },
-  mixins: [MixModal],
-  methods: {
-    ...mapActions(['fetchActionsByObject']),
-    translateObjectType() {
-      return translateTypeObject(this.type);
-    },
-    parseDate(str) {
-      return str && parseDate(new Date(str));
-    },
-    formatForTable(actions) {
-      return formatForTable(actions);
-    }
-  },
-  async mounted() {
-    this.loader = true;
+const store = useStore();
 
-    const data = {
-      type_object: this.type,
-      id_object: this.object_id
-    };
+const emit = defineEmits([]);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
+const props = defineProps({
+  type: { type: String },
+  object_id: { type: Number },
+  name: { type: String }
+});
 
-    const res = await this.fetchActionsByObject(data);
+const state = reactive({
+  actions_arr: [],
+  translate_type: '',
+  loader: false
+});
 
-    if (res) {
-      this.actions_arr = res;
-    }
-    this.loader = false;
-  }
+const parseDateHandle = str => {
+  return str && parseDate(new Date(str));
 };
+
+const formatForTableHandle = actions => {
+  return formatForTable(actions);
+};
+
+onMounted(async () => {
+  state.loader = true;
+
+  const data = {
+    type_object: props.type,
+    id_object: props.object_id
+  };
+
+  const res = await store.dispatch('fetchActionsByObject', data);
+
+  if (res) {
+    state.actions_arr = res;
+  }
+  state.loader = false;
+});
 </script>
 
 <style scoped>

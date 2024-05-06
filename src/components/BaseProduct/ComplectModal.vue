@@ -198,14 +198,14 @@
     </div>
     <DetalModal
       :key="state.detalModalKey"
-      v-if="state.paraments_detal"
-      :id="state.paraments_detal"
+      v-if="state.parametrs_detal"
+      :id="state.parametrs_detal"
       :is="DetalModal"
     />
     <CbedModalInfo
-      :id="state.paraments_cbed"
+      :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
-      v-if="state.paraments_cbed"
+      v-if="state.parametrs_cbed"
       :is="CbedModalInfo"
     />
     <MaterialInformation
@@ -226,7 +226,7 @@ import { checkedJsonList } from '@/components/IssueShipment/js/index';
 import MaterialInformation from '@/components/Materials/MaterialInformation';
 
 import { onMounted, reactive, defineAsyncComponent, watch } from 'vue';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/mixins/composable/useModal';
 import { useStore } from 'vuex';
 
 const store = useStore();
@@ -282,7 +282,7 @@ const printPage = () => {
     targetStyles: ['*'],
     ignoreElements: ['button'],
     documentTitle:
-      'Комплектация для "' + props.paraments?.obj?.name + '"' || '-',
+      'Комплектация для "' + props.parametrs?.obj?.name + '"' || '-',
     font_size: '10pt'
   });
 };
@@ -333,13 +333,13 @@ const pushAndCheck = (arr, item) => {
 const showInformIzdel = (id, type) => {
   if (type == 'cbed') {
     if (id) {
-      state.paraments_cbed = id;
+      state.parametrs_cbed = id;
       state.cbedModalKey = random(1, 999);
     }
   }
   if (type == 'detal') {
     if (id) {
-      state.paraments_detal = id;
+      state.parametrs_detal = id;
       state.detalModalKey = random(1, 999);
     }
   }
@@ -385,8 +385,8 @@ const sortDetals = () => {
     if (!state.izd_cbed_arr.length) state.detals = state.izd_detal_arr;
 
     // Ищем детали для открытого Продукта/Сборки
-    const pars = props.paraments.obj?.listDetal
-      ? JSON.parse(props.paraments.obj.listDetal)
+    const pars = props.parametrs.obj?.listDetal
+      ? JSON.parse(props.parametrs.obj.listDetal)
       : [];
     for (const item of state.detals) {
       const find = pars.find(el => el.det.id == item.obj.id);
@@ -394,7 +394,7 @@ const sortDetals = () => {
       if (find) {
         item.CB = {
           ava_path: state.ava_path,
-          articl: props.paraments.obj.articl
+          articl: props.parametrs.obj.articl
         };
       }
     }
@@ -404,11 +404,11 @@ const sortDetals = () => {
 };
 
 onMounted(async () => {
-  if (isEmpty(props.paraments)) return destroyModalF('unmount');
-  const obj = props.paraments.obj;
+  if (isEmpty(props.parametrs)) return destroyModalF('unmount');
+  const obj = props.parametrs.obj;
 
   const ava =
-    props.paraments.type == 'cbed'
+    props.parametrs.type == 'cbed'
       ? await store.dispatch('fetchCbedAva', obj.id)
       : await store.dispatch('fetchProductAva', obj.id);
 
@@ -416,10 +416,10 @@ onMounted(async () => {
   state.loader = true;
 
   if (
-    (obj && props.paraments.type == 'izd') ||
-    props.paraments.type == 'cbed'
+    (obj && props.parametrs.type == 'izd') ||
+    props.parametrs.type == 'cbed'
   ) {
-    if (props.paraments.type == 'cbed') {
+    if (props.parametrs.type == 'cbed') {
       // Получаем сборку
       let izd_detals = await store.dispatch('getOneCbEdField', {
         fields: 'detals',

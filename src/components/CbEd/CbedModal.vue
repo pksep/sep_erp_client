@@ -146,7 +146,7 @@ import TechProcess from '@/components/BaseDetal/TechProcessModal';
 
 import { onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/mixins/composable/useModal';
 
 const emits = defineEmits(['unmount']);
 const store = useStore();
@@ -212,6 +212,7 @@ const openDrafts = async () => {
 };
 
 onMounted(async () => {
+  console.log(props.id, 'ID');
   if (!props.id) return destroyModalF();
 
   state.loader = true;

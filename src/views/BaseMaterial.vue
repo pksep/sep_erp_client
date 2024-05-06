@@ -6,10 +6,14 @@
         <div class="nav-base-file-page">
           <div class="cont">
             <MaterialTableList @set_material="unmount_set_material" />
-            <div class="btn-control" style="margin-top: 10px" v-if="hasAcess">
+            <div
+              class="btn-control"
+              style="margin-top: 10px"
+              v-if="state.hasAcess"
+            >
               <button
                 class="btn-small btn-add"
-                @click="$router.push({ path: `/material/add/create/0` })"
+                @click="router.push({ path: `/material/add/create/0` })"
               >
                 Создать
               </button>
@@ -20,68 +24,62 @@
                 Редактировать
               </button>
             </div>
-            <div class="btn-control" v-if="hasAcess">
-              <button class="btn-small" @click="banPPM">В архив</button>
+            <div class="btn-control" v-if="state.hasAcess">
+              <button class="btn-small" @click="banMaterial">В архив</button>
             </div>
           </div>
-          <TableNode v-if="material" :izd="material" />
+          <TableNode v-if="state.material" :izd="state.material" />
         </div>
       </div>
-      <Loader v-if="loader" />
+      <Loader v-if="state.loader" />
     </div>
   </div>
 </template>
-<script>
+<script setup>
 import { showMessage } from '@/js/';
-import { mapGetters, mapActions } from 'vuex';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
 import TableNode from '@/components/Materials/TableNode';
+import { computed, reactive } from 'vue';
+import { useStore } from 'vuex';
+import { useRouter } from 'vue-router';
 
-export default {
-  data() {
-    return {
-      material: null,
-      loader: false
-    };
-  },
-  components: {
-    MaterialTableList,
-    TableNode
-  },
-  computed: {
-    ...mapGetters(['hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess('baseMaterial', 'changeEverything');
-    }
-  },
-  methods: {
-    ...mapActions(['bannedMaterial']),
-    unmount_set_material(material) {
-      this.material = material;
-    },
+const store = useStore();
+const router = useRouter();
 
-    editMaterial() {
-      if (!this.material) return 0;
-      this.$router.push({
-        path: `/material/add/edit/${this.material.id}`
-      });
-    },
-    createCopy() {
-      if (!this.material) return 0;
-      this.$router.push({
-        path: `/material/add/copy/${this.material.id}`
-      });
-    },
-    async banPPM() {
-      if (!this.material.id) return 0;
+const state = reactive({
+  material: null,
+  loader: false,
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess('baseMaterial', 'changeEverything')
+  )
+});
 
-      this.loader = true;
-      const res = await this.bannedMaterial(this.material.id);
-      if (!res) return showMessage('', 'Произошла ошибка', 'e');
-      showMessage('', 'Материал перемещен в архив', 's');
-      this.loader = false;
-    }
-  }
+const unmount_set_material = material => {
+  state.material = material;
+};
+
+const editMaterial = () => {
+  if (!state.material) return 0;
+  router.push({
+    path: `/material/add/edit/${state.material.id}`
+  });
+};
+
+const createCopy = () => {
+  if (!state.material) return 0;
+  router.push({
+    path: `/material/add/copy/${state.material.id}`
+  });
+};
+
+const banMaterial = async () => {
+  if (!state.material.id) return 0;
+
+  state.loader = true;
+  const res = await store.dispatch('bannedMaterial', state.material.id);
+  if (!res) return showMessage('', 'Произошла ошибка', 'e');
+  showMessage('', 'Материал перемещен в архив', 's');
+  state.loader = false;
 };
 </script>
 <style scoped>
