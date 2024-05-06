@@ -2,10 +2,10 @@
   <div class="right-menu-modal">
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
-      <div :style="hiddens" v-if="ass" :id="`tablebody${ass.id}`">
+      <div :style="hiddens" v-if="state.ass" :id="`tablebody${state.ass.id}`">
         <h3>
           Накладная на комплектацию
-          {{ ass?.type_izd === 'cbed' ? 'Сборки' : 'Изделия' }} № от
+          {{ state.ass?.type_izd === 'cbed' ? 'Сборки' : 'Изделия' }} № от
           {{ dataReturn() }}
         </h3>
 
@@ -13,7 +13,9 @@
           <div>
             <h3>
               Информация по
-              {{ ass?.type_izd === 'cbed' ? 'Сборочной единице' : 'Изделию' }}
+              {{
+                state.ass?.type_izd === 'cbed' ? 'Сборочной единице' : 'Изделию'
+              }}
             </h3>
             <div class="flex">
               <div>
@@ -28,36 +30,36 @@
                     </th>
                     <th class="th_black">Скомплектовано</th>
                   </tr>
-                  <tr v-if="ass">
+                  <tr v-if="state.ass">
                     <td class="center" npo-copy npo-copy-content>
-                      {{ ass?.cbed?.articl }}
+                      {{ state.ass?.cbed?.articl }}
                     </td>
                     <!-- Обозначение сборки -->
                     <td class="center" npo-copy npo-copy-content>
-                      {{ ass?.cbed?.name }}
+                      {{ state.ass?.cbed?.name }}
                     </td>
                     <!-- Наименование сборки -->
                     <td class="center">
                       {{
-                        returnFirstDate(ass?.cbed?.shipments) == '-'
-                          ? returnFirstDate(ass?.workings)
-                          : returnFirstDate(ass?.cbed?.shipments)
+                        returnFirstDate(state.ass?.cbed?.shipments) == '-'
+                          ? returnFirstDate(state.ass?.workings)
+                          : returnFirstDate(state.ass?.cbed?.shipments)
                       }}
                     </td>
                     <!-- Дата отгрузки -->
                     <td class="center">
-                      {{ allKolvoLeftToDo }}
+                      {{ state.allKolvoLeftToDo }}
                     </td>
                     <!-- Необходимое кол-во -->
-                    <td class="center" v-if="kit_collection">
+                    <td class="center" v-if="state.kit_collection">
                       <router-link
-                        :to="{ path: `/complect_kit/${ass.id}` }"
+                        :to="{ path: `/complect_kit/${state.ass.id}` }"
                         target="_blank"
                       >
-                        <span class="href">{{ kit_collection }}</span>
+                        <span class="href">{{ state.kit_collection }}</span>
                       </router-link>
                     </td>
-                    <td class="center" v-else>{{ kit_collection }}</td>
+                    <td class="center" v-else>{{ state.kit_collection }}</td>
                     <!-- Скомплектовано -->
                   </tr>
                 </table>
@@ -71,7 +73,7 @@
                     <td class="counter">
                       <input
                         type="number"
-                        v-model="me_kolvo"
+                        v-model="state.me_kolvo"
                         class="center"
                         :min="1"
                       />
@@ -91,7 +93,11 @@
                     <unicon name="check" fill="royalblue" />
                   </th>
                 </tr>
-                <tr v-for="item of shipments_arr" :key="item.id" class="td-row">
+                <tr
+                  v-for="item of state.shipments_arr"
+                  :key="item.id"
+                  class="td-row"
+                >
                   <td class="center" @click="openShipments(item.id)">
                     {{ item.number_order }}
                   </td>
@@ -128,7 +134,7 @@
                   <td class="center" colspan="4">Набор на склад</td>
                   <td class="center">
                     <div
-                      v-if="!setToScladKits"
+                      v-if="!state.setToScladKits"
                       class="center_block checkbox_parent"
                       style="border: none; border-bottom: 1px solid #e4e4e4ce"
                     >
@@ -155,7 +161,7 @@
                   <th colspan="5">Заказы склада</th>
                 </tr>
                 <tr
-                  v-for="item of sclad_arr"
+                  v-for="item of state.sclad_arr"
                   :key="item.id"
                   class="td-row"
                   @click="openScladShipments(item)"
@@ -168,7 +174,7 @@
                   </td>
                 </tr>
                 <tr>
-                  <th colspan="5">Всего: {{ this.allKolvoLeftToDo }}</th>
+                  <th colspan="5">Всего: {{ state.allKolvoLeftToDo }}</th>
                 </tr>
               </table>
             </div>
@@ -183,10 +189,12 @@
           </div>
         </div>
 
-        <div v-if="!miniLoader">
+        <div v-if="!state.miniLoader">
           <h3>
             Комплектация
-            {{ ass?.type_izd === 'cbed' ? 'Сборочной единицы' : 'Изделия' }}
+            {{
+              state.ass?.type_izd === 'cbed' ? 'Сборочной единицы' : 'Изделия'
+            }}
           </h3>
           <h3>Сборки</h3>
           <div class="table-scroll">
@@ -221,7 +229,7 @@
                 <th>Готовность в %</th>
                 <th>Заказы</th>
               </tr>
-              <tr v-for="(cbed, inx) of cbed" :key="cbed" class="td-row">
+              <tr v-for="(cbed, inx) of state.cbed" :key="cbed" class="td-row">
                 <td class="center">{{ inx + 1 }}</td>
                 <td class="center img_preload">
                   <img
@@ -256,7 +264,7 @@
                   {{ cbed.name }}
                 </td>
                 <td class="center">{{ cbed.kolForIzd }}</td>
-                <td class="center">{{ cbed.kolForIzd * me_kolvo }}</td>
+                <td class="center">{{ cbed.kolForIzd * state.me_kolvo }}</td>
                 <!-- Потребность -->
                 <td
                   class="center"
@@ -273,7 +281,10 @@
                 <!-- Кол-во -->
                 <td class="center">
                   {{
-                    returnDeficit(cbed.kolForIzd * me_kolvo, cbed.cbed_kolvo)
+                    returnDeficit(
+                      cbed.kolForIzd * state.me_kolvo,
+                      cbed.cbed_kolvo
+                    )
                   }}
                 </td>
                 <!-- Дефицит -->
@@ -317,10 +328,12 @@
                 <td
                   v-if="
                     getOneWorks(cbed.assemble)?.status !== 'Проведено' &&
-                    getOneWorks(cbed.assemble)?.kolvo_shipments - me_kolvo < -1
+                    getOneWorks(cbed.assemble)?.kolvo_shipments -
+                      state.me_kolvo <
+                      -1
                   "
                   :class="
-                    returnStatus(
+                    returnStatusHandle(
                       getOneWorks(cbed.assemble)?.status,
                       precentWorks(getOneWorks(cbed.assemble))
                     ) + ' tooltip center'
@@ -334,7 +347,7 @@
                 <td
                   v-else
                   :class="
-                    returnStatus(getOneWorks(cbed.assemble)?.status) +
+                    returnStatusHandle(getOneWorks(cbed.assemble)?.status) +
                     ' tooltip center'
                   "
                 >
@@ -387,9 +400,9 @@
                 <th
                   rowspan="2"
                   class="th_showZagParam"
-                  @click="showZagParam = !showZagParam"
+                  @click="state.showZagParam = !state.showZagParam"
                 >
-                  <p v-if="showZagParam">Параметры Заготовки</p>
+                  <p v-if="state.showZagParam">Параметры Заготовки</p>
                   <p v-else class="showZagParam tooltip">
                     <span class="tooltiptext"
                       >Показать параметры Заготовки</span
@@ -417,7 +430,7 @@
                 <th>Готовность в %</th>
                 <th>Заказы</th>
               </tr>
-              <tr v-for="(det, inx) of detal" :key="det" class="td-row">
+              <tr v-for="(det, inx) of state.detal" :key="det" class="td-row">
                 <td class="center">{{ inx + 1 }}</td>
                 <td class="center img_preload">
                   <img
@@ -451,7 +464,7 @@
                 </td>
                 <td class="center">{{ det.kolForIzd }}</td>
                 <!-- Кол-во на ед. -->
-                <td class="center" v-if="showZagParam">
+                <td class="center" v-if="state.showZagParam">
                   <TableZag
                     :characteristics="det?.workpiece_characterization"
                   />
@@ -462,7 +475,7 @@
                   {{ det.material || 'Нет заготовки' }}
                 </td>
                 <!-- Материал -->
-                <td class="center">{{ det.kolForIzd * me_kolvo }}</td>
+                <td class="center">{{ det.kolForIzd * state.me_kolvo }}</td>
                 <!-- Потребность -->
                 <td
                   class="center"
@@ -477,7 +490,12 @@
                 <!-- Свободное кол-во -->
                 <td class="center">{{ det.detal_kolvo }}</td>
                 <td class="center">
-                  {{ returnDeficit(det.kolForIzd * me_kolvo, det.detal_kolvo) }}
+                  {{
+                    returnDeficit(
+                      det.kolForIzd * state.me_kolvo,
+                      det.detal_kolvo
+                    )
+                  }}
                 </td>
                 <!-- Дефицит = Кол-во - потребность -->
                 <td class="center">{{ det.in_kit }}</td>
@@ -520,11 +538,12 @@
                 <td
                   v-if="
                     getOneWorks(det.metaloworking)?.status !== 'Проведено' &&
-                    getOneWorks(det.metaloworking)?.kolvo_shipments - me_kolvo <
+                    getOneWorks(det.metaloworking)?.kolvo_shipments -
+                      state.me_kolvo <
                       -1
                   "
                   :class="
-                    returnStatus(
+                    returnStatusHandle(
                       getOneWorks(det.metaloworking)?.status,
                       precentWorks(getOneWorks(det.metaloworking))
                     ) + ' tooltip center'
@@ -540,7 +559,7 @@
                 <td
                   v-else
                   :class="
-                    returnStatus(getOneWorks(det.metaloworking)?.status) +
+                    returnStatusHandle(getOneWorks(det.metaloworking)?.status) +
                     ' tooltip center'
                   "
                 >
@@ -603,33 +622,39 @@
                 <th>Дата планируемого прихода</th>
                 <th>Заказы поставщика</th>
               </tr>
-              <tr v-for="(mat, inx) of materialPok" :key="mat">
+              <tr v-for="(mat, inx) of state.materialPok" :key="mat">
                 <td class="center">{{ inx + 1 }}</td>
                 <td class="center" npo-copy npo-copy-content>{{ mat.name }}</td>
                 <td class="center">{{ mat.kolForIzd }}</td>
                 <!-- Кол-во на ед. -->
-                <td class="center">{{ mat.kolForIzd * me_kolvo }}</td>
+                <td class="center">{{ mat.kolForIzd * state.me_kolvo }}</td>
                 <!-- Потребность -->
                 <td class="center">{{ mat.shipments_kolvo }}</td>
                 <!-- Общая  потребность на склад -->
                 <td class="center">{{ mat.quantity }}</td>
                 <!-- Кол-во -->
                 <td class="center">
-                  {{ returnDeficit(mat.kolForIzd * me_kolvo, mat.quantity) }}
+                  {{
+                    returnDeficit(mat.kolForIzd * state.me_kolvo, mat.quantity)
+                  }}
                 </td>
                 <!-- Дефицит -->
                 <td class="center">{{ '-' }}</td>
                 <td
                   :class="
                     mat.deliveries_kolvo &&
-                    morePlusNums(mat.quantity - mat.kolForIzd * me_kolvo) > 0
+                    morePlusNums(
+                      mat.quantity - mat.kolForIzd * state.me_kolvo
+                    ) > 0
                       ? 'success_operation center'
                       : 'work_operation center'
                   "
                 >
                   {{
                     mat.deliveries_kolvo &&
-                    morePlusNums(mat.quantity - mat.kolForIzd * me_kolvo) > 0
+                    morePlusNums(
+                      mat.quantity - mat.kolForIzd * state.me_kolvo
+                    ) > 0
                       ? trueStatus()
                       : falseStatus()
                   }}
@@ -682,12 +707,12 @@
                 <th>Дата планируемого прихода</th>
                 <th>Заказы поставщика</th>
               </tr>
-              <tr v-for="(mat, inx) of material" :key="mat">
+              <tr v-for="(mat, inx) of state.material" :key="mat">
                 <td class="center">{{ inx + 1 }}</td>
                 <td class="center" npo-copy npo-copy-content>{{ mat.name }}</td>
                 <td class="center">{{ mat.kolForIzd }}</td>
                 <!-- Кол-во на ед. -->
-                <td class="center">{{ mat.kolForIzd * me_kolvo }}</td>
+                <td class="center">{{ mat.kolForIzd * state.me_kolvo }}</td>
                 <!-- Потребность -->
                 <td class="center">{{ mat.shipments_kolvo }}</td>
                 <!-- Общая потребность на склад -->
@@ -701,14 +726,18 @@
                 <td
                   :class="
                     mat.deliveries_kolvo &&
-                    morePlusNums(mat.quantity - mat.kolForIzd * me_kolvo) > 0
+                    morePlusNums(
+                      mat.quantity - mat.kolForIzd * state.me_kolvo
+                    ) > 0
                       ? 'success_operation center'
                       : 'work_operation center'
                   "
                 >
                   {{
                     mat.deliveries_kolvo &&
-                    morePlusNums(mat.quantity - mat.kolForIzd * me_kolvo) > 0
+                    morePlusNums(
+                      mat.quantity - mat.kolForIzd * state.me_kolvo
+                    ) > 0
                       ? trueStatus()
                       : falseStatus()
                   }}
@@ -745,24 +774,24 @@
           <div
             id="btnelement"
             class="btn-control out-btn-control wh_70p"
-            v-if="type_open != 'see'"
+            v-if="props.type_open != 'see'"
           >
             <button class="btn-status" @click="destroyModalF">Отменить</button>
             <button class="btn-status btn-black" @click="printInit()">
               Вывести на печать
             </button>
             <button
-              v-if="hasAcess"
+              v-if="state.hasAcess"
               class="btn-status btn-black"
               @click="createWaybill"
             >
               Создать приход
             </button>
-            <div v-if="hasAcess">
+            <div v-if="state.hasAcess">
               <button
                 class="btn-status btn-black"
                 @click="createComplectKit()"
-                v-if="is_can_completations"
+                v-if="state.is_can_completations"
               >
                 Скомплектовать в набор
               </button>
@@ -782,95 +811,91 @@
         </div>
       </div>
     </div>
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
     <OperationPathMetall
-      :metaloworking="metal_props"
-      v-if="metal_props"
-      :key="keyOperationPathMetall"
+      :metaloworking="state.metal_props"
+      v-if="state.metal_props"
+      :key="state.keyOperationPathMetall"
     />
 
     <OperationPathAssembly
-      :assemble="assembly_props"
-      v-if="assembly_props"
-      :key="keyOperationPathAssembly"
+      :assemble="state.assembly_props"
+      v-if="state.assembly_props"
+      :key="state.keyOperationPathAssembly"
     />
 
     <ShipmentsModal
-      v-if="shipmentKey"
-      :key="shipmentKey"
-      :izd="izdForSchipment"
+      v-if="state.shipmentKey"
+      :key="state.shipmentKey"
+      :izd="state.izdForSchipment"
     />
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles.length"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles.length"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
     <DescriptionModal
-      v-if="description"
-      :key="descriptionKey"
-      :parametrs="description"
+      v-if="state.description"
+      :key="state.descriptionKey"
+      :parametrs="state.description"
     />
 
     <DetalModal
-      v-if="parametrs_detal"
-      :key="detalModalKey"
-      :id="parametrs_detal"
+      v-if="state.parametrs_detal"
+      :key="state.detalModalKey"
+      :id="state.parametrs_detal"
     />
     <CbedModalInfo
-      v-if="parametrs_cbed"
-      :id="parametrs_cbed"
-      :key="cbedModalKey"
+      v-if="state.parametrs_cbed"
+      :id="state.parametrs_cbed"
+      :key="state.cbedModalKey"
     />
     <ShipmentsOpen
-      :key="key_modal_shipments"
-      v-if="shipments_id"
-      :id_shipments="shipments_id"
+      :key="state.key_modal_shipments"
+      v-if="state.shipments_id"
+      :id_shipments="state.shipments_id"
     />
     <WorkerModal
-      :select_worker_id="select_worker_id"
-      v-if="select_worker_id"
-      :key="key_worker"
+      :select_worker_id="state.select_worker_id"
+      v-if="state.select_worker_id"
+      :key="state.key_worker"
     />
     <AddWaybill
-      v-if="selected_assembly?.id"
-      :key="keyAddWaybill"
-      :type_open="type_open"
-      :assemblyId="selected_assembly?.id"
+      v-if="state.selected_assembly?.id"
+      :key="state.keyAddWaybill"
+      :type_open="props.type_open"
+      :assemblyId="state.selected_assembly?.id"
     />
     <ComingModal
-      :key="key_coming"
-      v-if="key_coming"
-      :parametrs="parametrs"
+      :key="state.key_coming"
+      v-if="state.key_coming"
+      :parametrs="state.parametrs"
       @unmount="unmount_waybill"
-      :serch_in_array_detals="detal"
-      :serch_in_array_cbeds="cbed"
-      :serch_in_array_materials="material"
+      :serch_in_array_detals="state.detal"
+      :serch_in_array_cbeds="state.cbed"
+      :serch_in_array_materials="state.material"
     />
     <ModalNeedShipmentsToSclad
-      :id="select_izd?.id"
-      :key="modal_need_ship_key"
-      :type="type_select_izd"
-      v-if="modal_need_ship_key && select_izd"
+      :id="state.select_izd?.id"
+      :key="state.modal_need_ship_key"
+      :type="state.type_select_izd"
+      v-if="state.modal_need_ship_key && state.select_izd"
     />
   </div>
 </template>
 
-<script>
+<script setup>
 import print from 'print-js';
 import { dataFormat } from '@/js/';
 import { showMessage } from '@/js/';
 import { isArray, random } from 'lodash';
-import MixModal from '@/mixins/mixmodal';
-import { returnEzName } from '@/js/edizm';
 import { lessPlusNum } from '@/js/methods';
 import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import { mapActions, mapGetters } from 'vuex';
 import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import WorkerModal from '@/components/Sclad/WorkerModal';
-import MixShimentsForIzd from '@/mixins/shipments_for_izd';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
@@ -881,533 +906,516 @@ import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
 import AddWaybill from './AddWaybill';
+import { useStore } from 'vuex';
+import { computed, onMounted, reactive, watch } from 'vue';
+import { useModal } from '@/mixins/composable/useModal';
+import shipmentForIzd from '../../../mixins/composable/shipmentsForIzd';
 
-export default {
-  props: {
-    assemblyId: {
-      type: Number
-    },
-    type_open: {
-      type: String,
-      default: 'see' // "see", "add"
-    }
+const store = useStore();
+
+const emit = defineEmits([]);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
+const props = defineProps({
+  assemblyId: {
+    type: Number
   },
-  data() {
-    return {
-      ass: null,
-      izdels: null,
+  type_open: {
+    type: String,
+    default: 'see' // "see", "add"
+  }
+});
 
-      detal: [],
-      cbed: [],
-      materialPok: [],
-      material: [],
-      loader: true,
+const state = reactive({
+  ass: null,
+  izdels: null,
 
-      metal_props: null,
-      assembly_props: null,
-      keyOperationPathMetall: random(1, 999),
-      keyOperationPathAssembly: random(1, 999),
+  sclad_arr: [],
 
-      izdForSchipment: null,
-      shipmentKey: null,
+  allKolvo: 0,
+  allKolvoSclad: 0,
+  allKolvoLeftToDo: 0,
 
-      keyWhenModalGenerateFileOpen: random(1, 999),
-      itemFiles: [],
+  detal: [],
+  cbed: [],
+  materialPok: [],
+  material: [],
+  loader: true,
 
-      description: null,
-      descriptionKey: random(1, 999),
+  metal_props: null,
+  assembly_props: null,
+  keyOperationPathMetall: random(1, 999),
+  keyOperationPathAssembly: random(1, 999),
 
-      me_kolvo: 0,
+  izdForSchipment: null,
+  shipmentKey: null,
 
-      miniLoader: false,
+  keyWhenModalGenerateFileOpen: random(1, 999),
+  itemFiles: [],
 
-      parametrs_cbed: null,
-      cbedModalKey: random(1, 999),
-      parametrs_detal: null,
-      detalModalKey: random(1, 999),
+  description: null,
+  descriptionKey: random(1, 999),
 
-      ava: null,
+  me_kolvo: 0,
 
-      key_modal_shipments: random(1, 999),
-      shipments_id: null,
+  miniLoader: false,
 
-      select_worker_id: null,
-      key_worker: random(1, 999),
+  parametrs_cbed: null,
+  cbedModalKey: random(1, 999),
+  parametrs_detal: null,
+  detalModalKey: random(1, 999),
 
-      is_all_kompillet: false,
-      kit_collection: 0,
+  ava: null,
 
-      keyAddWaybill: null,
-      type_open_waybill: 'open',
-      selected_assembly: null,
-      is_can_completations: true,
+  key_modal_shipments: random(1, 999),
+  shipments_id: null,
 
-      key_coming: null,
-      modal_need_ship_key: 0,
-      select_izd: null,
-      type_select_izd: 'detal',
+  select_worker_id: null,
+  key_worker: random(1, 999),
 
-      has_shipments_ids: [],
-      tr_shipments: null,
-      shipments_arr: [],
+  is_all_kompillet: false,
+  kit_collection: 0,
 
-      setToScladKits: false,
+  keyAddWaybill: null,
+  type_open_waybill: 'open',
+  selected_assembly: null,
+  is_can_completations: true,
 
-      showZagParam: false
-    };
-  },
-  mixins: [MixModal, MixShimentsForIzd],
-  watch: {
-    me_kolvo: function (num) {
-      if (num > this.ass.kolvo_shipments - this.kit_collection) {
-        if (this.me_kolvo > 0) this.me_kolvo--;
-        return showMessage(
-          '',
-          'Скомплектованных наборов не может быть больше заказанных',
-          'w'
-        );
-      }
-      this.is_all_kompillet = true;
+  key_coming: null,
+  modal_need_ship_key: 0,
+  select_izd: null,
+  type_select_izd: 'detal',
 
-      setTimeout(() => {
-        this.miniLoader = true;
-        this.watchCountsForComplit();
-        setTimeout(() => (this.miniLoader = false), 1000);
-      }, 1000);
-    }
-  },
-  components: {
-    OperationPathMetall,
-    OperationPathAssembly,
-    ShipmentsModal,
-    OpensFile,
-    DescriptionModal,
-    CbedModalInfo,
-    DetalModal,
-    ShipmentsOpen,
-    WorkerModal,
-    ComingModal,
-    ModalNeedShipmentsToSclad,
-    TableZag
-  },
-  beforeCreate() {
-    this.$options.components.AddWaybill = AddWaybill;
-  },
-  computed: {
-    ...mapGetters(['allBuyer', 'hasRoleAcess']),
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'completeSets',
-        true
-      );
-    }
-  },
-  methods: {
-    ...mapActions([
-      'fetchComplitAssembly',
-      'fetchAllWorkings',
-      'fetchProductAva',
-      'fetchCbedAva',
-      'fetchDetalAva',
-      'fetchAllBuyers',
-      'fetchCreateAssembleKit',
-      'fetchAssembleKitByAssId',
-      'fetchWorkingByObject',
-      'getOneCbEdField',
-      'fetchIncludesProduct',
-      'fetchAssembleById'
-    ]),
-    moreMinusNum(num) {
-      return moreMinusNum(num);
-    },
-    openNeedsShipmentsToSclad(izd, type) {
-      this.select_izd = izd;
-      if (!this.select_izd?.id)
-        return showMessage('', 'Деталь не выбрана', 'w');
+  has_shipments_ids: [],
+  tr_shipments: null,
+  shipments_arr: [],
 
-      this.modal_need_ship_key = random(1, 999);
-      this.type_select_izd = type;
-    },
-    getStatus(workings, deficit_by_sclad, kolvo) {
-      return workings + kolvo >= deficit_by_sclad;
-    },
-    dataReturn() {
-      return dataFormat();
-    },
-    returnDeficit(needs, kolvo) {
-      return -moreMinusNum(needs - kolvo);
-    },
-    returnEzName(ez) {
-      return returnEzName(ez);
-    },
-    returnFirstDate(shipments, znach_return = 1) {
-      return returnShipmentsDate(shipments, znach_return);
-    },
-    getOneWorks(working) {
-      const work = working && working.length ? working[0] : null;
-      return work;
-    },
-    falseStatus() {
-      this.is_all_kompillet = false;
-      return 'Не заказано';
-    },
-    trueStatus() {
-      return 'Заказано';
-    },
-    openOperationPathAssembly(cbed) {
-      const ass = this.getOneWorks(cbed.assemble);
-      if (!ass) return showMessage('', 'СБ не отправлена на сборку', 'i');
-      if (ass?.cbed?.techProcesses) ass.tech_process = ass.cbed.techProcesses;
+  setToScladKits: false,
 
-      if (!ass?.tech_process?.operations)
-        return showMessage('', 'Нет операций в технологическом процессе!', 'w');
+  showZagParam: false,
+  allBuyer: computed(() => store.getters.allBuyer),
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'sclad',
+      'changeEverything',
+      'completeSets',
+      true
+    )
+  )
+});
+const { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd } =
+  shipmentForIzd(state);
 
-      this.assembly_props = ass;
-      this.keyOperationPathAssembly = random(1, 999);
-    },
-    openOperationPathMetall(detal) {
-      const metal = this.getOneWorks(detal.metaloworking);
-      if (!metal) return showMessage('', 'Деталь не отправлена на сборку', 'i');
-
-      if (metal?.detal?.techProcesses)
-        metal.tech_process = metal.detal.techProcesses;
-
-      if (!metal?.tech_process?.operations)
-        return showMessage('', 'Нет операций в технологическом процессе!', 'w');
-
-      this.metal_props = metal;
-      this.keyOperationPathMetall = random(1, 999);
-    },
-    notNullWork(working) {
-      const work = this.getOneWorks(working);
-      if (!work) return false;
-      return true;
-    },
-    returnCreaterWork(working) {
-      const work = this.getOneWorks(working);
-      if (!work) return '0 | 0 | 0 | 0 | 0';
-
-      return `${work.kolvo_shipments} |
-        ${work.kolComplitOperation} |
-        ${moreMinusNum(work.kolvo_shipments - (work.kolComplitOperation || 0))} |
-        ${work.kolvo_create}  |
-        ${moreMinusNum(work.kolvo_shipments - work?.kolvo_create)}
-        `;
-    },
-    morePlusNums(nums) {
-      return lessPlusNum(nums);
-    },
-    precentWorks(work) {
-      if (!work) return 0 + '%';
-      return work.precentCreated + '%';
-    },
-    returnStatus(status, precent = 0) {
-      return returnStatus(status, precent);
-    },
-    returnShipmentsDateModal(izd, type = 'cbed') {
-      this.izdForSchipment = { izd, type };
-      this.shipmentKey = random(1, 999);
-    },
-    openDocuments(work) {
-      if (!work) return showMessage('', 'Документов нет', 'w');
-
-      if (work.documents && work.documents.length) {
-        this.keyWhenModalGenerateFileOpen = random(1, 999);
-        this.itemFiles = work.documents;
-      } else showMessage('', 'Документов нет', 'w');
-    },
-    openDescription(desc = 'нет описания') {
-      this.description = desc ? desc : 'Нет описания';
-      this.descriptionKey = random(1, 999);
-    },
-    printInit() {
-      const id_table = 'tablebody' + this.ass?.id;
-      print({
-        printable: id_table,
-        style: 'td { color: red; }',
-        type: 'html',
-        targetStyles: ['*'],
-        documentTitle: 'Комплектация сборки',
-        font_size: '10pt',
-        maxWidth: '100%',
-        ignoreElements: ['btnelement']
-      });
-    },
-    async createComplectKit() {
-      if (!this.has_shipments_ids.length && !this.setToScladKits)
-        return showMessage('', 'Выберите заказ', 'w');
-
-      this.loader = true;
-      const res = await this.fetchCreateAssembleKit({
-        kolvo_collected: this.me_kolvo,
-        assemble_id: this.ass.id,
-        shipments_ids: this.has_shipments_ids
-      });
-      this.loader = false;
-
-      if (res) showMessage('', 'Собрано!', 's');
-      else showMessage('', 'Произошла ошибка', 'e');
-
-      return this.destroyModalF();
-    },
-    openDetal(det) {
-      if (!det?.id) return false;
-
-      this.parametrs_detal = det.id;
-      this.detalModalKey = random(1, 999);
-    },
-    /**
-     *  type_open = 'information' | 'waybill'
-     */
-    openCbed(cbed, type_open = 'information') {
-      if (!cbed?.id) return false;
-
-      if (type_open == 'information') {
-        this.parametrs_cbed = cbed.id;
-        this.cbedModalKey = random(1, 999);
-      } else if (cbed?.assemble.length) {
-        this.selected_assembly = cbed.assemble[0];
-        this.selected_assembly.cbed = cbed;
-        this.selected_assembly.type_izd = 'cbed';
-
-        this.keyAddWaybill = random(1, 999);
-      } else return showMessage('', 'Сборка не отправлена в производство', 'w');
-    },
-    slicePathName(str) {
-      if (!str) return '';
-      return PATH_TO_FILE_CDN + str;
-    },
-    getBuyer(buyerId) {
-      for (const item of this.allBuyer) {
-        if (item.id === buyerId) return item?.name;
-      }
-    },
-    openShipments(_id) {
-      this.key_modal_shipments = random(1, 999);
-      this.shipments_id = _id;
-    },
-    openScladShipments(work) {
-      if (work?.id) return false;
-      this.select_worker_id = work.id;
-      this.key_worker = random(1, 999);
-    },
-    watchCountsForComplit() {
-      this.is_can_completations = true;
-
-      for (const item of this.detal.concat(this.cbed)) {
-        if (!item) continue;
-
-        const { in_kit, kolForIzd } = item;
-        const kolvo = item?.detal_kolvo
-          ? item.detal_kolvo
-          : item?.cbed_kolvo || 0;
-        const needs = kolForIzd * this.me_kolvo;
-
-        if (needs > kolvo - in_kit) this.is_can_completations = false;
-      }
-
-      for (const item of this.material.concat(this.materialPok)) {
-        if (!item) continue;
-        // Берем кол-во на складе вычитаем в наборах и получаем кол-во которого не хватает
-
-        const { kolForIzd, material_kolvo, in_kit } = item;
-        const needs = kolForIzd * this.me_kolvo;
-
-        // Если по потребности больше чем кол-ва = значит скомплектовать не можем.
-        if (needs > material_kolvo - in_kit) this.is_can_completations = false;
-      }
-    },
-    createWaybill() {
-      this.key_coming = random(1, 999);
-    },
-    unmount_waybill(data) {
-      if (!data) return;
-      const { selected_works, selected_products, type_coming } = data;
-      if (!selected_works || !selected_products || !type_coming) return;
-      // type_coming = 'Постащики' | 'Сборка' | 'Металлообработка'
-      if (type_coming == 'Сборка' || type_coming == 'Металлообработка') {
-        for (const item of selected_works) {
-          const { kol, art, id } = item;
-          for (const obj of [...this.cbed, ...this.detal]) {
-            if (obj.articl != art && obj.id != id) continue;
-
-            if (type_coming == 'Сборка') {
-              obj.cbed_kolvo += Number(kol);
-              this.getOneWorks(obj.assemble).kolvo_create += Number(kol);
-            }
-            if (type_coming == 'Металлообработка') {
-              obj.detal_kolvo += Number(kol);
-              this.getOneWorks(obj.metaloworking).kolvo_create += Number(kol);
-            }
-
-            obj.deficit = lessPlusNum(obj.deficit + Number(kol));
-          }
-        }
-      }
-    },
-    addShipments(item, e) {
-      e.classList.toggle('checkbox_block_select');
-
-      if (item === null) {
-        this.setToScladKits = true;
-        this.has_shipments_ids = [];
-        const checkboxedHTML = document.querySelectorAll(
-          '.checkbox_block_shipments'
-        );
-        checkboxedHTML.forEach(el =>
-          el.classList.remove('checkbox_block_select')
-        );
-        return;
-      }
-
-      this.setToScladKits = false;
-
-      if (this.has_shipments_ids.includes(item?.id)) {
-        this.has_shipments_ids = this.has_shipments_ids.filter(
-          el => el != item.id
-        );
-
-        return;
-      }
-      this.has_shipments_ids.push(item.id);
-    },
-    hasShipments(item) {
-      const { assembly_kits } = this.ass;
-      if (!assembly_kits) return false;
-
-      for (const ak of assembly_kits) {
-        const { shipments } = ak;
-        if (!shipments) continue;
-        for (const sh of shipments) {
-          if (sh.id == item.id) return false;
-        }
-      }
-
-      return true;
-    }
-  },
-  async mounted() {
-    if (!this.type_open || !this.assemblyId) {
-      showMessage('', 'Произошла проблема при передачи данных', 'i');
-      return this.destroyModalF();
-    }
-
-    this.loader = true;
-    const assembly = await this.fetchAssembleById(this.assemblyId);
-    this.loader = false;
-
-    if (!assembly) {
-      showMessage('', 'Не удалось получить сборку', 'i');
-      return this.destroyModalF();
-    }
-
-    this.ass = assembly;
-
-    this.loader = true;
-    const ass = await this.fetchComplitAssembly({
-      id: this.ass.cbed.id,
-      type_izd: this.ass.type_izd
-    });
-    this.loader = false;
-    if (!ass) {
-      showMessage('', 'Сборка не запущена на производство', 'i');
-      return this.destroyModalF();
-    }
-    this.loader = true;
-    const { shipments } =
-      this.ass.type_izd === 'cbed'
-        ? await this.getOneCbEdField({
-            fields: 'shipments',
-            id: this.ass.cbed.id
-          })
-        : await this.fetchIncludesProduct({
-            includes: ['shipments'],
-            id: this.ass.cbed.id
-          });
-    this.loader = false;
-
-    this.ass.shipments;
-    if (shipments) {
-      try {
-        for (const item of shipments) {
-          if (this.ass.type_izd === 'cbed')
-            item.kol = this.returnCountIzd(
-              item,
-              this.ass.cbed,
-              'cbed',
-              this.ass.type_izd
-            );
-
-          this.shipments_arr.push(item);
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    }
-
-    this.cbed = [];
-    this.detal = [];
-    for (const item of ass.cbed) {
-      const ava = await this.fetchCbedAva(item.id);
-      if (ava) item.ava_path = this.slicePathName(ava?.path);
-      this.cbed.push(item);
-    }
-    for (const item of ass.detal) {
-      const ava = await this.fetchDetalAva(item.id);
-      if (ava) item.ava_path = this.slicePathName(ava?.path);
-      item.material = item?.metaloworking[0]?.detal?.mat_za_obj?.name || null;
-      this.detal.push(item);
-    }
-
-    this.materialPok = ass.materialPok;
-    this.material = ass.material;
-
-    this.loader = true;
-    await this.fetchAllWorkings();
-
-    const ava =
-      this.ass.type_izd == 'cbed'
-        ? await this.fetchCbedAva(this.ass.cbed.id)
-        : await this.fetchProductAva(this.ass.cbed.id);
-    this.loader = false;
-
-    if (ava) this.ava_path = this.slicePathName(ava?.path);
-
-    // Нужно получить все сборки которые только есть у объекта.
-    this.loader = true;
-    const wokring = await this.fetchWorkingByObject({
-      id_object: this.ass.cbed_id,
-      type_object: this.ass.type_izd
-    });
-    this.loader = false;
-
-    const izd = { izd: this.ass.cbed, type: this.ass.type_izd };
-    this.counAllKolvoIzd(izd);
-    this.sortedShipmentsAndWorkings(izd, wokring);
-
-    await this.fetchAllBuyers(true);
-
-    this.loader = true;
-    const complitKits = await this.fetchAssembleKitByAssId(this.ass.id);
-    this.loader = false;
-
-    this.me_kolvo = moreMinusNum(
-      this.ass.kolvo_shipments - this.ass.kolvo_create
+watch(state.me_kolvo, num => {
+  if (num > state.ass.kolvo_shipments - state.kit_collection) {
+    if (state.me_kolvo > 0) state.me_kolvo--;
+    return showMessage(
+      '',
+      'Скомплектованных наборов не может быть больше заказанных',
+      'w'
     );
-    if (complitKits && isArray(complitKits)) {
-      for (const item of complitKits) {
-        if (item.ban) continue;
-        this.kit_collection += item.kolvo_collected;
+  }
+  state.is_all_kompillet = true;
+
+  setTimeout(() => {
+    state.miniLoader = true;
+    watchCountsForComplit();
+    setTimeout(() => (state.miniLoader = false), 1000);
+  }, 1000);
+});
+
+const unmount_waybill = data => {
+  if (!data) return;
+  const { selected_works, selected_products, type_coming } = data;
+  if (!selected_works || !selected_products || !type_coming) return;
+  // type_coming = 'Постащики' | 'Сборка' | 'Металлообработка'
+  if (type_coming == 'Сборка' || type_coming == 'Металлообработка') {
+    for (const item of selected_works) {
+      const { kol, art, id } = item;
+      for (const obj of [...state.cbed, ...state.detal]) {
+        if (obj.articl != art && obj.id != id) continue;
+
+        if (type_coming == 'Сборка') {
+          obj.cbed_kolvo += Number(kol);
+          getOneWorks(obj.assemble).kolvo_create += Number(kol);
+        }
+        if (type_coming == 'Металлообработка') {
+          obj.detal_kolvo += Number(kol);
+          getOneWorks(obj.metaloworking).kolvo_create += Number(kol);
+        }
+
+        obj.deficit = lessPlusNum(obj.deficit + Number(kol));
       }
-
-      this.me_kolvo = moreMinusNum(this.me_kolvo - this.kit_collection);
     }
-
-    this.watchCountsForComplit();
   }
 };
+
+const openNeedsShipmentsToSclad = (izd, type) => {
+  state.select_izd = izd;
+  if (!state.select_izd?.id) return showMessage('', 'Деталь не выбрана', 'w');
+
+  state.modal_need_ship_key = random(1, 999);
+  state.type_select_izd = type;
+};
+
+const getStatus = (workings, deficit_by_sclad, kolvo) => {
+  return workings + kolvo >= deficit_by_sclad;
+};
+
+const dataReturn = () => {
+  return dataFormat();
+};
+
+const returnDeficit = (needs, kolvo) => {
+  return -moreMinusNum(needs - kolvo);
+};
+
+const returnFirstDate = (shipments, znach_return = 1) => {
+  return returnShipmentsDate(shipments, znach_return);
+};
+
+const getOneWorks = working => {
+  const work = working && working.length ? working[0] : null;
+  return work;
+};
+
+const falseStatus = () => {
+  state.is_all_kompillet = false;
+  return 'Не заказано';
+};
+
+const openOperationPathAssembly = cbed => {
+  const ass = getOneWorks(cbed.assemble);
+  if (!ass) return showMessage('', 'СБ не отправлена на сборку', 'i');
+  if (ass?.cbed?.techProcesses) ass.tech_process = ass.cbed.techProcesses;
+
+  if (!ass?.tech_process?.operations)
+    return showMessage('', 'Нет операций в технологическом процессе!', 'w');
+
+  state.assembly_props = ass;
+  state.keyOperationPathAssembly = random(1, 999);
+};
+
+const trueStatus = () => {
+  return 'Заказано';
+};
+
+const openOperationPathMetall = detal => {
+  const metal = getOneWorks(detal.metaloworking);
+  if (!metal) return showMessage('', 'Деталь не отправлена на сборку', 'i');
+
+  if (metal?.detal?.techProcesses)
+    metal.tech_process = metal.detal.techProcesses;
+
+  if (!metal?.tech_process?.operations)
+    return showMessage('', 'Нет операций в технологическом процессе!', 'w');
+
+  state.metal_props = metal;
+  state.keyOperationPathMetall = random(1, 999);
+};
+
+const morePlusNums = nums => {
+  return lessPlusNum(nums);
+};
+
+const precentWorks = work => {
+  if (!work) return 0 + '%';
+  return work.precentCreated + '%';
+};
+
+const returnStatusHandle = (status, precent = 0) => {
+  return returnStatus(status, precent);
+};
+
+const returnShipmentsDateModal = (izd, type = 'cbed') => {
+  state.izdForSchipment = { izd, type };
+  state.shipmentKey = random(1, 999);
+};
+
+const openDocuments = work => {
+  if (!work) return showMessage('', 'Документов нет', 'w');
+
+  if (work.documents && work.documents.length) {
+    state.keyWhenModalGenerateFileOpen = random(1, 999);
+    state.itemFiles = work.documents;
+  } else showMessage('', 'Документов нет', 'w');
+};
+
+const openDescription = (desc = 'нет описания') => {
+  state.description = desc ? desc : 'Нет описания';
+  state.descriptionKey = random(1, 999);
+};
+
+const printInit = () => {
+  const id_table = 'tablebody' + state.ass?.id;
+  print({
+    printable: id_table,
+    style: 'td { color: red; }',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Комплектация сборки',
+    font_size: '10pt',
+    maxWidth: '100%',
+    ignoreElements: ['btnelement']
+  });
+};
+
+const createComplectKit = async () => {
+  if (!state.has_shipments_ids.length && !state.setToScladKits)
+    return showMessage('', 'Выберите заказ', 'w');
+
+  state.loader = true;
+  const res = await store.dispatch('fetchCreateAssembleKit', {
+    kolvo_collected: state.me_kolvo,
+    assemble_id: state.ass.id,
+    shipments_ids: state.has_shipments_ids
+  });
+  state.loader = false;
+
+  if (res) showMessage('', 'Собрано!', 's');
+  else showMessage('', 'Произошла ошибка', 'e');
+
+  return destroyModalF();
+};
+
+const openDetal = det => {
+  if (!det?.id) return false;
+
+  state.parametrs_detal = det.id;
+  state.detalModalKey = random(1, 999);
+};
+
+/**
+ *  type_open = 'information' | 'waybill'
+ */
+const openCbed = (cbed, type_open = 'information') => {
+  if (!cbed?.id) return false;
+
+  if (type_open == 'information') {
+    state.parametrs_cbed = cbed.id;
+    state.cbedModalKey = random(1, 999);
+  } else if (cbed?.assemble.length) {
+    state.selected_assembly = cbed.assemble[0];
+    state.selected_assembly.cbed = cbed;
+    state.selected_assembly.type_izd = 'cbed';
+
+    state.keyAddWaybill = random(1, 999);
+  } else return showMessage('', 'Сборка не отправлена в производство', 'w');
+};
+
+const slicePathName = str => {
+  if (!str) return '';
+  return PATH_TO_FILE_CDN + str;
+};
+
+const getBuyer = buyerId => {
+  for (const item of state.allBuyer) {
+    if (item.id === buyerId) return item?.name;
+  }
+};
+
+const openShipments = _id => {
+  state.key_modal_shipments = random(1, 999);
+  state.shipments_id = _id;
+};
+
+const openScladShipments = work => {
+  if (work?.id) return false;
+  state.select_worker_id = work.id;
+  state.key_worker = random(1, 999);
+};
+
+const watchCountsForComplit = () => {
+  state.is_can_completations = true;
+
+  for (const item of state.detal.concat(state.cbed)) {
+    if (!item) continue;
+
+    const { in_kit, kolForIzd } = item;
+    const kolvo = item?.detal_kolvo ? item.detal_kolvo : item?.cbed_kolvo || 0;
+    const needs = kolForIzd * state.me_kolvo;
+
+    if (needs > kolvo - in_kit) state.is_can_completations = false;
+  }
+
+  for (const item of state.material.concat(state.materialPok)) {
+    if (!item) continue;
+    // Берем кол-во на складе вычитаем в наборах и получаем кол-во которого не хватает
+
+    const { kolForIzd, material_kolvo, in_kit } = item;
+    const needs = kolForIzd * state.me_kolvo;
+
+    // Если по потребности больше чем кол-ва = значит скомплектовать не можем.
+    if (needs > material_kolvo - in_kit) state.is_can_completations = false;
+  }
+};
+
+const createWaybill = () => {
+  state.key_coming = random(1, 999);
+};
+
+const addShipments = (item, e) => {
+  e.classList.toggle('checkbox_block_select');
+
+  if (item === null) {
+    state.setToScladKits = true;
+    state.has_shipments_ids = [];
+    const checkboxedHTML = document.querySelectorAll(
+      '.checkbox_block_shipments'
+    );
+    checkboxedHTML.forEach(el => el.classList.remove('checkbox_block_select'));
+    return;
+  }
+
+  state.setToScladKits = false;
+
+  if (state.has_shipments_ids.includes(item?.id)) {
+    state.has_shipments_ids = state.has_shipments_ids.filter(
+      el => el != item.id
+    );
+
+    return;
+  }
+  state.has_shipments_ids.push(item.id);
+};
+
+const hasShipments = item => {
+  const { assembly_kits } = state.ass;
+  if (!assembly_kits) return false;
+
+  for (const ak of assembly_kits) {
+    const { shipments } = ak;
+    if (!shipments) continue;
+    for (const sh of shipments) {
+      if (sh.id == item.id) return false;
+    }
+  }
+
+  return true;
+};
+
+onMounted(async () => {
+  if (!props.type_open || !props.assemblyId) {
+    showMessage('', 'Произошла проблема при передачи данных', 'i');
+    return destroyModalF();
+  }
+
+  state.loader = true;
+  const assembly = await store.dispatch('fetchAssembleById', props.assemblyId);
+  state.loader = false;
+
+  if (!assembly) {
+    showMessage('', 'Не удалось получить сборку', 'i');
+    return destroyModalF();
+  }
+
+  state.ass = assembly;
+
+  state.loader = true;
+  const ass = await store.dispatch('fetchComplitAssembly', {
+    id: state.ass.cbed.id,
+    type_izd: state.ass.type_izd
+  });
+  state.loader = false;
+  if (!ass) {
+    showMessage('', 'Сборка не запущена на производство', 'i');
+    return destroyModalF();
+  }
+  state.loader = true;
+  const { shipments } =
+    state.ass.type_izd === 'cbed'
+      ? await store.dispatch('getOneCbEdField', {
+          fields: 'shipments',
+          id: state.ass.cbed.id
+        })
+      : await store.dispatch('fetchIncludesProduct', {
+          includes: ['shipments'],
+          id: state.ass.cbed.id
+        });
+  state.loader = false;
+
+  state.ass.shipments;
+  if (shipments) {
+    try {
+      for (const item of shipments) {
+        if (state.ass.type_izd === 'cbed')
+          item.kol = returnCountIzd(
+            item,
+            state.ass.cbed,
+            'cbed',
+            state.ass.type_izd
+          );
+
+        state.shipments_arr.push(item);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  state.cbed = [];
+  state.detal = [];
+  for (const item of ass.cbed) {
+    const ava = await store.dispatch('fetchCbedAva', item.id);
+    if (ava) item.ava_path = slicePathName(ava?.path);
+    state.cbed.push(item);
+  }
+  for (const item of ass.detal) {
+    const ava = await store.dispatch('fetchDetalAva', item.id);
+    if (ava) item.ava_path = slicePathName(ava?.path);
+    item.material = item?.metaloworking[0]?.detal?.mat_za_obj?.name || null;
+    state.detal.push(item);
+  }
+
+  state.materialPok = ass.materialPok;
+  state.material = ass.material;
+
+  state.loader = true;
+  await store.dispatch('fetchAllWorkings');
+
+  const ava =
+    state.ass.type_izd == 'cbed'
+      ? await store.dispatch('fetchCbedAva', state.ass.cbed.id)
+      : await store.dispatch('fetchProductAva', state.ass.cbed.id);
+  state.loader = false;
+
+  if (ava) state.ava_path = slicePathName(ava?.path);
+
+  // Нужно получить все сборки которые только есть у объекта.
+  state.loader = true;
+  const wokring = await store.dispatch('fetchWorkingByObject', {
+    id_object: state.ass.cbed_id,
+    type_object: state.ass.type_izd
+  });
+  state.loader = false;
+
+  const izd = { izd: state.ass.cbed, type: state.ass.type_izd };
+  counAllKolvoIzd(izd);
+  sortedShipmentsAndWorkings(izd, wokring);
+
+  await store.dispatch('fetchAllBuyers', true);
+
+  state.loader = true;
+  const complitKits = await store.dispatch(
+    'fetchAssembleKitByAssId',
+    state.ass.id
+  );
+  state.loader = false;
+
+  state.me_kolvo = moreMinusNum(
+    state.ass.kolvo_shipments - state.ass.kolvo_create
+  );
+  if (complitKits && isArray(complitKits)) {
+    for (const item of complitKits) {
+      if (item.ban) continue;
+      state.kit_collection += item.kolvo_collected;
+    }
+
+    state.me_kolvo = moreMinusNum(state.me_kolvo - state.kit_collection);
+  }
+
+  watchCountsForComplit();
+});
 </script>
 
 <style scoped>
