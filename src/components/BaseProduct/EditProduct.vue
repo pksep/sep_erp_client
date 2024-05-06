@@ -274,7 +274,7 @@
       </div>
     </div>
     <BaseCbedModal
-      v-if="state.howCbed"
+      v-if="state.showCbed"
       :key="state.generateKeyCbed"
       @responsCbed="responsCbed"
       :getListCbed="true"
@@ -390,7 +390,9 @@ const state = reactive({
   getOneSelectProduct: computed(() => store.getters.getOneSelectProduct),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('baseProduct', 'changeEverything')
-  )
+  ),
+
+  instanMaterial: 2
 });
 
 watch(
