@@ -236,13 +236,8 @@ const keySearch = str => {
   store.commit('clearWaybill');
   state.searchStr = str;
   state.currentPage = 1;
-  state.getWaybills();
+  getWaybills();
   state.loader = false;
-};
-
-const addOrder = () => {
-  state.showAddOrder = true;
-  state.AddOrderKey = random(1, 999);
 };
 
 const getDetals = order => {
@@ -276,13 +271,6 @@ const selectOrder = (order, span) => {
   state.span = eSelectSpan(state.span, span);
 };
 
-const editOrder = () => {
-  if (!state.order) return 0;
-  state.showAddOrder = true;
-  state.AddOrderKey = random(1, 999);
-  state.order_parametr = state.order;
-};
-
 const changeDatePicterRange = range => {
   if (
     range.end.toString() !== state.range?.end.toString() ||
@@ -293,7 +281,7 @@ const changeDatePicterRange = range => {
     state.range = range;
     state.searchStr = '';
     state.currentPage = 1;
-    state.getWaybills();
+    getWaybills();
     state.loader = false;
   }
 };
@@ -309,7 +297,7 @@ const getWaybills = async () => {
 
 const paginationFetch = async () => {
   state.currentPage++;
-  const res = await state.getWaybills();
+  const res = await getWaybills();
   return res;
 };
 
@@ -320,10 +308,10 @@ const changeScroll = parametr => {
 const callPagination = event => {
   handleScroll(
     event,
-    state.paginationFetch,
+    paginationFetch,
     state.getAllWaybillsCount,
     state.getAllWaybills.length,
-    state.changeScroll,
+    changeScroll,
     state.isScrolling,
     '.table-scroll',
     document
