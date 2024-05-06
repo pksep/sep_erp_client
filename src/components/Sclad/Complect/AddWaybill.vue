@@ -278,7 +278,7 @@
                 </td>
                 <!-- Общая потребность на склад -->
                 <td class="center">
-                  {{ moreMinusANum(cbed.cbed_kolvo - cbed.in_kit) }}
+                  {{ moreMinusNum(cbed.cbed_kolvo - cbed.in_kit) }}
                 </td>
                 <!-- Свободное кол-во -->
                 <td class="center">{{ cbed.cbed_kolvo }}</td>
@@ -489,7 +489,7 @@
                 </td>
                 <!-- Общая потребность на склад -->
                 <td class="center">
-                  {{ moreMinusANum(det.detal_kolvo - det.in_kit) }}
+                  {{ moreMinusNum(det.detal_kolvo - det.in_kit) }}
                 </td>
                 <!-- Свободное кол-во -->
                 <td class="center">{{ det.detal_kolvo }}</td>
