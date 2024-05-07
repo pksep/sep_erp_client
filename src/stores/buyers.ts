@@ -12,7 +12,7 @@ export const useBuyersStore = defineStore('buyers', {
     getSetBuyer: state => state.onebuyer
   },
   actions: {
-    async fetchAllBuyers(light = 'false') {
+    async fetchAllBuyers(light = false) {
       const res = await Req(`api/buyer/light/${light}`);
       if (!res.ok) return false;
 

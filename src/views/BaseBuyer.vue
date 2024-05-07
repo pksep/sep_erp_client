@@ -191,7 +191,7 @@ const state = reactive({
   keyWhenModalGenerateFileOpen: random(10, 999),
   loader: false,
 
-  allBuyer: computed(() => buyersStore.allBuyers),
+  allBuyers: computed(() => buyersStore.allBuyers),
   allProduct: computed(() => store.getters.allProduct),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('baseBuyer', 'changeEverything')
