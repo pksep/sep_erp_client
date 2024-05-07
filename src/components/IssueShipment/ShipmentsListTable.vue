@@ -9,7 +9,7 @@
             @click="state.show_is = !state.show_is"
             style="width: 150px; height: 20px"
           >
-            {{ show_is ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+            {{ state.show_is ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
           </th>
           <th
             @click="cleanSelectedShipments"
@@ -107,8 +107,8 @@
           <th>Поставщик</th>
         </tr>
         <tr>
-          <td>{{ shipments_info?.product?.name || 'нет изделия' }}</td>
-          <td>{{ shipments_info?.buyer?.name || 'нет поставщика' }}</td>
+          <td>{{ state.shipments_info?.product?.name || 'нет изделия' }}</td>
+          <td>{{ state.shipments_info?.buyer?.name || 'нет поставщика' }}</td>
         </tr>
       </table>
     </td>

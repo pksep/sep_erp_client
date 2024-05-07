@@ -77,7 +77,7 @@ const state = reactive({
   type_object: null,
   detalModalKey: null,
   parametrs_detal: null,
-  allDetal: computed(() => store.getters.allDetal),
+  allDetal: computed(() => store.getters.allDetal()),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('sclad', 'changeEverything', 'revision', true)
   )
@@ -98,7 +98,7 @@ const keySearch = str => {
 };
 
 onMounted(() => {
-  // this.type_object = 'detal';
+  state.type_object = 'detal';
 });
 </script>
 

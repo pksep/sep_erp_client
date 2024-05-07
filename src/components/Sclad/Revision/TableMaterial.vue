@@ -78,7 +78,7 @@ const keySearch = str => {
 };
 
 onMounted(() => {
-  // state.type_object = 'material';
+  state.type_object = 'material';
 });
 </script>
 
