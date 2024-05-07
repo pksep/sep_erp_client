@@ -303,12 +303,14 @@ export default {
       return result;
     },
     async fetchMaterialsNoLight(ctx) {
-      const res = await Req(`api/material/materials/subtypematerial`);
-      if (!res.ok) return false;
+      // const res = await Req(`api/material/materials/subtypematerial`);
+      // if (!res.ok) return false;
 
-      const result = await res.json();
-      ctx.commit('pushAllMaterials', result);
-      return result;
+      // const result = await res.json();
+      // ctx.commit('pushAllMaterials', result);
+      // return result;
+      ctx.commit('pushAllMaterials', []);
+      return [];
     },
     async fetchAllProviderMaterial(ctx) {
       const res = await Req(`api/material/materialprovider`);

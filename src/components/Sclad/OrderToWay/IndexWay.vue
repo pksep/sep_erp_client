@@ -25,7 +25,7 @@
             v-for="(subtypeMaterial, inx) of state.getAllMaterials"
             :key="subtypeMaterial"
           >
-            <td class="center">{{ (inxMet = inx + 1) }}</td>
+            <td class="center">{{ (state.inxMet = inx + 1) }}</td>
             <td
               @click="e => setMaterial(subtypeMaterial, e.target)"
               class="td-row"
@@ -43,7 +43,7 @@
             <td>
               {{
                 subtypeMaterial && subtypeMaterial.dev
-                  ? subtypeMaterial.dev.provider.name
+                  ? subtypeMaterial?.dev?.provider?.name
                   : ''
               }}
             </td>
@@ -77,7 +77,9 @@
           </tr>
           <tbody v-for="(works, inx) of state.getWorkings" :key="works">
             <tr class="td-row" @click="setWorkers(works)">
-              <td class="center">{{ (state.inxWork = inx + 1 + inxMet) }}</td>
+              <td class="center">
+                {{ (state.inxWork = inx + 1 + state.inxMet) }}
+              </td>
               <td class="center">{{ works.number_order }}</td>
               <!-- Номер заказа -->
               <td class="center">{{ works.date_order }}</td>
