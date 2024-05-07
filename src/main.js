@@ -16,6 +16,7 @@ import InformFolder from '@/UI/InformFolder';
 import Multiselect from '@vueform/multiselect';
 import MiniNavigation from '@/UI/MiniNavigation';
 import { setupCalendar, Calendar, DatePicker } from 'v-calendar';
+import { createPinia } from 'pinia';
 
 import {
   uniImport,
@@ -85,6 +86,8 @@ Unicon.add([
 
 console.log('PATH_TO_SOCKET: ', PATH_TO_SOCKET);
 
+const piniaStore = createPinia();
+
 const app = createApp(App);
 
 // Modificate Translit
@@ -102,6 +105,7 @@ app.config.globalProperties.$tt = (mainKey, subKey = '') => {
 app
   .use(i18n)
   .use(store)
+  .use(piniaStore)
   .use(router)
   .use(workers)
   .use(setupCalendar, {})

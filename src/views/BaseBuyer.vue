@@ -167,9 +167,11 @@ import TableBuyer from '@/components/BaseBuyer/TableBuyer';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
+import { useBuyersStore } from '@/stores/buyers.ts';
 
-const store = useStore();
 const router = useRouter();
+const store = useStore();
+const buyersStore = useBuyersStore();
 
 const state = reactive({
   obj: {
@@ -265,7 +267,7 @@ const returnNameProduct = id => {
 onMounted(async () => {
   state.loader = true;
 
-  await store.dispatch('fetchAllBuyers', true);
+  await buyersStore.fetchAllBuyers(true);
   await store.dispatch('getAllProduct', {
     light: true
   });

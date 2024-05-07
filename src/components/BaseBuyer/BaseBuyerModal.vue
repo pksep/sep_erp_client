@@ -30,9 +30,10 @@ import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '../../mixins/composable/useModal';
 
+import { useBuyersStore } from '@/stores/buyers.ts';
+
 const emits = defineEmits(['unmount']);
 // const props = defineProps(['parametrs']);
-const store = useStore();
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);

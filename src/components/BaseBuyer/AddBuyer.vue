@@ -144,9 +144,12 @@ import { useStore } from 'vuex';
 import { computed, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
+import { useBuyersStore } from '@/stores/buyers.ts';
+
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
+const buyersStore = useBuyersStore();
 
 const state = reactive({
   obj: {
@@ -234,9 +237,11 @@ const addbuyer = () => {
 
   const files = state.obj.documents.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
+  // store
+  //   .dispatch('addOneBuyer', state.formData)
 
-  store
-    .dispatch('addOneBuyer', state.formData)
+  buyersStore
+    .addOneBuyer(state.formData)
     .then(() =>
       showMessage(
         '',
