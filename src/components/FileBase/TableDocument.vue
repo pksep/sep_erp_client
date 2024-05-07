@@ -67,11 +67,14 @@ const state = reactive({
   span_select: null
 });
 
-watch(state.is_archive_show, val => {
-  val
-    ? (state.sort_documents = state.arhive_documents)
-    : (state.sort_documents = state.white_documents);
-});
+watch(
+  () => state.is_archive_show,
+  val => {
+    val
+      ? (state.sort_documents = state.arhive_documents)
+      : (state.sort_documents = state.white_documents);
+  }
+);
 
 const unmount_ava = doc => {
   state.sort_documents = state.sort_documents.map(el => {

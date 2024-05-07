@@ -21,9 +21,12 @@ const state = reactive({
   selectEnumShipments: 'Просрочено,Заказано'
 });
 
-watch(state.selectEnumShipments, val => {
-  emit('unmount', val);
-});
+watch(
+  () => state.selectEnumShipments,
+  val => {
+    emit('unmount', val);
+  }
+);
 
 onMounted(() => {
   if (props.status_on) state.selectEnumShipments = props.status_on;

@@ -588,7 +588,7 @@ const state = reactive({
 });
 watch(
   () => state.typeComing,
-  function (news) {
+  news => {
     if (news !== 'Поставщики') state.sclad = true;
     else state.sclad = false;
     state.scladArr = [];

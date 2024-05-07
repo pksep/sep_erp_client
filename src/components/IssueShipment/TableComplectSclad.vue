@@ -227,22 +227,25 @@ const state = reactive({
   getShipments: computed(() => store.getters.getShipments)
 });
 
-watch(props.is_print, val => {
-  if (!val) return false;
-  state.description_show = true;
+watch(
+  () => props.is_print,
+  val => {
+    if (!val) return false;
+    state.description_show = true;
 
-  setTimeout(() => {
-    print({
-      printable: 'tableshipments',
-      type: 'html',
-      targetStyles: ['*'],
-      documentTitle: 'Задачи на отгрузку',
-      ignoreElements: ['complect', 'check'],
-      font_size: '10pt'
+    setTimeout(() => {
+      print({
+        printable: 'tableshipments',
+        type: 'html',
+        targetStyles: ['*'],
+        documentTitle: 'Задачи на отгрузку',
+        ignoreElements: ['complect', 'check'],
+        font_size: '10pt'
+      });
+      state.description_show = false;
     });
-    state.description_show = false;
-  });
-});
+  }
+);
 
 const unmount_shpment = async () => {
   emit('unmount');

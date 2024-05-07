@@ -409,17 +409,26 @@ const state = reactive({
   getParentsShipments: computed(() => store.getters.getParentsShipments)
 });
 
-watch(state.kol, () => {
-  state.changeKol = true;
-});
+watch(
+  () => state.kol,
+  () => {
+    state.changeKol = true;
+  }
+);
 
-watch(state.is_custom_product, val => {
-  if (val) state.select_product = null;
-});
+watch(
+  () => state.is_custom_product,
+  val => {
+    if (val) state.select_product = null;
+  }
+);
 
-watch(state.getOneShipments, val => {
-  if (!val) return false;
-});
+watch(
+  () => state.getOneShipments,
+  val => {
+    if (!val) return false;
+  }
+);
 
 const unmount_buyer = buyer => {
   if (buyer) state.buyer = buyer.id;

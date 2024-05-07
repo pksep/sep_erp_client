@@ -611,10 +611,12 @@ const state = reactive({
   pathCDN: computed(() => PATH_TO_FILE_CDN)
 });
 
-watch(state.selectStatusOperation, val => {
-  console.log('RRRRRR');
-  store.commit('sortMaterialStatus', val);
-});
+watch(
+  () => state.selectStatusOperation,
+  val => {
+    store.commit('sortMaterialStatus', val);
+  }
+);
 
 const unmount_select_object = async data => {
   if (!data) {
