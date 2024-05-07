@@ -4,7 +4,10 @@
       <h3>Расход со склада</h3>
       <div>
         <div class="block header_block">
-          <DatePicterRange @unmount="changeDatePicterRange" v-if="!loader" />
+          <DatePicterRange
+            @unmount="changeDatePicterRange"
+            v-if="!state.loader"
+          />
         </div>
       </div>
 
@@ -37,7 +40,10 @@
                 </td>
               </tr>
             </tbody>
-            <tbody v-for="(complit, idx) of getShComplits" :key="complit.id">
+            <tbody
+              v-for="(complit, idx) of state.getShComplits"
+              :key="complit.id"
+            >
               <tr
                 class="td-row"
                 @click="e => selectComplit(complit, e.target.parentElement)"
@@ -84,93 +90,90 @@
       </div>
     </div>
   </div>
-  <KomplectCon v-if="komplectIs" :key="komplectKey" :sh="selectSh" />
+  <KomplectCon
+    v-if="state.komplectIs"
+    :key="state.komplectKey"
+    :sh="state.selectSh"
+  />
   <ShComplit
-    v-if="selected_complit"
-    :key="shipment_key"
-    :complit="selected_complit"
+    v-if="state.selected_complit"
+    :key="state.shipment_key"
+    :complit="state.selected_complit"
     @unmount="unmount_complit_modal"
   />
   <ShipmentsModal
-    v-if="key_modal_shipments && selectSh.id"
-    :key="key_modal_shipments"
-    :id_shipments="selectSh.id"
+    v-if="state.key_modal_shipments && state.selectSh.id"
+    :key="state.key_modal_shipments"
+    :id_shipments="state.selectSh.id"
   />
-  <Loader v-if="loader" />
+  <Loader v-if="state.loader" />
 </template>
-<script>
+<script setup>
 import { random } from 'lodash';
 import KomplectCon from './KomplectCon';
 import { eSelectSpan } from '@/js/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import ShComplit from '@/components/Sclad/IssueToPull/ShComlitUpdateModal';
+import { useStore } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
+import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
 
-export default {
-  data() {
-    return {
-      span: null,
-      instansLet: 0,
+const store = useStore();
 
-      tr: null,
+const state = reactive({
+  span: null,
+  instansLet: 0,
 
-      komplectIs: false,
-      komplectKey: random(1, 999),
-      loader: false,
+  tr: null,
 
-      selectSh: null,
-      key_modal_shipments: null,
+  komplectIs: false,
+  komplectKey: random(1, 999),
+  loader: false,
 
-      selected_complit: null,
-      shipment_key: random(1, 999)
-    };
-  },
-  computed: mapGetters(['getShComplits']),
-  components: {
-    ShComplit,
-    DatePicterRange,
-    KomplectCon
-  },
-  beforeCreate() {
-    this.$options.components.ShipmentsModal =
-      require('@/components/IssueShipment/ShipmentsModal').default;
-  },
-  methods: {
-    ...mapActions(['fetchShComplit']),
-    ...mapMutations(['filterShComplitData', 'shComplitSearch']),
-    async unmount_complit_modal() {
-      this.loader = true;
-      await this.fetchShComplit();
-      this.loader = false;
-    },
-    changeDatePicterRange(val) {
-      this.filterShComplitData(val);
-    },
-    keySearch(src) {
-      this.shComplitSearch(src);
-    },
-    selectComplit(complit, e) {
-      this.selected_complit = complit;
-      this.shipment_key = random(1, 999);
-      this.tr = eSelectSpan(this.tr, e);
-    },
-    openSh(sh) {
-      console.log(sh);
-      this.selectSh = sh;
-      this.key_modal_shipments = random(1, 999);
-    },
-    openComplect(sh) {
-      this.selectSh = sh;
-      this.komplectIs = true;
-      this.komplectKey = random(1, 999);
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    await this.fetchShComplit();
-    this.loader = false;
-  }
+  selectSh: null,
+  key_modal_shipments: null,
+
+  selected_complit: null,
+  shipment_key: random(1, 999),
+  getShComplits: computed(() => store.getters.getShComplits)
+});
+
+const unmount_complit_modal = async () => {
+  state.loader = true;
+  await store.dispatch('fetchShComplit');
+  state.loader = false;
 };
+
+const changeDatePicterRange = val => {
+  store.commit('filterShComplitData', val);
+};
+
+const keySearch = src => {
+  store.commit('shComplitSearch', src);
+};
+
+const selectComplit = (complit, e) => {
+  state.selected_complit = complit;
+  state.shipment_key = random(1, 999);
+  state.tr = eSelectSpan(state.tr, e);
+};
+
+const openSh = sh => {
+  state.selectSh = sh;
+  state.key_modal_shipments = random(1, 999);
+};
+
+const openComplect = sh => {
+  state.selectSh = sh;
+  state.komplectIs = true;
+  state.komplectKey = random(1, 999);
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await store.dispatch('fetchShComplit');
+  state.loader = false;
+});
 </script>
 
 <style scoped>
