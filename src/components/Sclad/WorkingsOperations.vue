@@ -4,13 +4,14 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>
-          {{ is_type === 'ass' ? 'Сборочные единицы' : 'Детали' }} по операциям
+          {{ props.is_type === 'ass' ? 'Сборочные единицы' : 'Детали' }} по
+          операциям
         </h3>
-        <span>Всего: {{ operation_stack.length }}</span>
+        <span>Всего: {{ state.operation_stack.length }}</span>
         <div class="operation-block">
           <div
             class="type-operation"
-            v-for="oper of operation_stack"
+            v-for="oper of state.operation_stack"
             :key="oper"
             @click="showOperation(oper)"
           >
@@ -22,99 +23,104 @@
         </div>
       </div>
     </div>
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
-<script>
-import MixModal from '@/mixins/mixmodal';
-import { mapActions, mapGetters } from 'vuex';
+<script setup>
+import { reactive, onMounted, computed } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '@/mixins/composable/useModal';
+import { useRouter } from 'vue-router';
 
-export default {
-  props: {
-    parametrs: {
-      default: () => []
-    },
-    is_type: String, // 'metall' : 'ass'
-    working_arr: {
-      default: () => []
-    },
-    onlySelected: {
-      default: false
-    }
+const store = useStore();
+const router = useRouter();
+
+const emit = defineEmits(['unmount']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
+const props = defineProps({
+  parametrs: {
+    default: () => []
   },
-  data() {
-    return {
-      operation_stack: [],
-      loader: false
-    };
+  is_type: String, // 'metall' : 'ass'
+  working_arr: {
+    default: () => []
   },
-  mixins: [MixModal],
-  computed: mapGetters(['getTypeOperations']),
-  methods: {
-    ...mapActions(['getAllTypeOperationsStatic']),
-    showOperation(oper) {
-      if (this.onlySelected) {
-        this.$emit('unmount', oper);
-        return this.destroyModalF();
-      }
+  onlySelected: {
+    default: false
+  }
+});
 
-      if (this.is_type === 'ass')
-        this.$router.replace({
-          path: `/assembly/operation-assemble/${oper.id}/${oper.name}`
-        });
-      if (this.is_type === 'metall')
-        this.$router.replace({
-          path: `/metalloworking/operation-metall/${oper.id}/${oper.name}`
-        });
-    },
-    filterOperation() {
-      for (const item of this.working_arr) {
-        if (!item.tech_process || !item.tech_process.operations) continue;
+const state = reactive({
+  operation_stack: [],
+  loader: false,
+  getTypeOperations: computed(() => store.getters.getTypeOperations)
+});
 
-        for (const oper of item.tech_process.operations) {
-          for (const ot of this.getTypeOperations) {
-            if (oper.name == ot.id) {
-              let check = true;
-              for (const os of this.operation_stack) {
-                if (os.id == ot.id) check = false;
-              }
+const showOperation = oper => {
+  if (props.onlySelected) {
+    emit('unmount', oper);
+    return destroyModalF();
+  }
 
-              if (check) this.operation_stack.push(ot);
-              else check = true;
-            }
-          }
-        }
-      }
-      this.operationFilter();
-    },
-    operationFilter() {
-      if (!this.operation_stack.length) return false;
-      for (const inx in this.operation_stack) {
-        for (const j in this.operation_stack) {
-          if (this.operation_stack[inx].id < this.operation_stack[j].id) {
-            const variabl = this.operation_stack[inx];
-            this.operation_stack[inx] = this.operation_stack[j];
-            this.operation_stack[j] = variabl;
-          }
-        }
-      }
-    }
-  },
-  async mounted() {
-    this.loader = true;
-
-    await this.getAllTypeOperationsStatic({
-      forWorking: this.is_type
+  if (props.is_type === 'ass')
+    router.replace({
+      path: `/assembly/operation-assemble/${oper.id}/${oper.name}`
     });
+  if (props.is_type === 'metall')
+    router.replace({
+      path: `/metalloworking/operation-metall/${oper.id}/${oper.name}`
+    });
+};
 
-    this.loader = false;
-
-    if (this.working_arr.length) this.filterOperation();
-    else if (this.parametrs.length) this.operation_stack = this.parametrs;
-    else this.operation_stack = this.getTypeOperations;
+const operationFilter = () => {
+  if (!state.operation_stack.length) return false;
+  for (const inx in state.operation_stack) {
+    for (const j in state.operation_stack) {
+      if (state.operation_stack[inx].id < state.operation_stack[j].id) {
+        const variabl = state.operation_stack[inx];
+        state.operation_stack[inx] = state.operation_stack[j];
+        state.operation_stack[j] = variabl;
+      }
+    }
   }
 };
+
+const filterOperation = () => {
+  for (const item of props.working_arr) {
+    if (!item.tech_process || !item.tech_process.operations) continue;
+
+    for (const oper of item.tech_process.operations) {
+      for (const ot of state.getTypeOperations) {
+        if (oper.name == ot.id) {
+          let check = true;
+          for (const os of state.operation_stack) {
+            if (os.id == ot.id) check = false;
+          }
+
+          if (check) state.operation_stack.push(ot);
+          else check = true;
+        }
+      }
+    }
+  }
+  operationFilter();
+};
+
+onMounted(async () => {
+  state.loader = true;
+
+  await store.dispatch('getAllTypeOperationsStatic', {
+    forWorking: props.is_type
+  });
+
+  state.loader = false;
+
+  if (props.working_arr.length) filterOperation();
+  else if (props.parametrs.length) state.operation_stack = props.parametrs;
+  else state.operation_stack = state.getTypeOperations;
+});
 </script>
 
 <style scoped>
