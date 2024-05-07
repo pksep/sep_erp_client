@@ -30,7 +30,7 @@
 
       <div>
         <table id="tablebody">
-          <tbody :class="css.tbody_header">
+          <tbody :class="state.css.tbody_header">
             <tr>
               <th id="th1">
                 №
@@ -483,7 +483,7 @@
       </div>
     </div>
 
-    <div v-if="getAssembles.length == 0" style="margin-top: 20px">
+    <div v-if="state.getAssembles.length == 0" style="margin-top: 20px">
       Операций не найдено
     </div>
     <OpensFile
