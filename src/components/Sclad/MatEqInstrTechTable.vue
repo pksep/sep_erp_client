@@ -6,31 +6,31 @@
           <th>Категория</th>
         </tr>
         <tr
-          :class="`td-row ${select_type == 'all' ? 'td-row-all' : ''}`"
+          :class="`td-row ${state.select_type == 'all' ? 'td-row-all' : ''}`"
           @click="e => getCategory('all')"
         >
           <td>Все</td>
         </tr>
         <tr
-          :class="`td-row ${select_type == 'material' ? 'td-row-all' : ''}`"
+          :class="`td-row ${state.select_type == 'material' ? 'td-row-all' : ''}`"
           @click="e => getCategory('material')"
         >
           <td>Материалы</td>
         </tr>
         <tr
-          :class="`td-row ${select_type == 'instrument' ? 'td-row-all' : ''}`"
+          :class="`td-row ${state.select_type == 'instrument' ? 'td-row-all' : ''}`"
           @click="e => getCategory('instrument')"
         >
           <td>Инструмент</td>
         </tr>
         <tr
-          :class="`td-row ${select_type == 'equipment' ? 'td-row-all' : ''}`"
+          :class="`td-row ${state.select_type == 'equipment' ? 'td-row-all' : ''}`"
           @click="e => getCategory('equipment')"
         >
           <td>Обдование</td>
         </tr>
         <tr
-          :class="`td-row ${select_type == 'tech' ? 'td-row-all' : ''}`"
+          :class="`td-row ${state.select_type == 'tech' ? 'td-row-all' : ''}`"
           @click="e => getCategory('tech')"
         >
           <td>Техника и Инвенарь</td>
@@ -43,7 +43,7 @@
         </tr>
         <tr
           class="td-row"
-          v-for="typ of alltypeMaterials"
+          v-for="typ of state.alltypeMaterials"
           :key="typ"
           @click="e => clickToSort(e.target, typ, 'type', 'material')"
         >
@@ -51,7 +51,7 @@
         </tr>
         <tr
           class="td-row"
-          v-for="typ of allEquipmentType"
+          v-for="typ of state.allEquipmentType"
           :key="typ"
           @click="e => clickToSort(e.target, typ, 'type', 'equipment')"
         >
@@ -59,7 +59,7 @@
         </tr>
         <tr
           class="td-row"
-          v-for="typ of allTInstrument"
+          v-for="typ of state.allTInstrument"
           :key="typ"
           @click="e => clickToSort(e.target, typ, 'type', 'instrument')"
         >
@@ -67,7 +67,7 @@
         </tr>
         <tr
           class="td-row"
-          v-for="typ of getTInventary"
+          v-for="typ of state.getTInventary"
           :key="typ"
           @click="e => clickToSort(e.target, typ, 'type', 'tech')"
         >
@@ -81,7 +81,7 @@
         </tr>
         <tr
           class="td-row"
-          v-for="p_type of allSubTypeMaterial"
+          v-for="p_type of state.allSubTypeMaterial"
           :key="p_type"
           @click="e => clickToSort(e.target, p_type, 'podM', 'material')"
         >
@@ -89,7 +89,7 @@
         </tr>
         <tr
           class="td-row"
-          v-for="p_type of allEquipmentPType"
+          v-for="p_type of state.allEquipmentPType"
           :key="p_type"
           @click="e => clickToSort(e.target, p_type, 'podT', 'equipment')"
         >
@@ -97,7 +97,7 @@
         </tr>
         <tr
           class="td-row"
-          v-for="p_type of allPTInstrument"
+          v-for="p_type of state.allPTInstrument"
           :key="p_type"
           @click="e => clickToSort(e.target, p_type, 'podT', 'instrument')"
         >
@@ -105,7 +105,7 @@
         </tr>
         <tr
           class="td-row"
-          v-for="p_type of getPTInventary"
+          v-for="p_type of state.getPTInventary"
           :key="p_type"
           @click="e => clickToSort(e.target, p_type, 'podT', 'tech')"
         >
@@ -123,7 +123,10 @@
             @unmount="keySearch"
           />
         </tr>
-        <tr v-for="subtypeMaterial of getAllMaterials" :key="subtypeMaterial">
+        <tr
+          v-for="subtypeMaterial of state.getAllMaterials"
+          :key="subtypeMaterial"
+        >
           <td
             @click="e => setProd(subtypeMaterial, e.target, 'mat')"
             class="td-row"
@@ -131,7 +134,7 @@
             {{ subtypeMaterial.name }}
           </td>
         </tr>
-        <tr v-for="instrument of allPPTInstrument" :key="instrument">
+        <tr v-for="instrument of state.allPPTInstrument" :key="instrument">
           <td
             @click="e => setProd(instrument, e.target, 'tools')"
             class="td-row"
@@ -139,12 +142,12 @@
             {{ instrument.name }}
           </td>
         </tr>
-        <tr v-for="equipment of allEquipment" :key="equipment">
+        <tr v-for="equipment of state.allEquipment" :key="equipment">
           <td @click="e => setProd(equipment, e.target, 'eq')" class="td-row">
             {{ equipment.name }}
           </td>
         </tr>
-        <tr v-for="inventary of getInventary" :key="inventary">
+        <tr v-for="inventary of state.getInventary" :key="inventary">
           <td
             @click="e => setProd(inventary, e.target, 'inventary')"
             class="td-row"
@@ -155,160 +158,127 @@
       </table>
     </div>
 
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script scoped>
+<script setup>
 import { eSelectSpan } from '@/js/methods';
-import { returnTypePosition } from '@/js/methods';
-import { mapActions, mapGetters, mapMutations } from 'vuex';
+import { reactive, onMounted, computed } from 'vue';
+import { useStore } from 'vuex';
 
-export default {
-  props: ['parametrs'],
-  data() {
-    return {
-      span_type: null,
-      span_ptype: null,
-      span_name: null,
+const store = useStore();
 
-      select_type: 'all',
+const emit = defineEmits(['unmount']);
 
-      loader: false
-    };
-  },
-  computed: mapGetters([
-    'alltypeMaterials',
-    'allSubTypeMaterial',
-    'getAllMaterials',
-    'allTInstrument',
-    'allPTInstrument',
-    'allPPTInstrument',
-    'allEquipmentType',
-    'allEquipmentPType',
-    'allEquipment',
-    'getTInventary',
-    'getPTInventary',
-    'getInventary'
-  ]),
-  methods: {
-    ...mapActions([
-      'getAllTypeMaterial',
-      'getAllSubtypeMaterial',
-      'fetchMaterialsNoLight',
-      'getAllNameInstrument',
-      'fetchAllEquipment',
-      'fetchAllNameInventary',
-      'getAllEquipmentPType',
-      'fetchAllEquipmentType',
-      'getOneEquipmentPType',
-      'fetchAllInstruments',
-      'getPTInstrumentList',
-      'getAllPTInstances',
-      'fetchAllInventary',
-      'fetchAllPInventary'
-    ]),
-    ...mapMutations([
-      'filterByNameMaterial',
-      'clearCascheMaterial',
-      'clearCascheInstrument',
-      'clearCascheEquipment',
-      'clearCascheInventary',
-      'filterAllPTEquipment',
-      'filterAllpInstrument',
-      'filterNameInventaryByPT',
+const state = reactive({
+  span_type: null,
+  span_ptype: null,
+  span_name: null,
+  select_type: 'all',
+  loader: false,
+  alltypeMaterials: computed(() => store.getters.alltypeMaterials),
+  allSubTypeMaterial: computed(() => store.getters.allSubTypeMaterial),
+  getAllMaterials: computed(() => store.getters.getAllMaterials),
+  allTInstrument: computed(() => store.getters.allTInstrument),
+  allPTInstrument: computed(() => store.getters.allPTInstrument),
+  allPPTInstrument: computed(() => store.getters.allPPTInstrument),
+  allEquipmentType: computed(() => store.getters.allEquipmentType),
+  allEquipment: computed(() => store.getters.allEquipment),
+  getTInventary: computed(() => store.getters.getTInventary),
+  getPTInventary: computed(() => store.getters.getPTInventary),
+  getInventary: computed(() => store.getters.getInventary),
+  allEquipmentPType: computed(() => store.getters.allEquipmentPType)
+});
 
-      'searchMaterialMutation',
-      'searchEq',
-      'searchInventary',
-      'searchNameInst'
-    ]),
-    clickToSort(span, obj, type_click, type_object) {
+const clickToSort = (span, obj, type_click, type_object) => {
+  if (type_click == 'type')
+    state.span_type = eSelectSpan(state.span_type, span);
+  else state.span_ptype = eSelectSpan(state.span_ptype, span);
+
+  switch (type_object) {
+    case 'material':
+      store.commit('filterByNameMaterial', obj);
+      break;
+    case 'equipment':
+      if (type_click == 'type') store.commit('filterAllPTEquipment', obj);
+      if (type_click == 'podT') store.dispatch('getOneEquipmentPType', obj.id);
+      break;
+    case 'instrument':
+      if (type_click == 'type') store.commit('filterAllpInstrument', obj);
+      if (type_click == 'podT') store.dispatch('getAllPTInstances', obj.id);
+      break;
+    case 'tech':
       if (type_click == 'type')
-        this.span_type = eSelectSpan(this.span_type, span);
-      else this.span_ptype = eSelectSpan(this.span_ptype, span);
-
-      switch (type_object) {
-        case 'material':
-          this.filterByNameMaterial(obj);
-          break;
-        case 'equipment':
-          if (type_click == 'type') this.filterAllPTEquipment(obj);
-          if (type_click == 'podT') this.getOneEquipmentPType(obj.id);
-          break;
-        case 'instrument':
-          if (type_click == 'type') this.filterAllpInstrument(obj);
-          if (type_click == 'podT') this.getAllPTInstances(obj.id);
-          break;
-        case 'tech':
-          if (type_click == 'type') this.filterNameInventaryByPT(obj.inventary);
-          if (type_click == 'podT') this.filterNameInventaryByPT(obj.inventary);
-          break;
-      }
-    },
-    keySearch(str) {
-      switch (this.select_type) {
-        case 'material':
-          this.searchMaterialMutation(str);
-          break;
-        case 'equipment':
-          this.searchEq(str);
-          break;
-        case 'instrument':
-          this.searchNameInst(str);
-          break;
-        case 'tech':
-          this.searchInventary(str);
-          break;
-      }
-    },
-    returnTypePosition(type) {
-      return returnTypePosition(type)[0];
-    },
-    setProd(obj, span, type) {
-      this.span_name = eSelectSpan(this.span_name, span);
-
-      this.$emit('unmount', { obj, type });
-    },
-    async getCategory(type = 'material') {
-      this.clearAllState();
-      this.select_type = type;
-
-      this.loader = true;
-      switch (type) {
-        case 'instrument':
-          await this.getAllNameInstrument();
-          await this.fetchAllInstruments();
-          await this.getPTInstrumentList();
-          break;
-        case 'equipment':
-          await this.fetchAllEquipment();
-          await this.getAllEquipmentPType();
-          await this.fetchAllEquipmentType();
-          break;
-        case 'tech':
-          await this.fetchAllInventary();
-          await this.fetchAllPInventary();
-          await this.fetchAllNameInventary();
-          break;
-        default: // all
-          await this.getAllTypeMaterial();
-          await this.getAllSubtypeMaterial();
-          await this.fetchMaterialsNoLight();
-      }
-
-      this.loader = false;
-    },
-    clearAllState() {
-      this.clearCascheMaterial();
-      this.clearCascheInstrument();
-      this.clearCascheEquipment();
-      this.clearCascheInventary();
-    }
-  },
-  async mounted() {
-    this.getCategory();
+        store.commit('filterNameInventaryByPT', obj.inventary);
+      if (type_click == 'podT')
+        store.commit('filterNameInventaryByPT', obj.inventary);
+      break;
   }
 };
+
+const keySearch = str => {
+  switch (state.select_type) {
+    case 'material':
+      store.commit('searchMaterialMutation', str);
+      break;
+    case 'equipment':
+      store.commit('searchEq', str);
+      break;
+    case 'instrument':
+      store.commit('searchNameInst', str);
+      break;
+    case 'tech':
+      store.commit('searchInventary', str);
+      break;
+  }
+};
+
+const setProd = (obj, span, type) => {
+  state.span_name = eSelectSpan(state.span_name, span);
+  emit('unmount', { obj, type });
+};
+
+const clearAllState = () => {
+  store.commit('clearCascheMaterial');
+  store.commit('clearCascheInstrument');
+  store.commit('clearCascheEquipment');
+  store.commit('clearCascheInventary');
+};
+
+const getCategory = async (type = 'material') => {
+  clearAllState();
+  state.select_type = type;
+
+  state.loader = true;
+  switch (type) {
+    case 'instrument':
+      await store.dispatch('getAllNameInstrument');
+      await store.dispatch('fetchAllInstruments');
+      await store.dispatch('getPTInstrumentList');
+      break;
+    case 'equipment':
+      await store.dispatch('fetchAllEquipment');
+      await store.dispatch('getAllEquipmentPType');
+      await store.dispatch('fetchAllEquipmentType');
+      break;
+    case 'tech':
+      await store.dispatch('fetchAllInventary');
+      await store.dispatch('fetchAllPInventary');
+      await store.dispatch('fetchAllNameInventary');
+      break;
+    default: // all
+      await store.dispatch('getAllTypeMaterial');
+      await store.dispatch('getAllSubtypeMaterial');
+      await store.dispatch('fetchMaterialsNoLight');
+  }
+
+  state.loader = false;
+};
+onMounted(async () => {
+  state.loader = true;
+  await getCategory();
+  state.loader = false;
+});
 </script>
 
 <style scoped>

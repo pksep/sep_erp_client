@@ -27,7 +27,6 @@
             @unmount="unmount_table"
           />
         </div>
-
         <TableRevision
           :sort_revision="state.sort_revision"
           :type_object="state.type_object"
