@@ -29,7 +29,7 @@
           <div class="wh_50p">
             <h3>Файлы</h3>
             <TableDocument
-              v-if="documentsData.length"
+              v-if="state.documentsData.length"
               :title="''"
               :key="state.table_document_key"
               :documents="state.documentsData"
@@ -350,7 +350,6 @@ const update = async () => {
   for (const item of state.child) {
     if (!item.parent_id) find = item;
   }
-
   if (find) await childrenSord(find.id);
   else if (state.child.length) await childrenSord(state.child[0].id);
 

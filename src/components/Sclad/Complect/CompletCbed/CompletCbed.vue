@@ -12,7 +12,7 @@
         @unmount_clear_selected_object="clearSelectedObject"
       />
     </div>
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup>
@@ -26,7 +26,7 @@ const state = reactive({
   loader: false,
   parentType: null
 });
-const selectedObjectRef = ref();
+const selectedObjectRef = ref(null);
 
 const unmount_select_object = data => {
   if (!data) {

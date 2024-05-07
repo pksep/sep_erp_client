@@ -170,7 +170,7 @@ const state = reactive({
 
 watch(
   () => state.typeCategory,
-  async function (news) {
+  async news => {
     state.loader = true;
 
     if (news == 'mat') await getOnlyMaterialDeficit();

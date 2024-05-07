@@ -27,7 +27,9 @@
             <p v-else style="font-weight: bold">{{ state.typeComing }}</p>
           </div>
 
-          <button class="btn" @click="typeComing = ''">Изменить выбор</button>
+          <button class="btn" @click="state.typeComing = ''">
+            Изменить выбор
+          </button>
         </div>
 
         <div>
@@ -588,7 +590,7 @@ const state = reactive({
 });
 watch(
   () => state.typeComing,
-  function (news) {
+  news => {
     if (news !== 'Поставщики') state.sclad = true;
     else state.sclad = false;
     state.scladArr = [];
@@ -900,16 +902,6 @@ const pushToServer = async () => {
   state.loader = true;
   await store.dispatch('fetchPushWaybillCreate', state.formData);
   state.loader = false;
-
-  // state.loader = true;
-  // state.description_loader = 'Обновление дефицитов';
-  // const resultUpdateDeficits = await state.fetchUpdateAllDeficit();
-  // state.description_loader = '';
-  // state.loader = false;
-
-  // resultUpdateDeficits ?
-  //   showMessage('', 'Дефициты обновлены', 's') :
-  //     showMessage('', 'Произошла ошибка', 'e');
 
   destroyModalF();
   emits('unmount', {

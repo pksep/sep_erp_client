@@ -5,11 +5,15 @@
       @unmount_set_work="toUnmountSetOrdersAss"
       @clear_sets="clearSets"
       @update_data="clearFetchAssemble"
-      :modelsInclude="modelsInclude"
+      :modelsInclude="props.modelsInclude"
       ref="shipmentListRef"
     />
 
-    <div class="table-scroll table-scroll__listener" style="margin-left: 5px">
+    <div
+      class="table-scroll table-scroll__listener"
+      ref="scrollRef"
+      style="margin-left: 5px"
+    >
       <table>
         <tr class="fixed_table_85">
           <th>№</th>
@@ -39,7 +43,7 @@
           </th>
           <th colspan="13"></th>
         </tr>
-        <tbody v-for="(ass, inx) of getAssembles" :key="ass">
+        <tbody v-for="(ass, inx) of state.getAssembles" :key="ass">
           <tr @click="e => setTr(ass, e.target.parentElement)" class="td-row">
             <td
               :rowspan="
@@ -60,7 +64,7 @@
                 v-if="ass?.cbed?.ava_path"
                 width="100"
                 height="100"
-                :src="pathCDN + ass?.cbed?.ava_path"
+                :src="state.pathCDN + ass?.cbed?.ava_path"
                 alt=""
               />
               <img
@@ -141,7 +145,9 @@
               :rowspan="
                 ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
               "
-              :class="returnStatus(ass.status, ass.precentCreated) + ' center'"
+              :class="
+                returnStatusHandle(ass.status, ass.precentCreated) + ' center'
+              "
             >
               <p class="tooltip">
                 {{ ass.status }}
@@ -224,63 +230,61 @@
     </div>
 
     <AddWaybill
-      v-if="keyAddWaybill && selectedAss?.id"
-      :key="keyAddWaybill"
-      :type_open="type_open"
-      :assemblyId="selectedAss?.id"
+      v-if="state.keyAddWaybill && state.selectedAss?.id"
+      :key="state.keyAddWaybill"
+      :type_open="state.type_open"
+      :assemblyId="state.selectedAss?.id"
     />
     <OpensFile
-      :parametrs="itemFiles"
-      v-if="itemFiles.length"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles.length"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
     <ShipmentsModal
-      v-if="shipmentKey"
-      :key="shipmentKey"
-      :izd="izdForSchipment"
+      v-if="state.shipmentKey"
+      :key="state.shipmentKey"
+      :izd="state.izdForSchipment"
     />
     <OperationPathModal
-      :assemble="ass_props"
-      v-if="ass_props"
-      :key="keyOperationPathModal"
+      :assemble="state.ass_props"
+      v-if="state.ass_props"
+      :key="state.keyOperationPathModal"
     />
     <DescriptionModal
-      v-if="description"
-      :key="descriptionKey"
-      :parametrs="description"
+      v-if="state.description"
+      :key="state.descriptionKey"
+      :parametrs="state.description"
     />
     <CbedModalInfo
-      :id="parametrs_cbed"
-      :key="informModalKey"
-      v-if="parametrs_cbed"
+      :id="state.parametrs_cbed"
+      :key="state.informModalKey"
+      v-if="state.parametrs_cbed"
     />
     <DeficitForObject
-      :assemblyIdProps="selectedAss.id"
-      :key="keyDefKomplectObject"
-      v-if="selectedAss && keyDefKomplectObject"
+      :assemblyIdProps="state.selectedAss.id"
+      :key="state.keyDefKomplectObject"
+      v-if="state.selectedAss && state.keyDefKomplectObject"
     />
     <ProductModalInfo
-      :id="parametrs_product"
-      :key="informModalKey"
-      v-if="parametrs_product"
+      :id="state.parametrs_product"
+      :key="state.informModalKey"
+      v-if="state.parametrs_product"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
-<script>
+<script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import Mixassembly_kits from '@/mixins/kits';
 import { returnStatus } from '@/js/operation';
 import { statusWorkings } from '@/js/operation';
 import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
-import { mapGetters, mapActions, mapMutations } from 'vuex';
 import AddWaybill from '@/components/Sclad/Complect/AddWaybill';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
@@ -288,299 +292,298 @@ import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Assembly/OperationPathModal';
 import DeficitForObject from '@/components/Sclad/Complect/DeficitForObject';
 import { handleScroll } from '@/js/pagination';
+import {
+  reactive,
+  onMounted,
+  watch,
+  ref,
+  computed,
+  nextTick,
+  onUnmounted
+} from 'vue';
+import { useStore } from 'vuex';
 
-export default {
-  props: {
-    type: {
-      type: String,
-      default: 'all'
-    },
-    parentType: {
-      type: Object,
-      default: null
-    },
-    modelsInclude: {
-      type: Array,
-      default: () => []
-    }
+const store = useStore();
+
+const emit = defineEmits(['unmount_clear_selected_object']);
+
+const props = defineProps({
+  type: {
+    type: String,
+    default: 'all'
   },
-  data() {
-    return {
-      keyAddWaybill: null,
-
-      parentTypeFromProp: null,
-      cbed_ids: [],
-      cbed_ids_workers: [],
-      product_id: null,
-      product_ids: [],
-
-      isScrolling: false,
-      assemblesSearchString: '',
-      assemblesCurrentPage: 1,
-
-      izdForSchipment: null,
-      shipmentKey: null,
-      loader: false,
-      keyWhenModalGenerateFileOpen: random(1, 999),
-      itemFiles: [],
-
-      selectedAss: null,
-      span: null,
-      type_open: 'open',
-      assemblyWorkings: [],
-
-      keyOperationPathModal: false,
-      ass_props: null,
-      description: '',
-      descriptionKey: random(1, 999),
-
-      parametrs_cbed: null,
-      informModalKey: null,
-      parametrs_product: null,
-
-      keyDefKomplectObject: null,
-      statusWorkings: statusWorkings,
-      showWaybillModal: false
-    };
+  parentType: {
+    type: Object,
+    default: null
   },
-  mixins: [Mixassembly_kits],
-  watch: {
-    async parentType(newParentType) {
-      this.parentTypeFromProp = newParentType;
-      await this.$refs.shipmentListRef.clearFilter();
-      this.loader = true;
-      await this.updateAssemble();
-      this.loader = false;
-    }
-  },
-  components: {
-    AddWaybill,
-    OpensFile,
-    ShipmentList,
-    ShipmentsModal,
-    OperationPathModal,
-    DescriptionModal,
-    CbedModalInfo,
-    DeficitForObject,
-    ProductModalInfo
-  },
-  computed: {
-    ...mapGetters(['getAssembles', 'getUsers', 'getAssemblesCount']),
-    pathCDN() {
-      return PATH_TO_FILE_CDN;
-    }
-  },
-  methods: {
-    ...mapActions([
-      'getOneCbEdField',
-      'fetchAssemblePlan',
-      'getAllProductById'
-    ]),
-    ...mapMutations(['clearAssemble', 'sortAssemply', 'breackFIlterAssembl']),
-    moreMinNull(num) {
-      return moreMinusNum(num);
-    },
-    addWaybill(to = 'add') {
-      this.showWaybillModal = true;
-      this.keyAddWaybill = random(1, 999);
-      this.type_open = to;
-    },
-    async toUnmountSetOrders(shipments) {
-      this.loader = true;
-      this.breackFIlterAssembl();
-      this.cbed_ids = shipments.cbed_ids;
-      this.product_id = shipments.product_id;
-      this.cbed_ids_workers = [];
-      this.product_ids = [];
-      this.clearAssemble();
-      this.$emit('unmount_clear_selected_object');
-      this.parentTypeFromProp = null;
-      await this.updateAssemble();
-
-      this.loader = false;
-    },
-    clearSets() {
-      this.cbed_ids = [];
-      this.cbed_ids_workers = [];
-      this.product_ids = [];
-      this.product_id = null;
-      this.assemblesSearchString = '';
-      this.assemblesCurrentPage = 1;
-      this.clearAssemble();
-    },
-    precentWorks(ass) {
-      return ass.precentCreated + '%';
-    },
-    async toUnmountSetOrdersAss(work) {
-      this.loader = true;
-      this.cbed_ids_workers = work.cbed_ids;
-      this.product_ids = work.product_ids;
-      this.product_id = null;
-      this.$emit('unmount_clear_selected_object');
-      this.clearAssemble();
-      this.parentTypeFromProp = null;
-      await this.updateAssemble();
-      this.loader = false;
-    },
-    returnFirstDate(ass) {
-      const { shipments } = ass?.cbed;
-      return shipments && shipments.length ? shipments[0].date_shipments : '-';
-    },
-    showOperationLength(obj) {
-      return obj?.tech_process?.operations?.length || 0;
-    },
-    async returnShipmentsDateModal(izd) {
-      if (!izd.id) return false;
-
-      this.izdForSchipment = { izd, type: this.selectedAss?.type_izd };
-      this.shipmentKey = random(1, 999);
-    },
-    openOperationPath(ass) {
-      if (!ass.tech_process || !ass.tech_process.operations)
-        return showMessage('', 'Нет Технологической операции!', 'w');
-      this.ass_props = ass;
-      this.keyOperationPathModal = random(1, 999);
-    },
-    returnStatus(status, precent = 0) {
-      return returnStatus(status, precent);
-    },
-    openDescription(description) {
-      this.description = description;
-      this.descriptionKey = random(1, 999);
-    },
-    showInformIzdel(cbed) {
-      if (!cbed || !cbed?.id)
-        return showMessage('', 'Ошибка при открытии подробной информации', 'w');
-
-      if (this.selectedAss.type_izd === 'cbed') this.parametrs_cbed = cbed.id;
-      else this.parametrs_product = cbed.id;
-      this.informModalKey = random(1, 999);
-    },
-    async openDocuments(ass) {
-      if (!ass?.cbed) return false;
-      if (ass.type_izd !== 'cbed') return false;
-
-      const cb =
-        ass.type_izd == 'prod'
-          ? await this.getAllProductById(ass.cbed.id)
-          : await this.getOneCbEdField({
-              fields: 'documents',
-              id: ass.cbed.id
-            });
-
-      if (cb.documents && cb.documents.length) {
-        this.keyWhenModalGenerateFileOpen = random(1, 999);
-        this.itemFiles = cb.documents;
-      } else showMessage('', 'Документов нет', 'w');
-    },
-    setTr(ass, span) {
-      this.span = eSelectSpan(this.span, span);
-      this.selectedAss = ass;
-    },
-    async keySearch(str) {
-      this.loader = true;
-      await this.$emit('unmount_clear_selected_object');
-      await this.$refs.shipmentListRef.clearFilter();
-      this.assemblesSearchString = str;
-      (this.assemblesCurrentPage = 1), (this.parentTypeFromProp = null);
-      this.clearAssemble();
-      await this.updateAssemble();
-      this.loader = false;
-    },
-
-    precentComplect(ass) {
-      if (!ass?.KOLVO_COLLECTED) return 0 + '%';
-
-      const result = (ass.KOLVO_COLLECTED / ass.kolvo_shipments) * 100;
-      return Math.ceil(result) + '%';
-    },
-    /**
-     * Осталось собрать
-     */
-    leftToDo({ KOLVO_COLLECTED, kolvo_shipments, kolvo_create }) {
-      const actualShipments = moreMinusNum(kolvo_shipments - kolvo_create);
-      const actualCollected = moreMinusNum(KOLVO_COLLECTED - kolvo_create);
-      return moreMinusNum(actualShipments - actualCollected);
-    },
-    openDeficitForObject(assembly) {
-      this.selectedAss = null;
-      this.selectedAss = assembly;
-      this.keyDefKomplectObject = random(1, 999);
-    },
-    getUserById(user_Id) {
-      for (const user of this.getUsers) {
-        if (user.id == user_Id) return user.login;
-      }
-      return '-';
-    },
-
-    async clearFetchAssemble() {
-      this.clearSets();
-      await this.updateAssemble();
-    },
-
-    async updateAssemble() {
-      const isFilterByShipment = this.cbed_ids.length || this.product_id;
-      const isFilterByWorkers =
-        this.cbed_ids_workers.length || this.product_ids.length;
-
-      await this.fetchAssemblePlan({
-        type: this.type,
-        page: this.assemblesCurrentPage,
-        searchString: this.assemblesSearchString,
-        byParent: this.parentTypeFromProp,
-        byShipments: isFilterByShipment
-          ? {
-              cbed_ids: this.cbed_ids,
-              product_id: this.product_id
-            }
-          : null,
-        byWorkers: isFilterByWorkers
-          ? {
-              cbed_ids: this.cbed_ids_workers,
-              product_ids: this.product_ids
-            }
-          : null
-      });
-    },
-
-    async paginationFetch() {
-      this.assemblesCurrentPage++;
-      const res = await this.updateAssemble();
-      return res;
-    },
-    changeScroll(parametr) {
-      this.isScrolling = parametr;
-    },
-    callPagination(event) {
-      handleScroll(
-        event,
-        this.paginationFetch,
-        this.getAssemblesCount,
-        this.getAssembles.length,
-        this.changeScroll,
-        this.isScrolling,
-        '.table-scroll__listener',
-        this.$el
-      );
-    }
-  },
-  async mounted() {
-    this.loader = true;
-    this.clearAssemble();
-    await this.updateAssemble();
-    this.loader = false;
-
-    this.$el
-      .querySelector('.table-scroll__listener')
-      .addEventListener('scroll', this.callPagination);
-  },
-  beforeUnmount() {
-    this.$el
-      .querySelector('.table-scroll__listener')
-      .removeEventListener('scroll', this.callPagination);
+  modelsInclude: {
+    type: Array,
+    default: () => []
   }
+});
+
+const state = reactive({
+  keyAddWaybill: null,
+
+  parentTypeFromProp: null,
+  cbed_ids: [],
+  cbed_ids_workers: [],
+  product_id: null,
+  product_ids: [],
+
+  isScrolling: false,
+  assemblesSearchString: '',
+  assemblesCurrentPage: 1,
+
+  izdForSchipment: null,
+  shipmentKey: null,
+  loader: false,
+  keyWhenModalGenerateFileOpen: random(1, 999),
+  itemFiles: [],
+
+  selectedAss: null,
+  span: null,
+  type_open: 'open',
+  assemblyWorkings: [],
+
+  keyOperationPathModal: false,
+  ass_props: null,
+  description: '',
+  descriptionKey: random(1, 999),
+
+  parametrs_cbed: null,
+  informModalKey: null,
+  parametrs_product: null,
+
+  keyDefKomplectObject: null,
+  statusWorkings: statusWorkings,
+  showWaybillModal: false,
+  getAssembles: computed(() => store.getters.getAssembles),
+  getUsers: computed(() => store.getters.getUsers),
+  getAssemblesCount: computed(() => store.getters.getAssemblesCount),
+  pathCDN: computed(() => PATH_TO_FILE_CDN)
+});
+const shipmentListRef = ref(null);
+const scrollRef = ref(null);
+
+watch(
+  () => props.parentType,
+  async newParentType => {
+    state.parentTypeFromProp = newParentType;
+    shipmentListRef.value.clearFilter();
+    state.loader = true;
+    await updateAssemble();
+    state.loader = false;
+  }
+);
+
+const moreMinNull = num => {
+  return moreMinusNum(num);
 };
+
+const addWaybill = (to = 'add') => {
+  state.showWaybillModal = true;
+  state.keyAddWaybill = random(1, 999);
+  state.type_open = to;
+};
+
+const toUnmountSetOrders = async shipments => {
+  state.loader = true;
+  store.commit('breackFIlterAssembl');
+  state.cbed_ids = shipments.cbed_ids;
+  state.product_id = shipments.product_id;
+  state.cbed_ids_workers = [];
+  state.product_ids = [];
+  store.commit('clearAssemble');
+  emit('unmount_clear_selected_object');
+  state.parentTypeFromProp = null;
+  await updateAssemble();
+
+  state.loader = false;
+};
+
+const clearSets = () => {
+  state.cbed_ids = [];
+  state.cbed_ids_workers = [];
+  state.product_ids = [];
+  state.product_id = null;
+  state.assemblesSearchString = '';
+  state.assemblesCurrentPage = 1;
+  store.commit('clearAssemble');
+};
+
+const toUnmountSetOrdersAss = async work => {
+  state.loader = true;
+  state.cbed_ids_workers = work.cbed_ids;
+  state.product_ids = work.product_ids;
+  state.product_id = null;
+  emit('unmount_clear_selected_object');
+  store.commit('clearAssemble');
+  state.parentTypeFromProp = null;
+  await updateAssemble();
+  state.loader = false;
+};
+
+const returnFirstDate = ass => {
+  const { shipments } = ass?.cbed;
+  return shipments && shipments.length ? shipments[0].date_shipments : '-';
+};
+
+const showOperationLength = obj => {
+  return obj?.tech_process?.operations?.length || 0;
+};
+
+const returnShipmentsDateModal = async izd => {
+  if (!izd.id) return false;
+
+  state.izdForSchipment = { izd, type: state.selectedAss?.type_izd };
+  state.shipmentKey = random(1, 999);
+};
+
+const openOperationPath = ass => {
+  if (!ass.tech_process || !ass.tech_process.operations)
+    return showMessage('', 'Нет Технологической операции!', 'w');
+  state.ass_props = ass;
+  state.keyOperationPathModal = random(1, 999);
+};
+
+const returnStatusHandle = (status, precent = 0) => {
+  return returnStatus(status, precent);
+};
+
+const openDescription = description => {
+  state.description = description;
+  state.descriptionKey = random(1, 999);
+};
+
+const showInformIzdel = cbed => {
+  if (!cbed || !cbed?.id)
+    return showMessage('', 'Ошибка при открытии подробной информации', 'w');
+
+  if (state.selectedAss.type_izd === 'cbed') state.parametrs_cbed = cbed.id;
+  else state.parametrs_product = cbed.id;
+  state.informModalKey = random(1, 999);
+};
+
+const setTr = (ass, span) => {
+  state.span = eSelectSpan(state.span, span);
+  state.selectedAss = ass;
+};
+
+const keySearch = async str => {
+  state.loader = true;
+  await emit('unmount_clear_selected_object');
+  await shipmentListRef.value.clearFilter();
+  state.assemblesSearchString = str;
+  (state.assemblesCurrentPage = 1), (state.parentTypeFromProp = null);
+  store.commit('clearAssemble');
+  await updateAssemble();
+  state.loader = false;
+};
+
+const precentComplect = ass => {
+  if (!ass?.KOLVO_COLLECTED) return 0 + '%';
+
+  const result = (ass.KOLVO_COLLECTED / ass.kolvo_shipments) * 100;
+  return Math.ceil(result) + '%';
+};
+
+/**
+ * Осталось собрать
+ */
+const leftToDo = ({ KOLVO_COLLECTED, kolvo_shipments, kolvo_create }) => {
+  const actualShipments = moreMinusNum(kolvo_shipments - kolvo_create);
+  const actualCollected = moreMinusNum(KOLVO_COLLECTED - kolvo_create);
+  return moreMinusNum(actualShipments - actualCollected);
+};
+
+const openDeficitForObject = assembly => {
+  state.selectedAss = null;
+  state.selectedAss = assembly;
+  state.keyDefKomplectObject = random(1, 999);
+};
+
+const getUserById = user_Id => {
+  for (const user of state.getUsers) {
+    if (user.id == user_Id) return user.login;
+  }
+  return '-';
+};
+
+const clearFetchAssemble = async () => {
+  clearSets();
+  await updateAssemble();
+};
+
+const updateAssemble = async () => {
+  const isFilterByShipment = state.cbed_ids.length || state.product_id;
+  const isFilterByWorkers =
+    state.cbed_ids_workers.length || state.product_ids.length;
+
+  await store.dispatch('fetchAssemblePlan', {
+    type: props.type,
+    page: state.assemblesCurrentPage,
+    searchString: state.assemblesSearchString,
+    byParent: state.parentTypeFromProp,
+    byShipments: isFilterByShipment
+      ? {
+          cbed_ids: state.cbed_ids,
+          product_id: state.product_id
+        }
+      : null,
+    byWorkers: isFilterByWorkers
+      ? {
+          cbed_ids: state.cbed_ids_workers,
+          product_ids: state.product_ids
+        }
+      : null
+  });
+};
+
+const paginationFetch = async () => {
+  state.assemblesCurrentPage++;
+  const res = await updateAssemble();
+  return res;
+};
+
+const changeScroll = parametr => {
+  state.isScrolling = parametr;
+};
+
+const callPagination = event => {
+  handleScroll(
+    event,
+    paginationFetch,
+    state.getAssemblesCount,
+    state.getAssembles.length,
+    changeScroll,
+    state.isScrolling,
+    '.table-scroll__listener',
+    document
+  );
+};
+
+onMounted(async () => {
+  state.loader = true;
+  store.commit('clearAssemble');
+  await updateAssemble();
+  state.loader = false;
+
+  scrollRef.value = document.querySelector('.table-scroll__listener');
+  nextTick(() => {
+    if (scrollRef.value) {
+      scrollRef.value.addEventListener('scroll', callPagination);
+    }
+  });
+});
+
+onUnmounted(() => {
+  nextTick(() => {
+    if (scrollRef.value) {
+      scrollRef.value.removeEventListener('scroll', callPagination);
+    }
+  });
+});
 </script>
 
 <style scoped>

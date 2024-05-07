@@ -33,9 +33,12 @@ const state = reactive({
   tc: ''
 });
 
-watch(news => {
-  return emit('unmount', news);
-});
+watch(
+  () => state.tc,
+  news => {
+    return emit('unmount', news);
+  }
+);
 
 onMounted(() => {
   state.tc = props.typeComing;

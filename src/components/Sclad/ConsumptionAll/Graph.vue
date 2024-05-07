@@ -20,21 +20,16 @@
   </div>
 </template>
 
-<script>
-import MixModal from '@/mixins/mixmodal';
+<script setup>
 import DatePicterRange from '@/UI/DatePicterRange';
+import { useModal } from '@/mixins/composable/useModal';
 
-export default {
-  data() {
-    return {};
-  },
-  components: { DatePicterRange },
-  mixins: [MixModal],
-  methods: {
-    changeDatePicterRange(val) {
-      console.log(val);
-    }
-  }
+const emit = defineEmits(['unmount']);
+const { destroyModalLeft, hiddens, destroyModalRight, destroyModalF } =
+  useModal(emit);
+
+const changeDatePicterRange = val => {
+  console.log(val);
 };
 </script>
 

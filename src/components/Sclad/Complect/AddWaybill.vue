@@ -1010,23 +1010,26 @@ const state = reactive({
 const { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd } =
   shipmentForIzd(state);
 
-watch(state.me_kolvo, num => {
-  if (num > state.ass.kolvo_shipments - state.kit_collection) {
-    if (state.me_kolvo > 0) state.me_kolvo--;
-    return showMessage(
-      '',
-      'Скомплектованных наборов не может быть больше заказанных',
-      'w'
-    );
-  }
-  state.is_all_kompillet = true;
+watch(
+  () => state.me_kolvo,
+  num => {
+    if (num > state.ass.kolvo_shipments - state.kit_collection) {
+      if (state.me_kolvo > 0) state.me_kolvo--;
+      return showMessage(
+        '',
+        'Скомплектованных наборов не может быть больше заказанных',
+        'w'
+      );
+    }
+    state.is_all_kompillet = true;
 
-  setTimeout(() => {
-    state.miniLoader = true;
-    watchCountsForComplit();
-    setTimeout(() => (state.miniLoader = false), 1000);
-  }, 1000);
-});
+    setTimeout(() => {
+      state.miniLoader = true;
+      watchCountsForComplit();
+      setTimeout(() => (state.miniLoader = false), 1000);
+    }, 1000);
+  }
+);
 
 const unmount_waybill = data => {
   if (!data) return;

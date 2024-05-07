@@ -265,7 +265,7 @@ const state = reactive({
   table_key: null
 });
 
-watch(state.workpiece_characterization, {
+watch(() => state.workpiece_characterization, {
   handler(newValue) {
     const mass =
       newValue.density * (newValue.areaCrossSectional * newValue.length);

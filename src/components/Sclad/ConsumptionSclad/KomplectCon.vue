@@ -3,7 +3,7 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3>Расход со склада, Заказ {{ sh.number_order }}</h3>
+        <h3>Расход со склада, Заказ {{ props.sh.number_order }}</h3>
 
         <h3>Сборки</h3>
         <table>
@@ -14,7 +14,7 @@
             <th>Кол-во</th>
             <th>Стоимость</th>
           </tr>
-          <tr v-for="(cb, inx) of cbed" :key="cb">
+          <tr v-for="(cb, inx) of state.cbed" :key="cb">
             <td class="center">{{ inx + 1 }}</td>
             <td class="center">{{ cb.obj.articl }}</td>
             <td class="center">{{ cb.obj.name }}</td>
@@ -32,7 +32,7 @@
             <th>Кол-во</th>
             <th>Стоимость</th>
           </tr>
-          <tr v-for="(det, inx) of detal" :key="det">
+          <tr v-for="(det, inx) of state.detal" :key="det">
             <td class="center">{{ inx + 1 }}</td>
             <td class="center">{{ det.obj.articl }}</td>
             <td class="center">{{ det.obj.name }}</td>
@@ -42,44 +42,52 @@
         </table>
       </div>
     </div>
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
-<script>
-import MixModal from '@/mixins/mixmodal';
+<script setup>
+import { useModal } from '@/mixins/composable/useModal';
+import { reactive, onMounted } from 'vue';
 
-export default {
-  props: {
-    sh: Object
-  },
-  data() {
-    return {
-      detal: [],
-      cbed: [],
-      loader: true
-    };
-  },
-  mixins: [MixModal],
-  async mounted() {
-    this.loader = true;
-    try {
-      const pars1 = this.sh.list_cbed_detal
-        ? JSON.parse(this.sh.list_cbed_detal)
-        : [];
-      const pars2 = this.sh.list_hidden_cbed_detal
-        ? JSON.parse(this.sh.list_hidden_cbed_detal)
-        : [];
-      for (const item of pars1.concat(pars2)) {
-        if (item.type == 'detal') this.detal.push(item);
-        if (item.type == 'cbed') this.cbed.push(item);
-      }
-    } catch (err) {
-      console.error(err);
+const emit = defineEmits(['unmount']);
+
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
+
+const props = defineProps({
+  sh: Object
+});
+
+const state = reactive({
+  detal: [],
+  cbed: [],
+  loader: true
+});
+
+onMounted(async () => {
+  state.loader = true;
+  try {
+    const pars1 = props.sh.list_cbed_detal
+      ? JSON.parse(props.sh.list_cbed_detal)
+      : [];
+    const pars2 = props.sh.list_hidden_cbed_detal
+      ? JSON.parse(props.sh.list_hidden_cbed_detal)
+      : [];
+    for (const item of pars1.concat(pars2)) {
+      if (item.type == 'detal') state.detal.push(item);
+      if (item.type == 'cbed') state.cbed.push(item);
     }
-    this.loader = false;
+  } catch (err) {
+    console.error(err);
   }
-};
+  state.loader = false;
+});
+
+//   async mounted() {
+
+//   }
+// };
 </script>
 
 <style scoped>

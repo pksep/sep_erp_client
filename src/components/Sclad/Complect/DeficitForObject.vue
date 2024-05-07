@@ -3,12 +3,12 @@
     <div :class="destroyModalLeft" @click="destroyLocal()"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens" id="print_body">
-        <div v-if="izdel">
+        <div v-if="state.izdel">
           <h3>
             Краткий Дефицит на комплектацию
-            {{ assembly?.type_izd === 'cbed' ? 'Сборки' : 'Изделия' }}
+            {{ state.assembly?.type_izd === 'cbed' ? 'Сборки' : 'Изделия' }}
             <button
-              v-if="hasAcess"
+              v-if="state.hasAcess"
               class="btn-small btn-add"
               @click="openDeepDeficit"
             >
@@ -30,7 +30,7 @@
               </tr>
               <tr>
                 <td class="td_img">
-                  <img v-if="ava" :src="ava" alt="Изображение" />
+                  <img v-if="state.ava" :src="state.ava" alt="Изображение" />
                   <img
                     v-else
                     src="@/assets/img/not_fount_img.jpg"
@@ -38,16 +38,16 @@
                   />
                 </td>
                 <td class="center" npo-copy npo-copy-content>
-                  {{ izdel?.articl }}
+                  {{ state.izdel?.articl }}
                 </td>
                 <td class="center" npo-copy npo-copy-content>
-                  {{ izdel?.name }}
+                  {{ state.izdel?.name }}
                 </td>
                 <td class="center">
                   {{
-                    returnFirstDate(izdel?.shipments) == '-'
-                      ? returnFirstDate(izdel?.workings)
-                      : returnFirstDate(izdel?.shipments)
+                    returnFirstDate(state.izdel?.shipments) == '-'
+                      ? returnFirstDate(state.izdel?.workings)
+                      : returnFirstDate(state.izdel?.shipments)
                   }}
                 </td>
                 <td class="center">
@@ -59,7 +59,7 @@
 
           <h3>Комплектация</h3>
 
-          <table v-if="!loader" style="width: 100%">
+          <table v-if="!state.loader" style="width: 100%">
             <tr class="fixed_table">
               <th class="th_black" rowspan="2">Артикул</th>
               <th class="th_black" rowspan="2">Наименование</th>
@@ -81,12 +81,12 @@
               <th>В наборах</th>
               <th>Место</th>
             </tr>
-            <tr v-if="izdel.cbs.length">
+            <tr v-if="state.izdel.cbs.length">
               <td colspan="15" class="center">
                 <h3>Сборки</h3>
               </td>
             </tr>
-            <tr v-for="item of izdel.cbs" :key="item?.id" class="td-row">
+            <tr v-for="item of state.izdel.cbs" :key="item?.id" class="td-row">
               <td class="hover" @dblclick="openDefitObj(item)">
                 {{ item.art }}
               </td>
@@ -100,7 +100,7 @@
               <!-- Потребность -->
               <td class="center" v-if="item?.KOLVO_COLLECTED">
                 <router-link
-                  :to="{ path: `/complect_kit/${assembly.id}` }"
+                  :to="{ path: `/complect_kit/${state.assembly.id}` }"
                   target="_blank"
                 >
                   <strong class="href">{{ item?.KOLVO_COLLECTED }}</strong>
@@ -144,12 +144,12 @@
               <!-- % Готовности -->
             </tr>
 
-            <tr v-if="izdel.dets.length">
+            <tr v-if="state.izdel.dets.length">
               <td colspan="15" class="center">
                 <h3>Детали</h3>
               </td>
             </tr>
-            <tr v-for="item of izdel.dets" :key="item?.id" class="td-row">
+            <tr v-for="item of state.izdel.dets" :key="item?.id" class="td-row">
               <td>{{ item.art }}</td>
               <td class="hover" @dblclick="setObject(item, 'detal')">
                 {{ item.name }}
@@ -161,7 +161,7 @@
               <!-- Потребность -->
               <td class="center" v-if="item?.KOLVO_COLLECTED">
                 <router-link
-                  :to="{ path: `/complect_kit/${assembly.id}` }"
+                  :to="{ path: `/complect_kit/${state.assembly.id}` }"
                   target="_blank"
                 >
                   <strong class="href">{{ item?.KOLVO_COLLECTED }}</strong>
@@ -204,12 +204,12 @@
               <td class="center">{{ getPrecentDone(item, 'detal') }}</td>
               <!-- % Готовности -->
             </tr>
-            <tr v-if="izdel.pds.length">
+            <tr v-if="state.izdel.pds.length">
               <td colspan="15" class="center">
                 <h3>Покупные Детали</h3>
               </td>
             </tr>
-            <tr v-for="item of izdel.pds" :key="item?.id" class="td-row">
+            <tr v-for="item of state.izdel.pds" :key="item?.id" class="td-row">
               <td>{{ item.art }}</td>
               <td class="hover" @dblclick="setObject(item, 'pd')">
                 {{ item.name }}
@@ -263,12 +263,12 @@
               <!-- % Готовности -->
             </tr>
 
-            <tr v-if="izdel.mats.length">
+            <tr v-if="state.izdel.mats.length">
               <td colspan="15" class="center">
                 <h3>Материалы</h3>
               </td>
             </tr>
-            <tr v-for="item of izdel.mats" :key="item?.id" class="td-row">
+            <tr v-for="item of state.izdel.mats" :key="item?.id" class="td-row">
               <td>{{ item.art }}</td>
               <td class="hover" @dblclick="setObject(item, 'mat')">
                 {{ item.name }}
@@ -286,7 +286,7 @@
               <!-- Потребность -->
               <td class="center" v-if="item?.KOLVO_COLLECTED">
                 <router-link
-                  :to="{ path: `/complect_kit/${assembly.id}` }"
+                  :to="{ path: `/complect_kit/${state.assembly.id}` }"
                   target="_blank"
                 >
                   <strong class="href">{{ item?.KOLVO_COLLECTED }}</strong>
@@ -338,50 +338,48 @@
     </div>
 
     <DetalModal
-      v-if="parametrs_detal"
-      :id="parametrs_detal"
-      :key="detalModalKey"
+      v-if="state.parametrs_detal"
+      :id="state.parametrs_detal"
+      :key="state.detalModalKey"
     />
     <CbedModalInfo
-      v-if="parametrs_cbed"
-      :id="parametrs_cbed"
-      :key="cbedModalKey"
+      v-if="state.parametrs_cbed"
+      :id="state.parametrs_cbed"
+      :key="state.cbedModalKey"
     />
     <DeficitForObject
-      :assemblyIdProps="selectAssemblyId"
-      :key="keyDefKomplectObject"
-      v-if="selectAssemblyId && keyDefKomplectObject && izdel"
+      :assemblyIdProps="state.selectAssemblyId"
+      :key="state.keyDefKomplectObject"
+      v-if="state.selectAssemblyId && state.keyDefKomplectObject && state.izdel"
       :prevIzd="{
-        id: izdel.id,
-        type: assembly.type_izd
+        id: state.izdel.id,
+        type: state.assembly.type_izd
       }"
     />
     <DeepDeficitForObject
-      :assembly="copyObject(assembly)"
-      v-if="keyDeepDeficitForObject"
-      :key="keyDeepDeficitForObject"
+      :assembly="copyObject(state.assembly)"
+      v-if="state.keyDeepDeficitForObject"
+      :key="state.keyDeepDeficitForObject"
     />
     <OperationPathMetall
-      :metaloworking="metal_props"
-      v-if="metal_props"
-      :key="keyOperationPathMetall"
+      :metaloworking="state.metal_props"
+      v-if="state.metal_props"
+      :key="state.keyOperationPathMetall"
     />
 
     <OperationPathAssembly
-      :assemble="assembly_props"
-      v-if="assembly_props"
-      :key="keyOperationPathAssembly"
+      :assemble="state.assembly_props"
+      v-if="state.assembly_props"
+      :key="state.keyOperationPathAssembly"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
-<script>
+<script setup>
 import print from 'print-js';
 import { random } from 'lodash';
-import { mapActions, mapGetters } from 'vuex';
 import { showMessage } from '@/js/';
-import MixModal from '@/mixins/mixmodal';
 import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { returnShipmentsDate } from '@/js/operation';
@@ -392,383 +390,378 @@ import DetalModal from '@/components/BaseDetal/DetalModal';
 import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import DeepDeficitForObject from '@/components/Sclad/Complect/DeepDeficitForObject';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
+import { reactive, onMounted, computed } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '@/mixins/composable/useModal';
+import DeficitForObject from '@/components/Sclad/Complect/DeficitForObject';
 
-export default {
-  props: {
-    assemblyIdProps: {
-      type: Number
-    },
-    prevIzd: {
-      example: {
-        id: Number,
-        type: String
-      }
+const store = useStore();
+
+const emit = defineEmits(['unmount']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
+const props = defineProps({
+  assemblyIdProps: {
+    type: Number
+  },
+  prevIzd: {
+    example: {
+      id: Number,
+      type: String
     }
-  },
-  data() {
-    return {
-      izdel: null,
-      loader: true,
+  }
+});
 
-      parametrs_detal: null,
-      detalModalKey: null,
-      parametrs_cbed: null,
-      cbedModalKey: null,
+const state = reactive({
+  izdel: null,
+  loader: true,
 
-      selectAssemblyId: null,
-      keyDefKomplectObject: null,
-      keyDeepDeficitForObject: null,
+  parametrs_detal: null,
+  detalModalKey: null,
+  parametrs_cbed: null,
+  cbedModalKey: null,
 
-      assembly_props: null,
-      metal_props: null,
-      keyOperationPathMetall: null,
-      keyOperationPathAssembly: null,
+  selectAssemblyId: null,
+  keyDefKomplectObject: null,
+  keyDeepDeficitForObject: null,
 
-      assembly: null
-    };
-  },
-  computed: {
-    ...mapGetters(['hasRoleAcess']),
-    ava() {
-      if (!this.assembly?.cbed?.ava_path) return false;
+  assembly_props: null,
+  metal_props: null,
+  keyOperationPathMetall: null,
+  keyOperationPathAssembly: null,
 
-      const result = PATH_TO_FILE_CDN + this.assembly?.cbed?.ava_path;
-      return result;
-    },
-    hasAcess() {
-      return this.hasRoleAcess(
-        'sclad',
-        'changeEverything',
-        'completeSets',
-        true
-      );
-    }
-  },
-  mixins: [MixModal],
-  components: {
-    DetalModal,
-    CbedModalInfo,
-    DeepDeficitForObject,
-    OperationPathAssembly,
-    OperationPathMetall
-  },
-  beforeCreate() {
-    this.$options.components.DeficitForObject = require(
-      `@/components/Sclad/Complect/DeficitForObject`
-    ).default;
-  },
-  methods: {
-    ...mapActions([
-      'getOneCbEdById',
-      'getOneDetal',
-      'fetchGetOneMaterial',
-      'fetchAssembleById',
-      'getOneCbEdField',
-      'fetchIncludesProduct',
-      'countValueKitByObj',
-      'fetchIncludesDetal',
-      'fetchMetaloworkingById',
-      'fetchNeedsByParent'
-    ]),
+  assembly: null,
+  hasAcess: computed(() =>
+    store.getters.hasRoleAcess(
+      'sclad',
+      'changeEverything',
+      'completeSets',
+      true
+    )
+  ),
+  ava: computed(() => {
+    if (!state.assembly?.cbed?.ava_path) return false;
+    const result = PATH_TO_FILE_CDN + state.assembly?.cbed?.ava_path;
+    return result;
+  })
+});
 
-    copyObject(object) {
-      return copyObject(object);
-    },
-    async pushingComplect() {
-      this.izdel.cbs = [];
-      this.izdel.dets = [];
-      this.izdel.pds = [];
-      this.izdel.mats = [];
+const commonNeeds = ({ deficit_by_sclad }) => {
+  if (deficit_by_sclad === undefined) return 0;
+  return deficit_by_sclad > 0 ? deficit_by_sclad : -deficit_by_sclad;
+};
 
-      if (this.izdel.listCbed) {
-        const cb = JSON.parse(this.izdel.listCbed);
+const pushingComplect = async () => {
+  state.izdel.cbs = [];
+  state.izdel.dets = [];
+  state.izdel.pds = [];
+  state.izdel.mats = [];
 
-        for (const iz of cb) {
-          const cbed = await this.getOneCbEdById(iz.cb.id);
-          if (!cbed) continue;
+  if (state.izdel.listCbed) {
+    const cb = JSON.parse(state.izdel.listCbed);
 
-          const { KOLVO_COLLECTED } = await this.countValueKitByObj({
-            izd_id: cbed.id,
-            izd_type: 'cbed'
-          });
-          cbed.KOLVO_COLLECTED = KOLVO_COLLECTED;
+    for (const iz of cb) {
+      const cbed = await store.dispatch('getOneCbEdById', iz.cb.id);
+      if (!cbed) continue;
 
-          const { assemble } = await this.getOneCbEdField({
-            fields: 'assemble',
-            id: cbed.id
-          });
-
-          cbed.assemble = assemble?.length
-            ? await this.fetchAssembleById(assemble[0].id)
-            : null;
-
-          const { needs_by_parent_scald_orders } =
-            await this.fetchNeedsByParent({
-              type: 'cbed',
-              id: cbed.id,
-              parent_id: this.izdel.id,
-              parent_type: this.assembly.type_izd
-            });
-
-          this.izdel.cbs.push({
-            type: 'СБ',
-            art: iz.art,
-            name: iz.cb.name,
-            count_to_obj: iz.kol,
-            ez: iz.ez,
-            quantity: cbed.cbed_kolvo,
-            ...cbed,
-            count_to_needs: needs_by_parent_scald_orders
-          });
-        }
-      }
-
-      if (this.izdel.listDetal) {
-        const det = JSON.parse(this.izdel.listDetal);
-        for (const iz of det) {
-          const detal = await this.getOneDetal(iz.det.id);
-          if (!detal) continue;
-
-          detal.KOLVO_COLLECTED = this.assembly.KOLVO_COLLECTED;
-
-          const { metaloworking } = await this.fetchIncludesDetal({
-            id: detal.id,
-            includes: ['metaloworking']
-          });
-
-          detal.metaloworking = null;
-          if (metaloworking?.length && metaloworking[0]?.id) {
-            detal.metaloworking = await this.fetchMetaloworkingById(
-              metaloworking[0].id
-            );
-          }
-
-          const { needs_by_parent_scald_orders } =
-            await this.fetchNeedsByParent({
-              type: 'detal',
-              id: detal.id,
-              parent_id: this.izdel.id,
-              parent_type: this.assembly.type_izd
-            });
-
-          this.izdel.dets.push({
-            type: 'Д',
-            art: iz.art,
-            name: iz.det.name,
-            count_to_obj: iz.kol,
-            ez: iz.ez,
-            quantity: detal.detal_kolvo,
-            ...detal,
-            count_to_needs: needs_by_parent_scald_orders
-          });
-        }
-      }
-      if (this.izdel.listPokDet) {
-        const pd = JSON.parse(this.izdel.listPokDet);
-        for (const iz of pd) {
-          const mat = await this.fetchGetOneMaterial({
-            id: iz.mat.id,
-            light: true
-          });
-          if (!mat) continue;
-
-          mat.KOLVO_COLLECTED = this.assembly.KOLVO_COLLECTED;
-
-          this.izdel.pds.push({
-            type: 'ПД',
-            art: iz.art,
-            name: iz.mat.name,
-            count_to_obj: iz.kol,
-            ez: iz.ez,
-            deficit: mat.quantity - mat.shipments_kolvo,
-            ...mat
-          });
-        }
-      }
-      if (this.izdel.materialList) {
-        const ml = JSON.parse(this.izdel.materialList);
-
-        for (const iz of ml) {
-          const mat = await this.fetchGetOneMaterial({
-            id: iz.mat.id,
-            light: true
-          });
-          if (!mat) continue;
-
-          mat.KOLVO_COLLECTED = this.assembly.KOLVO_COLLECTED;
-
-          this.izdel.mats.push({
-            type: 'РМ',
-            art: iz.art,
-            name: iz.mat.name,
-            count_to_obj: iz.kol,
-            ez: iz.ez,
-            deficit: mat.quantity - mat.shipments_kolvo,
-            ...mat
-          });
-        }
-      }
-    },
-    setObject(obj, type) {
-      if (!obj.id) return;
-
-      if (type === 'detal') {
-        this.parametrs_detal = obj?.id;
-        this.detalModalKey = random(1, 999);
-      }
-      if (type === 'cbed') {
-        this.parametrs_cbed = obj?.id;
-        this.cbedModalKey = random(1, 999);
-      }
-    },
-    returnFirstDate(shipments, znach_return = 1) {
-      return returnShipmentsDate(shipments, znach_return);
-    },
-    leftToDoIzd() {
-      const leftToFabric =
-        this.assembly?.kolvo_shipments - this.assembly?.kolvo_create;
-      const newCollected =
-        this.assembly?.KOLVO_COLLECTED - this.assembly?.kolvo_create;
-      return moreMinusNum(leftToFabric - newCollected);
-    },
-    freeQuantity({ quantity, in_kit }) {
-      return moreMinusNum(quantity - in_kit);
-    },
-    falseStatus() {
-      return 'Не заказано';
-    },
-    trueStatus() {
-      return 'Заказано';
-    },
-    getStatus(workings, deficit_by_sclad, kolvo) {
-      return workings + kolvo >= deficit_by_sclad;
-    },
-    morePlusNums(nums) {
-      return lessPlusNum(nums);
-    },
-    printInit() {
-      print({
-        printable: 'print_body',
-        style: 'td { color: red; }',
-        type: 'html',
-        targetStyles: ['*'],
-        documentTitle: 'Дефициты на комплектацию',
-        font_size: '10pt',
-        maxWidth: '100%',
-        ignoreElements: ['btnelement']
+      const { KOLVO_COLLECTED } = await store.dispatch('countValueKitByObj', {
+        izd_id: cbed.id,
+        izd_type: 'cbed'
       });
-    },
-    async openDefitObj({ id: objId }, type = 'cbed') {
-      this.loader = true;
-      const { assemble } =
-        type === 'cbed'
-          ? await this.getOneCbEdField({
-              fields: 'assemble',
-              id: objId
-            })
-          : await this.fetchIncludesProduct({
-              includes: ['assemble'],
-              id: objId
-            });
-      this.loader = false;
+      cbed.KOLVO_COLLECTED = KOLVO_COLLECTED;
 
-      if (assemble?.length) {
-        const [{ id: assemblyId }] = assemble;
-        if (assemblyId) {
-          this.destroyModalF();
+      const { assemble } = await store.dispatch('getOneCbEdField', {
+        fields: 'assemble',
+        id: cbed.id
+      });
 
-          return setTimeout(() => {
-            this.selectAssemblyId = assemblyId;
-            this.keyDefKomplectObject = random(1, 999);
-          }, 1000);
+      cbed.assemble = assemble?.length
+        ? await store.dispatch('fetchAssembleById', assemble[0].id)
+        : null;
+
+      const { needs_by_parent_scald_orders } = await store.dispatch(
+        'fetchNeedsByParent',
+        {
+          type: 'cbed',
+          id: cbed.id,
+          parent_id: state.izdel.id,
+          parent_type: state.assembly.type_izd
         }
+      );
+
+      state.izdel.cbs.push({
+        type: 'СБ',
+        art: iz.art,
+        name: iz.cb.name,
+        count_to_obj: iz.kol,
+        ez: iz.ez,
+        quantity: cbed.cbed_kolvo,
+        ...cbed,
+        count_to_needs: needs_by_parent_scald_orders
+      });
+    }
+  }
+
+  if (state.izdel.listDetal) {
+    const det = JSON.parse(state.izdel.listDetal);
+    for (const iz of det) {
+      const detal = await store.dispatch('getOneDetal', iz.det.id);
+      if (!detal) continue;
+
+      detal.KOLVO_COLLECTED = state.assembly.KOLVO_COLLECTED;
+
+      const { metaloworking } = await store.dispatch('fetchIncludesDetal', {
+        id: detal.id,
+        includes: ['metaloworking']
+      });
+
+      detal.metaloworking = null;
+      if (metaloworking?.length && metaloworking[0]?.id) {
+        detal.metaloworking = await store.dispatch(
+          'fetchMetaloworkingById',
+          metaloworking[0].id
+        );
       }
-      showMessage('', 'Сборки не запущена в производство', 'w');
-    },
-    async destroyLocal() {
-      if (this.prevIzd) {
-        await this.openDefitObj(this.prevIzd, this.prevIzd.type);
-      } else {
-        return this.destroyModalF('unmount');
-      }
-    },
-    openDeepDeficit() {
-      this.keyDeepDeficitForObject = random(1, 999);
-    },
-    commonNeeds({ deficit_by_sclad }) {
-      if (deficit_by_sclad === undefined) return 0;
-      return deficit_by_sclad > 0 ? deficit_by_sclad : -deficit_by_sclad;
-    },
-    getDeficit(item, type) {
-      let part_count = this.freeQuantity(item) + (item?.KOLVO_COLLECTED || 0);
-      if (type !== 'cbed') part_count = part_count * item.count_to_obj;
 
-      const part_needs = this.needs(item);
-      return this.morePlusNums(part_count - part_needs);
-    },
-    /**
-     * Потребность это реальная потребность, т.е в данныый момент на объект родителя
-     */
-    needs(item) {
-      const needToParent = this.leftToDoIzd() * item.count_to_obj;
-      const commonNeeds = this.commonNeeds(item);
-      return commonNeeds < needToParent ? commonNeeds : needToParent;
-    },
-    async openOperationPathAssembly(cbed) {
-      const { assemble } = cbed;
-      if (!assemble) return showMessage('', 'СБ не отправлена на сборку', 'i');
+      const { needs_by_parent_scald_orders } = await store.dispatch(
+        'fetchNeedsByParent',
+        {
+          type: 'detal',
+          id: detal.id,
+          parent_id: state.izdel.id,
+          parent_type: state.assembly.type_izd
+        }
+      );
 
-      if (assemble?.cbed?.techProcesses)
-        assemble.tech_process = assemble.cbed.techProcesses;
-
-      this.assembly_props = assemble;
-      this.keyOperationPathAssembly = random(1, 999);
-    },
-    async openOperationPathMetall(detal) {
-      const { metaloworking } = detal;
-      if (!metaloworking)
-        return showMessage('', 'Деталь не отправлена на сборку', 'i');
-
-      if (metaloworking?.detal?.techProcesses)
-        metaloworking.tech_process = metaloworking.detal.techProcesses;
-
-      this.metal_props = metaloworking;
-      this.keyOperationPathMetall = random(1, 999);
-    },
-    /**
-     * Получаем % готовности
-     */
-    getPrecentDone(item, type) {
-      const sclad_issue = type == 'cbed' ? item.assemble : item.metaloworking;
-      if (!sclad_issue) return `0%`;
-
-      return precentWorksAsOperation(sclad_issue);
+      state.izdel.dets.push({
+        type: 'Д',
+        art: iz.art,
+        name: iz.det.name,
+        count_to_obj: iz.kol,
+        ez: iz.ez,
+        quantity: detal.detal_kolvo,
+        ...detal,
+        count_to_needs: needs_by_parent_scald_orders
+      });
     }
-  },
-  async mounted() {
-    this.loader = true;
-    const assembly = await this.fetchAssembleById(this.assemblyIdProps);
-    this.loader = false;
+  }
+  if (state.izdel.listPokDet) {
+    const pd = JSON.parse(state.izdel.listPokDet);
+    for (const iz of pd) {
+      const mat = await store.dispatch('fetchGetOneMaterial', {
+        id: iz.mat.id,
+        light: true
+      });
+      if (!mat) continue;
 
-    if (!assembly || !assembly?.cbed) {
-      showMessage('', 'Сборка не найдена', 'i');
-      return this.destroyModalF('unmount');
+      mat.KOLVO_COLLECTED = state.assembly.KOLVO_COLLECTED;
+
+      state.izdel.pds.push({
+        type: 'ПД',
+        art: iz.art,
+        name: iz.mat.name,
+        count_to_obj: iz.kol,
+        ez: iz.ez,
+        deficit: mat.quantity - mat.shipments_kolvo,
+        ...mat
+      });
     }
+  }
+  if (state.izdel.materialList) {
+    const ml = JSON.parse(state.izdel.materialList);
 
-    this.assembly = assembly;
-    this.izdel = this.assembly.cbed;
+    for (const iz of ml) {
+      const mat = await store.dispatch('fetchGetOneMaterial', {
+        id: iz.mat.id,
+        light: true
+      });
+      if (!mat) continue;
 
-    try {
-      this.loader = true;
-      await this.pushingComplect();
-      this.loader = false;
-    } catch (err) {
-      console.error('err: ', err);
+      mat.KOLVO_COLLECTED = state.assembly.KOLVO_COLLECTED;
+
+      state.izdel.mats.push({
+        type: 'РМ',
+        art: iz.art,
+        name: iz.mat.name,
+        count_to_obj: iz.kol,
+        ez: iz.ez,
+        deficit: mat.quantity - mat.shipments_kolvo,
+        ...mat
+      });
     }
-
-    this.loader = false;
   }
 };
+
+const setObject = (obj, type) => {
+  if (!obj.id) return;
+
+  if (type === 'detal') {
+    state.parametrs_detal = obj?.id;
+    state.detalModalKey = random(1, 999);
+  }
+  if (type === 'cbed') {
+    state.parametrs_cbed = obj?.id;
+    state.cbedModalKey = random(1, 999);
+  }
+};
+
+const returnFirstDate = (shipments, znach_return = 1) => {
+  return returnShipmentsDate(shipments, znach_return);
+};
+
+const leftToDoIzd = () => {
+  const leftToFabric =
+    state.assembly?.kolvo_shipments - state.assembly?.kolvo_create;
+  const newCollected =
+    state.assembly?.KOLVO_COLLECTED - state.assembly?.kolvo_create;
+  return moreMinusNum(leftToFabric - newCollected);
+};
+
+const freeQuantity = ({ quantity, in_kit }) => {
+  return moreMinusNum(quantity - in_kit);
+};
+
+const falseStatus = () => {
+  return 'Не заказано';
+};
+
+const trueStatus = () => {
+  return 'Заказано';
+};
+
+const morePlusNums = nums => {
+  return lessPlusNum(nums);
+};
+
+const printInit = () => {
+  print({
+    printable: 'print_body',
+    style: 'td { color: red; }',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Дефициты на комплектацию',
+    font_size: '10pt',
+    maxWidth: '100%',
+    ignoreElements: ['btnelement']
+  });
+};
+
+const openDefitObj = async ({ id: objId }, type = 'cbed') => {
+  state.loader = true;
+  const { assemble } =
+    type === 'cbed'
+      ? await store.dispatch('getOneCbEdField', {
+          fields: 'assemble',
+          id: objId
+        })
+      : await store.dispatch('fetchIncludesProduct', {
+          includes: ['assemble'],
+          id: objId
+        });
+  state.loader = false;
+
+  if (assemble?.length) {
+    const [{ id: assemblyId }] = assemble;
+    if (assemblyId) {
+      destroyModalF();
+
+      return setTimeout(() => {
+        state.selectAssemblyId = assemblyId;
+        state.keyDefKomplectObject = random(1, 999);
+      }, 1000);
+    }
+  }
+  showMessage('', 'Сборки не запущена в производство', 'w');
+};
+
+const destroyLocal = async () => {
+  if (props.prevIzd) {
+    await openDefitObj(props.prevIzd, props.prevIzd.type);
+  } else {
+    return destroyModalF('unmount');
+  }
+};
+
+const openDeepDeficit = () => {
+  state.keyDeepDeficitForObject = random(1, 999);
+};
+
+/**
+ * Потребность это реальная потребность, т.е в данныый момент на объект родителя
+ */
+const needs = item => {
+  const needToParent = leftToDoIzd() * item.count_to_obj;
+  const commonNeedsResult = commonNeeds(item);
+  return commonNeedsResult < needToParent ? commonNeedsResult : needToParent;
+};
+
+const getDeficit = (item, type) => {
+  let part_count = freeQuantity(item) + (item?.KOLVO_COLLECTED || 0);
+  if (type !== 'cbed') part_count = part_count * item.count_to_obj;
+
+  const part_needs = needs(item);
+  return morePlusNums(part_count - part_needs);
+};
+
+const openOperationPathAssembly = async cbed => {
+  const { assemble } = cbed;
+  if (!assemble) return showMessage('', 'СБ не отправлена на сборку', 'i');
+
+  if (assemble?.cbed?.techProcesses)
+    assemble.tech_process = assemble.cbed.techProcesses;
+
+  state.assembly_props = assemble;
+  state.keyOperationPathAssembly = random(1, 999);
+};
+
+const openOperationPathMetall = async detal => {
+  const { metaloworking } = detal;
+  if (!metaloworking)
+    return showMessage('', 'Деталь не отправлена на сборку', 'i');
+
+  if (metaloworking?.detal?.techProcesses)
+    metaloworking.tech_process = metaloworking.detal.techProcesses;
+
+  state.metal_props = metaloworking;
+  state.keyOperationPathMetall = random(1, 999);
+};
+
+/**
+ * Получаем % готовности
+ */
+const getPrecentDone = (item, type) => {
+  const sclad_issue = type == 'cbed' ? item.assemble : item.metaloworking;
+  if (!sclad_issue) return `0%`;
+
+  return precentWorksAsOperation(sclad_issue);
+};
+
+onMounted(async () => {
+  state.loader = true;
+  const assembly = await store.dispatch(
+    'fetchAssembleById',
+    props.assemblyIdProps
+  );
+  state.loader = false;
+
+  if (!assembly || !assembly?.cbed) {
+    showMessage('', 'Сборка не найдена', 'i');
+    return destroyModalF('unmount');
+  }
+
+  state.assembly = assembly;
+  state.izdel = state.assembly.cbed;
+
+  try {
+    state.loader = true;
+    await pushingComplect();
+    state.loader = false;
+  } catch (err) {
+    console.error('err: ', err);
+  }
+
+  state.loader = false;
+});
 </script>
 
 <style scoped>
