@@ -208,7 +208,7 @@ const setBuyer = async buyer => {
   buyer.shipments = shipments || [];
   state.loader = false;
 
-  store.commit('setBuyerState', buyer);
+  buyersStore.setBuyerState(buyer);
   state.buyer = buyer;
   state.obj.name = buyer.name;
   state.obj.inn = buyer.inn;

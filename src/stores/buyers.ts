@@ -31,6 +31,7 @@ export const useBuyersStore = defineStore('buyers', {
     },
 
     async addOneBuyer(buyer = {}) {
+      console.log(buyer, 'BUYER');
       const res = await Req(`api/buyer`, {
         method: 'POST',
         body: buyer
