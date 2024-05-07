@@ -289,23 +289,23 @@ const clickDoc = files => {
   }
 };
 
-const setBuyer = buyer => {
-  state.buyer = buyer;
-  state.obj.name = buyer.name;
-  state.obj.inn = buyer.inn;
-  state.obj.cpp = buyer.cpp;
-  state.obj.description = buyer.description;
-  state.attention = buyer.attention;
-  state.id = buyer.id;
-  if (buyer.contacts) state.obj.contact = JSON.parse(buyer.contacts);
+// const setBuyer = buyer => {
+//   state.buyer = buyer;
+//   state.obj.name = buyer.name;
+//   state.obj.inn = buyer.inn;
+//   state.obj.cpp = buyer.cpp;
+//   state.obj.description = buyer.description;
+//   state.attention = buyer.attention;
+//   state.id = buyer.id;
+//   if (buyer.contacts) state.obj.contact = JSON.parse(buyer.contacts);
 
-  if (buyer.rekvisit) state.obj.rekvisit = JSON.parse(buyer.rekvisit);
+//   if (buyer.rekvisit) state.obj.rekvisit = JSON.parse(buyer.rekvisit);
 
-  if (buyer.documents) state.obj.documents = buyer.documents;
-  state.obj.documents.forEach(file =>
-    state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
-  );
-};
+//   if (buyer.documents) state.obj.documents = buyer.documents;
+//   state.obj.documents.forEach(file =>
+//     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+//   );
+// };
 
 const exit = () => {
   router.push('/basebuyer');

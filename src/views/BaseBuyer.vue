@@ -6,7 +6,7 @@
           <h3>База Покупателей</h3>
           <div class="table-scroll">
             <TableBuyer
-              :allBuyer="state.allBuyer"
+              :allBuyer="state.allBuyers"
               @unmount="setBuyer"
               :attention="true"
               @sortToDate="sortToDate"
@@ -191,7 +191,7 @@ const state = reactive({
   keyWhenModalGenerateFileOpen: random(10, 999),
   loader: false,
 
-  allBuyer: computed(() => store.getters.allBuyer),
+  allBuyer: computed(() => buyersStore.allBuyers),
   allProduct: computed(() => store.getters.allProduct),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('baseBuyer', 'changeEverything')
