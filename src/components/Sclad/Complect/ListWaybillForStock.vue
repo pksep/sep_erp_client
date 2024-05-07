@@ -12,7 +12,7 @@
             <th>Кол-во</th>
             <th>ФИО</th>
           </tr>
-          <tr v-for="(wb, inx) of waybils" :key="inx">
+          <tr v-for="(wb, inx) of state.waybils" :key="inx">
             <td>{{ inx + 1 }}</td>
             <td class="center">
               {{ new Date(wb.createdAt).toLocaleString('ru-RU') }}
@@ -24,53 +24,56 @@
       </div>
     </div>
   </div>
-  <Loader v-if="loader" />
+  <Loader v-if="state.loader" />
 </template>
-<script>
-import { mapActions } from 'vuex';
-import MixModal from '@/mixins/mixmodal';
+<script setup>
+import { reactive, onMounted } from 'vue';
+import { useStore } from 'vuex';
+import { useModal } from '@/mixins/composable/useModal';
 
-export default {
-  props: {
-    stock_id: {
-      type: Number
-    },
-    stock_type: {
-      type: String
-    }
-  },
-  data() {
-    return {
-      waybils: []
-    };
-  },
-  mixins: [MixModal],
-  methods: {
-    ...mapActions(['getWaybillByStockOrder'])
-  },
-  async mounted() {
-    const wbls = await this.getWaybillByStockOrder({
-      stock_order_id: this.stock_id,
-      stock_type: this.stock_type
-    });
-    try {
-      for (const wb of wbls) {
-        const products = wb.product ? JSON.parse(wb.product) : [];
-        wb.count = 0;
+const store = useStore();
 
-        for (const pr of products) {
-          if (pr.worker_id == this.stock_id) {
-            wb.count = pr?.kol || 0;
-          }
-        }
-
-        this.waybils.push(wb);
-      }
-    } catch (err) {
-      console.error(err);
-    }
+const emit = defineEmits(['unmount']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
+const props = defineProps({
+  stock_id: {
+    type: Number
+  },
+  stock_type: {
+    type: String
   }
-};
+});
+
+const state = reactive({
+  waybils: [],
+  loader: false
+});
+
+onMounted(async () => {
+  state.loader = true;
+  const wbls = await store.dispatch('getWaybillByStockOrder', {
+    stock_order_id: props.stock_id,
+    stock_type: props.stock_type
+  });
+  state.loader = false;
+  try {
+    for (const wb of wbls) {
+      const products = wb.product ? JSON.parse(wb.product) : [];
+      wb.count = 0;
+
+      for (const pr of products) {
+        if (pr.worker_id == props.stock_id) {
+          wb.count = pr?.kol || 0;
+        }
+      }
+
+      state.waybils.push(wb);
+    }
+  } catch (err) {
+    console.error(err);
+  }
+});
 </script>
 
 <style scoped>
