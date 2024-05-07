@@ -12,7 +12,6 @@ const revisionTable = (state, emit) => {
       id_object: state.selected.id,
       type_object: state.type_object
     };
-
     state.selected.update_kolvo = state.update_kolvo;
     emit('unmount', data);
   };

@@ -100,7 +100,7 @@ const keySearch = str => {
 };
 
 onMounted(() => {
-  // state.type_object = 'product';
+  state.type_object = 'product';
 });
 </script>
 <style>

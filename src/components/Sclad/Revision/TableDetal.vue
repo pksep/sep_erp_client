@@ -98,7 +98,7 @@ const keySearch = str => {
 };
 
 onMounted(() => {
-  // this.type_object = 'detal';
+  state.type_object = 'detal';
 });
 </script>
 
