@@ -4,11 +4,11 @@ import Req from '../js/req';
 
 export const useBuyersStore = defineStore('buyers', {
   state: () => ({
-    allBuyers: [],
+    _allBuyers: [],
     onebuyer: {}
   }),
   getters: {
-    allBuyers: state => state.allBuyers,
+    allBuyers: state => state._allBuyers,
     getSetBuyer: state => state.onebuyer
   },
   actions: {
@@ -60,11 +60,11 @@ export const useBuyersStore = defineStore('buyers', {
     },
 
     setAllBuyers(result = '') {
-      this.allBuyers = result;
+      this._allBuyers = result;
     },
 
     removeBuyer(id = '') {
-      this.allBuyers = this.allBuyers.filter(buyer => buyer.id != id);
+      this._allBuyers = this._allBuyers.filter(buyer => buyer.id != id);
     },
 
     setBuyerState(buyer) {
