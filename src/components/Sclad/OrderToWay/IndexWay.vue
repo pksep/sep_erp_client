@@ -116,6 +116,7 @@
                         <th>Примечание</th>
                       </tr>
                     </tbody>
+
                     <tbody
                       v-for="obj of works.metall?.length
                         ? works.metall
