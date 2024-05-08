@@ -60,14 +60,12 @@
   </div>
 </template>
 <script setup>
-import { useStore } from 'vuex';
 import { eSelectSpan } from '../../js/methods';
 import { computed, onMounted, reactive } from 'vue';
 import { useProvidersStore } from '@/stores/providers.ts';
 
 const emits = defineEmits(['unmount']);
 
-const store = useStore();
 const providersStore = useProvidersStore();
 const state = reactive({
   span_m_type: null,
