@@ -199,7 +199,7 @@ const copy = () => {
 
 const banned = async () => {
   if (!state.getOneInventary) return 0;
-  await instrumentStore.banInventary(state.getOneInventary.id);
+  await useInventaryStore.banInventary(state.getOneInventary.id);
 };
 
 const setDocs = dc => {

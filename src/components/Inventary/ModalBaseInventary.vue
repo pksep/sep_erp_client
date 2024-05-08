@@ -106,13 +106,13 @@ const destroyModalF = () => {
   state.hiddens = 'display: none;';
 };
 const search = val => {
-  inventaryStore.searchInventary();
+  inventaryStore.searchInventary(val);
 };
 const searchT = val => {
-  inventaryStore.searchTInventary();
+  inventaryStore.searchTInventary(val);
 };
 const searchTP = val => {
-  inventaryStore.searchPTInventary();
+  inventaryStore.searchPTInventary(val);
 };
 const clickTInventary = inventary => {
   if (state.inventaryT && state.inventaryT.id == inventary.id) {
