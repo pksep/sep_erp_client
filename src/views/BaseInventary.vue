@@ -184,11 +184,11 @@ const clickPTInventary = inventary => {
 
 const clickInventary = async inventary => {
   state.inventary = inventary;
-  await store.dispatch('fetchOneInventary', inventary.id);
+  await inventaryStore.fetchOneInventary(inventary.id);
 };
 
 const edit = () => {
-  if (!state.getOneInventary) return 0;
+  // if (!state.getOneInventary) return 0;
   router.push({ path: '/inventary/edit' });
 };
 
