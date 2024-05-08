@@ -56,7 +56,7 @@ export const useProvidersStore = defineStore('providers', {
       this.setAllProvider(result);
       return result;
     },
-    async addOneProvider(, provider) {
+    async addOneProvider(provider) {
       const res = await Req(`api/provider`, {
         method: 'POST',
         body: provider
@@ -65,14 +65,14 @@ export const useProvidersStore = defineStore('providers', {
 
       this.fetchGetProviders();
     },
-    async fetchProviderBan(, id) {
+    async fetchProviderBan(id) {
       const res = await Req(`api/provider/ban/${id}`);
       if (!res.ok) return false;
 
       this.removeProvider(id);
     },
     // ------------ Deliveries ------------
-    async fetchNewDeliveries(, data) {
+    async fetchNewDeliveries(data) {
       const res = await Req(`api/deliveries`, {
         method: 'POST',
         body: data
@@ -88,7 +88,7 @@ export const useProvidersStore = defineStore('providers', {
       this.setAllDeliveries(result);
       return result;
     },
-    async updateDeliveries(, data) {
+    async updateDeliveries(data) {
       const res = await Req(`api/deliveries/update`, {
         method: 'POST',
         body: data
@@ -155,7 +155,7 @@ export const useProvidersStore = defineStore('providers', {
       const res = await Reqi(`api/waybill/${waybill_id}`);
       return res;
     },
-    async getWaybillByStockOrder(, { stock_order_id, stock_type }) {
+    async getWaybillByStockOrder({ stock_order_id, stock_type }) {
       const res = await Reqi(
         `api/waybill/getByStockOrder/${stock_order_id}/${stock_type}`
       );
@@ -179,8 +179,7 @@ export const useProvidersStore = defineStore('providers', {
 
       const result = await res.json();
       return result;
-    }
-  },
+    },
     setAllWaybill(result) {
       this._waybills = this._waybills.concat(...result.rows);
       this._waybillsCount = result.rows.length
@@ -310,8 +309,7 @@ export const useProvidersStore = defineStore('providers', {
       );
     },
     filterToAttentionProvider() {
-      if (this._tmpAttention.length == 0)
-        this._tmpAttention = this._providers;
+      if (this._tmpAttention.length == 0) this._tmpAttention = this._providers;
       else {
         this._providers = this._tmpAttention;
         return (this._tmpAttention = []);
@@ -362,4 +360,5 @@ export const useProvidersStore = defineStore('providers', {
         }
       });
     }
+  }
 });

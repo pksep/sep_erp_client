@@ -234,8 +234,11 @@ import TableProvider from '@/components/BaseProvider/TableProvider';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
+import { useProvidersStore } from '@/stores/providers.ts';
 
 const store = useStore();
+const providersStore = useProvidersStore();
+
 const router = useRouter();
 const state = reactive({
   obj: {
@@ -261,22 +264,22 @@ const state = reactive({
   loader: false,
   detals_order: [],
 
-  allProvider: computed(() => store.getters.allProvider),
+  allProvider: computed(() => providersStore.allProvider),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('baseProvider', 'changeEverything')
   )
 });
 
 const unmount_table_material = providers => {
-  store.commit('filterByMaterial', providers);
+  providersStore.filterByMaterial(providers);
 };
 
 const unmount_attention = () => {
-  store.commit('filterToAttentionProvider');
+  providersStore.filterToAttentionProvider();
 };
 
 const sortToDate = () => {
-  store.commit('filterProviderToDate');
+  providersStore.filterProviderToDate();
 };
 
 const openDeliveries = deliv => {
@@ -287,7 +290,7 @@ const openDeliveries = deliv => {
 const setProvider = provider => {
   if (!provider) return false;
 
-  store.commit('setProviderState', provider);
+  providersStore.setProviderState(provider);
   state.materials = provider.materials;
   if (state.materials.length) {
     state.table_key = random(1, 999);
@@ -319,7 +322,7 @@ const clickDoc = files => {
 
 const banProvider = async () => {
   if (!state.provider.id) return 0;
-  await store.dispatch('fetchProviderBan', state.provider.id);
+  await providersStore.fetchProviderBan(state.provider.id);
 };
 
 const editProvider = () => {
@@ -328,8 +331,8 @@ const editProvider = () => {
 };
 
 const clearFilterByNode = () => {
-  store.commit('clearFilterProviders');
-  store.dispatch('fetchAllProviderMaterial');
+  providersStore.clearFilterProviders();
+  providersStore.fetchAllProviderMaterial();
 };
 
 const getDetals = order => {
@@ -345,8 +348,8 @@ const getDetals = order => {
 
 onMounted(async () => {
   state.loader = true;
-  store.commit('clearCascheMaterial');
-  await store.dispatch('fetchGetProviders');
+  // providersStore.clearCascheMaterial();
+  await providersStore.fetchGetProviders();
   state.loader = false;
 });
 </script>
