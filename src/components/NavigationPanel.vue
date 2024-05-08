@@ -52,19 +52,19 @@ const state = reactive({
   getNav: computed(() => store.getters.getNav)
 });
 const firstSpan = ref(null);
+
 const pushNavigate = (span, path) => {
-  if (state.span) state.span.parentElement.classList.remove('active-span');
+  if (state.span) state.span.classList.remove('active-span');
 
   if (state.span && state.span.parentElement)
-    span.parentElement.classList.remove('link_gradient');
+    state.span.parentElement.classList.remove('link_gradient');
 
   state.span = span;
-  console.log(firstSpan.value, 'firstSpan');
 
-  if (firstSpan.value) firstSpan.value.classList.remove('active-span');
+  firstSpan.value.classList.remove('active-span');
 
   state.span.parentElement.classList.add('link_gradient');
-  state.span.parentElement.classList.add('active-span');
+  state.span.classList.add('active-span');
   state.toClick = true;
   router.push(path);
 };
