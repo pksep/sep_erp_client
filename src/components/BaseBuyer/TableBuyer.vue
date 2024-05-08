@@ -41,15 +41,13 @@
 </template>
 <script setup>
 import { eSelectSpan } from '@/js/methods';
-import { useStore } from 'vuex';
-import { reactive, onMounted } from 'vue';
+import { reactive } from 'vue';
 import { useBuyersStore } from '@/stores/buyers.ts';
 
 const emits = defineEmits(['unmount']);
 const props = defineProps(['allBuyer', 'attention', 'hide_filter_responsibil']);
 
 const buyersStore = useBuyersStore();
-const store = useStore();
 const state = reactive({
   span_buyer: null
 });
