@@ -237,8 +237,6 @@ const addbuyer = () => {
 
   const files = state.obj.documents.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
-  // store
-  //   .dispatch('addOneBuyer', state.formData)
 
   buyersStore
     .addOneBuyer(state.formData)

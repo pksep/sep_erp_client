@@ -180,13 +180,10 @@ const state = reactive({
   id: null,
   dataMedia: [],
   getSetBuyer: computed(() => buyersStore.getSetBuyer),
-  // getSetBuyer: computed(() => store.getters.getSetBuyer),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('baseBuyer', 'changeEverything')
   )
 });
-
-// const getSetBuyer = computed(() => piniaBuyersStore.getSetBuyer);
 
 const unmount = data => {
   if (!data) return 0;

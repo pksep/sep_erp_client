@@ -43,10 +43,12 @@
 import { eSelectSpan } from '@/js/methods';
 import { useStore } from 'vuex';
 import { reactive, onMounted } from 'vue';
+import { useBuyersStore } from '@/stores/buyers.ts';
 
 const emits = defineEmits(['unmount']);
 const props = defineProps(['allBuyer', 'attention', 'hide_filter_responsibil']);
 
+const buyersStore = useBuyersStore();
 const store = useStore();
 const state = reactive({
   span_buyer: null
@@ -58,8 +60,6 @@ const setBuyer = (buyer, e) => {
 };
 
 const keySearch = key => {
-  store.commit('searchBuyerMutations', String(key));
+  buyersStore.searchBuyerMutations(String(key));
 };
-
-onMounted(() => console.log(props.allBuyer, 'buyers'));
 </script>

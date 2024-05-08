@@ -110,7 +110,10 @@ import BaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import BaseProductModal from '@/components/BaseProduct/AllProductModal';
 
+import { useBuyersStore } from '@/stores/buyers.ts';
+
 const store = useStore();
+const buyerStore = useBuyersStore();
 
 const props = defineProps(['itemFiles']);
 const emit = defineEmits(['unmount']);
@@ -267,8 +270,8 @@ const responsProvider = provider => {
 
 const responsBuyer = buyer => {
   if (!buyer || !props.itemFiles.id) return 0;
-  store
-    .dispatch('attachFileToBuyer', {
+  buyerStore
+    .attachFileToBuyer({
       buyer_id: buyer.id,
       file_id: props.itemFiles.id
     })

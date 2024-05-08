@@ -200,7 +200,7 @@ const state = reactive({
 
 const setBuyer = async buyer => {
   state.loader = true;
-  const { documents, shipments } = await store.dispatch('fetchIncludesBuyer', {
+  const { documents, shipments } = await buyersStore.fetchIncludesBuyer({
     includes: ['documents', 'shipments'],
     id: buyer.id
   });
@@ -222,11 +222,11 @@ const setBuyer = async buyer => {
 };
 
 const unmount_attention = () => {
-  store.commit('filterToAttentionBuyer');
+  buyersStore.filterToAttentionBuyer();
 };
 
 const sortToDate = () => {
-  store.commit('filterBuyerToDate');
+  buyersStore.filterBuyerToDate();
 };
 
 const clickDoc = files => {
