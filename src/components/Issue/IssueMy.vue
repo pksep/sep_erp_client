@@ -57,7 +57,7 @@
               </option>
             </select>
           </td>
-          <td class="center">{{ srokList[issue.srok] }}</td>
+          <td class="center">{{ state.srokList[issue.srok] }}</td>
           <td>{{ dateIncrementHours(issue.dateUse, issue.normTime) }}</td>
           <td>{{ issue.status }}</td>
         </tr>
@@ -75,7 +75,7 @@
 <script setup>
 import { random } from 'lodash';
 import { dateIncrementHors } from '@/js/';
-import { eSelectSpan } from '../../js/methods';
+import { eSelectSpan } from '@/js/methods';
 import AddIssue from '@/components/Issue/AddIssue';
 
 import { computed, onMounted, reactive } from 'vue';

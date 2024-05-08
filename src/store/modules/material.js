@@ -19,7 +19,7 @@ export default {
     linkId: 0,
 
     stateMaterialTime: [],
-    statePodMaterialTime: [],
+    stateSubtypeMaterialTime: [],
 
     searchTypeMaterial: [],
     searchSubtypeMaterials: [],
@@ -397,29 +397,22 @@ export default {
         }
 
         check = false;
-        if (mat.material) {
+        if (mat.subtypeMaterial) {
           for (const inx in state.subtypeMaterials) {
-            if (state.subtypeMaterials[inx].id == mat.material.id) {
+            if (state.subtypeMaterials[inx].id == mat.subtypeMaterial.id) {
               check = true;
-              if (
-                state.materials[inx] &&
-                state.materials[inx].materials &&
-                state.materials[inx].materials.length
-              )
-                state.materials[inx].materials.push(mat);
-              else if (state.materials[inx])
-                state.materials[inx]['materials'] = [mat];
+              state.subtypeMaterials[inx].materials.push(mat);
             }
           }
           if (!check)
             state.subtypeMaterials.push({
-              ...mat.material,
+              ...mat.subtypeMaterial,
               materials: [mat]
             });
           else check = false;
           if (!state.subtypeMaterials.length)
             state.subtypeMaterials.push({
-              ...mat.material,
+              ...mat.subtypeMaterial,
               materials: [mat]
             });
         }
@@ -598,15 +591,15 @@ export default {
     filterByNameMaterialSubtype(state, mat) {
       if (state.stateMaterialTime.length == 0)
         state.stateMaterialTime = state.materials;
-      if (state.statePodMaterialTime.length == 0)
-        state.statePodMaterialTime = state.subtypeMaterials;
+      if (state.stateSubtypeMaterialTime.length == 0)
+        state.stateSubtypeMaterialTime = state.subtypeMaterials;
 
       state.materials = mat.materials;
       state.subtypeMaterials = [];
       for (const name_m of mat.materials) {
-        if (!name_m.material) continue;
-        for (const pm of state.statePodMaterialTime) {
-          if (pm.id == name_m.material.id) {
+        if (!name_m.subtypeMaterial) continue;
+        for (const pm of state.stateSubtypeMaterialTime) {
+          if (pm.id == name_m.subtypeMaterial.id) {
             let check = true;
             for (const pm_two of state.subtypeMaterials) {
               if (pm_two.id == pm.id) check = false;

@@ -68,7 +68,6 @@ watch(
 .container_item {
   max-width: 80%;
   display: flex;
-  justify-content: center;
   align-items: center;
   overflow: auto;
 }

@@ -86,7 +86,7 @@ import { showMessage } from '@/js/';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/mixins/composable/useModal';
 
 const store = useStore();
 const props = defineProps(['select_chapter', 'type_open', 'links']);

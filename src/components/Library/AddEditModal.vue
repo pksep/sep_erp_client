@@ -3,7 +3,9 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3>{{ type == 'create' ? 'Создать' : 'Редактировать' }} раздел</h3>
+        <h3>
+          {{ props.type == 'create' ? 'Создать' : 'Редактировать' }} раздел
+        </h3>
         <div class="block">
           <p class="p_modal_name">
             <span>Наименование: </span>
@@ -14,7 +16,7 @@
           <div class="btn-control out-btn-control wh_25p" v-if="state.hasAcess">
             <button
               class="btn-status btn-black"
-              v-if="type == 'create'"
+              v-if="props.type == 'create'"
               @click="create"
             >
               Создать
@@ -32,7 +34,7 @@
 <script setup>
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/mixins/composable/useModal';
 
 const store = useStore();
 const props = defineProps(['chapter', 'type']);

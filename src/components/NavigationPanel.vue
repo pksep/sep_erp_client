@@ -19,14 +19,15 @@
       <span
         class="span_name active-span first_span"
         v-if="inx == 0"
-        @click="e => pushNavigate(e.target, nav.path)"
+        ref="firstSpan"
+        @click="e => pushNavigate(nav.path, inx)"
       >
         {{ nav.name }}
       </span>
       <span
         class="span_name"
         v-if="inx != 0"
-        @click="e => pushNavigate(e.target, nav.path)"
+        @click="e => pushNavigate(nav.path, inx)"
         >{{ nav.name }}</span
       >
       <span class="delit" @click="delPuth(nav)">
@@ -52,19 +53,9 @@ const state = reactive({
   getNav: computed(() => store.getters.getNav)
 });
 const firstSpan = ref(null);
-const pushNavigate = (span, path) => {
-  if (state.span) state.span.parentElement.classList.remove('active-span');
 
-  if (state.span && state.span.parentElement)
-    span.parentElement.classList.remove('link_gradient');
-
-  state.span = span;
-  console.log(firstSpan.value, 'firstSpan');
-
-  if (firstSpan.value) firstSpan.value.classList.remove('active-span');
-
-  state.span.parentElement.classList.add('link_gradient');
-  state.span.parentElement.classList.add('active-span');
+const pushNavigate = (path, inx) => {
+  store.commit('changeActivePath', inx);
   state.toClick = true;
   router.push(path);
 };
@@ -109,7 +100,6 @@ onMounted(async () => {
     }
     state.toClick = false;
   });
-  firstSpan.value = await document.querySelector('.first_span');
 });
 </script>
 <style>

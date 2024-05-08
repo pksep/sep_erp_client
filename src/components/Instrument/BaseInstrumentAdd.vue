@@ -212,14 +212,14 @@ const addFileModal = () => {
   state.showModalFile = true;
 };
 const addInstrument = async () => {
-  if (!this.PTInstrument) return showMessage('', 'Выберите Подтип', 'w');
-  if (!this.TInstrument) return showMessage('', 'Выберите тип', 'w');
-  if (this.obj.name.length < 3)
+  if (!state.PTInstrument) return showMessage('', 'Выберите Подтип', 'w');
+  if (!state.TInstrument) return showMessage('', 'Выберите тип', 'w');
+  if (state.obj.name.length < 3)
     return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
 
-  if (!this.formData) this.formData = new FormData();
+  if (!state.formData) state.formData = new FormData();
 
-  if (this.providersId) this.providersId = JSON.stringify(this.providersId);
+  if (state.providersId) state.providersId = JSON.stringify(state.providersId);
 
   state.formData.append('rootParentId', state.TInstrument.id);
   state.formData.append('name', state.obj.name);

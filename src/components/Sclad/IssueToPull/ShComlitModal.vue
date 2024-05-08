@@ -57,6 +57,7 @@
                 <!-- Выбор сотрудника - контроль отгрузки  -->
                 <!-- Создается промежуточная модель отгрузки  -->
               </tr>
+
               <tr>
                 <td class="center">{{ state.shipments?.product?.name }}</td>
                 <td
@@ -165,7 +166,6 @@
             :documents="state.documentsData"
           />
         </div>
-
         <div>
           <h3>Файлы</h3>
           <div style="height: 50px">
@@ -178,7 +178,7 @@
             <button
               class="btn-status btn-black"
               @click="save"
-              v-if="Number(state.shipments?.lvl_complectation) >= 100"
+              v-if="state.isReadyForShipping"
             >
               Отгрузить
             </button>
@@ -290,7 +290,13 @@ const state = reactive({
       'shippingTasks',
       true
     )
-  )
+  ),
+  isReadyForShipping: computed(() => {
+    {
+      if (!state.shipments?.product) return true;
+      return readyShipments(state.shipments) >= state.shipments.kol;
+    }
+  })
 });
 
 const destroyModal = (is_true = false) => {
