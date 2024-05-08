@@ -322,12 +322,12 @@ export const useProvidersStore = defineStore('providers', {
       this._dateIs = sortState(this.providers, this.dateIs);
     },
     filterComingData(range) {
-      if (!this._middleware_date_waylbill.length)
-        this._middleware_date_waylbill = this._waybills;
+      if (!this._middlewareDateWaylbill.length)
+        this._middlewareDateWaylbill = this._waybills;
 
       const start = new Date(range.start).toLocaleDateString('ru-RU');
       const end = new Date(range.end).toLocaleDateString('ru-RU');
-      this._waybills = this._middleware_date_waylbill.filter(el => {
+      this._waybills = this._middlewareDateWaylbill.filter(el => {
         const dates = new Date(el.createdAt)
           .toLocaleString('ru-RU')
           .split(',')[0];
