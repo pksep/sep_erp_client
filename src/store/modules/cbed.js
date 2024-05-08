@@ -4,6 +4,7 @@ import { sortState } from '@/js/index';
 export default {
   state: {
     cbed: [],
+    cbedCount: [],
     middleware_state: [],
     filterCbed: [],
     select_cbed: {},
@@ -17,6 +18,9 @@ export default {
   getters: {
     allCbed(state) {
       return state.cbed;
+    },
+    totalCbedCount(state) {
+      return state.cbedCount;
     },
     getOneSelectCbEd(state) {
       return state.select_cbed;
@@ -45,6 +49,21 @@ export default {
       const attributes = data.attributes || '[]';
 
       const res = await Req(`api/cbed/all/${light}/${attributes}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      ctx.commit('addAllCbed', result);
+      return result;
+    },
+    async getAllCbedPagination(ctx, data) {
+      const res = await Req(`api/cbed/all/pagination`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -226,6 +245,10 @@ export default {
     },
     addAllCbed(state, cbed) {
       state.cbed = cbed;
+    },
+    addAllCbedPagination(state, cbed) {
+      state.cbed = state.cbed.concat(cbed.rows);
+      state.totalCbedCount = cbed.rows.length ? cbed.count : 0;
     },
     updateCbedMutation(state, cbed) {
       state.cbed = state.cbed.map(el => {

@@ -82,7 +82,8 @@
               </p>
             </div>
           </div>
-          <div class="scroll-table">
+          <PaginationCbedTable @unmount_click_item="setCbed" />
+          <!-- <div class="scroll-table">
             <QuickFilter
               @attention="sortToAttention"
               @date_first="sortToDate"
@@ -150,7 +151,7 @@
                 <td></td>
               </tr>
             </table>
-          </div>
+          </div> -->
         </div>
         <div class="btn-control" v-if="state.hasAcess">
           <p>
@@ -277,6 +278,7 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
+import PaginationCbedTable from '../components/CbEd/PaginationCbedTable.vue';
 
 const store = useStore();
 const router = useRouter();
@@ -320,30 +322,30 @@ const showModalNode = () => {
   state.key_node_modal = random(1, 999);
 };
 
-const setCbed = async (cbed, e) => {
+const setCbed = async ({ item, parentElement }) => {
   state.show_node_modal = false;
 
-  const res = await store.dispatch('getOneCbEdById', cbed.id);
+  const res = await store.dispatch('getOneCbEdById', item.id);
   if (!res) return false;
 
   state.selectedCbEd = res;
   parseLocalSpetification(res);
   store.commit('setOneCbed', res);
 
-  state.tr_cb = eSelectSpan(state.tr_cb, e);
+  state.tr_cb = eSelectSpan(state.tr_cb, parentElement);
 };
 
-const sortToAttention = () => {
-  store.commit('filterToAttentionCbed');
-};
+// const sortToAttention = () => {
+//   store.commit('filterToAttentionCbed');
+// };
 
-const sortToDate = () => {
-  store.commit('filterCbedToDate');
-};
+// const sortToDate = () => {
+//   store.commit('filterCbedToDate');
+// };
 
-const sortToMyObject = () => {
-  store.commit('filterCbedToMyObject', state.getAuth.id);
-};
+// const sortToMyObject = () => {
+//   store.commit('filterCbedToMyObject', state.getAuth.id);
+// };
 
 const parseLocalSpetification = obj => {
   const res = parseSpetification(obj);
@@ -413,9 +415,9 @@ const editProduct = () => {
   });
 };
 
-const keySearch = v => {
-  store.commit('searchCbed', String(v));
-};
+// const keySearch = v => {
+//   store.commit('searchCbed', String(v));
+// };
 
 const keySearchProduct = v => {
   store.commit('searchProduct', String(v));
@@ -431,9 +433,9 @@ const sortOperationProduct = () => {
   store.commit('sortByNonOperationProduct', state.productOperation);
 };
 
-const sortOperationCbed = () => {
-  store.commit('sortByNonOperationCbed', state.cbedOperation);
-};
+// const sortOperationCbed = () => {
+//   store.commit('sortByNonOperationCbed', state.cbedOperation);
+// };
 
 const сolNotOperation = (arr_one, arr_two) => {
   let counter = 0;
@@ -465,10 +467,10 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.table-base-detal {
+/* .table-base-detal {
   float: left;
   width: 470px;
-}
+} */
 
 .main {
   width: fit-content;
@@ -478,14 +480,9 @@ td {
   height: 10px;
 }
 
-.scroll-table {
+/* .scroll-table {
   height: 700px;
-}
-
-.tb-title {
-  height: 50px;
-  text-align: center;
-}
+} */
 
 .btn-control {
   flex-direction: column;
