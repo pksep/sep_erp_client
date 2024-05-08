@@ -2,7 +2,7 @@
   <table class="table-base-detal">
     <tr>
       <th colspan="5" style="font-size: 12px">
-        Кол-во: {{ allProduct.length }}
+        Кол-во: {{ state.allProduct.length }}
       </th>
     </tr>
     <tbody class="fixed_table_10">
@@ -66,20 +66,25 @@ import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import PromptMiniModal from '@/UI/PromptMiniModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
-
+import revisionTable from '@/mixins/composable/revision_table';
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
 
 const store = useStore();
 
+const emit = defineEmits(['unmount']);
+
 const state = reactive({
   tr: null,
-
+  update_kolvo: null,
+  keyPromptModal: null,
+  selected: null,
+  type_object: null,
   parametrs_product: null,
   productModalKey: null,
   allProduct: computed(() => store.getters.allProduct)
 });
-
+const { updateKolvo, unmount_prompt } = revisionTable(state, emit);
 const setObject = async (prod, e) => {
   state.selected = prod;
   state.tr = eSelectSpan(state.tr, e);

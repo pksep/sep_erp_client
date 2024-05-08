@@ -2,7 +2,7 @@
   <table class="table-base-detal">
     <tr>
       <th colspan="4" style="font-size: 12px">
-        Кол-во: {{ getAllMaterials.length }}
+        Кол-во: {{ state.getAllMaterials.length }}
       </th>
     </tr>
     <tbody class="fixed_table_10">
@@ -52,17 +52,21 @@
 <script setup>
 import { eSelectSpan } from '@/js/methods';
 import PromptMiniModal from '@/UI/PromptMiniModal';
-
+import revisionTable from '@/mixins/composable/revision_table';
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
 
 const store = useStore();
-
+const emit = defineEmits(['unmount']);
 const state = reactive({
   tr: null,
+  update_kolvo: null,
+  keyPromptModal: null,
+  selected: null,
+  type_object: null,
   getAllMaterials: computed(() => store.getters.getAllMaterials)
 });
-
+const { updateKolvo, unmount_prompt } = revisionTable(state, emit);
 const setObject = async (mat, e) => {
   state.selected = mat;
 

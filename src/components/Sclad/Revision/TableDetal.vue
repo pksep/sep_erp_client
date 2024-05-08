@@ -63,30 +63,34 @@ import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import PromptMiniModal from '@/UI/PromptMiniModal';
-
+import revisionTable from '@/mixins/composable/revision_table';
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
 
 const store = useStore();
-
+const emit = defineEmits(['unmount']);
 const state = reactive({
   tr: null,
-
+  update_kolvo: null,
+  keyPromptModal: null,
+  selected: null,
+  type_object: null,
   detalModalKey: null,
   parametrs_detal: null,
-  allDetal: computed(() => store.getters.allDetal),
+  allDetal: computed(() => store.getters.allDetal()),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('sclad', 'changeEverything', 'revision', true)
   )
 });
 
+const { updateKolvo, unmount_prompt } = revisionTable(state, emit);
 const setObject = async (detal, e) => {
-  this.selected = detal;
-  this.tr = eSelectSpan(this.tr, e);
+  state.selected = detal;
+  state.tr = eSelectSpan(state.tr, e);
 
   if (!detal.id) return false;
-  this.parametrs_detal = detal.id;
-  this.detalModalKey = random(1, 999);
+  state.parametrs_detal = detal.id;
+  state.detalModalKey = random(1, 999);
 };
 
 const keySearch = str => {
@@ -94,7 +98,7 @@ const keySearch = str => {
 };
 
 onMounted(() => {
-  this.type_object = 'detal';
+  state.type_object = 'detal';
 });
 </script>
 

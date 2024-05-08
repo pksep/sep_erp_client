@@ -62,7 +62,7 @@ const keySearch = key => {
 };
 
 const getUserLogin = user_id => {
-  for (const user of this.getUsers) {
+  for (const user of state.getUsers) {
     if (user_id == user.id) return user.login;
   }
 

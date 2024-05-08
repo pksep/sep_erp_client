@@ -191,7 +191,7 @@ const state = reactive({
   key_show_confirm_modal: 0,
 
   loader: false,
-  allDetal: computed(() => store.getters.allDetal),
+  allDetal: computed(() => store.getters.allDetal()),
   allCbed: computed(() => store.getters.allCbed),
   allProduct: computed(() => store.getters.allProduct),
   hasAcess: computed(() =>
