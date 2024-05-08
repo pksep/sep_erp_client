@@ -100,7 +100,6 @@ onMounted(async () => {
     }
     state.toClick = false;
   });
-  // firstSpan.value = await document.querySelector('.first_span');
 });
 </script>
 <style>
