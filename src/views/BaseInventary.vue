@@ -115,9 +115,13 @@ import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
+import { useInventaryStore } from '@/stores/inventary.ts';
 
 const store = useStore();
 const router = useRouter();
+
+const inventaryStore = useInventaryStore();
+
 const state = reactive({
   inventaryT: null,
   inventaryPT: null,
@@ -131,10 +135,10 @@ const state = reactive({
   span: null,
   loader: false,
 
-  getTInventary: computed(() => store.getters.getTInventary),
-  getPTInventary: computed(() => store.getters.getPTInventary),
-  getInventary: computed(() => store.getters.getInventary),
-  getOneInventary: computed(() => store.getters.getOneInventary),
+  getTInventary: computed(() => inventaryStore.getTInventary),
+  getPTInventary: computed(() => inventaryStore.getPTInventary),
+  getInventary: computed(() => inventaryStore.getInventary),
+  getOneInventary: computed(() => inventaryStore.getOneInventary),
   hasRoleAcess: computed(() => store.getters.hasRoleAcess),
 
   hasAcess: computed(() =>
@@ -143,39 +147,39 @@ const state = reactive({
 });
 
 const unmount_attention = () => {
-  store.commit('filterToAttentionInventary');
+  inventaryStore.filterToAttentionInventary();
 };
 
 const search = val => {
-  store.commit('searchInventary', val);
+  inventaryStore.searchInventary(val);
 };
 
 const searchT = val => {
-  store.commit('searchTInventary', val);
+  inventaryStore.searchTInventary(val);
 };
 
 const searchTP = val => {
-  store.commit('searchPTInventary', val);
+  inventaryStore.searchPTInventary(val);
 };
 
 const clickTInventary = inventary => {
   if (state.inventaryT?.id == inventary?.id) {
-    store.commit('resetFilterInventary');
-    return store.commit('resetFilterTInventary');
+    inventaryStore.resetFilterInventary();
+    return inventaryStore.resetFilterTInventary();
   }
   state.inventaryT = inventary;
-  store.commit('filterPTByTInvetary', inventary);
+  inventaryStore.filterPTByTInvetary(inventary);
   if (inventary.inventary)
-    store.commit('filterNameInventaryByPT', inventary.inventary);
+    inventaryStore.filterNameInventaryByPT(inventary.inventary);
 };
 
 const clickPTInventary = inventary => {
   if (state?.inventaryPT?.id == inventary?.id)
-    return store.commit('resetFilterInventary');
+    return inventaryStore.resetFilterInventary();
 
   state.inventaryPT = inventary;
   if (inventary.inventary)
-    store.commit('filterNameInventaryByPT', inventary.inventary);
+    inventaryStore.filterNameInventaryByPT(inventary.inventary);
 };
 
 const clickInventary = async inventary => {
@@ -195,7 +199,7 @@ const copy = () => {
 
 const banned = async () => {
   if (!state.getOneInventary) return 0;
-  await store.dispatch('banInventary', state.getOneInventary.id);
+  await instrumentStore.banInventary(state.getOneInventary.id);
 };
 
 const setDocs = dc => {
@@ -217,9 +221,9 @@ const providershow = () => {
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchAllInventary');
-  await store.dispatch('fetchAllPInventary');
-  await store.dispatch('fetchAllNameInventary');
+  await inventaryStore.fetchAllInventary();
+  await inventaryStore.fetchAllPInventary();
+  await inventaryStore.fetchAllNameInventary();
   state.loader = false;
 });
 </script>

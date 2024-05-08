@@ -65,11 +65,13 @@ import DynamicComponentTable from '@/UI/DynamicComponentTable';
 
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
+import { useInventaryStore } from '@/stores/inventary.ts';
 
 const store = useStore();
 
 const props = defineProps(['get_one']);
 const emits = defineEmits(['unmount']);
+const inventaryStore = useInventaryStore();
 
 const state = reactive({
   inventaryT: null,
@@ -93,10 +95,10 @@ const state = reactive({
       true
     )
   ),
-  getTInventary: computed(() => store.getters.getTInventary),
-  getPTInventary: computed(() => store.getters.getPTInventary),
-  getInventary: computed(() => store.getters.getInventary),
-  getOneInventary: computed(() => store.getters.getOneInventary)
+  getTInventary: computed(() => inventaryStore.getTInventary),
+  getPTInventary: computed(() => inventaryStore.getPTInventary),
+  getInventary: computed(() => inventaryStore.getInventary),
+  getOneInventary: computed(() => inventaryStore.getOneInventary)
 });
 const destroyModalF = () => {
   state.destroyModalLeft = 'left-block-modal-hidden';
@@ -104,34 +106,34 @@ const destroyModalF = () => {
   state.hiddens = 'display: none;';
 };
 const search = val => {
-  store.commit('searchInventary', val);
+  inventaryStore.searchInventary();
 };
 const searchT = val => {
-  store.commit('searchTInventary', val);
+  inventaryStore.searchTInventary();
 };
 const searchTP = val => {
-  store.commit('searchPTInventary', val);
+  inventaryStore.searchPTInventary();
 };
 const clickTInventary = inventary => {
   if (state.inventaryT && state.inventaryT.id == inventary.id) {
-    store.commit('resetFilterInventary');
-    return store.commit('resetFilterTInventary');
+    inventaryStore.resetFilterInventary();
+    return inventaryStore.resetFilterTInventary();
   }
   state.inventaryT = inventary;
-  store.commit('filterPTByTInvetary', inventary);
+  inventaryStore.filterPTByTInvetary(inventary);
   if (inventary.inventary)
-    store.commit('filterNameMaterialByPT', inventary.inventary);
+    inventaryStore.filterNameMaterialByPT(inventary.inventary);
 };
 const clickPTInventary = inventary => {
   if (state.inventaryPT && state.inventaryPT.id == inventary.id)
-    return store.commit('resetFilterInventary');
+    return inventaryStore.resetFilterInventary();
   state.inventaryPT = inventary;
   if (inventary.inventary)
-    store.commit('filterNameMaterialByPT', inventary.inventary);
+    inventaryStore.filterNameMaterialByPT(inventary.inventary);
 };
 const clickInventary = async inventary => {
   state.inventary = inventary;
-  await store.dispatch('fetchOneInventary', inventary.id);
+  await inventaryStore.fetchOneInventary(inventary.id);
 };
 const addInventaryToList = () => {
   if (!state.inventary) return false;
@@ -145,9 +147,9 @@ onMounted(async () => {
   state.destroyModalLeft = 'left-block-modal';
   state.destroyModalRight = 'content-modal-right-menu';
   state.hiddens = 'opacity: 1;';
-  await store.dispatch('fetchAllInventary');
-  await store.dispatch('fetchAllPInventary');
-  await store.dispatch('fetchAllNameInventary');
+  await inventaryStore.fetchAllInventary();
+  await inventaryStore.fetchAllPInventary();
+  await inventaryStore.fetchAllNameInventary();
 });
 </script>
 
