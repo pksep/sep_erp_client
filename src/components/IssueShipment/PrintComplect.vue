@@ -198,7 +198,8 @@ onMounted(async () => {
     await childrenSord(props.shipments.id);
 
   if (state.getOneShipments.productId) {
-    const res = await this.getAllProductByIdLight(
+    const res = await store.dispatch(
+      'getAllProductByIdLight',
       state.getOneShipments.productId
     );
     if (res) state.select_product = res;

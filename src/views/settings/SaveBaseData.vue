@@ -130,7 +130,7 @@ const dropDB = async () => {
   if (!state.select_db) return false;
 
   state.loader = true;
-  const res = await this.fetchDropDB(this.select_db.name);
+  const res = await store.dispatch('fetchDropDB', state.select_db.name);
   state.loader = false;
 
   if (res) showMessage('', 'Резервная копия успешно удалена', 's');
