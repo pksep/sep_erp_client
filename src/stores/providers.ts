@@ -1,0 +1,365 @@
+import Req, { Reqi } from '../js/req';
+import { sortState, comparison } from '../js/';
+import { defineStore } from 'pinia';
+
+export const useProvidersStore = defineStore('providers', {
+  state: () => ({
+    _providers: [],
+    _onTimeProvider: [],
+    _oneProvider: {},
+
+    _tmpAttention: [],
+
+    _searchProvider: [],
+
+    _deliveries: [],
+    _waybills: [],
+    _waybillsCount: 0,
+    _waybillsSort: [],
+
+    _material: [],
+    _materialT: [],
+    _subtypeMaterial: [],
+
+    _sMaterial: [],
+    _sMaterialT: [],
+    _sMaterialPT: [],
+
+    _middlewareDateWaylbill: [],
+
+    _dateIs: '<'
+  }),
+  getters: {
+    allProvider: state => state._providers,
+    getSetProvider: state => state._oneProvider,
+    getAllDeliveries: state => state._deliveries,
+    getAllWaybills: state => state._waybills,
+    getAllWaybillsCount: state => state._waybillsCount,
+    getMaterialProvider: state => state._material,
+    getMaterialTProvider: state => state._materialT,
+    getMaterialPTProvider: state => state._subtypeMaterial
+  },
+  actions: {
+    async fetchGetProviders() {
+      const res = await Req(`api/provider`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.setAllProvider(result);
+      return result;
+    },
+    async fetchGetProvidersArchive() {
+      const res = await Req(`api/provider/archive/`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.setAllProvider(result);
+      return result;
+    },
+    async addOneProvider(, provider) {
+      const res = await Req(`api/provider`, {
+        method: 'POST',
+        body: provider
+      });
+      if (!res.ok) return false;
+
+      this.fetchGetProviders();
+    },
+    async fetchProviderBan(, id) {
+      const res = await Req(`api/provider/ban/${id}`);
+      if (!res.ok) return false;
+
+      this.removeProvider(id);
+    },
+    // ------------ Deliveries ------------
+    async fetchNewDeliveries(, data) {
+      const res = await Req(`api/deliveries`, {
+        method: 'POST',
+        body: data
+      });
+      if (!res.ok) return false;
+      return true;
+    },
+    async fetchGetDeliveries() {
+      const res = await Req(`api/deliveries`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.setAllDeliveries(result);
+      return result;
+    },
+    async updateDeliveries(, data) {
+      const res = await Req(`api/deliveries/update`, {
+        method: 'POST',
+        body: data
+      });
+      if (!res.ok) return false;
+      return true;
+    },
+    // ---------- Waybill ----------
+    async fetchGetDeliveriesComing() {
+      const res = await Req(`api/waybill/deliveriedcoming`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.setAllDeliveries(result);
+      return result;
+    },
+    async fetchPushWaybillCreate(data) {
+      const res = await Req(`api/waybill/create`, {
+        method: 'POST',
+        body: data
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
+    },
+    async fetchPushWaybillUpdate(data) {
+      const res = await Req(`api/waybill/update`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'PUT',
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
+    },
+    async deleteComingById(coming_id) {
+      const res = await Req(`api/waybill/${coming_id}`, {
+        method: 'delete'
+      });
+      if (!res.ok) return false;
+      return coming_id;
+    },
+    async fetchWaybill(data) {
+      const res = await Req(`api/waybill`, {
+        query: {
+          page: data.currentPage,
+          start: data.start,
+          end: data.end,
+          searchString: data.searchString
+        }
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.setAllWaybill(result);
+      return result;
+    },
+    async fetchWaybillById(waybill_id) {
+      const res = await Reqi(`api/waybill/${waybill_id}`);
+      return res;
+    },
+    async getWaybillByStockOrder(, { stock_order_id, stock_type }) {
+      const res = await Reqi(
+        `api/waybill/getByStockOrder/${stock_order_id}/${stock_type}`
+      );
+      return res;
+    },
+    // ---------- END WAYBILL ----------
+    async fetchAllProviderMaterialById(id) {
+      const res = await Req(`api/material/materialprovider/${id}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.materialForProvider(result);
+      return result;
+    },
+
+    async attachFileToProvider(data) {
+      const res = await Req(
+        `api/provider/files/${data.provider_id}/${data.file_id}`
+      );
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
+    }
+  },
+    setAllWaybill(result) {
+      this._waybills = this._waybills.concat(...result.rows);
+      this._waybillsCount = result.rows.length
+        ? result.count
+        : this._waybills.length;
+    },
+    clearWaybill() {
+      this.waybills = [];
+    },
+    setAllDeliveries(result) {
+      this._deliveries = result;
+    },
+    setAllProvider(result) {
+      this._providers = result;
+    },
+    removeProvider(id) {
+      this._providers = this._providers.filter(provider => provider.id != id);
+    },
+    setProviderState(provider) {
+      this._oneProvider = provider;
+    },
+    filterByMaterial(providers) {
+      if (this._onTimeProvider.length == 0)
+        this._onTimeProvider = this._providers;
+
+      this._providers = [];
+      for (const provider of this._onTimeProvider) {
+        for (const mat_provider of providers) {
+          if (mat_provider.id == provider.id) this._providers.push(provider);
+        }
+      }
+    },
+    clearFilterProviders() {
+      if (this._onTimeProvider.length) this._providers = this._onTimeProvider;
+    },
+    materialForProvider(material) {
+      this._material = material;
+      for (const mat of material) {
+        let check = false;
+        if (mat.typeMaterial) {
+          for (const inx in this._materialT) {
+            if (this._materialT[inx].materials[0].id == mat.typeMaterial.id) {
+              check = true;
+              this._materialT[inx].materials.push(mat);
+            }
+          }
+          if (!check)
+            this._materialT.push({ ...mat.material, materials: [mat] });
+          else check = false;
+          if (!this._materialT.length)
+            this._materialT.push({ ...mat.material, materials: [mat] });
+        }
+
+        check = false;
+        if (mat.subtypeMaterial) {
+          for (const inx in this._subtypeMaterial) {
+            if (this._subtypeMaterial[inx].id == mat.subtypeMaterial.id) {
+              check = true;
+              if (
+                this._subtypeMaterial[inx].materials &&
+                this._subtypeMaterial[inx].materials.length
+              )
+                this._subtypeMaterial[inx].materials.push(mat);
+              else this._subtypeMaterial[inx].materials = [mat];
+            }
+          }
+          if (!check)
+            this.subtypeMaterial.push({
+              ...mat.subtypeMaterial,
+              materials: [mat]
+            });
+          else check = false;
+          if (!this.subtypeMaterial.length)
+            this.subtypeMaterial.push({
+              ...mat.subtypeMaterial,
+              materials: [mat]
+            });
+        }
+      }
+    },
+    searchProviderMaterial(tm) {
+      if (!this._sMaterial.length) this._sMaterial = this._material;
+      this._material = this._sMaterial;
+
+      if (!tm) return;
+      this._material = this._material.filter(
+        t => t.name.slice(0, tm.length).toLowerCase() == tm.toLowerCase()
+      );
+    },
+    searchProviderTMaterial(tm) {
+      if (!this._sMaterialT.length) this._sMaterialT = this._materialT;
+      this._materialT = this._sMaterialT;
+
+      if (!tm) return;
+      this._materialT = this._materialT.filter(
+        t => t.name.slice(0, tm.length).toLowerCase() == tm.toLowerCase()
+      );
+    },
+    searchProviderPTMaterial(tm) {
+      if (!this._sMaterialPT.length) this._sMaterialPT = this._subtypeMaterial;
+
+      this._subtypeMaterial = this._sMaterialPT;
+      if (!tm) return;
+      this._subtypeMaterial = this._subtypeMaterial.filter(
+        t => t.name.slice(0, tm.length).toLowerCase() == tm.toLowerCase()
+      );
+    },
+    clearMaterialCurrentProducts() {
+      this._material = [];
+      this._materialT = [];
+      this._subtypeMaterial = [];
+
+      this._sMaterial = [];
+      this._sMaterialT = [];
+      this._sMaterialPT = [];
+    },
+    searchProviderMutations(tm) {
+      if (!this._searchProvider.length) this._searchProvider = this._providers;
+
+      this._providers = this._searchProvider;
+      if (!tm) return;
+
+      this._providers = this._providers.filter(
+        t =>
+          String(t.inn).slice(0, String(tm).length) == String(tm) ||
+          t.name.toLowerCase().indexOf(tm.toLowerCase(), 0) != -1
+      );
+    },
+    filterToAttentionProvider() {
+      if (this._tmpAttention.length == 0)
+        this._tmpAttention = this._providers;
+      else {
+        this._providers = this._tmpAttention;
+        return (this._tmpAttention = []);
+      }
+      this._providers = this._providers.filter(detal => detal.attention);
+    },
+    filterProviderToDate() {
+      this._dateIs = sortState(this.providers, this.dateIs);
+    },
+    filterComingData(range) {
+      if (!this._middleware_date_waylbill.length)
+        this._middleware_date_waylbill = this._waybills;
+
+      const start = new Date(range.start).toLocaleDateString('ru-RU');
+      const end = new Date(range.end).toLocaleDateString('ru-RU');
+      this._waybills = this._middleware_date_waylbill.filter(el => {
+        const dates = new Date(el.createdAt)
+          .toLocaleString('ru-RU')
+          .split(',')[0];
+        if (
+          dates &&
+          comparison(start, dates, '<=') &&
+          comparison(end, dates, '>=')
+        )
+          return el;
+      });
+    },
+    removeWaybillById(id) {
+      this._waybills = this._waybills.filter(el => el.id != id);
+      this._middlewareDateWaylbill = this._middlewareDateWaylbill.filter(
+        el => el.id != id
+      );
+    },
+    findArticlNamesWaybils(str) {
+      if (!this._waybillsSort.length) this._waybillsSort = this._waybills;
+
+      this._waybills = this._waybillsSort;
+
+      this._waybills = this._waybills.filter(way => {
+        const el = JSON.parse(way.product);
+        let find = false;
+        for (const inx in el) {
+          find =
+            el[inx]?.art.slice(0, str.length).toLowerCase() ==
+              str.toLowerCase() ||
+            el[inx].name?.toLowerCase()?.indexOf(str.toLowerCase(), 0) != -1;
+          if (inx == el.length - 1 || find) return find;
+        }
+      });
+    }
+});

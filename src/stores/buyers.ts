@@ -5,14 +5,14 @@ import Req from '../js/req';
 export const useBuyersStore = defineStore('buyers', {
   state: () => ({
     _allBuyers: [],
-    onebuyer: {},
+    _oneBuyer: {},
     _searchBuyer: [],
-    _tmp_attention: [],
-    _date_is: '<'
+    _tmpAttention: [],
+    _dateIs: '<'
   }),
   getters: {
     allBuyers: state => state._allBuyers,
-    getSetBuyer: state => state.onebuyer
+    getSetBuyer: state => state._oneBuyer
   },
   actions: {
     async fetchAllBuyers(light = false) {
@@ -33,7 +33,7 @@ export const useBuyersStore = defineStore('buyers', {
       return result;
     },
 
-    async addOneBuyer(buyer = {}) {
+    async add_oneBuyer(buyer = {}) {
       console.log(buyer, 'BUYER');
       const res = await Req(`api/buyer`, {
         method: 'POST',
@@ -53,7 +53,7 @@ export const useBuyersStore = defineStore('buyers', {
       this.removeBuyer(id);
     },
 
-    async updateOneBuyer(data = {}) {
+    async update_oneBuyer(data = {}) {
       const res = await Req(`api/buyer/update`, {
         method: 'POST',
         body: data
@@ -104,7 +104,7 @@ export const useBuyersStore = defineStore('buyers', {
     },
 
     setBuyerState(buyer) {
-      this.onebuyer = buyer;
+      this._oneBuyer = buyer;
     },
 
     searchBuyerMutations(tm) {
@@ -120,17 +120,16 @@ export const useBuyersStore = defineStore('buyers', {
     },
 
     filterToAttentionBuyer() {
-      if (this._tmp_attention.length == 0)
-        this._tmp_attention = this._allBuyers;
+      if (this._tmpAttention.length == 0) this._tmpAttention = this._allBuyers;
       else {
-        this._allBuyers = this._tmp_attention;
-        return (this._tmp_attention = []);
+        this._allBuyers = this._tmpAttention;
+        return (this._tmpAttention = []);
       }
       this._allBuyers = this._allBuyers.filter(detal => detal.attention);
     },
 
     filterBuyerToDate() {
-      this._date_is = sortState(this._allBuyers, this._date_is);
+      this._dateIs = sortState(this._allBuyers, this._dateIs);
     }
   }
 });
