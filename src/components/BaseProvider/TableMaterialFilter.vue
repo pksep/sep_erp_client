@@ -64,31 +64,33 @@
 import { eSelectSpan } from '@/js/methods';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
+import { useProvidersStore } from '@/stores/providers.ts';
 
 const emits = defineEmits(['unmount_material']);
 const props = defineProps(['id_product', 'is_empty']);
 
 const store = useStore();
+const providersStore = useProvidersStore();
 const state = reactive({
   loader: false,
   span_gt: null,
   span_gpt: null,
   span_gppt: null,
-  getMaterialProvider: computed(() => store.getters.getMaterialProvider),
-  getMaterialTProvider: computed(() => store.getters.getMaterialTProvider),
-  getMaterialPTProvider: computed(() => store.getters.getMaterialPTProvider)
+  getMaterialProvider: computed(() => providersStore.getMaterialProvider),
+  getMaterialTProvider: computed(() => providersStore.getMaterialTProvider),
+  getMaterialPTProvider: computed(() => providersStore.getMaterialPTProvider)
 });
 
 const searchByName = val => {
-  store.commit('searchProviderMaterial', val);
+  providersStore.searchProviderMaterial(val);
 };
 
 const searchByType = val => {
-  store.commit('searchProviderTMaterial', val);
+  providersStore.searchProviderTMaterial(val);
 };
 
 const searchBySubtype = val => {
-  store.commit('searchProviderPTMaterial', val);
+  providersStore.searchProviderPTMaterial(val);
 };
 
 const handleMaterialTypeProvider = (mat, span) => {
@@ -108,8 +110,8 @@ onMounted(async () => {
   state.loader = true;
 
   if (props.id_product)
-    await store.dispatch('fetchAllProviderMaterialById', props.id_product);
-  if (props.is_empty) store.commit('clearMaterialCurrentProducts');
+    await providersStore.fetchAllProviderMaterialById(props.id_product);
+  if (props.is_empty) providersStore.clearMaterialCurrentProducts();
 
   state.loader = false;
 });

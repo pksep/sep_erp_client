@@ -41,7 +41,7 @@
 </template>
 <script setup>
 import { eSelectSpan } from '../../js/methods';
-import { useStore } from 'vuex';
+import { useProvidersStore } from '@/stores/providers.ts';
 import { reactive } from 'vue';
 
 const emits = defineEmits(['unmount']);
@@ -50,7 +50,7 @@ const props = defineProps([
   'attention',
   'hide_filter_responsibil'
 ]);
-const store = useStore();
+const providersStore = useProvidersStore();
 const state = reactive({
   span_provider: null
 });
@@ -62,6 +62,6 @@ const setProvider = (provider, e) => {
 };
 
 const keySearch = key => {
-  store.commit('searchProviderMutations', String(key));
+  providersStore.searchProviderMutations(String(key));
 };
 </script>

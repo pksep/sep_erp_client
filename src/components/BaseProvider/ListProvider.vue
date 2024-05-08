@@ -29,16 +29,18 @@ import { useModal } from '../../mixins/composable/useModal';
 import TableProvider from './TableProvider';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
+import { useProvidersStore } from '@/stores/providers.ts';
 
 const emits = defineEmits(['unmount']);
 const store = useStore();
+const providersStore = useProvidersStore();
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const state = reactive({
   provider: null,
-  allProvider: computed(() => store.getters.allProvider),
+  allProvider: computed(() => providersStore.allProvider),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('baseProvider', 'changeEverything')
   )
@@ -53,7 +55,7 @@ const addProvider = () => {
 };
 
 onMounted(async () => {
-  await store.dispatch('fetchGetProviders');
+  await providersStore.fetchGetProviders();
 });
 </script>
 

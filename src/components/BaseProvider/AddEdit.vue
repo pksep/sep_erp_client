@@ -230,10 +230,13 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useProvidersStore } from '@/stores/providers.ts';
 
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
+const providersStore = useProvidersStore();
+
 const state = reactive({
   obj: {
     id: null,
@@ -276,7 +279,7 @@ const state = reactive({
   showModalFile: false,
   fileModalKey: random(1, 999),
   dataMedia: [],
-  getSetProvider: computed(() => store.getters.getSetProvider),
+  getSetProvider: computed(() => providersStore.getSetProvider),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('baseProvider', 'changeEverything')
   )
@@ -368,7 +371,7 @@ const addProvider = async () => {
   const files = state.obj.documents.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
-  await store.dispatch('addOneProvider', state.formData);
+  await providersStore.addOneProvider(state.formData);
   router.push('/baseprovider');
   store.commit('delitPathNavigate', route.path);
 };

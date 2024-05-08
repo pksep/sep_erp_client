@@ -247,13 +247,13 @@ export const useProvidersStore = defineStore('providers', {
             }
           }
           if (!check)
-            this.subtypeMaterial.push({
+            this._subtypeMaterial.push({
               ...mat.subtypeMaterial,
               materials: [mat]
             });
           else check = false;
-          if (!this.subtypeMaterial.length)
-            this.subtypeMaterial.push({
+          if (!this._subtypeMaterial.length)
+            this._subtypeMaterial.push({
               ...mat.subtypeMaterial,
               materials: [mat]
             });

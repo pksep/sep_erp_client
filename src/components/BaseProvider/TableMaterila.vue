@@ -63,16 +63,18 @@
 import { useStore } from 'vuex';
 import { eSelectSpan } from '../../js/methods';
 import { computed, onMounted, reactive } from 'vue';
+import { useProvidersStore } from '@/stores/providers.ts';
 
 const emits = defineEmits(['unmount']);
 
 const store = useStore();
+const providersStore = useProvidersStore();
 const state = reactive({
   span_m_type: null,
   span_pm_type: null,
-  alltypeMaterials: computed(() => store.getters.alltypeMaterials),
-  allSubTypeMaterial: computed(() => store.getters.allSubTypeMaterial),
-  getAllMaterials: computed(() => store.getters.getAllMaterials)
+  alltypeMaterials: computed(() => providersStore.alltypeMaterials),
+  allSubTypeMaterial: computed(() => providersStore.allSubTypeMaterial),
+  getAllMaterials: computed(() => providersStore.getAllMaterials)
 });
 
 const clicksGName = material => {
@@ -81,28 +83,28 @@ const clicksGName = material => {
 };
 
 const clickMat = (mat, e) => {
-  store.commit('filterByNameMaterialSubtype', mat);
+  providersStore.filterByNameMaterialSubtype(mat);
   state.span_m_type = eSelectSpan(state.span_m_type, e);
 };
 
 const clickPodMat = (mat, e) => {
-  store.commit('filterByNameMaterial', mat);
+  providersStore.filterByNameMaterial(mat);
   state.span_pm_type = eSelectSpan(state.span_pm_type, e);
 };
 
 const searchT = val => {
-  store.commit('searchTypeMutation', val);
+  providersStore.searchTypeMutation(val);
 };
 
 const searchPT = val => {
-  store.commit('searchSubtypeMaterial', val);
+  providersStore.searchSubtypeMaterial(val);
 };
 
 const searchN = val => {
-  store.commit('searchMaterialMutation', val);
+  providersStore.searchMaterialMutation(val);
 };
 
 onMounted(async () => {
-  await store.dispatch('fetchAllProviderMaterial');
+  await providersStore.fetchAllProviderMaterialById();
 });
 </script>
