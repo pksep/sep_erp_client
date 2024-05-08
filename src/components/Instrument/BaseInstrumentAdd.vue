@@ -138,7 +138,7 @@
       :fileArrModal="state.arrFileGet"
       @unmount="unmount_filemodal"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup>
@@ -153,10 +153,13 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter, useRoute } from 'vue-router';
+import { useInstrumentStore } from '@/stores/instrument.ts';
 
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
+const instrumentStore = useInstrumentStore();
+
 const state = reactive({
   TInstrument: null,
   PTInstrument: null,
@@ -183,9 +186,9 @@ const state = reactive({
   loader: false,
   attention: false,
 
-  allTInstrument: computed(() => store.getters.allTInstrument),
-  allPTInstrument: computed(() => store.getters.allPTInstrument),
-  getLinkIdInstrument: computed(() => store.getters.getLinkIdInstrument),
+  allTInstrument: computed(() => instrumentStore._allTInstrument),
+  allPTInstrument: computed(() => instrumentStore._allPTInstrument),
+  getLinkIdInstrument: computed(() => instrumentStore._getLinkIdInstrument),
 
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('baseTools', 'changeEverything')
@@ -212,14 +215,14 @@ const addFileModal = () => {
   state.showModalFile = true;
 };
 const addInstrument = async () => {
-  if (!this.PTInstrument) return showMessage('', 'Выберите Подтип', 'w');
-  if (!this.TInstrument) return showMessage('', 'Выберите тип', 'w');
-  if (this.obj.name.length < 3)
+  if (!state.PTInstrument) return showMessage('', 'Выберите Подтип', 'w');
+  if (!state.TInstrument) return showMessage('', 'Выберите тип', 'w');
+  if (state.obj.name.length < 3)
     return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
 
-  if (!this.formData) this.formData = new FormData();
+  if (!state.formData) this.formData = new FormData();
 
-  if (this.providersId) this.providersId = JSON.stringify(this.providersId);
+  if (state.providersId) this.providersId = JSON.stringify(state.providersId);
 
   state.formData.append('rootParentId', state.TInstrument.id);
   state.formData.append('name', state.obj.name);
@@ -234,14 +237,14 @@ const addInstrument = async () => {
   const file_arr = state.arrFileGet.map(file => file.id);
   state.formData.append('documents_base', JSON.stringify(file_arr));
 
-  await store.dispatch('addNameInstrument', state.formData);
+  await instrumentStore.addNameInstrument(state.formData);
 
   state.exit();
 };
 // ADD FILE and SET INSTRUMENT TO TABLE
 const clickTInstrument = instrument => {
   state.TInstrument = instrument;
-  store.commit('filterAllpInstrument', instrument);
+  instrumentStore.filterAllpInstrument(instrument);
 };
 const clickPTInstrument = PTInstrument => {
   state.PTInstrument = PTInstrument;
@@ -261,23 +264,23 @@ const file_unmount = e => {
   }
 };
 const serhType = inst => {
-  store.commit('searchTypeInst', inst);
+  instrumentStore.searchTypeInst(inst);
 };
 const serhPType = inst => {
-  store.commit('searchPTInst', inst);
+  instrumentStore.searchPTInst(inst);
 };
 const exit = () => {
   router.push('/basetools');
-  store.commit('delitPathNavigate', route.path);
+  instrumentStore.delitPathNavigate(route.path);
 };
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchAllInstruments');
+  await instrumentStore.fetchAllInstruments();
   store.commit('getInstansTools', state.getLinkIdInstrument || 0);
   if (!state.getLinkIdInstrument) {
-    await store.dispatch('fetchAllInstruments');
-    await store.dispatch('getPTInstrumentList');
+    await instrumentStore.fetchAllInstruments();
+    await instrumentStore.getPTInstrumentList();
   }
   state.loader = false;
 });
