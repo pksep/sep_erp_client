@@ -3,27 +3,24 @@ import { defineStore } from 'pinia';
 
 export const useInstrumentStore = defineStore('instrument', {
   state: () => ({
-    TInstrument: [],
-    PTInstrument: [],
-    PPTInstrument: [],
-    nameInstrument: {},
-
-    tmp_attention: [],
-
-    instansTInstrument: [],
-    instansPTInstrument: [],
-    linkId: 0,
-
-    searchTypeInst: [],
-    searchPTypeInst: [],
-    searchNameInst: []
+    _TInstrument: [],
+    _PTInstrument: [],
+    _PPTInstrument: [],
+    _nameInstrument: {},
+    _tmpAttention: [],
+    _instansTInstrument: [],
+    _instansPTInstrument: [],
+    _linkId: 0,
+    _searchTypeInst: [],
+    _searchPTypeInst: [],
+    _searchNameInst: []
   }),
   getters: {
-    allTInstrument: state => state.TInstrument,
-    allPTInstrument: state => state.PTInstrument,
-    allPPTInstrument: state => state.PPTInstrument,
-    getOneNameInstrument: state => state.nameInstrument,
-    getLinkIdInstrument: state => state.linkId
+    allTInstrument: state => state._TInstrument,
+    allPTInstrument: state => state._PTInstrument,
+    allPPTInstrument: state => state._PPTInstrument,
+    getOneNameInstrument: state => state._nameInstrument,
+    getLinkIdInstrument: state => state._linkId
   },
   actions: {
     async fetchAllInstruments() {
@@ -198,157 +195,161 @@ export const useInstrumentStore = defineStore('instrument', {
       console.log(result);
     },
     pushAllNameInstrument(data) {
-      this.PPTInstrument = data;
+      this._PPTInstrument = data;
     },
     pushPTInstrumentList(data) {
-      this.PTInstrument = data;
+      this._PTInstrument = data;
     },
     hideNameInstrument(id) {
-      this.PPTInstrument = this.PPTInstrument.filter(inst => inst.id != id);
+      this._PPTInstrument = this._PPTInstrument.filter(inst => inst.id != id);
       // Найти родителя и удалиться из него
-      this.TInstrument.forEach(el => {
+      this._TInstrument.forEach(el => {
         el.nameInstruments = el.nameInstruments.filter(e => e.id != id);
       });
-      this.instansTInstrument.forEach(el => {
+      this._instansTInstrument.forEach(el => {
         el.nameInstruments = el.nameInstruments.filter(e => e.id != id);
       });
-      this.PTInstrument.forEach(el => {
+      this._PTInstrument.forEach(el => {
         el.nameInstrument = el.nameInstrument.filter(e => e.id != id);
       });
     },
     addOneNameInstrument(nameInstrument) {
-      this.nameInstrument = nameInstrument;
+      this._nameInstrument = nameInstrument;
     },
     getAllName(data) {
-      this.PPTInstrument = data.nameInstrument.filter(
+      this._PPTInstrument = data.nameInstrument.filter(
         nameInstrument => !nameInstrument.ban
       );
     },
     addAllTInstrument(instruments) {
-      this.TInstrument = instruments;
+      this._TInstrument = instruments;
     },
     addOneTInstrument(instrument) {
-      this.TInstrument.push(instrument);
+      this._TInstrument.push(instrument);
     },
     removeTInstrument(id) {
-      this.TInstrument = this.TInstrument.filter(instr => instr.id != id);
+      this._TInstrument = this._TInstrument.filter(instr => instr.id != id);
     },
     addOnePTInstrument(PTInstrument) {
-      if (!this.PTInstrument) this.PTInstrument = [];
-      this.PTInstrument.push(PTInstrument);
+      if (!this._PTInstrument) this._PTInstrument = [];
+      this._PTInstrument.push(PTInstrument);
     },
     filterAllpInstrument(instrument) {
-      if (!instrument.pInstruments) this.PTInstrument = [];
+      if (!instrument.pInstruments) this._PTInstrument = [];
 
-      this.PTInstrument = instrument.pInstruments;
-      if (!instrument.nameInstruments) this.PPTInstrument = [];
-      this.PPTInstrument = instrument.nameInstruments.filter(el => !el.ban);
+      this._PTInstrument = instrument.pInstruments;
+      if (!instrument.nameInstruments) this._PPTInstrument = [];
+      this._PPTInstrument = instrument.nameInstruments.filter(el => !el.ban);
     },
     removePTInstrument(id) {
-      this.PTInstrument = this.PTInstrument.filter(pI => pI.id != id);
+      this._PTInstrument = this._PTInstrument.filter(pI => pI.id != id);
     },
     updatePTInstrument(result) {
-      this.PTInstrument = this.PTInstrument.map(pt =>
+      this._PTInstrument = this._PTInstrument.map(pt =>
         pt.id == result.id ? result : pt
       );
     },
     filterAllInstrumentNyId(id) {
-      this.TInstrument = this.TInstrument.filter(pI => pI.id == id.type);
-      this.PTInstrument = this.PTInstrument.filter(p => p.id == id.pType);
+      this._TInstrument = this._TInstrument.filter(pI => pI.id == id.type);
+      this._PTInstrument = this._PTInstrument.filter(p => p.id == id.pType);
     },
     throwInstansInstruments() {
-      this.instansTInstrument = [];
-      this.instansPTInstrument = [];
-      this.PPTInstrument = [];
-      this.linkId = 0;
+      this._instansTInstrument = [];
+      this._instansPTInstrument = [];
+      this._PPTInstrument = [];
+      this._linkId = 0;
     },
     getInstansTools(instans) {
-      this.searchTypeInst = [];
-      this.searchPTypeInst = [];
-      this.searchNameInst = [];
+      this._searchTypeInst = [];
+      this._searchPTypeInst = [];
+      this._searchNameInst = [];
 
       if (instans == 0) {
-        this.TInstrument = this.instansTInstrument;
-        this.PTInstrument = this.instansPTInstrument;
-        this.PPTInstrument = [];
-        this.PTInstrument.forEach(el => {
+        this._TInstrument = this._instansTInstrument;
+        this._PTInstrument = this._instansPTInstrument;
+        this._PPTInstrument = [];
+        this._PTInstrument.forEach(el => {
           el.nameInstrument.forEach(name => {
-            if (!name.ban) this.PPTInstrument.push(name);
+            if (!name.ban) this._PPTInstrument.push(name);
           });
         });
-        this.linkId = 0;
+        this._linkId = 0;
         return 0;
       }
-      if (this.instansTInstrument.length == 0)
-        this.instansTInstrument = this.TInstrument;
-      if (this.instansPTInstrument.length == 0)
-        this.instansPTInstrument = this.PTInstrument;
+      if (this._instansTInstrument.length == 0)
+        this._instansTInstrument = this._TInstrument;
+      if (this._instansPTInstrument.length == 0)
+        this._instansPTInstrument = this._PTInstrument;
 
-      this.linkId = instans;
+      this._linkId = instans;
 
-      this.TInstrument = this.instansTInstrument.filter(
+      this._TInstrument = this._instansTInstrument.filter(
         inst => inst.instans == instans
       );
       if (
-        this.instansPTInstrument.length &&
-        this.instansPTInstrument[0].instruments.length
+        this._instansPTInstrument.length &&
+        this._instansPTInstrument[0].instruments.length
       ) {
-        this.PTInstrument = this.instansPTInstrument.filter(
+        this._PTInstrument = this._instansPTInstrument.filter(
           inst => inst.instruments[0].instans == instans
         );
       }
 
-      this.PPTInstrument = [];
-      this.PTInstrument.forEach(el => {
+      this._PPTInstrument = [];
+      this._PTInstrument.forEach(el => {
         el.nameInstrument.forEach(name => {
-          if (!name.ban) this.PPTInstrument.push(name);
+          if (!name.ban) this._PPTInstrument.push(name);
         });
       });
     },
     searchTypeInst(inst) {
-      if (!this.searchTypeInst.length) this.searchTypeInst = this.TInstrument;
+      if (!this._searchTypeInst.length)
+        this._searchTypeInst = this._TInstrument;
 
-      this.TInstrument = this.searchTypeInst;
+      this._TInstrument = this._searchTypeInst;
       if (!inst) return;
 
-      this.TInstrument = this.TInstrument.filter(
+      this._TInstrument = this._TInstrument.filter(
         t => t.name.slice(0, inst.length).toLowerCase() == inst.toLowerCase()
       );
     },
     searchPTInst(inst) {
-      if (!this.searchPTypeInst.length)
-        this.searchPTypeInst = this.PTInstrument;
+      if (!this._searchPTypeInst.length)
+        this._searchPTypeInst = this._PTInstrument;
 
-      this.PTInstrument = this.searchPTypeInst;
+      this._PTInstrument = this._searchPTypeInst;
       if (!inst) return;
 
-      this.PTInstrument = this.PTInstrument.filter(
+      this._PTInstrument = this._PTInstrument.filter(
         t => t.name.slice(0, inst.length).toLowerCase() == inst.toLowerCase()
       );
     },
     searchNameInst(inst) {
-      if (!this.searchNameInst.length) this.searchNameInst = this.PPTInstrument;
+      if (!this._searchNameInst.length)
+        this._searchNameInst = this._PPTInstrument;
 
-      this.PPTInstrument = this.searchNameInst;
+      this._PPTInstrument = this._searchNameInst;
       if (!inst) return;
 
-      this.PPTInstrument = this.PPTInstrument.filter(
+      this._PPTInstrument = this._PPTInstrument.filter(
         t => t.name.slice(0, inst.length).toLowerCase() == inst.toLowerCase()
       );
     },
     clearCascheInstrument() {
-      this.PPTInstrument = [];
-      this.TInstrument = [];
-      this.PTInstrument = [];
+      this._PPTInstrument = [];
+      this._TInstrument = [];
+      this._PTInstrument = [];
     },
     filterToAttentionTools() {
-      if (this.tmp_attention.length == 0)
-        this.tmp_attention = this.PPTInstrument;
+      if (this.tmpAttention.length == 0)
+        this.tmpAttention = this._PPTInstrument;
       else {
-        this.PPTInstrument = this.tmp_attention;
-        return (this.tmp_attention = []);
+        this._PPTInstrument = this.tmpAttention;
+        return (this.tmpAttention = []);
       }
-      this.PPTInstrument = this.PPTInstrument.filter(detal => detal.attention);
+      this._PPTInstrument = this._PPTInstrument.filter(
+        detal => detal.attention
+      );
     }
   }
 });

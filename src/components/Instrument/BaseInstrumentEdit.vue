@@ -148,10 +148,12 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import { computed, onMounted, onUpdated, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useStore } from 'vuex';
+import { useInstrumentStore } from '@/stores/instrument.ts';
 
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
+const instrumentStore = useInstrumentStore();
 
 const state = reactive({
   TInstrument: null,
@@ -181,9 +183,9 @@ const state = reactive({
   showModalFile: false,
   arrFileGet: [],
   dataMedia: [],
-  allTInstrument: computed(() => store.getters.allTInstrument),
-  allPTInstrument: computed(() => store.getters.allPTInstrument),
-  getOneNameInstrument: computed(() => store.getters.getOneNameInstrument),
+  allTInstrument: computed(() => instrumentStore.allTInstrument),
+  allPTInstrument: computed(() => instrumentStore.allPTInstrument),
+  getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('baseTools', 'changeEverything')
   )
@@ -222,13 +224,13 @@ const addInstrument = async () => {
 
   if (route.params.copy == 'false') {
     state.formData.append('id', state.obj.id);
-    await store.dispatch('updateNameInstrument', state.formData);
+    await instrumentStore.updateNameInstrument(state.formData);
   } else {
     if (!state.PTInstrument && !state.TInstrument) return 0;
 
     state.formData.append('rootParentId', state.TInstrument.id);
     state.formData.append('parentId', state.PTInstrument.id);
-    await store.dispatch('addNameInstrument', state.formData);
+    await instrumentStore.addNameInstrument(state.formData);
   }
   exit();
 };
@@ -239,7 +241,7 @@ const addFileModal = () => {
 };
 const removeFile = async () => {
   if (isEmpty(state.itemFiles)) return 0;
-  await store.dispatch('removeFileInstrument', state.itemFiles.id);
+  await instrumentStore.removeFileInstrument(state.itemFiles.id);
   state.documents = state.documents.filter(dc => dc.id != state.itemFiles.id);
 };
 
@@ -261,7 +263,7 @@ const checkedUpdate = () => {
   if (isEmpty(state.getOneNameInstrument)) return router.push('/basetools');
 
   if (route.params.copy == 'false') {
-    store.commit('filterAllInstrumentNyId', {
+    instrumentStore.filterAllInstrumentNyId({
       type: state.getOneNameInstrument.rootParentId,
       pType: state.getOneNameInstrument.parent.id
     });
@@ -290,7 +292,7 @@ const checkedUpdate = () => {
 
 const clickTInstrument = instrument => {
   state.TInstrument = instrument;
-  store.commit('filterAllpInstrument', instrument);
+  instrumentStore.filterAllpInstrument(instrument);
 };
 
 const clickPTInstrument = PTInstrument => {
@@ -322,7 +324,7 @@ onUpdated(() => {
 onMounted(async () => {
   state.loader = true;
   if (!route.params.id) return exit();
-  await store.dispatch('fetchOneNameInstrument', route.params.id);
+  await instrumentStore.fetchOneNameInstrument(route.params.id);
   await checkedUpdate();
   state.loader = false;
 });

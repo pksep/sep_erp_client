@@ -87,15 +87,16 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
 
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '../../mixins/composable/useModal';
+import { useInstrumentStore } from '@/stores/instrument.ts';
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const props = defineProps(['id']);
-const store = useStore();
+const instrumentStore = useInstrumentStore();
+
 const state = reactive({
   inputs: '',
   itemFiles: null,
@@ -103,10 +104,7 @@ const state = reactive({
   showProviders: false,
   keyProvidersModal: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
-  allTInstrument: computed(() => store.getters.allTInstrument),
-  allPTInstrument: computed(() => store.getters.allPTInstrument),
-  allPPTInstrument: computed(() => store.getters.allPPTInstrument),
-  getOneNameInstrument: computed(() => store.getters.getOneNameInstrument)
+  getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument)
 });
 
 const setDocs = dc => {
@@ -125,7 +123,7 @@ const providershow = () => {
 };
 onMounted(async () => {
   if (!props.id) return destroyModalF();
-  await store.dispatch('fetchOneNameInstrument', props.id);
+  await instrumentStore.fetchOneNameInstrument(props.id);
 });
 </script>
 <style scoped>

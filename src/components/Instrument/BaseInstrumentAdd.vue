@@ -186,9 +186,9 @@ const state = reactive({
   loader: false,
   attention: false,
 
-  allTInstrument: computed(() => instrumentStore._allTInstrument),
-  allPTInstrument: computed(() => instrumentStore._allPTInstrument),
-  getLinkIdInstrument: computed(() => instrumentStore._getLinkIdInstrument),
+  allTInstrument: computed(() => instrumentStore.allTInstrument),
+  allPTInstrument: computed(() => instrumentStore.allPTInstrument),
+  getLinkIdInstrument: computed(() => instrumentStore.getLinkIdInstrument),
 
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('baseTools', 'changeEverything')
@@ -242,7 +242,7 @@ const addInstrument = async () => {
 
   await instrumentStore.addNameInstrument(state.formData);
 
-  state.exit();
+  exit();
 };
 // ADD FILE and SET INSTRUMENT TO TABLE
 const clickTInstrument = instrument => {
@@ -274,7 +274,7 @@ const serhPType = inst => {
 };
 const exit = () => {
   router.push('/basetools');
-  instrumentStore.delitPathNavigate(route.path);
+  store.commit('delitPathNavigate', route.path);
 };
 
 onMounted(async () => {
