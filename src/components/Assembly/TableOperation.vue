@@ -15,7 +15,7 @@
       </p>
     </div>
 
-    <h4>Сортировка по родителю по родителю:</h4>
+    <h4>Сортировка по родителю:</h4>
     <SelectObject @unmount="unmount_select_object" />
 
     <div class="body_container">
@@ -554,6 +554,7 @@ import { usePrintTable } from '@/mixins/composable/usePrintTable';
 import { onMounted, reactive, computed, watch, nextTick } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
+import { useAssembleStore } from '@/stores/assemble.ts';
 
 const props = defineProps({
   type_operation_id: Number,
@@ -566,6 +567,8 @@ const { showOrHiddenTh, thToggleShow } = usePrintTable([
   'th12',
   'th14'
 ]);
+
+const assembleStore = useAssembleStore();
 const router = useRouter();
 
 const state = reactive({
@@ -603,7 +606,7 @@ const state = reactive({
   css: {
     tbody_header: 'fixed_table_85'
   },
-  getAssembles: computed(() => store.getters.getAssembles),
+  getAssembles: computed(() => assembleStore.getAssembles),
   getUsers: computed(() => store.getters.getUsers),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('baseBuyer', 'changeEverything')
@@ -644,7 +647,7 @@ const unmount_select_object = async data => {
   }
   state.loader = false;
 
-  if (children_cbeds) store.commit('filterAssemblByShipments', children_cbeds);
+  if (children_cbeds) assembleStore.filterAssemblByShipments(children_cbeds);
   else
     return showMessage(
       '',
@@ -660,7 +663,7 @@ const unmount_marks = res => {
       state.assembly_set.marks.push(res);
 
     console.log(res);
-    store.commit('addMarksForAssembly', res);
+    assembleStore.addMarksForAssembly(res);
     showMessage('', 'Отметка о выполнении успешно создана', 's');
   } else showMessage('', 'Произошла ошибка при обработки запроса', 'e');
 };
@@ -671,11 +674,11 @@ const setObject = ass => {
 };
 
 const filterWorks = work => {
-  store.commit('filterAssemblByShipments', work.cbed_ids);
+  assembleStore.filterAssemblByShipments(work.cbed_ids);
 };
 
 const keySearch = str => {
-  store.commit('sortAssemply', str);
+  assembleStore.sortAssemply(str);
 };
 
 const returnDateShipments = ass => {
@@ -686,7 +689,7 @@ const returnDateShipments = ass => {
 };
 
 const toSetOrders = shipments => {
-  store.commit('filterAssemblByShipments', shipments.cbed_ids);
+  assembleStore.filterAssemblByShipments(shipments.cbed_ids);
 };
 
 // Формируем заявку в архиве
@@ -846,7 +849,7 @@ const getUserById = user_Id => {
 
 const clearAllAssembly = async () => {
   state.loader = true;
-  store.commit('clearAssemble');
+  assembleStore.clearAssemble();
   await initialAssembleTypeOperation();
   state.loader = false;
 };

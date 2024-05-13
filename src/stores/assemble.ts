@@ -1,0 +1,367 @@
+import Req, { Reqi } from '../js/req';
+import { moreMinusNum, sortDateShipmentsWorkings } from '../js/methods';
+
+import { defineStore } from 'pinia';
+export const useAssembleStore = defineStore('assemble', {
+  state: () => ({
+    _assembles: [],
+    _filterAssembl: [],
+    _filterAssReadiness: [],
+    _assembleCount: 0
+  }),
+  getters: {
+    getAssembles: state => state._assembles,
+    getAssemblesCount: state => state._assembleCount
+  },
+  actions: {
+    async fetchAssemble(isBan = false) {
+      const res = await Req(`api/assemble/all/${isBan}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.allAssemble(result);
+    },
+
+    async fetchAssemblePlan(data) {
+      const res = await Req(`api/assemble/asstoplan`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.allAssemble(result);
+    },
+    async fetchCreateAssemble(data) {
+      const res = await Req(`api/assemble`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify({ ...data })
+      });
+
+      if (!res.ok) return false;
+      return true;
+    },
+    async fetchUpdateAssemble(data) {
+      const res = await Req(`api/assemble`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'put',
+        body: JSON.stringify({ ...data })
+      });
+
+      if (!res.ok) return false;
+      return true;
+    },
+    /**
+     * Получаем сборку по ID
+     * @param {*} id
+     * @returns
+     */
+    async fetchAssembleById(id) {
+      const result = await Reqi(`api/assemble/${id}`);
+      return result;
+    },
+    async fetchAssemblyDelete(id) {
+      const res = await Req(`api/assemble/${id}`, {
+        method: 'delete'
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.deleteAssemble(id);
+      return result;
+    },
+    async fetchCombackAssemble(id) {
+      const res = await Req(`api/assemble/comback/${id}`, {
+        method: 'put'
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.deleteAssemble(id);
+      return result;
+    },
+    async fetchAllAssembleTypeOperation(op_id) {
+      const res = await Req(`api/assemble/typeoperation/${op_id}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.allAssembleOperation(result);
+      return result;
+    },
+    async fetchCreateAssembleKit(data) {
+      return await Reqi(`api/assemble/complectkit/create`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify({ ...data })
+      });
+    },
+    /**
+     *
+     * @param {*} ctx
+     * @param {*} data : {
+     *  offset: number
+     *  status: string
+     *  date_rande: { start: date, end: date }
+     *  search_str: string | null
+     *  sort_kit_count: string,
+     *  responsible_user: number,
+     *  assembly_id: number
+     * }
+     * @returns
+     */
+    async fetchGetAssembleKit(
+      data = {
+        currentPage: 1,
+        offset: 0,
+        status: 'all',
+        date_range: {
+          start: new Date(),
+          end: new Date()
+        },
+        search_str: null,
+        sort_kit_count: 'all',
+        responsible_user: 0,
+        assembly_id: 0,
+        cbeds_ids: []
+      }
+    ) {
+      const res = await Req(`api/assemble/complectkit/getall/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+      const result = await res.json();
+
+      this.allAssemble(result);
+    },
+    /**
+     *
+     * @param {*} data : {
+     *  status: string
+     *  date_rande: { start: date, end: date }
+     *  search_str: string | null
+     *  sort_kit_count: string
+     *  responsible_user: number
+     * }
+     * @returns
+     */
+    async countAssembleKit(
+      data = {
+        status: 'Собрано',
+        date_range: {
+          start: new Date(),
+          end: new Date()
+        },
+        search_str: null,
+        responsible_user: 0
+      }
+    ) {
+      const res = await Req(`api/assemble/count_kit/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
+    },
+    async fetchAssembleKitByAssId(assembly_id) {
+      const result = await Reqi(
+        `api/assemble/complectkit/getbyassembly/${assembly_id}`
+      );
+      return result;
+    },
+    async fetchUpdateAssembleKitResponsible(data) {
+      const res = await Req(
+        `api/assemble/complectkit/update_responsible/${data.id}/${data.user_id}`
+      );
+      if (!res.ok) return false;
+      const result = await res.json();
+      this.kitUpdateResponsible(result);
+    },
+    async fetchUpdateAssembleKit(data) {
+      const res = await Req(`api/assemble/complectkit/update`, {
+        method: 'put',
+        body: data
+      });
+      if (!res.ok) return false;
+      const result = await res.json();
+
+      this.kitUpdateResponsible(result);
+      return true;
+    },
+    async fetchAsseblyByIzdId({ id, type_izd }) {
+      return await Reqi(`api/assemble/byizd/${id}/${type_izd}`);
+    },
+    async fetchAssenblyKitBan({ kit_id, uncomplect_quntity }) {
+      const res = await Req(
+        `api/assemble/uncomplect/${kit_id}/${uncomplect_quntity}`,
+        {
+          method: 'delete'
+        }
+      );
+      if (!res) return false;
+      const result = await res.json();
+
+      this.changeAssemblyKit(result);
+      return true;
+    },
+    /**
+     * Получаем excel таблицу Сборки в blob
+     * @returns
+     */
+    async fetchExportExcelAssembly() {
+      const res = await Req(`api/assemble/upload_to_excel`);
+      if (!res.ok) return false;
+      const blob = await res.blob();
+
+      return blob;
+    },
+    /**
+     * @params izd_id : number
+     * @params izd_type : 'cbed' | 'prod'
+     * @return {
+     *  KOLVO_COLLECTED: number,
+     *  KOLVO_SUBMITTED: number
+     * }}
+     */
+    async countValueKitByObj({ izd_id, izd_type }) {
+      const result = await Reqi(
+        `api/assemble/count_value_by_obj/${izd_id}/${izd_type}`
+      );
+
+      return result;
+    },
+
+    clearAssemble() {
+      this._assembles = [];
+    },
+    allAssemble(result) {
+      const arr = [];
+      this._assembleCount = result?.count || 0;
+
+      for (const ass of result?.rows ? result.rows : result) {
+        ass.tech_process = [];
+        if ((ass.cbed && ass.cbed?.techProcesses) || []) {
+          ass.tech_process = ass.cbed?.techProcesses || [];
+        }
+        arr.push(ass);
+      }
+      if (!arr.length) {
+        this._assembleCount = this._assembles.length;
+      }
+      this._assembles = this._assembles.concat(arr);
+    },
+    deleteAssemble(id) {
+      this._assembles = this._assembles.filter(ass => ass.id != id);
+    },
+    allAssembleOperation(result) {
+      this._assembles = [];
+      const arr = [];
+
+      for (const r of result) {
+        r.work.tech_process = [];
+        if (r.work.cbed && r.work.cbed?.techProcesses)
+          r.work.tech_process = r.work.cbed.techProcesses;
+
+        const { description, id, ...operation } = r.operation;
+        arr.push({ ...operation, ...r.work, description, operation_id: id });
+      }
+
+      this._assembles = arr;
+    },
+    filterAssemblByShipments(cbeds) {
+      const new_arr = [];
+      for (const ass of this._assembles) {
+        for (const id of cbeds) {
+          if (!ass.cbed) continue;
+          if (id == ass.cbed.id) new_arr.push(ass);
+        }
+      }
+      if (this._filterAssembl.length == 0)
+        this._filterAssembl = this._assembles;
+      this._assembles = sortDateShipmentsWorkings(new_arr, 'cbed');
+    },
+    breackFIlterAssembl() {
+      if (this._filterAssembl.length) this._assembles = this._filterAssembl;
+    },
+    sortAssemply(str) {
+      if (!this._filterAssembl.length) this._filterAssembl = this._assembles;
+      if (!str) return (this._assembles = this._filterAssembl);
+
+      this._assembles = this._filterAssembl.filter(
+        ass =>
+          ass?.cbed?.name.toLowerCase()?.indexOf(str.toLowerCase(), 0) != -1 ||
+          ass?.cbed?.articl.toLowerCase()?.indexOf(str.toLowerCase(), 0) != -1
+      );
+    },
+    sortAssemblyType(type) {
+      if (!this._filterAssembl.length) this._filterAssembl = this._assembles;
+      if (type === 'all') return (this._assembles = this._filterAssembl);
+
+      this._assembles = this._filterAssembl.filter(
+        ass => ass.type_izd === type
+      );
+    },
+    sortAssemblyReadiness(val) {
+      if (!this._filterAssReadiness.length)
+        this._filterAssReadiness = this._assembles;
+      if (val === 'any') return (this._assembles = this._filterAssReadiness);
+
+      this._assembles = this._filterAssReadiness.filter(ass => {
+        const actualCollected = moreMinusNum(
+          ass?.KOLVO_COLLECTED - ass.kolvo_create
+        );
+        if (val === 'yes' && actualCollected) return ass;
+        if (val === 'no' && !actualCollected) return ass;
+      });
+    },
+    kitUpdateResponsible(updKit) {
+      for (const item of this._assembles) {
+        if (item.id !== updKit?.assemble_id) continue;
+
+        item.assembly_kits = item.assembly_kits.map(kit => {
+          if (kit.id === updKit.id) return updKit;
+          return kit;
+        });
+      }
+    },
+    changeAssemblyKit(kit) {
+      if (kit.ban)
+        this._assembles = this._assembles.filter(el => el?.kit?.id !== kit.id);
+      else {
+        for (const item of this._assembles) {
+          if (item?.kit?.id === kit.id)
+            item.kit.kolvo_collected = kit.kolvo_collected;
+        }
+      }
+    },
+    addMarksForAssembly(newMarks) {
+      for (const item of this._assembles) {
+        if (item.id === newMarks.assemble_id) item.marks.push(newMarks);
+      }
+    }
+  }
+});
