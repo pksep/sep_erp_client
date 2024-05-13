@@ -225,9 +225,10 @@ import { photoPreloadUrl, showMessage } from '@/js/';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '../../mixins/composable/useModal';
 import { useStore } from 'vuex';
+import { useFilesStore } from '@/stores/files.ts';
 
 const store = useStore();
-
+const filesStore = useFilesStore();
 const props = defineProps(['parametrs']);
 const emit = defineEmits(['unmount', 'unmount_ava']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -261,7 +262,7 @@ const changeAvaFile = async file => {
   emit('unmount_ava', { id: file.id, ava: file.ava });
   if (!file || !file.id)
     return showMessage('', 'Файл не передан для отправки на сервер', 'e');
-  const result = await store.dispatch('fetchAvaChange', file.id);
+  const result = await filesStore.fetchAvaChange(file.id);
   if (result) return showMessage('', 'Файл Изменен на основной', 's');
   return showMessage('', 'Произошла ошибка при изменении Файла', 'e');
 };
@@ -299,7 +300,7 @@ const update = async () => {
     description: state.description
   };
 
-  const res = await store.dispatch('updateDataFile', data);
+  const res = await filesStore.updateDataFile(data);
   if (res) {
     setTimeout(() => {
       destroyModalF();

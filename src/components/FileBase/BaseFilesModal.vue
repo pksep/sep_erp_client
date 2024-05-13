@@ -62,9 +62,10 @@ import FileWindow from '@/components/FileBase/FileWindow';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '../../mixins/composable/useModal';
 import { useStore } from 'vuex';
+import { useFilesStore } from '@/stores/files.ts';
 
 const store = useStore();
-
+const filesStore = useFilesStore();
 const props = defineProps(['fileArrModal', 'search']);
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -106,7 +107,7 @@ const dbPushFile = file => {
     state.keyWhenModalGenerateFileOpen = random(5, 99);
     state.WhenModalGenerateFileOpenShow = true;
   } else {
-    store.dispatch('fetchFileById', file.id).then(res => {
+    filesStore.fetchFileById(file.id).then(res => {
       state.itemFiles = res;
       state.keyWhenModalGenerateFileOpen = random(5, 99);
       state.WhenModalGenerateFileOpenShow = true;

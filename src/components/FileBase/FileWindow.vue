@@ -37,9 +37,10 @@ import Tables from '@/components/FileBase/Tables';
 import { handleScroll } from '@/js/pagination';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useStore } from 'vuex';
+import { useFilesStore } from '@/stores/files.ts';
 
 const store = useStore();
-
+const filesStore = useFilesStore();
 const emit = defineEmits(['getFilesToClick', 'dbPushFile', 'changeEnv']);
 
 const state = reactive({
@@ -51,8 +52,8 @@ const state = reactive({
   loader: false,
   isScrolling: false,
   currentPage: 1,
-  filesByParamsCount: computed(() => store.getters.filesByParamsCount),
-  filesByParams: computed(() => store.getters.filesByParams)
+  filesByParamsCount: computed(() => filesStore.filesByParamsCount),
+  filesByParams: computed(() => filesStore.filesByParams)
 });
 
 const scrollRef = ref(null);
@@ -67,7 +68,7 @@ const dbPushFile = file => {
 };
 
 const fetchFiles = async () => {
-  store.dispatch('fetchFilesByParams', {
+  filesStore.fetchFilesByParams({
     ban: state.nowType === 'ban' ? true : false,
     searchString: state.searchData,
     currentPage: state.currentPage,
@@ -78,7 +79,7 @@ const fetchFiles = async () => {
 const getType = async (types, e = state.targetLink) => {
   if (state.currentParam === types) return;
   state.loader = true;
-  store.commit('cleaerAllFiles');
+  filesStore.cleaerAllFiles();
   state.searchData = '';
   if (state.targetLink) state.targetLink.style.color = 'black';
 
@@ -108,7 +109,7 @@ const getType = async (types, e = state.targetLink) => {
 const keySearch = async str => {
   if (str === state.searchData) return;
   state.loader = true;
-  store.commit('cleaerAllFiles');
+  filesStore.cleaerAllFiles();
   state.searchData = str;
 
   await fetchFiles();
@@ -144,7 +145,7 @@ onMounted(async () => {
   state.targetLink = allFilesLink.value;
   state.loader = true;
   getType('all');
-  store.commit('cleaerAllFiles');
+  filesStore.cleaerAllFiles();
   await fetchFiles();
   state.loader = false;
 
