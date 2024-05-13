@@ -253,7 +253,7 @@ const state = reactive({
 
 watch('obj.articl', async (val, last_val) => {
   if (!last_val) return false;
-  for (const art of this.data_arr) {
+  for (const art of state.data_arr) {
     if (art.articl?.toLowerCase() == val?.trim()?.toLowerCase()) {
       return showMessage(
         '',

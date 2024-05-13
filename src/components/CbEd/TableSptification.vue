@@ -107,7 +107,7 @@
       v-if="state.parametrs_cbed"
     />
     <DetalModal
-      :key="state.DetalModalKey"
+      :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
     />
@@ -127,7 +127,6 @@
 import { random } from 'lodash';
 import ComplectModal from '@/components/BaseProduct/ComplectModal';
 import MaterialInformation from '@/components/Materials/MaterialInformation';
-
 import { reactive, defineAsyncComponent } from 'vue';
 
 const props = defineProps([

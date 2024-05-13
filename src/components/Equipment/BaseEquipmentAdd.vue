@@ -33,7 +33,7 @@
           <div>
             <DynamicComponentTable
               :title="'Тип (инструмента или оснастки)'"
-              :items="allEquipmentType"
+              :items="state.allEquipmentType"
               :width="'width-260'"
               @search="searhType"
               @clickMat="clickEquipment"

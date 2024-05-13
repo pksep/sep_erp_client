@@ -218,11 +218,14 @@ const addInstrument = async () => {
   if (!state.PTInstrument) return showMessage('', 'Выберите Подтип', 'w');
   if (!state.TInstrument) return showMessage('', 'Выберите тип', 'w');
   if (state.obj.name.length < 3)
+    if (!state.PTInstrument) return showMessage('', 'Выберите Подтип', 'w');
+  if (!state.TInstrument) return showMessage('', 'Выберите тип', 'w');
+  if (state.obj.name.length < 3)
     return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
 
-  if (!state.formData) this.formData = new FormData();
+  if (!state.formData) state.formData = new FormData();
 
-  if (state.providersId) this.providersId = JSON.stringify(state.providersId);
+  if (state.providersId) state.providersId = JSON.stringify(state.providersId);
 
   state.formData.append('rootParentId', state.TInstrument.id);
   state.formData.append('name', state.obj.name);
