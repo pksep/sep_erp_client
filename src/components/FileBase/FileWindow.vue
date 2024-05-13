@@ -36,10 +36,8 @@
 import Tables from '@/components/FileBase/Tables';
 import { handleScroll } from '@/js/pagination';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
-import { useStore } from 'vuex';
 import { useFilesStore } from '@/stores/files.ts';
 
-const store = useStore();
 const filesStore = useFilesStore();
 const emit = defineEmits(['getFilesToClick', 'dbPushFile', 'changeEnv']);
 

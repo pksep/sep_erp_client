@@ -22,7 +22,9 @@
 import { useStore } from 'vuex';
 import TableAction from '@/components/Actions/TableAction';
 import { onMounted, reactive } from 'vue';
+import { useActionsStore } from '@/stores/actions.ts';
 
+const actionsStore = useActionsStore();
 const store = useStore();
 const state = reactive({
   objectActionTypes: [],
@@ -53,8 +55,7 @@ const filterType = async type => {
 const fetchActions = async () => {
   try {
     state.loader = true;
-    state.actions = await store.dispatch(
-      'fetchActionsByObject',
+    state.actions = await actionsStore.fetchActionsByObject(
       state.paramsFindActions
     );
     state.loader = false;
