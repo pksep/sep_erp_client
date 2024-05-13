@@ -116,8 +116,10 @@ import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
+import { useEquipmentStore } from '@/stores/equipment.ts';
 
 const store = useStore();
+const equipmentStore = useEquipmentStore();
 const router = useRouter();
 const state = reactive({
   loader: false,
@@ -133,37 +135,37 @@ const state = reactive({
     store.getters.hasRoleAcess('baseEquipment', 'changeEverything')
   ),
 
-  allEquipmentType: computed(() => store.getters.allEquipmentType),
-  allEquipmentPType: computed(() => store.getters.allEquipmentPType),
-  allEquipment: computed(() => store.getters.allEquipment),
-  equipment: computed(() => store.getters.equipment),
+  allEquipmentType: computed(() => equipmentStore.allEquipmentType),
+  allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
+  allEquipment: computed(() => equipmentStore.allEquipment),
+  equipment: computed(() => equipmentStore.equipment),
   getAuth: computed(() => store.getters.getAuth)
 });
 
 const unmount_attention = () => {
-  store.commit('filterToAttentionEq');
+  equipmentStore.filterToAttentionEq();
 };
 
 const sortToDate = () => {
-  store.commit('filterEquipmentToDate');
+  equipmentStore.filterEquipmentToDate();
 };
 
 const sortToMyObject = () => {
-  store.commit('filterEquipmentToMyObject', state.getAuth.id);
+  equipmentStore.filterEquipmentToMyObject(state.getAuth.id);
 };
 
 const clickEquipmentType = equipment => {
   state.equipmentT = equipment;
-  store.commit('filterAllPTEquipment', state.equipmentT);
+  equipmentStore.filterAllPTEquipment(state.equipmentT);
 };
 
 const clickEquipmentPType = async equipmentPT => {
   state.equipmentPT = equipmentPT;
-  await store.dispatch('getOneEquipmentPType', equipmentPT.id);
+  await equipmentStore.getOneEquipmentPType(state.equipmentPT.id);
 };
 
 const clickEquipment = async eq => {
-  await store.dispatch('fetchOneEquipment', eq.id);
+  await equipmentStore.fetchOneEquipment(eq.id);
 };
 
 const edit = () => {
@@ -178,7 +180,7 @@ const copyEquipment = () => {
 
 const banned = async () => {
   if (isEmpty(state.equipment)) return 0;
-  await store.dispatch('banEquipment', state.equipment.id);
+  await equipmentStore.banEquipment(state.equipment.id);
 };
 
 const setDocs = dc => {
@@ -199,22 +201,22 @@ const providershow = () => {
 };
 
 const serhType = eq => {
-  store.commit('searchTypeEq', eq);
+  equipmentStore.searchTypeEq(eq);
 };
 
 const serhPType = eq => {
-  store.commit('searchPTypeEq', eq);
+  equipmentStore.searchPTypeEq(eq);
 };
 
 const serhEq = eq => {
-  store.commit('searchEq', eq);
+  equipmentStore.searchEq(eq);
 };
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchAllEquipmentType');
-  await store.dispatch('getAllEquipmentPType');
-  await store.dispatch('fetchAllEquipment', true);
+  await equipmentStore.fetchAllEquipmentType();
+  await equipmentStore.getAllEquipmentPType();
+  await equipmentStore.fetchAllEquipment(true);
   state.loader = false;
 });
 </script>

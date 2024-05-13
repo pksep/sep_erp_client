@@ -179,10 +179,12 @@ import MiniTableDocuments from '@/components/FileBase/MiniTable';
 import { onMounted, reactive, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useStore } from 'vuex';
+import { useEquipmentStore } from '@/stores/equipment.ts';
 
 const store = useStore();
 const router = useRouter();
 const route = useRoute();
+const equipmentStore = useEquipmentStore();
 const state = reactive({
   equipmentT: null,
   equipmentPT: null,
@@ -213,8 +215,8 @@ const state = reactive({
   loader: false,
   attention: false,
   dataMedia: [],
-  allEquipmentType: computed(() => store.getters.allEquipmentType),
-  allEquipmentPType: computed(() => store.getters.allEquipmentPType),
+  allEquipmentType: computed(() => equipmentStore.allEquipmentType),
+  allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
   getUsers: computed(() => store.getters.getUsers),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('baseEquipment', 'changeEverything')
@@ -264,13 +266,13 @@ const addEquipment = () => {
   const files = state.docFiles.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
-  store.dispatch('createEquipment', state.formData);
-  state.exit();
+  equipmentStore.createEquipment(state.formData);
+  exit();
 };
 
 const clickEquipment = eq => {
   state.equipmentT = eq;
-  store.commit('filterAllPTEquipment', eq);
+  equipmentStore.filterAllPTEquipment(eq);
 };
 const clickEquipmentPT = eq => {
   state.equipmentPT = eq;
@@ -306,7 +308,7 @@ const unmount_instrument = instrument => {
 };
 
 const searhType = eq => {
-  store.commit('searchTypeEq', eq);
+  equipmentStore.searchTypeEq(eq);
 };
 
 const searhPType = eq => {
@@ -331,9 +333,9 @@ const addFileModal = () => {
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchAllEquipmentType');
+  await equipmentStore.fetchAllEquipmentType();
   await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
-  await store.dispatch('getAllEquipmentPType');
+  await equipmentStore.getAllEquipmentPType();
   state.loader = false;
 });
 </script>

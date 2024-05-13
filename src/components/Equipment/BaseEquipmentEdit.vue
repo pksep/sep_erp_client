@@ -193,12 +193,14 @@ import ListProvider from '@/components/BaseProvider/ListProvider';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
+import { useEquipmentStore } from '@/stores/equipment.ts';
 
 import { reactive, computed, onMounted, onUpdated } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 
 const store = useStore();
+const equipmentStore = useEquipmentStore();
 const router = useRouter();
 const route = useRoute();
 const state = reactive({
@@ -235,9 +237,9 @@ const state = reactive({
   showModalFile: false,
   fileModalKey: random(1, 999),
   dataMedia: [],
-  allEquipmentType: computed(() => store.getters.allEquipmentType),
-  allEquipmentPType: computed(() => store.getters.allEquipmentPType),
-  equipment: computed(() => store.getters.equipment),
+  allEquipmentType: computed(() => equipmentStore.allEquipmentType),
+  allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
+  equipment: computed(() => equipmentStore.equipment),
   getUsers: computed(() => store.getters.getUsers),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('baseEquipment', 'changeEverything')
@@ -245,7 +247,7 @@ const state = reactive({
 });
 
 onUpdated(() => {
-  if (isEmpty(store.getters.equipment)) router.push('/baseequipment');
+  if (isEmpty(equipmentStore.equipment)) router.push('/baseequipment');
 });
 
 const saveEquipment = () => {
@@ -283,7 +285,7 @@ const saveEquipment = () => {
     state.formData.append('parentId', state.equipmentPT.id);
     state.formData.append('rootParentId', state.equipmentT.id);
 
-    store.dispatch('createEquipment', state.formData);
+    equipmentStore.createEquipment(state.formData);
   }
 
   exit();
@@ -322,7 +324,7 @@ const checkedUpdate = () => {
 
   if (route.params.copy == 'false') {
     state.obj.parentId = state.equipment.equipmentPTypeId;
-    store.commit('filterAllEquipmentById', {
+    equipmentStore.filterAllEquipmentById({
       type: state.equipment.rootParentId,
       pType: state.equipment.equipmentPTypeId
     });
@@ -350,7 +352,7 @@ const checkedUpdate = () => {
 
 const clickEquipment = eq => {
   state.equipmentT = eq;
-  store.commit('filterAllPTEquipment', eq);
+  equipmentStore.filterAllPTEquipment(eq);
 };
 
 const clickEquipmentPT = eq => {
@@ -403,7 +405,7 @@ onMounted(async () => {
   if (!route.params.id) return router.push('/baseequipment');
 
   state.loader = true;
-  await store.dispatch('fetchOneEquipment', route.params.id);
+  await equipmentStore.fetchOneEquipment(route.params.id);
   await checkedUpdate();
   await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
   state.loader = false;
