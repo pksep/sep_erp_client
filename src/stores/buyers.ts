@@ -33,7 +33,7 @@ export const useBuyersStore = defineStore('buyers', {
       return result;
     },
 
-    async add_oneBuyer(buyer = {}) {
+    async addOneBuyer(buyer = {}) {
       console.log(buyer, 'BUYER');
       const res = await Req(`api/buyer`, {
         method: 'POST',
@@ -53,7 +53,7 @@ export const useBuyersStore = defineStore('buyers', {
       this.removeBuyer(id);
     },
 
-    async update_oneBuyer(data = {}) {
+    async updateOneBuyer(data = {}) {
       const res = await Req(`api/buyer/update`, {
         method: 'POST',
         body: data
