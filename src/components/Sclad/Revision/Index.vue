@@ -57,7 +57,7 @@ const state = reactive({
   selectItem: 0,
   sort_revision: [],
   type_object: '',
-  getAuth: computed(() => useAuthStore.getAuth),
+  getAuth: computed(() => authStore.getAuth),
   getRevisions: computed(() => store.getters.getRevisions)
 });
 

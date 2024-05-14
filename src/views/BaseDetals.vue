@@ -267,8 +267,10 @@ import { useStore } from 'vuex';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const router = useRouter();
 
 const state = reactive({
@@ -295,7 +297,7 @@ const state = reactive({
   allDetal: computed(() => store.getters.allDetal()),
   allCbed: computed(() => store.getters.allCbed),
   allProduct: computed(() => store.getters.allProduct),
-  getAuth: computed(() => store.getters.getAuth),
+  getAuth: computed(() => authStore.getAuth),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('baseDetal', 'changeEverything')
   )

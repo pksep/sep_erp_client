@@ -117,8 +117,10 @@ import ShowProvider from '@/components/BaseProvider/ProviderModal';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useEquipmentStore } from '@/stores/equipment.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();
 const router = useRouter();
 const state = reactive({
@@ -139,7 +141,7 @@ const state = reactive({
   allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
   allEquipment: computed(() => equipmentStore.allEquipment),
   equipment: computed(() => equipmentStore.equipment),
-  getAuth: computed(() => store.getters.getAuth)
+  getAuth: computed(() => authStore.getAuth)
 });
 
 const unmount_attention = () => {

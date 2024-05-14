@@ -37,15 +37,17 @@ import { useStore } from 'vuex';
 import IssueForMe from '@/components/Issue/IssueForMe';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const router = useRouter();
 const state = reactive({
   srokList: ['Срочно', 'Нормально', 'Отложено', 'На контроль'],
   loader: true,
 
   isWorker: 1, // 1 - metall, 2 - ass
-  getAuth: computed(() => store.getters.getAuth),
+  getAuth: computed(() => authStore.getAuth),
   getTypeOperations: computed(() => store.getters.getTypeOperations)
 });
 

@@ -277,8 +277,10 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const router = useRouter();
 const state = reactive({
   selectedCbEd: null,
@@ -306,7 +308,7 @@ const state = reactive({
 
   allCbed: computed(() => store.getters.allCbed),
   allProduct: computed(() => store.getters.allProduct),
-  getAuth: computed(() => store.getters.getAuth),
+  getAuth: computed(() => authStore.getAuth),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('baseCbed', 'changeEverything')
   )

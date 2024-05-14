@@ -118,8 +118,10 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import { computed, onMounted, reactive } from 'vue';
 import OpensFile from '@/components/FileBase/OpenFile';
 import AddFileLink from '@/components/Library/AddFile';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const state = reactive({
   loader: false,
   select_chapter: null,
@@ -135,7 +137,7 @@ const state = reactive({
 
   getChapter: computed(() => store.getters.getChapter),
   getLinks: computed(() => store.getters.getLinks),
-  getAuth: computed(() => store.getters.getAuth),
+  getAuth: computed(() => authStore.getAuth),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('library', 'changeEverything')
   )

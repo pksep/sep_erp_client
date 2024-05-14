@@ -42,14 +42,16 @@ import assetsFunction from '@/js/assets';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const router = useRouter();
 
 const state = reactive({
   span: null,
   toClick: false,
-  getRoleAccesses: computed(() => store.getters.getRoleAccesses),
+  getRoleAccesses: computed(() => authStore.getRoleAccesses),
   getNav: computed(() => store.getters.getNav)
 });
 const firstSpan = ref(null);

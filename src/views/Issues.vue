@@ -57,8 +57,10 @@ import IssueForMe from '@/components/Issue/IssueForMe';
 import DatePicterRange from '@/UI/DatePicterRange';
 import IssueController from '@/components/Issue/IssueController';
 import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const state = reactive({
   showAddIssue: false,
   keyAddIssue: random(1, 999),
@@ -71,7 +73,7 @@ const state = reactive({
   span_to_me: null,
   span_controler_me: null,
 
-  getAuth: computed(() => store.getters.getAuth),
+  getAuth: computed(() => authStore.getAuth),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('issue', 'changeEverything')
   )

@@ -174,13 +174,17 @@
 <script setup>
 import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import { useStore } from 'vuex';
 import { eSelectSpan } from '../js/methods';
+import { useAuthStore } from '@/stores/auth.ts';
 
-const store = useStore();
+const authStore = useAuthStore();
 const router = useRouter();
 const state = reactive({
-  hasAcess: computed(() => store.getters['hasRoleAcess']),
+  hasAcess: computed(
+    () =>
+      (...args) =>
+        authStore.hasRoleAccess
+  ),
   select_li: null
 });
 

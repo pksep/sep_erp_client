@@ -171,6 +171,7 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 import { useInventaryStore } from '@/stores/inventary.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
@@ -180,6 +181,7 @@ const route = useRoute();
 const router = useRouter();
 const store = useStore();
 const inventaryStore = useInventaryStore();
+const authStore = useAuthStore();
 
 const state = reactive({
   inventaryT: null,
@@ -210,7 +212,7 @@ const state = reactive({
   showModalFile: false,
   fileModalKey: random(1, 999),
   dataMedia: [],
-  getRoleAccesses: computed(() => store.getters.getRoleAccesses),
+  getRoleAccesses: computed(() => authStore.getRoleAccesses),
   getTInventary: computed(() => inventaryStore.getTInventary),
   getPTInventary: computed(() => inventaryStore.getPTInventary),
   getOneInventary: computed(() => inventaryStore.getOneInventary),
