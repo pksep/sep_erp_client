@@ -349,15 +349,14 @@ export const useProvidersStore = defineStore('providers', {
       this._waybills = this._waybillsSort;
 
       this._waybills = this._waybills.filter(way => {
-        const el = JSON.parse(way.product);
-        let find = false;
-        for (const inx in el) {
-          find =
-            el[inx]?.art.slice(0, str.length).toLowerCase() ==
-              str.toLowerCase() ||
-            el[inx].name?.toLowerCase()?.indexOf(str.toLowerCase(), 0) != -1;
-          if (inx == el.length - 1 || find) return find;
-        }
+        const products = JSON.parse(way.product);
+        const findSearchProduct = products.find(
+          el =>
+            el?.art.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
+            el?.name?.toLowerCase()?.indexOf(str.toLowerCase(), 0) != -1
+        );
+
+        return findSearchProduct;
       });
     }
   }

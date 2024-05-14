@@ -53,6 +53,7 @@ export const useAuthStore = defineStore('auth', {
           message: auth.message
         };
       }
+
       if (auth.id) {
         this.updateAuth({ auth });
         return {
@@ -68,6 +69,7 @@ export const useAuthStore = defineStore('auth', {
     async loadRoleAccesses() {
       if (this._auth && this._auth.role && this._auth.role.id) {
         const res = await Req(`api/roles/one/${this._auth.role.id}`);
+
         const result = await res.json();
         this.setroleAccesses(result);
       }

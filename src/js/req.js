@@ -31,10 +31,11 @@ export default async function Req(path, options = {}) {
     delete options.query;
   }
 
-  const new_request = fetch(`${PATH_TO_SERVER}${path}`, options).catch(err => {
+  const new_request = fetch(`${PATH_TO_SERVER}${path}`, options);
+
+  new_request.catch(err => {
     showMessage('', 'Произошла ошибка при получении данных', 'e');
     console.log('fetch Error: ', err);
-    return false;
   });
 
   window.REQUEST_STATE.push(new_request);
@@ -43,7 +44,8 @@ export default async function Req(path, options = {}) {
     console.log("!result.ok && result.statusText == 'Unauthorized'");
     localStorage.removeItem('auth');
     localStorage.removeItem('roleAssets');
-    return false;
+
+    return result;
   }
 
   setTimeout(() => window.watchRequest(new_request), 1000);

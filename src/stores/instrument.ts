@@ -46,7 +46,7 @@ export const useInstrumentStore = defineStore('instrument', {
       this.fetchAllInstruments();
       this.addOneTInstrument(result);
     },
-    async removeTInstrument(id) {
+    async fetchRemoveTInstrument(id) {
       const res = await Req(`api/instrument/${id}`, {
         method: 'delete'
       });
@@ -85,7 +85,7 @@ export const useInstrumentStore = defineStore('instrument', {
       const result = await res.json();
       this.addOnePTInstrument(result);
     },
-    async removePTInstrument(id) {
+    async fetchRemovePTInstrument(id) {
       const res = await Req(`api/instrument/pt/${id}`, {
         method: 'delete'
       });

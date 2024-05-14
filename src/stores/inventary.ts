@@ -112,7 +112,7 @@ export const useInventaryStore = defineStore('inventary', {
 
       this.removePTInventaryMutation(id);
     },
-    async updatePTInventary(data) {
+    async fetchUpdatePTInventary(data) {
       const res = await Req(`api/inventary/pt/`, {
         method: 'put',
         headers: {

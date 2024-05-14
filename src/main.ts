@@ -3,18 +3,18 @@ import store from './store';
 import router from './router';
 import { createApp } from 'vue';
 import Unicon from 'vue-unicons';
-import Loader from '@/UI/Loader';
-import Search from '@/UI/Search';
+import Loader from '@/UI/Loader.vue';
+import Search from '@/UI/Search.vue';
 import i18n from './langs/config';
-import * as workers from './workers';
-import Pagination from '@/UI/Pagination';
-import MiniLoader from '@/UI/MiniLoader';
-import FileLoader from '@/UI/DragDropFile';
-import QuickFilter from '@/UI/QuickFilter';
+import './workers';
+import Pagination from '@/UI/Pagination.vue';
+import MiniLoader from '@/UI/MiniLoader.vue';
+import FileLoader from '@/UI/DragDropFile.vue';
+import QuickFilter from '@/UI/QuickFilter.vue';
 import { PATH_TO_SOCKET } from '@/js/path';
-import InformFolder from '@/UI/InformFolder';
+import InformFolder from '@/UI/InformFolder.vue';
 import Multiselect from '@vueform/multiselect';
-import MiniNavigation from '@/UI/MiniNavigation';
+import MiniNavigation from '@/UI/MiniNavigation.vue';
 import { setupCalendar, Calendar, DatePicker } from 'v-calendar';
 import { createPinia } from 'pinia';
 
@@ -107,7 +107,6 @@ app
   .use(store)
   .use(piniaStore)
   .use(router)
-  .use(workers)
   .use(setupCalendar, {})
   .component('Loader', Loader)
   .component('Search', Search)
@@ -120,8 +119,5 @@ app
   .component('MiniNavigation', MiniNavigation)
   .component('Multiselect', Multiselect)
   .component('Pagination', Pagination)
-  .use(Unicon, {
-    height: 32,
-    width: 32
-  })
+  .component('Unicon', Unicon)
   .mount('#app');
