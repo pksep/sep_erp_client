@@ -292,12 +292,13 @@ import AddOrder from './AddOrder';
 import WorkerModal from '../WorkerModal';
 import { eSelectSpan } from '@/js/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
+import { useProvidersStore } from '@/stores/providers.ts';
 
 import { reactive, onMounted, computed, nextTick } from 'vue';
 import { useStore } from 'vuex';
 
 const store = useStore();
-
+const providerStore = useProvidersStore();
 const state = reactive({
   showAddOrder: false,
   AddOrderKey: random(1, 999),
@@ -328,8 +329,7 @@ const state = reactive({
   middleware_delivery: [],
 
   update_mini_nav: 0,
-  getAllDeliveries: computed(() => store.getters.getAllDeliveries),
-  getAssembles: computed(() => store.getters.getAssembles),
+  getAllDeliveries: computed(() => providerStore.getAllDeliveries),
   getMetaloworkings: computed(() => store.getters.getMetaloworkings),
   getWorkings: computed(() => store.getters.getWorkings),
   hasAcess: computed(() =>

@@ -499,6 +499,8 @@ import { returnTypePosition, posToDeliveries } from '@/js/methods';
 import ProviderList from '@/components/BaseProvider/ProviderModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import BaseProductModal from '@/components/BaseProduct/AllProductModal';
+import { useAssembleStore } from '@/stores/assemble.ts';
+import { useProvidersStore } from '@/stores/providers.ts';
 
 import { onMounted, reactive, computed, watch } from 'vue';
 import { useStore } from 'vuex';
@@ -506,6 +508,8 @@ import { useModal } from '@/mixins/composable/useModal';
 
 const emits = defineEmits(['unmount']);
 const store = useStore();
+const assembleStore = useAssembleStore();
+const providersStore = useProvidersStore();
 const props = defineProps({
   parametrs: {
     type: Number,
@@ -576,9 +580,9 @@ const state = reactive({
 
   kitsListKey: null,
   selectAssembly: null,
-  getAllDeliveries: computed(() => store.getters.getAllDeliveries),
+  getAllDeliveries: computed(() => providersStore.getAllDeliveries),
   getMetaloworkings: computed(() => store.getters.getMetaloworkings),
-  getAssembles: computed(() => store.getters.getAssembles),
+  getAssembles: computed(() => assembleStore.getAssembles),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess(
       'sclad',
@@ -607,7 +611,7 @@ watch(
       });
     } else if (news === 'Сборка') {
       state.loader = true;
-      store.dispatch('fetchAssemble').then(() => {
+      assembleStore.fetchAssemble().then(() => {
         formingAss();
         state.loader = false;
       });

@@ -110,8 +110,6 @@ export const useAssembleStore = defineStore('assemble', {
       });
     },
     /**
-     *
-     * @param {*} ctx
      * @param {*} data : {
      *  offset: number
      *  status: string
@@ -254,7 +252,6 @@ export const useAssembleStore = defineStore('assemble', {
 
       return result;
     },
-
     clearAssemble() {
       this._assembles = [];
     },
