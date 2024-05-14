@@ -47,16 +47,17 @@ import TableMaterial from './TableMaterial';
 
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
-
+const authStore = useAuthStore();
 const state = reactive({
   loader: false,
   arrData: ['Изделия', 'Сборки', 'Детали', 'Материалы'],
   selectItem: 0,
   sort_revision: [],
   type_object: '',
-  getAuth: computed(() => store.getters.getAuth),
+  getAuth: computed(() => useAuthStore.getAuth),
   getRevisions: computed(() => store.getters.getRevisions)
 });
 

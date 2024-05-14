@@ -42,15 +42,15 @@
   </div>
 </template>
 <script setup>
-import { useStore } from 'vuex';
 import { computed, onBeforeUnmount, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
 
-const store = useStore();
+const authStore = useAuthStore();
 const state = reactive({
   clocks: new Date().toLocaleString('ru-RU'),
   date: new Date(),
 
-  getAuth: computed(() => store.getters.getAuth)
+  getAuth: computed(() => authStore.getAuth)
 });
 
 const emits = defineEmits(['exit']);

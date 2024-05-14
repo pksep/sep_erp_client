@@ -106,8 +106,10 @@ import { showMessage } from '@/js/';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const router = useRouter();
 
 const emits = defineEmits(['exit']);
@@ -121,12 +123,12 @@ const state = reactive({
   devMode: sessionStorage.getItem('devMode'),
 
   getUsers: computed(() => store.getters.getUsers),
-  getAuth: computed(() => store.getters.getAuth)
+  getAuth: computed(() => authStore.getAuth)
 });
 
 const inputPassword = ref(null);
 
-const unAuth = () => store.commit.unAuth;
+const unAuth = () => authStore.unAuth();
 
 const changeTabelUser = () => {
   state.getUsers.forEach(user => {
@@ -159,7 +161,7 @@ const tabelStrSplit = num => {
 const login = async () => {
   const password = inputPassword.value.value;
   if (password < 2) return 0;
-  const res = await store.dispatch('loginAuth', {
+  const res = await authStore.loginAuth({
     login: state.selectLogin,
     password
   });
