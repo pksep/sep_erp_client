@@ -2,7 +2,6 @@ import App from './App.vue';
 import store from './store';
 import router from './router';
 import { createApp } from 'vue';
-import Unicon from 'vue-unicons';
 import Loader from '@/UI/Loader.vue';
 import Search from '@/UI/Search.vue';
 import i18n from './langs/config';
@@ -17,72 +16,7 @@ import Multiselect from '@vueform/multiselect';
 import MiniNavigation from '@/UI/MiniNavigation.vue';
 import { setupCalendar, Calendar, DatePicker } from 'v-calendar';
 import { createPinia } from 'pinia';
-
-import {
-  uniImport,
-  uniTimes,
-  uniSetting,
-  uniUser,
-  uniPower,
-  uniHouseUserMonochrome,
-  uniPlay,
-  uniTrash,
-  uniSearchAlt,
-  uniCheck,
-  uniHistory,
-  uniMinusSquareFull,
-  uniGlassTea,
-  uniPen,
-  uniStar,
-  uniExclamation,
-  uniAlignCenterV,
-  uniOkta,
-  uniBooks,
-  uniExternalLinkAlt,
-  uniShareAlt,
-  uniArrowDown,
-  uniAngleRightB,
-  uniAngleLeftB,
-  uniSync,
-  uniComment,
-  uniCircle,
-  uniSlidersV,
-  uniMessage,
-  uniPaperclip
-} from 'vue-unicons/dist/icons';
-
-Unicon.add([
-  uniImport,
-  uniAlignCenterV,
-  uniOkta,
-  uniExclamation,
-  uniPen,
-  uniGlassTea,
-  uniStar,
-  uniHistory,
-  uniMinusSquareFull,
-  uniTimes,
-  uniSetting,
-  uniUser,
-  uniPower,
-  uniHouseUserMonochrome,
-  uniPlay,
-  uniTrash,
-  uniSearchAlt,
-  uniCheck,
-  uniBooks,
-  uniExternalLinkAlt,
-  uniShareAlt,
-  uniArrowDown,
-  uniAngleRightB,
-  uniAngleLeftB,
-  uniSync,
-  uniComment,
-  uniCircle,
-  uniSlidersV,
-  uniMessage,
-  uniPaperclip
-]);
+import Unicon from './js/unicons';
 
 console.log('PATH_TO_SOCKET: ', PATH_TO_SOCKET);
 
@@ -108,6 +42,11 @@ app
   .use(piniaStore)
   .use(router)
   .use(setupCalendar, {})
+  // @ts-ignore
+  .use(Unicon, {
+    height: 32,
+    width: 32
+  })
   .component('Loader', Loader)
   .component('Search', Search)
   .component('MiniLoader', MiniLoader)
@@ -119,5 +58,5 @@ app
   .component('MiniNavigation', MiniNavigation)
   .component('Multiselect', Multiselect)
   .component('Pagination', Pagination)
-  .component('Unicon', Unicon)
+  // .component('Unicon', Unicon)
   .mount('#app');
