@@ -218,11 +218,12 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 
+import { useAuthStore } from '@/stores/auth.ts';
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 
 const store = useStore();
-
+const authStore = useAuthStore();
 const props = defineProps(['parametrs', 'editIssue', 'is_me']);
 const emits = defineEmits(['unmount', 'test']);
 
@@ -262,7 +263,7 @@ const state = reactive({
   id: null,
   name: '',
   secondDocuments: [],
-  getAuth: computed(() => store.getters.getAuth),
+  getAuth: computed(() => authStore.getAuth),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('issue', 'changeEverything')
   )

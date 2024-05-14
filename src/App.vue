@@ -50,10 +50,12 @@ import Authorization from '@/views/Authorization';
 import { computed, reactive } from 'vue';
 import NavigationPanel from '@/components/NavigationPanel';
 import UserActionNotificationsVue from './UI/UserActionNotifications';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const state = reactive({
-  getAuth: computed(() => store.getters.getAuth),
+  getAuth: computed(() => authStore.getAuth),
   getTitleInform: computed(() => store.getters.getTitleInform),
   getMessageInform: computed(() => store.getters.getMessageInform),
   getTypeInform: computed(() => store.getters.getTypeInform),

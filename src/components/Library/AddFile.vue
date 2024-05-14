@@ -87,8 +87,10 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const props = defineProps(['select_chapter', 'type_open', 'links']);
 const emit = defineEmits(['unmount']);
 
@@ -108,7 +110,7 @@ const state = reactive({
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('library', 'changeEverything')
   ),
-  getAuth: computed(() => store.getters.getAuth)
+  getAuth: computed(() => authStore.getAuth)
 });
 
 const file_unmount = e => {

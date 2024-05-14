@@ -147,9 +147,10 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 
 import { computed, onMounted, reactive, nextTick } from 'vue';
 import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
-
+const authStore = useAuthStore();
 const state = reactive({
   open_chat: false,
 
@@ -189,7 +190,7 @@ const state = reactive({
   sorting_messages: [],
   getUsers: computed(() => store.getters.getUsers),
   getSocket: computed(() => store.getters.getSocket),
-  getAuth: computed(() => store.getters.getAuth)
+  getAuth: computed(() => authStore.getAuth)
 });
 const pathCDN = () => {
   return PATH_TO_FILE_CDN;
