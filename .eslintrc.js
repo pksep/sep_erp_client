@@ -7,6 +7,7 @@ module.exports = {
   extends: [
     'eslint:recommended',
     'plugin:vue/vue3-essential',
+    'plugin:@typescript-eslint/recommended',
     'plugin:prettier/recommended'
   ],
   overrides: [
@@ -20,12 +21,17 @@ module.exports = {
       }
     }
   ],
+  parser: 'vue-eslint-parser',
   parserOptions: {
     ecmaVersion: 'latest',
-    sourceType: 'module'
+    sourceType: 'module',
+    parser: '@typescript-eslint/parser'
   },
-  plugins: ['vue', 'prettier'],
+  plugins: ['vue', 'prettier', '@typescript-eslint'],
   rules: {
+    '@typescript-eslint/no-var-requires': 'off',
+    '@typescript-eslint/no-explicit-any': 'off',
+    '@typescript-eslint/ban-ts-comment': 'off',
     'no-unsafe-optional-chaining': 'off',
     'vue/multi-word-component-names': 'off',
     'vue/component-definition-name-casing': ['error', 'PascalCase'],

@@ -20,9 +20,8 @@ import Unicon from './js/unicons';
 
 console.log('PATH_TO_SOCKET: ', PATH_TO_SOCKET);
 
-const piniaStore = createPinia();
-
 const app = createApp(App);
+const piniaStore = createPinia();
 
 // Modificate Translit
 app.config.globalProperties.$tt = (mainKey, subKey = '') => {
@@ -37,9 +36,9 @@ app.config.globalProperties.$tt = (mainKey, subKey = '') => {
 };
 
 app
+  .use(piniaStore)
   .use(i18n)
   .use(store)
-  .use(piniaStore)
   .use(router)
   .use(setupCalendar, {})
   // @ts-ignore

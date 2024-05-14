@@ -1,6 +1,11 @@
 import Req from '../js/req';
 import { defineStore } from 'pinia';
 
+interface ILoginAuthData {
+  login: string;
+  password: string;
+}
+
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     _auth: localStorage.getItem('auth')
@@ -15,7 +20,7 @@ export const useAuthStore = defineStore('auth', {
       state =>
       (relativeItem, acessType, childItem, isChild = false) => {
         return isChild
-          ? state?._roleAccesses.accesses[relativeItem]?.childrens[childItem][
+          ? state._roleAccesses?.accesses[relativeItem]?.childrens[childItem][
               acessType
             ]
           : state._roleAccesses?.accesses[relativeItem][acessType];
@@ -23,13 +28,10 @@ export const useAuthStore = defineStore('auth', {
   },
   actions: {
     /**
-     * @param {*} data {
-     *  login: string,
-     *  password: string
-     * }
+     * @param data
      * @returns
      */
-    async loginAuth(data) {
+    async loginAuth(data: ILoginAuthData) {
       const res = await Req(`api/auth/login`, {
         headers: {
           Accept: 'application/json',
@@ -71,12 +73,12 @@ export const useAuthStore = defineStore('auth', {
         const res = await Req(`api/roles/one/${this._auth.role.id}`);
 
         const result = await res.json();
-        this.setroleAccesses(result);
+        this.setRoleAccesses(result);
       }
     },
     updateAuth({ auth }) {
       if (!auth?.role || !auth?.role?.accesses) this.unAuth();
-      this.setroleAccesses({
+      this.setRoleAccesses({
         ...auth.role,
         accesses: auth.role.accesses
       });
@@ -89,7 +91,7 @@ export const useAuthStore = defineStore('auth', {
       this._roleAccesses = null;
       localStorage.removeItem('auth');
     },
-    setroleAccesses(role) {
+    setRoleAccesses(role) {
       this._roleAccesses = role;
     }
   }
