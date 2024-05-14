@@ -1,21 +1,22 @@
 import accessesFunction from '../../js/assets';
 import { showMessage } from '../../js';
+import { useAuthStore } from '@/stores/auth';
 
 let rolesLoaded = false;
-
-const routesAcesses = async (to, from, next, store) => {
+let authStore = null;
+const routesAcesses = async (to, from, next) => {
+  if (!authStore) authStore = useAuthStore();
   if (!rolesLoaded) {
-    await store.dispatch('loadRoleAccesses');
+    await authStore.loadRoleAccesses();
     rolesLoaded = true;
   }
 
-  const roleAccesses = store.getters.getRoleAccesses;
+  const { accesses } = authStore.getRoleAccesses;
 
-  if (!roleAccesses?.accesses) {
+  if (!accesses) {
     next(from.path);
   }
-  console.log('acesses', roleAccesses.accesses);
-  const hasAccess = accessesFunction(to.path, roleAccesses.accesses);
+  const hasAccess = accessesFunction(to.path, accesses);
 
   if (!hasAccess) {
     showMessage(
