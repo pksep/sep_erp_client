@@ -180,11 +180,7 @@ import { useAuthStore } from '@/stores/auth.ts';
 const authStore = useAuthStore();
 const router = useRouter();
 const state = reactive({
-  hasAcess: computed(
-    () =>
-      (...args) =>
-        authStore.hasRoleAccess
-  ),
+  hasAcess: computed(() => authStore.hasRoleAccess),
   select_li: null
 });
 
