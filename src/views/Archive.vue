@@ -42,7 +42,9 @@ import TableInstument from '@/components/Archive/TableInstument';
 import TableEquipment from '@/components/Archive/TableEquipment';
 import TableInventary from '@/components/Archive/TableInventary';
 import { reactive } from 'vue';
+import { useBuyerStore } from '@/stores/buyer';
 
+const buyerStore = useBuyerStore();
 const store = useStore();
 const state = reactive({
   loader: false,
@@ -95,7 +97,7 @@ const filterType = async number => {
       await store.dispatch('fetchGetProvidersArchive');
       break;
     case 10:
-      await store.dispatch('fetchAllBuyersArchive');
+      await buyerStore.fetchAllBuyersArchive();
       break;
   }
   state.loader = false;

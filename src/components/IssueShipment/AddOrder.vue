@@ -344,8 +344,10 @@ import { useStore } from 'vuex';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useBuyerStore } from '@/stores/buyer';
 
 const store = useStore();
+const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
@@ -406,7 +408,7 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   ),
-  allBuyer: computed(() => store.getters.allBuyer),
+  allBuyer: computed(() => buyerStore.allBuyer),
   getOneShipments: computed(() => store.getters.getOneShipments),
   getParentsShipments: computed(() => store.getters.getParentsShipments)
 });
@@ -834,7 +836,7 @@ onMounted(async () => {
 
   state.loader = true;
 
-  await store.dispatch('fetchAllBuyers', true);
+  await buyerStore.fetchAllBuyers(true);
 
   state.list_cbed_detal = [];
   state.list_hidden_cbed_detal = [];

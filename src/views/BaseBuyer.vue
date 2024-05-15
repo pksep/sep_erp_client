@@ -251,7 +251,7 @@ const ban = async () => {
   if (!state.buyer.id) return 0;
 
   state.loader = true;
-  await store.dispatch('fetchBuyerBan', state.buyer.id);
+  await buyersStore.fetchBuyerBan(state.buyer.id);
   state.loader = false;
 };
 

@@ -219,8 +219,10 @@ import { differencesShipments } from '@/js/';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useBuyerStore } from '@/stores/buyer';
 
 const store = useStore();
+const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
 const props = defineProps({
   id_shipments: {},
@@ -384,7 +386,7 @@ const openShipment = () => {
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchAllBuyers', true);
+  await buyerStore.fetchAllBuyers(true);
   try {
     if (!props.id_shipments) return destroyModalF('unmount_shpment');
     await childrenSord(props.id_shipments);

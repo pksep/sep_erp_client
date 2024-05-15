@@ -540,9 +540,11 @@ import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 import shipmentForIzd from '@/mixins/composable/shipmentsForIzd';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useBuyerStore } from '@/stores/buyer';
 
 const store = useStore();
 const authStore = useAuthStore();
+const buyerStore = useBuyerStore();
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -608,7 +610,7 @@ const state = reactive({
   allKolvo: 0,
   allKolvoSclad: 0,
   allKolvoLeftToDo: 0,
-  allBuyer: computed(() => store.getters.allBuyer),
+  allBuyer: computed(() => buyerStore.allBuyer),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   ),

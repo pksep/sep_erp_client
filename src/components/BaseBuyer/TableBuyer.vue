@@ -48,6 +48,7 @@ const emits = defineEmits(['unmount']);
 const props = defineProps(['allBuyer', 'attention', 'hide_filter_responsibil']);
 
 const buyersStore = useBuyersStore();
+
 const state = reactive({
   span_buyer: null
 });

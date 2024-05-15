@@ -915,8 +915,10 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { useModal } from '@/mixins/composable/useModal';
 import shipmentForIzd from '../../../mixins/composable/shipmentsForIzd';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useBuyerStore } from '@/stores/buyer';
 
 const store = useStore();
+const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -998,7 +1000,7 @@ const state = reactive({
   setToScladKits: false,
 
   showZagParam: false,
-  allBuyer: computed(() => store.getters.allBuyer),
+  allBuyer: computed(() => buyerStore.allBuyer),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   )

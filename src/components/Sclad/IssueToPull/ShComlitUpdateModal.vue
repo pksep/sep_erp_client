@@ -228,10 +228,12 @@ import { useModal } from '@/mixins/composable/useModal';
 import { reactive, onMounted, computed, defineAsyncComponent } from 'vue';
 import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useBuyerStore } from '@/stores/buyer';
 
 const emits = defineEmits(['unmount']);
 const store = useStore();
 const authStore = useAuthStore();
+const buyerStore = useBuyerStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -396,7 +398,7 @@ const fetchUpdate = async () => {
 onMounted(async () => {
   state.loader = true;
   if (!props.complit) return destroyModalF();
-  await store.dispatch('fetchAllBuyers', true);
+  await buyerStore.fetchAllBuyers(true);
   await update();
 
   state.loader = false;
