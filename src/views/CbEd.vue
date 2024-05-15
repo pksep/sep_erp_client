@@ -82,76 +82,17 @@
               </p>
             </div>
           </div>
-          <PaginationCbedTable @unmount_click_item="setCbed" />
-          <!-- <div class="scroll-table">
-            <QuickFilter
-              @attention="sortToAttention"
-              @date_first="sortToDate"
-              @my_object="sortToMyObject"
-            />
-            <table class="table-base-detal">
-              <tr>
-                <th style="font-size: 12px">
-                  Кол-во: {{ state.allCbed.length }}
-                </th>
-                <th style="font-size: 12px">
-                  Без операций:
-                  {{ сolNotOperation(state.allCbed, state.cbedOperation) }}
-                </th>
-                <th style="font-size: 12px">
-                  <span class="hover tooltip" @click="sortOperationCbed"
-                    >Сортировать
-                    <span class="tooltiptext"
-                      >Показать
-                      {{
-                        state.allCbed.length === state.cbedOperation.length
-                          ? 'все'
-                          : 'без операций'
-                      }}</span
-                    ></span
-                  >
-                </th>
-              </tr>
-              <tbody class="fixed_table_10">
-                <tr>
-                  <th colspan="3" scope="col">Сборочная единица (Тип СБ)</th>
-                </tr>
-                <tr>
-                  <th>Артикул</th>
-                  <th>Наименование</th>
-                  <th style="width: 50px">Кол-во СБ на Изделие</th>
-                </tr>
-                <tr>
-                  <td colspan="3">
-                    <Search
-                      :placeholder="'Поиск по Артиклу Артиклу и Наименованию'"
-                      @unmount="keySearch"
-                    />
-                  </td>
-                </tr>
-              </tbody>
-              <tr
-                v-for="cb in state.allCbed"
-                :key="cb"
-                class="td-row"
-                @click="e => setCbed(cb, e.target.parentElement)"
-              >
-                <td>{{ cb.articl }}</td>
-                <td>
-                  {{ cb.name }}
-                  <span class="exclamation_item" v-if="cb.attention">!</span>
-                </td>
-                <td class="center">
-                  {{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}
-                </td>
-              </tr>
-              <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-              </tr>
-            </table>
-          </div> -->
+          <PaginationCbedTable
+            paginationFetchName="getAllCbedPagination"
+            :isShowResponsibleFilter="false"
+            itemsGetterName="allCbed"
+            title="Сборочная единица (Тип СБ)"
+            clearAllItemsMutationName="clearAllCbed"
+            totalItemsCountGetterName="totalCbedCount"
+            @unmount_click_item="setCbed"
+            :withOperationsItemsCount="state.withOperationsItemsCount.length"
+            :listCbed="state.oneProductListCbed"
+          />
         </div>
         <div class="btn-control" v-if="state.hasAcess">
           <p>
@@ -278,7 +219,7 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import PaginationCbedTable from '../components/CbEd/PaginationCbedTable.vue';
+import PaginationCbedTable from '@/components/CbEd/PaginationCbedTable.vue';
 
 const store = useStore();
 const router = useRouter();
@@ -287,7 +228,8 @@ const state = reactive({
   selecteProduct: null,
   tr_cb: null,
   tr_product: null,
-
+  withOperationsItemsCount: 0,
+  oneProductListCbed: '',
   techProcessIsShow: false,
   techProcessKey: random(1, 999),
   techProcessID: null,
@@ -306,7 +248,9 @@ const state = reactive({
 
   loader: false,
 
+  productId: null,
   allCbed: computed(() => store.getters.allCbed),
+  totalCbedCount: computed(() => store.getters.totalCbedCount),
   allProduct: computed(() => store.getters.allProduct),
   getAuth: computed(() => store.getters.getAuth),
   hasAcess: computed(() =>
@@ -335,18 +279,6 @@ const setCbed = async ({ item, parentElement }) => {
   state.tr_cb = eSelectSpan(state.tr_cb, parentElement);
 };
 
-// const sortToAttention = () => {
-//   store.commit('filterToAttentionCbed');
-// };
-
-// const sortToDate = () => {
-//   store.commit('filterCbedToDate');
-// };
-
-// const sortToMyObject = () => {
-//   store.commit('filterCbedToMyObject', state.getAuth.id);
-// };
-
 const parseLocalSpetification = obj => {
   const res = parseSpetification(obj);
   state.materialList = res.materialList;
@@ -374,8 +306,7 @@ const setProduct = async (product, e) => {
   if (!res) return false;
   state.selecteProduct = res;
   store.commit('setOneProduct', res);
-  store.commit('getAllCbEdByProduct', res);
-
+  state.oneProductListCbed = res.listCbed;
   state.tr_product = eSelectSpan(state.tr_product, e);
 };
 
@@ -415,10 +346,6 @@ const editProduct = () => {
   });
 };
 
-// const keySearch = v => {
-//   store.commit('searchCbed', String(v));
-// };
-
 const keySearchProduct = v => {
   store.commit('searchProduct', String(v));
 };
@@ -432,10 +359,6 @@ const deleteCbEd = () => {
 const sortOperationProduct = () => {
   store.commit('sortByNonOperationProduct', state.productOperation);
 };
-
-// const sortOperationCbed = () => {
-//   store.commit('sortByNonOperationCbed', state.cbedOperation);
-// };
 
 const сolNotOperation = (arr_one, arr_two) => {
   let counter = 0;
@@ -458,20 +381,14 @@ const showTechProcess = () => {
 onMounted(async () => {
   state.loader = true;
   await store.dispatch('getAllProduct', { light: true });
-  await store.dispatch('getAllCbed', { light: true });
+  state.withOperationsItemsCount = await store.dispatch('getCbEdOperations');
 
   state.productOperation = await store.dispatch('fetchAllProductOperation');
-  state.cbedOperation = await store.dispatch('fetchAllCbedOperation');
   state.loader = false;
 });
 </script>
 
 <style scoped>
-/* .table-base-detal {
-  float: left;
-  width: 470px;
-} */
-
 .main {
   width: fit-content;
 }
@@ -480,9 +397,10 @@ td {
   height: 10px;
 }
 
-/* .scroll-table {
+.scroll-table {
   height: 700px;
-} */
+  width: 470px !important;
+}
 
 .btn-control {
   flex-direction: column;

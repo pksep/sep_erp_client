@@ -1,5 +1,5 @@
 <template>
-  <div class="scroll-table">
+  <div :class="`scroll-table ${props.itemsGetterName}`" ref="scrollRef">
     <QuickFilter
       @attention="
         () => {
@@ -21,11 +21,11 @@
     <MiniLoader v-if="state.loader" />
     <table v-else class="table-base-detal">
       <tr>
-        <!-- <th style="font-size: 12px">Кол-во: {{ props.totalItemsCount }}</th>
+        <th style="font-size: 12px">Кол-во: {{ state.totalItemsCount }}</th>
         <th style="font-size: 12px">
           Без операций:
-          {{ сolNotOperation(state.allCbed, state.cbedOperation) }}
-        </th> -->
+          {{ props.withOperationsItemsCount }}
+        </th>
         <th style="font-size: 12px">
           <span
             class="hover tooltip"
@@ -44,7 +44,7 @@
       </tr>
       <tbody class="fixed_table_10">
         <tr>
-          <th colspan="3" scope="col">Сборочная единица (Тип СБ)</th>
+          <th colspan="3" scope="col">{{ props.title }}</th>
         </tr>
         <tr>
           <th>Артикул</th>
@@ -61,7 +61,7 @@
         </tr>
       </tbody>
       <tr
-        v-for="cb in props.items"
+        v-for="cb in state.items"
         :key="cb"
         class="td-row"
         @click="
@@ -90,45 +90,82 @@
   </div>
 </template>
 <script setup>
-import { onMounted, reactive, watch } from 'vue';
+import {
+  onMounted,
+  reactive,
+  watch,
+  computed,
+  ref,
+  onUnmounted,
+  nextTick
+} from 'vue';
 import { useStore } from 'vuex';
+import { handleScroll } from '@/js/pagination';
 
 const store = useStore();
 
 const emit = defineEmits(['unmount_click_item']);
 const props = defineProps({
-  items: {
-    type: Array,
-    default: () => []
+  title: {
+    type: String,
+    default: ''
+  },
+  itemsGetterName: {
+    type: String,
+    default: ''
   },
   isShowResponsibleFilter: {
     type: Boolean,
     default: false
   },
-  totalItemsCount: {
+  totalItemsCountGetterName: {
     type: Number,
     default: 0
   },
-  withoutOperationsItemsCount: {
+  withOperationsItemsCount: {
     type: Number,
     default: 0
   },
   paginationFetchName: {
     type: String,
     required: true
+  },
+  clearAllItemsMutationName: {
+    type: String,
+    required: true
+  },
+  listCbed: {
+    default: '',
+    type: String
   }
 });
 const state = reactive({
   currentPage: 1,
+  listCbedFromProps: '',
   searchData: '',
   isSortedByAttention: false,
   isSortedByDate: false,
   isSortedByOwn: false,
-  isScrollint: false,
   isSortedByOperations: false,
-  loader: false
+  isScrolling: false,
+  loader: false,
+  items: computed(() => store.getters[props.itemsGetterName]),
+  totalItemsCount: computed(
+    () => store.getters[props.totalItemsCountGetterName]
+  )
 });
+const scrollRef = ref(null);
 
+watch(
+  () => props.listCbed,
+  async newList => {
+    state.loader = true;
+    clearFilters();
+    state.listCbedFromProps = newList;
+    await updateData();
+    state.loader = false;
+  }
+);
 watch(
   () => state.isSortedByAttention,
   () => {
@@ -157,6 +194,16 @@ watch(
   }
 );
 
+const clearFilters = () => {
+  store.commit(props.clearAllItemsMutationName);
+  state.isSortedByAttention = false;
+  state.isSortedByDate = false;
+  state.isSortedByOperations = false;
+  state.isSortedByOwn = false;
+  state.searchData = '';
+  state.currentPage = 1;
+};
+
 const updateData = async () => {
   state.loader = true;
   await store.dispatch(props.paginationFetchName, {
@@ -165,21 +212,68 @@ const updateData = async () => {
     isSortedByAttention: state.isSortedByAttention,
     isSortedByDate: state.isSortedByDate,
     isSortedByOwn: state.isSortedByOwn,
-    isSortedByOperations: state.isSortedByOperations
+    isSortedByOperations: state.isSortedByOperations,
+    listCbed: state.listCbedFromProps
   });
   state.loader = false;
 };
 
-const keySearch = string => {
+const keySearch = async string => {
+  state.loader = true;
+  store.commit(props.clearAllItemsMutationName);
   state.searchData = string;
   state.currentPage = 1;
-  updateData();
+  await updateData();
+  state.loader = false;
+};
+
+const changeScroll = parametr => {
+  state.isScrolling = parametr;
+};
+
+const paginationFetch = async () => {
+  state.loader = true;
+  state.currentPage += 1;
+  const res = await updateData();
+  state.loader = false;
+  return res;
+};
+
+const callPagination = event => {
+  if (scrollRef.value) {
+    state.loader = true;
+    handleScroll(
+      event,
+      paginationFetch,
+      state.totalItemsCount,
+      state.items.length,
+      changeScroll,
+      state.isScrolling,
+      `.${props.itemsGetterName}`,
+      document
+    );
+    state.loader = false;
+  }
 };
 
 onMounted(async () => {
   state.loader = true;
   await updateData();
   state.loader = false;
+  scrollRef.value = document.querySelector(`.${props.itemsGetterName}`);
+  nextTick(() => {
+    if (scrollRef.value) {
+      scrollRef.value.addEventListener('scroll', callPagination);
+    }
+  });
+});
+
+onUnmounted(() => {
+  nextTick(() => {
+    if (scrollRef.value) {
+      scrollRef.value.removeEventListener('scroll', callPagination);
+    }
+  });
 });
 </script>
 <style scoped>
@@ -194,6 +288,7 @@ td {
 
 .scroll-table {
   height: 700px;
+  width: 470px !important;
 }
 
 table {
