@@ -155,10 +155,10 @@
 import { photoPreloadUrl } from '@/js/';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '../../mixins/composable/useModal';
-import { useStore } from 'vuex';
 import { useFilesStore } from '@/stores/files.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
-const store = useStore();
+const authStore = useAuthStore();
 const filesStore = useFilesStore();
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -174,7 +174,7 @@ const state = reactive({
   arrItemsFile: [],
   data_names: [],
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseFile', 'changeEverything')
+    authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
 

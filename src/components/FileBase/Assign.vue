@@ -111,9 +111,11 @@ import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import BaseProductModal from '@/components/BaseProduct/AllProductModal';
 
 import { useBuyersStore } from '@/stores/buyers.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
 const buyerStore = useBuyersStore();
+const authStore = useAuthStore();
 
 const props = defineProps(['itemFiles']);
 const emit = defineEmits(['unmount']);
@@ -150,7 +152,7 @@ const state = reactive({
   showBFUser: false,
 
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseFile', 'changeEverything')
+    authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
 

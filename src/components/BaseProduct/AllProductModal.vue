@@ -65,10 +65,11 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '../../mixins/composable/useModal';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const emit = defineEmits(['unmount']);
 const store = useStore();
-
+const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
 
@@ -80,7 +81,7 @@ const state = reactive({
   tr: null,
   allProduct: computed(() => store.getters.allProduct),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseProduct', 'changeEverything')
+    authStore.hasRoleAccess('baseProduct', 'changeEverything')
   )
 });
 

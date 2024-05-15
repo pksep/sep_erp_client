@@ -229,10 +229,12 @@ import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { useRoute, useRouter } from 'vue-router';
 import { computed, onMounted, reactive, watch } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const router = useRouter();
 const route = useRoute();
 const store = useStore();
+const authStore = useAuthStore();
 const props = defineProps(['editAndCopt']);
 
 const state = reactive({
@@ -292,7 +294,7 @@ const state = reactive({
   getOneSelectDetal: computed(() => store.getters.getOneSelectDetal()),
   getUsers: computed(() => store.getters.getUsers),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseDetal', 'changeEverything')
+    authStore.hasRoleAccess('baseDetal', 'changeEverything')
   )
 });
 

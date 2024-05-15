@@ -64,7 +64,7 @@ const state = reactive({
   is_prod: PATH_TO_SERVER === 'http://server.npoamotiv.ru/'
 });
 
-const unAuth = () => store.commit('unAuth');
+const unAuth = () => authStore.unAuth();
 
 if (localStorage.getItem('dark-mode')) {
   if (!DarkReader.isEnabled()) {

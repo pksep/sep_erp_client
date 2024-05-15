@@ -194,11 +194,12 @@ import MiniTableDocument from '@/components/FileBase/MiniTable';
 import { useStore } from 'vuex';
 import { useRoute, useRouter } from 'vue-router';
 import { computed, onMounted, reactive, watch } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
-
+const authStore = useAuthStore();
 const state = reactive({
   obj: {
     articl: '',
@@ -246,7 +247,7 @@ const state = reactive({
   loader: false,
   dataMedia: [],
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseDetal', 'changeEverything')
+    authStore.hasRoleAccess('baseDetal', 'changeEverything')
   ),
   getUsers: computed(() => store.getters.getUsers)
 });

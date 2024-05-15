@@ -214,9 +214,10 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { useModal } from '../../mixins/composable/useModal';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
-
+const authStore = useAuthStore();
 const emit = defineEmits(['responsDetal']);
 const props = defineProps({
   getListDetal: {},
@@ -244,7 +245,7 @@ const state = reactive({
 
   detalList: [],
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseDetal', 'changeEverything')
+    authStore.hasRoleAccess('baseDetal', 'changeEverything')
   ),
   allDetal: computed(() => store.getters.allDetal()),
   allCbed: computed(() => store.getters.allCbed),

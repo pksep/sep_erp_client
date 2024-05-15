@@ -30,11 +30,12 @@ import TableBuyer from './TableBuyer';
 import { useModal } from '../../mixins/composable/useModal';
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const emits = defineEmits(['unmount']);
 // const props = defineProps(['parametrs']);
 const store = useStore();
-
+const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -42,7 +43,7 @@ const state = reactive({
   buyer: null,
   allBuyer: computed(() => store.getters.allBuyer),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseBuyer', 'changeEverything')
+    authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   )
 });
 

@@ -83,12 +83,14 @@ import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '../../mixins/composable/useModal';
 import { useEquipmentStore } from '@/stores/equipment.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const emits = defineEmits(['unmount_eq']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 const props = defineProps(['listEquipment', 'get_one']);
 const store = useStore();
+const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();
 const state = reactive({
   loader: false,
@@ -104,7 +106,7 @@ const state = reactive({
   equipment: computed(() => equipmentStore.equipment),
   getUsers: computed(() => store.getters.getUsers),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseEquipment', 'changeEverything')
+    authStore.hasRoleAccess('baseEquipment', 'changeEverything')
   )
 });
 

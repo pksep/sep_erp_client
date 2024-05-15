@@ -61,10 +61,10 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import FileWindow from '@/components/FileBase/FileWindow';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '../../mixins/composable/useModal';
-import { useStore } from 'vuex';
 import { useFilesStore } from '@/stores/files.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
-const store = useStore();
+const authStore = useAuthStore();
 const filesStore = useFilesStore();
 const props = defineProps(['fileArrModal', 'search']);
 const emit = defineEmits(['unmount']);
@@ -80,7 +80,7 @@ const state = reactive({
 
   modalArrFiles: [],
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseFile', 'changeEverything')
+    authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
 

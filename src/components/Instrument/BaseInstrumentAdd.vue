@@ -154,10 +154,12 @@ import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter, useRoute } from 'vue-router';
 import { useInstrumentStore } from '@/stores/instrument.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
+const authStore = useAuthStore();
 const instrumentStore = useInstrumentStore();
 
 const state = reactive({
@@ -191,7 +193,7 @@ const state = reactive({
   getLinkIdInstrument: computed(() => instrumentStore.getLinkIdInstrument),
 
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseTools', 'changeEverything')
+    authStore.hasRoleAccess('baseTools', 'changeEverything')
   )
 });
 

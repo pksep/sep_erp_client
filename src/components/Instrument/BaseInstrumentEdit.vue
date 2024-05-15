@@ -149,12 +149,13 @@ import { computed, onMounted, onUpdated, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 import { useInstrumentStore } from '@/stores/instrument.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
 const instrumentStore = useInstrumentStore();
-
+const authStore = useAuthStore();
 const state = reactive({
   TInstrument: null,
   PTInstrument: null,
@@ -187,7 +188,7 @@ const state = reactive({
   allPTInstrument: computed(() => instrumentStore.allPTInstrument),
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseTools', 'changeEverything')
+    authStore.hasRoleAccess('baseTools', 'changeEverything')
   )
 });
 

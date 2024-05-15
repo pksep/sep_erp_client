@@ -305,8 +305,10 @@ import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 const state = reactive({
@@ -358,7 +360,7 @@ const state = reactive({
   dataMedia: [],
   getUsers: computed(() => store.getters.getUsers),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseProduct', 'changeEverything')
+    authStore.hasRoleAccess('baseProduct', 'changeEverything')
   )
 });
 

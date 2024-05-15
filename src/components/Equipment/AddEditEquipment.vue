@@ -65,14 +65,13 @@
 </template>
 <script setup>
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
 import { showMessage } from '../../js';
 import { useModal } from '../../mixins/composable/useModal';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const emits = defineEmits(['unmount']);
 const props = defineProps(['parametrs']);
-const store = useStore();
-
+const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -80,7 +79,7 @@ const state = reactive({
   titleapp: 'Добавление',
   inputs: '',
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseEquipment', 'changeEverything')
+    authStore.hasRoleAccess('baseEquipment', 'changeEverything')
   )
 });
 

@@ -255,12 +255,14 @@ import AddOperation from '@/components/BaseDetal/AddOperation';
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '../../mixins/composable/useModal';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const store = useStore();
+const authStore = useAuthStore();
 const props = defineProps([
   'techProcessID',
   'izd',
@@ -290,7 +292,7 @@ const state = reactive({
   allOperationNewList: computed(() => store.getters.allOperationNewList),
   getTypeOperations: computed(() => store.getters.getTypeOperations),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseDetal', 'changeEverything')
+    authStore.hasRoleAccess('baseDetal', 'changeEverything')
   )
 });
 const addDock = val => {

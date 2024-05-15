@@ -271,9 +271,10 @@ import BaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import { useModal } from '../../mixins/composable/useModal';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
-
+const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
 const props = defineProps({
   operation: {}
@@ -315,7 +316,7 @@ const state = reactive({
   description: '',
   id: null,
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseDetal', 'changeEverything')
+    authStore.hasRoleAccess('baseDetal', 'changeEverything')
   ),
   getTypeOperations: computed(() => store.getters.getTypeOperations)
 });

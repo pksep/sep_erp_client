@@ -144,12 +144,13 @@ import { useRoute, useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useBuyersStore } from '@/stores/buyers.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
 const buyersStore = useBuyersStore();
-
+const authStore = useAuthStore();
 const state = reactive({
   obj: {
     id: null,
@@ -181,7 +182,7 @@ const state = reactive({
   dataMedia: [],
   getSetBuyer: computed(() => buyersStore.getSetBuyer),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseBuyer', 'changeEverything')
+    authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   )
 });
 

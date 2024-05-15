@@ -297,8 +297,10 @@ import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter, useRoute } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const router = useRouter();
 const route = useRoute();
 
@@ -355,7 +357,7 @@ const state = reactive({
   getUsers: computed(() => store.getters.getUsers),
   getOneSelectCbEd: computed(() => store.getters.getOneSelectCbEd),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseCbed', 'changeEverything')
+    authStore.hasRoleAccess('baseCbed', 'changeEverything')
   )
 });
 

@@ -231,11 +231,13 @@ import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useProvidersStore } from '@/stores/providers.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
 const providersStore = useProvidersStore();
+const authStore = useAuthStore();
 
 const state = reactive({
   obj: {
@@ -281,7 +283,7 @@ const state = reactive({
   dataMedia: [],
   getSetProvider: computed(() => providersStore.getSetProvider),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseProvider', 'changeEverything')
+    authStore.hasRoleAccess('baseProvider', 'changeEverything')
   )
 });
 

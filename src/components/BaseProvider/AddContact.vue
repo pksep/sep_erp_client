@@ -36,13 +36,12 @@
 
 <script setup>
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '../../mixins/composable/useModal';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const emits = defineEmits(['unmount']);
 const props = defineProps(['parametrs']);
-const store = useStore();
-
+const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -54,7 +53,7 @@ const state = reactive({
   initial: '',
   description: '',
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseProvider', 'changeEverything')
+    authStore.hasRoleAccess('baseProvider', 'changeEverything')
   )
 });
 

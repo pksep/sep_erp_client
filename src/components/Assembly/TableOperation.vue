@@ -555,12 +555,14 @@ import { onMounted, reactive, computed, watch, nextTick } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
 import { useAssembleStore } from '@/stores/assemble.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const props = defineProps({
   type_operation_id: Number,
   name_operaiton: String
 });
 const store = useStore();
+const authStore = useAuthStore();
 const { showOrHiddenTh, thToggleShow } = usePrintTable([
   'th8',
   'th9',
@@ -609,7 +611,7 @@ const state = reactive({
   getAssembles: computed(() => assembleStore.getAssembles),
   getUsers: computed(() => store.getters.getUsers),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseBuyer', 'changeEverything')
+    authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   ),
   pathCDN: computed(() => PATH_TO_FILE_CDN)
 });

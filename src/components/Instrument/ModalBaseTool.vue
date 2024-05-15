@@ -102,15 +102,15 @@ import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInformation';
 import { useModal } from '../../mixins/composable/useModal';
 import { computed, onMounted, reactive, ref } from 'vue';
-import { useStore } from 'vuex';
 import { useInstrumentStore } from '@/stores/instrument.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const emits = defineEmits(['unmount', 'unmount_instrument']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const props = defineProps(['listInstrument', 'typeInstrument', 'get_one']);
-const store = useStore();
+const authStore = useAuthStore();
 const instrumentStore = useInstrumentStore();
 
 const state = reactive({
@@ -130,7 +130,7 @@ const state = reactive({
   allPPTInstrument: computed(() => instrumentStore.allPPTInstrument),
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseEquipment', 'changeEverything')
+    authStore.hasRoleAccess('baseEquipment', 'changeEverything')
   )
 });
 

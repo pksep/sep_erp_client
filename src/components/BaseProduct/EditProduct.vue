@@ -325,8 +325,10 @@ import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 
@@ -389,7 +391,7 @@ const state = reactive({
   getUsers: computed(() => store.getters.getUsers),
   getOneSelectProduct: computed(() => store.getters.getOneSelectProduct),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseProduct', 'changeEverything')
+    authStore.hasRoleAccess('baseProduct', 'changeEverything')
   ),
 
   instanMaterial: 2

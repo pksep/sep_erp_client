@@ -198,8 +198,10 @@ import { useEquipmentStore } from '@/stores/equipment.ts';
 import { reactive, computed, onMounted, onUpdated } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();
 const router = useRouter();
 const route = useRoute();
@@ -242,7 +244,7 @@ const state = reactive({
   equipment: computed(() => equipmentStore.equipment),
   getUsers: computed(() => store.getters.getUsers),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseEquipment', 'changeEverything')
+    authStore.hasRoleAccess('baseEquipment', 'changeEverything')
   )
 });
 
