@@ -86,13 +86,47 @@
             paginationFetchName="getAllCbedPagination"
             :isShowResponsibleFilter="false"
             itemsGetterName="allCbed"
-            title="Сборочная единица (Тип СБ)"
+            title=""
             clearAllItemsMutationName="clearAllCbed"
             totalItemsCountGetterName="totalCbedCount"
             @unmount_click_item="setCbed"
             :withOperationsItemsCount="state.withOperationsItemsCount.length"
             :listCbed="state.oneProductListCbed"
-          />
+          >
+            <template v-slot:header>
+              <tr>
+                <th colspan="3" scope="col">Сборочная единица (Тип СБ)</th>
+              </tr>
+              <tr>
+                <th>Артикул</th>
+                <th>Наименование</th>
+                <th style="width: 50px">Кол-во СБ на Изделие</th>
+              </tr>
+            </template>
+            <template v-slot:table-body>
+              <tr
+                v-for="cb in state.allCbed"
+                :key="cb"
+                class="td-row"
+                @click="
+                  e =>
+                    setCbed({
+                      item: cb,
+                      parentElement: e.target.parentElement
+                    })
+                "
+              >
+                <td>{{ cb.articl }}</td>
+                <td>
+                  {{ cb.name }}
+                  <span class="exclamation_item" v-if="cb.attention">!</span>
+                </td>
+                <td class="center">
+                  {{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}
+                </td>
+              </tr>
+            </template>
+          </PaginationCbedTable>
         </div>
         <div class="btn-control" v-if="state.hasAcess">
           <p>

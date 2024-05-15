@@ -43,14 +43,7 @@
         </th>
       </tr>
       <tbody class="fixed_table_10">
-        <tr>
-          <th colspan="3" scope="col">{{ props.title }}</th>
-        </tr>
-        <tr>
-          <th>Артикул</th>
-          <th>Наименование</th>
-          <th style="width: 50px">Кол-во СБ на Изделие</th>
-        </tr>
+        <slot name="header"></slot>
         <tr>
           <td colspan="3">
             <Search
@@ -60,27 +53,7 @@
           </td>
         </tr>
       </tbody>
-      <tr
-        v-for="cb in state.items"
-        :key="cb"
-        class="td-row"
-        @click="
-          e =>
-            emit('unmount_click_item', {
-              item: cb,
-              parentElement: e.target.parentElement
-            })
-        "
-      >
-        <td>{{ cb.articl }}</td>
-        <td>
-          {{ cb.name }}
-          <span class="exclamation_item" v-if="cb.attention">!</span>
-        </td>
-        <td class="center">
-          {{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}
-        </td>
-      </tr>
+      <slot name="table-body"> </slot>
       <tr>
         <td></td>
         <td></td>
@@ -103,8 +76,6 @@ import { useStore } from 'vuex';
 import { handleScroll } from '@/js/pagination';
 
 const store = useStore();
-
-const emit = defineEmits(['unmount_click_item']);
 const props = defineProps({
   title: {
     type: String,
