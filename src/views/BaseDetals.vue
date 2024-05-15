@@ -5,33 +5,15 @@
       <div class="main_table_control">
         <div>
           <div class="scroll-table">
-            <table class="table-base-detal">
-              <tr>
-                <th style="font-size: 12px">
-                  Кол-во: {{ state.allProduct.length }}
-                </th>
-                <th style="font-size: 12px">
-                  Без операций:
-                  {{
-                    сolNotOperation(state.allProduct, state.productOperation)
-                  }}
-                </th>
-                <th style="font-size: 12px">
-                  <span class="hover tooltip" @click="sortOperationProduct"
-                    >Сортировать
-                    <span class="tooltiptext"
-                      >Показать
-                      {{
-                        state.allProduct.length ===
-                        state.productOperation.length
-                          ? 'все'
-                          : 'без операций'
-                      }}</span
-                    ></span
-                  >
-                </th>
-              </tr>
-              <tbody class="fixed_table_10">
+            <PaginationCbedTable
+              paginationFetchName="getAllProductPagination"
+              :isShowResponsibleFilter="false"
+              itemsGetterName="allProduct"
+              clearAllItemsMutationName="clearProduct"
+              totalItemsCountGetterName="allProductsCount"
+              :withOperationsItemsCount="state.productOperation.length"
+            >
+              <template v-slot:header>
                 <tr>
                   <th colspan="3" scope="col">Изделие</th>
                 </tr>
@@ -40,27 +22,26 @@
                   <th>Артикул</th>
                   <th>Наименование</th>
                 </tr>
-                <tr>
-                  <td colspan="3">
-                    <Search
-                      :placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
-                      @unmount="keySearchProduct"
-                    />
+              </template>
+              <template v-slot:table-body>
+                <tr
+                  v-for="product in state.allProduct"
+                  :key="product"
+                  class="td-row"
+                  @click="e => setProduct(product, e.target.parentElement)"
+                  @dblclick="infoModalProduct(product)"
+                >
+                  <td>{{ product.fabricNumber }}</td>
+                  <td>{{ product.articl }}</td>
+                  <td>
+                    {{ product.name }}
+                    <span class="exclamation_item" v-if="product.attention"
+                      >!</span
+                    >
                   </td>
                 </tr>
-              </tbody>
-              <tr
-                v-for="product in state.allProduct"
-                :key="product"
-                class="td-row"
-                @click="e => setProduct(product, e.target.parentElement)"
-                @dblclick="infoModalProduct(product)"
-              >
-                <td>{{ product.fabricNumber }}</td>
-                <td>{{ product.articl }}</td>
-                <td>{{ product.name }}</td>
-              </tr>
-            </table>
+              </template>
+            </PaginationCbedTable>
           </div>
           <div class="btn-control" v-if="state.hasAcess">
             <p>
@@ -81,7 +62,7 @@
         </div>
         <div>
           <div class="scroll-table">
-            <table class="table-base-detal">
+            <!-- <table class="table-base-detal">
               <tr>
                 <th style="font-size: 12px">
                   Кол-во: {{ state.allCbed.length }}
@@ -135,7 +116,45 @@
                   {{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}
                 </td>
               </tr>
-            </table>
+            </table> -->
+            <PaginationCbedTable
+              paginationFetchName="getAllCbedPagination"
+              :isShowResponsibleFilter="false"
+              itemsGetterName="allCbed"
+              clearAllItemsMutationName="clearAllCbed"
+              totalItemsCountGetterName="totalCbedCount"
+              :withOperationsItemsCount="state.cbedOperation.length"
+              :listCbed="state.oneProductListCbed"
+            >
+              <template v-slot:header>
+                <tr>
+                  <th colspan="3" scope="col">Сборочная единица (Тип СБ)</th>
+                </tr>
+                <tr>
+                  <th>Артикул</th>
+                  <th>Наименование</th>
+                  <th style="width: 50px">Кол-во СБ на Изделие</th>
+                </tr>
+              </template>
+              <template v-slot:table-body>
+                <tr
+                  v-for="cb in state.allCbed"
+                  :key="cb"
+                  class="td-row"
+                  @click="e => setCbed(cb, e.target.parentElement)"
+                  @dblclick="infoModalCbed(cb)"
+                >
+                  <td>{{ cb.articl }}</td>
+                  <td>
+                    {{ cb.name }}
+                    <span class="exclamation_item" v-if="cb.attention">!</span>
+                  </td>
+                  <td class="center">
+                    {{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}
+                  </td>
+                </tr>
+              </template>
+            </PaginationCbedTable>
           </div>
           <div class="btn-control" v-if="state.hasAcess">
             <p>
@@ -267,6 +286,7 @@ import { useStore } from 'vuex';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
+import PaginationCbedTable from '@/components/CbEd/PaginationCbedTable.vue';
 
 const store = useStore();
 const router = useRouter();
@@ -289,7 +309,7 @@ const state = reactive({
   productOperation: [],
   cbedOperation: [],
   detalOperation: [],
-
+  oneProductListCbed: '',
   loader: false,
 
   allDetal: computed(() => store.getters.allDetal()),
@@ -375,7 +395,7 @@ const setProduct = async (product, e) => {
   if (!res) return false;
   state.selecteProduct = res;
   store.commit('setOneProduct', res);
-  store.commit('getAllCbEdByProduct', res);
+  state.oneProductListCbed = res.listCbed;
   store.commit('getAllDetalByProduct', res);
 
   state.tr_product = eSelectSpan(state.tr_product, e);
@@ -429,14 +449,6 @@ const keySearch = v => {
   store.commit('filterDetalToArticle', String(v));
 };
 
-const keySearchCb = v => {
-  store.commit('searchCbed', String(v));
-};
-
-const keySearchProduct = v => {
-  store.commit('searchProduct', String(v));
-};
-
 const deleteDetal = async () => {
   if (!state.selectedDetal) return 0;
   await store.dispatch('deleteDetelyId', state.selectedDetal.id);
@@ -462,14 +474,6 @@ const сolNotOperation = (arr_one, arr_two) => {
   return counter;
 };
 
-const sortOperationProduct = () => {
-  store.commit('sortByNonOperationProduct', state.productOperation);
-};
-
-const sortOperationCbed = () => {
-  store.commit('sortByNonOperationCbed', state.cbedOperation);
-};
-
 const sortOperationDetal = () => {
   store.commit('sortByNonOperationDetal', state.detalOperation);
 };
@@ -477,8 +481,6 @@ const sortOperationDetal = () => {
 onMounted(async () => {
   state.loader = true;
 
-  await store.dispatch('getAllProduct', { light: true });
-  await store.dispatch('getAllCbed', { light: true });
   await store.dispatch('getAllDetals', { light: true });
   state.productOperation = await store.dispatch('fetchAllProductOperation');
   state.cbedOperation = await store.dispatch('fetchAllCbedOperation');

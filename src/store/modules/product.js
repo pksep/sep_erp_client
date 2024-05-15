@@ -227,7 +227,7 @@ export default {
       state.product = [];
     },
     addProductsPagination(state, res) {
-      state.product = res.rows;
+      state.product = state.product.concat(res.rows);
       state.productCount = res.rows.length ? res.count : 0;
     },
     addAllProduct(state, products) {
