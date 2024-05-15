@@ -77,10 +77,6 @@ import { handleScroll } from '@/js/pagination';
 
 const store = useStore();
 const props = defineProps({
-  title: {
-    type: String,
-    default: ''
-  },
   itemsGetterName: {
     type: String,
     default: ''
@@ -229,6 +225,7 @@ const callPagination = event => {
 
 onMounted(async () => {
   state.loader = true;
+  clearFilters();
   await updateData();
   state.loader = false;
   scrollRef.value = document.querySelector(`.${props.itemsGetterName}`);
