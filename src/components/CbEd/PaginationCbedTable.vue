@@ -86,8 +86,8 @@ const props = defineProps({
     default: false
   },
   totalItemsCountGetterName: {
-    type: Number,
-    default: 0
+    type: String,
+    default: ''
   },
   withOperationsItemsCount: {
     type: Number,
@@ -104,11 +104,16 @@ const props = defineProps({
   listCbed: {
     default: '',
     type: String
+  },
+  listDetal: {
+    default: '',
+    type: String
   }
 });
 const state = reactive({
   currentPage: 1,
   listCbedFromProps: '',
+  listDetalFromProps: '',
   searchData: '',
   isSortedByAttention: false,
   isSortedByDate: false,
@@ -124,6 +129,16 @@ const state = reactive({
 const scrollRef = ref(null);
 
 watch(
+  () => props.listDetal,
+  async newList => {
+    state.loader = true;
+    clearFilters();
+    state.listDetalFromProps = newList;
+    await updateData();
+    state.loader = false;
+  }
+);
+watch(
   () => props.listCbed,
   async newList => {
     state.loader = true;
@@ -134,21 +149,11 @@ watch(
   }
 );
 watch(
-  () => state.isSortedByAttention,
-  () => {
-    keySearch('');
-  }
-);
-
-watch(
-  () => state.isSortedByDate,
-  () => {
-    keySearch('');
-  }
-);
-
-watch(
-  () => state.isSortedByOwn,
+  [
+    () => state.isSortedByAttention,
+    () => state.isSortedByDate,
+    () => state.isSortedByOwn
+  ],
   () => {
     keySearch('');
   }
@@ -180,7 +185,8 @@ const updateData = async () => {
     isSortedByDate: state.isSortedByDate,
     isSortedByOwn: state.isSortedByOwn,
     isSortedByOperations: state.isSortedByOperations,
-    listCbed: state.listCbedFromProps
+    listCbed: state.listCbedFromProps,
+    listDetal: state.listDetalFromProps
   });
   state.loader = false;
 };

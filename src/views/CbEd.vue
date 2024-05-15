@@ -59,6 +59,7 @@
             </div>
           </div>
           <PaginationCbedTable
+            type="cbed"
             paginationFetchName="getAllCbedPagination"
             :isShowResponsibleFilter="false"
             itemsGetterName="allCbed"
