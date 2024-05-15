@@ -26,21 +26,16 @@
 import OpPgMetalloworking from '@/components/Metalloworking/TableOperation';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
-
+import { useAuthStore } from '@/stores/auth.ts';
 const store = useStore();
-
+const authStore = useAuthStore();
 const state = reactive({
   name_operaiton: '',
   type_operation_id: null,
   showTableOperation: false,
   loader: false,
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'sclad',
-      'changeEverything',
-      'sheetCutting',
-      true
-    )
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'sheetCutting', true)
   ),
   getTypeOperations: computed(() => store.getters.getTypeOperations)
 });

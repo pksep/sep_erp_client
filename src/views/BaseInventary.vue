@@ -109,17 +109,16 @@
 <script setup>
 import { random, isEmpty } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { useStore } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useInventaryStore } from '@/stores/inventary.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
-const store = useStore();
 const router = useRouter();
-
+const authStore = useAuthStore();
 const inventaryStore = useInventaryStore();
 
 const state = reactive({
@@ -139,10 +138,10 @@ const state = reactive({
   getPTInventary: computed(() => inventaryStore.getPTInventary),
   getInventary: computed(() => inventaryStore.getInventary),
   getOneInventary: computed(() => inventaryStore.getOneInventary),
-  hasRoleAcess: computed(() => store.getters.hasRoleAcess),
+  hasRoleAcess: computed(() => authStore.hasRoleAccess()),
 
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseTech', 'changeEverything')
+    authStore.hasRoleAccess('baseTech', 'changeEverything')
   )
 });
 

@@ -69,12 +69,12 @@ import DatePicterRange from '@/UI/DatePicterRange';
 import SortBuyer from '@/components/IssueShipment/SortBuyer';
 import SortStatus from '@/components/IssueShipment/SortStatus';
 import TableShipmentsSclad from '@/components/IssueShipment/TableComplectSclad';
-
+import { useAuthStore } from '@/stores/auth.ts';
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
 
 const store = useStore();
-
+const authStore = useAuthStore();
 const state = reactive({
   showShipmentModal: false,
   shipmentKey: random(1, 999),
@@ -98,12 +98,7 @@ const state = reactive({
   new_request_for_table: 0,
   getShipments: computed(() => store.getters.getShipments),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'sclad',
-      'changeEverything',
-      'shippingTasks',
-      true
-    )
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
   )
 });
 

@@ -40,17 +40,19 @@ import { showMessage } from '@/js/';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
 import TableNode from '@/components/Materials/TableNode';
 import { computed, reactive } from 'vue';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 import { useRouter } from 'vue-router';
+import { useStore } from 'vuex';
 
 const store = useStore();
+const authStore = useAuthStore();
 const router = useRouter();
 
 const state = reactive({
   material: null,
   loader: false,
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseMaterial', 'changeEverything')
+    authStore.hasRoleAccess('baseMaterial', 'changeEverything')
   )
 });
 

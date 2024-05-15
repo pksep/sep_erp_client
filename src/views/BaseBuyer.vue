@@ -168,9 +168,11 @@ import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useBuyersStore } from '@/stores/buyers.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const router = useRouter();
 const store = useStore();
+const authStore = useAuthStore();
 const buyersStore = useBuyersStore();
 
 const state = reactive({
@@ -194,7 +196,7 @@ const state = reactive({
   allBuyers: computed(() => buyersStore.allBuyers),
   allProduct: computed(() => store.getters.allProduct),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseBuyer', 'changeEverything')
+    authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   )
 });
 

@@ -258,9 +258,9 @@ import NormTimeOperation from '@/components/Sclad/NormTimeOperationModal';
 
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useStore } from 'vuex';
-
+import { useAuthStore } from '@/stores/auth.ts';
 const store = useStore();
-
+const authStore = useAuthStore();
 const state = reactive({
   showDescriptionModal: false,
   descriptionKey: random(1, 999),
@@ -290,7 +290,7 @@ const state = reactive({
   productModalKey: random(1, 999),
   allProduct: computed(() => store.getters.allProduct),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'sclad',
       'changeEverything',
       'deficitProduction',

@@ -39,9 +39,9 @@ import { random } from 'lodash';
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 import AddEditModal from '@/components/Library/AddEditModal';
-
+import { useAuthStore } from '@/stores/auth.ts';
 const store = useStore();
-
+const authStore = useAuthStore();
 const state = reactive({
   keyGenerateModal: random(1, 999),
   showGenerateModal: false,
@@ -53,7 +53,7 @@ const state = reactive({
   getChapter: computed(() => store.getters.getChapter),
 
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'settings',
       'changeEverything',
       'libraryChapter',

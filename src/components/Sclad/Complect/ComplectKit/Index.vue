@@ -319,9 +319,11 @@ import {
 } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
 const assembleStore = useAssembleStore();
+const authStore = useAuthStore();
 const route = useRoute();
 const scrollRef = ref(null);
 
@@ -368,12 +370,7 @@ const state = reactive({
   getUsers: computed(() => store.getters.getUsers),
   getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'sclad',
-      'changeEverything',
-      'completeSets',
-      true
-    )
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   ),
   pathCDN: computed(() => PATH_TO_FILE_CDN)
 });

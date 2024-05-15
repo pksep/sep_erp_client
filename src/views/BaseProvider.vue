@@ -227,7 +227,6 @@
 <script setup>
 import random from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { useStore } from 'vuex';
 import AddOrder from '@/components/Sclad/OrderSuppliers/AddOrder';
 import CustomTable from '@/components/BaseProvider/TableMaterila';
 import TableProvider from '@/components/BaseProvider/TableProvider';
@@ -235,10 +234,10 @@ import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useProvidersStore } from '@/stores/providers.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
-const store = useStore();
 const providersStore = useProvidersStore();
-
+const authStore = useAuthStore();
 const router = useRouter();
 const state = reactive({
   obj: {
@@ -266,7 +265,7 @@ const state = reactive({
 
   allProvider: computed(() => providersStore.allProvider),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseProvider', 'changeEverything')
+    authStore.hasRoleAccess('baseProvider', 'changeEverything')
   )
 });
 

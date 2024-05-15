@@ -59,8 +59,10 @@ import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import AddEditInventary from '@/components/Inventary/AddEditModal';
 import { showMessage } from '../../js';
 import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const state = reactive({
   keyModalInventary: random(1, 999),
   showModalInventary: false,
@@ -72,7 +74,7 @@ const state = reactive({
   getTInventary: computed(() => store.getters.getTInventary),
   getPTInventary: computed(() => store.getters.getPTInventary),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'settings',
       'changeEverything',
       'nonProductionEquipmentAndInventory',

@@ -122,9 +122,10 @@ import ModalUsersList from '@/components/Users/ModalListUser';
 
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
-
+const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
 const props = defineProps({
   arr: []
@@ -141,12 +142,7 @@ const state = reactive({
   docFiles: [],
   keyWhenModalGenerate: 0,
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'sclad',
-      'changeEverything',
-      'completeSets',
-      true
-    )
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   ),
   getUsers: computed(() => store.getters.getUsers)
 });

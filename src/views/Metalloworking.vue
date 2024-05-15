@@ -423,8 +423,9 @@ import OperationModal from '@/components/Sclad/WorkingsOperations';
 import { usePrintTable } from '../mixins/composable/usePrintTable';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
-
+import { useAuthStore } from '@/stores/auth.ts';
 const store = useStore();
+const authStore = useAuthStore();
 const state = reactive({
   metaloworking: [],
 
@@ -461,7 +462,7 @@ const state = reactive({
   ShipmentList: computed(() => store.getters.ShipmentList),
   getWorkings: computed(() => store.getters.getWorkings),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('metalloworking', 'changeEverything')
+    authStore.hasRoleAccess('metalloworking', 'changeEverything')
   ),
 
   pathCDN: PATH_TO_FILE_CDN

@@ -73,8 +73,10 @@ import PromptMiniModal from '@/UI/PromptMiniModal';
 import SortBuyer from '@/components/IssueShipment/SortBuyer';
 import SortStatus from '@/components/IssueShipment/SortStatus';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const router = useRouter();
 const state = reactive({
   selectShipments: null,
@@ -98,7 +100,7 @@ const state = reactive({
 
   getShipments: computed(() => store.getters.getShipments),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('issueShipments', 'changeEverything')
+    authStore.hasRoleAccess('issueShipments', 'changeEverything')
   )
 });
 

@@ -220,11 +220,12 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import { isEmpty, random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/js/path';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
-
+const authStore = useAuthStore();
 const state = reactive({
   urlImg: '',
   imgShow: false,
@@ -238,12 +239,7 @@ const state = reactive({
   loader: false,
   allRoles: computed(() => store.getters.allRoles),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'settings',
-      'changeEverything',
-      'employees',
-      true
-    )
+    authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
   ),
   avatarFile: null
 });

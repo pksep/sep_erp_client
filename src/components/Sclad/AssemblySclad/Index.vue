@@ -272,8 +272,10 @@ import { useAssembleStore } from '@/stores/assemble.ts';
 
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const state = reactive({
   assembles: [],
@@ -320,7 +322,7 @@ const state = reactive({
   getAssembles: computed(() => assembleStore.getAssembles),
   getWorkings: computed(() => assembleStore.getWorkings),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'sclad',
       'changeEverything',
       'stockOrderAssembly',

@@ -93,8 +93,9 @@ import DatePicterRange from '@/UI/DatePicterRange';
 
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 const store = useStore();
-
+const authStore = useAuthStore();
 const state = reactive({
   detals_order: [],
   span: null,
@@ -105,7 +106,7 @@ const state = reactive({
   keyAddMovind: random(1, 999),
   getAllDeliveries: computed(() => store.getters.getAllDeliveries),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('sclad', 'changeEverything', 'relocation', true)
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'relocation', true)
   )
 });
 

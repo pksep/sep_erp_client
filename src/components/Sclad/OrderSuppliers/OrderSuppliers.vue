@@ -293,11 +293,12 @@ import WorkerModal from '../WorkerModal';
 import { eSelectSpan } from '@/js/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { useProvidersStore } from '@/stores/providers.ts';
-
+import { useAuthStore } from '@/stores/auth.ts';
 import { reactive, onMounted, computed, nextTick } from 'vue';
 import { useStore } from 'vuex';
 
 const store = useStore();
+const authStore = useAuthStore();
 const providerStore = useProvidersStore();
 const state = reactive({
   showAddOrder: false,
@@ -333,7 +334,7 @@ const state = reactive({
   getMetaloworkings: computed(() => store.getters.getMetaloworkings),
   getWorkings: computed(() => store.getters.getWorkings),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'sclad',
       'changeEverything',
       'orderingSuppliers',

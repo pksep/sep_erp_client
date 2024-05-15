@@ -299,7 +299,7 @@ const state = reactive({
   allProduct: computed(() => store.getters.allProduct),
   getAuth: computed(() => authStore.getAuth),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseDetal', 'changeEverything')
+    authStore.hasRoleAccess('baseDetal', 'changeEverything')
   )
 });
 

@@ -609,9 +609,11 @@ import { useRouter } from 'vue-router';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useStore } from 'vuex';
 import { usePrintTable } from '../../mixins/composable/usePrintTable';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const router = useRouter();
 const store = useStore();
+const authStore = useAuthStore();
 const props = defineProps(['type_operation_id', 'name_operaiton']);
 const { showOrHiddenTh, thToggleShow } = usePrintTable([
   'th7',
@@ -660,7 +662,7 @@ const state = reactive({
     tbody_header: 'fixed_table_85'
   },
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('metalloworking', 'changeEverything')
+    authStore.hasRoleAccess('metalloworking', 'changeEverything')
   ),
   getMetaloworkings: computed(() => store.getters.getMetaloworkings),
   getUsers: computed(() => store.getters.getUsers),

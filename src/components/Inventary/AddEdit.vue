@@ -217,7 +217,7 @@ const state = reactive({
   getPTInventary: computed(() => inventaryStore.getPTInventary),
   getOneInventary: computed(() => inventaryStore.getOneInventary),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'settings',
       'changeEverything',
       'nonProductionEquipmentAndInventory',

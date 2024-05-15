@@ -914,9 +914,10 @@ import { useStore } from 'vuex';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useModal } from '@/mixins/composable/useModal';
 import shipmentForIzd from '../../../mixins/composable/shipmentsForIzd';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
-
+const authStore = useAuthStore();
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -999,12 +1000,7 @@ const state = reactive({
   showZagParam: false,
   allBuyer: computed(() => store.getters.allBuyer),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'sclad',
-      'changeEverything',
-      'completeSets',
-      true
-    )
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   )
 });
 const { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd } =

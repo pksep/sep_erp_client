@@ -377,10 +377,10 @@ import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
 
 import { reactive, onMounted, computed, watch } from 'vue';
 import { useStore } from 'vuex';
-
+import { useAuthStore } from '@/stores/auth.ts';
 const emits = defineEmits(['unmount']);
 const store = useStore();
-
+const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -433,7 +433,7 @@ const state = reactive({
   allCbed: computed(() => store.getters.allCbed),
   allProduct: computed(() => store.getters.allProduct),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'sclad',
       'changeEverything',
       'orderingSuppliers',

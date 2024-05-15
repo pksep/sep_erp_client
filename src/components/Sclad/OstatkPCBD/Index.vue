@@ -170,9 +170,10 @@ import { showMessage } from '../../../js';
 
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
-
+const authStore = useAuthStore();
 const state = reactive({
   selectedCbEd: null,
   selecteProduct: null,
@@ -195,7 +196,7 @@ const state = reactive({
   allCbed: computed(() => store.getters.allCbed),
   allProduct: computed(() => store.getters.allProduct),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('sclad', 'changeEverything', 'residuals', true)
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'residuals', true)
   )
 });
 

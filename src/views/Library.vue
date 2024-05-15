@@ -139,7 +139,7 @@ const state = reactive({
   getLinks: computed(() => store.getters.getLinks),
   getAuth: computed(() => authStore.getAuth),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('library', 'changeEverything')
+    authStore.hasRoleAccess('library', 'changeEverything')
   )
 });
 

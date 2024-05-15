@@ -108,9 +108,10 @@ import { reactive, computed, onMounted } from 'vue';
 import { useStore } from 'vuex';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
 import { useModal } from '../../mixins/composable/useModal';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
-
+const authStore = useAuthStore();
 const props = defineProps({
   getOneMaterial: {},
   matLightList: {},
@@ -129,7 +130,7 @@ const state = reactive({
   materialList: [],
   materialListId: [],
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseMaterial', 'changeEverything')
+    authStore.hasRoleAccess('baseMaterial', 'changeEverything')
   )
 });
 

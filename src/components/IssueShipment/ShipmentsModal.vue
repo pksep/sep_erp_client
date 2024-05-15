@@ -218,9 +218,10 @@ import TableShipments from '@/components/IssueShipment/TableKomplect';
 import { differencesShipments } from '@/js/';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
-
+const authStore = useAuthStore();
 const props = defineProps({
   id_shipments: {},
   shipment_sclad: {
@@ -265,7 +266,7 @@ const state = reactive({
   buyer: null,
   action_modal_key: null,
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('issueShipments', 'changeEverything')
+    authStore.hasRoleAccess('issueShipments', 'changeEverything')
   ),
   getOneShipments: computed(() => store.getters.getOneShipments)
 });

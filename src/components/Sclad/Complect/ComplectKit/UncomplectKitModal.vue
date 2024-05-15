@@ -73,9 +73,10 @@ import { showMessage } from '@/js';
 import { useModal } from '@/mixins/composable/useModal';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
-
+const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
 const props = defineProps({
   arr: []
@@ -88,12 +89,7 @@ const state = reactive({
   loader: false,
   assembles: [],
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'sclad',
-      'changeEverything',
-      'completeSets',
-      true
-    )
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   )
 });
 

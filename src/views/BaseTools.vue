@@ -116,19 +116,17 @@
 <script setup>
 import { isEmpty, random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { useStore } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useInstrumentStore } from '@/stores/instrument.ts';
-
+import { useAuthStore } from '@/stores/auth.ts';
 const router = useRouter();
 
-const store = useStore();
 const instrumentStore = useInstrumentStore();
-
+const authStore = useAuthStore();
 const state = reactive({
   TInstrument: null,
   PTInstrument: null,
@@ -146,7 +144,7 @@ const state = reactive({
   allPPTInstrument: computed(() => instrumentStore.allPPTInstrument),
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseTools', 'changeEverything')
+    authStore.hasRoleAccess('baseTools', 'changeEverything')
   )
 });
 

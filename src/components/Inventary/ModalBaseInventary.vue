@@ -64,11 +64,10 @@ import { random } from 'lodash';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
 import { useInventaryStore } from '@/stores/inventary.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
-const store = useStore();
-
+const authStore = useAuthStore();
 const props = defineProps(['get_one']);
 const emits = defineEmits(['unmount']);
 const inventaryStore = useInventaryStore();
@@ -88,7 +87,7 @@ const state = reactive({
   inventaryList: [],
   inventaryListId: [],
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'settings',
       'changeEverything',
       'nonProductionEquipmentAndInventory',

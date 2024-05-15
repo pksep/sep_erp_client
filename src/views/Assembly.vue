@@ -385,7 +385,6 @@
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
-import { useStore } from 'vuex';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
@@ -403,8 +402,9 @@ import OperationPathModal from '@/components/Assembly/OperationPathModal';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { usePrintTable } from '../mixins/composable/usePrintTable';
 import { useAssembleStore } from '@/stores/assemble.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
-const store = useStore();
+const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const state = reactive({
   assembles: [],
@@ -449,7 +449,7 @@ const state = reactive({
 
   getAssembles: computed(() => assembleStore.getAssembles),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('assembly', 'changeEverything')
+    authStore.hasRoleAccess('assembly', 'changeEverything')
   )
 });
 

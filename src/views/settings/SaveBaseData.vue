@@ -83,9 +83,10 @@ import { eSelectSpan } from '@/js/methods';
 import { useStore } from 'vuex';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
-
+const authStore = useAuthStore();
 const state = reactive({
   select_db: null,
   loader: false,
@@ -95,7 +96,7 @@ const state = reactive({
 
   getDB: computed(() => store.getters.getDB),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('settings', 'changeEverything', 'backup', true)
+    authStore.hasRoleAccess('settings', 'changeEverything', 'backup', true)
   )
 });
 

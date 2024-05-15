@@ -169,17 +169,17 @@
 </template>
 
 <script setup>
-import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
 import Checkbox from '@/UI/Checkbox.vue';
 import { computed, nextTick, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
 
-const store = useStore();
+const authStore = useAuthStore();
 const router = useRouter();
 const state = reactive({
   blackTheme: false,
   loader: true,
-  hasRoleAcess: computed(() => store.getters.hasRoleAcess)
+  hasRoleAcess: computed(() => authStore.hasRoleAccess())
 });
 
 const unmount_theme = event => {

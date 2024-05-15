@@ -50,8 +50,10 @@ import { useStore } from 'vuex';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import AddEditEquipment from '@/components/Equipment/AddEditEquipment';
 import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const state = reactive({
   showIs: false,
   parametrs: null,
@@ -63,12 +65,7 @@ const state = reactive({
   allEquipmentType: computed(() => store.getters.allEquipmentType),
   allEquipmentPType: computed(() => store.getters.allEquipmentPType),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'settings',
-      'changeEverything',
-      'equipment',
-      true
-    )
+    authStore.hasRoleAccess('settings', 'changeEverything', 'equipment', true)
   )
 });
 

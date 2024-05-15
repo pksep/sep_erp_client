@@ -65,11 +65,12 @@ import UserTableList from './UserTableList.vue';
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '../../mixins/composable/useModal';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const emits = defineEmits(['unmount']);
 const props = defineProps(['usersList', 'get_one']);
 const store = useStore();
-
+const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -80,12 +81,7 @@ const state = reactive({
   userListArr: [],
   getUsers: computed(() => store.getters.getUsers),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'settings',
-      'changeEverything',
-      'employees',
-      true
-    )
+    authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
   )
 });
 const setUser = (user, e) => {

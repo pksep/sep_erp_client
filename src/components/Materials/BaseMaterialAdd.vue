@@ -347,8 +347,10 @@ import ListProvider from '@/components/BaseProvider/ListProvider';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import { useRoute, useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 
@@ -477,7 +479,7 @@ const state = reactive({
   subtypeMaterialsToShow: null,
   typeMaterialToShow: null,
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseMaterial', 'changeEverything')
+    authStore.hasRoleAccess('baseMaterial', 'changeEverything')
   ),
   allTypeMaterials: computed(() => store.getters.alltypeMaterials),
   allSubTypeMaterial: computed(() => store.getters.allSubTypeMaterial),

@@ -343,8 +343,10 @@ import BaseProductAllModal from '@/components/BaseProduct/BaseProductAllModal';
 import { useStore } from 'vuex';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 
@@ -402,7 +404,7 @@ const state = reactive({
   changeKol: false,
   action_modal_key: null,
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('issueShipments', 'changeEverything')
+    authStore.hasRoleAccess('issueShipments', 'changeEverything')
   ),
   allBuyer: computed(() => store.getters.allBuyer),
   getOneShipments: computed(() => store.getters.getOneShipments),

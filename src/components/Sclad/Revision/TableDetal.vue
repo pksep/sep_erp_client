@@ -66,8 +66,10 @@ import PromptMiniModal from '@/UI/PromptMiniModal';
 import revisionTable from '@/mixins/composable/revision_table';
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
 const state = reactive({
   tr: null,
@@ -79,7 +81,7 @@ const state = reactive({
   parametrs_detal: null,
   allDetal: computed(() => store.getters.allDetal()),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('sclad', 'changeEverything', 'revision', true)
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'revision', true)
   )
 });
 

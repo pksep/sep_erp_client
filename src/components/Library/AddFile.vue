@@ -108,7 +108,7 @@ const state = reactive({
   isShowFileModal: false,
   keyWhenModalGenerateFileOpen: random(10, 999),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('library', 'changeEverything')
+    authStore.hasRoleAccess('library', 'changeEverything')
   ),
   getAuth: computed(() => authStore.getAuth)
 });

@@ -59,9 +59,10 @@ import { showMessage } from '@/js/';
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '../../mixins/composable/useModal';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
-
+const authStore = useAuthStore();
 const emit = defineEmits(['unmount_treatment', 'unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -78,7 +79,7 @@ const state = reactive({
   count_shipments: 0,
   description: '',
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'sclad',
       'changeEverything',
       'stockOrderAssembly',

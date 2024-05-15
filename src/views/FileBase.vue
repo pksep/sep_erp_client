@@ -88,7 +88,6 @@
 </template>
 <script setup>
 import { random } from 'lodash';
-import { useStore } from 'vuex';
 import { showMessage } from '@/js/';
 import { computed, reactive } from 'vue';
 import Assign from '@/components/FileBase/Assign';
@@ -98,9 +97,10 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import NodeTable from '@/components/FileBase/NodeTable';
 import FileWindow from '@/components/FileBase/FileWindow';
 import { useFilesStore } from '@/stores/files.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
-const store = useStore();
 const filesStore = useFilesStore();
+const authStore = useAuthStore();
 const state = reactive({
   itemFiles: null,
   changeType: 'Изменить тип',
@@ -120,7 +120,7 @@ const state = reactive({
   isUnpin: false,
 
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseFile', 'changeEverything')
+    authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
 

@@ -42,8 +42,10 @@
 <script setup>
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const state = reactive({
   minRemainder: 0,
   recommendedRemainder: 0,
@@ -53,7 +55,7 @@ const state = reactive({
   updateDeficit: false,
   getDeficit: computed(() => store.getters.getDeficit),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('settings', 'changeEverything', 'deficit', true)
+    authStore.hasRoleAccess('settings', 'changeEverything', 'deficit', true)
   )
 });
 

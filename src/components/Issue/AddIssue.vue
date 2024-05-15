@@ -264,9 +264,7 @@ const state = reactive({
   name: '',
   secondDocuments: [],
   getAuth: computed(() => authStore.getAuth),
-  hasAcess: computed(() =>
-    store.getters.hasRoleAcess('issue', 'changeEverything')
-  )
+  hasAcess: computed(() => authStore.hasRoleAccess('issue', 'changeEverything'))
 });
 
 const dataReturn = () => {

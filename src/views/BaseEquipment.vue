@@ -108,7 +108,6 @@
 </template>
 
 <script setup>
-import { useStore } from 'vuex';
 import { isEmpty, random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
@@ -119,7 +118,6 @@ import { useRouter } from 'vue-router';
 import { useEquipmentStore } from '@/stores/equipment.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 
-const store = useStore();
 const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();
 const router = useRouter();
@@ -134,7 +132,7 @@ const state = reactive({
   keyWhenModalGenerateFileOpen: random(1, 999),
 
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseEquipment', 'changeEverything')
+    authStore.hasRoleAccess('baseEquipment', 'changeEverything')
   ),
 
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),

@@ -179,8 +179,10 @@ import {
   nextTick
 } from 'vue';
 import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const scrollRef = ref(null);
 
 const state = reactive({
@@ -211,7 +213,7 @@ const state = reactive({
   getAllWaybills: computed(() => store.getters.getAllWaybills),
   getAllWaybillsCount: computed(() => store.getters.getAllWaybillsCount),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'sclad',
       'changeEverything',
       'receiptsWarehouseForSuppliersAndProduction',

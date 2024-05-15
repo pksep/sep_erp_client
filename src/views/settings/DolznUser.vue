@@ -38,8 +38,10 @@ import { showMessage } from '@/js/';
 import { useStore } from 'vuex';
 import AddRoles from '@/components/DolznUser/AddRoles';
 import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const state = reactive({
   role: Object,
   addPanel: false,
@@ -47,7 +49,7 @@ const state = reactive({
   loader: false,
 
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'settings',
       'changeEverything',
       'positionEmployees',

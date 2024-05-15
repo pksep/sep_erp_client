@@ -74,9 +74,7 @@ const state = reactive({
   span_controler_me: null,
 
   getAuth: computed(() => authStore.getAuth),
-  hasAcess: computed(() =>
-    store.getters.hasRoleAcess('issue', 'changeEverything')
-  )
+  hasAcess: computed(() => authStore.hasRoleAccess('issue', 'changeEverything'))
 });
 
 const addIssue = () => {

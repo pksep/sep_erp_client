@@ -123,9 +123,9 @@
 import { eSelectSpan } from '@/js/methods';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive, ref } from 'vue';
-
+import { useAuthStore } from '@/stores/auth.ts';
 const store = useStore();
-
+const authStore = useAuthStore();
 const state = reactive({
   operations: [],
   isCreate: false,
@@ -139,12 +139,7 @@ const state = reactive({
   getUsers: computed(() => store.getters.getUsers),
   getTypeOperations: computed(() => store.getters.getTypeOperations),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'settings',
-      'changeEverything',
-      'operations',
-      true
-    )
+    authStore.hasRoleAccess('settings', 'changeEverything', 'operations', true)
   )
 });
 

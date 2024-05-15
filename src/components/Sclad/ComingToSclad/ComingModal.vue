@@ -505,9 +505,11 @@ import { useProvidersStore } from '@/stores/providers.ts';
 import { onMounted, reactive, computed, watch } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const emits = defineEmits(['unmount']);
 const store = useStore();
+const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const providersStore = useProvidersStore();
 const props = defineProps({
@@ -584,7 +586,7 @@ const state = reactive({
   getMetaloworkings: computed(() => store.getters.getMetaloworkings),
   getAssembles: computed(() => assembleStore.getAssembles),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'sclad',
       'changeEverything',
       'receiptsWarehouseForSuppliersAndProduction',

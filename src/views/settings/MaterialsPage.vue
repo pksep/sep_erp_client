@@ -57,9 +57,10 @@ import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import { showMessage } from '../../js';
 import { computed, onMounted, reactive } from 'vue';
 import { useRoute } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
-
+const authStore = useAuthStore();
 const route = useRoute();
 
 const state = reactive({
@@ -78,7 +79,7 @@ const state = reactive({
   alltypeMaterials: computed(() => store.getters.alltypeMaterials),
   allSubTypeMaterial: computed(() => store.getters.allSubTypeMaterial),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('settings', 'changeEverything', 'material', true)
+    authStore.hasRoleAccess('settings', 'changeEverything', 'material', true)
   )
 });
 

@@ -106,8 +106,10 @@ import { useStore } from 'vuex';
 import { showMessage } from '@/js/';
 import Checkbox from '@/UI/Checkbox.vue';
 import { computed, watchEffect, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
+const authStore = useAuthStore();
 const state = reactive({
   selectModel: null,
   selectRole: null,
@@ -116,7 +118,7 @@ const state = reactive({
 
   allRoles: computed(() => store.getters.allRoles),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('settings', 'changeEverything', 'roles', true)
+    authStore.hasRoleAccess('settings', 'changeEverything', 'roles', true)
   )
 });
 

@@ -384,12 +384,12 @@ import { statusWorkings, returnStatus } from '@/js/operation';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
-
+import { useAuthStore } from '@/stores/auth.ts';
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
 
 const store = useStore();
-
+const authStore = useAuthStore();
 const state = reactive({
   metaloworking: [],
 
@@ -434,7 +434,7 @@ const state = reactive({
   getWorkings: computed(() => store.getters.getWorkings),
   pathCDN: computed(() => PATH_TO_FILE_CDN),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'sclad',
       'changeEverything',
       'stockOrderMetalworking',

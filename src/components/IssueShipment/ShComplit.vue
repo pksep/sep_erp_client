@@ -93,9 +93,10 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import KomplectModal from '@/components/IssueShipment/KomplectModal';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
-
+const authStore = useAuthStore();
 const props = defineProps({
   sh_complit_id: {
     type: Number
@@ -139,7 +140,7 @@ const state = reactive({
   table_document_key: random(10, 999),
   date_shipments_fakt: new Date().toLocaleDateString('ru-RU'),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('issueShipments', 'changeEverything')
+    authStore.hasRoleAccess('issueShipments', 'changeEverything')
   )
 });
 

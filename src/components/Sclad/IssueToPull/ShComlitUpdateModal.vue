@@ -227,10 +227,11 @@ import { differencesShipments } from '@/js/';
 import { useModal } from '@/mixins/composable/useModal';
 import { reactive, onMounted, computed, defineAsyncComponent } from 'vue';
 import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const emits = defineEmits(['unmount']);
 const store = useStore();
-
+const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -273,12 +274,7 @@ const state = reactive({
   table_document_key: random(10, 999),
   date_shipments_fakt: new Date().toLocaleDateString('ru-RU'),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'sclad',
-      'changeEverything',
-      'shippingTasks',
-      true
-    )
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
   ),
   getOneShipments: computed(() => store.getters.getOneShipments)
 });

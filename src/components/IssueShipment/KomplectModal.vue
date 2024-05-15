@@ -75,13 +75,11 @@ import { random } from 'lodash';
 import PrintComplet from './PrintComplect';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
-
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '../../mixins/composable/useModal';
+import { useAuthStore } from '@/stores/auth.ts';
 
-const store = useStore();
-
+const authStore = useAuthStore();
 const emit = defineEmits([]);
 const { destroyModalLeft, hiddens, destroyModalRight, destroyModalF } =
   useModal(emit);
@@ -101,7 +99,7 @@ const state = reactive({
 
   print_show: false,
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('issueShipments', 'changeEverything')
+    authStore.hasRoleAccess('issueShipments', 'changeEverything')
   )
 });
 

@@ -268,9 +268,10 @@ import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSc
 
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const store = useStore();
-
+const authStore = useAuthStore();
 const state = reactive({
   parametrs: null,
   startProductionModalKey: random(1, 888),
@@ -303,7 +304,7 @@ const state = reactive({
   modal_need_ship_key: null,
   allCbed: computed(() => store.getters.allCbed),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('sclad', 'changeEverything', 'deficitCbed', true)
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
   )
 });
 

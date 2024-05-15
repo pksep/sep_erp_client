@@ -32,18 +32,13 @@
 import { useStore } from 'vuex';
 import { showMessage } from '@/js/';
 import { computed, onMounted, reactive } from 'vue';
-
+import { useAuthStore } from '@/stores/auth.ts';
 const store = useStore();
-
+const authStore = useAuthStore();
 const state = reactive({
   norm_hours: null,
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'settings',
-      'changeEverything',
-      'normHours',
-      true
-    )
+    authStore.hasRoleAccess('settings', 'changeEverything', 'normHours', true)
   )
 });
 
