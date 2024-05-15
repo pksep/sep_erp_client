@@ -309,8 +309,11 @@ import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSc
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useDeficitStore } from '@/stores/deficit.ts';
+
 const store = useStore();
 const authStore = useAuthStore();
+const deficitStore = useDeficitStore();
 const state = reactive({
   showProductionModal: false,
   startProductionModalKey: random(1, 999),
@@ -501,14 +504,14 @@ const openNeedsShipmentsToSclad = izd => {
 const clearAllDetal = async () => {
   state.loader = true;
   store.commit('clearDetal');
-  await store.dispatch('fetchDeficitDetal');
+  await deficitStore.fetchDeficitDetal();
   state.loader = false;
 };
 
 onMounted(async () => {
   state.loader = true;
   store.commit('reverseMidlevareDetal');
-  await store.dispatch('fetchDeficitDetal');
+  await deficitStore.fetchDeficitDetal();
   state.loader = false;
 });
 </script>

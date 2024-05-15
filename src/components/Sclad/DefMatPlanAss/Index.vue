@@ -28,13 +28,14 @@ import TableTypeMaterial from '../DeficitMaterial/TableTypeMaterial';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 
 import { useStore } from 'vuex';
+import { useDeficitStore } from '@/stores/deficit.ts';
 
 const store = useStore();
-
+const deficitStore = useDeficitStore();
 const toSetOrders = async shipments => {
   unmount_clear();
   if (!shipments) return false;
-  await store.dispatch('fetchMaterialToShipments', {
+  await deficitStore.fetchMaterialToShipments({
     id: shipments.id,
     type: 'cbed'
   });

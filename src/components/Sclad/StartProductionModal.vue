@@ -89,9 +89,10 @@ import DatePicterCustom from '@/UI/DatePicter';
 import { reactive, onMounted } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
+import { useDeficitStore } from '@/stores/deficit.ts';
 
 const store = useStore();
-
+const deficitStore = useDeficitStore();
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -175,7 +176,7 @@ const endResult = async res => {
 
   state.loading = true;
   state.description_loader = 'Обновление дефицитов';
-  const resultUpdateDeficits = await store.dispatch('fetchUpdateAllDeficit');
+  const resultUpdateDeficits = await deficitStore.fetchUpdateAllDeficit();
   state.description_loader = '';
   state.loading = false;
 

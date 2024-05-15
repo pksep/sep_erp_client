@@ -30,8 +30,10 @@ import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 
 import { useStore } from 'vuex';
 import { reactive, computed } from 'vue';
-const store = useStore();
+import { useDeficitStore } from '@/stores/deficit.ts';
 
+const store = useStore();
+const deficitStore = useDeficitStore();
 const state = reactive({
   clearSubtypeMaterial: computed(() => store.getters.clearSubtypeMaterial)
 });
@@ -43,7 +45,7 @@ const toSetOrders = async shipments => {
   }
   unmount_clear();
   state.loader = true;
-  await store.dispatch('fetchMaterialToShipments', {
+  await deficitStore.fetchMaterialToShipments({
     id: shipments.id,
     type: 'detal'
   });

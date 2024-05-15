@@ -57,7 +57,11 @@
             v-model="state.getOneShipments.buyerId"
             disabled
           >
-            <option v-for="buyer in allBuyer" :key="buyer" :value="buyer.id">
+            <option
+              v-for="buyer in state.allBuyer"
+              :key="buyer"
+              :value="buyer.id"
+            >
               {{ buyer.name }}
             </option>
           </select>
@@ -116,8 +120,10 @@ import { computed, onMounted, reactive } from 'vue';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { useStore } from 'vuex';
 import { useModal } from '../../mixins/composable/useModal';
+import { useBuyerStore } from '@/stores/buyer';
 
 const store = useStore();
+const buyerStore = useBuyerStore();
 
 const props = defineProps({
   shipments: {}
@@ -134,7 +140,8 @@ const state = reactive({
   list_cbed_detal: [],
   childrens: [],
   buyer: null,
-  getOneShipments: computed(() => store.getters.getOneShipments)
+  getOneShipments: computed(() => store.getters.getOneShipments),
+  allBuyer: computed(() => buyerStore.allBuyer)
 });
 
 const shipmentsNullOneHandle = str => {

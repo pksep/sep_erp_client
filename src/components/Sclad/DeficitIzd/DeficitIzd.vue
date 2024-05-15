@@ -259,7 +259,10 @@ import NormTimeOperation from '@/components/Sclad/NormTimeOperationModal';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useDeficitStore } from '@/stores/deficit.ts';
+
 const store = useStore();
+const deficitStore = useDeficitStore();
 const authStore = useAuthStore();
 const state = reactive({
   showDescriptionModal: false,
@@ -422,13 +425,13 @@ const selectAllItem = () => {
 const clearAllProducts = async () => {
   state.loader = true;
   store.commit('clearProduct');
-  await store.dispatch('fetchDeficitProducts');
+  await deficitStore.fetchDeficitProducts();
   state.loader = false;
 };
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchDeficitProducts');
+  await deficitStore.fetchDeficitProducts();
 
   state.loader = false;
 });

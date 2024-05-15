@@ -253,9 +253,11 @@ import DescriptionModal from '@/UI/DescriptionModal';
 
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
+import { useDeficitStore } from '@/stores/deficit.ts';
 
 const emits = defineEmits(['unmount_material']);
 const store = useStore();
+const deficitStore = useDeficitStore();
 
 const props = defineProps({
   type_view: {
@@ -306,7 +308,7 @@ const setMaterial = (material, span) => {
 
 const openShipmentsModal = async material => {
   state.loader = true;
-  const res = await store.dispatch('getShipmentsForOneMaterial', material.id);
+  const res = await deficitStore.getShipmentsForOneMaterial(material.id);
   state.loader = false;
 
   if (!res) return showMessage('', 'Произошла ошибка.', 'i');
@@ -337,7 +339,7 @@ onMounted(async () => {
 
   store.commit('clearCascheMaterial');
 
-  await store.dispatch('fetchGetAllDeficitPPM', {
+  await deficitStore.fetchGetAllDeficitPPM({
     working: props.sortByWorkings
   });
 
