@@ -50,7 +50,7 @@ import { computed } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 
 const authStore = useAuthStore();
-const hasRoleAcess = computed(() => authStore.hasRoleAccess());
+const hasRoleAcess = computed(() => authStore.hasRoleAccess);
 </script>
 
 <style scoped>

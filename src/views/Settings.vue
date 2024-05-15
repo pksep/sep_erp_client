@@ -179,7 +179,7 @@ const router = useRouter();
 const state = reactive({
   blackTheme: false,
   loader: true,
-  hasRoleAcess: computed(() => authStore.hasRoleAccess())
+  hasRoleAcess: computed(() => authStore.hasRoleAccess)
 });
 
 const unmount_theme = event => {

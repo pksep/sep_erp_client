@@ -138,7 +138,7 @@ const state = reactive({
   getPTInventary: computed(() => inventaryStore.getPTInventary),
   getInventary: computed(() => inventaryStore.getInventary),
   getOneInventary: computed(() => inventaryStore.getOneInventary),
-  hasRoleAcess: computed(() => authStore.hasRoleAccess()),
+  hasRoleAcess: computed(() => authStore.hasRoleAccess),
 
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseTech', 'changeEverything')
