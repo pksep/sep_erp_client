@@ -29,7 +29,6 @@
 import TableBuyer from './TableBuyer';
 import { useModal } from '../../mixins/composable/useModal';
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useBuyerStore } from '@/stores/buyer';
 
@@ -37,7 +36,7 @@ const buyerStore = useBuyerStore();
 
 const emits = defineEmits(['unmount']);
 // const props = defineProps(['parametrs']);
-const store = useStore();
+
 const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
@@ -60,7 +59,7 @@ const addBuyer = () => {
 };
 
 onMounted(async () => {
-  await store.dispatch('fetchAllBuyers', true);
+  await buyerStore.fetchAllBuyers(true);
 });
 </script>
 <style scoped>

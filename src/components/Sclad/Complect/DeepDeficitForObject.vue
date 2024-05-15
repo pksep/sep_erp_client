@@ -1002,7 +1002,7 @@ onMounted(async () => {
   try {
     state.loader = true;
     await pushingComplect();
-    await store.dispatch('fetchAllBuyers', true);
+    await buyerStore.fetchAllBuyers(true);
     await store.dispatch('fetchAllWorkings');
 
     const { shipments } =

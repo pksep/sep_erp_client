@@ -1398,7 +1398,7 @@ onMounted(async () => {
   counAllKolvoIzd(izd);
   sortedShipmentsAndWorkings(izd, wokring);
 
-  await store.dispatch('fetchAllBuyers', true);
+  await buyerStore.fetchAllBuyers(true);
 
   state.loader = true;
   const complitKits = await store.dispatch(
