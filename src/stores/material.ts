@@ -241,6 +241,11 @@ export const useMaterialStore = defineStore('material', {
       this.addOneMaterial(result);
       return result;
     },
+    /**
+     * @optimize эндпоинт слишком толстый.
+     * лучше использовать fetchGetAllMaterialsPagination
+     * @date 16.05.2024
+     */
     async fetchGetAllMaterials() {
       const res = await Req(`api/material/material`);
       if (!res.ok) return false;
@@ -555,9 +560,6 @@ export const useMaterialStore = defineStore('material', {
     deleteOneMaterial() {
       this._oneMaterial = {};
     },
-    toEmptyMaterials() {
-      this._materials = [];
-    },
     filterByNameMaterial(mat) {
       this._materials = mat.materials;
     },
@@ -645,18 +647,6 @@ export const useMaterialStore = defineStore('material', {
       this._materials = [];
       this._stateMaterialTime = [];
       this._oneMaterial = {};
-    },
-    filterToAttentionMat() {
-      if (this._tmp_attention.length == 0)
-        this._tmp_attention = this._materials;
-      else {
-        this._materials = this._tmp_attention;
-        return (this._tmp_attention = []);
-      }
-      this._materials = this._materials.filter(detal => detal.attention);
-    },
-    filterMaterialToDate() {
-      this._date_is = sortState(this._materials, this._date_is);
     },
     /**
      *
