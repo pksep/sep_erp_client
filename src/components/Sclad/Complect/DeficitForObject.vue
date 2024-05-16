@@ -395,9 +395,11 @@ import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 import DeficitForObject from '@/components/Sclad/Complect/DeficitForObject';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 
 const store = useStore();
 const authStore = useAuthStore();
+const metalWorkingStore = useMetalworkingStore();
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -513,8 +515,7 @@ const pushingComplect = async () => {
 
       detal.metaloworking = null;
       if (metaloworking?.length && metaloworking[0]?.id) {
-        detal.metaloworking = await store.dispatch(
-          'fetchMetaloworkingById',
+        detal.metaloworking = await metalWorkingStore.fetchMetaloworkingById(
           metaloworking[0].id
         );
       }

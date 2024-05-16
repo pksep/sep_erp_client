@@ -296,10 +296,12 @@ import { useProvidersStore } from '@/stores/providers.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { reactive, onMounted, computed, nextTick } from 'vue';
 import { useStore } from 'vuex';
+import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 
 const store = useStore();
 const authStore = useAuthStore();
 const providerStore = useProvidersStore();
+const metalWorkingStore = useMetalworkingStore();
 const state = reactive({
   showAddOrder: false,
   AddOrderKey: random(1, 999),
@@ -331,7 +333,7 @@ const state = reactive({
 
   update_mini_nav: 0,
   getAllDeliveries: computed(() => providerStore.getAllDeliveries),
-  getMetaloworkings: computed(() => store.getters.getMetaloworkings),
+  getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   getWorkings: computed(() => store.getters.getWorkings),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(

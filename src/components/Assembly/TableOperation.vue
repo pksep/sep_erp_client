@@ -556,6 +556,7 @@ import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 
 const props = defineProps({
   type_operation_id: Number,
@@ -563,6 +564,7 @@ const props = defineProps({
 });
 const store = useStore();
 const authStore = useAuthStore();
+const metalWorkingStore = useMetalworkingStore();
 const { showOrHiddenTh, thToggleShow } = usePrintTable([
   'th8',
   'th9',
@@ -619,7 +621,7 @@ const state = reactive({
 watch(
   () => state.selectStatusOperation,
   val => {
-    store.commit('sortMaterialStatus', val);
+    metalWorkingStore.sortMaterialStatus(val);
   }
 );
 
@@ -706,7 +708,7 @@ const shapeBid = async () => {
 
   showMessage('', 'Обработка началась, дождитесь результата...', '');
 
-  const res = await store.dispatch('fetchMetalloworkShapeBid', data);
+  const res = await metalWorkingStore.fetchMetalloworkShapeBid(data);
   if (!res || !res.pathZip)
     return showMessage('', 'Не удалось сформировать заявку', 'w');
   showMessage('', 'Заявка сформирована. Дождитесь загрузки.', 's');
