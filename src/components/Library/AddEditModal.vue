@@ -33,12 +33,12 @@
 
 <script setup>
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useLibraryStore } from '@/stores/library.ts';
 
-const store = useStore();
 const authStore = useAuthStore();
+const libraryStore = useLibraryStore();
 const props = defineProps(['chapter', 'type']);
 const emits = defineEmits(['unmount']);
 
@@ -59,7 +59,7 @@ onMounted(() => {
 
 const create = async () => {
   if (state.name.length < 2) return 0;
-  await store.dispatch('createChapter', state.name);
+  await libraryStore.createChapter(state.name);
   destroyModalF();
 };
 
@@ -70,7 +70,7 @@ const update = async () => {
     id: props.chapter.id,
     name: state.name
   };
-  await store.dispatch('updateChapter', data);
+  await libraryStore.updateChapter(data);
   destroyModalF();
 };
 </script>

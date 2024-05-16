@@ -16,19 +16,19 @@
 </template>
 
 <script setup>
-import { useStore } from 'vuex';
 import TableResultWorkers from '@/components/ResultWork/Table';
 import { computed, onMounted, reactive } from 'vue';
+import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 
-const store = useStore();
+const metalWorkingStore = useMetalworkingStore();
 const state = reactive({
   loader: true,
-  getMetaloworkings: computed(() => store.getters.getMetaloworkings)
+  getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings)
 });
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchResultWorkMetall');
+  await metalWorkingStore.fetchResultWorkMetall();
   state.loader = false;
 });
 </script>

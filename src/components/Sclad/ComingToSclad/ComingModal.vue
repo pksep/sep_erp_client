@@ -506,6 +506,7 @@ import { onMounted, reactive, computed, watch } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useMaterialStore } from '@/stores/material';
 
 const store = useStore();
@@ -513,6 +514,7 @@ const materialStore = useMaterialStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const providersStore = useProvidersStore();
+const metalWorkingStore = useMetalworkingStore();
 
 const emits = defineEmits(['unmount']);
 const props = defineProps({
@@ -586,7 +588,7 @@ const state = reactive({
   kitsListKey: null,
   selectAssembly: null,
   getAllDeliveries: computed(() => providersStore.getAllDeliveries),
-  getMetaloworkings: computed(() => store.getters.getMetaloworkings),
+  getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   getAssembles: computed(() => assembleStore.getAssembles),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
@@ -610,7 +612,7 @@ watch(
 
     if (news == 'Металлообработка') {
       state.loader = true;
-      store.dispatch('fetchMetaloworking').then(() => {
+      metalWorkingStore.fetchMetaloworking().then(() => {
         formingMetatall();
         state.loader = false;
       });
@@ -725,7 +727,7 @@ const showProd = prod => {
 };
 
 const formingMetatall = () => {
-  store.commit('sortMetalloworkignByPrecent');
+  metalWorkingStore.sortMetalloworkignByPrecent();
 
   for (const item of state.getMetaloworkings) {
     if (!item?.detal?.articl || !item?.detal?.name || !item?.detal?.id)

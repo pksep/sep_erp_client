@@ -610,10 +610,12 @@ import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useStore } from 'vuex';
 import { usePrintTable } from '../../mixins/composable/usePrintTable';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 
 const router = useRouter();
 const store = useStore();
 const authStore = useAuthStore();
+const metalWorkingStore = useMetalworkingStore();
 const props = defineProps(['type_operation_id', 'name_operaiton']);
 const { showOrHiddenTh, thToggleShow } = usePrintTable([
   'th7',
@@ -664,7 +666,7 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('metalloworking', 'changeEverything')
   ),
-  getMetaloworkings: computed(() => store.getters.getMetaloworkings),
+  getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   getUsers: computed(() => store.getters.getUsers),
   getShipments: computed(() => store.getters.getShipments),
   getWorkings: computed(() => store.getters.getWorkings),
@@ -674,7 +676,7 @@ const state = reactive({
 watch(
   () => state.selectStatusOperation,
   val => {
-    store.commit('sortMaterialStatus', val);
+    metalWorkingStore.sortMaterialStatus(val);
   }
 );
 
@@ -692,7 +694,7 @@ const unmount_marks = res => {
 const unmountSelectObject = async data => {
   if (!data) {
     state.loader = true;
-    store.commit('breackFIlterMetal');
+    metalWorkingStore.breackFIlterMetal();
     state.loader = false;
     return null;
   }
@@ -719,7 +721,7 @@ const unmountSelectObject = async data => {
   }
 
   const detal_ids = detals.map(el => el.id);
-  store.commit('filterMetaloworkingByShipments', detal_ids);
+  metalWorkingStore.filterMetaloworkingByShipments(detal_ids);
 };
 
 const setMetalloworking = metall => {
@@ -727,11 +729,11 @@ const setMetalloworking = metall => {
 };
 
 const toSetOrdersMetal = work => {
-  store.commit('filterMetaloworkingByShipments', work.detal_ids);
+  metalWorkingStore.filterMetaloworkingByShipments(work.detal_ids);
 };
 
 const keySearch = str => {
-  store.commit('sortMetallZag', str);
+  metalWorkingStore.sortMetallZag(str);
 };
 
 const returnDateShipments = metall => {
@@ -742,7 +744,7 @@ const returnDateShipments = metall => {
 };
 
 const toSetOrders = shipments => {
-  store.commit('filterMetaloworkingByShipments', shipments.detal_ids);
+  metalWorkingStore.filterMetaloworkingByShipments(shipments.detal_ids);
 };
 
 // Формируем заявку в архиве
@@ -757,7 +759,7 @@ const shapeBid = async () => {
 
   showMessage('', 'Обработка началась, дождитесь результата...', '');
 
-  const res = await store.dispatch('fetchMetalloworkShapeBid', data);
+  const res = await metalWorkingStore.fetchMetalloworkShapeBid(data);
   if (!res || !res.pathZip)
     return showMessage('', 'Не удалось сформировать заявку', 'w');
   showMessage('', 'Заявка сформирована. Дождитесь загрузки.', 's');
@@ -987,15 +989,14 @@ const openOperationPath = metalowork => {
 
 const clearAllMetallworking = async () => {
   state.loader = true;
-  store.commit('clearMetallworking');
+  metalWorkingStore.clearMetallworking();
   await fetchMetallworking();
   state.loader = false;
 };
 
 const fetchMetallworking = async () => {
   state.loader = true;
-  await store.dispatch(
-    'fetchAllMetalloworkingTypeOperation',
+  await metalWorkingStore.fetchAllMetalloworkingTypeOperation(
     props.type_operation_id
   );
   await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });

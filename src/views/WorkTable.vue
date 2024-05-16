@@ -38,9 +38,11 @@ import IssueForMe from '@/components/Issue/IssueForMe';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useIssueStore } from '@/stores/issue.ts';
 
 const store = useStore();
 const authStore = useAuthStore();
+const issueStore = useIssueStore();
 const router = useRouter();
 const state = reactive({
   srokList: ['Срочно', 'Нормально', 'Отложено', 'На контроль'],
@@ -72,8 +74,7 @@ const filterTypeWorkers = async selectInx => {
 
 onMounted(async () => {
   state.loader = true;
-  if (state?.getAuth?.id)
-    await store.dispatch('fetchIssueList', state.getAuth.id);
+  if (state?.getAuth?.id) await issueStore.fetchIssueList(state.getAuth.id);
 
   await store.dispatch('getAllTypeOperationsStatic', {
     forWorking: 'metall'

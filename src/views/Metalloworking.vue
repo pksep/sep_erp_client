@@ -424,8 +424,11 @@ import { usePrintTable } from '../mixins/composable/usePrintTable';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+
 const store = useStore();
 const authStore = useAuthStore();
+const metalWorkingStore = useMetalworkingStore();
 const state = reactive({
   metaloworking: [],
 
@@ -458,7 +461,7 @@ const state = reactive({
   starting_print: false,
 
   getShipments: computed(() => store.getters.getShipments),
-  getMetaloworkings: computed(() => store.getters.getMetaloworkings),
+  getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   ShipmentList: computed(() => store.getters.ShipmentList),
   getWorkings: computed(() => store.getters.getWorkings),
   hasAcess: computed(() =>
@@ -478,7 +481,7 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
 const unmountSelectObject = async data => {
   if (!data || data.select_type === 'detal') {
     state.loader = true;
-    store.commit('breackFIlterMetal');
+    metalWorkingStore.breackFIlterMetal();
     state.loader = false;
     return null;
   }
@@ -506,7 +509,7 @@ const unmountSelectObject = async data => {
   }
 
   const detal_ids = detals.map(el => el.id);
-  store.commit('filterMetaloworkingByShipments', detal_ids);
+  metalWorkingStore.filterMetaloworkingByShipments(detal_ids);
 };
 
 const moreMinNull = num => {
@@ -514,7 +517,7 @@ const moreMinNull = num => {
 };
 
 const keySearch = str => {
-  store.commit('sortMetallZag', str);
+  metalWorkingStore.sortMetallZag(str);
 };
 
 const showOperationLength = obj => {
@@ -540,8 +543,7 @@ const combackArchive = async () => {
   if (!state.selectMetalloworking)
     return showMessage('', 'Выберите объект для изменения', 'w');
 
-  const res = await store.dispatch(
-    'fetchCombackMetallowork',
+  const res = await metalWorkingStore.fetchCombackMetallowork(
     state.selectMetalloworking.id
   );
   if (!res) {
@@ -559,7 +561,7 @@ const showArchive = async () => {
   state.isArchive = !state.isArchive;
 
   state.loader = true;
-  await store.dispatch('fetchMetaloworking', state.isArchive);
+  await metalWorkingStore.fetchMetaloworking(state.isArchive);
   state.loader = false;
 };
 
@@ -596,11 +598,11 @@ const printPage = () => {
 };
 
 const toSetOrders = shipments => {
-  store.commit('filterMetaloworkingByShipments', shipments.detal_ids);
+  metalWorkingStore.filterMetaloworkingByShipments(shipments.detal_ids);
 };
 
 const toSetOrdersMetal = work => {
-  store.commit('filterMetaloworkingByShipments', work.detal_ids);
+  metalWorkingStore.filterMetaloworkingByShipments(work.detal_ids);
 };
 
 const openOperationPath = metalowork => {
@@ -698,14 +700,14 @@ const exportToExcel = () => {
 
 const clearAllMetallworking = async () => {
   state.loader = true;
-  store.commit('clearAllMetallworkingData');
-  await store.dispatch('fetchMetaloworking');
+  metalWorkingStore.clearAllMetallworkingData();
+  await metalWorkingStore.fetchMetaloworking();
   state.loader = false;
 };
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchMetaloworking');
+  await metalWorkingStore.fetchMetaloworking();
   state.arr_for_operations_modal = state.getMetaloworkings;
   state.loader = false;
 });

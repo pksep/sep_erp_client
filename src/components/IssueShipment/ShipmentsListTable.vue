@@ -133,9 +133,10 @@ import { handleScroll } from '@/js/pagination';
 import WorkerModal from '@/components/Sclad/WorkerModal';
 import { useStore } from 'vuex';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
+import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 
 const store = useStore();
-
+const metalWorkingStore = useMetalworkingStore();
 const props = defineProps({
   isShowWorkers: {
     type: Boolean,
@@ -228,7 +229,7 @@ const openShipments = id => {
 
 const toSetOrders = async (shipments, e) => {
   if (state.span_ship) {
-    store.commit('breackFIlterMetal');
+    metalWorkingStore.breackFIlterMetal();
     store.commit('breackFIlterAssembl');
   }
   state.span_ship = eSelectSpan(state.span_ship, e, 'checkbox_block_select');
@@ -263,7 +264,7 @@ const keySearch = async (str, filterByOrder = false) => {
 
 const toSetWorks = (work, e) => {
   if (state.span_ship) {
-    store.commit('breackFIlterMetal');
+    metalWorkingStore.breackFIlterMetal();
     store.commit('breackFIlterAssembl');
   }
   state.span_ship = eSelectSpan(state.span_ship, e, 'checkbox_block_select');
@@ -301,7 +302,7 @@ const clearFilter = async () => {
     state.span_ship = null;
   }
 
-  store.commit('breackFIlterMetal');
+  metalWorkingStore.breackFIlterMetal();
   store.commit('breackFIlterAssembl');
   state.serchDataShipment = '';
   state.currentPageShipments = 1;
@@ -364,7 +365,7 @@ onMounted(async () => {
 onUnmounted(() => {
   state.serchDataShipment = '';
   state.currentPageShipments = 1;
-  store.commit('breackFIlterMetal');
+  metalWorkingStore.breackFIlterMetal();
   store.commit('breackFIlterAssembl');
   nextTick(() => {
     if (scrollRef.value) {

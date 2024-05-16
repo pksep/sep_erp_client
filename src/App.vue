@@ -39,7 +39,6 @@
   </div>
 </template>
 <script setup>
-import { useStore } from 'vuex';
 import '@/assets/style/style.css';
 import PATH_TO_SERVER from '@/js/path';
 import HeadersNav from '@/UI/HeaderNav';
@@ -51,15 +50,16 @@ import { computed, reactive } from 'vue';
 import NavigationPanel from '@/components/NavigationPanel';
 import UserActionNotificationsVue from './UI/UserActionNotifications';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useGlobalStore } from '@/stores/global.ts';
 
-const store = useStore();
 const authStore = useAuthStore();
+const globalStore = useGlobalStore();
 const state = reactive({
   getAuth: computed(() => authStore.getAuth),
-  getTitleInform: computed(() => store.getters.getTitleInform),
-  getMessageInform: computed(() => store.getters.getMessageInform),
-  getTypeInform: computed(() => store.getters.getTypeInform),
-  getKeyInform: computed(() => store.getters.getKeyInform),
+  getTitleInform: computed(() => globalStore.getTitleInform),
+  getMessageInform: computed(() => globalStore.getMessageInform),
+  getTypeInform: computed(() => globalStore.getTypeInform),
+  getKeyInform: computed(() => globalStore.getKeyInform),
 
   is_prod: PATH_TO_SERVER === 'http://server.npoamotiv.ru/'
 });

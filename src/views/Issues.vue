@@ -50,7 +50,6 @@
 </template>
 <script setup>
 import { random } from 'lodash';
-import { useStore } from 'vuex';
 import IssueMy from '@/components/Issue/IssueMy';
 import AddIssue from '@/components/Issue/AddIssue';
 import IssueForMe from '@/components/Issue/IssueForMe';
@@ -58,9 +57,10 @@ import DatePicterRange from '@/UI/DatePicterRange';
 import IssueController from '@/components/Issue/IssueController';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useIssueStore } from '@/stores/issue.ts';
 
-const store = useStore();
 const authStore = useAuthStore();
+const issueStore = useIssueStore();
 const state = reactive({
   showAddIssue: false,
   keyAddIssue: random(1, 999),
@@ -94,7 +94,7 @@ const changeDatePicterRange = val => {
 onMounted(async () => {
   state.loader = true;
   if (state.getAuth && state.getAuth.id)
-    await store.dispatch('fetchIssueList', state.getAuth.id);
+    await issueStore.fetchIssueList(state.getAuth.id);
 
   state.loader = false;
 });

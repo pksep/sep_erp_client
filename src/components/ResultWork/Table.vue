@@ -95,9 +95,10 @@ import { OperationTime } from '@/js/operation';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
+import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 
 const store = useStore();
-
+const metalWorkingStore = useMetalworkingStore();
 const props = defineProps({
   metall: {
     type: Array,
@@ -128,7 +129,7 @@ const getTime = operation => {
 };
 
 const changeDatePicterRange = val => {
-  store.commit('filterRangeResultM', val);
+  metalWorkingStore.filterRangeResultM(val);
 };
 
 onMounted(async () => {

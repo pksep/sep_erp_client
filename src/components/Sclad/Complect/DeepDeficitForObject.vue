@@ -541,10 +541,12 @@ import { useModal } from '@/mixins/composable/useModal';
 import shipmentForIzd from '@/mixins/composable/shipmentsForIzd';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useBuyerStore } from '@/stores/buyer';
+import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 
 const store = useStore();
 const authStore = useAuthStore();
 const buyerStore = useBuyerStore();
+const metalWorkingStore = useMetalworkingStore();
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -788,7 +790,7 @@ const pushingComplect = async () => {
 
     detal.metaloworking = null;
     if (metaloworking?.length && metaloworking[0]?.id)
-      await store.dispatch('fetchMetaloworkingById', metaloworking[0].id);
+      metalWorkingStore.fetchMetaloworkingById(metaloworking[0].id);
 
     state.izdel.dets.push({
       art: detal.articl,
