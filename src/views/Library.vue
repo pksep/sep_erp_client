@@ -111,7 +111,6 @@
 </template>
 <script setup>
 import { random } from 'lodash';
-import { useStore } from 'vuex';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
@@ -119,9 +118,10 @@ import { computed, onMounted, reactive } from 'vue';
 import OpensFile from '@/components/FileBase/OpenFile';
 import AddFileLink from '@/components/Library/AddFile';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useLibraryStore } from '@/stores/library.ts';
 
-const store = useStore();
 const authStore = useAuthStore();
+const libraryStore = useLibraryStore();
 const state = reactive({
   loader: false,
   select_chapter: null,
@@ -135,8 +135,8 @@ const state = reactive({
 
   type_open: 'create',
 
-  getChapter: computed(() => store.getters.getChapter),
-  getLinks: computed(() => store.getters.getLinks),
+  getChapter: computed(() => libraryStore.getChapter),
+  getLinks: computed(() => libraryStore.getLinks),
   getAuth: computed(() => authStore.getAuth),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('library', 'changeEverything')
@@ -145,12 +145,12 @@ const state = reactive({
 
 const setChapter = (chapter, e) => {
   if (state.select_chapter && chapter.id == state.select_chapter.id)
-    return store.commit('returnAllLinks');
+    return libraryStore.returnAllLinks();
   state.select_chapter = chapter;
 
   state.span_chapter = eSelectSpan(state.span_chapter, e);
 
-  store.commit('filterLinksToChapter', chapter);
+  libraryStore.filterLinksToChapter(chapter);
 };
 
 const setLinks = (link, e) => {
@@ -188,7 +188,7 @@ const getFormat = link => {
 
 const toBan = async () => {
   if (!state.select_link) return false;
-  await store.dispatch('fetchToBanLinks', state.select_link.id);
+  await libraryStore.fetchToBanLinks(state.select_link.id);
 
   showMessage('', 'Успешно перенесено в архив', 's');
 };
@@ -212,7 +212,7 @@ const isFavorites = link => {
 
 const addToFavorites = async link => {
   if (!state.getAuth.id) return false;
-  await store.dispatch('addLinkToFavorite', {
+  await libraryStore.addLinkToFavorite({
     user_id: state.getAuth.id,
     links_id: link.id
   });
@@ -221,8 +221,8 @@ const addToFavorites = async link => {
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('getAllChapter');
-  await store.dispatch('getAllLinks');
+  await libraryStore.getAllChapter();
+  await libraryStore.getAllLinks();
   state.loader = false;
 });
 </script>
