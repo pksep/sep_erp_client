@@ -211,11 +211,14 @@ import { eSelectSpan } from '@/js/methods';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/mixins/composable/useModal';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 
+import { useDetalStore } from '@/stores/detal';
+
+const detalStore = useDetalStore();
 const store = useStore();
 const authStore = useAuthStore();
 const emit = defineEmits(['responsDetal']);
@@ -247,7 +250,7 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
   ),
-  allDetal: computed(() => store.getters.allDetal()),
+  allDetal: computed(() => detalStore.allDetal),
   allCbed: computed(() => store.getters.allCbed),
   allProduct: computed(() => store.getters.allProduct)
 });

@@ -48,7 +48,9 @@ import { eSelectSpan } from '@/js/methods';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import { computed, reactive } from 'vue';
 import { useStore } from 'vuex';
+import { useDetalStore } from '@/stores/detal';
 
+const detalStore = useDetalStore();
 const store = useStore();
 
 const state = reactive({
@@ -56,7 +58,7 @@ const state = reactive({
   tr: null,
   detalModalKey: null,
   parametrs_detal: null,
-  allDetal: computed(() => store.getters.allDetal())
+  allDetal: computed(() => detalStore.allDetal)
 });
 
 const setObject = (detal, e) => {

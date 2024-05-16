@@ -1,0 +1,351 @@
+import Req from '@/js/req';
+import { sortState } from '@/js/index';
+import { checlMinusTd } from '@/workers';
+import { Reqi } from '@/js/req';
+import { defineStore, createPinia, setActivePinia } from 'pinia';
+import { useAuthStore } from './auth';
+const pinia = createPinia();
+setActivePinia(pinia);
+const authStore = useAuthStore();
+
+export const useDetalStore = defineStore('detal', {
+  state: () => ({
+    _detal: [],
+    _filterDetal: [],
+    _middleware_detals: [],
+    _select_detal: {},
+    _tmp_attention: [],
+    _tmp_operation: [],
+    _tmp_responsible: []
+  }),
+  getters: {
+    allDetal: state => state._detal,
+    //там была функция в геттере
+    getOneSelectDetal: state => state._select_detal
+  },
+  actions: {
+    /**
+     *
+     * @param {*} data
+     * @example {attributes: ['documents'], id}
+     * @returns
+     */
+    async fetchIncludesAttributesDetal(data) {
+      const res = await Req(`api/detal/getattribute/${data.id}/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = res.json();
+      return result;
+    },
+    /**
+     *
+     * @param {*} data
+     * @example {includes: ['documents'], id}
+     * @returns
+     */
+    async fetchIncludesDetal(data) {
+      const res = await Req(`api/detal/getinclude/${data.id}/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = res.json();
+      return result;
+    },
+    async createNewDetal(data) {
+      if (!authStore.getAuth) return 0;
+
+      const res = await Req(`api/detal`, {
+        method: 'post',
+        body: data
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
+    },
+    async deleteDetelyId(id) {
+      if (!authStore.getAuth) return 0;
+
+      const res = await Req(`api/detal/${id}`, {
+        method: 'delete'
+      });
+      if (!res.ok) return false;
+      this.deleteDetalById(id);
+    },
+    async fetchUpdateDetal(data) {
+      if (!authStore.getAuth) return 0;
+
+      const res = await Req(`api/detal/update`, {
+        method: 'post',
+        body: data
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.fetchUpdateDetalMutation(result);
+      return result;
+    },
+    async fetchDetalAva(id) {
+      const res = await Req(`api/detal/ava/${id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
+    async getAllDetalsArchive() {
+      const res = await Req(`api/detal/archive/`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.setDetalMutation(result);
+
+      return result;
+    },
+    async getAllDetals(data) {
+      const light = data.light || false;
+      const attributes = data.attributes || '[]';
+
+      const res = await Reqi(`api/detal/all/${light}/${attributes}`);
+      if (!res) return res;
+      this.setDetalMutation(res);
+    },
+    async fetchDetalsRemains() {
+      const res = await Reqi(`api/detal/remains`);
+      if (!res) return res;
+      this.setDetalMutation(res);
+    },
+    async getAllDetalsArticl() {
+      const res = await Req(`api/detal/articl`);
+      const result = await res.json();
+      return result;
+    },
+    async getOneDetal(id) {
+      const res = await Req(`api/detal/one/${id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      this.addOneSelectDetal(result);
+      return result;
+    },
+    /**
+     *  Получаем тех процесс и отсортированные операции
+     * @param {*} id
+     * @returns { id: Number, techProcesses: { ..., operations: []} }
+     */
+    async getOneDetalTechProcess(id) {
+      const res = await Req(`api/detal/tech_by_id_detal/${id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
+    async getOneDetalSpetification(data) {
+      const res = await Req(
+        `api/detal/one/spetification/${data.id}/${data.is_full}`
+      );
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
+    async fetchAddFilesForDetal(data) {
+      const res = await Req(`api/detal/file`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) return false;
+      return true;
+    },
+    async fetchAllDetalOperation() {
+      const res = await Req(`api/detal/operation/include`);
+
+      if (!res.ok) return [];
+      return await res.json();
+    },
+    clearDetal() {
+      this._detal = [];
+    },
+    reverseMidlevareDetal() {
+      if (!this._middleware_detals.length) return false;
+      this._detal = this._middleware_detals;
+      this._middleware_detals = [];
+    },
+    detalToShipmentsSort(detal) {
+      if (!this._middleware_detals.length) {
+        this._middleware_detals = this._detal;
+        this._detal = [];
+      }
+
+      for (const id of detal) {
+        let check = true;
+        for (const det_two of this._detal) {
+          if (det_two.id == id) check = false;
+        }
+        if (check) {
+          for (const item of this._middleware_detals) {
+            if (item.id == id) this._detal.push(item);
+          }
+        } else check = false;
+      }
+      this._middleware_detals = this._detal;
+    },
+    addNewDetalToArr(detal) {
+      this._detal.push(detal);
+    },
+    fetchUpdateDetalMutation(new_detal) {
+      for (const inx in this._detal) {
+        if (this._detal[inx].id == new_detal.id) this._detal[inx] = new_detal;
+      }
+    },
+    addOneSelectDetal(detal) {
+      this._select_detal = detal;
+    },
+    setDetalMutation(data) {
+      this._detal = data;
+    },
+    filterDetalToArticle(str) {
+      if (!str) this._detal = this._filterDetal;
+      if (this._filterDetal.length == 0) this._filterDetal = this._detal;
+
+      this._detal = this._filterDetal.filter(
+        detal =>
+          String(detal.articl).slice(0, String(str).length) == String(str) ||
+          detal.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
+      );
+    },
+    deleteDetalById(id) {
+      this._detal = this._detal.filter(detal => detal.id != id);
+      if (this._filterDetal.length)
+        this._filterDetal = this._filterDetal.filter(detal => detal.id);
+    },
+    getAllDetalByProduct(product) {
+      if (!this._middleware_detals.length)
+        this._middleware_detals = this._detal;
+
+      this._detal = this._middleware_detals;
+
+      const newDetals = [];
+      try {
+        for (const det of this._detal) {
+          for (const prod of product.detals) {
+            let pars = null;
+            try {
+              if (product.listDetal) pars = JSON.parse(product.listDetal);
+            } catch (e) {
+              console.error(e);
+            }
+            if (prod.id == det.id) {
+              const detal_new = det;
+              if (pars && !product.fabricNumber) {
+                for (const uu of pars) {
+                  if (uu.det.id == det.id)
+                    detal_new['kolvo_for_detal'] = uu.kol;
+                }
+              }
+              newDetals.push(detal_new);
+            }
+          }
+        }
+      } catch (err) {
+        console.error(err);
+      }
+      this._detal = newDetals;
+    },
+    clearFilterDetalByProduct() {
+      if (!this._middleware_detals) return false;
+      this._detal = this._middleware_detals.map(e => {
+        if (e.kolvo_for_detal) e.kolvo_for_detal = 0;
+        return e;
+      });
+    },
+    filterToAttention() {
+      if (this._tmp_attention.length == 0) this._tmp_attention = this._detal;
+      else {
+        this._detal = this._tmp_attention;
+        return (this._tmp_attention = []);
+      }
+      this._detal = this._detal.filter(detal => detal.attention);
+    },
+    filterDetalToDate() {
+      this.dete_id = sortState(this._detal, this.dete_id);
+    },
+    filterDetalToMyObject(user_id) {
+      if (this._tmp_responsible.length == 0)
+        this._tmp_responsible = this._detal;
+      else {
+        this._detal = this._tmp_responsible;
+        return (this._tmp_responsible = []);
+      }
+      this._detal = this._detal.filter(detal => detal.responsibleId == user_id);
+    },
+    sortByNonOperationDetal(arr_operation) {
+      if (this._tmp_operation.length == 0) this._tmp_operation = this._detal;
+
+      if (arr_operation.length == this._detal.length)
+        return (this._detal = this._tmp_operation);
+
+      this._detal = [];
+      for (const id of arr_operation) {
+        for (const item of this._tmp_operation) {
+          if (item.id == id) this._detal.push(item);
+        }
+      }
+    },
+    changeStatusDeficitDetal(status) {
+      if (!this._middleware_detals.length)
+        this._middleware_detals = this._detal;
+
+      this._detal = this._middleware_detals;
+      if (status == 'Все') return false;
+
+      this._detal = this._detal.filter(el => {
+        if (status == 'Заказано' && isShipments(el)) return el;
+        else if (status == 'Не заказано' && !isShipments(el)) return el;
+      });
+
+      function isShipments(izd) {
+        return (
+          izd.detal_kolvo + izd.metalloworking_kolvo - izd.deficit_by_sclad >=
+          izd.min_remaining
+        );
+      }
+
+      checlMinusTd();
+    },
+    changeDeficitDetal(props) {
+      if (!this._middleware_detals.length)
+        this._middleware_detals = this._detal;
+
+      this._detal = this._middleware_detals;
+      if (props.status == 'Все') return false;
+
+      this._detal = this._detal.filter(el => {
+        if (props.status == 'Общий' && el.deficit < 0) return el;
+        if (props.status == 'По заказам покупателя' && el.shipments_kolvo > 0)
+          return el;
+      });
+
+      this._detal = this._detal.sort((a, b) => a - b);
+    },
+    resetInKitsDetal() {
+      this._detal = this._detal.map(el => {
+        el.in_kit = 0;
+        return el;
+      });
+    }
+  }
+});

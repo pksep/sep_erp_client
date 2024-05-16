@@ -1,4 +1,3 @@
-import { sortState } from '@/js/index';
 import { defineStore } from 'pinia';
 import Req, { Reqi } from '@/js/req';
 
@@ -48,7 +47,6 @@ export const useMaterialStore = defineStore('material', {
     },
     /**
      * Функция получает с бекенда список типов материалов по фильтрам.
-     * @param {*} ctx
      * @param {*} data = {
      * page: Number,
      * instans: Number,
