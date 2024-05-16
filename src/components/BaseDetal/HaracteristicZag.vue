@@ -220,11 +220,12 @@ import { showMessage } from '@/js';
 import { moreMinusNum } from '@/js/methods';
 import { calculateHaracteristics } from '@/components/BaseDetal/js/';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
-import { useStore } from 'vuex';
 import { onMounted, reactive, watch } from 'vue';
+import { useMaterialStore } from '@/stores/material';
+
+const materialStore = useMaterialStore();
 
 const emits = defineEmits(['unmount_har_zam']);
-const store = useStore();
 const props = defineProps({
   parent: {},
   mat_zag_props: {},
@@ -408,8 +409,7 @@ onMounted(async () => {
   if (props.mat_zag_props) {
     state.mat_zag = props.mat_zag_props;
     if (state.mat_zag.typeMaterialsId)
-      state.selectTypeMaterial = await store.dispatch(
-        'getOneTypeMaterial',
+      state.selectTypeMaterial = await materialStore.getOneTypeMaterial(
         state.mat_zag.typeMaterialsId
       );
   }

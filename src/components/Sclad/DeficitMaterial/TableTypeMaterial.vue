@@ -23,7 +23,7 @@
       </tr>
       <tr
         class="td-row"
-        v-for="typ of state.alltypeMaterials"
+        v-for="typ of state.allTypeMaterials"
         :key="typ"
         @click="e => clickMat(typ, 'type', e.target)"
       >
@@ -48,41 +48,41 @@
 
 <script setup>
 import { eSelectSpan } from '@/js/methods';
+import { useMaterialStore } from '@/stores/material';
 
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
 
-const store = useStore();
+const materialStore = useMaterialStore();
 
 const state = reactive({
-  alltypeMaterials: computed(() => store.getters.alltypeMaterials),
-  allSubTypeMaterial: computed(() => store.getters.allSubTypeMaterial)
+  allTypeMaterials: computed(() => materialStore.allTypeMaterials),
+  allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial)
 });
 
 const instansMaterial = (instans, span) => {
   state.span = eSelectSpan(state.span, span);
   if (state.instansLet == instans) return 0;
 
-  store.commit('getInstansMaterial', instans);
+  materialStore.getInstansMaterial(instans);
   state.instansLet = instans;
 };
 
 const clickMat = (mat, type = 'podT', e) => {
-  store.commit('filterByNameMaterial', mat);
+  materialStore.filterByNameMaterial(mat);
   if (type == 'type') {
     if (mat.instance_type == 1) {
-      store.commit('getInstansMaterial', 1);
+      materialStore.getInstansMaterial(1);
       state.instansLet = 1;
-    } else store.commit('filterMaterialBySubtype', mat.subtypeMaterial);
+    } else materialStore.filterMaterialBySubtype(mat.subtypeMaterial);
     state.e_type_material = eSelectSpan(state.e_type_material, e);
   } else state.e_ptype_material = eSelectSpan(state.e_ptype_material, e);
 };
 
 onMounted(async () => {
-  store.commit('clearCascheMaterial');
+  materialStore.clearCascheMaterial();
 
-  await store.dispatch('getAllTypeMaterial');
-  await store.dispatch('getAllSubtypeMaterial');
+  await materialStore.getAllTypeMaterial();
+  await materialStore.getAllSubtypeMaterial();
 });
 </script>
 

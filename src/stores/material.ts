@@ -1,0 +1,735 @@
+import { sortState } from '@/js/index';
+import { defineStore } from 'pinia';
+import Req, { Reqi } from '@/js/req';
+
+export const useMaterialStore = defineStore('material', {
+  state: () => ({
+    _setOneTypeM: {},
+    _materialTypes: [], // тип
+    _instansTypeMaterial: [],
+    _subtypeMaterials: [], // под тип
+    _instansSubtypeMaterial: [],
+
+    _tmp_attention: [],
+
+    _materials: [], // материалы
+    _materialsCount: 0,
+    _subtypeMaterialsCount: 0,
+    _materialTypesCount: 0,
+    _oneMaterial: {},
+    _linkId: 0,
+
+    _stateMaterialTime: [],
+    _stateSubtypeMaterialTime: [],
+
+    _searchTypeMaterial: [],
+    _searchSubtypeMaterials: [],
+    _searchMaterial: [],
+
+    _date_is: '<'
+  }),
+  getters: {
+    allTypeMaterials: state => state._materialTypes,
+    allSubTypeMaterial: state => state._subtypeMaterials,
+    getAllMaterials: state => state._materials,
+    getMaterialCount: state => state._materialsCount,
+    getMaterialTypesCount: state => state._materialTypesCount,
+    getSubtypeMaterialsCount: state => state._subtypeMaterialsCount,
+    getOneMaterial: state => state._oneMaterial,
+    getLinkId: state => state._linkId
+  },
+  actions: {
+    async getAllTypeMaterial() {
+      const res = await Req(`api/material/type-material`);
+      const result = await res.json();
+
+      await this.getTypeMaterial(result);
+      return result;
+    },
+    /**
+     * Функция получает с бекенда список типов материалов по фильтрам.
+     * @param {*} ctx
+     * @param {*} data = {
+     * page: Number,
+     * instans: Number,
+     * searchString: String,
+     * subtypeMaterialId: Number,
+     * typeMaterialId: Number,
+     * filterByAttention: Boolean,
+     * filterByTime: Boolean
+     * }
+     * @returns {count: Number, rows: Array}
+     */
+    async fetchAllTypeMaterialPagination(data) {
+      const res = await Req(`api/material/pagination/type-material`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      const result = await res.json();
+
+      await this.getTypeMaterialPagination(result);
+      return result;
+    },
+    async getOneTypeMaterial(_id) {
+      const res = await Req(`api/material/materials/one/${_id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+
+      return result;
+    },
+    async getAllSubtypeMaterial(instans = 'all') {
+      const res = await Req(`api/material/subtype-material/${instans}`);
+      const result = await res.json();
+
+      await this.filterMaterialBySubtype(result);
+      return result;
+    },
+    /**
+     * Функция получает с бекенда список подтипов материалов по фильтрам.
+     * @param {*} data = {
+     * page: Number,
+     * instans: Number,
+     * searchString: String,
+     * subtypeMaterialId: Number,
+     * typeMaterialId: Number,
+     * filterByAttention: Boolean,
+     * filterByTime: Boolean
+     * }
+     * @returns {count: Number, rows: Array}
+     */
+    async fetchAllSubtypeMaterialPagination(data) {
+      const res = await Req(`api/material/pagination/subtype-materials`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      const result = await res.json();
+
+      await this.addSubtypeMaterialsPagination(result);
+      return result;
+    },
+    async createMaterialType(materialTypes) {
+      const res = await Req(`api/material/type-material`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          ...materialTypes
+        })
+      });
+
+      const result = await res.json();
+      this.addTypeMaterial(result);
+    },
+    async createSubType(subtype) {
+      const res = await Req(`api/material/subtype`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          ...subtype
+        })
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.pushNewSubtype(result);
+    },
+    async removeMaterialType(id) {
+      const res = await Req(`api/material/type-material/${id}`, {
+        method: 'delete'
+      });
+      if (!res.ok) return false;
+
+      this.deleteMaterialType(id);
+    },
+    async updateTypeMaterial(typeMaterial) {
+      const res = await Req(`api/material/type-material/update`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          ...typeMaterial
+        })
+      });
+      const result = await res.json();
+      this.pushNewMaterialType(result);
+    },
+    async updateSubtypeMaterial(materialSubtype) {
+      const res = await Req(`api/material/subtype/update`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          ...materialSubtype
+        })
+      });
+
+      const result = await res.json();
+      this.pushNewSubtypeMaterial({
+        result,
+        subtypeMatId: materialSubtype.parentId
+      });
+    },
+    async deleteSubtype(id) {
+      const res = await Req(`api/material/subtype/${id}`, {
+        method: 'delete'
+      });
+      if (!res.ok) return false;
+      this.deleteSubtypeMaterial(id);
+    },
+    async getOneSubType(id) {
+      const result = await Reqi(`api/material/typematerialid/${id}`);
+      if (!result) return false;
+
+      this.setOneTypeMaterialMytation(result);
+      this.addOneSubtypeMaterialType(result);
+      return result;
+    },
+    async createNewMaterial(data) {
+      const res = await Req(`api/material/material/`, {
+        method: 'post',
+        body: data
+      });
+      if (!res.ok) return false;
+
+      this.deleteOneMaterial();
+      return true;
+    },
+    async removeMaterial(id) {
+      const res = await Req(`api/material/material/${id}`, {
+        method: 'delete'
+      });
+      if (!res.ok) return false;
+      this.getAllTypeMaterial();
+    },
+    async bannedMaterial(id) {
+      const res = await Req(`api/material/material/${id}`);
+      if (!res.ok) return false;
+
+      this.filterBannedMaterial(id);
+      this.getAllTypeMaterial();
+      return true;
+    },
+    /**
+     *
+     * @param {id: Number, light: true || false} data
+     * @returns
+     */
+    async fetchGetOneMaterial(data) {
+      const res = await Req(
+        `api/material/material/get/${data.id}/${data.light}`
+      );
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.addOneMaterial(result);
+      return result;
+    },
+    async fetchGetAllMaterials() {
+      const res = await Req(`api/material/material`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      this.pushAllMaterials(result);
+      return result;
+    },
+
+    /**
+     * Функция получает с бекенда список материалов по фильтрам.
+     * @param {*} data = {
+     * page: Number,
+     * instans: Number,
+     * searchString: String,
+     * subtypeMaterialId: Number,
+     * typeMaterialId: Number,
+     * filterByAttention: Boolean,
+     * filterByTime: Boolean
+     * }
+     * @returns {count: Number, rows: Array}
+     */
+    async fetchGetAllMaterialsPagination(data) {
+      const res = await Req(`api/material/material/pagination`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!res.ok) return false;
+      const result = await res.json();
+      this.pushAllMaterialsPagination(result);
+      return result;
+    },
+    async fetchGetArchiveMaterials() {
+      const res = await Req(`api/material/material/archive/`);
+      if (!res.ok) return false;
+      const result = await res.json();
+
+      this.pushAllMaterials(result);
+      return result;
+    },
+    async fetchMaterialsNoLight() {
+      // const res = await Req(`api/material/materials/subtypematerial`);
+      // if (!res.ok) return false;
+
+      // const result = await res.json();
+      // this.pushAllMaterials( result);
+      // return result;
+      this.pushAllMaterials([]);
+      return [];
+    },
+    async fetchAllProviderMaterial() {
+      const res = await Req(`api/material/materialprovider`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.sortMaterialbyParent(result);
+      return result;
+    },
+
+    async fetchGetAllShipmentsMaterial() {
+      const res = await Req(`api/material/materialshipment`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      const new_result = [];
+      for (const obj of result) {
+        new_result.push({ ...obj.mat, dev: obj.dev });
+      }
+      this.sortMaterialbyParent(new_result);
+      return result;
+    },
+    async attachFileToMaterial(data) {
+      return await Reqi(`api/material/files/${data.mat_id}/${data.file_id}`);
+    },
+    /**
+     *
+     * @param {*} data {
+     *  id: Number
+     *  includes: Array<['documents', 'cbed']>
+     * }
+     * @returns {
+     *  Array<['...']>,
+     *  id: Number,
+     * }
+     */
+    async getIncludeForMaterial(data) {
+      return await Reqi(`api/material/material/include`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+    },
+    clearSubtypeMaterial() {
+      this._subtypeMaterials = [];
+    },
+    clearMaterial() {
+      this._materials = [];
+    },
+    clearTypeMaterial() {
+      this._materialTypes = [];
+    },
+    sortMaterialbyParent(result) {
+      this._materials = result;
+      this._materialTypes = [];
+      this._subtypeMaterials = [];
+
+      for (const mat of result) {
+        let check = false;
+        if (mat.typeMaterial) {
+          for (const inx in this._materialTypes) {
+            if (this._materialTypes[inx].id == mat.typeMaterial.id) {
+              check = true;
+              this._materialTypes[inx].materials.push(mat);
+            }
+          }
+          if (!check)
+            this._materialTypes.push({
+              ...mat.typeMaterial,
+              materials: [mat]
+            });
+          else check = false;
+          if (!this._materialTypes.length)
+            this._materialTypes.push({
+              ...mat.typeMaterial,
+              materials: [mat]
+            });
+        }
+
+        check = false;
+        if (mat.subtypeMaterial) {
+          for (const inx in this._subtypeMaterials) {
+            if (this._subtypeMaterials[inx].id == mat.subtypeMaterial.id) {
+              check = true;
+              this._subtypeMaterials[inx].materials.push(mat);
+            }
+          }
+          if (!check)
+            this._subtypeMaterials.push({
+              ...mat.subtypeMaterial,
+              materials: [mat]
+            });
+          else check = false;
+          if (!this._subtypeMaterials.length)
+            this._subtypeMaterials.push({
+              ...mat.subtypeMaterial,
+              materials: [mat]
+            });
+        }
+      }
+    },
+    sortAllForeficitMaterial(result) {
+      for (const item of this._subtypeMaterials) {
+        const materials = [];
+        for (const inx in item.materials) {
+          for (const mat of result) {
+            if (mat.id == item.materials[inx].id) materials.push(mat);
+          }
+        }
+        item.materials = materials;
+      }
+
+      for (const item of this._materialTypes) {
+        const materials = [];
+        for (const item2 of item.materials) {
+          for (const mat of result) {
+            if (mat.id == item2.id) materials.push(mat);
+          }
+        }
+        item.materials = materials;
+
+        for (const inx in item.subtypeMaterials) {
+          for (const pt of this._subtypeMaterials) {
+            if (pt.id == item.subtypeMaterials[inx].id)
+              item.subtypeMaterials[inx] = pt;
+          }
+        }
+      }
+
+      this._materials = result;
+    },
+    throwInstans() {
+      this._instansTypeMaterial = [];
+      this._instansSubtypeMaterial = [];
+      this._linkId = 0;
+    },
+    getInstansMaterial(instans) {
+      this._searchMaterial = [];
+      this._searchSubtypeMaterials = [];
+      this._searchTypeMaterial = [];
+
+      this._materials = [];
+      if (instans == 0) {
+        this._materialTypes = this._instansTypeMaterial;
+        this._subtypeMaterials = this._instansSubtypeMaterial;
+        this._materialTypes.forEach(el => {
+          el.materials.forEach(e => {
+            this._materials.push(e);
+          });
+        });
+        this._linkId = 0;
+        return 0;
+      }
+      if (this._instansTypeMaterial.length == 0)
+        this._instansTypeMaterial = this._materialTypes;
+      if (this._instansSubtypeMaterial.length == 0)
+        this._instansSubtypeMaterial = this._subtypeMaterials;
+
+      this._linkId = instans;
+      this._materialTypes = this._instansTypeMaterial.filter(
+        mat => mat.instance_type == instans
+      );
+      this._subtypeMaterials = this._instansSubtypeMaterial.filter(
+        mat => mat.instance_type == instans
+      );
+      this._materialTypes.forEach(el => {
+        el.materials.forEach(e => {
+          this._materials.push(e);
+        });
+      });
+    },
+    addTypeMaterial(newMaterialType) {
+      this._materialTypes.push(newMaterialType);
+    },
+    getTypeMaterial(materisls) {
+      this._materialTypes = materisls;
+    },
+    getTypeMaterialPagination(data) {
+      this._materialTypes = this._materialTypes.concat(data.rows);
+      this._materialTypesCount = data.count;
+      if (!data.rows.length) this._materialTypesCount = 0;
+    },
+
+    pushNewMaterialType(newMaterialType) {
+      this._materialTypes = this._materialTypes.filter(
+        mat => mat.id != newMaterialType.id
+      );
+      this._materialTypes.push(newMaterialType);
+    },
+    filterMaterialBySubtype(subtypeMaterials) {
+      this._subtypeMaterials = subtypeMaterials;
+    },
+    addSubtypeMaterialsPagination(data) {
+      this._subtypeMaterials = this._subtypeMaterials.concat(data.rows);
+      this._subtypeMaterialsCount = data.count;
+      if (!data.rows.length) this._subtypeMaterialsCount = 0;
+    },
+    deleteMaterialType(id) {
+      this._materialTypes = this._materialTypes.filter(typ => typ.id != id);
+    },
+    deleteSubtypeMaterial(id) {
+      this._subtypeMaterials = this._subtypeMaterials.filter(
+        typ => typ.id != id
+      );
+    },
+    pushNewSubtypeMaterial(data) {
+      this._subtypeMaterials = this._subtypeMaterials.filter(
+        typ => typ.id != data.result.id
+      );
+      this._subtypeMaterials.push(data.result);
+      this._materialTypes.forEach(res => {
+        if (data.subtypeMatId == res.id) {
+          res.subtypeMaterials = res.subtypeMaterials.filter(
+            subtypeMaterial => subtypeMaterial.id != data.result.id
+          );
+          res.subtypeMaterials.push(data.result);
+        }
+      });
+    },
+    pushNewSubtype(data) {
+      this._subtypeMaterials.push(data);
+    },
+    addOneSubtypeMaterialType(typMaterial) {
+      this._materials = typMaterial.materials.filter(mat => !mat.ban);
+      if (!typMaterial.materials || !this._setOneTypeM?.materials) return false;
+
+      try {
+        const new_arr = [];
+
+        for (const item of this._setOneTypeM.materials) {
+          let check = false;
+          for (const item_two of typMaterial.materials) {
+            if (item_two.id == item.id) check = true;
+          }
+          if (check && !item.ban) {
+            new_arr.push(item);
+            check = false;
+          }
+        }
+        return (this._materials = new_arr);
+      } catch (err) {
+        console.error(err);
+      }
+    },
+    addOneMaterial(material) {
+      this._oneMaterial = material;
+    },
+    filterBannedMaterial(id) {
+      this._materials = this._materials.filter(material => material.id != id);
+    },
+    filterMaterialById(id) {
+      this._materialTypes = this._materialTypes.filter(m => m.id == id);
+    },
+    filterSubtypeMaterialById(id) {
+      this._subtypeMaterials = this._subtypeMaterials.filter(m => m.id == id);
+    },
+    deleteOneMaterial() {
+      this._oneMaterial = {};
+    },
+    toEmptyMaterials() {
+      this._materials = [];
+    },
+    filterByNameMaterial(mat) {
+      this._materials = mat.materials;
+    },
+    /**
+     * Фильтрует тип и подтипы в находящиеся
+     * обьекте подпод материала
+     * @param {*} mat
+     */
+    filterByNameMaterialSubtype(mat) {
+      if (this._stateMaterialTime.length == 0)
+        this._stateMaterialTime = this._materials;
+      if (this._stateSubtypeMaterialTime.length == 0)
+        this._stateSubtypeMaterialTime = this._subtypeMaterials;
+
+      this._materials = mat.materials;
+      this._subtypeMaterials = [];
+      for (const name_m of mat.materials) {
+        if (!name_m.subtypeMaterial) continue;
+        for (const pm of this._stateSubtypeMaterialTime) {
+          if (pm.id == name_m.subtypeMaterial.id) {
+            let check = true;
+            for (const pm_two of this._subtypeMaterials) {
+              if (pm_two.id == pm.id) check = false;
+            }
+            if (check) {
+              this._subtypeMaterials.push(pm);
+              continue;
+            } else check = false;
+          }
+        }
+      }
+    },
+    filterByNameMaterialById(mat) {
+      if (!mat.materials && !mat.materials.length) return [];
+      if (!this._searchMaterial.length) this._searchMaterial = this._materials;
+      const new_arr = this._searchMaterial.map(e => {
+        for (const podm of mat.materials) {
+          if (podm.id == e.id) return e;
+        }
+      });
+      this._materials = new_arr.filter(e => e);
+    },
+    pushAllMaterials(data) {
+      this._materials = data;
+    },
+    pushAllMaterialsPagination(data) {
+      this._materials = this._materials.concat(data.rows);
+      this._materialsCount = data.count;
+      if (!data.rows.length) this._materialsCount = 0;
+    },
+    searchTypeMutation(tm) {
+      if (!this._searchTypeMaterial.length)
+        this._searchTypeMaterial = this._materialTypes;
+
+      this._materialTypes = this._searchTypeMaterial;
+      if (!tm) return;
+
+      this._materialTypes = this._materialTypes.filter(
+        t => t.name?.toLowerCase().indexOf(tm.toLowerCase(), 0) != -1
+      );
+    },
+    searchSubtypeMaterial(tm) {
+      if (!this._searchSubtypeMaterials.length)
+        this._searchSubtypeMaterials = this._subtypeMaterials;
+      this._subtypeMaterials = this._searchSubtypeMaterials;
+      if (!tm) return;
+      this._subtypeMaterials = this._subtypeMaterials.filter(
+        t => t.name?.toLowerCase().indexOf(tm.toLowerCase(), 0) != -1
+      );
+    },
+    searchMaterialMutation(tm) {
+      if (!this._searchMaterial.length) this._searchMaterial = this._materials;
+
+      this._materials = this._searchMaterial;
+      if (!tm) return;
+      this._materials = this._materials.filter(
+        t => t.name?.toLowerCase().indexOf(tm.toLowerCase(), 0) != -1
+      );
+    },
+    clearCascheMaterial() {
+      this._materialTypes = [];
+      this._instansTypeMaterial = [];
+      this._subtypeMaterials = [];
+      this._instansSubtypeMaterial = [];
+      this._materials = [];
+      this._stateMaterialTime = [];
+      this._oneMaterial = {};
+    },
+    filterToAttentionMat() {
+      if (this._tmp_attention.length == 0)
+        this._tmp_attention = this._materials;
+      else {
+        this._materials = this._tmp_attention;
+        return (this._tmp_attention = []);
+      }
+      this._materials = this._materials.filter(detal => detal.attention);
+    },
+    filterMaterialToDate() {
+      this._date_is = sortState(this._materials, this._date_is);
+    },
+    /**
+     *
+     * @param {{status: 'order', val}} params
+     */
+    filterMaterialStatus(params) {
+      if (this._stateMaterialTime.length == 0)
+        this._stateMaterialTime = this._materials;
+
+      this._materials = this._stateMaterialTime;
+      if (params.status == 'all') return null;
+
+      if (params.val == 'yes')
+        this._materials = this._stateMaterialTime.filter(
+          m => m.deliveries_kolvo > 0
+        );
+      if (params.val == 'no')
+        this._materials = this._stateMaterialTime.filter(
+          m => m.deliveries_kolvo <= 0
+        );
+
+      if (params.val == 'def') {
+        this._materials = this._stateMaterialTime.filter(
+          m => m.quantity - m.min_remaining + m.shipments_kolvo < 0
+        );
+        this._materials.sort(
+          (a, b) =>
+            a.quantity -
+            (a.min_remaining + a.shipments_kolvo) -
+            (b.quantity - (b.min_remaining + b.shipments_kolvo))
+        );
+      }
+      if (params.val == 'ship') {
+        this._materials = this._stateMaterialTime.filter(
+          m => m.shipments_kolvo > 0
+        );
+        this._materials.sort((a, b) => b.shipments_kolvo - a.shipments_kolvo);
+      }
+
+      if (params.val == 'all_def') {
+        this._materials = this._stateMaterialTime.filter(
+          m => m.quantity - m.min_remaining + m.shipments_kolvo < 0
+        );
+
+        this._materials = this._stateMaterialTime.filter(
+          m => m.shipments_kolvo > 0
+        );
+        this._materials.sort((a, b) => b.shipments_kolvo - a.shipments_kolvo);
+      }
+    },
+    setOneTypeMaterialMytation(materialTypes) {
+      this._setOneTypeM = materialTypes;
+    },
+    // Кладем
+    setDeficitToPlan(mats) {
+      if (!this._stateMaterialTime.length)
+        this._stateMaterialTime = this._materials;
+      this._materials = mats;
+    },
+    unsetSortMaterial() {
+      if (this._stateMaterialTime.length)
+        this._materials = this._stateMaterialTime;
+      this._stateMaterialTime = [];
+    },
+    filterMaterialBySpetification(materialArr) {
+      const filtersMaterials = [];
+      for (const item of this._materials) {
+        for (const id of materialArr) {
+          if (item.id == id) filtersMaterials.push(item);
+        }
+      }
+
+      this._materials = filtersMaterials;
+    }
+  }
+});

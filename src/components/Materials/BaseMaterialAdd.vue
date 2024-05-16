@@ -348,11 +348,13 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useMaterialStore } from '@/stores/material';
 
 const store = useStore();
 const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
+const materialStore = useMaterialStore();
 
 const state = reactive({
   rootMaterial: null,
@@ -481,10 +483,10 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseMaterial', 'changeEverything')
   ),
-  allTypeMaterials: computed(() => store.getters.alltypeMaterials),
-  allSubTypeMaterial: computed(() => store.getters.allSubTypeMaterial),
-  getOneMaterial: computed(() => store.getters.getOneMaterial),
-  getLinkId: computed(() => store.getters.getLinkId)
+  allTypeMaterials: computed(() => materialStore.allTypeMaterials),
+  allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
+  getOneMaterial: computed(() => materialStore.getOneMaterial),
+  getLinkId: computed(() => materialStore.getLinkId)
 });
 
 const unmount_filemodal = res => {
@@ -569,7 +571,7 @@ const save = async (id = null) => {
 
   state.loader = true;
 
-  const res = await store.dispatch('createNewMaterial', state.formData);
+  const res = await materialStore.createNewMaterial(state.formData);
   state.loader = false;
   res &&
     showMessage('', 'Успешно!. Перенаправление на главную страницу...', 's');
@@ -582,13 +584,13 @@ const save = async (id = null) => {
 const clickMat = async (mat, type) => {
   if (type == 'type') {
     state.rootMaterial = mat;
-    store.commit('setOneTypeMaterialMytation', mat);
+    materialStore.setOneTypeMaterialMytation(mat);
     if (mat.subtypeMaterialId && mat.instance_type != 1)
-      store.commit('filterMaterialBySubtype', mat.subtypeMaterials);
+      materialStore.filterMaterialBySubtype(mat.subtypeMaterials);
     state.obj.name = state.rootMaterial.name;
   }
   if (type == 'subtypeMaterial') {
-    const mats = await store.dispatch('getOneSubType', mat.id);
+    const mats = await materialStore.getOneSubType(mat.id);
     if (!mats) return 0;
 
     state.subtypeMaterial = mats;
@@ -621,9 +623,8 @@ const editGetDataMaterial = () => {
   )
     return router.push('/basematerial');
 
-  store.commit('filterMaterialById', state.getOneMaterial.typeMaterial.id);
-  store.commit(
-    'filterSubtypeMaterialById',
+  materialStore.filterMaterialById(state.getOneMaterial.typeMaterial.id);
+  materialStore.filterSubtypeMaterialById(
     state.getOneMaterial.subtypeMaterialId
   );
 
@@ -657,8 +658,8 @@ const editGetDataMaterial = () => {
 const changeTypeForEdit = async () => {
   state.loader = true;
   state.isEditTypeSubtype = true;
-  await store.dispatch('getAllTypeMaterial');
-  await store.dispatch('getAllSubtypeMaterial');
+  await materialStore.getAllTypeMaterial();
+  await materialStore.getAllSubtypeMaterial();
   state.subtypeMaterialsToShow = state.allSubTypeMaterial;
   state.typeMaterialToShow = state.allTypeMaterials;
   state.loader = false;
@@ -668,10 +669,10 @@ const clearTypeSubtypeForEdit = async () => {
   state.typeMaterialToShow = [state.getOneMaterial.typeMaterial];
 };
 const searchTypeMaterial = val => {
-  store.commit('searchTypeMutation', val);
+  materialStore.searchTypeMutation(val);
 };
 const searchSubtype = val => {
-  store.commit('searchSubtypeMaterial', val);
+  materialStore.searchSubtypeMaterial(val);
 };
 
 const addFileModal = () => {
@@ -685,7 +686,7 @@ const exit = () => {
 const updateVariables = async () => {
   state.loader = true;
   state.isEditTypeSubtype = false;
-  const material = await store.dispatch('fetchGetOneMaterial', {
+  const material = await materialStore.fetchGetOneMaterial({
     id: route.params.id,
     light: true
   });
@@ -697,7 +698,7 @@ const updateVariables = async () => {
   }
 
   state.loader = true;
-  const includes = await store.dispatch('getIncludeForMaterial', {
+  const includes = await materialStore.getIncludeForMaterial({
     id: material.id,
     includes: ['documents', 'providers']
   });
@@ -705,7 +706,7 @@ const updateVariables = async () => {
 
   if (includes?.documents) material.documents = includes.documents;
   if (includes?.providers) material.providers = includes.providers;
-  store.commit('addOneMaterial', material);
+  materialStore.addOneMaterial(material);
   editGetDataMaterial();
 };
 /**

@@ -255,8 +255,10 @@
 <script setup>
 import { reactive, computed, onMounted } from 'vue';
 import { showMessage } from '@/js';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/mixins/composable/useModal';
 import { useAuthStore } from '@/stores/auth.ts';
+
+const authStore = useAuthStore();
 
 const props = defineProps({
   typeObject: {
@@ -273,7 +275,6 @@ const props = defineProps({
 });
 
 const emits = defineEmits(['unmount']);
-const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 

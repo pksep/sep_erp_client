@@ -94,14 +94,14 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/mixins/composable/useModal';
 import { useRouter } from 'vue-router';
+import { useMaterialStore } from '@/stores/material';
 
-const emits = defineEmits(['unmount']);
-const store = useStore();
+const materialStore = useMaterialStore();
 const router = useRouter();
 
+const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 const props = defineProps({
@@ -114,7 +114,7 @@ const state = reactive({
   showProvidersEq: false,
   keyProvidersModalEq: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
-  getOneMaterial: computed(() => store.getters.getOneMaterial)
+  getOneMaterial: computed(() => materialStore.getOneMaterial)
 });
 const setDocs = dc => {
   state.itemFiles = dc;
@@ -135,9 +135,9 @@ const providershow = () => {
 onMounted(async () => {
   if (!props.id) return destroyModalF();
 
-  await store.dispatch('fetchGetOneMaterial', { id: props.id, light: false });
+  await materialStore.fetchGetOneMaterial({ id: props.id, light: false });
 
-  const { documents } = await store.dispatch('getIncludeForMaterial', {
+  const { documents } = await materialStore.getIncludeForMaterial({
     id: props.id,
     includes: ['documents']
   });

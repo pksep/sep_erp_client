@@ -4,9 +4,9 @@
     <div class="cont">
       <DynamicComponentTable
         :title="'Тип (Тип профиля заготовки)'"
-        :items="state.alltypeMaterials"
+        :items="state.allTypeMaterials"
         :type="'type'"
-        @search="searchTypeMutation"
+        @search="materialStore.searchTypeMutation"
         @clickMat="clickMat"
       />
       <div class="btn-control" v-if="state.hasAcess">
@@ -25,7 +25,7 @@
         :items="state.allSubTypeMaterial"
         :type="'SUBTYPE'"
         @clickMat="clickMat"
-        @search="searchSubtypeMaterial"
+        @search="materialStore.searchSubtypeMaterial"
       />
       <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-add btn-small" @click="createEditMat('SUBTYPE')">
@@ -52,14 +52,14 @@
 <script setup>
 import { random } from 'lodash';
 import AddEditMat from '@/components/Materials/AddEditMat';
-import { useStore } from 'vuex';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
-import { showMessage } from '../../js';
+import { showMessage } from '@/js';
 import { computed, onMounted, reactive } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useMaterialStore } from '@/stores/material';
 
-const store = useStore();
+const materialStore = useMaterialStore();
 const authStore = useAuthStore();
 const route = useRoute();
 
@@ -76,8 +76,8 @@ const state = reactive({
   selectInstance: null,
   instance: 1,
 
-  alltypeMaterials: computed(() => store.getters.alltypeMaterials),
-  allSubTypeMaterial: computed(() => store.getters.allSubTypeMaterial),
+  allTypeMaterials: computed(() => materialStore.allTypeMaterials),
+  allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'material', true)
   )
@@ -98,8 +98,8 @@ const unmount = async res => {
     if (res?.typeMaterial) {
       data.id = res.typeMaterial?.id;
 
-      await store.dispatch('updateTypeMaterial', data);
-    } else await store.dispatch('createMaterialType', data);
+      await materialStore.updateTypeMaterial(data);
+    } else await materialStore.createMaterialType(data);
   }
 
   // Сохраняем/Обновляем ПОДТИП
@@ -114,8 +114,8 @@ const unmount = async res => {
       data.parentMaterialId = null;
       data.id = res.typeMaterial?.id;
 
-      await store.dispatch('updateSubtypeMaterial', data);
-    } else await store.dispatch('createSubType', data);
+      await materialStore.updateSubtypeMaterial(data);
+    } else await materialStore.createSubType(data);
   }
 
   state.loader = false;
@@ -147,14 +147,14 @@ const clickMat = (mat, type) => {
 
 const removeSubtype = () => {
   if (!state.subtype) return null;
-  store.dispatch('deleteSubtype', state.subtype.id);
+  materialStore.deleteSubtype(state.subtype.id);
 };
 
 const removeItem = (type = 'TYPE') => {
   if (!state.material) return 0;
 
   if (type == 'TYPE') {
-    store.dispatch('removeMaterialType', state.material.id);
+    materialStore.removeMaterialType(state.material.id);
     state.material = null;
   }
 };
@@ -162,7 +162,7 @@ const removeItem = (type = 'TYPE') => {
 onMounted(async () => {
   const { instance: instanceType } = route.params;
 
-  store.commit('getInstansMaterial', instanceType);
+  materialStore.getInstansMaterial(instanceType);
 
   if (instanceType == 1) state.titlePage = '3. Материалы (типы и подтипы)';
   if (instanceType == 2)
@@ -172,11 +172,11 @@ onMounted(async () => {
 
   state.instance = instanceType;
 
-  store.commit('throwInstans');
+  materialStore.throwInstans();
 
   state.loader = true;
-  await store.dispatch('getAllTypeMaterial');
-  await store.dispatch('getAllSubtypeMaterial');
+  await materialStore.getAllTypeMaterial();
+  await materialStore.getAllSubtypeMaterial();
   state.loader = false;
 });
 </script>

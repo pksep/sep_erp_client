@@ -153,8 +153,12 @@ import { useModal } from '@/mixins/composable/useModal';
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
-const emits = defineEmits(['unmount']);
+import { useMaterialStore } from '@/stores/material';
+
 const store = useStore();
+const materialStore = useMaterialStore();
+
+const emits = defineEmits(['unmount']);
 const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
@@ -176,7 +180,7 @@ const state = reactive({
 
   all_product: [],
   new_arr_product: [],
-  getAllMaterials: computed(() => store.getters.getAllMaterials),
+  getAllMaterials: computed(() => materialStore.getAllMaterials),
   allProduct: computed(() => store.getters.allProduct),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'relocation', true)

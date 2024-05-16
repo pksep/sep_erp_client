@@ -13,7 +13,7 @@
         </td>
       </tr>
       <tr
-        v-for="t in state.alltypeMaterials"
+        v-for="t in state.allTypeMaterials"
         :key="t"
         @click="e => clickMat(t, e.target)"
         class="td-row"
@@ -63,19 +63,22 @@
   </div>
 </template>
 <script setup>
-import { eSelectSpan } from '../../js/methods';
+import { eSelectSpan } from '@/js/methods';
 import { computed, onMounted, reactive } from 'vue';
 import { useProvidersStore } from '@/stores/providers.ts';
+import { useMaterialStore } from '@/stores/material';
 
 const emits = defineEmits(['unmount']);
 
 const providersStore = useProvidersStore();
+const materialStore = useMaterialStore();
+
 const state = reactive({
   span_m_type: null,
   span_pm_type: null,
-  alltypeMaterials: computed(() => providersStore.alltypeMaterials),
-  allSubTypeMaterial: computed(() => providersStore.allSubTypeMaterial),
-  getAllMaterials: computed(() => providersStore.getAllMaterials)
+  allTypeMaterials: computed(() => materialStore.allTypeMaterials),
+  allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
+  getAllMaterials: computed(() => materialStore.getAllMaterials)
 });
 
 const clicksGName = material => {
@@ -84,25 +87,25 @@ const clicksGName = material => {
 };
 
 const clickMat = (mat, e) => {
-  providersStore.filterByNameMaterialSubtype(mat);
+  materialStore.filterByNameMaterialSubtype(mat);
   state.span_m_type = eSelectSpan(state.span_m_type, e);
 };
 
 const clickPodMat = (mat, e) => {
-  providersStore.filterByNameMaterial(mat);
+  materialStore.filterByNameMaterial(mat);
   state.span_pm_type = eSelectSpan(state.span_pm_type, e);
 };
 
 const searchT = val => {
-  providersStore.searchTypeMutation(val);
+  materialStore.searchTypeMutation(val);
 };
 
 const searchPT = val => {
-  providersStore.searchSubtypeMaterial(val);
+  materialStore.searchSubtypeMaterial(val);
 };
 
 const searchN = val => {
-  providersStore.searchMaterialMutation(val);
+  materialStore.searchMaterialMutation(val);
 };
 
 onMounted(async () => {
