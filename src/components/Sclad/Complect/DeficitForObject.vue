@@ -395,9 +395,12 @@ import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 import DeficitForObject from '@/components/Sclad/Complect/DeficitForObject';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useMaterialStore } from '@/stores/material';
 
 const store = useStore();
 const authStore = useAuthStore();
+const materialStore = useMaterialStore();
+
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -544,7 +547,7 @@ const pushingComplect = async () => {
   if (state.izdel.listPokDet) {
     const pd = JSON.parse(state.izdel.listPokDet);
     for (const iz of pd) {
-      const mat = await store.dispatch('fetchGetOneMaterial', {
+      const mat = await materialStore.fetchGetOneMaterial({
         id: iz.mat.id,
         light: true
       });
@@ -567,7 +570,7 @@ const pushingComplect = async () => {
     const ml = JSON.parse(state.izdel.materialList);
 
     for (const iz of ml) {
-      const mat = await store.dispatch('fetchGetOneMaterial', {
+      const mat = await materialStore.fetchGetOneMaterial({
         id: iz.mat.id,
         light: true
       });

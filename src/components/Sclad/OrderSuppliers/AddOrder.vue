@@ -378,8 +378,12 @@ import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
 import { reactive, onMounted, computed, watch } from 'vue';
 import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
-const emits = defineEmits(['unmount']);
+import { useMaterialStore } from '@/stores/material';
+
 const store = useStore();
+const materialStore = useMaterialStore();
+
+const emits = defineEmits(['unmount']);
 const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
@@ -428,7 +432,7 @@ const state = reactive({
   production_modal_key: null,
 
   loader: false,
-  getAllMaterials: computed(() => store.getters.getAllMaterials),
+  getAllMaterials: computed(() => materialStore.getAllMaterials),
   allDetal: computed(() => store.getters.allDetal),
   allCbed: computed(() => store.getters.allCbed),
   allProduct: computed(() => store.getters.allProduct),
@@ -459,10 +463,10 @@ const unmount_table = obj => {
 };
 
 const unmount_position = mat_l => {
-  store.commit('clearCascheMaterial');
+  materialStore.clearCascheMaterial();
   store.dispatch('fetchGetAllDeficitPPM');
-  store.dispatch('getAllTypeMaterial');
-  store.dispatch('getAllSubtypeMaterial');
+  materialStore.getAllTypeMaterial();
+  materialStore.getAllSubtypeMaterial();
 
   if (mat_l && mat_l.length) {
     for (const mat of mat_l) {

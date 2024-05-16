@@ -254,10 +254,12 @@ import DescriptionModal from '@/UI/DescriptionModal';
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
 import { useDeficitStore } from '@/stores/deficit.ts';
+import { useMaterialStore } from '@/stores/material';
 
 const emits = defineEmits(['unmount_material']);
 const store = useStore();
 const deficitStore = useDeficitStore();
+const materialStore = useMaterialStore();
 
 const props = defineProps({
   type_view: {
@@ -288,7 +290,7 @@ const state = reactive({
   descriptionKey: null,
 
   loader: false,
-  getAllMaterials: computed(() => store.getters.getAllMaterials)
+  getAllMaterials: computed(() => materialStore.getAllMaterials)
 });
 
 const setMaterial = (material, span) => {

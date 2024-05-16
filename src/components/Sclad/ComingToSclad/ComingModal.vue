@@ -506,12 +506,15 @@ import { onMounted, reactive, computed, watch } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useMaterialStore } from '@/stores/material';
 
-const emits = defineEmits(['unmount']);
 const store = useStore();
+const materialStore = useMaterialStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const providersStore = useProvidersStore();
+
+const emits = defineEmits(['unmount']);
 const props = defineProps({
   parametrs: {
     type: Number,
@@ -669,7 +672,7 @@ const unmount_provider = async provider => {
 
     for (const item of product) {
       if (item.type == 'mat') {
-        const material = await store.dispatch('fetchGetOneMaterial', {
+        const material = await materialStore.fetchGetOneMaterial({
           id: item.id,
           light: true
         });

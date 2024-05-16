@@ -55,16 +55,20 @@ import PromptMiniModal from '@/UI/PromptMiniModal';
 import revisionTable from '@/mixins/composable/revision_table';
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
+import { useMaterialStore } from '@/stores/material';
 
 const store = useStore();
+const materialStore = useMaterialStore();
+
 const emit = defineEmits(['unmount']);
+
 const state = reactive({
   tr: null,
   update_kolvo: null,
   keyPromptModal: null,
   selected: null,
   type_object: null,
-  getAllMaterials: computed(() => store.getters.getAllMaterials)
+  getAllMaterials: computed(() => materialStore.getAllMaterials)
 });
 const { updateKolvo, unmount_prompt } = revisionTable(state, emit);
 const setObject = async (mat, e) => {

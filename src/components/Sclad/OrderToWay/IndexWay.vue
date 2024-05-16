@@ -166,8 +166,10 @@ import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
+import { useMaterialStore } from '@/stores/material';
 
 const store = useStore();
+const materialStore = useMaterialStore();
 
 const state = reactive({
   span: null,
@@ -184,9 +186,9 @@ const state = reactive({
   select_worker: null,
   inxMet: 0,
   inxWork: 0,
-  getAllMaterials: computed(() => store.getters.getAllMaterials),
-  alltypeMaterials: computed(() => store.getters.alltypeMaterials),
-  allSubTypeMaterial: computed(() => store.getters.allSubTypeMaterial),
+  getAllMaterials: computed(() => materialStore.getAllMaterials),
+  allTypeMaterials: computed(() => materialStore.allTypeMaterials),
+  allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
   getWorkings: computed(() => store.getters.getWorkings)
 });
 

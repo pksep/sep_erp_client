@@ -41,13 +41,15 @@
 import { eSelectSpan } from '@/js/methods';
 import { useStore } from 'vuex';
 import { computed, reactive } from 'vue';
+import { useMaterialStore } from '@/stores/material';
 
 const store = useStore();
+const materialStore = useMaterialStore();
 
 const state = reactive({
   selected: null,
   tr: null,
-  getOnePodMaterial: computed(() => store.getters.getAllMaterials)
+  getOnePodMaterial: computed(() => materialStore.getAllMaterials)
 });
 
 const setObject = (mat, e) => {

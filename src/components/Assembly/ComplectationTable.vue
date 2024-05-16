@@ -36,9 +36,12 @@
 <script setup>
 import { useStore } from 'vuex';
 import { onMounted, reactive } from 'vue';
+import { useMaterialStore } from '@/stores/material';
+
+const store = useStore();
+const materialStore = useMaterialStore();
 
 const props = defineProps({ izdel: {} });
-const store = useStore();
 
 const state = reactive({
   load: false,
@@ -95,7 +98,7 @@ onMounted(async () => {
     try {
       const pd = JSON.parse(props.izdel.listPokDet);
       for (const iz of pd) {
-        const mat = await store.dispatch('fetchGetOneMaterial', {
+        const mat = await materialStore.fetchGetOneMaterial({
           id: iz.mat.id,
           light: true
         });
@@ -119,7 +122,7 @@ onMounted(async () => {
       const ml = JSON.parse(props.izdel.materialList);
 
       for (const iz of ml) {
-        const mat = await store.dispatch('fetchGetOneMaterial', {
+        const mat = await materialStore.fetchGetOneMaterial({
           id: iz.mat.id,
           light: true
         });

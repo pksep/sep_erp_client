@@ -86,6 +86,10 @@ import { useStore } from 'vuex';
 import { ref, computed, onMounted } from 'vue';
 import OpensFile from '@/components/FileBase/OpenFile';
 import TableMaterial from '@/components/Materials/TableMaterial';
+import { useMaterialStore } from '@/stores/material';
+
+const store = useStore();
+const materialStore = useMaterialStore();
 
 const { defaultInstans } = defineProps({
   defaultInstans: {
@@ -94,17 +98,16 @@ const { defaultInstans } = defineProps({
   }
 });
 const emit = defineEmits(['set_material', 'unmount_db_click']);
-const store = useStore();
 
-const allTypeMaterials = computed(() => store.getters.alltypeMaterials);
-const allSubTypeMaterial = computed(() => store.getters.allSubTypeMaterial);
-const getAllMaterials = computed(() => store.getters.getAllMaterials);
-const getAllMaterialsCount = computed(() => store.getters.getMaterialCount);
+const allTypeMaterials = computed(() => materialStore.allTypeMaterials);
+const allSubTypeMaterial = computed(() => materialStore.allSubTypeMaterial);
+const getAllMaterials = computed(() => materialStore.getAllMaterials);
+const getAllMaterialsCount = computed(() => materialStore.getMaterialCount);
 const getMaterialTypesCount = computed(
-  () => store.getters.getMaterialTypesCount
+  () => materialStore.getMaterialTypesCount
 );
 const getSubtypeMaterialsCount = computed(
-  () => store.getters.getSubtypeMaterialsCount
+  () => materialStore.getSubtypeMaterialsCount
 );
 const instansLet = ref(defaultInstans);
 const loader = ref(false);
@@ -168,11 +171,11 @@ const clickMat = async (mat, type) => {
 
   if (type === 'material') {
     material.value = mat;
-    const materialData = await store.dispatch('fetchGetOneMaterial', {
+    const materialData = await materialStore.fetchGetOneMaterial({
       id: mat.id,
       light: true
     });
-    const includes = await store.dispatch('getIncludeForMaterial', {
+    const includes = await materialStore.getIncludeForMaterial({
       id: materialData.id,
       includes: ['documents', 'detals', 'cbeds', 'products', 'providers']
     });

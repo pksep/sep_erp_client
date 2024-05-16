@@ -1,7 +1,8 @@
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import store from '@/store/index';
 import router from '@/router/index';
-
+import { useMaterialStore } from '@/stores/material';
+const materialStore = useMaterialStore();
 let recursive = false;
 
 /* main
@@ -229,7 +230,7 @@ async function pushElement(
         ava_path = `${ava_path?.path ? PATH_TO_FILE_CDN + ava_path.path : ''}`;
 
       if (type == 'material') {
-        const res = await store.dispatch('fetchGetOneMaterial', {
+        const res = await materialStore.fetchGetOneMaterial({
           id: element.id,
           light: true
         });

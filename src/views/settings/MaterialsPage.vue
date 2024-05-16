@@ -4,7 +4,7 @@
     <div class="cont">
       <DynamicComponentTable
         :title="'Тип (Тип профиля заготовки)'"
-        :items="state.alltypeMaterials"
+        :items="state.allTypeMaterials"
         :type="'type'"
         @search="searchTypeMutation"
         @clickMat="clickMat"
@@ -58,8 +58,10 @@ import { showMessage } from '../../js';
 import { computed, onMounted, reactive } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useMaterialStore } from '@/stores/material';
 
 const store = useStore();
+const materialStore = useMaterialStore();
 const authStore = useAuthStore();
 const route = useRoute();
 
@@ -76,8 +78,8 @@ const state = reactive({
   selectInstance: null,
   instance: 1,
 
-  alltypeMaterials: computed(() => store.getters.alltypeMaterials),
-  allSubTypeMaterial: computed(() => store.getters.allSubTypeMaterial),
+  allTypeMaterials: computed(() => materialStore.allTypeMaterials),
+  allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'material', true)
   )
@@ -98,8 +100,8 @@ const unmount = async res => {
     if (res?.typeMaterial) {
       data.id = res.typeMaterial?.id;
 
-      await store.dispatch('updateTypeMaterial', data);
-    } else await store.dispatch('createMaterialType', data);
+      await materialStore.updateTypeMaterial(data);
+    } else await materialStore.createMaterialType(data);
   }
 
   // Сохраняем/Обновляем ПОДТИП
@@ -114,8 +116,8 @@ const unmount = async res => {
       data.parentMaterialId = null;
       data.id = res.typeMaterial?.id;
 
-      await store.dispatch('updateSubtypeMaterial', data);
-    } else await store.dispatch('createSubType', data);
+      await materialStore.updateSubtypeMaterial(data);
+    } else await materialStore.createSubType(data);
   }
 
   state.loader = false;
@@ -147,14 +149,14 @@ const clickMat = (mat, type) => {
 
 const removeSubtype = () => {
   if (!state.subtype) return null;
-  store.dispatch('deleteSubtype', state.subtype.id);
+  materialStore.deleteSubtype(state.subtype.id);
 };
 
 const removeItem = (type = 'TYPE') => {
   if (!state.material) return 0;
 
   if (type == 'TYPE') {
-    store.dispatch('removeMaterialType', state.material.id);
+    materialStore.removeMaterialType(state.material.id);
     state.material = null;
   }
 };
@@ -175,8 +177,8 @@ onMounted(async () => {
   store.commit('throwInstans');
 
   state.loader = true;
-  await store.dispatch('getAllTypeMaterial');
-  await store.dispatch('getAllSubtypeMaterial');
+  await materialStore.getAllTypeMaterial();
+  await materialStore.getAllSubtypeMaterial();
   state.loader = false;
 });
 </script>

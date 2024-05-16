@@ -43,7 +43,7 @@
         </tr>
         <tr
           class="td-row"
-          v-for="typ of state.alltypeMaterials"
+          v-for="typ of state.allTypeMaterials"
           :key="typ"
           @click="e => clickToSort(e.target, typ, 'type', 'material')"
         >
@@ -163,10 +163,12 @@
 </template>
 <script setup>
 import { eSelectSpan } from '@/js/methods';
+import { useMaterialStore } from '@/stores/material';
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
 
 const store = useStore();
+const materialStore = useMaterialStore();
 
 const emit = defineEmits(['unmount']);
 
@@ -176,9 +178,9 @@ const state = reactive({
   span_name: null,
   select_type: 'all',
   loader: false,
-  alltypeMaterials: computed(() => store.getters.alltypeMaterials),
-  allSubTypeMaterial: computed(() => store.getters.allSubTypeMaterial),
-  getAllMaterials: computed(() => store.getters.getAllMaterials),
+  allTypeMaterials: computed(() => materialStore.allTypeMaterials),
+  allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
+  getAllMaterials: computed(() => materialStore.getAllMaterials),
   allTInstrument: computed(() => store.getters.allTInstrument),
   allPTInstrument: computed(() => store.getters.allPTInstrument),
   allPPTInstrument: computed(() => store.getters.allPPTInstrument),
@@ -267,9 +269,9 @@ const getCategory = async (type = 'material') => {
       await store.dispatch('fetchAllNameInventary');
       break;
     default: // all
-      await store.dispatch('getAllTypeMaterial');
-      await store.dispatch('getAllSubtypeMaterial');
-      await store.dispatch('fetchMaterialsNoLight');
+      await materialStore.getAllTypeMaterial();
+      await materialStore.getAllSubtypeMaterial();
+      await materialStore.fetchMaterialsNoLight();
   }
 
   state.loader = false;

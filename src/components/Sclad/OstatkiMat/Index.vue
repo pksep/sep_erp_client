@@ -53,7 +53,7 @@
           </tr>
           <tr
             class="td-row"
-            v-for="typ of state.alltypeMaterials"
+            v-for="typ of state.allTypeMaterials"
             :key="typ"
             @click="clickMat(typ, 'type')"
           >
@@ -138,11 +138,13 @@
 <script setup>
 import TableItems from './TableItems';
 import DatePicterRange from '@/UI/DatePicterRange';
+import { useMaterialStore } from '@/stores/material';
 
 import { reactive, onMounted, computed, watch } from 'vue';
 import { useStore } from 'vuex';
 
 const store = useStore();
+const materialStore = useMaterialStore();
 
 const state = reactive({
   span: null,
@@ -154,9 +156,9 @@ const state = reactive({
 
   selectItems: [],
   typeCategory: 'all',
-  alltypeMaterials: computed(() => store.getters.alltypeMaterials),
-  allSubTypeMaterial: computed(() => store.getters.allSubTypeMaterial),
-  getAllMaterials: computed(() => store.getters.getAllMaterials),
+  allTypeMaterials: computed(() => materialStore.allTypeMaterials),
+  allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
+  getAllMaterials: computed(() => materialStore.getAllMaterials),
   allTInstrument: computed(() => store.getters.allTInstrument),
   allPTInstrument: computed(() => store.getters.allPTInstrument),
   allPPTInstrument: computed(() => store.getters.allPPTInstrument),
@@ -185,18 +187,18 @@ watch(
 const clickMat = (mat, type) => {
   if (type == 'type') {
     state.material = mat;
-    store.commit('setOneTypeMaterialMytation', mat);
-    store.commit('filterByNameMaterialById', mat);
+    materialStore.setOneTypeMaterialMytation(mat);
+    materialStore.filterByNameMaterialById(mat);
     if (
       mat.subtypeMaterials &&
       mat.subtypeMaterials.length &&
       state.instansLet != 1
     )
-      store.commit('filterMaterialBySubtype', mat.subtypeMaterials);
-    else store.dispatch('getAllSubtypeMaterial', 1);
+      materialStore.filterMaterialBySubtype(mat.subtypeMaterials);
+    else materialStore.getAllSubtypeMaterial(1);
   }
 
-  if (type == 'subtypeMaterial') store.commit('filterByNameMaterialById', mat);
+  if (type == 'subtypeMaterial') materialStore.filterByNameMaterialById(mat);
 };
 
 const clickEq = (eq, type) => {
@@ -227,9 +229,9 @@ const changeDatePicterRange = val => {
 const getOnlyMaterialDeficit = async () => {
   clearAllState();
 
-  await store.dispatch('getAllTypeMaterial');
-  await store.dispatch('getAllSubtypeMaterial');
-  await store.dispatch('fetchMaterialsNoLight');
+  await materialStore.getAllTypeMaterial();
+  await materialStore.getAllSubtypeMaterial();
+  await materialStore.fetchMaterialsNoLight();
 
   state.selectItems = state.getAllMaterials;
 };
@@ -265,7 +267,7 @@ const getOnlyInventarytDeficit = async () => {
 };
 
 const clearAllState = () => {
-  store.commit('clearCascheMaterial');
+  materialStore.clearCascheMaterial();
   store.commit('clearCascheInstrument');
   store.commit('clearCascheEquipment');
   store.commit('clearCascheInventary');

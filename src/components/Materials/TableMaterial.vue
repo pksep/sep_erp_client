@@ -56,9 +56,9 @@
 <script setup>
 import { onMounted, ref, toRefs, watch } from 'vue';
 import { handleScroll } from '@/js/pagination';
-import { useStore } from 'vuex';
+import { useMaterialStore } from '@/stores/material';
 
-const store = useStore();
+const materialStore = useMaterialStore();
 const emit = defineEmits(['unmount_clear_items', 'clickMat', 'sortToMyObject']);
 const props = defineProps({
   items: Array,
@@ -155,7 +155,7 @@ const keySearch = async key => {
 
 const updateData = async () => {
   loader.value = true;
-  await store.dispatch(pagination_req.value, {
+  await materialStore[pagination_req.value]({
     page: page.value,
     instans: instans.value,
     searchString: seatchString.value,
