@@ -220,10 +220,10 @@ import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 
 import { useAuthStore } from '@/stores/auth.ts';
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
+import { useIssueStore } from '@/stores/issue.ts';
 
-const store = useStore();
 const authStore = useAuthStore();
+const issueStore = useIssueStore();
 const props = defineProps(['parametrs', 'editIssue', 'is_me']);
 const emits = defineEmits(['unmount', 'test']);
 
@@ -292,13 +292,13 @@ const addIssue = async () => {
     state.formData.append('id', state.id);
     state.formData.append('name', state.name);
     if (state.getAuth && state.getAuth.id)
-      await store.dispatch('updateIssue', {
+      await issueStore.updateIssue({
         data: state.formData,
         user_id: state.getAuth.id
       });
   } else {
     if (state.getAuth && state.getAuth.id)
-      await store.dispatch('createIssue', {
+      await issueStore.createIssue({
         data: state.formData,
         user_id: state.getAuth.id
       });
