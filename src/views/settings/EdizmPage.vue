@@ -51,11 +51,11 @@
 
 <script setup>
 import { random } from 'lodash';
-import { useStore } from 'vuex';
 import AddEdizm from '@/components/Edizm/AddEdizm';
 import { computed, onMounted, reactive } from 'vue';
+import { useEdizmStore } from '@/stores/edizm.ts';
 
-const store = useStore();
+const edizmStore = useEdizmStore();
 const state = reactive({
   typeapp: 'create',
   showIs: false,
@@ -64,8 +64,8 @@ const state = reactive({
   itemsSelect: null,
   loader: false,
 
-  allEdizm: computed(() => store.getters.allEdizm),
-  allTypeEdizm: computed(() => store.getters.allTypeEdizm)
+  allEdizm: computed(() => edizmStore.allEdizm),
+  allTypeEdizm: computed(() => edizmStore.allTypeEdizm)
 });
 
 const unmount = async res => {
@@ -73,10 +73,10 @@ const unmount = async res => {
 
   state.loader = true;
   if (res.type == 'create') {
-    await store.dispatch('createEdizm', res);
+    await edizmStore.createEdizm(res);
   }
   if (res.type == 'edit') {
-    await store.dispatch('updateEdizm', res);
+    await edizmStore.fetchUpdateEdizm(res);
   }
   state.loader = false;
 };
@@ -108,13 +108,13 @@ const selectItems = edizm => {
 const delitEdizm = async () => {
   if (!state.itemsSelect) return 0;
   state.loader = true;
-  await store.dispatch('removeEdizm', state.itemsSelect.id);
+  await edizmStore.removeEdizm(state.itemsSelect.id);
   state.loader = false;
 };
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('getAllTypeEdizm');
+  await edizmStore.getAllTypeEdizm();
   state.loader = false;
 });
 </script>
