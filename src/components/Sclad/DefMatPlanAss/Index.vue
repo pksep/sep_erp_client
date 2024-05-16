@@ -29,7 +29,9 @@ import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 
 import { useStore } from 'vuex';
 import { useDeficitStore } from '@/stores/deficit.ts';
+import { useMaterialStore } from '@/stores/material';
 
+const materialStore = useMaterialStore();
 const store = useStore();
 const deficitStore = useDeficitStore();
 const toSetOrders = async shipments => {
@@ -44,7 +46,7 @@ const toSetOrders = async shipments => {
 const unmount_clear = () => {
   store.commit('reverseMidlevareProduct');
   store.commit('reverseMidlevareCbed');
-  store.commit('unsetSortMaterial');
+  materialStore.unsetSortMaterial();
 };
 </script>
 

@@ -199,7 +199,7 @@ const clickToSort = (span, obj, type_click, type_object) => {
 
   switch (type_object) {
     case 'material':
-      store.commit('filterByNameMaterial', obj);
+      materialStore.filterByNameMaterial(obj);
       break;
     case 'equipment':
       if (type_click == 'type') store.commit('filterAllPTEquipment', obj);
@@ -221,7 +221,7 @@ const clickToSort = (span, obj, type_click, type_object) => {
 const keySearch = str => {
   switch (state.select_type) {
     case 'material':
-      store.commit('searchMaterialMutation', str);
+      materialStore.searchMaterialMutation(str);
       break;
     case 'equipment':
       store.commit('searchEq', str);
@@ -241,7 +241,7 @@ const setProd = (obj, span, type) => {
 };
 
 const clearAllState = () => {
-  store.commit('clearCascheMaterial');
+  materialStore.clearCascheMaterial();
   store.commit('clearCascheInstrument');
   store.commit('clearCascheEquipment');
   store.commit('clearCascheInventary');

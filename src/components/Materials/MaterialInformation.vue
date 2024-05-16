@@ -98,10 +98,10 @@ import { useModal } from '@/mixins/composable/useModal';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
 
-const emits = defineEmits(['unmount']);
-const router = useRouter();
 const materialStore = useMaterialStore();
+const router = useRouter();
 
+const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 const props = defineProps({

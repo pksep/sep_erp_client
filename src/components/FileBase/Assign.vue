@@ -112,7 +112,9 @@ import BaseProductModal from '@/components/BaseProduct/AllProductModal';
 
 import { useBuyersStore } from '@/stores/buyers.ts';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useMaterialStore } from '@/stores/material';
 
+const materialStore = useMaterialStore();
 const store = useStore();
 const buyerStore = useBuyersStore();
 const authStore = useAuthStore();
@@ -252,8 +254,8 @@ const responsTools = tools => {
 
 const responsMaterials = mat => {
   if (!mat.material || !props.itemFiles.id) return 0;
-  store
-    .dispatch('attachFileToMaterial', {
+  materialStore
+    .attachFileToMaterial({
       mat_id: mat.material.id,
       file_id: props.itemFiles.id
     })

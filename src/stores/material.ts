@@ -251,7 +251,6 @@ export const useMaterialStore = defineStore('material', {
 
     /**
      * Функция получает с бекенда список материалов по фильтрам.
-     * @param {*} ctx
      * @param {*} data = {
      * page: Number,
      * instans: Number,
@@ -734,6 +733,3 @@ export const useMaterialStore = defineStore('material', {
     }
   }
 });
-
-//   }
-// };

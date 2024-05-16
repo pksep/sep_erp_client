@@ -328,7 +328,7 @@ const showRemaningParent = id => {
 };
 
 const keySearch = str => {
-  store.commit('searchMaterialMutation', str);
+  materialStore.searchMaterialMutation(str);
 };
 
 const openDescription = description => {

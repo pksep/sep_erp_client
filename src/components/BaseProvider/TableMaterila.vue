@@ -87,25 +87,25 @@ const clicksGName = material => {
 };
 
 const clickMat = (mat, e) => {
-  providersStore.filterByNameMaterialSubtype(mat);
+  materialStore.filterByNameMaterialSubtype(mat);
   state.span_m_type = eSelectSpan(state.span_m_type, e);
 };
 
 const clickPodMat = (mat, e) => {
-  providersStore.filterByNameMaterial(mat);
+  materialStore.filterByNameMaterial(mat);
   state.span_pm_type = eSelectSpan(state.span_pm_type, e);
 };
 
 const searchT = val => {
-  providersStore.searchTypeMutation(val);
+  materialStore.searchTypeMutation(val);
 };
 
 const searchPT = val => {
-  providersStore.searchSubtypeMaterial(val);
+  materialStore.searchSubtypeMaterial(val);
 };
 
 const searchN = val => {
-  providersStore.searchMaterialMutation(val);
+  materialStore.searchMaterialMutation(val);
 };
 
 onMounted(async () => {

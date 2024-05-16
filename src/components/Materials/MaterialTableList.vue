@@ -82,13 +82,11 @@
 </template>
 <script setup>
 import random from 'lodash';
-import { useStore } from 'vuex';
 import { ref, computed, onMounted } from 'vue';
 import OpensFile from '@/components/FileBase/OpenFile';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import { useMaterialStore } from '@/stores/material';
 
-const store = useStore();
 const materialStore = useMaterialStore();
 
 const { defaultInstans } = defineProps({
@@ -141,15 +139,15 @@ const instansMaterial = (instans, spanRef) => {
 };
 
 const clearSubtypeMaterial = () => {
-  store.commit('clearSubtypeMaterial');
+  materialStore.clearSubtypeMaterial();
 };
 
 const clearMaterial = () => {
-  store.commit('clearMaterial');
+  materialStore.clearMaterial();
 };
 
 const clearTypeMaterial = () => {
-  store.commit('clearTypeMaterial');
+  materialStore.clearTypeMaterial();
 };
 
 /**
@@ -200,7 +198,7 @@ const clickMat = async (mat, type) => {
 
 onMounted(async () => {
   loader.value = true;
-  store.commit('clearCascheMaterial');
+  materialStore.clearCascheMaterial();
   loader.value = false;
 });
 </script>

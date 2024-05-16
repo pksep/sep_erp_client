@@ -163,7 +163,6 @@ import { eSelectSpan } from '@/js/methods';
 import { returnShipmentsDate } from '@/js/operation';
 import OpensFile from '@/components/FileBase/OpenFile';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
-
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
 import { useMaterialStore } from '@/stores/material';
@@ -242,8 +241,8 @@ const openCheck = documents => {
 
 onMounted(async () => {
   state.loader = true;
-  store.commit('clearCascheMaterial');
-  await store.dispatch('fetchGetAllShipmentsMaterial');
+  materialStore.clearCascheMaterial();
+  await materialStore.fetchGetAllShipmentsMaterial();
   await store.dispatch('fetchAllWorkings');
   state.loader = false;
 });

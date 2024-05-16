@@ -54,10 +54,8 @@ import { eSelectSpan } from '@/js/methods';
 import PromptMiniModal from '@/UI/PromptMiniModal';
 import revisionTable from '@/mixins/composable/revision_table';
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useMaterialStore } from '@/stores/material';
 
-const store = useStore();
 const materialStore = useMaterialStore();
 
 const emit = defineEmits(['unmount']);
@@ -78,7 +76,7 @@ const setObject = async (mat, e) => {
 };
 
 const keySearch = str => {
-  store.commit('searchMaterialMutation', String(str));
+  materialStore.searchMaterialMutation(String(str));
 };
 
 onMounted(() => {

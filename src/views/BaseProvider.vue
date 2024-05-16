@@ -235,7 +235,9 @@ import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useProvidersStore } from '@/stores/providers.ts';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useMaterialStore } from '@/stores/material';
 
+const materialStore = useMaterialStore();
 const providersStore = useProvidersStore();
 const authStore = useAuthStore();
 const router = useRouter();
@@ -331,7 +333,7 @@ const editProvider = () => {
 
 const clearFilterByNode = () => {
   providersStore.clearFilterProviders();
-  providersStore.fetchAllProviderMaterial();
+  materialStore.fetchAllProviderMaterial();
 };
 
 const getDetals = order => {

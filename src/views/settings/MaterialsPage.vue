@@ -6,7 +6,7 @@
         :title="'Тип (Тип профиля заготовки)'"
         :items="state.allTypeMaterials"
         :type="'type'"
-        @search="searchTypeMutation"
+        @search="materialStore.searchTypeMutation"
         @clickMat="clickMat"
       />
       <div class="btn-control" v-if="state.hasAcess">
@@ -25,7 +25,7 @@
         :items="state.allSubTypeMaterial"
         :type="'SUBTYPE'"
         @clickMat="clickMat"
-        @search="searchSubtypeMaterial"
+        @search="materialStore.searchSubtypeMaterial"
       />
       <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-add btn-small" @click="createEditMat('SUBTYPE')">
@@ -52,15 +52,13 @@
 <script setup>
 import { random } from 'lodash';
 import AddEditMat from '@/components/Materials/AddEditMat';
-import { useStore } from 'vuex';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
-import { showMessage } from '../../js';
+import { showMessage } from '@/js';
 import { computed, onMounted, reactive } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMaterialStore } from '@/stores/material';
 
-const store = useStore();
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
 const route = useRoute();
@@ -164,7 +162,7 @@ const removeItem = (type = 'TYPE') => {
 onMounted(async () => {
   const { instance: instanceType } = route.params;
 
-  store.commit('getInstansMaterial', instanceType);
+  materialStore.getInstansMaterial(instanceType);
 
   if (instanceType == 1) state.titlePage = '3. Материалы (типы и подтипы)';
   if (instanceType == 2)
@@ -174,7 +172,7 @@ onMounted(async () => {
 
   state.instance = instanceType;
 
-  store.commit('throwInstans');
+  materialStore.throwInstans();
 
   state.loader = true;
   await materialStore.getAllTypeMaterial();
