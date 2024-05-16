@@ -58,7 +58,8 @@
               </p>
             </div>
           </div>
-          <PaginationCbedTable
+          <TableCbed @unmount_set_cbed="setCbed" />
+          <!-- <PaginationCbedTable
             type="cbed"
             paginationFetchName="getAllCbedPagination"
             :isShowResponsibleFilter="false"
@@ -101,7 +102,7 @@
                 </td>
               </tr>
             </template>
-          </PaginationCbedTable>
+          </PaginationCbedTable> -->
         </div>
         <div class="btn-control" v-if="state.hasAcess">
           <p>
@@ -228,7 +229,8 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import PaginationCbedTable from '@/components/CbEd/PaginationCbedTable.vue';
+import PaginationCbedTable from '@/UI/BasePaginationTable';
+import TableCbed from '@/components/CbEd/TableCbed.vue';
 
 const store = useStore();
 const router = useRouter();
@@ -373,7 +375,7 @@ const showTechProcess = () => {
 onMounted(async () => {
   state.loader = true;
 
-  state.withOperationsCbedCount = await store.dispatch('getCbEdOperations');
+  // state.withOperationsCbedCount = await store.dispatch('getCbEdOperations');
   state.withOperationsProductsCount = await store.dispatch(
     'fetchAllProductOperation'
   );

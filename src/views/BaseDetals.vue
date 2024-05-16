@@ -206,7 +206,7 @@ import { useStore } from 'vuex';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import PaginationCbedTable from '@/components/CbEd/PaginationCbedTable.vue';
+import PaginationCbedTable from '@/UI/BasePaginationTable';
 
 const store = useStore();
 const router = useRouter();

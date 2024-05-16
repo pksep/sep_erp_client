@@ -2,8 +2,11 @@
   <div class="main_product_block">
     <div class="block_product">
       <h3>Изделия</h3>
-
-      <PaginationCbedTable
+      <TableProduct
+        @unmount_set_product="setProduct"
+        @unmount_db_set_product="infoModalProduct"
+      />
+      <!-- <PaginationCbedTable
         paginationFetchName="getAllProductPagination"
         :isShowResponsibleFilter="false"
         itemsGetterName="allProduct"
@@ -37,7 +40,7 @@
             </td>
           </tr>
         </template>
-      </PaginationCbedTable>
+      </PaginationCbedTable> -->
       <div class="btn-control" v-if="state.hasAcess">
         <p>
           <button class="btn-small btn-add" @click="createProduct">
@@ -181,16 +184,17 @@ import { eSelectSpan, parseSpetification } from '@/js/methods';
 import TableDocument from '@/components/FileBase/TableDocument';
 import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import TableSpetification from '@/components/CbEd/TableSptification';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import PaginationCbedTable from '@/components/CbEd/PaginationCbedTable.vue';
+// import PaginationCbedTable from '@/UI/BasePaginationTable';
+import TableProduct from '@/components/BaseProduct/TableProduct';
 
 const store = useStore();
 const router = useRouter();
 const state = reactive({
   selecteProduct: null,
   tr: null,
-  withOperationsProductsCount: 0,
+  // withOperationsProductsCount: 0,
   techProcessID: null,
   techProcessKey: null,
   type_open_techprocess: 'edit',
@@ -219,7 +223,7 @@ const unmount_tech_process = tp => {
   state.selecteProduct.techProcesses.operations = tp.opers;
 };
 
-const setProduct = async (product, e) => {
+const setProduct = async ({ product, e }) => {
   state.loader = true;
 
   state.show_node_modal = false;
@@ -292,14 +296,6 @@ const showTechProcess = () => {
   state.techProcessKey = random(1, 999);
   state.type_open_techprocess = 'create';
 };
-
-onMounted(async () => {
-  state.loader = true;
-  state.withOperationsProductsCount = await store.dispatch(
-    'fetchAllProductOperation'
-  );
-  state.loader = false;
-});
 </script>
 
 <style scoped>
