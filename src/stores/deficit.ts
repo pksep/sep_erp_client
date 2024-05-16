@@ -1,7 +1,10 @@
 import Req, { Reqi } from '@/js/req';
 import { moreMinusNum, sortDateShipments } from '@/js/methods';
-
-import { defineStore } from 'pinia';
+import { defineStore, createPinia, setActivePinia } from 'pinia';
+import { useMaterialStore } from '@/stores/material';
+const pinia = createPinia();
+setActivePinia(pinia);
+const materialStore = useMaterialStore();
 
 export const useDeficitStore = defineStore('deficit', {
   state: () => ({
@@ -97,8 +100,8 @@ export const useDeficitStore = defineStore('deficit', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.unsetSortMaterial();
-      this.setDeficitToPlan(result);
+      materialStore.unsetSortMaterial();
+      materialStore.setDeficitToPlan(result);
       return result;
     },
     async getShipmentsForOneMaterial(id) {
