@@ -69,7 +69,11 @@
         :instans="instansLet"
         @unmount_clear_items="clearMaterial"
         @clickMat="clickMat"
-        @dbClickMat="unmount_db_click"
+        @dbClickMat="
+          () => {
+            emit('unmount_db_click');
+          }
+        "
       />
       <OpensFile
         :parametrs="itemFiles"
