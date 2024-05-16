@@ -152,15 +152,9 @@ watch(
   [
     () => state.isSortedByAttention,
     () => state.isSortedByDate,
-    () => state.isSortedByOwn
+    () => state.isSortedByOwn,
+    () => state.isSortedByOperations
   ],
-  () => {
-    keySearch('');
-  }
-);
-
-watch(
-  () => state.isSortedByOperations,
   () => {
     keySearch('');
   }

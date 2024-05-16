@@ -294,7 +294,7 @@ const setCbed = async (cbed, e) => {
 };
 
 const setProduct = async (product, e) => {
-  if (state?.selecteProduct?.id === product.id) {
+  if (state.selecteProduct?.id === product.id) {
     store.commit('clearFilterCbedByProduct');
     store.commit('clearFilterDetalByProduct');
     e.classList.remove('td-row-all');
@@ -386,11 +386,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.table-base-detal {
-  float: left;
-  width: 470px;
-}
-
 .main {
   width: fit-content;
 }
@@ -401,10 +396,6 @@ td {
 
 .scroll-table {
   height: 700px;
-}
-
-.tb-title {
-  text-align: center;
 }
 
 .btn-control {
