@@ -380,7 +380,9 @@ import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
 
+const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const store = useStore();
 const materialStore = useMaterialStore();
@@ -436,7 +438,7 @@ const state = reactive({
   loader: false,
   getAllMaterials: computed(() => materialStore.getAllMaterials),
   allDetal: computed(() => detalStore.allDetal),
-  allCbed: computed(() => store.getters.allCbed),
+  allCbed: computed(() => cbedStore.allCbed),
   allProduct: computed(() => store.getters.allProduct),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(

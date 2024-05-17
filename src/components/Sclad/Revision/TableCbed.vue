@@ -65,7 +65,9 @@ import PromptMiniModal from '@/UI/PromptMiniModal';
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
 import revisionTable from '@/mixins/composable/revision_table';
+import { useCbedStore } from '@/stores/cbed';
 
+const cbedStore = useCbedStore();
 const store = useStore();
 const emit = defineEmits(['unmount']);
 const state = reactive({
@@ -76,7 +78,7 @@ const state = reactive({
   type_object: null,
   open_cbed: null,
   cbedModalKey: null,
-  allCbed: computed(() => store.getters.allCbed)
+  allCbed: computed(() => cbedStore.allCbed)
 });
 
 const { updateKolvo, unmount_prompt } = revisionTable(state, emit);

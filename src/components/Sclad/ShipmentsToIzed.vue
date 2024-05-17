@@ -107,7 +107,9 @@ import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 import shipmentForIzd from '@/mixins/composable/shipmentsForIzd';
 import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
 
+const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const store = useStore();
 
@@ -179,11 +181,11 @@ onMounted(async () => {
       break;
     case 'cbed':
       {
-        const { shipments } = await store.dispatch('getOneCbEdField', {
+        const { shipments } = await cbedStore.getOneCbEdField({
           id: state.izdels?.id,
           fields: 'shipments'
         });
-        const { working_items } = await store.dispatch('getOneCbEdField', {
+        const { working_items } = await cbedStore.getOneCbEdField({
           id: state.izdels?.id,
           fields: 'working_items'
         });

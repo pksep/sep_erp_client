@@ -45,7 +45,9 @@ import { reactive } from 'vue';
 import { useBuyerStore } from '@/stores/buyer';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
 
+const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 const buyerStore = useBuyerStore();
@@ -77,7 +79,7 @@ const filterType = async number => {
       await store.dispatch('getAllProductArchive');
       break;
     case 2:
-      await store.dispatch('getAllCbedArchive');
+      await cbedStore.getAllCbedArchive();
       break;
     case 3:
       await detalStore.getAllDetalsArchive();

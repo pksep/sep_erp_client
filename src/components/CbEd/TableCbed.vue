@@ -4,7 +4,7 @@
     type="cbed"
     @paginationFetch="
       data => {
-        store.dispatch('getAllCbedPagination', data);
+        cbedStore.getAllCbedPagination(data);
       }
     "
     :isShowResponsibleFilter="false"
@@ -14,7 +14,7 @@
         store.commit('clearAllCbed');
       }
     "
-    :totalItemsCount="store.getters.totalCbedCount"
+    :totalItemsCount="cbedStore.totalCbedCount"
     :withOperationsItemsCount="state.withOperationsCbedCount.length"
     :listCbed="props.listCbed"
   >
@@ -62,7 +62,9 @@
 import BasePaginationTable from '@/UI/BasePaginationTable';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
+import { useCbedStore } from '@/stores/cbed';
 
+const cbedStore = useCbedStore();
 const store = useStore();
 
 const props = defineProps({
@@ -75,12 +77,12 @@ const emit = defineEmits(['unmount_set_cbed', 'unmount_db_set_cbed']);
 const state = reactive({
   loader: false,
   withOperationsCbedCount: 0,
-  allCbed: computed(() => store.getters.allCbed)
+  allCbed: computed(() => cbedStore.allCbed)
 });
 
 onMounted(async () => {
   state.loader = true;
-  state.withOperationsCbedCount = await store.dispatch('getCbEdOperations');
+  state.withOperationsCbedCount = await cbedStore.getCbEdOperations();
   state.loader = false;
 });
 </script>

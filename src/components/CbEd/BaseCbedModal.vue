@@ -171,14 +171,16 @@ import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
-
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/mixins/composable/useModal';
+import { useCbedStore } from '@/stores/cbed';
 
-const emits = defineEmits(['unmount', 'responsCbed']);
+const cbedStore = useCbedStore();
+
 const store = useStore();
 
+const emits = defineEmits(['unmount', 'responsCbed']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -197,17 +199,17 @@ const state = reactive({
   productModalKey: random(1, 999),
 
   cbedList: [],
-  allCbed: computed(() => store.getters.allCbed),
+  allCbed: computed(() => cbedStore.allCbed),
   allProduct: computed(() => store.getters.allProduct)
 });
 
 const setCbed = async (cbed, e) => {
   state.selectedCbed = cbed;
 
-  const res = await store.dispatch('getOneCbEdById', cbed.id);
+  const res = await cbedStore.getOneCbEdById(cbed.id);
   if (!res) return false;
   state.selectedCbed = res;
-  store.commit('setOneCbed', res);
+  cbedStore.setOneCbed(res);
 
   state.tr_cb = eSelectSpan(state.tr_cb, e);
 };
@@ -220,7 +222,7 @@ const infoModalCbed = cb => {
 
 const setProduct = async (product, e) => {
   if (state.selectedProduct && state.selectedProduct.id == product.id) {
-    store.commit('clearFilterCbedByProduct');
+    cbedStore.clearFilterCbedByProduct();
     e.classList.remove('td-row-all');
     state.selectedProduct = null;
     return;
@@ -231,7 +233,7 @@ const setProduct = async (product, e) => {
   const res = await store.dispatch('getAllProductById', product.id);
   if (!res) return false;
   state.selectedProduct = res;
-  store.commit('getAllCbEdByProduct', res);
+  cbedStore.getAllCbEdByProduct(res);
 
   state.tr_product = eSelectSpan(state.tr_product, e);
 };
@@ -243,7 +245,7 @@ const infoModalProduct = product => {
 };
 
 const keySearch = v => {
-  store.commit('searchCbed', String(v));
+  cbedStore.searchCbed(String(v));
 };
 
 const keySearchProduct = v => {
@@ -300,7 +302,7 @@ const delCbed = id => {
 
 onMounted(async () => {
   await store.dispatch('getAllProduct', { light: true });
-  await store.dispatch('getAllCbed', { light: true });
+  await cbedStore.getAllCbed({ light: true });
   if (props.listCbed) state.cbedList = props.listCbed;
 });
 </script>
