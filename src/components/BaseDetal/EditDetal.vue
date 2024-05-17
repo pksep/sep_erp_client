@@ -498,7 +498,7 @@ onMounted(async () => {
   if (!route.params?.id) return router.back();
 
   const res = await detalStore.getOneDetal(route.params.id);
-  store.commit('addOneSelectDetal', res);
+  detalStore.addOneSelectDetal(res);
 
   state.loader = true;
   await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });

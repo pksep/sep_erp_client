@@ -305,15 +305,12 @@ import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import StartPraduction from '@/components/Sclad/StartProductionModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
-
 import { onMounted, reactive, watch, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useDeficitStore } from '@/stores/deficit.ts';
 import { useDetalStore } from '@/stores/detal';
 
 const detalStore = useDetalStore();
-const store = useStore();
 const authStore = useAuthStore();
 const deficitStore = useDeficitStore();
 const state = reactive({
@@ -505,7 +502,7 @@ const openNeedsShipmentsToSclad = izd => {
 
 const clearAllDetal = async () => {
   state.loader = true;
-  store.commit('clearDetal');
+  detalStore.clearDetal();
   await deficitStore.fetchDeficitDetal();
   state.loader = false;
 };

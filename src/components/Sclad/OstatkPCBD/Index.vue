@@ -167,9 +167,7 @@ import DetalModal from '@/components/BaseDetal/DetalModal';
 import PromptMiniModal from '@/UI/PromptMiniModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { showMessage } from '@/js';
-
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useDetalStore } from '@/stores/detal';
 import { useProductStore } from '@/stores/product';
@@ -179,7 +177,6 @@ import { useScladStore } from '@/stores/sclad.ts';
 const cbedStore = useCbedStore();
 const productStore = useProductStore();
 const detalStore = useDetalStore();
-const store = useStore();
 const authStore = useAuthStore();
 const scladStore = useScladStore();
 
@@ -260,7 +257,7 @@ const infoDetal = () => {
 
 const setCbed = async (cbed, e) => {
   if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
-    store.commit('clearFilterDetalByProduct');
+    detalStore.clearFilterDetalByProduct();
     e.classList.remove('td-row-all');
     return (state.selectedCbEd = null);
   }
