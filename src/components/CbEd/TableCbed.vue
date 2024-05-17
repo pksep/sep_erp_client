@@ -1,0 +1,78 @@
+<template>
+  <Loader v-if="state.loader" />
+  <BasePaginationTable
+    type="cbed"
+    paginationFetchName="getAllCbedPagination"
+    :isShowResponsibleFilter="false"
+    :itemsLength="state.allCbed?.length || 0"
+    clearAllItemsMutationName="clearAllCbed"
+    :totalItemsCount="store.getters.totalCbedCount"
+    :withOperationsItemsCount="state.withOperationsCbedCount.length"
+    :listCbed="props.listCbed"
+  >
+    <template v-slot:header>
+      <tr>
+        <th colspan="3" scope="col">Сборочная единица (Тип СБ)</th>
+      </tr>
+      <tr>
+        <th>Артикул</th>
+        <th>Наименование</th>
+        <th style="width: 50px">Кол-во СБ на Изделие</th>
+      </tr>
+    </template>
+    <template v-slot:table-body>
+      <tr
+        v-for="cb in state.allCbed"
+        :key="cb"
+        class="td-row"
+        @click="
+          e =>
+            emit('unmount_set_cbed', {
+              cbed: cb,
+              e: e.target.parentElement
+            })
+        "
+        @dblclick="
+          () => {
+            emit('unmount_db_set_cbed', { cb });
+          }
+        "
+      >
+        <td>{{ cb.articl }}</td>
+        <td>
+          {{ cb.name }}
+          <span class="exclamation_item" v-if="cb.attention">!</span>
+        </td>
+        <td class="center">
+          {{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}
+        </td>
+      </tr>
+    </template>
+  </BasePaginationTable>
+</template>
+<script setup>
+import BasePaginationTable from '@/UI/BasePaginationTable';
+import { useStore } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
+
+const store = useStore();
+
+const props = defineProps({
+  listCbed: {
+    type: String,
+    default: ''
+  }
+});
+const emit = defineEmits(['unmount_set_cbed', 'unmount_db_set_cbed']);
+const state = reactive({
+  loader: false,
+  withOperationsCbedCount: 0,
+  allCbed: computed(() => store.getters.allCbed)
+});
+
+onMounted(async () => {
+  state.loader = true;
+  state.withOperationsCbedCount = await store.dispatch('getCbEdOperations');
+  state.loader = false;
+});
+</script>

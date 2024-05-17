@@ -1048,41 +1048,6 @@ onMounted(async () => {
 
   state.loader = false;
 });
-
-//   mixins: [MixModal, MixShimentsForIzd],
-//   components: {
-//     DetalModal,
-//     CbedModalInfo,
-//     ModalNeedShipmentsToSclad,
-//     OperationPathAssembly,
-//     OperationPathMetall,
-//     ShipmentsOpen,
-//     WorkerModal
-//   },
-//   methods: {
-//     ...mapActions([
-//       'getOneCbEdById',
-//       'getOneDetal',
-//       'fetchGetOneMaterial',
-//       'getAllChildrensListProduct',
-//       'getAllChildrensListCbed',
-//       'countValueKitByObj',
-//       'getOneCbEdField',
-//       'fetchIncludesDetal',
-//       'fetchAssembleById',
-//       'fetchMetaloworkingById',
-//       'fetchIncludesProduct',
-//       'fetchAllBuyers',
-//       'fetchAllWorkings',
-//       'fetchWorkingByObject',
-//       'fetchNeedsByParent'
-//     ]),
-
-//   },
-//   async mounted() {
-
-//   }
-// };
 </script>
 
 <style scoped>
