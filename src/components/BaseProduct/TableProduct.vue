@@ -6,7 +6,7 @@
     type="product"
     :itemsLength="state.allProduct?.length || 0"
     clearAllItemsMutationName="clearProduct"
-    :totalItemsCountGetterName="store.getters.allProductsCount"
+    :totalItemsCount="store.getters.allProductsCount"
     :withOperationsItemsCount="state.withOperationsProductsCount.length"
   >
     <template v-slot:header>

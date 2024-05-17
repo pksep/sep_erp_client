@@ -6,7 +6,7 @@
     :itemsLength="state.allDetals?.length || 0"
     type="detal"
     clearAllItemsMutationName="clearDetal"
-    :totalItemsCountGetterName="store.getters.allDetalCount"
+    :totalItemsCount="store.getters.allDetalCount"
     :withOperationsItemsCount="state.withOperationsDetalCount.length"
     :listDetal="props.listDetal"
   >
