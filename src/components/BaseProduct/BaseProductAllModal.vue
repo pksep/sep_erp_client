@@ -232,10 +232,12 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
+import { useDetalStore } from '@/stores/detal';
 
-const emits = defineEmits(['unmount']);
+const detalStore = useDetalStore();
 const store = useStore();
 
+const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -271,7 +273,7 @@ const state = reactive({
     detals: []
   },
 
-  allDetal: computed(() => store.getters.allDetal()),
+  allDetal: computed(() => detalStore.allDetal),
   allCbed: computed(() => store.getters.allCbed),
   allProduct: computed(() => store.getters.allProduct)
 });

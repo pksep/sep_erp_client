@@ -268,7 +268,9 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useDetalStore } from '@/stores/detal';
 
+const detalStore = useDetalStore();
 const store = useStore();
 const authStore = useAuthStore();
 const router = useRouter();
@@ -294,7 +296,7 @@ const state = reactive({
 
   loader: false,
 
-  allDetal: computed(() => store.getters.allDetal()),
+  allDetal: computed(() => detalStore.allDetal),
   allCbed: computed(() => store.getters.allCbed),
   allProduct: computed(() => store.getters.allProduct),
   getAuth: computed(() => authStore.getAuth),
@@ -316,23 +318,23 @@ const infoModalProduct = product => {
 };
 
 const setDetals = async (detal, e) => {
-  const res = await store.dispatch('getOneDetal', detal.id);
+  const res = await detalStore.getOneDetal(detal.id);
   state.selectedDetal = res;
-  store.commit('addOneSelectDetal', res);
+  detalStore.addOneSelectDetal(res);
 
   state.tr = eSelectSpan(state.tr, e);
 };
 
 const sortToAttention = () => {
-  store.commit('filterToAttention');
+  detalStore.filterToAttention();
 };
 
 const sortToDate = () => {
-  store.commit('filterDetalToDate');
+  detalStore.filterDetalToDate();
 };
 
 const sortToMyObject = () => {
-  store.commit('filterDetalToMyObject', state.getAuth.id);
+  detalStore.filterDetalToMyObject(state.getAuth.id);
 };
 
 const infoDetal = () => {
@@ -344,7 +346,7 @@ const infoDetal = () => {
 
 const setCbed = async (cbed, e) => {
   if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
-    store.commit('clearFilterDetalByProduct');
+    detalStore.clearFilterDetalByProduct();
     e.classList.remove('td-row-all');
     return (state.selectedCbEd = null);
   }
@@ -357,7 +359,7 @@ const setCbed = async (cbed, e) => {
 
   res.detals = result.detals;
   res.products = result.products;
-  store.commit('getAllDetalByProduct', res);
+  detalStore.getAllDetalByProduct(res);
   state.selectedCbEd = res;
   store.commit('setOneCbed', res);
 
@@ -367,7 +369,7 @@ const setCbed = async (cbed, e) => {
 const setProduct = async (product, e) => {
   if (state?.selecteProduct?.id === product.id) {
     store.commit('clearFilterCbedByProduct');
-    store.commit('clearFilterDetalByProduct');
+    detalStore.clearFilterDetalByProduct();
     e.classList.remove('td-row-all');
     state.selecteProduct = null;
     return;
@@ -378,7 +380,7 @@ const setProduct = async (product, e) => {
   state.selecteProduct = res;
   store.commit('setOneProduct', res);
   store.commit('getAllCbEdByProduct', res);
-  store.commit('getAllDetalByProduct', res);
+  detalStore.getAllDetalByProduct(res);
 
   state.tr_product = eSelectSpan(state.tr_product, e);
 };
@@ -428,7 +430,7 @@ const editCbEd = () => {
 };
 
 const keySearch = v => {
-  store.commit('filterDetalToArticle', String(v));
+  detalStore.filterDetalToArticle(String(v));
 };
 
 const keySearchCb = v => {
@@ -441,7 +443,7 @@ const keySearchProduct = v => {
 
 const deleteDetal = async () => {
   if (!state.selectedDetal) return 0;
-  await store.dispatch('deleteDetelyId', state.selectedDetal.id);
+  await detalStore.deleteDetelyId(state.selectedDetal.id);
 };
 
 const deleteCbed = async () => {

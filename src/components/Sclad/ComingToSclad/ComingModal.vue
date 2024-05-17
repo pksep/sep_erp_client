@@ -508,7 +508,9 @@ import { useModal } from '@/mixins/composable/useModal';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useMaterialStore } from '@/stores/material';
+import { useDetalStore } from '@/stores/detal';
 
+const detalStore = useDetalStore();
 const store = useStore();
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
@@ -1017,7 +1019,7 @@ const returnShipmentsDateModal = async prod => {
       id
     });
   if (type == 'met' || type == 'detal') {
-    res = await store.dispatch('fetchIncludesDetal', {
+    res = await detalStore.fetchIncludesDetal({
       includes: ['shipments'],
       id
     });

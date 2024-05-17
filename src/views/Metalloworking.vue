@@ -425,7 +425,9 @@ import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useDetalStore } from '@/stores/detal';
 
+const detalStore = useDetalStore();
 const store = useStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
@@ -616,7 +618,7 @@ const openOperationPath = metalowork => {
 const openDocuments = async detal => {
   // Получить документы
   state.loader = true;
-  const res = await store.dispatch('fetchIncludesDetal', {
+  const res = await detalStore.fetchIncludesDetal({
     id: detal.id,
     includes: ['documents']
   });

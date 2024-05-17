@@ -230,7 +230,9 @@ import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { useRoute, useRouter } from 'vue-router';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useDetalStore } from '@/stores/detal';
 
+const detalStore = useDetalStore();
 const router = useRouter();
 const route = useRoute();
 const store = useStore();
@@ -291,7 +293,7 @@ const state = reactive({
   data_arr: [],
   loader: false,
   show_harater_zag: false,
-  getOneSelectDetal: computed(() => store.getters.getOneSelectDetal()),
+  getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
   getUsers: computed(() => store.getters.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
@@ -436,7 +438,7 @@ const saveDetal = async () => {
   });
   state.formData.append('materialList', JSON.stringify(state.materialList));
   if (props.editAndCopt == 'true') {
-    const res = await store.dispatch('createNewDetal', state.formData);
+    const res = await detalStore.createNewDetal(state.formData);
     res &&
       showMessage(
         '',
@@ -444,7 +446,7 @@ const saveDetal = async () => {
         's'
       );
   } else {
-    const res = await store.dispatch('fetchUpdateDetal', state.formData);
+    const res = await detalStore.fetchUpdateDetal(state.formData);
     res &&
       showMessage(
         '',
@@ -493,7 +495,7 @@ const showModalNode = () => {
 onMounted(async () => {
   if (!route.params?.id) return router.back();
 
-  const res = await store.dispatch('getOneDetal', route.params.id);
+  const res = await detalStore.getOneDetal(route.params.id);
   store.commit('addOneSelectDetal', res);
 
   state.loader = true;
@@ -515,10 +517,7 @@ onMounted(async () => {
     if (detal?.mat_zag_zam == e.id) state.mat_zag_zam = e;
   });
 
-  const { techProcesses } = await store.dispatch(
-    'getOneDetalTechProcess',
-    detal.id
-  );
+  const { techProcesses } = await detalStore.getOneDetalTechProcess(detal.id);
 
   if (techProcesses && props.editAndCopt == 'false') {
     state.techProcessID = techProcesses.id;
@@ -535,7 +534,7 @@ onMounted(async () => {
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
   );
 
-  state.data_arr = await store.dispatch('getAllDetalsArticl');
+  state.data_arr = await detalStore.getAllDetalsArticl();
   state.show_harater_zag = true;
   state.loader = false;
 });

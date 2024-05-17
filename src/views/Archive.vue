@@ -44,7 +44,9 @@ import TableInventary from '@/components/Archive/TableInventary';
 import { reactive } from 'vue';
 import { useBuyerStore } from '@/stores/buyer';
 import { useMaterialStore } from '@/stores/material';
+import { useDetalStore } from '@/stores/detal';
 
+const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 const buyerStore = useBuyerStore();
 const store = useStore();
@@ -78,7 +80,7 @@ const filterType = async number => {
       await store.dispatch('getAllCbedArchive');
       break;
     case 3:
-      await store.dispatch('getAllDetalsArchive');
+      await detalStore.getAllDetalsArchive();
       break;
     case 4:
       await materialStore.fetchGetArchiveMaterials();

@@ -542,7 +542,9 @@ import shipmentForIzd from '@/mixins/composable/shipmentsForIzd';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useBuyerStore } from '@/stores/buyer';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useDetalStore } from '@/stores/detal';
 
+const detalStore = useDetalStore();
 const store = useStore();
 const authStore = useAuthStore();
 const buyerStore = useBuyerStore();
@@ -783,7 +785,7 @@ const pushingComplect = async () => {
   for (let detal of detals) {
     detal = await appendCollectedCountParent(detal, 'detal');
 
-    const { metaloworking } = await store.dispatch('fetchIncludesDetal', {
+    const { metaloworking } = await detalStore.fetchIncludesDetal({
       id: detal.id,
       includes: ['metaloworking']
     });
@@ -1048,41 +1050,6 @@ onMounted(async () => {
 
   state.loader = false;
 });
-
-//   mixins: [MixModal, MixShimentsForIzd],
-//   components: {
-//     DetalModal,
-//     CbedModalInfo,
-//     ModalNeedShipmentsToSclad,
-//     OperationPathAssembly,
-//     OperationPathMetall,
-//     ShipmentsOpen,
-//     WorkerModal
-//   },
-//   methods: {
-//     ...mapActions([
-//       'getOneCbEdById',
-//       'getOneDetal',
-//       'fetchGetOneMaterial',
-//       'getAllChildrensListProduct',
-//       'getAllChildrensListCbed',
-//       'countValueKitByObj',
-//       'getOneCbEdField',
-//       'fetchIncludesDetal',
-//       'fetchAssembleById',
-//       'fetchMetaloworkingById',
-//       'fetchIncludesProduct',
-//       'fetchAllBuyers',
-//       'fetchAllWorkings',
-//       'fetchWorkingByObject',
-//       'fetchNeedsByParent'
-//     ]),
-
-//   },
-//   async mounted() {
-
-//   }
-// };
 </script>
 
 <style scoped>

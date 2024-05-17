@@ -195,7 +195,9 @@ import { useStore } from 'vuex';
 import { useRoute, useRouter } from 'vue-router';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useDetalStore } from '@/stores/detal';
 
+const detalStore = useDetalStore();
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
@@ -393,7 +395,7 @@ const saveDetal = async () => {
   }
   state.formData.append('materialList', JSON.stringify(matListsPrepend));
 
-  const res = await store.dispatch('createNewDetal', state.formData);
+  const res = await detalStore.createNewDetal(state.formData);
   return routeToBaseDetal(res);
 };
 
@@ -420,7 +422,7 @@ const addFileModal = () => {
 onMounted(async () => {
   state.loader = true;
   await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
-  state.data_arr = await store.dispatch('getAllDetalsArticl');
+  state.data_arr = await detalStore.getAllDetalsArticl();
   state.loader = false;
 });
 </script>

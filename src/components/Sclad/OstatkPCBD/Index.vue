@@ -171,7 +171,9 @@ import { showMessage } from '../../../js';
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useDetalStore } from '@/stores/detal';
 
+const detalStore = useDetalStore();
 const store = useStore();
 const authStore = useAuthStore();
 const state = reactive({
@@ -192,7 +194,7 @@ const state = reactive({
   key_show_confirm_modal: 0,
 
   loader: false,
-  allDetal: computed(() => store.getters.allDetal()),
+  allDetal: computed(() => detalStore.allDetal),
   allCbed: computed(() => store.getters.allCbed),
   allProduct: computed(() => store.getters.allProduct),
   hasAcess: computed(() =>

@@ -916,7 +916,9 @@ import { useModal } from '@/mixins/composable/useModal';
 import shipmentForIzd from '../../../mixins/composable/shipmentsForIzd';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useBuyerStore } from '@/stores/buyer';
+import { useDetalStore } from '@/stores/detal';
 
+const detalStore = useDetalStore();
 const store = useStore();
 const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
@@ -1366,7 +1368,7 @@ onMounted(async () => {
     state.cbed.push(item);
   }
   for (const item of ass.detal) {
-    const ava = await store.dispatch('fetchDetalAva', item.id);
+    const ava = await detalStore.fetchDetalAva(item.id);
     if (ava) item.ava_path = slicePathName(ava?.path);
     item.material = item?.metaloworking[0]?.detal?.mat_za_obj?.name || null;
     state.detal.push(item);

@@ -397,7 +397,9 @@ import DeficitForObject from '@/components/Sclad/Complect/DeficitForObject';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useMaterialStore } from '@/stores/material';
+import { useDetalStore } from '@/stores/detal';
 
+const detalStore = useDetalStore();
 const store = useStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
@@ -506,12 +508,12 @@ const pushingComplect = async () => {
   if (state.izdel.listDetal) {
     const det = JSON.parse(state.izdel.listDetal);
     for (const iz of det) {
-      const detal = await store.dispatch('getOneDetal', iz.det.id);
+      const detal = await detalStore.getOneDetal(iz.det.id);
       if (!detal) continue;
 
       detal.KOLVO_COLLECTED = state.assembly.KOLVO_COLLECTED;
 
-      const { metaloworking } = await store.dispatch('fetchIncludesDetal', {
+      const { metaloworking } = await detalStore.fetchIncludesDetal({
         id: detal.id,
         includes: ['metaloworking']
       });

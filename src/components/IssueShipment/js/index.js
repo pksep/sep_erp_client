@@ -3,9 +3,12 @@ import store from '@/store/index';
 import router from '@/router/index';
 import { createPinia, setActivePinia } from 'pinia';
 import { useMaterialStore } from '@/stores/material';
+import { useDetalStore } from '@/stores/detal';
 const pinia = createPinia();
 setActivePinia(pinia);
 const materialStore = useMaterialStore();
+
+const detalStore = useDetalStore();
 let recursive = false;
 
 /* main
@@ -215,14 +218,11 @@ async function pushElement(
       let ava_path;
       if (type == 'detal' || type == 'cbed') {
         if (type == 'detal') {
-          ava_path = await store.dispatch('fetchDetalAva', element.id);
-          const detalFolder = await store.dispatch(
-            'fetchIncludesAttributesDetal',
-            {
-              id: element.id,
-              attributes: ['id', 'workpiece_characterization']
-            }
-          );
+          ava_path = await detalStore.fetchDetalAva(element.id);
+          const detalFolder = await detalStore.fetchIncludesAttributesDetal({
+            id: element.id,
+            attributes: ['id', 'workpiece_characterization']
+          });
           if (detalFolder) Object.assign(element, detalFolder);
         }
 

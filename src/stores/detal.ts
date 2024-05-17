@@ -20,7 +20,6 @@ export const useDetalStore = defineStore('detal', {
   }),
   getters: {
     allDetal: state => state._detal,
-    //там была функция в геттере
     getOneSelectDetal: state => state._select_detal
   },
   actions: {

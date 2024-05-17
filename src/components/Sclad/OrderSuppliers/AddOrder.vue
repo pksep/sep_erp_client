@@ -379,7 +379,9 @@ import { reactive, onMounted, computed, watch } from 'vue';
 import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMaterialStore } from '@/stores/material';
+import { useDetalStore } from '@/stores/detal';
 
+const detalStore = useDetalStore();
 const store = useStore();
 const materialStore = useMaterialStore();
 
@@ -433,7 +435,7 @@ const state = reactive({
 
   loader: false,
   getAllMaterials: computed(() => materialStore.getAllMaterials),
-  allDetal: computed(() => store.getters.allDetal),
+  allDetal: computed(() => detalStore.allDetal),
   allCbed: computed(() => store.getters.allCbed),
   allProduct: computed(() => store.getters.allProduct),
   hasAcess: computed(() =>
@@ -734,7 +736,7 @@ const keySearch = str => {
 const getArraysObject = () => {
   if (state.typeComing === 'Изделии') return state.allProduct;
   if (state.typeComing === 'Сборки') return state.allCbed;
-  if (state.typeComing === 'Детали') return state.allDetal();
+  if (state.typeComing === 'Детали') return state.allDetal;
 };
 
 const showProd = izd => {

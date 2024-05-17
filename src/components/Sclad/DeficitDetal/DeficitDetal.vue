@@ -103,7 +103,7 @@
               </tr>
             </tbody>
             <tr
-              v-for="(detal, inx) of state.allDetal()"
+              v-for="(detal, inx) of state.allDetal"
               :key="detal"
               class="td-row"
               @click="setIzdels(detal)"
@@ -310,7 +310,9 @@ import { onMounted, reactive, watch, computed } from 'vue';
 import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useDeficitStore } from '@/stores/deficit.ts';
+import { useDetalStore } from '@/stores/detal';
 
+const detalStore = useDetalStore();
 const store = useStore();
 const authStore = useAuthStore();
 const deficitStore = useDeficitStore();
@@ -347,7 +349,7 @@ const state = reactive({
 
   shipmentKey: null,
   modal_need_ship_key: null,
-  allDetal: computed(() => store.getters.allDetal),
+  allDetal: computed(() => detalStore.allDetal),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitDetal', true)
   )
@@ -439,8 +441,8 @@ const setIzdels = izd => {
 };
 
 const selectAllItem = () => {
-  if (state.toProductionArr.length < state.allDetal().length) {
-    state.toProductionArr = state.allDetal();
+  if (state.toProductionArr.length < state.allDetal.length) {
+    state.toProductionArr = state.allDetal;
     document
       .querySelectorAll('#defdet_table .checkbox_block')
       .forEach(el => el.classList.add('checkbox_block_select'));

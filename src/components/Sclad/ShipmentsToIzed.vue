@@ -106,7 +106,9 @@ import { reactive, onMounted } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 import shipmentForIzd from '@/mixins/composable/shipmentsForIzd';
+import { useDetalStore } from '@/stores/detal';
 
+const detalStore = useDetalStore();
 const store = useStore();
 
 const emit = defineEmits([]);
@@ -166,13 +168,11 @@ onMounted(async () => {
   switch (type) {
     case 'detal':
       {
-        const { shipments, working_items } = await store.dispatch(
-          'fetchIncludesDetal',
-          {
+        const { shipments, working_items } =
+          await detalStore.fetchIncludesDetal({
             id: state.izdels?.id,
             includes: ['shipments', 'working_items']
-          }
-        );
+          });
         WI = working_items || [];
         state.shipments_arr = shipments || [];
       }
