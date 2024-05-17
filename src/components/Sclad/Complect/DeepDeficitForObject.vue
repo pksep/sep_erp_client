@@ -776,7 +776,7 @@ const pushingComplect = async () => {
       quantity: cbed.cbed_kolvo
     };
 
-    const { KOLVO_COLLECTED } = await store.dispatch('countValueKitByObj', {
+    const { KOLVO_COLLECTED } = await assembleStore.countValueKitByObj({
       izd_id: cbed.id,
       izd_type: 'cbed'
     });

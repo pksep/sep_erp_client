@@ -634,7 +634,7 @@ watch(
 const unmount_select_object = async data => {
   if (!data) {
     state.loader = true;
-    store.commit('breackFIlterAssembl');
+    assembleStore.breackFIlterAssembl();
     state.loader = false;
     return null;
   }
@@ -866,10 +866,7 @@ const clearAllAssembly = async () => {
 
 const initialAssembleTypeOperation = async () => {
   state.loader = true;
-  await store.dispatch(
-    'fetchAllAssembleTypeOperation',
-    props.type_operation_id
-  );
+  await assembleStore.fetchAllAssembleTypeOperation(props.type_operation_id);
   await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
 
   for (const item of state.getAssembles) {

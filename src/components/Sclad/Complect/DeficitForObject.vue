@@ -391,7 +391,6 @@ import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import DeepDeficitForObject from '@/components/Sclad/Complect/DeepDeficitForObject';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 import DeficitForObject from '@/components/Sclad/Complect/DeficitForObject';
 import { useAuthStore } from '@/stores/auth.ts';
@@ -406,7 +405,6 @@ import { useProductStore } from '@/stores/product';
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
-const store = useStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const materialStore = useMaterialStore();
@@ -475,7 +473,7 @@ const pushingComplect = async () => {
       const cbed = await cbedStore.getOneCbEdById(iz.cb.id);
       if (!cbed) continue;
 
-      const { KOLVO_COLLECTED } = await store.dispatch('countValueKitByObj', {
+      const { KOLVO_COLLECTED } = await assembleStore.countValueKitByObj({
         izd_id: cbed.id,
         izd_type: 'cbed'
       });
@@ -744,10 +742,7 @@ const getPrecentDone = (item, type) => {
 
 onMounted(async () => {
   state.loader = true;
-  const assembly = await store.dispatch(
-    'fetchAssembleById',
-    props.assemblyIdProps
-  );
+  const assembly = await assembleStore.fetchAssembleById(props.assemblyIdProps);
   state.loader = false;
 
   if (!assembly || !assembly?.cbed) {

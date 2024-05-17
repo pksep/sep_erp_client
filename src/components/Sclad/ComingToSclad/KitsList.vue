@@ -64,14 +64,16 @@
 </template>
 <script setup>
 import { showMessage } from '@/js';
-import { moreMinusNum } from '../../../js/methods';
-
+import { moreMinusNum } from '@/js/methods';
 import { onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
+import { useAssembleStore } from '@/stores/assemble';
 
-const emits = defineEmits(['unmount']);
+const assembleStore = useAssembleStore();
+
 const store = useStore();
+const emits = defineEmits(['unmount']);
 const props = defineProps({
   assemblyId: {
     type: Number
@@ -126,10 +128,7 @@ onMounted(async () => {
   if (!props.assemblyId) return exit('Ошибка в передаче ID сборки');
 
   state.loader = true;
-  const result = await store.dispatch(
-    'fetchAssembleKitByAssId',
-    props.assemblyId
-  );
+  const result = await assembleStore.fetchAssembleKitByAssId(props.assemblyId);
   if (!result) return exit('Произошла ошибка при получении наборов');
 
   const sorted = result.filter(el => !el.ban);

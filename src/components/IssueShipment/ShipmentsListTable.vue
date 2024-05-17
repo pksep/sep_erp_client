@@ -134,7 +134,9 @@ import WorkerModal from '@/components/Sclad/WorkerModal';
 import { useStore } from 'vuex';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useAssembleStore } from '@/stores/assemble';
 
+const assembleStore = useAssembleStore();
 const store = useStore();
 const metalWorkingStore = useMetalworkingStore();
 const props = defineProps({
@@ -230,7 +232,7 @@ const openShipments = id => {
 const toSetOrders = async (shipments, e) => {
   if (state.span_ship) {
     metalWorkingStore.breackFIlterMetal();
-    store.commit('breackFIlterAssembl');
+    assembleStore.breackFIlterAssembl();
   }
   state.span_ship = eSelectSpan(state.span_ship, e, 'checkbox_block_select');
   const res = await store.dispatch('fetchAllIzdToShipments', shipments.id);
@@ -265,7 +267,7 @@ const keySearch = async (str, filterByOrder = false) => {
 const toSetWorks = (work, e) => {
   if (state.span_ship) {
     metalWorkingStore.breackFIlterMetal();
-    store.commit('breackFIlterAssembl');
+    assembleStore.breackFIlterAssembl();
   }
   state.span_ship = eSelectSpan(state.span_ship, e, 'checkbox_block_select');
   work.cbed_ids = work.items
@@ -303,7 +305,7 @@ const clearFilter = async () => {
   }
 
   metalWorkingStore.breackFIlterMetal();
-  store.commit('breackFIlterAssembl');
+  assembleStore.breackFIlterAssembl();
   state.serchDataShipment = '';
   state.currentPageShipments = 1;
   await fetchData();
@@ -366,7 +368,7 @@ onUnmounted(() => {
   state.serchDataShipment = '';
   state.currentPageShipments = 1;
   metalWorkingStore.breackFIlterMetal();
-  store.commit('breackFIlterAssembl');
+  assembleStore.breackFIlterAssembl();
   nextTick(() => {
     if (scrollRef.value) {
       scrollRef.value.removeEventListener('scroll', callPagination);
