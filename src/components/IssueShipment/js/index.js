@@ -1,5 +1,4 @@
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import store from '@/store/index';
 import router from '@/router/index';
 import { createPinia, setActivePinia } from 'pinia';
 import { useMaterialStore } from '@/stores/material';
@@ -282,7 +281,7 @@ async function parserListIzd(res, kol = 1, state) {
     const detals = res.listDetal ? JSON.parse(res.listDetal) : [];
     if (cbeds.length) {
       for (const inx in cbeds) {
-        const ress = await store.dispatch('getOneCbEdSpetification', {
+        const ress = await cbedStore.getOneCbEdSpetification({
           id: cbeds[inx].cb.id,
           is_full: false
         });

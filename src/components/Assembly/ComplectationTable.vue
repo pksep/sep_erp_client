@@ -34,13 +34,13 @@
 </template>
 
 <script setup>
-import { useStore } from 'vuex';
 import { onMounted, reactive } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
 
+const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
-const store = useStore();
 const materialStore = useMaterialStore();
 
 const props = defineProps({ izdel: {} });
@@ -59,7 +59,7 @@ onMounted(async () => {
     try {
       const cb = JSON.parse(props.izdel.listCbed);
       for (const iz of cb) {
-        const cbed = await store.dispatch('getOneCbEdById', iz.cb.id);
+        const cbed = await cbedStore.getOneCbEdById(iz.cb.id);
         if (!cbed) continue;
         state.komplect.push({
           type: 'СБ',

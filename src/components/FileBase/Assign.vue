@@ -113,7 +113,11 @@ import BaseProductModal from '@/components/BaseProduct/AllProductModal';
 import { useBuyersStore } from '@/stores/buyers.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMaterialStore } from '@/stores/material';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
 const materialStore = useMaterialStore();
 const store = useStore();
 const buyerStore = useBuyersStore();
@@ -214,8 +218,8 @@ const responsDetal = detal => {
 
 const responsCbed = cbed => {
   if (!cbed || !props.itemFiles.id) return 0;
-  store
-    .dispatch('attachFileToCbed', {
+  cbedStore
+    .attachFileToCbed({
       cbed_id: cbed.id,
       file_id: props.itemFiles.id
     })
@@ -224,8 +228,8 @@ const responsCbed = cbed => {
 
 const responsProduct = product => {
   if (!product || !props.itemFiles.id) return 0;
-  store
-    .dispatch('attachFileToProduct', {
+  productStore
+    .attachFileToProduct({
       product_id: product.id,
       file_id: props.itemFiles.id
     })

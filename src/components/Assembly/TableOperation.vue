@@ -557,14 +557,18 @@ import { useRouter } from 'vue-router';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useCbedStore } from '@/stores/cbed';
+
+const cbedStore = useCbedStore();
+
+const store = useStore();
+const authStore = useAuthStore();
+const metalWorkingStore = useMetalworkingStore();
 
 const props = defineProps({
   type_operation_id: Number,
   name_operaiton: String
 });
-const store = useStore();
-const authStore = useAuthStore();
-const metalWorkingStore = useMetalworkingStore();
 const { showOrHiddenTh, thToggleShow } = usePrintTable([
   'th8',
   'th9',
@@ -644,7 +648,7 @@ const unmount_select_object = async data => {
     });
     if (cbeds) children_cbeds = cbeds;
   } else if (select_type == 'cbed') {
-    const { cbeds } = await store.dispatch('getAllChildrensListCbed', {
+    const { cbeds } = await cbedStore.getAllChildrensListCbed({
       cbed_id: obj.id
     });
     if (cbeds) children_cbeds = cbeds;

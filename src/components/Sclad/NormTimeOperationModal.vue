@@ -27,7 +27,9 @@ import { useStore } from 'vuex';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/mixins/composable/useModal';
 import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
 
+const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const store = useStore();
 
@@ -50,8 +52,7 @@ onMounted(async () => {
   const { type } = props;
 
   if (type == 'cbed') {
-    const { techProcesses } = await store.dispatch(
-      'getOneCbedTechProcess',
+    const { techProcesses } = await cbedStore.getOneCbedTechProcess(
       props.izdelie.id
     );
     state.tp = techProcesses;

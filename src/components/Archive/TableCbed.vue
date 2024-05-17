@@ -46,11 +46,9 @@ import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { computed, reactive } from 'vue';
-import { useStore } from 'vuex';
 import { useCbedStore } from '@/stores/cbed';
 
 const cbedStore = useCbedStore();
-const store = useStore();
 
 const state = reactive({
   selected: null,
@@ -70,7 +68,7 @@ const setObject = (cbed, e) => {
 };
 
 const keySearch = str => {
-  store.commit('searchCbed', String(str));
+  cbedStore.searchCbed(String(str));
 };
 </script>
 

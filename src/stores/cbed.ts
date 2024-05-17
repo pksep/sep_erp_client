@@ -173,7 +173,10 @@ export const useCbedStore = defineStore('cbed', {
       const result = await res.json();
       return result;
     },
-
+    /**
+     *  @todo нигде не используется
+     * @date 17.05.2024
+     */
     async fetchAllCbedOperation() {
       const res = await Req(`api/cbed/operation`);
       if (!res.ok) return [];
@@ -231,9 +234,6 @@ export const useCbedStore = defineStore('cbed', {
           }
         } else check = false;
       }
-    },
-    addOneCbed(cbed) {
-      this._cbed.push(cbed);
     },
     addAllCbed(cbed) {
       this._cbed = cbed;
@@ -299,38 +299,6 @@ export const useCbedStore = defineStore('cbed', {
         if (e.kolvo_for_product) e.kolvo_for_product = 0;
         return e;
       });
-    },
-    filterToAttentionCbed() {
-      if (this._tmp_attention.length == 0) this._tmp_attention = this._cbed;
-      else {
-        this._cbed = this._tmp_attention;
-        return (this._tmp_attention = []);
-      }
-      this._cbed = this._cbed.filter(detal => detal.attention);
-    },
-    filterCbedToDate() {
-      this.dete_id = sortState(this._cbed, this.dete_id);
-    },
-    filterCbedToMyObject(user_id) {
-      if (this._tmp_responsible.length == 0) this._tmp_responsible = this._cbed;
-      else {
-        this._cbed = this._tmp_responsible;
-        return (this._tmp_responsible = []);
-      }
-      this._cbed = this._cbed.filter(cbed => cbed.responsibleId == user_id);
-    },
-    sortByNonOperationCbed(arr_operation) {
-      if (this._tmp_operation.length == 0) this._tmp_operation = this._cbed;
-
-      if (arr_operation.length == this._cbed.length)
-        return (this._cbed = this._tmp_operation);
-
-      this._cbed = [];
-      for (const id of arr_operation) {
-        for (const item of this._tmp_operation) {
-          if (item.id == id) this._cbed.push(item);
-        }
-      }
     },
     changeStatusDeficitCbed(status) {
       if (this._middleware_state.length < 1)

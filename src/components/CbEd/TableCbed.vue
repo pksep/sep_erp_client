@@ -11,7 +11,7 @@
     :itemsLength="state.allCbed?.length || 0"
     @clearAllItemsMutation="
       () => {
-        store.commit('clearAllCbed');
+        cbedStore.clearAllCbed();
       }
     "
     :totalItemsCount="cbedStore.totalCbedCount"
@@ -60,12 +60,10 @@
 </template>
 <script setup>
 import BasePaginationTable from '@/UI/BasePaginationTable';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 
 const cbedStore = useCbedStore();
-const store = useStore();
 
 const props = defineProps({
   listCbed: {

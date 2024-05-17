@@ -273,7 +273,9 @@ import { useAssembleStore } from '@/stores/assemble.ts';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useCbedStore } from '@/stores/cbed';
 
+const cbedStore = useCbedStore();
 const store = useStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
@@ -358,7 +360,7 @@ const unmount_select_object = async data => {
     });
     if (cbeds) children_cbeds = cbeds;
   } else if (select_type == 'cbed') {
-    const { cbeds } = await store.dispatch('getAllChildrensListCbed', {
+    const { cbeds } = await cbedStore.getAllChildrensListCbed({
       cbed_id: obj.id
     });
     if (cbeds) children_cbeds = cbeds;
