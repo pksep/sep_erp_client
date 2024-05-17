@@ -32,10 +32,11 @@ import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 import { useRouter } from 'vue-router';
+import { useOperationStore } from '@/stores/operation';
 
 const store = useStore();
+const operationStore = useOperationStore();
 const router = useRouter();
-
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -55,7 +56,7 @@ const props = defineProps({
 const state = reactive({
   operation_stack: [],
   loader: false,
-  getTypeOperations: computed(() => store.getters.getTypeOperations)
+  getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
 
 const showOperation = oper => {
@@ -111,7 +112,7 @@ const filterOperation = () => {
 onMounted(async () => {
   state.loader = true;
 
-  await store.dispatch('getAllTypeOperationsStatic', {
+  await operationStore.getAllTypeOperationsStatic({
     forWorking: props.is_type
   });
 

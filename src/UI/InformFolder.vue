@@ -16,10 +16,8 @@
 
 <script setup>
 import { computed, reactive, watch } from 'vue';
-import { useStore } from 'vuex';
 import { useNotificationsStore } from '@/stores/notifications.ts';
 
-const store = useStore();
 const notificationsStore = useNotificationsStore();
 const state = reactive({
   messages: [],

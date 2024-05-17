@@ -865,7 +865,7 @@ const openOperation = (metal, type) => {
 
 const openDocuments = id => {
   if (!id) return false;
-  store.dispatch('fetchOneOperationById', id).then(res => {
+  operationStore.fetchOneOperationById(id).then(res => {
     if (res.documents && res.documents.length) {
       state.keyWhenModalGenerateFileOpen = random(1, 999);
       state.itemFiles = res.documents;
