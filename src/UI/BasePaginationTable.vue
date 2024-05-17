@@ -1,5 +1,5 @@
 <template>
-  <div :class="`scroll-table ${props.itemsGetterName}`" ref="scrollRef">
+  <div :class="`scroll-table ${props.type}`" ref="scrollRef">
     <QuickFilter
       @attention="
         () => {
@@ -21,7 +21,7 @@
     <MiniLoader v-if="state.loader" />
     <table v-else class="table-base-detal">
       <tr>
-        <th style="font-size: 12px">Кол-во: {{ state.totalItemsCount }}</th>
+        <th style="font-size: 12px">Кол-во: {{ props.totalItemsCount }}</th>
         <th style="font-size: 12px">
           Без операций:
           {{ props.withOperationsItemsCount }}
@@ -63,31 +63,27 @@
   </div>
 </template>
 <script setup>
-import {
-  onMounted,
-  reactive,
-  watch,
-  computed,
-  ref,
-  onUnmounted,
-  nextTick
-} from 'vue';
+import { onMounted, reactive, watch, ref, onUnmounted, nextTick } from 'vue';
 import { useStore } from 'vuex';
 import { handleScroll } from '@/js/pagination';
 
 const store = useStore();
 const props = defineProps({
-  itemsGetterName: {
+  type: {
     type: String,
     default: ''
+  },
+  itemsLength: {
+    type: Number,
+    default: 0
   },
   isShowResponsibleFilter: {
     type: Boolean,
     default: false
   },
-  totalItemsCountGetterName: {
-    type: String,
-    default: ''
+  totalItemsCount: {
+    type: Number,
+    default: 0
   },
   withOperationsItemsCount: {
     type: Number,
@@ -112,38 +108,30 @@ const props = defineProps({
 });
 const state = reactive({
   currentPage: 1,
-  listCbedFromProps: '',
-  listDetalFromProps: '',
   searchData: '',
   isSortedByAttention: false,
   isSortedByDate: false,
   isSortedByOwn: false,
   isSortedByOperations: false,
   isScrolling: false,
-  loader: false,
-  items: computed(() => store.getters[props.itemsGetterName]),
-  totalItemsCount: computed(
-    () => store.getters[props.totalItemsCountGetterName]
-  )
+  loader: false
 });
 const scrollRef = ref(null);
 
 watch(
   () => props.listDetal,
-  async newList => {
+  async () => {
     state.loader = true;
     clearFilters();
-    state.listDetalFromProps = newList;
     await updateData();
     state.loader = false;
   }
 );
 watch(
   () => props.listCbed,
-  async newList => {
+  async () => {
     state.loader = true;
     clearFilters();
-    state.listCbedFromProps = newList;
     await updateData();
     state.loader = false;
   }
@@ -179,8 +167,8 @@ const updateData = async () => {
     isSortedByDate: state.isSortedByDate,
     isSortedByOwn: state.isSortedByOwn,
     isSortedByOperations: state.isSortedByOperations,
-    listCbed: state.listCbedFromProps,
-    listDetal: state.listDetalFromProps
+    listCbed: props.listCbed,
+    listDetal: props.listDetal
   });
   state.loader = false;
 };
@@ -212,11 +200,11 @@ const callPagination = event => {
     handleScroll(
       event,
       paginationFetch,
-      state.totalItemsCount,
-      state.items.length,
+      props.totalItemsCount,
+      props.itemsLength,
       changeScroll,
       state.isScrolling,
-      `.${props.itemsGetterName}`,
+      `.${props.type}`,
       document
     );
     state.loader = false;
@@ -228,7 +216,7 @@ onMounted(async () => {
   clearFilters();
   await updateData();
   state.loader = false;
-  scrollRef.value = document.querySelector(`.${props.itemsGetterName}`);
+  scrollRef.value = document.querySelector(`.${props.type}`);
   nextTick(() => {
     if (scrollRef.value) {
       scrollRef.value.addEventListener('scroll', callPagination);

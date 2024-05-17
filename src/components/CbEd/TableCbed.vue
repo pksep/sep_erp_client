@@ -1,12 +1,12 @@
 <template>
   <Loader v-if="state.loader" />
-  <PaginationCbedTable
+  <BasePaginationTable
     type="cbed"
     paginationFetchName="getAllCbedPagination"
     :isShowResponsibleFilter="false"
-    itemsGetterName="allCbed"
+    :itemsLength="state.allCbed?.length || 0"
     clearAllItemsMutationName="clearAllCbed"
-    totalItemsCountGetterName="totalCbedCount"
+    :totalItemsCount="store.getters.totalCbedCount"
     :withOperationsItemsCount="state.withOperationsCbedCount.length"
     :listCbed="props.listCbed"
   >
@@ -28,9 +28,14 @@
         @click="
           e =>
             emit('unmount_set_cbed', {
-              item: cb,
-              parentElement: e.target.parentElement
+              cbed: cb,
+              e: e.target.parentElement
             })
+        "
+        @dblclick="
+          () => {
+            emit('unmount_db_set_cbed', { cb });
+          }
         "
       >
         <td>{{ cb.articl }}</td>
@@ -43,10 +48,10 @@
         </td>
       </tr>
     </template>
-  </PaginationCbedTable>
+  </BasePaginationTable>
 </template>
 <script setup>
-import PaginationCbedTable from '@/UI/BasePaginationTable';
+import BasePaginationTable from '@/UI/BasePaginationTable';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 
@@ -58,7 +63,7 @@ const props = defineProps({
     default: ''
   }
 });
-const emit = defineEmits(['unmount_set_cbed']);
+const emit = defineEmits(['unmount_set_cbed', 'unmount_db_set_cbed']);
 const state = reactive({
   loader: false,
   withOperationsCbedCount: 0,

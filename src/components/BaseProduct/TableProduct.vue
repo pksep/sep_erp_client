@@ -1,11 +1,12 @@
 <template>
   <Loader v-if="state.loader" />
-  <PaginationCbedTable
+  <BasePaginationTable
     paginationFetchName="getAllProductPagination"
     :isShowResponsibleFilter="false"
-    itemsGetterName="allProduct"
+    type="product"
+    :itemsLength="state.allProduct?.length || 0"
     clearAllItemsMutationName="clearProduct"
-    totalItemsCountGetterName="allProductsCount"
+    :totalItemsCountGetterName="store.getters.allProductsCount"
     :withOperationsItemsCount="state.withOperationsProductsCount.length"
   >
     <template v-slot:header>
@@ -44,10 +45,10 @@
         </td>
       </tr>
     </template>
-  </PaginationCbedTable>
+  </BasePaginationTable>
 </template>
 <script setup>
-import PaginationCbedTable from '@/UI/BasePaginationTable';
+import BasePaginationTable from '@/UI/BasePaginationTable';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 

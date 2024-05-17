@@ -5,45 +5,10 @@
       <div class="main">
         <div class="main_table_control">
           <div>
-            <PaginationCbedTable
-              paginationFetchName="getAllProductPagination"
-              :isShowResponsibleFilter="false"
-              itemsGetterName="allProduct"
-              clearAllItemsMutationName="clearProduct"
-              totalItemsCountGetterName="allProductsCount"
-              :withOperationsItemsCount="
-                state.withOperationsProductsCount.length
-              "
-            >
-              <template v-slot:header>
-                <tr>
-                  <th colspan="3" scope="col">Изделие</th>
-                </tr>
-                <tr>
-                  <th>Заводской номер</th>
-                  <th>Артикул</th>
-                  <th>Наименование</th>
-                </tr>
-              </template>
-              <template v-slot:table-body>
-                <tr
-                  v-for="product in state.allProduct"
-                  :key="product"
-                  class="td-row"
-                  @click="e => setProduct(product, e.target.parentElement)"
-                  @dblclick="infoModalProduct(product)"
-                >
-                  <td>{{ product.fabricNumber }}</td>
-                  <td>{{ product.articl }}</td>
-                  <td>
-                    {{ product.name }}
-                    <span class="exclamation_item" v-if="product.attention"
-                      >!</span
-                    >
-                  </td>
-                </tr>
-              </template>
-            </PaginationCbedTable>
+            <TableProduct
+              @unmount_set_product="setProduct"
+              @unmount_db_set_product="infoModalProduct"
+            />
             <div class="btn-control" v-if="state.hasAcess">
               <p>
                 <button class="btn-small btn-add" @click="createProduct">
@@ -58,51 +23,10 @@
               </p>
             </div>
           </div>
-          <TableCbed @unmount_set_cbed="setCbed" />
-          <!-- <PaginationCbedTable
-            type="cbed"
-            paginationFetchName="getAllCbedPagination"
-            :isShowResponsibleFilter="false"
-            itemsGetterName="allCbed"
-            clearAllItemsMutationName="clearAllCbed"
-            totalItemsCountGetterName="totalCbedCount"
-            :withOperationsItemsCount="state.withOperationsCbedCount.length"
+          <TableCbed
+            @unmount_set_cbed="setCbed"
             :listCbed="state.oneProductListCbed"
-          >
-            <template v-slot:header>
-              <tr>
-                <th colspan="3" scope="col">Сборочная единица (Тип СБ)</th>
-              </tr>
-              <tr>
-                <th>Артикул</th>
-                <th>Наименование</th>
-                <th style="width: 50px">Кол-во СБ на Изделие</th>
-              </tr>
-            </template>
-            <template v-slot:table-body>
-              <tr
-                v-for="cb in state.allCbed"
-                :key="cb"
-                class="td-row"
-                @click="
-                  e =>
-                    setCbed({
-                      item: cb,
-                      parentElement: e.target.parentElement
-                    })
-                "
-              >
-                <td>{{ cb.articl }}</td>
-                <td>
-                  {{ cb.name }}
-                  <span class="exclamation_item" v-if="cb.attention">!</span>
-                </td>
-                <td class="center">
-                  {{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}
-                </td>
-              </tr>
-            </template>
-          </PaginationCbedTable> -->
+          />
         </div>
         <div class="btn-control" v-if="state.hasAcess">
           <p>
@@ -227,10 +151,10 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import TableSpetification from '@/components/CbEd/TableSptification';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import PaginationCbedTable from '@/UI/BasePaginationTable';
 import TableCbed from '@/components/CbEd/TableCbed.vue';
+import TableProduct from '@/components/BaseProduct/TableProduct';
 
 const store = useStore();
 const router = useRouter();
@@ -239,8 +163,6 @@ const state = reactive({
   selecteProduct: null,
   tr_cb: null,
   tr_product: null,
-  withOperationsCbedCount: 0,
-  withOperationsProductsCount: 0,
   oneProductListCbed: '',
   techProcessIsShow: false,
   techProcessKey: random(1, 999),
@@ -261,9 +183,6 @@ const state = reactive({
   loader: false,
 
   productId: null,
-  allCbed: computed(() => store.getters.allCbed),
-  totalCbedCount: computed(() => store.getters.totalCbedCount),
-  allProduct: computed(() => store.getters.allProduct),
   getAuth: computed(() => store.getters.getAuth),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('baseCbed', 'changeEverything')
@@ -305,7 +224,7 @@ const infoModalProduct = product => {
   state.productModalKey = random(1, 999);
 };
 
-const setProduct = async (product, e) => {
+const setProduct = async ({ product, e }) => {
   if (state.selecteProduct?.id == product.id) {
     store.commit('clearFilterCbedByProduct');
     e.classList.remove('td-row-all');
@@ -371,16 +290,6 @@ const showTechProcess = () => {
   state.techProcessIsShow = true;
   state.techProcessKey = random(1, 999);
 };
-
-onMounted(async () => {
-  state.loader = true;
-
-  // state.withOperationsCbedCount = await store.dispatch('getCbEdOperations');
-  state.withOperationsProductsCount = await store.dispatch(
-    'fetchAllProductOperation'
-  );
-  state.loader = false;
-});
 </script>
 
 <style scoped>

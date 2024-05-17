@@ -4,7 +4,7 @@ import { sortState } from '@/js/index';
 export default {
   state: {
     cbed: [],
-    cbedCount: [],
+    cbedCount: 0,
     middleware_state: [],
     filterCbed: [],
     select_cbed: {},

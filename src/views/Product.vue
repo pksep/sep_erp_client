@@ -6,41 +6,7 @@
         @unmount_set_product="setProduct"
         @unmount_db_set_product="infoModalProduct"
       />
-      <!-- <PaginationCbedTable
-        paginationFetchName="getAllProductPagination"
-        :isShowResponsibleFilter="false"
-        itemsGetterName="allProduct"
-        clearAllItemsMutationName="clearProduct"
-        totalItemsCountGetterName="allProductsCount"
-        :withOperationsItemsCount="state.withOperationsProductsCount.length"
-      >
-        <template v-slot:header>
-          <tr>
-            <th colspan="3" scope="col">Изделие</th>
-          </tr>
-          <tr>
-            <th>Заводской номер</th>
-            <th>Артикул</th>
-            <th>Наименование</th>
-          </tr>
-        </template>
-        <template v-slot:table-body>
-          <tr
-            v-for="product in state.allProduct"
-            :key="product"
-            class="td-row"
-            @click="e => setProduct(product, e.target.parentElement)"
-            @dblclick="infoModalProduct(product)"
-          >
-            <td>{{ product.fabricNumber }}</td>
-            <td>{{ product.articl }}</td>
-            <td>
-              {{ product.name }}
-              <span class="exclamation_item" v-if="product.attention">!</span>
-            </td>
-          </tr>
-        </template>
-      </PaginationCbedTable> -->
+
       <div class="btn-control" v-if="state.hasAcess">
         <p>
           <button class="btn-small btn-add" @click="createProduct">
@@ -186,7 +152,6 @@ import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-// import PaginationCbedTable from '@/UI/BasePaginationTable';
 import TableProduct from '@/components/BaseProduct/TableProduct';
 
 const store = useStore();
@@ -194,7 +159,6 @@ const router = useRouter();
 const state = reactive({
   selecteProduct: null,
   tr: null,
-  // withOperationsProductsCount: 0,
   techProcessID: null,
   techProcessKey: null,
   type_open_techprocess: 'edit',

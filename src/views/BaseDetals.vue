@@ -5,45 +5,10 @@
       <div class="main_table_control">
         <div>
           <div class="scroll-table">
-            <PaginationCbedTable
-              paginationFetchName="getAllProductPagination"
-              :isShowResponsibleFilter="false"
-              itemsGetterName="allProduct"
-              clearAllItemsMutationName="clearProduct"
-              totalItemsCountGetterName="allProductsCount"
-              :withOperationsItemsCount="
-                state.withOperationsProductsCount.length
-              "
-            >
-              <template v-slot:header>
-                <tr>
-                  <th colspan="3" scope="col">Изделие</th>
-                </tr>
-                <tr>
-                  <th>Заводской номер</th>
-                  <th>Артикул</th>
-                  <th>Наименование</th>
-                </tr>
-              </template>
-              <template v-slot:table-body>
-                <tr
-                  v-for="product in state.allProduct"
-                  :key="product"
-                  class="td-row"
-                  @click="e => setProduct(product, e.target.parentElement)"
-                  @dblclick="infoModalProduct(product)"
-                >
-                  <td>{{ product.fabricNumber }}</td>
-                  <td>{{ product.articl }}</td>
-                  <td>
-                    {{ product.name }}
-                    <span class="exclamation_item" v-if="product.attention"
-                      >!</span
-                    >
-                  </td>
-                </tr>
-              </template>
-            </PaginationCbedTable>
+            <TableProduct
+              @unmount_set_product="setProduct"
+              @unmount_db_set_product="infoModalProduct"
+            />
           </div>
           <div class="btn-control" v-if="state.hasAcess">
             <p>
@@ -64,44 +29,11 @@
         </div>
         <div>
           <div class="scroll-table">
-            <PaginationCbedTable
-              paginationFetchName="getAllCbedPagination"
-              :isShowResponsibleFilter="false"
-              itemsGetterName="allCbed"
-              clearAllItemsMutationName="clearAllCbed"
-              totalItemsCountGetterName="totalCbedCount"
-              :withOperationsItemsCount="state.withOperationsCbedCount.length"
+            <TableCbed
+              @unmount_set_cbed="setCbed"
+              @unmount_db_set_cbed="infoModalCbed"
               :listCbed="state.oneProductListCbed"
-            >
-              <template v-slot:header>
-                <tr>
-                  <th colspan="3" scope="col">Сборочная единица (Тип СБ)</th>
-                </tr>
-                <tr>
-                  <th>Артикул</th>
-                  <th>Наименование</th>
-                  <th style="width: 50px">Кол-во СБ на Изделие</th>
-                </tr>
-              </template>
-              <template v-slot:table-body>
-                <tr
-                  v-for="cb in state.allCbed"
-                  :key="cb"
-                  class="td-row"
-                  @click="e => setCbed(cb, e.target.parentElement)"
-                  @dblclick="infoModalCbed(cb)"
-                >
-                  <td>{{ cb.articl }}</td>
-                  <td>
-                    {{ cb.name }}
-                    <span class="exclamation_item" v-if="cb.attention">!</span>
-                  </td>
-                  <td class="center">
-                    {{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}
-                  </td>
-                </tr>
-              </template>
-            </PaginationCbedTable>
+            />
           </div>
           <div class="btn-control" v-if="state.hasAcess">
             <p>
@@ -119,44 +51,12 @@
           </div>
         </div>
         <div>
-          <PaginationCbedTable
-            paginationFetchName="getAllDetalPagination"
-            :isShowResponsibleFilter="false"
-            itemsGetterName="allDetals"
-            clearAllItemsMutationName="clearDetal"
-            totalItemsCountGetterName="allDetalCount"
-            :withOperationsItemsCount="state.withOperationsDetalCount.length"
+          <TableDetal
+            @unmount_set_detal="setDetals"
+            @unmount_db_set_detal="infoDetal"
             :listDetal="state.oneProductListDetal"
-          >
-            <template v-slot:header>
-              <tr>
-                <th colspan="3" scope="col">Деталь (Тип Д)</th>
-              </tr>
-              <tr>
-                <th>Артикул</th>
-                <th>Наименование</th>
-                <th style="width: 50px">Кол-во Д на СБ</th>
-              </tr>
-            </template>
-            <template v-slot:table-body>
-              <tr
-                v-for="detal in state.allDetals"
-                :key="detal"
-                class="td-row"
-                @click="e => setDetals(detal, e.target.parentElement)"
-                @dblclick="infoDetal"
-              >
-                <td>{{ detal.articl }}</td>
-                <td>
-                  {{ detal.name }}
-                  <span class="exclamation_item" v-if="detal.attention">!</span>
-                </td>
-                <td class="center">
-                  {{ detal.kolvo_for_detal ? detal.kolvo_for_detal : '' }}
-                </td>
-              </tr>
-            </template>
-          </PaginationCbedTable>
+          />
+
           <div class="btn-control" v-if="state.hasAcess">
             <p>
               <button
@@ -204,9 +104,11 @@ import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import { useStore } from 'vuex';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import PaginationCbedTable from '@/UI/BasePaginationTable';
+import TableCbed from '@/components/CbEd/TableCbed.vue';
+import TableDetal from '@/components/BaseDetal/TableDetal.vue';
+import TableProduct from '@/components/BaseProduct/TableProduct';
 
 const store = useStore();
 const router = useRouter();
@@ -216,9 +118,6 @@ const state = reactive({
   selecteProduct: null,
   tr_cb: null,
   tr_product: null,
-  withOperationsCbedCount: 0,
-  withOperationsProductsCount: 0,
-  withOperationsDetalCount: 0,
   selectedDetal: null,
   tr: null,
   detalModalKey: random(1, 999),
@@ -235,16 +134,13 @@ const state = reactive({
   oneProductListDetal: '',
   loader: false,
 
-  allDetals: computed(() => store.getters.allDetals),
-  allCbed: computed(() => store.getters.allCbed),
-  allProduct: computed(() => store.getters.allProduct),
   getAuth: computed(() => store.getters.getAuth),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess('baseDetal', 'changeEverything')
   )
 });
 
-const infoModalCbed = cb => {
+const infoModalCbed = ({ cb }) => {
   if (!cb) return false;
   state.parametrs_cbed = cb.id;
   state.cbedModalKey = random(1, 999);
@@ -256,7 +152,7 @@ const infoModalProduct = product => {
   state.productModalKey = random(1, 999);
 };
 
-const setDetals = async (detal, e) => {
+const setDetals = async ({ detal, e }) => {
   const res = await store.dispatch('getOneDetal', detal.id);
   state.selectedDetal = res;
   store.commit('addOneSelectDetal', res);
@@ -271,7 +167,7 @@ const infoDetal = () => {
   state.parametrs_detal = state.selectedDetal.id;
 };
 
-const setCbed = async (cbed, e) => {
+const setCbed = async ({ cbed, e }) => {
   if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
     store.commit('clearFilterDetalByProduct');
     e.classList.remove('td-row-all');
@@ -293,7 +189,7 @@ const setCbed = async (cbed, e) => {
   state.tr_cb = eSelectSpan(state.tr_cb, e);
 };
 
-const setProduct = async (product, e) => {
+const setProduct = async ({ product, e }) => {
   if (state.selecteProduct?.id === product.id) {
     store.commit('clearFilterCbedByProduct');
     store.commit('clearFilterDetalByProduct');
@@ -370,19 +266,6 @@ const deleteProduct = async () => {
   if (!state.selecteProduct) return 0;
   await store.dispatch('fetchDeleteProduct', state.selecteProduct.id);
 };
-
-onMounted(async () => {
-  state.loader = true;
-  state.withOperationsCbedCount = await store.dispatch('getCbEdOperations');
-  state.withOperationsProductsCount = await store.dispatch(
-    'fetchAllProductOperation'
-  );
-  state.withOperationsDetalCount = await store.dispatch(
-    'fetchAllDetalOperation'
-  );
-
-  state.loader = false;
-});
 </script>
 
 <style scoped>
