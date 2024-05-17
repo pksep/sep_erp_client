@@ -24,10 +24,8 @@ import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, reactive } from 'vue';
 import BoardFilters from './BoardFilters';
 import OperationTable from './OperationTable';
-import { useStore } from 'vuex';
 import { useProductionTaskStore } from '@/stores/production_task';
 
-const store = useStore();
 const productionTaskStore = useProductionTaskStore();
 const state = reactive({
   keyOperationTable: uuidv4(),
