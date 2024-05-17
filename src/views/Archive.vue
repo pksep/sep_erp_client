@@ -46,7 +46,9 @@ import { useBuyerStore } from '@/stores/buyer';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
@@ -76,7 +78,7 @@ const filterType = async number => {
   state.loader = true;
   switch (state.selectItem) {
     case 1:
-      await store.dispatch('getAllProductArchive');
+      await productStore.getAllProductArchive();
       break;
     case 2:
       await cbedStore.getAllCbedArchive();

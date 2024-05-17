@@ -604,23 +604,25 @@ import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ProductListModal from '@/components/BaseProduct/ProductListModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
-import { moreMinusNum } from '../../js/methods';
+import { moreMinusNum } from '@/js/methods';
 import { useRouter } from 'vue-router';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useStore } from 'vuex';
-import { usePrintTable } from '../../mixins/composable/usePrintTable';
+import { usePrintTable } from '@/mixins/composable/usePrintTable';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useDetalStore } from '@/stores/detal';
+import { useScladStore } from '@/stores/sclad';
+import { useCbedStore } from '@/stores/cbed';
 import { useOperationStore } from '@/stores/operation';
-import { useScladStore } from '@/stores/sclad.ts';
 
-const router = useRouter();
+const cbedStore = useCbedStore();
+const operationStore = useOperationStore();
 const detalStore = useDetalStore();
+const router = useRouter();
 const store = useStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
-const operationStore = useOperationStore();
 const scladStore = useScladStore();
 
 const props = defineProps(['type_operation_id', 'name_operaiton']);
@@ -714,7 +716,7 @@ const unmountSelectObject = async data => {
       ? await store.dispatch('getAllChildrensListProduct', {
           product_id: obj.id
         })
-      : await store.dispatch('getAllChildrensListCbed', {
+      : await cbedStore.getAllChildrensListCbed({
           cbed_id: obj.id
         });
   state.loader = false;

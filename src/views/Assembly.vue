@@ -404,7 +404,9 @@ import { usePrintTable } from '../mixins/composable/usePrintTable';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const cbedStore = useCbedStore();
 
 const authStore = useAuthStore();
@@ -571,7 +573,7 @@ const openDocuments = async (id, type_izd) => {
   const obj =
     type_izd == 'cbed'
       ? await cbedStore.getOneCbEdField({ fields: 'documents', id })
-      : await assembleStore.fetchIncludesProduct({
+      : await productStore.fetchIncludesProduct({
           includes: ['documents'],
           id
         });

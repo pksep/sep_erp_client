@@ -156,7 +156,9 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
 import TableCbed from '@/components/CbEd/TableCbed.vue';
 import TableProduct from '@/components/BaseProduct/TableProduct';
+import { useCbedStore } from '@/stores/cbed';
 
+const cbedStore = useCbedStore();
 const store = useStore();
 const authStore = useAuthStore();
 const router = useRouter();
@@ -202,12 +204,12 @@ const showModalNode = () => {
 const setCbed = async ({ item, parentElement }) => {
   state.show_node_modal = false;
 
-  const res = await store.dispatch('getOneCbEdById', item.id);
+  const res = await cbedStore.getOneCbEdById(item.id);
   if (!res) return false;
 
   state.selectedCbEd = res;
   parseLocalSpetification(res);
-  store.commit('setOneCbed', res);
+  cbedStore.setOneCbed(res);
 
   state.tr_cb = eSelectSpan(state.tr_cb, parentElement);
 };
@@ -228,7 +230,7 @@ const infoModalProduct = product => {
 
 const setProduct = async ({ product, e }) => {
   if (state.selecteProduct?.id == product.id) {
-    store.commit('clearFilterCbedByProduct');
+    cbedStore.clearFilterCbedByProduct();
     e.classList.remove('td-row-all');
     state.selecteProduct = null;
     state.parametrs_product = null;
@@ -282,7 +284,7 @@ const editProduct = () => {
 const deleteCbEd = () => {
   if (!state.selectedCbEd) return 0;
 
-  state.deleteCbedById(state.selectedCbEd.id);
+  cbedStore.deleteCbedById(state.selectedCbEd.id);
 };
 
 const showTechProcess = () => {

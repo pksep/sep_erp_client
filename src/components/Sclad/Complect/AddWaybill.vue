@@ -920,7 +920,9 @@ import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useScladStore } from '@/stores/sclad.ts';
 import { useAssembleStore } from '@/stores/assemble.ts';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const store = useStore();
@@ -1342,7 +1344,7 @@ onMounted(async () => {
           fields: 'shipments',
           id: state.ass.cbed.id
         })
-      : await store.dispatch('fetchIncludesProduct', {
+      : await productStore.fetchIncludesProduct({
           includes: ['shipments'],
           id: state.ass.cbed.id
         });
@@ -1390,7 +1392,7 @@ onMounted(async () => {
   const ava =
     state.ass.type_izd == 'cbed'
       ? await cbedStore.fetchCbedAva(state.ass.cbed.id)
-      : await store.dispatch('fetchProductAva', state.ass.cbed.id);
+      : await productStore.fetchProductAva(state.ass.cbed.id);
   state.loader = false;
 
   if (ava) state.ava_path = slicePathName(ava?.path);

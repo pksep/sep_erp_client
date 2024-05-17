@@ -327,7 +327,9 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useNavigationStore } from '@/stores/navigation';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const store = useStore();
 const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
@@ -391,7 +393,7 @@ const state = reactive({
 
   action_modal_key: null,
   getUsers: computed(() => store.getters.getUsers),
-  getOneSelectProduct: computed(() => store.getters.getOneSelectProduct),
+  getOneSelectProduct: computed(() => productStore.getOneSelectProduct),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseProduct', 'changeEverything')
   ),
@@ -530,14 +532,14 @@ const saveProduct = async () => {
       'Изделие успешно обновлена. Перенаправление на главную страницу...',
       's'
     );
-    await store.dispatch('updateProduct', state.formData);
+    await productStore.updateProduct(state.formData);
   } else {
     showMessage(
       '',
       'Изделие успешно создано. Перенаправление на главную страницу...',
       's'
     );
-    store.dispatch('createNewProduct', state.formData);
+    productStore.createNewProduct(state.formData);
   }
 
   setTimeout(() => {
@@ -660,8 +662,7 @@ const updateForEdit = async () => {
       state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
     );
 
-    const { techProcesses } = await store.dispatch(
-      'getOneProductTechProcess',
+    const { techProcesses } = await productStore.getOneProductTechProcess(
       state.getOneSelectProduct.id
     );
     if (techProcesses) state.techProcesses = techProcesses;
@@ -683,12 +684,12 @@ const showModalNode = () => {
 onMounted(async () => {
   if (!route.params?.id) return router.back();
 
-  const res = await store.dispatch('getAllProductById', route.params.id);
-  store.commit('setOneProduct', res);
+  const res = await productStore.getAllProductById(route.params.id);
+  productStore.setOneProduct(res);
 
   state.loader = true;
   await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
-  state.data_arr = await store.dispatch('getAllArticlProduct');
+  state.data_arr = await productStore.getAllArticlProduct();
 
   await updateForEdit();
   state.loader = false;

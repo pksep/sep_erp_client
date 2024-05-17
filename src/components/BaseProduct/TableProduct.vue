@@ -14,7 +14,7 @@
         store.commit('clearProduct');
       }
     "
-    :totalItemsCount="store.getters.allProductsCount"
+    :totalItemsCount="productStore.allProductsCount"
     :withOperationsItemsCount="state.withOperationsProductsCount.length"
   >
     <template v-slot:header>
@@ -59,21 +59,22 @@
 import BasePaginationTable from '@/UI/BasePaginationTable';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const store = useStore();
 
 const emit = defineEmits(['unmount_set_product', 'unmount_db_set_product']);
 const state = reactive({
   loader: false,
   withOperationsProductsCount: 0,
-  allProduct: computed(() => store.getters.allProduct)
+  allProduct: computed(() => productStore.allProduct)
 });
 
 onMounted(async () => {
   state.loader = true;
-  state.withOperationsProductsCount = await store.dispatch(
-    'fetchAllProductOperation'
-  );
+  state.withOperationsProductsCount =
+    await productStore.fetchAllProductOperation();
   state.loader = false;
 });
 </script>

@@ -544,9 +544,11 @@ import { useBuyerStore } from '@/stores/buyer';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { useScladStore } from '@/stores/sclad.ts';
 
+const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const store = useStore();
@@ -956,7 +958,7 @@ const openComplectInTab = async ({ parent_id, parent_type }) => {
           id: parent_id,
           fields: 'assemble'
         })
-      : await cbedStore.fetchIncludesProduct({
+      : await productStore.fetchIncludesProduct({
           id: parent_id,
           includes: ['assemble']
         });
@@ -1016,7 +1018,7 @@ onMounted(async () => {
             fields: 'shipments',
             id: state.izdel.id
           })
-        : await store.dispatch('fetchIncludesProduct', {
+        : await productStore.fetchIncludesProduct({
             includes: ['shipments'],
             id: state.izdel.id
           });

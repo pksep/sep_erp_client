@@ -226,11 +226,11 @@ import { checkedJsonList } from '@/components/IssueShipment/js/index';
 import MaterialInformation from '@/components/Materials/MaterialInformation';
 import { onMounted, reactive, defineAsyncComponent, watch } from 'vue';
 import { useModal } from '@/mixins/composable/useModal';
-import { useStore } from 'vuex';
 import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const cbedStore = useCbedStore();
-const store = useStore();
 const emits = defineEmits(['unmount']);
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -411,7 +411,7 @@ onMounted(async () => {
   const ava =
     props.parametrs.type == 'cbed'
       ? await cbedStore.fetchCbedAva(obj.id)
-      : await store.dispatch('fetchProductAva', obj.id);
+      : await productStore.fetchProductAva(obj.id);
 
   if (ava?.path) state.ava_path = PATH_TO_FILE_CDN + ava.path;
   state.loader = true;

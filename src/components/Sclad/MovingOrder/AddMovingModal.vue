@@ -151,13 +151,13 @@ import ModalUsersList from '@/components/Users/ModalListUser';
 
 import { useModal } from '@/mixins/composable/useModal';
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMaterialStore } from '@/stores/material';
+import { useProductStore } from '@/stores/product';
 import { useMovingStore } from '@/stores/moving';
 
+const productStore = useProductStore();
 const movingStore = useMovingStore();
-const store = useStore();
 const materialStore = useMaterialStore();
 
 const emits = defineEmits(['unmount']);
@@ -183,7 +183,7 @@ const state = reactive({
   all_product: [],
   new_arr_product: [],
   getAllMaterials: computed(() => materialStore.getAllMaterials),
-  allProduct: computed(() => store.getters.allProduct),
+  allProduct: computed(() => productStore.allProduct),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'relocation', true)
   )
@@ -251,7 +251,7 @@ const toElements = (prod, e) => {
 };
 
 onMounted(async () => {
-  await store.dispatch('getAllProduct');
+  await productStore.getAllProduct();
   state.all_product = state.allProduct;
   for (const prod in state.all_product) {
     state.all_product[prod].movind_kolvo = 0;

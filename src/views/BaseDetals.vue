@@ -102,18 +102,20 @@ import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
-import { useStore } from 'vuex';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
-import { useDetalStore } from '@/stores/detal';
 import TableCbed from '@/components/CbEd/TableCbed.vue';
 import TableDetal from '@/components/BaseDetal/TableDetal.vue';
 import TableProduct from '@/components/BaseProduct/TableProduct';
+import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
-const store = useStore();
 const authStore = useAuthStore();
 const router = useRouter();
 
@@ -178,34 +180,34 @@ const setCbed = async ({ cbed, e }) => {
     return (state.selectedCbEd = null);
   }
 
-  const res = await store.dispatch('getOneCbEdById', cbed.id);
+  const res = await cbedStore.getOneCbEdById(cbed.id);
   if (!res) return false;
 
-  const result = await store.dispatch('getOneCbEdBelongs', res.id);
+  const result = await cbedStore.getOneCbEdBelongs(res.id);
   if (!result) return false;
 
   res.detals = result.detals;
   res.products = result.products;
   state.oneProductListDetal = result.listDetal;
   state.selectedCbEd = res;
-  store.commit('setOneCbed', res);
+  cbedStore.setOneCbed(res);
 
   state.tr_cb = eSelectSpan(state.tr_cb, e);
 };
 
 const setProduct = async ({ product, e }) => {
   if (state.selecteProduct?.id === product.id) {
-    store.commit('clearFilterCbedByProduct');
+    cbedStore.clearFilterCbedByProduct();
     detalStore.clearFilterDetalByProduct();
     e.classList.remove('td-row-all');
     state.selecteProduct = null;
     return;
   }
 
-  const res = await store.dispatch('getAllProductById', product.id);
+  const res = await productStore.getAllProductById(product.id);
   if (!res) return false;
   state.selecteProduct = res;
-  store.commit('setOneProduct', res);
+  productStore.setOneProduct(res);
   state.oneProductListCbed = res.listCbed;
   state.oneProductListDetal = res.listDetal;
 
@@ -263,12 +265,12 @@ const deleteDetal = async () => {
 
 const deleteCbed = async () => {
   if (!state.selectedCbEd) return 0;
-  await store.dispatch('deleteCbedById', state.selectedCbEd.id);
+  await cbedStore.deleteCbedById(state.selectedCbEd.id);
 };
 
 const deleteProduct = async () => {
   if (!state.selecteProduct) return 0;
-  await store.dispatch('fetchDeleteProduct', state.selecteProduct.id);
+  await productStore.fetchDeleteProduct(state.selecteProduct.id);
 };
 </script>
 

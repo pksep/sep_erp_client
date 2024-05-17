@@ -381,16 +381,18 @@ import { useAuthStore } from '@/stores/auth.ts';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 import { useScladStore } from '@/stores/sclad.ts';
 import { useDeficitStore } from '@/stores/deficit';
 
-const store = useStore();
+const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 const scladStore = useScladStore();
 const authStore = useAuthStore();
 const deficitStore = useDeficitStore();
+const store = useStore();
 
 const props = defineProps(['parametrs', 'order_parametr', 'only_view']);
 const emits = defineEmits(['unmount']);
@@ -442,7 +444,7 @@ const state = reactive({
   getAllMaterials: computed(() => materialStore.getAllMaterials),
   allDetal: computed(() => detalStore.allDetal),
   allCbed: computed(() => cbedStore.allCbed),
-  allProduct: computed(() => store.getters.allProduct),
+  allProduct: computed(() => productStore.allProduct),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -731,11 +733,10 @@ const editVariables = order => {
 };
 
 const keySearch = str => {
-  if (state.typeComing === 'Изделии')
-    store.commit('searchProduct', String(str));
-  if (state.typeComing === 'Сборки') store.commit('searchCbed', String(str));
+  if (state.typeComing === 'Изделии') productStore.searchProduct(String(str));
+  if (state.typeComing === 'Сборки') cbedStore.searchCbed(String(str));
   if (state.typeComing === 'Детали')
-    store.commit('filterDetalToArticle', String(str));
+    detalStore.filterDetalToArticle(String(str));
 };
 
 const getArraysObject = () => {

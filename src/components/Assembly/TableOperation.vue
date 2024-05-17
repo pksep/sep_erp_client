@@ -558,23 +558,26 @@ import { useAssembleStore } from '@/stores/assemble.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useScladStore } from '@/stores/sclad.ts';
+import { useCbedStore } from '@/stores/cbed';
 
 const router = useRouter();
 const store = useStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const scladStore = useScladStore();
+const cbedStore = useCbedStore();
+const assembleStore = useAssembleStore();
+
+const props = defineProps({
+  type_operation_id: Number,
+  name_operaiton: String
+});
 const { showOrHiddenTh, thToggleShow } = usePrintTable([
   'th8',
   'th9',
   'th12',
   'th14'
 ]);
-const assembleStore = useAssembleStore();
-const props = defineProps({
-  type_operation_id: Number,
-  name_operaiton: String
-});
 
 const state = reactive({
   loader: true,
@@ -645,7 +648,7 @@ const unmount_select_object = async data => {
     });
     if (cbeds) children_cbeds = cbeds;
   } else if (select_type == 'cbed') {
-    const { cbeds } = await store.dispatch('getAllChildrensListCbed', {
+    const { cbeds } = await cbedStore.getAllChildrensListCbed({
       cbed_id: obj.id
     });
     if (cbeds) children_cbeds = cbeds;

@@ -172,13 +172,12 @@ import { eSelectSpan } from '@/js/methods';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const cbedStore = useCbedStore();
-
-const store = useStore();
 
 const emits = defineEmits(['unmount', 'responsCbed']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -200,7 +199,7 @@ const state = reactive({
 
   cbedList: [],
   allCbed: computed(() => cbedStore.allCbed),
-  allProduct: computed(() => store.getters.allProduct)
+  allProduct: computed(() => productStore.allProduct)
 });
 
 const setCbed = async (cbed, e) => {
@@ -230,7 +229,7 @@ const setProduct = async (product, e) => {
 
   state.selectedProduct = product;
 
-  const res = await store.dispatch('getAllProductById', product.id);
+  const res = await productStore.getAllProductById(product.id);
   if (!res) return false;
   state.selectedProduct = res;
   cbedStore.getAllCbEdByProduct(res);
@@ -249,7 +248,7 @@ const keySearch = v => {
 };
 
 const keySearchProduct = v => {
-  store.commit('searchProduct', String(v));
+  productStore.searchProduct(String(v));
 };
 
 const responsCbed = () => {
@@ -301,7 +300,7 @@ const delCbed = id => {
 };
 
 onMounted(async () => {
-  await store.dispatch('getAllProduct', { light: true });
+  await productStore.getAllProduct({ light: true });
   await cbedStore.getAllCbed({ light: true });
   if (props.listCbed) state.cbedList = props.listCbed;
 });

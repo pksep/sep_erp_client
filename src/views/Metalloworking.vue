@@ -426,7 +426,9 @@ import OperationPathModal from '@/components/Metalloworking/OperationPathMetalow
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
 
+const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const store = useStore();
 const authStore = useAuthStore();
@@ -496,7 +498,7 @@ const unmountSelectObject = async data => {
       ? await store.dispatch('getAllChildrensListProduct', {
           product_id: obj.id
         })
-      : await store.dispatch('getAllChildrensListCbed', {
+      : await cbedStore.getAllChildrensListCbed({
           cbed_id: obj.id
         });
 

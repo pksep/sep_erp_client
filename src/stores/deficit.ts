@@ -2,9 +2,16 @@ import Req, { Reqi } from '@/js/req';
 import { moreMinusNum, sortDateShipments } from '@/js/methods';
 import { defineStore, createPinia, setActivePinia } from 'pinia';
 import { useMaterialStore } from '@/stores/material';
+import { useCbedStore } from '@/stores/cbed';
+import { useDetalStore } from './detal';
+import { useProductStore } from './product';
+
 const pinia = createPinia();
 setActivePinia(pinia);
 const materialStore = useMaterialStore();
+const cbedStore = useCbedStore();
+const detalStore = useDetalStore();
+const productStore = useProductStore();
 
 export const useDeficitStore = defineStore('deficit', {
   state: () => ({
@@ -151,9 +158,9 @@ export const useDeficitStore = defineStore('deficit', {
 
       const sort = sortDateShipments(result);
 
-      if (type == 'detal') this.setDetalMutation(sort);
-      else if (type === 'cbed') this.addAllCbed(sort);
-      else this.addAllProduct(sort);
+      if (type == 'detal') detalStore.setDetalMutation(sort);
+      else if (type === 'cbed') cbedStore.addAllCbed(sort);
+      else productStore.addAllProduct(sort);
     }
   }
 });

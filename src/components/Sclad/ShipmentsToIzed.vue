@@ -103,15 +103,15 @@ import { random } from 'lodash';
 import WorkerModal from './WorkerModal';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
 import { reactive, onMounted } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 import shipmentForIzd from '@/mixins/composable/shipmentsForIzd';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
-const store = useStore();
 
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -195,13 +195,11 @@ onMounted(async () => {
       break;
     case 'prod':
       {
-        const { shipments, working_items } = await store.dispatch(
-          'fetchIncludesProduct',
-          {
+        const { shipments, working_items } =
+          await productStore.fetchIncludesProduct({
             id: state.izdels?.id,
             includes: ['shipments', 'working_items']
-          }
-        );
+          });
         WI = working_items || [];
         state.shipments_arr = shipments || [];
       }

@@ -307,7 +307,9 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useNavigationStore } from '@/stores/navigation';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const store = useStore();
 const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
@@ -488,7 +490,7 @@ const saveProduct = () => {
     's'
   );
 
-  store.dispatch.createNewProduct(state.formData);
+  productStore.createNewProduct(state.formData);
 
   setTimeout(() => {
     router.back();
@@ -582,7 +584,7 @@ const addFileModal = () => {
 onMounted(async () => {
   state.loader = true;
   await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
-  state.data_arr = await store.dispatch('getAllArticlProduct');
+  state.data_arr = await productStore.getAllArticlProduct();
   state.loader = false;
 });
 </script>
