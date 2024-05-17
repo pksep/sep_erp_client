@@ -33,7 +33,6 @@
 </template>
 
 <script setup>
-import { useStore } from 'vuex';
 import IssueForMe from '@/components/Issue/IssueForMe';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
@@ -41,7 +40,6 @@ import { useAuthStore } from '@/stores/auth.ts';
 import { useIssueStore } from '@/stores/issue.ts';
 import { useOperationStore } from '@/stores/operation';
 
-const store = useStore();
 const authStore = useAuthStore();
 const issueStore = useIssueStore();
 const operationStore = useOperationStore();

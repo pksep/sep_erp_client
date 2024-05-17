@@ -612,12 +612,14 @@ import { usePrintTable } from '../../mixins/composable/usePrintTable';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useDetalStore } from '@/stores/detal';
+import { useOperationStore } from '@/stores/operation';
 
 const detalStore = useDetalStore();
 const router = useRouter();
 const store = useStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
+const operationStore = useOperationStore();
 const props = defineProps(['type_operation_id', 'name_operaiton']);
 const { showOrHiddenTh, thToggleShow } = usePrintTable([
   'th7',

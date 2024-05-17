@@ -29,12 +29,10 @@
 
 <script setup>
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 import { useRouter } from 'vue-router';
 import { useOperationStore } from '@/stores/operation';
 
-const store = useStore();
 const operationStore = useOperationStore();
 const router = useRouter();
 const emit = defineEmits(['unmount']);

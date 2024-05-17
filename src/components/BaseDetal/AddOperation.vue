@@ -269,12 +269,10 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import BaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import { useModal } from '../../mixins/composable/useModal';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useOperationStore } from '@/stores/operation';
 
-const store = useStore();
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
 const emit = defineEmits(['unmount']);

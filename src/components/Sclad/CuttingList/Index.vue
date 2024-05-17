@@ -24,12 +24,10 @@
 </template>
 <script setup>
 import OpPgMetalloworking from '@/components/Metalloworking/TableOperation';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useOperationStore } from '@/stores/operation';
 
-const store = useStore();
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
 const state = reactive({
