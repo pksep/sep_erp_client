@@ -17,15 +17,17 @@
 <script setup>
 import { computed, reactive, watch } from 'vue';
 import { useStore } from 'vuex';
+import { useNotificationsStore } from '@/stores/notifications.ts';
 
 const store = useStore();
+const notificationsStore = useNotificationsStore();
 const state = reactive({
   messages: [],
-  userActionNotified: computed(() => store.getters.getUserActionNotified)
+  userActionNotified: computed(() => notificationsStore.getUserActionNotified)
 });
 
 const destroyInformFolder = id => {
-  store.commit('removeUserActionNotified', id);
+  notificationsStore.removeUserActionNotified(id);
 };
 const getMessageType = type => {
   switch (type) {
