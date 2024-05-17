@@ -218,7 +218,7 @@ const resetInSets = async is_confirm => {
     showMessage('', 'В наборах успешно обнулено', 's');
 
     store.commit('resetInKitsCbed');
-    store.commit('resetInKitsDetal');
+    detalStore.resetInKitsDetal();
     store.commit('resetInKitsProduct');
   }
   state.loader = false;

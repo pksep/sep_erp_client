@@ -37,7 +37,9 @@
 import { useStore } from 'vuex';
 import { onMounted, reactive } from 'vue';
 import { useMaterialStore } from '@/stores/material';
+import { useDetalStore } from '@/stores/detal';
 
+const detalStore = useDetalStore();
 const store = useStore();
 const materialStore = useMaterialStore();
 
@@ -77,7 +79,7 @@ onMounted(async () => {
     try {
       const det = JSON.parse(props.izdel.listDetal);
       for (const iz of det) {
-        const detal = await store.dispatch('getOneDetal', iz.det.id);
+        const detal = await detalStore.getOneDetal(iz.det.id);
         if (!detal) continue;
 
         state.komplect.push({

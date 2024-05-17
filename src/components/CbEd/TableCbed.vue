@@ -2,10 +2,18 @@
   <Loader v-if="state.loader" />
   <BasePaginationTable
     type="cbed"
-    paginationFetchName="getAllCbedPagination"
+    @paginationFetch="
+      data => {
+        store.dispatch('getAllCbedPagination', data);
+      }
+    "
     :isShowResponsibleFilter="false"
     :itemsLength="state.allCbed?.length || 0"
-    clearAllItemsMutationName="clearAllCbed"
+    @clearAllItemsMutation="
+      () => {
+        store.commit('clearAllCbed');
+      }
+    "
     :totalItemsCount="store.getters.totalCbedCount"
     :withOperationsItemsCount="state.withOperationsCbedCount.length"
     :listCbed="props.listCbed"

@@ -149,12 +149,10 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/mixins/composable/useModal';
-import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
 import { useDetalStore } from '@/stores/detal';
 
 const detalStore = useDetalStore();
-const store = useStore();
 const router = useRouter();
 
 const emit = defineEmits(['unmount']);
@@ -230,9 +228,9 @@ const open3dGNodes = () => {
 };
 
 const setDetal = async _id => {
-  const getDetal = await store.dispatch('getOneDetal', _id);
+  const getDetal = await detalStore.getOneDetal(_id);
   if (isEmpty(getDetal)) return destroyModalF();
-  store.commit('addOneSelectDetal', getDetal);
+  detalStore.addOneSelectDetal(getDetal);
 
   state.loader = false;
 };
@@ -257,10 +255,7 @@ onMounted(async () => {
 
   state.loader = true;
 
-  const { techProcesses } = await store.dispatch(
-    'getOneDetalTechProcess',
-    props.id
-  );
+  const { techProcesses } = await detalStore.getOneDetalTechProcess(props.id);
   if (techProcesses) state.techProcess = techProcesses;
 
   state.loader = false;

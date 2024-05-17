@@ -1,11 +1,19 @@
 <template>
   <Loader v-if="state.loader" />
   <BasePaginationTable
-    paginationFetchName="getAllProductPagination"
+    @paginationFetch="
+      data => {
+        store.dispatch('getAllProductPagination', data);
+      }
+    "
     :isShowResponsibleFilter="false"
     type="product"
     :itemsLength="state.allProduct?.length || 0"
-    clearAllItemsMutationName="clearProduct"
+    @clearAllItemsMutation="
+      () => {
+        store.commit('clearProduct');
+      }
+    "
     :totalItemsCount="store.getters.allProductsCount"
     :withOperationsItemsCount="state.withOperationsProductsCount.length"
   >

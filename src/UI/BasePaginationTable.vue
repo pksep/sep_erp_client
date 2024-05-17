@@ -64,10 +64,9 @@
 </template>
 <script setup>
 import { onMounted, reactive, watch, ref, onUnmounted, nextTick } from 'vue';
-import { useStore } from 'vuex';
 import { handleScroll } from '@/js/pagination';
 
-const store = useStore();
+const emit = defineEmits(['paginationFetch', 'clearAllItemsMutation']);
 const props = defineProps({
   type: {
     type: String,
@@ -88,14 +87,6 @@ const props = defineProps({
   withOperationsItemsCount: {
     type: Number,
     default: 0
-  },
-  paginationFetchName: {
-    type: String,
-    required: true
-  },
-  clearAllItemsMutationName: {
-    type: String,
-    required: true
   },
   listCbed: {
     default: '',
@@ -149,7 +140,7 @@ watch(
 );
 
 const clearFilters = () => {
-  store.commit(props.clearAllItemsMutationName);
+  emit('clearAllItemsMutation');
   state.isSortedByAttention = false;
   state.isSortedByDate = false;
   state.isSortedByOperations = false;
@@ -160,7 +151,7 @@ const clearFilters = () => {
 
 const updateData = async () => {
   state.loader = true;
-  await store.dispatch(props.paginationFetchName, {
+  await emit('paginationFetch', {
     page: state.currentPage,
     searchString: state.searchData,
     isSortedByAttention: state.isSortedByAttention,
@@ -175,7 +166,7 @@ const updateData = async () => {
 
 const keySearch = async string => {
   state.loader = true;
-  store.commit(props.clearAllItemsMutationName);
+  emit('clearAllItemsMutation');
   state.searchData = string;
   state.currentPage = 1;
   await updateData();

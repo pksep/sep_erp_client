@@ -14,15 +14,32 @@ export const useDetalStore = defineStore('detal', {
     _filterDetal: [],
     _middleware_detals: [],
     _select_detal: {},
+    _detalCount: 0,
     _tmp_attention: [],
     _tmp_operation: [],
     _tmp_responsible: []
   }),
   getters: {
     allDetal: state => state._detal,
-    getOneSelectDetal: state => state._select_detal
+    getOneSelectDetal: state => state._select_detal,
+    allDetalCount: state => state._detalCount
   },
   actions: {
+    async getAllDetalPagination(data) {
+      const res = await Req(`api/detal/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.addDetalPagination(result);
+      return result;
+    },
     /**
      *
      * @param {*} data
@@ -230,6 +247,10 @@ export const useDetalStore = defineStore('detal', {
       this._detal = this._detal.filter(detal => detal.id != id);
       if (this._filterDetal.length)
         this._filterDetal = this._filterDetal.filter(detal => detal.id);
+    },
+    addDetalPagination(res) {
+      this._detal = this._detal.concat(res.rows);
+      this._detalCount = res.rows.length ? res.count : 0;
     },
     getAllDetalByProduct(product) {
       if (!this._middleware_detals.length)

@@ -256,7 +256,7 @@ const state = reactive({
 });
 
 const setDetals = async (detal, e) => {
-  const res = await store.dispatch('getOneDetal', detal.id);
+  const res = await detalStore.getOneDetal(detal.id);
   state.selectedDetal = res;
 
   state.tr = eSelectSpan(state.tr, e);
@@ -269,7 +269,7 @@ const infoDetal = detal => {
 
 const setCbed = async (cbed, e) => {
   if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
-    store.commit('clearFilterDetalByProduct');
+    detalStore.clearFilterDetalByProduct();
     e.classList.remove('td-row-all');
     state.selectedCbEd = null;
     return;
@@ -279,7 +279,7 @@ const setCbed = async (cbed, e) => {
   const res = await store.dispatch('getOneCbEdById', cbed.id);
   if (!res) return false;
   state.selectedCbEd = res;
-  store.commit('getAllDetalByProduct', res);
+  detalStore.getAllDetalByProduct(res);
 
   state.tr_cb = eSelectSpan(state.tr_cb, e);
 };
@@ -293,7 +293,7 @@ const infoModalCbed = cb => {
 const setProduct = async (product, e) => {
   if (state.selecteProduct && state.selecteProduct.id == product.id) {
     store.commit('clearFilterCbedByProduct');
-    store.commit('clearFilterDetalByProduct');
+    detalStore.clearFilterDetalByProduct();
     e.classList.remove('td-row-all');
     state.selecteProduct = null;
     return;
@@ -304,7 +304,7 @@ const setProduct = async (product, e) => {
   if (!res) return false;
   state.selecteProduct = res;
   store.commit('getAllCbEdByProduct', res);
-  store.commit('getAllDetalByProduct', res);
+  detalStore.getAllDetalByProduct(res);
   state.tr_product = eSelectSpan(state.tr_product, e);
 };
 
@@ -315,7 +315,7 @@ const infoModalProduct = product => {
 };
 
 const keySearch = v => {
-  store.commit('filterDetalToArticle', String(v));
+  detalStore.filterDetalToArticle(String(v));
 };
 
 const keySearchCb = v => {
@@ -377,7 +377,7 @@ const delDet = id => {
 onMounted(async () => {
   store.dispatch('getAllProduct', { light: true });
   store.dispatch('getAllCbed', { light: true });
-  store.dispatch('getAllDetals', { light: true });
+  detalStore.getAllDetals({ light: true });
   if (props.listDetal) state.detalList = props.listDetal;
 });
 </script>

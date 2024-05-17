@@ -58,7 +58,7 @@ async function checkedJsonList(izd, state, firstCalled = false) {
   if (izd.detals && izd.detals.length && izd.listDetal) {
     const list_detals = JSON.parse(izd.listDetal);
     for (const det in list_detals) {
-      const res = await store.dispatch('getOneDetalSpetification', {
+      const res = await detalStore.getOneDetalSpetification({
         id: list_detals[det].det.id,
         is_full: true
       });

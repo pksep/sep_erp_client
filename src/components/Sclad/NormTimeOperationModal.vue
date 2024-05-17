@@ -26,7 +26,9 @@ import { OperationTime } from '@/js/operation';
 import { useStore } from 'vuex';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/mixins/composable/useModal';
+import { useDetalStore } from '@/stores/detal';
 
+const detalStore = useDetalStore();
 const store = useStore();
 
 const props = defineProps(['type', 'izdelie']);
@@ -54,8 +56,7 @@ onMounted(async () => {
     );
     state.tp = techProcesses;
   } else if (type == 'det') {
-    const { techProcesses } = await store.dispatch(
-      'getOneDetalTechProcess',
+    const { techProcesses } = await detalStore.getOneDetalTechProcess(
       props.izdelie.id
     );
     state.tp = techProcesses;

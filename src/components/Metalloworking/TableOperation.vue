@@ -611,7 +611,9 @@ import { useStore } from 'vuex';
 import { usePrintTable } from '../../mixins/composable/usePrintTable';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useDetalStore } from '@/stores/detal';
 
+const detalStore = useDetalStore();
 const router = useRouter();
 const store = useStore();
 const authStore = useAuthStore();
@@ -908,7 +910,7 @@ const workingForMarksHandle = (operation, marks) => {
 };
 
 const showParents = async (izd, type) => {
-  const res = await store.dispatch('getOneDetal', izd.id);
+  const res = await detalStore.getOneDetal(izd.id);
   state.productListForIzd = { products: res.products, type, id: izd.id };
   state.keyParentsModal = random(1, 999);
 };

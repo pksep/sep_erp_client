@@ -358,14 +358,14 @@ const state = reactive({
 watch(
   () => state.selectEnumStatus,
   function (val) {
-    store.commit('changeStatusDeficitDetal', val);
+    detalStore.changeStatusDeficitDetal(val);
   }
 );
 
 watch(
   () => state.selectEnumDeficit,
   function (val) {
-    store.commit('changeDeficitDetal', { status: val });
+    detalStore.changeDeficitDetal({ status: val });
   }
 );
 
@@ -390,17 +390,17 @@ const returnMinPlus = num => {
 };
 
 const toSetOrders = shipments => {
-  store.commit('reverseMidlevareDetal');
-  store.commit('detalToShipmentsSort', shipments.detal_ids);
+  detalStore.reverseMidlevareDetal();
+  detalStore.detalToShipmentsSort(shipments.detal_ids);
 };
 
 const toSetOrdersMetal = work => {
-  store.commit('reverseMidlevareDetal');
-  store.commit('detalToShipmentsSort', work.detal_ids);
+  detalStore.reverseMidlevareDetal();
+  detalStore.detalToShipmentsSort(work.detal_ids);
 };
 
 const keySearch = v => {
-  store.commit('filterDetalToArticle', String(v));
+  detalStore.filterDetalToArticle(String(v));
 };
 
 const unmount_tech_process = () => {
@@ -512,7 +512,7 @@ const clearAllDetal = async () => {
 
 onMounted(async () => {
   state.loader = true;
-  store.commit('reverseMidlevareDetal');
+  detalStore.reverseMidlevareDetal();
   await deficitStore.fetchDeficitDetal();
   state.loader = false;
 });
