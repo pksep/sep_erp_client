@@ -154,7 +154,9 @@ import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMaterialStore } from '@/stores/material';
+import { useMovingStore } from '@/stores/moving';
 
+const movingStore = useMovingStore();
 const store = useStore();
 const materialStore = useMaterialStore();
 
@@ -199,7 +201,7 @@ const save = () => {
   state.formData.append('from_sklad', state.from_sklad);
   state.formData.append('cause', state.cause);
 
-  store.dispatch('fetchCreateMoving', state.formData);
+  movingStore.fetchCreateMoving(state.formData);
 };
 
 const response_user_list = user => {
