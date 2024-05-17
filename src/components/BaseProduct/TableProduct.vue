@@ -1,0 +1,71 @@
+<template>
+  <Loader v-if="state.loader" />
+  <BasePaginationTable
+    paginationFetchName="getAllProductPagination"
+    :isShowResponsibleFilter="false"
+    type="product"
+    :itemsLength="state.allProduct?.length || 0"
+    clearAllItemsMutationName="clearProduct"
+    :totalItemsCount="store.getters.allProductsCount"
+    :withOperationsItemsCount="state.withOperationsProductsCount.length"
+  >
+    <template v-slot:header>
+      <tr>
+        <th colspan="3" scope="col">Изделие</th>
+      </tr>
+      <tr>
+        <th>Заводской номер</th>
+        <th>Артикул</th>
+        <th>Наименование</th>
+      </tr>
+    </template>
+    <template v-slot:table-body>
+      <tr
+        v-for="product in state.allProduct"
+        :key="product"
+        class="td-row"
+        @click="
+          e =>
+            emit('unmount_set_product', {
+              product,
+              e: e.target.parentElement
+            })
+        "
+        @dblclick="
+          () => {
+            emit('unmount_db_set_product', product);
+          }
+        "
+      >
+        <td>{{ product.fabricNumber }}</td>
+        <td>{{ product.articl }}</td>
+        <td>
+          {{ product.name }}
+          <span class="exclamation_item" v-if="product.attention">!</span>
+        </td>
+      </tr>
+    </template>
+  </BasePaginationTable>
+</template>
+<script setup>
+import BasePaginationTable from '@/UI/BasePaginationTable';
+import { useStore } from 'vuex';
+import { computed, onMounted, reactive } from 'vue';
+
+const store = useStore();
+
+const emit = defineEmits(['unmount_set_product', 'unmount_db_set_product']);
+const state = reactive({
+  loader: false,
+  withOperationsProductsCount: 0,
+  allProduct: computed(() => store.getters.allProduct)
+});
+
+onMounted(async () => {
+  state.loader = true;
+  state.withOperationsProductsCount = await store.dispatch(
+    'fetchAllProductOperation'
+  );
+  state.loader = false;
+});
+</script>

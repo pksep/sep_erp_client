@@ -12,12 +12,18 @@ export default {
     tmp_attention: [],
     tmp_operation: [],
     tmp_responsible: [],
-
+    detalCount: 0,
     date_is: '<'
   },
   getters: {
     allDetal: state => () => {
       return state.detal;
+    },
+    allDetals(state) {
+      return state.detal;
+    },
+    allDetalCount(state) {
+      return state.detalCount;
     },
     getOneSelectDetal: state => () => {
       return state.select_detal;
@@ -43,6 +49,22 @@ export default {
       if (!res.ok) return false;
 
       const result = res.json();
+      return result;
+    },
+
+    async getAllDetalPagination(ctx, data) {
+      const res = await Req(`api/detal/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      ctx.commit('addDetalPagination', result);
       return result;
     },
     /**
@@ -176,13 +198,18 @@ export default {
     async fetchAllDetalOperation() {
       const res = await Req(`api/detal/operation/include`);
 
-      if (!res.ok) return [];
-      return await res.json();
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
     }
   },
   mutations: {
     clearDetal(state) {
       state.detal = [];
+    },
+    addDetalPagination(state, res) {
+      state.detal = state.detal.concat(res.rows);
+      state.detalCount = res.rows.length ? res.count : 0;
     },
     reverseMidlevareDetal(state) {
       if (!state.middleware_detals.length) return false;

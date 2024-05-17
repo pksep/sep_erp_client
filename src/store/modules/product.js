@@ -1,9 +1,10 @@
-import Req, { Reqi } from '../../js/req';
+import Req, { Reqi } from '@/js/req';
 import { sortState } from '@/js/index';
 
 export default {
   state: {
     product: [],
+    productCount: 0,
     filterProduct: [],
     select_product: {},
     middleware_state: [],
@@ -17,6 +18,9 @@ export default {
   getters: {
     allProduct(state) {
       return state.product;
+    },
+    allProductsCount(state) {
+      return state.productCount;
     },
     getOneSelectProduct(state) {
       return state.select_product;
@@ -203,11 +207,28 @@ export default {
         body: JSON.stringify(data)
       });
       return res;
+    },
+    async getAllProductPagination(ctx, data) {
+      const res = await Reqi(`api/product/pagination`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
+      ctx.commit('addProductsPagination', res);
+      return res;
     }
   },
   mutations: {
     clearProduct(state) {
       state.product = [];
+    },
+    addProductsPagination(state, res) {
+      state.product = state.product.concat(res.rows);
+      state.productCount = res.rows.length ? res.count : 0;
     },
     addAllProduct(state, products) {
       state.product = products;

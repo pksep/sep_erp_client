@@ -4,6 +4,7 @@ import { sortState } from '@/js/index';
 export default {
   state: {
     cbed: [],
+    cbedCount: 0,
     middleware_state: [],
     filterCbed: [],
     select_cbed: {},
@@ -17,6 +18,9 @@ export default {
   getters: {
     allCbed(state) {
       return state.cbed;
+    },
+    totalCbedCount(state) {
+      return state.cbedCount;
     },
     getOneSelectCbEd(state) {
       return state.select_cbed;
@@ -39,7 +43,23 @@ export default {
       const result = await res.json();
       return result;
     },
+    async getAllCbedPagination(ctx, data) {
+      if (!ctx.getters.getAuth) return 0;
 
+      const res = await Req(`api/cbed/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      ctx.commit('addAllCbedPagination', result);
+      return result;
+    },
     async getAllCbed(ctx, data) {
       const light = data.light || false;
       const attributes = data.attributes || '[]';
@@ -51,7 +71,6 @@ export default {
       ctx.commit('addAllCbed', result);
       return result;
     },
-
     async getAllCbedArchive(ctx) {
       const res = await Req(`api/cbed/archive/`);
       if (!res.ok) return false;
@@ -86,7 +105,6 @@ export default {
       const res = await Req(`api/cbed/field/${data.fields}/${data.id}`);
       if (!res.ok) return false;
 
-      console.log(res);
       const result = await res.json();
       return result;
     },
@@ -144,6 +162,13 @@ export default {
 
     async getOneCbEdById(ctx, id) {
       const res = await Req(`api/cbed/one/${id}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
+    },
+    async getCbEdOperations() {
+      const res = await Req(`api/cbed/operation`);
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -226,6 +251,13 @@ export default {
     },
     addAllCbed(state, cbed) {
       state.cbed = cbed;
+    },
+    clearAllCbed(state) {
+      state.cbed = [];
+    },
+    addAllCbedPagination(state, cbed) {
+      state.cbed = state.cbed.concat(cbed.rows);
+      state.cbedCount = cbed.rows.length ? cbed.count : 0;
     },
     updateCbedMutation(state, cbed) {
       state.cbed = state.cbed.map(el => {
