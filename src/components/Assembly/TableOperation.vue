@@ -558,10 +558,7 @@ import { useAssembleStore } from '@/stores/assemble.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 
-const props = defineProps({
-  type_operation_id: Number,
-  name_operaiton: String
-});
+const router = useRouter();
 const store = useStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
@@ -571,9 +568,11 @@ const { showOrHiddenTh, thToggleShow } = usePrintTable([
   'th12',
   'th14'
 ]);
-
 const assembleStore = useAssembleStore();
-const router = useRouter();
+const props = defineProps({
+  type_operation_id: Number,
+  name_operaiton: String
+});
 
 const state = reactive({
   loader: true,

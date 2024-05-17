@@ -20,17 +20,18 @@
 
 <script setup>
 import print from 'print-js';
-import { useStore } from 'vuex';
 import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, reactive } from 'vue';
 import BoardFilters from './BoardFilters';
 import OperationTable from './OperationTable';
+import { useStore } from 'vuex';
+import { useProductionTaskStore } from '@/stores/production_task';
 
 const store = useStore();
-
+const productionTaskStore = useProductionTaskStore();
 const state = reactive({
   keyOperationTable: uuidv4(),
-  getOnlineBoardItems: computed(() => store.getters.getOnlineBoardItems),
+  getOnlineBoardItems: computed(() => productionTaskStore.getOnlineBoardItems),
   workingType: 'metall',
   loader: false
 });
@@ -41,7 +42,7 @@ const unmountRefreshFilter = async filters => {
 
   state.workingType = filters?.productionWorkType || 'metall';
 
-  await store.dispatch('fetchOnlineBoardItems', {
+  await productionTaskStore.fetchOnlineBoardItems({
     workingType: state.workingType,
     typeOperationId: filters?.typeOperationId,
     employeId: filters?.employeId,
