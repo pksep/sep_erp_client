@@ -345,7 +345,9 @@ import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useBuyerStore } from '@/stores/buyer';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const store = useStore();
 const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
@@ -526,8 +528,7 @@ const editVariable = async () => {
   state.is_custom_product = state.getOneShipments.is_custom_product;
 
   if (state.getOneShipments.productId) {
-    const res = await store.dispatch(
-      'getAllProductByIdLight',
+    const res = await productStore.getAllProductByIdLight(
       state.getOneShipments.productId
     );
     if (res) state.select_product = res;

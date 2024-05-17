@@ -399,7 +399,9 @@ import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const store = useStore();
@@ -658,7 +660,7 @@ const openDefitObj = async ({ id: objId }, type = 'cbed') => {
           fields: 'assemble',
           id: objId
         })
-      : await store.dispatch('fetchIncludesProduct', {
+      : await productStore.fetchIncludesProduct({
           includes: ['assemble'],
           id: objId
         });

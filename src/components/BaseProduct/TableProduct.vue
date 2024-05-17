@@ -14,7 +14,7 @@
         store.commit('clearProduct');
       }
     "
-    :totalItemsCount="store.getters.allProductsCount"
+    :totalItemsCount="productStore.allProductsCount"
     :withOperationsItemsCount="state.withOperationsProductsCount.length"
   >
     <template v-slot:header>

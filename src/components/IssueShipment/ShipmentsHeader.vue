@@ -83,7 +83,9 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 import { useBuyerStore } from '@/stores/buyer';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const store = useStore();
 const buyerStore = useBuyerStore();
 const state = reactive({
@@ -126,8 +128,7 @@ const returnObj = () => {
 
 onMounted(async () => {
   if (state.getOneShipments.productId) {
-    const res = await store.dispatch(
-      'getAllProductByIdLight',
+    const res = await productStore.getAllProductByIdLight(
       state.getOneShipments.productId
     );
     state.select_product = res;

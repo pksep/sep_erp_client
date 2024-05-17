@@ -82,6 +82,10 @@ export const useProductStore = defineStore('product', {
       this.addAllProduct(result);
       return result;
     },
+    /**
+     * @todo нигде не используется
+     * @date 17.05.2024
+     */
     async fetchProductRemains() {
       const res = await Req(`api/product/remains`);
       if (!res.ok) return false;

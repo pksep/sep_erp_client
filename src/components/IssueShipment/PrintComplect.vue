@@ -119,9 +119,11 @@ import TableShipments from '@/components/IssueShipment/TableKomplect';
 import { computed, onMounted, reactive } from 'vue';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { useStore } from 'vuex';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/mixins/composable/useModal';
 import { useBuyerStore } from '@/stores/buyer';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const store = useStore();
 const buyerStore = useBuyerStore();
 
@@ -205,8 +207,7 @@ onMounted(async () => {
     await childrenSord(props.shipments.id);
 
   if (state.getOneShipments.productId) {
-    const res = await store.dispatch(
-      'getAllProductByIdLight',
+    const res = await productStore.getAllProductByIdLight(
       state.getOneShipments.productId
     );
     if (res) state.select_product = res;
