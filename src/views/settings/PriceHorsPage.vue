@@ -16,7 +16,7 @@
               style="width: 100px"
               type="number"
               min="1"
-              v-model="state.norm_hours.value"
+              v-model="state.norm_hours"
             />
           </td>
         </tr>
@@ -36,7 +36,7 @@ import { computed, onMounted, reactive } from 'vue';
 const store = useStore();
 
 const state = reactive({
-  norm_hours: null,
+  norm_hours: computed(() => store.getters.getNormHours),
   hasAcess: computed(() =>
     store.getters.hasRoleAcess(
       'settings',
@@ -47,8 +47,6 @@ const state = reactive({
   )
 });
 
-const getNormHours = computed(() => store.getters.getNormHours);
-
 const update = async () => {
   const res = await store.dispatch('fetchUpdateNormHours', state.norm_hours);
 
@@ -58,6 +56,5 @@ const update = async () => {
 
 onMounted(async () => {
   await store.dispatch('fetchGetNormHourse');
-  state.norm_hours = getNormHours;
 });
 </script>
