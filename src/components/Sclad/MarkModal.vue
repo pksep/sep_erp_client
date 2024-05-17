@@ -128,9 +128,10 @@ import { afterAndBeforeOperation, returnKolvoCreate } from '@/js/operation';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/mixins/composable/useModal';
+import { useOperationStore } from '@/stores/operation';
 
 const store = useStore();
-
+const operationStore = useOperationStore();
 const emit = defineEmits(['unmount']);
 const props = defineProps(['parametrs', 'type_izd', 'mark_id', 'update']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -160,7 +161,7 @@ const state = reactive({
 
   action_modal_key: null,
   getUsers: computed(() => store.getters.getUsers),
-  getTypeOperations: computed(() => store.getters.getTypeOperations)
+  getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
 
 const change_date_picter = date => {
@@ -251,7 +252,7 @@ onMounted(async () => {
     return updateVarilables(mark);
   }
 
-  await store.dispatch('getAllTypeOperations');
+  await operationStore.getAllTypeOperations();
 
   if (props.parametrs) {
     const izd = props.parametrs;

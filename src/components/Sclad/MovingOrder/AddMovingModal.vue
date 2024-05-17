@@ -151,13 +151,13 @@ import ModalUsersList from '@/components/Users/ModalListUser';
 
 import { useModal } from '@/mixins/composable/useModal';
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMaterialStore } from '@/stores/material';
 import { useProductStore } from '@/stores/product';
+import { useMovingStore } from '@/stores/moving';
 
 const productStore = useProductStore();
-const store = useStore();
+const movingStore = useMovingStore();
 const materialStore = useMaterialStore();
 
 const emits = defineEmits(['unmount']);
@@ -201,7 +201,7 @@ const save = () => {
   state.formData.append('from_sklad', state.from_sklad);
   state.formData.append('cause', state.cause);
 
-  store.dispatch('fetchCreateMoving', state.formData);
+  movingStore.fetchCreateMoving(state.formData);
 };
 
 const response_user_list = user => {

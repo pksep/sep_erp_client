@@ -155,13 +155,14 @@ import { useStore } from 'vuex';
 import { useRouter, useRoute } from 'vue-router';
 import { useInstrumentStore } from '@/stores/instrument.ts';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useNavigationStore } from '@/stores/navigation';
 
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
 const authStore = useAuthStore();
 const instrumentStore = useInstrumentStore();
-
+const navigationStore = useNavigationStore();
 const state = reactive({
   TInstrument: null,
   PTInstrument: null,
@@ -276,7 +277,7 @@ const serhPType = inst => {
 };
 const exit = () => {
   router.push('/basetools');
-  store.commit('delitPathNavigate', route.path);
+  navigationStore.delitPathNavigate(route.path);
 };
 
 onMounted(async () => {

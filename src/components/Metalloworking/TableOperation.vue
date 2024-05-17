@@ -604,15 +604,17 @@ import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ProductListModal from '@/components/BaseProduct/ProductListModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
-import { moreMinusNum } from '../../js/methods';
+import { moreMinusNum } from '@/js/methods';
 import { useRouter } from 'vue-router';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useStore } from 'vuex';
-import { usePrintTable } from '../../mixins/composable/usePrintTable';
+import { usePrintTable } from '@/mixins/composable/usePrintTable';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useDetalStore } from '@/stores/detal';
+import { useOperationStore } from '@/stores/operation';
 
+const operationStore = useOperationStore();
 const detalStore = useDetalStore();
 const router = useRouter();
 const store = useStore();
@@ -865,7 +867,7 @@ const openOperation = (metal, type) => {
 
 const openDocuments = id => {
   if (!id) return false;
-  store.dispatch('fetchOneOperationById', id).then(res => {
+  operationStore.fetchOneOperationById(id).then(res => {
     if (res.documents && res.documents.length) {
       state.keyWhenModalGenerateFileOpen = random(1, 999);
       state.itemFiles = res.documents;

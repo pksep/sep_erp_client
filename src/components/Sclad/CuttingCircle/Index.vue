@@ -28,11 +28,11 @@
 <script setup>
 import OpPgMetalloworking from '@/components/Metalloworking/TableOperation';
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useOperationStore } from '@/stores/operation';
 
-const store = useStore();
 const authStore = useAuthStore();
+const operationStore = useOperationStore();
 const state = reactive({
   name_operaiton: '',
   type_operation_id: null,
@@ -47,13 +47,13 @@ const state = reactive({
       true
     )
   ),
-  getTypeOperations: computed(() => store.getters.getTypeOperations)
+  getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
 
 onMounted(async () => {
   // Получить все операции найти тип с отметкой и тогда показать
   state.loader = true;
-  await store.dispatch('getAllTypeOperations');
+  await operationStore.getAllTypeOperations();
 
   for (const item of state.getTypeOperations) {
     if (item.square) {

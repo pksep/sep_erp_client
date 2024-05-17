@@ -61,15 +61,18 @@ import UpdateComingModal from '@/components/Sclad/ComingToSclad/UpComingModal';
 
 import { reactive, computed } from 'vue';
 import { useStore } from 'vuex';
+import { useMovementObjectStore } from '@/stores/movement_object.ts';
 
+const movementObjectStore = useMovementObjectStore();
 const store = useStore();
-
 const state = reactive({
   loader: false,
 
   waybill_id: null,
   key_up_coming: null,
-  movementObjectsHistory: computed(() => store.getters.movementObjectsHistory)
+  movementObjectsHistory: computed(
+    () => movementObjectStore.movementObjectsHistory
+  )
 });
 
 const openComing = hist => {

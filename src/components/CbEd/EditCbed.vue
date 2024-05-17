@@ -298,11 +298,13 @@ import { onMounted, reactive, watch, computed } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useNavigationStore } from '@/stores/navigation';
 import { useCbedStore } from '@/stores/cbed';
 
 const cbedStore = useCbedStore();
 const store = useStore();
 const authStore = useAuthStore();
+const navigationStore = useNavigationStore();
 const router = useRouter();
 const route = useRoute();
 
@@ -515,7 +517,7 @@ const saveCbed = async () => {
 
   setTimeout(() => {
     router.back();
-    store.commit('delitPathNavigate', route.path);
+    navigationStore.delitPathNavigate(route.path);
   }, 3000);
 };
 
@@ -597,7 +599,7 @@ const showTechProcess = () => {
 
 const exit = () => {
   router.back();
-  store.commit('delitPathNavigate', route.path);
+  navigationStore.delitPathNavigate(route.path);
 };
 
 const updateForEdit = async () => {

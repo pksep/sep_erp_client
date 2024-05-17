@@ -339,7 +339,6 @@ import { showMessage } from '@/js/';
 import { random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { reactive, computed, onMounted } from 'vue';
-import { useStore } from 'vuex';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
@@ -349,13 +348,13 @@ import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMaterialStore } from '@/stores/material';
+import { useNavigationStore } from '@/stores/navigation';
 
-const store = useStore();
 const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 const materialStore = useMaterialStore();
-
+const navigationStore = useNavigationStore();
 const state = reactive({
   rootMaterial: null,
   subtypeMaterial: null,
@@ -577,7 +576,7 @@ const save = async (id = null) => {
     showMessage('', 'Успешно!. Перенаправление на главную страницу...', 's');
   setTimeout(() => {
     router.push('/basematerial');
-    store.commit('delitPathNavigate', route.path);
+    navigationStore.delitPathNavigate(route.path);
   }, 3000);
 };
 
@@ -681,7 +680,7 @@ const addFileModal = () => {
 };
 const exit = () => {
   router.back();
-  store.commit('delitPathNavigate', route.path)();
+  navigationStore.delitPathNavigate(route.path)();
 };
 const updateVariables = async () => {
   state.loader = true;

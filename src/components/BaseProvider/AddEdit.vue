@@ -227,18 +227,17 @@ import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useProvidersStore } from '@/stores/providers.ts';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useNavigationStore } from '@/stores/navigation';
 
 const route = useRoute();
 const router = useRouter();
-const store = useStore();
 const providersStore = useProvidersStore();
 const authStore = useAuthStore();
-
+const navigationStore = useNavigationStore();
 const state = reactive({
   obj: {
     id: null,
@@ -375,7 +374,7 @@ const addProvider = async () => {
 
   await providersStore.addOneProvider(state.formData);
   router.push('/baseprovider');
-  store.commit('delitPathNavigate', route.path);
+  navigationStore.delitPathNavigate(route.path);
 };
 
 const file_unmount = e => {
@@ -410,7 +409,7 @@ const clickDoc = files => {
 
 const exit = () => {
   router.push('/baseprovider');
-  store.commit('delitPathNavigate', route.path);
+  navigationStore.delitPathNavigate(route.path);
 };
 
 const addInstrument = () => {

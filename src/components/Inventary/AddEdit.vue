@@ -172,17 +172,15 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 import { useInventaryStore } from '@/stores/inventary.ts';
 import { useAuthStore } from '@/stores/auth.ts';
-
+import { useNavigationStore } from '@/stores/navigation';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { useStore } from 'vuex';
 
 const route = useRoute();
 const router = useRouter();
-const store = useStore();
 const inventaryStore = useInventaryStore();
 const authStore = useAuthStore();
-
+const navigationStore = useNavigationStore();
 const state = reactive({
   inventaryT: null,
   inventaryPT: null,
@@ -339,7 +337,7 @@ const file_unmount = e => {
 };
 const exit = () => {
   router.push('/inventary');
-  store.commit('delitPathNavigate', route.path);
+  navigationStore.delitPathNavigate(route.path);
 };
 const openDock = files => {
   state.itemFiles = files;

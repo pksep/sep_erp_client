@@ -256,6 +256,7 @@ import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '../../mixins/composable/useModal';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useOperationStore } from '@/stores/operation';
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -263,6 +264,7 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 
 const store = useStore();
 const authStore = useAuthStore();
+const operationStore = useOperationStore();
 const props = defineProps([
   'techProcessID',
   'izd',
@@ -289,8 +291,8 @@ const state = reactive({
   showFile: false,
   keyWhenModalGenerateFileOpen: random(10, 999),
   screenY: 0,
-  allOperationNewList: computed(() => store.getters.allOperationNewList),
-  getTypeOperations: computed(() => store.getters.getTypeOperations),
+  allOperationNewList: computed(() => operationStore.allOperationNewList),
+  getTypeOperations: computed(() => operationStore.getTypeOperations),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
   )
@@ -345,7 +347,7 @@ const changeOperation = (val, operation, type) => {
   if (type == 'mer') instrumentMerID = val;
   if (type == 'osn') instrumentOsnID = val;
 
-  state.updateOperationTech({
+  operationStore.updateOperationTech({
     eqID,
     instrumentID,
     instrumentMerID,
@@ -362,7 +364,7 @@ const bannedOperation = () => {
 
 const deleteStorage = (close = false) => {
   localStorage.removeItem('tpID');
-  store.commit('removeOperationStorage');
+  operationStore.removeOperationStorage();
   if (close) return destroyModalF('unmount');
 };
 
@@ -421,15 +423,15 @@ const dragstartOperation = position => {
 const dragleaveOperation = (position, inx) => {
   if (state.screenY && position.screenY) {
     if (state.screenY > position.screenY)
-      store.commit('movingOperation', { inx, positionTo: 'top' });
+      operationStore.movingOperation({ inx, positionTo: 'top' });
     if (state.screenY < position.screenY)
-      store.commit('movingOperation', { inx, positionTo: 'bottom' });
+      operationStore.movingOperation({ inx, positionTo: 'bottom' });
   }
   state.screenY = 0;
 };
 
 onMounted(async () => {
-  await store.dispatch('getAllTypeOperations');
+  await operationStore.getAllTypeOperations();
 
   // Добавляем документы
   if (props?.documents?.length) {
@@ -456,7 +458,7 @@ onMounted(async () => {
 
         if (!res) return 0;
         if (res.operations)
-          store.commit('allOperationMutations', res.operations);
+          operationStore.allOperationMutations(res.operations);
         state.description = res.description;
 
         let document_izd = [];
@@ -482,7 +484,7 @@ onMounted(async () => {
         });
         state.randomDataMedia = random(10, 999);
       })
-      .catch(() => store.commit('removeOperationStorage'));
+      .catch(() => operationStore.removeOperationStorage());
   }
 });
 </script>

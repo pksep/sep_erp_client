@@ -231,12 +231,14 @@ import { useRoute, useRouter } from 'vue-router';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useDetalStore } from '@/stores/detal';
+import { useNavigationStore } from '@/stores/navigation';
 
 const detalStore = useDetalStore();
 const router = useRouter();
 const route = useRoute();
 const store = useStore();
 const authStore = useAuthStore();
+const navigationStore = useNavigationStore();
 const props = defineProps(['editAndCopt']);
 
 const state = reactive({
@@ -460,7 +462,7 @@ const saveDetal = async () => {
 
 const clearData = () => {
   setTimeout(() => router.push('/basedetals'), 3000);
-  store.commit('delitPathNavigate', route.path);
+  navigationStore.delitPathNavigate(route.path);
 };
 
 const addPokMat = () => {
@@ -475,7 +477,7 @@ const showTechProcess = () => {
 
 const exit = () => {
   router.push('/basedetals');
-  store.commit('delitPathNavigate', route.path);
+  navigationStore.delitPathNavigate(route.path);
 };
 
 const historyAction = () => {

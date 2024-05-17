@@ -196,12 +196,14 @@ import { useRoute, useRouter } from 'vue-router';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useDetalStore } from '@/stores/detal';
+import { useNavigationStore } from '@/stores/navigation';
 
 const detalStore = useDetalStore();
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
 const authStore = useAuthStore();
+const navigationStore = useNavigationStore();
 const state = reactive({
   obj: {
     articl: '',
@@ -345,7 +347,7 @@ const routeToBaseDetal = (status = false) => {
 
   setTimeout(() => {
     router.push('/basedetals');
-    store.commit('delitPathNavigate', route.path);
+    navigationStore.delitPathNavigate(route.path);
   }, 3000);
 };
 
@@ -411,7 +413,7 @@ const showTechProcess = () => {
 
 const exit = () => {
   router.push('/basedetals');
-  store.commit('delitPathNavigate', route.path);
+  navigationStore.delitPathNavigate(route.path);
 };
 
 const addFileModal = () => {

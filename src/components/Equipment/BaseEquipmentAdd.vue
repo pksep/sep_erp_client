@@ -181,12 +181,14 @@ import { useRouter, useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 import { useEquipmentStore } from '@/stores/equipment.ts';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useNavigationStore } from '@/stores/navigation';
 
 const store = useStore();
 const authStore = useAuthStore();
 const router = useRouter();
 const route = useRoute();
 const equipmentStore = useEquipmentStore();
+const navigationStore = useNavigationStore();
 const state = reactive({
   equipmentT: null,
   equipmentPT: null,
@@ -314,12 +316,12 @@ const searhType = eq => {
 };
 
 const searhPType = eq => {
-  store.commit('delitPathNavigate', eq);
+  navigationStore.delitPathNavigate(eq);
 };
 
 const exit = () => {
   router.push('/baseequipment');
-  store.commit('delitPathNavigate', route.path);
+  navigationStore.delitPathNavigate(route.path);
 };
 const unmount_filemodal = res => {
   if (res) state.docFiles = res;
