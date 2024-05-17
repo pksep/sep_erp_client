@@ -89,13 +89,13 @@ import print from 'print-js';
 import TableMaterial from './TableMaterial';
 import TableTypeMaterial from './TableTypeMaterial';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-
 import { reactive } from 'vue';
-import { useStore } from 'vuex';
+
 import { useMaterialStore } from '@/stores/material';
+import { useDeficitStore } from '@/stores/deficit';
 
 const materialStore = useMaterialStore();
-const store = useStore();
+const deficitStore = useDeficitStore();
 
 const state = reactive({
   filter_order: false,
@@ -132,7 +132,7 @@ const printPage = () => {
 const clearAllMaterial = async () => {
   state.loader = true;
   materialStore.clearMaterial();
-  await store.dispatch('fetchGetAllDeficitPPM', { default: 'all' });
+  await deficitStore.fetchGetAllDeficitPPM({ default: 'all' });
   state.loader = false;
 };
 

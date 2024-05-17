@@ -544,6 +544,8 @@ import { useBuyerStore } from '@/stores/buyer';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
+import { useAssembleStore } from '@/stores/assemble.ts';
+import { useScladStore } from '@/stores/sclad.ts';
 
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
@@ -551,9 +553,9 @@ const store = useStore();
 const authStore = useAuthStore();
 const buyerStore = useBuyerStore();
 const metalWorkingStore = useMetalworkingStore();
-const emit = defineEmits(['unmount']);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emit);
+const assembleStore = useAssembleStore();
+const scladStore = useScladStore();
+
 const props = defineProps({
   assembly: {
     type: Object
@@ -565,6 +567,9 @@ const props = defineProps({
     }
   }
 });
+const emit = defineEmits(['unmount']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
 
 const state = reactive({
   izdel: null,
@@ -635,15 +640,13 @@ const appendCollectedCountParent = async (item, type) => {
     if (item.parent_id === state.izdel.id) {
       item.KOLVO_COLLECTED_PARENT = props.assembly.KOLVO_COLLECTED;
       if (type === 'cbed' || type === 'detal') {
-        const { needs_by_parent_scald_orders } = await store.dispatch(
-          'fetchNeedsByParent',
-          {
+        const { needs_by_parent_scald_orders } =
+          await scladStore.fetchNeedsByParent({
             type,
             id: item.id,
             parent_id: state.izdel.id,
             parent_type: props.assembly.type_izd
-          }
-        );
+          });
 
         item.count_to_needs = needs_by_parent_scald_orders;
       }
@@ -653,30 +656,26 @@ const appendCollectedCountParent = async (item, type) => {
 
   if (item.parent_type === 'product') {
     item.KOLVO_COLLECTED_PARENT = props.assembly.KOLVO_COLLECTED;
-    const { needs_by_parent_scald_orders } = await store.dispatch(
-      'fetchNeedsByParent',
-      {
+    const { needs_by_parent_scald_orders } =
+      await scladStore.fetchNeedsByParent({
         type,
         id: item.id,
         parent_id: state.izdel.id,
         parent_type: props.assembly.type_izd
-      }
-    );
+      });
     item.count_to_needs = needs_by_parent_scald_orders;
   } else if (item.parent_type === 'cbed') {
     const find = state.izdel.cbs.find(el => el.id === item.parent_id);
     if (find) {
       item.KOLVO_COLLECTED_PARENT = find.KOLVO_COLLECTED;
 
-      const { needs_by_parent_scald_orders } = await store.dispatch(
-        'fetchNeedsByParent',
-        {
+      const { needs_by_parent_scald_orders } =
+        await scladStore.fetchNeedsByParent({
           type,
           id: item.id,
           parent_id: item.parent_id,
           parent_type: item.parent_type
-        }
-      );
+        });
       item.count_to_needs = needs_by_parent_scald_orders;
     }
   } else if (item.parent_type === 'detal') {
@@ -765,7 +764,7 @@ const pushingComplect = async () => {
     });
 
     cbed.assemble = assemble?.length
-      ? await store.dispatch('fetchAssembleById', assemble[0].id)
+      ? await assembleStore.fetchAssembleById(assemble[0].id)
       : null;
 
     const item = {

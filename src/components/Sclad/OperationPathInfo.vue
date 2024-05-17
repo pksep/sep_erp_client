@@ -144,8 +144,11 @@ import { showMessage } from '../../js';
 import { eSelectSpan } from '../../js/methods';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
+import { useScladStore } from '@/stores/sclad.ts';
 
 const store = useStore();
+const scladStore = useScladStore();
+
 const props = defineProps({
   tp: {},
   izdeles: {}
@@ -209,7 +212,7 @@ const addMark = operation => {
 
 const deleteMarkChild = async markId => {
   state.loader = true;
-  const res = await store.dispatch('fetchBanMarks', markId);
+  const res = await scladStore.fetchBanMarks(markId);
   state.loader = false;
   if (!res) {
     return showMessage('', 'Не получилось перенести отметку в архив', 'e');

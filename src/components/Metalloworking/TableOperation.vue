@@ -613,13 +613,16 @@ import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useDetalStore } from '@/stores/detal';
 import { useOperationStore } from '@/stores/operation';
+import { useScladStore } from '@/stores/sclad.ts';
 
-const detalStore = useDetalStore();
 const router = useRouter();
+const detalStore = useDetalStore();
 const store = useStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const operationStore = useOperationStore();
+const scladStore = useScladStore();
+
 const props = defineProps(['type_operation_id', 'name_operaiton']);
 const { showOrHiddenTh, thToggleShow } = usePrintTable([
   'th7',
@@ -1015,10 +1018,7 @@ const fetchMetallworking = async () => {
 
     if (!beforeOperation || !beforeOperation.id) continue;
     // Получаем все марки для текущей операции операции
-    const marks = await store.dispatch(
-      'fetchMarksByOperation',
-      beforeOperation.id
-    );
+    const marks = await scladStore.fetchMarksByOperation(beforeOperation.id);
 
     if (marks && marks.length) {
       for (const mark of marks) {

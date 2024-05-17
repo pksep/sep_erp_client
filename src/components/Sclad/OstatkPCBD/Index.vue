@@ -173,11 +173,14 @@ import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
+import { useScladStore } from '@/stores/sclad.ts';
 
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const store = useStore();
 const authStore = useAuthStore();
+const scladStore = useScladStore();
+
 const state = reactive({
   selectedCbEd: null,
   selecteProduct: null,
@@ -214,7 +217,7 @@ const resetInSets = async is_confirm => {
   if (!is_confirm) return;
 
   state.loader = true;
-  const result = await store.dispatch('fetchResetInSets');
+  const result = await scladStore.fetchResetInSets();
   if (!result) showMessage('', 'Не удалось обнулить в наборах', 'e');
   else {
     showMessage('', 'В наборах успешно обнулено', 's');
@@ -310,9 +313,9 @@ const keySearchProduct = v => {
 onMounted(async () => {
   state.loader = true;
 
-  await store.dispatch('fetchRemains', 'product');
-  await store.dispatch('fetchRemains', 'cbed');
-  await store.dispatch('fetchRemains', 'detal');
+  await scladStore.etchRemains('product');
+  await scladStore.etchRemains('cbed');
+  await scladStore.etchRemains('detal');
 
   state.loader = false;
 });

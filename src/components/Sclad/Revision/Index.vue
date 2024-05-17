@@ -46,11 +46,11 @@ import TableRevision from './TableRevision';
 import TableMaterial from './TableMaterial';
 
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useScladStore } from '@/stores/sclad.ts';
 
-const store = useStore();
 const authStore = useAuthStore();
+const scladStore = useScladStore();
 const state = reactive({
   loader: false,
   arrData: ['Изделия', 'Сборки', 'Детали', 'Материалы'],
@@ -58,14 +58,14 @@ const state = reactive({
   sort_revision: [],
   type_object: '',
   getAuth: computed(() => authStore.getAuth),
-  getRevisions: computed(() => store.getters.getRevisions)
+  getRevisions: computed(() => scladStore.getRevisions)
 });
 
 const unmount_table = async data => {
   if (!data || !state.getAuth?.id) return false;
 
   data.id_user = state.getAuth.id;
-  const result = await store.dispatch('putRemains', data);
+  const result = await scladStore.putRemains(data);
   if (result) {
     filterType(state.selectItem + 1);
     return showMessage('', 'Количество изменено', 's');
@@ -107,13 +107,13 @@ const filterType = async number => {
   state.sort_revision = state.getRevisions.filter(
     el => el.type_object === state.type_object
   );
-  await store.dispatch('fetchRemains', state.type_object);
+  await scladStore.fetchRemains(state.type_object);
   state.loader = false;
 };
 
 onMounted(async () => {
   await filterType(2);
-  await store.dispatch('fetchHistoryRevision');
+  await scladStore.fetchHistoryRevision();
   state.sort_revision = state.getRevisions.filter(
     el => el.type_object === 'product'
   );

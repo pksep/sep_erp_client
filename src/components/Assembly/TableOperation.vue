@@ -557,11 +557,13 @@ import { useRouter } from 'vue-router';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useScladStore } from '@/stores/sclad.ts';
 
 const router = useRouter();
 const store = useStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
+const scladStore = useScladStore();
 const { showOrHiddenTh, thToggleShow } = usePrintTable([
   'th8',
   'th9',
@@ -874,10 +876,7 @@ const initialAssembleTypeOperation = async () => {
     );
     if (!beforeOperation || !beforeOperation.id) continue;
     // Получаем все марки для текузей операции
-    const marks = await store.dispatch(
-      'fetchMarksByOperation',
-      beforeOperation.id
-    );
+    const marks = await scladStore.fetchMarksByOperation(beforeOperation.id);
 
     if (marks && marks.length) {
       for (const mark of marks) {
