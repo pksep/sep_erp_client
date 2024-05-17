@@ -147,15 +147,15 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 
 import { computed, onMounted, onUpdated, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { useStore } from 'vuex';
 import { useInstrumentStore } from '@/stores/instrument.ts';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useNavigationStore } from '@/stores/navigation';
 
 const route = useRoute();
 const router = useRouter();
-const store = useStore();
 const instrumentStore = useInstrumentStore();
 const authStore = useAuthStore();
+const navigationStore = useNavigationStore();
 const state = reactive({
   TInstrument: null,
   PTInstrument: null,
@@ -316,7 +316,7 @@ const file_unmount = e => {
 
 const exit = () => {
   router.push('/basetools');
-  store.commit('delitPathNavigate', route.path);
+  navigationStore.delitPathNavigate(route.path);
 };
 
 onUpdated(() => {

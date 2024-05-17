@@ -306,9 +306,11 @@ import { useStore } from 'vuex';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useNavigationStore } from '@/stores/navigation';
 
 const store = useStore();
 const authStore = useAuthStore();
+const navigationStore = useNavigationStore();
 const route = useRoute();
 const router = useRouter();
 const state = reactive({
@@ -490,7 +492,7 @@ const saveProduct = () => {
 
   setTimeout(() => {
     router.back();
-    store.commit('delitPathNavigate', route.path);
+    navigationStore.delitPathNavigate(route.path);
   }, 3000);
 };
 
@@ -566,7 +568,7 @@ const showTechProcess = () => {
 
 const exit = () => {
   router.back();
-  store.commit('delitPathNavigate', route.path);
+  navigationStore.delitPathNavigate(route.path);
 };
 
 const responsCbed = res => {
