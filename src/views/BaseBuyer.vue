@@ -164,14 +164,14 @@ import random from 'lodash';
 import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import TableBuyer from '@/components/BaseBuyer/TableBuyer';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useBuyersStore } from '@/stores/buyers.ts';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const router = useRouter();
-const store = useStore();
 const authStore = useAuthStore();
 const buyersStore = useBuyersStore();
 
@@ -194,7 +194,7 @@ const state = reactive({
   loader: false,
 
   allBuyers: computed(() => buyersStore.allBuyers),
-  allProduct: computed(() => store.getters.allProduct),
+  allProduct: computed(() => productStore.allProduct),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   )
@@ -270,7 +270,7 @@ onMounted(async () => {
   state.loader = true;
 
   await buyersStore.fetchAllBuyers(true);
-  await store.dispatch('getAllProduct', {
+  await productStore.getAllProduct({
     light: true
   });
 

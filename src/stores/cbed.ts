@@ -92,7 +92,6 @@ export const useCbedStore = defineStore('cbed', {
     },
     /**
      * using
-     * @param {*} ctx
      * @param {*} data
      * @example {fields: 'documents', id}
      * @returns { documents: [], id }

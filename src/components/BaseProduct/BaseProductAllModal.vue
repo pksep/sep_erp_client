@@ -229,15 +229,14 @@ import { useModal } from '../../mixins/composable/useModal';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
-
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
-const store = useStore();
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -277,7 +276,7 @@ const state = reactive({
 
   allDetal: computed(() => detalStore.allDetal),
   allCbed: computed(() => cbedStore.allCbed),
-  allProduct: computed(() => store.getters.allProduct)
+  allProduct: computed(() => productStore.allProduct)
 });
 
 const isShowElementsTable = () => {
@@ -335,7 +334,7 @@ const setProduct = async (product, e) => {
 
   state.selecteProduct = product;
 
-  const res = await store.dispatch('getAllProductById', product.id);
+  const res = await productStore.getAllProductById(product.id);
   if (!res) return false;
   state.selecteProduct = res;
   cbedStore.getAllCbEdByProduct(res);
@@ -359,7 +358,7 @@ const keySearchCb = v => {
 };
 
 const keySearchProduct = v => {
-  store.commit('searchProduct', String(v));
+  productStore.searchProduct(String(v));
 };
 
 /**
@@ -402,7 +401,7 @@ const emitToManyElements = () => {
 };
 
 onMounted(async () => {
-  store.dispatch('getAllProduct', { light: true });
+  productStore.getAllProduct({ light: true });
   cbedStore.getAllCbed({ light: true });
   detalStore.getAllDetals({ light: true });
 });

@@ -173,7 +173,9 @@ import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const store = useStore();
@@ -198,7 +200,7 @@ const state = reactive({
   loader: false,
   allDetal: computed(() => detalStore.allDetal),
   allCbed: computed(() => cbedStore.allCbed),
-  allProduct: computed(() => store.getters.allProduct),
+  allProduct: computed(() => productStore.allProduct),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'residuals', true)
   )
@@ -219,9 +221,9 @@ const resetInSets = async is_confirm => {
   else {
     showMessage('', 'В наборах успешно обнулено', 's');
 
-    store.commit('resetInKitsCbed');
+    cbedStore.resetInKitsCbed();
     detalStore.resetInKitsDetal();
-    store.commit('resetInKitsProduct');
+    productStore.resetInKitsProduct();
   }
   state.loader = false;
 };
@@ -239,9 +241,9 @@ const infoModalProduct = product => {
 };
 
 const setDetals = async (detal, e) => {
-  const res = await store.dispatch('getOneDetal', detal.id);
+  const res = await detalStore.getOneDetal(detal.id);
   state.selectedDetal = res;
-  store.commit('addOneSelectDetal', res);
+  detalStore.addOneSelectDetal(res);
 
   state.tr = eSelectSpan(state.tr, e);
 };

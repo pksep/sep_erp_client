@@ -144,7 +144,6 @@
 <script setup>
 import { random, isEmpty } from 'lodash';
 import NodeParent from '@/components/Materials/TableNode';
-import { useStore } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { eSelectSpan, parseSpetification } from '@/js/methods';
 import TableDocument from '@/components/FileBase/TableDocument';
@@ -154,8 +153,9 @@ import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
 import TableProduct from '@/components/BaseProduct/TableProduct';
+import { useProductStore } from '@/stores/product';
 
-const store = useStore();
+const productStore = useProductStore();
 const authStore = useAuthStore();
 const router = useRouter();
 const state = reactive({
@@ -174,7 +174,7 @@ const state = reactive({
 
   loader: false,
 
-  allProduct: computed(() => store.getters.allProduct),
+  allProduct: computed(() => productStore.allProduct),
   getAuth: computed(() => authStore.getAuth),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseProduct', 'changeEverything')
@@ -194,17 +194,14 @@ const setProduct = async ({ product, e }) => {
 
   state.show_node_modal = false;
   if (!product) return false;
-  const res = await store.dispatch('getAllProductById', product.id);
+  const res = await productStore.getAllProductById(product.id);
   if (!res) return false;
 
   state.selecteProduct = res;
-  store.commit('setOneProduct', res);
+  productStore.setOneProduct(res);
   parseLocalSpetification(res);
 
-  const { techProcesses } = await store.dispatch(
-    'getOneProductTechProcess',
-    res.id
-  );
+  const { techProcesses } = await productStore.getOneProductTechProcess(res.id);
   if (techProcesses) state.selecteProduct.techProcesses = techProcesses;
 
   state.tr = eSelectSpan(state.tr, e);
@@ -252,7 +249,7 @@ const createCopy = () => {
 const deleteProduct = async () => {
   if (!state.selecteProduct) return 0;
 
-  await store.dispatch('fetchDeleteProduct', state.selecteProduct.id);
+  await productStore.fetchDeleteProduct(state.selecteProduct.id);
 };
 
 const showTechProcess = () => {

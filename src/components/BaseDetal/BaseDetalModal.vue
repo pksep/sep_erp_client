@@ -212,15 +212,15 @@ import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { useModal } from '@/mixins/composable/useModal';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
-const store = useStore();
 const authStore = useAuthStore();
 const emit = defineEmits(['responsDetal']);
 const props = defineProps({
@@ -253,7 +253,7 @@ const state = reactive({
   ),
   allDetal: computed(() => detalStore.allDetal),
   allCbed: computed(() => cbedStore.allCbed),
-  allProduct: computed(() => store.getters.allProduct)
+  allProduct: computed(() => productStore.allProduct)
 });
 
 const setDetals = async (detal, e) => {
@@ -301,7 +301,7 @@ const setProduct = async (product, e) => {
   }
   state.selecteProduct = product;
 
-  const res = await store.dispatch('getAllProductById', product.id);
+  const res = await productStore.getAllProductById(product.id);
   if (!res) return false;
   state.selecteProduct = res;
   cbedStore.getAllCbEdByProduct(res);
@@ -320,11 +320,11 @@ const keySearch = v => {
 };
 
 const keySearchCb = v => {
-  store.commit('searchCbed', String(v));
+  cbedStore.searchCbed(String(v));
 };
 
 const keySearchProduct = v => {
-  store.commit('searchProduct', String(v));
+  productStore.searchProduct(String(v));
 };
 
 const responsDetal = () => {
@@ -376,7 +376,7 @@ const delDet = id => {
 };
 
 onMounted(async () => {
-  store.dispatch('getAllProduct', { light: true });
+  productStore.getAllProduct({ light: true });
   cbedStore.getAllCbed({ light: true });
   detalStore.getAllDetals({ light: true });
   if (props.listDetal) state.detalList = props.listDetal;
