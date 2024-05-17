@@ -615,7 +615,9 @@ import { useDetalStore } from '@/stores/detal';
 import { useScladStore } from '@/stores/sclad';
 import { useCbedStore } from '@/stores/cbed';
 import { useOperationStore } from '@/stores/operation';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const operationStore = useOperationStore();
 const detalStore = useDetalStore();
@@ -713,7 +715,7 @@ const unmountSelectObject = async data => {
   // Получить всех детей по выбранному объекту
   const { detals } =
     select_type == 'prod'
-      ? await store.dispatch('getAllChildrensListProduct', {
+      ? await productStore.getAllChildrensListProduct({
           product_id: obj.id
         })
       : await cbedStore.getAllChildrensListCbed({

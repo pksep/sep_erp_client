@@ -1,5 +1,10 @@
 import Req, { Reqi } from '@/js/req';
-import { defineStore } from 'pinia';
+import { defineStore, createPinia, setActivePinia } from 'pinia';
+import { useProductStore } from './product';
+
+const pinia = createPinia();
+setActivePinia(pinia);
+const productStore = useProductStore();
 
 export const useScladStore = defineStore('sclad', {
   state: () => ({
@@ -72,7 +77,7 @@ export const useScladStore = defineStore('sclad', {
 
       const result = await res.json();
       if (type_object === 'detal') this.setDetalMutation(result);
-      else if (type_object === 'product') this.addAllProduct(result);
+      else if (type_object === 'product') productStore.addAllProduct(result);
       else if (type_object === 'cbed') this.addAllCbed(result);
       else if (type_object === 'material') this.pushAllMaterials(result);
 

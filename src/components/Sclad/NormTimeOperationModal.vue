@@ -28,7 +28,9 @@ import { onMounted, reactive } from 'vue';
 import { useModal } from '@/mixins/composable/useModal';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const store = useStore();
@@ -62,8 +64,7 @@ onMounted(async () => {
     );
     state.tp = techProcesses;
   } else if (type == 'prod') {
-    const { techProcesses } = await store.dispatch(
-      'getOneProductTechProcess',
+    const { techProcesses } = await productStore.getOneProductTechProcess(
       props.izdelie.id
     );
     state.tp = techProcesses;

@@ -274,7 +274,9 @@ import { onMounted, reactive, watch, computed } from 'vue';
 import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const store = useStore();
 const authStore = useAuthStore();
@@ -355,7 +357,7 @@ const unmount_select_object = async data => {
   let children_cbeds = null;
   // Получить всех детей по выбранному объекту
   if (select_type == 'prod') {
-    const { cbeds } = await store.dispatch('getAllChildrensListProduct', {
+    const { cbeds } = await productStore.getAllChildrensListProduct({
       product_id: obj.id
     });
     if (cbeds) children_cbeds = cbeds;

@@ -734,7 +734,7 @@ const pushingComplect = async () => {
 
   const { detals, cbeds, materials } =
     props.assembly.type_izd === 'prod'
-      ? await store.dispatch('getAllChildrensListProduct', {
+      ? await productStore.getAllChildrensListProduct({
           product_id: state.izdel.id,
           is_appended_materials: true,
           is_appended_parent_attr: true,

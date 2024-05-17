@@ -3,7 +3,7 @@
   <BasePaginationTable
     @paginationFetch="
       data => {
-        store.dispatch('getAllProductPagination', data);
+        productStore.getAllProductPagination(data);
       }
     "
     :isShowResponsibleFilter="false"
@@ -11,7 +11,7 @@
     :itemsLength="state.allProduct?.length || 0"
     @clearAllItemsMutation="
       () => {
-        store.commit('clearProduct');
+        productStore.clearProduct();
       }
     "
     :totalItemsCount="productStore.allProductsCount"
@@ -57,12 +57,10 @@
 </template>
 <script setup>
 import BasePaginationTable from '@/UI/BasePaginationTable';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useProductStore } from '@/stores/product';
 
 const productStore = useProductStore();
-const store = useStore();
 
 const emit = defineEmits(['unmount_set_product', 'unmount_db_set_product']);
 const state = reactive({
