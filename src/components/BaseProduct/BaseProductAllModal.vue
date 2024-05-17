@@ -233,7 +233,9 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
 
+const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const store = useStore();
 
@@ -274,7 +276,7 @@ const state = reactive({
   },
 
   allDetal: computed(() => detalStore.allDetal),
-  allCbed: computed(() => store.getters.allCbed),
+  allCbed: computed(() => cbedStore.allCbed),
   allProduct: computed(() => store.getters.allProduct)
 });
 
@@ -308,7 +310,7 @@ const setCbed = async (cbed, e) => {
   }
   state.selectedCbEd = cbed;
 
-  const res = await store.dispatch('getOneCbEdById', cbed.id);
+  const res = await cbedStore.getOneCbEdById(cbed.id);
   if (!res) return false;
   state.selectedCbEd = res;
   detalStore.getAllDetalByProduct(res);
@@ -324,7 +326,7 @@ const infoModalCbed = cb => {
 
 const setProduct = async (product, e) => {
   if (state.selecteProduct && state.selecteProduct.id == product.id) {
-    store.commit('clearFilterCbedByProduct');
+    cbedStore.clearFilterCbedByProduct();
     detalStore.clearFilterDetalByProduct();
     e.classList.remove('td-row-all');
     state.selecteProduct = null;
@@ -336,7 +338,7 @@ const setProduct = async (product, e) => {
   const res = await store.dispatch('getAllProductById', product.id);
   if (!res) return false;
   state.selecteProduct = res;
-  store.commit('getAllCbEdByProduct', res);
+  cbedStore.getAllCbEdByProduct(res);
   detalStore.getAllDetalByProduct(res);
 
   state.tr_product = eSelectSpan(state.tr_product, e);
@@ -353,7 +355,7 @@ const keySearch = v => {
 };
 
 const keySearchCb = v => {
-  store.commit('searchCbed', String(v));
+  cbedStore.searchCbed(String(v));
 };
 
 const keySearchProduct = v => {
@@ -401,7 +403,7 @@ const emitToManyElements = () => {
 
 onMounted(async () => {
   store.dispatch('getAllProduct', { light: true });
-  store.dispatch('getAllCbed', { light: true });
+  cbedStore.getAllCbed({ light: true });
   detalStore.getAllDetals({ light: true });
 });
 </script>

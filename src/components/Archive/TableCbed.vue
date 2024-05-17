@@ -47,7 +47,9 @@ import { eSelectSpan } from '@/js/methods';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { computed, reactive } from 'vue';
 import { useStore } from 'vuex';
+import { useCbedStore } from '@/stores/cbed';
 
+const cbedStore = useCbedStore();
 const store = useStore();
 
 const state = reactive({
@@ -55,7 +57,7 @@ const state = reactive({
   tr: null,
   open_cbed: null,
   cbedModalKey: null,
-  allCbed: computed(() => store.getters.allCbed)
+  allCbed: computed(() => cbedStore.allCbed)
 });
 
 const setObject = (cbed, e) => {

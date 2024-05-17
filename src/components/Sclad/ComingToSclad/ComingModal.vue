@@ -509,7 +509,9 @@ import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
 
+const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const store = useStore();
 const materialStore = useMaterialStore();
@@ -896,8 +898,6 @@ const returnTypePositions = type => {
 const pushToServer = async () => {
   if (!state.provider && !state.sclad)
     return showMessage('', 'Выберите поставщика!', 'w');
-  // if (!state.formData.get('docs') && !state.formData.get('document'))
-  //   return showMessage('', 'Обязательно прикрепите документ!', 'w');
   if (!state.selected_products.length && !state.scladArrSelected.length)
     return showMessage('', 'Выберите позиции для прихода', 'w');
 
@@ -1012,7 +1012,7 @@ const returnShipmentsDateModal = async prod => {
     return showMessage('', 'Не удалось получить заказы #1', 'i');
 
   if (type == 'cbed')
-    res = await store.dispatch('getOneCbEdField', { fields: 'shipments', id });
+    res = await cbedStore.getOneCbEdField({ fields: 'shipments', id });
   if (type == 'prod')
     res = await store.dispatch('fetchIncludesProduct', {
       includes: ['shipments'],

@@ -543,7 +543,9 @@ import { useAuthStore } from '@/stores/auth.ts';
 import { useBuyerStore } from '@/stores/buyer';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
 
+const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const store = useStore();
 const authStore = useAuthStore();
@@ -742,7 +744,7 @@ const pushingComplect = async () => {
 
           includes_detals: includes_detals
         })
-      : await store.dispatch('getAllChildrensListCbed', {
+      : await cbedStore.getAllChildrensListCbed({
           cbed_id: state.izdel.id,
           is_appended_materials: true,
           is_appended_parent_attr: true,
@@ -757,7 +759,7 @@ const pushingComplect = async () => {
   for (let cbed of cbeds) {
     cbed = await appendCollectedCountParent(cbed, 'cbed');
 
-    const { assemble } = await store.dispatch('getOneCbEdField', {
+    const { assemble } = await cbedStore.getOneCbEdField({
       fields: 'assemble',
       id: cbed.id
     });
@@ -951,11 +953,11 @@ const openComplectInTab = async ({ parent_id, parent_type }) => {
   state.loader = true;
   const { assemble } =
     parent_type === 'cbed'
-      ? await store.dispatch('getOneCbEdField', {
+      ? await cbedStore.getOneCbEdField({
           id: parent_id,
           fields: 'assemble'
         })
-      : await store.dispatch('fetchIncludesProduct', {
+      : await cbedStore.fetchIncludesProduct({
           id: parent_id,
           includes: ['assemble']
         });
@@ -1011,7 +1013,7 @@ onMounted(async () => {
 
     const { shipments } =
       props.assembly.type_izd === 'cbed'
-        ? await store.dispatch('getOneCbEdField', {
+        ? await cbedStore.getOneCbEdField({
             fields: 'shipments',
             id: state.izdel.id
           })

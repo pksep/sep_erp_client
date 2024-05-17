@@ -270,7 +270,9 @@ import { onMounted, reactive, watch, computed } from 'vue';
 import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useDeficitStore } from '@/stores/deficit.ts';
+import { useCbedStore } from '@/stores/cbed';
 
+const cbedStore = useCbedStore();
 const store = useStore();
 const authStore = useAuthStore();
 const deficitStore = useDeficitStore();
@@ -304,7 +306,7 @@ const state = reactive({
   enumDeficit: ['Все', 'Общий', 'По заказам покупателя'],
 
   modal_need_ship_key: null,
-  allCbed: computed(() => store.getters.allCbed),
+  allCbed: computed(() => cbedStore.allCbed),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
   )

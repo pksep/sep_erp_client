@@ -269,7 +269,9 @@ import { useStore } from 'vuex';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useNavigationStore } from '@/stores/navigation';
+import { useCbedStore } from '@/stores/cbed';
 
+const cbedStore = useCbedStore();
 const store = useStore();
 const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
@@ -453,7 +455,7 @@ const saveCbed = async () => {
     's'
   );
 
-  await store.dispatch('createNewCbEd', state.formData);
+  await cbedStore.createNewCbEd(state.formData);
   setTimeout(() => {
     router.back();
     navigationStore.delitPathNavigate(route.path);
@@ -548,7 +550,7 @@ const addFileModal = () => {
 onMounted(async () => {
   store.loader = true;
   await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
-  store.data_arr = await store.dispatch('getAllCbedArticl');
+  store.data_arr = await cbedStore.getAllCbedArticl();
   store.loader = false;
 });
 </script>

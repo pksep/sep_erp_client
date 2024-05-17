@@ -913,11 +913,13 @@ import AddWaybill from './AddWaybill';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useModal } from '@/mixins/composable/useModal';
-import shipmentForIzd from '../../../mixins/composable/shipmentsForIzd';
+import shipmentForIzd from '@/mixins/composable/shipmentsForIzd';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useBuyerStore } from '@/stores/buyer';
 import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
 
+const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const store = useStore();
 const buyerStore = useBuyerStore();
@@ -1331,7 +1333,7 @@ onMounted(async () => {
   state.loader = true;
   const { shipments } =
     state.ass.type_izd === 'cbed'
-      ? await store.dispatch('getOneCbEdField', {
+      ? await cbedStore.getOneCbEdField({
           fields: 'shipments',
           id: state.ass.cbed.id
         })
@@ -1363,7 +1365,7 @@ onMounted(async () => {
   state.cbed = [];
   state.detal = [];
   for (const item of ass.cbed) {
-    const ava = await store.dispatch('fetchCbedAva', item.id);
+    const ava = await cbedStore.fetchCbedAva(item.id);
     if (ava) item.ava_path = slicePathName(ava?.path);
     state.cbed.push(item);
   }
@@ -1382,7 +1384,7 @@ onMounted(async () => {
 
   const ava =
     state.ass.type_izd == 'cbed'
-      ? await store.dispatch('fetchCbedAva', state.ass.cbed.id)
+      ? await cbedStore.fetchCbedAva(state.ass.cbed.id)
       : await store.dispatch('fetchProductAva', state.ass.cbed.id);
   state.loader = false;
 

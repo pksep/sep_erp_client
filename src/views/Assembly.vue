@@ -403,6 +403,9 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { usePrintTable } from '../mixins/composable/usePrintTable';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useCbedStore } from '@/stores/cbed';
+
+const cbedStore = useCbedStore();
 
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
@@ -567,7 +570,7 @@ const openDocuments = async (id, type_izd) => {
   state.loader = true;
   const obj =
     type_izd == 'cbed'
-      ? await assembleStore.getOneCbEdField({ fields: 'documents', id })
+      ? await cbedStore.getOneCbEdField({ fields: 'documents', id })
       : await assembleStore.fetchIncludesProduct({
           includes: ['documents'],
           id

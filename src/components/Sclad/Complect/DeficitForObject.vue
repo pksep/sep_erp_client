@@ -398,7 +398,9 @@ import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
 
+const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const store = useStore();
 const authStore = useAuthStore();
@@ -464,7 +466,7 @@ const pushingComplect = async () => {
     const cb = JSON.parse(state.izdel.listCbed);
 
     for (const iz of cb) {
-      const cbed = await store.dispatch('getOneCbEdById', iz.cb.id);
+      const cbed = await cbedStore.getOneCbEdById(iz.cb.id);
       if (!cbed) continue;
 
       const { KOLVO_COLLECTED } = await store.dispatch('countValueKitByObj', {
@@ -473,7 +475,7 @@ const pushingComplect = async () => {
       });
       cbed.KOLVO_COLLECTED = KOLVO_COLLECTED;
 
-      const { assemble } = await store.dispatch('getOneCbEdField', {
+      const { assemble } = await cbedStore.getOneCbEdField({
         fields: 'assemble',
         id: cbed.id
       });
@@ -652,7 +654,7 @@ const openDefitObj = async ({ id: objId }, type = 'cbed') => {
   state.loader = true;
   const { assemble } =
     type === 'cbed'
-      ? await store.dispatch('getOneCbEdField', {
+      ? await cbedStore.getOneCbEdField({
           fields: 'assemble',
           id: objId
         })

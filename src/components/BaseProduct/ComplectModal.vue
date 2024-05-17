@@ -227,7 +227,9 @@ import MaterialInformation from '@/components/Materials/MaterialInformation';
 import { onMounted, reactive, defineAsyncComponent, watch } from 'vue';
 import { useModal } from '@/mixins/composable/useModal';
 import { useStore } from 'vuex';
+import { useCbedStore } from '@/stores/cbed';
 
+const cbedStore = useCbedStore();
 const store = useStore();
 const emits = defineEmits(['unmount']);
 
@@ -408,7 +410,7 @@ onMounted(async () => {
 
   const ava =
     props.parametrs.type == 'cbed'
-      ? await store.dispatch('fetchCbedAva', obj.id)
+      ? await cbedStore.fetchCbedAva(obj.id)
       : await store.dispatch('fetchProductAva', obj.id);
 
   if (ava?.path) state.ava_path = PATH_TO_FILE_CDN + ava.path;
@@ -420,12 +422,12 @@ onMounted(async () => {
   ) {
     if (props.parametrs.type == 'cbed') {
       // Получаем сборку
-      let izd_detals = await store.dispatch('getOneCbEdField', {
+      let izd_detals = await cbedStore.getOneCbEdField({
         fields: 'detals',
         id: obj.id
       });
       !izd_detals ? (izd_detals = []) : (izd_detals = izd_detals.detals);
-      let izd_materials = await store.dispatch('getOneCbEdField', {
+      let izd_materials = await cbedStore.getOneCbEdField({
         fields: 'materials',
         id: obj.id
       });
