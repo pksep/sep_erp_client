@@ -165,11 +165,13 @@
 import { eSelectSpan } from '@/js/methods';
 import { useMaterialStore } from '@/stores/material';
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useEquipmentStore } from '@/stores/equipment.ts';
+import { useInstrumentStore } from '@/stores/instrument.ts';
+import { useInventaryStore } from '@/stores/inventary';
 
+const inventaryStore = useInventaryStore();
+const instrumentStore = useInstrumentStore();
 const equipmentStore = useEquipmentStore();
-const store = useStore();
 const materialStore = useMaterialStore();
 
 const emit = defineEmits(['unmount']);
@@ -183,14 +185,14 @@ const state = reactive({
   allTypeMaterials: computed(() => materialStore.allTypeMaterials),
   allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
   getAllMaterials: computed(() => materialStore.getAllMaterials),
-  allTInstrument: computed(() => store.getters.allTInstrument),
-  allPTInstrument: computed(() => store.getters.allPTInstrument),
-  allPPTInstrument: computed(() => store.getters.allPPTInstrument),
+  allTInstrument: computed(() => instrumentStore.allTInstrument),
+  allPTInstrument: computed(() => instrumentStore.allPTInstrument),
+  allPPTInstrument: computed(() => instrumentStore.allPPTInstrument),
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
   allEquipment: computed(() => equipmentStore.allEquipment),
-  getTInventary: computed(() => store.getters.getTInventary),
-  getPTInventary: computed(() => store.getters.getPTInventary),
-  getInventary: computed(() => store.getters.getInventary),
+  getTInventary: computed(() => inventaryStore.getTInventary),
+  getPTInventary: computed(() => inventaryStore.getPTInventary),
+  getInventary: computed(() => inventaryStore.getInventary),
   allEquipmentPType: computed(() => equipmentStore.allEquipmentPType)
 });
 
@@ -208,14 +210,14 @@ const clickToSort = (span, obj, type_click, type_object) => {
       if (type_click == 'podT') equipmentStore.getOneEquipmentPType(obj.id);
       break;
     case 'instrument':
-      if (type_click == 'type') store.commit('filterAllpInstrument', obj);
-      if (type_click == 'podT') store.dispatch('getAllPTInstances', obj.id);
+      if (type_click == 'type') instrumentStore.filterAllpInstrument(obj);
+      if (type_click == 'podT') instrumentStore.getAllPTInstances(obj.id);
       break;
     case 'tech':
       if (type_click == 'type')
-        store.commit('filterNameInventaryByPT', obj.inventary);
+        inventaryStore.filterNameInventaryByPT(obj.inventary);
       if (type_click == 'podT')
-        store.commit('filterNameInventaryByPT', obj.inventary);
+        inventaryStore.filterNameInventaryByPT(obj.inventary);
       break;
   }
 };
@@ -229,10 +231,10 @@ const keySearch = str => {
       equipmentStore.searchEq(str);
       break;
     case 'instrument':
-      store.commit('searchNameInst', str);
+      instrumentStore.searchNameInst(str);
       break;
     case 'tech':
-      store.commit('searchInventary', str);
+      inventaryStore.searchInventary(str);
       break;
   }
 };
@@ -244,9 +246,9 @@ const setProd = (obj, span, type) => {
 
 const clearAllState = () => {
   materialStore.clearCascheMaterial();
-  store.commit('clearCascheInstrument');
+  instrumentStore.clearCascheInstrument();
   equipmentStore.clearCascheEquipment();
-  store.commit('clearCascheInventary');
+  inventaryStore.clearCascheInventary();
 };
 
 const getCategory = async (type = 'material') => {
@@ -256,9 +258,9 @@ const getCategory = async (type = 'material') => {
   state.loader = true;
   switch (type) {
     case 'instrument':
-      await store.dispatch('getAllNameInstrument');
-      await store.dispatch('fetchAllInstruments');
-      await store.dispatch('getPTInstrumentList');
+      await instrumentStore.getAllNameInstrument();
+      await instrumentStore.fetchAllInstruments();
+      await instrumentStore.getPTInstrumentList();
       break;
     case 'equipment':
       await equipmentStore.fetchAllEquipment();
@@ -266,9 +268,9 @@ const getCategory = async (type = 'material') => {
       await equipmentStore.fetchAllEquipmentType();
       break;
     case 'tech':
-      await store.dispatch('fetchAllInventary');
-      await store.dispatch('fetchAllPInventary');
-      await store.dispatch('fetchAllNameInventary');
+      await inventaryStore.fetchAllInventary();
+      await inventaryStore.fetchAllPInventary();
+      await inventaryStore.fetchAllNameInventary();
       break;
     default: // all
       await materialStore.getAllTypeMaterial();

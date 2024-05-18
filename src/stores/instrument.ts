@@ -46,6 +46,10 @@ export const useInstrumentStore = defineStore('instrument', {
       this.fetchAllInstruments();
       this.addOneTInstrument(result);
     },
+    /**
+     * @todo удалить. нигде не используется
+     * @date 18.05.2024
+     */
     async fetchRemoveTInstrument(id) {
       const res = await Req(`api/instrument/${id}`, {
         method: 'delete'
@@ -85,6 +89,10 @@ export const useInstrumentStore = defineStore('instrument', {
       const result = await res.json();
       this.addOnePTInstrument(result);
     },
+    /**
+     * @todo удалить. нигде не используется
+     * @date 18.05.2024
+     */
     async fetchRemovePTInstrument(id) {
       const res = await Req(`api/instrument/pt/${id}`, {
         method: 'delete'
@@ -183,6 +191,10 @@ export const useInstrumentStore = defineStore('instrument', {
       const result = await res.json();
       return result;
     },
+    /**
+     * @todo удалить. нигде не используется
+     * @date 18.05.2024
+     */
     async fetchGetAllDeficitInsrument() {
       const res = await Req(`api/instrument/instrumentdeficit`);
 

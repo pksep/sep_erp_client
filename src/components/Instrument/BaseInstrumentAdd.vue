@@ -151,18 +151,17 @@ import ListProvider from '@/components/BaseProvider/ListProvider';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
 import { useRouter, useRoute } from 'vue-router';
-import { useInstrumentStore } from '@/stores/instrument.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useNavigationStore } from '@/stores/navigation';
+import { useInstrumentStore } from '@/stores/instrument.ts';
 
+const instrumentStore = useInstrumentStore();
 const route = useRoute();
 const router = useRouter();
-const store = useStore();
 const authStore = useAuthStore();
-const instrumentStore = useInstrumentStore();
 const navigationStore = useNavigationStore();
+
 const state = reactive({
   TInstrument: null,
   PTInstrument: null,
@@ -283,7 +282,7 @@ const exit = () => {
 onMounted(async () => {
   state.loader = true;
   await instrumentStore.fetchAllInstruments();
-  store.commit('getInstansTools', state.getLinkIdInstrument || 0);
+  instrumentStore.getInstansTools(state.getLinkIdInstrument || 0);
   if (!state.getLinkIdInstrument) {
     await instrumentStore.fetchAllInstruments();
     await instrumentStore.getPTInstrumentList();

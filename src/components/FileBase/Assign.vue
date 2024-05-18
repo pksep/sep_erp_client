@@ -117,7 +117,11 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useEquipmentStore } from '@/stores/equipment.ts';
 import { useFilesStore } from '@/stores/files.ts';
+import { useInstrumentStore } from '@/stores/instrument.ts';
+import { useInventaryStore } from '@/stores/inventary';
 
+const inventaryStore = useInventaryStore();
+const instrumentStore = useInstrumentStore();
 const filesStore = useFilesStore();
 const equipmentStore = useEquipmentStore();
 const productStore = useProductStore();
@@ -252,8 +256,8 @@ const responsEquipment = eq => {
 
 const responsTools = tools => {
   if (!tools || !props.itemFiles.id) return 0;
-  store
-    .dispatch('attachFileToInstrument', {
+  instrumentStore
+    .attachFileToInstrument({
       instr_id: tools.id,
       file_id: props.itemFiles.id
     })
@@ -292,8 +296,8 @@ const responsBuyer = buyer => {
 
 const responsInventary = inventary => {
   if (!inventary || !props.itemFiles.id) return 0;
-  store
-    .dispatch('attachFileToInventary', {
+  inventaryStore
+    .attachFileToInventary({
       inventary_id: inventary.id,
       file_id: props.itemFiles.id
     })

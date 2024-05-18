@@ -139,13 +139,14 @@
 import TableItems from './TableItems';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { useMaterialStore } from '@/stores/material';
-
 import { reactive, onMounted, computed, watch } from 'vue';
-import { useStore } from 'vuex';
 import { useEquipmentStore } from '@/stores/equipment.ts';
+import { useInstrumentStore } from '@/stores/instrument.ts';
+import { useInventaryStore } from '@/stores/inventary';
 
+const inventaryStore = useInventaryStore();
+const instrumentStore = useInstrumentStore();
 const equipmentStore = useEquipmentStore();
-const store = useStore();
 const materialStore = useMaterialStore();
 
 const state = reactive({
@@ -161,15 +162,15 @@ const state = reactive({
   allTypeMaterials: computed(() => materialStore.allTypeMaterials),
   allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
   getAllMaterials: computed(() => materialStore.getAllMaterials),
-  allTInstrument: computed(() => store.getters.allTInstrument),
-  allPTInstrument: computed(() => store.getters.allPTInstrument),
-  allPPTInstrument: computed(() => store.getters.allPPTInstrument),
+  allTInstrument: computed(() => instrumentStore.allTInstrument),
+  allPTInstrument: computed(() => instrumentStore.allPTInstrument),
+  allPPTInstrument: computed(() => instrumentStore.allPPTInstrument),
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
   allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
   allEquipment: computed(() => equipmentStore.allEquipment),
-  getTInventary: computed(() => store.getters.getTInventary),
-  getPTInventary: computed(() => store.getters.getPTInventary),
-  getInventary: computed(() => store.getters.getInventary)
+  getTInventary: computed(() => inventaryStore.getTInventary),
+  getPTInventary: computed(() => inventaryStore.getPTInventary),
+  getInventary: computed(() => inventaryStore.getInventary)
 });
 
 watch(
@@ -209,15 +210,15 @@ const clickEq = (eq, type) => {
 };
 
 const clickTools = (tools, type) => {
-  if (type == 'type') store.commit('filterAllpInstrument', tools);
-  if (type == 'podT') store.dispatch('getAllPTInstances', tools.id);
+  if (type == 'type') instrumentStore.filterAllpInstrument(tools);
+  if (type == 'podT') instrumentStore.getAllPTInstances(tools.id);
 };
 
 const clickInventary = (inventary, type) => {
   if (type == 'type')
-    store.commit('filterNameInventaryByPT', inventary.inventary);
+    inventaryStore.filterNameInventaryByPT(inventary.inventary);
   if (type == 'podT')
-    store.commit('filterNameInventaryByPT', inventary.inventary);
+    inventaryStore.filterNameInventaryByPT(inventary.inventary);
 };
 
 const setCategories = type => {
@@ -241,9 +242,9 @@ const getOnlyMaterialDeficit = async () => {
 const getOnlyInstrumentDeficit = async () => {
   clearAllState();
 
-  await store.dispatch('getAllNameInstrument');
-  await store.dispatch('fetchAllInstruments');
-  await store.dispatch('getPTInstrumentList');
+  await instrumentStore.getAllNameInstrument();
+  await instrumentStore.fetchAllInstruments();
+  await instrumentStore.getPTInstrumentList();
 
   state.selectItems = state.allPPTInstrument;
 };
@@ -261,18 +262,18 @@ const getOnlyEquipmentDeficit = async () => {
 const getOnlyInventarytDeficit = async () => {
   clearAllState();
 
-  await store.dispatch('fetchAllInventary');
-  await store.dispatch('fetchAllPInventary');
-  await store.dispatch('fetchAllNameInventary');
+  await inventaryStore.fetchAllInventary();
+  await inventaryStore.fetchAllPInventary();
+  await inventaryStore.fetchAllNameInventary();
 
   state.selectItems = state.getInventary;
 };
 
 const clearAllState = () => {
   materialStore.clearCascheMaterial();
-  store.commit('clearCascheInstrument');
+  instrumentStore.clearCascheInstrument();
   equipmentStore.clearCascheEquipment();
-  store.commit('clearCascheInventary');
+  inventaryStore.clearCascheInventary();
 
   state.selectItems = [];
 };

@@ -29,7 +29,6 @@ export const useInventaryStore = defineStore('inventary', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      // console.log(result, 'res');
       this.pushAllTInventary(result);
       return result;
     },
@@ -112,6 +111,10 @@ export const useInventaryStore = defineStore('inventary', {
 
       this.removePTInventaryMutation(id);
     },
+    /**
+     * @todo удалить. нигде не используется
+     * @date 18.05.2024
+     */
     async fetchUpdatePTInventary(data) {
       const res = await Req(`api/inventary/pt/`, {
         method: 'put',

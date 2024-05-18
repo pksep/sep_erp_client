@@ -37,14 +37,14 @@
 </template>
 <script setup>
 import { eSelectSpan } from '@/js/methods';
-import { useStore } from 'vuex';
 import { computed, reactive } from 'vue';
+import { useInstrumentStore } from '@/stores/instrument.ts';
 
-const store = useStore();
+const instrumentStore = useInstrumentStore();
 const state = reactive({
   selected: null,
   tr: null,
-  allPPTInstrument: computed(() => store.getters.allPPTInstrument)
+  allPPTInstrument: computed(() => instrumentStore.allPPTInstrument)
 });
 
 const setObject = (instr, e) => {
@@ -53,7 +53,7 @@ const setObject = (instr, e) => {
 };
 
 const keySearch = str => {
-  store.commit('searchNameInst', String(str));
+  instrumentStore.searchNameInst(String(str));
 };
 </script>
 <style>
