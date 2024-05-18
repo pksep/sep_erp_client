@@ -115,7 +115,11 @@ import { useAuthStore } from '@/stores/auth.ts';
 import { useMaterialStore } from '@/stores/material';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import { useEquipmentStore } from '@/stores/equipment.ts';
+import { useFilesStore } from '@/stores/files.ts';
 
+const filesStore = useFilesStore();
+const equipmentStore = useEquipmentStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const materialStore = useMaterialStore();
@@ -208,8 +212,8 @@ const addingFileToUser = () => {
 
 const responsDetal = detal => {
   if (!detal || !props.itemFiles.id) return 0;
-  store
-    .dispatch('setDetalForFile', {
+  filesStore
+    .setDetalForFile({
       id_detal: detal.id,
       id_document: props.itemFiles.id
     })
@@ -238,8 +242,8 @@ const responsProduct = product => {
 
 const responsEquipment = eq => {
   if (!eq || !props.itemFiles.id) return 0;
-  store
-    .dispatch('attachFileToEquipment', {
+  equipmentStore
+    .attachFileToEquipment({
       eq_id: eq.id,
       file_id: props.itemFiles.id
     })

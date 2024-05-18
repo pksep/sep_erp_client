@@ -154,12 +154,13 @@
 <script setup>
 import { photoPreloadUrl } from '@/js/';
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '../../mixins/composable/useModal';
-import { useFilesStore } from '@/stores/files.ts';
+import { useModal } from '@/mixins/composable/useModal';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useFilesStore } from '@/stores/files.ts';
 
-const authStore = useAuthStore();
 const filesStore = useFilesStore();
+const authStore = useAuthStore();
+
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);

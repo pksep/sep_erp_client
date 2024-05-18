@@ -52,8 +52,9 @@ import UserActionNotificationsVue from './UI/UserActionNotifications';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useGlobalStore } from '@/stores/global.ts';
 
-const authStore = useAuthStore();
 const globalStore = useGlobalStore();
+const authStore = useAuthStore();
+
 const state = reactive({
   getAuth: computed(() => authStore.getAuth),
   getTitleInform: computed(() => globalStore.getTitleInform),

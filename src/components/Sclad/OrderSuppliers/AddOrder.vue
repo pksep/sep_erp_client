@@ -382,7 +382,9 @@ import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import { useDeficitStore } from '@/stores/deficit';
 
+const deficitStore = useDeficitStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
@@ -470,7 +472,7 @@ const unmount_table = obj => {
 
 const unmount_position = mat_l => {
   materialStore.clearCascheMaterial();
-  store.dispatch('fetchGetAllDeficitPPM');
+  deficitStore.fetchGetAllDeficitPPM();
   materialStore.getAllTypeMaterial();
   materialStore.getAllSubtypeMaterial();
 
@@ -759,7 +761,7 @@ const showProd = izd => {
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchGetAllDeficitPPM');
+  await deficitStore.fetchGetAllDeficitPPM();
   state.loader = false;
 
   if (props.order_parametr) editVariables(props.order_parametr);

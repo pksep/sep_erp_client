@@ -47,7 +47,9 @@ import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import { useEquipmentStore } from '@/stores/equipment.ts';
 
+const equipmentStore = useEquipmentStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
@@ -96,7 +98,7 @@ const filterType = async number => {
       await store.dispatch('getAllNameInstrumentArchive');
       break;
     case 7:
-      await store.dispatch('fetchAllEquipmentArchive');
+      await equipmentStore.fetchAllEquipmentArchive();
       break;
     case 8:
       await store.dispatch('fetchAllNameInventaryArchive');

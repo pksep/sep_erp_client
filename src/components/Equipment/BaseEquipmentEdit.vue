@@ -283,7 +283,7 @@ const saveEquipment = () => {
 
   if (route.params.copy == 'false') {
     state.formData.append('id', state.obj.id);
-    store.dispatch('updateEquipment', state.formData);
+    equipmentStore.updateEquipment(state.formData);
   } else {
     if (!state.equipmentPT && !state.equipmentT) return 0;
     state.formData.append('parentId', state.equipmentPT.id);

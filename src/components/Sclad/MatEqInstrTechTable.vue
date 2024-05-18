@@ -166,7 +166,9 @@ import { eSelectSpan } from '@/js/methods';
 import { useMaterialStore } from '@/stores/material';
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
+import { useEquipmentStore } from '@/stores/equipment.ts';
 
+const equipmentStore = useEquipmentStore();
 const store = useStore();
 const materialStore = useMaterialStore();
 
@@ -184,12 +186,12 @@ const state = reactive({
   allTInstrument: computed(() => store.getters.allTInstrument),
   allPTInstrument: computed(() => store.getters.allPTInstrument),
   allPPTInstrument: computed(() => store.getters.allPPTInstrument),
-  allEquipmentType: computed(() => store.getters.allEquipmentType),
-  allEquipment: computed(() => store.getters.allEquipment),
+  allEquipmentType: computed(() => equipmentStore.allEquipmentType),
+  allEquipment: computed(() => equipmentStore.allEquipment),
   getTInventary: computed(() => store.getters.getTInventary),
   getPTInventary: computed(() => store.getters.getPTInventary),
   getInventary: computed(() => store.getters.getInventary),
-  allEquipmentPType: computed(() => store.getters.allEquipmentPType)
+  allEquipmentPType: computed(() => equipmentStore.allEquipmentPType)
 });
 
 const clickToSort = (span, obj, type_click, type_object) => {
@@ -202,8 +204,8 @@ const clickToSort = (span, obj, type_click, type_object) => {
       materialStore.filterByNameMaterial(obj);
       break;
     case 'equipment':
-      if (type_click == 'type') store.commit('filterAllPTEquipment', obj);
-      if (type_click == 'podT') store.dispatch('getOneEquipmentPType', obj.id);
+      if (type_click == 'type') equipmentStore.filterAllPTEquipment(obj);
+      if (type_click == 'podT') equipmentStore.getOneEquipmentPType(obj.id);
       break;
     case 'instrument':
       if (type_click == 'type') store.commit('filterAllpInstrument', obj);
@@ -224,7 +226,7 @@ const keySearch = str => {
       materialStore.searchMaterialMutation(str);
       break;
     case 'equipment':
-      store.commit('searchEq', str);
+      equipmentStore.searchEq(str);
       break;
     case 'instrument':
       store.commit('searchNameInst', str);
@@ -243,7 +245,7 @@ const setProd = (obj, span, type) => {
 const clearAllState = () => {
   materialStore.clearCascheMaterial();
   store.commit('clearCascheInstrument');
-  store.commit('clearCascheEquipment');
+  equipmentStore.clearCascheEquipment();
   store.commit('clearCascheInventary');
 };
 
@@ -259,9 +261,9 @@ const getCategory = async (type = 'material') => {
       await store.dispatch('getPTInstrumentList');
       break;
     case 'equipment':
-      await store.dispatch('fetchAllEquipment');
-      await store.dispatch('getAllEquipmentPType');
-      await store.dispatch('fetchAllEquipmentType');
+      await equipmentStore.fetchAllEquipment();
+      await equipmentStore.getAllEquipmentPType();
+      await equipmentStore.fetchAllEquipmentType();
       break;
     case 'tech':
       await store.dispatch('fetchAllInventary');

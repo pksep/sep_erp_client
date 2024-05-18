@@ -19,18 +19,6 @@ export const useGlobalStore = defineStore('global', {
     getHistorySearch: state => state._historySearch
   },
   actions: {
-    setTitleInform(val) {
-      this._titleInform = val;
-    },
-    setMessageInform(val) {
-      this._messageInform = val;
-    },
-    setTypeInform(val) {
-      this._typeInform = val;
-    },
-    setKeyInform(val) {
-      this._keyInform = val;
-    },
     addHistorySearch(search_item) {
       if (search_item) {
         if (this._historySearch.length && this._historySearch[0] == search_item)

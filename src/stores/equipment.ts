@@ -153,6 +153,10 @@ export const useEquipmentStore = defineStore('equipment', {
       this.pushAllEquipment(result);
       return result;
     },
+    /**
+     *  @todo удалить. нигде не используется
+     *  @date 18.05.2024
+     */
     async removeFileEquipment(id) {
       await Req(`api/equipment/file/${id}`, {
         method: 'delete'
@@ -211,14 +215,6 @@ export const useEquipmentStore = defineStore('equipment', {
       if (!equipmentT.equipments) this._equipments = [];
       this._equipments = equipmentT.equipments.filter(el => !el.ban);
       this._equipmentPType = equipmentT.equipmentsPT;
-    },
-    remove_equipmentPType(id) {
-      this._equipmentPType = this._equipmentPType.filter(eq => eq.id != id);
-    },
-    update_equipmentPType(result) {
-      this._equipmentPType = this._equipmentPType.map(eq =>
-        eq.id == result.id ? result : eq
-      );
     },
     filterAllEquipmentById(id) {
       this._equipmentType = this._equipmentType.filter(eq => eq.id == id.type);

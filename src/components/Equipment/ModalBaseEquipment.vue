@@ -81,17 +81,19 @@ import ModalInformation from './ModalInformation';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
-import { useModal } from '../../mixins/composable/useModal';
-import { useEquipmentStore } from '@/stores/equipment.ts';
+import { useModal } from '@/mixins/composable/useModal';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useEquipmentStore } from '@/stores/equipment.ts';
+
+const equipmentStore = useEquipmentStore();
+const store = useStore();
+const authStore = useAuthStore();
 
 const emits = defineEmits(['unmount_eq']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 const props = defineProps(['listEquipment', 'get_one']);
-const store = useStore();
-const authStore = useAuthStore();
-const equipmentStore = useEquipmentStore();
+
 const state = reactive({
   loader: false,
   equipmentT: null,

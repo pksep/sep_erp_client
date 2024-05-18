@@ -142,7 +142,9 @@ import { useMaterialStore } from '@/stores/material';
 
 import { reactive, onMounted, computed, watch } from 'vue';
 import { useStore } from 'vuex';
+import { useEquipmentStore } from '@/stores/equipment.ts';
 
+const equipmentStore = useEquipmentStore();
 const store = useStore();
 const materialStore = useMaterialStore();
 
@@ -162,9 +164,9 @@ const state = reactive({
   allTInstrument: computed(() => store.getters.allTInstrument),
   allPTInstrument: computed(() => store.getters.allPTInstrument),
   allPPTInstrument: computed(() => store.getters.allPPTInstrument),
-  allEquipmentType: computed(() => store.getters.allEquipmentType),
-  allEquipmentPType: computed(() => store.getters.allEquipmentPType),
-  allEquipment: computed(() => store.getters.allEquipment),
+  allEquipmentType: computed(() => equipmentStore.allEquipmentType),
+  allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
+  allEquipment: computed(() => equipmentStore.allEquipment),
   getTInventary: computed(() => store.getters.getTInventary),
   getPTInventary: computed(() => store.getters.getPTInventary),
   getInventary: computed(() => store.getters.getInventary)
@@ -202,8 +204,8 @@ const clickMat = (mat, type) => {
 };
 
 const clickEq = (eq, type) => {
-  if (type == 'type') store.commit('filterAllPTEquipment', eq);
-  if (type == 'podT') store.dispatch('getOneEquipmentPType', eq.id);
+  if (type == 'type') equipmentStore.filterAllPTEquipment(eq);
+  if (type == 'podT') equipmentStore.getOneEquipmentPType(eq.id);
 };
 
 const clickTools = (tools, type) => {
@@ -249,9 +251,9 @@ const getOnlyInstrumentDeficit = async () => {
 const getOnlyEquipmentDeficit = async () => {
   clearAllState();
 
-  await store.dispatch('fetchAllEquipment', true);
-  await store.dispatch('getAllEquipmentPType');
-  await store.dispatch('fetchAllEquipmentType');
+  await equipmentStore.fetchAllEquipment(true);
+  await equipmentStore.getAllEquipmentPType();
+  await equipmentStore.fetchAllEquipmentType();
 
   state.selectItems = state.allEquipment;
 };
@@ -269,7 +271,7 @@ const getOnlyInventarytDeficit = async () => {
 const clearAllState = () => {
   materialStore.clearCascheMaterial();
   store.commit('clearCascheInstrument');
-  store.commit('clearCascheEquipment');
+  equipmentStore.clearCascheEquipment();
   store.commit('clearCascheInventary');
 
   state.selectItems = [];

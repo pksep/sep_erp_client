@@ -29,13 +29,13 @@
 <script setup>
 import { eSelectSpan } from '@/js/methods';
 import { computed, reactive } from 'vue';
-import { useStore } from 'vuex';
+import { useEquipmentStore } from '@/stores/equipment.ts';
 
-const store = useStore();
+const equipmentStore = useEquipmentStore();
 const state = reactive({
   selected: null,
   tr: null,
-  allEquipment: computed(() => store.getters.allEquipment)
+  allEquipment: computed(() => equipmentStore.allEquipment)
 });
 
 const setObject = (eq, e) => {
@@ -44,7 +44,7 @@ const setObject = (eq, e) => {
 };
 
 const keySearch = str => {
-  store.commit('searchEq', String(str));
+  equipmentStore.searchEq(String(str));
 };
 </script>
 
