@@ -225,7 +225,7 @@
                 moreMinNull(assemble.kolvo_shipments - assemble.kolvo_create)
               }}
             </td>
-            <!-- Заказано  -->
+            <!-- Заказано -->
             <td class="center" id="th7">
               {{ returnFirstDate(assemble) }}
             </td>
@@ -395,13 +395,13 @@ import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { precentWorksAsOperation } from '@/js/operation';
+import { computed, onMounted, reactive, watch } from 'vue';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
+import { usePrintTable } from '../mixins/composable/usePrintTable';
 import OperationModal from '@/components/Sclad/WorkingsOperations';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Assembly/OperationPathModal';
-import { computed, onMounted, reactive, watch } from 'vue';
-import { usePrintTable } from '../mixins/composable/usePrintTable';
 
 const store = useStore();
 const state = reactive({
@@ -454,7 +454,6 @@ const state = reactive({
 watch(
   () => state.sort_type,
   newVal => {
-    console.log('newVal: ', newVal);
     store.commit('sortAssemblyType', newVal);
   }
 );
@@ -462,7 +461,6 @@ watch(
 watch(
   () => state.sort_readiness,
   newVal => {
-    console.log('newVal: ', newVal);
     store.commit('sortAssemblyReadiness', newVal);
   }
 );
