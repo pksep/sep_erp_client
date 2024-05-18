@@ -647,21 +647,6 @@ const returnShipmentsDateModal = izd => {
 };
 
 const exportToExcel = () => {
-  // const blob = await state.fetchExportExcelMetalloworking();
-  // if (!blob) return showMessage('', "Не удалось сформировать таблицу", 'e');
-
-  // const link = document.createElement("a");
-  // link.href = URL.createObjectURL(blob);
-
-  // let dt = new Date().toLocaleString('ru-RU').split(', ');
-  // dt = dt.join('_');
-
-  // link.download = `Металлообработка_${dt}.xlsx`;
-  // link.click();
-
-  // URL.revokeObjectURL(link.href);
-  // link.remove();
-
   let dt = new Date().toLocaleString('ru-RU').split(', ');
   dt = dt.join('_');
 

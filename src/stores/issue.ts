@@ -15,7 +15,6 @@ export const useIssueStore = defineStore('issue', {
     _statusList: ['', 'Новое', 'В работе', 'Просроченно', 'Выполнено']
   }),
   getters: {
-    getIssues: state => state._issues,
     getForMeIssue: state => state._forMeIssue,
     getMyIssues: state => state._myIssues,
     getMyController: state => state._myController

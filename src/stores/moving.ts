@@ -9,6 +9,10 @@ export const useMovingStore = defineStore('moving', {
     getMoving: state => state._moving
   },
   actions: {
+    /**
+     * @todo удалить. нигде не используется
+     * @date 18.05.2024
+     */
     async fetchAllMovings() {
       const res = await Req(`api/moving`);
       if (!res.ok) return false;
@@ -32,9 +36,6 @@ export const useMovingStore = defineStore('moving', {
     },
     allMoving(result) {
       this._moving = result;
-    },
-    addNewMoving(result) {
-      this._moving.push(result);
     }
   }
 });
