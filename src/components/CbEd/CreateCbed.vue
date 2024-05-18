@@ -548,10 +548,10 @@ const addFileModal = () => {
 };
 
 onMounted(async () => {
-  store.loader = true;
+  state.loader = true;
   await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
-  store.data_arr = await cbedStore.getAllCbedArticl();
-  store.loader = false;
+  state.data_arr = await cbedStore.getAllCbedArticl();
+  state.loader = false;
 });
 </script>
 

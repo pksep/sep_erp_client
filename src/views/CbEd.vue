@@ -144,7 +144,6 @@
 <script setup>
 import { random, isEmpty } from 'lodash';
 import NodeParent from '@/components/Materials/TableNode';
-import { useStore } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { eSelectSpan, parseSpetification } from '@/js/methods';
 import TableDocument from '@/components/FileBase/TableDocument';
@@ -157,9 +156,10 @@ import { useAuthStore } from '@/stores/auth.ts';
 import TableCbed from '@/components/CbEd/TableCbed.vue';
 import TableProduct from '@/components/BaseProduct/TableProduct';
 import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const cbedStore = useCbedStore();
-const store = useStore();
 const authStore = useAuthStore();
 const router = useRouter();
 const state = reactive({
@@ -237,10 +237,10 @@ const setProduct = async ({ product, e }) => {
     return;
   }
 
-  const res = await store.dispatch('getAllProductById', product.id);
+  const res = await productStore.getAllProductById(product.id);
   if (!res) return false;
   state.selecteProduct = res;
-  store.commit('setOneProduct', res);
+  productStore.setOneProduct(res);
   state.oneProductListCbed = res.listCbed;
   state.tr_product = eSelectSpan(state.tr_product, e);
 };

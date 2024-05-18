@@ -557,13 +557,18 @@ import { useRouter } from 'vue-router';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useScladStore } from '@/stores/sclad.ts';
 import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
-const cbedStore = useCbedStore();
-
+const productStore = useProductStore();
+const router = useRouter();
 const store = useStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
+const scladStore = useScladStore();
+const cbedStore = useCbedStore();
+const assembleStore = useAssembleStore();
 
 const props = defineProps({
   type_operation_id: Number,
@@ -575,9 +580,6 @@ const { showOrHiddenTh, thToggleShow } = usePrintTable([
   'th12',
   'th14'
 ]);
-
-const assembleStore = useAssembleStore();
-const router = useRouter();
 
 const state = reactive({
   loader: true,
@@ -632,7 +634,7 @@ watch(
 const unmount_select_object = async data => {
   if (!data) {
     state.loader = true;
-    store.commit('breackFIlterAssembl');
+    assembleStore.breackFIlterAssembl();
     state.loader = false;
     return null;
   }
@@ -643,7 +645,7 @@ const unmount_select_object = async data => {
   let children_cbeds = null;
   // Получить всех детей по выбранному объекту
   if (select_type == 'prod') {
-    const { cbeds } = await store.dispatch('getAllChildrensListProduct', {
+    const { cbeds } = await productStore.getAllChildrensListProduct({
       product_id: obj.id
     });
     if (cbeds) children_cbeds = cbeds;
@@ -864,10 +866,7 @@ const clearAllAssembly = async () => {
 
 const initialAssembleTypeOperation = async () => {
   state.loader = true;
-  await store.dispatch(
-    'fetchAllAssembleTypeOperation',
-    props.type_operation_id
-  );
+  await assembleStore.fetchAllAssembleTypeOperation(props.type_operation_id);
   await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
 
   for (const item of state.getAssembles) {
@@ -879,10 +878,7 @@ const initialAssembleTypeOperation = async () => {
     );
     if (!beforeOperation || !beforeOperation.id) continue;
     // Получаем все марки для текузей операции
-    const marks = await store.dispatch(
-      'fetchMarksByOperation',
-      beforeOperation.id
-    );
+    const marks = await scladStore.fetchMarksByOperation(beforeOperation.id);
 
     if (marks && marks.length) {
       for (const mark of marks) {

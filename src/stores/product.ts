@@ -125,12 +125,17 @@ export const useProductStore = defineStore('product', {
       const result = await res.json();
       return result;
     },
-
+    /**
+     *
+     * @todo удалить. функция нигде не используется
+     * @date 17.05.2024
+     */
     async getAllProductShipmentsById(id) {
       const res = await Req(`api/product/shipments/${id}`);
       if (!res.ok) return false;
       return await res.json();
     },
+
     async updateProduct(data) {
       if (!authStore.getAuth) return 0;
 
@@ -243,42 +248,6 @@ export const useProductStore = defineStore('product', {
           prod.fabricNumber?.slice(0, str.length).toLowerCase() ==
             str.toLowerCase()
       ));
-    },
-    filterToAttentionProduct() {
-      if (this._tmpAttention.length == 0) this._tmpAttention = this._product;
-      else {
-        this._product = this._tmpAttention;
-        return (this._tmpAttention = []);
-      }
-      this._product = this._product.filter(product => product.attention);
-    },
-
-    filterProductToDate() {
-      this.dete_id = sortState(this._product, this.dete_id);
-    },
-    filterProductToMyObject(user_id) {
-      if (this._tmpResponsible.length == 0)
-        this._tmpResponsible = this._product;
-      else {
-        this._product = this._tmpResponsible;
-        return (this._tmpResponsible = []);
-      }
-      this._product = this._product.filter(
-        product => product.responsibleId == user_id
-      );
-    },
-    sortByNonOperationProduct(arr_operation) {
-      if (this._tmpOperation.length == 0) this._tmpOperation = this._product;
-
-      if (arr_operation.length == this._product.length)
-        return (this._product = this._tmpOperation);
-
-      this._product = [];
-      for (const id of arr_operation) {
-        for (const item of this._tmpOperation) {
-          if (item.id == id) this._product.push(item);
-        }
-      }
     },
     reverseMidlevareProduct() {
       if (!this._middleware_state.length) return false;

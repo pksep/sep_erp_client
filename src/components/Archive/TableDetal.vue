@@ -47,11 +47,9 @@ import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import { computed, reactive } from 'vue';
-import { useStore } from 'vuex';
 import { useDetalStore } from '@/stores/detal';
 
 const detalStore = useDetalStore();
-const store = useStore();
 
 const state = reactive({
   selected: null,
@@ -71,7 +69,7 @@ const setObject = (detal, e) => {
 };
 
 const keySearch = str => {
-  store.commit('filterDetalToArticle', String(str));
+  detalStore.filterDetalToArticle(String(str));
 };
 </script>
 

@@ -612,9 +612,12 @@ import { usePrintTable } from '@/mixins/composable/usePrintTable';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useDetalStore } from '@/stores/detal';
-import { useOperationStore } from '@/stores/operation';
+import { useScladStore } from '@/stores/sclad';
 import { useCbedStore } from '@/stores/cbed';
+import { useOperationStore } from '@/stores/operation';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const operationStore = useOperationStore();
 const detalStore = useDetalStore();
@@ -622,6 +625,8 @@ const router = useRouter();
 const store = useStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
+const scladStore = useScladStore();
+
 const props = defineProps(['type_operation_id', 'name_operaiton']);
 const { showOrHiddenTh, thToggleShow } = usePrintTable([
   'th7',
@@ -710,7 +715,7 @@ const unmountSelectObject = async data => {
   // Получить всех детей по выбранному объекту
   const { detals } =
     select_type == 'prod'
-      ? await store.dispatch('getAllChildrensListProduct', {
+      ? await productStore.getAllChildrensListProduct({
           product_id: obj.id
         })
       : await cbedStore.getAllChildrensListCbed({
@@ -1017,10 +1022,7 @@ const fetchMetallworking = async () => {
 
     if (!beforeOperation || !beforeOperation.id) continue;
     // Получаем все марки для текущей операции операции
-    const marks = await store.dispatch(
-      'fetchMarksByOperation',
-      beforeOperation.id
-    );
+    const marks = await scladStore.fetchMarksByOperation(beforeOperation.id);
 
     if (marks && marks.length) {
       for (const mark of marks) {

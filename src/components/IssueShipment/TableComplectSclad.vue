@@ -182,7 +182,9 @@ import DescriptionModal from '@/UI/DescriptionModal';
 import AddWaybill from '@/components/Sclad/Complect/AddWaybill';
 import { reactive, computed, watch } from 'vue';
 import { useStore } from 'vuex';
+import { useAssembleStore } from '@/stores/assemble';
 
+const assembleStore = useAssembleStore();
 const store = useStore();
 
 const emit = defineEmits(['unmount', 'unmount_sh_complit', 'unmount_search']);
@@ -263,7 +265,7 @@ const keySearch = str => {
 const openWaybillModal = async shipments => {
   state.loader = true;
   const { productId } = shipments;
-  const assembly = await store.dispatch('fetchAsseblyByIzdId', {
+  const assembly = await assembleStore.fetchAsseblyByIzdId({
     id: productId,
     type_izd: 'prod'
   });

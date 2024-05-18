@@ -89,7 +89,6 @@ import print from 'print-js';
 import TableMaterial from './TableMaterial';
 import TableTypeMaterial from './TableTypeMaterial';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-
 import { reactive } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 import { useDeficitStore } from '@/stores/deficit';

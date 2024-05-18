@@ -129,11 +129,14 @@ import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/mixins/composable/useModal';
 import { useOperationStore } from '@/stores/operation';
+import { useScladStore } from '@/stores/sclad.ts';
 
 const store = useStore();
 const operationStore = useOperationStore();
-const emit = defineEmits(['unmount']);
+const scladStore = useScladStore();
+
 const props = defineProps(['parametrs', 'type_izd', 'mark_id', 'update']);
+const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
 
@@ -193,7 +196,7 @@ const save = async () => {
     metaloworking_id: state.metaloworking_id
   };
 
-  const res = await store.dispatch('fetchCreateMarks', data);
+  const res = await scladStore.fetchCreateMarks(data);
   emit('unmount', res);
   destroyModalF();
 };
@@ -202,7 +205,7 @@ const fethUpdate = async () => {
   if (!props.mark_id) return showMessage('', 'Произошла ошибка', 'e');
 
   state.loader = true;
-  const res = await store.dispatch('fetchUpdateMarks', {
+  const res = await scladStore.fetchUpdateMarks({
     id: props.mark_id,
     kol: state.kol,
     date_build: state.date,
@@ -247,7 +250,7 @@ onMounted(async () => {
 
   if (props.update) {
     if (!props.mark_id) return destroyModalF();
-    const mark = await store.dispatch('fetchOneMark', props.mark_id);
+    const mark = await scladStore.fetchOneMark(props.mark_id);
     state.loader = false;
     return updateVarilables(mark);
   }

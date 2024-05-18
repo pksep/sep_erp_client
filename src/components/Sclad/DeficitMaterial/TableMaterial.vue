@@ -250,14 +250,11 @@ import { eSelectSpan } from '@/js/methods';
 import ShipmentsModal from './ShipmentsToMaterial';
 import MaterialParentModal from './MaterialParentModal';
 import DescriptionModal from '@/UI/DescriptionModal';
-
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useDeficitStore } from '@/stores/deficit.ts';
 import { useMaterialStore } from '@/stores/material';
 
 const emits = defineEmits(['unmount_material']);
-const store = useStore();
 const deficitStore = useDeficitStore();
 const materialStore = useMaterialStore();
 
@@ -339,7 +336,7 @@ const openDescription = description => {
 onMounted(async () => {
   state.loader = true;
 
-  store.commit('clearCascheMaterial');
+  materialStore.clearCascheMaterial();
 
   await deficitStore.fetchGetAllDeficitPPM({
     working: props.sortByWorkings

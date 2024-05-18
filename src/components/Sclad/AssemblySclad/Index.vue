@@ -269,14 +269,13 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Assembly/OperationPathModal';
 import { useAssembleStore } from '@/stores/assemble.ts';
-
 import { onMounted, reactive, watch, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const cbedStore = useCbedStore();
-const store = useStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const state = reactive({
@@ -355,7 +354,7 @@ const unmount_select_object = async data => {
   let children_cbeds = null;
   // Получить всех детей по выбранному объекту
   if (select_type == 'prod') {
-    const { cbeds } = await store.dispatch('getAllChildrensListProduct', {
+    const { cbeds } = await productStore.getAllChildrensListProduct({
       product_id: obj.id
     });
     if (cbeds) children_cbeds = cbeds;
@@ -424,7 +423,7 @@ const returnDificits = (cbed, type) => {
 };
 
 const keySearch = str => {
-  store.commit('sortAssemply', str);
+  assembleStore.sortAssemply(str);
 };
 
 const showOperationLength = obj => {
@@ -451,7 +450,7 @@ const printPage = () => {
 };
 
 const exportToExcel = async () => {
-  const blob = await store.dispatch('fetchExportExcelAssembly');
+  const blob = await assembleStore.fetchExportExcelAssembly();
   if (!blob) return showMessage('', 'Не удалось сформировать таблицу', 'e');
 
   const link = document.createElement('a');
@@ -487,7 +486,7 @@ const returnStatus = (status, precent = null) => {
 };
 
 const toSetOrders = shipments => {
-  store.commit('filterAssemblByShipments', shipments.cbed_ids);
+  assembleStore.filterAssemblByShipments(shipments.cbed_ids);
 };
 
 const openIzd = ass => {

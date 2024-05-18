@@ -427,7 +427,9 @@ import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const store = useStore();
@@ -495,7 +497,7 @@ const unmountSelectObject = async data => {
   // Получить всех детей по выбранному объекту
   const { detals } =
     select_type == 'prod'
-      ? await store.dispatch('getAllChildrensListProduct', {
+      ? await productStore.getAllChildrensListProduct({
           product_id: obj.id
         })
       : await cbedStore.getAllChildrensListCbed({
@@ -578,8 +580,7 @@ const removeObject = async () => {
   if (!state.selectMetalloworking)
     return showMessage('', 'Выберите объект для удаления', 'w');
 
-  await store.dispatch(
-    'fetchMetalloworkingDelete',
+  await metalWorkingStore.fetchMetalloworkingDelete(
     state.selectMetalloworking.id
   );
   return showMessage('', 'Статус Металлообработки изменен', 's');

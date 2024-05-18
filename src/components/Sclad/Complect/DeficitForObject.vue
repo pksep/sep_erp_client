@@ -391,7 +391,6 @@ import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import DeepDeficitForObject from '@/components/Sclad/Complect/DeepDeficitForObject';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 import DeficitForObject from '@/components/Sclad/Complect/DeficitForObject';
 import { useAuthStore } from '@/stores/auth.ts';
@@ -399,19 +398,19 @@ import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
+import { useScladStore } from '@/stores/sclad.ts';
+import { useAssembleStore } from '@/stores/assemble.ts';
 import { useProductStore } from '@/stores/product';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
-const store = useStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const materialStore = useMaterialStore();
+const assembleStore = useAssembleStore();
+const scladStore = useScladStore();
 
-const emit = defineEmits(['unmount']);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emit);
 const props = defineProps({
   assemblyIdProps: {
     type: Number
@@ -423,6 +422,9 @@ const props = defineProps({
     }
   }
 });
+const emit = defineEmits(['unmount']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
 
 const state = reactive({
   izdel: null,
@@ -471,7 +473,7 @@ const pushingComplect = async () => {
       const cbed = await cbedStore.getOneCbEdById(iz.cb.id);
       if (!cbed) continue;
 
-      const { KOLVO_COLLECTED } = await store.dispatch('countValueKitByObj', {
+      const { KOLVO_COLLECTED } = await assembleStore.countValueKitByObj({
         izd_id: cbed.id,
         izd_type: 'cbed'
       });
@@ -483,18 +485,16 @@ const pushingComplect = async () => {
       });
 
       cbed.assemble = assemble?.length
-        ? await store.dispatch('fetchAssembleById', assemble[0].id)
+        ? await assembleStore.fetchAssembleById(assemble[0].id)
         : null;
 
-      const { needs_by_parent_scald_orders } = await store.dispatch(
-        'fetchNeedsByParent',
-        {
+      const { needs_by_parent_scald_orders } =
+        await scladStore.fetchNeedsByParent({
           type: 'cbed',
           id: cbed.id,
           parent_id: state.izdel.id,
           parent_type: state.assembly.type_izd
-        }
-      );
+        });
 
       state.izdel.cbs.push({
         type: 'СБ',
@@ -529,15 +529,13 @@ const pushingComplect = async () => {
         );
       }
 
-      const { needs_by_parent_scald_orders } = await store.dispatch(
-        'fetchNeedsByParent',
-        {
+      const { needs_by_parent_scald_orders } =
+        await scladStore.fetchNeedsByParent({
           type: 'detal',
           id: detal.id,
           parent_id: state.izdel.id,
           parent_type: state.assembly.type_izd
-        }
-      );
+        });
 
       state.izdel.dets.push({
         type: 'Д',
@@ -744,10 +742,7 @@ const getPrecentDone = (item, type) => {
 
 onMounted(async () => {
   state.loader = true;
-  const assembly = await store.dispatch(
-    'fetchAssembleById',
-    props.assemblyIdProps
-  );
+  const assembly = await assembleStore.fetchAssembleById(props.assemblyIdProps);
   state.loader = false;
 
   if (!assembly || !assembly?.cbed) {

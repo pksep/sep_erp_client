@@ -123,7 +123,9 @@ import ModalUsersList from '@/components/Users/ModalListUser';
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useAssembleStore } from '@/stores/assemble';
 
+const assembleStore = useAssembleStore();
 const store = useStore();
 const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
@@ -196,7 +198,7 @@ const startToWokring = async inx => {
     fd.append('added_quantity', kit.setValue);
 
     state.loader = true;
-    const res = await store.dispatch('fetchUpdateAssembleKit', fd);
+    const res = await assembleStore.fetchUpdateAssembleKit(fd);
     state.loader = false;
 
     if (res) return showMessage('', 'Сборочный набор изменен', 's');

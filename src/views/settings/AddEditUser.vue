@@ -221,11 +221,13 @@ import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import { isEmpty, random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useRolesStore } from '@/stores/roles.ts';
 
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
 const authStore = useAuthStore();
+const rolesStore = useRolesStore();
 const state = reactive({
   urlImg: '',
   imgShow: false,
@@ -237,7 +239,7 @@ const state = reactive({
   file_base: [],
   fileModalKe: null,
   loader: false,
-  allRoles: computed(() => store.getters.allRoles),
+  allRoles: computed(() => rolesStore.allRoles),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
   ),
@@ -393,7 +395,7 @@ const updateVariables = user => {
 
 onMounted(async () => {
   // Получаем роли
-  await store.dispatch('fetchRoles');
+  await rolesStore.fetchRoles();
 
   const { action, id: user_id } = route.params;
   if (action === 'edit') {

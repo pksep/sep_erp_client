@@ -167,19 +167,19 @@ import DetalModal from '@/components/BaseDetal/DetalModal';
 import PromptMiniModal from '@/UI/PromptMiniModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { showMessage } from '@/js';
-
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useDetalStore } from '@/stores/detal';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
+import { useScladStore } from '@/stores/sclad.ts';
 
 const cbedStore = useCbedStore();
 const productStore = useProductStore();
 const detalStore = useDetalStore();
-const store = useStore();
 const authStore = useAuthStore();
+const scladStore = useScladStore();
+
 const state = reactive({
   selectedCbEd: null,
   selecteProduct: null,
@@ -216,7 +216,7 @@ const resetInSets = async is_confirm => {
   if (!is_confirm) return;
 
   state.loader = true;
-  const result = await store.dispatch('fetchResetInSets');
+  const result = await scladStore.fetchResetInSets();
   if (!result) showMessage('', 'Не удалось обнулить в наборах', 'e');
   else {
     showMessage('', 'В наборах успешно обнулено', 's');
@@ -257,7 +257,7 @@ const infoDetal = () => {
 
 const setCbed = async (cbed, e) => {
   if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
-    store.commit('clearFilterDetalByProduct');
+    detalStore.clearFilterDetalByProduct();
     e.classList.remove('td-row-all');
     return (state.selectedCbEd = null);
   }
@@ -312,9 +312,9 @@ const keySearchProduct = v => {
 onMounted(async () => {
   state.loader = true;
 
-  await store.dispatch('fetchRemains', 'product');
-  await store.dispatch('fetchRemains', 'cbed');
-  await store.dispatch('fetchRemains', 'detal');
+  await scladStore.etchRemains('product');
+  await scladStore.etchRemains('cbed');
+  await scladStore.etchRemains('detal');
 
   state.loader = false;
 });

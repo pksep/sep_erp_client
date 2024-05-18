@@ -95,15 +95,12 @@ import { showMessage } from '@/js/';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
-import { useStore } from 'vuex';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/mixins/composable/useModal';
+import { useScladStore } from '@/stores/sclad.ts';
 
-const store = useStore();
+const scladStore = useScladStore();
 
-const emit = defineEmits([]);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emit);
 const props = defineProps({
   type: String,
   id: Number,
@@ -112,6 +109,9 @@ const props = defineProps({
     default: false
   }
 });
+const emit = defineEmits([]);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
 
 const state = reactive({
   loader: false,
@@ -155,7 +155,7 @@ const openModalInformation = (type, _id) => {
 onMounted(async () => {
   state.loader = true;
 
-  const data = await store.dispatch('fetchNeedsByParents', {
+  const data = await scladStore.fetchNeedsByParents({
     type: props.type,
     id: props.id
   });

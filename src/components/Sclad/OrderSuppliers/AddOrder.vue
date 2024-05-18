@@ -382,21 +382,22 @@ import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import { useScladStore } from '@/stores/sclad.ts';
 import { useDeficitStore } from '@/stores/deficit';
 
 const deficitStore = useDeficitStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
-const store = useStore();
 const materialStore = useMaterialStore();
-
-const emits = defineEmits(['unmount']);
+const scladStore = useScladStore();
 const authStore = useAuthStore();
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emits);
+const store = useStore();
 
 const props = defineProps(['parametrs', 'order_parametr', 'only_view']);
+const emits = defineEmits(['unmount']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
 
 const state = reactive({
   date_shipments: new Date().toLocaleString('ru-RU').split(',')[0],
@@ -458,9 +459,9 @@ watch(
   () => state.typeComing,
   async function (news) {
     state.loader = true;
-    if (news === 'Изделии') await store.dispatch('fetchRemains', 'product');
-    if (news === 'Сборки') await store.dispatch('fetchRemains', 'cbed');
-    if (news === 'Детали') await store.dispatch('fetchRemains', 'detal');
+    if (news === 'Изделии') await scladStore.fetchRemains('product');
+    if (news === 'Сборки') await scladStore.fetchRemains('cbed');
+    if (news === 'Детали') await scladStore.fetchRemains('detal');
 
     state.loader = false;
   }

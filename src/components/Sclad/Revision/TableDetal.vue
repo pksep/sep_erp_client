@@ -65,12 +65,10 @@ import DetalModal from '@/components/BaseDetal/DetalModal';
 import PromptMiniModal from '@/UI/PromptMiniModal';
 import revisionTable from '@/mixins/composable/revision_table';
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useDetalStore } from '@/stores/detal';
 
 const detalStore = useDetalStore();
-const store = useStore();
 const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
 const state = reactive({
@@ -98,7 +96,7 @@ const setObject = async (detal, e) => {
 };
 
 const keySearch = str => {
-  store.commit('filterDetalToArticle', String(str));
+  detalStore.filterDetalToArticle(String(str));
 };
 
 onMounted(() => {

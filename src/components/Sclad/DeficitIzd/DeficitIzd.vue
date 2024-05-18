@@ -255,15 +255,12 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import StartProduction from '@/components/Sclad/StartProductionModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import NormTimeOperation from '@/components/Sclad/NormTimeOperationModal';
-
 import { onMounted, reactive, watch, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useDeficitStore } from '@/stores/deficit.ts';
 import { useProductStore } from '@/stores/product';
 
 const productStore = useProductStore();
-const store = useStore();
 const deficitStore = useDeficitStore();
 const authStore = useAuthStore();
 const state = reactive({
@@ -307,7 +304,7 @@ const state = reactive({
 watch(
   () => state.selectEnumStatus,
   function (val) {
-    store.commit('changeStatusDeficitProduct', val);
+    productStore.changeStatusDeficitProduct(val);
   }
 );
 
