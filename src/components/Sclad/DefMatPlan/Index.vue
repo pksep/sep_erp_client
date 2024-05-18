@@ -8,7 +8,7 @@
           :modelsInclude="['detal']"
           @unmount_set="toSetOrders"
           @unmount_clear="unmount_clear"
-          :isShowWorkers="false"
+          :byCustomer="['buyer']"
         />
       </div>
 
