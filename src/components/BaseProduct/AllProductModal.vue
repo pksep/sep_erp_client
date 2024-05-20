@@ -64,7 +64,7 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 
 const emit = defineEmits(['unmount']);
 const store = useStore();

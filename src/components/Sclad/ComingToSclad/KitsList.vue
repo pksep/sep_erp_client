@@ -12,7 +12,7 @@
             <th>№</th>
             <th>Номер заказа</th>
             <th>Собрано</th>
-            <th>Отгружено по набору</th>
+            <th>Оприходовано</th>
             <th>Сотрудник</th>
             <th>Кол-во на отгрузку</th>
           </thead>
@@ -68,7 +68,7 @@ import { moreMinusNum } from '../../../js/methods';
 
 import { onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 
 const emits = defineEmits(['unmount']);
 const store = useStore();

@@ -131,7 +131,7 @@
               >
                 {{ detal.name }}
               </td>
-              <td class="center">{{ detal.date_shipments }}</td>
+              <td class="center">{{ detal?.shipments[0]?.date_shipments }}</td>
               <td class="center" @click="returnShipmentsDateModal(detal)">
                 <img
                   src="@/assets/img/link.jpg"
@@ -162,17 +162,15 @@
               <td class="center">{{ returnZnachCPU(detal) }}</td>
               <!-- ЧПУ --->
               <td class="center">
-                {{ detal.parametrs ? detal.parametrs.preTime.znach || 0 : 0 }}
+                {{ detal?.parametrs?.preTime.znach || 0 }}
               </td>
               <!-- Норма времени (подготовительное) -->
               <td class="center">
-                {{
-                  detal.parametrs ? detal.parametrs.helperTime.znach || 0 : 0
-                }}
+                {{ detal?.parametrs?.helperTime.znach || 0 }}
               </td>
               <!-- Норма времени (вспомогательное) -->
               <td class="center">
-                {{ detal.parametrs ? detal.parametrs.mainTime.znach || 0 : 0 }}
+                {{ detal?.parametrs?.mainTime.znach || 0 }}
               </td>
               <!-- Норма времени (основное) -->
               <td class="center">

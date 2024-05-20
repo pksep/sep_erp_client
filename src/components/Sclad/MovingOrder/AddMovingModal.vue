@@ -149,7 +149,7 @@ import { showMessage } from '@/js/';
 import AddFile from '@/components/FileBase/AddFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
 
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
 

@@ -70,7 +70,7 @@
 </template>
 <script setup>
 import { showMessage } from '@/js';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 

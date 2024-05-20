@@ -611,12 +611,12 @@ import { moreMinusNum } from '../../js/methods';
 import { useRouter } from 'vue-router';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useStore } from 'vuex';
-import { usePrintTable } from '../../mixins/composable/usePrintTable';
+import { usePrintTable } from '@/extensions/usePrintTable';
 
 const router = useRouter();
 const store = useStore();
 const props = defineProps(['type_operation_id', 'name_operaiton']);
-const { showOrHiddenTh, thToggleShow } = usePrintTable([
+const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th7',
   'th8',
   'th11',
@@ -656,7 +656,6 @@ const state = reactive({
   keyOperationPathModal: null,
   metaloworking_props: null,
 
-  hide_ths_print: ['th7', 'th8', 'th11', 'th25', 'th26', 'th27'],
   starting_print: false,
 
   css: {
@@ -777,7 +776,7 @@ const printPage = async () => {
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Операция: ' + props.name_operaiton,
-    ignoreElements: [...state.hide_ths_print, 'checbox_th', 'search_th'],
+    ignoreElements: [...hide_ths_print.value, 'checbox_th', 'search_th'],
     font_size: '10pt',
     maxWidth: '10%',
     onLoadingEnd: () => {

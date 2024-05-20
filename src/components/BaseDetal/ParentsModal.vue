@@ -18,7 +18,7 @@
 
 <script setup>
 import TableNode from '@/components/Materials/TableNode';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 
 const emits = defineEmits(['unmount']);
 const props = defineProps(['izd', 'no_show_izd', 'no_show_cb', 'no_show_det']);

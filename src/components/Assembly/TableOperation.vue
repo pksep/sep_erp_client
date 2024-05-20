@@ -550,7 +550,7 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Assembly/OperationPathModal';
 
-import { usePrintTable } from '@/mixins/composable/usePrintTable';
+import { usePrintTable } from '@/extensions/usePrintTable';
 import { onMounted, reactive, computed, watch, nextTick } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
@@ -560,13 +560,13 @@ const props = defineProps({
   name_operaiton: String
 });
 const store = useStore();
-const { showOrHiddenTh, thToggleShow } = usePrintTable([
+const router = useRouter();
+const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th8',
   'th9',
   'th12',
   'th14'
 ]);
-const router = useRouter();
 
 const state = reactive({
   loader: true,
@@ -596,8 +596,6 @@ const state = reactive({
 
   assemble_props: null,
   keyOperationPathModal: null,
-
-  hide_ths_print: ['th7', 'th8', 'th16'],
   starting_print: false,
 
   css: {
@@ -719,7 +717,7 @@ const printPage = async () => {
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Операция: ' + props.name_operaiton,
-    ignoreElements: [...state.hide_ths_print, 'checbox_th', 'search_th'],
+    ignoreElements: [...hide_ths_print.value, 'checbox_th', 'search_th'],
     font_size: '10pt',
     maxWidth: '10%',
     onLoadingEnd: () => {

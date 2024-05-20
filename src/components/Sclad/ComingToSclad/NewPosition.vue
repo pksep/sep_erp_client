@@ -48,7 +48,7 @@ import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 
 import { reactive, computed } from 'vue';
 import { useStore } from 'vuex';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 
 const emits = defineEmits(['unmount']);
 const store = useStore();

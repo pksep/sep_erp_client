@@ -107,7 +107,7 @@ import TreatmentEdit from '@/components/Sclad/EditTreatment';
 
 import { onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 
 const store = useStore();
 

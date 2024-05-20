@@ -78,7 +78,7 @@ import DetalModal from '@/components/BaseDetal/DetalModal';
 
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 
 const store = useStore();
 
