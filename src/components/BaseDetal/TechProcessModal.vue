@@ -251,20 +251,19 @@ import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import AddOperation from '@/components/BaseDetal/AddOperation';
-
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/mixins/composable/useModal';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useOperationStore } from '@/stores/operation';
+import { useTechProcess } from '@/stores/techprocess';
+
+const techProcessStore = useTechProcess();
+const authStore = useAuthStore();
+const operationStore = useOperationStore();
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
-
-const store = useStore();
-const authStore = useAuthStore();
-const operationStore = useOperationStore();
 const props = defineProps([
   'techProcessID',
   'izd',
@@ -394,7 +393,7 @@ const saveTechProcess = async () => {
   }
 
   deleteStorage();
-  const res = await store.dispatch('createTechProcess', state.formData);
+  const res = await techProcessStore.createTechProcess(state.formData);
   if (!res)
     return showMessage('', 'Не удалось обновить Технологический процесс', 'e');
   emits('unmount', {
@@ -451,8 +450,8 @@ onMounted(async () => {
 
   // если технологический процесс уже создан - получаем его
   if (props.techProcessID) {
-    store
-      .dispatch('fetchTechProcess', props.techProcessID)
+    techProcessStore
+      .fetchTechProcess(props.techProcessID)
       .then(res => {
         console.log('TechProcess: ', res);
 

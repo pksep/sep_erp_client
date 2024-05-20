@@ -3,25 +3,22 @@ import { ReqSse } from '@/js/req';
 import { createPinia, setActivePinia } from 'pinia';
 import { useSSEStore } from '@/stores/sseNotifications';
 import { useUsersStore } from '@/stores/users';
+import { useNotificationsStore } from '@/stores/notifications';
 
 const pinia = createPinia();
 setActivePinia(pinia);
 const sseStore = useSSEStore();
 const usersStore = useUsersStore();
+const notificationStore = useNotificationsStore();
 
 export class RouterSseEvents {
   #eventSSEListeners;
-  #store;
   #watchingPaths;
   #users;
 
   constructor() {
     this.#eventSSEListeners = [];
     this.#watchingPaths = [];
-  }
-
-  setStore(store) {
-    this.#store = store;
   }
 
   async getUsersForListener() {
@@ -32,7 +29,7 @@ export class RouterSseEvents {
   }
 
   removeListeners() {
-    this.#store.commit('removeAllUserActionNotified');
+    notificationStore.removeAllUserActionNotified();
     sseStore.removeAllSseNotified();
 
     this.#eventSSEListeners.forEach(el => el.close());

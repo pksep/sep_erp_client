@@ -30,13 +30,13 @@
   </div>
 </template>
 <script setup>
+import { useNotificationsStore } from '@/stores/notifications';
 import { useSSEStore } from '@/stores/sseNotifications';
 import { computed, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { useStore } from 'vuex';
 
+const notificationStore = useNotificationsStore();
 const sseStore = useSSEStore();
-const store = useStore();
 const router = useRouter();
 const state = reactive({
   messages: [],
@@ -45,7 +45,7 @@ const state = reactive({
 });
 
 watch(
-  () => store.userActionNotified,
+  () => notificationStore.userActionNotified,
   newVal => {
     state.messages = newVal;
     console.log(newVal);

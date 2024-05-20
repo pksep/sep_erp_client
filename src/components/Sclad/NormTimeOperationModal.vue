@@ -23,17 +23,17 @@
 </template>
 <script setup>
 import { OperationTime } from '@/js/operation';
-import { useStore } from 'vuex';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/mixins/composable/useModal';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import { useTechProcess } from '@/stores/techprocess';
 
+const techProcessesStore = useTechProcess();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
-const store = useStore();
 
 const props = defineProps(['type', 'izdelie']);
 const emit = defineEmits([]);
@@ -71,7 +71,7 @@ onMounted(async () => {
   } else return destroyModalF();
 
   if (state.tp && state.tp?.id) {
-    state.tp = await store.dispatch('fetchTechProcess', state.tp.id);
+    state.tp = await techProcessesStore.fetchTechProcess(state.tp.id);
     if (state.tp) state.operations = state.tp.operations;
   }
 });
