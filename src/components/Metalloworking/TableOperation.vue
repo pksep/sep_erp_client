@@ -607,7 +607,6 @@ import OperationPathModal from '@/components/Metalloworking/OperationPathMetalow
 import { moreMinusNum } from '@/js/methods';
 import { useRouter } from 'vue-router';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
-import { useStore } from 'vuex';
 import { usePrintTable } from '@/mixins/composable/usePrintTable';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
@@ -618,7 +617,9 @@ import { useOperationStore } from '@/stores/operation';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
 import { useUsersStore } from '@/stores/users';
+import { useWorkingStore } from '@/stores/working';
 
+const workingsStore = useWorkingStore();
 const usersStore = useUsersStore();
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
@@ -626,7 +627,6 @@ const cbedStore = useCbedStore();
 const operationStore = useOperationStore();
 const detalStore = useDetalStore();
 const router = useRouter();
-const store = useStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const scladStore = useScladStore();
@@ -684,7 +684,7 @@ const state = reactive({
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   getUsers: computed(() => usersStore.getUsers),
   getShipments: computed(() => shipmentsStore.getShipments),
-  getWorkings: computed(() => store.getters.getWorkings),
+  getWorkings: computed(() => workingsStore.getWorkings),
   pathCDN: computed(() => PATH_TO_FILE_CDN)
 });
 

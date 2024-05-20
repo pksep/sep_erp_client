@@ -297,7 +297,9 @@ import { useAuthStore } from '@/stores/auth.ts';
 import { reactive, onMounted, computed, nextTick } from 'vue';
 import { useStore } from 'vuex';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useWorkingStore } from '@/stores/working';
 
+const workingsStore = useWorkingStore();
 const store = useStore();
 const authStore = useAuthStore();
 const providerStore = useProvidersStore();
@@ -334,7 +336,7 @@ const state = reactive({
   update_mini_nav: 0,
   getAllDeliveries: computed(() => providerStore.getAllDeliveries),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
-  getWorkings: computed(() => store.getters.getWorkings),
+  getWorkings: computed(() => workingsStore.getWorkings),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -352,8 +354,8 @@ const unmount_order = () => {
 
 const unmount_working = async _id => {
   if (!_id) return false;
-  store.commit('deleteOneWorkign', _id);
-  const works = await store.dispatch('fetchOneWorking', _id);
+  workingsStore.deleteOneWorkign(_id);
+  const works = await workingsStore.fetchOneWorking(_id);
   openWorkers(works);
 
   sortWorkers();
@@ -389,7 +391,7 @@ const filterType = number => {
   state.select_nav = number;
 
   // Очищаем временныйе массивы
-  store.commit('filterToSearchWorkings', '');
+  workingsStore.filterToSearchWorkings('');
   filterStrAss('');
   filterStrMetall('');
 
@@ -422,7 +424,7 @@ const filterType = number => {
 
 const getArchives = async () => {
   state.loader = true;
-  await store.dispatch('fetchAllWorkings', state.arhives);
+  await workingsStore.fetchAllWorkings(state.arhives);
   sortWorkers();
   state.loader = false;
 };
@@ -445,7 +447,7 @@ const sortWorkers = () => {
 const keySearch = str => {
   switch (state.select_nav) {
     case 1: // Показать все
-      store.commit('filterToSearchWorkings', str);
+      workingsStore.filterToSearchWorkings(str);
       filterStrAss(str);
       filterStrMetall(str);
       break;
@@ -461,7 +463,7 @@ const keySearch = str => {
       state.show_metall = true;
       break;
     case 5: // Получаем архив и заменяем все на Архив
-      store.commit('filterToSearchWorkings', str);
+      workingsStore.filterToSearchWorkings(str);
       filterStrAss(str);
       filterStrMetall(str);
       break;
@@ -520,7 +522,7 @@ const filterStrMetall = str => {
 onMounted(async () => {
   state.loader = true;
   await store.dispatch('fetchGetDeliveries');
-  await store.dispatch('fetchAllWorkings');
+  await workingsStore.fetchAllWorkings();
 
   sortWorkers();
 

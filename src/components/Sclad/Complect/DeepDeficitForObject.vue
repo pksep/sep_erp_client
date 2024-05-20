@@ -536,7 +536,6 @@ import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 import shipmentForIzd from '@/mixins/composable/shipmentsForIzd';
 import { useAuthStore } from '@/stores/auth.ts';
@@ -547,11 +546,12 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { useScladStore } from '@/stores/sclad.ts';
+import { useWorkingStore } from '@/stores/working';
 
+const workingsStore = useWorkingStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
-const store = useStore();
 const authStore = useAuthStore();
 const buyerStore = useBuyerStore();
 const metalWorkingStore = useMetalworkingStore();
@@ -1010,7 +1010,7 @@ onMounted(async () => {
     state.loader = true;
     await pushingComplect();
     await buyerStore.fetchAllBuyers(true);
-    await store.dispatch('fetchAllWorkings');
+    await workingsStore.fetchAllWorkings();
 
     const { shipments } =
       props.assembly.type_izd === 'cbed'
@@ -1037,7 +1037,7 @@ onMounted(async () => {
       }
     }
 
-    const wokring = await store.dispatch('fetchWorkingByObject', {
+    const wokring = await workingsStore.fetchWorkingByObject({
       id_object: state.izdel.id,
       type_object: props.assembly.type_izd
     });

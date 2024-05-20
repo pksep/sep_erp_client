@@ -511,7 +511,9 @@ import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import { useWorkingStore } from '@/stores/working';
 
+const workingsStore = useWorkingStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
@@ -1053,7 +1055,7 @@ onMounted(async () => {
   state.loader = true;
   await store.dispatch('fetchGetDeliveriesComing');
   editVariable();
-  await store.dispatch('fetchAllWorkings');
+  await workingsStore.fetchAllWorkings();
   state.loader = false;
 });
 </script>

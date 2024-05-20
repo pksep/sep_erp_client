@@ -386,16 +386,16 @@ import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
 import { useAuthStore } from '@/stores/auth.ts';
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
+import { useWorkingStore } from '@/stores/working';
 
+const workingsStore = useWorkingStore();
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
-const store = useStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const state = reactive({
@@ -438,8 +438,7 @@ const state = reactive({
   starting_print: false,
   getShipments: computed(() => shipmentsStore.getShipments),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
-  ShipmentList: computed(() => store.getters.ShipmentList),
-  getWorkings: computed(() => store.getters.getWorkings),
+  getWorkings: computed(() => workingsStore.getWorkings),
   pathCDN: computed(() => PATH_TO_FILE_CDN),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(

@@ -57,11 +57,11 @@
 <script setup>
 import { showMessage } from '@/js/';
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/mixins/composable/useModal';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useWorkingStore } from '@/stores/working';
 
-const store = useStore();
+const workingsStore = useWorkingStore();
 const authStore = useAuthStore();
 const emit = defineEmits(['unmount_treatment', 'unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -95,7 +95,7 @@ const save = async () => {
     id: state.treatment.id
   };
 
-  const res = await store.dispatch('fetchUpdateWorkerItem', data);
+  const res = await workingsStore.fetchUpdateWorkerItem(data);
   res
     ? showMessage('', 'Успешно', 's')
     : showMessage('', 'Произошла ошибка при изменении', 'e');

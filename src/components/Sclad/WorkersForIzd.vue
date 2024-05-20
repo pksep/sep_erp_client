@@ -60,10 +60,10 @@
 <script setup>
 import { showMessage } from '@/js/';
 import { reactive, onMounted } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
+import { useWorkingStore } from '@/stores/working';
 
-const store = useStore();
+const workingsStore = useWorkingStore();
 
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -91,7 +91,7 @@ const delPos = async pos => {
   if (!pos?.id || !props.acess) return false;
   state.loader = true;
 
-  const res = await store.dispatch('fetchWorkingItemDelete', pos.id);
+  const res = await workingsStore.fetchWorkingItemDelete(pos.id);
 
   state.loader = false;
   if (res) {
@@ -118,7 +118,7 @@ const changeKolShipments = async (val, inx) => {
       id: _id
     };
 
-    const res = await store.dispatch('fetchUpdateWorkerItem', data);
+    const res = await workingsStore.fetchUpdateWorkerItem(data);
 
     res
       ? showMessage('', 'Успешно', 's')
@@ -140,7 +140,7 @@ onMounted(async () => {
 
   if (!state.work || !props.izd?.id) return destroyModalF();
 
-  state.komplect = await store.dispatch('fetchWorkingByObject', {
+  state.komplect = await workingsStore.fetchWorkingByObject({
     id_object: props.izd.id,
     type_object: state.type
   });

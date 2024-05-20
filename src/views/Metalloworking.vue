@@ -406,7 +406,6 @@
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
-import { useStore } from 'vuex';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
@@ -429,12 +428,13 @@ import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
+import { useWorkingStore } from '@/stores/working';
 
+const workingsStore = useWorkingStore();
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
-const store = useStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const state = reactive({
@@ -470,8 +470,7 @@ const state = reactive({
 
   getShipments: computed(() => shipmentsStore.getShipments),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
-  ShipmentList: computed(() => store.getters.ShipmentList),
-  getWorkings: computed(() => store.getters.getWorkings),
+  getWorkings: computed(() => workingsStore.getWorkings),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('metalloworking', 'changeEverything')
   ),

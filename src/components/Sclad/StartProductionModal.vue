@@ -87,11 +87,11 @@
 import { showMessage } from '@/js/';
 import DatePicterCustom from '@/UI/DatePicter';
 import { reactive, onMounted } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 import { useDeficitStore } from '@/stores/deficit.ts';
+import { useWorkingStore } from '@/stores/working';
 
-const store = useStore();
+const workingsStore = useWorkingStore();
 const deficitStore = useDeficitStore();
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -160,7 +160,7 @@ const start = async () => {
     return showMessage('', 'Комплектация не определена', 'w');
 
   state.loading = true;
-  const res = await store.dispatch('fetchCreateWorking', {
+  const res = await workingsStore.fetchCreateWorking({
     workers_complect: working,
     workers_data
   });
@@ -195,7 +195,7 @@ onMounted(async () => {
     if (!item.my_kolvo || item.my_kolvo < 1) item.my_kolvo = item.min_remaining;
   }
   const count =
-    (await store.dispatch('fetchWorkingsCount')) || new Date().getTime();
+    (await workingsStore.fetchWorkingsCount()) || new Date().getTime();
   state.number_order =
     state.date_order.slice(state.date_order.length - 2) +
     '-' +

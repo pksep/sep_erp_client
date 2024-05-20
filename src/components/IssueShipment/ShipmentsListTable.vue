@@ -131,7 +131,6 @@ import { eSelectSpan } from '@/js/methods';
 import ShipmentsModal from './ShipmentsModal';
 import { handleScroll } from '@/js/pagination';
 import WorkerModal from '@/components/Sclad/WorkerModal';
-import { useStore } from 'vuex';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useAssembleStore } from '@/stores/assemble';
@@ -141,7 +140,6 @@ import { useWorkingStore } from '@/stores/working';
 const workingsStore = useWorkingStore();
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
-const store = useStore();
 const metalWorkingStore = useMetalworkingStore();
 const props = defineProps({
   isShowWorkers: {
@@ -357,7 +355,7 @@ onMounted(async () => {
   state.loader = true;
   state.varShipment = state.getShipments;
   shipmentsStore.clearShipments();
-  store.commit('clearWorkings');
+  workingsStore.clearWorkings();
   await fetchData();
   scrollRef.value = document.querySelector('.shipment_container');
   nextTick(() => {

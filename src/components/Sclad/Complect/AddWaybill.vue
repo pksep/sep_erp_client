@@ -910,7 +910,6 @@ import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
 import AddWaybill from './AddWaybill';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useModal } from '@/mixins/composable/useModal';
 import shipmentForIzd from '@/mixins/composable/shipmentsForIzd';
@@ -921,11 +920,12 @@ import { useCbedStore } from '@/stores/cbed';
 import { useScladStore } from '@/stores/sclad.ts';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { useProductStore } from '@/stores/product';
+import { useWorkingStore } from '@/stores/working';
 
+const workingsStore = useWorkingStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
-const store = useStore();
 const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
 const scladStore = useScladStore();
@@ -1387,7 +1387,7 @@ onMounted(async () => {
   state.material = ass.material;
 
   state.loader = true;
-  await store.dispatch('fetchAllWorkings');
+  await workingsStore.fetchAllWorkings();
 
   const ava =
     state.ass.type_izd == 'cbed'
@@ -1399,7 +1399,7 @@ onMounted(async () => {
 
   // Нужно получить все сборки которые только есть у объекта.
   state.loader = true;
-  const wokring = await store.dispatch('fetchWorkingByObject', {
+  const wokring = await workingsStore.fetchWorkingByObject({
     id_object: state.ass.cbed_id,
     type_object: state.ass.type_izd
   });
