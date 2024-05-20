@@ -616,7 +616,9 @@ import { useScladStore } from '@/stores/sclad';
 import { useCbedStore } from '@/stores/cbed';
 import { useOperationStore } from '@/stores/operation';
 import { useProductStore } from '@/stores/product';
+import { useShipmentStore } from '@/stores/shipments';
 
+const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const operationStore = useOperationStore();
@@ -679,7 +681,7 @@ const state = reactive({
   ),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   getUsers: computed(() => store.getters.getUsers),
-  getShipments: computed(() => store.getters.getShipments),
+  getShipments: computed(() => shipmentsStore.getShipments),
   getWorkings: computed(() => store.getters.getWorkings),
   pathCDN: computed(() => PATH_TO_FILE_CDN)
 });

@@ -428,7 +428,9 @@ import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import { useShipmentStore } from '@/stores/shipments';
 
+const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
@@ -466,7 +468,7 @@ const state = reactive({
   arr_for_operations_modal: [],
   starting_print: false,
 
-  getShipments: computed(() => store.getters.getShipments),
+  getShipments: computed(() => shipmentsStore.getShipments),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   ShipmentList: computed(() => store.getters.ShipmentList),
   getWorkings: computed(() => store.getters.getWorkings),

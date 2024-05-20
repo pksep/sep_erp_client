@@ -228,14 +228,14 @@ import DatePicterCustom from '@/UI/DatePicter';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import TableDocument from '@/components/FileBase/TableDocument';
 import KomplectModal from '@/components/IssueShipment/KomplectModal';
-
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useShipmentStore } from '@/stores/shipments';
+
+const shipmentsStore = useShipmentStore();
+const authStore = useAuthStore();
 
 const emits = defineEmits(['unmount']);
-const store = useStore();
-const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -365,14 +365,11 @@ const fetchSave = async (child = [], sh_id = state.shipments.id) => {
   state.formData.append('childrens', JSON.stringify(child));
 
   state.loader = true;
-  const saveResult = await store.dispatch(
-    'fetchCreateShComplit',
-    state.formData
-  );
+  const saveResult = await shipmentsStore.fetchCreateShComplit(state.formData);
   state.loader = false;
 
   if (saveResult) {
-    store.commit('setStatusShipments', sh_id);
+    shipmentsStore.setStatusShipments(sh_id);
     showMessage('', 'Отгрузка произошла успешно ' + state.number_order, 's');
   } else showMessage('', 'Произошла ошибка при Отгрузке!', 'e');
 
@@ -381,7 +378,7 @@ const fetchSave = async (child = [], sh_id = state.shipments.id) => {
 
 const openDocuments = async shipments => {
   if (!shipments.id) return showMessage('', 'Документов нет', 'w');
-  const ships = await store.dispatch('fetchDocumentsShipments', shipments.id);
+  const ships = await shipmentsStore.fetchDocumentsShipments(shipments.id);
 
   if (ships.documents && ships.documents.length) {
     for (const doc of ships.documents) {
@@ -409,7 +406,7 @@ onMounted(async () => {
 
     if (!props.selected_sh || !props.selected_sh.length) {
       // Если заказов нет и только один переданный
-      const result = await store.dispatch('fetchAllShipmentsById', {
+      const result = await shipmentsStore.fetchAllShipmentsById({
         id: props.shipments_id,
         light: true
       });

@@ -340,15 +340,15 @@ import ProductList from '@/components/BaseProduct/AllProductModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
 import BaseProductAllModal from '@/components/BaseProduct/BaseProductAllModal';
-import { useStore } from 'vuex';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
+import { useShipmentStore } from '@/stores/shipments';
 
+const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
-const store = useStore();
 const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
 const route = useRoute();
@@ -411,8 +411,8 @@ const state = reactive({
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   ),
   allBuyer: computed(() => buyerStore.allBuyer),
-  getOneShipments: computed(() => store.getters.getOneShipments),
-  getParentsShipments: computed(() => store.getters.getParentsShipments)
+  getOneShipments: computed(() => shipmentsStore.getOneShipments),
+  getParentsShipments: computed(() => shipmentsStore.getParentsShipments)
 });
 
 watch(
@@ -555,7 +555,7 @@ const editVariable = async () => {
 };
 
 const updateData = async (id = route.params.id) => {
-  const shipments = await store.dispatch('fetchAllShipmentsById', {
+  const shipments = await shipmentsStore.fetchAllShipmentsById({
     id,
     light: true
   });
@@ -563,12 +563,12 @@ const updateData = async (id = route.params.id) => {
     state.loader = false;
     return router.back();
   }
-  store.commit('setOneShipment', shipments);
+  shipmentsStore.setOneShipment(shipments);
   editVariable();
 
   const ship_id_for_children = shipments.parent_id || shipments.id;
 
-  const childrens = await store.dispatch('fetchIncludesFolderSh', {
+  const childrens = await shipmentsStore.fetchIncludesFolderSh('', {
     id: ship_id_for_children,
     includes: ['childrens']
   });
@@ -593,7 +593,7 @@ const addNewPositionProduct = async () => {
   await updateData(id);
   state.loader = false;
 
-  store.commit('filterToParentShipments', id);
+  shipmentsStore.filterToParentShipments(id);
 
   router.push(`/addorder/false/${id}/${0}`);
 };
@@ -761,7 +761,7 @@ const saveOrder = async () => {
       state.formData.append('data', JSON.stringify(data));
 
       state.loader = true;
-      const res = await store.dispatch('fetchUpdateShipments', state.formData);
+      const res = await shipmentsStore.fetchUpdateShipments(state.formData);
       state.loader = false;
 
       if (res) {
@@ -783,7 +783,7 @@ const saveOrder = async () => {
     state.formData.append('data', JSON.stringify(data));
 
     state.loader = true;
-    const res = await store.dispatch('fetchCreateShipments', state.formData);
+    const res = await shipmentsStore.fetchCreateShipments(state.formData);
 
     state.loader = false;
 
@@ -845,7 +845,7 @@ onMounted(async () => {
   if (edit === 'true') {
     await updateData();
   } else if (Number(parent_id)) {
-    store.commit('filterToParentShipments', Number(parent_id));
+    shipmentsStore.filterToParentShipments(Number(parent_id));
   }
 
   state.loader = false;

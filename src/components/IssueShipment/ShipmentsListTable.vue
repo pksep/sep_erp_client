@@ -135,7 +135,9 @@ import { useStore } from 'vuex';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useAssembleStore } from '@/stores/assemble';
+import { useShipmentStore } from '@/stores/shipments';
 
+const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
 const store = useStore();
 const metalWorkingStore = useMetalworkingStore();
@@ -175,9 +177,9 @@ const state = reactive({
 
   select_worker_id: null,
   key_worker: random(1, 999),
-  getShipments: computed(() => store.getters.getShipments),
+  getShipments: computed(() => shipmentsStore.getShipments),
   getWorkings: computed(() => store.getters.getWorkings),
-  getShipmentsCount: computed(() => store.getters.getShipmentsCount),
+  getShipmentsCount: computed(() => shipmentsStore.getShipmentsCount),
   getWorkingsCount: computed(() => store.getters.getWorkingsCount)
 });
 const scrollRef = ref(null);
@@ -187,7 +189,7 @@ const unmount_shpment = async () => {
   state.currentPageShipments = 1;
   state.serchDataShipment = '';
   state.currentPageShipments = 1;
-  store.commit('clearShipments');
+  shipmentsStore.clearShipments();
   store.commit('clearWorkings');
   await fetchData();
   state.loader = false;
@@ -198,7 +200,7 @@ const mouseLeave = () => {
 };
 
 const fetchData = async () => {
-  await store.dispatch('fetchAllShipmentsAssemblePagination', {
+  await shipmentsStore.fetchAllShipmentsAssemblePagination({
     searchString: state.serchDataShipment,
     light: true,
     modelsInclude: JSON.stringify(props.modelsInclude),
@@ -216,7 +218,7 @@ const tooltipInfo = async order => {
   state.shipments_info = null;
   setTimeout(async () => {
     if (!state.miniData) return false;
-    const res = await store.dispatch('fetchIncludesFolderSh', {
+    const res = await shipmentsStore.fetchIncludesFolderSh({
       id: order.id,
       includes: ['product', 'buyer']
     });
@@ -235,7 +237,7 @@ const toSetOrders = async (shipments, e) => {
     assembleStore.breackFIlterAssembl();
   }
   state.span_ship = eSelectSpan(state.span_ship, e, 'checkbox_block_select');
-  const res = await store.dispatch('fetchAllIzdToShipments', shipments.id);
+  const res = await shipmentsStore.fetchAllIzdToShipments(shipments.id);
   res.cbed_ids = res.cbeds.map(cbed => {
     if (cbed?.id) {
       return cbed.id;
@@ -257,7 +259,7 @@ const keySearch = async (str, filterByOrder = false) => {
   state.loader = true;
   state.serchDataShipment = str;
   state.currentPageShipments = 1;
-  store.commit('clearShipments');
+  shipmentsStore.clearShipments();
   store.commit('clearWorkings');
   if (!filterByOrder) emit('update_data');
   await fetchData();
@@ -352,7 +354,7 @@ const callPagination = event => {
 onMounted(async () => {
   state.loader = true;
   state.varShipment = state.getShipments;
-  store.commit('clearShipments');
+  shipmentsStore.clearShipments();
   store.commit('clearWorkings');
   await fetchData();
   scrollRef.value = document.querySelector('.shipment_container');

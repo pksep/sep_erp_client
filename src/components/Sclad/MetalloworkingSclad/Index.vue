@@ -390,7 +390,9 @@ import { useStore } from 'vuex';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import { useShipmentStore } from '@/stores/shipments';
 
+const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const store = useStore();
@@ -434,7 +436,7 @@ const state = reactive({
 
   hide_ths_print: ['th7', 'th11', 'th13', 'th14'],
   starting_print: false,
-  getShipments: computed(() => store.getters.getShipments),
+  getShipments: computed(() => shipmentsStore.getShipments),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   ShipmentList: computed(() => store.getters.ShipmentList),
   getWorkings: computed(() => store.getters.getWorkings),
@@ -451,7 +453,7 @@ const state = reactive({
 
 const unmount_get_all = async () => {
   state.loader = true;
-  await metalWorkingStore.fetchAllShipmentsMetaloworking({ light: true });
+  await shipmentsStore.fetchAllShipmentsMetaloworking({ light: true });
   state.loader = false;
 };
 

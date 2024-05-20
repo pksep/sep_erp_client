@@ -1,0 +1,50 @@
+import Req, { Reqi } from '@/js/req';
+import { defineStore } from 'pinia';
+
+export const useSettingsStore = defineStore('settings', {
+  state: () => ({
+    _db: []
+  }),
+  getters: {
+    getDB: state => state._db
+  },
+  actions: {
+    async fetchDB() {
+      const res = await Req(`api/settings/db/`);
+      if (res.ok == true) {
+        const result = await res.json();
+        this.setDB(result);
+        return result;
+      }
+    },
+    async fetchAddDB() {
+      return await Reqi(`api/settings/db/new/`);
+    },
+    async fetchDropDB(name_dump) {
+      const res = await Req(`api/settings/db/${name_dump}`, {
+        method: 'delete'
+      });
+      if (res.ok) this.filterDB(name_dump);
+    },
+    async fetchInactionHors() {
+      const res = await Req(`api/settings/inaction/`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
+    },
+    async fetchChangeInaction(hors) {
+      const res = await Req(`api/settings/inaction/${hors}`, {
+        method: 'put'
+      });
+      if (!res.ok) return false;
+      return true;
+    },
+    setDB(result) {
+      this._db = result;
+    },
+    filterDB(name_dump) {
+      this._db = this._db.filter(db => db.name != name_dump);
+    }
+  }
+});

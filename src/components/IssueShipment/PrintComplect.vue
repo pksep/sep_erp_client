@@ -118,13 +118,13 @@ import { shipmentsNullOne } from '@/js/';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
 import { computed, onMounted, reactive } from 'vue';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
-import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
+import { useShipmentStore } from '@/stores/shipments';
 
+const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
-const store = useStore();
 const buyerStore = useBuyerStore();
 
 const props = defineProps({
@@ -142,7 +142,7 @@ const state = reactive({
   list_cbed_detal: [],
   childrens: [],
   buyer: null,
-  getOneShipments: computed(() => store.getters.getOneShipments),
+  getOneShipments: computed(() => shipmentsStore.getOneShipments),
   allBuyer: computed(() => buyerStore.allBuyer)
 });
 
@@ -176,19 +176,19 @@ const childrenSord = async id => {
   try {
     state.list_cbed_detal = [];
 
-    const result = await store.dispatch('fetchAllShipmentsById', {
+    const result = await shipmentsStore.fetchAllShipmentsById({
       id,
       light: true
     });
 
     if (!result) return destroyModalF();
-    store.commit('setOneShipment', result);
+    shipmentsStore.setOneShipment(result);
     if (result.list_cbed_detal)
       state.list_cbed_detal = JSON.parse(result.list_cbed_detal);
 
     const ship_id_for_children = result.parent_id || result.id;
 
-    const childrens = await store.dispatch('fetchIncludesFolderSh', {
+    const childrens = await shipmentsStore.fetchIncludesFolderSh({
       id: ship_id_for_children,
       includes: ['childrens']
     });
