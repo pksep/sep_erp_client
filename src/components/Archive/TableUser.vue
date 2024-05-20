@@ -35,14 +35,14 @@
 <script setup>
 import { eSelectSpan } from '@/js/methods';
 import { computed, reactive } from 'vue';
-import { useStore } from 'vuex';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
+const usersStore = useUsersStore();
 
 const state = reactive({
   selected: null,
   tr: null,
-  getUsers: computed(() => store.getters.getUsers)
+  getUsers: computed(() => usersStore.getUsers)
 });
 
 const setObject = (user, e) => {
@@ -51,7 +51,7 @@ const setObject = (user, e) => {
 };
 
 const keySearch = str => {
-  store.commit('searchUser', String(str));
+  usersStore.searchUser(String(str));
 };
 </script>
 <style>

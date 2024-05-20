@@ -175,15 +175,14 @@ import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
-
 import { onMounted, reactive, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { useStore } from 'vuex';
 import { useEquipmentStore } from '@/stores/equipment.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useNavigationStore } from '@/stores/navigation';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
+const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const router = useRouter();
 const route = useRoute();
@@ -221,7 +220,7 @@ const state = reactive({
   dataMedia: [],
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
   allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
-  getUsers: computed(() => store.getters.getUsers),
+  getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseEquipment', 'changeEverything')
   )
@@ -296,7 +295,6 @@ const file_unmount = e => {
   state.formData = e.formData;
 
   for (const file of state.formData.getAll('document')) {
-    // state.docFiles.push(file);
     const sliderData = {
       path: file.url,
       type: file.typefile,
@@ -338,7 +336,7 @@ const addFileModal = () => {
 onMounted(async () => {
   state.loader = true;
   await equipmentStore.fetchAllEquipmentType();
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   await equipmentStore.getAllEquipmentPType();
   state.loader = false;
 });

@@ -222,7 +222,6 @@ import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import HaracteristicZag from './HaracteristicZag';
 import HistoryActions from '@/components/HistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
-import { useStore } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
@@ -232,11 +231,12 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
+import { useUsersStore } from '@/stores/users';
 
+const usersStore = useUsersStore();
 const detalStore = useDetalStore();
 const router = useRouter();
 const route = useRoute();
-const store = useStore();
 const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
 const props = defineProps(['editAndCopt']);
@@ -296,7 +296,7 @@ const state = reactive({
   loader: false,
   show_harater_zag: false,
   getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
-  getUsers: computed(() => store.getters.getUsers),
+  getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
   )
@@ -501,7 +501,7 @@ onMounted(async () => {
   detalStore.addOneSelectDetal(res);
 
   state.loader = true;
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   const detal = state.getOneSelectDetal;
   state.obj.articl = detal.articl;

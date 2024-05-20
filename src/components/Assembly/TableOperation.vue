@@ -552,7 +552,6 @@ import OperationPathModal from '@/components/Assembly/OperationPathModal';
 
 import { usePrintTable } from '@/mixins/composable/usePrintTable';
 import { onMounted, reactive, computed, watch, nextTick } from 'vue';
-import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { useAuthStore } from '@/stores/auth.ts';
@@ -560,10 +559,11 @@ import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useScladStore } from '@/stores/sclad.ts';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import { useUsersStore } from '@/stores/users';
 
+const usersStore = useUsersStore();
 const productStore = useProductStore();
 const router = useRouter();
-const store = useStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const scladStore = useScladStore();
@@ -617,7 +617,7 @@ const state = reactive({
     tbody_header: 'fixed_table_85'
   },
   getAssembles: computed(() => assembleStore.getAssembles),
-  getUsers: computed(() => store.getters.getUsers),
+  getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   ),
@@ -867,7 +867,7 @@ const clearAllAssembly = async () => {
 const initialAssembleTypeOperation = async () => {
   state.loader = true;
   await assembleStore.fetchAllAssembleTypeOperation(props.type_operation_id);
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   for (const item of state.getAssembles) {
     const newItem = { id: item.id, beforeCreateCount: 0, beforeName: '' };

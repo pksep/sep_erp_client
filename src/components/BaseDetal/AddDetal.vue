@@ -191,17 +191,17 @@ import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
-import { useStore } from 'vuex';
 import { useRoute, useRouter } from 'vue-router';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
+import { useUsersStore } from '@/stores/users';
 
+const usersStore = useUsersStore();
 const detalStore = useDetalStore();
 const route = useRoute();
 const router = useRouter();
-const store = useStore();
 const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
 const state = reactive({
@@ -253,7 +253,7 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
   ),
-  getUsers: computed(() => store.getters.getUsers)
+  getUsers: computed(() => usersStore.getUsers)
 });
 
 watch('obj.articl', async (val, last_val) => {
@@ -423,7 +423,7 @@ const addFileModal = () => {
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   state.data_arr = await detalStore.getAllDetalsArticl();
   state.loader = false;
 });

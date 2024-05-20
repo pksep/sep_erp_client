@@ -263,16 +263,15 @@ import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
-
 import { onMounted, reactive, watch, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useNavigationStore } from '@/stores/navigation';
 import { useCbedStore } from '@/stores/cbed';
+import { useUsersStore } from '@/stores/users';
 
+const usersStore = useUsersStore();
 const cbedStore = useCbedStore();
-const store = useStore();
 const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
 const router = useRouter();
@@ -322,7 +321,7 @@ const state = reactive({
   fileModalKey: random(1, 999),
   loader: false,
   dataMedia: [],
-  getUsers: computed(() => store.getters.getUsers),
+  getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseCbed', 'changeEverything')
   )
@@ -549,7 +548,7 @@ const addFileModal = () => {
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   state.data_arr = await cbedStore.getAllCbedArticl();
   state.loader = false;
 });

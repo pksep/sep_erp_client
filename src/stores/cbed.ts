@@ -1,5 +1,4 @@
 import Req, { Reqi } from '@/js/req';
-import { sortState } from '@/js/index';
 import { defineStore, createPinia, setActivePinia } from 'pinia';
 import { useAuthStore } from './auth';
 const pinia = createPinia();

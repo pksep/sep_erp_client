@@ -293,16 +293,15 @@ import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
-
 import { onMounted, reactive, watch, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useNavigationStore } from '@/stores/navigation';
 import { useCbedStore } from '@/stores/cbed';
+import { useUsersStore } from '@/stores/users';
 
+const usersStore = useUsersStore();
 const cbedStore = useCbedStore();
-const store = useStore();
 const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
 const router = useRouter();
@@ -358,7 +357,7 @@ const state = reactive({
 
   action_modal_key: null,
   dataMedia: [],
-  getUsers: computed(() => store.getters.getUsers),
+  getUsers: computed(() => usersStore.getUsers),
   getOneSelectCbEd: computed(() => cbedStore.getOneSelectCbEd),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseCbed', 'changeEverything')
@@ -658,7 +657,7 @@ onMounted(async () => {
   cbedStore.setOneCbed(res);
 
   state.loader = true;
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   state.data_arr = await cbedStore.getAllCbedArticl();
   let izd_products = await cbedStore.getOneCbEdField({
     fields: 'products',

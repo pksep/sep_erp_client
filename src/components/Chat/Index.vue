@@ -149,7 +149,9 @@ import { computed, onMounted, reactive, nextTick } from 'vue';
 import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useSocketStore } from '@/stores/socket';
+import { useUsersStore } from '@/stores/users';
 
+const usersStore = useUsersStore();
 const socketStore = useSocketStore();
 const store = useStore();
 const authStore = useAuthStore();
@@ -190,7 +192,7 @@ const state = reactive({
   ],
 
   sorting_messages: [],
-  getUsers: computed(() => store.getters.getUsers),
+  getUsers: computed(() => usersStore.getUsers),
   getSocket: computed(() => socketStore.getSocket),
   getAuth: computed(() => authStore.getAuth)
 });
@@ -306,7 +308,7 @@ const scrollToBotton = () => {
 };
 
 onMounted(async () => {
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: true });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: true });
 
   if (!state.getAuth?.id) return false;
 

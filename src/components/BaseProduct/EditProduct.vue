@@ -321,16 +321,15 @@ import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
-
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useNavigationStore } from '@/stores/navigation';
 import { useProductStore } from '@/stores/product';
+import { useUsersStore } from '@/stores/users';
 
+const usersStore = useUsersStore();
 const productStore = useProductStore();
-const store = useStore();
 const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
 const route = useRoute();
@@ -392,7 +391,7 @@ const state = reactive({
   loader: false,
 
   action_modal_key: null,
-  getUsers: computed(() => store.getters.getUsers),
+  getUsers: computed(() => usersStore.getUsers),
   getOneSelectProduct: computed(() => productStore.getOneSelectProduct),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseProduct', 'changeEverything')
@@ -688,7 +687,7 @@ onMounted(async () => {
   productStore.setOneProduct(res);
 
   state.loader = true;
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   state.data_arr = await productStore.getAllArticlProduct();
 
   await updateForEdit();

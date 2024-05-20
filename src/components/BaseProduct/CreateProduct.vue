@@ -308,7 +308,9 @@ import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useNavigationStore } from '@/stores/navigation';
 import { useProductStore } from '@/stores/product';
+import { useUsersStore } from '@/stores/users';
 
+const usersStore = useUsersStore();
 const productStore = useProductStore();
 const store = useStore();
 const authStore = useAuthStore();
@@ -362,7 +364,7 @@ const state = reactive({
   data_arr: [],
   loader: false,
   dataMedia: [],
-  getUsers: computed(() => store.getters.getUsers),
+  getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseProduct', 'changeEverything')
   )
