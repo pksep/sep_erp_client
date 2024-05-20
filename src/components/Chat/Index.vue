@@ -148,7 +148,9 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import { computed, onMounted, reactive, nextTick } from 'vue';
 import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useSocketStore } from '@/stores/socket';
 
+const socketStore = useSocketStore();
 const store = useStore();
 const authStore = useAuthStore();
 const state = reactive({
@@ -189,7 +191,7 @@ const state = reactive({
 
   sorting_messages: [],
   getUsers: computed(() => store.getters.getUsers),
-  getSocket: computed(() => store.getters.getSocket),
+  getSocket: computed(() => socketStore.getSocket),
   getAuth: computed(() => authStore.getAuth)
 });
 const pathCDN = () => {
@@ -260,7 +262,7 @@ const watchUserConnected = async () => {
     console.error(err);
   }
 
-  await store.dispatch('sendWs', {
+  await socketStore.sendWs({
     path: wsPathsEmit.connected_users,
     data: ''
   });
@@ -287,7 +289,7 @@ const sendMessage = async () => {
   });
 
   // create message
-  await store.dispatch('sendWs', {
+  await socketStore.sendWs({
     path: wsPathsEmit.new_message,
     data: {
       recipient_id: state.select_user?.id,
@@ -311,7 +313,7 @@ onMounted(async () => {
   nextTick(() => {
     watchUserConnected();
 
-    store.dispatch('onMessageWs', ({ path }) => {
+    socketStore.onMessageWs(({ path }) => {
       state.getSocket.on(path, ({ message, sendler_id }) => {
         if (message && sendler_id) {
           state.sorting_messages.push({
