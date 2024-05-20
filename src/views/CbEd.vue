@@ -197,17 +197,17 @@ const showModalNode = () => {
   state.key_node_modal = random(1, 999);
 };
 
-const setCbed = async ({ item, parentElement }) => {
+const setCbed = async ({ cbed, e }) => {
   state.show_node_modal = false;
 
-  const res = await store.dispatch('getOneCbEdById', item.id);
+  const res = await store.dispatch('getOneCbEdById', cbed.id);
   if (!res) return false;
 
   state.selectedCbEd = res;
   parseLocalSpetification(res);
   store.commit('setOneCbed', res);
 
-  state.tr_cb = eSelectSpan(state.tr_cb, parentElement);
+  state.tr_cb = eSelectSpan(state.tr_cb, e);
 };
 
 const parseLocalSpetification = obj => {
