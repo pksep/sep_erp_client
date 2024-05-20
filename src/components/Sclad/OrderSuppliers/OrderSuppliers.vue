@@ -295,12 +295,10 @@ import DatePicterRange from '@/UI/DatePicterRange';
 import { useProvidersStore } from '@/stores/providers.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { reactive, onMounted, computed, nextTick } from 'vue';
-import { useStore } from 'vuex';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useWorkingStore } from '@/stores/working';
 
 const workingsStore = useWorkingStore();
-const store = useStore();
 const authStore = useAuthStore();
 const providerStore = useProvidersStore();
 const metalWorkingStore = useMetalworkingStore();
@@ -348,7 +346,7 @@ const state = reactive({
 });
 
 const unmount_order = () => {
-  store.dispatch('fetchGetDeliveries');
+  providerStore.fetchGetDeliveries();
   state.order_parametr = null;
 };
 
@@ -521,7 +519,7 @@ const filterStrMetall = str => {
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchGetDeliveries');
+  await providerStore.fetchGetDeliveries();
   await workingsStore.fetchAllWorkings();
 
   sortWorkers();

@@ -178,10 +178,10 @@ import {
   onBeforeUnmount,
   nextTick
 } from 'vue';
-import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useProvidersStore } from '@/stores/providers';
 
-const store = useStore();
+const providerStore = useProvidersStore();
 const authStore = useAuthStore();
 const scrollRef = ref(null);
 
@@ -210,8 +210,8 @@ const state = reactive({
   loader: false,
   parametrs: 0,
   key_up_coming: null,
-  getAllWaybills: computed(() => store.getters.getAllWaybills),
-  getAllWaybillsCount: computed(() => store.getters.getAllWaybillsCount),
+  getAllWaybills: computed(() => providerStore.getAllWaybills),
+  getAllWaybillsCount: computed(() => providerStore.getAllWaybillsCount),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -225,7 +225,7 @@ const state = reactive({
 const unmount_waybill = async res => {
   state.loader = true;
   if (res && res?.action_type && res.action_type == 'del')
-    store.commit('removeWaybillById', res.id);
+    providerStore.removeWaybillById(res.id);
   state.loader = false;
 };
 
@@ -235,7 +235,7 @@ const unmount_description = () => {
 
 const keySearch = str => {
   state.loader = true;
-  store.commit('clearWaybill');
+  providerStore.clearWaybill();
   state.searchStr = str;
   state.currentPage = 1;
   getWaybills();
@@ -279,7 +279,7 @@ const changeDatePicterRange = range => {
     range.start.toString() !== state.range?.start.toString()
   ) {
     state.loader = true;
-    store.commit('clearWaybill');
+    providerStore.clearWaybill();
     state.range = range;
     state.searchStr = '';
     state.currentPage = 1;
@@ -289,7 +289,7 @@ const changeDatePicterRange = range => {
 };
 
 const getWaybills = async () => {
-  await store.dispatch('fetchWaybill', {
+  await providerStore.fetchWaybill({
     searchString: state.searchStr,
     currentPage: state.currentPage,
     start: state.range.end,

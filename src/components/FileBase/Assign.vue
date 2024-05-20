@@ -96,7 +96,6 @@
 </template>
 <script setup>
 import { random } from 'lodash';
-import { useStore } from 'vuex';
 import { showMessage } from '@/js/';
 import { computed, onMounted, reactive } from 'vue';
 import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
@@ -120,7 +119,9 @@ import { useFilesStore } from '@/stores/files.ts';
 import { useInstrumentStore } from '@/stores/instrument.ts';
 import { useInventaryStore } from '@/stores/inventary';
 import { useUsersStore } from '@/stores/users';
+import { useProvidersStore } from '@/stores/providers';
 
+const providerStore = useProvidersStore();
 const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
 const instrumentStore = useInstrumentStore();
@@ -129,7 +130,6 @@ const equipmentStore = useEquipmentStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const materialStore = useMaterialStore();
-const store = useStore();
 const buyerStore = useBuyersStore();
 const authStore = useAuthStore();
 
@@ -278,8 +278,8 @@ const responsMaterials = mat => {
 
 const responsProvider = provider => {
   if (!provider || !props.itemFiles.id) return 0;
-  store
-    .dispatch('attachFileToProvider', {
+  providerStore
+    .attachFileToProvider({
       provider_id: provider.id,
       file_id: props.itemFiles.id
     })

@@ -1,5 +1,5 @@
-import Req, { Reqi } from '../js/req';
-import { sortState, comparison } from '../js/';
+import Req, { Reqi } from '@/js/req';
+import { sortState } from '@/js/';
 import { defineStore } from 'pinia';
 
 export const useProvidersStore = defineStore('providers', {
@@ -115,6 +115,10 @@ export const useProvidersStore = defineStore('providers', {
       const result = await res.json();
       return result;
     },
+    /**
+     * @todo удалить. нигде не используется
+     * @date 20.05.2024
+     */
     async fetchPushWaybillUpdate(data) {
       const res = await Req(`api/waybill/update`, {
         headers: {
@@ -129,6 +133,10 @@ export const useProvidersStore = defineStore('providers', {
       const result = await res.json();
       return result;
     },
+    /**
+     * @todo удалить. нигде не используется
+     * @date 20.05.2024
+     */
     async deleteComingById(coming_id) {
       const res = await Req(`api/waybill/${coming_id}`, {
         method: 'delete'
@@ -319,45 +327,12 @@ export const useProvidersStore = defineStore('providers', {
     filterProviderToDate() {
       this._dateIs = sortState(this.providers, this.dateIs);
     },
-    filterComingData(range) {
-      if (!this._middlewareDateWaylbill.length)
-        this._middlewareDateWaylbill = this._waybills;
 
-      const start = new Date(range.start).toLocaleDateString('ru-RU');
-      const end = new Date(range.end).toLocaleDateString('ru-RU');
-      this._waybills = this._middlewareDateWaylbill.filter(el => {
-        const dates = new Date(el.createdAt)
-          .toLocaleString('ru-RU')
-          .split(',')[0];
-        if (
-          dates &&
-          comparison(start, dates, '<=') &&
-          comparison(end, dates, '>=')
-        )
-          return el;
-      });
-    },
     removeWaybillById(id) {
       this._waybills = this._waybills.filter(el => el.id != id);
       this._middlewareDateWaylbill = this._middlewareDateWaylbill.filter(
         el => el.id != id
       );
-    },
-    findArticlNamesWaybils(str) {
-      if (!this._waybillsSort.length) this._waybillsSort = this._waybills;
-
-      this._waybills = this._waybillsSort;
-
-      this._waybills = this._waybills.filter(way => {
-        const products = JSON.parse(way.product);
-        const findSearchProduct = products.find(
-          el =>
-            el?.art.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
-            el?.name?.toLowerCase()?.indexOf(str.toLowerCase(), 0) != -1
-        );
-
-        return findSearchProduct;
-      });
     }
   }
 });

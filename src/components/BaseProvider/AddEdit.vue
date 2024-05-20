@@ -235,7 +235,7 @@ import { useNavigationStore } from '@/stores/navigation';
 
 const route = useRoute();
 const router = useRouter();
-const providersStore = useProvidersStore();
+const providerStore = useProvidersStore();
 const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
 const state = reactive({
@@ -280,7 +280,7 @@ const state = reactive({
   showModalFile: false,
   fileModalKey: random(1, 999),
   dataMedia: [],
-  getSetProvider: computed(() => providersStore.getSetProvider),
+  getSetProvider: computed(() => providerStore.getSetProvider),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseProvider', 'changeEverything')
   )
@@ -372,7 +372,7 @@ const addProvider = async () => {
   const files = state.obj.documents.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
-  await providersStore.addOneProvider(state.formData);
+  await providerStore.addOneProvider(state.formData);
   router.push('/baseprovider');
   navigationStore.delitPathNavigate(route.path);
 };

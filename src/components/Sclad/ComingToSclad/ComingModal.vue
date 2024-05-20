@@ -501,9 +501,7 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import BaseProductModal from '@/components/BaseProduct/AllProductModal';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { useProvidersStore } from '@/stores/providers.ts';
-
 import { onMounted, reactive, computed, watch } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
@@ -517,11 +515,10 @@ const workingsStore = useWorkingStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
-const store = useStore();
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
-const providersStore = useProvidersStore();
+const providerStore = useProvidersStore();
 const metalWorkingStore = useMetalworkingStore();
 
 const emits = defineEmits(['unmount']);
@@ -595,7 +592,7 @@ const state = reactive({
 
   kitsListKey: null,
   selectAssembly: null,
-  getAllDeliveries: computed(() => providersStore.getAllDeliveries),
+  getAllDeliveries: computed(() => providerStore.getAllDeliveries),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   getAssembles: computed(() => assembleStore.getAssembles),
   hasAcess: computed(() =>
@@ -917,7 +914,7 @@ const pushToServer = async () => {
   state.formData.append('typeComing', state.typeComing);
 
   state.loader = true;
-  await store.dispatch('fetchPushWaybillCreate', state.formData);
+  await providerStore.fetchPushWaybillCreate(state.formData);
   state.loader = false;
 
   destroyModalF();
@@ -1053,7 +1050,7 @@ const getMaxValue = ({
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchGetDeliveriesComing');
+  await providerStore.fetchGetDeliveriesComing();
   editVariable();
   await workingsStore.fetchAllWorkings();
   state.loader = false;

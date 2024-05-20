@@ -29,7 +29,6 @@
   <Loader v-if="state.loader" />
 </template>
 <script setup>
-import { useStore } from 'vuex';
 import TableIzd from '@/components/Archive/TableIzd';
 import TableFile from '@/components/Archive/TableFile';
 import TableUser from '@/components/Archive/TableUser';
@@ -51,7 +50,9 @@ import { useEquipmentStore } from '@/stores/equipment.ts';
 import { useInstrumentStore } from '@/stores/instrument.ts';
 import { useInventaryStore } from '@/stores/inventary';
 import { useUsersStore } from '@/stores/users';
+import { useProvidersStore } from '@/stores/providers';
 
+const providerStore = useProvidersStore();
 const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
 const instrumentStore = useInstrumentStore();
@@ -61,7 +62,6 @@ const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 const buyerStore = useBuyerStore();
-const store = useStore();
 const state = reactive({
   loader: false,
   arrData: [
@@ -110,7 +110,7 @@ const filterType = async number => {
       await inventaryStore.fetchAllNameInventaryArchive();
       break;
     case 9:
-      await store.dispatch('fetchGetProvidersArchive');
+      await providerStore.fetchGetProvidersArchive();
       break;
     case 10:
       await buyerStore.fetchAllBuyersArchive();

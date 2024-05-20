@@ -90,11 +90,12 @@
 import { random } from 'lodash';
 import AddMovind from './AddMovingModal';
 import DatePicterRange from '@/UI/DatePicterRange';
-
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
-const store = useStore();
+
+import { useProvidersStore } from '@/stores/providers';
+
+const providerStore = useProvidersStore();
 const authStore = useAuthStore();
 const state = reactive({
   detals_order: [],
@@ -104,7 +105,7 @@ const state = reactive({
 
   showAddMoving: false,
   keyAddMovind: random(1, 999),
-  getAllDeliveries: computed(() => store.getters.getAllDeliveries),
+  getAllDeliveries: computed(() => providerStore.getAllDeliveries),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'relocation', true)
   )

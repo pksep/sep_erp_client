@@ -68,27 +68,27 @@ import { useProvidersStore } from '@/stores/providers.ts';
 const emits = defineEmits(['unmount_material']);
 const props = defineProps(['id_product', 'is_empty']);
 
-const providersStore = useProvidersStore();
+const providerStore = useProvidersStore();
 const state = reactive({
   loader: false,
   span_gt: null,
   span_gpt: null,
   span_gppt: null,
-  getMaterialProvider: computed(() => providersStore.getMaterialProvider),
-  getMaterialTProvider: computed(() => providersStore.getMaterialTProvider),
-  getMaterialPTProvider: computed(() => providersStore.getMaterialPTProvider)
+  getMaterialProvider: computed(() => providerStore.getMaterialProvider),
+  getMaterialTProvider: computed(() => providerStore.getMaterialTProvider),
+  getMaterialPTProvider: computed(() => providerStore.getMaterialPTProvider)
 });
 
 const searchByName = val => {
-  providersStore.searchProviderMaterial(val);
+  providerStore.searchProviderMaterial(val);
 };
 
 const searchByType = val => {
-  providersStore.searchProviderTMaterial(val);
+  providerStore.searchProviderTMaterial(val);
 };
 
 const searchBySubtype = val => {
-  providersStore.searchProviderPTMaterial(val);
+  providerStore.searchProviderPTMaterial(val);
 };
 
 const handleMaterialTypeProvider = (mat, span) => {
@@ -108,8 +108,8 @@ onMounted(async () => {
   state.loader = true;
 
   if (props.id_product)
-    await providersStore.fetchAllProviderMaterialById(props.id_product);
-  if (props.is_empty) providersStore.clearMaterialCurrentProducts();
+    await providerStore.fetchAllProviderMaterialById(props.id_product);
+  if (props.is_empty) providerStore.clearMaterialCurrentProducts();
 
   state.loader = false;
 });

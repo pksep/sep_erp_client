@@ -238,7 +238,7 @@ import { useAuthStore } from '@/stores/auth.ts';
 import { useMaterialStore } from '@/stores/material';
 
 const materialStore = useMaterialStore();
-const providersStore = useProvidersStore();
+const providerStore = useProvidersStore();
 const authStore = useAuthStore();
 const router = useRouter();
 const state = reactive({
@@ -265,22 +265,22 @@ const state = reactive({
   loader: false,
   detals_order: [],
 
-  allProvider: computed(() => providersStore.allProvider),
+  allProvider: computed(() => providerStore.allProvider),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseProvider', 'changeEverything')
   )
 });
 
 const unmount_table_material = providers => {
-  providersStore.filterByMaterial(providers);
+  providerStore.filterByMaterial(providers);
 };
 
 const unmount_attention = () => {
-  providersStore.filterToAttentionProvider();
+  providerStore.filterToAttentionProvider();
 };
 
 const sortToDate = () => {
-  providersStore.filterProviderToDate();
+  providerStore.filterProviderToDate();
 };
 
 const openDeliveries = deliv => {
@@ -291,7 +291,7 @@ const openDeliveries = deliv => {
 const setProvider = provider => {
   if (!provider) return false;
 
-  providersStore.setProviderState(provider);
+  providerStore.setProviderState(provider);
   state.materials = provider.materials;
   if (state.materials.length) {
     state.table_key = random(1, 999);
@@ -323,7 +323,7 @@ const clickDoc = files => {
 
 const banProvider = async () => {
   if (!state.provider.id) return 0;
-  await providersStore.fetchProviderBan(state.provider.id);
+  await providerStore.fetchProviderBan(state.provider.id);
 };
 
 const editProvider = () => {
@@ -332,7 +332,7 @@ const editProvider = () => {
 };
 
 const clearFilterByNode = () => {
-  providersStore.clearFilterProviders();
+  providerStore.clearFilterProviders();
   materialStore.fetchAllProviderMaterial();
 };
 
@@ -349,8 +349,8 @@ const getDetals = order => {
 
 onMounted(async () => {
   state.loader = true;
-  // providersStore.clearCascheMaterial();
-  await providersStore.fetchGetProviders();
+  // providerStore.clearCascheMaterial();
+  await providerStore.fetchGetProviders();
   state.loader = false;
 });
 </script>

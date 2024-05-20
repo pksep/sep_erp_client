@@ -33,14 +33,14 @@ import { useAuthStore } from '@/stores/auth.ts';
 
 const emits = defineEmits(['unmount']);
 const authStore = useAuthStore();
-const providersStore = useProvidersStore();
+const providerStore = useProvidersStore();
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const state = reactive({
   provider: null,
-  allProvider: computed(() => providersStore.allProvider),
+  allProvider: computed(() => providerStore.allProvider),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseProvider', 'changeEverything')
   )
@@ -55,7 +55,7 @@ const addProvider = () => {
 };
 
 onMounted(async () => {
-  await providersStore.fetchGetProviders();
+  await providerStore.fetchGetProviders();
 });
 </script>
 

@@ -70,7 +70,7 @@ import { useMaterialStore } from '@/stores/material';
 
 const emits = defineEmits(['unmount']);
 
-const providersStore = useProvidersStore();
+const providerStore = useProvidersStore();
 const materialStore = useMaterialStore();
 
 const state = reactive({
@@ -109,6 +109,6 @@ const searchN = val => {
 };
 
 onMounted(async () => {
-  await providersStore.fetchAllProviderMaterialById();
+  await providerStore.fetchAllProviderMaterialById();
 });
 </script>

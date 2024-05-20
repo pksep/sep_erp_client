@@ -374,9 +374,7 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import StartPraduction from '@/components/Sclad/StartProductionModal';
 import AddPosition from '@/components/Sclad/ComingToSclad/NewPosition';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
-
 import { reactive, onMounted, computed, watch } from 'vue';
-import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
@@ -384,7 +382,9 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useScladStore } from '@/stores/sclad.ts';
 import { useDeficitStore } from '@/stores/deficit';
+import { useProvidersStore } from '@/stores/providers';
 
+const providerStore = useProvidersStore();
 const deficitStore = useDeficitStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -392,7 +392,6 @@ const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 const scladStore = useScladStore();
 const authStore = useAuthStore();
-const store = useStore();
 
 const props = defineProps(['parametrs', 'order_parametr', 'only_view']);
 const emits = defineEmits(['unmount']);
@@ -563,7 +562,7 @@ const addDock = val => {
 };
 
 const addProvider = async () => {
-  const res = await store.dispatch('fetchGetProviders');
+  const res = await providerStore.fetchGetProviders();
   state.allProvider = res;
   state.key_provider_modal = random(1, 999);
 };
@@ -695,11 +694,11 @@ const save = async () => {
   let res = null;
   if (props.order_parametr) {
     state.formData.append('id', props.order_parametr.id);
-    res = await store.dispatch('updateDeliveries', state.formData);
+    res = await providerStore.updateDeliveries(state.formData);
     if (!res)
       return showMessage('', 'Произошла ошибка при обновлении поставки', 'e');
   } else {
-    res = await store.dispatch('fetchNewDeliveries', state.formData);
+    res = await providerStore.fetchNewDeliveries(state.formData);
     if (!res)
       return showMessage('', 'Произошла ошибка при создании поставки', 'e');
   }

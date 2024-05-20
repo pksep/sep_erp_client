@@ -50,7 +50,7 @@ const props = defineProps([
   'attention',
   'hide_filter_responsibil'
 ]);
-const providersStore = useProvidersStore();
+const providerStore = useProvidersStore();
 const state = reactive({
   span_provider: null
 });
@@ -62,6 +62,6 @@ const setProvider = (provider, e) => {
 };
 
 const keySearch = key => {
-  providersStore.searchProviderMutations(String(key));
+  providerStore.searchProviderMutations(String(key));
 };
 </script>
