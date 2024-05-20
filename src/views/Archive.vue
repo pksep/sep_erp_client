@@ -50,7 +50,9 @@ import { useProductStore } from '@/stores/product';
 import { useEquipmentStore } from '@/stores/equipment.ts';
 import { useInstrumentStore } from '@/stores/instrument.ts';
 import { useInventaryStore } from '@/stores/inventary';
+import { useUsersStore } from '@/stores/users';
 
+const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
 const instrumentStore = useInstrumentStore();
 const equipmentStore = useEquipmentStore();
@@ -96,7 +98,7 @@ const filterType = async number => {
       await materialStore.fetchGetArchiveMaterials();
       break;
     case 5:
-      await store.dispatch('getAllUsersArchive');
+      await usersStore.getAllUsersArchive();
       break;
     case 6:
       await instrumentStore.getAllNameInstrumentArchive();

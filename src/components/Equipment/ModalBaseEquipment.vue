@@ -80,13 +80,13 @@ import { random } from 'lodash';
 import ModalInformation from './ModalInformation';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useEquipmentStore } from '@/stores/equipment.ts';
+import { useUsersStore } from '@/stores/users';
 
+const usersStore = useUsersStore();
 const equipmentStore = useEquipmentStore();
-const store = useStore();
 const authStore = useAuthStore();
 
 const emits = defineEmits(['unmount_eq']);
@@ -106,7 +106,7 @@ const state = reactive({
   allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
   allEquipment: computed(() => equipmentStore.allEquipment),
   equipment: computed(() => equipmentStore.equipment),
-  getUsers: computed(() => store.getters.getUsers),
+  getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseEquipment', 'changeEverything')
   )

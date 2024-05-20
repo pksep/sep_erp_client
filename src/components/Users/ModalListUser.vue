@@ -61,15 +61,14 @@
 <script setup>
 import { eSelectSpan } from '@/js/methods';
 import UserTableList from './UserTableList.vue';
-
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/mixins/composable/useModal';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useUsersStore } from '@/stores/users';
 
+const usersStore = useUsersStore();
 const emits = defineEmits(['unmount']);
 const props = defineProps(['usersList', 'get_one']);
-const store = useStore();
 const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
@@ -79,7 +78,7 @@ const state = reactive({
   tr: null,
   loader: false,
   userListArr: [],
-  getUsers: computed(() => store.getters.getUsers),
+  getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
   )
@@ -120,7 +119,7 @@ const deleteUser = user => {
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   state.loader = false;
 
   if (props.usersList && props.usersList.length)

@@ -119,7 +119,9 @@ import { useEquipmentStore } from '@/stores/equipment.ts';
 import { useFilesStore } from '@/stores/files.ts';
 import { useInstrumentStore } from '@/stores/instrument.ts';
 import { useInventaryStore } from '@/stores/inventary';
+import { useUsersStore } from '@/stores/users';
 
+const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
 const instrumentStore = useInstrumentStore();
 const filesStore = useFilesStore();
@@ -306,8 +308,8 @@ const responsInventary = inventary => {
 
 const responsUser = user => {
   if (!user || !props.itemFiles.id) return 0;
-  store
-    .dispatch('attachFileToUser', {
+  usersStore
+    .attachFileToUser({
       user_id: user.id,
       file_id: props.itemFiles.id
     })

@@ -141,19 +141,16 @@
 </template>
 
 <script setup>
-import { wsPathsEmit } from '../../js/ws';
+import { wsPathsEmit } from '@/js/ws';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-
 import { computed, onMounted, reactive, nextTick } from 'vue';
-import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useSocketStore } from '@/stores/socket';
 import { useUsersStore } from '@/stores/users';
 
 const usersStore = useUsersStore();
 const socketStore = useSocketStore();
-const store = useStore();
 const authStore = useAuthStore();
 const state = reactive({
   open_chat: false,
@@ -201,7 +198,7 @@ const pathCDN = () => {
 };
 
 const keySearch = str => {
-  store.commit('searchUser', str);
+  usersStore.searchUser(str);
 };
 
 const sortingMessages = () => {
@@ -245,7 +242,7 @@ const isConnected = user_id => {
 
 const watchUserConnected = async () => {
   try {
-    await store.dispatch('connectedUsersWs', ({ path }) => {
+    await socketStore.connectedUsersWs(({ path }) => {
       state.getSocket.on(path, ({ content }) => {
         if (!content) return false;
 

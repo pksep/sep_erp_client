@@ -140,13 +140,13 @@ import UpdateMark from '@/components/Sclad/MarkModal';
 import CreateMark from '@/components/Sclad/MarkModal';
 import DescriptionModal from '@/UI/DescriptionModal';
 import { worksHors, workingForMarks } from '@/js/operation';
-import { showMessage } from '../../js';
-import { eSelectSpan } from '../../js/methods';
-import { useStore } from 'vuex';
+import { showMessage } from '@/js';
+import { eSelectSpan } from '@/js/methods';
 import { computed, onMounted, reactive } from 'vue';
 import { useScladStore } from '@/stores/sclad.ts';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
+const usersStore = useUsersStore();
 const scladStore = useScladStore();
 
 const props = defineProps({
@@ -173,7 +173,7 @@ const state = reactive({
   tr_mark: null,
 
   loader: false,
-  getUsers: computed(() => store.getters.getUsers)
+  getUsers: computed(() => usersStore.getUsers)
 });
 
 const unmount_marks_update = res => {
@@ -285,7 +285,7 @@ onMounted(async () => {
   else state.type_izd = 'det';
 
   state.operation_list = props.tp.operations;
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 });
 
 defineExpose({

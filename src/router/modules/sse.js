@@ -2,10 +2,12 @@ import { v4 } from 'uuid';
 import { ReqSse } from '@/js/req';
 import { createPinia, setActivePinia } from 'pinia';
 import { useSSEStore } from '@/stores/sseNotifications';
+import { useUsersStore } from '@/stores/users';
 
 const pinia = createPinia();
 setActivePinia(pinia);
 const sseStore = useSSEStore();
+const usersStore = useUsersStore();
 
 export class RouterSseEvents {
   #eventSSEListeners;
@@ -23,7 +25,7 @@ export class RouterSseEvents {
   }
 
   async getUsersForListener() {
-    this.#users = this.#store.dispatch('getAllUsers', {
+    this.#users = usersStore.getAllUsers({
       light: true,
       checked_caсhе: true
     });

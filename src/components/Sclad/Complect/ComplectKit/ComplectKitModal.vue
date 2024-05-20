@@ -119,14 +119,13 @@ import { showMessage } from '@/js';
 import { useModal } from '@/mixins/composable/useModal';
 import AddFile from '@/components/FileBase/AddFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
-
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useAssembleStore } from '@/stores/assemble';
+import { useUsersStore } from '@/stores/users';
 
+const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
-const store = useStore();
 const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
 const props = defineProps({
@@ -146,7 +145,7 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   ),
-  getUsers: computed(() => store.getters.getUsers)
+  getUsers: computed(() => usersStore.getUsers)
 });
 
 const unmount_add_file = fd => {
@@ -217,7 +216,7 @@ onMounted(async () => {
 
     return item;
   });
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   state.loader = false;
 });

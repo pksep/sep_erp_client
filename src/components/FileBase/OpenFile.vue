@@ -221,14 +221,13 @@ import print from 'print-js';
 import { isArray } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { photoPreloadUrl, showMessage } from '@/js/';
-
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '../../mixins/composable/useModal';
-import { useStore } from 'vuex';
+import { useModal } from '@/mixins/composable/useModal';
 import { useFilesStore } from '@/stores/files.ts';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
+const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
 const props = defineProps(['parametrs']);
@@ -256,7 +255,7 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   ),
-  getUsers: computed(() => store.getters.getUsers)
+  getUsers: computed(() => usersStore.getUsers)
 });
 
 const changeAvaFile = async file => {
@@ -359,7 +358,7 @@ const printAllDoc = () => {
 };
 
 onMounted(async () => {
-  store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  usersStore.getAllUsers({ light: true, checked_caсhе: false });
   if (props.parametrs.type == 'create') return 0;
 
   if (props.parametrs.type_open_modal == 'edit') {

@@ -66,13 +66,13 @@
 import { showMessage } from '@/js';
 import { moreMinusNum } from '@/js/methods';
 import { onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 import { useAssembleStore } from '@/stores/assemble';
 
 const assembleStore = useAssembleStore();
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
+const usersStore = useUsersStore();
 const emits = defineEmits(['unmount']);
 const props = defineProps({
   assemblyId: {
@@ -133,7 +133,7 @@ onMounted(async () => {
 
   const sorted = result.filter(el => !el.ban);
 
-  const users = await store.dispatch('getAllUsers', {
+  const users = await usersStore.getAllUsers({
     light: true,
     checked_caсhе: true
   });

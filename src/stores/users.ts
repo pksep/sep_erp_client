@@ -16,8 +16,7 @@ export const useUsersStore = defineStore('users', {
     getUsers: state => state._users,
     getUsersPaginate: state => state._usersFromPaginate,
     getUsersCount: state => state._usersCount,
-    getUserBan: state => state._userBan,
-    getSelectedUser: state => state._selectUser
+    getUserBan: state => state._userBan
   },
   actions: {
     async saveUser(data) {
@@ -129,6 +128,10 @@ export const useUsersStore = defineStore('users', {
         };
       return { type: 's', message: 'Пользователь успешно изменен' };
     },
+    /**
+     * @todo удалить. нигде не используется.
+     * @date 20.05.2024
+     */
     async deleteFIleForUser(data) {
       return await Req(`api/users/fileban`, {
         method: 'post',
@@ -169,9 +172,6 @@ export const useUsersStore = defineStore('users', {
     },
     updateUsersBan(users) {
       this._users = users;
-    },
-    selectedUser(user) {
-      this._selectUser = user;
     },
     searchUser(str) {
       if (!this._searchUser.length) this._searchUser = this._users;

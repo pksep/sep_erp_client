@@ -121,13 +121,13 @@
 </template>
 <script setup>
 import { eSelectSpan } from '@/js/methods';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useOperationStore } from '@/stores/operation';
+import { useUsersStore } from '@/stores/users';
 
+const usersStore = useUsersStore();
 const operationStore = useOperationStore();
-const store = useStore();
 const authStore = useAuthStore();
 const state = reactive({
   operations: [],
@@ -139,7 +139,7 @@ const state = reactive({
 
   optionsUsers: [],
 
-  getUsers: computed(() => store.getters.getUsers),
+  getUsers: computed(() => usersStore.getUsers),
   getTypeOperations: computed(() => operationStore.getTypeOperations),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'operations', true)
@@ -212,7 +212,7 @@ const editTO = () => {
 onMounted(async () => {
   state.loader = true;
   await operationStore.getAllTypeOperations();
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   if (state.getTypeOperations) state.operations = state.getTypeOperations;
 
   for (const el of state.operations) {

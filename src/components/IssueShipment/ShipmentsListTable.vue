@@ -136,7 +136,9 @@ import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
+import { useWorkingStore } from '@/stores/working';
 
+const workingsStore = useWorkingStore();
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
 const store = useStore();
@@ -178,9 +180,9 @@ const state = reactive({
   select_worker_id: null,
   key_worker: random(1, 999),
   getShipments: computed(() => shipmentsStore.getShipments),
-  getWorkings: computed(() => store.getters.getWorkings),
+  getWorkings: computed(() => workingsStore.getWorkings),
   getShipmentsCount: computed(() => shipmentsStore.getShipmentsCount),
-  getWorkingsCount: computed(() => store.getters.getWorkingsCount)
+  getWorkingsCount: computed(() => workingsStore.getWorkingsCount)
 });
 const scrollRef = ref(null);
 
@@ -190,7 +192,7 @@ const unmount_shpment = async () => {
   state.serchDataShipment = '';
   state.currentPageShipments = 1;
   shipmentsStore.clearShipments();
-  store.commit('clearWorkings');
+  workingsStore.clearWorkings();
   await fetchData();
   state.loader = false;
 };
@@ -206,7 +208,7 @@ const fetchData = async () => {
     modelsInclude: JSON.stringify(props.modelsInclude),
     currentPage: state.currentPageShipments
   });
-  await store.dispatch('fetchAllWorkingsPagination', {
+  await workingsStore.fetchAllWorkingsPagination({
     searchString: state.serchDataShipment,
     modelsInclude: JSON.stringify(props.modelsInclude),
     currentPage: state.currentPageShipments
@@ -260,7 +262,7 @@ const keySearch = async (str, filterByOrder = false) => {
   state.serchDataShipment = str;
   state.currentPageShipments = 1;
   shipmentsStore.clearShipments();
-  store.commit('clearWorkings');
+  workingsStore.clearWorkings();
   if (!filterByOrder) emit('update_data');
   await fetchData();
   state.loader = false;

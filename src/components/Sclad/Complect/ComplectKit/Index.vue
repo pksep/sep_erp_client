@@ -318,10 +318,10 @@ import {
   watch
 } from 'vue';
 import { useRoute } from 'vue-router';
-import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
+const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
 const authStore = useAuthStore();
 const route = useRoute();
@@ -367,7 +367,7 @@ const state = reactive({
 
   listWaybillKey: null,
   getAssembles: computed(() => assembleStore.getAssembles),
-  getUsers: computed(() => store.getters.getUsers),
+  getUsers: computed(() => usersStore.getUsers),
   getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
@@ -683,7 +683,7 @@ onMounted(async () => {
   state.currentPage = 1;
   await updateData();
 
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   state.loader = false;
   scrollRef.value = document.querySelector('.table-scroll__listener');

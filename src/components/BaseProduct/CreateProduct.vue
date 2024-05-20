@@ -301,8 +301,6 @@ import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
-
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
@@ -312,7 +310,6 @@ import { useUsersStore } from '@/stores/users';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
-const store = useStore();
 const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
 const route = useRoute();
@@ -585,7 +582,7 @@ const addFileModal = () => {
 };
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   state.data_arr = await productStore.getAllArticlProduct();
   state.loader = false;
 });

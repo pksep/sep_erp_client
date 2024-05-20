@@ -301,10 +301,10 @@ import {
   nextTick,
   onUnmounted
 } from 'vue';
-import { useStore } from 'vuex';
 import { useAssembleStore } from '@/stores/assemble.ts';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
+const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
 const emit = defineEmits(['unmount_clear_selected_object']);
 
@@ -360,7 +360,7 @@ const state = reactive({
   statusWorkings: statusWorkings,
   showWaybillModal: false,
   getAssembles: computed(() => assembleStore.getAssembles),
-  getUsers: computed(() => store.getters.getUsers),
+  getUsers: computed(() => usersStore.getUsers),
   getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
   pathCDN: computed(() => PATH_TO_FILE_CDN)
 });

@@ -617,7 +617,9 @@ import { useCbedStore } from '@/stores/cbed';
 import { useOperationStore } from '@/stores/operation';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
+import { useUsersStore } from '@/stores/users';
 
+const usersStore = useUsersStore();
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -680,7 +682,7 @@ const state = reactive({
     authStore.hasRoleAccess('metalloworking', 'changeEverything')
   ),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
-  getUsers: computed(() => store.getters.getUsers),
+  getUsers: computed(() => usersStore.getUsers),
   getShipments: computed(() => shipmentsStore.getShipments),
   getWorkings: computed(() => store.getters.getWorkings),
   pathCDN: computed(() => PATH_TO_FILE_CDN)
@@ -1012,7 +1014,7 @@ const fetchMetallworking = async () => {
   await metalWorkingStore.fetchAllMetalloworkingTypeOperation(
     props.type_operation_id
   );
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   for (const item of state.getMetaloworkings) {
     const newItem = { id: item.id, beforeCreateCount: 0, beforeName: '' };

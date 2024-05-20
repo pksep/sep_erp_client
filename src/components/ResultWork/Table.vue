@@ -93,11 +93,11 @@
 <script setup>
 import { OperationTime } from '@/js/operation';
 import DatePicterRange from '@/UI/DatePicterRange';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
+const usersStore = useUsersStore();
 const metalWorkingStore = useMetalworkingStore();
 const props = defineProps({
   metall: {
@@ -112,7 +112,7 @@ const props = defineProps({
 
 const state = reactive({
   loader: true,
-  getUsers: computed(() => store.getters.getUsers)
+  getUsers: computed(() => usersStore.getUsers)
 });
 
 const userObject = id => {
@@ -135,7 +135,7 @@ const changeDatePicterRange = val => {
 onMounted(async () => {
   state.loader = true;
 
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   state.loader = false;
 });

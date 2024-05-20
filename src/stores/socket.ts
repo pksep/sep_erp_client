@@ -21,6 +21,18 @@ export const useSocketStore = defineStore('socket', {
         }
       }, 1000);
     },
+    connectedUsersWs(cb) {
+      this.stateWatching(bools => {
+        if (bools) {
+          const path = wsPathsOn.CONNECTED_USERS_(this._socketOptions.user_id);
+
+          return cb({
+            on: this._socket.on,
+            path
+          });
+        }
+      });
+    },
     /**
      * Отправляем сообщение серверу
      * @param {*} param1

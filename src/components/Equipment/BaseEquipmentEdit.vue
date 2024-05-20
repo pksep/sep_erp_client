@@ -194,14 +194,13 @@ import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { useEquipmentStore } from '@/stores/equipment.ts';
-
 import { reactive, computed, onMounted, onUpdated } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { useStore } from 'vuex';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useNavigationStore } from '@/stores/navigation';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
+const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();
 const navigationStore = useNavigationStore();
@@ -244,7 +243,7 @@ const state = reactive({
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
   allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
   equipment: computed(() => equipmentStore.equipment),
-  getUsers: computed(() => store.getters.getUsers),
+  getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseEquipment', 'changeEverything')
   )
@@ -411,7 +410,7 @@ onMounted(async () => {
   state.loader = true;
   await equipmentStore.fetchOneEquipment(route.params.id);
   await checkedUpdate();
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   state.loader = false;
 });
 </script>

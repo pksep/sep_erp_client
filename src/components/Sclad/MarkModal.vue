@@ -125,13 +125,13 @@ import { showMessage } from '@/js';
 import DatePicterCustom from '@/UI/DatePicter';
 import HistoryActions from '@/components/HistoryAction';
 import { afterAndBeforeOperation, returnKolvoCreate } from '@/js/operation';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/mixins/composable/useModal';
 import { useOperationStore } from '@/stores/operation';
 import { useScladStore } from '@/stores/sclad.ts';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
+const usersStore = useUsersStore();
 const operationStore = useOperationStore();
 const scladStore = useScladStore();
 
@@ -163,7 +163,7 @@ const state = reactive({
   user_optaions: [],
 
   action_modal_key: null,
-  getUsers: computed(() => store.getters.getUsers),
+  getUsers: computed(() => usersStore.getUsers),
   getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
 
@@ -246,7 +246,7 @@ const updateVarilables = mark => {
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   if (props.update) {
     if (!props.mark_id) return destroyModalF();

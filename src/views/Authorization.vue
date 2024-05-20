@@ -103,12 +103,12 @@
 </template>
 <script setup>
 import { showMessage } from '@/js/';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
+const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const router = useRouter();
 
@@ -122,7 +122,7 @@ const state = reactive({
   passwordFlags: false,
   devMode: sessionStorage.getItem('devMode'),
 
-  getUsers: computed(() => store.getters.getUsers),
+  getUsers: computed(() => usersStore.getUsers),
   getAuth: computed(() => authStore.getAuth)
 });
 
@@ -217,7 +217,7 @@ const changeDevMode = () => {
 };
 
 onMounted(async () => {
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   if (state.getUsers.length) {
     state.selectLogin = state.getUsers[0].login;
