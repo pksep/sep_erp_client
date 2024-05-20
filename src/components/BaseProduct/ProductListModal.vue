@@ -13,7 +13,7 @@
               <th>ЕИ</th>
               <th style="width: 50px">Кол-во на изделие</th>
             </tr>
-            <tr v-for="product of props.parametrs.products" :key="product">
+            <tr v-for="product of props.products" :key="product.id">
               <td>{{ product.articl }}</td>
               <td>{{ product.name }}</td>
               <td>шт</td>
@@ -22,7 +22,7 @@
               </td>
             </tr>
           </table>
-          <div v-if="props.parametrs.cbeds">
+          <div>
             <h3>Сборочная единица</h3>
             <table>
               <tr>
@@ -31,7 +31,7 @@
                 <th>ЕИ</th>
                 <th>Кол-во на изделие</th>
               </tr>
-              <tr v-for="cbed of props.parametrs.cbeds" :key="cbed">
+              <tr v-for="cbed of props.cbeds" :key="cbed.id">
                 <td>{{ cbed.articl }}</td>
                 <td>{{ cbed.name }}</td>
                 <td>шт</td>
@@ -47,24 +47,42 @@
   </div>
 </template>
 <script setup>
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/mixins/composable/useModal';
 
 const emits = defineEmits(['unmount']);
-const props = defineProps(['parametrs']);
+
+const props = defineProps({
+  cbeds: {
+    type: Array,
+    default: () => []
+  },
+  products: {
+    type: Array,
+    default: () => []
+  },
+  typeInSpetifications: {
+    type: String
+  },
+  childId: {
+    type: Number,
+    default: null
+  }
+});
+
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const parseIzd = cb => {
-  let izdelie;
+  let parsList = [];
 
-  if (props.parametrs.type == 'cb' && cb.listCbed)
-    izdelie = JSON.parse(cb.listCbed);
-  else if (props.parametrs.type == 'det' && cb.listDetal)
-    izdelie = JSON.parse(cb.listDetal);
+  if (props.typeInSpetifications === 'cb' && cb.listCbed)
+    parsList = JSON.parse(cb.listCbed);
+  else if (props.typeInSpetifications === 'det' && cb.listDetal)
+    parsList = JSON.parse(cb.listDetal);
   else return 0;
 
-  for (const izd of izdelie) {
-    if (izd[props.parametrs.type]?.id == props.parametrs.id) return izd.kol;
+  for (const izd of parsList) {
+    if (izd[props.typeInSpetifications]?.id == props.childId) return izd.kol;
   }
 };
 </script>

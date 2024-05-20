@@ -563,9 +563,12 @@
       :izd="state.izdForSchipment"
     />
     <ProductListModal
-      v-if="state.productListForIzd"
+      v-if="state.selectDetal"
       :key="state.keyParentsModal"
-      :parametrs="state.productListForIzd"
+      :cbeds="state.selectDetal.cbed"
+      :products="state.selectDetal.products"
+      :typeInSpetifications="'det'"
+      :childId="state.selectDetal.id"
     />
     <DetalModal
       :key="state.detalModalKey"
@@ -633,7 +636,6 @@ const state = reactive({
   mark_key: random(1, 999),
   mark_data: null,
   shipmentKey: null,
-  productListForIzd: null,
   keyParentsModal: random(1, 999),
 
   detalModalKey: random(1, 999),
@@ -649,6 +651,7 @@ const state = reactive({
   selectStatusOperation: 'Все',
   metalloworkingsWorkings: [],
   metallowokingSet: null,
+  selectDetal: null,
 
   keyOperationPathModal: null,
   metaloworking_props: null,
@@ -903,9 +906,10 @@ const workingForMarksHandle = (operation, marks) => {
   return workingForMarks(operation, marks);
 };
 
-const showParents = async (izd, type) => {
-  const res = await store.dispatch('getOneDetal', izd.id);
-  state.productListForIzd = { products: res.products, type, id: izd.id };
+const showParents = async ({ id }) => {
+  if (!id) return showMessage('', 'Произошла ошибка', 'w');
+
+  state.selectDetal = await store.dispatch('getOneDetal', id);
   state.keyParentsModal = random(1, 999);
 };
 
