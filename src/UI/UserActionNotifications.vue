@@ -30,16 +30,18 @@
   </div>
 </template>
 <script setup>
+import { useSSEStore } from '@/stores/sseNotifications';
 import { computed, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 
+const sseStore = useSSEStore();
 const store = useStore();
 const router = useRouter();
 const state = reactive({
   messages: [],
 
-  userActionNotified: computed(() => store.getters.getSseNotified)
+  userActionNotified: computed(() => sseStore.getSseNotified)
 });
 
 watch(
@@ -54,7 +56,7 @@ watch(
 );
 
 function destroyInformFolder({ id }) {
-  store.commit('removeSseNotified', id);
+  sseStore.removeSseNotified(id);
 }
 
 const reloadPage = () => {

@@ -1,5 +1,11 @@
 import { v4 } from 'uuid';
-import { ReqSse } from '../../js/req';
+import { ReqSse } from '@/js/req';
+import { createPinia, setActivePinia } from 'pinia';
+import { useSSEStore } from '@/stores/sseNotifications';
+
+const pinia = createPinia();
+setActivePinia(pinia);
+const sseStore = useSSEStore();
 
 export class RouterSseEvents {
   #eventSSEListeners;
@@ -25,7 +31,7 @@ export class RouterSseEvents {
 
   removeListeners() {
     this.#store.commit('removeAllUserActionNotified');
-    this.#store.commit('removeAllSseNotified');
+    sseStore.removeAllSseNotified();
 
     this.#eventSSEListeners.forEach(el => el.close());
 
@@ -101,7 +107,7 @@ export class RouterSseEvents {
         for (const item of this.#users) {
           if (item.id != user_id) continue;
 
-          this.#store.commit('addSSeNotified', {
+          sseStore.addSSeNotified({
             message,
             login: item?.login,
             id: v4()

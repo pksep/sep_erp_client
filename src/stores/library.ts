@@ -106,11 +106,6 @@ export const useLibraryStore = defineStore('library', {
     mutationsAllChapter(chapters) {
       this._chapter = chapters;
     },
-    mutationsUpdateChapter(chapter) {
-      for (const inx in this._chapter) {
-        if (this._chapter[inx].id == chapter.id) this._chapter[inx] = chapter;
-      }
-    },
     pushOneLinks(links) {
       this._links.push(links);
     },
