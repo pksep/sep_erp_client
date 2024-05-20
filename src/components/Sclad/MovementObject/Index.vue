@@ -54,17 +54,14 @@
 
 <script setup>
 import { random } from 'lodash';
-import { showMessage } from '../../../js';
+import { showMessage } from '@/js';
 import SelectObject from '@/UI/SelectObject';
 import DatePicterRange from '@/UI/DatePicterRange';
 import UpdateComingModal from '@/components/Sclad/ComingToSclad/UpComingModal';
-
 import { reactive, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useMovementObjectStore } from '@/stores/movement_object.ts';
 
 const movementObjectStore = useMovementObjectStore();
-const store = useStore();
 const state = reactive({
   loader: false,
 
@@ -88,7 +85,7 @@ const unmount_select_object = async data => {
   const { select_type, obj } = data;
 
   state.loader = true;
-  await store.dispatch('fetchOneObjecstatetory', {
+  await movementObjectStore.fetchOneObjectHistory({
     type: select_type,
     object_id: obj.id
   });
