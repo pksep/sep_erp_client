@@ -1,0 +1,309 @@
+import Req, { Reqi } from '@/js/req';
+import { sortState } from '@/js/index';
+import { defineStore, createPinia, setActivePinia } from 'pinia';
+import { useAuthStore } from './auth';
+const pinia = createPinia();
+setActivePinia(pinia);
+const authStore = useAuthStore();
+
+export const useProductStore = defineStore('product', {
+  state: () => ({
+    _product: [],
+    _productCount: 0,
+    _filterProduct: [],
+    _select_product: {},
+    _middleware_state: [],
+
+    _tmpAttention: [],
+    _tmpOperation: [],
+    _tmpResponsible: []
+  }),
+  getters: {
+    allProduct: state => state._product,
+    allProductsCount: state => state._productCount,
+    getOneSelectProduct: state => state._select_product
+  },
+  actions: {
+    async createNewProduct(data) {
+      if (!authStore.getAuth) return 0;
+
+      const res = await Req(`api/product`, {
+        method: 'post',
+        body: data
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
+    },
+    /**
+     *
+     * @param {*} data
+     * @example {includes: ['documents'], id}
+     * @returns {documents: [], id}
+     */
+    async fetchIncludesProduct(data) {
+      const res = await Req(`api/product/getinclude/${data.id}/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = res.json();
+      return result;
+    },
+    async getAllProduct(data) {
+      const light = data.light || false;
+      const attributes = data.attributes || '[]';
+
+      const res = await Req(`api/product/all/${light}/${attributes}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.addAllProduct(result);
+      return result;
+    },
+    async fetchProductAva(id) {
+      const res = await Req(`api/product/ava/${id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
+
+    async getAllProductArchive() {
+      const res = await Req(`api/product/archive/`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.addAllProduct(result);
+      return result;
+    },
+    /**
+     * @todo нигде не используется
+     * @date 17.05.2024
+     */
+    async fetchProductRemains() {
+      const res = await Req(`api/product/remains`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.addAllProduct(result);
+      return result;
+    },
+
+    async getAllArticlProduct() {
+      const res = await Req(`api/product/articl`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
+    async getAllProductByIdLight(id) {
+      const res = await Req(`api/product/light/${id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
+
+    async getAllProductById(id) {
+      const res = await Req(`api/product/one/${id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
+    /**
+     *  Получаем тех процесс и отсортированные операции
+     * @param {*} id
+     * @returns { id: Number, techProcesses: { ..., operations: []} }
+     */
+    async getOneProductTechProcess(id) {
+      const res = await Req(`api/product/tech_by_id_product/${id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
+    /**
+     *
+     * @todo удалить. функция нигде не используется
+     * @date 17.05.2024
+     */
+    async getAllProductShipmentsById(id) {
+      const res = await Req(`api/product/shipments/${id}`);
+      if (!res.ok) return false;
+      return await res.json();
+    },
+
+    async updateProduct(data) {
+      if (!authStore.getAuth) return 0;
+
+      const res = await Req(`api/product/update`, {
+        method: 'post',
+        body: data
+      });
+
+      if (!res.ok) return false;
+      const result = await res.json();
+      this.updateProductMutation(result);
+      return result;
+    },
+    async fetchDeleteProduct(id) {
+      const res = await Req(`api/product/${id}`, {
+        method: 'DELETE'
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.deleteProductById(id);
+      return result;
+    },
+
+    async attachFileToProduct(data) {
+      const res = await Req(
+        `api/product/files/${data.product_id}/${data.file_id}`
+      );
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
+    },
+    async fetchAllProductOperation() {
+      const res = await Req(`api/product/operation`);
+      if (!res.ok) return [];
+      const result = await res.json();
+      return result;
+    },
+    /**
+     * 
+     * @param {*} data = {
+     * 	product_id: number;
+        is_appended_materials?: boolean;
+
+        attributes?: string[];
+        attributes_cbeds?: string[];
+        attributes_detals?: string[];
+        attributes_materials?: string[];
+
+        includes?: any[];
+        includes_cbeds?: any[];
+        includes_detals?: any[];
+        includes_materials?: any[];}
+     * @returns
+     */
+    async getAllChildrensListProduct(data) {
+      const res = await Reqi(`api/product/recursive_childrens`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      return res;
+    },
+    async getAllProductPagination(data) {
+      const res = await Reqi(`api/product/pagination`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
+      this.addProductsPagination(res);
+      return res;
+    },
+    clearProduct() {
+      this._product = [];
+    },
+    addProductsPagination(res) {
+      this._product = this._product.concat(res.rows);
+      this._productCount = res.rows.length ? res.count : 0;
+    },
+    addAllProduct(products) {
+      this._product = products;
+    },
+    updateProductMutation(result) {
+      for (const inx in this._product) {
+        if (this._product[inx].id == result.id) this._product[inx] = result;
+      }
+    },
+    setOneProduct(product) {
+      this._select_product = product;
+    },
+    deleteProductById(id) {
+      this._product = this._product.filter(prod => prod.id != id);
+    },
+    searchProduct(str) {
+      if (!this._filterProduct.length) this._filterProduct = this._product;
+      this._product = this._filterProduct;
+      return (this._product = this._product.filter(
+        prod =>
+          prod.articl?.slice(0, str.length).toLowerCase() ==
+            str.toLowerCase() ||
+          prod.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1 ||
+          prod.fabricNumber?.slice(0, str.length).toLowerCase() ==
+            str.toLowerCase()
+      ));
+    },
+    reverseMidlevareProduct() {
+      if (!this._middleware_state.length) return false;
+      this._product = this._middleware_state;
+      this._middleware_state = [];
+    },
+    productToShipmentsSort(product) {
+      if (this._middleware_state.length == 0)
+        this._middleware_state = this._product;
+      this._product = [];
+
+      for (const id of product) {
+        if (!id) continue;
+        for (const prod_two of this._middleware_state) {
+          if (prod_two.id == id) this._product.push(prod_two);
+        }
+      }
+    },
+    changeStatusDeficitProduct(status) {
+      if (this._middleware_state.length < 1)
+        this._middleware_state = this._product;
+
+      this._product = this._middleware_state;
+      if (status == 'Все') return false;
+      this._product = this._product.filter(el => {
+        if (status == 'Заказано' && isShipments(el)) return el;
+        else if (status == 'Не заказано' && !isShipments(el)) return el;
+      });
+
+      function isShipments(izd) {
+        return (
+          izd.product_kolvo + izd.assemble_kolvo - izd.shipments_kolvo >=
+          izd.min_remaining
+        );
+      }
+    },
+    changeKolDeficitProduct(props) {
+      if (this._middleware_state.length < 1)
+        this._middleware_state = this._product;
+
+      this._product = this._middleware_state;
+      if (props.status == 'Все') return false;
+
+      this._product = this._product.filter(el => {
+        if (props.status == 'Общий' && el.deficit < 0) return el;
+        if (props.status == 'По заказам покупателя' && el.shipments_kolvo > 0)
+          return el;
+      });
+
+      this._product = this._product.sort((a, b) => a - b);
+    },
+    resetInKitsProduct() {
+      this._product = this._product.map(el => {
+        el.in_kit = 0;
+        return el;
+      });
+    }
+  }
+});

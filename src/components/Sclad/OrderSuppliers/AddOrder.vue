@@ -374,17 +374,29 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import StartPraduction from '@/components/Sclad/StartProductionModal';
 import AddPosition from '@/components/Sclad/ComingToSclad/NewPosition';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
-
 import { reactive, onMounted, computed, watch } from 'vue';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useMaterialStore } from '@/stores/material';
+import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
+import { useScladStore } from '@/stores/sclad.ts';
+import { useDeficitStore } from '@/stores/deficit';
+import { useProvidersStore } from '@/stores/providers';
 
-const emits = defineEmits(['unmount']);
-const store = useStore();
-
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emits);
+const providerStore = useProvidersStore();
+const deficitStore = useDeficitStore();
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+const detalStore = useDetalStore();
+const materialStore = useMaterialStore();
+const scladStore = useScladStore();
+const authStore = useAuthStore();
 
 const props = defineProps(['parametrs', 'order_parametr', 'only_view']);
+const emits = defineEmits(['unmount']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
 
 const state = reactive({
   date_shipments: new Date().toLocaleString('ru-RU').split(',')[0],
@@ -428,12 +440,12 @@ const state = reactive({
   production_modal_key: null,
 
   loader: false,
-  getAllMaterials: computed(() => store.getters.getAllMaterials),
-  allDetal: computed(() => store.getters.allDetal),
-  allCbed: computed(() => store.getters.allCbed),
-  allProduct: computed(() => store.getters.allProduct),
+  getAllMaterials: computed(() => materialStore.getAllMaterials),
+  allDetal: computed(() => detalStore.allDetal),
+  allCbed: computed(() => cbedStore.allCbed),
+  allProduct: computed(() => productStore.allProduct),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'sclad',
       'changeEverything',
       'orderingSuppliers',
@@ -446,9 +458,9 @@ watch(
   () => state.typeComing,
   async function (news) {
     state.loader = true;
-    if (news === 'Изделии') await store.dispatch('fetchRemains', 'product');
-    if (news === 'Сборки') await store.dispatch('fetchRemains', 'cbed');
-    if (news === 'Детали') await store.dispatch('fetchRemains', 'detal');
+    if (news === 'Изделии') await scladStore.fetchRemains('product');
+    if (news === 'Сборки') await scladStore.fetchRemains('cbed');
+    if (news === 'Детали') await scladStore.fetchRemains('detal');
 
     state.loader = false;
   }
@@ -459,10 +471,10 @@ const unmount_table = obj => {
 };
 
 const unmount_position = mat_l => {
-  store.commit('clearCascheMaterial');
-  store.dispatch('fetchGetAllDeficitPPM');
-  store.dispatch('getAllTypeMaterial');
-  store.dispatch('getAllSubtypeMaterial');
+  materialStore.clearCascheMaterial();
+  deficitStore.fetchGetAllDeficitPPM();
+  materialStore.getAllTypeMaterial();
+  materialStore.getAllSubtypeMaterial();
 
   if (mat_l && mat_l.length) {
     for (const mat of mat_l) {
@@ -550,7 +562,7 @@ const addDock = val => {
 };
 
 const addProvider = async () => {
-  const res = await store.dispatch('fetchGetProviders');
+  const res = await providerStore.fetchGetProviders();
   state.allProvider = res;
   state.key_provider_modal = random(1, 999);
 };
@@ -682,11 +694,11 @@ const save = async () => {
   let res = null;
   if (props.order_parametr) {
     state.formData.append('id', props.order_parametr.id);
-    res = await store.dispatch('updateDeliveries', state.formData);
+    res = await providerStore.updateDeliveries(state.formData);
     if (!res)
       return showMessage('', 'Произошла ошибка при обновлении поставки', 'e');
   } else {
-    res = await store.dispatch('fetchNewDeliveries', state.formData);
+    res = await providerStore.fetchNewDeliveries(state.formData);
     if (!res)
       return showMessage('', 'Произошла ошибка при создании поставки', 'e');
   }
@@ -720,17 +732,16 @@ const editVariables = order => {
 };
 
 const keySearch = str => {
-  if (state.typeComing === 'Изделии')
-    store.commit('searchProduct', String(str));
-  if (state.typeComing === 'Сборки') store.commit('searchCbed', String(str));
+  if (state.typeComing === 'Изделии') productStore.searchProduct(String(str));
+  if (state.typeComing === 'Сборки') cbedStore.searchCbed(String(str));
   if (state.typeComing === 'Детали')
-    store.commit('filterDetalToArticle', String(str));
+    detalStore.filterDetalToArticle(String(str));
 };
 
 const getArraysObject = () => {
   if (state.typeComing === 'Изделии') return state.allProduct;
   if (state.typeComing === 'Сборки') return state.allCbed;
-  if (state.typeComing === 'Детали') return state.allDetal();
+  if (state.typeComing === 'Детали') return state.allDetal;
 };
 
 const showProd = izd => {
@@ -750,7 +761,7 @@ const showProd = izd => {
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchGetAllDeficitPPM');
+  await deficitStore.fetchGetAllDeficitPPM();
   state.loader = false;
 
   if (props.order_parametr) editVariables(props.order_parametr);

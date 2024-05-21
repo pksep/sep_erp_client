@@ -116,16 +116,17 @@
 <script setup>
 import { isEmpty, random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { useStore } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
-
+import { useInstrumentStore } from '@/stores/instrument.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 const router = useRouter();
 
-const store = useStore();
+const instrumentStore = useInstrumentStore();
+const authStore = useAuthStore();
 const state = reactive({
   TInstrument: null,
   PTInstrument: null,
@@ -138,34 +139,34 @@ const state = reactive({
   span: null,
   loader: false,
 
-  allTInstrument: computed(() => store.getters.allTInstrument),
-  allPTInstrument: computed(() => store.getters.allPTInstrument),
-  allPPTInstrument: computed(() => store.getters.allPPTInstrument),
-  getOneNameInstrument: computed(() => store.getters.getOneNameInstrument),
+  allTInstrument: computed(() => instrumentStore.allTInstrument),
+  allPTInstrument: computed(() => instrumentStore.allPTInstrument),
+  allPPTInstrument: computed(() => instrumentStore.allPPTInstrument),
+  getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseTools', 'changeEverything')
+    authStore.hasRoleAccess('baseTools', 'changeEverything')
   )
 });
 
 const allRefs = ref(null);
 
 const unmount_attention = () => {
-  store.commit('filterToAttentionTools');
+  instrumentStore.filterToAttentionTools();
 };
 
 const clickTInstrument = instrument => {
   state.TInstrument = instrument;
-  store.commit('filterAllpInstrument', instrument);
+  instrumentStore.filterAllpInstrument(instrument);
 };
 
 const clickPTInstrument = async PTInstrument => {
   state.PTInstrument = PTInstrument;
-  await store.dispatch('getAllPTInstances', PTInstrument.id);
+  await instrumentStore.getAllPTInstances(PTInstrument.id);
 };
 
 const clickPPTInstrument = async PPTInstrument => {
   state.PPTInstrument = PPTInstrument;
-  await store.dispatch('fetchOneNameInstrument', PPTInstrument.id);
+  await instrumentStore.fetchOneNameInstrument(PPTInstrument.id);
 };
 
 const edit = () => {
@@ -184,7 +185,7 @@ const addCopy = () => {
 
 const banned = async () => {
   if (!state.getOneNameInstrument) return 0;
-  await store.dispatch('banNameInstrument', state.getOneNameInstrument.id);
+  await instrumentStore.banNameInstrument(state.getOneNameInstrument.id);
 };
 
 const setDocs = dc => {
@@ -210,27 +211,27 @@ const instansTools = (tools, span) => {
   state.span.classList.remove('active');
   span.classList.add('active');
   state.span = span;
-  store.commit('getInstansTools', tools);
+  instrumentStore.getInstansTools(tools);
 };
 
 const serhType = inst => {
-  store.commit('searchTypeInst', inst);
+  instrumentStore.searchTypeInst(inst);
 };
 
 const serhPType = inst => {
-  store.commit('searchPTInst', inst);
+  instrumentStore.searchPTInst(inst);
 };
 
 const serhName = inst => {
-  store.commit('searchNameInst', inst);
+  instrumentStore.searchNameInst(inst);
 };
 
 onMounted(async () => {
   state.loader = true;
-  store.commit('throwInstansInstruments');
-  await store.dispatch('fetchAllInstruments');
-  await store.dispatch('getPTInstrumentList');
-  await store.dispatch('getAllNameInstrument');
+  instrumentStore.throwInstansInstruments();
+  await instrumentStore.fetchAllInstruments();
+  await instrumentStore.getPTInstrumentList();
+  await instrumentStore.getAllNameInstrument();
   state.loader = false;
 });
 </script>

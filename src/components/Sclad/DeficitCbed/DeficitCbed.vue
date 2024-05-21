@@ -265,12 +265,14 @@ import StartProduction from '@/components/Sclad/StartProductionModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import NormTimeOperation from '@/components/Sclad/NormTimeOperationModal';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
-
 import { onMounted, reactive, watch, computed } from 'vue';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useDeficitStore } from '@/stores/deficit.ts';
+import { useCbedStore } from '@/stores/cbed';
 
-const store = useStore();
-
+const cbedStore = useCbedStore();
+const authStore = useAuthStore();
+const deficitStore = useDeficitStore();
 const state = reactive({
   parametrs: null,
   startProductionModalKey: random(1, 888),
@@ -301,22 +303,22 @@ const state = reactive({
   enumDeficit: ['Все', 'Общий', 'По заказам покупателя'],
 
   modal_need_ship_key: null,
-  allCbed: computed(() => store.getters.allCbed),
+  allCbed: computed(() => cbedStore.allCbed),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('sclad', 'changeEverything', 'deficitCbed', true)
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
   )
 });
 
 watch(
   () => state.selectEnumStatus,
   function (val) {
-    store.commit('changeStatusDeficitCbed', val);
+    cbedStore.changeStatusDeficitCbed(val);
   }
 );
 watch(
   () => state.selectEnumDeficit,
   function (val) {
-    store.commit('changeDeficitCbed', { status: val });
+    cbedStore.changeDeficitCbed({ status: val });
   }
 );
 
@@ -332,12 +334,12 @@ const returnFirstDate = (shipments, znach_return = 1) => {
 };
 
 const keySearchCb = v => {
-  store.commit('searchCbed', String(v));
+  cbedStore.searchCbed(String(v));
 };
 
 const toSetOrders = shipments => {
-  store.commit('reverseMidlevareCbed');
-  store.commit('cbedToShipmentsSort', shipments.cbed_ids);
+  cbedStore.reverseMidlevareCbed();
+  cbedStore.cbedToShipmentsSort(shipments.cbed_ids);
 };
 
 const start = () => {
@@ -423,7 +425,7 @@ const showInformIzdel = id => {
 };
 
 const toSetOrdersAss = work => {
-  store.commit('cbedToShipmentsSort', work.cbed_ids);
+  cbedStore.cbedToShipmentsSort(work.cbed_ids);
 };
 
 const openNeedsShipmentsToSclad = izd => {
@@ -435,15 +437,15 @@ const openNeedsShipmentsToSclad = izd => {
 
 const clearAllCbed = async () => {
   state.loader = true;
-  store.commit('clearCbed');
-  await store.dispatch('fetchDeficitCbed');
+  cbedStore.clearCbed();
+  await deficitStore.fetchDeficitCbed();
   state.loader = false;
 };
 
 onMounted(async () => {
   state.loader = true;
-  store.commit('clearCbed');
-  await store.dispatch('fetchDeficitCbed');
+  cbedStore.clearCbed();
+  await deficitStore.fetchDeficitCbed();
   state.loader = false;
 });
 </script>

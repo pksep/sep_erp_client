@@ -91,14 +91,14 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
 
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '@/extensions/useModal';
+import { useEquipmentStore } from '@/stores/equipment.ts';
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 const props = defineProps(['id']);
-const store = useStore();
+const equipmentStore = useEquipmentStore();
 const state = reactive({
   inputs: '',
   itemFiles: null,
@@ -106,7 +106,7 @@ const state = reactive({
   showProvidersEq: false,
   keyProvidersModalEq: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
-  equipment: computed(() => store.getters.equipment)
+  equipment: computed(() => equipmentStore.equipment)
 });
 
 const setDocs = dc => {
@@ -126,7 +126,7 @@ const providershow = () => {
 };
 onMounted(async () => {
   if (!props.id) return destroyModalF();
-  await store.dispatch('fetchOneEquipment', props.id);
+  await equipmentStore.fetchOneEquipment(props.id);
 });
 </script>
 

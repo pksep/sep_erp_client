@@ -41,27 +41,29 @@ import { showMessage } from '@/js/';
 import assetsFunction from '@/js/assets';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useNavigationStore } from '@/stores/navigation';
 
-const store = useStore();
+const authStore = useAuthStore();
+const navigationStore = useNavigationStore();
 const router = useRouter();
 
 const state = reactive({
   span: null,
   toClick: false,
-  getRoleAccesses: computed(() => store.getters.getRoleAccesses),
-  getNav: computed(() => store.getters.getNav)
+  getRoleAccesses: computed(() => authStore.getRoleAccesses),
+  getNav: computed(() => navigationStore.getNav)
 });
 const firstSpan = ref(null);
 
 const pushNavigate = (path, inx) => {
-  store.commit('changeActivePath', inx);
+  navigationStore.changeActivePath(inx);
   state.toClick = true;
   router.push(path);
 };
 
 const clearAllNav = () => {
-  store.commit('deleteAllNav');
+  navigationStore.deleteAllNav();
 };
 
 const unactiveClass = () => {
@@ -77,7 +79,7 @@ const unactiveClass = () => {
 const delPuth = nav => {
   if (state.getNav.length < 2) router.push('/');
 
-  store.commit('delitPathNavigate', nav.path);
+  navigationStore.delitPathNavigate(nav.path);
   if (state.getNav.length < 0) router.push('/');
 };
 
@@ -95,7 +97,7 @@ onMounted(async () => {
     } else next();
 
     if (!state.toClick) {
-      store.commit('pushPathNavigate', to);
+      navigationStore.pushPathNavigate(to);
       unactiveClass();
     }
     state.toClick = false;

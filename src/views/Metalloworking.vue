@@ -406,7 +406,6 @@
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
-import { useStore } from 'vuex';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
@@ -423,8 +422,21 @@ import OperationModal from '@/components/Sclad/WorkingsOperations';
 import { usePrintTable } from '@/extensions/usePrintTable';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
+import { useShipmentStore } from '@/stores/shipments';
+import { useWorkingStore } from '@/stores/working';
 
-const store = useStore();
+const workingsStore = useWorkingStore();
+const shipmentsStore = useShipmentStore();
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+const detalStore = useDetalStore();
+const authStore = useAuthStore();
+const metalWorkingStore = useMetalworkingStore();
 const state = reactive({
   metaloworking: [],
 
@@ -456,12 +468,11 @@ const state = reactive({
   arr_for_operations_modal: [],
   starting_print: false,
 
-  getShipments: computed(() => store.getters.getShipments),
-  getMetaloworkings: computed(() => store.getters.getMetaloworkings),
-  ShipmentList: computed(() => store.getters.ShipmentList),
-  getWorkings: computed(() => store.getters.getWorkings),
+  getShipments: computed(() => shipmentsStore.getShipments),
+  getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
+  getWorkings: computed(() => workingsStore.getWorkings),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('metalloworking', 'changeEverything')
+    authStore.hasRoleAccess('metalloworking', 'changeEverything')
   ),
 
   pathCDN: PATH_TO_FILE_CDN
@@ -477,7 +488,7 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
 const unmountSelectObject = async data => {
   if (!data || data.select_type === 'detal') {
     state.loader = true;
-    store.commit('breackFIlterMetal');
+    metalWorkingStore.breackFIlterMetal();
     state.loader = false;
     return null;
   }
@@ -487,10 +498,10 @@ const unmountSelectObject = async data => {
   // Получить всех детей по выбранному объекту
   const { detals } =
     select_type == 'prod'
-      ? await store.dispatch('getAllChildrensListProduct', {
+      ? await productStore.getAllChildrensListProduct({
           product_id: obj.id
         })
-      : await store.dispatch('getAllChildrensListCbed', {
+      : await cbedStore.getAllChildrensListCbed({
           cbed_id: obj.id
         });
 
@@ -505,7 +516,7 @@ const unmountSelectObject = async data => {
   }
 
   const detal_ids = detals.map(el => el.id);
-  store.commit('filterMetaloworkingByShipments', detal_ids);
+  metalWorkingStore.filterMetaloworkingByShipments(detal_ids);
 };
 
 const moreMinNull = num => {
@@ -513,7 +524,7 @@ const moreMinNull = num => {
 };
 
 const keySearch = str => {
-  store.commit('sortMetallZag', str);
+  metalWorkingStore.sortMetallZag(str);
 };
 
 const showOperationLength = obj => {
@@ -539,8 +550,7 @@ const combackArchive = async () => {
   if (!state.selectMetalloworking)
     return showMessage('', 'Выберите объект для изменения', 'w');
 
-  const res = await store.dispatch(
-    'fetchCombackMetallowork',
+  const res = await metalWorkingStore.fetchCombackMetallowork(
     state.selectMetalloworking.id
   );
   if (!res) {
@@ -558,7 +568,7 @@ const showArchive = async () => {
   state.isArchive = !state.isArchive;
 
   state.loader = true;
-  await store.dispatch('fetchMetaloworking', state.isArchive);
+  await metalWorkingStore.fetchMetaloworking(state.isArchive);
   state.loader = false;
 };
 
@@ -571,8 +581,7 @@ const removeObject = async () => {
   if (!state.selectMetalloworking)
     return showMessage('', 'Выберите объект для удаления', 'w');
 
-  await store.dispatch(
-    'fetchMetalloworkingDelete',
+  await metalWorkingStore.fetchMetalloworkingDelete(
     state.selectMetalloworking.id
   );
   return showMessage('', 'Статус Металлообработки изменен', 's');
@@ -595,11 +604,11 @@ const printPage = () => {
 };
 
 const toSetOrders = shipments => {
-  store.commit('filterMetaloworkingByShipments', shipments.detal_ids);
+  metalWorkingStore.filterMetaloworkingByShipments(shipments.detal_ids);
 };
 
 const toSetOrdersMetal = work => {
-  store.commit('filterMetaloworkingByShipments', work.detal_ids);
+  metalWorkingStore.filterMetaloworkingByShipments(work.detal_ids);
 };
 
 const openOperationPath = metalowork => {
@@ -613,7 +622,7 @@ const openOperationPath = metalowork => {
 const openDocuments = async detal => {
   // Получить документы
   state.loader = true;
-  const res = await store.dispatch('fetchIncludesDetal', {
+  const res = await detalStore.fetchIncludesDetal({
     id: detal.id,
     includes: ['documents']
   });
@@ -639,21 +648,6 @@ const returnShipmentsDateModal = izd => {
 };
 
 const exportToExcel = () => {
-  // const blob = await state.fetchExportExcelMetalloworking();
-  // if (!blob) return showMessage('', "Не удалось сформировать таблицу", 'e');
-
-  // const link = document.createElement("a");
-  // link.href = URL.createObjectURL(blob);
-
-  // let dt = new Date().toLocaleString('ru-RU').split(', ');
-  // dt = dt.join('_');
-
-  // link.download = `Металлообработка_${dt}.xlsx`;
-  // link.click();
-
-  // URL.revokeObjectURL(link.href);
-  // link.remove();
-
   let dt = new Date().toLocaleString('ru-RU').split(', ');
   dt = dt.join('_');
 
@@ -697,14 +691,14 @@ const exportToExcel = () => {
 
 const clearAllMetallworking = async () => {
   state.loader = true;
-  store.commit('clearAllMetallworkingData');
-  await store.dispatch('fetchMetaloworking');
+  metalWorkingStore.clearAllMetallworkingData();
+  await metalWorkingStore.fetchMetaloworking();
   state.loader = false;
 };
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchMetaloworking');
+  await metalWorkingStore.fetchMetaloworking();
   state.arr_for_operations_modal = state.getMetaloworkings;
   state.loader = false;
 });

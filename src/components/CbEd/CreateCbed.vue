@@ -263,12 +263,17 @@ import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
-
 import { onMounted, reactive, watch, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useRouter, useRoute } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useNavigationStore } from '@/stores/navigation';
+import { useCbedStore } from '@/stores/cbed';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
+const usersStore = useUsersStore();
+const cbedStore = useCbedStore();
+const authStore = useAuthStore();
+const navigationStore = useNavigationStore();
 const router = useRouter();
 const route = useRoute();
 
@@ -316,9 +321,9 @@ const state = reactive({
   fileModalKey: random(1, 999),
   loader: false,
   dataMedia: [],
-  getUsers: computed(() => store.getters.getUsers),
+  getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseCbed', 'changeEverything')
+    authStore.hasRoleAccess('baseCbed', 'changeEverything')
   )
 });
 
@@ -449,10 +454,10 @@ const saveCbed = async () => {
     's'
   );
 
-  await store.dispatch('createNewCbEd', state.formData);
+  await cbedStore.createNewCbEd(state.formData);
   setTimeout(() => {
     router.back();
-    store.commit('delitPathNavigate', route.path);
+    navigationStore.delitPathNavigate(route.path);
   }, 3000);
 };
 
@@ -533,7 +538,7 @@ const showTechProcess = () => {
 
 const exit = () => {
   router.back();
-  store.commit('delitPathNavigate', route.path);
+  navigationStore.delitPathNavigate(route.path);
 };
 
 const addFileModal = () => {
@@ -542,10 +547,10 @@ const addFileModal = () => {
 };
 
 onMounted(async () => {
-  store.loader = true;
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
-  store.data_arr = await store.dispatch('getAllCbedArticl');
-  store.loader = false;
+  state.loader = true;
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  state.data_arr = await cbedStore.getAllCbedArticl();
+  state.loader = false;
 });
 </script>
 

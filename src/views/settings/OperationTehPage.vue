@@ -121,11 +121,14 @@
 </template>
 <script setup>
 import { eSelectSpan } from '@/js/methods';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive, ref } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useOperationStore } from '@/stores/operation';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
-
+const usersStore = useUsersStore();
+const operationStore = useOperationStore();
+const authStore = useAuthStore();
 const state = reactive({
   operations: [],
   isCreate: false,
@@ -136,15 +139,10 @@ const state = reactive({
 
   optionsUsers: [],
 
-  getUsers: computed(() => store.getters.getUsers),
-  getTypeOperations: computed(() => store.getters.getTypeOperations),
+  getUsers: computed(() => usersStore.getUsers),
+  getTypeOperations: computed(() => operationStore.getTypeOperations),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'settings',
-      'changeEverything',
-      'operations',
-      true
-    )
+    authStore.hasRoleAccess('settings', 'changeEverything', 'operations', true)
   )
 });
 
@@ -169,7 +167,7 @@ const saveOperation = () => {
 
   if (lastOperation?.name?.length < 2) return 0;
 
-  store.dispatch('createTypeOperation', lastOperation);
+  operationStore.createTypeOperation(lastOperation);
   state.operations.splice(lastOperation, 1);
   state.isCreate = false;
 };
@@ -199,22 +197,22 @@ const returnUsersLogin = users => {
 const deleteTO = () => {
   if (!state.selected?.id) return 0;
 
-  store.dispatch('deleteTypeOperation', state.selected.id);
+  operationStore.deleteTypeOperation(state.selected.id);
   state.operations = state.operations.filter(op => op.id != state.selected.id);
 };
 
 const editTO = () => {
   if (!state.selected?.id) return 0;
 
-  store.dispatch('updateTypeOperation', state.selected);
+  operationStore.updateTypeOperation(state.selected);
   editButtonRef.value.classList.remove('btn-add');
   editButtonRef.value.innerText = ' Редактировать';
 };
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('getAllTypeOperations');
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await operationStore.getAllTypeOperations();
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   if (state.getTypeOperations) state.operations = state.getTypeOperations;
 
   for (const el of state.operations) {

@@ -35,10 +35,10 @@
 import { getReversDate } from '@/js/';
 
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
+import { useUsersStore } from '@/stores/users';
 
+const usersStore = useUsersStore();
 const emits = defineEmits(['unmount']);
-const store = useStore();
 
 const props = defineProps({
   sort_revision: [],
@@ -49,7 +49,7 @@ const props = defineProps({
 });
 
 const state = reactive({
-  getUsers: computed(() => store.getters.getUsers)
+  getUsers: computed(() => usersStore.getUsers)
 });
 
 const getTimer = dateCreate => {
@@ -88,7 +88,7 @@ const isArticl = () => {
 };
 
 onMounted(async () => {
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 });
 </script>
 

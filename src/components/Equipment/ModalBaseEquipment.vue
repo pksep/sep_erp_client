@@ -80,14 +80,20 @@ import { random } from 'lodash';
 import ModalInformation from './ModalInformation';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '@/extensions/useModal';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useEquipmentStore } from '@/stores/equipment.ts';
+import { useUsersStore } from '@/stores/users';
+
+const usersStore = useUsersStore();
+const equipmentStore = useEquipmentStore();
+const authStore = useAuthStore();
 
 const emits = defineEmits(['unmount_eq']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 const props = defineProps(['listEquipment', 'get_one']);
-const store = useStore();
+
 const state = reactive({
   loader: false,
   equipmentT: null,
@@ -96,27 +102,27 @@ const state = reactive({
   keyModalInformation: random(1, 999),
   equipmentList: [],
   equipmentListId: [],
-  allEquipmentType: computed(() => store.getters.allEquipmentType),
-  allEquipmentPType: computed(() => store.getters.allEquipmentPType),
-  allEquipment: computed(() => store.getters.allEquipment),
-  equipment: computed(() => store.getters.equipment),
-  getUsers: computed(() => store.getters.getUsers),
+  allEquipmentType: computed(() => equipmentStore.allEquipmentType),
+  allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
+  allEquipment: computed(() => equipmentStore.allEquipment),
+  equipment: computed(() => equipmentStore.equipment),
+  getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseEquipment', 'changeEverything')
+    authStore.hasRoleAccess('baseEquipment', 'changeEverything')
   )
 });
 
 const clickEquipmentType = equipment => {
   state.equipmentT = equipment;
-  store.commit('filterAllPTEquipment', state.equipmentT);
+  equipmentStore.filterAllPTEquipment(state.equipmentT);
 };
 const clickEquipmentPType = equipmentPT => {
   state.equipmentPT = equipmentPT;
-  store.dispatch('getOneEquipmentPType', equipmentPT.id);
+  equipmentStore.getOneEquipmentPType(state.equipmentPT.id);
 };
 
 const clickEquipment = eq => {
-  store.dispatch('fetchOneEquipment', eq.id);
+  equipmentStore.fetchOneEquipment(eq.id);
 };
 const dbClickEquipment = eq => {
   state.eq_modal_id = eq.id;
@@ -153,19 +159,19 @@ const addEquipment = () => {
   });
 };
 const serhType = eq => {
-  store.commit('searchTypeEq', eq);
+  equipmentStore.searchTypeEq(eq);
 };
 const serhPType = eq => {
-  store.commit('searchPTypeEq', eq);
+  equipmentStore.searchPTypeEq(eq);
 };
 const serhEq = eq => {
-  store.commit('searchEq', eq);
+  equipmentStore.searchEq(eq);
 };
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchAllEquipmentType');
-  await store.dispatch('getAllEquipmentPType');
-  await store.dispatch('fetchAllEquipment', true);
+  await equipmentStore.fetchAllEquipmentType();
+  await equipmentStore.getAllEquipmentPType();
+  await equipmentStore.fetchAllEquipment(true);
   state.loader = false;
   if (props.listEquipment) {
     state.equipmentList = props.listEquipment;

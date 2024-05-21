@@ -64,7 +64,6 @@
 </template>
 <script setup>
 import { random } from 'lodash';
-import { useStore } from 'vuex';
 import { showMessage } from '@/js/';
 import { useRouter } from 'vue-router';
 import { computed, onMounted, reactive } from 'vue';
@@ -73,8 +72,11 @@ import PromptMiniModal from '@/UI/PromptMiniModal';
 import SortBuyer from '@/components/IssueShipment/SortBuyer';
 import SortStatus from '@/components/IssueShipment/SortStatus';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useShipmentStore } from '@/stores/shipments';
 
-const store = useStore();
+const shipmentsStore = useShipmentStore();
+const authStore = useAuthStore();
 const router = useRouter();
 const state = reactive({
   selectShipments: null,
@@ -96,9 +98,9 @@ const state = reactive({
 
   loader: false,
 
-  getShipments: computed(() => store.getters.getShipments),
+  getShipments: computed(() => shipmentsStore.getShipments),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('issueShipments', 'changeEverything')
+    authStore.hasRoleAccess('issueShipments', 'changeEverything')
   )
 });
 
@@ -153,8 +155,8 @@ const clearFiltersF = async () => {
   state.loader = true;
   state.sort_buyer_key = random(1, 999);
 
-  store.commit('clearFilters');
-  await store.dispatch('fetchAllShipmentsPagination', 0);
+  shipmentsStore.clearFilters();
+  await shipmentsStore.fetchAllShipmentsPagination(0);
   state.new_request_for_table = random(1, 999);
   state.status_sort_key = random(1, 999);
 
@@ -169,7 +171,7 @@ const printPage = () => {
 const archive = async () => {
   if (!state.selectShipments) return showMessage('', 'Выберите задачу', 'w');
   state.loader = true;
-  await store.dispatch('fetchDeleteShipments', state.selectShipments.id);
+  await shipmentsStore.fetchDeleteShipments(state.selectShipments.id);
   state.loader = false;
 };
 
@@ -183,14 +185,14 @@ const edit = () => {
 const updateData = async () => {
   state.loader = true;
 
-  state.count_pagination = await store.dispatch('fetchShipmentsStatusCount', {
+  state.count_pagination = await shipmentsStore.fetchShipmentsStatusCount({
     status: state.val_sort_status,
     date_range: state.range,
     buyer_id: state.val_sort_buyer_id,
     search_str: state.val_search_str
   });
 
-  await store.dispatch('fetchAllShipmentsPagination', {
+  await shipmentsStore.fetchAllShipmentsPagination({
     offset: state.val_change_offset,
     status: state.val_sort_status,
     date_range: state.range,

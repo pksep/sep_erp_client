@@ -229,13 +229,16 @@ import { useModal } from '@/extensions/useModal';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
-
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
+import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
+
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+const detalStore = useDetalStore();
 
 const emits = defineEmits(['unmount']);
-const store = useStore();
-
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -271,9 +274,9 @@ const state = reactive({
     detals: []
   },
 
-  allDetal: computed(() => store.getters.allDetal()),
-  allCbed: computed(() => store.getters.allCbed),
-  allProduct: computed(() => store.getters.allProduct)
+  allDetal: computed(() => detalStore.allDetal),
+  allCbed: computed(() => cbedStore.allCbed),
+  allProduct: computed(() => productStore.allProduct)
 });
 
 const isShowElementsTable = () => {
@@ -285,7 +288,7 @@ const isShowElementsTable = () => {
 };
 
 const setDetals = async (detal, e) => {
-  const res = await store.dispatch('getOneDetal', detal.id);
+  const res = await detalStore.getOneDetal(detal.id);
   state.selectedDetal = res;
 
   state.tr = eSelectSpan(state.tr, e);
@@ -300,16 +303,16 @@ const infoDetal = () => {
 
 const setCbed = async (cbed, e) => {
   if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
-    store.commit('clearFilterDetalByProduct');
+    detalStore.clearFilterDetalByProduct();
     e.classList.remove('td-row-all');
     return (state.selectedCbEd = null);
   }
   state.selectedCbEd = cbed;
 
-  const res = await store.dispatch('getOneCbEdById', cbed.id);
+  const res = await cbedStore.getOneCbEdById(cbed.id);
   if (!res) return false;
   state.selectedCbEd = res;
-  store.commit('getAllDetalByProduct', res);
+  detalStore.getAllDetalByProduct(res);
 
   state.tr_cb = eSelectSpan(state.tr_cb, e);
 };
@@ -322,8 +325,8 @@ const infoModalCbed = cb => {
 
 const setProduct = async (product, e) => {
   if (state.selecteProduct && state.selecteProduct.id == product.id) {
-    store.commit('clearFilterCbedByProduct');
-    store.commit('clearFilterDetalByProduct');
+    cbedStore.clearFilterCbedByProduct();
+    detalStore.clearFilterDetalByProduct();
     e.classList.remove('td-row-all');
     state.selecteProduct = null;
     return;
@@ -331,11 +334,11 @@ const setProduct = async (product, e) => {
 
   state.selecteProduct = product;
 
-  const res = await store.dispatch('getAllProductById', product.id);
+  const res = await productStore.getAllProductById(product.id);
   if (!res) return false;
   state.selecteProduct = res;
-  store.commit('getAllCbEdByProduct', res);
-  store.commit('getAllDetalByProduct', res);
+  cbedStore.getAllCbEdByProduct(res);
+  detalStore.getAllDetalByProduct(res);
 
   state.tr_product = eSelectSpan(state.tr_product, e);
 };
@@ -347,15 +350,15 @@ const infoModalProduct = product => {
 };
 
 const keySearch = v => {
-  store.commit('filterDetalToArticle', String(v));
+  detalStore.filterDetalToArticle(String(v));
 };
 
 const keySearchCb = v => {
-  store.commit('searchCbed', String(v));
+  cbedStore.searchCbed(String(v));
 };
 
 const keySearchProduct = v => {
-  store.commit('searchProduct', String(v));
+  productStore.searchProduct(String(v));
 };
 
 /**
@@ -398,9 +401,9 @@ const emitToManyElements = () => {
 };
 
 onMounted(async () => {
-  store.dispatch('getAllProduct', { light: true });
-  store.dispatch('getAllCbed', { light: true });
-  store.dispatch('getAllDetals', { light: true });
+  productStore.getAllProduct({ light: true });
+  cbedStore.getAllCbed({ light: true });
+  detalStore.getAllDetals({ light: true });
 });
 </script>
 

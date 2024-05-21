@@ -385,7 +385,6 @@
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
-import { useStore } from 'vuex';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
@@ -402,8 +401,16 @@ import OperationModal from '@/components/Sclad/WorkingsOperations';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Assembly/OperationPathModal';
+import { useAssembleStore } from '@/stores/assemble.ts';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
-const store = useStore();
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+
+const authStore = useAuthStore();
+const assembleStore = useAssembleStore();
 const state = reactive({
   assembles: [],
   descriptionKey: null,
@@ -445,23 +452,23 @@ const state = reactive({
 
   pathCDN: computed(() => PATH_TO_FILE_CDN),
 
-  getAssembles: computed(() => store.getters.getAssembles),
+  getAssembles: computed(() => assembleStore.getAssembles),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('assembly', 'changeEverything')
+    authStore.hasRoleAccess('assembly', 'changeEverything')
   )
 });
 
 watch(
   () => state.sort_type,
   newVal => {
-    store.commit('sortAssemblyType', newVal);
+    assembleStore.sortAssemblyType(newVal);
   }
 );
 
 watch(
   () => state.sort_readiness,
   newVal => {
-    store.commit('sortAssemblyReadiness', newVal);
+    assembleStore.sortAssemblyReadiness(newVal);
   }
 );
 
@@ -475,16 +482,13 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
 const combackArchive = async () => {
   if (!state.selectAssembly)
     return showMessage('', 'Выберите объект для изменения', 'w');
-  const res = await store.dispatch(
-    'fetchCombackAssemble',
-    state.selectAssembly.id
-  );
+  const res = await assembleStore.fetchCombackAssemble(state.selectAssembly.id);
   if (res) return showMessage('', 'Сборка возвращена из архива', 's');
   else return showMessage('', 'Сборку не удалось вернуть из архива', 's');
 };
 
 const keySearch = str => {
-  store.commit('sortAssemply', str);
+  assembleStore.sortAssemply(str);
 };
 
 const showOperationLength = obj => {
@@ -493,7 +497,7 @@ const showOperationLength = obj => {
 
 const showArchive = () => {
   state.isArchive = !state.isArchive;
-  store.dispatch('fetchAssemble', state.isArchive);
+  assembleStore.fetchAssemble(state.isArchive);
 };
 
 const setObject = (obj, e) => {
@@ -504,7 +508,7 @@ const setObject = (obj, e) => {
 const removeObject = async () => {
   if (!state.selectAssembly)
     return showMessage('', 'Выберите объект для удаления', 'w');
-  await store.dispatch('fetchAssemblyDelete', state.selectAssembly.id);
+  await assembleStore.fetchAssemblyDelete(state.selectAssembly.id);
 
   return showMessage('', 'Статус Сборки изменен', 's');
 };
@@ -542,7 +546,7 @@ const returnStatus = (status, precent = null) => {
 };
 
 const toSetOrders = shipments => {
-  store.commit('filterAssemblByShipments', shipments.cbed_ids);
+  assembleStore.filterAssemblByShipments(shipments.cbed_ids);
 };
 
 const openIzd = ass => {
@@ -566,8 +570,8 @@ const openDocuments = async (id, type_izd) => {
   state.loader = true;
   const obj =
     type_izd == 'cbed'
-      ? await store.dispatch('getOneCbEdField', { fields: 'documents', id })
-      : await store.dispatch('fetchIncludesProduct', {
+      ? await cbedStore.getOneCbEdField({ fields: 'documents', id })
+      : await productStore.fetchIncludesProduct({
           includes: ['documents'],
           id
         });
@@ -598,7 +602,7 @@ const returnFirstDate = ass => {
 };
 
 const toSetOrdersAss = work => {
-  store.commit('filterAssemblByShipments', work.cbed_ids);
+  assembleStore.filterAssemblByShipments(work.cbed_ids);
 };
 
 const returnShipmentsDateModal = (izd, type) => {
@@ -654,14 +658,14 @@ const transmittedMinusAccepted = ({ KOLVO_SUBMITTED, kolvo_create }) => {
 
 const clearAllAssemble = async () => {
   state.loader = true;
-  store.commit('clearAssemble');
-  await store.dispatch('fetchAssemble');
+  assembleStore.clearAssemble();
+  await assembleStore.fetchAssemble();
   state.loader = false;
 };
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchAssemble');
+  await assembleStore.fetchAssemble();
   state.arr_for_operations_modal = state.getAssembles;
 
   state.loader = false;

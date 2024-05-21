@@ -46,15 +46,15 @@ import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { computed, reactive } from 'vue';
-import { useStore } from 'vuex';
+import { useProductStore } from '@/stores/product';
 
-const store = useStore();
+const productStore = useProductStore();
 const state = reactive({
   selected: null,
   tr: null,
   parametrs_product: null,
   productModalKey: null,
-  allProduct: computed(() => store.getters.allProduct)
+  allProduct: computed(() => productStore.allProduct)
 });
 
 const setObject = (prod, e) => {
@@ -68,7 +68,7 @@ const setObject = (prod, e) => {
 };
 
 const keySearch = str => {
-  store.commit('searchProduct', String(str));
+  productStore.searchProduct(String(str));
 };
 </script>
 <style>

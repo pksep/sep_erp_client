@@ -499,13 +499,29 @@ import { returnTypePosition, posToDeliveries } from '@/js/methods';
 import ProviderList from '@/components/BaseProvider/ProviderModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import BaseProductModal from '@/components/BaseProduct/AllProductModal';
-
+import { useAssembleStore } from '@/stores/assemble.ts';
+import { useProvidersStore } from '@/stores/providers.ts';
 import { onMounted, reactive, computed, watch } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '@/extensions/useModal';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useMaterialStore } from '@/stores/material';
+import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
+import { useWorkingStore } from '@/stores/working';
+
+const workingsStore = useWorkingStore();
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+const detalStore = useDetalStore();
+const materialStore = useMaterialStore();
+const authStore = useAuthStore();
+const assembleStore = useAssembleStore();
+const providerStore = useProvidersStore();
+const metalWorkingStore = useMetalworkingStore();
 
 const emits = defineEmits(['unmount']);
-const store = useStore();
 const props = defineProps({
   parametrs: {
     type: Number,
@@ -576,11 +592,11 @@ const state = reactive({
 
   kitsListKey: null,
   selectAssembly: null,
-  getAllDeliveries: computed(() => store.getters.getAllDeliveries),
-  getMetaloworkings: computed(() => store.getters.getMetaloworkings),
-  getAssembles: computed(() => store.getters.getAssembles),
+  getAllDeliveries: computed(() => providerStore.getAllDeliveries),
+  getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
+  getAssembles: computed(() => assembleStore.getAssembles),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'sclad',
       'changeEverything',
       'receiptsWarehouseForSuppliersAndProduction',
@@ -601,13 +617,13 @@ watch(
 
     if (news == 'Металлообработка') {
       state.loader = true;
-      store.dispatch('fetchMetaloworking').then(() => {
+      metalWorkingStore.fetchMetaloworking().then(() => {
         formingMetatall();
         state.loader = false;
       });
     } else if (news === 'Сборка') {
       state.loader = true;
-      store.dispatch('fetchAssemble').then(() => {
+      assembleStore.fetchAssemble().then(() => {
         formingAss();
         state.loader = false;
       });
@@ -663,7 +679,7 @@ const unmount_provider = async provider => {
 
     for (const item of product) {
       if (item.type == 'mat') {
-        const material = await store.dispatch('fetchGetOneMaterial', {
+        const material = await materialStore.fetchGetOneMaterial({
           id: item.id,
           light: true
         });
@@ -716,7 +732,7 @@ const showProd = prod => {
 };
 
 const formingMetatall = () => {
-  store.commit('sortMetalloworkignByPrecent');
+  metalWorkingStore.sortMetalloworkignByPrecent();
 
   for (const item of state.getMetaloworkings) {
     if (!item?.detal?.articl || !item?.detal?.name || !item?.detal?.id)
@@ -883,8 +899,6 @@ const returnTypePositions = type => {
 const pushToServer = async () => {
   if (!state.provider && !state.sclad)
     return showMessage('', 'Выберите поставщика!', 'w');
-  // if (!state.formData.get('docs') && !state.formData.get('document'))
-  //   return showMessage('', 'Обязательно прикрепите документ!', 'w');
   if (!state.selected_products.length && !state.scladArrSelected.length)
     return showMessage('', 'Выберите позиции для прихода', 'w');
 
@@ -900,7 +914,7 @@ const pushToServer = async () => {
   state.formData.append('typeComing', state.typeComing);
 
   state.loader = true;
-  await store.dispatch('fetchPushWaybillCreate', state.formData);
+  await providerStore.fetchPushWaybillCreate(state.formData);
   state.loader = false;
 
   destroyModalF();
@@ -999,14 +1013,14 @@ const returnShipmentsDateModal = async prod => {
     return showMessage('', 'Не удалось получить заказы #1', 'i');
 
   if (type == 'cbed')
-    res = await store.dispatch('getOneCbEdField', { fields: 'shipments', id });
+    res = await cbedStore.getOneCbEdField({ fields: 'shipments', id });
   if (type == 'prod')
-    res = await store.dispatch('fetchIncludesProduct', {
+    res = await productStore.fetchIncludesProduct({
       includes: ['shipments'],
       id
     });
   if (type == 'met' || type == 'detal') {
-    res = await store.dispatch('fetchIncludesDetal', {
+    res = await detalStore.fetchIncludesDetal({
       includes: ['shipments'],
       id
     });
@@ -1036,9 +1050,9 @@ const getMaxValue = ({
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchGetDeliveriesComing');
+  await providerStore.fetchGetDeliveriesComing();
   editVariable();
-  await store.dispatch('fetchAllWorkings');
+  await workingsStore.fetchAllWorkings();
   state.loader = false;
 });
 </script>

@@ -27,23 +27,26 @@
 import TableMaterial from '../DeficitMaterial/TableMaterial';
 import TableTypeMaterial from '../DeficitMaterial/TableTypeMaterial';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
+import { reactive } from 'vue';
+import { useDeficitStore } from '@/stores/deficit.ts';
+import { useMaterialStore } from '@/stores/material';
+import { useDetalStore } from '@/stores/detal';
 
-import { useStore } from 'vuex';
-import { reactive, computed } from 'vue';
-const store = useStore();
-
+const detalStore = useDetalStore();
+const materialStore = useMaterialStore();
+const deficitStore = useDeficitStore();
 const state = reactive({
-  clearSubtypeMaterial: computed(() => store.getters.clearSubtypeMaterial)
+  loader: false
 });
 
 const toSetOrders = async shipments => {
   if (!shipments?.id) {
-    state.clearSubtypeMaterial();
+    materialStore.clearSubtypeMaterial();
     return;
   }
   unmount_clear();
   state.loader = true;
-  await store.dispatch('fetchMaterialToShipments', {
+  await deficitStore.fetchMaterialToShipments({
     id: shipments.id,
     type: 'detal'
   });
@@ -51,8 +54,8 @@ const toSetOrders = async shipments => {
 };
 
 const unmount_clear = () => {
-  store.commit('reverseMidlevareDetal');
-  store.commit('unsetSortMaterial');
+  detalStore.reverseMidlevareDetal();
+  materialStore.unsetSortMaterial();
 };
 </script>
 

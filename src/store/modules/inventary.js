@@ -36,6 +36,7 @@ export default {
       if (!res.ok) return false;
 
       const result = await res.json();
+      console.log(result, 'res');
       ctx.commit('pushAllTInventary', result);
       return result;
     },

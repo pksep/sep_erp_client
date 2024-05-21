@@ -65,9 +65,11 @@ import DetalModal from '@/components/BaseDetal/DetalModal';
 import PromptMiniModal from '@/UI/PromptMiniModal';
 import useRevisionTable from '@/extensions/useRevisionTable';
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useDetalStore } from '@/stores/detal';
 
-const store = useStore();
+const detalStore = useDetalStore();
+const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
 const state = reactive({
   tr: null,
@@ -77,9 +79,9 @@ const state = reactive({
   type_object: null,
   detalModalKey: null,
   parametrs_detal: null,
-  allDetal: computed(() => store.getters.allDetal()),
+  allDetal: computed(() => detalStore.allDetal),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('sclad', 'changeEverything', 'revision', true)
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'revision', true)
   )
 });
 
@@ -94,7 +96,7 @@ const setObject = async (detal, e) => {
 };
 
 const keySearch = str => {
-  store.commit('filterDetalToArticle', String(str));
+  detalStore.filterDetalToArticle(String(str));
 };
 
 onMounted(() => {

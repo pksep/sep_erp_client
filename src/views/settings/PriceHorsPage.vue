@@ -29,32 +29,29 @@
 </template>
 
 <script setup>
-import { useStore } from 'vuex';
 import { showMessage } from '@/js/';
 import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useNormHoursStore } from '@/stores/norm-hours.ts';
 
-const store = useStore();
+const authStore = useAuthStore();
+const normHoursStore = useNormHoursStore();
 
 const state = reactive({
-  norm_hours: computed(() => store.getters.getNormHours),
+  norm_hours: computed(() => normHoursStore.getNormHours),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'settings',
-      'changeEverything',
-      'normHours',
-      true
-    )
+    authStore.hasRoleAccess('settings', 'changeEverything', 'normHours', true)
   )
 });
 
 const update = async () => {
-  const res = await store.dispatch('fetchUpdateNormHours', state.norm_hours);
+  const res = await normHoursStore.fetchUpdateNormHours(state.norm_hours);
 
   if (res) showMessage('', 'Значение успешно обновлено', 's');
   else showMessage('', 'Произошла ошибка при обновлении значения', 'e');
 };
 
 onMounted(async () => {
-  await store.dispatch('fetchGetNormHourse');
+  await normHoursStore.fetchGetNormHourse();
 });
 </script>

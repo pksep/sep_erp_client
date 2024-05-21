@@ -102,15 +102,21 @@ import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
-import { useStore } from 'vuex';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.ts';
 import TableCbed from '@/components/CbEd/TableCbed.vue';
 import TableDetal from '@/components/BaseDetal/TableDetal.vue';
 import TableProduct from '@/components/BaseProduct/TableProduct';
+import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
-const store = useStore();
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+const detalStore = useDetalStore();
+const authStore = useAuthStore();
 const router = useRouter();
 
 const state = reactive({
@@ -134,9 +140,9 @@ const state = reactive({
   oneProductListDetal: '',
   loader: false,
 
-  getAuth: computed(() => store.getters.getAuth),
+  getAuth: computed(() => authStore.getAuth),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseDetal', 'changeEverything')
+    authStore.hasRoleAccess('baseDetal', 'changeEverything')
   )
 });
 
@@ -153,9 +159,9 @@ const infoModalProduct = product => {
 };
 
 const setDetals = async ({ detal, e }) => {
-  const res = await store.dispatch('getOneDetal', detal.id);
+  const res = await detalStore.getOneDetal(detal.id);
   state.selectedDetal = res;
-  store.commit('addOneSelectDetal', res);
+  detalStore.addOneSelectDetal(res);
 
   state.tr = eSelectSpan(state.tr, e);
 };
@@ -169,39 +175,39 @@ const infoDetal = () => {
 
 const setCbed = async ({ cbed, e }) => {
   if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
-    store.commit('clearFilterDetalByProduct');
+    detalStore.clearFilterDetalByProduct();
     e.classList.remove('td-row-all');
     return (state.selectedCbEd = null);
   }
 
-  const res = await store.dispatch('getOneCbEdById', cbed.id);
+  const res = await cbedStore.getOneCbEdById(cbed.id);
   if (!res) return false;
 
-  const result = await store.dispatch('getOneCbEdBelongs', res.id);
+  const result = await cbedStore.getOneCbEdBelongs(res.id);
   if (!result) return false;
 
   res.detals = result.detals;
   res.products = result.products;
   state.oneProductListDetal = result.listDetal;
   state.selectedCbEd = res;
-  store.commit('setOneCbed', res);
+  cbedStore.setOneCbed(res);
 
   state.tr_cb = eSelectSpan(state.tr_cb, e);
 };
 
 const setProduct = async ({ product, e }) => {
   if (state.selecteProduct?.id === product.id) {
-    store.commit('clearFilterCbedByProduct');
-    store.commit('clearFilterDetalByProduct');
+    cbedStore.clearFilterCbedByProduct();
+    detalStore.clearFilterDetalByProduct();
     e.classList.remove('td-row-all');
     state.selecteProduct = null;
     return;
   }
 
-  const res = await store.dispatch('getAllProductById', product.id);
+  const res = await productStore.getAllProductById(product.id);
   if (!res) return false;
   state.selecteProduct = res;
-  store.commit('setOneProduct', res);
+  productStore.setOneProduct(res);
   state.oneProductListCbed = res.listCbed;
   state.oneProductListDetal = res.listDetal;
 
@@ -254,17 +260,17 @@ const editCbEd = () => {
 
 const deleteDetal = async () => {
   if (!state.selectedDetal) return 0;
-  await store.dispatch('deleteDetelyId', state.selectedDetal.id);
+  await detalStore.deleteDetelyId(state.selectedDetal.id);
 };
 
 const deleteCbed = async () => {
   if (!state.selectedCbEd) return 0;
-  await store.dispatch('deleteCbedById', state.selectedCbEd.id);
+  await cbedStore.deleteCbedById(state.selectedCbEd.id);
 };
 
 const deleteProduct = async () => {
   if (!state.selecteProduct) return 0;
-  await store.dispatch('fetchDeleteProduct', state.selecteProduct.id);
+  await productStore.fetchDeleteProduct(state.selecteProduct.id);
 };
 </script>
 

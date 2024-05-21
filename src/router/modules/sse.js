@@ -1,9 +1,18 @@
 import { v4 } from 'uuid';
-import { ReqSse } from '../../js/req';
+import { ReqSse } from '@/js/req';
+import { createPinia, setActivePinia } from 'pinia';
+import { useSSEStore } from '@/stores/sseNotifications';
+import { useUsersStore } from '@/stores/users';
+import { useNotificationsStore } from '@/stores/notifications';
+
+const pinia = createPinia();
+setActivePinia(pinia);
+const sseStore = useSSEStore();
+const usersStore = useUsersStore();
+const notificationStore = useNotificationsStore();
 
 export class RouterSseEvents {
   #eventSSEListeners;
-  #store;
   #watchingPaths;
   #users;
 
@@ -12,20 +21,16 @@ export class RouterSseEvents {
     this.#watchingPaths = [];
   }
 
-  setStore(store) {
-    this.#store = store;
-  }
-
   async getUsersForListener() {
-    this.#users = this.#store.dispatch('getAllUsers', {
+    this.#users = usersStore.getAllUsers({
       light: true,
       checked_caсhе: true
     });
   }
 
   removeListeners() {
-    this.#store.commit('removeAllUserActionNotified');
-    this.#store.commit('removeAllSseNotified');
+    notificationStore.removeAllUserActionNotified();
+    sseStore.removeAllSseNotified();
 
     this.#eventSSEListeners.forEach(el => el.close());
 
@@ -101,7 +106,7 @@ export class RouterSseEvents {
         for (const item of this.#users) {
           if (item.id != user_id) continue;
 
-          this.#store.commit('addSSeNotified', {
+          sseStore.addSSeNotified({
             message,
             login: item?.login,
             id: v4()

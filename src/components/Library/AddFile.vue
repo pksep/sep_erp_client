@@ -85,10 +85,12 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '@/extensions/useModal';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useLibraryStore } from '@/stores/library.ts';
 
-const store = useStore();
+const authStore = useAuthStore();
+const libraryStore = useLibraryStore();
 const props = defineProps(['select_chapter', 'type_open', 'links']);
 const emit = defineEmits(['unmount']);
 
@@ -106,9 +108,9 @@ const state = reactive({
   isShowFileModal: false,
   keyWhenModalGenerateFileOpen: random(10, 999),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('library', 'changeEverything')
+    authStore.hasRoleAccess('library', 'changeEverything')
   ),
-  getAuth: computed(() => store.getters.getAuth)
+  getAuth: computed(() => authStore.getAuth)
 });
 
 const file_unmount = e => {
@@ -132,7 +134,7 @@ const loadToServer = () => {
   state.formData.append('chapter_id', props.select_chapter.id);
   state.formData.append('user_id', state.getAuth.id);
   if (res) {
-    store.dispatch('saveNewLink', state.formData).then(() => destroyModalF());
+    libraryStore.saveNewLink(state.formData).then(() => destroyModalF());
   } else {
     showMessage('', 'Не удалось загрузить файл', 'w');
     destroyModalF();
@@ -148,7 +150,7 @@ const editFileLink = () => {
   appendFormData();
   if (!state.id) return false;
   state.formData.append('id', state.id);
-  store.dispatch('updateFileLink', state.formData).then(() => destroyModalF());
+  libraryStore.updateFileLink(state.formData).then(() => destroyModalF());
 };
 
 const updateVariable = () => {

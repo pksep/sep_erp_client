@@ -69,12 +69,12 @@ import DatePicterRange from '@/UI/DatePicterRange';
 import SortBuyer from '@/components/IssueShipment/SortBuyer';
 import SortStatus from '@/components/IssueShipment/SortStatus';
 import TableShipmentsSclad from '@/components/IssueShipment/TableComplectSclad';
-
+import { useAuthStore } from '@/stores/auth.ts';
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
+import { useShipmentStore } from '@/stores/shipments';
 
-const store = useStore();
-
+const shipmentsStore = useShipmentStore();
+const authStore = useAuthStore();
 const state = reactive({
   showShipmentModal: false,
   shipmentKey: random(1, 999),
@@ -96,14 +96,9 @@ const state = reactive({
   val_sort_status: 'Просрочено,Заказано',
   val_search_str: null,
   new_request_for_table: 0,
-  getShipments: computed(() => store.getters.getShipments),
+  getShipments: computed(() => shipmentsStore.getShipments),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'sclad',
-      'changeEverything',
-      'shippingTasks',
-      true
-    )
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
   )
 });
 
@@ -171,21 +166,21 @@ const unmount_sh_complit = async (result = false) => {
 
 const clearFiltersF = async () => {
   state.sort_buyer_key = random(1, 999);
-  store.commit('clearFilters');
+  shipmentsStore.clearFilters();
   await unmount_sh_complit();
 };
 
 const updateData = async () => {
   state.loader = true;
 
-  state.count_pagination = await store.dispatch('fetchShipmentsStatusCount', {
+  state.count_pagination = await shipmentsStore.fetchShipmentsStatusCount({
     status: state.val_sort_status,
     date_range: state.range,
     buyer_id: state.val_sort_buyer_id,
     search_str: state.val_search_str
   });
 
-  await store.dispatch('fetchAllShipmentsPagination', {
+  await shipmentsStore.fetchAllShipmentsPagination({
     offset: state.val_change_offset,
     status: state.val_sort_status,
     date_range: state.range,

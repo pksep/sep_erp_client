@@ -89,11 +89,12 @@ import print from 'print-js';
 import TableMaterial from './TableMaterial';
 import TableTypeMaterial from './TableTypeMaterial';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-
 import { reactive } from 'vue';
-import { useStore } from 'vuex';
+import { useMaterialStore } from '@/stores/material';
+import { useDeficitStore } from '@/stores/deficit';
 
-const store = useStore();
+const deficitStore = useDeficitStore();
+const materialStore = useMaterialStore();
 
 const state = reactive({
   filter_order: false,
@@ -104,7 +105,7 @@ const state = reactive({
 });
 
 const unmount_order = order => {
-  store.commit('filterMaterialBySpetification', [
+  materialStore.filterMaterialBySpetification([
     ...order.cbed_ids,
     order.product_id,
     order.detal_ids
@@ -129,8 +130,8 @@ const printPage = () => {
 
 const clearAllMaterial = async () => {
   state.loader = true;
-  store.commit('clearMaterial');
-  await store.dispatch('fetchGetAllDeficitPPM', { default: 'all' });
+  materialStore.clearMaterial();
+  await deficitStore.fetchGetAllDeficitPPM({ default: 'all' });
   state.loader = false;
 };
 
@@ -167,12 +168,12 @@ const exportExcel = () => {
 
 const filterOrder = (check, val) => {
   state.all_type_order = !check;
-  store.commit('filterMaterialStatus', { status: 'order', val });
+  materialStore.filterMaterialStatus({ status: 'order', val });
 };
 
 const filterAll = val => {
   state.filter_order = false;
-  store.commit('filterMaterialStatus', { status: 'all', val });
+  materialStore.filterMaterialStatus({ status: 'all', val });
 };
 
 const isShowTableFilter = () => {

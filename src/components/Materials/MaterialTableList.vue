@@ -69,7 +69,11 @@
         :instans="instansLet"
         @unmount_clear_items="clearMaterial"
         @clickMat="clickMat"
-        @dbClickMat="unmount_db_click"
+        @dbClickMat="
+          () => {
+            emit('unmount_db_click');
+          }
+        "
       />
       <OpensFile
         :parametrs="itemFiles"
@@ -82,10 +86,12 @@
 </template>
 <script setup>
 import random from 'lodash';
-import { useStore } from 'vuex';
 import { ref, computed, onMounted } from 'vue';
 import OpensFile from '@/components/FileBase/OpenFile';
 import TableMaterial from '@/components/Materials/TableMaterial';
+import { useMaterialStore } from '@/stores/material';
+
+const materialStore = useMaterialStore();
 
 const { defaultInstans } = defineProps({
   defaultInstans: {
@@ -94,17 +100,16 @@ const { defaultInstans } = defineProps({
   }
 });
 const emit = defineEmits(['set_material', 'unmount_db_click']);
-const store = useStore();
 
-const allTypeMaterials = computed(() => store.getters.alltypeMaterials);
-const allSubTypeMaterial = computed(() => store.getters.allSubTypeMaterial);
-const getAllMaterials = computed(() => store.getters.getAllMaterials);
-const getAllMaterialsCount = computed(() => store.getters.getMaterialCount);
+const allTypeMaterials = computed(() => materialStore.allTypeMaterials);
+const allSubTypeMaterial = computed(() => materialStore.allSubTypeMaterial);
+const getAllMaterials = computed(() => materialStore.getAllMaterials);
+const getAllMaterialsCount = computed(() => materialStore.getMaterialCount);
 const getMaterialTypesCount = computed(
-  () => store.getters.getMaterialTypesCount
+  () => materialStore.getMaterialTypesCount
 );
 const getSubtypeMaterialsCount = computed(
-  () => store.getters.getSubtypeMaterialsCount
+  () => materialStore.getSubtypeMaterialsCount
 );
 const instansLet = ref(defaultInstans);
 const loader = ref(false);
@@ -138,15 +143,15 @@ const instansMaterial = (instans, spanRef) => {
 };
 
 const clearSubtypeMaterial = () => {
-  store.commit('clearSubtypeMaterial');
+  materialStore.clearSubtypeMaterial();
 };
 
 const clearMaterial = () => {
-  store.commit('clearMaterial');
+  materialStore.clearMaterial();
 };
 
 const clearTypeMaterial = () => {
-  store.commit('clearTypeMaterial');
+  materialStore.clearTypeMaterial();
 };
 
 /**
@@ -168,11 +173,11 @@ const clickMat = async (mat, type) => {
 
   if (type === 'material') {
     material.value = mat;
-    const materialData = await store.dispatch('fetchGetOneMaterial', {
+    const materialData = await materialStore.fetchGetOneMaterial({
       id: mat.id,
       light: true
     });
-    const includes = await store.dispatch('getIncludeForMaterial', {
+    const includes = await materialStore.getIncludeForMaterial({
       id: materialData.id,
       includes: ['documents', 'detals', 'cbeds', 'products', 'providers']
     });
@@ -197,7 +202,7 @@ const clickMat = async (mat, type) => {
 
 onMounted(async () => {
   loader.value = true;
-  store.commit('clearCascheMaterial');
+  materialStore.clearCascheMaterial();
   loader.value = false;
 });
 </script>

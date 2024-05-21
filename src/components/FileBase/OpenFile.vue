@@ -221,13 +221,15 @@ import print from 'print-js';
 import { isArray } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { photoPreloadUrl, showMessage } from '@/js/';
-
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/useModal';
-import { useStore } from 'vuex';
+import { useFilesStore } from '@/stores/files.ts';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
-
+const usersStore = useUsersStore();
+const authStore = useAuthStore();
+const filesStore = useFilesStore();
 const props = defineProps(['parametrs']);
 const emit = defineEmits(['unmount', 'unmount_ava']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -251,9 +253,9 @@ const state = reactive({
   name: '',
   id: null,
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseFile', 'changeEverything')
+    authStore.hasRoleAccess('baseFile', 'changeEverything')
   ),
-  getUsers: computed(() => store.getters.getUsers)
+  getUsers: computed(() => usersStore.getUsers)
 });
 
 const changeAvaFile = async file => {
@@ -261,7 +263,7 @@ const changeAvaFile = async file => {
   emit('unmount_ava', { id: file.id, ava: file.ava });
   if (!file || !file.id)
     return showMessage('', 'Файл не передан для отправки на сервер', 'e');
-  const result = await store.dispatch('fetchAvaChange', file.id);
+  const result = await filesStore.fetchAvaChange(file.id);
   if (result) return showMessage('', 'Файл Изменен на основной', 's');
   return showMessage('', 'Произошла ошибка при изменении Файла', 'e');
 };
@@ -299,7 +301,7 @@ const update = async () => {
     description: state.description
   };
 
-  const res = await store.dispatch('updateDataFile', data);
+  const res = await filesStore.updateDataFile(data);
   if (res) {
     setTimeout(() => {
       destroyModalF();
@@ -356,7 +358,7 @@ const printAllDoc = () => {
 };
 
 onMounted(async () => {
-  store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  usersStore.getAllUsers({ light: true, checked_caсhе: false });
   if (props.parametrs.type == 'create') return 0;
 
   if (props.parametrs.type_open_modal == 'edit') {

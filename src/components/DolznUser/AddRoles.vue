@@ -34,11 +34,10 @@
 </template>
 <script setup>
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '@/extensions/useModal';
+import { useAuthStore } from '@/stores/auth.ts';
 
-const store = useStore();
-
+const authStore = useAuthStore();
 const emits = defineEmits(['unmount']);
 const props = defineProps(['parametrs']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -49,7 +48,7 @@ const state = reactive({
   inputs_short: '',
   titleapp: 'Добавление',
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'settings',
       'changeEverything',
       'positionEmployees',

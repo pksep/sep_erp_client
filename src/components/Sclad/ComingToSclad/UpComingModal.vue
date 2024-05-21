@@ -132,13 +132,12 @@ import { returnTypePosition } from '@/js/methods';
 import AddFile from '@/components/FileBase/AddFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import ProviderList from '@/components/BaseProvider/ProviderModal';
-
 import { onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '@/extensions/useModal';
+import { useProvidersStore } from '@/stores/providers';
 
+const providerStore = useProvidersStore();
 const emits = defineEmits(['unmount']);
-const store = useStore();
 
 const props = defineProps({
   order: {},
@@ -222,7 +221,7 @@ onMounted(async () => {
 
   if (props.order) state.waybill = props.order;
   else if (props.waybill_id) {
-    const waybill = await store.dispatch('fetchWaybillById', props.waybill_id);
+    const waybill = await providerStore.fetchWaybillById(props.waybill_id);
     state.loader = false;
 
     if (!waybill) destroyModalF();

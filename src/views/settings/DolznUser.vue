@@ -35,11 +35,13 @@
 <script setup>
 import { isEmpty } from 'lodash';
 import { showMessage } from '@/js/';
-import { useStore } from 'vuex';
 import AddRoles from '@/components/DolznUser/AddRoles';
 import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useRolesStore } from '@/stores/roles.ts';
 
-const store = useStore();
+const authStore = useAuthStore();
+const rolesStore = useRolesStore();
 const state = reactive({
   role: Object,
   addPanel: false,
@@ -47,14 +49,14 @@ const state = reactive({
   loader: false,
 
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'settings',
       'changeEverything',
       'positionEmployees',
       true
     )
   ),
-  allRoles: computed(() => store.getters.allRoles)
+  allRoles: computed(() => rolesStore.allRoles)
 });
 
 const addRole = () => {
@@ -82,13 +84,13 @@ const unmountModalData = async param => {
   state.loader = true;
 
   if (param.type == 'create') {
-    const message = await store.dispatch('createRole', param);
+    const message = await rolesStore.createRole(param);
 
     message === 'error'
       ? showMessage('', 'Не удалось добавить роль', 'e')
       : showMessage('', 'Новая роль добавлена', 's');
   } else if (param.type == 'edit') {
-    const message = await store.dispatch('editRoleById', param);
+    const message = await rolesStore.editRoleById(param);
     message === 'error'
       ? showMessage('', 'Не удалось обновить роль', 'e')
       : showMessage('', 'Роль успешно обновлена', 's');
@@ -105,7 +107,7 @@ const delitRole = async () => {
   if (isEmpty(state.role)) return 0;
 
   state.loader = true;
-  const result = await store.dispatch('removeRole', { id: state.role.id });
+  const result = await rolesStore.removeRole({ id: state.role.id });
   state.loader = false;
 
   if (result == 'error')
@@ -116,7 +118,7 @@ const delitRole = async () => {
 onMounted(async () => {
   state.loader = true;
 
-  await store.dispatch('fetchRoles');
+  await rolesStore.fetchRoles();
   state.loader = false;
 });
 </script>

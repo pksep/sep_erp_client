@@ -293,12 +293,17 @@ import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
-
 import { onMounted, reactive, watch, computed } from 'vue';
-import { useStore } from 'vuex';
 import { useRouter, useRoute } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useNavigationStore } from '@/stores/navigation';
+import { useCbedStore } from '@/stores/cbed';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
+const usersStore = useUsersStore();
+const cbedStore = useCbedStore();
+const authStore = useAuthStore();
+const navigationStore = useNavigationStore();
 const router = useRouter();
 const route = useRoute();
 
@@ -352,10 +357,10 @@ const state = reactive({
 
   action_modal_key: null,
   dataMedia: [],
-  getUsers: computed(() => store.getters.getUsers),
-  getOneSelectCbEd: computed(() => store.getters.getOneSelectCbEd),
+  getUsers: computed(() => usersStore.getUsers),
+  getOneSelectCbEd: computed(() => cbedStore.getOneSelectCbEd),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseCbed', 'changeEverything')
+    authStore.hasRoleAccess('baseCbed', 'changeEverything')
   )
 });
 
@@ -494,7 +499,7 @@ const saveCbed = async () => {
 
   if (route.params.copy == 'false') {
     state.formData.append('id', state.id);
-    await store.dispatch('updateCbed', state.formData);
+    await cbedStore.updateCbed(state.formData);
     showMessage(
       '',
       'Сборочная единица усешно Обновлена. Перенаправление на главную страницу...',
@@ -506,12 +511,12 @@ const saveCbed = async () => {
       'Сборочная единица усешно Создана. Перенаправление на главную страницу...',
       's'
     );
-    await store.dispatch('createNewCbEd', state.formData);
+    await cbedStore.createNewCbEd(state.formData);
   }
 
   setTimeout(() => {
     router.back();
-    store.commit('delitPathNavigate', route.path);
+    navigationStore.delitPathNavigate(route.path);
   }, 3000);
 };
 
@@ -593,7 +598,7 @@ const showTechProcess = () => {
 
 const exit = () => {
   router.back();
-  store.commit('delitPathNavigate', route.path);
+  navigationStore.delitPathNavigate(route.path);
 };
 
 const updateForEdit = async () => {
@@ -625,8 +630,7 @@ const updateForEdit = async () => {
     );
     state.id = state.getOneSelectCbEd.id;
 
-    const { techProcesses } = await store.dispatch(
-      'getOneCbedTechProcess',
+    const { techProcesses } = await cbedStore.getOneCbedTechProcess(
       state.getOneSelectCbEd.id
     );
     if (techProcesses) state.techProcesses = techProcesses;
@@ -649,13 +653,13 @@ const showModalNode = () => {
 onMounted(async () => {
   if (!route.params?.id) return router.back();
 
-  const res = await store.dispatch('getOneCbEdById', route.params.id);
-  store.commit('setOneCbed', res);
+  const res = await cbedStore.getOneCbEdById(route.params.id);
+  cbedStore.setOneCbed(res);
 
   state.loader = true;
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
-  state.data_arr = await store.dispatch('getAllCbedArticl');
-  let izd_products = await store.dispatch('getOneCbEdField', {
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  state.data_arr = await cbedStore.getAllCbedArticl();
+  let izd_products = await cbedStore.getOneCbEdField({
     fields: 'products',
     id: state.getOneSelectCbEd.id
   });

@@ -103,7 +103,7 @@
               </tr>
             </tbody>
             <tr
-              v-for="(detal, inx) of state.allDetal()"
+              v-for="(detal, inx) of state.allDetal"
               :key="detal"
               class="td-row"
               @click="setIzdels(detal)"
@@ -303,12 +303,14 @@ import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import StartPraduction from '@/components/Sclad/StartProductionModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
-
 import { onMounted, reactive, watch, computed } from 'vue';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useDeficitStore } from '@/stores/deficit.ts';
+import { useDetalStore } from '@/stores/detal';
 
-const store = useStore();
-
+const detalStore = useDetalStore();
+const authStore = useAuthStore();
+const deficitStore = useDeficitStore();
 const state = reactive({
   showProductionModal: false,
   startProductionModalKey: random(1, 999),
@@ -342,28 +344,23 @@ const state = reactive({
 
   shipmentKey: null,
   modal_need_ship_key: null,
-  allDetal: computed(() => store.getters.allDetal),
+  allDetal: computed(() => detalStore.allDetal),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'sclad',
-      'changeEverything',
-      'deficitDetal',
-      true
-    )
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitDetal', true)
   )
 });
 
 watch(
   () => state.selectEnumStatus,
   function (val) {
-    store.commit('changeStatusDeficitDetal', val);
+    detalStore.changeStatusDeficitDetal(val);
   }
 );
 
 watch(
   () => state.selectEnumDeficit,
   function (val) {
-    store.commit('changeDeficitDetal', { status: val });
+    detalStore.changeDeficitDetal({ status: val });
   }
 );
 
@@ -388,17 +385,17 @@ const returnMinPlus = num => {
 };
 
 const toSetOrders = shipments => {
-  store.commit('reverseMidlevareDetal');
-  store.commit('detalToShipmentsSort', shipments.detal_ids);
+  detalStore.reverseMidlevareDetal();
+  detalStore.detalToShipmentsSort(shipments.detal_ids);
 };
 
 const toSetOrdersMetal = work => {
-  store.commit('reverseMidlevareDetal');
-  store.commit('detalToShipmentsSort', work.detal_ids);
+  detalStore.reverseMidlevareDetal();
+  detalStore.detalToShipmentsSort(work.detal_ids);
 };
 
 const keySearch = v => {
-  store.commit('filterDetalToArticle', String(v));
+  detalStore.filterDetalToArticle(String(v));
 };
 
 const unmount_tech_process = () => {
@@ -439,8 +436,8 @@ const setIzdels = izd => {
 };
 
 const selectAllItem = () => {
-  if (state.toProductionArr.length < state.allDetal().length) {
-    state.toProductionArr = state.allDetal();
+  if (state.toProductionArr.length < state.allDetal.length) {
+    state.toProductionArr = state.allDetal;
     document
       .querySelectorAll('#defdet_table .checkbox_block')
       .forEach(el => el.classList.add('checkbox_block_select'));
@@ -503,15 +500,15 @@ const openNeedsShipmentsToSclad = izd => {
 
 const clearAllDetal = async () => {
   state.loader = true;
-  store.commit('clearDetal');
-  await store.dispatch('fetchDeficitDetal');
+  detalStore.clearDetal();
+  await deficitStore.fetchDeficitDetal();
   state.loader = false;
 };
 
 onMounted(async () => {
   state.loader = true;
-  store.commit('reverseMidlevareDetal');
-  await store.dispatch('fetchDeficitDetal');
+  detalStore.reverseMidlevareDetal();
+  await deficitStore.fetchDeficitDetal();
   state.loader = false;
 });
 </script>

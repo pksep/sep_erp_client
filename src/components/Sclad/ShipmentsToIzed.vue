@@ -103,11 +103,15 @@ import { random } from 'lodash';
 import WorkerModal from './WorkerModal';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
 import { reactive, onMounted } from 'vue';
-import { useStore } from 'vuex';
+import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 import { useModal } from '@/extensions/useModal';
 import useShipmentsForIzd from '@/extensions/useShipmentsForIzd';
 
-const store = useStore();
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+const detalStore = useDetalStore();
 
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -167,24 +171,22 @@ onMounted(async () => {
   switch (type) {
     case 'detal':
       {
-        const { shipments, working_items } = await store.dispatch(
-          'fetchIncludesDetal',
-          {
+        const { shipments, working_items } =
+          await detalStore.fetchIncludesDetal({
             id: state.izdels?.id,
             includes: ['shipments', 'working_items']
-          }
-        );
+          });
         WI = working_items || [];
         state.shipments_arr = shipments || [];
       }
       break;
     case 'cbed':
       {
-        const { shipments } = await store.dispatch('getOneCbEdField', {
+        const { shipments } = await cbedStore.getOneCbEdField({
           id: state.izdels?.id,
           fields: 'shipments'
         });
-        const { working_items } = await store.dispatch('getOneCbEdField', {
+        const { working_items } = await cbedStore.getOneCbEdField({
           id: state.izdels?.id,
           fields: 'working_items'
         });
@@ -194,13 +196,11 @@ onMounted(async () => {
       break;
     case 'prod':
       {
-        const { shipments, working_items } = await store.dispatch(
-          'fetchIncludesProduct',
-          {
+        const { shipments, working_items } =
+          await productStore.fetchIncludesProduct({
             id: state.izdels?.id,
             includes: ['shipments', 'working_items']
-          }
-        );
+          });
         WI = working_items || [];
         state.shipments_arr = shipments || [];
       }

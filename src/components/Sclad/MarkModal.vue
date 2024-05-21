@@ -125,14 +125,18 @@ import { showMessage } from '@/js';
 import DatePicterCustom from '@/UI/DatePicter';
 import HistoryActions from '@/components/HistoryAction';
 import { afterAndBeforeOperation, returnKolvoCreate } from '@/js/operation';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/useModal';
+import { useOperationStore } from '@/stores/operation';
+import { useScladStore } from '@/stores/sclad.ts';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
+const usersStore = useUsersStore();
+const operationStore = useOperationStore();
+const scladStore = useScladStore();
 
-const emit = defineEmits(['unmount']);
 const props = defineProps(['parametrs', 'type_izd', 'mark_id', 'update']);
+const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
 
@@ -159,8 +163,8 @@ const state = reactive({
   user_optaions: [],
 
   action_modal_key: null,
-  getUsers: computed(() => store.getters.getUsers),
-  getTypeOperations: computed(() => store.getters.getTypeOperations)
+  getUsers: computed(() => usersStore.getUsers),
+  getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
 
 const change_date_picter = date => {
@@ -192,7 +196,7 @@ const save = async () => {
     metaloworking_id: state.metaloworking_id
   };
 
-  const res = await store.dispatch('fetchCreateMarks', data);
+  const res = await scladStore.fetchCreateMarks(data);
   emit('unmount', res);
   destroyModalF();
 };
@@ -201,7 +205,7 @@ const fethUpdate = async () => {
   if (!props.mark_id) return showMessage('', 'Произошла ошибка', 'e');
 
   state.loader = true;
-  const res = await store.dispatch('fetchUpdateMarks', {
+  const res = await scladStore.fetchUpdateMarks({
     id: props.mark_id,
     kol: state.kol,
     date_build: state.date,
@@ -242,16 +246,16 @@ const updateVarilables = mark => {
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   if (props.update) {
     if (!props.mark_id) return destroyModalF();
-    const mark = await store.dispatch('fetchOneMark', props.mark_id);
+    const mark = await scladStore.fetchOneMark(props.mark_id);
     state.loader = false;
     return updateVarilables(mark);
   }
 
-  await store.dispatch('getAllTypeOperations');
+  await operationStore.getAllTypeOperations();
 
   if (props.parametrs) {
     const izd = props.parametrs;

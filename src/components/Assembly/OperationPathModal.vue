@@ -73,15 +73,14 @@
 <script setup>
 import ComplectationCbed from './ComplectationTable';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
-import { showMessage } from '../../js';
-
+import { showMessage } from '@/js';
 import { useModal } from '@/extensions/useModal';
 import { onMounted, reactive, ref } from 'vue';
-import { useStore } from 'vuex';
+import { useShipmentStore } from '@/stores/shipments';
+
+const shipmentsStore = useShipmentStore();
 
 const emits = defineEmits(['unmount']);
-const store = useStore();
-
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -150,7 +149,7 @@ onMounted(async () => {
   }
 
   for (const item of props.assemble?.cbed?.shipments || []) {
-    const ships = await store.dispatch('fetchAllShipmentsById', {
+    const ships = await shipmentsStore.fetchAllShipmentsById({
       id: item.id,
       light: true
     });

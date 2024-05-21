@@ -1,0 +1,189 @@
+import Req from '@/js/req';
+
+import { defineStore } from 'pinia';
+
+export const useUsersStore = defineStore('users', {
+  state: () => ({
+    _users: [],
+    _usersFromPaginate: [],
+    _userBan: [],
+    _usersCount: 0,
+
+    _searchUser: [],
+    _selectUser: {}
+  }),
+  getters: {
+    getUsers: state => state._users,
+    getUsersPaginate: state => state._usersFromPaginate,
+    getUsersCount: state => state._usersCount,
+    getUserBan: state => state._userBan
+  },
+  actions: {
+    async saveUser(data) {
+      const res = await Req(`api/users`, {
+        method: 'post',
+        body: data
+      });
+      const result = await res.json();
+
+      if (result.statusCode == 400)
+        return { type: 'error', message: result.message };
+      else if (result.id)
+        return { type: 'success', message: 'Пользователь успешно создан' };
+
+      return {
+        type: 'error',
+        message: 'Произошла ошика при добавлении пользователя'
+      };
+    },
+    async updateUser(data) {
+      const res = await Req(`api/users/update`, {
+        method: 'post',
+        body: data
+      });
+
+      if (!res.ok) return false;
+      return res;
+    },
+    /**
+     * Получаем и возвращаем всех актуальных пользователей
+     * @param {*} data : {
+     *  light: boolean
+     *  checked_caсhе: boolean,
+     * }
+     * @returns users[]
+     */
+    async getAllUsers(data = { light: false, checked_caсhе: false }) {
+      // Если пользователи уже есть - возвращаем созраненный результат
+      const { light, checked_caсhе } = data;
+      if (checked_caсhе && this._users.length) return this._users;
+
+      const res = await Req(`api/users/data/${light}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.updateUsers(result);
+      return result;
+    },
+    /**
+     * Получаем и возвращаем всех актуальных пользователей с пагинацией
+ 
+     * @param {*} data : {
+     *  light: boolean
+     *  checked_caсhе: boolean,
+     *  searchSring: string,
+     *  page: number,
+     *  ids: number[]
+     * }
+     * @returns { count:number, rows:users[] }
+     */
+    async getAllUsersPagination(
+      data = {
+        light: false,
+        searchSring: '',
+        ban: false,
+        page: 1,
+        ids: []
+      }
+    ) {
+      const res = await Req(`api/users/pagination/all`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.updateUsersPagination(result);
+      return result;
+    },
+    async getAllUsersArchive() {
+      const res = await Req(`api/users/archive/`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.updateUsersBan(result);
+      return result;
+    },
+    async banUserById(id) {
+      const res = await Req(`api/users/ban`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          userId: id,
+          banReason: '...'
+        })
+      });
+
+      if (!res.ok)
+        return {
+          type: 'e',
+          message: 'Произошла ошика при изменении пользователя'
+        };
+      return { type: 's', message: 'Пользователь успешно изменен' };
+    },
+    /**
+     * @todo удалить. нигде не используется.
+     * @date 20.05.2024
+     */
+    async deleteFIleForUser(data) {
+      return await Req(`api/users/fileban`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ ...data })
+      });
+    },
+    async getUserById(id) {
+      const res = await Req(`api/users/${id}`);
+      if (!res.ok) return false;
+
+      const respons = await res.json();
+      return respons;
+    },
+    async attachFileToUser(data) {
+      const res = await Req(`api/users/files/${data.user_id}/${data.file_id}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
+    },
+    clearUsersFromPagination() {
+      this._usersFromPaginate = [];
+      this._usersCount = 0;
+    },
+    updateUsersPagination(users) {
+      this._usersFromPaginate = this._usersFromPaginate.concat(users.rows);
+      this._usersCount = users.count;
+    },
+    updateUsers(users) {
+      this._users = [];
+      this._userBan = [];
+      this._users = users.filter(user => !user.ban);
+      this._userBan = users.filter(user => user.ban);
+    },
+    updateUsersBan(users) {
+      this._users = users;
+    },
+    searchUser(str) {
+      if (!this._searchUser.length) this._searchUser = this._users;
+
+      this._users = this._searchUser;
+      if (!str) return;
+
+      this._users = this._users.filter(
+        t =>
+          String(t.initial).slice(0, String(str).length) == String(str) ||
+          t.login.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
+      );
+    }
+  }
+});

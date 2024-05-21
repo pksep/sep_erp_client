@@ -37,16 +37,16 @@
   </div>
 </template>
 <script setup>
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
+import { useGlobalStore } from '@/stores/global.ts';
 
-const store = useStore();
+const globalStore = useGlobalStore();
 const state = reactive({
   input: '',
   show_history_bar: false,
   mousehover: false,
 
-  getHistorySearch: computed(() => store.getters.getHistorySearch)
+  getHistorySearch: computed(() => globalStore.getHistorySearch)
 });
 
 const props = defineProps(['placeholder', 'search_data']);
@@ -54,7 +54,7 @@ const emits = defineEmits(['unmount']);
 
 const key = val => {
   emits('unmount', val);
-  store.commit('addHistorySearch', val);
+  globalStore.addHistorySearch(val);
 };
 
 const showhistory = () => {

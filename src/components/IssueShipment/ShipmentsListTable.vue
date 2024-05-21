@@ -135,11 +135,16 @@ import { eSelectSpan } from '@/js/methods';
 import ShipmentsModal from './ShipmentsModal';
 import { handleScroll } from '@/js/pagination';
 import WorkerModal from '@/components/Sclad/WorkerModal';
-import { useStore } from 'vuex';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
+import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useAssembleStore } from '@/stores/assemble';
+import { useShipmentStore } from '@/stores/shipments';
+import { useWorkingStore } from '@/stores/working';
 
-const store = useStore();
-
+const workingsStore = useWorkingStore();
+const shipmentsStore = useShipmentStore();
+const assembleStore = useAssembleStore();
+const metalWorkingStore = useMetalworkingStore();
 const props = defineProps({
   modelsInclude: {
     type: Array,
@@ -176,10 +181,10 @@ const state = reactive({
 
   select_worker_id: null,
   key_worker: random(1, 999),
-  getShipments: computed(() => store.getters.getShipments),
-  getWorkings: computed(() => store.getters.getWorkings),
-  getShipmentsCount: computed(() => store.getters.getShipmentsCount),
-  getWorkingsCount: computed(() => store.getters.getWorkingsCount)
+  getShipments: computed(() => shipmentsStore.getShipments),
+  getWorkings: computed(() => workingsStore.getWorkings),
+  getShipmentsCount: computed(() => shipmentsStore.getShipmentsCount),
+  getWorkingsCount: computed(() => workingsStore.getWorkingsCount)
 });
 const scrollRef = ref(null);
 
@@ -188,8 +193,8 @@ const unmount_shpment = async () => {
   state.currentPageShipments = 1;
   state.serchDataShipment = '';
   state.currentPageShipments = 1;
-  store.commit('clearShipments');
-  store.commit('clearWorkings');
+  shipmentsStore.clearShipments();
+  workingsStore.clearWorkings();
   await fetchData();
   state.loader = false;
 };
@@ -199,13 +204,13 @@ const mouseLeave = () => {
 };
 
 const fetchData = async () => {
-  await store.dispatch('fetchAllShipmentsAssemblePagination', {
+  await shipmentsStore.fetchAllShipmentsAssemblePagination({
     searchString: state.serchDataShipment,
     light: true,
     modelsInclude: JSON.stringify(props.modelsInclude),
     currentPage: state.currentPageShipments
   });
-  await store.dispatch('fetchAllWorkingsPagination', {
+  await workingsStore.fetchAllWorkingsPagination({
     searchString: state.serchDataShipment,
     modelsInclude: JSON.stringify(props.modelsInclude),
     currentPage: state.currentPageShipments
@@ -217,7 +222,7 @@ const tooltipInfo = async order => {
   state.shipments_info = null;
   setTimeout(async () => {
     if (!state.miniData) return false;
-    const res = await store.dispatch('fetchIncludesFolderSh', {
+    const res = await shipmentsStore.fetchIncludesFolderSh({
       id: order.id,
       includes: ['product', 'buyer']
     });
@@ -232,11 +237,11 @@ const openShipments = id => {
 
 const toSetOrders = async (shipments, e) => {
   if (state.span_ship) {
-    store.commit('breackFIlterMetal');
-    store.commit('breackFIlterAssembl');
+    metalWorkingStore.breackFIlterMetal();
+    assembleStore.breackFIlterAssembl();
   }
   state.span_ship = eSelectSpan(state.span_ship, e, 'checkbox_block_select');
-  const res = await store.dispatch('fetchAllIzdToShipments', shipments.id);
+  const res = await shipmentsStore.fetchAllIzdToShipments(shipments.id);
   res.cbed_ids = res.cbeds.filter(cbed => cbed?.id);
   res.detal_ids = res.detals.map(detal => detal?.id);
   res.product_id = res?.product?.id;
@@ -248,8 +253,8 @@ const keySearch = async (str, filterByOrder = false) => {
   state.loader = true;
   state.serchDataShipment = str;
   state.currentPageShipments = 1;
-  store.commit('clearShipments');
-  store.commit('clearWorkings');
+  shipmentsStore.clearShipments();
+  workingsStore.clearWorkings();
   if (!filterByOrder) emit('update_data');
   await fetchData();
   state.loader = false;
@@ -257,8 +262,8 @@ const keySearch = async (str, filterByOrder = false) => {
 
 const toSetWorks = (work, e) => {
   if (state.span_ship) {
-    store.commit('breackFIlterMetal');
-    store.commit('breackFIlterAssembl');
+    metalWorkingStore.breackFIlterMetal();
+    assembleStore.breackFIlterAssembl();
   }
   state.span_ship = eSelectSpan(state.span_ship, e, 'checkbox_block_select');
   work.cbed_ids = work.items.filter(item => item?.cbed_id);
@@ -274,8 +279,8 @@ const clearFilter = async () => {
     state.span_ship = null;
   }
 
-  store.commit('breackFIlterMetal');
-  store.commit('breackFIlterAssembl');
+  metalWorkingStore.breackFIlterMetal();
+  assembleStore.breackFIlterAssembl();
   state.serchDataShipment = '';
   state.currentPageShipments = 1;
   await fetchData();
@@ -322,8 +327,8 @@ const callPagination = event => {
 onMounted(async () => {
   state.loader = true;
   state.varShipment = state.getShipments;
-  store.commit('clearShipments');
-  store.commit('clearWorkings');
+  shipmentsStore.clearShipments();
+  workingsStore.clearWorkings();
   await fetchData();
   scrollRef.value = document.querySelector('.shipment_container');
   nextTick(() => {
@@ -337,8 +342,8 @@ onMounted(async () => {
 onUnmounted(() => {
   state.serchDataShipment = '';
   state.currentPageShipments = 1;
-  store.commit('breackFIlterMetal');
-  store.commit('breackFIlterAssembl');
+  metalWorkingStore.breackFIlterMetal();
+  assembleStore.breackFIlterAssembl();
   nextTick(() => {
     if (scrollRef.value) {
       scrollRef.value.removeEventListener('scroll', callPagination);

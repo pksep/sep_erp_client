@@ -910,16 +910,27 @@ import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
 import AddWaybill from './AddWaybill';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useModal } from '@/extensions/useModal';
 import useShipmentsForIzd from '@/extensions/useShipmentsForIzd';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useBuyerStore } from '@/stores/buyer';
+import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
+import { useScladStore } from '@/stores/sclad.ts';
+import { useAssembleStore } from '@/stores/assemble.ts';
+import { useProductStore } from '@/stores/product';
+import { useWorkingStore } from '@/stores/working';
 
-const store = useStore();
+const workingsStore = useWorkingStore();
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+const detalStore = useDetalStore();
+const buyerStore = useBuyerStore();
+const authStore = useAuthStore();
+const scladStore = useScladStore();
+const assembleStore = useAssembleStore();
 
-const emit = defineEmits([]);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emit);
 const props = defineProps({
   assemblyId: {
     type: Number
@@ -929,6 +940,9 @@ const props = defineProps({
     default: 'see' // "see", "add"
   }
 });
+const emit = defineEmits([]);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
 
 const state = reactive({
   ass: null,
@@ -997,14 +1011,9 @@ const state = reactive({
   setToScladKits: false,
 
   showZagParam: false,
-  allBuyer: computed(() => store.getters.allBuyer),
+  allBuyer: computed(() => buyerStore.allBuyer),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'sclad',
-      'changeEverything',
-      'completeSets',
-      true
-    )
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   )
 });
 const { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd } =
@@ -1172,7 +1181,7 @@ const createComplectKit = async () => {
     return showMessage('', 'Выберите заказ', 'w');
 
   state.loader = true;
-  const res = await store.dispatch('fetchCreateAssembleKit', {
+  const res = await assembleStore.fetchCreateAssembleKit({
     kolvo_collected: state.me_kolvo,
     assemble_id: state.ass.id,
     shipments_ids: state.has_shipments_ids
@@ -1308,7 +1317,7 @@ onMounted(async () => {
   }
 
   state.loader = true;
-  const assembly = await store.dispatch('fetchAssembleById', props.assemblyId);
+  const assembly = await assembleStore.fetchAssembleById(props.assemblyId);
   state.loader = false;
 
   if (!assembly) {
@@ -1319,7 +1328,7 @@ onMounted(async () => {
   state.ass = assembly;
 
   state.loader = true;
-  const ass = await store.dispatch('fetchComplitAssembly', {
+  const ass = await scladStore.fetchComplitAssembly({
     id: state.ass.cbed.id,
     type_izd: state.ass.type_izd
   });
@@ -1331,11 +1340,11 @@ onMounted(async () => {
   state.loader = true;
   const { shipments } =
     state.ass.type_izd === 'cbed'
-      ? await store.dispatch('getOneCbEdField', {
+      ? await cbedStore.getOneCbEdField({
           fields: 'shipments',
           id: state.ass.cbed.id
         })
-      : await store.dispatch('fetchIncludesProduct', {
+      : await productStore.fetchIncludesProduct({
           includes: ['shipments'],
           id: state.ass.cbed.id
         });
@@ -1363,12 +1372,12 @@ onMounted(async () => {
   state.cbed = [];
   state.detal = [];
   for (const item of ass.cbed) {
-    const ava = await store.dispatch('fetchCbedAva', item.id);
+    const ava = await cbedStore.fetchCbedAva(item.id);
     if (ava) item.ava_path = slicePathName(ava?.path);
     state.cbed.push(item);
   }
   for (const item of ass.detal) {
-    const ava = await store.dispatch('fetchDetalAva', item.id);
+    const ava = await detalStore.fetchDetalAva(item.id);
     if (ava) item.ava_path = slicePathName(ava?.path);
     item.material = item?.metaloworking[0]?.detal?.mat_za_obj?.name || null;
     state.detal.push(item);
@@ -1378,19 +1387,19 @@ onMounted(async () => {
   state.material = ass.material;
 
   state.loader = true;
-  await store.dispatch('fetchAllWorkings');
+  await workingsStore.fetchAllWorkings();
 
   const ava =
     state.ass.type_izd == 'cbed'
-      ? await store.dispatch('fetchCbedAva', state.ass.cbed.id)
-      : await store.dispatch('fetchProductAva', state.ass.cbed.id);
+      ? await cbedStore.fetchCbedAva(state.ass.cbed.id)
+      : await productStore.fetchProductAva(state.ass.cbed.id);
   state.loader = false;
 
   if (ava) state.ava_path = slicePathName(ava?.path);
 
   // Нужно получить все сборки которые только есть у объекта.
   state.loader = true;
-  const wokring = await store.dispatch('fetchWorkingByObject', {
+  const wokring = await workingsStore.fetchWorkingByObject({
     id_object: state.ass.cbed_id,
     type_object: state.ass.type_izd
   });
@@ -1400,13 +1409,10 @@ onMounted(async () => {
   counAllKolvoIzd(izd);
   sortedShipmentsAndWorkings(izd, wokring);
 
-  await store.dispatch('fetchAllBuyers', true);
+  await buyerStore.fetchAllBuyers(true);
 
   state.loader = true;
-  const complitKits = await store.dispatch(
-    'fetchAssembleKitByAssId',
-    state.ass.id
-  );
+  const complitKits = await assembleStore.fetchAssembleKitByAssId(state.ass.id);
   state.loader = false;
 
   state.me_kolvo = moreMinusNum(

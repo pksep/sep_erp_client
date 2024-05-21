@@ -40,17 +40,19 @@ import { showMessage } from '@/js/';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
 import TableNode from '@/components/Materials/TableNode';
 import { computed, reactive } from 'vue';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 import { useRouter } from 'vue-router';
+import { useMaterialStore } from '@/stores/material';
 
-const store = useStore();
+const materialStore = useMaterialStore();
+const authStore = useAuthStore();
 const router = useRouter();
 
 const state = reactive({
   material: null,
   loader: false,
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseMaterial', 'changeEverything')
+    authStore.hasRoleAccess('baseMaterial', 'changeEverything')
   )
 });
 
@@ -76,7 +78,7 @@ const banMaterial = async () => {
   if (!state.material.id) return 0;
 
   state.loader = true;
-  const res = await store.dispatch('bannedMaterial', state.material.id);
+  const res = await materialStore.bannedMaterial(state.material.id);
   if (!res) return showMessage('', 'Произошла ошибка', 'e');
   showMessage('', 'Материал перемещен в архив', 's');
   state.loader = false;

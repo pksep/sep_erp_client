@@ -301,12 +301,17 @@ import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
-
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useNavigationStore } from '@/stores/navigation';
+import { useProductStore } from '@/stores/product';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
+const usersStore = useUsersStore();
+const productStore = useProductStore();
+const authStore = useAuthStore();
+const navigationStore = useNavigationStore();
 const route = useRoute();
 const router = useRouter();
 const state = reactive({
@@ -356,9 +361,9 @@ const state = reactive({
   data_arr: [],
   loader: false,
   dataMedia: [],
-  getUsers: computed(() => store.getters.getUsers),
+  getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseProduct', 'changeEverything')
+    authStore.hasRoleAccess('baseProduct', 'changeEverything')
   )
 });
 
@@ -484,11 +489,11 @@ const saveProduct = () => {
     's'
   );
 
-  store.dispatch.createNewProduct(state.formData);
+  productStore.createNewProduct(state.formData);
 
   setTimeout(() => {
     router.back();
-    store.commit('delitPathNavigate', route.path);
+    navigationStore.delitPathNavigate(route.path);
   }, 3000);
 };
 
@@ -564,7 +569,7 @@ const showTechProcess = () => {
 
 const exit = () => {
   router.back();
-  store.commit('delitPathNavigate', route.path);
+  navigationStore.delitPathNavigate(route.path);
 };
 
 const responsCbed = res => {
@@ -577,8 +582,8 @@ const addFileModal = () => {
 };
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
-  state.data_arr = await store.dispatch('getAllArticlProduct');
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  state.data_arr = await productStore.getAllArticlProduct();
   state.loader = false;
 });
 </script>

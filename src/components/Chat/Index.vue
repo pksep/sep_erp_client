@@ -141,15 +141,17 @@
 </template>
 
 <script setup>
-import { wsPathsEmit } from '../../js/ws';
+import { wsPathsEmit } from '@/js/ws';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-
 import { computed, onMounted, reactive, nextTick } from 'vue';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useSocketStore } from '@/stores/socket';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
-
+const usersStore = useUsersStore();
+const socketStore = useSocketStore();
+const authStore = useAuthStore();
 const state = reactive({
   open_chat: false,
 
@@ -187,16 +189,16 @@ const state = reactive({
   ],
 
   sorting_messages: [],
-  getUsers: computed(() => store.getters.getUsers),
-  getSocket: computed(() => store.getters.getSocket),
-  getAuth: computed(() => store.getters.getAuth)
+  getUsers: computed(() => usersStore.getUsers),
+  getSocket: computed(() => socketStore.getSocket),
+  getAuth: computed(() => authStore.getAuth)
 });
 const pathCDN = () => {
   return PATH_TO_FILE_CDN;
 };
 
 const keySearch = str => {
-  store.commit('searchUser', str);
+  usersStore.searchUser(str);
 };
 
 const sortingMessages = () => {
@@ -240,7 +242,7 @@ const isConnected = user_id => {
 
 const watchUserConnected = async () => {
   try {
-    await store.dispatch('connectedUsersWs', ({ path }) => {
+    await socketStore.connectedUsersWs(({ path }) => {
       state.getSocket.on(path, ({ content }) => {
         if (!content) return false;
 
@@ -259,7 +261,7 @@ const watchUserConnected = async () => {
     console.error(err);
   }
 
-  await store.dispatch('sendWs', {
+  await socketStore.sendWs({
     path: wsPathsEmit.connected_users,
     data: ''
   });
@@ -286,7 +288,7 @@ const sendMessage = async () => {
   });
 
   // create message
-  await store.dispatch('sendWs', {
+  await socketStore.sendWs({
     path: wsPathsEmit.new_message,
     data: {
       recipient_id: state.select_user?.id,
@@ -303,14 +305,14 @@ const scrollToBotton = () => {
 };
 
 onMounted(async () => {
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: true });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: true });
 
   if (!state.getAuth?.id) return false;
 
   nextTick(() => {
     watchUserConnected();
 
-    store.dispatch('onMessageWs', ({ path }) => {
+    socketStore.onMessageWs(({ path }) => {
       state.getSocket.on(path, ({ message, sendler_id }) => {
         if (message && sendler_id) {
           state.sorting_messages.push({

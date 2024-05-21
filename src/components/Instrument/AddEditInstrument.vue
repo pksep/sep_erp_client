@@ -81,20 +81,20 @@
 <script setup>
 import { useModal } from '@/extensions/useModal';
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const props = defineProps(['parametrs']);
-const store = useStore();
+const authStore = useAuthStore();
 const state = reactive({
   titleapp: 'Добавление',
   inputs: '',
   instans: 1,
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseTools', 'changeEverything')
+    authStore.hasRoleAccess('baseTools', 'changeEverything')
   )
 });
 

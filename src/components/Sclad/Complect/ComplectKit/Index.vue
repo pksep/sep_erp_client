@@ -307,7 +307,7 @@ import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ListWaybillForStock from '@/components/Sclad/Complect/ListWaybillForStock';
 import { handleScroll } from '@/js/pagination';
-
+import { useAssembleStore } from '@/stores/assemble.ts';
 import {
   computed,
   onMounted,
@@ -318,9 +318,12 @@ import {
   watch
 } from 'vue';
 import { useRoute } from 'vue-router';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
+const usersStore = useUsersStore();
+const assembleStore = useAssembleStore();
+const authStore = useAuthStore();
 const route = useRoute();
 const scrollRef = ref(null);
 
@@ -363,16 +366,11 @@ const state = reactive({
   keyModalUncomplect: null,
 
   listWaybillKey: null,
-  getAssembles: computed(() => store.getters.getAssembles),
-  getUsers: computed(() => store.getters.getUsers),
-  getAssemblesCount: computed(() => store.getters.getAssemblesCount),
+  getAssembles: computed(() => assembleStore.getAssembles),
+  getUsers: computed(() => usersStore.getUsers),
+  getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'sclad',
-      'changeEverything',
-      'completeSets',
-      true
-    )
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   ),
   pathCDN: computed(() => PATH_TO_FILE_CDN)
 });
@@ -382,7 +380,7 @@ watch(
   async function (newValue, oldValue) {
     if (newValue !== oldValue) {
       state.loader = true;
-      store.commit('clearAssemble');
+      assembleStore.clearAssemble();
       state.val_search_str = '';
       state.currentPage = 1;
       state.cbedsIds = [];
@@ -397,7 +395,7 @@ watch(
   () => route.params.assembly_id,
   async function () {
     state.loader = true;
-    store.commit('clearAssemble');
+    assembleStore.clearAssemble();
     state.responsible_user = null;
     state.sort_kit_count = 'all';
     state.val_search_str = '';
@@ -410,7 +408,7 @@ watch(
 );
 
 const clearAssembleFilters = async () => {
-  store.commit('clearAssemble');
+  assembleStore.clearAssemble();
   state.responsible_user = null;
   state.sort_kit_count = 'all';
   state.val_search_str = '';
@@ -427,7 +425,7 @@ const toSetOrdersAss = async work => {
   state.val_search_str = '';
   state.productIds = work.product_ids;
   state.cbedsIds = work.cbed_ids;
-  store.commit('clearAssemble');
+  assembleStore.clearAssemble();
   state.currentPage = 1;
   await updateData();
   state.loader = false;
@@ -441,7 +439,7 @@ const toSetOrders = async shipments => {
   state.cbedsIds = shipments.cbed_ids;
   state.productIds = [shipments.product_id];
 
-  store.commit('clearAssemble');
+  assembleStore.clearAssemble();
   state.currentPage = 1;
   await updateData();
   state.loader = false;
@@ -466,14 +464,14 @@ const moreMinNull = num => {
 
 const unmount_user = async user => {
   if (state.type_open_user === 'set_for_kits') {
-    store.dispatch('fetchUpdateAssembleKitResponsible', {
+    assembleStore.fetchUpdateAssembleKitResponsible({
       id: state.getAssembles[state.selectUserIndex]?.kit?.id,
       user_id: user?.id
     });
   }
   if (state.type_open_user === 'filter_responsible') {
     state.loader = true;
-    store.commit('clearAssemble');
+    assembleStore.clearAssemble();
     state.currentPage = 1;
     state.sort_kit_count = 'all';
     state.val_search_str = '';
@@ -577,7 +575,7 @@ const keySearch = async str => {
   state.cbedsIds = [];
   state.productIds = [];
   state.responsible_user = null;
-  store.commit('clearAssemble');
+  assembleStore.clearAssemble();
   state.currentPage = 1;
   await updateData();
   state.loader = false;
@@ -597,7 +595,7 @@ const routerAssemblyId = () => {
 const updateData = async () => {
   state.loader = true;
 
-  await store.dispatch('fetchGetAssembleKit', {
+  await assembleStore.fetchGetAssembleKit({
     currentPage: state.currentPage,
     offset: 0,
     status: state.val_status,
@@ -672,7 +670,7 @@ const callPaginationAssmeble = event => {
 const clearAllKomplect = async () => {
   state.loader = true;
   state.val_search_str = '';
-  store.commit('clearAssemble');
+  assembleStore.clearAssemble();
   state.currentPage = 1;
   await updateData();
   state.loader = false;
@@ -681,11 +679,11 @@ const clearAllKomplect = async () => {
 onMounted(async () => {
   state.loader = true;
 
-  store.commit('clearAssemble');
+  assembleStore.clearAssemble();
   state.currentPage = 1;
   await updateData();
 
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   state.loader = false;
   scrollRef.value = document.querySelector('.table-scroll__listener');

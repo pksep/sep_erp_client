@@ -250,12 +250,13 @@ import { eSelectSpan } from '@/js/methods';
 import ShipmentsModal from './ShipmentsToMaterial';
 import MaterialParentModal from './MaterialParentModal';
 import DescriptionModal from '@/UI/DescriptionModal';
-
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
+import { useDeficitStore } from '@/stores/deficit.ts';
+import { useMaterialStore } from '@/stores/material';
 
 const emits = defineEmits(['unmount_material']);
-const store = useStore();
+const deficitStore = useDeficitStore();
+const materialStore = useMaterialStore();
 
 const props = defineProps({
   type_view: {
@@ -286,7 +287,7 @@ const state = reactive({
   descriptionKey: null,
 
   loader: false,
-  getAllMaterials: computed(() => store.getters.getAllMaterials)
+  getAllMaterials: computed(() => materialStore.getAllMaterials)
 });
 
 const setMaterial = (material, span) => {
@@ -306,7 +307,7 @@ const setMaterial = (material, span) => {
 
 const openShipmentsModal = async material => {
   state.loader = true;
-  const res = await store.dispatch('getShipmentsForOneMaterial', material.id);
+  const res = await deficitStore.getShipmentsForOneMaterial(material.id);
   state.loader = false;
 
   if (!res) return showMessage('', 'Произошла ошибка.', 'i');
@@ -324,7 +325,7 @@ const showRemaningParent = id => {
 };
 
 const keySearch = str => {
-  store.commit('searchMaterialMutation', str);
+  materialStore.searchMaterialMutation(str);
 };
 
 const openDescription = description => {
@@ -335,9 +336,9 @@ const openDescription = description => {
 onMounted(async () => {
   state.loader = true;
 
-  store.commit('clearCascheMaterial');
+  materialStore.clearCascheMaterial();
 
-  await store.dispatch('fetchGetAllDeficitPPM', {
+  await deficitStore.fetchGetAllDeficitPPM({
     working: props.sortByWorkings
   });
 

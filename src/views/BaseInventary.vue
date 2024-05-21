@@ -109,15 +109,18 @@
 <script setup>
 import { random, isEmpty } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { useStore } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
+import { useInventaryStore } from '@/stores/inventary.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
-const store = useStore();
 const router = useRouter();
+const authStore = useAuthStore();
+const inventaryStore = useInventaryStore();
+
 const state = reactive({
   inventaryT: null,
   inventaryPT: null,
@@ -131,60 +134,60 @@ const state = reactive({
   span: null,
   loader: false,
 
-  getTInventary: computed(() => store.getters.getTInventary),
-  getPTInventary: computed(() => store.getters.getPTInventary),
-  getInventary: computed(() => store.getters.getInventary),
-  getOneInventary: computed(() => store.getters.getOneInventary),
-  hasRoleAcess: computed(() => store.getters.hasRoleAcess),
+  getTInventary: computed(() => inventaryStore.getTInventary),
+  getPTInventary: computed(() => inventaryStore.getPTInventary),
+  getInventary: computed(() => inventaryStore.getInventary),
+  getOneInventary: computed(() => inventaryStore.getOneInventary),
+  hasRoleAcess: computed(() => authStore.hasRoleAccess),
 
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseTech', 'changeEverything')
+    authStore.hasRoleAccess('baseTech', 'changeEverything')
   )
 });
 
 const unmount_attention = () => {
-  store.commit('filterToAttentionInventary');
+  inventaryStore.filterToAttentionInventary();
 };
 
 const search = val => {
-  store.commit('searchInventary', val);
+  inventaryStore.searchInventary(val);
 };
 
 const searchT = val => {
-  store.commit('searchTInventary', val);
+  inventaryStore.searchTInventary(val);
 };
 
 const searchTP = val => {
-  store.commit('searchPTInventary', val);
+  inventaryStore.searchPTInventary(val);
 };
 
 const clickTInventary = inventary => {
   if (state.inventaryT?.id == inventary?.id) {
-    store.commit('resetFilterInventary');
-    return store.commit('resetFilterTInventary');
+    inventaryStore.resetFilterInventary();
+    return inventaryStore.resetFilterTInventary();
   }
   state.inventaryT = inventary;
-  store.commit('filterPTByTInvetary', inventary);
+  inventaryStore.filterPTByTInvetary(inventary);
   if (inventary.inventary)
-    store.commit('filterNameInventaryByPT', inventary.inventary);
+    inventaryStore.filterNameInventaryByPT(inventary.inventary);
 };
 
 const clickPTInventary = inventary => {
   if (state?.inventaryPT?.id == inventary?.id)
-    return store.commit('resetFilterInventary');
+    return inventaryStore.resetFilterInventary();
 
   state.inventaryPT = inventary;
   if (inventary.inventary)
-    store.commit('filterNameInventaryByPT', inventary.inventary);
+    inventaryStore.filterNameInventaryByPT(inventary.inventary);
 };
 
 const clickInventary = async inventary => {
   state.inventary = inventary;
-  await store.dispatch('fetchOneInventary', inventary.id);
+  await inventaryStore.fetchOneInventary(inventary.id);
 };
 
 const edit = () => {
-  if (!state.getOneInventary) return 0;
+  // if (!state.getOneInventary) return 0;
   router.push({ path: '/inventary/edit' });
 };
 
@@ -195,7 +198,7 @@ const copy = () => {
 
 const banned = async () => {
   if (!state.getOneInventary) return 0;
-  await store.dispatch('banInventary', state.getOneInventary.id);
+  await useInventaryStore.banInventary(state.getOneInventary.id);
 };
 
 const setDocs = dc => {
@@ -217,9 +220,9 @@ const providershow = () => {
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchAllInventary');
-  await store.dispatch('fetchAllPInventary');
-  await store.dispatch('fetchAllNameInventary');
+  await inventaryStore.fetchAllInventary();
+  await inventaryStore.fetchAllPInventary();
+  await inventaryStore.fetchAllNameInventary();
   state.loader = false;
 });
 </script>

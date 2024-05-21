@@ -29,13 +29,13 @@
 <script setup>
 import { eSelectSpan } from '@/js/methods';
 import { computed, reactive } from 'vue';
-import { useStore } from 'vuex';
+import { useInventaryStore } from '@/stores/inventary';
 
-const store = useStore();
+const inventaryStore = useInventaryStore();
 const state = reactive({
   selected: null,
   tr: null,
-  getInventary: computed(() => store.getters.getInventary)
+  getInventary: computed(() => inventaryStore.getInventary)
 });
 
 const setObject = (inv, e) => {
@@ -44,7 +44,7 @@ const setObject = (inv, e) => {
 };
 
 const keySearch = str => {
-  store.commit('searchInventary', String(str));
+  inventaryStore.searchInventary(String(str));
 };
 </script>
 <style>

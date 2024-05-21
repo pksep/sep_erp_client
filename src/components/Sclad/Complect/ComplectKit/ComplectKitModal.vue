@@ -119,12 +119,14 @@ import { showMessage } from '@/js';
 import { useModal } from '@/extensions/useModal';
 import AddFile from '@/components/FileBase/AddFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
-
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useAssembleStore } from '@/stores/assemble';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
-
+const usersStore = useUsersStore();
+const assembleStore = useAssembleStore();
+const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
 const props = defineProps({
   arr: []
@@ -141,14 +143,9 @@ const state = reactive({
   docFiles: [],
   keyWhenModalGenerate: 0,
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'sclad',
-      'changeEverything',
-      'completeSets',
-      true
-    )
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   ),
-  getUsers: computed(() => store.getters.getUsers)
+  getUsers: computed(() => usersStore.getUsers)
 });
 
 const unmount_add_file = fd => {
@@ -200,7 +197,7 @@ const startToWokring = async inx => {
     fd.append('added_quantity', kit.setValue);
 
     state.loader = true;
-    const res = await store.dispatch('fetchUpdateAssembleKit', fd);
+    const res = await assembleStore.fetchUpdateAssembleKit(fd);
     state.loader = false;
 
     if (res) return showMessage('', 'Сборочный набор изменен', 's');
@@ -219,7 +216,7 @@ onMounted(async () => {
 
     return item;
   });
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   state.loader = false;
 });

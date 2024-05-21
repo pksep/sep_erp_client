@@ -251,16 +251,19 @@ import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import AddOperation from '@/components/BaseDetal/AddOperation';
-
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '@/extensions/useModal';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useOperationStore } from '@/stores/operation';
+import { useTechProcess } from '@/stores/techprocess';
+
+const techProcessStore = useTechProcess();
+const authStore = useAuthStore();
+const operationStore = useOperationStore();
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
-
-const store = useStore();
 const props = defineProps([
   'techProcessID',
   'izd',
@@ -287,10 +290,10 @@ const state = reactive({
   showFile: false,
   keyWhenModalGenerateFileOpen: random(10, 999),
   screenY: 0,
-  allOperationNewList: computed(() => store.getters.allOperationNewList),
-  getTypeOperations: computed(() => store.getters.getTypeOperations),
+  allOperationNewList: computed(() => operationStore.allOperationNewList),
+  getTypeOperations: computed(() => operationStore.getTypeOperations),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseDetal', 'changeEverything')
+    authStore.hasRoleAccess('baseDetal', 'changeEverything')
   )
 });
 const addDock = val => {
@@ -343,7 +346,7 @@ const changeOperation = (val, operation, type) => {
   if (type == 'mer') instrumentMerID = val;
   if (type == 'osn') instrumentOsnID = val;
 
-  state.updateOperationTech({
+  operationStore.updateOperationTech({
     eqID,
     instrumentID,
     instrumentMerID,
@@ -355,12 +358,12 @@ const changeOperation = (val, operation, type) => {
 const bannedOperation = () => {
   if (!state.operationSelect) return 0;
 
-  store.dispatch('banOperation', state.operationSelect.id);
+  operationStore.banOperation(state.operationSelect.id);
 };
 
 const deleteStorage = (close = false) => {
   localStorage.removeItem('tpID');
-  store.commit('removeOperationStorage');
+  operationStore.removeOperationStorage();
   if (close) return destroyModalF('unmount');
 };
 
@@ -390,7 +393,7 @@ const saveTechProcess = async () => {
   }
 
   deleteStorage();
-  const res = await store.dispatch('createTechProcess', state.formData);
+  const res = await techProcessStore.createTechProcess(state.formData);
   if (!res)
     return showMessage('', 'Не удалось обновить Технологический процесс', 'e');
   emits('unmount', {
@@ -419,15 +422,15 @@ const dragstartOperation = position => {
 const dragleaveOperation = (position, inx) => {
   if (state.screenY && position.screenY) {
     if (state.screenY > position.screenY)
-      store.commit('movingOperation', { inx, positionTo: 'top' });
+      operationStore.movingOperation({ inx, positionTo: 'top' });
     if (state.screenY < position.screenY)
-      store.commit('movingOperation', { inx, positionTo: 'bottom' });
+      operationStore.movingOperation({ inx, positionTo: 'bottom' });
   }
   state.screenY = 0;
 };
 
 onMounted(async () => {
-  await store.dispatch('getAllTypeOperations');
+  await operationStore.getAllTypeOperations();
 
   // Добавляем документы
   if (props?.documents?.length) {
@@ -447,14 +450,14 @@ onMounted(async () => {
 
   // если технологический процесс уже создан - получаем его
   if (props.techProcessID) {
-    store
-      .dispatch('fetchTechProcess', props.techProcessID)
+    techProcessStore
+      .fetchTechProcess(props.techProcessID)
       .then(res => {
         console.log('TechProcess: ', res);
 
         if (!res) return 0;
         if (res.operations)
-          store.commit('allOperationMutations', res.operations);
+          operationStore.allOperationMutations(res.operations);
         state.description = res.description;
 
         let document_izd = [];
@@ -480,7 +483,7 @@ onMounted(async () => {
         });
         state.randomDataMedia = random(10, 999);
       })
-      .catch(() => store.commit('removeOperationStorage'));
+      .catch(() => operationStore.removeOperationStorage());
   }
 });
 </script>

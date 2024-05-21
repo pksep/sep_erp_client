@@ -61,10 +61,11 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import FileWindow from '@/components/FileBase/FileWindow';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/useModal';
-import { useStore } from 'vuex';
+import { useFilesStore } from '@/stores/files.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
-const store = useStore();
-
+const authStore = useAuthStore();
+const filesStore = useFilesStore();
 const props = defineProps(['fileArrModal', 'search']);
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -79,7 +80,7 @@ const state = reactive({
 
   modalArrFiles: [],
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseFile', 'changeEverything')
+    authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
 
@@ -106,7 +107,7 @@ const dbPushFile = file => {
     state.keyWhenModalGenerateFileOpen = random(5, 99);
     state.WhenModalGenerateFileOpenShow = true;
   } else {
-    store.dispatch('fetchFileById', file.id).then(res => {
+    filesStore.fetchFileById(file.id).then(res => {
       state.itemFiles = res;
       state.keyWhenModalGenerateFileOpen = random(5, 99);
       state.WhenModalGenerateFileOpenShow = true;

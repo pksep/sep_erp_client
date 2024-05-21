@@ -1,6 +1,11 @@
-import store from '../store/';
 import { v4 } from 'uuid';
+import { createPinia, setActivePinia } from 'pinia';
+import { useNotificationsStore } from '@/stores/notifications';
 
+const pinia = createPinia();
+setActivePinia(pinia);
+
+const notificationStore = useNotificationsStore();
 const FORMAT_IMG = [
   'bmp',
   'gif',
@@ -53,8 +58,7 @@ const showMessage = (title, message, type = 'i', id = v4()) => {
         messageType = 'Уведомление';
         break;
     }
-    const commit = store.commit;
-    commit('addUserActionNotified', {
+    notificationStore.addUserActionNotified({
       title: title || messageType,
       message,
       type,

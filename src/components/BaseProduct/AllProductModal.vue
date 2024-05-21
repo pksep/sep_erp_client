@@ -63,12 +63,13 @@ import { random } from 'lodash';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
 import { useModal } from '@/extensions/useModal';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
+const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
-const store = useStore();
-
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
 
@@ -78,9 +79,9 @@ const state = reactive({
 
   selecteProduct: null,
   tr: null,
-  allProduct: computed(() => store.getters.allProduct),
+  allProduct: computed(() => productStore.allProduct),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseProduct', 'changeEverything')
+    authStore.hasRoleAccess('baseProduct', 'changeEverything')
   )
 });
 
@@ -88,7 +89,7 @@ const setProduct = (product, e) => {
   state.selecteProduct = product;
   if (state.tr) state.tr.classList.remove('td-row-all');
 
-  store.dispatch('getAllProductById', product.id).then(res => {
+  productStore.getAllProductById(product.id).then(res => {
     if (!res) return false;
     state.selecteProduct = res;
   });
@@ -104,7 +105,7 @@ const infoModalProduct = product => {
 };
 
 const keySearch = v => {
-  store.commit('searchProduct', String(v));
+  productStore.searchProduct(String(v));
 };
 
 const responseProduct = () => {
@@ -114,7 +115,7 @@ const responseProduct = () => {
 };
 
 onMounted(async () => {
-  await store.dispatch('getAllProduct', { light: true });
+  await productStore.getAllProduct({ light: true });
 });
 </script>
 

@@ -91,11 +91,12 @@ import { showMessage } from '@/js/';
 import OpensFile from '@/components/FileBase/OpenFile';
 import TableDocument from '@/components/FileBase/TableDocument';
 import KomplectModal from '@/components/IssueShipment/KomplectModal';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useShipmentStore } from '@/stores/shipments';
 
-const store = useStore();
-
+const shipmentsStore = useShipmentStore();
+const authStore = useAuthStore();
 const props = defineProps({
   sh_complit_id: {
     type: Number
@@ -139,7 +140,7 @@ const state = reactive({
   table_document_key: random(10, 999),
   date_shipments_fakt: new Date().toLocaleDateString('ru-RU'),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('issueShipments', 'changeEverything')
+    authStore.hasRoleAccess('issueShipments', 'changeEverything')
   )
 });
 
@@ -164,45 +165,20 @@ const update = complite => {
   state.documentsData = complite.documents;
 };
 
-// const openComplectation = komplect => {
-//   state.komplect_generate_key = random(1, 999);
-//   state.parametrs_komplect = komplect;
-// };
-
-// const openFiles = () => {
-//   state.keyWhenModalGenerateFileOpen = random(1, 999);
-//   state.showModalFiles = true;
-// };
-
 const updateShComplite = async () => {
   if (!props.sh_complit_id) return false;
   state.formData.append('id', props.sh_complit_id);
   state.formData.append('description', state.description);
 
-  await store.dispatch('fetchCreateShUpdate', state.formData);
+  await shipmentsStore.fetchCreateShUpdate(state.formData);
   showMessage('', 'Отгрузка изменена', 's');
   state.btn_update = false;
 };
 
-// const openDocuments = async shipments => {
-//   if (!shipments.id) return showMessage('', 'Документов нет', 'w');
-//   const ships = await store.dispatch('fetchDocumentsShipments', shipments.id);
-
-//   if (ships.documents && ships.documents.length) {
-//     for (const doc of ships.documents) {
-//       if (doc.name == shipments.base) {
-//         state.keyWhenModalGenerateFileOpen = random(1, 999);
-//         state.itemFiles = [doc];
-//       }
-//     }
-//   } else showMessage('', 'Документов нет', 'w');
-// };
-
 onMounted(async () => {
   try {
     if (!props.sh_complit_id) return false;
-    const complite = await store.dispatch(
-      'fetchShComplitById',
+    const complite = await shipmentsStore.fetchShComplitById(
       props.sh_complit_id
     );
     state.shipments = complite;

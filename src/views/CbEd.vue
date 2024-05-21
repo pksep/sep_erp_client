@@ -144,7 +144,6 @@
 <script setup>
 import { random, isEmpty } from 'lodash';
 import NodeParent from '@/components/Materials/TableNode';
-import { useStore } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { eSelectSpan, parseSpetification } from '@/js/methods';
 import TableDocument from '@/components/FileBase/TableDocument';
@@ -153,10 +152,15 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.ts';
 import TableCbed from '@/components/CbEd/TableCbed.vue';
 import TableProduct from '@/components/BaseProduct/TableProduct';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
-const store = useStore();
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+const authStore = useAuthStore();
 const router = useRouter();
 const state = reactive({
   selectedCbEd: null,
@@ -183,9 +187,9 @@ const state = reactive({
   loader: false,
 
   productId: null,
-  getAuth: computed(() => store.getters.getAuth),
+  getAuth: computed(() => authStore.getAuth),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseCbed', 'changeEverything')
+    authStore.hasRoleAccess('baseCbed', 'changeEverything')
   )
 });
 
@@ -200,12 +204,12 @@ const showModalNode = () => {
 const setCbed = async ({ cbed, e }) => {
   state.show_node_modal = false;
 
-  const res = await store.dispatch('getOneCbEdById', cbed.id);
+  const res = await cbedStore.getOneCbEdById(cbed.id);
   if (!res) return false;
 
   state.selectedCbEd = res;
   parseLocalSpetification(res);
-  store.commit('setOneCbed', res);
+  cbedStore.setOneCbed(res);
 
   state.tr_cb = eSelectSpan(state.tr_cb, e);
 };
@@ -226,17 +230,17 @@ const infoModalProduct = product => {
 
 const setProduct = async ({ product, e }) => {
   if (state.selecteProduct?.id == product.id) {
-    store.commit('clearFilterCbedByProduct');
+    cbedStore.clearFilterCbedByProduct();
     e.classList.remove('td-row-all');
     state.selecteProduct = null;
     state.parametrs_product = null;
     return;
   }
 
-  const res = await store.dispatch('getAllProductById', product.id);
+  const res = await productStore.getAllProductById(product.id);
   if (!res) return false;
   state.selecteProduct = res;
-  store.commit('setOneProduct', res);
+  productStore.setOneProduct(res);
   state.oneProductListCbed = res.listCbed;
   state.tr_product = eSelectSpan(state.tr_product, e);
 };
@@ -280,7 +284,7 @@ const editProduct = () => {
 const deleteCbEd = () => {
   if (!state.selectedCbEd) return 0;
 
-  state.deleteCbedById(state.selectedCbEd.id);
+  cbedStore.deleteCbedById(state.selectedCbEd.id);
 };
 
 const showTechProcess = () => {

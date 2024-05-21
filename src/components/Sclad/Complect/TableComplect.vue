@@ -301,10 +301,11 @@ import {
   nextTick,
   onUnmounted
 } from 'vue';
-import { useStore } from 'vuex';
+import { useAssembleStore } from '@/stores/assemble.ts';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
-
+const usersStore = useUsersStore();
+const assembleStore = useAssembleStore();
 const emit = defineEmits(['unmount_clear_selected_object']);
 
 const props = defineProps({
@@ -358,9 +359,9 @@ const state = reactive({
   keyDefKomplectObject: null,
   statusWorkings: statusWorkings,
   showWaybillModal: false,
-  getAssembles: computed(() => store.getters.getAssembles),
-  getUsers: computed(() => store.getters.getUsers),
-  getAssemblesCount: computed(() => store.getters.getAssemblesCount),
+  getAssembles: computed(() => assembleStore.getAssembles),
+  getUsers: computed(() => usersStore.getUsers),
+  getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
   pathCDN: computed(() => PATH_TO_FILE_CDN)
 });
 const shipmentListRef = ref(null);
@@ -389,12 +390,12 @@ const addWaybill = (to = 'add') => {
 
 const toUnmountSetOrders = async shipments => {
   state.loader = true;
-  store.commit('breackFIlterAssembl');
+  assembleStore.breackFIlterAssembl();
   state.cbed_ids = shipments.cbed_ids;
   state.product_id = shipments.product_id;
   state.cbed_ids_workers = [];
   state.product_ids = [];
-  store.commit('clearAssemble');
+  assembleStore.clearAssemble();
   emit('unmount_clear_selected_object');
   state.parentTypeFromProp = null;
   await updateAssemble();
@@ -409,7 +410,7 @@ const clearSets = () => {
   state.product_id = null;
   state.assemblesSearchString = '';
   state.assemblesCurrentPage = 1;
-  store.commit('clearAssemble');
+  assembleStore.clearAssemble();
 };
 
 const toUnmountSetOrdersAss = async work => {
@@ -418,7 +419,7 @@ const toUnmountSetOrdersAss = async work => {
   state.product_ids = work.product_ids;
   state.product_id = null;
   emit('unmount_clear_selected_object');
-  store.commit('clearAssemble');
+  assembleStore.clearAssemble();
   state.parentTypeFromProp = null;
   await updateAssemble();
   state.loader = false;
@@ -476,7 +477,7 @@ const keySearch = async str => {
   await shipmentListRef.value.clearFilter();
   state.assemblesSearchString = str;
   (state.assemblesCurrentPage = 1), (state.parentTypeFromProp = null);
-  store.commit('clearAssemble');
+  assembleStore.clearAssemble();
   await updateAssemble();
   state.loader = false;
 };
@@ -520,7 +521,7 @@ const updateAssemble = async () => {
   const isFilterByWorkers =
     state.cbed_ids_workers.length || state.product_ids.length;
 
-  await store.dispatch('fetchAssemblePlan', {
+  await assembleStore.fetchAssemblePlan({
     type: props.type,
     page: state.assemblesCurrentPage,
     searchString: state.assemblesSearchString,
@@ -565,7 +566,7 @@ const callPagination = event => {
 
 onMounted(async () => {
   state.loader = true;
-  store.commit('clearAssemble');
+  assembleStore.clearAssemble();
   await updateAssemble();
   state.loader = false;
 

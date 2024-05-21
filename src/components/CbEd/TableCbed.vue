@@ -2,11 +2,19 @@
   <Loader v-if="state.loader" />
   <BasePaginationTable
     type="cbed"
-    paginationFetchName="getAllCbedPagination"
+    @paginationFetch="
+      data => {
+        cbedStore.getAllCbedPagination(data);
+      }
+    "
     :isShowResponsibleFilter="false"
     :itemsLength="state.allCbed?.length || 0"
-    clearAllItemsMutationName="clearAllCbed"
-    :totalItemsCount="store.getters.totalCbedCount"
+    @clearAllItemsMutation="
+      () => {
+        cbedStore.clearAllCbed();
+      }
+    "
+    :totalItemsCount="cbedStore.totalCbedCount"
     :withOperationsItemsCount="state.withOperationsCbedCount.length"
     :listCbed="props.listCbed"
   >
@@ -52,10 +60,10 @@
 </template>
 <script setup>
 import BasePaginationTable from '@/UI/BasePaginationTable';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
+import { useCbedStore } from '@/stores/cbed';
 
-const store = useStore();
+const cbedStore = useCbedStore();
 
 const props = defineProps({
   listCbed: {
@@ -67,12 +75,12 @@ const emit = defineEmits(['unmount_set_cbed', 'unmount_db_set_cbed']);
 const state = reactive({
   loader: false,
   withOperationsCbedCount: 0,
-  allCbed: computed(() => store.getters.allCbed)
+  allCbed: computed(() => cbedStore.allCbed)
 });
 
 onMounted(async () => {
   state.loader = true;
-  state.withOperationsCbedCount = await store.dispatch('getCbEdOperations');
+  state.withOperationsCbedCount = await cbedStore.getCbEdOperations();
   state.loader = false;
 });
 </script>

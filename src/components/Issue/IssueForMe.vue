@@ -78,10 +78,9 @@ import { eSelectSpan } from '../../js/methods';
 import AddIssue from '@/components/Issue/AddIssue';
 
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
+import { useIssueStore } from '@/stores/issue.ts';
 
-const store = useStore();
-
+const issueStore = useIssueStore();
 const state = reactive({
   span_is_me: null,
 
@@ -89,7 +88,7 @@ const state = reactive({
   keyAddIssue: random(1, 999),
   selectedIssue: null,
   srokList: ['Срочно', 'Нормально', 'Отложено', 'На контроль'],
-  getForMeIssue: computed(() => store.getters.getForMeIssue)
+  getForMeIssue: computed(() => issueStore.getForMeIssue)
 });
 const unmount_issue = () => {
   state.selectedIssue = null;
@@ -117,7 +116,7 @@ const incrementDay = (date, hours) => {
 };
 
 const issueForMe = (instans = 0, e = null) => {
-  store.commit('filterIssueForMe', instans);
+  issueStore.filterIssueForMe(instans);
   state.span_is_me = eSelectSpan(state.span_is_me, e, 'active');
 };
 

@@ -32,15 +32,15 @@
 </template>
 <script setup>
 import { eSelectSpan } from '@/js/methods';
-import { useStore } from 'vuex';
 import { computed, reactive } from 'vue';
+import { useBuyerStore } from '@/stores/buyer';
 
-const store = useStore();
+const buyerStore = useBuyerStore();
 
 const state = reactive({
   selected: null,
   tr: null,
-  allBuyer: computed(() => store.getters.allBuyer)
+  allBuyer: computed(() => buyerStore.allBuyer)
 });
 
 const setObject = (buyer, e) => {
@@ -49,7 +49,7 @@ const setObject = (buyer, e) => {
 };
 
 const keySearch = str => {
-  store.commit('searchBuyerMutations', String(str));
+  buyerStore.searchBuyerMutations(String(str));
 };
 </script>
 <style>

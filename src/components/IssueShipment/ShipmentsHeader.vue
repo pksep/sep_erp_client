@@ -81,10 +81,13 @@ import { sliceName } from '@/js/methods';
 import DatePicterCustom from '@/UI/DatePicter';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
+import { useBuyerStore } from '@/stores/buyer';
+import { useProductStore } from '@/stores/product';
+import { useShipmentStore } from '@/stores/shipments';
 
-const store = useStore();
-
+const shipmentsStore = useShipmentStore();
+const productStore = useProductStore();
+const buyerStore = useBuyerStore();
 const state = reactive({
   select_product: null,
   is_not_product: false,
@@ -92,8 +95,8 @@ const state = reactive({
 
   productModalKey: random(1, 999),
   parametrs_product: null,
-  getOneShipments: computed(() => store.getters.getOneShipments),
-  allBuyer: computed(() => store.getters.allBuyer),
+  getOneShipments: computed(() => shipmentsStore.getOneShipments),
+  allBuyer: computed(() => buyerStore.allBuyer),
   pretterNumberOrder: computed(() => {
     if (!state.getOneShipments || !state.getOneShipments.number_order)
       return '';
@@ -125,8 +128,7 @@ const returnObj = () => {
 
 onMounted(async () => {
   if (state.getOneShipments.productId) {
-    const res = await store.dispatch(
-      'getAllProductByIdLight',
+    const res = await productStore.getAllProductByIdLight(
       state.getOneShipments.productId
     );
     state.select_product = res;

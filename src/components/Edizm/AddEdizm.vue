@@ -39,14 +39,13 @@
   </div>
 </template>
 <script setup>
-import { useStore } from 'vuex';
 import { useModal } from '@/extensions/useModal';
 import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const emits = defineEmits(['unmount']);
 const props = defineProps(['parametrs']);
-const store = useStore();
-
+const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -56,7 +55,7 @@ const state = reactive({
   titleapp: 'Добавление',
   selecter: 'Выберите тип ЕИ',
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('settings', 'changeEverything')
+    authStore.hasRoleAccess('settings', 'changeEverything')
   )
 });
 

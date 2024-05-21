@@ -40,11 +40,10 @@
 import { parseDate } from '@/js/';
 import { formatForTable } from './Actions/js/methods';
 import { onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
+import { useActionsStore } from '@/stores/actions.ts';
 import { useModal } from '@/extensions/useModal';
 
-const store = useStore();
-
+const actionsStore = useActionsStore();
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -76,7 +75,7 @@ onMounted(async () => {
     id_object: props.object_id
   };
 
-  const res = await store.dispatch('fetchActionsByObject', data);
+  const res = await actionsStore.fetchActionsByObject(data);
 
   if (res) {
     state.actions_arr = res;

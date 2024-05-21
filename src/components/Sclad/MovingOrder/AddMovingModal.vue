@@ -151,11 +151,17 @@ import ModalUsersList from '@/components/Users/ModalListUser';
 
 import { useModal } from '@/extensions/useModal';
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useMaterialStore } from '@/stores/material';
+import { useProductStore } from '@/stores/product';
+import { useMovingStore } from '@/stores/moving';
+
+const productStore = useProductStore();
+const movingStore = useMovingStore();
+const materialStore = useMaterialStore();
 
 const emits = defineEmits(['unmount']);
-const store = useStore();
-
+const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -176,10 +182,10 @@ const state = reactive({
 
   all_product: [],
   new_arr_product: [],
-  getAllMaterials: computed(() => store.getters.getAllMaterials),
-  allProduct: computed(() => store.getters.allProduct),
+  getAllMaterials: computed(() => materialStore.getAllMaterials),
+  allProduct: computed(() => productStore.allProduct),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('sclad', 'changeEverything', 'relocation', true)
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'relocation', true)
   )
 });
 
@@ -195,7 +201,7 @@ const save = () => {
   state.formData.append('from_sklad', state.from_sklad);
   state.formData.append('cause', state.cause);
 
-  store.dispatch('fetchCreateMoving', state.formData);
+  movingStore.fetchCreateMoving(state.formData);
 };
 
 const response_user_list = user => {
@@ -245,7 +251,7 @@ const toElements = (prod, e) => {
 };
 
 onMounted(async () => {
-  await store.dispatch('getAllProduct');
+  await productStore.getAllProduct();
   state.all_product = state.allProduct;
   for (const prod in state.all_product) {
     state.all_product[prod].movind_kolvo = 0;

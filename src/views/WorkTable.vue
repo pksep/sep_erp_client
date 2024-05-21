@@ -33,20 +33,24 @@
 </template>
 
 <script setup>
-import { useStore } from 'vuex';
 import IssueForMe from '@/components/Issue/IssueForMe';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useIssueStore } from '@/stores/issue.ts';
+import { useOperationStore } from '@/stores/operation';
 
-const store = useStore();
+const authStore = useAuthStore();
+const issueStore = useIssueStore();
+const operationStore = useOperationStore();
 const router = useRouter();
 const state = reactive({
   srokList: ['Срочно', 'Нормально', 'Отложено', 'На контроль'],
   loader: true,
 
   isWorker: 1, // 1 - metall, 2 - ass
-  getAuth: computed(() => store.getters.getAuth),
-  getTypeOperations: computed(() => store.getters.getTypeOperations)
+  getAuth: computed(() => authStore.getAuth),
+  getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
 
 const openWorkerByOperation = oper => {
@@ -61,7 +65,7 @@ const filterTypeWorkers = async selectInx => {
   state.isWorker = selectInx;
 
   state.loader = true;
-  await store.dispatch('getAllTypeOperationsStatic', {
+  await operationStore.getAllTypeOperationsStatic({
     forWorking: state.isWorker === 1 ? 'metall' : 'ass'
   });
 
@@ -70,10 +74,9 @@ const filterTypeWorkers = async selectInx => {
 
 onMounted(async () => {
   state.loader = true;
-  if (state?.getAuth?.id)
-    await store.dispatch('fetchIssueList', state.getAuth.id);
+  if (state?.getAuth?.id) await issueStore.fetchIssueList(state.getAuth.id);
 
-  await store.dispatch('getAllTypeOperationsStatic', {
+  await operationStore.getAllTypeOperationsStatic({
     forWorking: 'metall'
   });
   state.loader = false;

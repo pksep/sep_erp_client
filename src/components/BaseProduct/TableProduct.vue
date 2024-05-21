@@ -1,12 +1,20 @@
 <template>
   <Loader v-if="state.loader" />
   <BasePaginationTable
-    paginationFetchName="getAllProductPagination"
+    @paginationFetch="
+      data => {
+        productStore.getAllProductPagination(data);
+      }
+    "
     :isShowResponsibleFilter="false"
     type="product"
     :itemsLength="state.allProduct?.length || 0"
-    clearAllItemsMutationName="clearProduct"
-    :totalItemsCount="store.getters.allProductsCount"
+    @clearAllItemsMutation="
+      () => {
+        productStore.clearProduct();
+      }
+    "
+    :totalItemsCount="productStore.allProductsCount"
     :withOperationsItemsCount="state.withOperationsProductsCount.length"
   >
     <template v-slot:header>
@@ -49,23 +57,22 @@
 </template>
 <script setup>
 import BasePaginationTable from '@/UI/BasePaginationTable';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
+import { useProductStore } from '@/stores/product';
 
-const store = useStore();
+const productStore = useProductStore();
 
 const emit = defineEmits(['unmount_set_product', 'unmount_db_set_product']);
 const state = reactive({
   loader: false,
   withOperationsProductsCount: 0,
-  allProduct: computed(() => store.getters.allProduct)
+  allProduct: computed(() => productStore.allProduct)
 });
 
 onMounted(async () => {
   state.loader = true;
-  state.withOperationsProductsCount = await store.dispatch(
-    'fetchAllProductOperation'
-  );
+  state.withOperationsProductsCount =
+    await productStore.fetchAllProductOperation();
   state.loader = false;
 });
 </script>

@@ -4,7 +4,7 @@
       <tbody class="fixed_table_10">
         <tr>
           <td colspan="5" style="font-size: 12px" class="center">
-            Всего: {{ store.getters.filesByParamsCount }}
+            Всего: {{ filesStore.filesByParamsCount }}
           </td>
         </tr>
         <tr>
@@ -24,7 +24,7 @@
         </tr>
       </tbody>
       <tr
-        v-for="(file, inx) in store.getters.filesByParams"
+        v-for="(file, inx) in filesStore.filesByParams"
         :key="file"
         class="td-row"
         @click="e => setObject(file, e.target.parentElement)"
@@ -47,11 +47,10 @@
 import { getReversDate } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { handleScroll } from '@/js/pagination';
-
 import { reactive, onMounted, onUnmounted, ref, nextTick } from 'vue';
-import { useStore } from 'vuex';
+import { useFilesStore } from '@/stores/files.ts';
 
-const store = useStore();
+const filesStore = useFilesStore();
 const state = reactive({
   selected: null,
   tr: null,
@@ -76,9 +75,8 @@ const setObject = (file, e) => {
 const keySearch = async str => {
   if (str === state.searchData) return;
   state.loader = true;
-  store.commit('cleaerAllFiles');
+  filesStore.cleaerAllFiles();
   state.searchData = str;
-
   await fetchFiles();
   state.loader = false;
 };
@@ -100,8 +98,8 @@ const callPagination = event => {
     handleScroll(
       event,
       paginationFetch,
-      store.getters.filesByParamsCount,
-      store.getters.filesByParams.length,
+      filesStore.filesByParamsCount,
+      filesStore.filesByParams.length,
       changeScroll,
       state.isScrolling,
       '.scroll-table',
@@ -111,7 +109,7 @@ const callPagination = event => {
 };
 
 const fetchFiles = async () => {
-  await store.dispatch('fetchFilesByParams', {
+  await filesStore.fetchFilesByParams({
     ban: true,
     searchString: state.searchData,
     currentPage: currentPage.value,
