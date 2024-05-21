@@ -40,8 +40,8 @@
 import { parseDate } from '@/js/';
 import { formatForTable } from './Actions/js/methods';
 import { onMounted, reactive } from 'vue';
-import { useModal } from '../mixins/composable/useModal';
 import { useActionsStore } from '@/stores/actions.ts';
+import { useModal } from '@/extensions/useModal';
 
 const actionsStore = useActionsStore();
 const emit = defineEmits([]);

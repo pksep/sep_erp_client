@@ -357,7 +357,7 @@
 </template>
 <script setup>
 import { showMessage } from '@/js/';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { random, toNumber } from 'lodash';
 import SelectTypeObject from './SelectTypeObject';
 import AddFile from '@/components/FileBase/AddFile';

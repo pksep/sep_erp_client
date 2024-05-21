@@ -225,7 +225,7 @@
 <script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';

@@ -105,7 +105,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import TreatmentEdit from '@/components/Sclad/EditTreatment';
 import { onMounted, reactive } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { useWorkingStore } from '@/stores/working';
 
 const workingsStore = useWorkingStore();

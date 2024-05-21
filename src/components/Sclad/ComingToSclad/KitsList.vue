@@ -12,7 +12,7 @@
             <th>№</th>
             <th>Номер заказа</th>
             <th>Собрано</th>
-            <th>Отгружено по набору</th>
+            <th>Оприходовано</th>
             <th>Сотрудник</th>
             <th>Кол-во на отгрузку</th>
           </thead>
@@ -66,13 +66,13 @@
 import { showMessage } from '@/js';
 import { moreMinusNum } from '@/js/methods';
 import { onMounted, reactive } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { useAssembleStore } from '@/stores/assemble';
-
 const assembleStore = useAssembleStore();
 import { useUsersStore } from '@/stores/users';
 
 const usersStore = useUsersStore();
+
 const emits = defineEmits(['unmount']);
 const props = defineProps({
   assemblyId: {

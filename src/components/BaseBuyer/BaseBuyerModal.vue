@@ -27,13 +27,12 @@
 <script setup>
 import TableBuyer from './TableBuyer';
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '../../mixins/composable/useModal';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useBuyerStore } from '@/stores/buyer';
+import { useModal } from '@/extensions/useModal';
 
 const buyerStore = useBuyerStore();
 const emits = defineEmits(['unmount']);
-// const props = defineProps(['parametrs']);
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);

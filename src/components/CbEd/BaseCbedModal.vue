@@ -172,7 +172,7 @@ import { eSelectSpan } from '@/js/methods';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 

@@ -22,7 +22,7 @@
 
 <script setup>
 import DatePicterRange from '@/UI/DatePicterRange';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, hiddens, destroyModalRight, destroyModalF } =

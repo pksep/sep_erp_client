@@ -419,7 +419,7 @@ import { computed, nextTick, onMounted, reactive } from 'vue';
 import { statusWorkings, returnStatus } from '../js/operation';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import OperationModal from '@/components/Sclad/WorkingsOperations';
-import { usePrintTable } from '../mixins/composable/usePrintTable';
+import { usePrintTable } from '@/extensions/usePrintTable';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
 import { useAuthStore } from '@/stores/auth.ts';

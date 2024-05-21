@@ -25,7 +25,7 @@
   </div>
 </template>
 <script setup>
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import TableProvider from './TableProvider';
 import { computed, onMounted, reactive } from 'vue';
 import { useProvidersStore } from '@/stores/providers.ts';

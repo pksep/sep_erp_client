@@ -391,7 +391,7 @@ import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import DeepDeficitForObject from '@/components/Sclad/Complect/DeepDeficitForObject';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
 import { reactive, onMounted, computed } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import DeficitForObject from '@/components/Sclad/Complect/DeficitForObject';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';

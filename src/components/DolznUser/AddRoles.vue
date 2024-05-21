@@ -34,7 +34,7 @@
 </template>
 <script setup>
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { useAuthStore } from '@/stores/auth.ts';
 
 const authStore = useAuthStore();

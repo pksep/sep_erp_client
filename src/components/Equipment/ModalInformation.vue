@@ -91,7 +91,7 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
 
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { useEquipmentStore } from '@/stores/equipment.ts';
 
 const emits = defineEmits(['unmount']);

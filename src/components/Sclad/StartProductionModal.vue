@@ -87,7 +87,7 @@
 import { showMessage } from '@/js/';
 import DatePicterCustom from '@/UI/DatePicter';
 import { reactive, onMounted } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { useDeficitStore } from '@/stores/deficit.ts';
 import { useWorkingStore } from '@/stores/working';
 

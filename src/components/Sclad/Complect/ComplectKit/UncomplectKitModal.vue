@@ -70,7 +70,7 @@
 </template>
 <script setup>
 import { showMessage } from '@/js';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useAssembleStore } from '@/stores/assemble';

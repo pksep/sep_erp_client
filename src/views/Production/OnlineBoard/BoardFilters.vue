@@ -55,6 +55,12 @@
       :get_one="true"
       @unmount="unmountUserModal"
     />
+    <ShipmentsListModal
+      :key="state.shipmentsModalKey"
+      v-if="state.shipmentsModalKey"
+      :modelsInclude="state.shipmentsInclude"
+      :byCustomer="state.shipmentsCustomer"
+    />
   </div>
 </template>
 
@@ -65,6 +71,7 @@ import SelectObject from '@/UI/SelectObject';
 import MiniNavigation from '@/UI/MiniNavigation';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import WorkingsOperations from '@/components/Sclad/WorkingsOperations';
+import ShipmentsListModal from '@/components/IssueShipment/ShipmentsListModal';
 
 const emit = defineEmits(['unmount']);
 const state = reactive({
@@ -80,7 +87,11 @@ const state = reactive({
       productIds: [],
       cbedIds: [],
       detalIds: []
-    }
+    },
+
+    shipmentsModalKey: null,
+    shipmentsInclude: [],
+    shipmentsCustomer: ['sclad', 'buyer']
   }
 });
 
@@ -97,7 +108,9 @@ const unmountUserModal = result => {
 };
 
 const unmountNavOrder = result => {
-  console.log('unmountNavOrder: ', result);
+  state.shipmentsModalKey = randomUUID();
+  if (result === 2) state.shipmentsCustomer = ['buyer'];
+  if (result === 3) state.shipmentsCustomer = ['sclad'];
 };
 
 const unmounEmployeOrOperation = result => {
@@ -116,8 +129,6 @@ const unmountByProductionType = result => {
 };
 
 const unmountSelectObjects = result => {
-  console.log('unmountSelectObjects: ', result);
-
   state.filterObject.byParents.productIds = result.products.map(el => el.id);
   state.filterObject.byParents.cbedIds = result.cbeds.map(el => el.id);
   state.filterObject.byParents.detalIds = result.detals.map(el => el.id);

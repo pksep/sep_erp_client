@@ -133,7 +133,7 @@ import AddFile from '@/components/FileBase/AddFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import ProviderList from '@/components/BaseProvider/ProviderModal';
 import { onMounted, reactive } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { useProvidersStore } from '@/stores/providers';
 
 const providerStore = useProvidersStore();

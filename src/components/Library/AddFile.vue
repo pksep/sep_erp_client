@@ -85,7 +85,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useLibraryStore } from '@/stores/library.ts';
 

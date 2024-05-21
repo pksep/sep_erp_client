@@ -563,9 +563,12 @@
       :izd="state.izdForSchipment"
     />
     <ProductListModal
-      v-if="state.productListForIzd"
+      v-if="state.selectDetal"
       :key="state.keyParentsModal"
-      :parametrs="state.productListForIzd"
+      :cbeds="state.selectDetal.cbed"
+      :products="state.selectDetal.products"
+      :typeInSpetifications="'det'"
+      :childId="state.selectDetal.id"
     />
     <DetalModal
       :key="state.detalModalKey"
@@ -607,7 +610,7 @@ import OperationPathModal from '@/components/Metalloworking/OperationPathMetalow
 import { moreMinusNum } from '@/js/methods';
 import { useRouter } from 'vue-router';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
-import { usePrintTable } from '@/mixins/composable/usePrintTable';
+import { usePrintTable } from '@/extensions/usePrintTable';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useDetalStore } from '@/stores/detal';
@@ -632,7 +635,7 @@ const metalWorkingStore = useMetalworkingStore();
 const scladStore = useScladStore();
 
 const props = defineProps(['type_operation_id', 'name_operaiton']);
-const { showOrHiddenTh, thToggleShow } = usePrintTable([
+const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th7',
   'th8',
   'th11',
@@ -652,7 +655,6 @@ const state = reactive({
   mark_key: random(1, 999),
   mark_data: null,
   shipmentKey: null,
-  productListForIzd: null,
   keyParentsModal: random(1, 999),
 
   detalModalKey: random(1, 999),
@@ -668,11 +670,11 @@ const state = reactive({
   selectStatusOperation: 'Все',
   metalloworkingsWorkings: [],
   metallowokingSet: null,
+  selectDetal: null,
 
   keyOperationPathModal: null,
   metaloworking_props: null,
 
-  hide_ths_print: ['th7', 'th8', 'th11', 'th25', 'th26', 'th27'],
   starting_print: false,
 
   css: {
@@ -793,7 +795,7 @@ const printPage = async () => {
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Операция: ' + props.name_operaiton,
-    ignoreElements: [...state.hide_ths_print, 'checbox_th', 'search_th'],
+    ignoreElements: [...hide_ths_print.value, 'checbox_th', 'search_th'],
     font_size: '10pt',
     maxWidth: '10%',
     onLoadingEnd: () => {
@@ -922,9 +924,10 @@ const workingForMarksHandle = (operation, marks) => {
   return workingForMarks(operation, marks);
 };
 
-const showParents = async (izd, type) => {
-  const res = await detalStore.getOneDetal(izd.id);
-  state.productListForIzd = { products: res.products, type, id: izd.id };
+const showParents = async ({ id }) => {
+  if (!id) return showMessage('', 'Произошла ошибка', 'w');
+
+  state.selectDetal = await detalStore.getOneDetal(id);
   state.keyParentsModal = random(1, 999);
 };
 

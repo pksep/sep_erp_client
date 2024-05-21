@@ -47,7 +47,7 @@ import { returnTypePosition } from '@/js/methods';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 
 import { reactive, computed } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { useAuthStore } from '@/stores/auth.ts';
 
 const emits = defineEmits(['unmount']);

@@ -502,7 +502,7 @@ import BaseProductModal from '@/components/BaseProduct/AllProductModal';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { useProvidersStore } from '@/stores/providers.ts';
 import { onMounted, reactive, computed, watch } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useMaterialStore } from '@/stores/material';

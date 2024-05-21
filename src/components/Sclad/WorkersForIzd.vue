@@ -60,7 +60,7 @@
 <script setup>
 import { showMessage } from '@/js/';
 import { reactive, onMounted } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { useWorkingStore } from '@/stores/working';
 
 const workingsStore = useWorkingStore();

@@ -116,7 +116,7 @@
 <script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import AddFile from '@/components/FileBase/AddFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { computed, onMounted, reactive } from 'vue';

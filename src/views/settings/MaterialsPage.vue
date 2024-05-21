@@ -43,7 +43,7 @@
       :typeMaterial="state.selectInstance"
       v-if="state.keyModals"
       :key="state.keyModals"
-      :type_open="modalOpentype"
+      :type_open="typeOpenModal"
       :instance="state.instance"
     />
     <Loader v-if="state.loader" />
@@ -67,7 +67,7 @@ const state = reactive({
   titlePage: '',
   loader: false,
   keyModals: null,
-  modalOpentype: null,
+  typeOpenModal: null,
 
   material: null,
   subtype: null,
@@ -104,11 +104,14 @@ const unmount = async res => {
 
   // Сохраняем/Обновляем ПОДТИП
   if (state.typeObject === 'SUBTYPE') {
-    if (!state.material.id)
-      return showMessage('', 'Тип не выбран или произошла ошибка', 'e');
+    if (!state.material?.id) {
+      state.loader = false;
+      return showMessage('', 'Тип не выбран или произошла ошибка', 'w');
+    }
+
     data.density = res.density;
     data.instance_type = state.instance;
-    data.parentMaterialId = state.material?.id;
+    data.parentMaterialId = state.material?.id || res.typeMaterial?.id;
 
     if (res?.typeMaterial) {
       data.parentMaterialId = null;
@@ -136,7 +139,7 @@ const createEditMat = (typeMat, typeOpen = 'create') => {
       state.selectInstance = state.subtype;
     } else state.selectInstance = null;
   }
-  state.modalOpentype = typeOpen;
+  state.typeOpenModal = typeOpen;
   state.keyModals = random(1, 999);
 };
 

@@ -126,7 +126,7 @@ import DatePicterCustom from '@/UI/DatePicter';
 import HistoryActions from '@/components/HistoryAction';
 import { afterAndBeforeOperation, returnKolvoCreate } from '@/js/operation';
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { useOperationStore } from '@/stores/operation';
 import { useScladStore } from '@/stores/sclad.ts';
 import { useUsersStore } from '@/stores/users';

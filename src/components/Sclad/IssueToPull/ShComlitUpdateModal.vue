@@ -224,7 +224,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import KomplectModal from '@/components/IssueShipment/KomplectModal';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
 import { differencesShipments } from '@/js/';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { reactive, onMounted, computed, defineAsyncComponent } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useBuyerStore } from '@/stores/buyer';

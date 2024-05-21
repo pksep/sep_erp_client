@@ -911,8 +911,8 @@ import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSc
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
 import AddWaybill from './AddWaybill';
 import { computed, onMounted, reactive, watch } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
-import shipmentForIzd from '@/mixins/composable/shipmentsForIzd';
+import { useModal } from '@/extensions/useModal';
+import useShipmentsForIzd from '@/extensions/useShipmentsForIzd';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useBuyerStore } from '@/stores/buyer';
 import { useDetalStore } from '@/stores/detal';
@@ -1017,7 +1017,7 @@ const state = reactive({
   )
 });
 const { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd } =
-  shipmentForIzd(state);
+  useShipmentsForIzd(state);
 
 watch(
   () => state.me_kolvo,

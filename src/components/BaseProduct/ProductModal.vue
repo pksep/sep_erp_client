@@ -136,7 +136,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import { onMounted, reactive } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { useProductStore } from '@/stores/product';
 
 const productStore = useProductStore();

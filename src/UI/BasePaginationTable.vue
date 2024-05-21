@@ -167,7 +167,7 @@ const updateData = async () => {
 const keySearch = async string => {
   state.loader = true;
   emit('clearAllItemsMutation');
-  state.searchData = string;
+  state.searchData = string.trim();
   state.currentPage = 1;
   await updateData();
   state.loader = false;

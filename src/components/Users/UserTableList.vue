@@ -134,7 +134,7 @@ const callPagination = event => {
     changeScroll,
     state.isScrolling,
     '.scroll-table',
-    scrollTable
+    document
   );
 };
 

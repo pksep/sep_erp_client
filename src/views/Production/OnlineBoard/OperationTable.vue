@@ -4,9 +4,11 @@
       <thead class="fixed_table_10">
         <tr>
           <th>№</th>
+          <th>Изображение</th>
           <th>Артикул</th>
           <th>Наименование</th>
           <th v-if="props.workingType === 'ass'">Тип</th>
+          <th>Дата план. отгрузки</th>
           <th>Заказано</th>
           <th :colspan="getMaxLengthOperation">Операции</th>
           <th>Время выполнения</th>
@@ -19,11 +21,28 @@
       >
         <tr class="td-row" @dblclick="openModal(item)">
           <td class="center">{{ inx + 1 }}</td>
+          <td class="center">
+            <img
+              v-if="item.entity?.ava_path"
+              width="100"
+              height="100"
+              :src="state.pathCDN + item.entity?.ava_path"
+              alt=""
+            />
+            <img
+              v-else
+              width="100"
+              height="100"
+              src="@/assets/img/not_fount_img.jpg"
+              alt=""
+            />
+          </td>
           <td class="center">{{ item.entity?.articl }}</td>
           <td class="center">{{ item.entity?.name }}</td>
           <td class="center" v-if="props.workingType === 'ass'">
             <strong> {{ item?.type_izd === 'cbed' ? 'СБ' : 'Изд.' }}</strong>
           </td>
+          <td class="center">{{ returnFirstDate(item.entity) }}</td>
           <td class="center">{{ item.actualCount }}</td>
           <td
             v-for="(operation, operInx) of drawOperations(item)"
@@ -74,12 +93,13 @@
 </template>
 
 <script setup>
+import { random } from 'lodash';
 import { computed, reactive } from 'vue';
 import { eSelectSpan } from '@/js/methods';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
-import { random } from 'lodash';
 
 const props = defineProps({
   items: {
@@ -99,6 +119,8 @@ const state = reactive({
   productModalKey: null,
   selectDetal: null,
   detalModalKey: null,
+
+  pathCDN: computed(() => PATH_TO_FILE_CDN),
 
   tdSelect: null
 });
@@ -125,6 +147,12 @@ const drawOperations = ({ operations }) => {
 
 const selectItem = (item, e) => {
   state.tdSelect = eSelectSpan(state.tdSelect, e);
+};
+
+const returnFirstDate = entity => {
+  const { shipments } = entity;
+
+  return shipments?.length ? shipments[0].date_shipments : '-';
 };
 
 const openModal = item => {

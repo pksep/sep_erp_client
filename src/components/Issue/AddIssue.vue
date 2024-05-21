@@ -210,7 +210,7 @@
 
 <script setup>
 import { random, isEmpty } from 'lodash';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { dataFormat, photoPreloadUrl } from '@/js/';
 import DatePicterCustom from '@/UI/DatePicter';

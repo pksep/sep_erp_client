@@ -29,7 +29,7 @@
 
 <script setup>
 import { reactive, onMounted, computed } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { useRouter } from 'vue-router';
 import { useOperationStore } from '@/stores/operation';
 

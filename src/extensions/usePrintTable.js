@@ -20,7 +20,7 @@ export function usePrintTable(arrHideIds = []) {
     for (const inx in hide_ths_print.value) {
       if (hide_ths_print.value[inx] === id) {
         find = true;
-        // Удаляем из массива
+
         hide_ths_print.value.splice(inx, 1);
         break;
       }
@@ -28,5 +28,5 @@ export function usePrintTable(arrHideIds = []) {
     if (!find) hide_ths_print.value.push(id);
   };
 
-  return { hide_ths_print, showOrHiddenTh, thToggleShow };
+  return { showOrHiddenTh, thToggleShow, hide_ths_print };
 }

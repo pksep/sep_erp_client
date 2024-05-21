@@ -55,7 +55,7 @@
           @unmount_set="unmount_order"
           @unmount_clear="unmount_clear"
           @update_data="clearAllMaterial"
-          :isShowWorkers="false"
+          :byCustomer="['buyer']"
         />
 
         <div class="typemateiral-body">

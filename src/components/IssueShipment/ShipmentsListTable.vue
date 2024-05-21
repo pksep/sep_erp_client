@@ -41,7 +41,10 @@
                 </th>
               </tr>
               <tr
-                v-for="order of state.getShipments"
+                v-for="order of props.byCustomer.includes('buyer') &&
+                state.getShipments
+                  ? state.getShipments
+                  : []"
                 :key="order.number_order"
                 class="tooltip"
                 @mouseleave="mouseLeave"
@@ -74,7 +77,8 @@
                 </td>
               </tr>
               <tr
-                v-for="work of props.isShowWorkers && state.getWorkings
+                v-for="work of props.byCustomer.includes('sclad') &&
+                state.getWorkings
                   ? state.getWorkings
                   : []"
                 :key="work.id"
@@ -142,13 +146,13 @@ const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
 const metalWorkingStore = useMetalworkingStore();
 const props = defineProps({
-  isShowWorkers: {
-    type: Boolean,
-    default: true
-  },
   modelsInclude: {
     type: Array,
     default: () => []
+  },
+  byCustomer: {
+    type: Array,
+    default: () => ['sclad', 'buyer']
   }
 });
 
@@ -238,18 +242,8 @@ const toSetOrders = async (shipments, e) => {
   }
   state.span_ship = eSelectSpan(state.span_ship, e, 'checkbox_block_select');
   const res = await shipmentsStore.fetchAllIzdToShipments(shipments.id);
-  res.cbed_ids = res.cbeds.map(cbed => {
-    if (cbed?.id) {
-      return cbed.id;
-    }
-    return;
-  });
-  res.detal_ids = res.detals.map(detal => {
-    if (detal?.id) {
-      return detal.id;
-    }
-    return;
-  });
+  res.cbed_ids = res.cbeds.filter(cbed => cbed?.id);
+  res.detal_ids = res.detals.map(detal => detal?.id);
   res.product_id = res?.product?.id;
   emit('unmount_set', res);
   if (shipments.number_order) await keySearch(shipments.number_order, true);
@@ -272,30 +266,9 @@ const toSetWorks = (work, e) => {
     assembleStore.breackFIlterAssembl();
   }
   state.span_ship = eSelectSpan(state.span_ship, e, 'checkbox_block_select');
-  work.cbed_ids = work.items
-    .map(item => {
-      if (item?.cbed_id) {
-        return item.cbed_id;
-      }
-      return;
-    })
-    .filter(Boolean);
-  work.detal_ids = work.items
-    .map(item => {
-      if (item?.detal_id) {
-        return item.detal_id;
-      }
-      return;
-    })
-    .filter(Boolean);
-  work.product_ids = work.items
-    .map(item => {
-      if (item?.product_id) {
-        return item.product_id;
-      }
-      return;
-    })
-    .filter(Boolean);
+  work.cbed_ids = work.items.filter(item => item?.cbed_id);
+  work.detal_ids = work.items.filter(item => item?.detal_id);
+  work.product_ids = work.items.filter(item => item?.product_id);
   emit('unmount_set_work', work);
 };
 

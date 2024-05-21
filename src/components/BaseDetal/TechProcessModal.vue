@@ -252,7 +252,7 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import AddOperation from '@/components/BaseDetal/AddOperation';
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useOperationStore } from '@/stores/operation';
 import { useTechProcess } from '@/stores/techprocess';
@@ -358,7 +358,7 @@ const changeOperation = (val, operation, type) => {
 const bannedOperation = () => {
   if (!state.operationSelect) return 0;
 
-  state.banOperation(state.operationSelect.id);
+  operationStore.banOperation(state.operationSelect.id);
 };
 
 const deleteStorage = (close = false) => {

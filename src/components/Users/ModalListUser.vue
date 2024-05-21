@@ -62,7 +62,7 @@
 import { eSelectSpan } from '@/js/methods';
 import UserTableList from './UserTableList.vue';
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useUsersStore } from '@/stores/users';
 

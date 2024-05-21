@@ -103,11 +103,11 @@ import { random } from 'lodash';
 import WorkerModal from './WorkerModal';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
 import { reactive, onMounted } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
-import shipmentForIzd from '@/mixins/composable/shipmentsForIzd';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import { useModal } from '@/extensions/useModal';
+import useShipmentsForIzd from '@/extensions/useShipmentsForIzd';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -143,7 +143,8 @@ const state = reactive({
 
   izdels: null
 });
-const { sortedShipmentsAndWorkings, counAllKolvoIzd } = shipmentForIzd(state);
+const { sortedShipmentsAndWorkings, counAllKolvoIzd } =
+  useShipmentsForIzd(state);
 
 const openShipments = id => {
   state.key_modal_shipments = random(1, 999);

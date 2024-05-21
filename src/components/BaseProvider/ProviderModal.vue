@@ -115,7 +115,7 @@
 </template>
 <script setup>
 import random from 'lodash';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { eSelectSpan } from '../../js/methods';
 import OpensFile from '@/components/FileBase/OpenFile';
 

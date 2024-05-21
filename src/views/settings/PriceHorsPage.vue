@@ -16,7 +16,7 @@
               style="width: 100px"
               type="number"
               min="1"
-              v-model="state.norm_hours.value"
+              v-model="state.norm_hours"
             />
           </td>
         </tr>
@@ -36,14 +36,13 @@ import { useNormHoursStore } from '@/stores/norm-hours.ts';
 
 const authStore = useAuthStore();
 const normHoursStore = useNormHoursStore();
+
 const state = reactive({
-  norm_hours: null,
+  norm_hours: computed(() => normHoursStore.getNormHours),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'normHours', true)
   )
 });
-
-const getNormHours = computed(() => normHoursStore.getNormHours);
 
 const update = async () => {
   const res = await normHoursStore.fetchUpdateNormHours(state.norm_hours);
@@ -54,6 +53,5 @@ const update = async () => {
 
 onMounted(async () => {
   await normHoursStore.fetchGetNormHourse();
-  state.norm_hours = getNormHours;
 });
 </script>

@@ -28,7 +28,7 @@
 </template>
 <script setup>
 import { reactive, onMounted } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { useProvidersStore } from '@/stores/providers';
 
 const providerStore = useProvidersStore();
