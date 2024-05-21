@@ -1,4 +1,8 @@
-import { comparison } from './index';
+import {
+  comparisonTimestamp,
+  dateToTimestampFormat,
+  dotaToFormat
+} from './index';
 
 /**
  * 
@@ -168,13 +172,21 @@ export function returnShipmentsDate(
   end_date =
     znach_return == 2
       ? sorted_shipments[0]?.number_order
-      : sorted_shipments[0]?.date_shipments;
+      : dateToTimestampFormat(sorted_shipments[0]?.date_shipments);
 
   for (const ship1 of sorted_shipments) {
     for (const ship2 of sorted_shipments) {
-      if (comparison(ship1.date_shipments, ship2.date_shipments, comparis))
+      if (
+        comparisonTimestamp(
+          dateToTimestampFormat(ship1.date_shipments),
+          dateToTimestampFormat(ship2.date_shipments),
+          comparis
+        )
+      )
         end_date =
-          znach_return == 1 ? ship1.date_shipments : ship1.number_order;
+          znach_return == 1
+            ? dotaToFormat(ship1.date_shipments)
+            : ship1.number_order;
     }
   }
   return end_date;

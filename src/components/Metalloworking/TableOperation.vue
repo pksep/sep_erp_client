@@ -607,11 +607,12 @@ import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ProductListModal from '@/components/BaseProduct/ProductListModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
-import { moreMinusNum } from '../../js/methods';
+import { moreMinusNum } from '@/js/methods';
 import { useRouter } from 'vue-router';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useStore } from 'vuex';
-import { usePrintTable } from '../../mixins/composable/usePrintTable';
+import { usePrintTable } from '@/mixins/composable/usePrintTable';
+import { dotaToFormat } from '@/js';
 
 const router = useRouter();
 const store = useStore();
@@ -739,7 +740,7 @@ const returnDateShipments = metall => {
   const shipments = metall?.detal?.shipments;
 
   if (!shipments?.length) return '-';
-  return shipments[0]?.date_shipments;
+  return dotaToFormat(shipments[0]?.date_shipments);
 };
 
 const toSetOrders = shipments => {

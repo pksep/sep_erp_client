@@ -319,6 +319,7 @@ import {
 } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
+import { dotaToFormat } from '../../../../js';
 
 const store = useStore();
 const route = useRoute();
@@ -554,7 +555,9 @@ const selectUser = (type_open = 'set_for_kits', inx = null) => {
 const returnFirstDate = ass => {
   const { shipments } = ass?.cbed;
 
-  return shipments && shipments.length ? shipments[0].date_shipments : '-';
+  return shipments && shipments.length
+    ? dotaToFormat(shipments[0].date_shipments)
+    : '-';
 };
 
 const openDescription = description => {

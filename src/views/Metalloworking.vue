@@ -417,12 +417,13 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import TableZag from '@/components/Metalloworking/TableZag';
 import { computed, nextTick, onMounted, reactive } from 'vue';
-import { statusWorkings, returnStatus } from '../js/operation';
+import { statusWorkings, returnStatus } from '@/js/operation';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import OperationModal from '@/components/Sclad/WorkingsOperations';
-import { usePrintTable } from '../mixins/composable/usePrintTable';
+import { usePrintTable } from '@/mixins/composable/usePrintTable';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
+import { dotaToFormat } from '@/js';
 
 const store = useStore();
 const state = reactive({
@@ -532,7 +533,9 @@ const precentWorks = metal => {
 
 const returnFirstDate = metall => {
   const { shipments } = metall?.detal;
-  return shipments && shipments.length ? shipments[0].date_shipments : '-';
+  return shipments && shipments.length
+    ? dotaToFormat(shipments[0].date_shipments)
+    : '-';
 };
 
 const combackArchive = async () => {

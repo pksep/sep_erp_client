@@ -20,7 +20,7 @@
           <p>
             <span> Дата план отгрузки: </span>
             <span style="font-weight: bold">
-              {{ state.date_shipments || '-' }}
+              {{ dotaToFormat(state.date_shipments) || '-' }}
             </span>
           </p>
         </div>
@@ -104,10 +104,10 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import TreatmentEdit from '@/components/Sclad/EditTreatment';
-
+import { dotaToFormat } from '@/js';
 import { onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/mixins/composable/useModal';
 
 const store = useStore();
 

@@ -186,6 +186,47 @@ const dateIncrementHors = (date, hors) => {
  * @param {*} operation
  * @returns boolean
  */
+const comparisonTimestamp = (
+  one_date = new Date(),
+  two_date = new Date(),
+  operation = '=='
+) => {
+  const d1 = new Date(dateToTimestampFormat(one_date));
+  const d2 = new Date(dateToTimestampFormat(two_date));
+
+  let result;
+  switch (operation) {
+    case '==':
+      result = Date.parse(d1) == Date.parse(d2);
+      break;
+    case '<':
+      result = Date.parse(d1) < Date.parse(d2);
+      break;
+    case '>':
+      result = Date.parse(d1) > Date.parse(d2);
+      break;
+    case '<=':
+      result = Date.parse(d1) <= Date.parse(d2);
+      break;
+    case '>=':
+      result = Date.parse(d1) >= Date.parse(d2);
+      break;
+    case '!=':
+      result = Date.parse(d1) != Date.parse(d2);
+      break;
+  }
+
+  return result;
+};
+
+/**
+ *  Сравнения дат. типа: '10.03.2022'
+ *  В зависимости от условия выдает тип Boolean.
+ * @param {*} one_date
+ * @param {*} two_date
+ * @param {*} operation
+ * @returns boolean
+ */
 const comparison = (
   one_date = new Date().toLocaleDateString('ru-RU'),
   two_date = new Date().toLocaleDateString('ru-RU'),
@@ -326,5 +367,6 @@ export {
   toFormatString,
   parseDate,
   dotaToFormat,
-  dateToTimestampFormat
+  dateToTimestampFormat,
+  comparisonTimestamp
 };

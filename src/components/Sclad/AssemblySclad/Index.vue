@@ -271,6 +271,7 @@ import OperationPathModal from '@/components/Assembly/OperationPathModal';
 
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useStore } from 'vuex';
+import { dotaToFormat } from '@/js';
 const store = useStore();
 
 const state = reactive({
@@ -499,7 +500,9 @@ const openIzd = ass => {
 const returnFirstDate = ass => {
   const { shipments } = ass?.cbed;
 
-  return shipments && shipments.length ? shipments[0].date_shipments : '-';
+  return shipments && shipments.length
+    ? dotaToFormat(shipments[0].date_shipments)
+    : '-';
 };
 
 const toSetOrdersAss = work => {

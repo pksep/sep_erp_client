@@ -19,7 +19,12 @@
             </tr>
             <tr>
               <td>{{ state.props_izdeles.shipments?.number_order || '' }}</td>
-              <td>{{ state.props_izdeles.shipments?.date_shipments || '' }}</td>
+              <td>
+                {{
+                  dotaToFormat(state.props_izdeles.shipments?.date_shipments) ||
+                  ''
+                }}
+              </td>
               <td>{{ state.props_izdeles.product?.name || '' }}</td>
               <td>{{ state.props_izdeles.detal?.name || '' }}</td>
               <td>{{ state.props_izdeles.detal?.articl || '' }}</td>
@@ -118,7 +123,7 @@
 </template>
 <script setup>
 import OperationTable from '@/components/Sclad/OperationPathInfo';
-import { showMessage } from '../../js';
+import { dotaToFormat, showMessage } from '@/js';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useModal } from '@/mixins/composable/useModal';
 

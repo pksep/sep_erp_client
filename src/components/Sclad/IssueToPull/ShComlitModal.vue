@@ -89,7 +89,9 @@
                 <td class="center">
                   {{ state.shipments?.product?.fabricNumber }}
                 </td>
-                <td class="center">{{ state.shipments.date_shipments }}</td>
+                <td class="center">
+                  {{ dotaToFormat(state.shipments.date_shipments) }}
+                </td>
                 <td class="center cursor" @click="selectUser('executor')">
                   {{
                     state.creater_user ? state.creater_user?.initial : 'Выбрать'
@@ -132,7 +134,7 @@
                   <td class="center">0</td>
                   <!-- Потребность к отгрузке -->
                   <td class="center">{{ sh?.product?.fabricNumber }}</td>
-                  <td class="center">{{ sh.date_shipments }}</td>
+                  <td class="center">{{ dotaToFormat(sh.date_shipments) }}</td>
                   <td class="center cursor" @click="selectUser('executor')">
                     {{
                       state.creater_user
@@ -220,7 +222,6 @@
 
 <script setup>
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
 import { useModal } from '@/mixins/composable/useModal';
 import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
@@ -228,9 +229,10 @@ import DatePicterCustom from '@/UI/DatePicter';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import TableDocument from '@/components/FileBase/TableDocument';
 import KomplectModal from '@/components/IssueShipment/KomplectModal';
-
+import { dotaToFormat, showMessage } from '@/js';
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
+import { dateToTimestampFormat } from '@/js';
 
 const emits = defineEmits(['unmount']);
 const store = useStore();
@@ -329,7 +331,7 @@ const file_unmount = e => {
 const update = () => {
   state.date_order = state.shipments.date_order;
   state.number_order = state.shipments.number_order;
-  state.date_shipments = state.shipments.date_shipments;
+  state.date_shipments = dateToTimestampFormat(state.shipments.date_shipments);
   state.fabric_number = state.shipments?.product?.fabricNumber;
 };
 
@@ -356,7 +358,10 @@ const fetchSave = async (child = [], sh_id = state.shipments.id) => {
 
   state.formData.append('date_order', state.date_order);
   state.formData.append('number_order', state.number_order);
-  state.formData.append('date_shipments', state.date_shipments);
+  state.formData.append(
+    'date_shipments',
+    dateToTimestampFormat(state.date_shipments)
+  );
   state.formData.append('date_shipments_fakt', state.date_shipments_fakt);
   state.formData.append('fabric_number', state.fabric_number);
   state.formData.append('description', state.description);
