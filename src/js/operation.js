@@ -172,7 +172,7 @@ export function returnShipmentsDate(
   end_date =
     znach_return == 2
       ? sorted_shipments[0]?.number_order
-      : dateToTimestampFormat(sorted_shipments[0]?.date_shipments);
+      : dotaToFormat(sorted_shipments[0]?.date_shipments);
 
   for (const ship1 of sorted_shipments) {
     for (const ship2 of sorted_shipments) {

@@ -1,5 +1,5 @@
-import { returnEzName } from '../js/edizm';
-import { lessPlusNum, moreMinusNum } from '../js/methods';
+import { returnEzName } from '@/js/edizm';
+import { lessPlusNum, moreMinusNum } from '@/js/methods';
 
 export function getMaterialDeficit() {
   // Получаем количество строк = кол-во единиц измерения у объекта

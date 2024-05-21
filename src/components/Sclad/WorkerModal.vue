@@ -20,7 +20,7 @@
           <p>
             <span> Дата план отгрузки: </span>
             <span style="font-weight: bold">
-              {{ dotaToFormat(state.date_shipments) || '-' }}
+              {{ state.date_shipments || '-' }}
             </span>
           </p>
         </div>
@@ -53,13 +53,16 @@
                 />
               </th>
             </tr>
+            {{
+              console.log(state.komplect, 'komplect')
+            }}
             <tr
               v-for="item of state.komplect"
               :key="item.id"
               class="td-row"
               @dblclick="editWorksType(item)"
             >
-              <td class="center">{{ item.number_order + '_' + item.id }}</td>
+              <td class="center">{{ state.number_order + '_' + item.id }}</td>
               <td v-if="item.detal">{{ item.detal?.articl }}</td>
               <td v-if="item.cbed">{{ item.cbed?.articl }}</td>
               <td v-if="item.product">{{ item.product?.articl }}</td>
@@ -104,7 +107,6 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import TreatmentEdit from '@/components/Sclad/EditTreatment';
-import { dotaToFormat } from '@/js';
 import { onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';

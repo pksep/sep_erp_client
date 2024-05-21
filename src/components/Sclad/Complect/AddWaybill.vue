@@ -102,7 +102,7 @@
                     {{ item.number_order }}
                   </td>
                   <td class="center" @click="openShipments(item.id)">
-                    {{ item.date_order }}
+                    {{ dotaToFormat(item.date_order) }}
                   </td>
                   <td class="center" @click="openShipments(item.id)">
                     {{ getBuyer(item?.buyerId) }}
@@ -913,8 +913,8 @@ import AddWaybill from './AddWaybill';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useModal } from '@/mixins/composable/useModal';
-import shipmentForIzd from '../../../mixins/composable/shipmentsForIzd';
-
+import shipmentForIzd from '@/mixins/composable/shipmentsForIzd';
+import { dotaToFormat } from '@/js';
 const store = useStore();
 
 const emit = defineEmits([]);
