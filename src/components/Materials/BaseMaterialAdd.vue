@@ -549,7 +549,6 @@ const save = async (id = null) => {
     return el;
   });
 
-  console.log('dat.characteristics: ', dat.characteristics);
   state.formData.append('characteristics', JSON.stringify(dat.characteristics));
 
   state.formData.append('deliveryTime', dat.deliveryTime);
@@ -616,7 +615,6 @@ const editGetDataMaterial = () => {
     return router.push('/basematerial');
 
   state.obj.characteristics = state.getOneMaterial.characteristics;
-  console.log('state.getOneMaterial:', state.getOneMaterial);
 
   store.commit('filterMaterialById', state.getOneMaterial.typeMaterial.id);
   store.commit(
