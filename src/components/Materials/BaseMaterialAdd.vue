@@ -126,7 +126,7 @@
             </tr>
           </table>
           <h3>Характеристики</h3>
-          <table v-if="route.params.type === 'edit'">
+          <table>
             <tr>
               <th>Наименование</th>
               <th>ЕИ</th>
@@ -296,7 +296,6 @@
     <div class="content-right"></div>
     <div class="edit-save-block block">
       <button class="btn-status" @click="exit">Назад</button>
-      <button class="btn-status" @click="exit">Отменить</button>
       <div v-if="state.hasAcess">
         <button
           class="btn-status btn-black"
@@ -545,11 +544,11 @@ const save = async (id = null) => {
   state.formData.append('subtypeMaterialId', state.subtypeMaterial.id);
   state.formData.append('name', dat.name);
 
-  // 3D печать Трубки, рукава гидравлические TEST
   Object.values(dat.characteristics).forEach(el => {
-    el.used = el.znach ? true : false;
+    el.used = Number(el.znach) ? true : false;
     return el;
   });
+
   state.formData.append('characteristics', JSON.stringify(dat.characteristics));
 
   state.formData.append('deliveryTime', dat.deliveryTime);
@@ -606,18 +605,16 @@ const delProvider = prov => {
   state.providers = state.providers.filter(pro => pro.id != prov.id);
   state.providersId = state.providersId.filter(el => el.id != prov.id);
 };
-const updateInputSelect = mat => {
-  state.obj.characteristics = mat.characteristics;
-};
-const editGetDataMaterial = () => {
-  updateInputSelect(state.getOneMaterial);
 
+const editGetDataMaterial = () => {
   if (
     !state.getOneMaterial ||
     !state.getOneMaterial.typeMaterial ||
     !state.getOneMaterial.subtypeMaterialId
   )
     return router.push('/basematerial');
+
+  state.obj.characteristics = state.getOneMaterial.characteristics;
 
   store.commit('filterMaterialById', state.getOneMaterial.typeMaterial.id);
   store.commit(
@@ -676,10 +673,9 @@ const addFileModal = () => {
   state.fileModalKey = random(1, 999);
   state.showModalFile = true;
 };
-const exit = () => {
-  router.back();
-  store.commit('delitPathNavigate', route.path)();
-};
+
+const exit = () => router.back();
+
 const updateVariables = async () => {
   state.loader = true;
   state.isEditTypeSubtype = false;
@@ -689,10 +685,9 @@ const updateVariables = async () => {
   });
   state.loader = false;
   if (!material) return exit();
-  if (route.params.type !== 'add') {
-    state.subtypeMaterialsToShow = [material.subtypeMaterial];
-    state.typeMaterialToShow = [material.typeMaterial];
-  }
+
+  state.subtypeMaterialsToShow = [material.subtypeMaterial];
+  state.typeMaterialToShow = [material.typeMaterial];
 
   state.loader = true;
   const includes = await store.dispatch('getIncludeForMaterial', {
