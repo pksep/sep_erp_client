@@ -337,7 +337,7 @@
 import { showMessage } from '@/js/';
 import { random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { reactive, computed, onMounted } from 'vue';
+import { reactive, computed, onMounted, watch } from 'vue';
 import { useStore } from 'vuex';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
@@ -483,6 +483,19 @@ const state = reactive({
   getOneMaterial: computed(() => store.getters.getOneMaterial),
   getLinkId: computed(() => store.getters.getLinkId)
 });
+
+watch(
+  () => state.allTypeMaterials,
+  () => {
+    state.typeMaterialToShow = state.allTypeMaterials;
+  }
+);
+watch(
+  () => state.allSubTypeMaterial,
+  () => {
+    state.subtypeMaterialsToShow = state.allSubTypeMaterial;
+  }
+);
 
 const unmount_filemodal = res => {
   if (res) state.arrFileGet = res;
