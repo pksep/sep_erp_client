@@ -77,7 +77,7 @@
                     atl="Показать"
                   />
                 </td>
-                <td>{{ sh.date_order }}</td>
+                <td>{{ dotaToFormat(sh.date_order) }}</td>
                 <td>{{ sh.product?.name || '-' }}</td>
                 <td>{{ sh.buyer?.name || 'Склад' }}</td>
               </tr>
@@ -117,6 +117,7 @@ import ShComplit from '@/components/Sclad/IssueToPull/ShComlitUpdateModal';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
+import { dotaToFormat } from '@/js/';
 
 const store = useStore();
 

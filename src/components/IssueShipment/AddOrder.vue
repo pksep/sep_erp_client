@@ -225,7 +225,6 @@
         </div>
       </div>
     </div>
-
     <div v-if="state.childrens.length">
       <h4>Остальные заказы</h4>
       <TableShipments
@@ -343,6 +342,7 @@ import BaseProductAllModal from '@/components/BaseProduct/BaseProductAllModal';
 import { useStore } from 'vuex';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { dateToTimestampFormat } from '@/js';
 
 const store = useStore();
 const route = useRoute();
@@ -723,7 +723,7 @@ const saveOrder = async () => {
 
   const data = {
     date_order: state.date_order,
-    date_shipments: state.date_shipments,
+    date_shipments: dateToTimestampFormat(state.date_shipments),
     kol: state.kol,
     bron: state.bron,
     base: state.base,

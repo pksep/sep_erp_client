@@ -143,7 +143,7 @@
           {{ shipments.status }}
         </td>
         <!-- Статус -->
-        <td class="center">{{ shipments.date_shipments }}</td>
+        <td class="center">{{ dotaToFormat(shipments.date_shipments) }}</td>
         <!-- Дата отгрузки -->
         <td>{{ shipments?.sh_complit?.date_shipments_fakt }}</td>
         <!-- Дата ФАКТ отгрузки -->
@@ -208,6 +208,7 @@ import { reactive, computed, watch } from 'vue';
 import { useStore } from 'vuex';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
 import KomplectModal from '@/components/IssueShipment/KomplectModal';
+import { dotaToFormat } from '@/js/';
 
 const store = useStore();
 

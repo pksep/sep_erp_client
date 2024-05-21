@@ -105,6 +105,14 @@ const photoPreloadUrl = (input, cb, checkTypes = false) => {
 
 const addNull = str => (str.length <= 1 ? '0' + str : str);
 
+const dotaToFormat = date =>
+  new Date(date).toLocaleString('ru-RU').split(',')[0];
+
+const dateToTimestampFormat = date =>
+  date.length === 10
+    ? date.split('.').reverse().join('-') + ' 00:00:00.000+03'
+    : new Date(date).toISOString().replace('T', ' ').replace('Z', '+03');
+
 /**
  * Приводим дату к формату
  * new Date() => DD.MM.YYYY
@@ -229,18 +237,14 @@ const toFormatString = date => {
   return `${spl[2]}-${spl[1]}-${spl[0]}T10:20:30Z`;
 };
 
-const dateDifference = (
-  date_one = new Date().toLocaleString('ru-RU').split(',')[0],
-  date_two
-) => {
-  if (!date_two) return 0;
+const dateDifference = (date1, date2) => {
+  if (!date2) return 0;
+  const formatedFirstDate = date1 ? new Date(date1) : new Date();
+  const diffInMillis =
+    new Date(date2).getTime() - new Date(formatedFirstDate).getTime();
+  const diffInDays = diffInMillis / (1000 * 60 * 60 * 24);
 
-  const date1 = new Date(toFormatString(date_one));
-  const date2 = new Date(toFormatString(date_two));
-  const mat = Math.ceil(
-    Math.abs(date2.getTime() - date1.getTime()) / (1000 * 3600 * 24)
-  );
-  return date2.getTime() < date1.getTime() ? -mat : mat;
+  return Math.ceil(diffInDays);
 };
 
 const sortState = (arr, operation) => {
@@ -320,5 +324,7 @@ export {
   shipmentsNull,
   shipmentsNullOne,
   toFormatString,
-  parseDate
+  parseDate,
+  dotaToFormat,
+  dateToTimestampFormat
 };
