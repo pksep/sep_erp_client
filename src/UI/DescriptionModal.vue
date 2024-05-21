@@ -14,7 +14,7 @@
 </template>
 <script setup>
 import { reactive, defineEmits, onMounted } from 'vue';
-import { useModal } from '../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =

@@ -92,7 +92,7 @@ import ShowProvider from '@/components/BaseProvider/ProviderModal';
 
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =

@@ -912,8 +912,8 @@ import OperationPathMetall from '@/components/Metalloworking/OperationPathMetalo
 import AddWaybill from './AddWaybill';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive, watch } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
-import shipmentForIzd from '../../../mixins/composable/shipmentsForIzd';
+import { useModal } from '@/extensions/useModal';
+import useShipmentsForIzd from '@/extensions/useShipmentsForIzd';
 
 const store = useStore();
 
@@ -1008,7 +1008,7 @@ const state = reactive({
   )
 });
 const { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd } =
-  shipmentForIzd(state);
+  useShipmentsForIzd(state);
 
 watch(
   () => state.me_kolvo,

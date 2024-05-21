@@ -100,7 +100,7 @@
 import { random } from 'lodash';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInformation';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useStore } from 'vuex';
 

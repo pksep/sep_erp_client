@@ -25,7 +25,7 @@
 import { OperationTime } from '@/js/operation';
 import { useStore } from 'vuex';
 import { onMounted, reactive } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 
 const store = useStore();
 

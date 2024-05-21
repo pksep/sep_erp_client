@@ -397,7 +397,7 @@ import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { precentWorksAsOperation } from '@/js/operation';
 import { computed, onMounted, reactive, watch } from 'vue';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import { usePrintTable } from '../mixins/composable/usePrintTable';
+import { usePrintTable } from '@/extensions/usePrintTable';
 import OperationModal from '@/components/Sclad/WorkingsOperations';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';

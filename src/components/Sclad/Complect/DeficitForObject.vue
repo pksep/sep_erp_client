@@ -392,7 +392,7 @@ import DeepDeficitForObject from '@/components/Sclad/Complect/DeepDeficitForObje
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import DeficitForObject from '@/components/Sclad/Complect/DeficitForObject';
 
 const store = useStore();

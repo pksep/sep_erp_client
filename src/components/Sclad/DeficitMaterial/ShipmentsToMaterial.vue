@@ -54,7 +54,7 @@
 import { random } from 'lodash';
 import WorkerModal from '../WorkerModal';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';

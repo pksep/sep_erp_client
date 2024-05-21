@@ -81,7 +81,7 @@ import ModalInformation from './ModalInformation';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 
 const emits = defineEmits(['unmount_eq']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =

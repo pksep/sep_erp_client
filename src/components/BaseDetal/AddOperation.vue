@@ -268,7 +268,7 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import BaseEquipment from '@/components/Equipment/ModalBaseEquipment';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 

@@ -537,8 +537,8 @@ import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSc
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
-import { useModal } from '@/mixins/composable/useModal';
-import shipmentForIzd from '@/mixins/composable/shipmentsForIzd';
+import { useModal } from '@/extensions/useModal';
+import useShipmentsForIzd from '@/extensions/useShipmentsForIzd';
 
 const store = useStore();
 
@@ -624,7 +624,7 @@ const state = reactive({
   })
 });
 const { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd } =
-  shipmentForIzd(state);
+  useShipmentsForIzd(state);
 
 const appendCollectedCountParent = async (item, type) => {
   if (props.assembly.type_izd === 'cbed' && item.parent_type === 'cbed') {

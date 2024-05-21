@@ -115,7 +115,7 @@ import TableShipments from '@/components/IssueShipment/TableKomplect';
 import { computed, onMounted, reactive } from 'vue';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import { useStore } from 'vuex';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 
 const store = useStore();
 

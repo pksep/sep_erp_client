@@ -104,8 +104,8 @@ import WorkerModal from './WorkerModal';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
 import { reactive, onMounted } from 'vue';
 import { useStore } from 'vuex';
-import { useModal } from '@/mixins/composable/useModal';
-import shipmentForIzd from '@/mixins/composable/shipmentsForIzd';
+import { useModal } from '@/extensions/useModal';
+import useShipmentsForIzd from '@/extensions/useShipmentsForIzd';
 
 const store = useStore();
 
@@ -139,7 +139,8 @@ const state = reactive({
 
   izdels: null
 });
-const { sortedShipmentsAndWorkings, counAllKolvoIzd } = shipmentForIzd(state);
+const { sortedShipmentsAndWorkings, counAllKolvoIzd } =
+  useShipmentsForIzd(state);
 
 const openShipments = id => {
   state.key_modal_shipments = random(1, 999);

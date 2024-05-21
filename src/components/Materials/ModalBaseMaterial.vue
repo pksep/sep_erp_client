@@ -107,7 +107,7 @@ import { random } from 'lodash';
 import { reactive, computed, onMounted } from 'vue';
 import { useStore } from 'vuex';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 
 const store = useStore();
 

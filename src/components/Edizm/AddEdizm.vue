@@ -40,7 +40,7 @@
 </template>
 <script setup>
 import { useStore } from 'vuex';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { computed, onMounted, reactive } from 'vue';
 
 const emits = defineEmits(['unmount']);

@@ -64,7 +64,7 @@ import UserTableList from './UserTableList.vue';
 
 import { computed, onMounted, reactive } from 'vue';
 import { useStore } from 'vuex';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 
 const emits = defineEmits(['unmount']);
 const props = defineProps(['usersList', 'get_one']);

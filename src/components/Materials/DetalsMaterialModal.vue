@@ -37,7 +37,7 @@
 </template>
 <script setup>
 import { onMounted, reactive } from 'vue';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 
 const props = defineProps(['parametrs']);
 const emit = defineEmits([]);

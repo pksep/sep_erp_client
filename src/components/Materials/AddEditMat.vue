@@ -256,7 +256,7 @@
 import { reactive, computed, onMounted } from 'vue';
 import { useStore } from 'vuex';
 import { showMessage } from '@/js';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 
 const props = defineProps({
   typeObject: {

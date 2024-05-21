@@ -29,7 +29,7 @@
 <script setup>
 import { reactive, onMounted } from 'vue';
 import { useStore } from 'vuex';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 
 const store = useStore();
 
