@@ -554,6 +554,7 @@ import { usePrintTable } from '@/mixins/composable/usePrintTable';
 import { onMounted, reactive, computed, watch, nextTick } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
+import { dotaToFormat } from '@/js';
 
 const props = defineProps({
   type_operation_id: Number,
@@ -682,7 +683,7 @@ const returnDateShipments = ass => {
   const shipments = ass?.cbed?.shipments;
 
   if (!shipments?.length) return '-';
-  return shipments[0]?.date_shipments;
+  return dotaToFormat(shipments[0]?.date_shipments);
 };
 
 const toSetOrders = shipments => {

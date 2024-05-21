@@ -20,7 +20,7 @@
       <p style="width: 100%">
         <span
           ><strong>Дата планируемой отгрузки: </strong>
-          {{ state.date_shipments || '-' }}
+          {{ dotaToFormat(state.date_shipments) || '-' }}
         </span>
         <span
           ><strong>Дата фактический отгрузки: </strong>
@@ -93,6 +93,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import KomplectModal from '@/components/IssueShipment/KomplectModal';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
+import { dotaToFormat } from '@/js';
 
 const store = useStore();
 

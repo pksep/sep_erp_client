@@ -15,7 +15,7 @@
             </tr>
             <tr v-for="ship of state.shipments || []" :key="ship.id">
               <td>{{ ship?.number_order }}</td>
-              <td>{{ ship?.date_shipments }}</td>
+              <td>{{ dotaToFormat(ship?.date_shipments) }}</td>
               <td class="center">{{ ship?.kol }}</td>
               <td class="center">{{ 0 }}</td>
               <td class="center">{{ 0 }}</td>
@@ -73,11 +73,10 @@
 <script setup>
 import ComplectationCbed from './ComplectationTable';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
-import { showMessage } from '../../js';
-
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/mixins/composable/useModal';
 import { onMounted, reactive, ref } from 'vue';
 import { useStore } from 'vuex';
+import { dotaToFormat, showMessage } from '@/js';
 
 const emits = defineEmits(['unmount']);
 const store = useStore();

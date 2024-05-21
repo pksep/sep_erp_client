@@ -221,7 +221,7 @@
             @click="e => setTr(e.target.parentElement)"
           >
             <td>{{ shipment.number_order }}</td>
-            <td>{{ shipment.date_shipments }}</td>
+            <td>{{ dotaToFormat(shipment.date_shipments) }}</td>
           </tr>
           <tr class="td-row">
             <td>...</td>
@@ -344,6 +344,7 @@ import DetalModal from '@/components/BaseDetal/DetalModal';
 import EquipmentModal from '@/components/Equipment/ModalInformation';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
 import { reactive } from 'vue';
+import { dotaToFormat } from '@/js';
 
 const props = defineProps(['file']);
 
