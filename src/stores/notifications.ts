@@ -25,7 +25,7 @@ export const useNotificationsStore = defineStore('notifications', {
         }
       }
       setTimeout(() => {
-        this.commit('removeUserActionNotified', action.id);
+        this.removeUserActionNotified(action.id);
       }, 7000);
     },
 

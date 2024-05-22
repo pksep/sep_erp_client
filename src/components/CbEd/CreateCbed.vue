@@ -25,7 +25,7 @@
             <h3>Комплектация</h3>
             <TableSpetification
               :listCbed="state.listCbed"
-              :listDetal="state.li0stDetal"
+              :listDetal="state.listDetal"
               :listPokDet="state.listPokDet"
               :materialList="state.materialList"
               :type_izd="'cbed'"
@@ -324,7 +324,9 @@ const state = reactive({
   getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseCbed', 'changeEverything')
-  )
+  ),
+
+  instanMaterial: 1
 });
 
 watch(
@@ -492,6 +494,7 @@ const responsCbed = res => {
 };
 
 const responsDetal = detal => {
+  console.log('detal: ', detal);
   state.listDetal = detal;
 };
 
