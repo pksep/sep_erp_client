@@ -1,6 +1,9 @@
 import Req, { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
 import { useProductStore } from './product';
+import { useCbedStore } from './cbed';
+import { useMaterialStore } from './material';
+import { useDetalStore } from './detal';
 
 export const useScladStore = defineStore('sclad', {
   state: () => ({
@@ -72,11 +75,15 @@ export const useScladStore = defineStore('sclad', {
       if (!result) return false;
 
       const productStore = useProductStore();
+      const cbedStore = useCbedStore();
+      const materialStore = useMaterialStore();
+      const detalStore = useDetalStore();
 
-      if (type_object === 'detal') this.setDetalMutation(result);
+      if (type_object === 'detal') detalStore.setDetalMutation(result);
       else if (type_object === 'product') productStore.addAllProduct(result);
-      else if (type_object === 'cbed') this.addAllCbed(result);
-      else if (type_object === 'material') this.pushAllMaterials(result);
+      else if (type_object === 'cbed') cbedStore.addAllCbed(result);
+      else if (type_object === 'material')
+        materialStore.pushAllMaterials(result);
 
       return result;
     },

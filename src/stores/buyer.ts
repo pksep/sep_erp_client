@@ -1,4 +1,4 @@
-import Req from '../js/req';
+import Req from '@/js/req';
 import { sortState } from '@/js/index';
 import { defineStore } from 'pinia';
 
@@ -100,7 +100,7 @@ export const useBuyerStore = defineStore('buyer', {
       return result;
     },
     setAllBuyer(result) {
-      this._authbuyer = result;
+      this._buyer = result;
     },
     removeBuyer(id) {
       this._buyer = this._buyer.filter(buyer => buyer.id != id);

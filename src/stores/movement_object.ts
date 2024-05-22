@@ -1,4 +1,4 @@
-import { Reqi } from '../js/req';
+import { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
 
 export const useMovementObjectStore = defineStore('movement_object', {

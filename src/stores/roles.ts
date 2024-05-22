@@ -1,4 +1,4 @@
-import Req, { Reqi } from '../js/req';
+import Req, { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
 
 export const useRolesStore = defineStore('roles', {

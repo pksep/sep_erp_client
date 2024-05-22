@@ -312,9 +312,9 @@ const keySearchProduct = v => {
 onMounted(async () => {
   state.loader = true;
 
-  await scladStore.etchRemains('product');
-  await scladStore.etchRemains('cbed');
-  await scladStore.etchRemains('detal');
+  await scladStore.fetchRemains('product');
+  await scladStore.fetchRemains('cbed');
+  await scladStore.fetchRemains('detal');
 
   state.loader = false;
 });
