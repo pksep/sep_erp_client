@@ -1,7 +1,7 @@
-import Req, { Reqi } from '../js/req';
-import { comparison, toFormatString } from '../js/';
-import { sortDateShipmentsWorkings } from '../js/methods';
-import { returnKolvoCreate } from '../js/operation';
+import Req, { Reqi } from '@/js/req';
+import { comparison, toFormatString } from '@/js/';
+import { sortDateShipmentsWorkings } from '@/js/methods';
+import { returnKolvoCreate } from '@/js/operation';
 import { defineStore } from 'pinia';
 
 export const useMetalworkingStore = defineStore('metalworking', {

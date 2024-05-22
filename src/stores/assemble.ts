@@ -1,5 +1,5 @@
-import Req, { Reqi } from '../js/req';
-import { moreMinusNum, sortDateShipmentsWorkings } from '../js/methods';
+import Req, { Reqi } from '@/js/req';
+import { moreMinusNum, sortDateShipmentsWorkings } from '@/js/methods';
 import { defineStore } from 'pinia';
 
 export const useAssembleStore = defineStore('assemble', {

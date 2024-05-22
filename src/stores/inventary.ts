@@ -1,4 +1,4 @@
-import Req from '../js/req';
+import Req from '@/js/req';
 import { defineStore } from 'pinia';
 
 export const useInventaryStore = defineStore('inventary', {

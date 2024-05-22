@@ -1,4 +1,4 @@
-import Req from '../js/req';
+import Req from '@/js/req';
 import { sortState } from '../js/index';
 import { defineStore } from 'pinia';
 
