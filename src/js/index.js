@@ -105,9 +105,19 @@ const photoPreloadUrl = (input, cb, checkTypes = false) => {
 
 const addNull = str => (str.length <= 1 ? '0' + str : str);
 
+/**
+ * приводит дату к формату '22.05.2024'
+ * @param date
+ * @returns
+ */
 const dotaToFormat = date =>
   new Date(date).toLocaleString('ru-RU').split(',')[0];
 
+/**
+ * функция приводит дату к формату timestamp
+ * @param  date = '22.05.2024'
+ * @returns 2024-05-22 00:00:00.000+03'
+ */
 const dateToTimestampFormat = date =>
   date.length === 10
     ? date.split('.').reverse().join('-') + ' 00:00:00.000+03'
