@@ -2,8 +2,6 @@ import Req, { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
 import { useProductStore } from './product';
 
-const productStore = useProductStore();
-
 export const useScladStore = defineStore('sclad', {
   state: () => ({
     _revision: []
@@ -70,10 +68,11 @@ export const useScladStore = defineStore('sclad', {
       return result;
     },
     async fetchRemains(type_object) {
-      const res = await Req(`api/sclad/remains/${type_object}`);
-      if (!res.ok) return false;
+      const result = await Reqi(`api/sclad/remains/${type_object}`);
+      if (!result) return false;
 
-      const result = await res.json();
+      const productStore = useProductStore();
+
       if (type_object === 'detal') this.setDetalMutation(result);
       else if (type_object === 'product') productStore.addAllProduct(result);
       else if (type_object === 'cbed') this.addAllCbed(result);
