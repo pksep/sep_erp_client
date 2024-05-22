@@ -1,17 +1,10 @@
 import Req, { Reqi } from '@/js/req';
 import { moreMinusNum, sortDateShipments } from '@/js/methods';
-import { defineStore, createPinia, setActivePinia } from 'pinia';
+import { defineStore } from 'pinia';
 import { useMaterialStore } from '@/stores/material';
 import { useCbedStore } from '@/stores/cbed';
 import { useDetalStore } from './detal';
 import { useProductStore } from './product';
-
-const pinia = createPinia();
-setActivePinia(pinia);
-const materialStore = useMaterialStore();
-const cbedStore = useCbedStore();
-const detalStore = useDetalStore();
-const productStore = useProductStore();
 
 export const useDeficitStore = defineStore('deficit', {
   state: () => ({
@@ -105,6 +98,7 @@ export const useDeficitStore = defineStore('deficit', {
         `api/deficits/materials/shipments/${data.id}/${data.type}`
       );
       if (!res.ok) return false;
+      const materialStore = useMaterialStore();
 
       const result = await res.json();
       materialStore.unsetSortMaterial();
@@ -132,6 +126,10 @@ export const useDeficitStore = defineStore('deficit', {
       this._deficit = result;
     },
     sortDeficit({ result, type }) {
+      const cbedStore = useCbedStore();
+      const detalStore = useDetalStore();
+      const productStore = useProductStore();
+
       let prefix_kolvo = '';
       let prefix_working = 'assemble_kolvo';
 
@@ -158,7 +156,7 @@ export const useDeficitStore = defineStore('deficit', {
 
       const sort = sortDateShipments(result);
 
-      if (type == 'detal') detalStore.setDetalMutation(sort);
+      if (type === 'detal') detalStore.setDetalMutation(sort);
       else if (type === 'cbed') cbedStore.addAllCbed(sort);
       else productStore.addAllProduct(sort);
     }

@@ -2,11 +2,7 @@ import Req from '@/js/req';
 import { sortState } from '@/js/index';
 import { checlMinusTd } from '@/workers';
 import { Reqi } from '@/js/req';
-import { defineStore, createPinia, setActivePinia } from 'pinia';
-import { useAuthStore } from './auth';
-const pinia = createPinia();
-setActivePinia(pinia);
-const authStore = useAuthStore();
+import { defineStore } from 'pinia';
 
 export const useDetalStore = defineStore('detal', {
   state: () => ({
@@ -81,8 +77,6 @@ export const useDetalStore = defineStore('detal', {
       return result;
     },
     async createNewDetal(data) {
-      if (!authStore.getAuth) return 0;
-
       const res = await Req(`api/detal`, {
         method: 'post',
         body: data
@@ -93,8 +87,6 @@ export const useDetalStore = defineStore('detal', {
       return result;
     },
     async deleteDetelyId(id) {
-      if (!authStore.getAuth) return 0;
-
       const res = await Req(`api/detal/${id}`, {
         method: 'delete'
       });
@@ -102,8 +94,6 @@ export const useDetalStore = defineStore('detal', {
       this.deleteDetalById(id);
     },
     async fetchUpdateDetal(data) {
-      if (!authStore.getAuth) return 0;
-
       const res = await Req(`api/detal/update`, {
         method: 'post',
         body: data

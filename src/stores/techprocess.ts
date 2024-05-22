@@ -1,14 +1,9 @@
 import Req from '@/js/req';
-import { defineStore, createPinia, setActivePinia } from 'pinia';
-import { useAuthStore } from './auth';
-const pinia = createPinia();
-setActivePinia(pinia);
-const authStore = useAuthStore();
+import { defineStore } from 'pinia';
 
 export const useTechProcess = defineStore('techProcess', {
   actions: {
     async createTechProcess(data) {
-      if (!authStore.getAuth) return 0;
       const res = await Req(`api/tech-process/`, {
         method: 'post',
         body: data

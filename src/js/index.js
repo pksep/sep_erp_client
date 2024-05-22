@@ -1,11 +1,6 @@
 import { v4 } from 'uuid';
-import { createPinia, setActivePinia } from 'pinia';
 import { useNotificationsStore } from '@/stores/notifications';
 
-const pinia = createPinia();
-setActivePinia(pinia);
-
-const notificationStore = useNotificationsStore();
 const FORMAT_IMG = [
   'bmp',
   'gif',
@@ -41,6 +36,8 @@ const getReversDate = DAT => {
 };
 
 const showMessage = (title, message, type = 'i', id = v4()) => {
+  const notificationStore = useNotificationsStore();
+
   if (message) {
     let messageType;
     switch (type) {
@@ -58,6 +55,7 @@ const showMessage = (title, message, type = 'i', id = v4()) => {
         messageType = 'Уведомление';
         break;
     }
+
     notificationStore.addUserActionNotified({
       title: title || messageType,
       message,

@@ -263,6 +263,7 @@ import { useProductStore } from '@/stores/product';
 const productStore = useProductStore();
 const deficitStore = useDeficitStore();
 const authStore = useAuthStore();
+
 const state = reactive({
   showDescriptionModal: false,
   descriptionKey: random(1, 999),

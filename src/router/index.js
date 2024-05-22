@@ -15,7 +15,9 @@ const routerSseEvents = new RouterSseEvents();
 router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore();
 
-  routerSseEvents.removeListeners();
+  routerSseEvents.setStore();
+
+  nextTick(() => routerSseEvents.removeListeners());
   await authStore.loadRoleAccesses();
 
   isAuth(to, from, next);

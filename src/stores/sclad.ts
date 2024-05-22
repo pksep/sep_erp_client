@@ -1,9 +1,7 @@
 import Req, { Reqi } from '@/js/req';
-import { defineStore, createPinia, setActivePinia } from 'pinia';
+import { defineStore } from 'pinia';
 import { useProductStore } from './product';
 
-const pinia = createPinia();
-setActivePinia(pinia);
 const productStore = useProductStore();
 
 export const useScladStore = defineStore('sclad', {

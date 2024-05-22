@@ -1,9 +1,5 @@
 import Req, { Reqi } from '@/js/req';
-import { defineStore, createPinia, setActivePinia } from 'pinia';
-import { useAuthStore } from './auth';
-const pinia = createPinia();
-setActivePinia(pinia);
-const authStore = useAuthStore();
+import { defineStore } from 'pinia';
 
 export const useCbedStore = defineStore('cbed', {
   state: () => ({
@@ -28,8 +24,6 @@ export const useCbedStore = defineStore('cbed', {
       return drafts;
     },
     async createNewCbEd(data) {
-      if (!authStore.getAuth) return 0;
-
       const res = await Req(`api/cbed`, {
         method: 'post',
         body: data
@@ -40,8 +34,6 @@ export const useCbedStore = defineStore('cbed', {
       return result;
     },
     async getAllCbedPagination(data) {
-      if (!authStore.getAuth) return 0;
-
       const res = await Req(`api/cbed/pagination`, {
         method: 'post',
         headers: {
@@ -117,8 +109,6 @@ export const useCbedStore = defineStore('cbed', {
     },
 
     async updateCbed(data) {
-      if (!authStore.getAuth) return 0;
-
       const res = await Req(`api/cbed/update`, {
         method: 'post',
         body: data
@@ -130,8 +120,6 @@ export const useCbedStore = defineStore('cbed', {
       return result;
     },
     async deleteCbedById(id) {
-      if (!authStore.getAuth) return 0;
-
       const res = await Req(`api/cbed/${id}`, {
         method: 'delete'
       });

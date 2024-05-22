@@ -1,10 +1,5 @@
 import Req, { Reqi } from '@/js/req';
-import { sortState } from '@/js/index';
-import { defineStore, createPinia, setActivePinia } from 'pinia';
-import { useAuthStore } from './auth';
-const pinia = createPinia();
-setActivePinia(pinia);
-const authStore = useAuthStore();
+import { defineStore } from 'pinia';
 
 export const useProductStore = defineStore('product', {
   state: () => ({
@@ -25,8 +20,6 @@ export const useProductStore = defineStore('product', {
   },
   actions: {
     async createNewProduct(data) {
-      if (!authStore.getAuth) return 0;
-
       const res = await Req(`api/product`, {
         method: 'post',
         body: data
@@ -137,8 +130,6 @@ export const useProductStore = defineStore('product', {
     },
 
     async updateProduct(data) {
-      if (!authStore.getAuth) return 0;
-
       const res = await Req(`api/product/update`, {
         method: 'post',
         body: data
