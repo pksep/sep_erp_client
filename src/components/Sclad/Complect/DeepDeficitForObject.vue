@@ -703,7 +703,7 @@ const pushingComplect = async () => {
     'name',
     'articl',
     'deficit',
-    'cbed_kolvo',
+    'cbed_quantity',
     'in_kit',
     'shipments_kolvo',
     'deficit_by_sclad',
@@ -714,7 +714,7 @@ const pushingComplect = async () => {
     'name',
     'articl',
     'deficit',
-    'detal_kolvo',
+    'detal_quantity',
     'in_kit',
     'shipments_kolvo',
     'deficit_by_sclad',
@@ -773,7 +773,7 @@ const pushingComplect = async () => {
       ...cbed,
       art: cbed.articl,
       name: cbed.name,
-      quantity: cbed.cbed_kolvo
+      quantity: cbed.cbed_quantity
     };
 
     const { KOLVO_COLLECTED } = await assembleStore.countValueKitByObj({
@@ -800,7 +800,7 @@ const pushingComplect = async () => {
     state.izdel.dets.push({
       art: detal.articl,
       name: detal.name,
-      quantity: detal.detal_kolvo,
+      quantity: detal.detal_quantity,
       ...detal
     });
   }

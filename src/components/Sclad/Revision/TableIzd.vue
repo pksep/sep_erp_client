@@ -36,14 +36,14 @@
       <td @dblclick="e => setObject(prod, e.target.parentElement)">
         {{ prod.name }}
       </td>
-      <td class="center">{{ prod?.update_kolvo || prod.product_kolvo }}</td>
+      <td class="center">{{ prod?.update_kolvo || prod.product_quantity }}</td>
       <td class="center">
         <div
           class="edit_pen"
           :contenteditable="true"
           @keyup.enter="e => updateKolvo(prod, e)"
         >
-          {{ prod?.product_kolvo || 0 }}
+          {{ prod?.product_quantity || 0 }}
         </div>
       </td>
     </tr>

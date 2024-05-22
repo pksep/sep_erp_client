@@ -145,7 +145,9 @@
                 {{ product.shipments_kolvo }}
               </td>
               <!-- Потребность по Заказам покупател  -->
-              <td class="center min_width-100">{{ product.product_kolvo }}</td>
+              <td class="center min_width-100">
+                {{ product.product_quantity }}
+              </td>
               <!-- Остаток -->
               <td class="center min_width-100">{{ product?.min_remaining }}</td>
               <!-- Минимальный остаток -->
@@ -169,7 +171,7 @@
               <td class="center min_width-100">
                 {{
                   product.assemble_kolvo +
-                  product.product_kolvo -
+                  product.product_quantity -
                   product.shipments_kolvo
                 }}
               </td>
@@ -179,7 +181,7 @@
               <td
                 v-if="
                   product.assemble_kolvo > 0 &&
-                  product.product_kolvo +
+                  product.product_quantity +
                     product.assemble_kolvo -
                     product.shipments_kolvo >=
                     product.min_remaining

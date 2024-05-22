@@ -36,7 +36,7 @@
                 <td>{{ product.fabricNumber }}</td>
                 <td>{{ product.articl }}</td>
                 <td>{{ product.name }}</td>
-                <td class="center">{{ product.product_kolvo }}</td>
+                <td class="center">{{ product.product_quantity }}</td>
                 <td class="center">{{ product.assemble_kolvo }}</td>
               </tr>
             </table>
@@ -74,7 +74,7 @@
               >
                 <td>{{ cb.articl }}</td>
                 <td>{{ cb.name }}</td>
-                <td class="center">{{ cb.cbed_kolvo }}</td>
+                <td class="center">{{ cb.cbed_quantity }}</td>
                 <td class="center">{{ cb.assemble_kolvo }}</td>
                 <td class="center">{{ cb.in_kit }}</td>
               </tr>
@@ -116,7 +116,7 @@
                   {{ detal.name }}
                   <span class="exclamation_item" v-if="detal.attention">!</span>
                 </td>
-                <td class="center">{{ detal.detal_kolvo }}</td>
+                <td class="center">{{ detal.detal_quantity }}</td>
                 <td class="center">{{ detal.metalloworking_kolvo }}</td>
                 <td class="center">{{ detal.in_kit }}</td>
               </tr>

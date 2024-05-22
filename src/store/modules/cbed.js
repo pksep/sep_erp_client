@@ -360,7 +360,7 @@ export default {
 
       function isShipments(izd) {
         return (
-          izd.cbed_kolvo + izd.assemble_kolvo - izd.deficit_by_sclad >=
+          izd.cbed_quantity + izd.assemble_kolvo - izd.deficit_by_sclad >=
           izd.min_remaining
         );
       }
