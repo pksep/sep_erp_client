@@ -213,9 +213,5 @@ onMounted(async () => {
     state.titlePage = '5. Расходные материалы (типы и подтипы)';
 
   state.instance = instanceType;
-
-  materialStore.throwInstans();
 });
 </script>
-
-<style scoped></style>
