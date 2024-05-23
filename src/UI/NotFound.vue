@@ -13,9 +13,9 @@
         alt="404 not found"
       />
     </div>
-    <a href="#" class="link" @click="goBack"
-      ><span class="text">Вернуться</span></a
-    >
+    <button type="button" class="button" @click="goBack">
+      <span class="text">Вернуться</span>
+    </button>
   </div>
 </template>
 
@@ -26,7 +26,7 @@ const goBack = () => {
 </script>
 
 <style scope>
-a.link {
+button.button {
   display: flex;
   margin: 0 auto;
   min-height: 74px;
