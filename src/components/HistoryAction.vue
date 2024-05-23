@@ -10,8 +10,8 @@
           </p>
           <div
             v-if="state.getActions.length"
-            class="scroll-table1"
-            ref="scrollRef"
+            class="scroll-table"
+            @scroll="callPagination"
           >
             <table>
               <tr>
@@ -43,7 +43,7 @@
   </div>
 </template>
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { useActionsStore } from '@/stores/actions.ts';
 import { handleScroll } from '@/js/pagination';
 import { parseDate } from '@/js/';
@@ -69,7 +69,6 @@ const state = reactive({
   getActions: computed(() => actionsStore.getActions),
   getActionsCount: computed(() => actionsStore.getActionsCount)
 });
-const scrollRef = ref(null);
 
 const fetchActions = async () => {
   try {
@@ -97,30 +96,21 @@ const changeScroll = parametr => {
 };
 
 const callPagination = event => {
-  if (scrollRef.value) {
-    handleScroll(
-      event,
-      paginationFetch,
-      state.getActionsCount,
-      state.getActions.length,
-      changeScroll,
-      state.isScrolling,
-      '.scroll-table1',
-      document
-    );
-  }
+  handleScroll(
+    event,
+    paginationFetch,
+    state.getActionsCount,
+    state.getActions.length,
+    changeScroll,
+    state.isScrolling,
+    '.scroll-table',
+    document
+  );
 };
 
 onMounted(async () => {
   actionsStore.clearAllActions();
   fetchActions();
-  scrollRef.value = document.querySelector('.scroll-table1');
-
-  nextTick(() => {
-    if (scrollRef.value) {
-      scrollRef.value.addEventListener('scroll', callPagination);
-    }
-  });
 });
 const parseDateHandle = str => {
   return str && parseDate(new Date(str));
@@ -129,17 +119,10 @@ const parseDateHandle = str => {
 const formatForTableHandle = actions => {
   return formatForTable(actions);
 };
-onUnmounted(() => {
-  nextTick(() => {
-    if (scrollRef.value) {
-      scrollRef.value.removeEventListener('scroll', callPagination);
-    }
-  });
-});
 </script>
 
 <style scoped>
-.scroll-table1 {
+.scroll-table {
   user-select: none;
   width: 100%;
   height: 70vh !important;
