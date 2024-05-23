@@ -229,7 +229,7 @@ import AddOrder from '@/components/Sclad/OrderSuppliers/AddOrder';
 import CustomTable from '@/components/BaseProvider/TableMaterila';
 import TableProvider from '@/components/BaseProvider/TableProvider';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useProvidersStore } from '@/stores/providers.ts';
 import { useAuthStore } from '@/stores/auth.ts';
@@ -271,7 +271,6 @@ const state = reactive({
 });
 
 const unmount_table_material = providers => {
-  // providerStore.filterByMaterial(providers);
   state.materialProviders = providers;
 };
 
@@ -338,11 +337,6 @@ const getDetals = order => {
     }
   }
 };
-
-onMounted(async () => {
-  state.loader = true;
-  state.loader = false;
-});
 </script>
 
 <style scoped>

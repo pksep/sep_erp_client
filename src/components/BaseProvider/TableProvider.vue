@@ -79,6 +79,7 @@ const state = reactive({
   isSortedByAttention: false,
   isSortedByDate: false,
   isScrolling: false,
+  materialProvidersFromProps: [],
   allProvider: computed(() => providerStore.allProvider),
   allProviderCount: computed(() => providerStore.allProviderCount)
 });
@@ -93,8 +94,14 @@ watch(
 );
 watch(
   () => props.materialProviders,
-  () => {
-    keySearch('');
+  async newValue => {
+    state.materialProvidersFromProps = newValue;
+    state.loader = true;
+    providerStore.clearAllProvider();
+    state.currentPage = 1;
+    state.searchString = '';
+    await updateData();
+    state.loader = false;
   }
 );
 
@@ -112,6 +119,7 @@ const keySearch = async key => {
   providerStore.clearAllProvider();
   state.currentPage = 1;
   state.searchString = key;
+  state.materialProvidersFromProps = [];
   await updateData();
   state.loader = false;
 };
@@ -120,7 +128,8 @@ const changeScroll = parametr => {
 };
 
 const updateData = async () => {
-  const materialProvidersIds = props.materialProviders.map(
+  console.log(state.materialProvidersFromProps);
+  const materialProvidersIds = state.materialProvidersFromProps.map(
     currentProvider => currentProvider.id
   );
   await providerStore.fetchAllProvidersPaginatoin({
