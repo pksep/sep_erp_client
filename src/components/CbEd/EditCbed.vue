@@ -255,11 +255,13 @@
         :title="' '"
       />
     </div>
+    {{ console.log(state.listCbed, 'list') }}
     <BaseCbedModal
       v-if="state.showCbed"
       :key="state.generateKeyCbed"
       @responsCbed="responsCbed"
       :getListCbed="true"
+      :relativeCbedId="route.params?.id"
       :listCbed="state.listCbed"
     />
     <HistoryActions

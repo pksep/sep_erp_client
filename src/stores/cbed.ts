@@ -48,7 +48,14 @@ export const useCbedStore = defineStore('cbed', {
       this.addAllCbedPagination(result);
       return result;
     },
+    async getAllCbedWithCheck({ relativeId }) {
+      const res = await Req(`api/cbed/filter/${relativeId}`);
+      if (!res.ok) return false;
 
+      const result = await res.json();
+      this.addAllCbed(result);
+      return result;
+    },
     async getAllCbed(data) {
       const light = data.light || false;
       const attributes = data.attributes || '[]';
