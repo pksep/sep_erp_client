@@ -23,7 +23,7 @@
                 <td style="width: 25%">
                   {{ parseDateHandle(action.createdAt) }}
                 </td>
-                <td>{{ action?.user.login }}</td>
+                <td>{{ action?.user?.login }}</td>
                 <td
                   style="width: 50%"
                   v-html="formatForTableHandle(action.action)"
