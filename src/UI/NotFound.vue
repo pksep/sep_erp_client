@@ -33,8 +33,7 @@ button.button {
   color: #ffffff !important;
   justify-content: center;
   align-items: center;
-  min-width: 300px;
-  max-width: 432px;
+  width: 432px;
   background-color: #70a6ff;
   border-radius: 9px;
   padding: 5px 10px;
