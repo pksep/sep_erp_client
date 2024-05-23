@@ -5,7 +5,7 @@
       <img
         style="
           display: block;
-          max-width: 100%;
+          width: 100%;
           object-fit: cover;
           margin-bottom: 57px;
         "
@@ -51,10 +51,13 @@ button.button {
   position: absolute;
   display: block;
   width: 25px;
-  height: 22px;
+  height: 25px;
   top: 50%;
   transform: translateY(-50%);
   left: -30px;
   background-image: url('@/assets/img/arrow-left.svg');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
 }
 </style>
