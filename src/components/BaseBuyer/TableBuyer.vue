@@ -2,9 +2,17 @@
   <div class="scroll-table">
     <QuickFilter
       v-if="props.attention"
-      @attention="$emit('unmount_attention')"
-      @date_first="$emit('sortToDate')"
-      @my_object="$emit('sortToMyObject')"
+      @attention="
+        () => {
+          state.isSortedByAttention = !state.isSortedByAttention;
+        }
+      "
+      @date_first="
+        () => {
+          state.isSortedByDate = !state.isSortedByDate;
+        }
+      "
+      @my_object="emit('sortToMyObject')"
       :hide_filter_responsibil="props.hide_filter_responsibil"
     />
     <table class="provider_table">
@@ -15,13 +23,13 @@
       <tr>
         <td colspan="2">
           <Search
-            :placeholder="`Поиск по ${props.allBuyer?.length} наименованиям`"
+            :placeholder="`Поиск по ${state.allBuyer?.length} наименованиям`"
             @unmount="keySearch"
           />
         </td>
       </tr>
       <tr
-        v-for="buyer in props.allBuyer"
+        v-for="buyer in state.allBuyer"
         :key="buyer"
         class="td-row"
         @click="e => setBuyer(buyer, e.target.parentElement)"
@@ -41,24 +49,54 @@
 </template>
 <script setup>
 import { eSelectSpan } from '@/js/methods';
-import { reactive } from 'vue';
-import { useBuyersStore } from '@/stores/buyers.ts';
+import { computed, onMounted, reactive, watch } from 'vue';
+import { useBuyerStore } from '@/stores/buyer';
 
-const emits = defineEmits(['unmount']);
-const props = defineProps(['allBuyer', 'attention', 'hide_filter_responsibil']);
+const buyerStore = useBuyerStore();
 
-const buyersStore = useBuyersStore();
+const emit = defineEmits(['unmount', 'sortToMyObject']);
+const props = defineProps(['attention', 'hide_filter_responsibil']);
 
 const state = reactive({
-  span_buyer: null
+  span_buyer: null,
+  currentPage: 1,
+  searchString: '',
+  isSortedByAttention: false,
+  isSortedByDate: false,
+  allBuyer: computed(() => buyerStore.allBuyer)
 });
+
+watch(
+  () => state.allBuyer,
+  newValue => {
+    if (newValue[0]?.id) {
+      emit('unmount', state.allBuyer[0]);
+    }
+  }
+);
 
 const setBuyer = (buyer, e) => {
   state.span_buyer = eSelectSpan(state.span_buyer, e);
-  emits('unmount', buyer);
+  emit('unmount', buyer);
 };
 
 const keySearch = key => {
-  buyersStore.searchBuyerMutations(String(key));
+  buyerStore.searchBuyerMutations(String(key));
 };
+
+onMounted(async () => {
+  buyerStore.clearAllBuyer();
+  await buyerStore.fetchAllBuyersPaginatoin({
+    page: state.currentPage,
+    searchString: state.searchString,
+    isSortedByAttention: state.isSortedByAttention,
+    isSortedByDate: state.isSortedByDate
+  });
+});
 </script>
+
+<style scoped>
+.scroll-table {
+  height: 100%;
+}
+</style>
