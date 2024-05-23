@@ -128,7 +128,6 @@ const changeScroll = parametr => {
 };
 
 const updateData = async () => {
-  console.log(state.materialProvidersFromProps);
   const materialProvidersIds = state.materialProvidersFromProps.map(
     currentProvider => currentProvider.id
   );
