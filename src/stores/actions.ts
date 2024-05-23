@@ -2,7 +2,14 @@ import { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
 
 export const useActionsStore = defineStore('actions', {
-  state: () => ({}),
+  state: () => ({
+    _actions: [],
+    _actionsCount: 0
+  }),
+  getters: {
+    getActions: state => state._actions,
+    getActionsCount: state => state._actionsCount
+  },
   actions: {
     /**
      *
@@ -23,6 +30,7 @@ export const useActionsStore = defineStore('actions', {
         },
         body: JSON.stringify(data)
       });
+      if (res) this.addActionsPagination(res);
       return res;
     },
     /**
@@ -30,6 +38,14 @@ export const useActionsStore = defineStore('actions', {
      */
     async fetchActionTypesObject() {
       return await Reqi(`api/actions/object-types`);
+    },
+    addActionsPagination(result) {
+      this._actions = this._actions.concat(result.rows);
+      this._actionsCount = result.rows.length ? result.count : 0;
+    },
+    clearAllActions() {
+      this._actions = [];
+      this._actionsCount = 0;
     }
   }
 });
