@@ -12,7 +12,9 @@
         alt="404 not found"
       />
       <button type="button" class="button" @click="goBack">
-        <span class="text">Вернуться</span>
+        <span class="text"
+          ><img src="@/assets/img/arrow-left.svg" alt="" />Вернуться</span
+        >
       </button>
     </div>
   </div>
@@ -66,21 +68,18 @@ button.button {
 }
 
 .text {
-  position: relative;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 9px;
   font-family: 'UniversLTCYR-55Roman', sans-serif;
   font-size: 25px;
 }
-.text::before {
-  content: '';
-  position: absolute;
-  display: block;
+
+.text img {
   width: 25px;
   height: 25px;
-  top: 7px;
-  left: -30px;
-  background-image: url('@/assets/img/arrow-left.svg');
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
+  object-fit: contain;
+  margin-top: 4px;
 }
 </style>
