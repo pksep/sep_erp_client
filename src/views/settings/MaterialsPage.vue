@@ -9,7 +9,7 @@
         :subtypeMaterialId="null"
         :typeMaterialId="null"
         :count="state.getMaterialTypesCount"
-        :instans="Number(state.instance)"
+        :instans="Number(route.params.instance)"
         :pagination_req="'fetchAllTypeMaterialPagination'"
         @clickMat="clickMat"
         @unmount_clear_items="clearTypeMaterial"
@@ -34,7 +34,7 @@
     </div>
     <div class="cont">
       <TableMaterial
-        :instans="Number(state.instance)"
+        :instans="Number(route.params.instance)"
         :title="'Подтип (Материал заготовки)'"
         :items="state.allSubTypeMaterial"
         :type="'subtypeMaterial'"
@@ -97,7 +97,7 @@ const state = reactive({
 
   typeObject: 'typeMaterial', // subtypeMaterial
   selectInstance: null,
-  instance: 1,
+  instance: null,
   typeMaterialId: null,
   allTypeMaterials: computed(() => materialStore.allTypeMaterials),
   allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
@@ -203,9 +203,6 @@ const removeItem = (type = 'typeMaterial') => {
 
 onMounted(async () => {
   const { instance: instanceType } = route.params;
-
-  materialStore.getInstansMaterial(instanceType);
-
   if (instanceType == 1) state.titlePage = '3. Материалы (типы и подтипы)';
   if (instanceType == 2)
     state.titlePage = '4. Покупные Детали (типы и подтипы)';
