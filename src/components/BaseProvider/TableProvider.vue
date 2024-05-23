@@ -57,7 +57,20 @@ import { computed, onMounted, reactive, watch } from 'vue';
 const providerStore = useProvidersStore();
 
 const emit = defineEmits(['unmount', 'sortToMyObject']);
-const props = defineProps(['attention', 'hide_filter_responsibil']);
+const props = defineProps({
+  attention: {
+    type: Boolean,
+    default: false
+  },
+  hide_filter_responsibil: {
+    type: Boolean,
+    default: true
+  },
+  materialProviders: {
+    type: Array,
+    default: () => []
+  }
+});
 
 const state = reactive({
   span_provider: null,
@@ -76,6 +89,12 @@ watch(
     if (newValue[0]?.id) {
       emit('unmount', state.allProvider[0]);
     }
+  }
+);
+watch(
+  () => props.materialProviders,
+  () => {
+    keySearch('');
   }
 );
 
@@ -101,11 +120,15 @@ const changeScroll = parametr => {
 };
 
 const updateData = async () => {
+  const materialProvidersIds = props.materialProviders.map(
+    currentProvider => currentProvider.id
+  );
   await providerStore.fetchAllProvidersPaginatoin({
     page: state.currentPage,
     searchString: state.searchString,
     isSortedByAttention: state.isSortedByAttention,
-    isSortedByDate: state.isSortedByDate
+    isSortedByDate: state.isSortedByDate,
+    materialProvidersIds: JSON.stringify(materialProvidersIds)
   });
 };
 

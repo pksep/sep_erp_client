@@ -6,6 +6,7 @@
           <h3>База поставщиков</h3>
           <div class="table-scroll">
             <TableProvider
+              :materialProviders="state.materialProviders"
               @unmount="setProvider"
               :attention="true"
               :hide_filter_responsibil="true"
@@ -248,6 +249,7 @@ const state = reactive({
     rekvisit: [],
     documents: []
   },
+  materialProviders: [],
   materials: [],
   provider: null,
   id_product: null,
@@ -269,7 +271,8 @@ const state = reactive({
 });
 
 const unmount_table_material = providers => {
-  providerStore.filterByMaterial(providers);
+  // providerStore.filterByMaterial(providers);
+  state.materialProviders = providers;
 };
 
 const openDeliveries = deliv => {
