@@ -58,9 +58,12 @@ export const useCbedStore = defineStore('cbed', {
     },
     async getAllCbed(data) {
       const light = data.light || false;
-      const attributes = data.attributes || '[]';
+      const relativeId = data?.relativeId || 0;
+      const attributes = data?.attributes || '[]';
 
-      const res = await Req(`api/cbed/all/${light}/${attributes}`);
+      const res = await Req(
+        `api/cbed/all/${light}/${attributes}/${relativeId}`
+      );
       if (!res.ok) return false;
 
       const result = await res.json();

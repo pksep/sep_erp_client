@@ -317,13 +317,10 @@ const delCbed = id => {
 };
 
 onMounted(async () => {
-  const isNeedCheckByRelative = props.relativeCbedId
-    ? cbedStore.getAllCbedWithCheck
-    : cbedStore.getAllCbed;
   await productStore.getAllProduct({ light: true });
-  await isNeedCheckByRelative({
+  await cbedStore.getAllCbed({
     light: true,
-    relativeId: props.relativeCbedId
+    relativeId: props?.relativeCbedId || 0
   });
   if (props.listCbed) state.cbedList = props.listCbed;
 });

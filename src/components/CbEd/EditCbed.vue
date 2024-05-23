@@ -255,7 +255,6 @@
         :title="' '"
       />
     </div>
-    {{ console.log(state.listCbed, 'list') }}
     <BaseCbedModal
       v-if="state.showCbed"
       :key="state.generateKeyCbed"
