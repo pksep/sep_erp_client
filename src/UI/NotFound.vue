@@ -76,8 +76,7 @@ button.button {
   display: block;
   width: 25px;
   height: 25px;
-  top: calc(50% + 1px);
-  transform: translateY(-50%);
+  top: 7px;
   left: -30px;
   background-image: url('@/assets/img/arrow-left.svg');
   background-position: center;
