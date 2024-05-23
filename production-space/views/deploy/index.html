@@ -5,18 +5,19 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Deploy</title>
         <style>
-    .deploy {
-      display: grid;
-      justify-content: center;
-      align-items: center;
-      color: white;
-      padding: 50px 50px;
+
+    .wrapper {
+      width: 100vw;
+      height: 100vh;
+      position: fixed;
+      z-index: 100000;
+      top: 0;
+      left: 0;
+      background-color: #ffffff;
     }
 
-    .deploy img {
-      margin-bottom: 57px;
-      object-fit: contain;
-      max-width: 100%;
+    .wrapper img {
+      width: 100%;
     }
 
     body {
@@ -27,7 +28,7 @@
         </style>
     </head>
     <body>
-        <div class="deploy">
+        <div class="wrapper">
             <img src="./../../../src/assets/img/deploy-bg.svg" alt="">
         </div>
     </body>
