@@ -15,7 +15,8 @@
       @my_object="emit('sortToMyObject')"
       :hide_filter_responsibil="props.hide_filter_responsibil"
     />
-    <table class="provider_table">
+    <Loader v-if="state.loader" />
+    <table v-else class="provider_table">
       <tr>
         <th>ИНН</th>
         <th style="width: 440px">Наименование покупателя</th>
@@ -77,15 +78,24 @@ watch(
     }
   }
 );
+watch([() => state.isSortedByAttention, () => state.isSortedByDate], () => {
+  keySearch('');
+});
 
 const setBuyer = (buyer, e) => {
   state.span_buyer = eSelectSpan(state.span_buyer, e);
   emit('unmount', buyer);
 };
 
-const keySearch = key => {
-  buyerStore.searchBuyerMutations(String(key));
+const keySearch = async key => {
+  state.loader = true;
+  buyerStore.clearAllBuyer();
+  state.currentPage = 1;
+  state.searchString = key;
+  await updateData();
+  state.loader = false;
 };
+
 const changeScroll = parametr => {
   state.isScrolling = parametr;
 };

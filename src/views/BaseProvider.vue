@@ -6,12 +6,9 @@
           <h3>База поставщиков</h3>
           <div class="table-scroll">
             <TableProvider
-              :allProvider="state.allProvider"
               @unmount="setProvider"
               :attention="true"
-              @sortToDate="sortToDate"
               :hide_filter_responsibil="true"
-              @unmount_attention="unmount_attention"
             />
           </div>
           <div class="btn-control" v-if="state.hasAcess">
@@ -275,14 +272,6 @@ const unmount_table_material = providers => {
   providerStore.filterByMaterial(providers);
 };
 
-const unmount_attention = () => {
-  providerStore.filterToAttentionProvider();
-};
-
-const sortToDate = () => {
-  providerStore.filterProviderToDate();
-};
-
 const openDeliveries = deliv => {
   state.param_deliv = deliv;
   state.keyDelivModal = random(1, 999);
@@ -349,8 +338,6 @@ const getDetals = order => {
 
 onMounted(async () => {
   state.loader = true;
-  // providerStore.clearCascheMaterial();
-  await providerStore.fetchGetProviders();
   state.loader = false;
 });
 </script>
