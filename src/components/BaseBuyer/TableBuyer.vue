@@ -1,5 +1,5 @@
 <template>
-  <div class="scroll-table">
+  <div @scroll="callPagination" class="scroll-table">
     <QuickFilter
       v-if="props.attention"
       @attention="
@@ -51,6 +51,7 @@
 import { eSelectSpan } from '@/js/methods';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useBuyerStore } from '@/stores/buyer';
+import { handleScroll } from '@/js/pagination';
 
 const buyerStore = useBuyerStore();
 
@@ -63,7 +64,9 @@ const state = reactive({
   searchString: '',
   isSortedByAttention: false,
   isSortedByDate: false,
-  allBuyer: computed(() => buyerStore.allBuyer)
+  isScrolling: false,
+  allBuyer: computed(() => buyerStore.allBuyer),
+  allBuyerCount: computed(() => buyerStore.allBuyerCount)
 });
 
 watch(
@@ -83,15 +86,43 @@ const setBuyer = (buyer, e) => {
 const keySearch = key => {
   buyerStore.searchBuyerMutations(String(key));
 };
+const changeScroll = parametr => {
+  state.isScrolling = parametr;
+};
 
-onMounted(async () => {
-  buyerStore.clearAllBuyer();
+const updateData = async () => {
   await buyerStore.fetchAllBuyersPaginatoin({
     page: state.currentPage,
     searchString: state.searchString,
     isSortedByAttention: state.isSortedByAttention,
     isSortedByDate: state.isSortedByDate
   });
+};
+
+const paginationFetch = async () => {
+  state.loader = true;
+  state.currentPage += 1;
+  const res = await updateData();
+  state.loader = false;
+  return res;
+};
+const callPagination = event => {
+  handleScroll(
+    event,
+    paginationFetch,
+    state.allBuyerCount,
+    state.allBuyer.length,
+    changeScroll,
+    state.isScrolling,
+    '.scroll-table',
+    document
+  );
+};
+onMounted(async () => {
+  state.loader = true;
+  buyerStore.clearAllBuyer();
+  await updateData();
+  state.loader = false;
 });
 </script>
 
