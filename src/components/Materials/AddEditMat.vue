@@ -3,7 +3,7 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <div v-if="typeObject === 'TYPE'">
+        <div v-if="typeObject === 'typeMaterial'">
           <h3>
             {{ props.typeMaterial ? 'Редактирование' : 'Создание' }} типа
             материала (тип профиля заготовки)
@@ -201,7 +201,7 @@
           </div>
         </div>
 
-        <div v-if="typeObject === 'SUBTYPE'">
+        <div v-if="typeObject === 'subtypeMaterial'">
           <h3>
             {{ props.typeMaterial ? 'Редактирование' : 'Создание' }} подтипа
             (Материал заготовки)
@@ -316,11 +316,11 @@ onMounted(() => {
 
   state.objectName = props.typeMaterial.name;
 
-  if (props.typeObject == 'TYPE') {
+  if (props.typeObject == 'typeMaterial') {
     state.characteristics = props.typeMaterial.characteristics;
   }
 
-  if (props.typeObject == 'SUBTYPE') {
+  if (props.typeObject == 'subtypeMaterial') {
     state.density = props.typeMaterial.density;
   }
 });
