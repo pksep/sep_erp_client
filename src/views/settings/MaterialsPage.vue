@@ -15,25 +15,18 @@
         @unmount_clear_items="clearTypeMaterial"
       />
       <div class="btn-control" v-if="state.hasAcess">
-        <button
-          class="btn-add btn-small"
-          @click="createEditMat('typeMaterial')"
-        >
+        <button class="btn-add btn-small" @click="createEditMat('TYPE')">
           Создать
         </button>
-        <button
-          class="btn-small"
-          @click="createEditMat('typeMaterial', 'edit')"
-        >
+        <button class="btn-small" @click="createEditMat('TYPE', 'edit')">
           Редактировать
         </button>
-        <button class="btn-small" @click="removeItem('typeMaterial')">
-          Удалить
-        </button>
+        <button class="btn-small" @click="removeItem('TYPE')">Удалить</button>
       </div>
     </div>
     <div class="cont">
       <TableMaterial
+        ref="selectedObjectRef"
         :instans="Number(route.params.instance)"
         :title="'Подтип (Материал заготовки)'"
         :items="state.allSubTypeMaterial"
@@ -46,16 +39,10 @@
         @unmount_clear_items="clearSubtypeMaterial"
       />
       <div class="btn-control" v-if="state.hasAcess">
-        <button
-          class="btn-add btn-small"
-          @click="createEditMat('subtypeMaterial')"
-        >
+        <button class="btn-add btn-small" @click="createEditMat('SUBTYPE')">
           Создать
         </button>
-        <button
-          class="btn-small"
-          @click="createEditMat('subtypeMaterial', 'edit')"
-        >
+        <button class="btn-small" @click="createEditMat('SUBTYPE', 'edit')">
           Редактировать
         </button>
         <button class="btn-small" @click="removeSubtype">Удалить</button>
@@ -77,7 +64,7 @@ import { random } from 'lodash';
 import AddEditMat from '@/components/Materials/AddEditMat';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import { showMessage } from '@/js';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMaterialStore } from '@/stores/material';
@@ -95,7 +82,7 @@ const state = reactive({
   material: null,
   subtype: null,
 
-  typeObject: 'typeMaterial', // subtypeMaterial
+  typeObject: 'TYPE', // SUBTYPE
   selectInstance: null,
   instance: null,
   typeMaterialId: null,
@@ -109,6 +96,7 @@ const state = reactive({
     authStore.hasRoleAccess('settings', 'changeEverything', 'material', true)
   )
 });
+const selectedObjectRef = ref(null);
 
 const unmount = async res => {
   if (!res) return 0;
@@ -119,7 +107,7 @@ const unmount = async res => {
 
   state.loader = true;
   // Сохраняем/Обновляем ТИП
-  if (state.typeObject === 'typeMaterial') {
+  if (state.typeObject === 'TYPE') {
     data.characteristics = res?.characteristics;
 
     if (res?.typeMaterial) {
@@ -130,7 +118,7 @@ const unmount = async res => {
   }
 
   // Сохраняем/Обновляем ПОДТИП
-  if (state.typeObject === 'subtypeMaterial') {
+  if (state.typeObject === 'SUBTYPE') {
     if (!state.material?.id) {
       state.loader = false;
       return showMessage('', 'Тип не выбран или произошла ошибка', 'w');
@@ -162,14 +150,14 @@ const createEditMat = (typeMat, typeOpen = 'create') => {
   state.typeObject = typeMat;
   if (typeOpen === 'create') {
     state.selectInstance = null;
-    if (typeMat === 'subtypeMaterial' && !state.material) {
+    if (typeMat === 'SUBTYPE' && !state.material) {
       return showMessage('', 'Сначала выберите тип', 'i');
     }
   }
 
   if (typeOpen === 'edit') {
-    if (typeMat === 'typeMaterial') state.selectInstance = state.material;
-    else if (typeMat === 'subtypeMaterial') {
+    if (typeMat === 'TYPE') state.selectInstance = state.material;
+    else if (typeMat === 'SUBTYPE') {
       state.selectInstance = state.subtype;
     } else state.selectInstance = null;
   }
@@ -179,6 +167,12 @@ const createEditMat = (typeMat, typeOpen = 'create') => {
 
 const clickMat = (mat, type) => {
   if (type == 'typeMaterial') {
+    if (state.material?.id === mat.id) {
+      state.material = null;
+      state.typeMaterialId = null;
+      selectedObjectRef.value.clearFilters();
+      return;
+    }
     state.material = mat;
     state.typeMaterialId = mat.id;
   }
@@ -192,10 +186,10 @@ const removeSubtype = () => {
   materialStore.deleteSubtype(state.subtype.id);
 };
 
-const removeItem = (type = 'typeMaterial') => {
+const removeItem = (type = 'TYPE') => {
   if (!state.material) return 0;
 
-  if (type == 'typeMaterial') {
+  if (type == 'TYPE') {
     materialStore.removeMaterialType(state.material.id);
     state.material = null;
   }

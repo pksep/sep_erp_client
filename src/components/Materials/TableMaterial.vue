@@ -95,6 +95,8 @@ const isTableScrolling = ref(false);
 const filterByAttention = ref(false);
 const filterByTime = ref(false);
 const activeTd = ref(null);
+const typeMaterialIdFromProps = ref(null);
+const subtypeMaterialIdFromProps = ref(null);
 
 watch(instans, async (newValue, oldValue) => {
   if (newValue !== oldValue) {
@@ -109,6 +111,7 @@ watch(typeMaterialId, async (newValue, oldValue) => {
     type.value !== 'typeMaterial' &&
     newValue !== null
   ) {
+    typeMaterialIdFromProps.value = newValue;
     activeTd.value = null;
     clearPaginationData();
     await updateData();
@@ -116,6 +119,7 @@ watch(typeMaterialId, async (newValue, oldValue) => {
 });
 watch(subtypeMaterialId, async (newValue, oldValue) => {
   if (newValue !== oldValue && type.value === 'material' && newValue !== null) {
+    subtypeMaterialIdFromProps.value = newValue;
     activeTd.value = null;
     clearPaginationData();
     await updateData();
@@ -136,6 +140,15 @@ const unmount_filter_time = async () => {
 
 const active = id => {
   activeTd.value = id;
+};
+
+const clearFilters = async () => {
+  loader.value = true;
+  subtypeMaterialIdFromProps.value = null;
+  typeMaterialIdFromProps.value = null;
+  clearPaginationData();
+  await updateData();
+  loader.value = false;
 };
 
 const clearPaginationData = () => {
@@ -159,8 +172,8 @@ const updateData = async () => {
     page: page.value,
     instans: instans.value,
     searchString: seatchString.value,
-    subtypeMaterialId: subtypeMaterialId.value,
-    typeMaterialId: typeMaterialId.value,
+    subtypeMaterialId: subtypeMaterialIdFromProps.value,
+    typeMaterialId: typeMaterialIdFromProps.value,
     filterByAttention: filterByAttention.value,
     filterByTime: filterByTime.value
   });
@@ -193,6 +206,9 @@ onMounted(async () => {
   emit('unmount_clear_items');
   await updateData();
   tableContainerRef.value.addEventListener('scroll', callPagination);
+});
+defineExpose({
+  clearFilters
 });
 </script>
 <style scoped>
