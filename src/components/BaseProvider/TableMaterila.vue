@@ -30,9 +30,6 @@
           <Search :placeholder="`Поиск `" @unmount="searchPT" />
         </td>
       </tr>
-      {{
-        console.log(state.allSubTypeMaterial, 'hi')
-      }}
       <tr
         v-for="t in state.allSubTypeMaterial"
         :key="t"
