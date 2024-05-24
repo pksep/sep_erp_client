@@ -142,7 +142,7 @@
               <a class="href">{{ cbed.deficit_by_sclad }}</a>
             </td>
             <!-- Потребность по заказам склада -->
-            <td class="center min_width-100">{{ cbed.cbed_kolvo }}</td>
+            <td class="center min_width-100">{{ cbed.quantity }}</td>
             <!-- Остаток -->
             <td class="center min_width-100">
               {{ cbed.remainder_after_coming - cbed.min_remaining }}
@@ -174,9 +174,7 @@
             <td class="center min_width-100">{{ cbed.assemble_kolvo }}</td>
             <!-- Заказано на производстве -->
             <td class="center min_width-100">
-              {{
-                cbed.assemble_kolvo + cbed.cbed_kolvo - cbed.deficit_by_sclad
-              }}
+              {{ cbed.assemble_kolvo + cbed.quantity - cbed.deficit_by_sclad }}
             </td>
             <!-- Реальный остаток с учетом -->
             <td class="center min_width-100">{{}}</td>
@@ -184,7 +182,7 @@
             <td
               v-if="
                 cbed.assemble_kolvo > 0 &&
-                cbed.assemble_kolvo + cbed.cbed_kolvo - cbed.deficit_by_sclad >=
+                cbed.assemble_kolvo + cbed.quantity - cbed.deficit_by_sclad >=
                   cbed.min_remaining
               "
               class="center min_width-100 success_operation"

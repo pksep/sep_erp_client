@@ -142,13 +142,13 @@ import { PATH_TO_FILE_CDN } from '@/js/path.js';
 
 import { useRoute, useRouter } from 'vue-router';
 import { computed, onMounted, reactive } from 'vue';
-import { useBuyersStore } from '@/stores/buyers.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useNavigationStore } from '@/stores/navigation';
+import { useBuyerStore } from '@/stores/buyer';
 
 const route = useRoute();
 const router = useRouter();
-const buyersStore = useBuyersStore();
+const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
 const state = reactive({
@@ -180,7 +180,7 @@ const state = reactive({
   fileModalKey: random(1, 999),
   id: null,
   dataMedia: [],
-  getSetBuyer: computed(() => buyersStore.getSetBuyer),
+  getSetBuyer: computed(() => buyerStore.getSetBuyer),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   )
@@ -248,7 +248,7 @@ const addbuyer = async () => {
   state.formData.append('file_base', JSON.stringify(files));
 
   try {
-    await buyersStore.updateOneBuyer(state.formData);
+    await buyerStore.updateOneBuyer(state.formData);
 
     showMessage(
       '',

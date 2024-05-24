@@ -260,6 +260,7 @@
       :key="state.generateKeyCbed"
       @responsCbed="responsCbed"
       :getListCbed="true"
+      :relativeCbedId="route.params?.id"
       :listCbed="state.listCbed"
     />
     <HistoryActions

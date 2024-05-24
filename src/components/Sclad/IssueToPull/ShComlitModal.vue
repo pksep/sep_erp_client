@@ -398,7 +398,7 @@ const openDocuments = async shipments => {
 
 const readyShipments = sh => {
   if (!sh?.product) return 0;
-  return sh.product.product_kolvo;
+  return sh.product.quantity;
 };
 
 onMounted(async () => {

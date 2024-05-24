@@ -2,12 +2,17 @@
   <div class="main-dive">
     <h3>{{ state.titlePage }}</h3>
     <div class="cont">
-      <DynamicComponentTable
+      <TableMaterial
         :title="'Тип (Тип профиля заготовки)'"
         :items="state.allTypeMaterials"
-        :type="'type'"
-        @search="materialStore.searchTypeMutation"
+        :type="'typeMaterial'"
+        :subtypeMaterialId="null"
+        :typeMaterialId="null"
+        :count="state.getMaterialTypesCount"
+        :instans="Number(route.params.instance)"
+        :pagination_req="'fetchAllTypeMaterialPagination'"
         @clickMat="clickMat"
+        @unmount_clear_items="clearTypeMaterial"
       />
       <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-add btn-small" @click="createEditMat('TYPE')">
@@ -20,12 +25,18 @@
       </div>
     </div>
     <div class="cont">
-      <DynamicComponentTable
+      <TableMaterial
+        ref="selectedObjectRef"
+        :instans="Number(route.params.instance)"
         :title="'Подтип (Материал заготовки)'"
         :items="state.allSubTypeMaterial"
-        :type="'SUBTYPE'"
+        :type="'subtypeMaterial'"
+        :subtypeMaterialId="null"
+        :typeMaterialId="state.typeMaterialId"
+        :count="state.getSubtypeMaterialsCount"
+        :pagination_req="'fetchAllSubtypeMaterialPagination'"
         @clickMat="clickMat"
-        @search="materialStore.searchSubtypeMaterial"
+        @unmount_clear_items="clearSubtypeMaterial"
       />
       <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-add btn-small" @click="createEditMat('SUBTYPE')">
@@ -43,8 +54,8 @@
       :typeMaterial="state.selectInstance"
       v-if="state.keyModals"
       :key="state.keyModals"
+      :instance="Number(route.params.instance)"
       :type_open="typeOpenModal"
-      :instance="state.instance"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -52,9 +63,9 @@
 <script setup>
 import { random } from 'lodash';
 import AddEditMat from '@/components/Materials/AddEditMat';
-import DynamicComponentTable from '@/UI/DynamicComponentTable';
+import TableMaterial from '@/components/Materials/TableMaterial';
 import { showMessage } from '@/js';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMaterialStore } from '@/stores/material';
@@ -74,14 +85,19 @@ const state = reactive({
 
   typeObject: 'TYPE', // SUBTYPE
   selectInstance: null,
-  instance: 1,
-
+  instance: null,
+  typeMaterialId: null,
   allTypeMaterials: computed(() => materialStore.allTypeMaterials),
   allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
+  getSubtypeMaterialsCount: computed(
+    () => materialStore.getSubtypeMaterialsCount
+  ),
+  getMaterialTypesCount: computed(() => materialStore.getMaterialTypesCount),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'material', true)
   )
 });
+const selectedObjectRef = ref(null);
 
 const unmount = async res => {
   if (!res) return 0;
@@ -124,6 +140,13 @@ const unmount = async res => {
   state.loader = false;
 };
 
+const clearSubtypeMaterial = () => {
+  materialStore.clearSubtypeMaterial();
+};
+
+const clearTypeMaterial = () => {
+  materialStore.clearTypeMaterial();
+};
 const createEditMat = (typeMat, typeOpen = 'create') => {
   state.typeObject = typeMat;
   if (typeOpen === 'create') {
@@ -144,8 +167,19 @@ const createEditMat = (typeMat, typeOpen = 'create') => {
 };
 
 const clickMat = (mat, type) => {
-  if (type == 'type') state.material = mat;
-  if (type == 'SUBTYPE') state.subtype = mat;
+  if (type == 'typeMaterial') {
+    if (state.material?.id === mat.id) {
+      state.material = null;
+      state.typeMaterialId = null;
+      selectedObjectRef.value.clearFilters();
+      return;
+    }
+    state.material = mat;
+    state.typeMaterialId = mat.id;
+  }
+  if (type == 'subtypeMaterial') {
+    state.subtype = mat;
+  }
 };
 
 const removeSubtype = () => {
@@ -164,9 +198,6 @@ const removeItem = (type = 'TYPE') => {
 
 onMounted(async () => {
   const { instance: instanceType } = route.params;
-
-  materialStore.getInstansMaterial(instanceType);
-
   if (instanceType == 1) state.titlePage = '3. Материалы (типы и подтипы)';
   if (instanceType == 2)
     state.titlePage = '4. Покупные Детали (типы и подтипы)';
@@ -174,14 +205,5 @@ onMounted(async () => {
     state.titlePage = '5. Расходные материалы (типы и подтипы)';
 
   state.instance = instanceType;
-
-  materialStore.throwInstans();
-
-  state.loader = true;
-  await materialStore.getAllTypeMaterial();
-  await materialStore.getAllSubtypeMaterial();
-  state.loader = false;
 });
 </script>
-
-<style scoped></style>

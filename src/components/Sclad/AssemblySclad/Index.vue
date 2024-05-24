@@ -116,11 +116,7 @@
             </td>
             <!-- Дефицит с уч. мин. остатка -->
             <td class="center" id="th11">
-              {{
-                assemble?.type_izd === 'cbed'
-                  ? assemble.cbed?.cbed_kolvo
-                  : assemble.cbed?.product_kolvo
-              }}
+              {{ assemble.cbed?.quantity }}
             </td>
             <!-- Кол-во на складе -->
             <td class="center" id="th12">
@@ -417,9 +413,9 @@ const OpenWorkersForIzd = ass => {
   state.WorkersForIzdIzd = ass?.cbed;
 };
 
-const returnDificits = (cbed, type) => {
+const returnDificits = cbed => {
   if (!cbed) return 0;
-  const kol = type == 'cbed' ? cbed?.cbed_kolvo : cbed?.product_kolvo;
+  const kol = cbed?.quantity;
   return returnDificit(cbed, kol);
 };
 

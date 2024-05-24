@@ -143,12 +143,12 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import { computed, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
-import { useBuyersStore } from '@/stores/buyers.ts';
 import { useNavigationStore } from '@/stores/navigation';
+import { useBuyerStore } from '@/stores/buyer';
 
 const route = useRoute();
 const router = useRouter();
-const buyersStore = useBuyersStore();
+const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
 const state = reactive({
@@ -238,7 +238,7 @@ const addbuyer = () => {
   const files = state.obj.documents.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
-  buyersStore
+  buyerStore
     .addOneBuyer(state.formData)
     .then(() =>
       showMessage(

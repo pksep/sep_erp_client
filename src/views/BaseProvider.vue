@@ -6,12 +6,10 @@
           <h3>База поставщиков</h3>
           <div class="table-scroll">
             <TableProvider
-              :allProvider="state.allProvider"
+              :materialProviders="state.materialProviders"
               @unmount="setProvider"
               :attention="true"
-              @sortToDate="sortToDate"
               :hide_filter_responsibil="true"
-              @unmount_attention="unmount_attention"
             />
           </div>
           <div class="btn-control" v-if="state.hasAcess">
@@ -231,7 +229,7 @@ import AddOrder from '@/components/Sclad/OrderSuppliers/AddOrder';
 import CustomTable from '@/components/BaseProvider/TableMaterila';
 import TableProvider from '@/components/BaseProvider/TableProvider';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useProvidersStore } from '@/stores/providers.ts';
 import { useAuthStore } from '@/stores/auth.ts';
@@ -251,6 +249,7 @@ const state = reactive({
     rekvisit: [],
     documents: []
   },
+  materialProviders: [],
   materials: [],
   provider: null,
   id_product: null,
@@ -272,15 +271,7 @@ const state = reactive({
 });
 
 const unmount_table_material = providers => {
-  providerStore.filterByMaterial(providers);
-};
-
-const unmount_attention = () => {
-  providerStore.filterToAttentionProvider();
-};
-
-const sortToDate = () => {
-  providerStore.filterProviderToDate();
+  state.materialProviders = providers;
 };
 
 const openDeliveries = deliv => {
@@ -346,13 +337,6 @@ const getDetals = order => {
     }
   }
 };
-
-onMounted(async () => {
-  state.loader = true;
-  // providerStore.clearCascheMaterial();
-  await providerStore.fetchGetProviders();
-  state.loader = false;
-});
 </script>
 
 <style scoped>
@@ -388,7 +372,7 @@ onMounted(async () => {
 }
 
 .table-scroll {
-  max-height: 700px;
+  height: 60vh;
   overflow: auto;
 }
 

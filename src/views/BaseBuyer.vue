@@ -6,7 +6,6 @@
           <h3>База Покупателей</h3>
           <div class="table-scroll">
             <TableBuyer
-              :allBuyer="state.allBuyers"
               @unmount="setBuyer"
               :attention="true"
               @sortToDate="sortToDate"
@@ -166,15 +165,14 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import TableBuyer from '@/components/BaseBuyer/TableBuyer';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import { dateToFormat } from '@/js';
-import { useBuyersStore } from '@/stores/buyers.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useProductStore } from '@/stores/product';
+import { useBuyerStore } from '@/stores/buyer';
 
 const productStore = useProductStore();
 const router = useRouter();
 const authStore = useAuthStore();
-const buyersStore = useBuyersStore();
+const buyerStore = useBuyerStore();
 
 const state = reactive({
   obj: {
@@ -194,7 +192,7 @@ const state = reactive({
   keyWhenModalGenerateFileOpen: random(10, 999),
   loader: false,
 
-  allBuyers: computed(() => buyersStore.allBuyers),
+  allBuyer: computed(() => buyerStore.allBuyer),
   allProduct: computed(() => productStore.allProduct),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseBuyer', 'changeEverything')
@@ -203,7 +201,7 @@ const state = reactive({
 
 const setBuyer = async buyer => {
   state.loader = true;
-  const { documents, shipments } = await buyersStore.fetchIncludesBuyer({
+  const { documents, shipments } = await buyerStore.fetchIncludesBuyer({
     includes: ['documents', 'shipments'],
     id: buyer.id
   });
@@ -211,7 +209,7 @@ const setBuyer = async buyer => {
   buyer.shipments = shipments || [];
   state.loader = false;
 
-  buyersStore.setBuyerState(buyer);
+  buyerStore.setBuyerState(buyer);
   state.buyer = buyer;
   state.obj.name = buyer.name;
   state.obj.inn = buyer.inn;
@@ -225,11 +223,11 @@ const setBuyer = async buyer => {
 };
 
 const unmount_attention = () => {
-  buyersStore.filterToAttentionBuyer();
+  buyerStore.filterToAttentionBuyer();
 };
 
 const sortToDate = () => {
-  buyersStore.filterBuyerToDate();
+  buyerStore.filterBuyerToDate();
 };
 
 const clickDoc = files => {
@@ -252,7 +250,7 @@ const ban = async () => {
   if (!state.buyer.id) return 0;
 
   state.loader = true;
-  await buyersStore.fetchBuyerBan(state.buyer.id);
+  await buyerStore.fetchBuyerBan(state.buyer.id);
   state.loader = false;
 };
 
@@ -270,7 +268,6 @@ const returnNameProduct = id => {
 onMounted(async () => {
   state.loader = true;
 
-  await buyersStore.fetchAllBuyers(true);
   await productStore.getAllProduct({
     light: true
   });
@@ -299,7 +296,7 @@ onMounted(async () => {
 }
 
 .left-block-bprovider .table-scroll {
-  max-height: 700px;
+  height: 60vh;
   overflow: auto;
 }
 
