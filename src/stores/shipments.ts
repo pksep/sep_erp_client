@@ -163,6 +163,46 @@ export const useShipmentStore = defineStore('shipments', {
       this.allShipments(result);
       return result;
     },
+
+    /**
+     *
+     * @param {*} data {
+     * 	paginate: number,
+     * 	status: string,
+     * 	date_range: {
+     * 		start: new Date(),
+     * 		end: new Date(),
+     * 	},
+     * buyer_id: number
+     * }
+     * @returns
+     */
+    async fetchShipmentsPagination(
+      data = {
+        offset: 0,
+        status: 'all',
+        date_range: {
+          start: new Date(),
+          end: new Date()
+        },
+        buyer_id: 0,
+        search_str: null
+      }
+    ) {
+      const res = await Req(`api/shipments/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.allShipmentsPagination(result);
+      return result;
+    },
     /**
      *
      * @param {*} data = {
@@ -305,6 +345,10 @@ export const useShipmentStore = defineStore('shipments', {
         this._shipments = differencesShipments(result);
       }
       shipmentsNull(this._shipments);
+    },
+    allShipmentsPagination(result) {
+      this._shipments = this._shipments.concat(result.rows);
+      this._shipmentsCount = result.rows.length ? result.count : 0;
     },
     pushAddShipments(result) {
       this._shipments = result;

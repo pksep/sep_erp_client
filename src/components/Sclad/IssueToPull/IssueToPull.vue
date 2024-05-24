@@ -17,12 +17,11 @@
       </div>
     </div>
     <div>
-      <Pagination
-        :len="state.count_pagination"
-        style="margin-top: 10px"
-        @unmount="unmount_pagination"
-      />
-      <div style="width: fit-content">
+      <div
+        style="width: fit-content"
+        class="scroll-table"
+        @scroll="callPagination"
+      >
         <TableShipmentsSclad
           :is_print="state.is_print"
           :key="state.new_request_for_table"
@@ -70,8 +69,9 @@ import SortBuyer from '@/components/IssueShipment/SortBuyer';
 import SortStatus from '@/components/IssueShipment/SortStatus';
 import TableShipmentsSclad from '@/components/IssueShipment/TableComplectSclad';
 import { useAuthStore } from '@/stores/auth.ts';
-import { reactive, onMounted, computed } from 'vue';
+import { reactive, onMounted, computed, watch } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
+import { handleScroll } from '@/js/pagination';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -94,13 +94,29 @@ const state = reactive({
   val_change_offset: 0,
   val_sort_buyer_id: 0,
   val_sort_status: 'Просрочено,Заказано',
-  val_search_str: null,
+  val_search_str: '',
   new_request_for_table: 0,
+  getShipmentsCount: computed(() => shipmentsStore.getShipmentsCount),
   getShipments: computed(() => shipmentsStore.getShipments),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
   )
 });
+watch(
+  () => state.range,
+  async (newValue, oldValue) => {
+    if (
+      String(newValue?.start) !== String(oldValue?.start) ||
+      String(newValue?.end) !== String(oldValue?.end)
+    ) {
+      state.loader = true;
+      clearFiltersF();
+      shipmentsStore.clearShipments();
+      await updateData();
+      state.loader = false;
+    }
+  }
+);
 
 const unmount_table_shipments = sh => {
   state.select_shipments = sh;
@@ -109,8 +125,6 @@ const unmount_table_shipments = sh => {
 const unmount_datepicter_range = async range => {
   state.key_data_pickter = random(1, 999);
   state.range = range;
-
-  await updateData();
 };
 
 const unmount_sort_status = async val => {
@@ -124,21 +138,8 @@ const unmount_sort_buyer = async num => {
 };
 
 const unmount_table_search = async str => {
-  state.val_search_str = str ? str : null;
+  state.val_search_str = str;
   await updateData();
-};
-
-const unmount_pagination = async el => {
-  state.loader = true;
-
-  state.val_change_offset = el;
-  await updateData();
-
-  state.status_sort_key = random(1, 999);
-  state.new_request_for_table = random(1, 999);
-  state.key_data_pickter = random(1, 999);
-
-  state.loader = false;
 };
 
 const openShipment = () => {
@@ -172,30 +173,42 @@ const clearFiltersF = async () => {
 
 const updateData = async () => {
   state.loader = true;
-
-  state.count_pagination = await shipmentsStore.fetchShipmentsStatusCount({
-    status: state.val_sort_status,
-    date_range: state.range,
-    buyer_id: state.val_sort_buyer_id,
-    search_str: state.val_search_str
-  });
-
-  await shipmentsStore.fetchAllShipmentsPagination({
+  await shipmentsStore.fetchShipmentsPagination({
     offset: state.val_change_offset,
     status: state.val_sort_status,
     date_range: state.range,
     buyer_id: state.val_sort_buyer_id,
     search_str: state.val_search_str
   });
-
+  state.loader = false;
+};
+const paginationFetch = async () => {
+  state.loader = true;
+  state.val_change_offset += 1;
+  await updateData();
   state.loader = false;
 };
 
+const changeScroll = parametr => {
+  state.isScrolling = parametr;
+};
+
+const callPagination = event => {
+  state.loader = true;
+  handleScroll(
+    event,
+    paginationFetch,
+    state.getShipmentsCount,
+    state.getShipments.length,
+    changeScroll,
+    state.isScrolling,
+    '.scroll-table',
+    document
+  );
+  state.loader = false;
+};
 onMounted(async () => {
   state.loader = true;
-
-  await updateData();
-
   state.status_sort_key = random(1, 999);
   state.key_data_pickter = random(1, 999);
   state.new_request_for_table = random(1, 999);
@@ -226,5 +239,11 @@ onMounted(async () => {
   width: 100px;
   height: fit-content;
   text-align: start;
+}
+.scroll-table {
+  height: 90vh;
+  overflow-y: scroll;
+  direction: ltr;
+  width: 100%;
 }
 </style>
