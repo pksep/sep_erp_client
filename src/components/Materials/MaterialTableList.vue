@@ -41,6 +41,7 @@
         @clickMat="clickMat"
       />
       <TableMaterial
+        ref="selectedSubtypeypeMaterialTable"
         :items="allSubTypeMaterial"
         :count="getSubtypeMaterialsCount"
         :pagination_req="'fetchAllSubtypeMaterialPagination'"
@@ -57,6 +58,7 @@
         @unmount_clear_items="clearSubtypeMaterial"
       />
       <TableMaterial
+        ref="selectedMaterialTable"
         :items="getAllMaterials"
         :title="'Наименование (Марка / типоразмер)'"
         :type="'material'"
@@ -118,6 +120,8 @@ const itemFiles = ref(null);
 const subtypeMaterialId = ref(null);
 const typeMaterialId = ref(null);
 const keyWhenModalGenerateFileOpen = ref(random(10, 999));
+const selectedMaterialTable = ref(null);
+const selectedSubtypeypeMaterialTable = ref(null);
 
 /**
  * Меняем инстанс и изменяем выбранный материал
@@ -163,11 +167,25 @@ const clickMat = async (mat, type) => {
   loader.value = true;
 
   if (type === 'typeMaterial') {
+    if (typeMaterialId.value === mat.id) {
+      typeMaterialId.value = null;
+      subtypeMaterialId.value = null;
+      selectedMaterialTable.value.clearFilters();
+      selectedSubtypeypeMaterialTable.value.clearFilters();
+      loader.value = false;
+      return;
+    }
     subtypeMaterialId.value = null;
     typeMaterialId.value = mat.id;
   }
 
   if (type === 'subtypeMaterial') {
+    if (subtypeMaterialId.value === mat.id) {
+      subtypeMaterialId.value = null;
+      selectedMaterialTable.value.clearFilters();
+      loader.value = false;
+      return;
+    }
     subtypeMaterialId.value = mat.id;
   }
 

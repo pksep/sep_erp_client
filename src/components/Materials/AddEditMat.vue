@@ -212,7 +212,7 @@
               <input type="text" v-model.trim="state.objectName" />
             </p>
           </div>
-
+          {{ console.log(props.instance) }}
           <div v-if="props.instance == 1">
             <h4>Характеристики</h4>
             <table style="width: 100%">
