@@ -278,16 +278,16 @@
                 </td>
                 <!-- Общая потребность на склад -->
                 <td class="center">
-                  {{ moreMinusNum(cbed.cbed_kolvo - cbed.in_kit) }}
+                  {{ moreMinusNum(cbed.quantity - cbed.in_kit) }}
                 </td>
                 <!-- Свободное кол-во -->
-                <td class="center">{{ cbed.cbed_kolvo }}</td>
+                <td class="center">{{ cbed.quantity }}</td>
                 <!-- Кол-во -->
                 <td class="center">
                   {{
                     returnDeficit(
                       cbed.kolForIzd * state.me_kolvo,
-                      cbed.cbed_kolvo
+                      cbed.quantity
                     )
                   }}
                 </td>
@@ -301,7 +301,7 @@
                     getStatus(
                       cbed.assemble_kolvo,
                       cbed.deficit_by_sclad,
-                      cbed.cbed_kolvo
+                      cbed.quantity
                     )
                       ? 'success_operation center'
                       : 'work_operation center'
@@ -311,7 +311,7 @@
                     getStatus(
                       cbed.assemble_kolvo,
                       cbed.deficit_by_sclad,
-                      cbed.cbed_kolvo
+                      cbed.quantity
                     )
                       ? trueStatus()
                       : falseStatus()
@@ -489,16 +489,13 @@
                 </td>
                 <!-- Общая потребность на склад -->
                 <td class="center">
-                  {{ moreMinusNum(det.detal_kolvo - det.in_kit) }}
+                  {{ moreMinusNum(det.quantity - det.in_kit) }}
                 </td>
                 <!-- Свободное кол-во -->
-                <td class="center">{{ det.detal_kolvo }}</td>
+                <td class="center">{{ det.quantity }}</td>
                 <td class="center">
                   {{
-                    returnDeficit(
-                      det.kolForIzd * state.me_kolvo,
-                      det.detal_kolvo
-                    )
+                    returnDeficit(det.kolForIzd * state.me_kolvo, det.quantity)
                   }}
                 </td>
                 <!-- Дефицит = Кол-во - потребность -->
@@ -511,7 +508,7 @@
                     getStatus(
                       det.metalloworking_kolvo,
                       det.deficit_by_sclad,
-                      det.detal_kolvo
+                      det.quantity
                     )
                       ? 'success_operation center'
                       : 'work_operation center'
@@ -521,7 +518,7 @@
                     getStatus(
                       det.metalloworking_kolvo,
                       det.deficit_by_sclad,
-                      det.detal_kolvo
+                      det.quantity
                     )
                       ? trueStatus()
                       : falseStatus()
@@ -1052,11 +1049,11 @@ const unmount_waybill = data => {
         if (obj.articl != art && obj.id != id) continue;
 
         if (type_coming == 'Сборка') {
-          obj.cbed_kolvo += Number(kol);
+          obj.quantity += Number(kol);
           getOneWorks(obj.assemble).kolvo_create += Number(kol);
         }
         if (type_coming == 'Металлообработка') {
-          obj.detal_kolvo += Number(kol);
+          obj.quantity += Number(kol);
           getOneWorks(obj.metaloworking).kolvo_create += Number(kol);
         }
 
@@ -1248,7 +1245,7 @@ const watchCountsForComplit = () => {
     if (!item) continue;
 
     const { in_kit, kolForIzd } = item;
-    const kolvo = item?.detal_kolvo ? item.detal_kolvo : item?.cbed_kolvo || 0;
+    const kolvo = item?.quantity ? item.quantity : item?.quantity || 0;
     const needs = kolForIzd * state.me_kolvo;
 
     if (needs > kolvo - in_kit) state.is_can_completations = false;

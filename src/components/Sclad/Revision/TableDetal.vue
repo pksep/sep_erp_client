@@ -33,14 +33,14 @@
         {{ detal.name }}
         <span class="exclamation_item" v-if="detal.attention">!</span>
       </td>
-      <td class="center">{{ detal?.update_kolvo || detal.detal_kolvo }}</td>
+      <td class="center">{{ detal?.update_kolvo || detal.quantity }}</td>
       <td class="center">
         <div
           class="edit_pen"
           :contenteditable="true"
           @keyup.enter="e => updateKolvo(detal, e)"
         >
-          {{ detal.detal_kolvo }}
+          {{ detal.quantity }}
         </div>
       </td>
     </tr>

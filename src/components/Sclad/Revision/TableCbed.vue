@@ -33,14 +33,14 @@
         {{ cb.name }}
         <span class="exclamation_item" v-if="cb.attention">!</span>
       </td>
-      <td class="center">{{ cb?.update_kolvo || cb.cbed_kolvo }}</td>
+      <td class="center">{{ cb?.update_kolvo || cb.quantity }}</td>
       <td class="center">
         <div
           class="edit_pen"
           :contenteditable="true"
           @keyup.enter="e => updateKolvo(cb, e)"
         >
-          {{ cb.cbed_kolvo }}
+          {{ cb.quantity }}
         </div>
       </td>
     </tr>

@@ -30,9 +30,6 @@
           <Search :placeholder="`Поиск `" @unmount="searchPT" />
         </td>
       </tr>
-      {{
-        console.log(state.allSubTypeMaterial, 'hi')
-      }}
       <tr
         v-for="t in state.allSubTypeMaterial"
         :key="t"
@@ -65,12 +62,10 @@
 <script setup>
 import { eSelectSpan } from '@/js/methods';
 import { computed, onMounted, reactive } from 'vue';
-import { useProvidersStore } from '@/stores/providers.ts';
 import { useMaterialStore } from '@/stores/material';
 
 const emits = defineEmits(['unmount']);
 
-const providerStore = useProvidersStore();
 const materialStore = useMaterialStore();
 
 const state = reactive({
@@ -109,6 +104,6 @@ const searchN = val => {
 };
 
 onMounted(async () => {
-  await providerStore.fetchAllProviderMaterialById();
+  await materialStore.fetchAllProviderMaterial();
 });
 </script>

@@ -183,7 +183,24 @@ const emits = defineEmits(['unmount', 'responsCbed']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = defineProps(['getListCbed', 'listCbed', 'get_one']);
+const props = defineProps({
+  getListCbed: {
+    type: Boolean,
+    default: false
+  },
+  listCbed: {
+    type: Array,
+    default: () => []
+  },
+  get_one: {
+    type: Boolean,
+    default: false
+  },
+  relativeCbedId: {
+    type: Number,
+    default: null
+  }
+});
 
 const state = reactive({
   selectedCbed: null,
@@ -301,7 +318,10 @@ const delCbed = id => {
 
 onMounted(async () => {
   await productStore.getAllProduct({ light: true });
-  await cbedStore.getAllCbed({ light: true });
+  await cbedStore.getAllCbed({
+    light: true,
+    relativeId: props?.relativeCbedId || 0
+  });
   if (props.listCbed) state.cbedList = props.listCbed;
 });
 </script>

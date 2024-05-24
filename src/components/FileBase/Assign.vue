@@ -108,8 +108,6 @@ import BaseInventary from '@/components/Inventary/ModalBaseInventary';
 import BaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import BaseProductModal from '@/components/BaseProduct/AllProductModal';
-
-import { useBuyersStore } from '@/stores/buyers.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMaterialStore } from '@/stores/material';
 import { useCbedStore } from '@/stores/cbed';
@@ -120,6 +118,7 @@ import { useInstrumentStore } from '@/stores/instrument.ts';
 import { useInventaryStore } from '@/stores/inventary';
 import { useUsersStore } from '@/stores/users';
 import { useProvidersStore } from '@/stores/providers';
+import { useBuyerStore } from '@/stores/buyer';
 
 const providerStore = useProvidersStore();
 const usersStore = useUsersStore();
@@ -130,7 +129,7 @@ const equipmentStore = useEquipmentStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const materialStore = useMaterialStore();
-const buyerStore = useBuyersStore();
+const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
 
 const props = defineProps(['itemFiles']);

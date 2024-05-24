@@ -1,5 +1,6 @@
 import Req, { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
+import { GetAllCbedData } from './interfaces/cbed/interfaces';
 
 export const useCbedStore = defineStore('cbed', {
   state: () => ({
@@ -49,11 +50,14 @@ export const useCbedStore = defineStore('cbed', {
       return result;
     },
 
-    async getAllCbed(data) {
+    async getAllCbed(data: GetAllCbedData) {
       const light = data.light || false;
-      const attributes = data.attributes || '[]';
+      const relativeId = data?.relativeId || 0;
+      const attributes = data?.attributes || '[]';
 
-      const res = await Req(`api/cbed/all/${light}/${attributes}`);
+      const res = await Req(
+        `api/cbed/all/${light}/${attributes}/${relativeId}`
+      );
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -301,7 +305,7 @@ export const useCbedStore = defineStore('cbed', {
 
       function isShipments(izd) {
         return (
-          izd.cbed_kolvo + izd.assemble_kolvo - izd.deficit_by_sclad >=
+          izd.quantity + izd.assemble_kolvo - izd.deficit_by_sclad >=
           izd.min_remaining
         );
       }

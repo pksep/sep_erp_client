@@ -1,5 +1,5 @@
 <template>
-  <div class="action-body">
+  <div class="scroll-table" ref="scrollRef">
     <table>
       <thead class="fixed_table_10">
         <th>Дата и Время</th>
@@ -10,7 +10,7 @@
       <tbody>
         <tr
           class="td-row"
-          v-for="item of actions"
+          v-for="item of state.getActions"
           :key="item.id"
           @click="showAction(item)"
         >
@@ -30,12 +30,53 @@
 </template>
 
 <script setup>
+import {
+  computed,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  reactive,
+  ref,
+  watch
+} from 'vue';
 import { formatForTable } from './js/methods';
+import { useActionsStore } from '@/stores/actions.ts';
+import { handleScroll } from '@/js/pagination';
 
+const actionsStore = useActionsStore();
 const props = defineProps({
-  actions: Array,
-  typeObjects: Object
+  typeObjects: Object,
+  type: String,
+  responsibleUserId: Number
 });
+
+const state = reactive({
+  loader: false,
+  responsible_id: null,
+  id_object: null,
+  offset: 0,
+  isScrolling: false,
+  getActions: computed(() => actionsStore.getActions),
+  getActionsCount: computed(() => actionsStore.getActionsCount)
+});
+const scrollRef = ref(null);
+
+watch(
+  () => props.type,
+  async () => {
+    actionsStore.clearAllActions();
+    state.offset = 0;
+    await fetchActions();
+  }
+);
+watch(
+  () => props.responsibleUserId,
+  async () => {
+    actionsStore.clearAllActions();
+    state.offset = 0;
+    await fetchActions();
+  }
+);
 
 const typeObjectsHandle = ({ type_object }) => {
   return Object.assign(props.typeObjects)[type_object];
@@ -48,20 +89,82 @@ const showAction = item => {
 const formatForTables = actions => {
   return formatForTable(actions);
 };
+
+const fetchActions = async () => {
+  try {
+    state.loader = true;
+    await actionsStore.fetchActionsByObject({
+      type_object: props.type,
+      responsible_id: props.responsibleUserId,
+      id_object: state.id_object,
+      offset: state.offset
+    });
+    state.loader = false;
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+const paginationFetch = async () => {
+  state.loader = true;
+  state.offset += 1;
+  await fetchActions();
+  state.loader = false;
+};
+
+const changeScroll = parametr => {
+  state.isScrolling = parametr;
+};
+
+const callPagination = event => {
+  if (scrollRef.value) {
+    handleScroll(
+      event,
+      paginationFetch,
+      state.getActionsCount,
+      state.getActions.length,
+      changeScroll,
+      state.isScrolling,
+      '.scroll-table',
+      document
+    );
+  }
+};
+
+onMounted(async () => {
+  actionsStore.clearAllActions();
+  fetchActions();
+  scrollRef.value = document.querySelector('.scroll-table');
+
+  nextTick(() => {
+    if (scrollRef.value) {
+      scrollRef.value.addEventListener('scroll', callPagination);
+    }
+  });
+});
+
+onUnmounted(() => {
+  nextTick(() => {
+    if (scrollRef.value) {
+      scrollRef.value.removeEventListener('scroll', callPagination);
+    }
+  });
+});
 </script>
 
-<style>
-.action-body {
+<style scoped>
+.scroll-table {
   width: 80%;
+  height: 80vh;
 }
-.action-body > table {
+.scroll-table > table {
   width: 100%;
   margin-top: 0px;
 }
-.action-body > table * {
+.scroll-table > table * {
   font-size: 16px;
 }
-.action-body .action-description > p {
+.scroll-table .action-description > p {
   margin: 0px !important;
   padding: 0px;
   text-align: start;

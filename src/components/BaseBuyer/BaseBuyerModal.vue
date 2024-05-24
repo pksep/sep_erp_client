@@ -6,7 +6,6 @@
         <h3>Добавить покупателя</h3>
         <h4>База покупателя</h4>
         <TableBuyer
-          :allBuyer="state.allBuyer"
           @unmount="unmount_table_buyer"
           :hide_filter_responsibil="true"
         />
@@ -26,12 +25,10 @@
 </template>
 <script setup>
 import TableBuyer from './TableBuyer';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
-import { useBuyerStore } from '@/stores/buyer';
 import { useModal } from '@/extensions/useModal';
 
-const buyerStore = useBuyerStore();
 const emits = defineEmits(['unmount']);
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -39,7 +36,6 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 const authStore = useAuthStore();
 const state = reactive({
   buyer: null,
-  allBuyer: computed(() => buyerStore.allBuyer),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   )
@@ -53,10 +49,6 @@ const responseBuyer = () => {
   emits('unmount', state.buyer);
   return destroyModalF();
 };
-
-onMounted(() => {
-  buyerStore.fetchAllBuyers(true);
-});
 </script>
 <style scoped>
 .tr-select {
