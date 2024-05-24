@@ -54,6 +54,7 @@
       :typeMaterial="state.selectInstance"
       v-if="state.keyModals"
       :key="state.keyModals"
+      :instance="Number(route.params.instance)"
       :type_open="typeOpenModal"
     />
     <Loader v-if="state.loader" />
