@@ -149,7 +149,7 @@
                 <a class="href">{{ detal.deficit_by_sclad }}</a>
               </td>
               <!-- Потребность по заказам склада -->
-              <td class="center">{{ detal.detal_quantity }}</td>
+              <td class="center">{{ detal.quantity }}</td>
               <!-- Количество деталей -->
               <td class="center min_width-100">
                 {{ detal.remainder_after_coming - detal.min_remaining }}
@@ -194,7 +194,7 @@
               <td class="center">
                 {{
                   detal.metalloworking_kolvo +
-                  detal.detal_quantity -
+                  detal.quantity -
                   detal.deficit_by_sclad
                 }}
               </td>
@@ -202,7 +202,7 @@
               <td
                 v-if="
                   detal.metalloworking_kolvo +
-                    detal.detal_quantity -
+                    detal.quantity -
                     detal.deficit_by_sclad >=
                   detal.min_remaining
                 "

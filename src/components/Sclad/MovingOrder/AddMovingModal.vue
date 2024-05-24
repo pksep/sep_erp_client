@@ -78,7 +78,7 @@
               <td>{{ prod.articl }}</td>
               <td>{{ prod.name }}</td>
               <td class="center">шт</td>
-              <td class="center">{{ prod.product_quantity }}</td>
+              <td class="center">{{ prod.quantity }}</td>
               <td contenteditable="true" @keyup="e => editMove(inx, e.target)">
                 {{ prod.movind_kolvo }}
               </td>

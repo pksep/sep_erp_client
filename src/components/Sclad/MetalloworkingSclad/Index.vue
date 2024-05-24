@@ -242,7 +242,7 @@
             </td>
             <!-- Дефицит с уч. мин. остатка -->
             <td id="th10" class="center">
-              {{ metalowork?.detal?.detal_quantity }}
+              {{ metalowork?.detal?.quantity }}
             </td>
             <!-- Кол-во на складе -->
             <td id="th11" class="center">
@@ -539,7 +539,7 @@ const precentWorks = metal => {
 
 const returnDificits = detal => {
   if (!detal) return 0;
-  const kol = detal?.detal_quantity;
+  const kol = detal?.quantity;
   return returnDificit(detal, kol);
 };
 

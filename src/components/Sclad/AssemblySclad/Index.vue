@@ -118,8 +118,8 @@
             <td class="center" id="th11">
               {{
                 assemble?.type_izd === 'cbed'
-                  ? assemble.cbed?.cbed_quantity
-                  : assemble.cbed?.product_quantity
+                  ? assemble.cbed?.quantity
+                  : assemble.cbed?.quantity
               }}
             </td>
             <!-- Кол-во на складе -->
@@ -418,7 +418,7 @@ const OpenWorkersForIzd = ass => {
 
 const returnDificits = (cbed, type) => {
   if (!cbed) return 0;
-  const kol = type == 'cbed' ? cbed?.cbed_quantity : cbed?.product_quantity;
+  const kol = type == 'cbed' ? cbed?.quantity : cbed?.quantity;
   return returnDificit(cbed, kol);
 };
 

@@ -502,7 +502,7 @@ const pushingComplect = async () => {
         name: iz.cb.name,
         count_to_obj: iz.kol,
         ez: iz.ez,
-        quantity: cbed.cbed_quantity,
+        quantity: cbed.quantity,
         ...cbed,
         count_to_needs: needs_by_parent_scald_orders
       });
@@ -543,7 +543,7 @@ const pushingComplect = async () => {
         name: iz.det.name,
         count_to_obj: iz.kol,
         ez: iz.ez,
-        quantity: detal.detal_quantity,
+        quantity: detal.quantity,
         ...detal,
         count_to_needs: needs_by_parent_scald_orders
       });
