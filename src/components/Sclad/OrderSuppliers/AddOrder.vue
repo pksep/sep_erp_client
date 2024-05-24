@@ -239,13 +239,7 @@
                   {{ obj.name }}
                 </td>
                 <td class="center">
-                  {{
-                    state.typeComing == 'Изделии'
-                      ? obj.product_kolvo
-                      : state.typeComing == 'Сборки'
-                        ? obj.cbed_kolvo
-                        : obj.detal_kolvo
-                  }}
+                  {{ obj.quantity }}
                 </td>
                 <!-- На складе -->
                 <td class="center">

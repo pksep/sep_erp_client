@@ -322,7 +322,7 @@ export default {
 
       function isShipments(izd) {
         return (
-          izd.product_kolvo + izd.assemble_kolvo - izd.shipments_kolvo >=
+          izd.quantity + izd.assemble_kolvo - izd.shipments_kolvo >=
           izd.min_remaining
         );
       }

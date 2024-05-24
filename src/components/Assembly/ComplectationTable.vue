@@ -67,7 +67,7 @@ onMounted(async () => {
           name: iz.cb.name,
           kol: iz.kol,
           ez: iz.ez,
-          kol_all: cbed.cbed_kolvo,
+          kol_all: cbed.quantity,
           dificit: cbed.deficit
         });
       }
@@ -88,7 +88,7 @@ onMounted(async () => {
           name: iz.det.name,
           kol: iz.kol,
           ez: iz.ez,
-          kol_all: detal.detal_kolvo,
+          kol_all: detal.quantity,
           dificit: detal.deficit
         });
       }
