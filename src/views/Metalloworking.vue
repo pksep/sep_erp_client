@@ -423,7 +423,7 @@ import OperationModal from '@/components/Sclad/WorkingsOperations';
 import { usePrintTable } from '@/mixins/composable/usePrintTable';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
-import { dotaToFormat } from '@/js';
+import { dateToFormat } from '@/js';
 
 const store = useStore();
 const state = reactive({
@@ -534,7 +534,7 @@ const precentWorks = metal => {
 const returnFirstDate = metall => {
   const { shipments } = metall?.detal;
   return shipments && shipments.length
-    ? dotaToFormat(shipments[0].date_shipments)
+    ? dateToFormat(shipments[0].date_shipments)
     : '-';
 };
 

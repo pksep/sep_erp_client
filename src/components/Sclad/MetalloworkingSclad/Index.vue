@@ -387,7 +387,7 @@ import OperationPathModal from '@/components/Metalloworking/OperationPathMetalow
 
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
-import { dotaToFormat } from '@/js';
+import { dateToFormat } from '@/js';
 
 const store = useStore();
 
@@ -554,7 +554,7 @@ const showInformIzdel = id => {
 const returnFirstDate = metall => {
   const { shipments } = metall?.detal;
   return shipments && shipments.length
-    ? dotaToFormat(shipments[0].date_shipments)
+    ? dateToFormat(shipments[0].date_shipments)
     : '-';
 };
 

@@ -90,7 +90,7 @@
                   {{ state.shipments?.product?.fabricNumber }}
                 </td>
                 <td class="center">
-                  {{ dotaToFormat(state.shipments.date_shipments) }}
+                  {{ dateToFormat(state.shipments.date_shipments) }}
                 </td>
                 <td class="center cursor" @click="selectUser('executor')">
                   {{
@@ -134,7 +134,7 @@
                   <td class="center">0</td>
                   <!-- Потребность к отгрузке -->
                   <td class="center">{{ sh?.product?.fabricNumber }}</td>
-                  <td class="center">{{ dotaToFormat(sh.date_shipments) }}</td>
+                  <td class="center">{{ dateToFormat(sh.date_shipments) }}</td>
                   <td class="center cursor" @click="selectUser('executor')">
                     {{
                       state.creater_user
@@ -229,7 +229,7 @@ import DatePicterCustom from '@/UI/DatePicter';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import TableDocument from '@/components/FileBase/TableDocument';
 import KomplectModal from '@/components/IssueShipment/KomplectModal';
-import { dotaToFormat, showMessage } from '@/js';
+import { dateToFormat, showMessage } from '@/js';
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
 import { dateToTimestampFormat } from '@/js';

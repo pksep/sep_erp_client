@@ -32,9 +32,9 @@
               @click="openShipments(shipment.id)"
             >
               <td>{{ shipment.number_order }}</td>
-              <td class="center">{{ dotaToFormat(shipment.date_order) }}</td>
+              <td class="center">{{ dateToFormat(shipment.date_order) }}</td>
               <td class="center">
-                {{ dotaToFormat(shipment?.date_shipments) }}
+                {{ dateToFormat(shipment?.date_shipments) }}
               </td>
               <td class="center">{{ shipment.kolvoIzd }}</td>
             </tr>
@@ -67,7 +67,7 @@
                 <td class="center">
                   {{
                     returnShipmentsKolvo(state.shipments_arr) ||
-                    dotaToFormat(work?.working?.date_shipments)
+                    dateToFormat(work?.working?.date_shipments)
                   }}
                 </td>
                 <td class="center">{{ work.count_shipments }}</td>
@@ -108,7 +108,7 @@ import { reactive, onMounted } from 'vue';
 import { useStore } from 'vuex';
 import { useModal } from '@/mixins/composable/useModal';
 import shipmentForIzd from '@/mixins/composable/shipmentsForIzd';
-import { dotaToFormat } from '@/js';
+import { dateToFormat } from '@/js';
 
 const store = useStore();
 
@@ -157,7 +157,7 @@ const openScladShipments = work => {
 
 const returnShipmentsKolvo = shipments => {
   for (const item of shipments) {
-    if (item.date_shipments) return dotaToFormat(item.date_shipments);
+    if (item.date_shipments) return dateToFormat(item.date_shipments);
   }
 };
 

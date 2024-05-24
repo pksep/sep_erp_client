@@ -110,7 +110,7 @@ const addNull = str => (str.length <= 1 ? '0' + str : str);
  * @param date
  * @returns
  */
-const dotaToFormat = date =>
+const dateToFormat = date =>
   new Date(date).toLocaleString('ru-RU').split(',')[0];
 
 /**
@@ -376,7 +376,7 @@ export {
   shipmentsNullOne,
   toFormatString,
   parseDate,
-  dotaToFormat,
+  dateToFormat,
   dateToTimestampFormat,
   comparisonTimestamp
 };

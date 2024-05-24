@@ -115,11 +115,11 @@
                     class="td-row"
                   >
                     <td>{{ shipments.number_order }}</td>
-                    <td>{{ dotaToFormat(shipments.date_order) }}</td>
+                    <td>{{ dateToFormat(shipments.date_order) }}</td>
                     <td>{{ returnNameProduct(shipments.productId) }}</td>
                     <td class="center">{{ shipments.kol }}</td>
                     <td>{{ shipments.base }}</td>
-                    <td>{{ dotaToFormat(shipments.date_shipments) }}</td>
+                    <td>{{ dateToFormat(shipments.date_shipments) }}</td>
                     <td class="center">
                       <img
                         src="@/assets/img/link.jpg"
@@ -167,7 +167,7 @@ import TableBuyer from '@/components/BaseBuyer/TableBuyer';
 import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import { dotaToFormat } from '@/js';
+import { dateToFormat } from '@/js';
 
 const store = useStore();
 const router = useRouter();

@@ -124,7 +124,7 @@
           {{ shipments.status }}
         </td>
         <td>
-          {{ dotaToFormat(shipments.date_shipments) }}
+          {{ dateToFormat(shipments.date_shipments) }}
         </td>
         <td>{{ shipments?.sh_complit?.date_shipments_fakt }}</td>
         <td class="center fix_size" v-if="!state.description_show">
@@ -183,7 +183,7 @@ import DescriptionModal from '@/UI/DescriptionModal';
 import AddWaybill from '@/components/Sclad/Complect/AddWaybill';
 import { reactive, computed, watch } from 'vue';
 import { useStore } from 'vuex';
-import { dotaToFormat } from '@/js/';
+import { dateToFormat } from '@/js/';
 
 const store = useStore();
 

@@ -612,7 +612,7 @@ import { useRouter } from 'vue-router';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useStore } from 'vuex';
 import { usePrintTable } from '@/mixins/composable/usePrintTable';
-import { dotaToFormat } from '@/js';
+import { dateToFormat } from '@/js';
 
 const router = useRouter();
 const store = useStore();
@@ -740,7 +740,7 @@ const returnDateShipments = metall => {
   const shipments = metall?.detal?.shipments;
 
   if (!shipments?.length) return '-';
-  return dotaToFormat(shipments[0]?.date_shipments);
+  return dateToFormat(shipments[0]?.date_shipments);
 };
 
 const toSetOrders = shipments => {

@@ -27,7 +27,7 @@
               <td>{{ shipment.number_order }}</td>
               <td class="center">{{ shipment.date_order }}</td>
               <td class="center">
-                {{ dotaToFormat(shipment?.date_shipments) }}
+                {{ dateToFormat(shipment?.date_shipments) }}
               </td>
               <td class="center">{{ shipment.quantity }}</td>
             </tr>
@@ -57,7 +57,7 @@ import { random } from 'lodash';
 import WorkerModal from '../WorkerModal';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
 import { useModal } from '@/mixins/composable/useModal';
-import { dotaToFormat } from '@/js';
+import { dateToFormat } from '@/js';
 import { reactive, onMounted, computed } from 'vue';
 import { useStore } from 'vuex';
 

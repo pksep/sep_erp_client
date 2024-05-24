@@ -302,7 +302,7 @@ import {
   onUnmounted
 } from 'vue';
 import { useStore } from 'vuex';
-import { dotaToFormat } from '@/js';
+import { dateToFormat } from '@/js';
 
 const store = useStore();
 
@@ -428,7 +428,7 @@ const toUnmountSetOrdersAss = async work => {
 const returnFirstDate = ass => {
   const { shipments } = ass?.cbed;
   return shipments && shipments.length
-    ? dotaToFormat(shipments[0].date_shipments)
+    ? dateToFormat(shipments[0].date_shipments)
     : '-';
 };
 

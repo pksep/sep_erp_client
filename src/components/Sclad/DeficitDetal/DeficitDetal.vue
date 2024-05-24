@@ -134,7 +134,7 @@
               <td class="center">
                 {{
                   detal.shipments[0]?.date_shipments
-                    ? dotaToFormat(detal.shipments[0]?.date_shipments)
+                    ? dateToFormat(detal.shipments[0]?.date_shipments)
                     : '-'
                 }}
               </td>
@@ -302,7 +302,7 @@
 
 <script setup>
 import { random } from 'lodash';
-import { dotaToFormat, showMessage } from '@/js';
+import { dateToFormat, showMessage } from '@/js';
 import { lessPlusNum } from '@/js/methods';
 import DescriptionModal from '@/UI/DescriptionModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';

@@ -68,7 +68,7 @@
                   {{ order.number_order }}
                 </td>
                 <td @click="openShipments(order.id)" class="td-row">
-                  {{ dotaToFormat(order.date_shipments) }}
+                  {{ dateToFormat(order.date_shipments) }}
                 </td>
               </tr>
               <tr v-if="state.metalloworing && state.metalloworing.length">
@@ -137,7 +137,7 @@ import { handleScroll } from '@/js/pagination';
 import WorkerModal from '@/components/Sclad/WorkerModal';
 import { useStore } from 'vuex';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
-import { dotaToFormat } from '@/js/';
+import { dateToFormat } from '@/js/';
 
 const store = useStore();
 
