@@ -1,7 +1,7 @@
-import store from '../store/';
 import { toFormatString } from '.';
 import { getFirstUnits } from './edizm';
 import { returnShipmentsDate } from './operation';
+import { useBuyerStore } from '@/stores/buyer';
 
 /**
  * Удаляет выделенный класс у переданного объекта и возвращает для нового
@@ -108,8 +108,9 @@ function sliceName(str, len = 22) {
 
 function getBuyerFilter(_id) {
   if (!_id) return 'На Склад';
+  const buyerStore = useBuyerStore();
 
-  const buyer = store.getters.allBuyer.filter(el => el.id == _id);
+  const buyer = buyerStore.allBuyer.filter(el => el.id == _id);
   if (buyer && buyer.length) return buyer[0].name;
   return 'На Склад';
 }

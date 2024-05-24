@@ -225,10 +225,12 @@ import TableZag from '@/components/Metalloworking/TableZag';
 import { checkedJsonList } from '@/components/IssueShipment/js/index';
 import MaterialInformation from '@/components/Materials/MaterialInformation';
 import { onMounted, reactive, defineAsyncComponent, watch } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
-import { useStore } from 'vuex';
+import { useModal } from '@/extensions/useModal';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
-const store = useStore();
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
 const emits = defineEmits(['unmount']);
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -408,8 +410,8 @@ onMounted(async () => {
 
   const ava =
     props.parametrs.type == 'cbed'
-      ? await store.dispatch('fetchCbedAva', obj.id)
-      : await store.dispatch('fetchProductAva', obj.id);
+      ? await cbedStore.fetchCbedAva(obj.id)
+      : await productStore.fetchProductAva(obj.id);
 
   if (ava?.path) state.ava_path = PATH_TO_FILE_CDN + ava.path;
   state.loader = true;
@@ -420,12 +422,12 @@ onMounted(async () => {
   ) {
     if (props.parametrs.type == 'cbed') {
       // Получаем сборку
-      let izd_detals = await store.dispatch('getOneCbEdField', {
+      let izd_detals = await cbedStore.getOneCbEdField({
         fields: 'detals',
         id: obj.id
       });
       !izd_detals ? (izd_detals = []) : (izd_detals = izd_detals.detals);
-      let izd_materials = await store.dispatch('getOneCbEdField', {
+      let izd_materials = await cbedStore.getOneCbEdField({
         fields: 'materials',
         id: obj.id
       });

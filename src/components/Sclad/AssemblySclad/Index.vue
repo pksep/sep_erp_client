@@ -2,7 +2,7 @@
   <div>
     <h3>Сборка Склад</h3>
 
-    <h4>Сортировка по родителю по родителю:</h4>
+    <h4>Сортировка по родителю:</h4>
     <SelectObject @unmount="unmount_select_object" />
 
     <div class="table_block">
@@ -268,12 +268,17 @@ import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Assembly/OperationPathModal';
-
+import { useAssembleStore } from '@/stores/assemble.ts';
 import { onMounted, reactive, watch, computed } from 'vue';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 import { dateToFormat } from '@/js';
-const store = useStore();
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+const authStore = useAuthStore();
+const assembleStore = useAssembleStore();
 const state = reactive({
   assembles: [],
   descriptionKey: null,
@@ -315,11 +320,11 @@ const state = reactive({
 
   hide_ths_print: ['th8', 'th9', 'th12', 'th14'],
   starting_print: false,
-  getShipments: computed(() => store.getters.getShipments),
-  getAssembles: computed(() => store.getters.getAssembles),
-  getWorkings: computed(() => store.getters.getWorkings),
+  getShipments: computed(() => assembleStore.getShipments),
+  getAssembles: computed(() => assembleStore.getAssembles),
+  getWorkings: computed(() => assembleStore.getWorkings),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'sclad',
       'changeEverything',
       'stockOrderAssembly',
@@ -332,14 +337,14 @@ const state = reactive({
 watch(
   () => state.sort_type,
   function (val) {
-    store.commit('sortAssemblyType', val);
+    assembleStore.sortAssemblyType(val);
   }
 );
 
 const unmount_select_object = async data => {
   if (!data) {
     state.loader = true;
-    store.commit('breackFIlterAssembl');
+    assembleStore.breackFIlterAssembl();
     state.loader = false;
     return null;
   }
@@ -350,19 +355,19 @@ const unmount_select_object = async data => {
   let children_cbeds = null;
   // Получить всех детей по выбранному объекту
   if (select_type == 'prod') {
-    const { cbeds } = await store.dispatch('getAllChildrensListProduct', {
+    const { cbeds } = await productStore.getAllChildrensListProduct({
       product_id: obj.id
     });
     if (cbeds) children_cbeds = cbeds;
   } else if (select_type == 'cbed') {
-    const { cbeds } = await store.dispatch('getAllChildrensListCbed', {
+    const { cbeds } = await cbedStore.getAllChildrensListCbed({
       cbed_id: obj.id
     });
     if (cbeds) children_cbeds = cbeds;
   }
   state.loader = false;
 
-  if (children_cbeds) store.commit('filterAssemblByShipments', children_cbeds);
+  if (children_cbeds) assembleStore.filterAssemblByShipments(children_cbeds);
   else
     return showMessage(
       '',
@@ -377,7 +382,7 @@ const unmount_promt = async isOk => {
   if (isOk) {
     state.loader = true;
     for (const item of state.seleciton_tr) {
-      await store.dispatch('fetchAssemblyDelete', item.id);
+      await assembleStore.fetchAssemblyDelete(item.id);
     }
   }
 
@@ -419,7 +424,7 @@ const returnDificits = (cbed, type) => {
 };
 
 const keySearch = str => {
-  store.commit('sortAssemply', str);
+  assembleStore.sortAssemply(str);
 };
 
 const showOperationLength = obj => {
@@ -446,7 +451,7 @@ const printPage = () => {
 };
 
 const exportToExcel = async () => {
-  const blob = await store.dispatch('fetchExportExcelAssembly');
+  const blob = await assembleStore.fetchExportExcelAssembly();
   if (!blob) return showMessage('', 'Не удалось сформировать таблицу', 'e');
 
   const link = document.createElement('a');
@@ -482,7 +487,7 @@ const returnStatus = (status, precent = null) => {
 };
 
 const toSetOrders = shipments => {
-  store.commit('filterAssemblByShipments', shipments.cbed_ids);
+  assembleStore.filterAssemblByShipments(shipments.cbed_ids);
 };
 
 const openIzd = ass => {
@@ -506,7 +511,7 @@ const returnFirstDate = ass => {
 };
 
 const toSetOrdersAss = work => {
-  store.commit('filterAssemblByShipments', work.cbed_ids);
+  assembleStore.filterAssemblByShipments(work.cbed_ids);
 };
 
 const returnShipmentsDateModal = (izd, type) => {
@@ -542,14 +547,14 @@ const openOperationPath = assemble => {
 
 const clearAllAssemble = async () => {
   state.loader = true;
-  store.commit('clearAssemble');
-  await store.dispatch('fetchAssemble');
+  assembleStore.clearAssemble();
+  await assembleStore.fetchAssemble();
   state.loader = false;
 };
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchAssemble');
+  await assembleStore.fetchAssemble();
   state.loader = false;
 });
 </script>

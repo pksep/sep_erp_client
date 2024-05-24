@@ -1,0 +1,42 @@
+import { defineStore } from 'pinia';
+
+export const useNotificationsStore = defineStore('notifications', {
+  state: () => ({
+    _userActionNotified: []
+  }),
+  getters: {
+    getUserActionNotified: state => state._userActionNotified
+  },
+  actions: {
+    addUserActionNotified(action) {
+      const lastItem = this._userActionNotified.at(-1);
+      const existingIndex = this._userActionNotified.findIndex(
+        item => item.id === action.id
+      );
+      if (this._userActionNotified.length >= 4) {
+        this._userActionNotified.shift();
+      }
+
+      if (existingIndex !== -1) {
+        this._userActionNotified[existingIndex] = { ...action };
+      } else {
+        if (action.message !== lastItem?.message) {
+          this._userActionNotified.push({ ...action });
+        }
+      }
+      setTimeout(() => {
+        this.removeUserActionNotified(action.id);
+      }, 7000);
+    },
+
+    removeUserActionNotified(_id) {
+      this._userActionNotified = this._userActionNotified.filter(
+        item => item.id !== _id
+      );
+    },
+
+    removeAllUserActionNotified() {
+      this._userActionNotified = [];
+    }
+  }
+});

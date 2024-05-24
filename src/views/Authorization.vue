@@ -103,11 +103,13 @@
 </template>
 <script setup>
 import { showMessage } from '@/js/';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
+const usersStore = useUsersStore();
+const authStore = useAuthStore();
 const router = useRouter();
 
 const emits = defineEmits(['exit']);
@@ -120,13 +122,13 @@ const state = reactive({
   passwordFlags: false,
   devMode: sessionStorage.getItem('devMode'),
 
-  getUsers: computed(() => store.getters.getUsers),
-  getAuth: computed(() => store.getters.getAuth)
+  getUsers: computed(() => usersStore.getUsers),
+  getAuth: computed(() => authStore.getAuth)
 });
 
 const inputPassword = ref(null);
 
-const unAuth = () => store.commit.unAuth;
+const unAuth = () => authStore.unAuth();
 
 const changeTabelUser = () => {
   state.getUsers.forEach(user => {
@@ -159,7 +161,7 @@ const tabelStrSplit = num => {
 const login = async () => {
   const password = inputPassword.value.value;
   if (password < 2) return 0;
-  const res = await store.dispatch('loginAuth', {
+  const res = await authStore.loginAuth({
     login: state.selectLogin,
     password
   });
@@ -215,7 +217,7 @@ const changeDevMode = () => {
 };
 
 onMounted(async () => {
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   if (state.getUsers.length) {
     state.selectLogin = state.getUsers[0].login;

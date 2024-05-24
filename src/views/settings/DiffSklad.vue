@@ -41,9 +41,11 @@
 </template>
 <script setup>
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useDeficitStore } from '@/stores/deficit.ts';
 
-const store = useStore();
+const authStore = useAuthStore();
+const deficitStore = useDeficitStore();
 const state = reactive({
   minRemainder: 0,
   recommendedRemainder: 0,
@@ -51,9 +53,9 @@ const state = reactive({
   loader: false,
 
   updateDeficit: false,
-  getDeficit: computed(() => store.getters.getDeficit),
+  getDeficit: computed(() => deficitStore.getDeficit),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('settings', 'changeEverything', 'deficit', true)
+    authStore.hasRoleAccess('settings', 'changeEverything', 'deficit', true)
   )
 });
 
@@ -75,7 +77,7 @@ const update = () => {
 
 const setUpdate = async () => {
   state.loader = true;
-  await store.dispatch('fetchUpdateDeficit', {
+  await deficitStore.fetchUpdateDeficit({
     minRemainder: Number(state.minRemainder),
     recommendedRemainder: Number(state.recommendedRemainder),
     id: state.id
@@ -87,7 +89,7 @@ const setUpdate = async () => {
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchDeficit');
+  await deficitStore.fetchDeficit();
   state.loader = false;
 
   if (state.getDeficit.length) {

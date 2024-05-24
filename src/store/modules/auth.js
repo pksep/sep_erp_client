@@ -18,7 +18,7 @@ export default {
       state =>
       (relativeItem, acessType, childItem, isChild = false) => {
         return isChild
-          ? state.roleAccesses.accesses[relativeItem]?.childrens[childItem][
+          ? state.roleAccesses?.accesses[relativeItem]?.childrens[childItem][
               acessType
             ]
           : state.roleAccesses?.accesses[relativeItem][acessType];

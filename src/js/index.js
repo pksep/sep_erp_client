@@ -1,5 +1,5 @@
-import store from '../store/';
 import { v4 } from 'uuid';
+import { useNotificationsStore } from '@/stores/notifications';
 
 const FORMAT_IMG = [
   'bmp',
@@ -36,6 +36,8 @@ const getReversDate = DAT => {
 };
 
 const showMessage = (title, message, type = 'i', id = v4()) => {
+  const notificationStore = useNotificationsStore();
+
   if (message) {
     let messageType;
     switch (type) {
@@ -53,8 +55,8 @@ const showMessage = (title, message, type = 'i', id = v4()) => {
         messageType = 'Уведомление';
         break;
     }
-    const commit = store.commit;
-    commit('addUserActionNotified', {
+
+    notificationStore.addUserActionNotified({
       title: title || messageType,
       message,
       type,

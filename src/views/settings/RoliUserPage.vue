@@ -102,27 +102,29 @@
 </template>
 
 <script setup>
-import { useStore } from 'vuex';
 import { showMessage } from '@/js/';
 import Checkbox from '@/UI/Checkbox.vue';
 import { computed, watchEffect, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useRolesStore } from '@/stores/roles.ts';
 
-const store = useStore();
+const authStore = useAuthStore();
+const rolesStore = useRolesStore();
 const state = reactive({
   selectModel: null,
   selectRole: null,
   loader: false,
   selectFieldItem: null,
 
-  allRoles: computed(() => store.getters.allRoles),
+  allRoles: computed(() => rolesStore.allRoles),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('settings', 'changeEverything', 'roles', true)
+    authStore.hasRoleAccess('settings', 'changeEverything', 'roles', true)
   )
 });
 
 const fetchRoles = async () => {
   state.loader = true;
-  await store.dispatch('fetchRoles');
+  await rolesStore.fetchRoles();
   changeRole(state.allRoles[0]?.id);
   state.loader = false;
 };
@@ -162,7 +164,7 @@ const update = async () => {
     id: state.selectRole.id,
     accesses: state.selectRole.accesses
   };
-  const result = await await store.dispatch('fetchUpdateAccessesRole', payload);
+  const result = await await rolesStore.fetchUpdateAccessesRole(payload);
 
   if (!result) {
     return showMessage('', 'Неудалось обновить доступы для роли.', 'e');

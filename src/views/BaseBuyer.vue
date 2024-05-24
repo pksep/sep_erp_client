@@ -6,7 +6,7 @@
           <h3>База Покупателей</h3>
           <div class="table-scroll">
             <TableBuyer
-              :allBuyer="state.allBuyer"
+              :allBuyer="state.allBuyers"
               @unmount="setBuyer"
               :attention="true"
               @sortToDate="sortToDate"
@@ -164,13 +164,17 @@ import random from 'lodash';
 import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import TableBuyer from '@/components/BaseBuyer/TableBuyer';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { dateToFormat } from '@/js';
+import { useBuyersStore } from '@/stores/buyers.ts';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useProductStore } from '@/stores/product';
 
-const store = useStore();
+const productStore = useProductStore();
 const router = useRouter();
+const authStore = useAuthStore();
+const buyersStore = useBuyersStore();
 
 const state = reactive({
   obj: {
@@ -190,16 +194,16 @@ const state = reactive({
   keyWhenModalGenerateFileOpen: random(10, 999),
   loader: false,
 
-  allBuyer: computed(() => store.getters.allBuyer),
-  allProduct: computed(() => store.getters.allProduct),
+  allBuyers: computed(() => buyersStore.allBuyers),
+  allProduct: computed(() => productStore.allProduct),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseBuyer', 'changeEverything')
+    authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   )
 });
 
 const setBuyer = async buyer => {
   state.loader = true;
-  const { documents, shipments } = await store.dispatch('fetchIncludesBuyer', {
+  const { documents, shipments } = await buyersStore.fetchIncludesBuyer({
     includes: ['documents', 'shipments'],
     id: buyer.id
   });
@@ -207,7 +211,7 @@ const setBuyer = async buyer => {
   buyer.shipments = shipments || [];
   state.loader = false;
 
-  store.commit('setBuyerState', buyer);
+  buyersStore.setBuyerState(buyer);
   state.buyer = buyer;
   state.obj.name = buyer.name;
   state.obj.inn = buyer.inn;
@@ -221,11 +225,11 @@ const setBuyer = async buyer => {
 };
 
 const unmount_attention = () => {
-  store.commit('filterToAttentionBuyer');
+  buyersStore.filterToAttentionBuyer();
 };
 
 const sortToDate = () => {
-  store.commit('filterBuyerToDate');
+  buyersStore.filterBuyerToDate();
 };
 
 const clickDoc = files => {
@@ -248,7 +252,7 @@ const ban = async () => {
   if (!state.buyer.id) return 0;
 
   state.loader = true;
-  await store.dispatch('fetchBuyerBan', state.buyer.id);
+  await buyersStore.fetchBuyerBan(state.buyer.id);
   state.loader = false;
 };
 
@@ -266,8 +270,8 @@ const returnNameProduct = id => {
 onMounted(async () => {
   state.loader = true;
 
-  await store.dispatch('fetchAllBuyers', true);
-  await store.dispatch('getAllProduct', {
+  await buyersStore.fetchAllBuyers(true);
+  await productStore.getAllProduct({
     light: true
   });
 

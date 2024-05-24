@@ -15,7 +15,7 @@
       </p>
     </div>
 
-    <h4>Сортировка по родителю по родителю:</h4>
+    <h4>Сортировка по родителю:</h4>
     <SelectObject @unmount="unmount_select_object" />
 
     <div class="body_container">
@@ -550,24 +550,38 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Assembly/OperationPathModal';
 
-import { usePrintTable } from '@/mixins/composable/usePrintTable';
+import { usePrintTable } from '@/extensions/usePrintTable';
 import { onMounted, reactive, computed, watch, nextTick } from 'vue';
-import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
 import { dateToFormat } from '@/js';
+import { useAssembleStore } from '@/stores/assemble.ts';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useScladStore } from '@/stores/sclad.ts';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
+import { useUsersStore } from '@/stores/users';
+
+const usersStore = useUsersStore();
+const productStore = useProductStore();
+const router = useRouter();
+const authStore = useAuthStore();
+const metalWorkingStore = useMetalworkingStore();
+const scladStore = useScladStore();
+const cbedStore = useCbedStore();
+const assembleStore = useAssembleStore();
 
 const props = defineProps({
   type_operation_id: Number,
   name_operaiton: String
 });
-const store = useStore();
-const { showOrHiddenTh, thToggleShow } = usePrintTable([
+
+const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th8',
   'th9',
   'th12',
   'th14'
 ]);
-const router = useRouter();
 
 const state = reactive({
   loader: true,
@@ -597,17 +611,15 @@ const state = reactive({
 
   assemble_props: null,
   keyOperationPathModal: null,
-
-  hide_ths_print: ['th7', 'th8', 'th16'],
   starting_print: false,
 
   css: {
     tbody_header: 'fixed_table_85'
   },
-  getAssembles: computed(() => store.getters.getAssembles),
-  getUsers: computed(() => store.getters.getUsers),
+  getAssembles: computed(() => assembleStore.getAssembles),
+  getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseBuyer', 'changeEverything')
+    authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   ),
   pathCDN: computed(() => PATH_TO_FILE_CDN)
 });
@@ -615,14 +627,14 @@ const state = reactive({
 watch(
   () => state.selectStatusOperation,
   val => {
-    store.commit('sortMaterialStatus', val);
+    metalWorkingStore.sortMaterialStatus(val);
   }
 );
 
 const unmount_select_object = async data => {
   if (!data) {
     state.loader = true;
-    store.commit('breackFIlterAssembl');
+    assembleStore.breackFIlterAssembl();
     state.loader = false;
     return null;
   }
@@ -633,19 +645,19 @@ const unmount_select_object = async data => {
   let children_cbeds = null;
   // Получить всех детей по выбранному объекту
   if (select_type == 'prod') {
-    const { cbeds } = await store.dispatch('getAllChildrensListProduct', {
+    const { cbeds } = await productStore.getAllChildrensListProduct({
       product_id: obj.id
     });
     if (cbeds) children_cbeds = cbeds;
   } else if (select_type == 'cbed') {
-    const { cbeds } = await store.dispatch('getAllChildrensListCbed', {
+    const { cbeds } = await cbedStore.getAllChildrensListCbed({
       cbed_id: obj.id
     });
     if (cbeds) children_cbeds = cbeds;
   }
   state.loader = false;
 
-  if (children_cbeds) store.commit('filterAssemblByShipments', children_cbeds);
+  if (children_cbeds) assembleStore.filterAssemblByShipments(children_cbeds);
   else
     return showMessage(
       '',
@@ -661,7 +673,7 @@ const unmount_marks = res => {
       state.assembly_set.marks.push(res);
 
     console.log(res);
-    store.commit('addMarksForAssembly', res);
+    assembleStore.addMarksForAssembly(res);
     showMessage('', 'Отметка о выполнении успешно создана', 's');
   } else showMessage('', 'Произошла ошибка при обработки запроса', 'e');
 };
@@ -672,11 +684,11 @@ const setObject = ass => {
 };
 
 const filterWorks = work => {
-  store.commit('filterAssemblByShipments', work.cbed_ids);
+  assembleStore.filterAssemblByShipments(work.cbed_ids);
 };
 
 const keySearch = str => {
-  store.commit('sortAssemply', str);
+  assembleStore.sortAssemply(str);
 };
 
 const returnDateShipments = ass => {
@@ -687,7 +699,7 @@ const returnDateShipments = ass => {
 };
 
 const toSetOrders = shipments => {
-  store.commit('filterAssemblByShipments', shipments.cbed_ids);
+  assembleStore.filterAssemblByShipments(shipments.cbed_ids);
 };
 
 // Формируем заявку в архиве
@@ -702,7 +714,7 @@ const shapeBid = async () => {
 
   showMessage('', 'Обработка началась, дождитесь результата...', '');
 
-  const res = await store.dispatch('fetchMetalloworkShapeBid', data);
+  const res = await metalWorkingStore.fetchMetalloworkShapeBid(data);
   if (!res || !res.pathZip)
     return showMessage('', 'Не удалось сформировать заявку', 'w');
   showMessage('', 'Заявка сформирована. Дождитесь загрузки.', 's');
@@ -720,7 +732,7 @@ const printPage = async () => {
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Операция: ' + props.name_operaiton,
-    ignoreElements: [...state.hide_ths_print, 'checbox_th', 'search_th'],
+    ignoreElements: [...hide_ths_print.value, 'checbox_th', 'search_th'],
     font_size: '10pt',
     maxWidth: '10%',
     onLoadingEnd: () => {
@@ -847,18 +859,15 @@ const getUserById = user_Id => {
 
 const clearAllAssembly = async () => {
   state.loader = true;
-  store.commit('clearAssemble');
+  assembleStore.clearAssemble();
   await initialAssembleTypeOperation();
   state.loader = false;
 };
 
 const initialAssembleTypeOperation = async () => {
   state.loader = true;
-  await store.dispatch(
-    'fetchAllAssembleTypeOperation',
-    props.type_operation_id
-  );
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await assembleStore.fetchAllAssembleTypeOperation(props.type_operation_id);
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   for (const item of state.getAssembles) {
     const newItem = { id: item.id, beforeCreateCount: 0, beforeName: '' };
@@ -869,10 +878,7 @@ const initialAssembleTypeOperation = async () => {
     );
     if (!beforeOperation || !beforeOperation.id) continue;
     // Получаем все марки для текузей операции
-    const marks = await store.dispatch(
-      'fetchMarksByOperation',
-      beforeOperation.id
-    );
+    const marks = await scladStore.fetchMarksByOperation(beforeOperation.id);
 
     if (marks && marks.length) {
       for (const mark of marks) {

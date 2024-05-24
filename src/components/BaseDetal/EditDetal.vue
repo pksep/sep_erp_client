@@ -222,17 +222,23 @@ import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import HaracteristicZag from './HaracteristicZag';
 import HistoryActions from '@/components/HistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
-import { useStore } from 'vuex';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { useRoute, useRouter } from 'vue-router';
 import { computed, onMounted, reactive, watch } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useDetalStore } from '@/stores/detal';
+import { useNavigationStore } from '@/stores/navigation';
+import { useUsersStore } from '@/stores/users';
 
+const usersStore = useUsersStore();
+const detalStore = useDetalStore();
 const router = useRouter();
 const route = useRoute();
-const store = useStore();
+const authStore = useAuthStore();
+const navigationStore = useNavigationStore();
 const props = defineProps(['editAndCopt']);
 
 const state = reactive({
@@ -289,10 +295,10 @@ const state = reactive({
   data_arr: [],
   loader: false,
   show_harater_zag: false,
-  getOneSelectDetal: computed(() => store.getters.getOneSelectDetal()),
-  getUsers: computed(() => store.getters.getUsers),
+  getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
+  getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseDetal', 'changeEverything')
+    authStore.hasRoleAccess('baseDetal', 'changeEverything')
   )
 });
 
@@ -434,7 +440,7 @@ const saveDetal = async () => {
   });
   state.formData.append('materialList', JSON.stringify(state.materialList));
   if (props.editAndCopt == 'true') {
-    const res = await store.dispatch('createNewDetal', state.formData);
+    const res = await detalStore.createNewDetal(state.formData);
     res &&
       showMessage(
         '',
@@ -442,7 +448,7 @@ const saveDetal = async () => {
         's'
       );
   } else {
-    const res = await store.dispatch('fetchUpdateDetal', state.formData);
+    const res = await detalStore.fetchUpdateDetal(state.formData);
     res &&
       showMessage(
         '',
@@ -456,7 +462,7 @@ const saveDetal = async () => {
 
 const clearData = () => {
   setTimeout(() => router.push('/basedetals'), 3000);
-  store.commit('delitPathNavigate', route.path);
+  navigationStore.delitPathNavigate(route.path);
 };
 
 const addPokMat = () => {
@@ -471,7 +477,7 @@ const showTechProcess = () => {
 
 const exit = () => {
   router.push('/basedetals');
-  store.commit('delitPathNavigate', route.path);
+  navigationStore.delitPathNavigate(route.path);
 };
 
 const historyAction = () => {
@@ -491,11 +497,11 @@ const showModalNode = () => {
 onMounted(async () => {
   if (!route.params?.id) return router.back();
 
-  const res = await store.dispatch('getOneDetal', route.params.id);
-  store.commit('addOneSelectDetal', res);
+  const res = await detalStore.getOneDetal(route.params.id);
+  detalStore.addOneSelectDetal(res);
 
   state.loader = true;
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   const detal = state.getOneSelectDetal;
   state.obj.articl = detal.articl;
@@ -513,10 +519,7 @@ onMounted(async () => {
     if (detal?.mat_zag_zam == e.id) state.mat_zag_zam = e;
   });
 
-  const { techProcesses } = await store.dispatch(
-    'getOneDetalTechProcess',
-    detal.id
-  );
+  const { techProcesses } = await detalStore.getOneDetalTechProcess(detal.id);
 
   if (techProcesses && props.editAndCopt == 'false') {
     state.techProcessID = techProcesses.id;
@@ -533,7 +536,7 @@ onMounted(async () => {
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
   );
 
-  state.data_arr = await store.dispatch('getAllDetalsArticl');
+  state.data_arr = await detalStore.getAllDetalsArticl();
   state.show_harater_zag = true;
   state.loader = false;
 });

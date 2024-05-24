@@ -46,12 +46,14 @@
 </template>
 <script setup>
 import { random } from 'lodash';
-import { useStore } from 'vuex';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import AddEditEquipment from '@/components/Equipment/AddEditEquipment';
 import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useEquipmentStore } from '@/stores/equipment.ts';
 
-const store = useStore();
+const equipmentStore = useEquipmentStore();
+const authStore = useAuthStore();
 const state = reactive({
   showIs: false,
   parametrs: null,
@@ -60,15 +62,10 @@ const state = reactive({
   equipmentPT: null,
   loader: false,
 
-  allEquipmentType: computed(() => store.getters.allEquipmentType),
-  allEquipmentPType: computed(() => store.getters.allEquipmentPType),
+  allEquipmentType: computed(() => equipmentStore.allEquipmentType),
+  allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'settings',
-      'changeEverything',
-      'equipment',
-      true
-    )
+    authStore.hasRoleAccess('settings', 'changeEverything', 'equipment', true)
   )
 });
 
@@ -78,24 +75,24 @@ const unmount = async res => {
 
   if (res.type == 'TYPE') {
     if (res.action == 'edit')
-      await store.dispatch('updateEquipmentType', {
+      await equipmentStore.updateEquipmentType({
         id: state.equipment.id,
         name: res.name
       });
     if (res.action == 'create')
-      await store.dispatch('addEquipmentType', { name: res.name });
+      await equipmentStore.addEquipmentType({ name: res.name });
   }
 
   if (res.type == 'PODTYPE') {
     if (res.action == 'create') {
       if (!state.equipment) return 0;
-      await store.dispatch('createEquipmentPT', {
+      await equipmentStore.createEquipmentPT({
         name: res.name,
         parentId: state.equipment.id
       });
     }
     if (res.action == 'edit') {
-      await store.dispatch('updateEquipmentPType', {
+      await equipmentStore.updateEquipmentPType({
         id: state.equipmentPT.id,
         name: res.name
       });
@@ -106,7 +103,7 @@ const unmount = async res => {
 const clickEquipmentType = equipment => {
   state.equipment = equipment;
   if (equipment.equipmentsPT)
-    store.commit('filterAllPTEquipment', state.equipment);
+    equipmentStore.filterAllPTEquipment(state.equipment);
 };
 
 const clickEquipmentPType = subtype => {
@@ -152,15 +149,15 @@ const edit = (equipment, type = 'edit') => {
 
 const remove = async type => {
   if (type == 'TYPE' && state.equipment)
-    await store.dispatch('removeEquipmentType', state.equipment.id);
+    await equipmentStore.removeEquipmentType(state.equipment.id);
   if (type == 'PODTYPE' && state.equipmentPT)
-    await store.dispatch('removeEquipmentPType', state.equipmentPT.id);
+    await equipmentStore.removeEquipmentPType(state.equipmentPT.id);
 };
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchAllEquipmentType');
-  await store.dispatch('getAllEquipmentPType');
+  await equipmentStore.fetchAllEquipmentType();
+  await equipmentStore.getAllEquipmentPType();
   state.loader = false;
 });
 </script>

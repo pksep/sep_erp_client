@@ -114,12 +114,12 @@ import KomplectCon from './KomplectCon';
 import { eSelectSpan } from '@/js/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
 import ShComplit from '@/components/Sclad/IssueToPull/ShComlitUpdateModal';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
 import { dateToFormat } from '@/js/';
+import { useShipmentStore } from '@/stores/shipments';
 
-const store = useStore();
+const shipmentsStore = useShipmentStore();
 
 const state = reactive({
   span: null,
@@ -136,21 +136,21 @@ const state = reactive({
 
   selected_complit: null,
   shipment_key: random(1, 999),
-  getShComplits: computed(() => store.getters.getShComplits)
+  getShComplits: computed(() => shipmentsStore.getShComplits)
 });
 
 const unmount_complit_modal = async () => {
   state.loader = true;
-  await store.dispatch('fetchShComplit');
+  await shipmentsStore.fetchShComplit();
   state.loader = false;
 };
 
 const changeDatePicterRange = val => {
-  store.commit('filterShComplitData', val);
+  shipmentsStore.filterShComplitData(val);
 };
 
 const keySearch = src => {
-  store.commit('shComplitSearch', src);
+  shipmentsStore.shComplitSearch(src);
 };
 
 const selectComplit = (complit, e) => {
@@ -172,7 +172,7 @@ const openComplect = sh => {
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchShComplit');
+  await shipmentsStore.fetchShComplit();
   state.loader = false;
 });
 </script>

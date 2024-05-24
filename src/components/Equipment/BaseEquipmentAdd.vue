@@ -175,14 +175,19 @@ import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
-
 import { onMounted, reactive, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { useStore } from 'vuex';
+import { useEquipmentStore } from '@/stores/equipment.ts';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useNavigationStore } from '@/stores/navigation';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
+const usersStore = useUsersStore();
+const authStore = useAuthStore();
 const router = useRouter();
 const route = useRoute();
+const equipmentStore = useEquipmentStore();
+const navigationStore = useNavigationStore();
 const state = reactive({
   equipmentT: null,
   equipmentPT: null,
@@ -213,11 +218,11 @@ const state = reactive({
   loader: false,
   attention: false,
   dataMedia: [],
-  allEquipmentType: computed(() => store.getters.allEquipmentType),
-  allEquipmentPType: computed(() => store.getters.allEquipmentPType),
-  getUsers: computed(() => store.getters.getUsers),
+  allEquipmentType: computed(() => equipmentStore.allEquipmentType),
+  allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
+  getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseEquipment', 'changeEverything')
+    authStore.hasRoleAccess('baseEquipment', 'changeEverything')
   )
 });
 
@@ -264,13 +269,13 @@ const addEquipment = () => {
   const files = state.docFiles.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
-  store.dispatch('createEquipment', state.formData);
-  state.exit();
+  equipmentStore.createEquipment(state.formData);
+  exit();
 };
 
 const clickEquipment = eq => {
   state.equipmentT = eq;
-  store.commit('filterAllPTEquipment', eq);
+  equipmentStore.filterAllPTEquipment(eq);
 };
 const clickEquipmentPT = eq => {
   state.equipmentPT = eq;
@@ -290,7 +295,6 @@ const file_unmount = e => {
   state.formData = e.formData;
 
   for (const file of state.formData.getAll('document')) {
-    // state.docFiles.push(file);
     const sliderData = {
       path: file.url,
       type: file.typefile,
@@ -306,16 +310,16 @@ const unmount_instrument = instrument => {
 };
 
 const searhType = eq => {
-  store.commit('searchTypeEq', eq);
+  equipmentStore.searchTypeEq(eq);
 };
 
 const searhPType = eq => {
-  store.commit('delitPathNavigate', eq);
+  navigationStore.delitPathNavigate(eq);
 };
 
 const exit = () => {
   router.push('/baseequipment');
-  store.commit('delitPathNavigate', route.path);
+  navigationStore.delitPathNavigate(route.path);
 };
 const unmount_filemodal = res => {
   if (res) state.docFiles = res;
@@ -331,9 +335,9 @@ const addFileModal = () => {
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchAllEquipmentType');
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
-  await store.dispatch('getAllEquipmentPType');
+  await equipmentStore.fetchAllEquipmentType();
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await equipmentStore.getAllEquipmentPType();
   state.loader = false;
 });
 </script>

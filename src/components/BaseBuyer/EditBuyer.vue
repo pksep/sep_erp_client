@@ -141,13 +141,16 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
 
 import { useRoute, useRouter } from 'vue-router';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
+import { useBuyersStore } from '@/stores/buyers.ts';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useNavigationStore } from '@/stores/navigation';
 
 const route = useRoute();
 const router = useRouter();
-const store = useStore();
-
+const buyersStore = useBuyersStore();
+const authStore = useAuthStore();
+const navigationStore = useNavigationStore();
 const state = reactive({
   obj: {
     id: null,
@@ -177,9 +180,9 @@ const state = reactive({
   fileModalKey: random(1, 999),
   id: null,
   dataMedia: [],
-  getSetBuyer: computed(() => store.getters.getSetBuyer),
+  getSetBuyer: computed(() => buyersStore.getSetBuyer),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseBuyer', 'changeEverything')
+    authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   )
 });
 
@@ -245,7 +248,8 @@ const addbuyer = async () => {
   state.formData.append('file_base', JSON.stringify(files));
 
   try {
-    await store.dispatch('updateOneBuyer', state.formData);
+    await buyersStore.updateOneBuyer(state.formData);
+
     showMessage(
       '',
       'Покупатель успешно обновлен. Перенаправление на главную страницу...',
@@ -253,7 +257,7 @@ const addbuyer = async () => {
     );
     setTimeout(() => {
       router.push('/basebuyer');
-      store.commit('delitPathNavigate', route.path);
+      navigationStore.delitPathNavigate(route.path);
     }, 3000);
   } catch (error) {
     console.error('Произошла ошибка при обновлении данных покупателя:', error);
@@ -303,7 +307,7 @@ const setBuyer = buyer => {
 
 const exit = () => {
   router.push('/basebuyer');
-  store.commit('delitPathNavigate', route.path);
+  navigationStore.delitPathNavigate(route.path);
 };
 
 const unmount_filemodal = res => {
@@ -320,7 +324,6 @@ const addFileModal = () => {
 
 onMounted(async () => {
   if (isEmpty(state.getSetBuyer)) return router.push('/basebuyer');
-
   setBuyer(state.getSetBuyer);
 });
 </script>

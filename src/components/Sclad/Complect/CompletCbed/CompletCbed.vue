@@ -16,12 +16,12 @@
   </div>
 </template>
 <script setup>
-import { useStore } from 'vuex';
 import SelectObject from '@/UI/SelectObject';
 import TableComplect from '@/components/Sclad/Complect/TableComplect';
 import { reactive, ref } from 'vue';
+import { useAssembleStore } from '@/stores/assemble.ts';
 
-const store = useStore();
+const assembleStore = useAssembleStore();
 const state = reactive({
   loader: false,
   parentType: null
@@ -31,7 +31,7 @@ const selectedObjectRef = ref(null);
 const unmount_select_object = data => {
   if (!data) {
     state.loader = true;
-    store.commit('breackFIlterAssembl');
+    assembleStore.breackFIlterAssembl();
     state.parentType = null;
     state.loader = false;
     return;

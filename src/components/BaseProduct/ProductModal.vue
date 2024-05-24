@@ -135,15 +135,14 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import TableSpetification from '@/components/CbEd/TableSptification';
-
 import { onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
+import { useProductStore } from '@/stores/product';
+
+const productStore = useProductStore();
 
 const emits = defineEmits(['unmount']);
 const props = defineProps(['id']);
-const store = useStore();
-
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -183,15 +182,6 @@ const showModalNode = () => {
   state.key_node_modal = random(1, 999);
 };
 
-// const setDocs = dc => {
-//   state.itemFiles = dc;
-//   state.keyWhenModalGenerateFileOpen = random(10, 999);
-// };
-
-// const isEmptyF = obj => {
-//   return isEmpty(obj);
-// };
-
 const showTechProcess = () => {
   state.techProcessKey = random(1, 999);
 };
@@ -200,25 +190,18 @@ onMounted(async () => {
   if (!props.id) return destroyModalF();
 
   state.loader = true;
-  state.selectedProduct = await store.dispatch('getAllProductById', props.id);
+  state.selectedProduct = await productStore.getAllProductById(props.id);
 
-  const { techProcesses } = await store.dispatch(
-    'getOneProductTechProcess',
+  const { techProcesses } = await productStore.getOneProductTechProcess(
     props.id
   );
-  console.log(techProcesses, 'TechProcess');
   if (techProcesses) {
-    console.log(
-      state.selectedProduct.techProcesses,
-      'state.selectedProduct.techProcesses'
-    );
     state.selectedProduct.techProcesses = techProcesses;
   }
   state.loader = false;
 
   if (isEmpty(state.selectedProduct)) return destroyModalF();
 
-  console.log('state.selectedProduct: ', state.selectedProduct);
   try {
     if (state.selectedProduct.materialList)
       state.materialList = JSON.parse(state.selectedProduct.materialList);

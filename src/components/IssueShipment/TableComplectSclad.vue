@@ -182,10 +182,12 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import DescriptionModal from '@/UI/DescriptionModal';
 import AddWaybill from '@/components/Sclad/Complect/AddWaybill';
 import { reactive, computed, watch } from 'vue';
-import { useStore } from 'vuex';
+import { useAssembleStore } from '@/stores/assemble';
+import { useShipmentStore } from '@/stores/shipments';
 import { dateToFormat } from '@/js/';
 
-const store = useStore();
+const shipmentsStore = useShipmentStore();
+const assembleStore = useAssembleStore();
 
 const emit = defineEmits(['unmount', 'unmount_sh_complit', 'unmount_search']);
 const props = defineProps({
@@ -226,7 +228,7 @@ const state = reactive({
   enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
   keyAddWaybill: random(1, 999),
   selectedAss: null,
-  getShipments: computed(() => store.getters.getShipments)
+  getShipments: computed(() => shipmentsStore.getShipments)
 });
 
 watch(
@@ -251,7 +253,7 @@ watch(
 
 const unmount_shpment = async () => {
   emit('unmount');
-  store.commit('pushAddShipments', state.arrShipmentsState);
+  shipmentsStore.pushAddShipments(state.arrShipmentsState);
 };
 
 const unmount_sh_complit = () => {
@@ -265,7 +267,7 @@ const keySearch = str => {
 const openWaybillModal = async shipments => {
   state.loader = true;
   const { productId } = shipments;
-  const assembly = await store.dispatch('fetchAsseblyByIzdId', {
+  const assembly = await assembleStore.fetchAsseblyByIzdId({
     id: productId,
     type_izd: 'prod'
   });
@@ -327,7 +329,7 @@ const openComplectation = sh => {
 
 const openDocuments = async shipments => {
   if (!shipments.id) return showMessage('', 'Документов нет', 'w');
-  const ships = await store.dispatch('fetchDocumentsShipments', shipments.id);
+  const ships = await shipmentsStore.fetchDocumentsShipments(shipments.id);
 
   if (ships.documents && ships.documents.length) {
     for (const doc of ships.documents) {

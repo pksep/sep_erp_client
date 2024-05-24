@@ -1,6 +1,16 @@
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import store from '@/store/index';
 import router from '@/router/index';
+import { useMaterialStore } from '@/stores/material';
+import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
+
+const store = () => {
+  return {
+    cbedStore: useCbedStore(),
+    materialStore: useMaterialStore(),
+    detalStore: useDetalStore()
+  };
+};
 
 let recursive = false;
 
@@ -30,13 +40,13 @@ async function checkedJsonList(izd, state, firstCalled = false) {
     // Пробегаемся по писку сборок и получаем для
     // них полные данне, чтобы рекурсивно получить содержимое
     for (const cb of list_cbed) {
-      const res = await store.dispatch('getOneCbEdSpetification', {
+      const res = await store().cbedStore.getOneCbEdSpetification({
         id: cb.cb.id,
         is_full: true
       });
       const materials = recursive
         ? { materials: [] }
-        : await store.dispatch('getOneCbEdField', {
+        : await store().cbedStore.getOneCbEdField({
             fields: 'materials',
             id: cb.cb.id
           });
@@ -51,7 +61,7 @@ async function checkedJsonList(izd, state, firstCalled = false) {
   if (izd.detals && izd.detals.length && izd.listDetal) {
     const list_detals = JSON.parse(izd.listDetal);
     for (const det in list_detals) {
-      const res = await store.dispatch('getOneDetalSpetification', {
+      const res = await store().detalStore.getOneDetalSpetification({
         id: list_detals[det].det.id,
         is_full: true
       });
@@ -211,25 +221,23 @@ async function pushElement(
       let ava_path;
       if (type == 'detal' || type == 'cbed') {
         if (type == 'detal') {
-          ava_path = await store.dispatch('fetchDetalAva', element.id);
-          const detalFolder = await store.dispatch(
-            'fetchIncludesAttributesDetal',
-            {
+          ava_path = await store().detalStore.fetchDetalAva(element.id);
+          const detalFolder =
+            await store().detalStore.fetchIncludesAttributesDetal({
               id: element.id,
               attributes: ['id', 'workpiece_characterization']
-            }
-          );
+            });
           if (detalFolder) Object.assign(element, detalFolder);
         }
 
         if (type == 'cbed')
-          ava_path = await store.dispatch('fetchCbedAva', element.id);
+          ava_path = await store().cbedStore.fetchCbedAva(element.id);
       }
       if (ava_path)
         ava_path = `${ava_path?.path ? PATH_TO_FILE_CDN + ava_path.path : ''}`;
 
       if (type == 'material') {
-        const res = await store.dispatch('fetchGetOneMaterial', {
+        const res = await store().materialStore.fetchGetOneMaterial({
           id: element.id,
           light: true
         });
@@ -276,7 +284,7 @@ async function parserListIzd(res, kol = 1, state) {
     const detals = res.listDetal ? JSON.parse(res.listDetal) : [];
     if (cbeds.length) {
       for (const inx in cbeds) {
-        const ress = await store.dispatch('getOneCbEdSpetification', {
+        const ress = await store().cbedStore.getOneCbEdSpetification({
           id: cbeds[inx].cb.id,
           is_full: false
         });

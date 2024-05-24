@@ -610,14 +610,33 @@ import OperationPathModal from '@/components/Metalloworking/OperationPathMetalow
 import { moreMinusNum } from '@/js/methods';
 import { useRouter } from 'vue-router';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
-import { useStore } from 'vuex';
-import { usePrintTable } from '@/mixins/composable/usePrintTable';
+import { usePrintTable } from '@/extensions/usePrintTable';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useDetalStore } from '@/stores/detal';
+import { useScladStore } from '@/stores/sclad';
+import { useCbedStore } from '@/stores/cbed';
+import { useOperationStore } from '@/stores/operation';
+import { useProductStore } from '@/stores/product';
+import { useShipmentStore } from '@/stores/shipments';
+import { useUsersStore } from '@/stores/users';
+import { useWorkingStore } from '@/stores/working';
 import { dateToFormat } from '@/js';
 
+const workingsStore = useWorkingStore();
+const usersStore = useUsersStore();
+const shipmentsStore = useShipmentStore();
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+const operationStore = useOperationStore();
+const detalStore = useDetalStore();
 const router = useRouter();
-const store = useStore();
+const authStore = useAuthStore();
+const metalWorkingStore = useMetalworkingStore();
+const scladStore = useScladStore();
+
 const props = defineProps(['type_operation_id', 'name_operaiton']);
-const { showOrHiddenTh, thToggleShow } = usePrintTable([
+const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th7',
   'th8',
   'th11',
@@ -657,26 +676,25 @@ const state = reactive({
   keyOperationPathModal: null,
   metaloworking_props: null,
 
-  hide_ths_print: ['th7', 'th8', 'th11', 'th25', 'th26', 'th27'],
   starting_print: false,
 
   css: {
     tbody_header: 'fixed_table_85'
   },
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('metalloworking', 'changeEverything')
+    authStore.hasRoleAccess('metalloworking', 'changeEverything')
   ),
-  getMetaloworkings: computed(() => store.getters.getMetaloworkings),
-  getUsers: computed(() => store.getters.getUsers),
-  getShipments: computed(() => store.getters.getShipments),
-  getWorkings: computed(() => store.getters.getWorkings),
+  getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
+  getUsers: computed(() => usersStore.getUsers),
+  getShipments: computed(() => shipmentsStore.getShipments),
+  getWorkings: computed(() => workingsStore.getWorkings),
   pathCDN: computed(() => PATH_TO_FILE_CDN)
 });
 
 watch(
   () => state.selectStatusOperation,
   val => {
-    store.commit('sortMaterialStatus', val);
+    metalWorkingStore.sortMaterialStatus(val);
   }
 );
 
@@ -694,7 +712,7 @@ const unmount_marks = res => {
 const unmountSelectObject = async data => {
   if (!data) {
     state.loader = true;
-    store.commit('breackFIlterMetal');
+    metalWorkingStore.breackFIlterMetal();
     state.loader = false;
     return null;
   }
@@ -704,10 +722,10 @@ const unmountSelectObject = async data => {
   // Получить всех детей по выбранному объекту
   const { detals } =
     select_type == 'prod'
-      ? await store.dispatch('getAllChildrensListProduct', {
+      ? await productStore.getAllChildrensListProduct({
           product_id: obj.id
         })
-      : await store.dispatch('getAllChildrensListCbed', {
+      : await cbedStore.getAllChildrensListCbed({
           cbed_id: obj.id
         });
   state.loader = false;
@@ -721,7 +739,7 @@ const unmountSelectObject = async data => {
   }
 
   const detal_ids = detals.map(el => el.id);
-  store.commit('filterMetaloworkingByShipments', detal_ids);
+  metalWorkingStore.filterMetaloworkingByShipments(detal_ids);
 };
 
 const setMetalloworking = metall => {
@@ -729,11 +747,11 @@ const setMetalloworking = metall => {
 };
 
 const toSetOrdersMetal = work => {
-  store.commit('filterMetaloworkingByShipments', work.detal_ids);
+  metalWorkingStore.filterMetaloworkingByShipments(work.detal_ids);
 };
 
 const keySearch = str => {
-  store.commit('sortMetallZag', str);
+  metalWorkingStore.sortMetallZag(str);
 };
 
 const returnDateShipments = metall => {
@@ -744,7 +762,7 @@ const returnDateShipments = metall => {
 };
 
 const toSetOrders = shipments => {
-  store.commit('filterMetaloworkingByShipments', shipments.detal_ids);
+  metalWorkingStore.filterMetaloworkingByShipments(shipments.detal_ids);
 };
 
 // Формируем заявку в архиве
@@ -759,7 +777,7 @@ const shapeBid = async () => {
 
   showMessage('', 'Обработка началась, дождитесь результата...', '');
 
-  const res = await store.dispatch('fetchMetalloworkShapeBid', data);
+  const res = await metalWorkingStore.fetchMetalloworkShapeBid(data);
   if (!res || !res.pathZip)
     return showMessage('', 'Не удалось сформировать заявку', 'w');
   showMessage('', 'Заявка сформирована. Дождитесь загрузки.', 's');
@@ -778,7 +796,7 @@ const printPage = async () => {
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Операция: ' + props.name_operaiton,
-    ignoreElements: [...state.hide_ths_print, 'checbox_th', 'search_th'],
+    ignoreElements: [...hide_ths_print.value, 'checbox_th', 'search_th'],
     font_size: '10pt',
     maxWidth: '10%',
     onLoadingEnd: () => {
@@ -863,7 +881,7 @@ const openOperation = (metal, type) => {
 
 const openDocuments = id => {
   if (!id) return false;
-  store.dispatch('fetchOneOperationById', id).then(res => {
+  operationStore.fetchOneOperationById(id).then(res => {
     if (res.documents && res.documents.length) {
       state.keyWhenModalGenerateFileOpen = random(1, 999);
       state.itemFiles = res.documents;
@@ -910,7 +928,7 @@ const workingForMarksHandle = (operation, marks) => {
 const showParents = async ({ id }) => {
   if (!id) return showMessage('', 'Произошла ошибка', 'w');
 
-  state.selectDetal = await store.dispatch('getOneDetal', id);
+  state.selectDetal = await detalStore.getOneDetal(id);
   state.keyParentsModal = random(1, 999);
 };
 
@@ -990,18 +1008,17 @@ const openOperationPath = metalowork => {
 
 const clearAllMetallworking = async () => {
   state.loader = true;
-  store.commit('clearMetallworking');
+  metalWorkingStore.clearMetallworking();
   await fetchMetallworking();
   state.loader = false;
 };
 
 const fetchMetallworking = async () => {
   state.loader = true;
-  await store.dispatch(
-    'fetchAllMetalloworkingTypeOperation',
+  await metalWorkingStore.fetchAllMetalloworkingTypeOperation(
     props.type_operation_id
   );
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   for (const item of state.getMetaloworkings) {
     const newItem = { id: item.id, beforeCreateCount: 0, beforeName: '' };
@@ -1013,10 +1030,7 @@ const fetchMetallworking = async () => {
 
     if (!beforeOperation || !beforeOperation.id) continue;
     // Получаем все марки для текущей операции операции
-    const marks = await store.dispatch(
-      'fetchMarksByOperation',
-      beforeOperation.id
-    );
+    const marks = await scladStore.fetchMarksByOperation(beforeOperation.id);
 
     if (marks && marks.length) {
       for (const mark of marks) {

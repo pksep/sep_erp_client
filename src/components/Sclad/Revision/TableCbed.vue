@@ -63,10 +63,10 @@ import { eSelectSpan } from '@/js/methods';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import PromptMiniModal from '@/UI/PromptMiniModal';
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
-import revisionTable from '@/mixins/composable/revision_table';
+import { useCbedStore } from '@/stores/cbed';
+import useRevisionTable from '@/extensions/useRevisionTable';
 
-const store = useStore();
+const cbedStore = useCbedStore();
 const emit = defineEmits(['unmount']);
 const state = reactive({
   tr: null,
@@ -76,10 +76,10 @@ const state = reactive({
   type_object: null,
   open_cbed: null,
   cbedModalKey: null,
-  allCbed: computed(() => store.getters.allCbed)
+  allCbed: computed(() => cbedStore.allCbed)
 });
 
-const { updateKolvo, unmount_prompt } = revisionTable(state, emit);
+const { updateKolvo, unmount_prompt } = useRevisionTable(state, emit);
 
 const setObject = async (cbed, e) => {
   state.selected = cbed;
@@ -91,7 +91,7 @@ const setObject = async (cbed, e) => {
 };
 
 const keySearch = str => {
-  store.commit('searchCbed', String(str));
+  cbedStore.searchCbed(String(str));
 };
 
 onMounted(() => {

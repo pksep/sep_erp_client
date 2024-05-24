@@ -339,12 +339,18 @@ import ProductList from '@/components/BaseProduct/AllProductModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
 import BaseProductAllModal from '@/components/BaseProduct/BaseProductAllModal';
-import { useStore } from 'vuex';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { dateToTimestampFormat } from '@/js';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useBuyerStore } from '@/stores/buyer';
+import { useProductStore } from '@/stores/product';
+import { useShipmentStore } from '@/stores/shipments';
 
-const store = useStore();
+const shipmentsStore = useShipmentStore();
+const productStore = useProductStore();
+const buyerStore = useBuyerStore();
+const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 
@@ -402,11 +408,11 @@ const state = reactive({
   changeKol: false,
   action_modal_key: null,
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('issueShipments', 'changeEverything')
+    authStore.hasRoleAccess('issueShipments', 'changeEverything')
   ),
-  allBuyer: computed(() => store.getters.allBuyer),
-  getOneShipments: computed(() => store.getters.getOneShipments),
-  getParentsShipments: computed(() => store.getters.getParentsShipments)
+  allBuyer: computed(() => buyerStore.allBuyer),
+  getOneShipments: computed(() => shipmentsStore.getOneShipments),
+  getParentsShipments: computed(() => shipmentsStore.getParentsShipments)
 });
 
 watch(
@@ -458,7 +464,7 @@ const unmount_product = async product => {
   state.kol = 1;
 
   state.loader = true;
-  state.select_product = await store.dispatch('getAllProductById', product.id);
+  state.select_product = await productStore.getAllProductById(product.id);
 
   await checkedJsonList(state.select_product, state, true);
   state.loader = false;
@@ -522,8 +528,7 @@ const editVariable = async () => {
   state.is_custom_product = state.getOneShipments.is_custom_product;
 
   if (state.getOneShipments.productId) {
-    const res = await store.dispatch(
-      'getAllProductByIdLight',
+    const res = await productStore.getAllProductByIdLight(
       state.getOneShipments.productId
     );
     if (res) state.select_product = res;
@@ -550,7 +555,7 @@ const editVariable = async () => {
 };
 
 const updateData = async (id = route.params.id) => {
-  const shipments = await store.dispatch('fetchAllShipmentsById', {
+  const shipments = await shipmentsStore.fetchAllShipmentsById({
     id,
     light: true
   });
@@ -558,12 +563,12 @@ const updateData = async (id = route.params.id) => {
     state.loader = false;
     return router.back();
   }
-  store.commit('setOneShipment', shipments);
+  shipmentsStore.setOneShipment(shipments);
   editVariable();
 
   const ship_id_for_children = shipments.parent_id || shipments.id;
 
-  const childrens = await store.dispatch('fetchIncludesFolderSh', {
+  const childrens = await shipmentsStore.fetchIncludesFolderSh('', {
     id: ship_id_for_children,
     includes: ['childrens']
   });
@@ -588,7 +593,7 @@ const addNewPositionProduct = async () => {
   await updateData(id);
   state.loader = false;
 
-  store.commit('filterToParentShipments', id);
+  shipmentsStore.filterToParentShipments(id);
 
   router.push(`/addorder/false/${id}/${0}`);
 };
@@ -756,7 +761,7 @@ const saveOrder = async () => {
       state.formData.append('data', JSON.stringify(data));
 
       state.loader = true;
-      const res = await store.dispatch('fetchUpdateShipments', state.formData);
+      const res = await shipmentsStore.fetchUpdateShipments(state.formData);
       state.loader = false;
 
       if (res) {
@@ -778,7 +783,7 @@ const saveOrder = async () => {
     state.formData.append('data', JSON.stringify(data));
 
     state.loader = true;
-    const res = await store.dispatch('fetchCreateShipments', state.formData);
+    const res = await shipmentsStore.fetchCreateShipments(state.formData);
 
     state.loader = false;
 
@@ -832,7 +837,7 @@ onMounted(async () => {
 
   state.loader = true;
 
-  await store.dispatch('fetchAllBuyers', true);
+  await buyerStore.fetchAllBuyers(true);
 
   state.list_cbed_detal = [];
   state.list_hidden_cbed_detal = [];
@@ -840,7 +845,7 @@ onMounted(async () => {
   if (edit === 'true') {
     await updateData();
   } else if (Number(parent_id)) {
-    store.commit('filterToParentShipments', Number(parent_id));
+    shipmentsStore.filterToParentShipments(Number(parent_id));
   }
 
   state.loader = false;

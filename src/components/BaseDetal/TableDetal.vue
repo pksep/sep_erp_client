@@ -1,12 +1,20 @@
 <template>
   <Loader v-if="state.loader" />
   <BasePaginationTable
-    paginationFetchName="getAllDetalPagination"
+    @paginationFetch="
+      data => {
+        detalStore.getAllDetalPagination(data);
+      }
+    "
     :isShowResponsibleFilter="false"
-    :itemsLength="state.allDetals?.length || 0"
+    :itemsLength="state.allDetal?.length || 0"
     type="detal"
-    clearAllItemsMutationName="clearDetal"
-    :totalItemsCount="store.getters.allDetalCount"
+    @clearAllItemsMutation="
+      () => {
+        detalStore.clearDetal();
+      }
+    "
+    :totalItemsCount="detalStore.allDetalCount"
     :withOperationsItemsCount="state.withOperationsDetalCount.length"
     :listDetal="props.listDetal"
   >
@@ -22,7 +30,7 @@
     </template>
     <template v-slot:table-body>
       <tr
-        v-for="detal in state.allDetals"
+        v-for="detal in state.allDetal"
         :key="detal"
         class="td-row"
         @click="
@@ -48,10 +56,10 @@
 </template>
 <script setup>
 import BasePaginationTable from '@/UI/BasePaginationTable';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
+import { useDetalStore } from '@/stores/detal';
 
-const store = useStore();
+const detalStore = useDetalStore();
 
 const props = defineProps({
   listDetal: {
@@ -63,14 +71,12 @@ const emit = defineEmits(['unmount_set_detal', 'unmount_db_set_detal']);
 const state = reactive({
   loader: false,
   withOperationsDetalCount: 0,
-  allDetals: computed(() => store.getters.allDetals)
+  allDetal: computed(() => detalStore.allDetal)
 });
 
 onMounted(async () => {
   state.loader = true;
-  state.withOperationsDetalCount = await store.dispatch(
-    'fetchAllDetalOperation'
-  );
+  state.withOperationsDetalCount = await detalStore.fetchAllDetalOperation();
   state.loader = false;
 });
 </script>

@@ -56,14 +56,13 @@
 import { random } from 'lodash';
 import WorkerModal from '../WorkerModal';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { dateToFormat } from '@/js';
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const emits = defineEmits(['unmount']);
-const store = useStore();
-
+const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 const props = defineProps({
@@ -81,7 +80,7 @@ const state = reactive({
   shipments_arr: [],
   allKolvo: 0,
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'sclad',
       'changeEverything',
       'deficitMaterial',

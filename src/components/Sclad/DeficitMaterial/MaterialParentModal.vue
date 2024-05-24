@@ -177,14 +177,13 @@
   </div>
 </template>
 <script setup>
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 
 import { reactive, onMounted } from 'vue';
-import { useStore } from 'vuex';
+import { useDeficitStore } from '@/stores/deficit.ts';
 
 const emits = defineEmits(['unmount']);
-const store = useStore();
-
+const deficitStore = useDeficitStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 const props = defineProps({
@@ -220,7 +219,7 @@ const returnEz = ez => {
 onMounted(async () => {
   if (!props.mat_id) return destroyModalF();
 
-  state.parents = await store.dispatch('fetchMatRemParent', props.mat_id);
+  state.parents = await deficitStore.fetchMatRemParent(props.mat_id);
   if (!state.parents) return destroyModalF();
 
   state.products = state.parents.filter(el => el.type == 'prod');

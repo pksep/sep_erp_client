@@ -292,12 +292,16 @@ import AddOrder from './AddOrder';
 import WorkerModal from '../WorkerModal';
 import { eSelectSpan } from '@/js/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
-
+import { useProvidersStore } from '@/stores/providers.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 import { reactive, onMounted, computed, nextTick } from 'vue';
-import { useStore } from 'vuex';
+import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useWorkingStore } from '@/stores/working';
 
-const store = useStore();
-
+const workingsStore = useWorkingStore();
+const authStore = useAuthStore();
+const providerStore = useProvidersStore();
+const metalWorkingStore = useMetalworkingStore();
 const state = reactive({
   showAddOrder: false,
   AddOrderKey: random(1, 999),
@@ -328,12 +332,11 @@ const state = reactive({
   middleware_delivery: [],
 
   update_mini_nav: 0,
-  getAllDeliveries: computed(() => store.getters.getAllDeliveries),
-  getAssembles: computed(() => store.getters.getAssembles),
-  getMetaloworkings: computed(() => store.getters.getMetaloworkings),
-  getWorkings: computed(() => store.getters.getWorkings),
+  getAllDeliveries: computed(() => providerStore.getAllDeliveries),
+  getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
+  getWorkings: computed(() => workingsStore.getWorkings),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'sclad',
       'changeEverything',
       'orderingSuppliers',
@@ -343,14 +346,14 @@ const state = reactive({
 });
 
 const unmount_order = () => {
-  store.dispatch('fetchGetDeliveries');
+  providerStore.fetchGetDeliveries();
   state.order_parametr = null;
 };
 
 const unmount_working = async _id => {
   if (!_id) return false;
-  store.commit('deleteOneWorkign', _id);
-  const works = await store.dispatch('fetchOneWorking', _id);
+  workingsStore.deleteOneWorkign(_id);
+  const works = await workingsStore.fetchOneWorking(_id);
   openWorkers(works);
 
   sortWorkers();
@@ -386,7 +389,7 @@ const filterType = number => {
   state.select_nav = number;
 
   // Очищаем временныйе массивы
-  store.commit('filterToSearchWorkings', '');
+  workingsStore.filterToSearchWorkings('');
   filterStrAss('');
   filterStrMetall('');
 
@@ -419,7 +422,7 @@ const filterType = number => {
 
 const getArchives = async () => {
   state.loader = true;
-  await store.dispatch('fetchAllWorkings', state.arhives);
+  await workingsStore.fetchAllWorkings(state.arhives);
   sortWorkers();
   state.loader = false;
 };
@@ -442,7 +445,7 @@ const sortWorkers = () => {
 const keySearch = str => {
   switch (state.select_nav) {
     case 1: // Показать все
-      store.commit('filterToSearchWorkings', str);
+      workingsStore.filterToSearchWorkings(str);
       filterStrAss(str);
       filterStrMetall(str);
       break;
@@ -458,7 +461,7 @@ const keySearch = str => {
       state.show_metall = true;
       break;
     case 5: // Получаем архив и заменяем все на Архив
-      store.commit('filterToSearchWorkings', str);
+      workingsStore.filterToSearchWorkings(str);
       filterStrAss(str);
       filterStrMetall(str);
       break;
@@ -516,8 +519,8 @@ const filterStrMetall = str => {
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchGetDeliveries');
-  await store.dispatch('fetchAllWorkings');
+  await providerStore.fetchGetDeliveries();
+  await workingsStore.fetchAllWorkings();
 
   sortWorkers();
 

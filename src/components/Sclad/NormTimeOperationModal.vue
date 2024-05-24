@@ -23,11 +23,17 @@
 </template>
 <script setup>
 import { OperationTime } from '@/js/operation';
-import { useStore } from 'vuex';
 import { onMounted, reactive } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
+import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
+import { useTechProcess } from '@/stores/techprocess';
 
-const store = useStore();
+const techProcessesStore = useTechProcess();
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+const detalStore = useDetalStore();
 
 const props = defineProps(['type', 'izdelie']);
 const emit = defineEmits([]);
@@ -48,27 +54,24 @@ onMounted(async () => {
   const { type } = props;
 
   if (type == 'cbed') {
-    const { techProcesses } = await store.dispatch(
-      'getOneCbedTechProcess',
+    const { techProcesses } = await cbedStore.getOneCbedTechProcess(
       props.izdelie.id
     );
     state.tp = techProcesses;
   } else if (type == 'det') {
-    const { techProcesses } = await store.dispatch(
-      'getOneDetalTechProcess',
+    const { techProcesses } = await detalStore.getOneDetalTechProcess(
       props.izdelie.id
     );
     state.tp = techProcesses;
   } else if (type == 'prod') {
-    const { techProcesses } = await store.dispatch(
-      'getOneProductTechProcess',
+    const { techProcesses } = await productStore.getOneProductTechProcess(
       props.izdelie.id
     );
     state.tp = techProcesses;
   } else return destroyModalF();
 
   if (state.tp && state.tp?.id) {
-    state.tp = await store.dispatch('fetchTechProcess', state.tp.id);
+    state.tp = await techProcessesStore.fetchTechProcess(state.tp.id);
     if (state.tp) state.operations = state.tp.operations;
   }
 });

@@ -205,12 +205,12 @@ import { eSelectSpan } from '@/js/methods';
 import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { reactive, computed, watch } from 'vue';
-import { useStore } from 'vuex';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
 import KomplectModal from '@/components/IssueShipment/KomplectModal';
 import { dateToFormat } from '@/js/';
+import { useShipmentStore } from '@/stores/shipments';
 
-const store = useStore();
+const shipmentsStore = useShipmentStore();
 
 const emit = defineEmits([
   'unmount',
@@ -266,7 +266,7 @@ const state = reactive({
   show_modal_shipments: false,
 
   enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
-  getShipments: computed(() => store.getters.getShipments)
+  getShipments: computed(() => shipmentsStore.getShipments)
 });
 
 watch(
@@ -324,7 +324,7 @@ const setShipments = (shipments, e) => {
     state.selectShipments = null;
   state.tr = eSelectSpan(state.tr, e);
 
-  store.commit('setOneShipment', shipments);
+  shipmentsStore.setOneShipment(shipments);
   state.selectShipments = shipments;
   emit('unmount', state.selectShipments);
 };
@@ -349,7 +349,7 @@ const openComplectation = sh => {
 
 const openDocuments = async shipments => {
   if (!shipments.id) return showMessage('', 'Документов нет', 'w');
-  const ships = await store.dispatch('fetchDocumentsShipments', shipments.id);
+  const ships = await shipmentsStore.fetchDocumentsShipments(shipments.id);
 
   if (ships.documents && ships.documents.length) {
     for (const doc of ships.documents) {

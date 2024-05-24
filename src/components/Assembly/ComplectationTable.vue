@@ -34,11 +34,16 @@
 </template>
 
 <script setup>
-import { useStore } from 'vuex';
 import { onMounted, reactive } from 'vue';
+import { useMaterialStore } from '@/stores/material';
+import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
+
+const cbedStore = useCbedStore();
+const detalStore = useDetalStore();
+const materialStore = useMaterialStore();
 
 const props = defineProps({ izdel: {} });
-const store = useStore();
 
 const state = reactive({
   load: false,
@@ -54,7 +59,7 @@ onMounted(async () => {
     try {
       const cb = JSON.parse(props.izdel.listCbed);
       for (const iz of cb) {
-        const cbed = await store.dispatch('getOneCbEdById', iz.cb.id);
+        const cbed = await cbedStore.getOneCbEdById(iz.cb.id);
         if (!cbed) continue;
         state.komplect.push({
           type: 'СБ',
@@ -74,7 +79,7 @@ onMounted(async () => {
     try {
       const det = JSON.parse(props.izdel.listDetal);
       for (const iz of det) {
-        const detal = await store.dispatch('getOneDetal', iz.det.id);
+        const detal = await detalStore.getOneDetal(iz.det.id);
         if (!detal) continue;
 
         state.komplect.push({
@@ -95,7 +100,7 @@ onMounted(async () => {
     try {
       const pd = JSON.parse(props.izdel.listPokDet);
       for (const iz of pd) {
-        const mat = await store.dispatch('fetchGetOneMaterial', {
+        const mat = await materialStore.fetchGetOneMaterial({
           id: iz.mat.id,
           light: true
         });
@@ -119,7 +124,7 @@ onMounted(async () => {
       const ml = JSON.parse(props.izdel.materialList);
 
       for (const iz of ml) {
-        const mat = await store.dispatch('fetchGetOneMaterial', {
+        const mat = await materialStore.fetchGetOneMaterial({
           id: iz.mat.id,
           light: true
         });

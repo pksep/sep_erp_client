@@ -193,12 +193,17 @@ import ListProvider from '@/components/BaseProvider/ListProvider';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-
+import { useEquipmentStore } from '@/stores/equipment.ts';
 import { reactive, computed, onMounted, onUpdated } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useNavigationStore } from '@/stores/navigation';
+import { useUsersStore } from '@/stores/users';
 
-const store = useStore();
+const usersStore = useUsersStore();
+const authStore = useAuthStore();
+const equipmentStore = useEquipmentStore();
+const navigationStore = useNavigationStore();
 const router = useRouter();
 const route = useRoute();
 const state = reactive({
@@ -235,17 +240,17 @@ const state = reactive({
   showModalFile: false,
   fileModalKey: random(1, 999),
   dataMedia: [],
-  allEquipmentType: computed(() => store.getters.allEquipmentType),
-  allEquipmentPType: computed(() => store.getters.allEquipmentPType),
-  equipment: computed(() => store.getters.equipment),
-  getUsers: computed(() => store.getters.getUsers),
+  allEquipmentType: computed(() => equipmentStore.allEquipmentType),
+  allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
+  equipment: computed(() => equipmentStore.equipment),
+  getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseEquipment', 'changeEverything')
+    authStore.hasRoleAccess('baseEquipment', 'changeEverything')
   )
 });
 
 onUpdated(() => {
-  if (isEmpty(store.getters.equipment)) router.push('/baseequipment');
+  if (isEmpty(equipmentStore.equipment)) router.push('/baseequipment');
 });
 
 const saveEquipment = () => {
@@ -277,13 +282,13 @@ const saveEquipment = () => {
 
   if (route.params.copy == 'false') {
     state.formData.append('id', state.obj.id);
-    store.dispatch('updateEquipment', state.formData);
+    equipmentStore.updateEquipment(state.formData);
   } else {
     if (!state.equipmentPT && !state.equipmentT) return 0;
     state.formData.append('parentId', state.equipmentPT.id);
     state.formData.append('rootParentId', state.equipmentT.id);
 
-    store.dispatch('createEquipment', state.formData);
+    equipmentStore.createEquipment(state.formData);
   }
 
   exit();
@@ -322,7 +327,7 @@ const checkedUpdate = () => {
 
   if (route.params.copy == 'false') {
     state.obj.parentId = state.equipment.equipmentPTypeId;
-    store.commit('filterAllEquipmentById', {
+    equipmentStore.filterAllEquipmentById({
       type: state.equipment.rootParentId,
       pType: state.equipment.equipmentPTypeId
     });
@@ -350,7 +355,7 @@ const checkedUpdate = () => {
 
 const clickEquipment = eq => {
   state.equipmentT = eq;
-  store.commit('filterAllPTEquipment', eq);
+  equipmentStore.filterAllPTEquipment(eq);
 };
 
 const clickEquipmentPT = eq => {
@@ -385,7 +390,7 @@ const unmount_instrument = instrument => {
 };
 const exit = () => {
   router.push('/baseequipment');
-  store.commit('delitPathNavigate', route.path);
+  navigationStore.delitPathNavigate(route.path);
 };
 const unmount_filemodal = res => {
   if (res) state.documents = res;
@@ -403,9 +408,9 @@ onMounted(async () => {
   if (!route.params.id) return router.push('/baseequipment');
 
   state.loader = true;
-  await store.dispatch('fetchOneEquipment', route.params.id);
+  await equipmentStore.fetchOneEquipment(route.params.id);
   await checkedUpdate();
-  await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   state.loader = false;
 });
 </script>

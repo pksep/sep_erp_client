@@ -88,7 +88,6 @@
 </template>
 <script setup>
 import { random } from 'lodash';
-import { useStore } from 'vuex';
 import { showMessage } from '@/js/';
 import { computed, reactive } from 'vue';
 import Assign from '@/components/FileBase/Assign';
@@ -97,8 +96,11 @@ import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
 import NodeTable from '@/components/FileBase/NodeTable';
 import FileWindow from '@/components/FileBase/FileWindow';
+import { useFilesStore } from '@/stores/files.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
-const store = useStore();
+const filesStore = useFilesStore();
+const authStore = useAuthStore();
 const state = reactive({
   itemFiles: null,
   changeType: 'Изменить тип',
@@ -118,7 +120,7 @@ const state = reactive({
   isUnpin: false,
 
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseFile', 'changeEverything')
+    authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
 
@@ -131,7 +133,7 @@ const unmount = res => {
   }
   if (res.files && res.files.length) {
     for (const file of res.files) {
-      store.commit('pushFilesMutation', file);
+      filesStore.pushFilesMutation(file);
     }
   }
   showMessage('', res.message, res.type);
@@ -139,7 +141,7 @@ const unmount = res => {
 
 const unmount_promt = async res => {
   state.isUnpin = res;
-  const result = await store.dispatch('bannedFiles', {
+  const result = await filesStore.bannedFiles({
     id: state.itemFiles.id,
     unpin: state.isUnpin
   });
@@ -154,7 +156,7 @@ const changeEnv = env => {
 };
 
 const getFilesToClick = file => {
-  store.dispatch('fetchFileById', file.id).then(res => {
+  filesStore.fetchFileById(file.id).then(res => {
     state.itemFiles = { ...res, type_open_modal: 'edit' };
     state.nodeTableKey = random(5, 999);
   });
@@ -165,7 +167,7 @@ const dbPushFile = file => {
     state.keyWhenModalGenerateFileOpen = random(5, 999);
     state.showModalOpenFile = true;
   } else {
-    store.dispatch('fetchFileById', file.id).then(res => {
+    filesStore.fetchFileById(file.id).then(res => {
       if (!res) return false;
       state.itemFiles = { ...res, type_open_modal: 'edit' };
       state.keyWhenModalGenerateFileOpen = random(5, 999);
@@ -185,8 +187,8 @@ const changeTypeF = () => {
     return showMessage('', 'Файлу уже присвоен выбранный вами Тип', 'w');
   state.typeDocs.forEach(type => {
     if (type == state.changeType)
-      store
-        .dispatch('checkedType', {
+      filesStore
+        .checkedType({
           id: state.itemFiles.id,
           type: state.changeType
         })

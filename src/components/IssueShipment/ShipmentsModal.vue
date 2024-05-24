@@ -213,14 +213,17 @@ import DetalModal from '@/components/BaseDetal/DetalModal';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import Shipment from '@/components/Sclad/IssueToPull/ShComlitModal';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
 import { differencesShipments } from '@/js/';
-import { useStore } from 'vuex';
 import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useBuyerStore } from '@/stores/buyer';
+import { useShipmentStore } from '@/stores/shipments';
 
-const store = useStore();
-
+const shipmentsStore = useShipmentStore();
+const buyerStore = useBuyerStore();
+const authStore = useAuthStore();
 const props = defineProps({
   id_shipments: {},
   shipment_sclad: {
@@ -265,9 +268,9 @@ const state = reactive({
   buyer: null,
   action_modal_key: null,
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('issueShipments', 'changeEverything')
+    authStore.hasRoleAccess('issueShipments', 'changeEverything')
   ),
-  getOneShipments: computed(() => store.getters.getOneShipments)
+  getOneShipments: computed(() => shipmentsStore.getOneShipments)
 });
 
 const unmount_dbclick = id => {
@@ -301,19 +304,19 @@ const childrenSord = async id => {
   try {
     state.list_cbed_detal = [];
 
-    const result = await store.dispatch('fetchAllShipmentsById', {
+    const result = await shipmentsStore.fetchAllShipmentsById({
       id,
       light: true
     });
 
     if (!result) return destroyModalF();
-    store.commit('setOneShipment', result);
+    shipmentsStore.setOneShipment(result);
     if (result.list_cbed_detal)
       state.list_cbed_detal = JSON.parse(result.list_cbed_detal);
 
     const ship_id_for_children = result.parent_id || result.id;
 
-    const childrens = await store.dispatch('fetchIncludesFolderSh', {
+    const childrens = await shipmentsStore.fetchIncludesFolderSh({
       id: ship_id_for_children,
       includes: ['childrens']
     });
@@ -383,7 +386,7 @@ const openShipment = () => {
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchAllBuyers', true);
+  await buyerStore.fetchAllBuyers(true);
   try {
     if (!props.id_shipments) return destroyModalF('unmount_shpment');
     await childrenSord(props.id_shipments);

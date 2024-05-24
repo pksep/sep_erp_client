@@ -53,18 +53,13 @@
 </template>
 <script setup>
 import { computed, reactive } from 'vue';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 
-const store = useStore();
+const authStore = useAuthStore();
 
 reactive({
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'settings',
-      'changeEverything',
-      'employees',
-      true
-    )
+    authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
   )
 });
 </script>

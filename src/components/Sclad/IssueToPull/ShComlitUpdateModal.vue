@@ -224,13 +224,17 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import KomplectModal from '@/components/IssueShipment/KomplectModal';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
 import { differencesShipments } from '@/js/';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { reactive, onMounted, computed, defineAsyncComponent } from 'vue';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useBuyerStore } from '@/stores/buyer';
+import { useShipmentStore } from '@/stores/shipments';
+
+const shipmentsStore = useShipmentStore();
+const authStore = useAuthStore();
+const buyerStore = useBuyerStore();
 
 const emits = defineEmits(['unmount']);
-const store = useStore();
-
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -273,14 +277,9 @@ const state = reactive({
   table_document_key: random(10, 999),
   date_shipments_fakt: new Date().toLocaleDateString('ru-RU'),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'sclad',
-      'changeEverything',
-      'shippingTasks',
-      true
-    )
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
   ),
-  getOneShipments: computed(() => store.getters.getOneShipments)
+  getOneShipments: computed(() => shipmentsStore.getOneShipments)
 });
 
 const TableShipments = defineAsyncComponent(
@@ -311,19 +310,19 @@ const childrenSord = async id => {
   try {
     state.list_cbed_detal = [];
 
-    const result = await store.dispatch('fetchAllShipmentsById', {
+    const result = await shipmentsStore.fetchAllShipmentsById({
       id,
       light: true
     });
 
     if (!result) return destroyModalF();
-    store.commit('setOneShipment', result);
+    shipmentsStore.setOneShipment(result);
     if (result.list_cbed_detal)
       state.list_cbed_detal = JSON.parse(result.list_cbed_detal);
 
     const ship_id_for_children = result.parent_id || result.id;
 
-    const childrens = await store.dispatch('fetchIncludesFolderSh', {
+    const childrens = await shipmentsStore.fetchIncludesFolderSh({
       id: ship_id_for_children,
       includes: ['childrens']
     });
@@ -359,7 +358,7 @@ const update = async () => {
 
 const combackComplit = async () => {
   if (!props.complit.id) return showMessage('', 'Нет отгрузки', 'w');
-  const result = await store.dispatch('fetchCombackComplit', props.complit.id);
+  const result = await shipmentsStore.fetchCombackComplit(props.complit.id);
   if (result) showMessage('', 'Статус Задачи на загрузку изменен.', 's');
   else showMessage('', 'Не удалось поменять статус', 'e');
 
@@ -382,10 +381,7 @@ const fetchUpdate = async () => {
   state.formData.append('id', props.complit.id);
   state.formData.append('description', state.description);
 
-  const updateResult = await store.dispatch(
-    'fetchCreateShUpdate',
-    state.formData
-  );
+  const updateResult = await shipmentsStore.fetchCreateShUpdate(state.formData);
   if (updateResult)
     showMessage(
       '',
@@ -400,7 +396,7 @@ const fetchUpdate = async () => {
 onMounted(async () => {
   state.loader = true;
   if (!props.complit) return destroyModalF();
-  await store.dispatch('fetchAllBuyers', true);
+  await buyerStore.fetchAllBuyers(true);
   await update();
 
   state.loader = false;

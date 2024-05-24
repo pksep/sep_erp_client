@@ -47,11 +47,10 @@
 import EmploymentTable from './EmploymentTable.vue';
 import CurrentTaskTable from './CurrentTaskTable.vue';
 import { computed } from 'vue';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
 
-const store = useStore();
-
-const hasRoleAcess = computed(() => store.getters.hasRoleAcess);
+const authStore = useAuthStore();
+const hasRoleAcess = computed(() => authStore.hasRoleAccess);
 </script>
 
 <style scoped>

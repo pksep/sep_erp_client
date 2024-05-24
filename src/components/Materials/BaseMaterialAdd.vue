@@ -126,7 +126,7 @@
             </tr>
           </table>
           <h3>Характеристики</h3>
-          <table v-if="route.params.type === 'edit'">
+          <table>
             <tr>
               <th>Наименование</th>
               <th>ЕИ</th>
@@ -296,7 +296,6 @@
     <div class="content-right"></div>
     <div class="edit-save-block block">
       <button class="btn-status" @click="exit">Назад</button>
-      <button class="btn-status" @click="exit">Отменить</button>
       <div v-if="state.hasAcess">
         <button
           class="btn-status btn-black"
@@ -338,8 +337,7 @@
 import { showMessage } from '@/js/';
 import { random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { reactive, computed, onMounted } from 'vue';
-import { useStore } from 'vuex';
+import { reactive, computed, onMounted, watch } from 'vue';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
@@ -347,10 +345,15 @@ import ListProvider from '@/components/BaseProvider/ListProvider';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import { useRoute, useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useMaterialStore } from '@/stores/material';
+import { useNavigationStore } from '@/stores/navigation';
 
-const store = useStore();
+const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
+const materialStore = useMaterialStore();
+const navigationStore = useNavigationStore();
 
 const state = reactive({
   rootMaterial: null,
@@ -477,13 +480,26 @@ const state = reactive({
   subtypeMaterialsToShow: null,
   typeMaterialToShow: null,
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseMaterial', 'changeEverything')
+    authStore.hasRoleAccess('baseMaterial', 'changeEverything')
   ),
-  allTypeMaterials: computed(() => store.getters.alltypeMaterials),
-  allSubTypeMaterial: computed(() => store.getters.allSubTypeMaterial),
-  getOneMaterial: computed(() => store.getters.getOneMaterial),
-  getLinkId: computed(() => store.getters.getLinkId)
+  allTypeMaterials: computed(() => materialStore.allTypeMaterials),
+  allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
+  getOneMaterial: computed(() => materialStore.getOneMaterial),
+  getLinkId: computed(() => materialStore.getLinkId)
 });
+
+watch(
+  () => state.allTypeMaterials,
+  () => {
+    state.typeMaterialToShow = state.allTypeMaterials;
+  }
+);
+watch(
+  () => state.allSubTypeMaterial,
+  () => {
+    state.subtypeMaterialsToShow = state.allSubTypeMaterial;
+  }
+);
 
 const unmount_filemodal = res => {
   if (res) state.arrFileGet = res;
@@ -545,11 +561,11 @@ const save = async (id = null) => {
   state.formData.append('subtypeMaterialId', state.subtypeMaterial.id);
   state.formData.append('name', dat.name);
 
-  // 3D печать Трубки, рукава гидравлические TEST
   Object.values(dat.characteristics).forEach(el => {
-    el.used = el.znach ? true : false;
+    el.used = Number(el.znach) ? true : false;
     return el;
   });
+
   state.formData.append('characteristics', JSON.stringify(dat.characteristics));
 
   state.formData.append('deliveryTime', dat.deliveryTime);
@@ -567,26 +583,26 @@ const save = async (id = null) => {
 
   state.loader = true;
 
-  const res = await store.dispatch('createNewMaterial', state.formData);
+  const res = await materialStore.createNewMaterial(state.formData);
   state.loader = false;
   res &&
     showMessage('', 'Успешно!. Перенаправление на главную страницу...', 's');
   setTimeout(() => {
     router.push('/basematerial');
-    store.commit('delitPathNavigate', route.path);
+    navigationStore.delitPathNavigate(route.path);
   }, 3000);
 };
 
 const clickMat = async (mat, type) => {
   if (type == 'type') {
     state.rootMaterial = mat;
-    store.commit('setOneTypeMaterialMytation', mat);
+    materialStore.setOneTypeMaterialMytation(mat);
     if (mat.subtypeMaterialId && mat.instance_type != 1)
-      store.commit('filterMaterialBySubtype', mat.subtypeMaterials);
+      materialStore.filterMaterialBySubtype(mat.subtypeMaterials);
     state.obj.name = state.rootMaterial.name;
   }
   if (type == 'subtypeMaterial') {
-    const mats = await store.dispatch('getOneSubType', mat.id);
+    const mats = await materialStore.getOneSubType(mat.id);
     if (!mats) return 0;
 
     state.subtypeMaterial = mats;
@@ -606,12 +622,8 @@ const delProvider = prov => {
   state.providers = state.providers.filter(pro => pro.id != prov.id);
   state.providersId = state.providersId.filter(el => el.id != prov.id);
 };
-const updateInputSelect = mat => {
-  state.obj.characteristics = mat.characteristics;
-};
-const editGetDataMaterial = () => {
-  updateInputSelect(state.getOneMaterial);
 
+const editGetDataMaterial = () => {
   if (
     !state.getOneMaterial ||
     !state.getOneMaterial.typeMaterial ||
@@ -619,9 +631,9 @@ const editGetDataMaterial = () => {
   )
     return router.push('/basematerial');
 
-  store.commit('filterMaterialById', state.getOneMaterial.typeMaterial.id);
-  store.commit(
-    'filterSubtypeMaterialById',
+  state.obj.characteristics = state.getOneMaterial.characteristics;
+  materialStore.filterMaterialById(state.getOneMaterial.typeMaterial.id);
+  materialStore.filterSubtypeMaterialById(
     state.getOneMaterial.subtypeMaterialId
   );
 
@@ -655,8 +667,8 @@ const editGetDataMaterial = () => {
 const changeTypeForEdit = async () => {
   state.loader = true;
   state.isEditTypeSubtype = true;
-  await store.dispatch('getAllTypeMaterial');
-  await store.dispatch('getAllSubtypeMaterial');
+  await materialStore.getAllTypeMaterial();
+  await materialStore.getAllSubtypeMaterial();
   state.subtypeMaterialsToShow = state.allSubTypeMaterial;
   state.typeMaterialToShow = state.allTypeMaterials;
   state.loader = false;
@@ -666,36 +678,34 @@ const clearTypeSubtypeForEdit = async () => {
   state.typeMaterialToShow = [state.getOneMaterial.typeMaterial];
 };
 const searchTypeMaterial = val => {
-  store.commit('searchTypeMutation', val);
+  materialStore.searchTypeMutation(val);
 };
 const searchSubtype = val => {
-  store.commit('searchSubtypeMaterial', val);
+  materialStore.searchSubtypeMaterial(val);
 };
 
 const addFileModal = () => {
   state.fileModalKey = random(1, 999);
   state.showModalFile = true;
 };
-const exit = () => {
-  router.back();
-  store.commit('delitPathNavigate', route.path)();
-};
+
+const exit = () => router.back();
+
 const updateVariables = async () => {
   state.loader = true;
   state.isEditTypeSubtype = false;
-  const material = await store.dispatch('fetchGetOneMaterial', {
+  const material = await materialStore.fetchGetOneMaterial({
     id: route.params.id,
     light: true
   });
   state.loader = false;
   if (!material) return exit();
-  if (route.params.type !== 'add') {
-    state.subtypeMaterialsToShow = [material.subtypeMaterial];
-    state.typeMaterialToShow = [material.typeMaterial];
-  }
+
+  state.subtypeMaterialsToShow = [material.subtypeMaterial];
+  state.typeMaterialToShow = [material.typeMaterial];
 
   state.loader = true;
-  const includes = await store.dispatch('getIncludeForMaterial', {
+  const includes = await materialStore.getIncludeForMaterial({
     id: material.id,
     includes: ['documents', 'providers']
   });
@@ -703,7 +713,7 @@ const updateVariables = async () => {
 
   if (includes?.documents) material.documents = includes.documents;
   if (includes?.providers) material.providers = includes.providers;
-  store.commit('addOneMaterial', material);
+  materialStore.addOneMaterial(material);
   editGetDataMaterial();
 };
 /**

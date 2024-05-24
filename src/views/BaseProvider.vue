@@ -227,15 +227,19 @@
 <script setup>
 import random from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
-import { useStore } from 'vuex';
 import AddOrder from '@/components/Sclad/OrderSuppliers/AddOrder';
 import CustomTable from '@/components/BaseProvider/TableMaterila';
 import TableProvider from '@/components/BaseProvider/TableProvider';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
+import { useProvidersStore } from '@/stores/providers.ts';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useMaterialStore } from '@/stores/material';
 
-const store = useStore();
+const materialStore = useMaterialStore();
+const providerStore = useProvidersStore();
+const authStore = useAuthStore();
 const router = useRouter();
 const state = reactive({
   obj: {
@@ -261,22 +265,22 @@ const state = reactive({
   loader: false,
   detals_order: [],
 
-  allProvider: computed(() => store.getters.allProvider),
+  allProvider: computed(() => providerStore.allProvider),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseProvider', 'changeEverything')
+    authStore.hasRoleAccess('baseProvider', 'changeEverything')
   )
 });
 
 const unmount_table_material = providers => {
-  store.commit('filterByMaterial', providers);
+  providerStore.filterByMaterial(providers);
 };
 
 const unmount_attention = () => {
-  store.commit('filterToAttentionProvider');
+  providerStore.filterToAttentionProvider();
 };
 
 const sortToDate = () => {
-  store.commit('filterProviderToDate');
+  providerStore.filterProviderToDate();
 };
 
 const openDeliveries = deliv => {
@@ -287,7 +291,7 @@ const openDeliveries = deliv => {
 const setProvider = provider => {
   if (!provider) return false;
 
-  store.commit('setProviderState', provider);
+  providerStore.setProviderState(provider);
   state.materials = provider.materials;
   if (state.materials.length) {
     state.table_key = random(1, 999);
@@ -319,7 +323,7 @@ const clickDoc = files => {
 
 const banProvider = async () => {
   if (!state.provider.id) return 0;
-  await store.dispatch('fetchProviderBan', state.provider.id);
+  await providerStore.fetchProviderBan(state.provider.id);
 };
 
 const editProvider = () => {
@@ -328,8 +332,8 @@ const editProvider = () => {
 };
 
 const clearFilterByNode = () => {
-  store.commit('clearFilterProviders');
-  store.dispatch('fetchAllProviderMaterial');
+  providerStore.clearFilterProviders();
+  materialStore.fetchAllProviderMaterial();
 };
 
 const getDetals = order => {
@@ -345,8 +349,8 @@ const getDetals = order => {
 
 onMounted(async () => {
   state.loader = true;
-  store.commit('clearCascheMaterial');
-  await store.dispatch('fetchGetProviders');
+  // providerStore.clearCascheMaterial();
+  await providerStore.fetchGetProviders();
   state.loader = false;
 });
 </script>

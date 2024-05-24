@@ -96,7 +96,6 @@
 </template>
 <script setup>
 import { random } from 'lodash';
-import { useStore } from 'vuex';
 import { showMessage } from '@/js/';
 import { computed, onMounted, reactive } from 'vue';
 import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
@@ -110,7 +109,29 @@ import BaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import BaseProductModal from '@/components/BaseProduct/AllProductModal';
 
-const store = useStore();
+import { useBuyersStore } from '@/stores/buyers.ts';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useMaterialStore } from '@/stores/material';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
+import { useEquipmentStore } from '@/stores/equipment.ts';
+import { useFilesStore } from '@/stores/files.ts';
+import { useInstrumentStore } from '@/stores/instrument.ts';
+import { useInventaryStore } from '@/stores/inventary';
+import { useUsersStore } from '@/stores/users';
+import { useProvidersStore } from '@/stores/providers';
+
+const providerStore = useProvidersStore();
+const usersStore = useUsersStore();
+const inventaryStore = useInventaryStore();
+const instrumentStore = useInstrumentStore();
+const filesStore = useFilesStore();
+const equipmentStore = useEquipmentStore();
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+const materialStore = useMaterialStore();
+const buyerStore = useBuyersStore();
+const authStore = useAuthStore();
 
 const props = defineProps(['itemFiles']);
 const emit = defineEmits(['unmount']);
@@ -147,7 +168,7 @@ const state = reactive({
   showBFUser: false,
 
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseFile', 'changeEverything')
+    authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
 
@@ -197,8 +218,8 @@ const addingFileToUser = () => {
 
 const responsDetal = detal => {
   if (!detal || !props.itemFiles.id) return 0;
-  store
-    .dispatch('setDetalForFile', {
+  filesStore
+    .setDetalForFile({
       id_detal: detal.id,
       id_document: props.itemFiles.id
     })
@@ -207,8 +228,8 @@ const responsDetal = detal => {
 
 const responsCbed = cbed => {
   if (!cbed || !props.itemFiles.id) return 0;
-  store
-    .dispatch('attachFileToCbed', {
+  cbedStore
+    .attachFileToCbed({
       cbed_id: cbed.id,
       file_id: props.itemFiles.id
     })
@@ -217,8 +238,8 @@ const responsCbed = cbed => {
 
 const responsProduct = product => {
   if (!product || !props.itemFiles.id) return 0;
-  store
-    .dispatch('attachFileToProduct', {
+  productStore
+    .attachFileToProduct({
       product_id: product.id,
       file_id: props.itemFiles.id
     })
@@ -227,8 +248,8 @@ const responsProduct = product => {
 
 const responsEquipment = eq => {
   if (!eq || !props.itemFiles.id) return 0;
-  store
-    .dispatch('attachFileToEquipment', {
+  equipmentStore
+    .attachFileToEquipment({
       eq_id: eq.id,
       file_id: props.itemFiles.id
     })
@@ -237,8 +258,8 @@ const responsEquipment = eq => {
 
 const responsTools = tools => {
   if (!tools || !props.itemFiles.id) return 0;
-  store
-    .dispatch('attachFileToInstrument', {
+  instrumentStore
+    .attachFileToInstrument({
       instr_id: tools.id,
       file_id: props.itemFiles.id
     })
@@ -247,8 +268,8 @@ const responsTools = tools => {
 
 const responsMaterials = mat => {
   if (!mat.material || !props.itemFiles.id) return 0;
-  store
-    .dispatch('attachFileToMaterial', {
+  materialStore
+    .attachFileToMaterial({
       mat_id: mat.material.id,
       file_id: props.itemFiles.id
     })
@@ -257,8 +278,8 @@ const responsMaterials = mat => {
 
 const responsProvider = provider => {
   if (!provider || !props.itemFiles.id) return 0;
-  store
-    .dispatch('attachFileToProvider', {
+  providerStore
+    .attachFileToProvider({
       provider_id: provider.id,
       file_id: props.itemFiles.id
     })
@@ -267,8 +288,8 @@ const responsProvider = provider => {
 
 const responsBuyer = buyer => {
   if (!buyer || !props.itemFiles.id) return 0;
-  store
-    .dispatch('attachFileToBuyer', {
+  buyerStore
+    .attachFileToBuyer({
       buyer_id: buyer.id,
       file_id: props.itemFiles.id
     })
@@ -277,8 +298,8 @@ const responsBuyer = buyer => {
 
 const responsInventary = inventary => {
   if (!inventary || !props.itemFiles.id) return 0;
-  store
-    .dispatch('attachFileToInventary', {
+  inventaryStore
+    .attachFileToInventary({
       inventary_id: inventary.id,
       file_id: props.itemFiles.id
     })
@@ -287,8 +308,8 @@ const responsInventary = inventary => {
 
 const responsUser = user => {
   if (!user || !props.itemFiles.id) return 0;
-  store
-    .dispatch('attachFileToUser', {
+  usersStore
+    .attachFileToUser({
       user_id: user.id,
       file_id: props.itemFiles.id
     })

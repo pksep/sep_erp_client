@@ -46,12 +46,14 @@
 
 <script setup>
 import { random } from 'lodash';
-import { useStore } from 'vuex';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import AddEditInstruent from '@/components/Instrument/AddEditInstrument';
 import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useInstrumentStore } from '@/stores/instrument.ts';
 
-const store = useStore();
+const instrumentStore = useInstrumentStore();
+const authStore = useAuthStore();
 const state = reactive({
   showIs: false,
   parametrs: null,
@@ -60,10 +62,10 @@ const state = reactive({
   PTInstrument: null,
   loader: false,
 
-  allTInstrument: computed(() => store.getters.allTInstrument),
-  allPTInstrument: computed(() => store.getters.allPTInstrument),
+  allTInstrument: computed(() => instrumentStore.allTInstrument),
+  allPTInstrument: computed(() => instrumentStore.allPTInstrument),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'settings',
       'changeEverything',
       'toolsAndAccessories',
@@ -77,13 +79,13 @@ const unmount = async res => {
 
   if (res.type == 'TYPE') {
     if (res.action == 'edit')
-      await store.dispatch('updateTInstrument', {
+      await instrumentStore.updateTInstrument({
         id: state.TInstrument.id,
         name: res.name,
         instans: res.instans
       });
     if (res.action == 'create')
-      await store.dispatch('addNewTInstrument', {
+      await instrumentStore.addNewTInstrument({
         name: res.name,
         instans: res.instans
       });
@@ -91,12 +93,12 @@ const unmount = async res => {
   if (res.type == 'PODTYPE') {
     if (!state.TInstrument) return 0;
     if (res.action == 'create')
-      await store.dispatch('addNewPTInstrument', {
+      await instrumentStore.addNewPTInstrument({
         name: res.name,
         parentId: state.TInstrument.id
       });
     if (res.action == 'edit')
-      await store.dispatch('updatePTInstryment', {
+      await instrumentStore.updatePTInstryment({
         id: state.PTInstrument.id,
         name: res.name
       });
@@ -105,7 +107,7 @@ const unmount = async res => {
 
 const clickTInstrument = instrument => {
   state.TInstrument = instrument;
-  if (instrument.pInstruments) store.commit('filterAllpInstrument', instrument);
+  if (instrument.pInstruments) instrumentStore.filterAllpInstrument(instrument);
 };
 
 const clickPTInstrument = PTInstrument => {
@@ -153,14 +155,14 @@ const edit = (instrument, type = 'edit') => {
 
 const remove = async type => {
   if (type == 'TYPE' && state.TInstrument)
-    await store.dispatch('removeTInstrument', state.TInstrument.id);
+    await instrumentStore.removeTInstrument(state.TInstrument.id);
   if (type == 'PODTYPE' && state.PTInstrument)
-    await store.dispatch('removePTInstrument', state.PTInstrument.id);
+    await instrumentStore.removePTInstrument(state.PTInstrument.id);
 };
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchAllInstruments');
+  await instrumentStore.fetchAllInstruments();
   state.loader = false;
 });
 </script>

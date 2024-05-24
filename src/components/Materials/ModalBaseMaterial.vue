@@ -105,12 +105,13 @@
 <script setup>
 import { random } from 'lodash';
 import { reactive, computed, onMounted } from 'vue';
-import { useStore } from 'vuex';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useMaterialStore } from '@/stores/material';
 
-const store = useStore();
-
+const materialStore = useMaterialStore();
+const authStore = useAuthStore();
 const props = defineProps({
   getOneMaterial: {},
   matLightList: {},
@@ -129,7 +130,7 @@ const state = reactive({
   materialList: [],
   materialListId: [],
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseMaterial', 'changeEverything')
+    authStore.hasRoleAccess('baseMaterial', 'changeEverything')
   )
 });
 
@@ -229,7 +230,7 @@ onMounted(async () => {
   if (props.allMaterial) {
     for (const item of props.allMaterial) {
       if (!item.mat?.units_measurement) {
-        const material = await store.dispatch('fetchGetOneMaterial', {
+        const material = await materialStore.fetchGetOneMaterial({
           id: item.mat?.id,
           light: true
         });

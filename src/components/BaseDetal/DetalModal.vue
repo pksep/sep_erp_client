@@ -3,40 +3,37 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <div
-          class="right_info_block"
-          v-if="!isEmptyF(state.getOneSelectDetal())"
-        >
+        <div class="right_info_block" v-if="!isEmptyF(state.getOneSelectDetal)">
           <h3>Краткая Информация о детали</h3>
           <div class="block">
             <p class="name_parg">
               <strong class="title_span">Наименование: </strong
               ><span npo-copy npo-copy-content>{{
-                state.getOneSelectDetal().name
+                state.getOneSelectDetal.name
               }}</span>
             </p>
             <p class="name_parg">
               <strong class="title_span">Артикул: </strong
               ><span npo-copy-content npo-copy>{{
-                state.getOneSelectDetal().articl
+                state.getOneSelectDetal.articl
               }}</span>
             </p>
             <MediaSlider
               :width="'width: 93%;'"
               v-if="
-                state.getOneSelectDetal().documents &&
-                state.getOneSelectDetal().documents.length
+                state.getOneSelectDetal.documents &&
+                state.getOneSelectDetal.documents.length
               "
-              :data="state.getOneSelectDetal().documents"
-              :key="state.getOneSelectDetal().documents"
+              :data="state.getOneSelectDetal.documents"
+              :key="state.getOneSelectDetal.documents"
             />
             <div class="btn-control">
               <button
                 style="width: 98%"
-                v-if="state.getOneSelectDetal()"
+                v-if="state.getOneSelectDetal"
                 @click="
                   router.push({
-                    path: `/detal/edit/false/${state.getOneSelectDetal()?.id}`
+                    path: `/detal/edit/false/${state.getOneSelectDetal?.id}`
                   })
                 "
                 class="btn bold"
@@ -56,7 +53,7 @@
               <p>
                 <span>Масса(кг):</span>
                 <span class="bold">{{
-                  state.getOneSelectDetal().characteristic[0].znach
+                  state.getOneSelectDetal.characteristic[0].znach
                 }}</span>
               </p>
               <p>
@@ -80,8 +77,8 @@
             </div>
             <TableDocument
               :title="'Документы'"
-              :documents="state.getOneSelectDetal().documents"
-              :key="state.getOneSelectDetal().id"
+              :documents="state.getOneSelectDetal.documents"
+              :key="state.getOneSelectDetal.id"
             />
             <h3
               class="link_h3"
@@ -106,13 +103,13 @@
               <textarea
                 maxlength="250"
                 style="width: 90%; height: 120px"
-                :value="state.getOneSelectDetal().description"
+                :value="state.getOneSelectDetal.description"
               ></textarea>
             </div>
             <h3 class="link_h3" @click="showModalNode">Принадлежность</h3>
             <NodeParent
-              v-if="state.getOneSelectDetal() && state.show_node_modal"
-              :izd="state.getOneSelectDetal()"
+              v-if="state.getOneSelectDetal && state.show_node_modal"
+              :izd="state.getOneSelectDetal"
               :key="state.key_node_modal"
               :no_show_det="'true'"
               :css="'full'"
@@ -128,9 +125,9 @@
     v-if="state.techProcessIsShow"
     :key="state.techProcessKey"
     :type_open="state.type_open_techprocess"
-    :izd="state.getOneSelectDetal()"
+    :izd="state.getOneSelectDetal"
     :izd_type="'detal'"
-    :documents="state.getOneSelectDetal().documents"
+    :documents="state.getOneSelectDetal.documents"
     @unmount="unmount_tech_process"
     :techProcessID="state.techProcess?.id"
   />
@@ -151,11 +148,12 @@ import TableZag from '@/components/Metalloworking/TableZag';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '../../mixins/composable/useModal';
-import { useStore } from 'vuex';
-import { useRouter } from 'vue-router';
+import { useModal } from '@/extensions/useModal';
 
-const store = useStore();
+import { useRouter } from 'vue-router';
+import { useDetalStore } from '@/stores/detal';
+
+const detalStore = useDetalStore();
 const router = useRouter();
 
 const emit = defineEmits(['unmount']);
@@ -187,9 +185,9 @@ const state = reactive({
   listCbed: [],
 
   d3_key: null,
-  getOneSelectDetal: computed(() => store.getters.getOneSelectDetal),
+  getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
   getCharacteristics: computed(
-    () => store.getters.getOneSelectDetal().workpiece_characterization
+    () => detalStore.getOneSelectDetal.workpiece_characterization
   )
 });
 
@@ -231,9 +229,9 @@ const open3dGNodes = () => {
 };
 
 const setDetal = async _id => {
-  const getDetal = await store.dispatch('getOneDetal', _id);
+  const getDetal = await detalStore.getOneDetal(_id);
   if (isEmpty(getDetal)) return destroyModalF();
-  store.commit('addOneSelectDetal', getDetal);
+  detalStore.addOneSelectDetal(getDetal);
 
   state.loader = false;
 };
@@ -247,11 +245,10 @@ onMounted(async () => {
   if (!props.id) return destroyModalF();
   await setDetal(props.id);
 
-  state.getOneSelectDetal().materials.forEach(element => {
-    if (element.id == state.getOneSelectDetal().mat_zag)
-      state.mat_zag = element;
+  state.getOneSelectDetal.materials.forEach(element => {
+    if (element.id == state.getOneSelectDetal.mat_zag) state.mat_zag = element;
   });
-  const prs = state.getOneSelectDetal().parametrs;
+  const prs = state.getOneSelectDetal.parametrs;
   state.generateTime =
     Number(prs.preTime.znach) +
     Number(prs.helperTime.znach) +
@@ -259,10 +256,7 @@ onMounted(async () => {
 
   state.loader = true;
 
-  const { techProcesses } = await store.dispatch(
-    'getOneDetalTechProcess',
-    props.id
-  );
+  const { techProcesses } = await detalStore.getOneDetalTechProcess(props.id);
   if (techProcesses) state.techProcess = techProcesses;
 
   state.loader = false;

@@ -8,24 +8,30 @@
           <p>
             <span style="font-weight: bold">&nbsp;{{ props.name }}</span>
           </p>
+          <div
+            v-if="state.getActions.length"
+            class="scroll-table"
+            @scroll="callPagination"
+          >
+            <table>
+              <tr>
+                <th>Дата</th>
+                <th>Пользователь</th>
+                <th>Дейстие</th>
+              </tr>
+              <tr v-for="action in state.getActions" :key="action.id">
+                <td style="width: 25%">
+                  {{ parseDateHandle(action.createdAt) }}
+                </td>
+                <td>{{ action?.user?.login }}</td>
+                <td
+                  style="width: 50%"
+                  v-html="formatForTableHandle(action.action)"
+                ></td>
+              </tr>
+            </table>
+          </div>
 
-          <table v-if="state.actions_arr.length">
-            <tr>
-              <th>Дата</th>
-              <th>Пользователь</th>
-              <th>Дейстие</th>
-            </tr>
-            <tr v-for="action in state.actions_arr" :key="action.id">
-              <td style="width: 25%">
-                {{ parseDateHandle(action.createdAt) }}
-              </td>
-              <td>{{ action?.user.login }}</td>
-              <td
-                style="width: 50%"
-                v-html="formatForTableHandle(action.action)"
-              ></td>
-            </tr>
-          </table>
           <p v-else style="text-align: center">
             Нет сохраненных действий пользователей.
           </p>
@@ -37,13 +43,14 @@
   </div>
 </template>
 <script setup>
+import { computed, onMounted, reactive } from 'vue';
+import { useActionsStore } from '@/stores/actions.ts';
+import { handleScroll } from '@/js/pagination';
 import { parseDate } from '@/js/';
 import { formatForTable } from './Actions/js/methods';
-import { onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
-import { useModal } from '../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 
-const store = useStore();
+const actionsStore = useActionsStore();
 
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -55,11 +62,56 @@ const props = defineProps({
 });
 
 const state = reactive({
-  actions_arr: [],
-  translate_type: '',
-  loader: false
+  loader: false,
+  responsible_id: null,
+  offset: 0,
+  isScrolling: false,
+  getActions: computed(() => actionsStore.getActions),
+  getActionsCount: computed(() => actionsStore.getActionsCount)
 });
 
+const fetchActions = async () => {
+  try {
+    state.loader = true;
+    await actionsStore.fetchActionsByObject({
+      type_object: props.type,
+      id_object: props.object_id,
+      offset: state.offset
+    });
+    state.loader = false;
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+const paginationFetch = async () => {
+  state.loader = true;
+  state.offset += 1;
+  await fetchActions();
+  state.loader = false;
+};
+
+const changeScroll = parametr => {
+  state.isScrolling = parametr;
+};
+
+const callPagination = event => {
+  handleScroll(
+    event,
+    paginationFetch,
+    state.getActionsCount,
+    state.getActions.length,
+    changeScroll,
+    state.isScrolling,
+    '.scroll-table',
+    document
+  );
+};
+
+onMounted(async () => {
+  actionsStore.clearAllActions();
+  fetchActions();
+});
 const parseDateHandle = str => {
   return str && parseDate(new Date(str));
 };
@@ -67,27 +119,13 @@ const parseDateHandle = str => {
 const formatForTableHandle = actions => {
   return formatForTable(actions);
 };
-
-onMounted(async () => {
-  state.loader = true;
-
-  const data = {
-    type_object: props.type,
-    id_object: props.object_id
-  };
-
-  const res = await store.dispatch('fetchActionsByObject', data);
-
-  if (res) {
-    state.actions_arr = res;
-  }
-  state.loader = false;
-});
 </script>
 
 <style scoped>
-table {
+.scroll-table {
   user-select: none;
   width: 100%;
+  height: 70vh !important;
+  overflow-y: scroll;
 }
 </style>

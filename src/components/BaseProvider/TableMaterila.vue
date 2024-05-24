@@ -13,7 +13,7 @@
         </td>
       </tr>
       <tr
-        v-for="t in state.alltypeMaterials"
+        v-for="t in state.allTypeMaterials"
         :key="t"
         @click="e => clickMat(t, e.target)"
         class="td-row"
@@ -63,19 +63,22 @@
   </div>
 </template>
 <script setup>
-import { useStore } from 'vuex';
-import { eSelectSpan } from '../../js/methods';
+import { eSelectSpan } from '@/js/methods';
 import { computed, onMounted, reactive } from 'vue';
+import { useProvidersStore } from '@/stores/providers.ts';
+import { useMaterialStore } from '@/stores/material';
 
 const emits = defineEmits(['unmount']);
 
-const store = useStore();
+const providerStore = useProvidersStore();
+const materialStore = useMaterialStore();
+
 const state = reactive({
   span_m_type: null,
   span_pm_type: null,
-  alltypeMaterials: computed(() => store.getters.alltypeMaterials),
-  allSubTypeMaterial: computed(() => store.getters.allSubTypeMaterial),
-  getAllMaterials: computed(() => store.getters.getAllMaterials)
+  allTypeMaterials: computed(() => materialStore.allTypeMaterials),
+  allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
+  getAllMaterials: computed(() => materialStore.getAllMaterials)
 });
 
 const clicksGName = material => {
@@ -84,28 +87,28 @@ const clicksGName = material => {
 };
 
 const clickMat = (mat, e) => {
-  store.commit('filterByNameMaterialSubtype', mat);
+  materialStore.filterByNameMaterialSubtype(mat);
   state.span_m_type = eSelectSpan(state.span_m_type, e);
 };
 
 const clickPodMat = (mat, e) => {
-  store.commit('filterByNameMaterial', mat);
+  materialStore.filterByNameMaterial(mat);
   state.span_pm_type = eSelectSpan(state.span_pm_type, e);
 };
 
 const searchT = val => {
-  store.commit('searchTypeMutation', val);
+  materialStore.searchTypeMutation(val);
 };
 
 const searchPT = val => {
-  store.commit('searchSubtypeMaterial', val);
+  materialStore.searchSubtypeMaterial(val);
 };
 
 const searchN = val => {
-  store.commit('searchMaterialMutation', val);
+  materialStore.searchMaterialMutation(val);
 };
 
 onMounted(async () => {
-  await store.dispatch('fetchAllProviderMaterial');
+  await providerStore.fetchAllProviderMaterialById();
 });
 </script>

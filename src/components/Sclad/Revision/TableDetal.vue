@@ -63,11 +63,13 @@ import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import PromptMiniModal from '@/UI/PromptMiniModal';
-import revisionTable from '@/mixins/composable/revision_table';
+import useRevisionTable from '@/extensions/useRevisionTable';
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useDetalStore } from '@/stores/detal';
 
-const store = useStore();
+const detalStore = useDetalStore();
+const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
 const state = reactive({
   tr: null,
@@ -77,13 +79,13 @@ const state = reactive({
   type_object: null,
   detalModalKey: null,
   parametrs_detal: null,
-  allDetal: computed(() => store.getters.allDetal()),
+  allDetal: computed(() => detalStore.allDetal),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('sclad', 'changeEverything', 'revision', true)
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'revision', true)
   )
 });
 
-const { updateKolvo, unmount_prompt } = revisionTable(state, emit);
+const { updateKolvo, unmount_prompt } = useRevisionTable(state, emit);
 const setObject = async (detal, e) => {
   state.selected = detal;
   state.tr = eSelectSpan(state.tr, e);
@@ -94,7 +96,7 @@ const setObject = async (detal, e) => {
 };
 
 const keySearch = str => {
-  store.commit('filterDetalToArticle', String(str));
+  detalStore.filterDetalToArticle(String(str));
 };
 
 onMounted(() => {

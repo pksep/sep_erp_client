@@ -115,7 +115,7 @@
 </template>
 <script setup>
 import random from 'lodash';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { eSelectSpan } from '../../js/methods';
 import OpensFile from '@/components/FileBase/OpenFile';
 
@@ -153,7 +153,6 @@ const state = reactive({
 const setProvider = (provider, e) => {
   state.tr = eSelectSpan(state.tr, e);
   console.log(e);
-
   state.provider = provider;
   state.obj.name = provider.name;
   state.obj.inn = provider.inn;
@@ -174,7 +173,6 @@ const returnProvider = () => {
 };
 
 onMounted(async () => {
-  console.log(props.allProvider, 'props provider');
   if (props.allProvider) setProvider(props.allProvider[0]);
 });
 </script>

@@ -536,15 +536,28 @@ import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
-import { useModal } from '@/mixins/composable/useModal';
-import shipmentForIzd from '@/mixins/composable/shipmentsForIzd';
+import { useModal } from '@/extensions/useModal';
+import useShipmentsForIzd from '@/extensions/useShipmentsForIzd';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useBuyerStore } from '@/stores/buyer';
+import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
+import { useAssembleStore } from '@/stores/assemble.ts';
+import { useScladStore } from '@/stores/sclad.ts';
+import { useWorkingStore } from '@/stores/working';
 
-const store = useStore();
+const workingsStore = useWorkingStore();
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+const detalStore = useDetalStore();
+const authStore = useAuthStore();
+const buyerStore = useBuyerStore();
+const metalWorkingStore = useMetalworkingStore();
+const assembleStore = useAssembleStore();
+const scladStore = useScladStore();
 
-const emit = defineEmits(['unmount']);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emit);
 const props = defineProps({
   assembly: {
     type: Object
@@ -556,6 +569,9 @@ const props = defineProps({
     }
   }
 });
+const emit = defineEmits(['unmount']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
 
 const state = reactive({
   izdel: null,
@@ -607,14 +623,9 @@ const state = reactive({
   allKolvo: 0,
   allKolvoSclad: 0,
   allKolvoLeftToDo: 0,
-  allBuyer: computed(() => store.getters.allBuyer),
+  allBuyer: computed(() => buyerStore.allBuyer),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'sclad',
-      'changeEverything',
-      'completeSets',
-      true
-    )
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   ),
   ava: computed(() => {
     if (!props.assembly?.cbed?.ava_path) return false;
@@ -624,22 +635,20 @@ const state = reactive({
   })
 });
 const { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd } =
-  shipmentForIzd(state);
+  useShipmentsForIzd(state);
 
 const appendCollectedCountParent = async (item, type) => {
   if (props.assembly.type_izd === 'cbed' && item.parent_type === 'cbed') {
     if (item.parent_id === state.izdel.id) {
       item.KOLVO_COLLECTED_PARENT = props.assembly.KOLVO_COLLECTED;
       if (type === 'cbed' || type === 'detal') {
-        const { needs_by_parent_scald_orders } = await store.dispatch(
-          'fetchNeedsByParent',
-          {
+        const { needs_by_parent_scald_orders } =
+          await scladStore.fetchNeedsByParent({
             type,
             id: item.id,
             parent_id: state.izdel.id,
             parent_type: props.assembly.type_izd
-          }
-        );
+          });
 
         item.count_to_needs = needs_by_parent_scald_orders;
       }
@@ -649,30 +658,26 @@ const appendCollectedCountParent = async (item, type) => {
 
   if (item.parent_type === 'product') {
     item.KOLVO_COLLECTED_PARENT = props.assembly.KOLVO_COLLECTED;
-    const { needs_by_parent_scald_orders } = await store.dispatch(
-      'fetchNeedsByParent',
-      {
+    const { needs_by_parent_scald_orders } =
+      await scladStore.fetchNeedsByParent({
         type,
         id: item.id,
         parent_id: state.izdel.id,
         parent_type: props.assembly.type_izd
-      }
-    );
+      });
     item.count_to_needs = needs_by_parent_scald_orders;
   } else if (item.parent_type === 'cbed') {
     const find = state.izdel.cbs.find(el => el.id === item.parent_id);
     if (find) {
       item.KOLVO_COLLECTED_PARENT = find.KOLVO_COLLECTED;
 
-      const { needs_by_parent_scald_orders } = await store.dispatch(
-        'fetchNeedsByParent',
-        {
+      const { needs_by_parent_scald_orders } =
+        await scladStore.fetchNeedsByParent({
           type,
           id: item.id,
           parent_id: item.parent_id,
           parent_type: item.parent_type
-        }
-      );
+        });
       item.count_to_needs = needs_by_parent_scald_orders;
     }
   } else if (item.parent_type === 'detal') {
@@ -729,7 +734,7 @@ const pushingComplect = async () => {
 
   const { detals, cbeds, materials } =
     props.assembly.type_izd === 'prod'
-      ? await store.dispatch('getAllChildrensListProduct', {
+      ? await productStore.getAllChildrensListProduct({
           product_id: state.izdel.id,
           is_appended_materials: true,
           is_appended_parent_attr: true,
@@ -740,7 +745,7 @@ const pushingComplect = async () => {
 
           includes_detals: includes_detals
         })
-      : await store.dispatch('getAllChildrensListCbed', {
+      : await cbedStore.getAllChildrensListCbed({
           cbed_id: state.izdel.id,
           is_appended_materials: true,
           is_appended_parent_attr: true,
@@ -755,13 +760,13 @@ const pushingComplect = async () => {
   for (let cbed of cbeds) {
     cbed = await appendCollectedCountParent(cbed, 'cbed');
 
-    const { assemble } = await store.dispatch('getOneCbEdField', {
+    const { assemble } = await cbedStore.getOneCbEdField({
       fields: 'assemble',
       id: cbed.id
     });
 
     cbed.assemble = assemble?.length
-      ? await store.dispatch('fetchAssembleById', assemble[0].id)
+      ? await assembleStore.fetchAssembleById(assemble[0].id)
       : null;
 
     const item = {
@@ -771,7 +776,7 @@ const pushingComplect = async () => {
       quantity: cbed.cbed_kolvo
     };
 
-    const { KOLVO_COLLECTED } = await store.dispatch('countValueKitByObj', {
+    const { KOLVO_COLLECTED } = await assembleStore.countValueKitByObj({
       izd_id: cbed.id,
       izd_type: 'cbed'
     });
@@ -783,14 +788,14 @@ const pushingComplect = async () => {
   for (let detal of detals) {
     detal = await appendCollectedCountParent(detal, 'detal');
 
-    const { metaloworking } = await store.dispatch('fetchIncludesDetal', {
+    const { metaloworking } = await detalStore.fetchIncludesDetal({
       id: detal.id,
       includes: ['metaloworking']
     });
 
     detal.metaloworking = null;
     if (metaloworking?.length && metaloworking[0]?.id)
-      await store.dispatch('fetchMetaloworkingById', metaloworking[0].id);
+      metalWorkingStore.fetchMetaloworkingById(metaloworking[0].id);
 
     state.izdel.dets.push({
       art: detal.articl,
@@ -949,11 +954,11 @@ const openComplectInTab = async ({ parent_id, parent_type }) => {
   state.loader = true;
   const { assemble } =
     parent_type === 'cbed'
-      ? await store.dispatch('getOneCbEdField', {
+      ? await cbedStore.getOneCbEdField({
           id: parent_id,
           fields: 'assemble'
         })
-      : await store.dispatch('fetchIncludesProduct', {
+      : await productStore.fetchIncludesProduct({
           id: parent_id,
           includes: ['assemble']
         });
@@ -1004,16 +1009,16 @@ onMounted(async () => {
   try {
     state.loader = true;
     await pushingComplect();
-    await store.dispatch('fetchAllBuyers', true);
-    await store.dispatch('fetchAllWorkings');
+    await buyerStore.fetchAllBuyers(true);
+    await workingsStore.fetchAllWorkings();
 
     const { shipments } =
       props.assembly.type_izd === 'cbed'
-        ? await store.dispatch('getOneCbEdField', {
+        ? await cbedStore.getOneCbEdField({
             fields: 'shipments',
             id: state.izdel.id
           })
-        : await store.dispatch('fetchIncludesProduct', {
+        : await productStore.fetchIncludesProduct({
             includes: ['shipments'],
             id: state.izdel.id
           });
@@ -1032,7 +1037,7 @@ onMounted(async () => {
       }
     }
 
-    const wokring = await store.dispatch('fetchWorkingByObject', {
+    const wokring = await workingsStore.fetchWorkingByObject({
       id_object: state.izdel.id,
       type_object: props.assembly.type_izd
     });

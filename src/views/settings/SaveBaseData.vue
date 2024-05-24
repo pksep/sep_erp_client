@@ -80,12 +80,13 @@
 <script setup>
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
-import { useStore } from 'vuex';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useSettingsStore } from '@/stores/settings';
 
-const store = useStore();
-
+const settingsStore = useSettingsStore();
+const authStore = useAuthStore();
 const state = reactive({
   select_db: null,
   loader: false,
@@ -93,9 +94,9 @@ const state = reactive({
 
   tr: null,
 
-  getDB: computed(() => store.getters.getDB),
+  getDB: computed(() => settingsStore.getDB),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('settings', 'changeEverything', 'backup', true)
+    authStore.hasRoleAccess('settings', 'changeEverything', 'backup', true)
   )
 });
 
@@ -107,13 +108,13 @@ const downloadDB = () => {
 
 const fetchAllDump = async () => {
   state.loader = true;
-  await store.dispatch('fetchDB');
+  await settingsStore.fetchDB();
   state.loader = false;
 };
 
 const pushNewDB = async () => {
   state.loader = true;
-  const res = await store.dispatch('fetchAddDB');
+  const res = await settingsStore.fetchAddDB();
   if (res) showMessage('', 'Резервная копия успешно сгенерированна', 's');
   else showMessage('', 'Произошла ошибка на сервере', 'e');
 
@@ -130,7 +131,7 @@ const dropDB = async () => {
   if (!state.select_db) return false;
 
   state.loader = true;
-  const res = await store.dispatch('fetchDropDB', state.select_db.name);
+  const res = await settingsStore.fetchDropDB(state.select_db.name);
   state.loader = false;
 
   if (res) showMessage('', 'Резервная копия успешно удалена', 's');
@@ -138,14 +139,14 @@ const dropDB = async () => {
 };
 
 const saveInaction = async () => {
-  const res = await store.dispatch('fetchChangeInaction', state.inaction);
+  const res = await settingsStore.fetchChangeInaction(state.inaction);
   if (res) showMessage('', 'Часы бездействия успешно обновлены', 's');
   else showMessage('', 'Произошла ошибка при обновлении часов', 'e');
 };
 
 onMounted(async () => {
   state.loader = true;
-  const res = await store.dispatch('fetchInactionHors');
+  const res = await settingsStore.fetchInactionHors();
   if (res) state.inaction = res.inaction;
   await fetchAllDump();
   state.loader = false;

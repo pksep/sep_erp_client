@@ -154,10 +154,12 @@
 <script setup>
 import { photoPreloadUrl } from '@/js/';
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '../../mixins/composable/useModal';
-import { useStore } from 'vuex';
+import { useModal } from '@/extensions/useModal';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useFilesStore } from '@/stores/files.ts';
 
-const store = useStore();
+const filesStore = useFilesStore();
+const authStore = useAuthStore();
 
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -173,7 +175,7 @@ const state = reactive({
   arrItemsFile: [],
   data_names: [],
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseFile', 'changeEverything')
+    authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
 
@@ -203,7 +205,7 @@ const addFiles = async (getFormData = 'pushfile') => {
     return 0;
   }
 
-  const res = await store.dispatch('pushDocuments', formData);
+  const res = await filesStore.pushDocuments(formData);
   emit('unmount', {
     files: res,
     type: 'w',
@@ -265,7 +267,7 @@ onMounted(async () => {
       }
     });
   });
-  state.data_names = await store.dispatch('fetchFilesNames');
+  state.data_names = await filesStore.fetchFilesNames();
 });
 </script>
 

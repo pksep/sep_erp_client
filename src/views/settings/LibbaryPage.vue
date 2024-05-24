@@ -37,11 +37,12 @@
 <script setup>
 import { random } from 'lodash';
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
 import AddEditModal from '@/components/Library/AddEditModal';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useLibraryStore } from '@/stores/library.ts';
 
-const store = useStore();
-
+const authStore = useAuthStore();
+const libraryStore = useLibraryStore();
 const state = reactive({
   keyGenerateModal: random(1, 999),
   showGenerateModal: false,
@@ -50,10 +51,10 @@ const state = reactive({
 
   loader: false,
 
-  getChapter: computed(() => store.getters.getChapter),
+  getChapter: computed(() => libraryStore.getChapter),
 
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'settings',
       'changeEverything',
       'libraryChapter',
@@ -64,7 +65,7 @@ const state = reactive({
 
 const unmount_chapter = async () => {
   state.loader = true;
-  await store.dispatch('getAllChapter');
+  await libraryStore.getAllChapter();
   state.loader = false;
 };
 
@@ -86,7 +87,7 @@ const remove = async () => {
   if (!state.chapter_selected) return false;
 
   state.loader = true;
-  await store.dispatch('removeChapter', state.chapter_selected.id);
+  await libraryStore.removeChapter(state.chapter_selected.id);
   state.loader = false;
 };
 
@@ -96,7 +97,7 @@ const selected = chapted => {
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('getAllChapter');
+  await libraryStore.getAllChapter();
   state.loader = false;
 });
 </script>

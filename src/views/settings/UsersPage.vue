@@ -155,12 +155,12 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import DatePicterRange from '@/UI/DatePicterRange';
 import UserTableList from '@/components/Users/UserTableList.vue';
 import { showMessage, dataFormat, timeFormat } from '@/js/';
-import { useStore } from 'vuex';
 import { reactive } from 'vue';
 import { useRouter } from 'vue-router';
+import { useUsersStore } from '@/stores/users';
 
+const usersStore = useUsersStore();
 const router = useRouter();
-const store = useStore();
 
 const state = reactive({
   knowGet: true,
@@ -202,9 +202,8 @@ const userShow = async ({ id: _id }) => {
   if (!_id) return false;
 
   state.loader = true;
-  const user = await store.dispatch('getUserById', _id);
+  const user = await usersStore.getUserById(_id);
   state.loader = false;
-  console.log('selectUser: ', user);
 
   state.roles = user.role ? user.role.description : '';
   state.initial = user.initial;
@@ -230,12 +229,12 @@ const userShow = async ({ id: _id }) => {
 const userBan = async () => {
   if (!state.id) return showMessage('Ошибка', 'Пользователь не выбран', 'w');
 
-  const mes = await store.dispatch('banUserById', state.id);
+  const mes = await usersStore.banUserById(state.id);
   showMessage('', mes.message, mes.type);
 
   if (mes.type == 's') {
     state.loader = true;
-    await store.dispatch('getAllUsers', { light: true, checked_caсhе: false });
+    await usersStore.getAllUsers({ light: true, checked_caсhе: false });
     state.loader = false;
   }
 };

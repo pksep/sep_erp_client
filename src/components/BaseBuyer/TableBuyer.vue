@@ -15,7 +15,7 @@
       <tr>
         <td colspan="2">
           <Search
-            :placeholder="`Поиск по ${props.allBuyer.length} наименованиям`"
+            :placeholder="`Поиск по ${props.allBuyer?.length} наименованиям`"
             @unmount="keySearch"
           />
         </td>
@@ -41,13 +41,14 @@
 </template>
 <script setup>
 import { eSelectSpan } from '@/js/methods';
-import { useStore } from 'vuex';
 import { reactive } from 'vue';
+import { useBuyersStore } from '@/stores/buyers.ts';
 
 const emits = defineEmits(['unmount']);
 const props = defineProps(['allBuyer', 'attention', 'hide_filter_responsibil']);
 
-const store = useStore();
+const buyersStore = useBuyersStore();
+
 const state = reactive({
   span_buyer: null
 });
@@ -58,6 +59,6 @@ const setBuyer = (buyer, e) => {
 };
 
 const keySearch = key => {
-  store.commit('searchBuyerMutations', String(key));
+  buyersStore.searchBuyerMutations(String(key));
 };
 </script>

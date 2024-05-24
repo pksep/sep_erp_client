@@ -143,14 +143,13 @@ import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import TechProcess from '@/components/BaseDetal/TechProcessModal';
-
 import { onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
+import { useCbedStore } from '@/stores/cbed';
+
+const cbedStore = useCbedStore();
 
 const emits = defineEmits(['unmount']);
-const store = useStore();
-
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 const props = defineProps(['id']);
@@ -204,7 +203,7 @@ const showModalNode = () => {
 
 const openDrafts = async () => {
   state.loader = true;
-  const result = await store.dispatch('openDraftsCbed', state.selectedCbEd.id);
+  const result = await cbedStore.openDraftsCbed(state.selectedCbEd.id);
   if (result) {
     window.open(`http://localhost:8082/draft/${result}`);
   }
@@ -216,11 +215,8 @@ onMounted(async () => {
   if (!props.id) return destroyModalF();
 
   state.loader = true;
-  state.selectedCbEd = await store.dispatch('getOneCbEdById', props.id);
-  const { techProcesses } = await store.dispatch(
-    'getOneCbedTechProcess',
-    props.id
-  );
+  state.selectedCbEd = await cbedStore.getOneCbEdById(props.id);
+  const { techProcesses } = await cbedStore.getOneCbedTechProcess(props.id);
   if (techProcesses) state.selectedCbEd.techProcesses = techProcesses;
 
   state.loader = false;

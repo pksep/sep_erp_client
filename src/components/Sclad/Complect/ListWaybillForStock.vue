@@ -28,10 +28,10 @@
 </template>
 <script setup>
 import { reactive, onMounted } from 'vue';
-import { useStore } from 'vuex';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
+import { useProvidersStore } from '@/stores/providers';
 
-const store = useStore();
+const providerStore = useProvidersStore();
 
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -52,7 +52,7 @@ const state = reactive({
 
 onMounted(async () => {
   state.loader = true;
-  const wbls = await store.dispatch('getWaybillByStockOrder', {
+  const wbls = await providerStore.getWaybillByStockOrder({
     stock_order_id: props.stock_id,
     stock_type: props.stock_type
   });

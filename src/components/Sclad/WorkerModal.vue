@@ -108,10 +108,10 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import TreatmentEdit from '@/components/Sclad/EditTreatment';
 import { onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
+import { useWorkingStore } from '@/stores/working';
 
-const store = useStore();
+const workingsStore = useWorkingStore();
 
 const emit = defineEmits(['unmount_working']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -148,7 +148,7 @@ const unmount_treatment = () => {
 };
 
 const delPos = async pos => {
-  const res = await store.dispatch('fetchWorkingItemDelete', pos.id);
+  const res = await workingsStore.fetchWorkingItemDelete(pos.id);
   if (res) {
     state.komplect = state.komplect.filter(el => el.id !== pos.id);
     return showMessage('', 'Металлообработка перенесана в архив', 's');
@@ -174,10 +174,10 @@ const archeves = async () => {
   if (!state.worker.id) return false;
 
   state.loader = true;
-  const res = await store.dispatch('fetchBannedWorkers', state.worker.id);
+  const res = await workingsStore.fetchBannedWorkers(state.worker.id);
   if (!res) showMessage('', 'Произошла ошибка...', 'e');
   if (!state.worker.ban) {
-    store.commit('deleteOneWorkign', state.worker.id);
+    workingsStore.deleteOneWorkign(state.worker.id);
   }
   state.loader = false;
 
@@ -211,7 +211,7 @@ onMounted(async () => {
   if (!props.select_worker_id) return destroyModalF();
 
   state.loader = true;
-  const res = await store.dispatch('fetchOneWorking', props.select_worker_id);
+  const res = await workingsStore.fetchOneWorking(props.select_worker_id);
   state.loader = false;
 
   if (!res) return destroyModalF();

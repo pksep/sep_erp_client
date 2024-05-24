@@ -630,7 +630,7 @@ export default {
       state.materialsCount = data.count;
       if (!data.rows.length) state.materialsCount = 0;
     },
-    searchTypeMutation(state, tm) {
+    searchTypeMutation(state, tm = '') {
       if (!state.searchTypeMaterial.length)
         state.searchTypeMaterial = state.materialTypes;
 

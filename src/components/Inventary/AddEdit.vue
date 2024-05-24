@@ -170,15 +170,17 @@ import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
-
+import { useInventaryStore } from '@/stores/inventary.ts';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useNavigationStore } from '@/stores/navigation';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { useStore } from 'vuex';
 
 const route = useRoute();
 const router = useRouter();
-const store = useStore();
-
+const inventaryStore = useInventaryStore();
+const authStore = useAuthStore();
+const navigationStore = useNavigationStore();
 const state = reactive({
   inventaryT: null,
   inventaryPT: null,
@@ -208,12 +210,12 @@ const state = reactive({
   showModalFile: false,
   fileModalKey: random(1, 999),
   dataMedia: [],
-  getRoleAccesses: computed(() => store.getters.getRoleAccesses),
-  getTInventary: computed(() => store.getters.getTInventary),
-  getPTInventary: computed(() => store.getters.getPTInventary),
-  getOneInventary: computed(() => store.getters.getOneInventary),
+  getRoleAccesses: computed(() => authStore.getRoleAccesses),
+  getTInventary: computed(() => inventaryStore.getTInventary),
+  getPTInventary: computed(() => inventaryStore.getPTInventary),
+  getOneInventary: computed(() => inventaryStore.getOneInventary),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'settings',
       'changeEverything',
       'nonProductionEquipmentAndInventory',
@@ -244,7 +246,7 @@ const create = async () => {
   if (route.params.edit == 'edit') {
     fd.append('id', state.obj.id);
 
-    await store.dispatch('fetchUpdateInventary', fd);
+    await inventaryStore.fetchUpdateInventary(fd);
     setTimeout(() => exit(), 3000);
     return showMessage(
       '',
@@ -254,7 +256,7 @@ const create = async () => {
   }
 
   if (route.params.edit != 'edit') {
-    await store.dispatch('createNewInventary', fd);
+    await inventaryStore.createNewInventary(fd);
     setTimeout(() => exit(), 3000);
     return showMessage(
       '',
@@ -275,8 +277,8 @@ const updateVariable = () => {
   state.obj.id = inv.id;
   state.attention = inv.attention;
 
-  store.commit('filterByTypeInventary', state.inventaryT.id);
-  store.commit('filterByPTypeInventary', state.inventaryPT.id);
+  inventaryStore.filterByTypeInventary(state.inventaryT.id);
+  inventaryStore.filterByPTypeInventary(state.inventaryPT.id);
 
   state.providers = inv.providers;
   for (const prov of state.providers) {
@@ -304,17 +306,17 @@ const setDocs = doc => {
 };
 
 const searchT = val => {
-  store.commit('searchTInventary', val);
+  inventaryStore.searchTInventary(val);
 };
 const searchTP = val => {
-  store.commit('searchPTInventary', val);
+  inventaryStore.searchPTInventary(val);
 };
 const clickTInventary = inventary => {
   if (state.inventaryT && state.inventaryT.id == inventary.id)
-    return store.commit('resetFilterTInventary');
+    return inventaryStore.resetFilterTInventary();
 
   state.inventaryT = inventary;
-  store.commit('filterPTByTInvetary', inventary);
+  inventaryStore.filterPTByTInvetary(inventary);
 };
 const clickPTInventary = inventary => {
   state.inventaryPT = inventary;
@@ -335,15 +337,15 @@ const file_unmount = e => {
 };
 const exit = () => {
   router.push('/inventary');
-  store.commit('delitPathNavigate', route.path);
+  navigationStore.delitPathNavigate(route.path);
 };
 const openDock = files => {
   state.itemFiles = files;
   state.keyWhenModalGenerateFileOpen = random(10, 999);
 };
 const changeTypeForEdit = () => {
-  store.commit('clearFilterTypeInventary');
-  store.commit('clearFilterPTypeInventary');
+  inventaryStore.clearFilterTypeInventary();
+  inventaryStore.clearFilterPTypeInventary();
 };
 const unmount_filemodal = res => {
   if (res) state.docFiles = res;
@@ -359,8 +361,8 @@ const addFileModal = () => {
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchAllInventary');
-  await store.dispatch('fetchAllPInventary');
+  await inventaryStore.fetchAllInventary();
+  await inventaryStore.fetchAllPInventary();
 
   if (
     route.params.edit &&

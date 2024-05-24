@@ -125,7 +125,7 @@
 import OperationTable from '@/components/Sclad/OperationPathInfo';
 import { dateToFormat, showMessage } from '@/js';
 import { computed, onMounted, reactive, ref } from 'vue';
-import { useModal } from '@/mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =

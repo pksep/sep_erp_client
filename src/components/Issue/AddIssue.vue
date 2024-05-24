@@ -210,7 +210,7 @@
 
 <script setup>
 import { random, isEmpty } from 'lodash';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { dataFormat, photoPreloadUrl } from '@/js/';
 import DatePicterCustom from '@/UI/DatePicter';
@@ -218,11 +218,12 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 
+import { useAuthStore } from '@/stores/auth.ts';
 import { computed, onMounted, reactive } from 'vue';
-import { useStore } from 'vuex';
+import { useIssueStore } from '@/stores/issue.ts';
 
-const store = useStore();
-
+const authStore = useAuthStore();
+const issueStore = useIssueStore();
 const props = defineProps(['parametrs', 'editIssue', 'is_me']);
 const emits = defineEmits(['unmount', 'test']);
 
@@ -262,10 +263,8 @@ const state = reactive({
   id: null,
   name: '',
   secondDocuments: [],
-  getAuth: computed(() => store.getters.getAuth),
-  hasAcess: computed(() =>
-    store.getters.hasRoleAcess('issue', 'changeEverything')
-  )
+  getAuth: computed(() => authStore.getAuth),
+  hasAcess: computed(() => authStore.hasRoleAccess('issue', 'changeEverything'))
 });
 
 const dataReturn = () => {
@@ -293,13 +292,13 @@ const addIssue = async () => {
     state.formData.append('id', state.id);
     state.formData.append('name', state.name);
     if (state.getAuth && state.getAuth.id)
-      await store.dispatch('updateIssue', {
+      await issueStore.updateIssue({
         data: state.formData,
         user_id: state.getAuth.id
       });
   } else {
     if (state.getAuth && state.getAuth.id)
-      await store.dispatch('createIssue', {
+      await issueStore.createIssue({
         data: state.formData,
         user_id: state.getAuth.id
       });

@@ -26,24 +26,28 @@
 import TableMaterial from '../DeficitMaterial/TableMaterial';
 import TableTypeMaterial from '../DeficitMaterial/TableTypeMaterial';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
+import { useDeficitStore } from '@/stores/deficit.ts';
+import { useMaterialStore } from '@/stores/material';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
-import { useStore } from 'vuex';
-
-const store = useStore();
-
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+const materialStore = useMaterialStore();
+const deficitStore = useDeficitStore();
 const toSetOrders = async shipments => {
   unmount_clear();
   if (!shipments) return false;
-  await store.dispatch('fetchMaterialToShipments', {
+  await deficitStore.fetchMaterialToShipments({
     id: shipments.id,
     type: 'cbed'
   });
 };
 
 const unmount_clear = () => {
-  store.commit('reverseMidlevareProduct');
-  store.commit('reverseMidlevareCbed');
-  store.commit('unsetSortMaterial');
+  productStore.reverseMidlevareProduct();
+  cbedStore.reverseMidlevareCbed();
+  materialStore.unsetSortMaterial();
 };
 </script>
 

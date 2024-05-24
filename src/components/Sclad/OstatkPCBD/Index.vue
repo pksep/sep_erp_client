@@ -166,12 +166,19 @@ import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import PromptMiniModal from '@/UI/PromptMiniModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
-import { showMessage } from '../../../js';
-
+import { showMessage } from '@/js';
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useDetalStore } from '@/stores/detal';
+import { useProductStore } from '@/stores/product';
+import { useCbedStore } from '@/stores/cbed';
+import { useScladStore } from '@/stores/sclad.ts';
 
-const store = useStore();
+const cbedStore = useCbedStore();
+const productStore = useProductStore();
+const detalStore = useDetalStore();
+const authStore = useAuthStore();
+const scladStore = useScladStore();
 
 const state = reactive({
   selectedCbEd: null,
@@ -191,11 +198,11 @@ const state = reactive({
   key_show_confirm_modal: 0,
 
   loader: false,
-  allDetal: computed(() => store.getters.allDetal()),
-  allCbed: computed(() => store.getters.allCbed),
-  allProduct: computed(() => store.getters.allProduct),
+  allDetal: computed(() => detalStore.allDetal),
+  allCbed: computed(() => cbedStore.allCbed),
+  allProduct: computed(() => productStore.allProduct),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('sclad', 'changeEverything', 'residuals', true)
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'residuals', true)
   )
 });
 
@@ -209,14 +216,14 @@ const resetInSets = async is_confirm => {
   if (!is_confirm) return;
 
   state.loader = true;
-  const result = await store.dispatch('fetchResetInSets');
+  const result = await scladStore.fetchResetInSets();
   if (!result) showMessage('', 'Не удалось обнулить в наборах', 'e');
   else {
     showMessage('', 'В наборах успешно обнулено', 's');
 
-    store.commit('resetInKitsCbed');
-    store.commit('resetInKitsDetal');
-    store.commit('resetInKitsProduct');
+    cbedStore.resetInKitsCbed();
+    detalStore.resetInKitsDetal();
+    productStore.resetInKitsProduct();
   }
   state.loader = false;
 };
@@ -234,9 +241,9 @@ const infoModalProduct = product => {
 };
 
 const setDetals = async (detal, e) => {
-  const res = await store.dispatch('getOneDetal', detal.id);
+  const res = await detalStore.getOneDetal(detal.id);
   state.selectedDetal = res;
-  store.commit('addOneSelectDetal', res);
+  detalStore.addOneSelectDetal(res);
 
   state.tr = eSelectSpan(state.tr, e);
 };
@@ -250,22 +257,22 @@ const infoDetal = () => {
 
 const setCbed = async (cbed, e) => {
   if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
-    store.commit('clearFilterDetalByProduct');
+    detalStore.clearFilterDetalByProduct();
     e.classList.remove('td-row-all');
     return (state.selectedCbEd = null);
   }
 
-  const res = await store.dispatch('getOneCbEdById', cbed.id);
+  const res = await cbedStore.getOneCbEdById(cbed.id);
   if (!res) return false;
 
-  const result = await store.dispatch('getOneCbEdBelongs', res.id);
+  const result = await cbedStore.getOneCbEdBelongs(res.id);
   if (!result) return false;
 
   res.detals = result.detals;
   res.products = result.products;
-  store.commit('getAllDetalByProduct', res);
+  detalStore.getAllDetalByProduct(res);
   state.selectedCbEd = res;
-  store.commit('setOneCbed', res);
+  cbedStore.setOneCbed(res);
 
   state.tr_cb = eSelectSpan(state.tr_cb, e);
 };
@@ -273,41 +280,41 @@ const setCbed = async (cbed, e) => {
 const setProduct = async (product, e) => {
   console.log(product);
   if (state.selecteProduct && state.selecteProduct.id == product.id) {
-    store.commit('clearFilterCbedByProduct');
-    store.commit('clearFilterDetalByProduct');
+    cbedStore.clearFilterCbedByProduct();
+    cbedStore.clearFilterDetalByProduct();
     e.classList.remove('td-row-all');
     state.selecteProduct = null;
     return;
   }
 
-  const res = await store.dispatch('getAllProductById', product.id);
+  const res = await productStore.getAllProductById(product.id);
   if (!res) return false;
   state.selecteProduct = res;
-  store.commit('setOneProduct', res);
-  store.commit('getAllCbEdByProduct', res);
-  store.commit('getAllDetalByProduct', res);
+  productStore.setOneProduct(res);
+  cbedStore.getAllCbEdByProduct(res);
+  detalStore.getAllDetalByProduct(res);
 
   state.tr_product = eSelectSpan(state.tr_product, e);
 };
 
 const keySearch = v => {
-  store.commit('filterDetalToArticle', String(v));
+  detalStore.filterDetalToArticle(String(v));
 };
 
 const keySearchCb = v => {
-  store.commit('searchCbed', String(v));
+  cbedStore.searchCbed(String(v));
 };
 
 const keySearchProduct = v => {
-  store.commit('searchProduct', String(v));
+  productStore.searchProduct(String(v));
 };
 
 onMounted(async () => {
   state.loader = true;
 
-  await store.dispatch('fetchRemains', 'product');
-  await store.dispatch('fetchRemains', 'cbed');
-  await store.dispatch('fetchRemains', 'detal');
+  await scladStore.fetchRemains('product');
+  await scladStore.fetchRemains('cbed');
+  await scladStore.fetchRemains('detal');
 
   state.loader = false;
 });

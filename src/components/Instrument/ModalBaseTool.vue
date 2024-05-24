@@ -100,16 +100,18 @@
 import { random } from 'lodash';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInformation';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
 import { computed, onMounted, reactive, ref } from 'vue';
-import { useStore } from 'vuex';
+import { useInstrumentStore } from '@/stores/instrument.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 
 const emits = defineEmits(['unmount', 'unmount_instrument']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const props = defineProps(['listInstrument', 'typeInstrument', 'get_one']);
-const store = useStore();
+const authStore = useAuthStore();
+const instrumentStore = useInstrumentStore();
 
 const state = reactive({
   TInstrument: null,
@@ -123,12 +125,12 @@ const state = reactive({
   instrumentListId: [],
   loader: false,
 
-  allTInstrument: computed(() => store.getters.allTInstrument),
-  allPTInstrument: computed(() => store.getters.allPTInstrument),
-  allPPTInstrument: computed(() => store.getters.allPPTInstrument),
-  getOneNameInstrument: computed(() => store.getters.getOneNameInstrument),
+  allTInstrument: computed(() => instrumentStore.allTInstrument),
+  allPTInstrument: computed(() => instrumentStore.allPTInstrument),
+  allPPTInstrument: computed(() => instrumentStore.allPPTInstrument),
+  getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseEquipment', 'changeEverything')
+    authStore.hasRoleAccess('baseEquipment', 'changeEverything')
   )
 });
 
@@ -139,11 +141,11 @@ const merRefs = ref(null);
 
 const clickTInstrument = instrument => {
   state.TInstrument = instrument;
-  store.commit('filterAllpInstrument', instrument);
+  instrumentStore.filterAllpInstrument(instrument);
 };
 const clickPTInstrument = async PTInstrument => {
   state.PTInstrument = PTInstrument;
-  await store.dispatch('getAllPTInstances', PTInstrument.id);
+  await instrumentStore.getAllPTInstances(PTInstrument.id);
 };
 const clickPPTInstrument = PPTInstrument => {
   state.PPTInstrument = PPTInstrument;
@@ -183,7 +185,7 @@ const addInstruement = () => {
   });
 };
 const instansTools = (tools, span) => {
-  store.commit('getInstansTools', tools);
+  instrumentStore.getInstansTools(tools);
 
   if (!state.span) state.span = allRefs.value;
   state.span.classList.remove('active');
@@ -191,19 +193,19 @@ const instansTools = (tools, span) => {
   state.span = span;
 };
 const searchType = inst => {
-  store.commit('searchTypeInst', inst);
+  instrumentStore.searchTypeInst(inst);
 };
 const searchPType = inst => {
-  store.commit('searchPTInst', inst);
+  instrumentStore.searchPTInst(inst);
 };
 const searchName = inst => {
-  store.commit('searchNameInst', inst);
+  instrumentStore.searchNameInst(inst);
 };
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchAllInstruments');
-  await store.dispatch('getPTInstrumentList');
-  await store.dispatch('getAllNameInstrument');
+  await instrumentStore.fetchAllInstruments();
+  await instrumentStore.getPTInstrumentList();
+  await instrumentStore.getAllNameInstrument();
   if (props.typeInstrument) {
     if (props.typeInstrument == 1)
       instansTools(props.typeInstrument, insRefs.value);
@@ -212,7 +214,7 @@ onMounted(async () => {
     if (props.typeInstrument == 3)
       instansTools(props.typeInstrument, merRefs.value);
 
-    store.commit('getInstansTools', props.typeInstrument);
+    instrumentStore.getInstansTools(props.typeInstrument);
   }
   if (props.listInstrument) {
     state.instrumentList = props.listInstrument;

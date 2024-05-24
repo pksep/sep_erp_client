@@ -29,7 +29,6 @@
   <Loader v-if="state.loader" />
 </template>
 <script setup>
-import { useStore } from 'vuex';
 import TableIzd from '@/components/Archive/TableIzd';
 import TableFile from '@/components/Archive/TableFile';
 import TableUser from '@/components/Archive/TableUser';
@@ -42,8 +41,27 @@ import TableInstument from '@/components/Archive/TableInstument';
 import TableEquipment from '@/components/Archive/TableEquipment';
 import TableInventary from '@/components/Archive/TableInventary';
 import { reactive } from 'vue';
+import { useBuyerStore } from '@/stores/buyer';
+import { useMaterialStore } from '@/stores/material';
+import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
+import { useEquipmentStore } from '@/stores/equipment.ts';
+import { useInstrumentStore } from '@/stores/instrument.ts';
+import { useInventaryStore } from '@/stores/inventary';
+import { useUsersStore } from '@/stores/users';
+import { useProvidersStore } from '@/stores/providers';
 
-const store = useStore();
+const providerStore = useProvidersStore();
+const usersStore = useUsersStore();
+const inventaryStore = useInventaryStore();
+const instrumentStore = useInstrumentStore();
+const equipmentStore = useEquipmentStore();
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+const detalStore = useDetalStore();
+const materialStore = useMaterialStore();
+const buyerStore = useBuyerStore();
 const state = reactive({
   loader: false,
   arrData: [
@@ -68,34 +86,34 @@ const filterType = async number => {
   state.loader = true;
   switch (state.selectItem) {
     case 1:
-      await store.dispatch('getAllProductArchive');
+      await productStore.getAllProductArchive();
       break;
     case 2:
-      await store.dispatch('getAllCbedArchive');
+      await cbedStore.getAllCbedArchive();
       break;
     case 3:
-      await store.dispatch('getAllDetalsArchive');
+      await detalStore.getAllDetalsArchive();
       break;
     case 4:
-      await store.dispatch('fetchGetArchiveMaterials');
+      await materialStore.fetchGetArchiveMaterials();
       break;
     case 5:
-      await store.dispatch('getAllUsersArchive');
+      await usersStore.getAllUsersArchive();
       break;
     case 6:
-      await store.dispatch('getAllNameInstrumentArchive');
+      await instrumentStore.getAllNameInstrumentArchive();
       break;
     case 7:
-      await store.dispatch('fetchAllEquipmentArchive');
+      await equipmentStore.fetchAllEquipmentArchive();
       break;
     case 8:
-      await store.dispatch('fetchAllNameInventaryArchive');
+      await inventaryStore.fetchAllNameInventaryArchive();
       break;
     case 9:
-      await store.dispatch('fetchGetProvidersArchive');
+      await providerStore.fetchGetProvidersArchive();
       break;
     case 10:
-      await store.dispatch('fetchAllBuyersArchive');
+      await buyerStore.fetchAllBuyersArchive();
       break;
   }
   state.loader = false;

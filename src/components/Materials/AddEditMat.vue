@@ -171,7 +171,7 @@
                 <td
                   @click="state.characteristics.areaCrossSectional.znach = ''"
                 >
-                  Площадь сечения (ПС)312412
+                  Площадь сечения (ПС)
                 </td>
                 <td>м.кв</td>
                 <td class="input_znach">
@@ -213,7 +213,7 @@
             </p>
           </div>
 
-          <div v-if="props.instance == 1 && props.type_open !== 'create'">
+          <div v-if="props.instance == 1">
             <h4>Характеристики</h4>
             <table style="width: 100%">
               <tr>
@@ -254,9 +254,11 @@
 
 <script setup>
 import { reactive, computed, onMounted } from 'vue';
-import { useStore } from 'vuex';
 import { showMessage } from '@/js';
-import { useModal } from '../../mixins/composable/useModal';
+import { useModal } from '@/extensions/useModal';
+import { useAuthStore } from '@/stores/auth.ts';
+
+const authStore = useAuthStore();
 
 const props = defineProps({
   typeObject: {
@@ -273,7 +275,6 @@ const props = defineProps({
 });
 
 const emits = defineEmits(['unmount']);
-const store = useStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -290,7 +291,7 @@ const state = reactive({
   },
   density: null,
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseMaterial', 'changeEverything')
+    authStore.hasRoleAccess('baseMaterial', 'changeEverything')
   )
 });
 

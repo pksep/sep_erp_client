@@ -1,31 +1,39 @@
 import { v4 } from 'uuid';
-import { ReqSse } from '../../js/req';
+import { ReqSse } from '@/js/req';
+import { useSSEStore } from '@/stores/sseNotifications';
+import { useUsersStore } from '@/stores/users';
+import { useNotificationsStore } from '@/stores/notifications';
 
 export class RouterSseEvents {
   #eventSSEListeners;
-  #store;
   #watchingPaths;
   #users;
+
+  #sseStore;
+  #usersStore;
+  #notificationStore;
 
   constructor() {
     this.#eventSSEListeners = [];
     this.#watchingPaths = [];
   }
 
-  setStore(store) {
-    this.#store = store;
-  }
-
   async getUsersForListener() {
-    this.#users = this.#store.dispatch('getAllUsers', {
+    this.#users = this.#usersStore.getAllUsers({
       light: true,
       checked_caсhе: true
     });
   }
 
+  setStore() {
+    this.#sseStore = useSSEStore();
+    this.#usersStore = useUsersStore();
+    this.#notificationStore = useNotificationsStore();
+  }
+
   removeListeners() {
-    this.#store.commit('removeAllUserActionNotified');
-    this.#store.commit('removeAllSseNotified');
+    this.#notificationStore.removeAllUserActionNotified();
+    this.#sseStore.removeAllSseNotified();
 
     this.#eventSSEListeners.forEach(el => el.close());
 
@@ -101,7 +109,7 @@ export class RouterSseEvents {
         for (const item of this.#users) {
           if (item.id != user_id) continue;
 
-          this.#store.commit('addSSeNotified', {
+          this.#sseStore.addSSeNotified({
             message,
             login: item?.login,
             id: v4()

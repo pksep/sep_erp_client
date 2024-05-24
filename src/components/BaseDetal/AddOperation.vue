@@ -268,12 +268,13 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import BaseEquipment from '@/components/Equipment/ModalBaseEquipment';
-import { useModal } from '../../mixins/composable/useModal';
-import { useStore } from 'vuex';
+import { useModal } from '@/extensions/useModal';
 import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useOperationStore } from '@/stores/operation';
 
-const store = useStore();
-
+const authStore = useAuthStore();
+const operationStore = useOperationStore();
 const emit = defineEmits(['unmount']);
 const props = defineProps({
   operation: {}
@@ -315,9 +316,9 @@ const state = reactive({
   description: '',
   id: null,
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess('baseDetal', 'changeEverything')
+    authStore.hasRoleAccess('baseDetal', 'changeEverything')
   ),
-  getTypeOperations: computed(() => store.getters.getTypeOperations)
+  getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
 
 const file_unmount = e => {
@@ -395,11 +396,11 @@ const saveOperation = () => {
 
   if (props.operation && state.id) {
     state.formData.append('id', state.id);
-    store.dispatch('updateOperation', state.formData);
+    operationStore.updateOperation(state.formData);
     destroyModalF();
     emit('unmount');
   } else {
-    store.dispatch('createOperation', state.formData);
+    operationStore.createOperation(state.formData);
     destroyModalF();
     emit('unmount');
   }
@@ -447,7 +448,7 @@ const openDock = () => {
 };
 
 onMounted(async () => {
-  store.dispatch('getAllTypeOperations');
+  operationStore.getAllTypeOperations();
 
   if (props.operation) {
     const op = props.operation;
@@ -469,7 +470,7 @@ onMounted(async () => {
     if (op.eqList) state.eqList = JSON.parse(op.eqList);
 
     // получать полностью всю операцию для отрисовки документов
-    const res = await store.dispatch('fetchOneOperationById', op.id);
+    const res = await operationStore.fetchOneOperationById(op.id);
     state.documentsOperationList = res.documents;
 
     if (res.documents)

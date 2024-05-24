@@ -1,0 +1,134 @@
+import Req from '@/js/req';
+import { sortState } from '@/js/index';
+import { defineStore } from 'pinia';
+
+export const useBuyerStore = defineStore('buyer', {
+  state: () => ({
+    _buyer: [],
+    _buyerFilter: [],
+    _onebuyer: {},
+    _searchBuyer: [],
+    _tmpAttention: [],
+    _dateIs: '<'
+  }),
+  getters: {
+    allBuyer: state => state._buyer,
+    getSetBuyer: state => state._onebuyer
+  },
+  actions: {
+    async fetchAllBuyers(light = 'false') {
+      const res = await Req(`api/buyer/light/${light}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.setAllBuyer(result);
+      return result;
+    },
+    async fetchAllBuyersArchive() {
+      const res = await Req(`api/buyer/archive`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.setAllBuyer(result);
+      return result;
+    },
+    async addOneBuyer(buyer) {
+      const res = await Req(`api/buyer`, {
+        method: 'POST',
+        body: buyer
+      });
+      if (!res) return false;
+
+      this.fetchAllBuyers();
+    },
+    async fetchBuyerBan(id) {
+      const res = await Req(`api/buyer/${id}`, {
+        method: 'delete'
+      });
+      if (!res.ok) return false;
+
+      this.removeBuyer(id);
+    },
+    async updateOneBuyer(data) {
+      const res = await Req(`api/buyer/update`, {
+        method: 'POST',
+        body: data
+      });
+      if (!res.ok) return false;
+
+      this.fetchAllBuyers();
+    },
+    async attachFileToBuyer(data) {
+      const res = await Req(`api/buyer/files/${data.buyer_id}/${data.file_id}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
+    },
+    /**
+     * @param {*} dto : {
+     *   id: number
+     *   light?: string
+     * }
+     * @returns
+     */
+    async getById(dto) {
+      const res = await Req(`api/buyer/by_id/${dto.id}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.setBuyerState(result);
+      return result;
+    },
+    /**
+     * @param {*} data
+     * @example {includes: ['documents'], id}
+     * @returns {documents: [], id}
+     */
+    async fetchIncludesBuyer(data) {
+      const res = await Req(`api/buyer/getinclude/${data.id}/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = res.json();
+      return result;
+    },
+    setAllBuyer(result) {
+      this._buyer = result;
+    },
+    removeBuyer(id) {
+      this._buyer = this._buyer.filter(buyer => buyer.id != id);
+    },
+    setBuyerState(buyer) {
+      this._onebuyer = buyer;
+    },
+    searchBuyerMutations(tm) {
+      if (!this._searchBuyer.length) this._searchBuyer = this._buyer;
+      this._buyer = this._searchBuyer;
+      if (!tm) return;
+
+      this._buyer = this._buyer.filter(
+        t =>
+          String(t.inn).slice(0, String(tm).length) == String(tm) ||
+          t.name.toLowerCase().indexOf(tm.toLowerCase(), 0) != -1
+      );
+    },
+    filterToAttentionBuyer() {
+      if (this._tmpAttention.length == 0) this._tmpAttention = this._buyer;
+      else {
+        this._buyer = this._tmpAttention;
+        return (this._tmpAttention = []);
+      }
+      this._buyer = this._buyer.filter(detal => detal.attention);
+    },
+    filterBuyerToDate() {
+      this._dateIs = sortState(this._buyer, this._dateIs);
+    }
+  }
+});

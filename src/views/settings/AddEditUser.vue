@@ -213,18 +213,21 @@
 <script setup>
 import { computed, onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useStore } from 'vuex';
 import DatePicterCustom from '@/UI/DatePicter';
 import { photoPreloadUrl, showMessage } from '@/js/';
 import OpensFile from '@/components/FileBase/OpenFile';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import { isEmpty, random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/js/path';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useRolesStore } from '@/stores/roles.ts';
+import { useUsersStore } from '@/stores/users';
 
+const usersStore = useUsersStore();
 const route = useRoute();
 const router = useRouter();
-const store = useStore();
-
+const authStore = useAuthStore();
+const rolesStore = useRolesStore();
 const state = reactive({
   urlImg: '',
   imgShow: false,
@@ -236,14 +239,9 @@ const state = reactive({
   file_base: [],
   fileModalKe: null,
   loader: false,
-  allRoles: computed(() => store.getters.allRoles),
+  allRoles: computed(() => rolesStore.allRoles),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'settings',
-      'changeEverything',
-      'employees',
-      true
-    )
+    authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
   ),
   avatarFile: null
 });
@@ -309,7 +307,7 @@ const saveData = async () => {
   if (action === 'edit') {
     state.formData.append('id', state.id);
 
-    const res = await store.dispatch('updateUser', state.formData);
+    const res = await usersStore.updateUser(state.formData);
 
     setTimeout(() => router.push('/employee/'), 4000);
     if (res.ok) {
@@ -320,7 +318,7 @@ const saveData = async () => {
   }
 
   state.loader = true;
-  const { type, message } = await store.dispatch('saveUser', state.formData);
+  const { type, message } = await usersStore.saveUser(state.formData);
   state.loader = false;
 
   setTimeout(() => router.push('/employee/'), 1000);
@@ -344,7 +342,7 @@ const bannedUser = async () => {
     return showMessage('', 'Передан пустой ID пользователя', 'w');
 
   state.loader = true;
-  const { message, type } = await store.dispatch('banUserById', state.id);
+  const { message, type } = await usersStore.banUserById(state.id);
   state.loader = false;
 
   showMessage('', message, type);
@@ -397,14 +395,14 @@ const updateVariables = user => {
 
 onMounted(async () => {
   // Получаем роли
-  await store.dispatch('fetchRoles');
+  await rolesStore.fetchRoles();
 
   const { action, id: user_id } = route.params;
   if (action === 'edit') {
     if (!Number(user_id)) router.push('/employee/');
 
     state.loader = true;
-    const user = await store.dispatch('getUserById', user_id);
+    const user = await usersStore.getUserById(user_id);
     state.loader = false;
 
     updateVariables(user);

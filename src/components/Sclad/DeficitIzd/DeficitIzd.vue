@@ -255,11 +255,14 @@ import ProductModalInfo from '@/components/BaseProduct/ProductModal';
 import StartProduction from '@/components/Sclad/StartProductionModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import NormTimeOperation from '@/components/Sclad/NormTimeOperationModal';
-
 import { onMounted, reactive, watch, computed } from 'vue';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useDeficitStore } from '@/stores/deficit.ts';
+import { useProductStore } from '@/stores/product';
 
-const store = useStore();
+const productStore = useProductStore();
+const deficitStore = useDeficitStore();
+const authStore = useAuthStore();
 
 const state = reactive({
   showDescriptionModal: false,
@@ -288,9 +291,9 @@ const state = reactive({
 
   parametrs_product: null,
   productModalKey: random(1, 999),
-  allProduct: computed(() => store.getters.allProduct),
+  allProduct: computed(() => productStore.allProduct),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'sclad',
       'changeEverything',
       'deficitProduction',
@@ -302,14 +305,14 @@ const state = reactive({
 watch(
   () => state.selectEnumStatus,
   function (val) {
-    store.commit('changeStatusDeficitProduct', val);
+    productStore.changeStatusDeficitProduct(val);
   }
 );
 
 watch(
   () => state.selectEnumDeficit,
   function (val) {
-    store.commit('changeKolDeficitProduct', { status: val });
+    productStore.changeKolDeficitProduct({ status: val });
   }
 );
 
@@ -322,7 +325,7 @@ const unmount_start_production = data => {
 };
 
 const keySearch = v => {
-  store.commit('searchProduct', String(v));
+  productStore.searchProduct(String(v));
 };
 
 const showInformIzdel = product => {
@@ -332,8 +335,8 @@ const showInformIzdel = product => {
 };
 
 const toSetOrders = shipments => {
-  store.commit('reverseMidlevareProduct');
-  store.commit('productToShipmentsSort', [shipments.product_id]);
+  productStore.reverseMidlevareProduct();
+  productStore.productToShipmentsSort([shipments.product_id]);
   state.loader = false;
 };
 
@@ -401,7 +404,7 @@ const start = () => {
 };
 
 const toSetOrdersAss = work => {
-  store.commit('productToShipmentsSort', work.product_ids);
+  productStore.productToShipmentsSort(work.product_ids);
   state.loader = false;
 };
 
@@ -421,14 +424,14 @@ const selectAllItem = () => {
 
 const clearAllProducts = async () => {
   state.loader = true;
-  store.commit('clearProduct');
-  await store.dispatch('fetchDeficitProducts');
+  productStore.clearProduct();
+  await deficitStore.fetchDeficitProducts();
   state.loader = false;
 };
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchDeficitProducts');
+  await deficitStore.fetchDeficitProducts();
 
   state.loader = false;
 });

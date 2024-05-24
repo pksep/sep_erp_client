@@ -54,13 +54,15 @@
 </template>
 <script setup>
 import { random } from 'lodash';
-import { useStore } from 'vuex';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import AddEditInventary from '@/components/Inventary/AddEditModal';
-import { showMessage } from '../../js';
+import { showMessage } from '@/js';
 import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useInventaryStore } from '@/stores/inventary';
 
-const store = useStore();
+const inventaryStore = useInventaryStore();
+const authStore = useAuthStore();
 const state = reactive({
   keyModalInventary: random(1, 999),
   showModalInventary: false,
@@ -69,10 +71,10 @@ const state = reactive({
   parametrs: null,
   loader: false,
 
-  getTInventary: computed(() => store.getters.getTInventary),
-  getPTInventary: computed(() => store.getters.getPTInventary),
+  getTInventary: computed(() => inventaryStore.getTInventary),
+  getPTInventary: computed(() => inventaryStore.getPTInventary),
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
+    authStore.hasRoleAccess(
       'settings',
       'changeEverything',
       'nonProductionEquipmentAndInventory',
@@ -86,12 +88,12 @@ const unmount = res => {
 
   if (res.type == 'TYPE') {
     if (res.action == 'edit')
-      store.dispatch('updateNewTInventary', {
+      inventaryStore.updateNewTInventary({
         id: state.inventaryT.id,
         name: res.name
       });
     if (res.action == 'create')
-      store.dispatch('addNewTInventary', {
+      inventaryStore.addNewTInventary({
         name: res.name
       });
   }
@@ -100,13 +102,13 @@ const unmount = res => {
       if (!state.inventaryT)
         return showMessage('', 'Сначала выберите тип', 'w');
 
-      store.dispatch('addNewPTInventary', {
+      inventaryStore.addNewPTInventary({
         name: res.name,
         inventary_type_id: state.inventaryT.id
       });
     }
     if (res.action == 'edit')
-      store.dispatch('updatePTInventary', {
+      inventaryStore.updatePTInventary({
         id: state.inventaryPT.id,
         name: res.name
       });
@@ -114,18 +116,18 @@ const unmount = res => {
 };
 
 const searchT = val => {
-  store.commit('searchTInventary', val);
+  inventaryStore.searchTInventary(val);
 };
 
 const searchTP = val => {
-  store.commit('searchPTInventary', val);
+  inventaryStore.searchPTInventary(val);
 };
 
 const clickTInventary = inventary => {
   if (state.inventaryT && state.inventaryT.id == inventary.id)
-    return store.commit('resetFilterTInventary');
+    return inventaryStore.resetFilterTInventary();
   state.inventaryT = inventary;
-  store.commit('filterPTByTInvetary', inventary);
+  inventaryStore.filterPTByTInvetary(inventary);
 };
 
 const clickPTInventary = inventary => {
@@ -168,15 +170,15 @@ const edit = (inventary, type = 'edit') => {
 
 const remove = async type => {
   if (type == 'TYPE' && state.inventaryT)
-    await store.dispatch('removeTInventary', state.inventaryT.id);
+    await inventaryStore.removeTInventary(state.inventaryT.id);
   if (type == 'PODTYPE' && state.inventaryPT)
-    await store.dispatch('removePTInventary', state.inventaryPT.id);
+    await inventaryStore.removePTInventary(state.inventaryPT.id);
 };
 
 onMounted(async () => {
   state.loader = true;
-  await store.dispatch('fetchAllInventary');
-  await store.dispatch('fetchAllPInventary');
+  await inventaryStore.fetchAllInventary();
+  await inventaryStore.fetchAllPInventary();
   state.loader = false;
 });
 </script>

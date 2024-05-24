@@ -70,12 +70,13 @@
 </template>
 <script setup>
 import { showMessage } from '@/js';
-import { useModal } from '@/mixins/composable/useModal';
-import { useStore } from 'vuex';
+import { useModal } from '@/extensions/useModal';
 import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useAssembleStore } from '@/stores/assemble';
 
-const store = useStore();
-
+const assembleStore = useAssembleStore();
+const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
 const props = defineProps({
   arr: []
@@ -88,12 +89,7 @@ const state = reactive({
   loader: false,
   assembles: [],
   hasAcess: computed(() =>
-    store.getters.hasRoleAcess(
-      'sclad',
-      'changeEverything',
-      'completeSets',
-      true
-    )
+    authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   )
 });
 
@@ -105,7 +101,7 @@ const startToWokring = async inx => {
     if (!uncomplectQuntity) continue;
 
     state.loader = true;
-    const res = await store.dispatch('fetchAssenblyKitBan', {
+    const res = await assembleStore.fetchAssenblyKitBan({
       kit_id: id,
       uncomplect_quntity: uncomplectQuntity
     });

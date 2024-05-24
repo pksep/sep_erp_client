@@ -66,11 +66,11 @@ import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import PromptMiniModal from '@/UI/PromptMiniModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
-import revisionTable from '@/mixins/composable/revision_table';
+import useRevisionTable from '@/extensions/useRevisionTable';
 import { reactive, onMounted, computed } from 'vue';
-import { useStore } from 'vuex';
+import { useProductStore } from '@/stores/product';
 
-const store = useStore();
+const productStore = useProductStore();
 
 const emit = defineEmits(['unmount']);
 
@@ -82,9 +82,9 @@ const state = reactive({
   type_object: null,
   parametrs_product: null,
   productModalKey: null,
-  allProduct: computed(() => store.getters.allProduct)
+  allProduct: computed(() => productStore.allProduct)
 });
-const { updateKolvo, unmount_prompt } = revisionTable(state, emit);
+const { updateKolvo, unmount_prompt } = useRevisionTable(state, emit);
 const setObject = async (prod, e) => {
   state.selected = prod;
   state.tr = eSelectSpan(state.tr, e);
@@ -96,7 +96,7 @@ const setObject = async (prod, e) => {
 };
 
 const keySearch = str => {
-  store.commit('searchProduct', String(str));
+  productStore.searchProduct(String(str));
 };
 
 onMounted(() => {
