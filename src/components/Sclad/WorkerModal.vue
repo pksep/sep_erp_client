@@ -53,13 +53,16 @@
                 />
               </th>
             </tr>
+            {{
+              console.log(state.komplect, 'komplect')
+            }}
             <tr
               v-for="item of state.komplect"
               :key="item.id"
               class="td-row"
               @dblclick="editWorksType(item)"
             >
-              <td class="center">{{ item.number_order + '_' + item.id }}</td>
+              <td class="center">{{ state.number_order + '_' + item.id }}</td>
               <td v-if="item.detal">{{ item.detal?.articl }}</td>
               <td v-if="item.cbed">{{ item.cbed?.articl }}</td>
               <td v-if="item.product">{{ item.product?.articl }}</td>

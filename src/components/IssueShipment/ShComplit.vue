@@ -20,7 +20,7 @@
       <p style="width: 100%">
         <span
           ><strong>Дата планируемой отгрузки: </strong>
-          {{ state.date_shipments || '-' }}
+          {{ dateToFormat(state.date_shipments) || '-' }}
         </span>
         <span
           ><strong>Дата фактический отгрузки: </strong>
@@ -92,6 +92,7 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import TableDocument from '@/components/FileBase/TableDocument';
 import KomplectModal from '@/components/IssueShipment/KomplectModal';
 import { computed, onMounted, reactive } from 'vue';
+import { dateToFormat } from '@/js';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useShipmentStore } from '@/stores/shipments';
 

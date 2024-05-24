@@ -26,7 +26,9 @@
             >
               <td>{{ shipment.number_order }}</td>
               <td class="center">{{ shipment.date_order }}</td>
-              <td class="center">{{ shipment?.date_shipments }}</td>
+              <td class="center">
+                {{ dateToFormat(shipment?.date_shipments) }}
+              </td>
               <td class="center">{{ shipment.quantity }}</td>
             </tr>
           </table>
@@ -55,7 +57,7 @@ import { random } from 'lodash';
 import WorkerModal from '../WorkerModal';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
 import { useModal } from '@/extensions/useModal';
-
+import { dateToFormat } from '@/js';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 

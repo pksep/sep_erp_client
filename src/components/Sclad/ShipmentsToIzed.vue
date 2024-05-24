@@ -32,8 +32,10 @@
               @click="openShipments(shipment.id)"
             >
               <td>{{ shipment.number_order }}</td>
-              <td class="center">{{ shipment.date_order }}</td>
-              <td class="center">{{ shipment?.date_shipments }}</td>
+              <td class="center">{{ dateToFormat(shipment.date_order) }}</td>
+              <td class="center">
+                {{ dateToFormat(shipment?.date_shipments) }}
+              </td>
               <td class="center">{{ shipment.kolvoIzd }}</td>
             </tr>
           </table>
@@ -65,7 +67,7 @@
                 <td class="center">
                   {{
                     returnShipmentsKolvo(state.shipments_arr) ||
-                    work?.working?.date_shipments
+                    dateToFormat(work?.working?.date_shipments)
                   }}
                 </td>
                 <td class="center">{{ work.count_shipments }}</td>
@@ -108,6 +110,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useModal } from '@/extensions/useModal';
 import useShipmentsForIzd from '@/extensions/useShipmentsForIzd';
+import { dateToFormat } from '@/js';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -159,7 +162,7 @@ const openScladShipments = work => {
 
 const returnShipmentsKolvo = shipments => {
   for (const item of shipments) {
-    if (item.date_shipments) return item.date_shipments;
+    if (item.date_shipments) return dateToFormat(item.date_shipments);
   }
 };
 

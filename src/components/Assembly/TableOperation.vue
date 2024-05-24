@@ -553,6 +553,7 @@ import OperationPathModal from '@/components/Assembly/OperationPathModal';
 import { usePrintTable } from '@/extensions/usePrintTable';
 import { onMounted, reactive, computed, watch, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
+import { dateToFormat } from '@/js';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
@@ -694,7 +695,7 @@ const returnDateShipments = ass => {
   const shipments = ass?.cbed?.shipments;
 
   if (!shipments?.length) return '-';
-  return shipments[0]?.date_shipments;
+  return dateToFormat(shipments[0]?.date_shipments);
 };
 
 const toSetOrders = shipments => {

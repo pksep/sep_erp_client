@@ -102,7 +102,7 @@
                     {{ item.number_order }}
                   </td>
                   <td class="center" @click="openShipments(item.id)">
-                    {{ item.date_order }}
+                    {{ dateToFormat(item.date_order) }}
                   </td>
                   <td class="center" @click="openShipments(item.id)">
                     {{ getBuyer(item?.buyerId) }}
@@ -918,6 +918,7 @@ import { useScladStore } from '@/stores/sclad.ts';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { useProductStore } from '@/stores/product';
 import { useWorkingStore } from '@/stores/working';
+import { dateToFormat } from '@/js';
 
 const workingsStore = useWorkingStore();
 const productStore = useProductStore();

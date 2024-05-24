@@ -15,7 +15,7 @@
             </tr>
             <tr v-for="ship of state.shipments || []" :key="ship.id">
               <td>{{ ship?.number_order }}</td>
-              <td>{{ ship?.date_shipments }}</td>
+              <td>{{ dateToFormat(ship?.date_shipments) }}</td>
               <td class="center">{{ ship?.kol }}</td>
               <td class="center">{{ 0 }}</td>
               <td class="center">{{ 0 }}</td>
@@ -73,10 +73,10 @@
 <script setup>
 import ComplectationCbed from './ComplectationTable';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
-import { showMessage } from '@/js';
 import { useModal } from '@/extensions/useModal';
 import { onMounted, reactive, ref } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
+import { dateToFormat, showMessage } from '@/js';
 
 const shipmentsStore = useShipmentStore();
 

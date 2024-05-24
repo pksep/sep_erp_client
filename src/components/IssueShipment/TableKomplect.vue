@@ -143,7 +143,7 @@
           {{ shipments.status }}
         </td>
         <!-- Статус -->
-        <td class="center">{{ shipments.date_shipments }}</td>
+        <td class="center">{{ dateToFormat(shipments.date_shipments) }}</td>
         <!-- Дата отгрузки -->
         <td>{{ shipments?.sh_complit?.date_shipments_fakt }}</td>
         <!-- Дата ФАКТ отгрузки -->
@@ -207,6 +207,7 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import { reactive, computed, watch } from 'vue';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
 import KomplectModal from '@/components/IssueShipment/KomplectModal';
+import { dateToFormat } from '@/js/';
 import { useShipmentStore } from '@/stores/shipments';
 
 const shipmentsStore = useShipmentStore();

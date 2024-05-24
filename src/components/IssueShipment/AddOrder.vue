@@ -67,9 +67,9 @@
       <p class="p_flex">
         <span>Дата План. отгрузки:</span>
         <DatePicterCustom
-          :key="state.date_shipments"
+          :key="dateToFormat(state.date_shipments)"
           @unmount="changeDatePicterShipments"
-          :dateStart="state.date_shipments"
+          :dateStart="dateToFormat(state.date_shipments)"
         />
         <label for="bran">Бронь:</label>
         <input id="bran" type="checkbox" v-model="state.bron" />
@@ -225,7 +225,6 @@
         </div>
       </div>
     </div>
-
     <div v-if="state.childrens.length">
       <h4>Остальные заказы</h4>
       <TableShipments
@@ -342,6 +341,7 @@ import TableShipments from '@/components/IssueShipment/TableKomplect';
 import BaseProductAllModal from '@/components/BaseProduct/BaseProductAllModal';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { dateToTimestampFormat, dateToFormat } from '@/js';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
@@ -568,7 +568,7 @@ const updateData = async (id = route.params.id) => {
 
   const ship_id_for_children = shipments.parent_id || shipments.id;
 
-  const childrens = await shipmentsStore.fetchIncludesFolderSh('', {
+  const childrens = await shipmentsStore.fetchIncludesFolderSh({
     id: ship_id_for_children,
     includes: ['childrens']
   });
@@ -727,8 +727,8 @@ const saveOrder = async () => {
     return showMessage('', 'Выберите Покупателя или склад', 'w');
 
   const data = {
-    date_order: state.date_order,
-    date_shipments: state.date_shipments,
+    date_order: dateToTimestampFormat(state.date_order),
+    date_shipments: dateToTimestampFormat(state.date_shipments),
     kol: state.kol,
     bron: state.bron,
     base: state.base,

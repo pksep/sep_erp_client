@@ -123,7 +123,9 @@
         >
           {{ shipments.status }}
         </td>
-        <td>{{ shipments.date_shipments }}</td>
+        <td>
+          {{ dateToFormat(shipments.date_shipments) }}
+        </td>
         <td>{{ shipments?.sh_complit?.date_shipments_fakt }}</td>
         <td class="center fix_size" v-if="!state.description_show">
           <img
@@ -172,7 +174,6 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import { dateDifference } from '@/js/';
 import { shipmentsNullOne } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import KomplectModal from './KomplectModal';
@@ -183,6 +184,7 @@ import AddWaybill from '@/components/Sclad/Complect/AddWaybill';
 import { reactive, computed, watch } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
+import { dateToFormat } from '@/js/';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -311,7 +313,10 @@ const openDescription = description => {
 };
 
 const dateDifferenceHandle = (date1, date2) => {
-  return dateDifference(date1, date2);
+  const diffInMillis = new Date(date2).getTime() - new Date(date1).getTime();
+  const diffInDays = diffInMillis / (1000 * 60 * 60 * 24);
+
+  return Math.ceil(diffInDays);
 };
 
 const openComplectation = sh => {

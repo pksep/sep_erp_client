@@ -303,6 +303,7 @@ import {
 } from 'vue';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { useUsersStore } from '@/stores/users';
+import { dateToFormat } from '@/js';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
@@ -427,7 +428,9 @@ const toUnmountSetOrdersAss = async work => {
 
 const returnFirstDate = ass => {
   const { shipments } = ass?.cbed;
-  return shipments && shipments.length ? shipments[0].date_shipments : '-';
+  return shipments && shipments.length
+    ? dateToFormat(shipments[0].date_shipments)
+    : '-';
 };
 
 const showOperationLength = obj => {

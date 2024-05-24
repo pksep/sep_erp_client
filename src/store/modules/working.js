@@ -1,4 +1,4 @@
-import Req, { Reqi } from '../../js/req';
+import Req, { Reqi } from '@/js/req';
 import { differencesShipments } from '@/js/';
 /**
  * Working

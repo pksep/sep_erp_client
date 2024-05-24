@@ -391,6 +391,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
 import { useWorkingStore } from '@/stores/working';
+import { dateToFormat } from '@/js';
 
 const workingsStore = useWorkingStore();
 const shipmentsStore = useShipmentStore();
@@ -559,7 +560,9 @@ const showInformIzdel = id => {
 
 const returnFirstDate = metall => {
   const { shipments } = metall?.detal;
-  return shipments && shipments.length ? shipments[0].date_shipments : '-';
+  return shipments && shipments.length
+    ? dateToFormat(shipments[0].date_shipments)
+    : '-';
 };
 
 const setObject = (obj, e) => {

@@ -267,6 +267,7 @@ import OperationPathModal from '@/components/Assembly/OperationPathModal';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
+import { dateToFormat } from '@/js';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 
@@ -500,7 +501,9 @@ const openIzd = ass => {
 const returnFirstDate = ass => {
   const { shipments } = ass?.cbed;
 
-  return shipments && shipments.length ? shipments[0].date_shipments : '-';
+  return shipments && shipments.length
+    ? dateToFormat(shipments[0].date_shipments)
+    : '-';
 };
 
 const toSetOrdersAss = work => {

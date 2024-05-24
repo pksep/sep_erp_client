@@ -621,6 +621,7 @@ import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
 import { useUsersStore } from '@/stores/users';
 import { useWorkingStore } from '@/stores/working';
+import { dateToFormat } from '@/js';
 
 const workingsStore = useWorkingStore();
 const usersStore = useUsersStore();
@@ -757,7 +758,7 @@ const returnDateShipments = metall => {
   const shipments = metall?.detal?.shipments;
 
   if (!shipments?.length) return '-';
-  return shipments[0]?.date_shipments;
+  return dateToFormat(shipments[0]?.date_shipments);
 };
 
 const toSetOrders = shipments => {

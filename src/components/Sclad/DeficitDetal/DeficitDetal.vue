@@ -131,7 +131,13 @@
               >
                 {{ detal.name }}
               </td>
-              <td class="center">{{ detal?.shipments[0]?.date_shipments }}</td>
+              <td class="center">
+                {{
+                  detal.shipments[0]?.date_shipments
+                    ? dateToFormat(detal.shipments[0]?.date_shipments)
+                    : '-'
+                }}
+              </td>
               <td class="center" @click="returnShipmentsDateModal(detal)">
                 <img
                   src="@/assets/img/link.jpg"
@@ -294,7 +300,7 @@
 
 <script setup>
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
+import { dateToFormat, showMessage } from '@/js';
 import { lessPlusNum } from '@/js/methods';
 import DescriptionModal from '@/UI/DescriptionModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';

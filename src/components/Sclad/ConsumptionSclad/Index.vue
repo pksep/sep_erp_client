@@ -77,7 +77,7 @@
                     atl="Показать"
                   />
                 </td>
-                <td>{{ sh.date_order }}</td>
+                <td>{{ dateToFormat(sh.date_order) }}</td>
                 <td>{{ sh.product?.name || '-' }}</td>
                 <td>{{ sh.buyer?.name || 'Склад' }}</td>
               </tr>
@@ -116,6 +116,7 @@ import DatePicterRange from '@/UI/DatePicterRange';
 import ShComplit from '@/components/Sclad/IssueToPull/ShComlitUpdateModal';
 import { computed, onMounted, reactive } from 'vue';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
+import { dateToFormat } from '@/js/';
 import { useShipmentStore } from '@/stores/shipments';
 
 const shipmentsStore = useShipmentStore();

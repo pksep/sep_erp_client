@@ -68,7 +68,7 @@
                   {{ order.number_order }}
                 </td>
                 <td @click="openShipments(order.id)" class="td-row">
-                  {{ order.date_shipments }}
+                  {{ dateToFormat(order.date_shipments) }}
                 </td>
               </tr>
               <tr v-if="state.metalloworing && state.metalloworing.length">
@@ -136,6 +136,7 @@ import ShipmentsModal from './ShipmentsModal';
 import { handleScroll } from '@/js/pagination';
 import WorkerModal from '@/components/Sclad/WorkerModal';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
+import { dateToFormat } from '@/js/';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';

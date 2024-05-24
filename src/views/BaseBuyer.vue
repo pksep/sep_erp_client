@@ -114,11 +114,11 @@
                     class="td-row"
                   >
                     <td>{{ shipments.number_order }}</td>
-                    <td>{{ shipments.date_order }}</td>
+                    <td>{{ dateToFormat(shipments.date_order) }}</td>
                     <td>{{ returnNameProduct(shipments.productId) }}</td>
                     <td class="center">{{ shipments.kol }}</td>
                     <td>{{ shipments.base }}</td>
-                    <td>{{ shipments.date_shipments }}</td>
+                    <td>{{ dateToFormat(shipments.date_shipments) }}</td>
                     <td class="center">
                       <img
                         src="@/assets/img/link.jpg"
