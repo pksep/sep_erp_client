@@ -1,13 +1,22 @@
 <template>
-  <div class="scroll-table">
+  <div class="scroll-table" @scroll="callPagination">
     <QuickFilter
       v-if="props.attention"
-      @attention="$emit('unmount_attention')"
-      @date_first="$emit('sortToDate')"
-      @my_object="$emit('sortToMyObject')"
+      @attention="
+        () => {
+          state.isSortedByAttention = !state.isSortedByAttention;
+        }
+      "
+      @date_first="
+        () => {
+          state.isSortedByDate = !state.isSortedByDate;
+        }
+      "
+      @my_object="emit('sortToMyObject')"
       :hide_filter_responsibil="props.hide_filter_responsibil"
     />
-    <table class="provider_table">
+    <Loader v-if="state.loader" />
+    <table v-else class="provider_table">
       <tr>
         <th>ИНН</th>
         <th style="width: 440px">Наименование поставщика</th>
@@ -15,13 +24,13 @@
       <tr>
         <td colspan="2">
           <Search
-            :placeholder="`Поиск по ${props.allProvider.length} наименованиям`"
+            :placeholder="`Поиск по ${state.allProvider.length} наименованиям`"
             @unmount="keySearch"
           />
         </td>
       </tr>
       <tr
-        v-for="provider in props.allProvider"
+        v-for="provider in state.allProvider"
         :key="provider"
         class="td-row"
         @click="e => setProvider(provider, e.target.parentElement)"
@@ -40,28 +49,128 @@
   </div>
 </template>
 <script setup>
-import { eSelectSpan } from '../../js/methods';
+import { eSelectSpan } from '@/js/methods';
+import { handleScroll } from '@/js/pagination';
 import { useProvidersStore } from '@/stores/providers.ts';
-import { reactive } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 
-const emits = defineEmits(['unmount']);
-const props = defineProps([
-  'allProvider',
-  'attention',
-  'hide_filter_responsibil'
-]);
 const providerStore = useProvidersStore();
+
+const emit = defineEmits(['unmount', 'sortToMyObject']);
+const props = defineProps({
+  attention: {
+    type: Boolean,
+    default: false
+  },
+  hide_filter_responsibil: {
+    type: Boolean,
+    default: true
+  },
+  materialProviders: {
+    type: Array,
+    default: () => []
+  }
+});
+
 const state = reactive({
-  span_provider: null
+  span_provider: null,
+  currentPage: 1,
+  searchString: '',
+  isSortedByAttention: false,
+  isSortedByDate: false,
+  isScrolling: false,
+  materialProvidersFromProps: [],
+  allProvider: computed(() => providerStore.allProvider),
+  allProviderCount: computed(() => providerStore.allProviderCount)
+});
+
+watch(
+  () => state.allProvider,
+  newValue => {
+    if (newValue[0]?.id) {
+      emit('unmount', state.allProvider[0]);
+    }
+  }
+);
+watch(
+  () => props.materialProviders,
+  async newValue => {
+    state.materialProvidersFromProps = newValue;
+    state.loader = true;
+    providerStore.clearAllProvider();
+    state.currentPage = 1;
+    state.searchString = '';
+    await updateData();
+    state.loader = false;
+  }
+);
+
+watch([() => state.isSortedByAttention, () => state.isSortedByDate], () => {
+  keySearch('');
 });
 
 const setProvider = (provider, e) => {
   state.span_provider = eSelectSpan(state.span_provider, e);
-
-  emits('unmount', provider);
+  emit('unmount', provider);
 };
 
-const keySearch = key => {
-  providerStore.searchProviderMutations(String(key));
+const keySearch = async key => {
+  state.loader = true;
+  providerStore.clearAllProvider();
+  state.currentPage = 1;
+  state.searchString = key;
+  state.materialProvidersFromProps = [];
+  await updateData();
+  state.loader = false;
 };
+const changeScroll = parametr => {
+  state.isScrolling = parametr;
+};
+
+const updateData = async () => {
+  const materialProvidersIds = state.materialProvidersFromProps.map(
+    currentProvider => currentProvider.id
+  );
+  await providerStore.fetchAllProvidersPaginatoin({
+    page: state.currentPage,
+    searchString: state.searchString,
+    isSortedByAttention: state.isSortedByAttention,
+    isSortedByDate: state.isSortedByDate,
+    materialProvidersIds: JSON.stringify(materialProvidersIds)
+  });
+};
+
+const paginationFetch = async () => {
+  state.loader = true;
+  state.currentPage += 1;
+  const res = await updateData();
+  state.loader = false;
+  return res;
+};
+const callPagination = event => {
+  handleScroll(
+    event,
+    paginationFetch,
+    state.allProviderCount,
+    state.allProvider.length,
+    changeScroll,
+    state.isScrolling,
+    '.scroll-table',
+    document
+  );
+};
+onMounted(async () => {
+  state.loader = true;
+  providerStore.clearAllProvider();
+  await updateData();
+  state.loader = false;
+});
 </script>
+<style scoped>
+.scroll-table {
+  height: 100%;
+  overflow: auto;
+  direction: ltr;
+  width: max-content;
+}
+</style>

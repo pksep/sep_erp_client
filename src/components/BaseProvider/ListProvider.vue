@@ -5,10 +5,7 @@
       <div :style="hiddens">
         <h3>Добавить поставщика</h3>
         <h4>База поставщиков</h4>
-        <TableProvider
-          :allProvider="state.allProvider"
-          @unmount="unmount_provider"
-        />
+        <TableProvider @unmount="unmount_provider" />
 
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control" v-if="state.hasAcess">
@@ -40,7 +37,6 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 
 const state = reactive({
   provider: null,
-  allProvider: computed(() => providerStore.allProvider),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseProvider', 'changeEverything')
   )
