@@ -372,7 +372,7 @@ const getDetals = order => {
 }
 
 .table-scroll {
-  max-height: 700px;
+  height: 60vh;
   overflow: auto;
 }
 

@@ -66,6 +66,7 @@ const state = reactive({
   isSortedByAttention: false,
   isSortedByDate: false,
   isScrolling: false,
+  loader: false,
   allBuyer: computed(() => buyerStore.allBuyer),
   allBuyerCount: computed(() => buyerStore.allBuyerCount)
 });
@@ -101,12 +102,14 @@ const changeScroll = parametr => {
 };
 
 const updateData = async () => {
+  state.loader = true;
   await buyerStore.fetchAllBuyersPaginatoin({
     page: state.currentPage,
     searchString: state.searchString,
     isSortedByAttention: state.isSortedByAttention,
     isSortedByDate: state.isSortedByDate
   });
+  state.loader = false;
 };
 
 const paginationFetch = async () => {
@@ -117,6 +120,7 @@ const paginationFetch = async () => {
   return res;
 };
 const callPagination = event => {
+  state.loader = true;
   handleScroll(
     event,
     paginationFetch,
@@ -127,6 +131,7 @@ const callPagination = event => {
     '.scroll-table',
     document
   );
+  state.loader = false;
 };
 onMounted(async () => {
   state.loader = true;

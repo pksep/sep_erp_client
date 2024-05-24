@@ -166,3 +166,11 @@ onMounted(async () => {
   state.loader = false;
 });
 </script>
+<style scoped>
+.scroll-table {
+  height: 100%;
+  overflow: auto;
+  direction: ltr;
+  width: max-content;
+}
+</style>
