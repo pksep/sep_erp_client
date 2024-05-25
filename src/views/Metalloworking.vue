@@ -22,7 +22,7 @@
         @unmount_set_work="toSetOrdersMetal"
         @update_data="clearAllMetallworking"
       />
-      <div class="table-scroll" style="margin-left: 5px">
+      <div class="scroll-table" style="margin-left: 5px">
         <table id="tablebody">
           <tbody class="fixed_table">
             <tr>
@@ -428,6 +428,7 @@ import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useDetalStore } from '@/stores/detal';
 import { useShipmentStore } from '@/stores/shipments';
 import { useWorkingStore } from '@/stores/working';
+// import { handleScroll } from '@/js/pagination';
 
 const workingsStore = useWorkingStore();
 const shipmentsStore = useShipmentStore();
@@ -438,6 +439,7 @@ const state = reactive({
   metaloworking: [],
   currentPage: 0,
   detalIds: [],
+  isScrolling: false,
   isArchive: false,
   searchString: '',
   descriptionKey: random(1, 999),
@@ -726,7 +728,29 @@ const clearAllMetallworking = async () => {
   await updateData();
   state.loader = false;
 };
+// const paginationFetch = async () => {
+//   state.loader = true;
+//   state.currentPage += 1;
+//   await updateData();
+//   state.loader = false;
+// };
 
+// const changeScroll = parametr => {
+//   state.isScrolling = parametr;
+// };
+
+// const callPagination = event => {
+//   handleScroll(
+//     event,
+//     paginationFetch,
+//     state.getMetaloworkingsCount,
+//     state.getMetaloworkings.length,
+//     changeScroll,
+//     state.isScrolling,
+//     '.table-scroll',
+//     document
+//   );
+// };
 onMounted(async () => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
@@ -750,6 +774,13 @@ onMounted(async () => {
   font-size: small;
   font-weight: bold;
   margin: 0;
+}
+
+.scroll-table {
+  user-select: none;
+  width: 100%;
+  height: 90vh !important;
+  overflow-y: scroll;
 }
 
 .block {
