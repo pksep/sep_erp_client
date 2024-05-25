@@ -131,6 +131,7 @@ const unmount_sort_status = async val => {
   state.loader = true;
   clearFiltersF();
   shipmentsStore.clearShipments();
+  state.val_change_offset = 0;
   state.val_sort_status = val;
   await updateData();
 };
@@ -139,6 +140,7 @@ const unmount_sort_buyer = async num => {
   state.loader = true;
   clearFiltersF();
   shipmentsStore.clearShipments();
+  state.val_change_offset = 0;
   state.val_sort_buyer_id = num;
   await updateData();
   state.loader = false;
@@ -148,6 +150,7 @@ const unmount_table_search = async str => {
   state.lader = true;
   clearFiltersF();
   shipmentsStore.clearShipments();
+  state.val_change_offset = 0;
   state.val_search_str = str;
   await updateData();
   state.lader = false;
@@ -170,7 +173,9 @@ const unmount_sh_complit = async (result = false) => {
   if (!result) return false;
 
   state.loader = true;
+  state.val_change_offset = 0;
   await updateData();
+
   state.status = 'Отгружено';
   state.status_sort_key = random(1, 999);
   state.loader = false;
