@@ -1,5 +1,5 @@
 <template>
-  <div class="table-scroll">
+  <div>
     <table id="tableshipments">
       <tr class="fixed_table_85">
         <th style="cursor: pointer" id="check">
@@ -350,5 +350,11 @@ const openDocuments = async shipments => {
 }
 .osob * {
   margin: 0px;
+}
+
+.fixed_table_85 {
+  position: sticky;
+  top: 0px;
+  background: #b6b6b6;
 }
 </style>
