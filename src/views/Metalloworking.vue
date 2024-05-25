@@ -474,7 +474,9 @@ const state = reactive({
 
   getShipments: computed(() => shipmentsStore.getShipments),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
-  getMetaloworkingsCount: computed(() => metalWorkingStore.getMetaloworkingsCount),
+  getMetaloworkingsCount: computed(
+    () => metalWorkingStore.getMetaloworkingsCount
+  ),
   getWorkings: computed(() => workingsStore.getWorkings),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('metalloworking', 'changeEverything')
@@ -491,43 +493,28 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
 ]);
 
 const unmountSelectObject = async data => {
+  console.error('heloo');
   if (!data || data.select_type === 'detal') {
-    state.loader = true;
-    metalWorkingStore.breackFIlterMetal();
-    state.loader = false;
+    clearPaginationData();
+    metalWorkingStore.clearAllMetallworkingData();
+    await updateData();
     return null;
   }
   const { select_type, obj } = data;
 
   state.loader = true;
+  clearPaginationData();
+  metalWorkingStore.clearAllMetallworkingData();
 
-  // // Получить всех детей по выбранному объекту
-  // const { detals } =
-  //   select_type == 'prod'
-  //     ? await productStore.getAllChildrensListProduct({
-  //         product_id: obj.id
-  //       })
-  //     : await cbedStore.getAllChildrensListCbed({
-  //         cbed_id: obj.id
-  //       });
-
-  // state.loader = false;
-
-  // if (!detals) {
-  //   return showMessage(
-  //     '',
-  //     'Не удалось получить детали для выбранного объекта',
-  //     'e'
-  //   );
-  // }
   state.parentData.parentType = select_type;
   state.parentData.parentId = obj.id;
-  // const detal_ids = detals.map(el => el.id);
-  // metalWorkingStore.filterMetaloworkingByShipments(detal_ids);
+  await updateData();
+  state.loader = false;
 };
 
 const keySearch = async str => {
   state.loader = true;
+  metalWorkingStore.clearAllMetallworkingData();
   clearPaginationData();
   state.searchString = str;
   await updateData();
@@ -614,17 +601,20 @@ const printPage = () => {
 
 const toSetOrders = async shipments => {
   state.loader = true;
+  metalWorkingStore.clearAllMetallworkingData();
   clearPaginationData();
   state.detalIds = shipments.detal_ids;
-  await updateData()
+  await updateData();
   state.loader = false;
 };
 
 const toSetOrdersMetal = work => {
   state.loader = true;
   clearPaginationData();
+  metalWorkingStore.clearAllMetallworkingData();
   state.detalIds = work.detal_ids;
-  await updateData()
+  // у нас нет заказов со склада для деталей
+  // await updateData()
   state.loader = false;
 };
 
@@ -708,7 +698,7 @@ const exportToExcel = () => {
 
 const updateData = async () => {
   state.loader = true;
-  metalWorkingStore.fetchMetaloworkingPagination({
+  await metalWorkingStore.fetchMetaloworkingPagination({
     page: state.currentPage,
     isBan: state.isArchive,
     parentData: state.parentData,
