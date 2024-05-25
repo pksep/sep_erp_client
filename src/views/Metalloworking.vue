@@ -236,7 +236,7 @@
             <!-- Наименование Детали -->
             <td id="th5" class="center">
               {{
-                moreMinNull(
+                moreMinusNum(
                   metalowork.kolvo_shipments - metalowork.kolvo_create
                 )
               }}
@@ -255,7 +255,7 @@
               />
             </td>
             <!-- Заказы -->
-            <td id="th8" class="params_td" v-if="showZagParam">
+            <td id="th8" class="params_td" v-if="state.showZagParam">
               <TableZag
                 :characteristics="metalowork.detal?.workpiece_characterization"
               />
@@ -426,21 +426,20 @@ import { dateToFormat } from '@/js';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useDetalStore } from '@/stores/detal';
-import { useCbedStore } from '@/stores/cbed';
-import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
 import { useWorkingStore } from '@/stores/working';
 
 const workingsStore = useWorkingStore();
 const shipmentsStore = useShipmentStore();
-const productStore = useProductStore();
-const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const state = reactive({
   metaloworking: [],
-
+  currentPage: 0,
+  detalIds: [],
+  isArchive: false,
+  searchString: '',
   descriptionKey: random(1, 999),
   description: '',
   itemFiles: [],
@@ -459,7 +458,7 @@ const state = reactive({
 
   span: null,
   selectMetalloworking: null,
-  isArchive: false,
+
   izdForSchipment: null,
 
   detalModalKey: random(1, 999),
@@ -468,9 +467,14 @@ const state = reactive({
 
   arr_for_operations_modal: [],
   starting_print: false,
+  parentData: {
+    parentType: null,
+    parentId: null
+  },
 
   getShipments: computed(() => shipmentsStore.getShipments),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
+  getMetaloworkingsCount: computed(() => metalWorkingStore.getMetaloworkingsCount),
   getWorkings: computed(() => workingsStore.getWorkings),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('metalloworking', 'changeEverything')
@@ -496,36 +500,38 @@ const unmountSelectObject = async data => {
   const { select_type, obj } = data;
 
   state.loader = true;
-  // Получить всех детей по выбранному объекту
-  const { detals } =
-    select_type == 'prod'
-      ? await productStore.getAllChildrensListProduct({
-          product_id: obj.id
-        })
-      : await cbedStore.getAllChildrensListCbed({
-          cbed_id: obj.id
-        });
 
+  // // Получить всех детей по выбранному объекту
+  // const { detals } =
+  //   select_type == 'prod'
+  //     ? await productStore.getAllChildrensListProduct({
+  //         product_id: obj.id
+  //       })
+  //     : await cbedStore.getAllChildrensListCbed({
+  //         cbed_id: obj.id
+  //       });
+
+  // state.loader = false;
+
+  // if (!detals) {
+  //   return showMessage(
+  //     '',
+  //     'Не удалось получить детали для выбранного объекта',
+  //     'e'
+  //   );
+  // }
+  state.parentData.parentType = select_type;
+  state.parentData.parentId = obj.id;
+  // const detal_ids = detals.map(el => el.id);
+  // metalWorkingStore.filterMetaloworkingByShipments(detal_ids);
+};
+
+const keySearch = async str => {
+  state.loader = true;
+  clearPaginationData();
+  state.searchString = str;
+  await updateData();
   state.loader = false;
-
-  if (!detals) {
-    return showMessage(
-      '',
-      'Не удалось получить детали для выбранного объекта',
-      'e'
-    );
-  }
-
-  const detal_ids = detals.map(el => el.id);
-  metalWorkingStore.filterMetaloworkingByShipments(detal_ids);
-};
-
-const moreMinNull = num => {
-  return moreMinusNum(num);
-};
-
-const keySearch = str => {
-  metalWorkingStore.sortMetallZag(str);
 };
 
 const showOperationLength = obj => {
@@ -606,12 +612,20 @@ const printPage = () => {
   });
 };
 
-const toSetOrders = shipments => {
-  metalWorkingStore.filterMetaloworkingByShipments(shipments.detal_ids);
+const toSetOrders = async shipments => {
+  state.loader = true;
+  clearPaginationData();
+  state.detalIds = shipments.detal_ids;
+  await updateData()
+  state.loader = false;
 };
 
 const toSetOrdersMetal = work => {
-  metalWorkingStore.filterMetaloworkingByShipments(work.detal_ids);
+  state.loader = true;
+  clearPaginationData();
+  state.detalIds = work.detal_ids;
+  await updateData()
+  state.loader = false;
 };
 
 const openOperationPath = metalowork => {
@@ -692,16 +706,42 @@ const exportToExcel = () => {
   window.location.href = mediaType;
 };
 
+const updateData = async () => {
+  state.loader = true;
+  metalWorkingStore.fetchMetaloworkingPagination({
+    page: state.currentPage,
+    isBan: state.isArchive,
+    parentData: state.parentData,
+    detalIds: state.detalIds,
+    searchString: state.searchString
+  });
+  state.loader = false;
+};
+
+const clearPaginationData = () => {
+  state.currentPage = 0;
+  state.isArchive = false;
+  state.parentData = {
+    parentType: null,
+    parentId: null
+  };
+  state.detalIds = [];
+  state.searchString = '';
+};
+
 const clearAllMetallworking = async () => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
-  await metalWorkingStore.fetchMetaloworking();
+  clearPaginationData();
+  await updateData();
   state.loader = false;
 };
 
 onMounted(async () => {
   state.loader = true;
-  await metalWorkingStore.fetchMetaloworking();
+  metalWorkingStore.clearAllMetallworkingData();
+  clearPaginationData();
+  await updateData();
   state.arr_for_operations_modal = state.getMetaloworkings;
   state.loader = false;
 });

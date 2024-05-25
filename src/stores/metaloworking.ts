@@ -11,10 +11,12 @@ export const useMetalworkingStore = defineStore('metalworking', {
     _middleware: [],
     _middlewareStatus: [],
     _middlewareZag: [],
-    _middlewareDate: []
+    _middlewareDate: [],
+    _metaloworkingsCount: 0
   }),
   getters: {
-    getMetaloworkings: state => state._metaloworkings
+    getMetaloworkings: state => state._metaloworkings,
+    getMetaloworkingsCount: state => state._metaloworkingsCount
   },
   actions: {
     async fetchMetaloworking(isBan = false) {
@@ -82,6 +84,17 @@ export const useMetalworkingStore = defineStore('metalworking', {
     async fetchMetaloworkingById(id) {
       const res = await Reqi(`api/metaloworking/${id}`);
       return res;
+    },
+    async fetchMetaloworkingPagination(data) {
+      const res = await Reqi(`api/metaloworking/pagination`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
+      this.addMetallworkingPagination(res);
     },
     async fetchMetalloworkingDelete(id) {
       const res = await Req(`api/metaloworking/${id}`, {
@@ -220,6 +233,10 @@ export const useMetalworkingStore = defineStore('metalworking', {
         this._metaloworkings = this._filterMetal;
         this._filterMetal = [];
       }
+    },
+    addMetallworkingPagination(result) {
+      this._metaloworkings = this._metaloworkings.concat(result.rows);
+      this._metaloworkingsCount = result.rows.length ? result.count : 0;
     },
     sortMaterialStatus(val) {
       if (this._middlewareStatus.length == 0)
