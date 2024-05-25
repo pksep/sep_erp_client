@@ -35,7 +35,7 @@
       <div class="container__out-btn-control">
         <div class="btn-control out-btn-control wh_70p">
           <button class="btn-small" @click="printPage">Печать</button>
-          <button class="btn-small" @click="clearFiltersF">
+          <button class="btn-small" @click="clearAllFilters">
             Сбросить все фильтры
           </button>
           <button
@@ -128,18 +128,29 @@ const unmount_datepicter_range = async range => {
 };
 
 const unmount_sort_status = async val => {
+  state.loader = true;
+  clearFiltersF();
+  shipmentsStore.clearShipments();
   state.val_sort_status = val;
   await updateData();
 };
 
 const unmount_sort_buyer = async num => {
+  state.loader = true;
+  clearFiltersF();
+  shipmentsStore.clearShipments();
   state.val_sort_buyer_id = num;
   await updateData();
+  state.loader = false;
 };
 
 const unmount_table_search = async str => {
+  state.lader = true;
+  clearFiltersF();
+  shipmentsStore.clearShipments();
   state.val_search_str = str;
   await updateData();
+  state.lader = false;
 };
 
 const openShipment = () => {
@@ -170,7 +181,15 @@ const clearFiltersF = async () => {
   shipmentsStore.clearFilters();
   await unmount_sh_complit();
 };
-
+const clearAllFilters = async () => {
+  state.loader = true;
+  state.val_change_offset = 0;
+  state.val_sort_status = 'Просрочено,Заказано';
+  state.val_sort_buyer_id = 0;
+  state.val_search_str = '';
+  await updateData();
+  state.loader = false;
+};
 const updateData = async () => {
   state.loader = true;
   await shipmentsStore.fetchShipmentsPagination({
