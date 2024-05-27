@@ -13,16 +13,21 @@
     </div>
 
     <h4>Сортировка по родителю:</h4>
-    <SelectObject @unmount="unmountSelectObject" />
+    <SelectObject @unmount="unmountSelectObject" ref="selectObjectRef" />
 
     <div class="table_block">
       <ShipmentList
+        ref="shipmentListRef"
         :modelsInclude="['detal']"
         @unmount_set="toSetOrders"
         @unmount_set_work="toSetOrdersMetal"
         @update_data="clearAllMetallworking"
       />
-      <div class="scroll-table" style="margin-left: 5px">
+      <div
+        class="scroll-table"
+        @scroll="callPagination"
+        style="margin-left: 5px"
+      >
         <table id="tablebody">
           <tbody class="fixed_table">
             <tr>
@@ -415,7 +420,7 @@ import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import TableZag from '@/components/Metalloworking/TableZag';
-import { computed, nextTick, onMounted, reactive } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { statusWorkings, returnStatus } from '@/js/operation';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import OperationModal from '@/components/Sclad/WorkingsOperations';
@@ -428,7 +433,7 @@ import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useDetalStore } from '@/stores/detal';
 import { useShipmentStore } from '@/stores/shipments';
 import { useWorkingStore } from '@/stores/working';
-// import { handleScroll } from '@/js/pagination';
+import { handleScroll } from '@/js/pagination';
 
 const workingsStore = useWorkingStore();
 const shipmentsStore = useShipmentStore();
@@ -486,6 +491,8 @@ const state = reactive({
 
   pathCDN: PATH_TO_FILE_CDN
 });
+const selectObjectRef = ref(null);
+const shipmentListRef = ref(null);
 
 const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th7',
@@ -495,11 +502,9 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
 ]);
 
 const unmountSelectObject = async data => {
-  console.error('heloo');
   if (!data || data.select_type === 'detal') {
     clearPaginationData();
     metalWorkingStore.clearAllMetallworkingData();
-    await updateData();
     return null;
   }
   const { select_type, obj } = data;
@@ -517,6 +522,13 @@ const unmountSelectObject = async data => {
 const keySearch = async str => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
+  selectObjectRef.value.clear();
+  shipmentListRef.value.clearFilter();
+  state.parentData = {
+    parentType: null,
+    parentId: null
+  };
+  state.detalIds = [];
   clearPaginationData();
   state.searchString = str;
   await updateData();
@@ -563,10 +575,18 @@ const combackArchive = async () => {
 };
 
 const showArchive = async () => {
-  state.isArchive = !state.isArchive;
-
   state.loader = true;
-  await metalWorkingStore.fetchMetaloworking(state.isArchive);
+  metalWorkingStore.clearAllMetallworkingData();
+  selectObjectRef.value.clear();
+  shipmentListRef.value.clearFilter();
+  state.parentData = {
+    parentType: null,
+    parentId: null
+  };
+  state.detalIds = [];
+  clearPaginationData();
+  state.isArchive = !state.isArchive;
+  await updateData();
   state.loader = false;
 };
 
@@ -610,13 +630,12 @@ const toSetOrders = async shipments => {
   state.loader = false;
 };
 
-const toSetOrdersMetal = work => {
+const toSetOrdersMetal = async work => {
   state.loader = true;
   clearPaginationData();
   metalWorkingStore.clearAllMetallworkingData();
   state.detalIds = work.detal_ids;
-  // у нас нет заказов со склада для деталей
-  // await updateData()
+  await updateData();
   state.loader = false;
 };
 
@@ -713,44 +732,44 @@ const updateData = async () => {
 const clearPaginationData = () => {
   state.currentPage = 0;
   state.isArchive = false;
-  state.parentData = {
-    parentType: null,
-    parentId: null
-  };
-  state.detalIds = [];
   state.searchString = '';
 };
 
 const clearAllMetallworking = async () => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
+  state.parentData = {
+    parentType: null,
+    parentId: null
+  };
+  state.detalIds = [];
   clearPaginationData();
   await updateData();
   state.loader = false;
 };
-// const paginationFetch = async () => {
-//   state.loader = true;
-//   state.currentPage += 1;
-//   await updateData();
-//   state.loader = false;
-// };
+const paginationFetch = async () => {
+  state.loader = true;
+  state.currentPage += 1;
+  await updateData();
+  state.loader = false;
+};
 
-// const changeScroll = parametr => {
-//   state.isScrolling = parametr;
-// };
+const changeScroll = parametr => {
+  state.isScrolling = parametr;
+};
 
-// const callPagination = event => {
-//   handleScroll(
-//     event,
-//     paginationFetch,
-//     state.getMetaloworkingsCount,
-//     state.getMetaloworkings.length,
-//     changeScroll,
-//     state.isScrolling,
-//     '.table-scroll',
-//     document
-//   );
-// };
+const callPagination = event => {
+  handleScroll(
+    event,
+    paginationFetch,
+    state.getMetaloworkingsCount,
+    state.getMetaloworkings.length,
+    changeScroll,
+    state.isScrolling,
+    '.scroll-table',
+    document
+  );
+};
 onMounted(async () => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
