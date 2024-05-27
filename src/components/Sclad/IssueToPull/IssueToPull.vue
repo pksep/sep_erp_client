@@ -187,6 +187,8 @@ const clearFiltersF = async () => {
   await unmount_sh_complit();
 };
 const clearAllFilters = async () => {
+  clearFiltersF();
+  shipmentsStore.clearShipments();
   state.loader = true;
   state.val_change_offset = 0;
   state.val_sort_status = 'Просрочено,Заказано';
