@@ -385,7 +385,7 @@
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
+import { dateToFormat, showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { moreMinusNum } from '../js/methods';
@@ -598,7 +598,9 @@ const openOperation = () => {
 const returnFirstDate = ass => {
   const { shipments } = ass?.cbed;
 
-  return shipments && shipments.length ? shipments[0].date_shipments : '-';
+  return shipments && shipments.length
+    ? dateToFormat(shipments[0].date_shipments)
+    : '-';
 };
 
 const toSetOrdersAss = work => {
