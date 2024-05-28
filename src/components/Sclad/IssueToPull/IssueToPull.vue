@@ -2,6 +2,7 @@
   <div>
     <h3>Склад: Задачи на отгрузку</h3>
     <ShipmentsTableBlock
+      :isShowPlus="true"
       ref="shipmentsTableBlockRef"
       :isPrint="state.is_print"
       @unmount_select_shipment="unmount_select_shipment"

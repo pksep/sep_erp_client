@@ -2,9 +2,10 @@
   <div class="scroll-table" @scroll="callPagination">
     <table id="tableshipments">
       <tr class="fixed_table_85">
-        <th style="cursor: pointer" id="check">
+        <th v-if="props.isShowPlus" style="cursor: pointer" id="check">
           <unicon name="check" fill="royalblue" />
         </th>
+        <th v-else>№</th>
         <th>Заказ</th>
         <th>Артикул изделия</th>
         <th>Наименование изделия</th>
@@ -34,13 +35,13 @@
         <th colspan="13"></th>
       </tr>
       <tr
-        v-for="shipments of state.getShipments"
+        v-for="(shipments, index) of state.getShipments"
         :key="shipments"
         class="td-row"
         @click="e => toSelect(shipments, e.target.parentElement)"
         @dblclick="shipmentsModal"
       >
-        <td id="check">
+        <td v-if="props.isShowPlus" id="check">
           <div
             class="center_block checkbox_parent"
             style="border: none; border-bottom: 1px solid #e4e4e4ce"
@@ -51,6 +52,7 @@
             ></p>
           </div>
         </td>
+        <td v-else style="text-align: center">{{ index + 1 }}</td>
         <td>{{ shipmentsNullOneHandle(shipments.number_order) }}</td>
         <td>
           {{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}
@@ -205,6 +207,10 @@ const props = defineProps({
   buyer_id: {
     type: Number,
     default: 0
+  },
+  isShowPlus: {
+    type: Boolean,
+    default: false
   }
 });
 
