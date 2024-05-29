@@ -6,7 +6,7 @@
         <span>Дата заказа:</span>
         <DatePicterCustom
           :key="state.getOneShipments.date_order"
-          :dateStart="state.getOneShipments.date_order"
+          :dateStart="dateToFormat(state.getOneShipments.date_order)"
         />
         <span>Выбранное изделие: </span>
         <span
@@ -34,7 +34,7 @@
         <span>Дата План. отгрузки:</span>
         <DatePicterCustom
           :key="state.getOneShipments.date_shipments"
-          :dateStart="state.getOneShipments.date_shipments"
+          :dateStart="dateToFormat(state.getOneShipments.date_shipments)"
         />
         <label for="bran">Бронь:</label>
         <input
@@ -84,6 +84,7 @@ import { computed, onMounted, reactive } from 'vue';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
+import { dateToFormat } from '@/js';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
