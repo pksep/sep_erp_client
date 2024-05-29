@@ -33,17 +33,17 @@
               <tr>
                 <th colspan="4">Расходные материалы (Тип РМ)</th>
               </tr>
-              <tr v-for="material in state.materialList" :key="material.mat">
-                <td>{{ material.art }}</td>
-                <td>{{ material.mat.name }}</td>
+              <tr v-for="material in state.materialList" :key="material">
+                <td>{{ material.articl }}</td>
+                <td>{{ material.name }}</td>
                 <td>
-                  <span v-if="material.ez == 1"> шт</span>
-                  <span v-if="material.ez == 2"> л </span>
-                  <span v-if="material.ez == 3"> кг</span>
-                  <span v-if="material.ez == 4"> м </span>
-                  <span v-if="material.ez == 5"> м.куб</span>
+                  <span v-if="material.units == 1"> шт</span>
+                  <span v-if="material.units == 2"> л </span>
+                  <span v-if="material.units == 3"> кг</span>
+                  <span v-if="material.units == 4"> м </span>
+                  <span v-if="material.units == 5"> м.куб</span>
                 </td>
-                <td>{{ material.kol }}</td>
+                <td>{{ material.quantity }}</td>
               </tr>
             </table>
             <ModalBaseMaterial
@@ -429,13 +429,11 @@ const saveDetal = async () => {
 
   state.materialList = state.materialList.map(item => {
     return {
-      kol: item.kol,
-      ez: item.ez,
-      art: item.art,
-      mat: {
-        id: item.mat.id,
-        name: item.mat.name
-      }
+      quantity: item.quantity,
+      units: item.units,
+      articl: item.articl,
+      id: item.id,
+      name: item.name
     };
   });
   state.formData.append('materialList', JSON.stringify(state.materialList));
@@ -527,7 +525,7 @@ onMounted(async () => {
   }
 
   if (detal.materialList && detal.materialList.length)
-    state.materialList = JSON.parse(detal.materialList);
+    state.materialList = detal.materialList;
 
   state.id = detal.id;
 
