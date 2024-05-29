@@ -10,15 +10,12 @@ import Pagination from '@/UI/Pagination.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
 import FileLoader from '@/UI/DragDropFile.vue';
 import QuickFilter from '@/UI/QuickFilter.vue';
-import { PATH_TO_SOCKET } from '@/js/path';
 import InformFolder from '@/UI/InformFolder.vue';
 import Multiselect from '@vueform/multiselect';
 import MiniNavigation from '@/UI/MiniNavigation.vue';
 import { setupCalendar, Calendar, DatePicker } from 'v-calendar';
 import { createPinia } from 'pinia';
 import Unicon from './js/unicons';
-
-console.log('PATH_TO_SOCKET: ', PATH_TO_SOCKET);
 
 const app = createApp(App);
 const piniaStore = createPinia();

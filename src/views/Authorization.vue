@@ -86,19 +86,6 @@
         </div>
       </div>
     </div>
-    <div class="item_3">
-      <h4>Тестовый режим</h4>
-      <div class="button r button-3">
-        <input
-          type="checkbox"
-          class="checkbox"
-          @change="changeDevMode()"
-          :checked="state.devMode"
-        />
-        <div class="knobs"></div>
-        <div class="layer"></div>
-      </div>
-    </div>
   </div>
 </template>
 <script setup>
@@ -120,7 +107,6 @@ const state = reactive({
   strTabels: '',
   flagsBlocingInput: false,
   passwordFlags: false,
-  devMode: sessionStorage.getItem('devMode'),
 
   getUsers: computed(() => usersStore.getUsers),
   getAuth: computed(() => authStore.getAuth)
@@ -205,15 +191,6 @@ const tabelSearch = () => {
       state.flagsBlocingInput = false;
     }, 1500);
   }
-};
-
-const changeDevMode = () => {
-  state.devMode = sessionStorage.getItem('devMode');
-  if (!state.devMode) sessionStorage.setItem('devMode', true);
-  else sessionStorage.removeItem('devMode');
-  state.devMode = !state.devMode;
-
-  location.reload();
 };
 
 onMounted(async () => {
