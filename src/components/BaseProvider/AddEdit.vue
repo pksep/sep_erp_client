@@ -126,7 +126,7 @@
                 :key="material"
                 class="td-row"
               >
-                <td>{{ material.mat.name }}</td>
+                <td>{{ material.name }}</td>
               </tr>
             </table>
           </div>

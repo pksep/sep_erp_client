@@ -417,13 +417,11 @@ const saveCbed = async () => {
 
   state.listPokDet = state.listPokDet.map(item => {
     return {
-      kol: item.kol,
-      ez: item.ez,
-      art: item.art,
-      mat: {
-        id: item.mat.id,
-        name: item.mat.name
-      }
+      quantity: item.quantity,
+      units: item.units,
+      articl: item.articl,
+      id: item.id,
+      name: item.name
     };
   });
 
@@ -433,13 +431,11 @@ const saveCbed = async () => {
 
   state.materialList = state.materialList.map(item => {
     return {
-      kol: item.kol,
-      ez: item.ez,
-      art: item.art,
-      mat: {
-        id: item.mat.id,
-        name: item.mat.name
-      }
+      quantity: item.quantity,
+      units: item.units,
+      articl: item.articl,
+      id: item.id,
+      name: item.name
     };
   });
 

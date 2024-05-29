@@ -572,11 +572,11 @@ const pushingComplect = async () => {
     }
   }
   if (state.izdel.materialList) {
-    const ml = JSON.parse(state.izdel.materialList);
+    const ml = state.izdel.materialList;
 
     for (const iz of ml) {
       const mat = await materialStore.fetchGetOneMaterial({
-        id: iz.mat.id,
+        id: iz.id,
         light: true
       });
       if (!mat) continue;
@@ -585,10 +585,10 @@ const pushingComplect = async () => {
 
       state.izdel.mats.push({
         type: 'РМ',
-        art: iz.art,
-        name: iz.mat.name,
-        count_to_obj: iz.kol,
-        ez: iz.ez,
+        articl: iz.articl,
+        name: iz.name,
+        count_to_obj: iz.quantity,
+        units: iz.units,
         deficit: mat.quantity - mat.shipments_kolvo,
         ...mat
       });

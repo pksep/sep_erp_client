@@ -204,13 +204,13 @@ onMounted(async () => {
 
   try {
     if (state.selectedProduct.materialList)
-      state.materialList = JSON.parse(state.selectedProduct.materialList);
+      state.materialList = state.selectedProduct.materialList;
     if (state.selectedProduct.listPokDet)
-      state.listPokDet = JSON.parse(state.selectedProduct.listPokDet);
+      state.listPokDet = state.selectedProduct.listPokDet;
     if (state.selectedProduct.listDetal)
-      state.listDetal = JSON.parse(state.selectedProduct.listDetal);
+      state.listDetal = state.selectedProduct.listDetal;
     if (state.selectedProduct.listCbed)
-      state.listCbed = JSON.parse(state.selectedProduct.listCbed);
+      state.listCbed = state.selectedProduct.listCbed;
   } catch (e) {
     console.error(e);
   }
