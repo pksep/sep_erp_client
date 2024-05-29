@@ -180,7 +180,6 @@ const state = reactive({
   loader: false,
 
   materialList: [],
-  listPokDet: [],
   listDetal: [],
   listCbed: [],
 

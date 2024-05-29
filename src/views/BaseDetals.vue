@@ -189,7 +189,7 @@ const setCbed = async ({ cbed, e }) => {
 
   res.detals = result.detals;
   res.products = result.products;
-  state.oneProductListDetal = result.listDetal;
+  state.oneProductListDetal = JSON.stringify(result.listDetal);
   state.selectedCbEd = res;
   cbedStore.setOneCbed(res);
 
@@ -211,8 +211,8 @@ const setProduct = async ({ product, e }) => {
   if (!res) return false;
   state.selecteProduct = res;
   productStore.setOneProduct(res);
-  state.oneProductListCbed = res.listCbed;
-  state.oneProductListDetal = res.listDetal;
+  state.oneProductListCbed = JSON.stringify(res.listCbed);
+  state.oneProductListDetal = JSON.stringify(res.listDetal);
 
   state.tr_product = eSelectSpan(state.tr_product, e);
 };

@@ -242,7 +242,7 @@ const setProduct = async ({ product, e }) => {
   if (!res) return false;
   state.selecteProduct = res;
   productStore.setOneProduct(res);
-  state.oneProductListCbed = res.listCbed;
+  state.oneProductListCbed = JSON.stringify(res.listCbed);
   state.tr_product = eSelectSpan(state.tr_product, e);
 };
 

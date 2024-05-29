@@ -129,7 +129,7 @@ async function checkedJsonList(izd, state, firstCalled = false) {
 
 async function parseMaterialList(izd, materialJson, state) {
   try {
-    const list_material = JSON.parse(materialJson);
+    const list_material = materialJson;
     await pushElement(izd.materials, list_material, 'material', state);
   } catch (e) {
     console.error(e);
@@ -154,7 +154,7 @@ async function pushElement(
   if (!state) return false;
   // Проходим по массиву полных объектов
   for (const element of elements) {
-    let kol = 1;
+    let quantity = 1;
     let find = false;
     element.type = type;
     element.obj = { id: element.id, articl: element.articl || element.art };
@@ -164,22 +164,22 @@ async function pushElement(
       let id;
       switch (type) {
         case 'cbed':
-          id = item.cb.id;
+          id = item.id;
           break;
         case 'detal':
-          id = item.det.id;
+          id = item.id;
           break;
         case 'material':
           if (recursive) continue;
-          element.LEN = item.mat.LEN;
-          element.MASS = item.mat.MASS;
-          id = item.mat.id;
+          element.LEN = item.LEN;
+          element.MASS = item.MASS;
+          id = item.id;
           break;
       }
 
       if (element.id == id) {
         find = true;
-        kol = Number(item.kol);
+        quantity = Number(item.quantity);
         if (type == 'detal') element.zag = item?.det?.zag;
       }
     }
@@ -195,7 +195,7 @@ async function pushElement(
     const cDubl = checkDublecate(arr, element);
 
     if (cDubl !== null) {
-      arr[cDubl].kol += Number(kol);
+      arr[cDubl].quantity += Number(quantity);
       if (type == 'material') {
         if (element.LEN)
           arr[cDubl].obj.LEN = Number(arr[cDubl].obj.LEN) + Number(element.LEN);
@@ -206,13 +206,13 @@ async function pushElement(
       check = false;
     }
 
-    if (check) await chechAndAddElement(arr, element, kol, type);
+    if (check) await chechAndAddElement(arr, element, quantity, type);
   }
 
   // Проверка и добавление элемента
-  async function chechAndAddElement(arr, element, kol, type) {
+  async function chechAndAddElement(arr, element, quantity, type) {
     const check_dublecate = checkDublecate(arr, element);
-    if (check_dublecate) arr[check_dublecate].kol += Number(kol);
+    if (check_dublecate) arr[check_dublecate].quantity += Number(quantity);
     else {
       let ava_path;
       if (type == 'detal' || type == 'cbed') {
@@ -244,7 +244,7 @@ async function pushElement(
           arr.push({
             type,
             obj: { ...element },
-            kol: Number(kol),
+            quantity: Number(quantity),
             ava_path
           });
         }
@@ -252,7 +252,7 @@ async function pushElement(
         arr.push({
           type,
           obj: { ...element },
-          kol: Number(kol),
+          quantity: Number(quantity),
           ava_path
         });
       }
@@ -274,7 +274,7 @@ function checkDublecate(arr, res) {
  * Сюда попадает изделие с сборками и деталями
  * Парсит комплектацию СБ или Д
  */
-async function parserListIzd(res, kol = 1, state) {
+async function parserListIzd(res, quantity = 1, state) {
   try {
     const cbeds = res.listCbed;
     const detals = res.listDetal;
@@ -288,7 +288,7 @@ async function parserListIzd(res, kol = 1, state) {
       }
     }
 
-    for (let i = 0; i < kol; i++)
+    for (let i = 0; i < quantity; i++)
       await checkedJsonList({ ...res, cbeds, detals }, state, false);
   } catch (e) {
     console.error(e);

@@ -539,10 +539,10 @@ const pushingComplect = async () => {
 
       state.izdel.dets.push({
         type: 'Д',
-        art: iz.art,
-        name: iz.det.name,
+        articl: iz.articl,
+        name: iz.name,
         count_to_obj: iz.kol,
-        ez: iz.ez,
+        units: iz.units,
         quantity: detal.quantity,
         ...detal,
         count_to_needs: needs_by_parent_scald_orders
@@ -550,10 +550,10 @@ const pushingComplect = async () => {
     }
   }
   if (state.izdel.listPokDet) {
-    const pd = JSON.parse(state.izdel.listPokDet);
+    const pd = state.izdel.listPokDet;
     for (const iz of pd) {
       const mat = await materialStore.fetchGetOneMaterial({
-        id: iz.mat.id,
+        id: iz.id,
         light: true
       });
       if (!mat) continue;
@@ -562,10 +562,10 @@ const pushingComplect = async () => {
 
       state.izdel.pds.push({
         type: 'ПД',
-        art: iz.art,
-        name: iz.mat.name,
-        count_to_obj: iz.kol,
-        ez: iz.ez,
+        articl: iz.articl,
+        name: iz.name,
+        count_to_obj: iz.quantity,
+        units: iz.units,
         deficit: mat.quantity - mat.shipments_kolvo,
         ...mat
       });

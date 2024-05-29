@@ -86,10 +86,10 @@ function parseSpetification(obj) {
     listCbed = [];
 
   try {
-    if (obj.materialList) materialList = JSON.parse(obj.materialList);
-    if (obj.listPokDet) listPokDet = JSON.parse(obj.listPokDet);
-    if (obj.listDetal) listDetal = JSON.parse(obj.listDetal);
-    if (obj.listCbed) listCbed = JSON.parse(obj.listCbed);
+    if (obj.materialList) materialList = obj.materialList;
+    if (obj.listPokDet) listPokDet = obj.listPokDet;
+    if (obj.listDetal) listDetal = obj.listDetal;
+    if (obj.listCbed) listCbed = obj.listCbed;
   } catch (e) {
     console.error(e);
   }

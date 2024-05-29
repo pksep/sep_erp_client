@@ -40,8 +40,8 @@ function returnEzName(units_type) {
 
 function parsMaterialFromSpetification(materialList, listPokDet = '[]') {
   try {
-    const oneMaterialList = materialList ? JSON.parse(materialList) : [];
-    const twoMaterialList = listPokDet ? JSON.parse(listPokDet) : [];
+    const oneMaterialList = materialList;
+    const twoMaterialList = listPokDet;
     const concats = oneMaterialList.concat(twoMaterialList);
 
     return concats;
@@ -63,7 +63,7 @@ function parsMaterialFromDetal(detals) {
       const parsMaterials = parsMaterialFromSpetification(materialList);
 
       for (const material of parsMaterials || []) {
-        if (material?.mat?.id) materials.push({ id: material?.mat?.id });
+        if (material?.id) materials.push({ id: material?.id });
       }
 
       if (mat_zag) materials.push({ id: mat_zag });
@@ -90,7 +90,7 @@ function parsMaterialFromCbedAndProduct(objects) {
       );
 
       for (const material of parsMaterials || []) {
-        if (material?.mat?.id) materials.push({ id: material?.mat?.id });
+        if (material?.id) materials.push({ id: material?.id });
       }
     }
 

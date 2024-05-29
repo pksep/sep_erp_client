@@ -211,7 +211,6 @@ const openDrafts = async () => {
 };
 
 onMounted(async () => {
-  console.log(props.id, 'ID');
   if (!props.id) return destroyModalF();
 
   state.loader = true;
