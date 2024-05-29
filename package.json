@@ -6,7 +6,7 @@
     "serve": "vue-cli-service serve && open http://localhost:8080",
     "build": "cross-env VUE_APP_PATH_TO_SERVER='http://server.npoamotiv.ru' VUE_APP_IS_PROD='true' vue-cli-service build",
     "lint": "eslint --fix --ext .js,.vue src",
-    "build:dev": "cross-env VUE_APP_PATH_TO_SERVER='http://89.23.4.133:81' VUE_APP_IS_PROD='false' vue-cli-service build",
+    "build:dev": "vue-cli-service build",
     "prepare": "husky install",
     "prettier": "prettier -w src/**/*.js -w src/**/*.vue",
     "serve:prod": "cross-env VUE_APP_PATH_TO_SERVER='http://server.npoamotiv.ru' VUE_APP_IS_PROD='true' vue-cli-service serve"
