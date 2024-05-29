@@ -244,7 +244,7 @@
       :acess="state.hasAcess"
     />
     <ModalNeedShipmentsToSclad
-      :id="select_izd?.id"
+      :id="state.select_izd?.id"
       :key="state.modal_need_ship_key"
       :type="'cbed'"
       v-if="state.modal_need_ship_key && state.select_izd"
