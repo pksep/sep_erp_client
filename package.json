@@ -6,7 +6,6 @@
     "serve": "vue-cli-service serve --mode development && open http://localhost:8080",
     "build": "vue-cli-service build --mode production",
     "lint": "eslint --fix --ext .js,.vue src",
-    "build:dev": "vue-cli-service build --mode test",
     "prepare": "husky install",
     "prettier": "prettier -w src/**/*.js -w src/**/*.vue",
     "serve:prod": "vue-cli-service serve --mode production"

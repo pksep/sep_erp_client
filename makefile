@@ -11,7 +11,3 @@ deploy:
 	make deploy-start
 	npm run build
 	make deploy-end
-deploy-test:
-	make deploy-start
-	npm run build:dev
-	make deploy-end
