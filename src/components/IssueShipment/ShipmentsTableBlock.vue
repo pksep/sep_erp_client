@@ -25,7 +25,6 @@
           ref="shipmentsTableRef"
           :range="state.rangeToTable"
           :is_print="props.is_print"
-          :key="state.new_request_for_table"
           :shipmentStatus="state.val_sort_status"
           :shipment_sclad="true"
           :buyer_id="state.val_sort_buyer_id"
@@ -122,7 +121,6 @@ onMounted(async () => {
   state.loader = true;
   state.status_sort_key = random(1, 999);
   state.key_data_pickter = random(1, 999);
-  state.new_request_for_table = random(1, 999);
   state.loader = false;
 });
 defineExpose({
