@@ -40,6 +40,7 @@ const state = reactive({
 });
 
 const toSetOrders = async shipments => {
+  console.log(shipments);
   if (!shipments?.id) {
     materialStore.clearSubtypeMaterial();
     return;

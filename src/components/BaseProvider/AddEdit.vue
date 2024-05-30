@@ -297,7 +297,7 @@ const unmount_material = res => {
   if (res.materialList) {
     state.obj.materials = [];
     for (const e of res.materialList) {
-      state.obj.materials.push(e.mat.id);
+      state.obj.materials.push(e.id);
     }
     state.materialList = res.materialList;
   }

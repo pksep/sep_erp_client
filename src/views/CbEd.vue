@@ -167,7 +167,7 @@ const state = reactive({
   selecteProduct: null,
   tr_cb: null,
   tr_product: null,
-  oneProductListCbed: '',
+  oneProductListCbed: '[]',
   techProcessIsShow: false,
   techProcessKey: random(1, 999),
   techProcessID: null,
@@ -232,7 +232,7 @@ const setProduct = async ({ product, e }) => {
   if (state.selecteProduct?.id == product.id) {
     cbedStore.clearFilterCbedByProduct();
     e.classList.remove('td-row-all');
-    state.oneProductListCbed = '';
+    state.oneProductListCbed = '[]';
     state.selecteProduct = null;
     state.parametrs_product = null;
     return;

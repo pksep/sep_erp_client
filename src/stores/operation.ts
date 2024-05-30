@@ -105,7 +105,7 @@ export const useOperationStore = defineStore('operation', {
       if (!res.ok) return false;
       this.banOperationMuttation(id);
     },
-    async createOperation({ commit }, data) {
+    async createOperation(data) {
       const res = await Req(`api/operation/operation`, {
         method: 'post',
         body: data
@@ -113,7 +113,7 @@ export const useOperationStore = defineStore('operation', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      commit('addNewOperationToList', result);
+      this.addNewOperationToList(result);
     },
     async updateOperation(data) {
       const res = await Req(`api/operation/operation/update`, {

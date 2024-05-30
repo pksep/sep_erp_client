@@ -591,7 +591,7 @@ export const useMaterialStore = defineStore('material', {
       }
     },
     filterByNameMaterialById(mat) {
-      if (!mat.materials && !mat.materials.length) return [];
+      if (!mat.materials && !mat.materials?.length) return [];
       if (!this._searchMaterial.length) this._searchMaterial = this._materials;
       const new_arr = this._searchMaterial.map(e => {
         for (const podm of mat.materials) {

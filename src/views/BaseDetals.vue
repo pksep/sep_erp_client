@@ -136,8 +136,8 @@ const state = reactive({
   productOperation: [],
   cbedOperation: [],
   detalOperation: [],
-  oneProductListCbed: '',
-  oneProductListDetal: '',
+  oneProductListCbed: '[]',
+  oneProductListDetal: '[]',
   loader: false,
 
   getAuth: computed(() => authStore.getAuth),
@@ -200,8 +200,8 @@ const setProduct = async ({ product, e }) => {
   if (state.selecteProduct?.id === product.id) {
     cbedStore.clearFilterCbedByProduct();
     detalStore.clearFilterDetalByProduct();
-    state.oneProductListCbed = '';
-    state.oneProductListDetal = '';
+    state.oneProductListCbed = '[]';
+    state.oneProductListDetal = '[]';
     e.classList.remove('td-row-all');
     state.selecteProduct = null;
     return;

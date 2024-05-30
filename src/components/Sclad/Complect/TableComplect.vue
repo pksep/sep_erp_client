@@ -392,6 +392,7 @@ const addWaybill = (to = 'add') => {
 const toUnmountSetOrders = async shipments => {
   state.loader = true;
   assembleStore.breackFIlterAssembl();
+  console.log(shipments);
   state.cbed_ids = shipments.cbed_ids;
   state.product_id = shipments.product_id;
   state.cbed_ids_workers = [];

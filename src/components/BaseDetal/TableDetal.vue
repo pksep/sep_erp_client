@@ -64,7 +64,7 @@ const detalStore = useDetalStore();
 const props = defineProps({
   listDetal: {
     type: Array,
-    default: () => {}
+    default: () => []
   }
 });
 const emit = defineEmits(['unmount_set_detal', 'unmount_db_set_detal']);

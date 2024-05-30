@@ -144,18 +144,26 @@
                     @change="e => changeArt(e.target, det)"
                   />
                 </td>
-                <td>{{ det.det.name }}</td>
+                <td>{{ det.name }}</td>
                 <td>
                   <select
                     class="select-small"
                     @change="e => selecter(e.target, det)"
-                    v-model="det.ez"
+                    v-model="det.units"
                   >
-                    <option value="1" v-if="det.ez == 1 || det.ez">шт</option>
-                    <option value="2" v-if="det.ez == 2 || det.ez">л</option>
-                    <option value="3" v-if="det.ez == 3 || det.ez">кг</option>
-                    <option value="4" v-if="det.ez == 4 || det.ez">м</option>
-                    <option value="5" v-if="det.ez == 5 || det.ez">
+                    <option value="1" v-if="det.units == 1 || det.units">
+                      шт
+                    </option>
+                    <option value="2" v-if="det.units == 2 || det.units">
+                      л
+                    </option>
+                    <option value="3" v-if="det.units == 3 || det.units">
+                      кг
+                    </option>
+                    <option value="4" v-if="det.units == 4 || det.units">
+                      м
+                    </option>
+                    <option value="5" v-if="det.units == 5 || det.units">
                       м.куб
                     </option>
                   </select>
@@ -164,11 +172,11 @@
                   <input
                     class="inputs-small"
                     type="number"
-                    :value="det.kol"
+                    :value="det.quantity"
                     @change="e => changeKolvo(e.target, det)"
                   />
                 </td>
-                <td class="delete_span" @click="delDet(det.det.id)">удалить</td>
+                <td class="delete_span" @click="delDet(det.id)">удалить</td>
               </tr>
             </table>
           </div>
@@ -334,18 +342,16 @@ const responsDetal = () => {
     let add = true;
     if (state.detalList.length > 0) {
       for (const det of state.detalList) {
-        if (det.det.id == state.selectedDetal.id) add = false;
+        if (det.id == state.selectedDetal.id) add = false;
       }
     }
     if (add) {
       state.detalList.push({
-        art: state.selectedDetal.articl,
-        det: {
-          name: state.selectedDetal.name,
-          id: state.selectedDetal.id
-        },
-        kol: 1,
-        ez: 1
+        articl: state.selectedDetal.articl,
+        name: state.selectedDetal.name,
+        id: state.selectedDetal.id,
+        quantity: 1,
+        units: 1
       });
     }
     return 0;
@@ -360,19 +366,19 @@ const returnDetalList = () => {
 };
 
 const changeKolvo = (val, det) => {
-  det.kol = Number(val.value);
+  det.quantity = Number(val.value);
 };
 
 const changeArt = (val, det) => {
-  det.art = val.value;
+  det.articl = val.value;
 };
 
 const selecter = (val, det) => {
-  det.ez = val.value;
+  det.units = val.value;
 };
 
 const delDet = id => {
-  state.detalList = state.detalList.filter(det => det.det.id != id);
+  state.detalList = state.detalList.filter(det => det.id != id);
 };
 
 onMounted(async () => {
