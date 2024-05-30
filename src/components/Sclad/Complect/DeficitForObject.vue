@@ -467,10 +467,10 @@ const pushingComplect = async () => {
   state.izdel.mats = [];
 
   if (state.izdel.listCbed) {
-    const cb = JSON.parse(state.izdel.listCbed);
+    const cb = state.izdel.listCbed;
 
     for (const iz of cb) {
-      const cbed = await cbedStore.getOneCbEdById(iz.cb.id);
+      const cbed = await cbedStore.getOneCbEdById(iz.id);
       if (!cbed) continue;
 
       const { KOLVO_COLLECTED } = await assembleStore.countValueKitByObj({
@@ -499,7 +499,7 @@ const pushingComplect = async () => {
       state.izdel.cbs.push({
         type: 'СБ',
         art: iz.art,
-        name: iz.cb.name,
+        name: iz.name,
         count_to_obj: iz.kol,
         ez: iz.ez,
         quantity: cbed.quantity,
@@ -510,7 +510,7 @@ const pushingComplect = async () => {
   }
 
   if (state.izdel.listDetal) {
-    const det = JSON.parse(state.izdel.listDetal);
+    const det = state.izdel.listDetal;
     for (const iz of det) {
       const detal = await detalStore.getOneDetal(iz.det.id);
       if (!detal) continue;

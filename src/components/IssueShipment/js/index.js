@@ -80,7 +80,7 @@ async function checkedJsonList(izd, state, firstCalled = false) {
           if (material.id == res.mat_zag) {
             mat_true = true;
             material_find = material;
-            list_detals[det].det.zag = material;
+            list_detals[det].zag = material;
             LEN = Number(res?.workpiece_characterization?.length) / 1000 || 0;
             MASS = Number(res?.workpiece_characterization?.mass || 0);
           }
@@ -180,7 +180,7 @@ async function pushElement(
       if (element.id == id) {
         find = true;
         quantity = Number(item.quantity);
-        if (type == 'detal') element.zag = item?.det?.zag;
+        if (type == 'detal') element.zag = item?.zag;
       }
     }
     if (!find) continue;
