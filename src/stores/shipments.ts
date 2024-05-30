@@ -178,23 +178,24 @@ export const useShipmentStore = defineStore('shipments', {
      * @returns
      */
     async fetchShipmentsPagination(data) {
-      const startDate = new Date(data.date_range.start);
-      const endDate = new Date(data.date_range.end);
-
-      const localStart = new Date(
-        startDate.getTime() - startDate.getTimezoneOffset() * 60000
-      );
-      const localEnd = new Date(
-        endDate.getTime() - endDate.getTimezoneOffset() * 60000
-      );
-
       const formattedData = {
-        ...data,
-        date_range: {
+        ...data
+      };
+      if (data.date_range?.start && data.date_range?.end) {
+        const startDate = new Date(data.date_range.start);
+        const endDate = new Date(data.date_range.end);
+
+        const localStart = new Date(
+          startDate.getTime() - startDate.getTimezoneOffset() * 60000
+        );
+        const localEnd = new Date(
+          endDate.getTime() - endDate.getTimezoneOffset() * 60000
+        );
+        formattedData.date_range = {
           start: localStart.toISOString().slice(0, -1),
           end: localEnd.toISOString().slice(0, -1)
-        }
-      };
+        };
+      }
 
       const res = await Req(`api/shipments/pagination`, {
         method: 'post',

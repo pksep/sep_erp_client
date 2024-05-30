@@ -3,7 +3,7 @@
     <div>
       <div class="block header_block">
         <DatePicterRange
-          @unmount="unmount_datepicter_range"
+          @unmount_handler="unmount_datepicter_range"
           v-if="state.key_data_pickter"
           :set_ranges="state.range"
         />
@@ -115,6 +115,7 @@ const shipmentComplit = async (result = false) => {
 const clearAllFilters = async () => {
   state.sort_buyer_key = random(1, 999);
   state.status_sort_key = random(1, 999);
+  state.range = null;
   shipmentsTableRef.value.clearAllFilters();
 };
 onMounted(async () => {
