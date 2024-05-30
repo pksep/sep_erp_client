@@ -183,7 +183,7 @@ import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import DescriptionModal from '@/UI/DescriptionModal';
 import AddWaybill from '@/components/Sclad/Complect/AddWaybill';
-import { reactive, computed, watch } from 'vue';
+import { reactive, computed, watch, onMounted } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
 import { dateToFormat } from '@/js/';
@@ -450,6 +450,9 @@ const callPagination = event => {
   );
   state.loader = false;
 };
+onMounted(async () => {
+  await clearAllFilters();
+});
 defineExpose({
   clearAllFilters,
   updateClearPagination

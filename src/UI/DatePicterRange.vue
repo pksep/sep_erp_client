@@ -31,7 +31,7 @@ const props = defineProps({
   }
 });
 
-const emits = defineEmits(['unmount']);
+const emits = defineEmits(['unmount', 'unmount_handler']);
 
 const state = reactive({
   masks: {
@@ -47,6 +47,10 @@ watch(
   () => state.range,
   () => {
     emits('unmount', {
+      start: new Date(new Date(state.range.start).setHours(0, 0, 0, 0)),
+      end: new Date(new Date(state.range.end).setHours(23, 59, 59, 999))
+    });
+    emits('unmount_handler', {
       start: new Date(new Date(state.range.start).setHours(0, 0, 0, 0)),
       end: new Date(new Date(state.range.end).setHours(23, 59, 59, 999))
     });
