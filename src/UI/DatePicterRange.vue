@@ -38,7 +38,7 @@ const state = reactive({
     input: 'DD.MM.YYYY'
   },
   range: {
-    start: new Date(new Date().setHours(0, 0, 0, 0)),
+    start: new Date(new Date().setFullYear(new Date().getFullYear() - 40)),
     end: new Date(new Date().setHours(23, 59, 59, 999))
   }
 });
