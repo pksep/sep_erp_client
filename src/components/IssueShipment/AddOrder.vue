@@ -15,9 +15,9 @@
       <p class="p_flex">
         <span>Дата заказа:</span>
         <DatePicterCustom
-          :key="state.date_order"
+          :key="dateToFormat(state.date_order)"
           @unmount="changeDatePicter"
-          :dateStart="state.date_order"
+          :dateStart="dateToFormat(state.date_order)"
         />
         <span>Выбрать изделие: </span>
         <span
@@ -604,7 +604,7 @@ const addCbEdDetal = () => {
 };
 
 const changeDatePicter = date => {
-  state.date_order = date;
+  state.date_order = dateToTimestampFormat(date);
 };
 
 const changeDatePicterShipments = date => {

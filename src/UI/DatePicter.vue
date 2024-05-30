@@ -63,7 +63,7 @@ onMounted(() => {
 
 <style scoped>
 input {
-  width: 100px;
+  width: 120px;
   font-size: 20px;
 }
 .picter {

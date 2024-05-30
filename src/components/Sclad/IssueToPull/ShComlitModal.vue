@@ -12,14 +12,14 @@
               <span>Дата заказа: </span>
               <DatePicterCustom
                 :ket="state.date_order"
-                :dateStart="state.date_order"
+                :dateStart="dateToFormat(state.date_order)"
               />
             </span>
             <span style="display: flex; align-items: center; float: left">
               <span>Дата планируемой отгрузки: </span>
               <DatePicterCustom
                 :key="state.date_shipments"
-                :dateStart="state.date_shipments"
+                :dateStart="dateToFormat(state.date_shipments)"
               />
             </span>
           </p>

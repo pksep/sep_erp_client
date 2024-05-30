@@ -81,7 +81,7 @@ onMounted(() => emits('unmount', state.range));
 
 <style scoped>
 input {
-  width: 80px;
+  width: 110px;
 }
 .picter {
   widows: fit-content;
