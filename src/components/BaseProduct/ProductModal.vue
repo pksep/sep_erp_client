@@ -28,7 +28,7 @@
               style="width: 98%"
               v-if="state.selectedProduct"
               @click="
-                $router.push({
+                router.push({
                   path: `/product/edit/false/${state.selectedProduct.id}`
                 })
               "
@@ -138,8 +138,10 @@ import TableSpetification from '@/components/CbEd/TableSptification';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/useModal';
 import { useProductStore } from '@/stores/product';
+import { useRouter } from 'vue-router';
 
 const productStore = useProductStore();
+const router = useRouter();
 
 const emits = defineEmits(['unmount']);
 const props = defineProps(['id']);

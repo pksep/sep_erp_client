@@ -291,7 +291,7 @@ export default {
         for (const prod of product.cbeds) {
           let pars = null;
           try {
-            if (product.listCbed) pars = JSON.parse(product.listCbed);
+            if (product.listCbed) pars = product.listCbed;
           } catch (e) {
             console.error(e);
           }
@@ -299,7 +299,7 @@ export default {
             const cbed_new = cb;
             if (pars) {
               for (const uu of pars) {
-                if (uu.cb.id == cb.id) cbed_new['kolvo_for_product'] = uu.kol;
+                if (uu.id == cb.id) cbed_new['kolvo_for_product'] = uu.quantity;
               }
             }
             newCB.push(cbed_new);

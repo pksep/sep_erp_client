@@ -108,33 +108,43 @@
                   <input
                     class="inputs-small"
                     type="text"
-                    :value="cb.art"
+                    :value="cb.articl"
                     @change="e => changeArt(e.target, cb)"
                   />
                 </td>
-                <td>{{ cb.cb.name }}</td>
+                <td>{{ cb.name }}</td>
                 <td>
                   <select
                     class="select-small"
                     @change="e => selecter(e.target, cb)"
-                    v-model="cb.ez"
+                    v-model="cb.units"
                   >
-                    <option value="1" v-if="cb.ez == 1 || cb.ez">шт</option>
-                    <option value="2" v-if="cb.ez == 2 || cb.ez">л</option>
-                    <option value="3" v-if="cb.ez == 3 || cb.ez">кг</option>
-                    <option value="4" v-if="cb.ez == 4 || cb.ez">м</option>
-                    <option value="5" v-if="cb.ez == 5 || cb.ez">м.куб</option>
+                    <option value="1" v-if="cb.units == 1 || cb.units">
+                      шт
+                    </option>
+                    <option value="2" v-if="cb.units == 2 || cb.units">
+                      л
+                    </option>
+                    <option value="3" v-if="cb.units == 3 || cb.units">
+                      кг
+                    </option>
+                    <option value="4" v-if="cb.units == 4 || cb.units">
+                      м
+                    </option>
+                    <option value="5" v-if="cb.units == 5 || cb.units">
+                      м.куб
+                    </option>
                   </select>
                 </td>
                 <td class="td_kolvo">
                   <input
                     class="inputs-small"
                     type="number"
-                    :value="cb.kol"
+                    :value="cb.quantity"
                     @change="e => changeKolvo(e.target, cb)"
                   />
                 </td>
-                <td class="delete_span" @click="delCbed(cb.cb.id)">удалить</td>
+                <td class="delete_span" @click="delCbed(cb.id)">удалить</td>
               </tr>
             </table>
           </div>
@@ -275,18 +285,16 @@ const responsCbed = () => {
     let add = true;
     if (state.cbedList.length > 0) {
       for (const cb of state.cbedList) {
-        if (cb.cb.id == state.selectedCbed.id) add = false;
+        if (cb.id == state.selectedCbed.id) add = false;
       }
     }
     if (add) {
       state.cbedList.push({
-        art: state.selectedCbed.articl,
-        cb: {
-          name: state.selectedCbed.name,
-          id: state.selectedCbed.id
-        },
-        kol: 1,
-        ez: 1
+        articl: state.selectedCbed.articl,
+        name: state.selectedCbed.name,
+        id: state.selectedCbed.id,
+        quantity: 1,
+        units: 1
       });
     }
     return 0;
@@ -301,19 +309,19 @@ const returnCbedList = () => {
 };
 
 const changeKolvo = (val, cb) => {
-  cb.kol = Number(val.value);
+  cb.quantity = Number(val.value);
 };
 
 const changeArt = (val, cb) => {
-  cb.art = val.value;
+  cb.articl = val.value;
 };
 
 const selecter = (val, cb) => {
-  cb.ez = val.value;
+  cb.units = val.value;
 };
 
 const delCbed = id => {
-  state.cbedList = state.cbedList.filter(cb => cb.cb.id != id);
+  state.cbedList = state.cbedList.filter(cb => cb.id != id);
 };
 
 onMounted(async () => {

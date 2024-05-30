@@ -82,7 +82,7 @@ const parseIzd = cb => {
   else return 0;
 
   for (const izd of parsList) {
-    if (izd[props.typeInSpetifications]?.id == props.childId) return izd.kol;
+    if (izd?.id == props.childId) return izd.kol;
   }
 };
 </script>

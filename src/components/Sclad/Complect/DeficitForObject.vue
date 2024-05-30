@@ -498,10 +498,10 @@ const pushingComplect = async () => {
 
       state.izdel.cbs.push({
         type: 'СБ',
-        art: iz.art,
+        art: iz.articl,
         name: iz.name,
-        count_to_obj: iz.kol,
-        ez: iz.ez,
+        count_to_obj: iz.quantity,
+        ez: iz.units,
         quantity: cbed.quantity,
         ...cbed,
         count_to_needs: needs_by_parent_scald_orders
@@ -512,7 +512,7 @@ const pushingComplect = async () => {
   if (state.izdel.listDetal) {
     const det = state.izdel.listDetal;
     for (const iz of det) {
-      const detal = await detalStore.getOneDetal(iz.det.id);
+      const detal = await detalStore.getOneDetal(iz.id);
       if (!detal) continue;
 
       detal.KOLVO_COLLECTED = state.assembly.KOLVO_COLLECTED;
@@ -541,7 +541,7 @@ const pushingComplect = async () => {
         type: 'Д',
         articl: iz.articl,
         name: iz.name,
-        count_to_obj: iz.kol,
+        count_to_obj: iz.quantity,
         units: iz.units,
         quantity: detal.quantity,
         ...detal,

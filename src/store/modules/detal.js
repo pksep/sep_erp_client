@@ -277,7 +277,7 @@ export default {
           for (const prod of product.detals) {
             let pars = null;
             try {
-              if (product.listDetal) pars = JSON.parse(product.listDetal);
+              if (product.listDetal) pars = product.listDetal;
             } catch (e) {
               console.error(e);
             }
@@ -285,8 +285,8 @@ export default {
               const detal_new = det;
               if (pars && !product.fabricNumber) {
                 for (const uu of pars) {
-                  if (uu.det.id == det.id)
-                    detal_new['kolvo_for_detal'] = uu.kol;
+                  if (uu.id == det.id)
+                    detal_new['kolvo_for_detal'] = uu.quantity;
                 }
               }
               newDetals.push(detal_new);

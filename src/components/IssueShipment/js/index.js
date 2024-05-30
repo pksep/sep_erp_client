@@ -29,8 +29,7 @@ async function checkedJsonList(izd, state, firstCalled = false) {
     if (!izd.cbeds)
       izd.cbeds = list_cbed.map(el => {
         return {
-          ...el,
-          articl: el.articl
+          ...el
         };
       });
 

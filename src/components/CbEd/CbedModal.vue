@@ -30,7 +30,7 @@
                 class="btn"
                 v-if="state.selectedCbEd"
                 @click="
-                  $router.push({
+                  router.push({
                     path: `/cbed/edit/false/${state.selectedCbEd.id}`
                   })
                 "
@@ -146,8 +146,10 @@ import TechProcess from '@/components/BaseDetal/TechProcessModal';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/useModal';
 import { useCbedStore } from '@/stores/cbed';
+import { useRouter } from 'vue-router';
 
 const cbedStore = useCbedStore();
+const router = useRouter();
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =

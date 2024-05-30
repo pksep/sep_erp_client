@@ -89,12 +89,12 @@ const props = defineProps({
     default: 0
   },
   listCbed: {
-    default: '',
-    type: String
+    type: Array,
+    default: () => {}
   },
   listDetal: {
-    default: '',
-    type: String
+    type: Array,
+    default: () => {}
   }
 });
 const state = reactive({
