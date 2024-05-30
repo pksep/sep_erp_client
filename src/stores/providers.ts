@@ -122,15 +122,17 @@ export const useProvidersStore = defineStore('providers', {
       this.setAllDeliveries(result);
       return result;
     },
+
     async fetchPushWaybillCreate(data) {
-      const res = await Req(`api/waybill/create`, {
+      const result = await Reqi(`api/waybill/create`, {
         method: 'POST',
         body: data
       });
-      if (!res.ok) return false;
+      if (!result) return false;
 
-      const result = await res.json();
-      return result;
+      const waybill = await this.fetchWaybillById(result.id);
+      this._waybills.unshift(waybill);
+      return waybill;
     },
     /**
      * @todo удалить. нигде не используется
@@ -177,8 +179,8 @@ export const useProvidersStore = defineStore('providers', {
       return result;
     },
     async fetchWaybillById(waybill_id) {
-      const res = await Reqi(`api/waybill/${waybill_id}`);
-      return res;
+      const result = await Reqi(`api/waybill/${waybill_id}`);
+      return result;
     },
     async getWaybillByStockOrder({ stock_order_id, stock_type }) {
       const res = await Reqi(
