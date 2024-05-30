@@ -451,7 +451,8 @@ const callPagination = event => {
   state.loader = false;
 };
 onMounted(async () => {
-  await clearAllFilters();
+  shipmentsStore.clearShipments();
+  await updateData();
 });
 defineExpose({
   clearAllFilters,
