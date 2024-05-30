@@ -18,9 +18,8 @@ export const useMetalworkingStore = defineStore('metalworking', {
   },
   actions: {
     async fetchMetaloworking(isBan = false) {
-      const res = await Req(`api/metaloworking/all/${isBan}`);
-      if (!res.ok) return false;
-      const result = await res.json();
+      const result = await Reqi(`api/metaloworking/all/${isBan}`);
+      if (!result) return false;
       this.allMetaloworking(result);
       return result;
     },
@@ -146,19 +145,17 @@ export const useMetalworkingStore = defineStore('metalworking', {
       this._middlewareZag = [];
       this._middlewareDate = [];
 
-      const arr = [];
+      const sortFilter = [];
 
       for (const met of result) {
         if (met.number_order.split('_').length > 1)
           met.number_order = met.number_order.split('_')[0];
-        met.tech_process = [];
-        if (met.detal && met.detal.techProcesses)
-          met.tech_process = met.detal.techProcesses;
 
-        arr.push(met);
+        met.tech_process = met?.detal?.techProcesses || [];
+        sortFilter.push(met);
       }
 
-      this._metaloworkings = arr;
+      this._metaloworkings = sortFilter;
     },
     sortMetalloworkignByPrecent() {
       this._metaloworkings = this._metaloworkings.sort(
