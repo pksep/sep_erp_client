@@ -608,7 +608,7 @@ const changeDatePicter = date => {
 };
 
 const changeDatePicterShipments = date => {
-  state.date_shipments = date;
+  state.date_shipments = dateToTimestampFormat(date);
 };
 
 const selectProduct = () => {
