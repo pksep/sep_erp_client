@@ -45,7 +45,8 @@ const unmountRefreshFilter = async filters => {
     typeOperationId: filters?.typeOperationId,
     employeId: filters?.employeId,
     searchStr: filters?.searchStr,
-    byParents: filters?.byParents
+    byParents: filters?.byParents,
+    byOrder: filters?.byOrder
   });
 
   state.loader = false;
