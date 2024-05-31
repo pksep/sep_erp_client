@@ -67,7 +67,7 @@
                 <td class="center">
                   {{
                     returnShipmentsKolvo(state.shipments_arr) ||
-                    dateToFormat(work?.working?.date_shipments)
+                    work?.working?.date_shipments
                   }}
                 </td>
                 <td class="center">{{ work.count_shipments }}</td>
