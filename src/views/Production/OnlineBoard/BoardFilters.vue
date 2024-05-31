@@ -114,9 +114,18 @@ const unmountUserModal = result => {
 };
 
 const unmountNavOrder = result => {
-  if (result !== 1) state.shipmentsModalKey = randomUUID();
+  state.filterObject.byOrder = {
+    customer: null,
+    orderId: null
+  };
+
   if (result === 2) state.shipmentsCustomer = ['buyer'];
-  if (result === 3) state.shipmentsCustomer = ['sclad'];
+  else if (result === 3) state.shipmentsCustomer = ['sclad'];
+  else {
+    return emit('unmount', state.filterObject);
+  }
+
+  state.shipmentsModalKey = randomUUID();
 };
 
 const unmounEmployeOrOperation = result => {
@@ -124,7 +133,7 @@ const unmounEmployeOrOperation = result => {
   state.filterObject.typeOperationId = null;
 
   if (result === 2) state.keyModalUser = randomUUID();
-  if (result === 3) state.operationModalKey = randomUUID();
+  else if (result === 3) state.operationModalKey = randomUUID();
   else emit('unmount', state.filterObject);
 };
 
