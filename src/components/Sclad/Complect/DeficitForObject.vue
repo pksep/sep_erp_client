@@ -362,13 +362,14 @@
       :key="state.keyDeepDeficitForObject"
     />
     <OperationPathMetall
-      :metaloworking="state.metal_props"
+      :metaloworkingId="state.metal_props.id"
       v-if="state.metal_props"
       :key="state.keyOperationPathMetall"
     />
 
     <OperationPathAssembly
-      :assemble="state.assembly_props"
+      @unmount="unmount_operation_path"
+      :assembleId="state.assembly_props.id"
       v-if="state.assembly_props"
       :key="state.keyOperationPathAssembly"
     />
@@ -454,6 +455,11 @@ const state = reactive({
     return result;
   })
 });
+
+const unmount_operation_path = async () => {
+  assembleStore.clearAssemble();
+  await assembleStore.fetchAssemble();
+};
 
 const commonNeeds = ({ deficit_by_sclad }) => {
   if (deficit_by_sclad === undefined) return 0;

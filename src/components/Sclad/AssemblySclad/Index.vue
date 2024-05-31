@@ -236,7 +236,8 @@
       @unmount="unmount_promt"
     />
     <OperationPathModal
-      :assemble="state.assemble_props"
+      @unmount="unmount_operation_path"
+      :assembleId="state.assemble_props.id"
       v-if="state.showOperationPathModal && state.hasAcess"
       :key="state.keyOperationPathModal"
     />
@@ -336,6 +337,11 @@ watch(
     assembleStore.sortAssemblyType(val);
   }
 );
+
+const unmount_operation_path = async () => {
+  assembleStore.clearAssemble();
+  await assembleStore.fetchAssemble();
+};
 
 const unmount_select_object = async data => {
   if (!data) {

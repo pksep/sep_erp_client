@@ -126,12 +126,18 @@ import OperationTable from '@/components/Sclad/OperationPathInfo';
 import { dateToFormat, showMessage } from '@/js';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useModal } from '@/extensions/useModal';
+import { useMetalworkingStore } from '@/stores/metaloworking';
 
+const metalworkingStore = useMetalworkingStore();
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
 const props = defineProps({
-  metaloworking: {}
+  metaloworking: {},
+  metaloworkingId: {
+    type: Number,
+    default: null
+  }
 });
 
 const state = reactive({
@@ -190,9 +196,19 @@ const deleteMarkChild = () => {
 };
 
 onMounted(async () => {
-  const work = props.metaloworking;
-  if (!work) return destroyModalF();
+  if (!props.metaloworkingId) return destroyModalF();
+  state.loader = true;
+  const work = await metalworkingStore.fetchMetaloworkingById(
+    props.metaloworkingId
+  );
 
+  if (work.number_order.split('_').length > 1)
+    work.number_order = work.number_order.split('_')[0];
+  work.tech_process = [];
+  if (work.detal && work.detal.techProcesses)
+    work.tech_process = work.detal.techProcesses;
+
+  console.log(work);
   state.props_tp = work.tech_process;
   state.props_izdeles = work;
 
@@ -217,6 +233,7 @@ onMounted(async () => {
   } catch (e) {
     console.error(e);
   }
+  state.loader = false;
 });
 </script>
 

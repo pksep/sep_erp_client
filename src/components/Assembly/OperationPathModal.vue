@@ -24,8 +24,8 @@
         </div>
 
         <ComplectationCbed
-          :izdel="props.assemble.cbed"
-          v-if="props.assemble.cbed"
+          :izdel="state.props_tp?.cbed"
+          v-if="state.props_tp?.cbed"
         />
 
         <div class="pb_100">
@@ -77,15 +77,21 @@ import { useModal } from '@/extensions/useModal';
 import { onMounted, reactive, ref } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 import { dateToFormat, showMessage } from '@/js';
+import { useAssembleStore } from '@/stores/assemble';
 
 const shipmentsStore = useShipmentStore();
+const assembleStore = useAssembleStore();
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const props = defineProps({
-  assemble: {}
+  assemble: {},
+  assembleId: {
+    type: Number,
+    default: null
+  }
 });
 
 const refsOperationTable = ref(null);
@@ -141,14 +147,20 @@ const addMarkChild = () => {
 };
 
 onMounted(async () => {
+  if (!props.assembleId) return destroyModalF('unmount');
   state.loader = true;
-  if (props.assemble?.tech_process) {
-    state.props_izdeles = props.assemble;
 
-    state.props_tp = props.assemble.tech_process;
+  const assemble = await assembleStore.fetchAssembleById(props.assembleId);
+
+  assemble.tech_process = [];
+  if ((assemble.cbed && assemble.cbed?.techProcesses) || []) {
+    assemble.tech_process = assemble.cbed?.techProcesses || [];
   }
 
-  for (const item of props.assemble?.cbed?.shipments || []) {
+  state.props_izdeles = assemble;
+  state.props_tp = assemble.tech_process;
+
+  for (const item of assemble?.cbed?.shipments || []) {
     const ships = await shipmentsStore.fetchAllShipmentsById({
       id: item.id,
       light: true

@@ -350,7 +350,8 @@
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <OperationPathModal
-      :assemble="state.assemble_props"
+      @unmount="unmount_operation_path"
+      :assembleId="state.assemble_props.id"
       v-if="state.keyOperationPathModal"
       :key="state.keyOperationPathModal"
     />
@@ -478,6 +479,11 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th12',
   'th14'
 ]);
+
+const unmount_operation_path = async () => {
+  assembleStore.clearAssemble();
+  await assembleStore.fetchAssemble();
+};
 
 const combackArchive = async () => {
   if (!state.selectAssembly)

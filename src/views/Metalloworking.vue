@@ -378,7 +378,7 @@
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <OperationPathModal
-      :metaloworking="state.metaloworking_props"
+      :metaloworkingId="state.metaloworking_props.id"
       v-if="state.keyOperationPathModal"
       :key="state.keyOperationPathModal"
     />

@@ -814,13 +814,14 @@
     </div>
     <Loader v-if="state.loader" />
     <OperationPathMetall
-      :metaloworking="state.metal_props"
+      :metaloworkingId="state.metal_props.id"
       v-if="state.metal_props"
       :key="state.keyOperationPathMetall"
     />
 
     <OperationPathAssembly
-      :assemble="state.assembly_props"
+      @unmount="unmount_operation_path"
+      :assembleId="state.assembly_props.id"
       v-if="state.assembly_props"
       :key="state.keyOperationPathAssembly"
     />
@@ -1037,6 +1038,10 @@ watch(
     }, 1000);
   }
 );
+const unmount_operation_path = async () => {
+  assembleStore.clearAssemble();
+  await assembleStore.fetchAssemble();
+};
 
 const unmount_waybill = data => {
   if (!data) return;

@@ -519,7 +519,8 @@
       v-if="state.modal_cbed_key"
     />
     <OperationPathModal
-      :assemble="state.assemble_props"
+      @unmount="unmount_operation_path"
+      :assembleId="state.assemble_props.id"
       v-if="state.keyOperationPathModal"
       :key="state.keyOperationPathModal"
     />
@@ -630,6 +631,10 @@ watch(
     metalWorkingStore.sortMaterialStatus(val);
   }
 );
+const unmount_operation_path = async () => {
+  assembleStore.clearAssemble();
+  await assembleStore.fetchAssemble();
+};
 
 const unmount_select_object = async data => {
   if (!data) {

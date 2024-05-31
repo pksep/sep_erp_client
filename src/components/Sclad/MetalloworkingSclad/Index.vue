@@ -357,7 +357,7 @@
     />
 
     <OperationPathModal
-      :metaloworking="state.metaloworking_props"
+      :metaloworkingId="state.metaloworking_props.id"
       v-if="state.showOperationPathModal"
       :key="state.keyOperationPathModal"
       :acess="state.hasAcess"

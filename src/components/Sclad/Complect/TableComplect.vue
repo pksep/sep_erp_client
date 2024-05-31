@@ -246,7 +246,8 @@
       :izd="state.izdForSchipment"
     />
     <OperationPathModal
-      :assemble="state.ass_props"
+      @unmount="unmount_operation_path"
+      :assembleId="state.ass_props.id"
       v-if="state.ass_props"
       :key="state.keyOperationPathModal"
     />
@@ -381,6 +382,11 @@ watch(
 
 const moreMinNull = num => {
   return moreMinusNum(num);
+};
+
+const unmount_operation_path = async () => {
+  assembleStore.clearAssemble();
+  await assembleStore.fetchAssemble();
 };
 
 const addWaybill = (to = 'add') => {

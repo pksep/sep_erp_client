@@ -492,13 +492,14 @@
       v-if="state.modalNeedShipKey && state.selectIzd"
     />
     <OperationPathMetall
-      :metaloworking="state.metal_props"
+      :metaloworkingId="state.metal_props.id"
       v-if="state.metal_props"
       :key="state.keyOperationPathMetall"
     />
 
     <OperationPathAssembly
-      :assemble="state.assembly_props"
+      @unmount="unmount_operation_path"
+      :assembleId="state.assembly_props.id"
       v-if="state.assembly_props"
       :key="state.keyOperationPathAssembly"
     />
@@ -636,6 +637,11 @@ const state = reactive({
 });
 const { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd } =
   useShipmentsForIzd(state);
+
+const unmount_operation_path = async () => {
+  assembleStore.clearAssemble();
+  await assembleStore.fetchAssemble();
+};
 
 const appendCollectedCountParent = async (item, type) => {
   if (props.assembly.type_izd === 'cbed' && item.parent_type === 'cbed') {
