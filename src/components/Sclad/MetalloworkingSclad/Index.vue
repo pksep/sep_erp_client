@@ -357,6 +357,7 @@
     />
 
     <OperationPathModal
+      @unmount="unmount_operation_path_metal"
       :metaloworkingId="state.metaloworking_props.id"
       v-if="state.showOperationPathModal"
       :key="state.keyOperationPathModal"
@@ -450,6 +451,12 @@ const state = reactive({
     )
   )
 });
+
+const unmount_operation_path_metal = async () => {
+  state.loader = true;
+  await metalWorkingStore.fetchMetaloworking();
+  state.loader = false;
+};
 
 const unmount_get_all = async () => {
   state.loader = true;

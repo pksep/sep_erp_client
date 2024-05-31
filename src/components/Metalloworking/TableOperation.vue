@@ -576,6 +576,7 @@
       :id="state.parametrs_detal"
     />
     <OperationPathModal
+      @unmount="unmount_operation_path"
       :metaloworkingId="state.metaloworking_props.id"
       v-if="state.keyOperationPathModal"
       :key="state.keyOperationPathModal"
@@ -697,6 +698,10 @@ watch(
     metalWorkingStore.sortMaterialStatus(val);
   }
 );
+
+const unmount_operation_path = async () => {
+  await fetchMetallworking();
+};
 
 const unmount_marks = res => {
   if (res == 'closed') return false;

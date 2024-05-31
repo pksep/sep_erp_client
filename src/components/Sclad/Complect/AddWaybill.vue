@@ -814,6 +814,7 @@
     </div>
     <Loader v-if="state.loader" />
     <OperationPathMetall
+      @unmount="unmount_operation_path_metal"
       :metaloworkingId="state.metal_props.id"
       v-if="state.metal_props"
       :key="state.keyOperationPathMetall"
@@ -1038,6 +1039,10 @@ watch(
     }, 1000);
   }
 );
+
+const unmount_operation_path_metal = async () => {
+  await initFetch();
+};
 const unmount_operation_path = async () => {
   assembleStore.clearAssemble();
   await assembleStore.fetchAssemble();
@@ -1313,7 +1318,7 @@ const hasShipments = item => {
   return true;
 };
 
-onMounted(async () => {
+const initFetch = async () => {
   if (!props.type_open || !props.assemblyId) {
     showMessage('', 'Произошла проблема при передачи данных', 'i');
     return destroyModalF();
@@ -1431,6 +1436,10 @@ onMounted(async () => {
   }
 
   watchCountsForComplit();
+};
+
+onMounted(async () => {
+  await initFetch();
 });
 </script>
 

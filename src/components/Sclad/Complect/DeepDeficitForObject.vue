@@ -492,6 +492,7 @@
       v-if="state.modalNeedShipKey && state.selectIzd"
     />
     <OperationPathMetall
+      @unmount="unmount_operation_path_metal"
       :metaloworkingId="state.metal_props.id"
       v-if="state.metal_props"
       :key="state.keyOperationPathMetall"
@@ -641,6 +642,10 @@ const { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd } =
 const unmount_operation_path = async () => {
   assembleStore.clearAssemble();
   await assembleStore.fetchAssemble();
+};
+
+const unmount_operation_path_metal = async () => {
+  await initFetch();
 };
 
 const appendCollectedCountParent = async (item, type) => {
@@ -1007,7 +1012,7 @@ const openScladShipments = work => {
   state.key_worker = random(1, 999);
 };
 
-onMounted(async () => {
+const initFetch = async () => {
   if (!props.assembly?.cbed) return destroyModalF('unmount');
 
   state.izdel = props.assembly.cbed;
@@ -1058,6 +1063,10 @@ onMounted(async () => {
   }
 
   state.loader = false;
+};
+
+onMounted(async () => {
+  await initFetch();
 });
 </script>
 

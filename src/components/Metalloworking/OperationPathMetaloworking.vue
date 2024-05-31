@@ -129,7 +129,7 @@ import { useModal } from '@/extensions/useModal';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 
 const metalworkingStore = useMetalworkingStore();
-const emit = defineEmits([]);
+const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
 const props = defineProps({
@@ -196,7 +196,7 @@ const deleteMarkChild = () => {
 };
 
 onMounted(async () => {
-  if (!props.metaloworkingId) return destroyModalF();
+  if (!props.metaloworkingId) return destroyModalF('unmount');
   state.loader = true;
   const work = await metalworkingStore.fetchMetaloworkingById(
     props.metaloworkingId
@@ -208,7 +208,6 @@ onMounted(async () => {
   if (work.detal && work.detal.techProcesses)
     work.tech_process = work.detal.techProcesses;
 
-  console.log(work);
   state.props_tp = work.tech_process;
   state.props_izdeles = work;
 

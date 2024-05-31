@@ -378,6 +378,7 @@
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <OperationPathModal
+      @unmount="unmount_operation_path_metal"
       :metaloworkingId="state.metaloworking_props.id"
       v-if="state.keyOperationPathModal"
       :key="state.keyOperationPathModal"
@@ -485,6 +486,13 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th12',
   'th15'
 ]);
+
+const unmount_operation_path_metal = async () => {
+  state.loader = true;
+  await metalWorkingStore.fetchMetaloworking();
+  state.arr_for_operations_modal = state.getMetaloworkings;
+  state.loader = false;
+};
 
 const unmountSelectObject = async data => {
   if (!data || data.select_type === 'detal') {
