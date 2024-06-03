@@ -251,7 +251,6 @@ export const useMetalworkingStore = defineStore('metalworking', {
         newMetall.precentCreated = precentWorksAsOperation(newMetall);
         this._metaloworkings[index] = newMetall;
       }
-      this.sortMetalloworkignByPrecent();
     },
     sortMetallZag(str) {
       if (!this._middlewareZag.length)

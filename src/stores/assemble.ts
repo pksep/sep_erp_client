@@ -274,7 +274,6 @@ export const useAssembleStore = defineStore('assemble', {
     },
     updateProcessAssemble(newAssemble) {
       const index = this._assembles.findIndex(obj => obj.id === newAssemble.id);
-      console.log(newAssemble);
 
       if (index !== -1) {
         newAssemble.precentCreated = precentWorksAsOperation(newAssemble);
