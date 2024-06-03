@@ -6,7 +6,6 @@
       :shipmentsArr="state.getParentsShipments"
       :no_set="true"
     />
-
     <h3>
       {{ route.params?.edit == 'true' ? 'Изменить' : 'Создать' }} заказ
       {{ state.number_order }}
@@ -76,7 +75,7 @@
 
         <label for="file_folder">Основание:</label>
         <span class="active" style="margin-left: 20px; margin-right: 20px">{{
-          base
+          state.base
         }}</span>
 
         <span class="hover" @click="selectBuyer">Покупатель:</span>
@@ -380,8 +379,8 @@ const state = reactive({
   keyGenerateBuyer: random(1, 999),
   documentsData: [],
 
-  date_order: new Date().toLocaleDateString('ru-RU'),
-  date_shipments: new Date().toLocaleDateString('ru-RU'),
+  date_order: dateToTimestampFormat(new Date()),
+  date_shipments: dateToTimestampFormat(new Date()),
   kol: 1,
   bron: false,
   base: '',
@@ -727,8 +726,8 @@ const saveOrder = async () => {
     return showMessage('', 'Выберите Покупателя или склад', 'w');
 
   const data = {
-    date_order: dateToTimestampFormat(state.date_order),
-    date_shipments: dateToTimestampFormat(state.date_shipments),
+    date_order: state.date_order,
+    date_shipments: state.date_shipments,
     kol: state.kol,
     bron: state.bron,
     base: state.base,
