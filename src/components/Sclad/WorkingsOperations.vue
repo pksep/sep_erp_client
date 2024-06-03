@@ -88,8 +88,7 @@ const operationFilter = () => {
 
 const filterOperation = () => {
   for (const item of props.working_arr) {
-    if (!item.tech_process || !item.tech_process.operations) continue;
-
+    if (!item?.tech_process || !item?.tech_process.operations) continue;
     for (const oper of item.tech_process.operations) {
       for (const ot of state.getTypeOperations) {
         if (oper.name == ot.id) {
@@ -115,7 +114,6 @@ onMounted(async () => {
   });
 
   state.loader = false;
-
   if (props.working_arr.length) filterOperation();
   else if (props.parametrs.length) state.operation_stack = props.parametrs;
   else state.operation_stack = state.getTypeOperations;

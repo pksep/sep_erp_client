@@ -390,7 +390,7 @@
     <OperationModal
       :key="state.key_operation_m"
       v-if="state.key_operation_m && state.arr_for_operations_modal.length"
-      :working_arr="state.arr_for_operations_modal"
+      :working_arr="state.operations"
       :is_type="'metall'"
     />
     <ShipmentsModal
@@ -452,7 +452,7 @@ const state = reactive({
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
   key_operation_m: null,
-
+  operations: [],
   shipmentKey: null,
 
   keyOperationPathModal: null,
@@ -502,7 +502,7 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
 ]);
 
 const unmountSelectObject = async data => {
-  if (!data || data.select_type === 'detal') {
+  if (!data?.obj?.id || data?.select_type === 'detal') {
     clearPaginationData();
     metalWorkingStore.clearAllMetallworkingData();
     return null;
@@ -510,6 +510,7 @@ const unmountSelectObject = async data => {
   const { select_type, obj } = data;
 
   state.loader = true;
+  shipmentListRef.value.clearFilter();
   clearPaginationData();
   metalWorkingStore.clearAllMetallworkingData();
 
@@ -624,7 +625,12 @@ const printPage = () => {
 const toSetOrders = async shipments => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
+  selectObjectRef.value.clear();
   clearPaginationData();
+  state.parentData = {
+    parentType: null,
+    parentId: null
+  };
   state.detalIds = shipments.detal_ids;
   await updateData();
   state.loader = false;
@@ -633,6 +639,11 @@ const toSetOrders = async shipments => {
 const toSetOrdersMetal = async work => {
   state.loader = true;
   clearPaginationData();
+  selectObjectRef.value.clear();
+  state.parentData = {
+    parentType: null,
+    parentId: null
+  };
   metalWorkingStore.clearAllMetallworkingData();
   state.detalIds = work.detal_ids;
   await updateData();
@@ -666,8 +677,19 @@ const openDescription = description => {
   state.description = description;
 };
 
-const openOperation = () => {
+const openOperation = async () => {
+  state.loader = true;
+  const result = await metalWorkingStore.fetchAllMetalloworkingOperationsName();
+
+  state.operations = result.map(metalloworing => {
+    return {
+      tech_process: metalloworing.detal?.techProcesses,
+      ...metalloworing.detal
+    };
+  });
+
   state.key_operation_m = random(1, 999);
+  state.loader = false;
 };
 
 const returnShipmentsDateModal = izd => {
