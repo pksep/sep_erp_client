@@ -100,6 +100,7 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import { dateToFormat } from '@/js';
 
 const props = defineProps({
   items: {
@@ -152,7 +153,7 @@ const selectItem = (item, e) => {
 const returnFirstDate = entity => {
   const { shipments } = entity;
 
-  return shipments?.length ? shipments[0].date_shipments : '-';
+  return shipments?.length ? dateToFormat(shipments[0].date_shipments) : '-';
 };
 
 const openModal = item => {

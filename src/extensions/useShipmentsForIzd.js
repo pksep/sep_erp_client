@@ -1,4 +1,4 @@
-import { comparison } from '@/js/';
+import { comparisonTimestamp } from '@/js/';
 import { moreMinusNum } from '@/js/methods';
 
 const shipmentForIzd = state => {
@@ -40,11 +40,12 @@ const shipmentForIzd = state => {
   };
   const sortedShipmentsAndWorkings = (_, scladWodking = []) => {
     // sorted by date
+
     let variables;
     for (const ship1 in state.shipments_arr) {
       for (const ship2 in state.shipments_arr) {
         if (
-          comparison(
+          comparisonTimestamp(
             state.shipments_arr[ship1]?.date_shipments,
             state.shipments_arr[ship2]?.date_shipments,
             '<'

@@ -60,11 +60,13 @@
       v-if="state.shipmentsModalKey"
       :modelsInclude="state.shipmentsInclude"
       :byCustomer="state.shipmentsCustomer"
+      @unmount_set="data => unmountShipments('buyer', data)"
+      @unmount_set_work="data => unmountShipments('sclad', data)"
     />
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { reactive } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
 import SelectObject from '@/UI/SelectObject';
@@ -88,6 +90,10 @@ const state = reactive({
       cbedIds: [],
       detalIds: []
     },
+    byOrder: {
+      customer: null,
+      orderId: null
+    },
 
     shipmentsModalKey: null,
     shipmentsInclude: [],
@@ -108,9 +114,18 @@ const unmountUserModal = result => {
 };
 
 const unmountNavOrder = result => {
-  state.shipmentsModalKey = randomUUID();
+  state.filterObject.byOrder = {
+    customer: null,
+    orderId: null
+  };
+
   if (result === 2) state.shipmentsCustomer = ['buyer'];
-  if (result === 3) state.shipmentsCustomer = ['sclad'];
+  else if (result === 3) state.shipmentsCustomer = ['sclad'];
+  else {
+    return emit('unmount', state.filterObject);
+  }
+
+  state.shipmentsModalKey = randomUUID();
 };
 
 const unmounEmployeOrOperation = result => {
@@ -118,7 +133,7 @@ const unmounEmployeOrOperation = result => {
   state.filterObject.typeOperationId = null;
 
   if (result === 2) state.keyModalUser = randomUUID();
-  if (result === 3) state.operationModalKey = randomUUID();
+  else if (result === 3) state.operationModalKey = randomUUID();
   else emit('unmount', state.filterObject);
 };
 
@@ -138,6 +153,13 @@ const unmountSelectObjects = result => {
 
 const unmountSearch = str => {
   state.filterObject.searchStr = str.trim();
+  emit('unmount', state.filterObject);
+};
+
+const unmountShipments = (type: 'sclad' | 'buyer', data) => {
+  state.filterObject.byOrder.orderId = data.id || null;
+  state.filterObject.byOrder.customer = state.shipmentsCustomer[0] || null;
+
   emit('unmount', state.filterObject);
 };
 </script>

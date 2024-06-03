@@ -35,21 +35,22 @@ const state = reactive({
 });
 
 const unmountRefreshFilter = async filters => {
-  console.log('filters:', filters);
   state.loader = true;
 
   state.workingType = filters?.productionWorkType || 'metall';
 
-  await productionTaskStore.fetchOnlineBoardItems({
+  const includes = {
     workingType: state.workingType,
     typeOperationId: filters?.typeOperationId,
     employeId: filters?.employeId,
     searchStr: filters?.searchStr,
-    byParents: filters?.byParents
-  });
+    byParents: filters?.byParents,
+    byOrder: filters?.byOrder
+  };
+
+  await productionTaskStore.fetchOnlineBoardItems(includes);
 
   state.loader = false;
-
   state.keyOperationTable = uuidv4();
 };
 
@@ -69,8 +70,6 @@ const printPage = () => {
     state.loader = false;
   });
 };
-
-unmountRefreshFilter();
 </script>
 
 <style scoped>

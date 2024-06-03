@@ -163,6 +163,54 @@ export const useShipmentStore = defineStore('shipments', {
       this.allShipments(result);
       return result;
     },
+
+    /**
+     *
+     * @param {*} data {
+     * 	paginate: number,
+     * 	status: string,
+     * 	date_range: {
+     * 		start: new Date(),
+     * 		end: new Date(),
+     * 	},
+     * buyer_id: number
+     * }
+     * @returns
+     */
+    async fetchShipmentsPagination(data) {
+      const formattedData = {
+        ...data
+      };
+      if (data.date_range?.start && data.date_range?.end) {
+        const startDate = new Date(data.date_range.start);
+        const endDate = new Date(data.date_range.end);
+
+        const localStart = new Date(
+          startDate.getTime() - startDate.getTimezoneOffset() * 60000
+        );
+        const localEnd = new Date(
+          endDate.getTime() - endDate.getTimezoneOffset() * 60000
+        );
+        formattedData.date_range = {
+          start: localStart.toISOString().slice(0, -1),
+          end: localEnd.toISOString().slice(0, -1)
+        };
+      }
+
+      const res = await Req(`api/shipments/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formattedData)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.allShipmentsPagination(result);
+      return result;
+    },
     /**
      *
      * @param {*} data = {
@@ -305,6 +353,10 @@ export const useShipmentStore = defineStore('shipments', {
         this._shipments = differencesShipments(result);
       }
       shipmentsNull(this._shipments);
+    },
+    allShipmentsPagination(result) {
+      this._shipments = this._shipments.concat(result.rows);
+      this._shipmentsCount = result.rows.length ? result.count : 0;
     },
     pushAddShipments(result) {
       this._shipments = result;

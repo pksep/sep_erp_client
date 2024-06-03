@@ -31,14 +31,14 @@ const props = defineProps({
   }
 });
 
-const emits = defineEmits(['unmount']);
+const emits = defineEmits(['unmount', 'unmount_handler']);
 
 const state = reactive({
   masks: {
     input: 'DD.MM.YYYY'
   },
   range: {
-    start: new Date(new Date().setHours(0, 0, 0, 0)),
+    start: new Date(new Date().setFullYear(new Date().getFullYear() - 40)),
     end: new Date(new Date().setHours(23, 59, 59, 999))
   }
 });
@@ -47,6 +47,10 @@ watch(
   () => state.range,
   () => {
     emits('unmount', {
+      start: new Date(new Date(state.range.start).setHours(0, 0, 0, 0)),
+      end: new Date(new Date(state.range.end).setHours(23, 59, 59, 999))
+    });
+    emits('unmount_handler', {
       start: new Date(new Date(state.range.start).setHours(0, 0, 0, 0)),
       end: new Date(new Date(state.range.end).setHours(23, 59, 59, 999))
     });
@@ -81,7 +85,7 @@ onMounted(() => emits('unmount', state.range));
 
 <style scoped>
 input {
-  width: 80px;
+  width: 110px;
 }
 .picter {
   widows: fit-content;

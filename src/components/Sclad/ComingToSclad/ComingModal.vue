@@ -604,9 +604,10 @@ const state = reactive({
     )
   )
 });
+
 watch(
   () => state.typeComing,
-  news => {
+  async news => {
     if (news !== 'Поставщики') state.sclad = true;
     else state.sclad = false;
     state.scladArr = [];
@@ -617,19 +618,20 @@ watch(
 
     if (news == 'Металлообработка') {
       state.loader = true;
-      metalWorkingStore.fetchMetaloworking().then(() => {
-        formingMetatall();
-        state.loader = false;
-      });
+      metalWorkingStore.clearAllMetallworkingData();
+      await metalWorkingStore.fetchMetaloworking();
+      formingMetatall();
+      state.loader = false;
     } else if (news === 'Сборка') {
       state.loader = true;
-      assembleStore.fetchAssemble().then(() => {
-        formingAss();
-        state.loader = false;
-      });
+      assembleStore.clearAssemble();
+      await assembleStore.fetchAssemble();
+      formingAss();
+      state.loader = false;
     } else editVariable();
   }
 );
+
 const unmount_kits_list = data => {
   if (!data?.length) {
     return showMessage(

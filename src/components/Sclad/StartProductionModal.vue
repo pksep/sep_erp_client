@@ -23,7 +23,7 @@
             <DatePicterCustom
               :key="state.date_shipments"
               @unmount="change_date_shipments"
-              :dateStart="state.date_shipments"
+              :dateStart="dateToFormat(state.date_shipments)"
             />
           </p>
         </div>
@@ -87,6 +87,7 @@
 import { showMessage } from '@/js/';
 import DatePicterCustom from '@/UI/DatePicter';
 import { reactive, onMounted } from 'vue';
+import { dateToFormat } from '@/js';
 import { useModal } from '@/extensions/useModal';
 import { useDeficitStore } from '@/stores/deficit.ts';
 import { useWorkingStore } from '@/stores/working';
