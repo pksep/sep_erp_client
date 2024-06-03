@@ -503,8 +503,10 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
 
 const unmountSelectObject = async data => {
   if (!data?.obj?.id || data?.select_type === 'detal') {
-    clearPaginationData();
-    metalWorkingStore.clearAllMetallworkingData();
+    state.loader = true;
+    await clearAllMetallworking();
+    shipmentListRef.value.clearFilter();
+    state.loader = false;
     return null;
   }
   const { select_type, obj } = data;
