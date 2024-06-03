@@ -1,6 +1,9 @@
 <template>
   <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount', state.props_izdeles)"
+    ></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Путь сборочной единицы</h3>
@@ -22,10 +25,9 @@
             </tr>
           </table>
         </div>
-
         <ComplectationCbed
-          :izdel="state.props_tp?.cbed"
-          v-if="state.props_tp?.cbed"
+          v-if="state.props_izdeles?.cbed"
+          :izdel="state.props_izdeles?.cbed"
         />
 
         <div class="pb_100">
@@ -87,7 +89,6 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const props = defineProps({
-  assemble: {},
   assembleId: {
     type: Number,
     default: null

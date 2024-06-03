@@ -338,9 +338,10 @@ watch(
   }
 );
 
-const unmount_operation_path = async () => {
-  assembleStore.clearAssemble();
-  await assembleStore.fetchAssemble();
+const unmount_operation_path = async assemble => {
+  if (assemble?.id) {
+    assembleStore.updateProcessAssemble(assemble);
+  }
 };
 
 const unmount_select_object = async data => {

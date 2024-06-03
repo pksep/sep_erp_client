@@ -452,10 +452,10 @@ const state = reactive({
   )
 });
 
-const unmount_operation_path_metal = async () => {
-  state.loader = true;
-  await metalWorkingStore.fetchMetaloworking();
-  state.loader = false;
+const unmount_operation_path_metal = async metall => {
+  if (metall?.id) {
+    metalWorkingStore.updateProcessMetallworking(metall);
+  }
 };
 
 const unmount_get_all = async () => {

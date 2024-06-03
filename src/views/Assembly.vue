@@ -2,7 +2,7 @@
   <div>
     <h3>Сборка</h3>
     <p class="hover active" style="text-align: end" @click="showArchive">
-      {{ isArchive ? 'все сборки' : 'сборки в архиве' }}
+      {{ state.isArchive ? 'все сборки' : 'сборки в архиве' }}
     </p>
     <div class="block">
       <button class="btn" @click="openOperation">Сборка по операциям</button>
@@ -480,9 +480,10 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th14'
 ]);
 
-const unmount_operation_path = async () => {
-  assembleStore.clearAssemble();
-  await assembleStore.fetchAssemble();
+const unmount_operation_path = async assemble => {
+  if (assemble?.id) {
+    assembleStore.updateProcessAssemble(assemble);
+  }
 };
 
 const combackArchive = async () => {

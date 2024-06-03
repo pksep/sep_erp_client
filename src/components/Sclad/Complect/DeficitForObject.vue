@@ -457,13 +457,16 @@ const state = reactive({
   })
 });
 
-const unmount_operation_path = async () => {
-  assembleStore.clearAssemble();
-  await assembleStore.fetchAssemble();
+const unmount_operation_path = async assemble => {
+  if (assemble?.id) {
+    assembleStore.updateProcessAssemble(assemble);
+  }
 };
 
-const unmount_operation_path_metal = async () => {
-  await initFetch();
+const unmount_operation_path_metal = async metall => {
+  if (metall?.id) {
+    metalWorkingStore.updateProcessMetallworking(metall);
+  }
 };
 
 const commonNeeds = ({ deficit_by_sclad }) => {

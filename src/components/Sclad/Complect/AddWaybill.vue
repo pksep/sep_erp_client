@@ -921,6 +921,7 @@ import { useAssembleStore } from '@/stores/assemble.ts';
 import { useProductStore } from '@/stores/product';
 import { useWorkingStore } from '@/stores/working';
 import { dateToFormat } from '@/js';
+import { useMetalworkingStore } from '@/stores/metaloworking';
 
 const workingsStore = useWorkingStore();
 const productStore = useProductStore();
@@ -930,6 +931,7 @@ const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
 const scladStore = useScladStore();
 const assembleStore = useAssembleStore();
+const metalWorkingStore = useMetalworkingStore();
 
 const props = defineProps({
   assemblyId: {
@@ -1040,12 +1042,15 @@ watch(
   }
 );
 
-const unmount_operation_path_metal = async () => {
-  await initFetch();
+const unmount_operation_path_metal = async metall => {
+  if (metall?.id) {
+    metalWorkingStore.updateProcessMetallworking(metall);
+  }
 };
-const unmount_operation_path = async () => {
-  assembleStore.clearAssemble();
-  await assembleStore.fetchAssemble();
+const unmount_operation_path = async assemble => {
+  if (assemble?.id) {
+    assembleStore.updateProcessAssemble(assemble);
+  }
 };
 
 const unmount_waybill = data => {

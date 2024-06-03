@@ -1,13 +1,14 @@
 <template>
   <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount', state.props_izdeles)"
+    ></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Производственный путь Детали</h3>
         <div class="block">
-          <table
-            v-if="props.metaloworking && state.shipments && state.props_izdeles"
-          >
+          <table v-if="state.shipments && state.props_izdeles">
             <tr>
               <th>№ Заказа</th>
               <th>Срок отгрузки</th>
@@ -18,22 +19,23 @@
               <th>Готовность %</th>
             </tr>
             <tr>
-              <td>{{ state.props_izdeles.shipments?.number_order || '' }}</td>
+              <td>{{ state.props_izdeles?.shipments?.number_order || '' }}</td>
               <td>
                 {{
-                  dateToFormat(state.props_izdeles.shipments?.date_shipments) ||
-                  ''
+                  dateToFormat(
+                    state.props_izdeles?.shipments?.date_shipments
+                  ) || ''
                 }}
               </td>
-              <td>{{ state.props_izdeles.product?.name || '' }}</td>
-              <td>{{ state.props_izdeles.detal?.name || '' }}</td>
-              <td>{{ state.props_izdeles.detal?.articl || '' }}</td>
-              <td>{{ state.props_izdeles.kolvo_all }}</td>
+              <td>{{ state.props_izdeles?.product?.name || '' }}</td>
+              <td>{{ state.props_izdeles?.detal?.name || '' }}</td>
+              <td>{{ state.props_izdeles?.detal?.articl || '' }}</td>
+              <td>{{ state.props_izdeles?.kolvo_all }}</td>
               <td class="center">{{ 0 }}</td>
             </tr>
           </table>
 
-          <table v-if="props.metaloworking">
+          <table v-if="state.props_izdeles">
             <tr>
               <th>Материал</th>
               <th>Тип заготовки</th>
@@ -45,10 +47,10 @@
               <th>Кол-во отходов, кг</th>
             </tr>
             <tr>
-              <td>{{ props.metaloworking.detal?.mat_za_obj?.name || '' }}</td>
+              <td>{{ state.props_izdeles?.detal?.mat_za_obj?.name || '' }}</td>
               <td>
                 {{
-                  props.metaloworking.detal?.mat_za_obj?.material?.name || ''
+                  state.props_izdeles?.detal?.mat_za_obj?.material?.name || ''
                 }}
               </td>
               <td class="center">
@@ -64,20 +66,20 @@
               <td class="center">{{ state.mass_detal }}</td>
               <td class="center">
                 {{
-                  props.metaloworking.detal
+                  state.props_izdeles?.detal
                     ? (
                         Number(state.characteristic.trash) *
-                        props.metaloworking.kolvo_shipments
+                        state.props_izdeles?.kolvo_shipments
                       )?.toFixed(3)
                     : ''
                 }}
               </td>
               <td class="center">
                 {{
-                  props.metaloworking.detal
+                  state.props_izdeles?.detal
                     ? (
                         Number(state.characteristic.trash) *
-                        props.metaloworking.kolvo_shipments
+                        state.props_izdeles?.kolvo_shipments
                       )?.toFixed(3)
                     : ''
                 }}
@@ -133,7 +135,6 @@ const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
 const props = defineProps({
-  metaloworking: {},
   metaloworkingId: {
     type: Number,
     default: null
@@ -152,8 +153,8 @@ const state = reactive({
 
   loader: false,
   characteristic: computed(() => {
-    if (!props.metaloworking.detal?.workpiece_characterization) return '';
-    return props.metaloworking.detal?.workpiece_characterization;
+    if (!state.props_izdeles?.detal?.workpiece_characterization) return '';
+    return state.props_izdeles?.detal?.workpiece_characterization;
   })
 });
 const operationTable = ref();

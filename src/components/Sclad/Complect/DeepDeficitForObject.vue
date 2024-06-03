@@ -639,13 +639,16 @@ const state = reactive({
 const { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd } =
   useShipmentsForIzd(state);
 
-const unmount_operation_path = async () => {
-  assembleStore.clearAssemble();
-  await assembleStore.fetchAssemble();
+const unmount_operation_path = async assemble => {
+  if (assemble?.id) {
+    assembleStore.updateProcessAssemble(assemble);
+  }
 };
 
-const unmount_operation_path_metal = async () => {
-  await initFetch();
+const unmount_operation_path_metal = async metall => {
+  if (metall?.id) {
+    metalWorkingStore.updateProcessMetallworking(metall);
+  }
 };
 
 const appendCollectedCountParent = async (item, type) => {
