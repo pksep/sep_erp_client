@@ -307,11 +307,12 @@ export const useAssembleStore = defineStore('assemble', {
       for (const ass of this._assembles) {
         for (const id of cbeds) {
           if (!ass.cbed) continue;
-          if (id == ass.cbed.id) new_arr.push(ass);
+          if (id.id == ass.cbed.id) new_arr.push(ass);
         }
       }
       if (this._filterAssembl.length == 0)
         this._filterAssembl = this._assembles;
+
       this._assembles = sortDateShipmentsWorkings(new_arr, 'cbed');
     },
     breackFIlterAssembl() {
