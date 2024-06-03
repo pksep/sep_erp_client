@@ -1,5 +1,4 @@
 import App from './App.vue';
-import store from './store';
 import router from './router';
 import { createApp } from 'vue';
 import Loader from '@/UI/Loader.vue';
@@ -35,7 +34,6 @@ app.config.globalProperties.$tt = (mainKey, subKey = '') => {
 app
   .use(piniaStore)
   .use(i18n)
-  .use(store)
   .use(router)
   .use(setupCalendar, {})
   // @ts-ignore
