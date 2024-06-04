@@ -390,7 +390,6 @@
     <OperationModal
       :key="state.key_operation_m"
       v-if="state.key_operation_m && state.arr_for_operations_modal.length"
-      :working_arr="state.operations"
       :is_type="'metall'"
     />
     <ShipmentsModal
@@ -452,7 +451,6 @@ const state = reactive({
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
   key_operation_m: null,
-  operations: [],
   shipmentKey: null,
 
   keyOperationPathModal: null,
@@ -671,15 +669,6 @@ const openDescription = description => {
 
 const openOperation = async () => {
   state.loader = true;
-  const result = await metalWorkingStore.fetchAllMetalloworkingOperationsName();
-
-  state.operations = result.map(metalloworing => {
-    return {
-      tech_process: metalloworing.detal?.techProcesses,
-      ...metalloworing.detal
-    };
-  });
-
   state.key_operation_m = random(1, 999);
   state.loader = false;
 };

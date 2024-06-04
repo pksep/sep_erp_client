@@ -121,11 +121,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
       this.allMetaloworkingOperation(result);
       return result;
     },
-    async fetchAllMetalloworkingOperationsName() {
-      const result = await Reqi(`api/metaloworking/operations/all`);
 
-      return result;
-    },
     async fetchResultWorkMetall() {
       const res = await Req(`api/metaloworking/resultworks/`);
       if (!res.ok) return false;
