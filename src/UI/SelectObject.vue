@@ -131,11 +131,18 @@ const clear = () => {
   emits('unmount', null);
 };
 
+const clearObject = () => {
+  state.setObject = null;
+  state.select_type = null;
+  state.manyObjects = emptyObjectsStructure;
+};
+
 const openBaseProduct = () => {
   state.showBaseProductKey = random(1, 999);
 };
 defineExpose({
-  clear
+  clear,
+  clearObject
 });
 </script>
 

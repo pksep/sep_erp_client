@@ -505,7 +505,6 @@ const unmountSelectObject = async data => {
   if (!data?.obj?.id || data?.select_type === 'detal') {
     state.loader = true;
     await clearAllMetallworking();
-    shipmentListRef.value.clearFilter();
     state.loader = false;
     return null;
   }
@@ -525,8 +524,13 @@ const unmountSelectObject = async data => {
 const keySearch = async str => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
-  selectObjectRef.value.clear();
-  shipmentListRef.value.clearFilter();
+  if (state.detalIds.length) {
+    shipmentListRef.value.clearFilter();
+  }
+
+  if (state.parentData.parentType) {
+    selectObjectRef.value.clear();
+  }
   state.parentData = {
     parentType: null,
     parentId: null
@@ -626,29 +630,15 @@ const printPage = () => {
 
 const toSetOrders = async shipments => {
   state.loader = true;
-  metalWorkingStore.clearAllMetallworkingData();
-  selectObjectRef.value.clear();
-  clearPaginationData();
-  state.parentData = {
-    parentType: null,
-    parentId: null
-  };
-  state.detalIds = shipments.detal_ids;
-  await updateData();
+  await selectObjectRef.value.clearObject();
+  await clearAllMetallworking({ detalIds: shipments.detal_ids });
   state.loader = false;
 };
 
 const toSetOrdersMetal = async work => {
   state.loader = true;
-  clearPaginationData();
-  selectObjectRef.value.clear();
-  state.parentData = {
-    parentType: null,
-    parentId: null
-  };
-  metalWorkingStore.clearAllMetallworkingData();
-  state.detalIds = work.detal_ids;
-  await updateData();
+  await selectObjectRef.value.clearObject();
+  await clearAllMetallworking({ detalIds: work.detal_ids });
   state.loader = false;
 };
 
@@ -759,14 +749,14 @@ const clearPaginationData = () => {
   state.searchString = '';
 };
 
-const clearAllMetallworking = async () => {
+const clearAllMetallworking = async data => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
   state.parentData = {
     parentType: null,
     parentId: null
   };
-  state.detalIds = [];
+  state.detalIds = data?.detalIds?.length ? data.detalIds : [];
   clearPaginationData();
   await updateData();
   state.loader = false;
