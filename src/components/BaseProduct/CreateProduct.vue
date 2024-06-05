@@ -460,10 +460,7 @@ const saveProduct = () => {
   if (state.listCbed?.length)
     state.formData.append('listCbed', JSON.stringify(state.listCbed));
 
-  for (let mat = 0; mat < state.listPokDet.length; mat++) {
-    if (mat == state.listPokDet.length - 1)
-      state.formData.append('listPokDet', JSON.stringify(state.listPokDet));
-  }
+  state.formData.append('listPokDet', JSON.stringify(state.listPokDet));
 
   state.formData.append('materialList', JSON.stringify(state.materialList));
 

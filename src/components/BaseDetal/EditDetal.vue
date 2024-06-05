@@ -85,9 +85,6 @@
                   Норма времени подготовительная (учитывается только один раз
                   при изготовлении партии)
                 </td>
-                {{
-                  console.log(state.obj.parametrs.preTime)
-                }}
                 <td class="td_center">
                   {{ state.obj.parametrs.preTime.ez }}
                 </td>

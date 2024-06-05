@@ -38,16 +38,10 @@ function returnEzName(units_type) {
   }
 }
 
-function parsMaterialFromSpetification(materialList, listPokDet = '[]') {
-  try {
-    const oneMaterialList = materialList;
-    const twoMaterialList = listPokDet;
-    const concats = oneMaterialList.concat(twoMaterialList);
+function parsMaterialFromSpetification(materialList, listPokDet = []) {
+  const concats = materialList.concat(listPokDet);
 
-    return concats;
-  } catch (err) {
-    console.log(err);
-  }
+  return concats;
 }
 
 /**

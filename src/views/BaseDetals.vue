@@ -136,8 +136,8 @@ const state = reactive({
   productOperation: [],
   cbedOperation: [],
   detalOperation: [],
-  oneProductListCbed: '[]',
-  oneProductListDetal: '[]',
+  oneProductListCbed: [],
+  oneProductListDetal: [],
   loader: false,
 
   getAuth: computed(() => authStore.getAuth),
@@ -177,7 +177,7 @@ const setCbed = async ({ cbed, e }) => {
   if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
     detalStore.clearFilterDetalByProduct();
     e.classList.remove('td-row-all');
-    state.oneProductListDetal = '';
+    state.oneProductListDetal = [];
     return (state.selectedCbEd = null);
   }
 
@@ -189,7 +189,7 @@ const setCbed = async ({ cbed, e }) => {
 
   res.detals = result.detals;
   res.products = result.products;
-  state.oneProductListDetal = JSON.stringify(result.listDetal);
+  state.oneProductListDetal = result.listDetal;
   state.selectedCbEd = res;
   cbedStore.setOneCbed(res);
 
@@ -200,8 +200,8 @@ const setProduct = async ({ product, e }) => {
   if (state.selecteProduct?.id === product.id) {
     cbedStore.clearFilterCbedByProduct();
     detalStore.clearFilterDetalByProduct();
-    state.oneProductListCbed = '[]';
-    state.oneProductListDetal = '[]';
+    state.oneProductListCbed = [];
+    state.oneProductListDetal = [];
     e.classList.remove('td-row-all');
     state.selecteProduct = null;
     return;
@@ -211,8 +211,8 @@ const setProduct = async ({ product, e }) => {
   if (!res) return false;
   state.selecteProduct = res;
   productStore.setOneProduct(res);
-  state.oneProductListCbed = JSON.stringify(res.listCbed);
-  state.oneProductListDetal = JSON.stringify(res.listDetal);
+  state.oneProductListCbed = res.listCbed;
+  state.oneProductListDetal = res.listDetal;
 
   state.tr_product = eSelectSpan(state.tr_product, e);
 };

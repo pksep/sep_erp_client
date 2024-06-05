@@ -79,24 +79,6 @@ function returnTypePosition(type) {
   }
 }
 
-function parseSpetification(obj) {
-  let materialList = [],
-    listPokDet = [],
-    listDetal = [],
-    listCbed = [];
-
-  try {
-    if (obj.materialList) materialList = obj.materialList;
-    if (obj.listPokDet) listPokDet = obj.listPokDet;
-    if (obj.listDetal) listDetal = obj.listDetal;
-    if (obj.listCbed) listCbed = obj.listCbed;
-  } catch (e) {
-    console.error(e);
-  }
-
-  return { materialList, listPokDet, listDetal, listCbed };
-}
-
 function sliceName(str, len = 22) {
   if (!str) return '-';
   if (str.length > len) {
@@ -216,7 +198,6 @@ export {
   eSelectSpan,
   posToDeliveries,
   returnTypePosition,
-  parseSpetification,
   sliceName,
   getBuyerFilter,
   moreMinusNum,

@@ -57,7 +57,7 @@ async function checkedJsonList(izd, state, firstCalled = false) {
   }
 
   // Проходим по деталям
-  if (izd.detals && izd.detals.length && izd.listDetal) {
+  if (izd?.detals?.length && izd?.listDetal) {
     const list_detals = izd.listDetal;
     for (const det in list_detals) {
       const res = await store().detalStore.getOneDetalSpetification({
@@ -275,16 +275,15 @@ function checkDublecate(arr, res) {
  */
 async function parserListIzd(res, quantity = 1, state) {
   try {
-    const cbeds = res.listCbed;
-    const detals = res.listDetal;
-    if (cbeds.length) {
-      for (const inx in cbeds) {
-        const ress = await store().cbedStore.getOneCbEdSpetification({
-          id: cbeds[inx].id,
-          is_full: false
-        });
-        if (ress) cbeds[inx] = ress;
-      }
+    const cbeds = res?.listCbed || [];
+    const detals = res?.listDetal || [];
+
+    for (const inx in cbeds) {
+      const ress = await store().cbedStore.getOneCbEdSpetification({
+        id: cbeds[inx].id,
+        is_full: false
+      });
+      if (ress) cbeds[inx] = ress;
     }
 
     for (let i = 0; i < quantity; i++)

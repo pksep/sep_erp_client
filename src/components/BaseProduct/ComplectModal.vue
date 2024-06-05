@@ -358,7 +358,7 @@ const sortDetals = () => {
     // Пробегаемся по всем сборкам
     for (const item of state.izd_cbed_arr) {
       // Парсим список деталей у борок чтобы добавить к неайденым фото сборки
-      const pars = item.obj?.listDetal.length ? item.obj.listDetal : [];
+      const pars = item?.obj?.listDetal || [];
       for (const det of state.izd_detal_arr) {
         /**
          * pars = [{
@@ -386,9 +386,7 @@ const sortDetals = () => {
     if (!state.izd_cbed_arr.length) state.detals = state.izd_detal_arr;
 
     // Ищем детали для открытого Продукта/Сборки
-    const pars = props.parametrs.obj?.listDetal.length
-      ? props.parametrs.obj.listDetal
-      : [];
+    const pars = props?.parametrs?.obj?.listDetal || [];
     for (const item of state.detals) {
       const find = pars.find(el => el.id == item.obj.id);
 

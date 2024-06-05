@@ -68,7 +68,7 @@ const cbedStore = useCbedStore();
 const props = defineProps({
   listCbed: {
     type: Array,
-    default: () => {}
+    default: () => []
   }
 });
 const emit = defineEmits(['unmount_set_cbed', 'unmount_db_set_cbed']);

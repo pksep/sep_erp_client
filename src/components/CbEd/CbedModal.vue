@@ -223,18 +223,13 @@ onMounted(async () => {
   state.loader = false;
   if (isEmpty(state.selectedCbEd)) return destroyModalF();
 
-  try {
-    if (state.selectedCbEd.materialList)
-      state.materialList = state.selectedCbEd.materialList;
-    if (state.selectedCbEd.listPokDet)
-      state.listPokDet = state.selectedCbEd.listPokDet;
-    if (state.selectedCbEd.listDetal)
-      state.listDetal = state.selectedCbEd.listDetal;
-    if (state.selectedCbEd.listCbed)
-      state.listCbed = state.selectedCbEd.listCbed;
-  } catch (e) {
-    console.error(e);
-  }
+  if (state.selectedCbEd.materialList)
+    state.materialList = state.selectedCbEd.materialList;
+  if (state.selectedCbEd.listPokDet)
+    state.listPokDet = state.selectedCbEd.listPokDet;
+  if (state.selectedCbEd.listDetal)
+    state.listDetal = state.selectedCbEd.listDetal;
+  if (state.selectedCbEd.listCbed) state.listCbed = state.selectedCbEd.listCbed;
 });
 </script>
 <style scoped>

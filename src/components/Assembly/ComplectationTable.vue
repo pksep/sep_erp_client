@@ -86,7 +86,7 @@ onMounted(async () => {
           type: 'Д',
           articl: iz.articl,
           name: iz.name,
-          kol: iz.quantity,
+          quantity: iz.quantity,
           units: iz.units,
           kol_all: detal.quantity,
           dificit: detal.deficit
