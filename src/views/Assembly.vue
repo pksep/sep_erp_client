@@ -25,13 +25,18 @@
     <div class="table_block">
       <div>
         <ShipmentList
+          ref="shipmentListRef"
           :modelsInclude="['product', 'cbed']"
           @unmount_set="toSetOrders"
           @update_data="clearAllAssemble"
           @unmount_set_work="toSetOrdersAss"
         />
       </div>
-      <div class="table-scroll" style="margin-left: 5px">
+      <div
+        class="scroll-table"
+        @scroll="callPagination"
+        style="margin-left: 5px"
+      >
         <table id="tablebody">
           <tr class="fixed_table">
             <th id="th1">
@@ -356,8 +361,7 @@
     />
     <OperationModal
       :key="state.key_operation_m"
-      v-if="state.key_operation_m && state.arr_for_operations_modal.length"
-      :working_arr="state.arr_for_operations_modal"
+      v-if="state.key_operation_m"
       :is_type="'ass'"
     />
 
@@ -394,7 +398,7 @@ import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { precentWorksAsOperation } from '@/js/operation';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import { usePrintTable } from '@/extensions/usePrintTable';
 import OperationModal from '@/components/Sclad/WorkingsOperations';
@@ -405,6 +409,7 @@ import { useAssembleStore } from '@/stores/assemble.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import { handleScroll } from '@/js/pagination';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -422,7 +427,6 @@ const state = reactive({
 
   keyOperationPathModal: null,
   key_operation_m: false,
-  arr_for_operations_modal: [],
 
   izdForSchipment: null,
   shipmentKey: null,
@@ -437,7 +441,6 @@ const state = reactive({
 
   span: null,
   selectAssembly: null,
-  isArchive: false,
 
   open_cbed: null,
   cbedModalKey: null,
@@ -445,30 +448,54 @@ const state = reactive({
   parametrs_product: null,
   productModalKey: null,
 
+  currentPage: 0,
+  isScrolling: false,
+  isArchive: false,
+  cbedIds: [],
+  searchString: '',
+  parentData: {
+    parentType: null,
+    parentId: null
+  },
   sort_type: 'all',
+  sortTypeValue: 'all',
   sort_readiness: 'any',
-
+  sortReadinessValue: 'any',
   starting_print: false,
 
   pathCDN: computed(() => PATH_TO_FILE_CDN),
 
   getAssembles: computed(() => assembleStore.getAssembles),
+  getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('assembly', 'changeEverything')
   )
 });
+const shipmentListRef = ref(null);
 
 watch(
   () => state.sort_type,
-  newVal => {
-    assembleStore.sortAssemblyType(newVal);
+  async (newVal, oldVal) => {
+    if (newVal !== oldVal) {
+      state.loader = true;
+      state.sortTypeValue = newVal;
+      assembleStore.clearAssemble();
+      await updateData();
+      state.loader = false;
+    }
   }
 );
 
 watch(
   () => state.sort_readiness,
-  newVal => {
-    assembleStore.sortAssemblyReadiness(newVal);
+  async (newVal, oldVal) => {
+    if (newVal !== oldVal) {
+      state.loader = true;
+      state.sortReadinessValue = newVal;
+      assembleStore.clearAssemble();
+      await updateData();
+      state.loader = false;
+    }
   }
 );
 
@@ -487,8 +514,22 @@ const combackArchive = async () => {
   else return showMessage('', 'Сборку не удалось вернуть из архива', 's');
 };
 
-const keySearch = str => {
-  assembleStore.sortAssemply(str);
+const keySearch = async str => {
+  state.loader = true;
+  assembleStore.clearAssemble();
+  if (state.cbedIds.length) {
+    shipmentListRef.value.clearFilter();
+  }
+
+  state.parentData = {
+    parentType: null,
+    parentId: null
+  };
+  state.cbedIds = [];
+  clearPaginationData();
+  state.searchString = str;
+  await updateData();
+  state.loader = false;
 };
 
 const showOperationLength = obj => {
@@ -545,10 +586,6 @@ const returnStatus = (status, precent = null) => {
   return 'delete_operation';
 };
 
-const toSetOrders = shipments => {
-  assembleStore.filterAssemblByShipments(shipments.cbed_ids);
-};
-
 const openIzd = ass => {
   const id = ass.cbed.id;
   if (!id) return false;
@@ -603,10 +640,6 @@ const returnFirstDate = ass => {
     : '-';
 };
 
-const toSetOrdersAss = work => {
-  assembleStore.filterAssemblByShipments(work.cbed_ids);
-};
-
 const returnShipmentsDateModal = (izd, type) => {
   state.izdForSchipment = { izd, type: type };
   state.shipmentKey = random(1, 999);
@@ -658,18 +691,80 @@ const transmittedMinusAccepted = ({ KOLVO_SUBMITTED, kolvo_create }) => {
   return moreMinusNum(KOLVO_SUBMITTED - kolvo_create);
 };
 
-const clearAllAssemble = async () => {
+const toSetOrders = async shipments => {
   state.loader = true;
-  assembleStore.clearAssemble();
-  await assembleStore.fetchAssemble();
+  await clearAllAssemble({ cbed_ids: shipments.cbed_ids });
   state.loader = false;
 };
 
+const toSetOrdersAss = async work => {
+  state.loader = true;
+  await clearAllAssemble({ cbed_ids: work.cbed_ids });
+  state.loader = false;
+};
+
+const updateData = async () => {
+  state.loader = true;
+  await assembleStore.fetchAssemblePagination({
+    page: state.currentPage,
+    isBan: state.isArchive,
+    parentData: state.parentData,
+    cbedIds: state.cbedIds,
+    searchString: state.searchString,
+    type_izd: state.sort_type,
+    sortReadines: state.sort_readiness
+  });
+  state.loader = false;
+};
+
+const clearPaginationData = () => {
+  state.currentPage = 0;
+  state.isArchive = false;
+  state.searchString = '';
+};
+
+const clearAllAssemble = async data => {
+  state.loader = true;
+  assembleStore.clearAssemble();
+  state.parentData = {
+    parentType: null,
+    parentId: null
+  };
+  state.sortTypeValue = 'all';
+  state.sortReadinessValue = 'any';
+  state.cbedIds = data?.cbed_ids?.length ? data.cbed_ids : [];
+  clearPaginationData();
+  await updateData();
+  state.loader = false;
+};
+const paginationFetch = async () => {
+  state.loader = true;
+  state.currentPage += 1;
+  await updateData();
+  state.loader = false;
+};
+
+const changeScroll = parametr => {
+  state.isScrolling = parametr;
+};
+
+const callPagination = event => {
+  handleScroll(
+    event,
+    paginationFetch,
+    state.getAssemblesCount,
+    state.getAssembles.length,
+    changeScroll,
+    state.isScrolling,
+    '.scroll-table',
+    document
+  );
+};
 onMounted(async () => {
   state.loader = true;
-  await assembleStore.fetchAssemble();
-  state.arr_for_operations_modal = state.getAssembles;
-
+  assembleStore.clearAssemble();
+  clearPaginationData();
+  await updateData();
   state.loader = false;
 });
 </script>
@@ -713,5 +808,11 @@ td {
 .table-scroll {
   max-height: 800px;
   overflow-y: auto;
+}
+.scroll-table {
+  user-select: none;
+  width: 100%;
+  height: 90vh !important;
+  overflow-y: scroll;
 }
 </style>

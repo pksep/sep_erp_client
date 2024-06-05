@@ -389,7 +389,7 @@
     />
     <OperationModal
       :key="state.key_operation_m"
-      v-if="state.key_operation_m && state.arr_for_operations_modal.length"
+      v-if="state.key_operation_m"
       :is_type="'metall'"
     />
     <ShipmentsModal
@@ -778,7 +778,6 @@ onMounted(async () => {
   metalWorkingStore.clearAllMetallworkingData();
   clearPaginationData();
   await updateData();
-  state.arr_for_operations_modal = state.getMetaloworkings;
   state.loader = false;
 });
 </script>
