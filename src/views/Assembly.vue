@@ -20,6 +20,15 @@
         <option value="yes">Да</option>
         <option value="no">Нет</option>
       </select>
+      <div class="filter-resp">
+        <strong style="margin-left: 20px">Фильтрация по сборщикам:</strong>
+        <img
+          src="@/assets/img/link.jpg"
+          @click="selectUser('filter_responsible')"
+          class="link_img"
+          atl="Показать"
+        />
+      </div>
     </div>
 
     <div class="table_block">
@@ -381,6 +390,12 @@
       :key="state.productModalKey"
       v-if="state.parametrs_product"
     />
+    <ModalUsersList
+      v-if="state.keyModalUser"
+      :key="state.keyModalUser"
+      :get_one="true"
+      @unmount="unmount_user"
+    />
     <Loader v-if="state.loader" />
   </div>
 </template>
@@ -410,6 +425,7 @@ import { useAuthStore } from '@/stores/auth.ts';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { handleScroll } from '@/js/pagination';
+import ModalUsersList from '@/components/Users/ModalListUser';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -454,6 +470,8 @@ const state = reactive({
   sort_readiness: 'any',
   sortReadinessValue: 'any',
   starting_print: false,
+  keyModalUser: 0,
+  responsibleUserId: null,
 
   pathCDN: computed(() => PATH_TO_FILE_CDN),
 
@@ -498,6 +516,21 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th14'
 ]);
 
+const selectUser = type_open => {
+  state.type_open_user = type_open;
+  state.keyModalUser = random(1, 999);
+};
+
+const unmount_user = async user => {
+  if (user?.id) {
+    state.loader = true;
+    state.responsibleUserId = user.id;
+    clearPaginationData();
+    await updateData();
+    state.loader = false;
+  }
+};
+
 const combackArchive = async () => {
   if (!state.selectAssembly)
     return showMessage('', 'Выберите объект для изменения', 'w');
@@ -508,6 +541,7 @@ const combackArchive = async () => {
 
 const keySearch = async str => {
   state.loader = true;
+  state.responsibleUserId = null;
   assembleStore.clearAssemble();
   if (state.cbedIds.length) {
     shipmentListRef.value.clearFilter();
@@ -527,7 +561,7 @@ const showOperationLength = obj => {
 const showArchive = async () => {
   state.loader = true;
   assembleStore.clearAssemble();
-
+  state.responsibleUserId = null;
   if (state.cbedIds.length) {
     shipmentListRef.value.clearFilter();
   }
@@ -709,7 +743,8 @@ const updateData = async () => {
     cbedIds: state.cbedIds,
     searchString: state.searchString,
     type_izd: state.sortTypeValue,
-    sortReadines: state.sortReadinessValue
+    sortReadines: state.sortReadinessValue,
+    responsibleUserId: state.responsibleUserId
   });
   state.loader = false;
 };
@@ -723,7 +758,7 @@ const clearPaginationData = () => {
 const clearAllAssemble = async data => {
   state.loader = true;
   assembleStore.clearAssemble();
-
+  state.responsibleUserId = null;
   state.sortTypeValue = 'all';
   state.sortReadinessValue = 'any';
   state.cbedIds = data?.cbed_ids?.length ? data.cbed_ids : [];

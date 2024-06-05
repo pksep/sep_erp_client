@@ -6,13 +6,24 @@
     <SelectObject @unmount="unmountSelectObject" ref="selectObjectRef" />
 
     <div class="table_block">
-      <ShipmentList
-        ref="shipmentListRef"
-        :modelsInclude="['detal']"
-        @unmount_set="toSetOrders"
-        @unmount_set_work="toSetOrdersMetal"
-        @update_data="clearAllMetallworking"
-      />
+      <div class="filters">
+        <div class="filter-resp">
+          <strong style="margin-left: 20px">Фильтрация по сборщикам:</strong>
+          <img
+            src="@/assets/img/link.jpg"
+            @click="selectUser('filter_responsible')"
+            class="link_img"
+            atl="Показать"
+          />
+        </div>
+        <ShipmentList
+          ref="shipmentListRef"
+          :modelsInclude="['detal']"
+          @unmount_set="toSetOrders"
+          @unmount_set_work="toSetOrdersMetal"
+          @update_data="clearAllMetallworking"
+        />
+      </div>
 
       <div
         class="scroll-table"
@@ -360,7 +371,12 @@
       :key="state.promtKeys"
       @unmount="unmount_promt"
     />
-
+    <ModalUsersList
+      v-if="state.keyModalUser"
+      :key="state.keyModalUser"
+      :get_one="true"
+      @unmount="unmount_user"
+    />
     <OperationPathModal
       :metaloworking="state.metaloworking_props"
       v-if="state.showOperationPathModal"
@@ -394,6 +410,7 @@ import { reactive, onMounted, computed, ref } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { dateToFormat } from '@/js';
 import { handleScroll } from '@/js/pagination';
+import ModalUsersList from '@/components/Users/ModalListUser';
 
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
@@ -438,7 +455,8 @@ const state = reactive({
     parentType: null,
     parentId: null
   },
-
+  keyModalUser: 0,
+  responsibleUserId: null,
   hide_ths_print: ['th7', 'th11', 'th13', 'th14'],
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   getMetaloworkingsCount: computed(
@@ -457,7 +475,20 @@ const state = reactive({
 
 const selectObjectRef = ref(null);
 const shipmentListRef = ref(null);
+const selectUser = type_open => {
+  state.type_open_user = type_open;
+  state.keyModalUser = random(1, 999);
+};
 
+const unmount_user = async user => {
+  if (user?.id) {
+    state.loader = true;
+    state.responsibleUserId = user.id;
+    clearPaginationData();
+    await updateData();
+    state.loader = false;
+  }
+};
 const unmountSelectObject = async data => {
   if (!data?.obj?.id || data?.select_type === 'detal') {
     await clearAllMetallworking();
@@ -535,6 +566,7 @@ const moreMinNull = num => {
 };
 
 const keySearch = async str => {
+  state.responsibleUserId = null;
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
   if (state.detalIds.length) {
@@ -666,7 +698,8 @@ const updateData = async () => {
     isBan: state.isArchive,
     parentData: state.parentData,
     detalIds: state.detalIds,
-    searchString: state.searchString
+    searchString: state.searchString,
+    responsibleUserId: state.responsibleUserId
   });
   state.loader = false;
 };
@@ -689,6 +722,7 @@ const clearAllMetallworking = async data => {
   await updateData();
   state.loader = false;
 };
+state.responsibleUserId = null;
 const paginationFetch = async () => {
   state.loader = true;
   state.currentPage += 1;
@@ -721,6 +755,11 @@ onMounted(async () => {
 });
 </script>
 <style scoped>
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
 .table_block {
   display: flex;
 }

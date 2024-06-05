@@ -6,13 +6,25 @@
     <SelectObject @unmount="unmount_select_object" ref="selectObjectRef" />
 
     <div class="table_block">
-      <ShipmentList
-        ref="shipmentListRef"
-        :modelsInclude="['cbed', 'product']"
-        @unmount_set="toSetOrders"
-        @update_data="clearAllAssemble"
-        @unmount_set_work="toSetOrdersAss"
-      />
+      <div>
+        <div class="filter-resp">
+          <strong style="margin-left: 20px">Фильтрация по сборщикам:</strong>
+          <img
+            src="@/assets/img/link.jpg"
+            @click="selectUser('filter_responsible')"
+            class="link_img"
+            atl="Показать"
+          />
+        </div>
+        <ShipmentList
+          ref="shipmentListRef"
+          :modelsInclude="['cbed', 'product']"
+          @unmount_set="toSetOrders"
+          @update_data="clearAllAssemble"
+          @unmount_set_work="toSetOrdersAss"
+        />
+      </div>
+
       <div
         class="scroll-table"
         @scroll="callPagination"
@@ -245,7 +257,12 @@
       v-if="state.showOperationPathModal && state.hasAcess"
       :key="state.keyOperationPathModal"
     />
-
+    <ModalUsersList
+      v-if="state.keyModalUser"
+      :key="state.keyModalUser"
+      :get_one="true"
+      @unmount="unmount_user"
+    />
     <Loader v-if="state.loader" />
   </div>
 </template>
@@ -274,6 +291,7 @@ import { onMounted, reactive, computed, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { dateToFormat } from '@/js';
 import { handleScroll } from '@/js/pagination';
+import ModalUsersList from '@/components/Users/ModalListUser';
 
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
@@ -314,7 +332,8 @@ const state = reactive({
     parentType: null,
     parentId: null
   },
-
+  keyModalUser: 0,
+  responsibleUserId: null,
   keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
   assemble_props: null,
@@ -336,6 +355,20 @@ const state = reactive({
 const selectObjectRef = ref(null);
 const shipmentListRef = ref(null);
 
+const selectUser = type_open => {
+  state.type_open_user = type_open;
+  state.keyModalUser = random(1, 999);
+};
+
+const unmount_user = async user => {
+  if (user?.id) {
+    state.loader = true;
+    state.responsibleUserId = user.id;
+    clearPaginationData();
+    await updateData();
+    state.loader = false;
+  }
+};
 const unmount_select_object = async data => {
   if (!data?.obj?.id || data?.select_type === 'detal') {
     state.loader = true;
@@ -404,6 +437,7 @@ const returnDificits = cbed => {
 
 const keySearch = async str => {
   state.loader = true;
+  state.responsibleUserId = null;
   assembleStore.clearAssemble();
   if (state.detalIds.length) {
     shipmentListRef.value.clearFilter();
@@ -552,7 +586,8 @@ const updateData = async () => {
     isBan: state.isArchive,
     parentData: state.parentData,
     cbedIds: state.cbedIds,
-    searchString: state.searchString
+    searchString: state.searchString,
+    responsibleUserId: state.responsibleUserId
   });
   state.loader = false;
 };
@@ -575,8 +610,10 @@ const clearAllAssemble = async data => {
   state.cbedIds = data?.cbed_ids?.length ? data.cbed_ids : [];
   clearPaginationData();
   await updateData();
+  state.responsibleUserId = null;
   state.loader = false;
 };
+
 const paginationFetch = async () => {
   state.loader = true;
   state.currentPage += 1;

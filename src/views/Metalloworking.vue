@@ -16,13 +16,25 @@
     <SelectObject @unmount="unmountSelectObject" ref="selectObjectRef" />
 
     <div class="table_block">
-      <ShipmentList
-        ref="shipmentListRef"
-        :modelsInclude="['detal']"
-        @unmount_set="toSetOrders"
-        @unmount_set_work="toSetOrdersMetal"
-        @update_data="clearAllMetallworking"
-      />
+      <div class="filters">
+        <div class="filter-resp">
+          <strong style="margin-left: 20px">Фильтрация по сборщикам:</strong>
+          <img
+            src="@/assets/img/link.jpg"
+            @click="selectUser('filter_responsible')"
+            class="link_img"
+            atl="Показать"
+          />
+        </div>
+        <ShipmentList
+          ref="shipmentListRef"
+          :modelsInclude="['detal']"
+          @unmount_set="toSetOrders"
+          @unmount_set_work="toSetOrdersMetal"
+          @update_data="clearAllMetallworking"
+        />
+      </div>
+
       <div
         class="scroll-table"
         @scroll="callPagination"
@@ -402,7 +414,12 @@
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
     />
-
+    <ModalUsersList
+      v-if="state.keyModalUser"
+      :key="state.keyModalUser"
+      :get_one="true"
+      @unmount="unmount_user"
+    />
     <Loader v-if="state.loader" />
   </div>
 </template>
@@ -417,6 +434,7 @@ import { moreMinusNum } from '../js/methods';
 import SelectObject from '@/UI/SelectObject';
 import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
+import ModalUsersList from '@/components/Users/ModalListUser';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import TableZag from '@/components/Metalloworking/TableZag';
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
@@ -460,16 +478,16 @@ const state = reactive({
   selectMetalloworking: null,
 
   izdForSchipment: null,
-
+  type_open_user: null,
   detalModalKey: random(1, 999),
   parametrs_detal: false,
-
+  keyModalUser: 0,
   starting_print: false,
   parentData: {
     parentType: null,
     parentId: null
   },
-
+  responsibleUserId: null,
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   getMetaloworkingsCount: computed(
     () => metalWorkingStore.getMetaloworkingsCount
@@ -489,6 +507,20 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th12',
   'th15'
 ]);
+const selectUser = type_open => {
+  state.type_open_user = type_open;
+  state.keyModalUser = random(1, 999);
+};
+
+const unmount_user = async user => {
+  if (user?.id) {
+    state.loader = true;
+    state.responsibleUserId = user.id;
+    clearPaginationData();
+    await updateData();
+    state.loader = false;
+  }
+};
 
 const unmountSelectObject = async data => {
   if (!data?.obj?.id || data?.select_type === 'detal') {
@@ -512,6 +544,7 @@ const unmountSelectObject = async data => {
 
 const keySearch = async str => {
   state.loader = true;
+  state.responsibleUserId = null;
   metalWorkingStore.clearAllMetallworkingData();
   if (state.detalIds.length) {
     shipmentListRef.value.clearFilter();
@@ -573,12 +606,19 @@ const combackArchive = async () => {
 const showArchive = async () => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
-  selectObjectRef.value.clear();
-  shipmentListRef.value.clearFilter();
+
+  if (state.detalIds.length) {
+    shipmentListRef.value.clearFilter();
+  }
+
+  if (state.parentData.parentType) {
+    selectObjectRef.value.clear();
+  }
   state.parentData = {
     parentType: null,
     parentId: null
   };
+  state.responsibleUserId = null;
   state.detalIds = [];
   clearPaginationData();
   state.isArchive = !state.isArchive;
@@ -718,7 +758,8 @@ const updateData = async () => {
     isBan: state.isArchive,
     parentData: state.parentData,
     detalIds: state.detalIds,
-    searchString: state.searchString
+    searchString: state.searchString,
+    responsibleUserId: state.responsibleUserId
   });
   state.loader = false;
 };
@@ -736,6 +777,7 @@ const clearAllMetallworking = async data => {
     parentType: null,
     parentId: null
   };
+  state.responsibleUserId = null;
   state.detalIds = data?.detalIds?.length ? data.detalIds : [];
   clearPaginationData();
   await updateData();
@@ -782,6 +824,12 @@ onMounted(async () => {
   display: flex;
   margin-top: 10px;
 }
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
 #operation > p {
   font-size: small;
   font-weight: bold;
