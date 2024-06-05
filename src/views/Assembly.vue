@@ -417,21 +417,16 @@ const cbedStore = useCbedStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const state = reactive({
-  assembles: [],
   descriptionKey: null,
   description: '',
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
-
-  operation_stack: [],
 
   keyOperationPathModal: null,
   key_operation_m: false,
 
   izdForSchipment: null,
   shipmentKey: null,
-
-  assemblyWorkings: [],
 
   assemble_props: null,
 
@@ -453,10 +448,7 @@ const state = reactive({
   isArchive: false,
   cbedIds: [],
   searchString: '',
-  parentData: {
-    parentType: null,
-    parentId: null
-  },
+
   sort_type: 'all',
   sortTypeValue: 'all',
   sort_readiness: 'any',
@@ -521,10 +513,6 @@ const keySearch = async str => {
     shipmentListRef.value.clearFilter();
   }
 
-  state.parentData = {
-    parentType: null,
-    parentId: null
-  };
   state.cbedIds = [];
   clearPaginationData();
   state.searchString = str;
@@ -536,9 +524,19 @@ const showOperationLength = obj => {
   return obj?.tech_process?.operations?.length || 0;
 };
 
-const showArchive = () => {
+const showArchive = async () => {
+  state.loader = true;
+  assembleStore.clearAssemble();
+
+  if (state.cbedIds.length) {
+    shipmentListRef.value.clearFilter();
+  }
+
+  state.cbedIds = [];
+  clearPaginationData();
   state.isArchive = !state.isArchive;
-  assembleStore.fetchAssemble(state.isArchive);
+  await updateData();
+  state.loader = false;
 };
 
 const setObject = (obj, e) => {
@@ -708,11 +706,10 @@ const updateData = async () => {
   await assembleStore.fetchAssemblePagination({
     page: state.currentPage,
     isBan: state.isArchive,
-    parentData: state.parentData,
     cbedIds: state.cbedIds,
     searchString: state.searchString,
-    type_izd: state.sort_type,
-    sortReadines: state.sort_readiness
+    type_izd: state.sortTypeValue,
+    sortReadines: state.sortReadinessValue
   });
   state.loader = false;
 };
@@ -726,10 +723,7 @@ const clearPaginationData = () => {
 const clearAllAssemble = async data => {
   state.loader = true;
   assembleStore.clearAssemble();
-  state.parentData = {
-    parentType: null,
-    parentId: null
-  };
+
   state.sortTypeValue = 'all';
   state.sortReadinessValue = 'any';
   state.cbedIds = data?.cbed_ids?.length ? data.cbed_ids : [];

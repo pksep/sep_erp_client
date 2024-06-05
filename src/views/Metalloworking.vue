@@ -430,17 +430,12 @@ import { dateToFormat } from '@/js';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useDetalStore } from '@/stores/detal';
-import { useShipmentStore } from '@/stores/shipments';
-import { useWorkingStore } from '@/stores/working';
 import { handleScroll } from '@/js/pagination';
 
-const workingsStore = useWorkingStore();
-const shipmentsStore = useShipmentStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const state = reactive({
-  metaloworking: [],
   currentPage: 0,
   detalIds: [],
   isScrolling: false,
@@ -468,21 +463,17 @@ const state = reactive({
 
   detalModalKey: random(1, 999),
   parametrs_detal: false,
-  metalloworkingsWorkings: [],
 
-  arr_for_operations_modal: [],
   starting_print: false,
   parentData: {
     parentType: null,
     parentId: null
   },
 
-  getShipments: computed(() => shipmentsStore.getShipments),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   getMetaloworkingsCount: computed(
     () => metalWorkingStore.getMetaloworkingsCount
   ),
-  getWorkings: computed(() => workingsStore.getWorkings),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('metalloworking', 'changeEverything')
   ),

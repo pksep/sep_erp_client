@@ -392,18 +392,12 @@ import OperationPathModal from '@/components/Metalloworking/OperationPathMetalow
 import { useAuthStore } from '@/stores/auth.ts';
 import { reactive, onMounted, computed, ref } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
-import { useShipmentStore } from '@/stores/shipments';
-import { useWorkingStore } from '@/stores/working';
 import { dateToFormat } from '@/js';
 import { handleScroll } from '@/js/pagination';
 
-const workingsStore = useWorkingStore();
-const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const state = reactive({
-  metaloworking: [],
-
   descriptionKey: random(1, 999),
   description: '',
   itemFiles: [],
@@ -421,11 +415,9 @@ const state = reactive({
   span: null,
   selectMetalloworking: null,
   izdForSchipment: null,
-  scladWorking: null,
 
   detalModalKey: random(1, 999),
   parametrs_detal: false,
-  metalloworkingsWorkings: [],
 
   WorkersForIzdKey: 0,
   WorkersForIzdArr: [],
@@ -448,12 +440,10 @@ const state = reactive({
   },
 
   hide_ths_print: ['th7', 'th11', 'th13', 'th14'],
-  getShipments: computed(() => shipmentsStore.getShipments),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   getMetaloworkingsCount: computed(
     () => metalWorkingStore.getMetaloworkingsCount
   ),
-  getWorkings: computed(() => workingsStore.getWorkings),
   pathCDN: computed(() => PATH_TO_FILE_CDN),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
