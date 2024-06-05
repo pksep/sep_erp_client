@@ -2,13 +2,13 @@
   <div class="right-menu-modal">
     <div
       :class="destroyModalLeft"
-      @click="destroyModalF('unmount', state.props_izdeles)"
+      @click="destroyModalF('unmount', state.fetchedMetaloworking)"
     ></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Производственный путь Детали</h3>
         <div class="block">
-          <table v-if="state.shipments && state.props_izdeles">
+          <table v-if="state.shipments && state.fetchedMetaloworking">
             <tr>
               <th>№ Заказа</th>
               <th>Срок отгрузки</th>
@@ -19,23 +19,25 @@
               <th>Готовность %</th>
             </tr>
             <tr>
-              <td>{{ state.props_izdeles?.shipments?.number_order || '' }}</td>
+              <td>
+                {{ state.fetchedMetaloworking?.shipments?.number_order || '' }}
+              </td>
               <td>
                 {{
                   dateToFormat(
-                    state.props_izdeles?.shipments?.date_shipments
+                    state.fetchedMetaloworking?.shipments?.date_shipments
                   ) || ''
                 }}
               </td>
-              <td>{{ state.props_izdeles?.product?.name || '' }}</td>
-              <td>{{ state.props_izdeles?.detal?.name || '' }}</td>
-              <td>{{ state.props_izdeles?.detal?.articl || '' }}</td>
-              <td>{{ state.props_izdeles?.kolvo_all }}</td>
+              <td>{{ state.fetchedMetaloworking?.product?.name || '' }}</td>
+              <td>{{ state.fetchedMetaloworking?.detal?.name || '' }}</td>
+              <td>{{ state.fetchedMetaloworking?.detal?.articl || '' }}</td>
+              <td>{{ state.fetchedMetaloworking?.kolvo_all }}</td>
               <td class="center">{{ 0 }}</td>
             </tr>
           </table>
 
-          <table v-if="state.props_izdeles">
+          <table v-if="state.fetchedMetaloworking">
             <tr>
               <th>Материал</th>
               <th>Тип заготовки</th>
@@ -47,10 +49,13 @@
               <th>Кол-во отходов, кг</th>
             </tr>
             <tr>
-              <td>{{ state.props_izdeles?.detal?.mat_za_obj?.name || '' }}</td>
+              <td>
+                {{ state.fetchedMetaloworking?.detal?.mat_za_obj?.name || '' }}
+              </td>
               <td>
                 {{
-                  state.props_izdeles?.detal?.mat_za_obj?.material?.name || ''
+                  state.fetchedMetaloworking?.detal?.mat_za_obj?.material
+                    ?.name || ''
                 }}
               </td>
               <td class="center">
@@ -66,20 +71,20 @@
               <td class="center">{{ state.mass_detal }}</td>
               <td class="center">
                 {{
-                  state.props_izdeles?.detal
+                  state.fetchedMetaloworking?.detal
                     ? (
                         Number(state.characteristic.trash) *
-                        state.props_izdeles?.kolvo_shipments
+                        state.fetchedMetaloworking?.kolvo_shipments
                       )?.toFixed(3)
                     : ''
                 }}
               </td>
               <td class="center">
                 {{
-                  state.props_izdeles?.detal
+                  state.fetchedMetaloworking?.detal
                     ? (
                         Number(state.characteristic.trash) *
-                        state.props_izdeles?.kolvo_shipments
+                        state.fetchedMetaloworking?.kolvo_shipments
                       )?.toFixed(3)
                     : ''
                 }}
@@ -92,10 +97,13 @@
             ref="operationTable"
             @unmount_mark="unmount_select_mark"
             @unmount_operation="unmount_select_operation"
-            :tp="state.props_tp"
-            :izdeles="state.props_izdeles"
-            v-if="state.props_tp && state.props_izdeles"
+            :tp="state.fetchedMetaloworkingProcess"
+            :izdeles="state.fetchedMetaloworking"
+            v-if="
+              state.fetchedMetaloworkingProcess && state.fetchedMetaloworking
+            "
           />
+          <h3 v-else>У данной детали нет активного тех процесса</h3>
         </div>
         <div class="btn-control out-btn-control">
           <button class="btn-status btn-black" style="height: 0px">
@@ -142,8 +150,8 @@ const props = defineProps({
 });
 
 const state = reactive({
-  props_tp: null,
-  props_izdeles: null,
+  fetchedMetaloworkingProcess: null,
+  fetchedMetaloworking: null,
 
   shipments: null,
   komplect: [],
@@ -153,8 +161,9 @@ const state = reactive({
 
   loader: false,
   characteristic: computed(() => {
-    if (!state.props_izdeles?.detal?.workpiece_characterization) return '';
-    return state.props_izdeles?.detal?.workpiece_characterization;
+    if (!state.fetchedMetaloworking?.detal?.workpiece_characterization)
+      return '';
+    return state.fetchedMetaloworking?.detal?.workpiece_characterization;
   })
 });
 const operationTable = ref();
@@ -185,8 +194,8 @@ const deleteMarkChild = () => {
 
   operationTable.value.deleteMarkChild(state.markSelected.id);
 
-  if (state.markSelected?.oper_id && state.props_tp) {
-    const parentOperation = state.props_tp?.operations.find(
+  if (state.markSelected?.oper_id && state.fetchedMetaloworkingProcess) {
+    const parentOperation = state.fetchedMetaloworkingProcess?.operations.find(
       oper => oper.id === state.markSelected.oper_id
     );
     if (parentOperation?.marks)
@@ -205,12 +214,13 @@ onMounted(async () => {
 
   if (work.number_order.split('_').length > 1)
     work.number_order = work.number_order.split('_')[0];
-  work.tech_process = [];
-  if (work.detal && work.detal.techProcesses)
-    work.tech_process = work.detal.techProcesses;
 
-  state.props_tp = work.tech_process;
-  state.props_izdeles = work;
+  work.tech_process = work?.detal?.techProcesses
+    ? work.detal.techProcesses
+    : null;
+
+  state.fetchedMetaloworkingProcess = work.tech_process;
+  state.fetchedMetaloworking = work;
 
   try {
     if (work?.detal) {
