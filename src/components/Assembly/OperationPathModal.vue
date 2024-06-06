@@ -1,6 +1,9 @@
 <template>
   <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount', state.fetchedAssemble)"
+    ></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Путь сборочной единицы</h3>
@@ -22,10 +25,9 @@
             </tr>
           </table>
         </div>
-
         <ComplectationCbed
-          :izdel="props.assemble.cbed"
-          v-if="props.assemble.cbed"
+          v-if="state.fetchedAssemble?.cbed"
+          :izdel="state.fetchedAssemble?.cbed"
         />
 
         <div class="pb_100">
@@ -33,10 +35,11 @@
             ref="refsOperationTable"
             @unmount_mark="unmount_select_mark"
             @unmount_operation="unmount_select_operation"
-            :tp="state.props_tp"
-            :izdeles="state.props_izdeles"
-            v-if="state.props_tp"
+            :tp="state.fetchedAssembleTechProcess"
+            :izdeles="state.fetchedAssemble"
+            v-if="state.fetchedAssembleTechProcess"
           />
+          <h3 v-else>У данной сборки нет активного тех процесса</h3>
         </div>
         <div class="container__out-btn-control">
           <div
@@ -77,15 +80,20 @@ import { useModal } from '@/extensions/useModal';
 import { onMounted, reactive, ref } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 import { dateToFormat, showMessage } from '@/js';
+import { useAssembleStore } from '@/stores/assemble';
 
 const shipmentsStore = useShipmentStore();
+const assembleStore = useAssembleStore();
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const props = defineProps({
-  assemble: {}
+  assembleId: {
+    type: Number,
+    default: null
+  }
 });
 
 const refsOperationTable = ref(null);
@@ -95,8 +103,8 @@ const state = reactive({
   tp: null,
 
   loader: false,
-  props_tp: null,
-  props_izdeles: null,
+  fetchedAssembleTechProcess: null,
+  fetchedAssemble: null,
 
   typeOperation: null,
 
@@ -124,8 +132,8 @@ const deleteMarkChild = () => {
 
   refsOperationTable.value.deleteMarkChild(state.markSelected.id);
 
-  if (state.markSelected?.oper_id && state.props_tp) {
-    const parentOperation = state.props_tp?.operations.find(
+  if (state.markSelected?.oper_id && state.fetchedAssembleTechProcess) {
+    const parentOperation = state.fetchedAssembleTechProcess?.operations.find(
       oper => oper.id === state.markSelected.oper_id
     );
     if (parentOperation?.marks)
@@ -141,14 +149,19 @@ const addMarkChild = () => {
 };
 
 onMounted(async () => {
+  if (!props.assembleId) return destroyModalF('unmount');
   state.loader = true;
-  if (props.assemble?.tech_process) {
-    state.props_izdeles = props.assemble;
 
-    state.props_tp = props.assemble.tech_process;
-  }
+  const assemble = await assembleStore.fetchAssembleById(props.assembleId);
 
-  for (const item of props.assemble?.cbed?.shipments || []) {
+  assemble.tech_process = assemble?.cbed?.techProcesses
+    ? assemble.cbed.techProcesses
+    : null;
+
+  state.fetchedAssembleTechProcess = assemble.tech_process;
+  state.fetchedAssemble = assemble;
+
+  for (const item of assemble?.cbed?.shipments || []) {
     const ships = await shipmentsStore.fetchAllShipmentsById({
       id: item.id,
       light: true
