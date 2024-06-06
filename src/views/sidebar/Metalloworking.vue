@@ -255,7 +255,7 @@
               />
             </td>
             <!-- Заказы -->
-            <td id="th8" class="params_td" v-if="showZagParam">
+            <td id="th8" class="params_td" v-if="state.showZagParam">
               <TableZag
                 :characteristics="metalowork.detal?.workpiece_characterization"
               />
@@ -286,8 +286,8 @@
                 ' tooltip center'
               "
             >
-              <span>{{ precentWorks(metalowork) }}</span>
-              <span class="tooltiptext">{{ metalowork.status }}</span>
+              <span>{{ precentWorks(metalowork) }} </span>
+              <span class="tooltiptext">{{ metalowork.status }} </span>
             </td>
             <td
               id="th11"
@@ -378,7 +378,8 @@
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <OperationPathModal
-      :metaloworking="state.metaloworking_props"
+      @unmount="unmount_operation_path_metal"
+      :metaloworkingId="state.metaloworking_props.id"
       v-if="state.keyOperationPathModal"
       :key="state.keyOperationPathModal"
     />
@@ -485,6 +486,12 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th12',
   'th15'
 ]);
+
+const unmount_operation_path_metal = async metall => {
+  if (metall?.id) {
+    metalWorkingStore.updateProcessMetallworking(metall);
+  }
+};
 
 const unmountSelectObject = async data => {
   if (!data || data.select_type === 'detal') {
