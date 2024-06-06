@@ -7,7 +7,7 @@
           @click="$router.push('create-production-task')"
           class="btn btn-add"
         >
-          Создать производственное задание
+          Создание производственного задания
         </button>
       </button>
     </div>
