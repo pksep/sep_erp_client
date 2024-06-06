@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="table-container">
     <table>
       <thead>
         <tr>
@@ -24,34 +24,25 @@
           <th>Выбрать исполнителей</th>
           <th @click="selectAllItem" style="cursor: pointer">Выбрать</th>
         </tr>
+      </thead>
+      <tbody>
         <tr v-for="(item, inx) of state.items" :key="item.id">
           <td class="center">{{ inx + 1 }}</td>
+          <td class="center">{{ returnNumberOrder(item.entity) }}</td>
+          <td class="center" v-if="props.typeWorking === 'ass'">
+            {{ item.type_izd === 'cbed' ? 'Сб.' : 'Изд.' }}
+          </td>
+          <td class="center">{{ item.entity?.articl }}</td>
+          <td class="center">{{ item.entity?.name }}</td>
+          <td class="center">{{ returnFirstDate(item.entity) }}</td>
+          <td class="center">{{ item.kolvo_shipments }}</td>
+          <td></td>
           <td class="center"></td>
-          <!-- Заказ покупателя -->
-          <td class="center" v-if="props.typeWorking === 'ass'"></td>
-          <!-- Изделие/Сборка -->
           <td class="center"></td>
-          <!-- Артикул -->
           <td class="center"></td>
-          <!-- Наименование -->
           <td class="center"></td>
-          <!-- Дата планируемой отгрузки -->
           <td class="center"></td>
-          <!-- Заказано -->
           <td class="center"></td>
-          <!-- Операции -->
-          <td class="center"></td>
-          <!-- Готовность -->
-          <td class="center"></td>
-          <!-- Дефицит -->
-          <td class="center"></td>
-          <!-- Время изготовления 1шт -->
-          <td class="center"></td>
-          <!-- Свое кол-во -->
-          <td class="center"></td>
-          <!-- Время изготовления СВОЕГО КОЛ-ВО -->
-          <td class="center"></td>
-          <!-- Выбрать исполнителей -->
           <td class="center">
             <div
               class="center_block checkbox_parent"
@@ -64,25 +55,19 @@
             </div>
           </td>
         </tr>
-      </thead>
-      <tr>
-        <td colspan="14">
-          <div class="footer">
-            <div>
-              <span>Дата выполнения ПЗ: </span>
-              <DatePicterCustom
-                :key="dateToFormat(state.due_date)"
-                @unmount="changeDatePicter"
-                :dateStart="dateToFormat(state.due_date)"
-              />
-            </div>
-            <button class="btn-small">СМ Все</button>
-            <button class="btn-small">СМ. Только Отмеченные</button>
-            <button class="btn-small btn-add">Сохранить</button>
-          </div>
-        </td>
-      </tr>
+      </tbody>
     </table>
+    <div class="footer">
+      <span>Дата выполнения ПЗ: </span>
+      <DatePicterCustom
+        :key="dateToFormat(state.due_date)"
+        @unmount="changeDatePicter"
+        :dateStart="dateToFormat(state.due_date)"
+      />
+      <button class="btn-small">СМ Все</button>
+      <button class="btn-small">СМ. Только Отмеченные</button>
+      <button class="btn-small btn-add">Сохранить</button>
+    </div>
   </div>
 </template>
 
@@ -106,6 +91,20 @@ const state = reactive({
   due_date: dateToTimestampFormat(new Date()),
   selectedEntityes: []
 });
+
+const returnFirstDate = entity => {
+  if (!entity) return '-';
+  const { shipments } = entity;
+
+  return shipments?.length ? dateToFormat(shipments[0].date_shipments) : '-';
+};
+
+const returnNumberOrder = entity => {
+  if (!entity) return '-';
+  const { shipments } = entity;
+
+  return shipments?.length ? shipments[0].number_order : '-';
+};
 
 const toggleEntity = (item, e) => {
   e.classList.toggle('checkbox_block_select');
@@ -137,5 +136,25 @@ const changeDatePicter = date => {
 .footer > div {
   display: flex;
   align-items: center;
+}
+
+.table-container {
+  position: relative;
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.table-container table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-container .footer {
+  position: sticky;
+  bottom: 0;
+  background: white;
+  border-top: 1px solid #e4e4e4ce;
+  padding: 10px;
+  box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
 }
 </style>
