@@ -36,13 +36,48 @@
           <td class="center">{{ item.entity?.name }}</td>
           <td class="center">{{ returnFirstDate(item.entity) }}</td>
           <td class="center">{{ item.kolvo_shipments }}</td>
-          <td></td>
+          <td class="center" id="th10">
+            <p>{{ showOperationLength(item.entity) }}</p>
+            <img
+              src="@/assets/img/link.jpg"
+              @click="openOperationPath(item)"
+              class="link_img"
+              atl="Показать"
+            />
+          </td>
+          <!-- Операции -->
+          <td class="center">{{ item.precentCreated }}%</td>
+          <!-- Готовность -->
+          <td class="center">{{ item.entity?.deficit }}</td>
+          <!-- Дефицит-->
           <td class="center"></td>
+          <!-- Время изготовления 1шт -->
+          <td
+            class="center"
+            contenteditable="true"
+            @keyup="e => changeMyQuntity(item, e.target)"
+          >
+            {{ item.myQuantity }}
+          </td>
+          <!-- Свое кол-во -->
           <td class="center"></td>
-          <td class="center"></td>
-          <td class="center"></td>
-          <td class="center"></td>
-          <td class="center"></td>
+          <!-- Время изготовления СВОЕГО КОЛ-ВО -->
+          <td class="center user-td">
+            <multiselect
+              mode="multiple"
+              :key="item.id"
+              track-by="label"
+              locale="ru"
+              fallback-locale="ru"
+              placeholder="Выбрать исполнитлей"
+              v-model="item.selectedUsers"
+              :close-on-select="false"
+              :searchable="true"
+              :options="item.users"
+              @change="result => changeMultiselect(item, result)"
+            />
+          </td>
+          <!-- Выбрать исполнителей -->
           <td class="center">
             <div
               class="center_block checkbox_parent"
@@ -60,21 +95,41 @@
     <div class="footer">
       <span>Дата выполнения ПЗ: </span>
       <DatePicterCustom
-        :key="dateToFormat(state.due_date)"
         @unmount="changeDatePicter"
-        :dateStart="dateToFormat(state.due_date)"
+        :noFormat="true"
+        :dateStart="dateToFormat(dateToTimestampFormat(new Date()))"
       />
-      <button class="btn-small">СМ Все</button>
-      <button class="btn-small">СМ. Только Отмеченные</button>
-      <button class="btn-small btn-add">Сохранить</button>
+      <button class="btn-small" @click="showAllItems">СМ Все</button>
+      <button class="btn-small" @click="showOnlySelected">
+        СМ. Только Отмеченные
+      </button>
+      <button class="btn-small btn-add btn" @click="emitSelectedList">
+        Сохранить
+      </button>
     </div>
   </div>
+  <OperationPathMetaloworking
+    :metaloworkingId="state.metalloworkingId"
+    v-if="state.metalloworkingId"
+    :key="state.operationMetalloworkingKey"
+  />
+  <OperationPathModal
+    :assembleId="state.assemblyId"
+    v-if="state.operationAssemblyKey"
+    :key="state.operationAssemblyKey"
+  />
 </template>
 
 <script setup>
-import { reactive, defineProps } from 'vue';
+import { v4 as uuidv4 } from 'uuid';
+import { reactive, defineProps, computed } from 'vue';
 import DatePicterCustom from '@/UI/DatePicter';
-import { dateToTimestampFormat, dateToFormat } from '@/js';
+import { dateToTimestampFormat, dateToFormat, showMessage } from '@/js';
+import OperationPathModal from '@/components/Assembly/OperationPathModal';
+import OperationPathMetaloworking from '@/components/Metalloworking/OperationPathMetaloworking';
+import { useUsersStore } from '@/stores/users';
+
+const usersStore = useUsersStore();
 
 const props = defineProps({
   items: {
@@ -86,10 +141,26 @@ const props = defineProps({
   }
 });
 
+const emits = defineEmits(['unmountSavePosition', 'unmountChangePosition']);
+
 const state = reactive({
   items: props.items,
-  due_date: dateToTimestampFormat(new Date()),
-  selectedEntityes: []
+  dueDate: new Date(),
+  selectedEntityes: [],
+
+  metalloworkingId: null,
+  operationMetalloworkingKey: null,
+  assemblyId: null,
+  operationAssemblyKey: null,
+
+  watchUsersPosition: computed(() =>
+    usersStore.getUsers.map(user => {
+      return {
+        ...user,
+        positions: []
+      };
+    })
+  )
 });
 
 const returnFirstDate = entity => {
@@ -106,6 +177,36 @@ const returnNumberOrder = entity => {
   return shipments?.length ? shipments[0].number_order : '-';
 };
 
+const showOperationLength = entity =>
+  entity?.techProcesses?.operations?.length || 0;
+
+const openOperationPath = item => {
+  if (!item.entity?.techProcesses.operations)
+    return showMessage('', 'Нет Технологического процесса!', 'w');
+
+  if (item.detal_id) {
+    state.metalloworkingId = item.id;
+    state.operationMetalloworkingKey = uuidv4();
+  } else {
+    state.assemblyId = item.id;
+    state.operationAssemblyKey = uuidv4();
+  }
+};
+
+const changeMyQuntity = (item, element) => {
+  const keyQuntity = Number(element.innerText);
+  if (isNaN(keyQuntity)) {
+    element.innerText = item.myQuantity;
+    return showMessage('', 'Должно быть числом!', 'w');
+  }
+  if (keyQuntity < 1) {
+    element.innerText = item.myQuantity;
+    return showMessage('', 'Вы не можете ставить значение меньше единицы', 'w');
+  }
+
+  item.myQuantity = keyQuntity;
+};
+
 const toggleEntity = (item, e) => {
   e.classList.toggle('checkbox_block_select');
 
@@ -114,13 +215,54 @@ const toggleEntity = (item, e) => {
     state.selectedEntityes = state.selectedEntityes.filter(
       item => item.id != item.id
     );
+
+    return changePositionEvent();
   }
 
   state.selectedEntityes.push(item);
+  changePositionEvent();
 };
 
-const changeDatePicter = date => {
-  console.log(date);
+const changePositionEvent = () => {
+  const userPositions = state.watchUsersPosition.filter(
+    el => el.positions.length
+  );
+  console.log('userPositions1: ', userPositions);
+
+  emits('unmountChangePosition', {
+    items: state.selectedEntityes,
+    typeWorking: props.typeWorking,
+    userPositions: userPositions
+  });
+};
+
+const changeDatePicter = date => (state.dueDate = date);
+
+const emitSelectedList = () => {
+  emits('unmountSavePosition', {
+    items: state.selectedEntityes,
+    typeWorking: props.typeWorking
+  });
+};
+
+const showOnlySelected = () => (state.items = state.selectedEntityes);
+
+const showAllItems = () => (state.items = props.items);
+
+const changeMultiselect = ({ id: positionId }, selectUsers) => {
+  for (const watchUser of state.watchUsersPosition) {
+    const findPosition = watchUser.positions.find(id => id === positionId);
+    const findSelectUser = selectUsers.find(user => user.id === watchUser.id);
+
+    if (findPosition) {
+      // Если мы не находим пользователя в выбранных - удаляем у него эту позицию.
+      if (!findSelectUser) {
+        watchUser.positions = watchUser.positions.filter(
+          id => id !== positionId
+        );
+      }
+    } else if (findSelectUser) watchUser.positions.push(positionId);
+  }
 };
 </script>
 
@@ -156,5 +298,13 @@ const changeDatePicter = date => {
   border-top: 1px solid #e4e4e4ce;
   padding: 10px;
   box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+}
+.user-td {
+  width: 400px;
+}
+.btn {
+  padding: 0;
+  margin: 0;
+  margin-left: 5px;
 }
 </style>

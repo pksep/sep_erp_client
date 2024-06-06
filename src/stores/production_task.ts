@@ -27,7 +27,7 @@ interface IOnlineBoardData {
 
 interface IProductionTaskData {
   workingType: WorkingType;
-  searchStr: string;
+  searchStr?: string;
   byParents?: IFiltersByParents;
   byOrder?: IFiltersByByOrder;
 }
