@@ -101,6 +101,13 @@
   />
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Дефицит сборочных Единиц => колонка заказы => список заказов
+ * [DiscoveryConditions]:
+ * Кликнул на "добавить заказ" => "список заказов"
+ */
+
 import { random } from 'lodash';
 import WorkerModal from './WorkerModal';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';

@@ -84,6 +84,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Дефицит сборочных единиц => Запустить в производство
+ * [DiscoveryConditions]:
+ * Кликнул на "чекбокс выбрать сборку" => "Запустить в производство" => Запустить в производство
+ */
+
 import { showMessage } from '@/js/';
 import DatePicterCustom from '@/UI/DatePicter';
 import { reactive, onMounted } from 'vue';

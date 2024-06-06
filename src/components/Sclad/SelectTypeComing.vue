@@ -18,6 +18,13 @@
 </template>
 
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Приход на склад от поставщика и производства => создать приход
+ * [DiscoveryConditions]:
+ * Кликнул на "создать приход"
+ */
+
 import { onMounted, reactive, watch } from 'vue';
 
 const emit = defineEmits(['unmount']);

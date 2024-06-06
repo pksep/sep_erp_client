@@ -104,6 +104,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Сборка => Левый сайдбар с задачами на отгрузку => задача с прочерком в графе дата
+ * [DiscoveryConditions]:
+ * Кликнул на "задачу, колонку с датой, где прочерк" => "Заказ, Примечание и т д"
+ */
+
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import TreatmentEdit from '@/components/Sclad/EditTreatment';

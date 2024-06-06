@@ -46,6 +46,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Выбрать сотрудника => Активные пользователи || Архив
+ * [DiscoveryConditions]:
+ * Кликнул на "Активные пользователи" => "список пользователей"
+ */
+
 import { eSelectSpan } from '@/js/methods';
 import { handleScroll } from '@/js/pagination';
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';

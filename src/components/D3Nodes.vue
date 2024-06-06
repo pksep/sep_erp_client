@@ -1,65 +1,71 @@
 <template>
-  <svg ref="d3graphly" id="d3graphly" class="dark" />
+  <svg ref="svgRef" id="d3graphly" class="dark" />
 </template>
 
-<script>
+<script setup>
+/**
+ * [TemplateDiscovery]:
+ * База деталей => Краткая информация о детали => иконка поделиться
+ * [DiscoveryConditions]:
+ * Кликнуть дважды на "колонку Деталь (Тип Д)" => "модальное окно и в нем иконка поделиться."
+ */
+
+import { reactive, onMounted, ref } from 'vue';
 import { ForceSimulation } from '@livereader/graphly-d3';
 import BlockTemplates from '@/js/templatesD3/BlockTemplates';
 
-export default {
-  props: {
-    id_object: Number,
-    type_object: String
-  },
-  data() {
-    return {
-      graph: {
-        nodes: [
-          {
-            id: 'node2',
-            shape: {
-              type: 'BlockTemplates',
-              scale: 1
-            },
-            // "spawn": {
-            //   "source": "node1",
-            //   "angle": 0,
-            //   "distance": 200
-            // },
-            payload: {
-              status: 'yellow',
-              name: 'Выпресовочник сквозной Пш 398 А',
-              id: 12,
-              type_object: 'Деталь',
-              articl: 'articl test'
-            }
-          }
-        ],
-        links: [
-          // {
-          //   "source": "node2",
-          //   "target": "node3",
-          //   "type": "solid",
-          //   "directed": true,
-          //   "label": "",
-          //   "strength": "weak"
-          // },
-        ]
-      }
-    };
-  },
-  mounted() {
-    const svg = this.$refs.d3graphly;
-    console.log(svg);
-    const simulation = new ForceSimulation(svg);
-    console.log(simulation);
-    simulation.templateStore.add('BlockTemplates', BlockTemplates);
+// const props = defineProps({
+//   id_object: Number,
+//   type_object: String
+// });
 
-    simulation.render({
-      ...this.graph
-    });
+const state = reactive({
+  graph: {
+    nodes: [
+      {
+        id: 'node2',
+        shape: {
+          type: 'BlockTemplates',
+          scale: 1
+        },
+        // "spawn": {
+        //   "source": "node1",
+        //   "angle": 0,
+        //   "distance": 200
+        // },
+        payload: {
+          status: 'yellow',
+          name: 'Выпресовочник сквозной Пш 398 А',
+          id: 12,
+          type_object: 'Деталь',
+          articl: 'articl test'
+        }
+      }
+    ],
+    links: [
+      // {
+      //   "source": "node2",
+      //   "target": "node3",
+      //   "type": "solid",
+      //   "directed": true,
+      //   "label": "",
+      //   "strength": "weak"
+      // },
+    ]
   }
-};
+});
+
+const svgRef = ref(null);
+
+onMounted(() => {
+  const svg = svgRef.value;
+  const simulation = new ForceSimulation(svg);
+  simulation.templateStore.add('BlockTemplates', BlockTemplates);
+
+  simulation.render({
+    ...state.graph
+  });
+});
 </script>
 
 <style>
