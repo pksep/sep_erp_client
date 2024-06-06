@@ -303,8 +303,8 @@
                 ' tooltip center'
               "
             >
-              <span>{{ precentWorks(metalowork) }}</span>
-              <span class="tooltiptext">{{ metalowork.status }}</span>
+              <span>{{ precentWorks(metalowork) }} </span>
+              <span class="tooltiptext">{{ metalowork.status }} </span>
             </td>
             <td
               id="th11"
@@ -395,7 +395,8 @@
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <OperationPathModal
-      :metaloworking="state.metaloworking_props"
+      @unmount="unmount_operation_path_metal"
+      :metaloworkingId="state.metaloworking_props.id"
       v-if="state.keyOperationPathModal"
       :key="state.keyOperationPathModal"
     />
@@ -519,6 +520,12 @@ const unmount_user = async user => {
     clearPaginationData();
     await updateData();
     state.loader = false;
+  }
+};
+
+const unmount_operation_path_metal = async metall => {
+  if (metall?.id) {
+    metalWorkingStore.updateProcessMetallworking(metall);
   }
 };
 

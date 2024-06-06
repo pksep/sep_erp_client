@@ -1,5 +1,9 @@
 import Req, { Reqi } from '@/js/req';
-import { moreMinusNum, sortDateShipmentsWorkings } from '@/js/methods';
+import {
+  moreMinusNum,
+  precentWorksAsOperation,
+  sortDateShipmentsWorkings
+} from '@/js/methods';
 import { defineStore } from 'pinia';
 
 export const useAssembleStore = defineStore('assemble', {
@@ -281,7 +285,14 @@ export const useAssembleStore = defineStore('assemble', {
     clearAssemble() {
       this._assembles = [];
     },
+    updateProcessAssemble(newAssemble) {
+      const index = this._assembles.findIndex(obj => obj.id === newAssemble.id);
 
+      if (index !== -1) {
+        newAssemble.precentCreated = precentWorksAsOperation(newAssemble);
+        this._assembles[index] = newAssemble;
+      }
+    },
     allAssemble(result) {
       const arr = [];
       this._assembleCount = result?.count || 0;
