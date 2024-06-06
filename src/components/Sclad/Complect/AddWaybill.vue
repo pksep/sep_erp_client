@@ -814,13 +814,15 @@
     </div>
     <Loader v-if="state.loader" />
     <OperationPathMetall
-      :metaloworking="state.metal_props"
+      @unmount="unmount_operation_path_metal"
+      :metaloworkingId="state.metal_props.id"
       v-if="state.metal_props"
       :key="state.keyOperationPathMetall"
     />
 
     <OperationPathAssembly
-      :assemble="state.assembly_props"
+      @unmount="unmount_operation_path"
+      :assembleId="state.assembly_props.id"
       v-if="state.assembly_props"
       :key="state.keyOperationPathAssembly"
     />
@@ -919,6 +921,7 @@ import { useAssembleStore } from '@/stores/assemble.ts';
 import { useProductStore } from '@/stores/product';
 import { useWorkingStore } from '@/stores/working';
 import { dateToFormat } from '@/js';
+import { useMetalworkingStore } from '@/stores/metaloworking';
 
 const workingsStore = useWorkingStore();
 const productStore = useProductStore();
@@ -928,6 +931,7 @@ const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
 const scladStore = useScladStore();
 const assembleStore = useAssembleStore();
+const metalWorkingStore = useMetalworkingStore();
 
 const props = defineProps({
   assemblyId: {
@@ -1037,6 +1041,17 @@ watch(
     }, 1000);
   }
 );
+
+const unmount_operation_path_metal = async metall => {
+  if (metall?.id) {
+    metalWorkingStore.updateProcessMetallworking(metall);
+  }
+};
+const unmount_operation_path = async assemble => {
+  if (assemble?.id) {
+    assembleStore.updateProcessAssemble(assemble);
+  }
+};
 
 const unmount_waybill = data => {
   if (!data) return;
@@ -1308,7 +1323,7 @@ const hasShipments = item => {
   return true;
 };
 
-onMounted(async () => {
+const initFetch = async () => {
   if (!props.type_open || !props.assemblyId) {
     showMessage('', 'Произошла проблема при передачи данных', 'i');
     return destroyModalF();
@@ -1426,6 +1441,10 @@ onMounted(async () => {
   }
 
   watchCountsForComplit();
+};
+
+onMounted(async () => {
+  await initFetch();
 });
 </script>
 

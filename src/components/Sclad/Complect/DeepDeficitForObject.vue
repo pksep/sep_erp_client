@@ -492,13 +492,15 @@
       v-if="state.modalNeedShipKey && state.selectIzd"
     />
     <OperationPathMetall
-      :metaloworking="state.metal_props"
+      @unmount="unmount_operation_path_metal"
+      :metaloworkingId="state.metal_props.id"
       v-if="state.metal_props"
       :key="state.keyOperationPathMetall"
     />
 
     <OperationPathAssembly
-      :assemble="state.assembly_props"
+      @unmount="unmount_operation_path"
+      :assembleId="state.assembly_props.id"
       v-if="state.assembly_props"
       :key="state.keyOperationPathAssembly"
     />
@@ -636,6 +638,18 @@ const state = reactive({
 });
 const { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd } =
   useShipmentsForIzd(state);
+
+const unmount_operation_path = async assemble => {
+  if (assemble?.id) {
+    assembleStore.updateProcessAssemble(assemble);
+  }
+};
+
+const unmount_operation_path_metal = async metall => {
+  if (metall?.id) {
+    metalWorkingStore.updateProcessMetallworking(metall);
+  }
+};
 
 const appendCollectedCountParent = async (item, type) => {
   if (props.assembly.type_izd === 'cbed' && item.parent_type === 'cbed') {
@@ -1001,7 +1015,7 @@ const openScladShipments = work => {
   state.key_worker = random(1, 999);
 };
 
-onMounted(async () => {
+const initFetch = async () => {
   if (!props.assembly?.cbed) return destroyModalF('unmount');
 
   state.izdel = props.assembly.cbed;
@@ -1052,6 +1066,10 @@ onMounted(async () => {
   }
 
   state.loader = false;
+};
+
+onMounted(async () => {
+  await initFetch();
 });
 </script>
 

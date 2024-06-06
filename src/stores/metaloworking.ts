@@ -1,6 +1,9 @@
 import Req, { Reqi } from '@/js/req';
 import { comparison, toFormatString } from '@/js/';
-import { sortDateShipmentsWorkings } from '@/js/methods';
+import {
+  precentWorksAsOperation,
+  sortDateShipmentsWorkings
+} from '@/js/methods';
 import { returnKolvoCreate } from '@/js/operation';
 import { defineStore } from 'pinia';
 
@@ -162,7 +165,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
     },
     sortMetalloworkignByPrecent() {
       this._metaloworkings = this._metaloworkings.sort(
-        (a, b) => b.precentCreated - a.precentCreated
+        (a, b) => Number(b.precentCreated) - Number(a.precentCreated)
       );
     },
     deleteMetalloworking(id) {
@@ -239,6 +242,15 @@ export const useMetalworkingStore = defineStore('metalworking', {
         this._metaloworkings = this._middlewareStatus.filter(
           m => m.kolvo_shipments - returnKolvoCreate(m) < 1
         );
+    },
+    updateProcessMetallworking(newMetall) {
+      const index = this._metaloworkings.findIndex(
+        obj => obj.id === newMetall.id
+      );
+      if (index !== -1) {
+        newMetall.precentCreated = precentWorksAsOperation(newMetall);
+        this._metaloworkings[index] = newMetall;
+      }
     },
     sortMetallZag(str) {
       if (!this._middlewareZag.length)
