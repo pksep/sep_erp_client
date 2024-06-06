@@ -1,11 +1,7 @@
 <template>
   <div>
     <h3>Металлообработка</h3>
-    <p class="hover active" style="text-align: end" @click="showArchive">
-      {{
-        state.isArchive ? 'все металлообработки' : 'металлообработки в архиве'
-      }}
-    </p>
+
     <div class="block open_operations">
       <button class="btn" @click="openOperation">Детали по операциям</button>
 
@@ -608,29 +604,6 @@ const combackArchive = async () => {
   }
 
   return showMessage('', 'Металлообработка возвращена из архива', 's');
-};
-
-const showArchive = async () => {
-  state.loader = true;
-  metalWorkingStore.clearAllMetallworkingData();
-
-  if (state.detalIds.length) {
-    shipmentListRef.value.clearFilter();
-  }
-
-  if (state.parentData.parentType) {
-    selectObjectRef.value.clear();
-  }
-  state.parentData = {
-    parentType: null,
-    parentId: null
-  };
-  state.responsibleUserId = null;
-  state.detalIds = [];
-  clearPaginationData();
-  state.isArchive = !state.isArchive;
-  await updateData();
-  state.loader = false;
 };
 
 const setObject = (obj, e) => {

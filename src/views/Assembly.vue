@@ -1,9 +1,7 @@
 <template>
   <div>
     <h3>Сборка</h3>
-    <p class="hover active" style="text-align: end" @click="showArchive">
-      {{ state.isArchive ? 'все сборки' : 'сборки в архиве' }}
-    </p>
+
     <div class="block">
       <button class="btn" @click="openOperation">Сборка по операциям</button>
 
@@ -563,21 +561,6 @@ const keySearch = async str => {
 
 const showOperationLength = obj => {
   return obj?.tech_process?.operations?.length || 0;
-};
-
-const showArchive = async () => {
-  state.loader = true;
-  assembleStore.clearAssemble();
-  state.responsibleUserId = null;
-  if (state.cbedIds.length) {
-    shipmentListRef.value.clearFilter();
-  }
-
-  state.cbedIds = [];
-  clearPaginationData();
-  state.isArchive = !state.isArchive;
-  await updateData();
-  state.loader = false;
 };
 
 const setObject = (obj, e) => {
