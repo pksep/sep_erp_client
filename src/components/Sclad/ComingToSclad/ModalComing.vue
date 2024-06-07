@@ -480,6 +480,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Приход на склад
+ * [DiscoveryConditions]:
+ * Кликнул на "создать приход"
+ */
+
 import KitsList from './KitsList';
 import { showMessage } from '@/js/';
 import AddPosition from './NewPosition';

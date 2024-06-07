@@ -221,6 +221,13 @@
 </template>
 
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Склад Задачи на отгрузку
+ * [DiscoveryConditions]:
+ * Кликнул на " Отгрузить"
+ */
+
 import { random } from 'lodash';
 import { useModal } from '@/extensions/useModal';
 import AddFile from '@/components/FileBase/AddFile';

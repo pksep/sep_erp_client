@@ -869,7 +869,7 @@
       :type_open="props.type_open"
       :assemblyId="state.selected_assembly?.id"
     />
-    <ComingModal
+    <ModalComing
       :key="state.key_coming"
       v-if="state.key_coming"
       :parametrs="state.parametrs"
@@ -904,7 +904,7 @@ import TableZag from '@/components/Metalloworking/TableZag';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import { returnShipmentsDate, returnStatus } from '@/js/operation';
 import ShipmentsOpen from '@/components/IssueShipment/ShipmentsModal';
-import ComingModal from '@/components/Sclad/ComingToSclad/ComingModal';
+import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing';
 import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
