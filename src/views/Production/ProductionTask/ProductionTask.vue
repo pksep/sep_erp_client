@@ -11,12 +11,27 @@
         </button>
       </button>
     </div>
-    <TaskTable />
+
+    <TaskTable :items="state.getProductionTask" />
   </div>
 </template>
 
 <script setup>
 import TaskTable from './TaskTable';
+import { onMounted, reactive, computed } from 'vue';
+import { useProductionTaskStore } from '../../../stores/production_task';
+
+const productionTaskStore = useProductionTaskStore();
+
+const state = reactive({
+  getProductionTask: computed(() => productionTaskStore.getProductionTask)
+});
+
+onMounted(async () => {
+  await productionTaskStore.getProductionTaskPagination({
+    page: 1
+  });
+});
 </script>
 
 <style scoped>

@@ -37,6 +37,8 @@ import {
 import TaskByUserTable from './TaskByUserTable.vue';
 import { useUsersStore } from '@/stores/users';
 import { IFilterObjectProdTask } from './interfaces/interface';
+import { ICreateProductionTaskData } from './CreateProductionTask.vue';
+import { IProductionTaskPositions } from '../../../stores/production_task';
 
 const productionTaskStore = useProductionTaskStore();
 const usersStore = useUsersStore();
@@ -91,8 +93,36 @@ const unmountChangePosition = ({ items, typeWorking, userPositions }) => {
   state.userPositionTableKey = uuidv4();
 };
 
-const unmountSavePosition = (items, typeWorking) =>
-  console.log(items, typeWorking);
+const unmountSavePosition = async ({
+  items,
+  dueDate,
+  typeWorking: typeWork
+}) => {
+  state.loader = true;
+  const positions: IProductionTaskPositions[] = items.map(el => {
+    return {
+      id: el.id,
+      quantity: Number(el.myQuantity),
+      employes: el.selectedUsers.map(user => {
+        return {
+          id: user.id,
+          tabel: user.tabel,
+          login: user.login
+        };
+      })
+    };
+  });
+
+  console.log(positions);
+  const data: ICreateProductionTaskData = {
+    typeWork,
+    dueDate,
+    positions
+  };
+
+  await productionTaskStore.createProductionTask(data);
+  state.loader = false;
+};
 
 const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
   state.loader = true;
