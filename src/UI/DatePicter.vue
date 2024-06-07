@@ -21,6 +21,10 @@ const props = defineProps({
   // Формат DD.MM.YYYY
   dateStart: {
     type: String
+  },
+  noFormat: {
+    type: Boolean,
+    default: false
   }
 });
 
@@ -47,7 +51,8 @@ watch(
     const dFormat = new Date(newVal).toLocaleDateString('ru-RU');
 
     if (!state.notWatch) {
-      emits('unmount', dFormat);
+      const date = props.noFormat ? newVal : dFormat;
+      emits('unmount', date);
     } else state.notWatch = false;
   }
 );
