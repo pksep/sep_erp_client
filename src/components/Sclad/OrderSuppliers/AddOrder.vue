@@ -340,7 +340,7 @@
       :izd="state.izd_for_shipments"
       :acess="state.hasAcess"
     />
-    <StartPraduction
+    <ModalStartProduction
       :acess="state.hasAcess"
       v-if="state.paremetrs_for_start_production"
       :parametrs="state.paremetrs_for_start_production"
@@ -365,7 +365,7 @@ import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 import { posToDeliveries, returnTypePosition } from '@/js/methods';
 import ProviderList from '@/components/BaseProvider/ProviderModal';
 import ProductModalInfo from '@/components/BaseProduct/ProductModal';
-import StartPraduction from '@/components/Sclad/StartProductionModal';
+import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import AddPosition from '@/components/Sclad/ComingToSclad/NewPosition';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
 import { reactive, onMounted, computed, watch } from 'vue';

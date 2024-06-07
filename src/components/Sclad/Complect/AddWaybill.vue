@@ -858,7 +858,7 @@
       v-if="state.shipments_id"
       :id_shipments="state.shipments_id"
     />
-    <WorkerModal
+    <ModalWorker
       :select_worker_id="state.select_worker_id"
       v-if="state.select_worker_id"
       :key="state.key_worker"
@@ -898,7 +898,7 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
-import WorkerModal from '@/components/Sclad/WorkerModal';
+import ModalWorker from '@/components/Sclad/ModalWorker';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';

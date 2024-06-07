@@ -93,7 +93,7 @@
     v-if="state.shipments_id"
     :id_shipments="state.shipments_id"
   />
-  <WorkerModal
+  <ModalWorker
     :select_worker_id="state.select_worker_id"
     v-if="state.select_worker_id"
     :key="state.key_worker"
@@ -109,7 +109,7 @@
  */
 
 import { random } from 'lodash';
-import WorkerModal from './WorkerModal';
+import ModalWorker from './ModalWorker';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
 import { reactive, onMounted } from 'vue';
 import { useDetalStore } from '@/stores/detal';

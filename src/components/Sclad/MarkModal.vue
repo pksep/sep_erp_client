@@ -120,6 +120,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * assembly/operation-assemble/3/Заготовительный-зачистная - Операция: Заготовительный-зачистная
+ * [DiscoveryConditions]:
+ * Кликнул на ячейку в колонке "Иконка ручки"
+ */
+
 import { random } from 'lodash';
 import { showMessage } from '@/js';
 import DatePicterCustom from '@/UI/DatePicter';

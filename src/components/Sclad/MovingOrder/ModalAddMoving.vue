@@ -144,6 +144,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Перемещение склад / производство / офис
+ * [DiscoveryConditions]:
+ * Кликнул на " Создать перемещение"
+ */
+
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import AddFile from '@/components/FileBase/AddFile';

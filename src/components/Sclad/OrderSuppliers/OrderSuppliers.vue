@@ -276,7 +276,7 @@
       @unmount="unmount_order"
       :order_parametr="state.order_parametr"
     />
-    <WorkerModal
+    <ModalWorker
       :select_worker_id="state.select_worker_id"
       v-if="state.show_worker && state.select_worker_id"
       :acess="state.hasAcess"
@@ -289,7 +289,7 @@
 <script setup>
 import { random } from 'lodash';
 import AddOrder from './AddOrder';
-import WorkerModal from '../WorkerModal';
+import ModalWorker from '../ModalWorker';
 import { eSelectSpan } from '@/js/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { useProvidersStore } from '@/stores/providers.ts';

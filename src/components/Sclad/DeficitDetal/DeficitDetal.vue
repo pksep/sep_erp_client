@@ -257,7 +257,7 @@
         </div>
       </div>
     </div>
-    <StartPraduction
+    <ModalStartProduction
       v-if="state.parametrs"
       :key="state.startProductionModalKey"
       :acess="state.hasAcess"
@@ -306,7 +306,7 @@ import DescriptionModal from '@/UI/DescriptionModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import TechProcess from '@/components/BaseDetal/TechProcessModal';
-import StartPraduction from '@/components/Sclad/StartProductionModal';
+import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import { onMounted, reactive, watch, computed } from 'vue';

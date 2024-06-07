@@ -214,7 +214,7 @@
         </div>
       </div>
     </div>
-    <StartProduction
+    <ModalStartProduction
       v-if="state.parametrs"
       :key="state.startProductionModalKey"
       :parametrs="state.parametrs"
@@ -259,7 +259,7 @@ import CbedModalInfo from '@/components/CbEd/CbedModal';
 import { returnShipmentsDate } from '../../../js/operation';
 import DescriptionModal from '@/UI/DescriptionModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import StartProduction from '@/components/Sclad/StartProductionModal';
+import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import NormTimeOperation from '@/components/Sclad/NormTimeOperationModal';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';

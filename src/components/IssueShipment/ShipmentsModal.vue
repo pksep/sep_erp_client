@@ -180,7 +180,7 @@
             :fileArrModal="state.documentsData"
             @unmount="unmount_filemodal"
           />
-          <Shipment
+          <ModalShComlit
             v-if="state.showShipmentModal && state.getOneShipments"
             :key="state.shipmentKey"
             :selected_sh="state.selected_sh"
@@ -211,7 +211,7 @@ import CbedModalInfo from '@/components/CbEd/CbedModal';
 import HistoryActions from '@/components/HistoryAction';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
-import Shipment from '@/components/Sclad/IssueToPull/ShComlitModal';
+import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
 import { useModal } from '@/extensions/useModal';
 import TableShipments from '@/components/IssueShipment/TableKomplect';

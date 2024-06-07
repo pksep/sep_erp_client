@@ -90,6 +90,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Дефицит сборочных единиц
+ * [DiscoveryConditions]:
+ * Кликнул на ячейку в колонке "Потребность по заказам склада"
+ */
+
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
