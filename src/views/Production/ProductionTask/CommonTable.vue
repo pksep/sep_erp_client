@@ -3,14 +3,18 @@
     <table>
       <thead>
         <tr>
-          <th :colspan="props.typeWorking === 'metal' ? 14 : 15">
-            {{ props.typeWorking === 'metal' ? 'Металлообработка' : 'Сборка' }}
+          <th :colspan="props.typeWorking === WorkingType.metall ? 14 : 15">
+            {{
+              props.typeWorking === WorkingType.metall
+                ? 'Металлообработка'
+                : 'Сборка'
+            }}
           </th>
         </tr>
         <tr>
           <th>№</th>
           <th>№ Заказа покупателя</th>
-          <th v-if="props.typeWorking === 'ass'">Изделие/Сборка</th>
+          <th v-if="props.typeWorking === WorkingType.ass">Изделие/Сборка</th>
           <th>Артикул</th>
           <th>Наименование</th>
           <th>Дата планируемой отгрузки</th>
@@ -29,7 +33,7 @@
         <tr v-for="(item, inx) of state.items" :key="item.id">
           <td class="center">{{ inx + 1 }}</td>
           <td class="center">{{ returnNumberOrder(item.entity) }}</td>
-          <td class="center" v-if="props.typeWorking === 'ass'">
+          <td class="center" v-if="props.typeWorking === WorkingType.ass">
             {{ item.type_izd === 'cbed' ? 'Сб.' : 'Изд.' }}
           </td>
           <td class="center">{{ item.entity?.articl }}</td>
@@ -120,7 +124,7 @@
   />
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { v4 as uuidv4 } from 'uuid';
 import { reactive, defineProps, computed } from 'vue';
 import DatePicterCustom from '@/UI/DatePicter';
@@ -128,6 +132,7 @@ import { dateToTimestampFormat, dateToFormat, showMessage } from '@/js';
 import OperationPathModal from '@/components/Assembly/OperationPathModal';
 import OperationPathMetaloworking from '@/components/Metalloworking/OperationPathMetaloworking';
 import { useUsersStore } from '@/stores/users';
+import { WorkingType } from '../../../stores/production_task';
 
 const usersStore = useUsersStore();
 
@@ -227,7 +232,6 @@ const changePositionEvent = () => {
   const userPositions = state.watchUsersPosition.filter(
     el => el.positions.length
   );
-  console.log('userPositions1: ', userPositions);
 
   emits('unmountChangePosition', {
     items: state.selectedEntityes,

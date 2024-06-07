@@ -1,18 +1,17 @@
 <template>
   <div>
     <h3>Создание производственного задания</h3>
+    <HeadFilter @unmount="unmountRefreshFilter" />
 
     <div v-if="!state.loader">
       <CommonTable
         :items="state.getProductionTaskAss"
-        :key="state.keyCommonTable"
         :typeWorking="WorkingType.ass"
         @unmountChangePosition="unmountChangePosition"
         @unmountSavePosition="unmountSavePosition"
       />
       <CommonTable
         :items="state.getProductionTaskMo"
-        :key="state.keyCommonTable"
         :typeWorking="WorkingType.metall"
         @unmountChangePosition="unmountChangePosition"
         @unmountSavePosition="unmountSavePosition"
@@ -28,14 +27,16 @@
 
 <script setup lang="ts">
 import CommonTable from './CommonTable.vue';
-import { onMounted, reactive, computed } from 'vue';
+import { reactive, computed } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
+import HeadFilter from './HeadFilter';
 import {
   useProductionTaskStore,
   WorkingType
 } from '../../../stores/production_task';
 import TaskByUserTable from './TaskByUserTable.vue';
 import { useUsersStore } from '@/stores/users';
+import { IFilterObjectProdTask } from './interfaces/interface';
 
 const productionTaskStore = useProductionTaskStore();
 const usersStore = useUsersStore();
@@ -55,6 +56,9 @@ const state = reactive({
 });
 
 const unmountChangePosition = ({ items, typeWorking, userPositions }) => {
+  // @ts-ignore: параметр items не используется
+  items;
+
   if (typeWorking === WorkingType.ass) {
     state.involvedUsersAss = userPositions;
   } else if (typeWorking === WorkingType.metall) {
@@ -86,19 +90,29 @@ const unmountChangePosition = ({ items, typeWorking, userPositions }) => {
   state.userPositions = merged;
   state.userPositionTableKey = uuidv4();
 };
-const unmountSavePosition = (items, typeWorking) => {};
 
-onMounted(async () => {
+const unmountSavePosition = (items, typeWorking) =>
+  console.log(items, typeWorking);
+
+const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
+  state.loader = true;
+
+  console.log(filters);
+  const parametrs = {
+    byParents: filters?.byParents,
+    byOrder: filters?.byOrder,
+    onlyDeficit: filters.onlyDeficit
+  };
+
   await productionTaskStore.fetchPlanForProductionTask({
-    workingType: WorkingType.ass
+    workingType: WorkingType.ass,
+    ...parametrs
   });
 
   await productionTaskStore.fetchPlanForProductionTask({
-    workingType: WorkingType.metall
+    workingType: WorkingType.metall,
+    ...parametrs
   });
-
   state.loader = false;
-
-  state.keyCommonTable = uuidv4();
-});
+};
 </script>
