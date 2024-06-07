@@ -1,4 +1,4 @@
-import Req from '@/js/req';
+import Req, { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
 
 export const useOperationStore = defineStore('operation', {
@@ -106,23 +106,21 @@ export const useOperationStore = defineStore('operation', {
       this.banOperationMuttation(id);
     },
     async createOperation(data) {
-      const res = await Req(`api/operation/operation`, {
+      const result = await Reqi(`api/operation/operation`, {
         method: 'post',
         body: data
       });
 
-      if (!res.ok) return false;
-      const result = await res.json();
+      if (!result) return false;
       this.addNewOperationToList(result);
     },
     async updateOperation(data) {
-      const res = await Req(`api/operation/operation/update`, {
+      const result = await Reqi(`api/operation/operation/update`, {
         method: 'post',
         body: data
       });
 
-      if (!res.ok) return false;
-      const result = await res.json();
+      if (!result) return false;
       this.updateOperationToList(result);
     },
     addNewTypeOperation(to) {

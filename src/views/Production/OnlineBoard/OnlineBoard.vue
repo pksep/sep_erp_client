@@ -18,38 +18,41 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, reactive } from 'vue';
 import BoardFilters from './BoardFilters';
 import OperationTable from './OperationTable';
 import { useProductionTaskStore } from '@/stores/production_task';
+import { IFilterObject } from './interfaces/interface';
+import { WorkingType } from '../../../stores/production_task';
 
 const productionTaskStore = useProductionTaskStore();
 const state = reactive({
   keyOperationTable: uuidv4(),
   getOnlineBoardItems: computed(() => productionTaskStore.getOnlineBoardItems),
-  workingType: 'metall',
+  workingType: WorkingType.metall,
   loader: false
 });
 
-const unmountRefreshFilter = async filters => {
-  console.log('filters:', filters);
+const unmountRefreshFilter = async (filters: IFilterObject) => {
   state.loader = true;
 
-  state.workingType = filters?.productionWorkType || 'metall';
+  state.workingType = filters?.productionWorkType || WorkingType.metall;
 
-  await productionTaskStore.fetchOnlineBoardItems({
+  const parametrs = {
     workingType: state.workingType,
     typeOperationId: filters?.typeOperationId,
     employeId: filters?.employeId,
     searchStr: filters?.searchStr,
-    byParents: filters?.byParents
-  });
+    byParents: filters?.byParents,
+    byOrder: filters?.byOrder
+  };
+
+  await productionTaskStore.fetchOnlineBoardItems(parametrs);
 
   state.loader = false;
-
   state.keyOperationTable = uuidv4();
 };
 
@@ -69,8 +72,6 @@ const printPage = () => {
     state.loader = false;
   });
 };
-
-unmountRefreshFilter();
 </script>
 
 <style scoped>

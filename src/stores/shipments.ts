@@ -177,25 +177,33 @@ export const useShipmentStore = defineStore('shipments', {
      * }
      * @returns
      */
-    async fetchShipmentsPagination(
-      data = {
-        offset: 0,
-        status: 'all',
-        date_range: {
-          start: new Date(),
-          end: new Date()
-        },
-        buyer_id: 0,
-        search_str: null
+    async fetchShipmentsPagination(data) {
+      const formattedData = {
+        ...data
+      };
+      if (data.date_range?.start && data.date_range?.end) {
+        const startDate = new Date(data.date_range.start);
+        const endDate = new Date(data.date_range.end);
+
+        const localStart = new Date(
+          startDate.getTime() - startDate.getTimezoneOffset() * 60000
+        );
+        const localEnd = new Date(
+          endDate.getTime() - endDate.getTimezoneOffset() * 60000
+        );
+        formattedData.date_range = {
+          start: localStart.toISOString().slice(0, -1),
+          end: localEnd.toISOString().slice(0, -1)
+        };
       }
-    ) {
+
       const res = await Req(`api/shipments/pagination`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify(formattedData)
       });
       if (!res.ok) return false;
 

@@ -71,11 +71,7 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 const props = defineProps({
   metall: [],
   ass: [],
-  izd: null,
-  acess: {
-    type: Boolean,
-    default: false
-  }
+  izd: null
 });
 
 const state = reactive({
@@ -88,7 +84,7 @@ const state = reactive({
 });
 
 const delPos = async pos => {
-  if (!pos?.id || !props.acess) return false;
+  if (!pos?.id) return false;
   state.loader = true;
 
   const res = await workingsStore.fetchWorkingItemDelete(pos.id);
@@ -101,7 +97,6 @@ const delPos = async pos => {
 };
 
 const changeKolShipments = async (val, inx) => {
-  if (!props.acess) return false;
   state.loader = true;
 
   setTimeout(async () => {

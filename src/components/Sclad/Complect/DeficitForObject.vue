@@ -362,13 +362,15 @@
       :key="state.keyDeepDeficitForObject"
     />
     <OperationPathMetall
-      :metaloworking="state.metal_props"
+      @unmount="unmount_operation_path_metal"
+      :metaloworkingId="state.metal_props.id"
       v-if="state.metal_props"
       :key="state.keyOperationPathMetall"
     />
 
     <OperationPathAssembly
-      :assemble="state.assembly_props"
+      @unmount="unmount_operation_path"
+      :assembleId="state.assembly_props.id"
       v-if="state.assembly_props"
       :key="state.keyOperationPathAssembly"
     />
@@ -454,6 +456,18 @@ const state = reactive({
     return result;
   })
 });
+
+const unmount_operation_path = async assemble => {
+  if (assemble?.id) {
+    assembleStore.updateProcessAssemble(assemble);
+  }
+};
+
+const unmount_operation_path_metal = async metall => {
+  if (metall?.id) {
+    metalWorkingStore.updateProcessMetallworking(metall);
+  }
+};
 
 const commonNeeds = ({ deficit_by_sclad }) => {
   if (deficit_by_sclad === undefined) return 0;
@@ -740,7 +754,7 @@ const getPrecentDone = (item, type) => {
   return precentWorksAsOperation(sclad_issue);
 };
 
-onMounted(async () => {
+const initFetch = async () => {
   state.loader = true;
   const assembly = await assembleStore.fetchAssembleById(props.assemblyIdProps);
   state.loader = false;
@@ -762,6 +776,10 @@ onMounted(async () => {
   }
 
   state.loader = false;
+};
+
+onMounted(async () => {
+  await initFetch();
 });
 </script>
 

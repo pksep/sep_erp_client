@@ -264,6 +264,7 @@ const operationStore = useOperationStore();
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
+
 const props = defineProps([
   'techProcessID',
   'izd',
@@ -429,6 +430,41 @@ const dragleaveOperation = (position, inx) => {
   state.screenY = 0;
 };
 
+const updateVarilables = async () => {
+  try {
+    const res = await techProcessStore.fetchTechProcess(props.techProcessID);
+
+    if (!res) return 0;
+    if (res.operations) operationStore.allOperationMutations(res.operations);
+    state.description = res.description;
+
+    let document_izd = [];
+    if (res.detal && res.detal.documents) document_izd = res.detal.documents;
+    if (res.product && res.product.documents)
+      document_izd = res.product.documents;
+    if (res.cbed && res.cbed.documents) document_izd = res.cbed.documents;
+    state.documentsData = res.documents;
+
+    for (const doc of document_izd) {
+      photoPreloadUrl(
+        { name: doc.path },
+        respons => {
+          if (respons.type == 'img') state.documentsData.push(doc);
+        },
+        true
+      );
+    }
+
+    state.documentsData.forEach(d => {
+      state.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path });
+    });
+    state.randomDataMedia = random(10, 999);
+  } catch (err) {
+    console.error(err);
+    operationStore.removeOperationStorage();
+  }
+};
+
 onMounted(async () => {
   await operationStore.getAllTypeOperations();
 
@@ -449,42 +485,7 @@ onMounted(async () => {
   }
 
   // если технологический процесс уже создан - получаем его
-  if (props.techProcessID) {
-    techProcessStore
-      .fetchTechProcess(props.techProcessID)
-      .then(res => {
-        console.log('TechProcess: ', res);
-
-        if (!res) return 0;
-        if (res.operations)
-          operationStore.allOperationMutations(res.operations);
-        state.description = res.description;
-
-        let document_izd = [];
-        if (res.detal && res.detal.documents)
-          document_izd = res.detal.documents;
-        if (res.product && res.product.documents)
-          document_izd = res.product.documents;
-        if (res.cbed && res.cbed.documents) document_izd = res.cbed.documents;
-        state.documentsData = res.documents;
-
-        for (const doc of document_izd) {
-          photoPreloadUrl(
-            { name: doc.path },
-            respons => {
-              if (respons.type == 'img') state.documentsData.push(doc);
-            },
-            true
-          );
-        }
-
-        state.documentsData.forEach(d => {
-          state.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path });
-        });
-        state.randomDataMedia = random(10, 999);
-      })
-      .catch(() => operationStore.removeOperationStorage());
-  }
+  if (props.techProcessID) await updateVarilables();
 });
 </script>
 <style scoped>
