@@ -245,6 +245,7 @@ const changeDatePicter = date => (state.dueDate = date);
 const emitSelectedList = () => {
   emits('unmountSavePosition', {
     items: state.selectedEntityes,
+    dueDate: state.dueDate,
     typeWorking: props.typeWorking
   });
 };
