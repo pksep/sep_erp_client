@@ -265,7 +265,7 @@
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
     />
-    <ComplectKitModal
+    <ModalComplectKit
       v-if="state.keyComplectKitModal"
       :key="state.keyComplectKitModal"
       :arr="state.toProductionArr"
@@ -297,7 +297,7 @@ import { showMessage } from '@/js/';
 import { random } from 'lodash';
 import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import ComplectKitModal from './ComplectKitModal';
+import ModalComplectKit from './ModalComplectKit';
 import UncomplectKitModal from './UncomplectKitModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';

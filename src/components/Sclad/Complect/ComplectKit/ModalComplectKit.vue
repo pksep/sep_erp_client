@@ -114,6 +114,13 @@
   <Loader v-if="state.loader" />
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Скомплектованные наборы
+ * [DiscoveryConditions]:
+ *  Кликнул "  Передать на сборку"
+ */
+
 import { random } from 'lodash';
 import { showMessage } from '@/js';
 import { useModal } from '@/extensions/useModal';

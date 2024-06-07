@@ -222,7 +222,7 @@
       </tbody>
     </table>
 
-    <MaterialParentModal
+    <ModalMaterialParent
       :mat_id="mat_id"
       v-if="mat_id"
       :key="materialParentKey"
@@ -248,7 +248,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import ShipmentsModal from './ShipmentsToMaterial';
-import MaterialParentModal from './MaterialParentModal';
+import ModalMaterialParent from './ModalMaterialParent';
 import DescriptionModal from '@/UI/DescriptionModal';
 import { reactive, onMounted, computed } from 'vue';
 import { useDeficitStore } from '@/stores/deficit.ts';

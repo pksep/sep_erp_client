@@ -214,6 +214,13 @@
 </template>
 
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Расход со склада
+ * [DiscoveryConditions]:
+ * Кликнул на " любую из 3 ячеейк (№, дата, Основание) первый ряд"
+ */
+
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import DatePicterCustom from '@/UI/DatePicter';

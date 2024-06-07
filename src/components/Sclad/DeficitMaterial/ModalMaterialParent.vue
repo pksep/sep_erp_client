@@ -177,6 +177,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Пока непонятно как проверить
+ * [DiscoveryConditions]:
+
+ */
+
 import { useModal } from '@/extensions/useModal';
 
 import { reactive, onMounted } from 'vue';

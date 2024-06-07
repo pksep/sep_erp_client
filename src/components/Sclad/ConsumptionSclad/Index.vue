@@ -95,7 +95,7 @@
     :key="state.komplectKey"
     :sh="state.selectSh"
   />
-  <ShComplit
+  <ModalShComlitUpdate
     v-if="state.selected_complit"
     :key="state.shipment_key"
     :complit="state.selected_complit"
@@ -113,7 +113,7 @@ import { random } from 'lodash';
 import KomplectCon from './KomplectCon';
 import { eSelectSpan } from '@/js/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
-import ShComplit from '@/components/Sclad/IssueToPull/ShComlitUpdateModal';
+import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate';
 import { computed, onMounted, reactive } from 'vue';
 import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
 import { dateToFormat } from '@/js/';
