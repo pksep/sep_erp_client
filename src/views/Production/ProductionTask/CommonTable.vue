@@ -1,7 +1,7 @@
 <template>
   <div class="table-container">
     <table>
-      <thead>
+      <thead class="fixed_table">
         <tr>
           <th :colspan="props.typeWorking === WorkingType.metall ? 14 : 15">
             {{
