@@ -38,6 +38,7 @@ import Actions from '@/views/settings/Actions';
 import Production from '@/views/Production/Production';
 import ProductionTask from '@/views/Production/ProductionTask/ProductionTask';
 import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask';
+import ProductionTaskByUser from '@/views/Production/ProductionTask/TaskByUser';
 
 // Components
 import AddMaterialBase from '@/components/Materials/BaseMaterialAdd';
@@ -531,6 +532,12 @@ export const routes = [
     path: '/create-production-task',
     name: 'Создание производственного задания',
     component: CreateProductionTask
+  },
+  {
+    path: '/task-by-user/:taskId/:userId',
+    name: 'Производственное задание для пользователя',
+    component: ProductionTaskByUser,
+    props: true
   },
   {
     path: '/:catchAll(.*)',
