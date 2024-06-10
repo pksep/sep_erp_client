@@ -39,6 +39,17 @@ type Employee = {
   tabel: string;
 };
 
+export enum StatusProductionTask {
+  active = 'Действующee',
+  inactive = 'Не действующee',
+  archive = 'Архив'
+}
+
+export interface IUpdateStatusProductionTaskData {
+  productionTaskId: number;
+  status: StatusProductionTask;
+}
+
 export interface IProductionTaskPositions {
   id: number;
   quantity: number;
@@ -49,9 +60,14 @@ export interface ICreateProductionTaskData {
   readonly typeWork: WorkerType;
   readonly positions: IProductionTaskPositions[];
 }
-
 interface IGetProductionTaskPafination {
   page: number;
+  status?: StatusProductionTask;
+}
+
+interface IGetTaskByUser {
+  taskId: number;
+  userId: number;
 }
 
 export const useProductionTaskStore = defineStore('production_task', {
@@ -124,6 +140,30 @@ export const useProductionTaskStore = defineStore('production_task', {
       if (!result) return false;
       this.refreshProductionTask(result);
     },
+    async updateStatusProductionTask(data: IUpdateStatusProductionTaskData) {
+      const result = await Reqi(`api/production-task/update-status`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!result) return false;
+      this.refreshStatusProductionTask(data);
+    },
+    async getTaskByUser(data: IGetTaskByUser) {
+      const result = await Reqi(`api/production-task/get-by-user`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+
+      return result;
+    },
     refreshPlanProductionTask(result, wType: WorkingType) {
       wType === WorkingType.ass
         ? (this._planProductionTaskAss = result)
@@ -132,9 +172,19 @@ export const useProductionTaskStore = defineStore('production_task', {
     refreshOnlineBoardItems(result) {
       this._onlineBoardItems = result || [];
     },
+    cleanProductionTask() {
+      this._productionTask = [];
+    },
     refreshProductionTask(result) {
       this._productionTask = this._productionTask.concat(result.rows);
       this._countProductionTask = result.count;
+    },
+    refreshStatusProductionTask(result: IUpdateStatusProductionTaskData) {
+      const findProductionTask = this._productionTask.find(
+        el => el.id === result.productionTaskId
+      );
+      if (!findProductionTask) return;
+      findProductionTask.status = result.status;
     }
   }
 });

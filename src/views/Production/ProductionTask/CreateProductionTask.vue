@@ -16,7 +16,7 @@
         @unmountChangePosition="unmountChangePosition"
         @unmountSavePosition="unmountSavePosition"
       />
-      <TaskByUserTable
+      <TaskByUsersTable
         :userPositions="state.userPositions"
         :key="state.userPositionTableKey"
       />
@@ -34,7 +34,7 @@ import {
   useProductionTaskStore,
   WorkingType
 } from '../../../stores/production_task';
-import TaskByUserTable from './TaskByUserTable.vue';
+import TaskByUsersTable from './TaskByUsersTable.vue';
 import { useUsersStore } from '@/stores/users';
 import { IFilterObjectProdTask } from './interfaces/interface';
 import { ICreateProductionTaskData } from './CreateProductionTask.vue';
@@ -113,7 +113,6 @@ const unmountSavePosition = async ({
     };
   });
 
-  console.log(positions);
   const data: ICreateProductionTaskData = {
     typeWork,
     dueDate,

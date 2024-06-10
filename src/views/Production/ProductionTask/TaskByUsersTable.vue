@@ -1,7 +1,7 @@
 <template>
   <div>
     <table>
-      <thead>
+      <thead class="fixed_table">
         <th>Табельный номер</th>
         <th>ФИО</th>
         <th>Кол-во позиций</th>
@@ -18,7 +18,17 @@
           </td>
           <td class="center">{{ user.positionLength }}</td>
           <td class="center"></td>
-          <td class="center"></td>
+          <td class="center">
+            <span
+              class="href hover"
+              @click="
+                router.push(
+                  `/task-by-user/${props.productionTaskId}/${user.id}`
+                )
+              "
+              >Смотреть</span
+            >
+          </td>
         </tr>
       </tbody>
     </table>
@@ -27,11 +37,17 @@
 
 <script setup>
 import { onMounted } from 'vue';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
 
 const props = defineProps({
   userPositions: {
     type: Array,
     default: () => []
+  },
+  productionTaskId: {
+    type: Number
   }
 });
 

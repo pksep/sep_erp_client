@@ -1,10 +1,7 @@
 <template>
   <div>
     <table>
-      <thead>
-        <tr>
-          <th colspan="12">ЗАНЯТОСТЬ СОТРУДНИКОВ по действующим заданиям</th>
-        </tr>
+      <thead class="fixed_table">
         <tr>
           <th rowspan="2">Табельный номер</th>
           <th rowspan="2">ФИО</th>
