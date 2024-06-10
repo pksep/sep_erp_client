@@ -1,6 +1,9 @@
 <template>
   <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount_working', props.select_worker_id)"
+    ></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Заказ</h3>
@@ -53,9 +56,7 @@
                 />
               </th>
             </tr>
-            {{
-              console.log(state.komplect, 'komplect')
-            }}
+
             <tr
               v-for="item of state.komplect"
               :key="item.id"

@@ -14,6 +14,7 @@ export const useProvidersStore = defineStore('providers', {
     _searchProvider: [],
 
     _deliveries: [],
+    _deliveriesCount: 0,
     _waybills: [],
     _waybillsCount: 0,
     _waybillsSort: [],
@@ -35,6 +36,7 @@ export const useProvidersStore = defineStore('providers', {
     allProviderCount: state => state._providersCount,
     getSetProvider: state => state._oneProvider,
     getAllDeliveries: state => state._deliveries,
+    getAllDeliveriesCount: state => state._deliveriesCount,
     getAllWaybills: state => state._waybills,
     getAllWaybillsCount: state => state._waybillsCount,
     getMaterialProvider: state => state._material,
@@ -233,6 +235,9 @@ export const useProvidersStore = defineStore('providers', {
     },
     setAllDeliveries(result) {
       this._deliveries = result;
+    },
+    clearDelivery() {
+      this._deliveries = [];
     },
     setAllDeliveriesPagination(result) {
       this._deliveries = this._deliveries.concat(result.rows);

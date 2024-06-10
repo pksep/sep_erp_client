@@ -4,7 +4,7 @@
     <div>
       <div class="block header_block">
         <DatePicterRange
-          @unmount="changeDatePicterRange"
+          @unmount_handler="changeDatePicterRange"
           :fromTodayTime="true"
         />
       </div>
@@ -22,7 +22,11 @@
     />
 
     <div style="width: fit-content">
-      <div class="scroll-table" style="width: 99%; height: 550px">
+      <div
+        class="scroll-table"
+        @scroll="callPagination"
+        style="width: 99%; height: 550px"
+      >
         <table>
           <tr class="fixed_table_10">
             <th>№ Заказа</th>
@@ -200,10 +204,11 @@ import { eSelectSpan } from '@/js/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { useProvidersStore } from '@/stores/providers.ts';
 import { useAuthStore } from '@/stores/auth.ts';
-import { reactive, onMounted, computed } from 'vue';
+import { reactive, computed, watch } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useWorkingStore } from '@/stores/working';
 import { dateToTimestampFormat } from '@/js';
+import { handleScroll } from '@/js/pagination';
 
 const workingsStore = useWorkingStore();
 const authStore = useAuthStore();
@@ -214,6 +219,7 @@ const state = reactive({
   searchString: '',
   dateRange: null,
   select_nav: 1,
+  isScrolling: false,
 
   showAddOrder: false,
   AddOrderKey: random(1, 999),
@@ -243,6 +249,8 @@ const state = reactive({
   middleware_delivery: [],
   dataToShow: [],
   update_mini_nav: 0,
+  getAllDeliveriesCount: computed(() => providerStore.getAllDeliveriesCount),
+  getWorkingsCount: computed(() => workingsStore.getWorkingsCount),
   getAllDeliveries: computed(() => providerStore.getAllDeliveries),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   getWorkings: computed(() => workingsStore.getWorkings),
@@ -255,9 +263,28 @@ const state = reactive({
     )
   )
 });
-
+watch(
+  () => state.dateRange,
+  async (newVal, oldVal) => {
+    if (
+      (String(newVal.end) !== String(oldVal?.end) &&
+        String(newVal.start) !== String(oldVal?.start)) ||
+      !state.dateRange
+    ) {
+      state.loader = true;
+      clearPaginationData();
+      state.arhives = false;
+      providerStore.clearDelivery();
+      workingsStore.clearWorkings();
+      await updateData();
+      state.loader = false;
+    }
+  }
+);
 const unmount_order = async () => {
   state.loader = true;
+  providerStore.clearDelivery();
+  workingsStore.clearWorkings();
   await updateData();
   state.order_parametr = null;
   state.loader = false;
@@ -266,10 +293,7 @@ const unmount_order = async () => {
 const unmount_working = async _id => {
   if (!_id) return false;
   workingsStore.deleteOneWorkign(_id);
-  const works = await workingsStore.fetchOneWorking(_id);
-  openWorkers(works);
-
-  sortWorkers();
+  await workingsStore.fetchOneWorking(_id);
 };
 
 const addOrder = () => {
@@ -285,20 +309,15 @@ const getDetals = order => {
 };
 
 const selectOrder = (order, span) => {
-  console.log('order material: ', order);
   state.order = order;
   state.span = eSelectSpan(state.span, span);
 };
 
 const changeDatePicterRange = async val => {
-  state.loader = true;
-  clearPaginationData();
   state.dateRange = {
     start: dateToTimestampFormat(val.start),
     end: dateToTimestampFormat(val.end)
   };
-  await updateData();
-  state.loader = false;
 };
 
 const clearPaginationData = () => {
@@ -307,15 +326,18 @@ const clearPaginationData = () => {
 };
 
 const filterType = async number => {
-  // state.show_all = false;
-
-  // state.show_metall = false;
+  if (number === state.select_nav && number !== 5) return;
   state.show_work = false;
   state.show_dev = false;
   state.loader = true;
+  if (number !== 5) {
+    state.arhives = false;
+  }
   clearPaginationData();
-  state.select_nav = number;
-  await updateData();
+
+  providerStore.clearDelivery();
+  workingsStore.clearWorkings();
+
   if (number === 1) {
     state.show_work = true;
     state.show_dev = true;
@@ -324,39 +346,11 @@ const filterType = async number => {
   } else if (number < 5) {
     state.show_work = true;
   } else if (number === 5) {
-    state.arhives = true;
+    state.arhives = !state.arhives;
   }
+  state.select_nav = number;
+  await updateData();
   state.loader = false;
-  // Очищаем временныйе массивы
-  // workingsStore.filterToSearchWorkings('');
-  // filterStrAss('');
-  // filterStrMetall('');
-
-  // switch (number) {
-  //   case 1: // Показать все
-  //     state.show_dev = true;
-  //     state.show_all = true;
-  //     break;
-  //   case 2: // Показать от поставщика
-  //     state.show_dev = true;
-  //     break;
-  //   case 3: // Показать от Сборки
-  //     state.show_ass = true;
-  //     break;
-  //   case 4: // Показать от Металлообработки
-  //     state.show_metall = true;
-  //     break;
-  //   case 5: // Получаем архив и заменяем все на Архив
-  //     state.arhives = !state.arhives;
-
-  //     if (!state.arhives) {
-  //       state.update_mini_nav = 1;
-  //       nextTick(() => (state.update_mini_nav = 0));
-  //       filterType(1);
-  //     } else getArchives();
-
-  //     break;
-  // }
 };
 const updateData = async () => {
   state.loader = true;
@@ -380,120 +374,58 @@ const updateData = async () => {
   state.loader = false;
 };
 
-// const getArchives = async () => {
-//   state.loader = true;
-//   await updateDataWorkings();
-//   state.loader = false;
-// };
-
 const openWorkers = obj => {
   state.select_worker_id = obj.id;
   state.show_worker = true;
   state.key_worker = random(1, 999);
 };
 
-const sortWorkers = () => {
-  // state.assembles = state.getWorkings.filter(
-  //   el => el?.type && el.type == 'ass' && el.ban == state.arhives
-  // );
-  // state.metalloworkings = state.getWorkings.filter(
-  //   el => el?.type && el.type == 'metall' && el.ban == state.arhives
-  // );
-};
-
 const keySearch = async str => {
   state.loader = true;
   clearPaginationData();
+  state.arhives = false;
   state.searchString = str;
-  // await updateData();
+  providerStore.clearDelivery();
+  workingsStore.clearWorkings();
+  await updateData();
   state.loader = false;
-  // switch (state.select_nav) {
-  //   case 1: // Показать все
-  //     workingsStore.filterToSearchWorkings(str);
-  //     filterStrAss(str);
-  //     filterStrMetall(str);
-  //     break;
-  //   case 2: // Показать от поставщика
-  //     state.show_dev = true;
-  //     break;
-  //   case 3: // Показать от Сборки
-  //     state.show_work = true;
-  //     filterStrAss(str);
-  //     break;
-  //   case 4: // Показать от Металлообработки
-  //     filterStrMetall(str);
-  //     state.show_metall = true;
-  //     break;
-  //   case 5: // Получаем архив и заменяем все на Архив
-  //     workingsStore.filterToSearchWorkings(str);
-  //     filterStrAss(str);
-  //     filterStrMetall(str);
-  //     break;
-  // }
 };
 
-// const filterStrAss = str => {
-//   if (!state.middleware_ass.length) state.middleware_ass = state.assembles;
-
-//   if (!str) return (state.assembles = state.middleware_ass);
-
-//   state.assembles = state.middleware_ass.filter(its => {
-//     let is_find = false;
-//     if (!its?.items) return is_find;
-
-//     for (const item of its.items) {
-//       const obj = item?.cbed || item?.product;
-//       if (!obj) continue;
-
-//       const find =
-//         obj.articl?.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
-//         obj.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1;
-
-//       if (find) is_find = true;
-//     }
-
-//     return is_find;
-//   });
-// };
-
-// const filterStrMetall = str => {
-//   if (!state.middleware_metal.length)
-//     state.middleware_metal = state.metalloworkings;
-
-//   if (!str) return (state.metalloworkings = state.middleware_metal);
-
-//   state.metalloworkings = state.middleware_metal.filter(its => {
-//     let is_find = false;
-//     if (!its?.items) return is_find;
-
-//     for (const item of its.items) {
-//       const obj = item?.detal;
-//       if (!obj) continue;
-
-//       const find =
-//         obj.articl?.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
-//         obj.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1;
-
-//       if (find) is_find = true;
-//     }
-
-//     return is_find;
-//   });
-// };
-
-onMounted(async () => {
+const paginationFetch = async () => {
   state.loader = true;
-
-  // await updateData();
-
-  // sortWorkers();
-
+  state.currentPage += 1;
+  await updateData();
   state.loader = false;
-});
+};
+
+const changeScroll = parametr => {
+  state.isScrolling = parametr;
+};
+
+const callPagination = event => {
+  state.loader = true;
+  handleScroll(
+    event,
+    paginationFetch,
+    state.getAllDeliveriesCount + state.getWorkingsCount,
+    state.getAllDeliveries.length + state.getWorkings.length,
+    changeScroll,
+    state.isScrolling,
+    '.scroll-table',
+    document
+  );
+  state.loader = false;
+};
 </script>
 
 <style scoped>
 .tooltiptext {
   margin-top: 40px;
+}
+.scroll-table {
+  user-select: none;
+  width: 100%;
+  height: 70vh !important;
+  overflow-y: scroll;
 }
 </style>

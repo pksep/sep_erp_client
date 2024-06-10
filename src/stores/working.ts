@@ -169,6 +169,7 @@ export const useWorkingStore = defineStore('working', {
     addOneWorking(working) {
       this._workings.push(working);
     },
+
     deleteOneWorkign(_id) {
       this._workings = this._workings.filter(el => el.id != _id);
     },
