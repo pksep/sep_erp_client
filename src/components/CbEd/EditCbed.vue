@@ -39,7 +39,7 @@
               :getOneMaterial="false"
               :allMaterial="state.listMaterials"
             />
-            <BaseDetalModal
+            <ModalBaseDetal
               v-if="state.showBFM"
               :key="state.generateKeyBFM"
               @responsDetal="responsDetal"
@@ -291,7 +291,7 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import TechProcess from '@/components/BaseDetal/TechProcessModal';
-import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
+import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import { onMounted, reactive, watch, computed } from 'vue';

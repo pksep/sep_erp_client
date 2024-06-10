@@ -266,7 +266,7 @@
       :key="state.keyDefKomplectObject"
       v-if="state.selectedAss && state.keyDefKomplectObject"
     />
-    <ProductModalInfo
+    <ModalProduct
       :id="state.parametrs_product"
       :key="state.informModalKey"
       v-if="state.parametrs_product"
@@ -288,7 +288,7 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import AddWaybill from '@/components/Sclad/Complect/AddWaybill';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Assembly/OperationPathModal';
 import DeficitForObject from '@/components/Sclad/Complect/DeficitForObject';

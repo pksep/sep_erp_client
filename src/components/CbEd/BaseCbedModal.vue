@@ -159,7 +159,7 @@
       :key="cbedModalKey"
       v-if="parametrs_cbed"
     />
-    <ProductModalInfo
+    <ModalProduct
       :id="parametrs_product"
       :key="productModalKey"
       v-if="parametrs_product"
@@ -170,7 +170,7 @@
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/useModal';
 import { useCbedStore } from '@/stores/cbed';

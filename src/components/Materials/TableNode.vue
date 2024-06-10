@@ -125,7 +125,7 @@ const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/CbedModal')
 );
 const ModalProduct = defineAsyncComponent(
-  () => import('@/components/BaseProduct/ProductModal')
+  () => import('@/components/BaseProduct/ModalProduct')
 );
 
 const props = defineProps({

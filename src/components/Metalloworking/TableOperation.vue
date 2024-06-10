@@ -562,7 +562,7 @@
       :key="state.shipmentKey"
       :izd="state.izdForSchipment"
     />
-    <ProductListModal
+    <ModalProductList
       v-if="state.selectDetal"
       :key="state.keyParentsModal"
       :cbeds="state.selectDetal.cbed"
@@ -605,7 +605,7 @@ import { showMessage } from '@/js/';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import DescriptionModal from '@/UI/DescriptionModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import ProductListModal from '@/components/BaseProduct/ProductListModal';
+import ModalProductList from '@/components/BaseProduct/ModalProductList';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
 import { moreMinusNum } from '@/js/methods';

@@ -425,7 +425,7 @@
       v-if="state.show_position"
       @unmount="unmount_position"
     />
-    <BaseDetalModal
+    <ModalBaseDetal
       :key="state.detalModalKey"
       v-if="state.detalModalIs"
       :getListDetal="state.scladArr"
@@ -437,7 +437,7 @@
       :getListCbed="state.scladArr"
       @responsCbed="unmount_product"
     />
-    <BaseProductModal
+    <ModalAllProduct
       :key="state.izdModalKey"
       v-if="state.izdModalIs"
       :getListCbed="state.scladArr"
@@ -454,7 +454,7 @@
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
     />
-    <ProductModalInfo
+    <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
@@ -501,11 +501,11 @@ import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
+import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import { returnTypePosition, posToDeliveries } from '@/js/methods';
 import ProviderList from '@/components/BaseProvider/ProviderModal';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
-import BaseProductModal from '@/components/BaseProduct/AllProductModal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { useProvidersStore } from '@/stores/providers.ts';
 import { onMounted, reactive, computed, watch } from 'vue';

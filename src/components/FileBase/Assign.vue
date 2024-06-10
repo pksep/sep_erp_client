@@ -36,7 +36,7 @@
       Присвоить к Пользователю
     </button>
   </div>
-  <BaseDetalModal
+  <ModalBaseDetal
     v-if="state.showBFM"
     :key="state.generateKeyBFM"
     :get_one="true"
@@ -48,12 +48,12 @@
     :get_one="true"
     @responsCbed="responsCbed"
   />
-  <BaseProductModal
+  <ModalAllProduct
     v-if="state.showBFProduct"
     :key="state.generateKeyBFProduct"
     @unmount="responsProduct"
   />
-  <BaseEquipment
+  <ModalBaseEquipment
     :key="state.generateKeyBFEquipment"
     v-if="state.showBFEquipment"
     @unmount_eq="responsEquipment"
@@ -102,12 +102,12 @@ import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import ListBuyer from '@/components/BaseBuyer/BaseBuyerModal';
 import ModalUsersList from '@/components/Users/ModalListUser';
-import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
+import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import ListProvider from '@/components/BaseProvider/ListProvider';
 import ModalBaseInventary from '@/components/Inventary/ModalBaseInventary';
-import BaseEquipment from '@/components/Equipment/ModalBaseEquipment';
+import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
-import BaseProductModal from '@/components/BaseProduct/AllProductModal';
+import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMaterialStore } from '@/stores/material';
 import { useCbedStore } from '@/stores/cbed';

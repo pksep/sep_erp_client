@@ -79,7 +79,7 @@
       :key="state.cbedModalKey"
       v-if="state.selectCbed?.id"
     />
-    <ProductModalInfo
+    <ModalProduct
       :id="state.selectProduct?.id"
       :key="state.productModalKey"
       v-if="state.selectProduct?.id"
@@ -99,7 +99,7 @@ import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { dateToFormat } from '@/js';
 
 const props = defineProps({

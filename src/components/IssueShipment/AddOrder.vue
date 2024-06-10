@@ -267,18 +267,18 @@
       </div>
     </div>
 
-    <ProductList
+    <ModalAllProduct
       v-if="state.showProduct"
       :key="state.keyProductModal"
       @unmount="unmount_product"
     />
-    <BaseProductAllModal
+    <ModalBaseProductAll
       v-if="state.showModalDetalCb"
       :key="state.keyModalDetalCb"
       :enum="'two'"
       @unmount="responseDetalCb"
     />
-    <ProductModalInfo
+    <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
@@ -334,10 +334,10 @@ import HistoryActions from '@/components/HistoryAction';
 import BaseBuyer from '@/components/BaseBuyer/ListBuyer';
 import DetalModal from '@/components/BaseDetal/DetalModal';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
-import ProductList from '@/components/BaseProduct/AllProductModal';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
-import BaseProductAllModal from '@/components/BaseProduct/BaseProductAllModal';
+import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { dateToTimestampFormat, dateToFormat } from '@/js';

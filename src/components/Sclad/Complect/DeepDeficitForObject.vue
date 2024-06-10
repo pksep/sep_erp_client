@@ -505,7 +505,7 @@
       :key="state.keyOperationPathAssembly"
     />
 
-    <ShipmentsOpen
+    <ModalShipments
       :key="state.key_modal_shipments"
       v-if="state.shipments_id"
       :id_shipments="state.shipments_id"
@@ -533,7 +533,7 @@ import CbedModalInfo from '@/components/CbEd/CbedModal';
 import ModalWorker from '@/components/Sclad/ModalWorker';
 import { precentWorksAsOperation } from '@/js/operation';
 import DetalModal from '@/components/BaseDetal/DetalModal';
-import ShipmentsOpen from '@/components/IssueShipment/ShipmentsModal';
+import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';

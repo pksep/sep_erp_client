@@ -216,19 +216,26 @@
     :key="state.cbedModalKey"
     v-if="state.parametrs_cbed"
   />
-  <ProductModalInfo
+  <ModalProduct
     :id="state.parametrs_product"
     :key="state.productModalKey"
     v-if="state.parametrs_product"
   />
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /addorder/false/1/0  Прикрепить к заказу
+ * [DiscoveryConditions]:
+ * Кликнул на ":Добавить СБ/деталь"
+ */
+
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import { useModal } from '@/extensions/useModal';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DetalModal from '@/components/BaseDetal/DetalModal';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, onMounted, reactive } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';

@@ -49,7 +49,7 @@
     </tr>
   </table>
 
-  <ProductModalInfo
+  <ModalProduct
     :id="state.parametrs_product"
     :key="state.productModalKey"
     v-if="state.parametrs_product"
@@ -65,7 +65,7 @@
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import PromptMiniModal from '@/UI/PromptMiniModal';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import useRevisionTable from '@/extensions/useRevisionTable';
 import { reactive, onMounted, computed } from 'vue';
 import { useProductStore } from '@/stores/product';

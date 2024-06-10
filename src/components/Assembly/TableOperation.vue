@@ -508,7 +508,7 @@
       :key="state.shipmentKey"
       :izd="state.izdForSchipment"
     />
-    <ProductModalInfo
+    <ModalProduct
       :id="state.parametrs_obj"
       :key="state.modal_product_key"
       v-if="state.modal_product_key"
@@ -547,7 +547,7 @@ import { showMessage } from '@/js/';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
 import DescriptionModal from '@/UI/DescriptionModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Assembly/OperationPathModal';
 

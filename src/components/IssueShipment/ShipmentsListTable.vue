@@ -116,7 +116,7 @@
         </tr>
       </table>
     </td>
-    <ShipmentsModal
+    <ModalShipments
       :key="state.key_modal_shipments"
       v-if="state.ship_id"
       :id_shipments="state.ship_id"
@@ -132,7 +132,7 @@
 <script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import ShipmentsModal from './ShipmentsModal';
+import ModalShipments from './ModalShipments';
 import { handleScroll } from '@/js/pagination';
 import ModalWorker from '@/components/Sclad/ModalWorker';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';

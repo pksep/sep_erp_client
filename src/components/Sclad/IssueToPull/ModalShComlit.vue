@@ -191,7 +191,7 @@
           </div>
         </div>
       </div>
-      <KomplectModal
+      <ModalKomplect
         v-if="state.parametrs_komplect"
         :key="state.komplect_generate_key"
         :parametrs="state.parametrs_komplect"
@@ -235,7 +235,7 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import TableDocument from '@/components/FileBase/TableDocument';
-import KomplectModal from '@/components/IssueShipment/KomplectModal';
+import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import { dateToFormat, showMessage } from '@/js';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';

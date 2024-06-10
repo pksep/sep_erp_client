@@ -217,6 +217,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /cbed База сборочных единиц
+ * [DiscoveryConditions]:
+ * Кликнул на ячейку со сборочной единицей в модальном окне на кнопку -> "Полная спецификация"
+ */
+
 import print from 'print-js';
 import { showMessage } from '../../js';
 import { isEmpty, random } from 'lodash';

@@ -217,7 +217,7 @@
       :key="cbedModalKey"
       v-if="state.open_cbed"
     />
-    <ProductModalInfo
+    <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
@@ -262,7 +262,7 @@ import PromptMiniModal from '@/UI/PromptMiniModal';
 import { moreMinusNum, returnDificit } from '@/js/methods';
 import DescriptionModal from '@/UI/DescriptionModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Assembly/OperationPathModal';
 import { useAssembleStore } from '@/stores/assemble.ts';

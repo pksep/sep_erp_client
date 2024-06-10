@@ -233,7 +233,7 @@
       :key="state.shipmentKey"
       :acess="state.hasAcess"
     />
-    <ProductModalInfo
+    <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
@@ -253,7 +253,7 @@ import { showMessage } from '@/js/';
 import DescriptionModal from '@/UI/DescriptionModal';
 import { returnShipmentsDate } from '@/js/operation';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import NormTimeOperation from '@/components/Sclad/NormTimeOperationModal';

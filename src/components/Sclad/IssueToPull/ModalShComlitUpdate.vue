@@ -184,7 +184,7 @@
           </div>
         </div>
       </div>
-      <KomplectModal
+      <ModalKomplect
         v-if="state.parametrs_komplect"
         :key="state.komplect_generate_key"
         :parametrs="state.parametrs_komplect"
@@ -228,7 +228,7 @@ import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import TableDocument from '@/components/FileBase/TableDocument';
-import KomplectModal from '@/components/IssueShipment/KomplectModal';
+import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
 import { differencesShipments } from '@/js/';
 import { useModal } from '@/extensions/useModal';

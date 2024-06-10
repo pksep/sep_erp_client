@@ -201,7 +201,7 @@
       @unmount_instrument="unmount_instrument"
       :listInstrument="state.toolList"
     />
-    <BaseEquipment
+    <ModalBaseEquipment
       :key="state.eqKey"
       v-if="state.eqIsShow"
       @unmount_eq="unmount_eq"
@@ -220,7 +220,7 @@ import AddContact from './AddContact';
 import { random, isEmpty } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
-import BaseEquipment from '@/components/Equipment/ModalBaseEquipment';
+import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';

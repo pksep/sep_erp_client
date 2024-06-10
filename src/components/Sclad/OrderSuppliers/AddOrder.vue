@@ -319,7 +319,7 @@
       :key="state.keyWhenModalGenerateFileOpen"
     />
 
-    <ProductModalInfo
+    <ModalProduct
       v-if="state.parametrs_object && state.product_modal_key"
       :id="state.parametrs_object"
       :key="state.product_modal_key"
@@ -364,7 +364,7 @@ import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 import { posToDeliveries, returnTypePosition } from '@/js/methods';
 import ProviderList from '@/components/BaseProvider/ProviderModal';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import AddPosition from '@/components/Sclad/ComingToSclad/NewPosition';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';

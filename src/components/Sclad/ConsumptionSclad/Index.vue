@@ -101,7 +101,7 @@
     :complit="state.selected_complit"
     @unmount="unmount_complit_modal"
   />
-  <ShipmentsModal
+  <ModalShipments
     v-if="state.key_modal_shipments && state.selectSh.id"
     :key="state.key_modal_shipments"
     :id_shipments="state.selectSh.id"
@@ -115,7 +115,7 @@ import { eSelectSpan } from '@/js/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate';
 import { computed, onMounted, reactive } from 'vue';
-import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
+import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import { dateToFormat } from '@/js/';
 import { useShipmentStore } from '@/stores/shipments';
 

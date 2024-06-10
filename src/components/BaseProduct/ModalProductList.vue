@@ -47,6 +47,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /complectmetall Комплектация Металлообработки
+ * [DiscoveryConditions]:
+ * Кликнул на ячейку в колонке Принадлежность "Иконка крестика"
+ */
+
 import { useModal } from '@/extensions/useModal';
 
 const emits = defineEmits(['unmount']);

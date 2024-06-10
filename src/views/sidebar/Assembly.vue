@@ -373,7 +373,7 @@
       :key="state.cbedModalKey"
       v-if="state.open_cbed"
     />
-    <ProductModalInfo
+    <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
@@ -399,7 +399,7 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import { usePrintTable } from '@/extensions/usePrintTable';
 import OperationModal from '@/components/Sclad/WorkingsOperations';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Assembly/OperationPathModal';
 import { useAssembleStore } from '@/stores/assemble.ts';

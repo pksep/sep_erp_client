@@ -853,7 +853,7 @@
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
     />
-    <ShipmentsOpen
+    <ModalShipments
       :key="state.key_modal_shipments"
       v-if="state.shipments_id"
       :id_shipments="state.shipments_id"
@@ -903,7 +903,7 @@ import DetalModal from '@/components/BaseDetal/DetalModal';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import { returnShipmentsDate, returnStatus } from '@/js/operation';
-import ShipmentsOpen from '@/components/IssueShipment/ShipmentsModal';
+import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing';
 import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';

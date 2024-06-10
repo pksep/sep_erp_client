@@ -40,7 +40,7 @@
       </div>
     </div>
   </div>
-  <ShipmentsModal
+  <ModalShipments
     :key="state.key_modal_shipments"
     v-if="state.shipments_id"
     :id_shipments="state.shipments_id"
@@ -55,7 +55,7 @@
 <script setup>
 import { random } from 'lodash';
 import ModalWorker from '../ModalWorker';
-import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
+import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import { useModal } from '@/extensions/useModal';
 import { dateToFormat } from '@/js';
 import { reactive, onMounted, computed } from 'vue';

@@ -51,7 +51,7 @@
         </div>
       </div>
     </div>
-    <ProductModalInfo
+    <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
@@ -59,8 +59,15 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /addorder/false/1/0 Прикрепить к заказу
+ * [DiscoveryConditions]:
+ * Кликнул на "Выбрать изделие - Выбрать"
+ */
+
 import { random } from 'lodash';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/useModal';

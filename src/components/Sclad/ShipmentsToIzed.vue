@@ -88,7 +88,7 @@
       </div>
     </div>
   </div>
-  <ShipmentsModal
+  <ModalShipments
     :key="state.key_modal_shipments"
     v-if="state.shipments_id"
     :id_shipments="state.shipments_id"
@@ -110,7 +110,7 @@
 
 import { random } from 'lodash';
 import ModalWorker from './ModalWorker';
-import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
+import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import { reactive, onMounted } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';

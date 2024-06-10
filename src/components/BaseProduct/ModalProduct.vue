@@ -129,6 +129,13 @@
   />
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /assembly Сборка
+ * [DiscoveryConditions]:
+ * Кликнул на ячейку с товаром в колонке сборок с типом Изд.
+ */
+
 import { random, isEmpty } from 'lodash';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';

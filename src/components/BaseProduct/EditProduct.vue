@@ -47,7 +47,7 @@
                 :getOneMaterial="false"
                 :allMaterial="state.listMaterials"
               />
-              <BaseDetalModal
+              <ModalBaseDetal
                 v-if="state.showBFM"
                 :key="state.generateKeyBFM"
                 @responsDetal="responsDetal"
@@ -317,7 +317,7 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
 import TableDocument from '@/components/FileBase/TableDocument';
 import TechProcess from '@/components/BaseDetal/TechProcessModal';
-import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
+import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import BaseFileModal from '@/components/FileBase/BaseFilesModal';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
