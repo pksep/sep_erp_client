@@ -58,9 +58,6 @@ const state = reactive({
 });
 
 const unmountChangePosition = ({ items, typeWorking, userPositions }) => {
-  // @ts-ignore: параметр items не используется
-  items;
-
   if (typeWorking === WorkingType.ass) {
     state.involvedUsersAss = userPositions;
   } else if (typeWorking === WorkingType.metall) {
@@ -88,6 +85,8 @@ const unmountChangePosition = ({ items, typeWorking, userPositions }) => {
   state.involvedUsersMo.forEach(el =>
     merged.push({ ...el, positionLength: el.positions.length })
   );
+
+  productionTaskStore.setSelectedPlan(items);
 
   state.userPositions = merged;
   state.userPositionTableKey = uuidv4();
