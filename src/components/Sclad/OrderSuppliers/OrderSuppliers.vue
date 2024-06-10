@@ -3,7 +3,10 @@
     <h3>Заказано у поставщиков</h3>
     <div>
       <div class="block header_block">
-        <DatePicterRange @unmount="changeDatePicterRange" />
+        <DatePicterRange
+          @unmount="changeDatePicterRange"
+          :fromTodayTime="true"
+        />
       </div>
     </div>
 
@@ -45,7 +48,7 @@
               v-if="state.show_dev"
               @click="e => selectOrder(order, e.target.parentElement)"
             >
-              <td class="center">П{{ order.name }}</td>
+              <td class="center">{{ order.name }}</td>
               <td class="center">
                 {{ new Date(order.createdAt).toLocaleDateString('ru-RU') }}
               </td>
@@ -165,103 +168,6 @@
               </td>
             </tr>
           </tbody>
-
-          <!-- Assembly-->
-          <tbody v-for="ass of state.assembles" :key="ass">
-            <tr class="td-row" v-if="state.show_ass" @click="openWorkers(ass)">
-              <td class="center">C{{ ass.number_order }}</td>
-              <!-- Номер заказа -->
-              <td class="center">{{ ass.date_order }}</td>
-              <!-- Дата заказа -->
-              <td class="center">Сборка</td>
-              <!-- Поставщик -->
-              <td class="center">{{ ass.date_order }}</td>
-              <!-- Номер счета и дата -->
-              <td class="center">-</td>
-              <!-- Сумма -->
-              <td class="center">-</td>
-              <!-- Дата прихода -->
-              <td>В работе</td>
-              <!-- Статус -->
-              <td class="center tooltip">
-                <!-- Подробнее -->
-                <div class="tooltiptext">
-                  <table>
-                    <tr>
-                      <th>Артикул</th>
-                      <th>Наименование</th>
-                      <th>Кол-во</th>
-                      <th>Примечание</th>
-                    </tr>
-                    <tbody>
-                      <tr v-for="item of ass.items" :key="item.id">
-                        <td>{{ item.cbed?.articl || item.product?.articl }}</td>
-                        <td>{{ item.cbed?.name || item.product?.name }}</td>
-                        <td>{{ item.count_shipments }}</td>
-                        <td>{{ item.description }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                <img
-                  src="@/assets/img/link.jpg"
-                  class="link_img"
-                  atl="Показать"
-                />
-              </td>
-            </tr>
-          </tbody>
-          <!-- Metalloworking-->
-          <tbody v-for="metal of state.metalloworkings" :key="metal">
-            <tr
-              class="td-row"
-              v-if="state.show_metall"
-              @click="openWorkers(metal)"
-            >
-              <td class="center">М{{ metal.number_order }}</td>
-              <!-- Номер заказа -->
-              <td class="center">{{ metal.date_order }}</td>
-              <!-- Дата заказа -->
-              <td class="center">Металлообработка</td>
-              <!-- Поставщик -->
-              <td class="center">{{ metal.date_order }}</td>
-              <!-- Номер счета и дата -->
-              <td class="center">-</td>
-              <!-- Сумма -->
-              <td class="center">-</td>
-              <!-- Дата прихода -->
-              <td>В работе</td>
-              <!-- Статус -->
-              <td class="center tooltip">
-                <!-- Подробнее -->
-                <div class="tooltiptext">
-                  <table>
-                    <tbody>
-                      <tr>
-                        <th>Артикул</th>
-                        <th>Наименование</th>
-                        <th>Кол-во</th>
-                        <th>Примечание</th>
-                      </tr>
-                    </tbody>
-                    <tbody v-for="item of metal.items" :key="item">
-                      <tr>
-                        <td>{{ item.detal?.articl }}</td>
-                        <td>{{ item.detal?.name }}</td>
-                        <td>{{ item.count_shipments }}</td>
-                        <td>{{ item.description }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                <img
-                  src="@/assets/img/link.jpg"
-                  class="link_img"
-                  atl="Показать"
-                />
-              </td>
-            </tr>
-          </tbody>
         </table>
       </div>
       <div class="btn-control" v-if="state.hasAcess">
@@ -294,15 +200,21 @@ import { eSelectSpan } from '@/js/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { useProvidersStore } from '@/stores/providers.ts';
 import { useAuthStore } from '@/stores/auth.ts';
-import { reactive, onMounted, computed, nextTick } from 'vue';
+import { reactive, onMounted, computed } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useWorkingStore } from '@/stores/working';
+import { dateToTimestampFormat } from '@/js';
 
 const workingsStore = useWorkingStore();
 const authStore = useAuthStore();
 const providerStore = useProvidersStore();
 const metalWorkingStore = useMetalworkingStore();
 const state = reactive({
+  currentPage: 1,
+  searchString: '',
+  dateRange: null,
+  select_nav: 1,
+
   showAddOrder: false,
   AddOrderKey: random(1, 999),
 
@@ -317,7 +229,7 @@ const state = reactive({
   metalloworkings: [],
 
   show_dev: true,
-  show_ass: true,
+  show_work: true,
   show_all: true,
   show_metall: true,
 
@@ -325,12 +237,11 @@ const state = reactive({
   show_worker: false,
   key_worker: random(1, 999),
   arhives: false,
-  select_nav: 1,
 
   middleware_ass: [],
   middleware_metal: [],
   middleware_delivery: [],
-
+  dataToShow: [],
   update_mini_nav: 0,
   getAllDeliveries: computed(() => providerStore.getAllDeliveries),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
@@ -345,9 +256,11 @@ const state = reactive({
   )
 });
 
-const unmount_order = () => {
-  providerStore.fetchGetDeliveries();
+const unmount_order = async () => {
+  state.loader = true;
+  await updateData();
   state.order_parametr = null;
+  state.loader = false;
 };
 
 const unmount_working = async _id => {
@@ -377,55 +290,101 @@ const selectOrder = (order, span) => {
   state.span = eSelectSpan(state.span, span);
 };
 
-const changeDatePicterRange = val => {
-  console.log(val);
-};
-
-const filterType = number => {
-  state.show_all = false;
-  state.show_ass = false;
-  state.show_metall = false;
-  state.show_dev = false;
-  state.select_nav = number;
-
-  // Очищаем временныйе массивы
-  workingsStore.filterToSearchWorkings('');
-  filterStrAss('');
-  filterStrMetall('');
-
-  switch (number) {
-    case 1: // Показать все
-      state.show_dev = true;
-      state.show_all = true;
-      break;
-    case 2: // Показать от поставщика
-      state.show_dev = true;
-      break;
-    case 3: // Показать от Сборки
-      state.show_ass = true;
-      break;
-    case 4: // Показать от Металлообработки
-      state.show_metall = true;
-      break;
-    case 5: // Получаем архив и заменяем все на Архив
-      state.arhives = !state.arhives;
-
-      if (!state.arhives) {
-        state.update_mini_nav = 1;
-        nextTick(() => (state.update_mini_nav = 0));
-        filterType(1);
-      } else getArchives();
-
-      break;
-  }
-};
-
-const getArchives = async () => {
+const changeDatePicterRange = async val => {
   state.loader = true;
-  await workingsStore.fetchAllWorkings(state.arhives);
-  sortWorkers();
+  clearPaginationData();
+  state.dateRange = {
+    start: dateToTimestampFormat(val.start),
+    end: dateToTimestampFormat(val.end)
+  };
+  await updateData();
   state.loader = false;
 };
+
+const clearPaginationData = () => {
+  state.currentPage = 1;
+  state.searchString = '';
+};
+
+const filterType = async number => {
+  // state.show_all = false;
+
+  // state.show_metall = false;
+  state.show_work = false;
+  state.show_dev = false;
+  state.loader = true;
+  clearPaginationData();
+  state.select_nav = number;
+  await updateData();
+  if (number === 1) {
+    state.show_work = true;
+    state.show_dev = true;
+  } else if (number === 2) {
+    state.show_dev = true;
+  } else if (number < 5) {
+    state.show_work = true;
+  } else if (number === 5) {
+    state.arhives = true;
+  }
+  state.loader = false;
+  // Очищаем временныйе массивы
+  // workingsStore.filterToSearchWorkings('');
+  // filterStrAss('');
+  // filterStrMetall('');
+
+  // switch (number) {
+  //   case 1: // Показать все
+  //     state.show_dev = true;
+  //     state.show_all = true;
+  //     break;
+  //   case 2: // Показать от поставщика
+  //     state.show_dev = true;
+  //     break;
+  //   case 3: // Показать от Сборки
+  //     state.show_ass = true;
+  //     break;
+  //   case 4: // Показать от Металлообработки
+  //     state.show_metall = true;
+  //     break;
+  //   case 5: // Получаем архив и заменяем все на Архив
+  //     state.arhives = !state.arhives;
+
+  //     if (!state.arhives) {
+  //       state.update_mini_nav = 1;
+  //       nextTick(() => (state.update_mini_nav = 0));
+  //       filterType(1);
+  //     } else getArchives();
+
+  //     break;
+  // }
+};
+const updateData = async () => {
+  state.loader = true;
+  if (state.select_nav <= 2 || state.select_nav === 5) {
+    await providerStore.fetchGetDeliveriesPagination({
+      dateRange: state.dateRange,
+      page: state.currentPage
+    });
+  }
+
+  if (state.select_nav === 1 || state.select_nav > 2) {
+    await workingsStore.fetchAllWorkingsWithPagination({
+      page: state.currentPage,
+      searchString: state.searchString,
+      typeFilter: state.select_nav,
+      isArchive: state.arhives,
+      dateRange: state.dateRange
+    });
+  }
+
+  state.loader = false;
+};
+
+// const getArchives = async () => {
+//   state.loader = true;
+//   await updateDataWorkings();
+//   state.loader = false;
+// };
 
 const openWorkers = obj => {
   state.select_worker_id = obj.id;
@@ -434,95 +393,100 @@ const openWorkers = obj => {
 };
 
 const sortWorkers = () => {
-  state.assembles = state.getWorkings.filter(
-    el => el?.type && el.type == 'ass' && el.ban == state.arhives
-  );
-  state.metalloworkings = state.getWorkings.filter(
-    el => el?.type && el.type == 'metall' && el.ban == state.arhives
-  );
+  // state.assembles = state.getWorkings.filter(
+  //   el => el?.type && el.type == 'ass' && el.ban == state.arhives
+  // );
+  // state.metalloworkings = state.getWorkings.filter(
+  //   el => el?.type && el.type == 'metall' && el.ban == state.arhives
+  // );
 };
 
-const keySearch = str => {
-  switch (state.select_nav) {
-    case 1: // Показать все
-      workingsStore.filterToSearchWorkings(str);
-      filterStrAss(str);
-      filterStrMetall(str);
-      break;
-    case 2: // Показать от поставщика
-      state.show_dev = true;
-      break;
-    case 3: // Показать от Сборки
-      state.show_ass = true;
-      filterStrAss(str);
-      break;
-    case 4: // Показать от Металлообработки
-      filterStrMetall(str);
-      state.show_metall = true;
-      break;
-    case 5: // Получаем архив и заменяем все на Архив
-      workingsStore.filterToSearchWorkings(str);
-      filterStrAss(str);
-      filterStrMetall(str);
-      break;
-  }
+const keySearch = async str => {
+  state.loader = true;
+  clearPaginationData();
+  state.searchString = str;
+  // await updateData();
+  state.loader = false;
+  // switch (state.select_nav) {
+  //   case 1: // Показать все
+  //     workingsStore.filterToSearchWorkings(str);
+  //     filterStrAss(str);
+  //     filterStrMetall(str);
+  //     break;
+  //   case 2: // Показать от поставщика
+  //     state.show_dev = true;
+  //     break;
+  //   case 3: // Показать от Сборки
+  //     state.show_work = true;
+  //     filterStrAss(str);
+  //     break;
+  //   case 4: // Показать от Металлообработки
+  //     filterStrMetall(str);
+  //     state.show_metall = true;
+  //     break;
+  //   case 5: // Получаем архив и заменяем все на Архив
+  //     workingsStore.filterToSearchWorkings(str);
+  //     filterStrAss(str);
+  //     filterStrMetall(str);
+  //     break;
+  // }
 };
 
-const filterStrAss = str => {
-  if (!state.middleware_ass.length) state.middleware_ass = state.assembles;
+// const filterStrAss = str => {
+//   if (!state.middleware_ass.length) state.middleware_ass = state.assembles;
 
-  if (!str) return (state.assembles = state.middleware_ass);
+//   if (!str) return (state.assembles = state.middleware_ass);
 
-  state.assembles = state.middleware_ass.filter(its => {
-    let is_find = false;
-    if (!its?.items) return is_find;
+//   state.assembles = state.middleware_ass.filter(its => {
+//     let is_find = false;
+//     if (!its?.items) return is_find;
 
-    for (const item of its.items) {
-      const obj = item?.cbed || item?.product;
-      if (!obj) continue;
+//     for (const item of its.items) {
+//       const obj = item?.cbed || item?.product;
+//       if (!obj) continue;
 
-      const find =
-        obj.articl?.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
-        obj.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1;
+//       const find =
+//         obj.articl?.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
+//         obj.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1;
 
-      if (find) is_find = true;
-    }
+//       if (find) is_find = true;
+//     }
 
-    return is_find;
-  });
-};
+//     return is_find;
+//   });
+// };
 
-const filterStrMetall = str => {
-  if (!state.middleware_metal.length)
-    state.middleware_metal = state.metalloworkings;
+// const filterStrMetall = str => {
+//   if (!state.middleware_metal.length)
+//     state.middleware_metal = state.metalloworkings;
 
-  if (!str) return (state.metalloworkings = state.middleware_metal);
+//   if (!str) return (state.metalloworkings = state.middleware_metal);
 
-  state.metalloworkings = state.middleware_metal.filter(its => {
-    let is_find = false;
-    if (!its?.items) return is_find;
+//   state.metalloworkings = state.middleware_metal.filter(its => {
+//     let is_find = false;
+//     if (!its?.items) return is_find;
 
-    for (const item of its.items) {
-      const obj = item?.detal;
-      if (!obj) continue;
+//     for (const item of its.items) {
+//       const obj = item?.detal;
+//       if (!obj) continue;
 
-      const find =
-        obj.articl?.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
-        obj.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1;
+//       const find =
+//         obj.articl?.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
+//         obj.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1;
 
-      if (find) is_find = true;
-    }
+//       if (find) is_find = true;
+//     }
 
-    return is_find;
-  });
-};
+//     return is_find;
+//   });
+// };
 
 onMounted(async () => {
   state.loader = true;
-  await providerStore.fetchGetDeliveries();
-  await workingsStore.fetchAllWorkings();
 
-  sortWorkers();
+  // await updateData();
+
+  // sortWorkers();
 
   state.loader = false;
 });

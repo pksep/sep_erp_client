@@ -105,6 +105,21 @@ export const useProvidersStore = defineStore('providers', {
       this.setAllDeliveries(result);
       return result;
     },
+    async fetchGetDeliveriesPagination(data) {
+      const res = await Req(`api/deliveries/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.setAllDeliveriesPagination(result);
+      return result;
+    },
     async updateDeliveries(data) {
       const res = await Req(`api/deliveries/update`, {
         method: 'POST',
@@ -218,6 +233,10 @@ export const useProvidersStore = defineStore('providers', {
     },
     setAllDeliveries(result) {
       this._deliveries = result;
+    },
+    setAllDeliveriesPagination(result) {
+      this._deliveries = this._deliveries.concat(result.rows);
+      this._deliveriesCount = result.rows.length ? result.count : 0;
     },
     setAllProvider(result) {
       this._providers = result;

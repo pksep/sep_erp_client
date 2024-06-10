@@ -26,6 +26,20 @@ export const useWorkingStore = defineStore('working', {
       const result = await res.json();
       this.addAllWorkings(result);
     },
+    async fetchAllWorkingsWithPagination(data) {
+      const res = await Req(`api/working/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.addAllWorkings(result);
+    },
     async fetchAllWorkingsPagination({
       archive = false,
       currentPage,
@@ -147,7 +161,7 @@ export const useWorkingStore = defineStore('working', {
         this._workings = this._workings.concat(
           differencesShipments(workings.rows, 'date_order', false)
         );
-        this._workingsCount = workings.count;
+        this._workingsCount = workings.rows.length ? workings.count : 0;
       } else {
         this._workings = differencesShipments(workings, 'date_order', false);
       }
