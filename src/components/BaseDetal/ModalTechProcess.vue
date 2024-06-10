@@ -242,6 +242,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /detal/add База деталей - Добавить деталь
+ * [DiscoveryConditions]:
+ * Кликнул на заголовок Технологический процесс
+ */
+
 import { showMessage } from '@/js/';
 import { photoPreloadUrl } from '@/js/';
 import { random, isEmpty } from 'lodash';

@@ -58,12 +58,12 @@
         </div>
       </div>
     </div>
-    <DetalModal
+    <ModalDetal
       v-if="state.parametrs_detal"
       :key="state.detalModalKey"
       :id="state.parametrs_detal"
     />
-    <CbedModalInfo
+    <ModalCbed
       v-if="state.parametrs_cbed"
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
@@ -80,8 +80,8 @@
 
 import { random } from 'lodash';
 import PrintComplet from './PrintComplect';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
-import DetalModal from '@/components/BaseDetal/DetalModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/useModal';
 import { useAuthStore } from '@/stores/auth.ts';

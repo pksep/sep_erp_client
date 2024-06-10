@@ -207,7 +207,7 @@
       @unmount_eq="unmount_eq"
       :listEquipment="state.equipmentList"
     />
-    <BaseFileModal
+    <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.obj.documents"
@@ -223,7 +223,7 @@ import BaseTools from '@/components/Instrument/ModalBaseTool';
 import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 

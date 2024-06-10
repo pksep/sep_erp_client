@@ -56,6 +56,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /detal/add Добавление детали
+ * [DiscoveryConditions]:
+ * Кликнул на столбец "Добавить из базы"
+ */
+
 import { random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import FileWindow from '@/components/FileBase/FileWindow';

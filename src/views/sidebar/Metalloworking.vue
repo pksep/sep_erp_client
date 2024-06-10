@@ -394,7 +394,7 @@
       :key="state.shipmentKey"
       :izd="state.izdForSchipment"
     />
-    <DetalModal
+    <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
@@ -414,7 +414,7 @@ import { moreMinusNum } from '@/js/methods';
 import SelectObject from '@/UI/SelectObject';
 import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
-import DetalModal from '@/components/BaseDetal/DetalModal';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import TableZag from '@/components/Metalloworking/TableZag';
 import { computed, nextTick, onMounted, reactive } from 'vue';
 import { statusWorkings, returnStatus } from '@/js/operation';

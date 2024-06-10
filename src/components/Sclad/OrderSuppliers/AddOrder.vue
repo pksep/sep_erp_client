@@ -324,12 +324,12 @@
       :id="state.parametrs_object"
       :key="state.product_modal_key"
     />
-    <CbedModalInfo
+    <ModalCbed
       v-if="state.parametrs_object && state.cbed_modal_key"
       :id="state.parametrs_object"
       :key="state.cbed_modal_key"
     />
-    <DetalModal
+    <ModalDetal
       v-if="state.parametrs_object && state.detal_modal_key"
       :id="state.parametrs_object"
       :key="state.detal_modal_key"
@@ -358,8 +358,8 @@ import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
 import DatePicterCustom from '@/UI/DatePicter';
 import { returnEzName } from '@/js/edizm';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
-import DetalModal from '@/components/BaseDetal/DetalModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 import { posToDeliveries, returnTypePosition } from '@/js/methods';

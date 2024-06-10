@@ -121,7 +121,7 @@
       </div>
     </div>
   </div>
-  <TechProcess
+  <ModalTechProcess
     v-if="state.techProcessIsShow"
     :key="state.techProcessKey"
     :type_open="state.type_open_techprocess"
@@ -140,9 +140,16 @@
   <Loader v-if="state.loader" />
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /addorder/false/false/0 Создать заказ
+ * [DiscoveryConditions]:
+ * Кликнул на "Выбрать" выбрал изделие и далее дважды кликнул на ячейку с типом "Д" в столбце "Наименование СБ или детали"
+ */
+
 import { isEmpty, random } from 'lodash';
 import D3Nodes from '@/components/D3Nodes';
-import TechProcess from './TechProcessModal';
+import ModalTechProcess from './ModalTechProcess';
 import NodeParent from '@/components/Materials/TableNode';
 import TableZag from '@/components/Metalloworking/TableZag';
 import MediaSlider from '@/components/FileBase/MediaSlider';

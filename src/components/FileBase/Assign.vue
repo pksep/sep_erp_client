@@ -42,7 +42,7 @@
     :get_one="true"
     @responsDetal="responsDetal"
   />
-  <BaseCbedModal
+  <ModalBaseCbed
     v-if="state.showBFCbed"
     :key="state.generateKeyBFCbed"
     :get_one="true"
@@ -76,7 +76,7 @@
     :key="state.generateKeyBFProvider"
     v-if="state.showBFProvider"
   />
-  <ListBuyer
+  <ModalBaseBuyer
     @unmount="responsBuyer"
     :key="state.generateKeyBFBuyer"
     v-if="state.showBFBuyer"
@@ -98,9 +98,9 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { computed, onMounted, reactive } from 'vue';
-import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
+import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
-import ListBuyer from '@/components/BaseBuyer/BaseBuyerModal';
+import ModalBaseBuyer from '@/components/BaseBuyer/ModalBaseBuyer';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import ListProvider from '@/components/BaseProvider/ListProvider';

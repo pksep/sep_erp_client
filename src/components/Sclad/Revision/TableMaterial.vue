@@ -42,7 +42,7 @@
     </tr>
   </table>
 
-  <PromptMiniModal
+  <ModalPromptMini
     v-if="state.keyPromptModal"
     :key="state.keyPromptModal"
     :text="'Изменить количество на: ' + state.update_kolvo + ' ?'"
@@ -51,7 +51,7 @@
 </template>
 <script setup>
 import { eSelectSpan } from '@/js/methods';
-import PromptMiniModal from '@/UI/PromptMiniModal';
+import ModalPromptMini from '@/UI/ModalPromptMini';
 import useRevisionTable from '@/extensions/useRevisionTable';
 import { reactive, onMounted, computed } from 'vue';
 import { useMaterialStore } from '@/stores/material';

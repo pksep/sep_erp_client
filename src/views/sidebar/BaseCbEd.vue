@@ -127,7 +127,7 @@
       </div>
     </div>
     <Loader v-if="state.loader" />
-    <TechProcess
+    <ModalTechProcess
       v-if="state.techProcessIsShow"
       :key="state.techProcessKey"
       :izd_type="'cbed'"
@@ -147,7 +147,7 @@ import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { eSelectSpan, parseSpetification } from '@/js/methods';
 import TableDocument from '@/components/FileBase/TableDocument';
-import TechProcess from '@/components/BaseDetal/TechProcessModal';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import { computed, reactive } from 'vue';

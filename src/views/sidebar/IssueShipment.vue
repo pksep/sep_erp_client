@@ -25,7 +25,7 @@
         <button class="btn-small" @click="printPage">Печать</button>
       </div>
     </div>
-    <PromptMiniModal
+    <ModalPromptMini
       v-if="state.promtKeys"
       :text="'Перенести в архив?'"
       :key="state.promtKeys"
@@ -41,7 +41,7 @@ import { computed, reactive } from 'vue';
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useShipmentStore } from '@/stores/shipments';
-import PromptMiniModal from '@/UI/PromptMiniModal';
+import ModalPromptMini from '@/UI/ModalPromptMini';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/js';
 

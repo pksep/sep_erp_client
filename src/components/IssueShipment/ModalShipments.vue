@@ -164,17 +164,17 @@
             v-if="state.itemFiles"
             :key="state.keyWhenModalGenerateFileOpen"
           />
-          <DetalModal
+          <ModalDetal
             :key="state.detalModalKey"
             v-if="state.parametrs_detal"
             :id="state.parametrs_detal"
           />
-          <CbedModalInfo
+          <ModalCbed
             :id="state.parametrs_cbed"
             :key="state.cbedModalKey"
             v-if="state.parametrs_cbed"
           />
-          <BaseFileModal
+          <ModalBaseFiles
             v-if="state.showModalFile"
             :key="state.fileModalKey"
             :fileArrModal="state.documentsData"
@@ -214,10 +214,10 @@ import ShComplit from './ShComplit';
 import ComplectIzd from './ComplectIzd';
 import { eSelectSpan } from '@/js/methods';
 import OpensFile from '@/components/FileBase/OpenFile';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
 import HistoryActions from '@/components/HistoryAction';
-import DetalModal from '@/components/BaseDetal/DetalModal';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
 import { useModal } from '@/extensions/useModal';

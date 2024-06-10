@@ -106,7 +106,7 @@
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
     />
-    <DetalModal
+    <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
@@ -150,12 +150,12 @@ const state = reactive({
   key_complect_modal: random(1, 999)
 });
 
-const DetalModal = defineAsyncComponent(
-  () => import('@/components/BaseDetal/DetalModal')
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal')
 );
 
 const ModalCbed = defineAsyncComponent(
-  () => import('@/components/CbEd/CbedModal')
+  () => import('@/components/CbEd/ModalCbed')
 );
 
 const openModalComplect = () => {

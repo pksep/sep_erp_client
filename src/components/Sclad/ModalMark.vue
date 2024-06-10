@@ -65,7 +65,7 @@
             <span style="font-weight: bold"
               >Количество выполненных
               {{
-                props.type_izd == 'det' ? 'деталей' : 'сборочных едениц'
+                props.type_izd == 'det' ? 'деталей' : 'сборочных единиц'
               }}:</span
             >
             <input
@@ -115,7 +115,7 @@
       :key="state.action_modal_key"
       :type="'mark'"
       :object_id="props.mark_id"
-      :name="`Отпетка об выполнении от ${state.date}`"
+      :name="`Отметка о выполнении от ${state.date}`"
     />
   </div>
 </template>
@@ -124,7 +124,7 @@
  * [TemplateDiscovery]:
  * assembly/operation-assemble/3/Заготовительный-зачистная - Операция: Заготовительный-зачистная
  * [DiscoveryConditions]:
- * Кликнул на ячейку в колонке "Иконка ручки"
+ * Кликнул на ячейку "Иконка ручки"
  */
 
 import { random } from 'lodash';

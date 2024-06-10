@@ -24,6 +24,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /filebase База Файлов
+ * [DiscoveryConditions]:
+ * Кликнул на кнопку "присвоить к..." - "Присвоить к покупателям"
+ */
+
 import TableBuyer from './TableBuyer';
 import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';

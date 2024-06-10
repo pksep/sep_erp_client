@@ -232,7 +232,7 @@
       :izdelie="state.select_izd"
       :type="'cbed'"
     />
-    <CbedModalInfo
+    <ModalCbed
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
@@ -255,7 +255,7 @@
 <script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
 import { returnShipmentsDate } from '../../../js/operation';
 import DescriptionModal from '@/UI/DescriptionModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';

@@ -129,7 +129,7 @@
       </div>
     </div>
     <Loader v-if="state.loader" />
-    <TechProcess
+    <ModalTechProcess
       v-if="state.techProcessKey"
       :key="state.techProcessKey"
       :type_open="state.type_open_techprocess"
@@ -147,7 +147,7 @@ import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { eSelectSpan, parseSpetification } from '@/js/methods';
 import TableDocument from '@/components/FileBase/TableDocument';
-import TechProcess from '@/components/BaseDetal/TechProcessModal';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';

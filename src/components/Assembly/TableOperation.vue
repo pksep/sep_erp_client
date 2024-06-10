@@ -496,7 +496,7 @@
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <CreateMark
+    <ModalMark
       v-if="state.mark_data"
       :key="state.mark_key"
       :parametrs="state.mark_data"
@@ -513,7 +513,7 @@
       :key="state.modal_product_key"
       v-if="state.modal_product_key"
     />
-    <CbedModalInfo
+    <ModalCbed
       :id="state.parametrs_obj"
       :key="state.modal_cbed_key"
       v-if="state.modal_cbed_key"
@@ -541,10 +541,10 @@ import {
   returnKolvoCreate
 } from '@/js/operation';
 import SelectObject from '@/UI/SelectObject';
-import CreateMark from '@/components/Sclad/MarkModal';
+import ModalMark from '@/components/Sclad/ModalMark';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { showMessage } from '@/js/';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
 import DescriptionModal from '@/UI/DescriptionModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';

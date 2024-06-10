@@ -256,7 +256,7 @@
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <CbedModalInfo
+    <ModalCbed
       :id="state.parametrs_cbed"
       :key="state.informModalKey"
       v-if="state.parametrs_cbed"
@@ -285,7 +285,7 @@ import { returnStatus } from '@/js/operation';
 import { statusWorkings } from '@/js/operation';
 import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
 import AddWaybill from '@/components/Sclad/Complect/AddWaybill';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';

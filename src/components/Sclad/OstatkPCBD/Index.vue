@@ -135,12 +135,12 @@
         </button>
       </div>
     </div>
-    <DetalModal
+    <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
     />
-    <CbedModalInfo
+    <ModalCbed
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
@@ -150,7 +150,7 @@
       :key="state.productModalKey"
       v-if="state.parametrs_product"
     />
-    <PromptMiniModal
+    <ModalPromptMini
       :text="'Обнулить В наборах для всего ?'"
       v-if="state.key_show_confirm_modal"
       :key="state.key_show_confirm_modal"
@@ -162,9 +162,9 @@
 <script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
-import DetalModal from '@/components/BaseDetal/DetalModal';
-import PromptMiniModal from '@/UI/PromptMiniModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalPromptMini from '@/UI/ModalPromptMini';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { showMessage } from '@/js';
 import { reactive, onMounted, computed } from 'vue';

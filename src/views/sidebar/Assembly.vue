@@ -368,7 +368,7 @@
       :izd="state.izdForSchipment"
     />
 
-    <CbedModalInfo
+    <ModalCbed
       :id="state.open_cbed"
       :key="state.cbedModalKey"
       v-if="state.open_cbed"
@@ -393,7 +393,7 @@ import { moreMinusNum } from '@/js/methods';
 import { statusWorkings } from '@/js/operation';
 import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
 import { precentWorksAsOperation } from '@/js/operation';
 import { computed, onMounted, reactive, watch } from 'vue';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';

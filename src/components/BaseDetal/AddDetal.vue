@@ -110,9 +110,9 @@
           </div>
 
           <h3 class="link_h3" @click="showTechProcess">
-            Технологический процес
+            Технологический процесс
           </h3>
-          <TechProcess
+          <ModalTechProcess
             v-if="state.techProcessIsShow"
             :key="state.techProcessKey"
             @unmount="unmount_tech_process"
@@ -171,7 +171,7 @@
         </button>
       </div>
     </div>
-    <BaseFileModal
+    <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
@@ -184,9 +184,9 @@
 <script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import TechProcess from './TechProcessModal';
+import ModalTechProcess from './ModalTechProcess';
 import HaracteristicZag from './HaracteristicZag';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';

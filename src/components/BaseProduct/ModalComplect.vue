@@ -196,17 +196,17 @@
         </div>
       </div>
     </div>
-    <DetalModal
+    <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
-      :is="DetalModal"
+      :is="ModalDetal"
     />
-    <CbedModalInfo
+    <ModalCbed
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
-      :is="CbedModalInfo"
+      :is="ModalCbed"
     />
     <MaterialInformation
       :key="state.material_key"
@@ -269,11 +269,11 @@ const state = reactive({
   ava_path: ''
 });
 
-const DetalModal = defineAsyncComponent(
-  () => import('@/components/BaseDetal/DetalModal')
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal')
 );
-const CbedModalInfo = defineAsyncComponent(
-  () => import('@/components/CbEd/CbedModal')
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed')
 );
 
 watch(

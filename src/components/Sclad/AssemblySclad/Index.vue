@@ -212,7 +212,7 @@
       :acess="state.hasAcess"
     />
 
-    <CbedModalInfo
+    <ModalCbed
       :id="state.open_cbed"
       :key="cbedModalKey"
       v-if="state.open_cbed"
@@ -229,7 +229,7 @@
       :key="state.WorkersForIzdKey"
       :izd="state.WorkersForIzdIzd"
     />
-    <PromptMiniModal
+    <ModalPromptMini
       v-if="state.promtKeys && state.hasAcess"
       :text="'Перенести ' + state.seleciton_tr.length + ' в архив?'"
       :key="state.promtKeys"
@@ -256,9 +256,9 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import WorkersForIzd from '../WorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
 import OpensFile from '@/components/FileBase/OpenFile';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
 import { precentWorksAsOperation } from '@/js/operation';
-import PromptMiniModal from '@/UI/PromptMiniModal';
+import ModalPromptMini from '@/UI/ModalPromptMini';
 import { moreMinusNum, returnDificit } from '@/js/methods';
 import DescriptionModal from '@/UI/DescriptionModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';

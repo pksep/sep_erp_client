@@ -154,11 +154,7 @@
         </div>
       </div>
     </div>
-    <CbedModalInfo
-      :id="parametrs_cbed"
-      :key="cbedModalKey"
-      v-if="parametrs_cbed"
-    />
+    <ModalCbed :id="parametrs_cbed" :key="cbedModalKey" v-if="parametrs_cbed" />
     <ModalProduct
       :id="parametrs_product"
       :key="productModalKey"
@@ -167,9 +163,16 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /cbed/create Создать сборочную единицу
+ * [DiscoveryConditions]:
+ * Кликнул на селект "Добавить" - "Сборочную единицу (тип СБ)"
+ */
+
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/useModal';

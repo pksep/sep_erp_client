@@ -75,7 +75,7 @@
           :izd="state.izd_for_shipments"
           :acess="props.acess"
         />
-        <CbedModalInfo
+        <ModalCbed
           v-if="state.modal_info_props_id && state.cbed_info_key"
           :id="state.modal_info_props_id"
           :key="state.cbed_info_key"
@@ -99,7 +99,7 @@
 
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { onMounted, reactive } from 'vue';

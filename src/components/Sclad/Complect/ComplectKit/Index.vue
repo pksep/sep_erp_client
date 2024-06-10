@@ -260,7 +260,7 @@
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <CbedModalInfo
+    <ModalCbed
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
@@ -300,7 +300,7 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import ModalComplectKit from './ModalComplectKit';
 import UncomplectKitModal from './UncomplectKitModal';
 import OpensFile from '@/components/FileBase/OpenFile';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
 import DescriptionModal from '@/UI/DescriptionModal';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';

@@ -117,7 +117,7 @@
       </div>
     </div>
   </div>
-  <TechProcess
+  <ModalTechProcess
     v-if="state.techProcessKey"
     :key="state.techProcessKey"
     :type_open="state.type_open_techprocess"
@@ -140,7 +140,7 @@ import { random, isEmpty } from 'lodash';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
-import TechProcess from '@/components/BaseDetal/TechProcessModal';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/useModal';

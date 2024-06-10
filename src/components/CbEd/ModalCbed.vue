@@ -124,7 +124,7 @@
       </div>
     </div>
   </div>
-  <TechProcess
+  <ModalTechProcess
     v-if="state.techProcessIsShow"
     :key="state.techProcessKey"
     :techProcessID="state.selectedCbEd?.techProcesses?.id"
@@ -137,12 +137,19 @@
   <Loader v-if="state.loader" />
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /product/edit/false/17 Обновление Изделия
+ * [DiscoveryConditions]:
+ * Кликнул на столбец "Наименование на ячейку с именем сборочной единицы"
+ */
+
 import { isEmpty, random } from 'lodash';
 import TableSpetification from './TableSptification';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
-import TechProcess from '@/components/BaseDetal/TechProcessModal';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/useModal';
 import { useCbedStore } from '@/stores/cbed';

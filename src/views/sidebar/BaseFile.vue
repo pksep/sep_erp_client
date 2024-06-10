@@ -78,7 +78,7 @@
       @unmount="unmount"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <PromptMiniModal
+    <ModalPromptMini
       v-if="state.promtKeys"
       :text="'Открепить файл от всех объектов?'"
       :key="state.promtKeys"
@@ -91,7 +91,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { computed, reactive } from 'vue';
 import Assign from '@/components/FileBase/Assign';
-import PromptMiniModal from '@/UI/PromptMiniModal';
+import ModalPromptMini from '@/UI/ModalPromptMini';
 import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
 import NodeTable from '@/components/FileBase/NodeTable';

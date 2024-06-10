@@ -17,6 +17,13 @@
 </template>
 
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /filebase База файлов
+ * [DiscoveryConditions]:
+ * Кликнул на "В архив"
+ */
+
 const props = defineProps({
   text: {
     type: Array,

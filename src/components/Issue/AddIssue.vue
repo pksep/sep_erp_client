@@ -195,7 +195,7 @@
         />
       </div>
     </div>
-    <BaseFileModal
+    <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.fileArrModal"
@@ -216,7 +216,7 @@ import { dataFormat, photoPreloadUrl } from '@/js/';
 import DatePicterCustom from '@/UI/DatePicter';
 import OpensFile from '@/components/FileBase/OpenFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 
 import { useAuthStore } from '@/stores/auth.ts';
 import { computed, onMounted, reactive } from 'vue';

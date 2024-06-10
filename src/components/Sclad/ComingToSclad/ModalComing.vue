@@ -266,7 +266,7 @@
               class="btn-control"
               v-else-if="state.typeComing === 'Металлообработка'"
             >
-              <button class="btn-small" @click="openDetalModal">
+              <button class="btn-small" @click="openModalDetal">
                 Добавить Деталь из базы
               </button>
             </div>
@@ -431,7 +431,7 @@
       :getListDetal="state.scladArr"
       @responsDetal="unmount_product"
     />
-    <BaseCbedModal
+    <ModalBaseCbed
       :key="state.cbedModalKey"
       v-if="state.cbedModalIs"
       :getListCbed="state.scladArr"
@@ -444,12 +444,12 @@
       @unmount="prod => unmount_product([prod], 'prod')"
     />
 
-    <DetalModal
+    <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
     />
-    <CbedModalInfo
+    <ModalCbed
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
@@ -497,9 +497,9 @@ import { returnStatus } from '@/js/operation';
 import AddFile from '@/components/FileBase/AddFile';
 import { returnShipmentsDate } from '@/js/operation';
 import SelectTypeComing from '../SelectTypeComing.vue';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
-import DetalModal from '@/components/BaseDetal/DetalModal';
-import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import { returnTypePosition, posToDeliveries } from '@/js/methods';
@@ -838,7 +838,7 @@ const keySearch = str => {
   );
 };
 
-const openDetalModal = () => {
+const openModalDetal = () => {
   state.scladArr = [];
   state.middleware_sclad = [];
   state.detalModalKey = random(1, 999);

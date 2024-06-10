@@ -95,7 +95,7 @@
     <div class="btn-control">
       <button class="btn-small">Сохранить в виде отчета EXEL</button>
     </div>
-    <DetalModal
+    <ModalDetal
       :key="state.detalModalKey"
       :id="state.parametrs_detal"
       v-if="state.parametrs_detal"
@@ -118,11 +118,11 @@ import { eSelectSpan } from '@/js/methods';
 import { reactive } from 'vue';
 import { defineAsyncComponent } from 'vue';
 
-const DetalModal = defineAsyncComponent(
-  () => import('@/components/BaseDetal/DetalModal')
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal')
 );
 const ModalCbed = defineAsyncComponent(
-  () => import('@/components/CbEd/CbedModal')
+  () => import('@/components/CbEd/ModalCbed')
 );
 const ModalProduct = defineAsyncComponent(
   () => import('@/components/BaseProduct/ModalProduct')

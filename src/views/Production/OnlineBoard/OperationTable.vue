@@ -74,7 +74,7 @@
       </tbody>
     </table>
 
-    <CbedModalInfo
+    <ModalCbed
       :id="state.selectCbed?.id"
       :key="state.cbedModalKey"
       v-if="state.selectCbed?.id"
@@ -84,7 +84,7 @@
       :key="state.productModalKey"
       v-if="state.selectProduct?.id"
     />
-    <DetalModal
+    <ModalDetal
       :id="state.selectDetal?.id"
       :key="state.detalModalKey"
       v-if="state.selectDetal?.id"
@@ -97,8 +97,8 @@ import { random } from 'lodash';
 import { computed, reactive } from 'vue';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
-import DetalModal from '@/components/BaseDetal/DetalModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { dateToFormat } from '@/js';
 

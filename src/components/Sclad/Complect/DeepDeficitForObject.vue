@@ -475,12 +475,12 @@
       </div>
     </div>
 
-    <DetalModal
+    <ModalDetal
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
       :key="state.detalModalKey"
     />
-    <CbedModalInfo
+    <ModalCbed
       v-if="state.parametrs_cbed"
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
@@ -529,10 +529,10 @@ import { lessPlusNum } from '@/js/methods';
 import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { returnShipmentsDate } from '@/js/operation';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalWorker from '@/components/Sclad/ModalWorker';
 import { precentWorksAsOperation } from '@/js/operation';
-import DetalModal from '@/components/BaseDetal/DetalModal';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
