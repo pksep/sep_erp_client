@@ -4,13 +4,14 @@
     <div>
       <div class="block header_block">
         <DatePicterRange
+          :fromTodayTime="true"
           @unmount="changeDatePicterRange"
           v-if="!state.loader"
         />
       </div>
     </div>
     <div style="width: fit-content">
-      <div class="table-scroll">
+      <div class="table-scroll" @scroll="callPagination">
         <table>
           <tbody class="fixed_table">
             <tr>
@@ -171,19 +172,19 @@ import OpensFile from '@/components/FileBase/OpenFile';
 import { handleScroll } from '@/js/pagination';
 
 import {
-  onMounted,
+  // onMounted,
   reactive,
-  ref,
-  computed,
-  onBeforeUnmount,
-  nextTick
+  // ref,
+  computed
+  // onBeforeUnmount,
+  // nextTick
 } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useProvidersStore } from '@/stores/providers';
 
 const providerStore = useProvidersStore();
 const authStore = useAuthStore();
-const scrollRef = ref(null);
+// const scrollRef = ref(null);
 
 const state = reactive({
   showAddOrder: false,
@@ -337,23 +338,23 @@ const startComing = () => {
   state.show_coming = true;
 };
 
-onMounted(async () => {
-  scrollRef.value = document.querySelector('.scroll-table');
+// onMounted(async () => {
+//   scrollRef.value = document.querySelector('.scroll-table');
 
-  nextTick(() => {
-    if (scrollRef.value) {
-      scrollRef.value.addEventListener('scroll', callPagination);
-    }
-  });
-});
+//   nextTick(() => {
+//     if (scrollRef.value) {
+//       scrollRef.value.addEventListener('scroll', callPagination);
+//     }
+//   });
+// });
 
-onBeforeUnmount(() => {
-  nextTick(() => {
-    if (scrollRef.value) {
-      scrollRef.value.removeEventListener('scroll', callPagination);
-    }
-  });
-});
+// onBeforeUnmount(() => {
+//   nextTick(() => {
+//     if (scrollRef.value) {
+//       scrollRef.value.removeEventListener('scroll', callPagination);
+//     }
+//   });
+// });
 </script>
 
 <style scoped>

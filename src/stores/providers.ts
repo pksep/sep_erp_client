@@ -181,13 +181,18 @@ export const useProvidersStore = defineStore('providers', {
       return coming_id;
     },
     async fetchWaybill(data) {
-      const res = await Req(`api/waybill`, {
-        query: {
+      const res = await Req(`api/waybill/pagination`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'POST',
+        body: JSON.stringify({
           page: data.currentPage,
           start: data.start,
           end: data.end,
           searchString: data.searchString
-        }
+        })
       });
       if (!res.ok) return false;
 
