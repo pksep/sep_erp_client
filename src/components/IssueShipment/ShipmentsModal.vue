@@ -200,6 +200,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /assembly Сборка
+ * [DiscoveryConditions]:
+ * Кликнул на номер заказа в левой колонке "Заказ покупателя на задач на отгрузку"
+ */
+
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';

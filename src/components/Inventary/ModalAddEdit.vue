@@ -49,6 +49,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /basetech 9. База непосредственной техники и инвентаря ( типы и подтипы )
+ * [DiscoveryConditions]:
+ * Кликнул на "Создать"
+ */
+
 import { computed, onMounted, reactive } from 'vue';
 import { showMessage } from '../../js';
 import { useModal } from '@/extensions/useModal';

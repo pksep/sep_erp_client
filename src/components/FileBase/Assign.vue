@@ -81,7 +81,7 @@
     :key="state.generateKeyBFBuyer"
     v-if="state.showBFBuyer"
   />
-  <BaseInventary
+  <ModalBaseInventary
     :key="state.generateKeyBFInventary"
     v-if="state.showBFInventary"
     @unmount="responsInventary"
@@ -104,7 +104,7 @@ import ListBuyer from '@/components/BaseBuyer/BaseBuyerModal';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
 import ListProvider from '@/components/BaseProvider/ListProvider';
-import BaseInventary from '@/components/Inventary/ModalBaseInventary';
+import ModalBaseInventary from '@/components/Inventary/ModalBaseInventary';
 import BaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import BaseProductModal from '@/components/BaseProduct/AllProductModal';

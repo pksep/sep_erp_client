@@ -71,6 +71,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /assembly Сборка далее модальное окно ShipmentsModal
+ * [DiscoveryConditions]:
+ * Кликнул на ячейку "иконка крестик" в колонке Комплектация/особенности заказа
+ */
+
 import { random } from 'lodash';
 import PrintComplet from './PrintComplect';
 import CbedModalInfo from '@/components/CbEd/CbedModal';
