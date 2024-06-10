@@ -140,7 +140,7 @@
                   <input
                     class="inputs-small"
                     type="text"
-                    :value="det.art"
+                    :value="det.articl"
                     @change="e => changeArt(e.target, det)"
                   />
                 </td>

@@ -157,7 +157,6 @@ const addMaterialToList = () => {
     for (const units of units_measurement) {
       if (units.used) ez = units.units_type;
     }
-
   state.materialListId.push(state.material.id);
   state.materialList.push({
     articl: '',
