@@ -1,37 +1,10 @@
 <template>
   <h3>База инструмента и оснастки</h3>
-  <div class="type-issue">
-    <span ref="allRefs" class="active" @click="e => instansTools(0, e.target)"
-      >Все</span
-    >
-    <span @click="e => instansTools(1, e.target)">Инструмент</span>
-    <span @click="e => instansTools(2, e.target)">Оснастка</span>
-    <span @click="e => instansTools(3, e.target)">Мерительный инструмент</span>
-  </div>
+
   <div class="main_content">
     <div class="body_table">
-      <div>
-        <DynamicComponentTable
-          :title="'Тип (инструмента или оснастки)'"
-          :items="state.allTInstrument"
-          @search="serhType"
-          @clickMat="clickTInstrument"
-        />
-        <DynamicComponentTable
-          :title="'Подтип'"
-          :items="state.allPTInstrument"
-          @search="serhPType"
-          @clickMat="clickPTInstrument"
-        />
-        <DynamicComponentTable
-          :title="' Наименование (Марка / типоразмер)'"
-          :items="state.allPPTInstrument"
-          :attention="true"
-          @unmount_attention="unmount_attention"
-          @search="serhName"
-          @clickMat="clickPPTInstrument"
-        />
-      </div>
+      <TableInstrumentList />
+
       <div
         class="btn-control btn-control-tools-w"
         style="margin-top: 10px"
@@ -117,12 +90,12 @@
 import { isEmpty, random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useInstrumentStore } from '@/stores/instrument.ts';
 import { useAuthStore } from '@/stores/auth.ts';
+import TableInstrumentList from '@/components/Instrument/TableInstrumentList';
 const router = useRouter();
 
 const instrumentStore = useInstrumentStore();
@@ -139,35 +112,14 @@ const state = reactive({
   span: null,
   loader: false,
 
-  allTInstrument: computed(() => instrumentStore.allTInstrument),
-  allPTInstrument: computed(() => instrumentStore.allPTInstrument),
-  allPPTInstrument: computed(() => instrumentStore.allPPTInstrument),
+  allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
+  allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
+  allInstruments: computed(() => instrumentStore.allInstruments),
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseTools', 'changeEverything')
   )
 });
-
-const allRefs = ref(null);
-
-const unmount_attention = () => {
-  instrumentStore.filterToAttentionTools();
-};
-
-const clickTInstrument = instrument => {
-  state.TInstrument = instrument;
-  instrumentStore.filterAllpInstrument(instrument);
-};
-
-const clickPTInstrument = async PTInstrument => {
-  state.PTInstrument = PTInstrument;
-  await instrumentStore.getAllPTInstances(PTInstrument.id);
-};
-
-const clickPPTInstrument = async PPTInstrument => {
-  state.PPTInstrument = PPTInstrument;
-  await instrumentStore.fetchOneNameInstrument(PPTInstrument.id);
-};
 
 const edit = () => {
   if (!state.getOneNameInstrument) return 0;
@@ -205,33 +157,12 @@ const providershow = () => {
   }
 };
 
-const instansTools = (tools, span) => {
-  if (!state.span) state.span = allRefs.value;
-  if (span.classList.contains('active')) return 0;
-  state.span.classList.remove('active');
-  span.classList.add('active');
-  state.span = span;
-  instrumentStore.getInstansTools(tools);
-};
-
-const serhType = inst => {
-  instrumentStore.searchTypeInst(inst);
-};
-
-const serhPType = inst => {
-  instrumentStore.searchPTInst(inst);
-};
-
-const serhName = inst => {
-  instrumentStore.searchNameInst(inst);
-};
-
 onMounted(async () => {
   state.loader = true;
-  instrumentStore.throwInstansInstruments();
-  await instrumentStore.fetchAllInstruments();
-  await instrumentStore.getPTInstrumentList();
-  await instrumentStore.getAllNameInstrument();
+  // instrumentStore.throwInstansInstruments();
+  // await instrumentStore.fetchAllInstrumentsType();
+  // await instrumentStore.fetchAllInstrumentsSubtype();
+  // await instrumentStore.fetchAllInstruments();
   state.loader = false;
 });
 </script>

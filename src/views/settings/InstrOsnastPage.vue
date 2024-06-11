@@ -4,7 +4,7 @@
     <div class="cont">
       <DynamicComponentTable
         :title="'Тип (инструмента или оснастки)'"
-        :items="state.allTInstrument"
+        :items="state.allTypeInstrument"
         @clickMat="clickTInstrument"
       />
       <div class="btn-control" v-if="state.hasAcess">
@@ -20,7 +20,7 @@
     <div class="cont">
       <DynamicComponentTable
         :title="'Подтип'"
-        :items="state.allPTInstrument"
+        :items="state.allSubtypeInstrument"
         :type="'PT'"
         @clickMat="clickPTInstrument"
       />
@@ -62,8 +62,8 @@ const state = reactive({
   PTInstrument: null,
   loader: false,
 
-  allTInstrument: computed(() => instrumentStore.allTInstrument),
-  allPTInstrument: computed(() => instrumentStore.allPTInstrument),
+  allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
+  allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'settings',
@@ -162,7 +162,7 @@ const remove = async type => {
 
 onMounted(async () => {
   state.loader = true;
-  await instrumentStore.fetchAllInstruments();
+  await instrumentStore.fetchAllInstrumentsType();
   state.loader = false;
 });
 </script>

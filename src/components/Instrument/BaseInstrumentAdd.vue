@@ -25,14 +25,14 @@
           <div>
             <DynamicComponentTable
               :title="'Тип (инструмента или оснастки)'"
-              :items="state.allTInstrument"
+              :items="state.allTypeInstrument"
               :width="'width-260'"
               @search="serhType"
               @clickMat="clickTInstrument"
             />
             <DynamicComponentTable
               :title="'Подтип'"
-              :items="state.allPTInstrument"
+              :items="state.allSubtypeInstrument"
               :width="'width-260'"
               @search="serhPType"
               @clickMat="clickPTInstrument"
@@ -188,8 +188,8 @@ const state = reactive({
   loader: false,
   attention: false,
 
-  allTInstrument: computed(() => instrumentStore.allTInstrument),
-  allPTInstrument: computed(() => instrumentStore.allPTInstrument),
+  allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
+  allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
   getLinkIdInstrument: computed(() => instrumentStore.getLinkIdInstrument),
 
   hasAcess: computed(() =>
@@ -281,11 +281,11 @@ const exit = () => {
 
 onMounted(async () => {
   state.loader = true;
-  await instrumentStore.fetchAllInstruments();
+  await instrumentStore.fetchAllInstrumentsType();
   instrumentStore.getInstansTools(state.getLinkIdInstrument || 0);
   if (!state.getLinkIdInstrument) {
-    await instrumentStore.fetchAllInstruments();
-    await instrumentStore.getPTInstrumentList();
+    await instrumentStore.fetchAllInstrumentsType();
+    await instrumentStore.fetchAllInstrumentsSubtype();
   }
   state.loader = false;
 });

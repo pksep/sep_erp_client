@@ -59,7 +59,7 @@
         </tr>
         <tr
           class="td-row"
-          v-for="typ of state.allTInstrument"
+          v-for="typ of state.allTypeInstrument"
           :key="typ"
           @click="e => clickToSort(e.target, typ, 'type', 'instrument')"
         >
@@ -97,7 +97,7 @@
         </tr>
         <tr
           class="td-row"
-          v-for="p_type of state.allPTInstrument"
+          v-for="p_type of state.allSubtypeInstrument"
           :key="p_type"
           @click="e => clickToSort(e.target, p_type, 'podT', 'instrument')"
         >
@@ -134,7 +134,7 @@
             {{ subtypeMaterial.name }}
           </td>
         </tr>
-        <tr v-for="instrument of state.allPPTInstrument" :key="instrument">
+        <tr v-for="instrument of state.allInstruments" :key="instrument">
           <td
             @click="e => setProd(instrument, e.target, 'tools')"
             class="td-row"
@@ -185,9 +185,9 @@ const state = reactive({
   allTypeMaterials: computed(() => materialStore.allTypeMaterials),
   allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
   getAllMaterials: computed(() => materialStore.getAllMaterials),
-  allTInstrument: computed(() => instrumentStore.allTInstrument),
-  allPTInstrument: computed(() => instrumentStore.allPTInstrument),
-  allPPTInstrument: computed(() => instrumentStore.allPPTInstrument),
+  allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
+  allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
+  allInstruments: computed(() => instrumentStore.allInstruments),
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
   allEquipment: computed(() => equipmentStore.allEquipment),
   getTInventary: computed(() => inventaryStore.getTInventary),
@@ -258,9 +258,9 @@ const getCategory = async (type = 'material') => {
   state.loader = true;
   switch (type) {
     case 'instrument':
-      await instrumentStore.getAllNameInstrument();
       await instrumentStore.fetchAllInstruments();
-      await instrumentStore.getPTInstrumentList();
+      await instrumentStore.fetchAllInstrumentsType();
+      await instrumentStore.fetchAllInstrumentsSubtype();
       break;
     case 'equipment':
       await equipmentStore.fetchAllEquipment();

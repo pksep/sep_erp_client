@@ -25,13 +25,13 @@
           <div>
             <DynamicComponentTable
               :title="'Тип (инструмента или оснастки)'"
-              :items="state.allTInstrument"
+              :items="state.allTypeInstrument"
               :width="'width-260'"
               @clickMat="clickTInstrument"
             />
             <DynamicComponentTable
               :title="'Подтип'"
-              :items="state.allPTInstrument"
+              :items="state.allSubtypeInstrument"
               :width="'width-260'"
               @clickMat="clickPTInstrument"
             />
@@ -184,8 +184,8 @@ const state = reactive({
   showModalFile: false,
   arrFileGet: [],
   dataMedia: [],
-  allTInstrument: computed(() => instrumentStore.allTInstrument),
-  allPTInstrument: computed(() => instrumentStore.allPTInstrument),
+  allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
+  allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseTools', 'changeEverything')
