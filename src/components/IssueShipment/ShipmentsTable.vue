@@ -140,6 +140,7 @@
         <td v-else>{{ shipments.description }}</td>
       </tr>
     </table>
+    <Loader v-if="state.loader" />
     <DescriptionModal
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
