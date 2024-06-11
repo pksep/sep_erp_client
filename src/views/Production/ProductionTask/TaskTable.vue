@@ -76,7 +76,7 @@ const emits = defineEmits(['click', 'changeStatus']);
 const changeStatus = item => emits('changeStatus', item);
 </script>
 
-<style scope>
+<style>
 .table-container {
   width: 100%;
 }
@@ -89,8 +89,8 @@ const changeStatus = item => emits('changeStatus', item);
   font-size: 16px;
 }
 
-.fixed_table {
-  z-index: 100;
+thead.fixed_table {
+  z-index: 2;
   background-color: #b6b6b6;
 }
 
