@@ -200,7 +200,7 @@
       v-if="state.keyWhenModalGenerateFileOpen"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <BaseFileModal
+    <ModalBaseFiles
       v-if="state.fileModalKey"
       :key="state.fileModalKey"
       :fileArrModal="state.file_base"
@@ -216,7 +216,7 @@ import { useRoute, useRouter } from 'vue-router';
 import DatePicterCustom from '@/UI/DatePicter';
 import { photoPreloadUrl, showMessage } from '@/js/';
 import OpensFile from '@/components/FileBase/OpenFile';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { isEmpty, random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { useAuthStore } from '@/stores/auth.ts';

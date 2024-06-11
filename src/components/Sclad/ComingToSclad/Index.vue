@@ -145,7 +145,7 @@
       @unmount="unmount_description"
       :parametrs="state.description"
     />
-    <ComingModal
+    <ModalComing
       :key="state.key_coming"
       v-if="state.show_coming"
       :parametrs="state.parametrs"
@@ -163,7 +163,7 @@
 </template>
 <script setup>
 import { random } from 'lodash';
-import ComingModal from './ComingModal';
+import ModalComing from './ModalComing';
 import { eSelectSpan } from '@/js/methods';
 import UpdateComingModal from './UpComingModal';
 import DatePicterRange from '@/UI/DatePicterRange';

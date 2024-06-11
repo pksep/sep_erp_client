@@ -183,12 +183,11 @@ const state = reactive({
 });
 
 const unmount_theme = event => {
-  state.blackTheme = event;
+  state.blackTheme = event.changes;
 
-  event
+  event.changes
     ? localStorage.setItem('dark-mode', true)
     : localStorage.removeItem('dark-mode');
-
   nextTick(() => router.go());
 };
 

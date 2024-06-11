@@ -95,13 +95,13 @@
     :key="state.komplectKey"
     :sh="state.selectSh"
   />
-  <ShComplit
+  <ModalShComlitUpdate
     v-if="state.selected_complit"
     :key="state.shipment_key"
     :complit="state.selected_complit"
     @unmount="unmount_complit_modal"
   />
-  <ShipmentsModal
+  <ModalShipments
     v-if="state.key_modal_shipments && state.selectSh.id"
     :key="state.key_modal_shipments"
     :id_shipments="state.selectSh.id"
@@ -113,9 +113,9 @@ import { random } from 'lodash';
 import KomplectCon from './KomplectCon';
 import { eSelectSpan } from '@/js/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
-import ShComplit from '@/components/Sclad/IssueToPull/ShComlitUpdateModal';
+import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate';
 import { computed, onMounted, reactive } from 'vue';
-import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
+import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import { dateToFormat } from '@/js/';
 import { useShipmentStore } from '@/stores/shipments';
 

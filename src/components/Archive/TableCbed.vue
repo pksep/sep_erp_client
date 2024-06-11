@@ -35,7 +35,7 @@
       </td>
     </tr>
   </table>
-  <CbedModalInfo
+  <ModalCbed
     :id="state.open_cbed"
     :key="state.cbedModalKey"
     v-if="state.open_cbed"
@@ -44,7 +44,7 @@
 <script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
 import { computed, reactive } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 

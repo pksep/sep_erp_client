@@ -319,17 +319,17 @@
       :key="state.keyWhenModalGenerateFileOpen"
     />
 
-    <ProductModalInfo
+    <ModalProduct
       v-if="state.parametrs_object && state.product_modal_key"
       :id="state.parametrs_object"
       :key="state.product_modal_key"
     />
-    <CbedModalInfo
+    <ModalCbed
       v-if="state.parametrs_object && state.cbed_modal_key"
       :id="state.parametrs_object"
       :key="state.cbed_modal_key"
     />
-    <DetalModal
+    <ModalDetal
       v-if="state.parametrs_object && state.detal_modal_key"
       :id="state.parametrs_object"
       :key="state.detal_modal_key"
@@ -340,7 +340,7 @@
       :izd="state.izd_for_shipments"
       :acess="state.hasAcess"
     />
-    <StartPraduction
+    <ModalStartProduction
       :acess="state.hasAcess"
       v-if="state.paremetrs_for_start_production"
       :parametrs="state.paremetrs_for_start_production"
@@ -358,14 +358,14 @@ import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
 import DatePicterCustom from '@/UI/DatePicter';
 import { returnEzName } from '@/js/edizm';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
-import DetalModal from '@/components/BaseDetal/DetalModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 import { posToDeliveries, returnTypePosition } from '@/js/methods';
 import ProviderList from '@/components/BaseProvider/ProviderModal';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
-import StartPraduction from '@/components/Sclad/StartProductionModal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import AddPosition from '@/components/Sclad/ComingToSclad/NewPosition';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
 import { reactive, onMounted, computed, watch } from 'vue';

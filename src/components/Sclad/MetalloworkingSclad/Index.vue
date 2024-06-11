@@ -337,7 +337,7 @@
       :izd="state.izdForSchipment"
       :acess="state.hasAcess"
     />
-    <DetalModal
+    <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
@@ -349,7 +349,7 @@
       :izd="state.WorkersForIzdIzd"
     />
 
-    <PromptMiniModal
+    <ModalPromptMini
       v-if="state.promtKeys"
       :text="'Перенести ' + state.seleciton_tr.length + ' в архив?'"
       :key="state.promtKeys"
@@ -378,8 +378,8 @@ import { returnDificit } from '@/js/methods';
 import WorkersForIzd from '../WorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
 import OpensFile from '@/components/FileBase/OpenFile';
-import PromptMiniModal from '@/UI/PromptMiniModal';
-import DetalModal from '@/components/BaseDetal/DetalModal';
+import ModalPromptMini from '@/UI/ModalPromptMini';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import DescriptionModal from '@/UI/DescriptionModal';
 import { statusWorkings, returnStatus } from '@/js/operation';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';

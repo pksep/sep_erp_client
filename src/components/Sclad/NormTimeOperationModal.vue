@@ -22,6 +22,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Дефицит сборочных единиц
+ * [DiscoveryConditions]:
+ * Кликнул на "Норма времени по операциям"
+ */
+
 import { OperationTime } from '@/js/operation';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/useModal';

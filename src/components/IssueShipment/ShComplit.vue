@@ -71,7 +71,7 @@
         </button>
       </div>
     </div>
-    <KomplectModal
+    <ModalKomplect
       v-if="state.parametrs_komplect"
       :key="state.komplect_generate_key"
       :parametrs="state.parametrs_komplect"
@@ -90,7 +90,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import OpensFile from '@/components/FileBase/OpenFile';
 import TableDocument from '@/components/FileBase/TableDocument';
-import KomplectModal from '@/components/IssueShipment/KomplectModal';
+import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import { computed, onMounted, reactive } from 'vue';
 import { dateToFormat } from '@/js';
 import { useAuthStore } from '@/stores/auth.ts';
