@@ -113,7 +113,7 @@
 
           <!-- Workers-->
           <tbody v-for="work of state.getWorkings" :key="work">
-            <tr class="td-row" v-if="state.show_all" @click="openWorkers(work)">
+            <tr class="td-row" @click="openWorkers(work)">
               <td class="center">
                 {{ work.type == 'ass' ? 'C' : 'M' }}{{ work.number_order }}
               </td>
@@ -204,8 +204,7 @@ import { eSelectSpan } from '@/js/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { useProvidersStore } from '@/stores/providers.ts';
 import { useAuthStore } from '@/stores/auth.ts';
-import { reactive, computed, watch } from 'vue';
-import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { reactive, computed, watch, onMounted } from 'vue';
 import { useWorkingStore } from '@/stores/working';
 import { dateToTimestampFormat } from '@/js';
 import { handleScroll } from '@/js/pagination';
@@ -213,11 +212,13 @@ import { handleScroll } from '@/js/pagination';
 const workingsStore = useWorkingStore();
 const authStore = useAuthStore();
 const providerStore = useProvidersStore();
-const metalWorkingStore = useMetalworkingStore();
 const state = reactive({
   currentPage: 1,
   searchString: '',
-  dateRange: null,
+  dateRange: {
+    start: dateToTimestampFormat(new Date(new Date().setHours(12, 0, 0, 0))),
+    end: dateToTimestampFormat(new Date(new Date().setHours(23, 59, 59, 999)))
+  },
   select_nav: 1,
   isScrolling: false,
 
@@ -231,28 +232,18 @@ const state = reactive({
 
   loader: false,
 
-  assembles: [],
-  metalloworkings: [],
-
   show_dev: true,
   show_work: true,
-  show_all: true,
-  show_metall: true,
 
   select_worker_id: null,
   show_worker: false,
   key_worker: random(1, 999),
   arhives: false,
 
-  middleware_ass: [],
-  middleware_metal: [],
-  middleware_delivery: [],
-  dataToShow: [],
   update_mini_nav: 0,
   getAllDeliveriesCount: computed(() => providerStore.getAllDeliveriesCount),
   getWorkingsCount: computed(() => workingsStore.getWorkingsCount),
   getAllDeliveries: computed(() => providerStore.getAllDeliveries),
-  getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   getWorkings: computed(() => workingsStore.getWorkings),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
@@ -267,9 +258,8 @@ watch(
   () => state.dateRange,
   async (newVal, oldVal) => {
     if (
-      (String(newVal.end) !== String(oldVal?.end) &&
-        String(newVal.start) !== String(oldVal?.start)) ||
-      !state.dateRange
+      String(newVal.end) !== String(oldVal?.end) ||
+      String(newVal.start) !== String(oldVal?.start)
     ) {
       state.loader = true;
       clearPaginationData();
@@ -416,6 +406,14 @@ const callPagination = event => {
   );
   state.loader = false;
 };
+
+onMounted(async () => {
+  state.loader = true;
+  providerStore.clearDelivery();
+  workingsStore.clearWorkings();
+  await updateData();
+  state.loader = false;
+});
 </script>
 
 <style scoped>

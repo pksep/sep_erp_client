@@ -230,13 +230,13 @@ export const useProvidersStore = defineStore('providers', {
       return result;
     },
     setAllWaybill(result) {
-      this._waybills = this._waybills.concat(...result.rows);
+      this._waybills = this._waybills.concat(result.rows);
       this._waybillsCount = result.rows.length
         ? result.count
         : this._waybills.length;
     },
     clearWaybill() {
-      this.waybills = [];
+      this._waybills = [];
     },
     setAllDeliveries(result) {
       this._deliveries = result;

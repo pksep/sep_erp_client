@@ -171,25 +171,14 @@ import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { handleScroll } from '@/js/pagination';
 
-import {
-  // onMounted,
-  reactive,
-  // ref,
-  computed
-  // onBeforeUnmount,
-  // nextTick
-} from 'vue';
+import { reactive, computed, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useProvidersStore } from '@/stores/providers';
 
 const providerStore = useProvidersStore();
 const authStore = useAuthStore();
-// const scrollRef = ref(null);
 
 const state = reactive({
-  showAddOrder: false,
-  AddOrderKey: random(1, 999),
-
   searchStr: '',
   currentPage: 1,
   range: null,
@@ -198,7 +187,6 @@ const state = reactive({
   detals_order: [],
   span: null,
   order: null,
-  order_parametr: null,
   itemFiles: null,
   keyWhenModalGenerateFileOpen: random(1, 999),
 
@@ -338,23 +326,9 @@ const startComing = () => {
   state.show_coming = true;
 };
 
-// onMounted(async () => {
-//   scrollRef.value = document.querySelector('.scroll-table');
-
-//   nextTick(() => {
-//     if (scrollRef.value) {
-//       scrollRef.value.addEventListener('scroll', callPagination);
-//     }
-//   });
-// });
-
-// onBeforeUnmount(() => {
-//   nextTick(() => {
-//     if (scrollRef.value) {
-//       scrollRef.value.removeEventListener('scroll', callPagination);
-//     }
-//   });
-// });
+onMounted(() => {
+  providerStore.clearWaybill();
+});
 </script>
 
 <style scoped>
