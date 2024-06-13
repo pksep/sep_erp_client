@@ -1,0 +1,309 @@
+<template>
+  <div>
+    <h3>База деталей</h3>
+    <div class="main">
+      <div class="main_table_control">
+        <div>
+          <div class="scroll-table">
+            <TableProduct
+              @unmount_set_product="setProduct"
+              @unmount_db_set_product="infoModalProduct"
+            />
+          </div>
+          <div class="btn-control" v-if="state.hasAcess">
+            <p>
+              <button class="btn-small btn-add" @click="createProduct">
+                Создать
+              </button>
+              <button class="btn-small btn-confirm" @click="createCopyProduct">
+                Создать копированием
+              </button>
+              <button class="btn-small" @click="editProduct">
+                Редактировать
+              </button>
+            </p>
+            <p>
+              <button class="btn-small" @click="deleteProduct">В архив</button>
+            </p>
+          </div>
+        </div>
+        <div>
+          <div class="scroll-table">
+            <TableCbed
+              @unmount_set_cbed="setCbed"
+              @unmount_db_set_cbed="infoModalCbed"
+              :listCbed="state.oneProductListCbed"
+            />
+          </div>
+          <div class="btn-control" v-if="state.hasAcess">
+            <p>
+              <button class="btn-small btn-add" @click="createCbed">
+                Создать
+              </button>
+              <button class="btn-small btn-confirm" @click="createCopyCbed">
+                Создать копированием
+              </button>
+              <button class="btn-small" @click="editCbEd">Редактировать</button>
+            </p>
+            <p>
+              <button class="btn-small" @click="deleteCbed">В архив</button>
+            </p>
+          </div>
+        </div>
+        <div>
+          <TableDetal
+            @unmount_set_detal="setDetals"
+            @unmount_db_set_detal="infoDetal"
+            :listDetal="state.oneProductListDetal"
+          />
+
+          <div class="btn-control" v-if="state.hasAcess">
+            <p>
+              <button
+                class="btn-small btn-add"
+                @click="router.push('/detal/add')"
+              >
+                Создать
+              </button>
+              <button class="btn-small btn-confirm" @click="createCopy">
+                Создать копированием
+              </button>
+              <button class="btn-small" @click="editDetal">
+                Редактировать
+              </button>
+            </p>
+            <p>
+              <button class="btn-small" @click="deleteDetal">В архив</button>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ModalDetal
+      :key="state.detalModalKey"
+      v-if="state.parametrs_detal"
+      :id="state.parametrs_detal"
+    />
+    <ModalCbed
+      :id="state.parametrs_cbed"
+      :key="state.cbedModalKey"
+      v-if="state.parametrs_cbed"
+    />
+    <ModalProduct
+      :id="state.parametrs_product"
+      :key="state.productModalKey"
+      v-if="state.parametrs_product"
+    />
+    <Loader v-if="state.loader" />
+  </div>
+</template>
+<script setup>
+import { random } from 'lodash';
+import { eSelectSpan } from '@/js/methods';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import { computed, reactive } from 'vue';
+import { useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.ts';
+import TableCbed from '@/components/CbEd/TableCbed.vue';
+import TableDetal from '@/components/BaseDetal/TableDetal.vue';
+import TableProduct from '@/components/BaseProduct/TableProduct';
+import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
+
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+const detalStore = useDetalStore();
+const authStore = useAuthStore();
+const router = useRouter();
+
+const state = reactive({
+  selectedCbEd: null,
+  selecteProduct: null,
+  tr_cb: null,
+  tr_product: null,
+  selectedDetal: null,
+  tr: null,
+  detalModalKey: random(1, 999),
+  cbedModalKey: random(1, 999),
+  parametrs_cbed: null,
+  parametrs_detal: null,
+  parametrs_product: null,
+  productModalKey: random(1, 999),
+
+  productOperation: [],
+  cbedOperation: [],
+  detalOperation: [],
+  oneProductListCbed: [],
+  oneProductListDetal: [],
+  loader: false,
+
+  getAuth: computed(() => authStore.getAuth),
+  hasAcess: computed(() =>
+    authStore.hasRoleAccess('baseDetal', 'changeEverything')
+  )
+});
+
+const infoModalCbed = ({ cb }) => {
+  if (!cb) return false;
+  state.parametrs_cbed = cb.id;
+  state.cbedModalKey = random(1, 999);
+};
+
+const infoModalProduct = product => {
+  if (!product) return false;
+  state.parametrs_product = product.id;
+  state.productModalKey = random(1, 999);
+};
+
+const setDetals = async ({ detal, e }) => {
+  const res = await detalStore.getOneDetal(detal.id);
+  state.selectedDetal = res;
+  detalStore.addOneSelectDetal(res);
+
+  state.tr = eSelectSpan(state.tr, e);
+};
+
+const infoDetal = () => {
+  if (!state.selectedDetal) return false;
+
+  state.detalModalKey = random(1, 999);
+  state.parametrs_detal = state.selectedDetal.id;
+};
+
+const setCbed = async ({ cbed, e }) => {
+  if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
+    detalStore.clearFilterDetalByProduct();
+    e.classList.remove('td-row-all');
+    state.oneProductListDetal = [];
+    return (state.selectedCbEd = null);
+  }
+
+  const res = await cbedStore.getOneCbEdById(cbed.id);
+  if (!res) return false;
+
+  const result = await cbedStore.getOneCbEdBelongs(res.id);
+  if (!result) return false;
+
+  res.detals = result.detals;
+  res.products = result.products;
+  state.oneProductListDetal = result.listDetal;
+  state.selectedCbEd = res;
+  cbedStore.setOneCbed(res);
+
+  state.tr_cb = eSelectSpan(state.tr_cb, e);
+};
+
+const setProduct = async ({ product, e }) => {
+  if (state.selecteProduct?.id === product.id) {
+    cbedStore.clearFilterCbedByProduct();
+    detalStore.clearFilterDetalByProduct();
+    state.oneProductListCbed = [];
+    state.oneProductListDetal = [];
+    e.classList.remove('td-row-all');
+    state.selecteProduct = null;
+    return;
+  }
+
+  const res = await productStore.getAllProductById(product.id);
+  if (!res) return false;
+  state.selecteProduct = res;
+  productStore.setOneProduct(res);
+  state.oneProductListCbed = res.listCbed;
+  state.oneProductListDetal = res.listDetal;
+
+  state.tr_product = eSelectSpan(state.tr_product, e);
+};
+
+const editDetal = () => {
+  if (!state.selectedDetal) return 0;
+  router.push({ path: `/detal/edit/false/${state.selectedDetal.id}` });
+};
+
+const createCopy = () => {
+  if (!state.selectedDetal) return 0;
+  router.push({ path: `/detal/edit/true/${state.selectedDetal.id}` });
+};
+
+const createProduct = () => {
+  router.push('/createproduct');
+};
+
+const createCopyProduct = () => {
+  if (!state.selecteProduct) return 0;
+  router.push({
+    path: `/product/edit/true/${state.selecteProduct.id}`
+  });
+};
+
+const editProduct = () => {
+  if (!state.selecteProduct) return 0;
+
+  router.push({
+    path: `/product/edit/false/${state.selecteProduct.id}`
+  });
+};
+
+const createCbed = () => {
+  router.push({ path: '/cbed/create' });
+};
+
+const createCopyCbed = () => {
+  if (!state.selectedCbEd?.id) return 0;
+
+  router.push({ path: `/cbed/edit/true/${state.selectedCbEd?.id}` });
+};
+
+const editCbEd = () => {
+  if (!state.selectedCbEd) return 0;
+  router.push({ path: `/cbed/edit/false/${state.selectedCbEd?.id}` });
+};
+
+const deleteDetal = async () => {
+  if (!state.selectedDetal) return 0;
+  await detalStore.deleteDetelyId(state.selectedDetal.id);
+};
+
+const deleteCbed = async () => {
+  if (!state.selectedCbEd) return 0;
+  await cbedStore.deleteCbedById(state.selectedCbEd.id);
+};
+
+const deleteProduct = async () => {
+  if (!state.selecteProduct) return 0;
+  await productStore.fetchDeleteProduct(state.selecteProduct.id);
+};
+</script>
+
+<style scoped>
+.main {
+  width: fit-content;
+}
+
+td {
+  height: 10px;
+}
+
+.scroll-table {
+  height: 700px;
+}
+
+.btn-control {
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.btn-control button {
+  margin: 2px;
+}
+
+table {
+  font-size: 14px;
+}
+
+.main_table_control {
+  display: flex;
+}
+</style>

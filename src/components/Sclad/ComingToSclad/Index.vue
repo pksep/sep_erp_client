@@ -4,13 +4,14 @@
     <div>
       <div class="block header_block">
         <DatePicterRange
+          :fromTodayTime="true"
           @unmount="changeDatePicterRange"
           v-if="!state.loader"
         />
       </div>
     </div>
     <div style="width: fit-content">
-      <div class="table-scroll">
+      <div class="table-scroll" @scroll="callPagination">
         <table>
           <tbody class="fixed_table">
             <tr>
@@ -144,7 +145,7 @@
       @unmount="unmount_description"
       :parametrs="state.description"
     />
-    <ComingModal
+    <ModalComing
       :key="state.key_coming"
       v-if="state.show_coming"
       :parametrs="state.parametrs"
@@ -162,7 +163,7 @@
 </template>
 <script setup>
 import { random } from 'lodash';
-import ComingModal from './ComingModal';
+import ModalComing from './ModalComing';
 import { eSelectSpan } from '@/js/methods';
 import UpdateComingModal from './UpComingModal';
 import DatePicterRange from '@/UI/DatePicterRange';
@@ -170,25 +171,14 @@ import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { handleScroll } from '@/js/pagination';
 
-import {
-  onMounted,
-  reactive,
-  ref,
-  computed,
-  onBeforeUnmount,
-  nextTick
-} from 'vue';
+import { reactive, computed, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useProvidersStore } from '@/stores/providers';
 
 const providerStore = useProvidersStore();
 const authStore = useAuthStore();
-const scrollRef = ref(null);
 
 const state = reactive({
-  showAddOrder: false,
-  AddOrderKey: random(1, 999),
-
   searchStr: '',
   currentPage: 1,
   range: null,
@@ -197,7 +187,6 @@ const state = reactive({
   detals_order: [],
   span: null,
   order: null,
-  order_parametr: null,
   itemFiles: null,
   keyWhenModalGenerateFileOpen: random(1, 999),
 
@@ -337,22 +326,8 @@ const startComing = () => {
   state.show_coming = true;
 };
 
-onMounted(async () => {
-  scrollRef.value = document.querySelector('.scroll-table');
-
-  nextTick(() => {
-    if (scrollRef.value) {
-      scrollRef.value.addEventListener('scroll', callPagination);
-    }
-  });
-});
-
-onBeforeUnmount(() => {
-  nextTick(() => {
-    if (scrollRef.value) {
-      scrollRef.value.removeEventListener('scroll', callPagination);
-    }
-  });
+onMounted(() => {
+  providerStore.clearWaybill();
 });
 </script>
 

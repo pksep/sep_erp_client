@@ -67,7 +67,7 @@
         </span>
       </p>
     </div>
-    <ProductModalInfo
+    <ModalProduct
       :id="parametrs_product"
       :key="productModalKey"
       v-if="parametrs_product"
@@ -79,7 +79,7 @@
 import { random } from 'lodash';
 import { sliceName } from '@/js/methods';
 import DatePicterCustom from '@/UI/DatePicter';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, onMounted, reactive } from 'vue';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';

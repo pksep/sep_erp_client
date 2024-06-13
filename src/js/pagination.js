@@ -15,7 +15,6 @@ const handleScroll = (
 ) => {
   if (isScrolling) return;
   changeIsScrol(true);
-
   const scrollBlock = event.target;
   const scrollBottom =
     scrollBlock.scrollHeight - scrollBlock.clientHeight - scrollBlock.scrollTop;

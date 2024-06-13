@@ -14,6 +14,7 @@ export const useProvidersStore = defineStore('providers', {
     _searchProvider: [],
 
     _deliveries: [],
+    _deliveriesCount: 0,
     _waybills: [],
     _waybillsCount: 0,
     _waybillsSort: [],
@@ -35,6 +36,7 @@ export const useProvidersStore = defineStore('providers', {
     allProviderCount: state => state._providersCount,
     getSetProvider: state => state._oneProvider,
     getAllDeliveries: state => state._deliveries,
+    getAllDeliveriesCount: state => state._deliveriesCount,
     getAllWaybills: state => state._waybills,
     getAllWaybillsCount: state => state._waybillsCount,
     getMaterialProvider: state => state._material,
@@ -105,6 +107,21 @@ export const useProvidersStore = defineStore('providers', {
       this.setAllDeliveries(result);
       return result;
     },
+    async fetchGetDeliveriesPagination(data) {
+      const res = await Req(`api/deliveries/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.setAllDeliveriesPagination(result);
+      return result;
+    },
     async updateDeliveries(data) {
       const res = await Req(`api/deliveries/update`, {
         method: 'POST',
@@ -164,13 +181,18 @@ export const useProvidersStore = defineStore('providers', {
       return coming_id;
     },
     async fetchWaybill(data) {
-      const res = await Req(`api/waybill`, {
-        query: {
+      const res = await Req(`api/waybill/pagination`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'POST',
+        body: JSON.stringify({
           page: data.currentPage,
           start: data.start,
           end: data.end,
           searchString: data.searchString
-        }
+        })
       });
       if (!res.ok) return false;
 
@@ -208,16 +230,23 @@ export const useProvidersStore = defineStore('providers', {
       return result;
     },
     setAllWaybill(result) {
-      this._waybills = this._waybills.concat(...result.rows);
+      this._waybills = this._waybills.concat(result.rows);
       this._waybillsCount = result.rows.length
         ? result.count
         : this._waybills.length;
     },
     clearWaybill() {
-      this.waybills = [];
+      this._waybills = [];
     },
     setAllDeliveries(result) {
       this._deliveries = result;
+    },
+    clearDelivery() {
+      this._deliveries = [];
+    },
+    setAllDeliveriesPagination(result) {
+      this._deliveries = this._deliveries.concat(result.rows);
+      this._deliveriesCount = result.rows.length ? result.count : 0;
     },
     setAllProvider(result) {
       this._providers = result;

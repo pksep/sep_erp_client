@@ -247,7 +247,7 @@
       :listInstrument="state.instrumentOsnList"
       :typeInstrument="2"
     />
-    <BaseEquipment
+    <ModalBaseEquipment
       :key="state.eqKey"
       v-if="state.eqIsShow"
       @unmount_eq="unmount_eq"
@@ -267,7 +267,7 @@ import AddFile from '@/components/FileBase/AddFile';
 import OpensFile from '@/components/FileBase/OpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
-import BaseEquipment from '@/components/Equipment/ModalBaseEquipment';
+import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import { useModal } from '@/extensions/useModal';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';

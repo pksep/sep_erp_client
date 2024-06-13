@@ -39,7 +39,7 @@
               :getOneMaterial="false"
               :allMaterial="state.listMaterials"
             />
-            <BaseDetalModal
+            <ModalBaseDetal
               v-if="state.showBFM"
               :key="state.generateKeyBFM"
               @responsDetal="responsDetal"
@@ -105,7 +105,7 @@
           <h3 class="link_h3" @click="showTechProcess" style="margin-top: 50px">
             Технологический процес
           </h3>
-          <TechProcess
+          <ModalTechProcess
             v-if="state.techProcessIsShow"
             :key="state.techProcessKey"
             :izd_type="'cbed'"
@@ -234,14 +234,14 @@
       </div>
       <h3 class="link_h3">Принадлежность</h3>
     </div>
-    <BaseCbedModal
+    <ModalBaseCbed
       v-if="state.showCbed"
       :key="state.generateKeyCbed"
       @responsCbed="responsCbed"
       :getListCbed="true"
       :listCbed="state.listCbed"
     />
-    <BaseFileModal
+    <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
@@ -255,10 +255,10 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import TableSpetification from './TableSptification';
-import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
-import TechProcess from '@/components/BaseDetal/TechProcessModal';
-import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
+import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import MediaSlider from '@/components/FileBase/MediaSlider';

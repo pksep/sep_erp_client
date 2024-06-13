@@ -18,7 +18,7 @@
         <th style="width: 50px">Основание</th>
         <th>Покупатель</th>
         <th>Ур. комплектации</th>
-        <th>Комплектация по остаткам</th>
+        <th v-if="props.isShowKitRemnants">Комплектация по остаткам</th>
         <th>Готовность к отгрузке в %</th>
         <th>Статус</th>
         <th>Дата План. отгрузки</th>
@@ -60,7 +60,12 @@
         <td>
           {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
         </td>
-        <td class="center" @click="openComplectation(shipments)" id="complect">
+        <td
+          class="center"
+          v-if="props.isShowKitRemnants"
+          @click="openComplectation(shipments)"
+          id="complect"
+        >
           <img
             src="@/assets/img/link.jpg"
             class="link_img"
@@ -140,6 +145,7 @@
         <td v-else>{{ shipments.description }}</td>
       </tr>
     </table>
+    <Loader v-if="state.loader" />
     <DescriptionModal
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
@@ -150,13 +156,13 @@
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <KomplectModal
+    <ModalKomplect
       v-if="state.parametrs_komplect"
       :key="state.komplect_generate_key"
       :parametrs="state.parametrs_komplect"
       :shipments="state.selectShipments"
     />
-    <ShipmentsModal
+    <ModalShipments
       :key="state.key_modal_shipments"
       v-if="state.show_modal_shipments && state.selectShipments.id"
       :id_shipments="state.selectShipments.id"
@@ -178,8 +184,8 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { shipmentsNullOne } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
-import KomplectModal from '@/components/IssueShipment/KomplectModal';
-import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
+import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
+import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import OpensFile from '@/components/FileBase/OpenFile';
 import DescriptionModal from '@/UI/DescriptionModal';
 import AddWaybill from '@/components/Sclad/Complect/AddWaybill';
@@ -197,6 +203,10 @@ const props = defineProps({
   range: {},
   shipment_sclad: {},
   is_print: {
+    type: Boolean,
+    default: false
+  },
+  isShowKitRemnants: {
     type: Boolean,
     default: false
   },

@@ -88,12 +88,12 @@
       </div>
     </div>
   </div>
-  <ShipmentsModal
+  <ModalShipments
     :key="state.key_modal_shipments"
     v-if="state.shipments_id"
     :id_shipments="state.shipments_id"
   />
-  <WorkerModal
+  <ModalWorker
     :select_worker_id="state.select_worker_id"
     v-if="state.select_worker_id"
     :key="state.key_worker"
@@ -101,9 +101,16 @@
   />
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Дефицит сборочных Единиц => колонка заказы => список заказов
+ * [DiscoveryConditions]:
+ * Кликнул на "добавить заказ" => "список заказов"
+ */
+
 import { random } from 'lodash';
-import WorkerModal from './WorkerModal';
-import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
+import ModalWorker from './ModalWorker';
+import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import { reactive, onMounted } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';

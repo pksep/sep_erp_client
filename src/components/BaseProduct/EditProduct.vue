@@ -47,7 +47,7 @@
                 :getOneMaterial="false"
                 :allMaterial="state.listMaterials"
               />
-              <BaseDetalModal
+              <ModalBaseDetal
                 v-if="state.showBFM"
                 :key="state.generateKeyBFM"
                 @responsDetal="responsDetal"
@@ -273,21 +273,21 @@
         />
       </div>
     </div>
-    <BaseCbedModal
+    <ModalBaseCbed
       v-if="state.showCbed"
       :key="state.generateKeyCbed"
       @responsCbed="responsCbed"
       :getListCbed="true"
       :listCbed="state.listCbed"
     />
-    <BaseFileModal
+    <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
       @unmount="unmount_filemodal"
       :search="state.obj.articl"
     />
-    <TechProcess
+    <ModalTechProcess
       v-if="state.techProcessKey"
       :key="state.techProcessKey"
       :type_open="state.type_open_techprocess"
@@ -314,11 +314,11 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import HistoryActions from '@/components/HistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
+import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import TableDocument from '@/components/FileBase/TableDocument';
-import TechProcess from '@/components/BaseDetal/TechProcessModal';
-import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
+import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { computed, onMounted, reactive, watch } from 'vue';

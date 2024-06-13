@@ -85,6 +85,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /baseequipment База Оборудования
+ * [DiscoveryConditions]:
+ * Кликнул на ячейку в колонке Наименование(Марка / типоразмер) "Название оборудование"
+ */
+
 import { isEmpty, random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';

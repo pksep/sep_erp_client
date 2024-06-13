@@ -75,6 +75,7 @@ export const useProductionTaskStore = defineStore('production_task', {
     _onlineBoardItems: [],
     _planProductionTaskMo: [],
     _planProductionTaskAss: [],
+    _planSelected: [],
     _productionTask: [],
     _countProductionTask: 0
   }),
@@ -82,7 +83,8 @@ export const useProductionTaskStore = defineStore('production_task', {
     getOnlineBoardItems: state => state._onlineBoardItems,
     getProductionTaskMo: state => state._planProductionTaskMo,
     getProductionTaskAss: state => state._planProductionTaskAss,
-    getProductionTask: state => state._productionTask
+    getProductionTask: state => state._productionTask,
+    getPlanSelected: state => state._planSelected
   },
   actions: {
     async fetchOnlineBoardItems(data: IOnlineBoardData) {
@@ -161,7 +163,14 @@ export const useProductionTaskStore = defineStore('production_task', {
           'Content-Type': 'application/json'
         }
       });
+      if (!result) return false;
+      const { workingPosition } = result;
 
+      this.setSelectedPlan(workingPosition);
+      return result;
+    },
+    async getTaskCount() {
+      const result = await Reqi(`api/production-task/get-count`);
       return result;
     },
     refreshPlanProductionTask(result, wType: WorkingType) {
@@ -185,6 +194,9 @@ export const useProductionTaskStore = defineStore('production_task', {
       );
       if (!findProductionTask) return;
       findProductionTask.status = result.status;
+    },
+    setSelectedPlan(selectedPlan) {
+      this._planSelected = selectedPlan;
     }
   }
 });

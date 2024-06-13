@@ -148,13 +148,13 @@
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <KomplectModal
+    <ModalKomplect
       v-if="state.parametrs_komplect"
       :key="state.komplect_generate_key"
       :parametrs="state.parametrs_komplect"
       :shipments="state.selectShipments"
     />
-    <ShipmentsModal
+    <ModalShipments
       :key="state.key_modal_shipments"
       v-if="state.show_modal_shipments && state.selectShipments.id"
       :id_shipments="state.selectShipments.id"
@@ -176,8 +176,8 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { shipmentsNullOne } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
-import KomplectModal from './KomplectModal';
-import ShipmentsModal from './ShipmentsModal';
+import ModalKomplect from './ModalKomplect';
+import ModalShipments from './ModalShipments';
 import OpensFile from '@/components/FileBase/OpenFile';
 import DescriptionModal from '@/UI/DescriptionModal';
 import AddWaybill from '@/components/Sclad/Complect/AddWaybill';

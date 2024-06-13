@@ -1,5 +1,5 @@
 // Views
-import WorkTable from '@/views/WorkTable';
+import WorkTable from '@/views/sidebar/WorkTable';
 import settings from '@/views/Settings';
 import UsersPage from '@/views/settings/UsersPage';
 import EdizmPage from '@/views/settings/EdizmPage';
@@ -16,24 +16,24 @@ import LibbaryPage from '@/views/settings/LibbaryPage';
 import PriceHorsPage from '@/views/settings/PriceHorsPage';
 import SaveBaseData from '@/views/settings/SaveBaseData';
 import AddEditUser from '@/views/settings/AddEditUser';
-import FileBase from '@/views/FileBase';
-import BaseMaterial from '@/views/BaseMaterial';
-import BaseBuyer from '@/views/BaseBuyer';
-import BaseProvider from '@/views/BaseProvider';
-import BaseTools from '@/views/BaseTools';
-import BaseEquipment from '@/views/BaseEquipment';
-import BaseDetals from '@/views/BaseDetals';
-import Sclad from '@/views/Sclad';
-import CbEd from '@/views/CbEd';
-import Product from '@/views/Product';
-import IssueShipment from '@/views/IssueShipment';
-import Assembly from '@/views/Assembly';
-import Metalloworking from '@/views/Metalloworking';
-import Library from '@/views/Library';
-import ResultWork from '@/views/ResultWork';
-import Issues from '@/views/Issues';
-import BaseInventary from '@/views/BaseInventary';
-import Archive from '@/views/Archive';
+import BaseFile from '@/views/sidebar/BaseFile';
+import BaseMaterial from '@/views/sidebar/BaseMaterial';
+import BaseBuyer from '@/views/sidebar/BaseBuyer';
+import BaseProvider from '@/views/sidebar/BaseProvider';
+import BaseTools from '@/views/sidebar/BaseTools';
+import BaseEquipment from '@/views/sidebar/BaseEquipment';
+import BaseDetals from '@/views/sidebar/BaseDetals';
+import Sclad from '@/views/sidebar/Sclad';
+import BaseCbEd from '@/views/sidebar/BaseCbEd';
+import Product from '@/views/sidebar/Product';
+import IssueShipment from '@/views/sidebar/IssueShipment';
+import Assembly from '@/views/sidebar/Assembly';
+import Metalloworking from '@/views/sidebar/Metalloworking';
+import Library from '@/views/sidebar/Library';
+import ResultWork from '@/views/sidebar/ResultWork';
+import Issues from '@/views/sidebar/Issues';
+import BaseInventary from '@/views/sidebar/BaseInventary';
+import Archive from '@/views/sidebar/Archive';
 import Actions from '@/views/settings/Actions';
 import Production from '@/views/Production/Production';
 import ProductionTask from '@/views/Production/ProductionTask/ProductionTask';
@@ -309,7 +309,7 @@ export const routes = [
   {
     path: '/cbed',
     name: 'Сборочная Еденица',
-    component: CbEd
+    component: BaseCbEd
   },
   {
     path: '/sclad',
@@ -400,7 +400,7 @@ export const routes = [
   {
     path: '/filebase',
     name: 'База Файлов',
-    component: FileBase
+    component: BaseFile
   },
   {
     path: '/settings',
