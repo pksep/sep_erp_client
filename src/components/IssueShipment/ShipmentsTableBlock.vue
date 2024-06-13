@@ -19,7 +19,7 @@
       </div>
     </div>
     <div>
-      <div style="width: fit-content">
+      <div style="width: 100%">
         <ShipmentsTable
           :isShowPlus="props.isShowPlus"
           ref="shipmentsTableRef"

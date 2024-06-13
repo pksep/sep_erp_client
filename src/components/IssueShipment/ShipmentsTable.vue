@@ -61,13 +61,7 @@
           {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
         </td>
         <td class="center" @click="openComplectation(shipments)" id="complect">
-          <img
-            src="@/assets/img/link.jpg"
-            class="link_img"
-            atl="Показать"
-            v-if="shipments.list_cbed_detal"
-          />
-          <p v-else>Нет комплектации</p>
+          <img src="@/assets/img/link.jpg" class="link_img" atl="Показать" />
         </td>
         <td class="center">{{ shipments.kol }}</td>
         <td class="center">
