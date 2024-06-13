@@ -89,6 +89,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /cbed База сборочных единиц
+ * [DiscoveryConditions]:
+ * Кликнул на ячейку со сборочной единицей в модальном окне на кнопку -> "Полная спецификация" - "Наименование в Материалы для деталей"
+ */
+
 import { isEmpty, random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';

@@ -63,6 +63,13 @@
   <Loader v-if="state.loader" />
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Приход на склад от поставщика и производства
+ * [DiscoveryConditions]:
+ * Кликнул на "создать приход" - "сборка"
+ */
+
 import { showMessage } from '@/js';
 import { moreMinusNum } from '@/js/methods';
 import { onMounted, reactive } from 'vue';

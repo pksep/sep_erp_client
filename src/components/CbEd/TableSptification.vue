@@ -111,7 +111,7 @@
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
     />
-    <MaterialInformation
+    <ModalMaterialInformation
       :key="state.material_key"
       v-if="state.material_id"
       :id="state.material_id"
@@ -126,7 +126,7 @@
 <script setup>
 import { random } from 'lodash';
 import ModalComplect from '@/components/BaseProduct/ModalComplect';
-import MaterialInformation from '@/components/Materials/MaterialInformation';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
 import { reactive, defineAsyncComponent } from 'vue';
 
 const props = defineProps([

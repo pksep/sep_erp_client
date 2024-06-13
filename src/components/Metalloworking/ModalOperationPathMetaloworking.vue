@@ -132,6 +132,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /metalloworkingsclad  Металлообработка склад
+ * [DiscoveryConditions]:
+ * Кликнул на "Операции"
+ */
+
 import OperationTable from '@/components/Sclad/OperationPathInfo';
 import { dateToFormat, showMessage } from '@/js';
 import { computed, onMounted, reactive, ref } from 'vue';

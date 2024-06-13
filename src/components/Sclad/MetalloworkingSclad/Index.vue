@@ -2,7 +2,7 @@
   <div>
     <h3>Металлообработка склад</h3>
 
-    <h4>Сортировка по родителю по родителю:</h4>
+    <h4>Сортировка по родителю:</h4>
     <SelectObject @unmount="unmountSelectObject" />
 
     <div class="table_block">
@@ -331,7 +331,7 @@
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :izd="state.izdForSchipment"
@@ -342,7 +342,7 @@
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
     />
-    <WorkersForIzd
+    <ModalWorkersForIzd
       v-if="state.WorkersForIzdKey && state.WorkersForIzdIzd && state.hasAcess"
       :metall="state.WorkersForIzdArr"
       :key="state.WorkersForIzdKey"
@@ -356,7 +356,7 @@
       @unmount="unmount_promt"
     />
 
-    <OperationPathModal
+    <ModalOperationPathMetaloworking
       @unmount="unmount_operation_path_metal"
       :metaloworkingId="state.metaloworking_props.id"
       v-if="state.showOperationPathModal"
@@ -368,6 +368,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /metalloworkingsclad  Металлообработка склад
+ * [DiscoveryConditions]:
+ *
+ */
+
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
@@ -375,16 +382,16 @@ import { eSelectSpan } from '@/js/methods';
 import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { returnDificit } from '@/js/methods';
-import WorkersForIzd from '../WorkersForIzd';
+import ModalWorkersForIzd from '../ModalWorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import DescriptionModal from '@/UI/DescriptionModal';
 import { statusWorkings, returnStatus } from '@/js/operation';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { useAuthStore } from '@/stores/auth.ts';
 import { reactive, onMounted, computed } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';

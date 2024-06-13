@@ -308,7 +308,7 @@
       :getProvider="true"
       @unmount="unmount_provider"
     />
-    <AddPosition
+    <ModalNewPosition
       :key="state.key_position"
       v-if="state.show_position"
       @unmount="unmount_position"
@@ -334,7 +334,7 @@
       :id="state.parametrs_object"
       :key="state.detal_modal_key"
     />
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       v-if="state.shipments_key"
       :key="state.shipments_key"
       :izd="state.izd_for_shipments"
@@ -360,13 +360,13 @@ import DatePicterCustom from '@/UI/DatePicter';
 import { returnEzName } from '@/js/edizm';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 import { posToDeliveries, returnTypePosition } from '@/js/methods';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
-import AddPosition from '@/components/Sclad/ComingToSclad/NewPosition';
+import ModalNewPosition from '@/components/Sclad/ComingToSclad/ModalNewPosition';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
 import { reactive, onMounted, computed, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';

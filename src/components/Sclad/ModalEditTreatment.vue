@@ -55,6 +55,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /metalloworkingsclad  Металлообработка склад
+ * [DiscoveryConditions]:
+ * Кликнул на "Заказы" - "Заказы склада Планируемая дата отгрузки" - два раза клинкуть на "Кол-во в задании"
+ */
+
 import { showMessage } from '@/js/';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/useModal';

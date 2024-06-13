@@ -813,7 +813,7 @@
       </div>
     </div>
     <Loader v-if="state.loader" />
-    <OperationPathMetall
+    <ModalOperationPathMetaloworking
       @unmount="unmount_operation_path_metal"
       :metaloworkingId="state.metal_props.id"
       v-if="state.metal_props"
@@ -827,7 +827,7 @@
       :key="state.keyOperationPathAssembly"
     />
 
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :izd="state.izdForSchipment"
@@ -863,7 +863,7 @@
       v-if="state.select_worker_id"
       :key="state.key_worker"
     />
-    <AddWaybill
+    <ModalAddWaybill
       v-if="state.selected_assembly?.id"
       :key="state.keyAddWaybill"
       :type_open="props.type_open"
@@ -888,6 +888,13 @@
 </template>
 
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Комплектация сборок на план
+ * [DiscoveryConditions]:
+ * Кликнул на "картинку с изделием СБ"
+ */
+
 import print from 'print-js';
 import { dataFormat } from '@/js/';
 import { showMessage } from '@/js/';
@@ -901,14 +908,14 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalWorker from '@/components/Sclad/ModalWorker';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import TableZag from '@/components/Metalloworking/TableZag';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import { returnShipmentsDate, returnStatus } from '@/js/operation';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
-import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
-import AddWaybill from './AddWaybill';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
+import ModalAddWaybill from './ModalAddWaybill';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useModal } from '@/extensions/useModal';
 import useShipmentsForIzd from '@/extensions/useShipmentsForIzd';

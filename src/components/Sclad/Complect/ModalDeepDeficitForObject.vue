@@ -491,7 +491,7 @@
       :type="state.typeSelectIzd"
       v-if="state.modalNeedShipKey && state.selectIzd"
     />
-    <OperationPathMetall
+    <ModalOperationPathMetaloworking
       @unmount="unmount_operation_path_metal"
       :metaloworkingId="state.metal_props.id"
       v-if="state.metal_props"
@@ -536,7 +536,7 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
-import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { reactive, onMounted, computed } from 'vue';
 import { useModal } from '@/extensions/useModal';
 import useShipmentsForIzd from '@/extensions/useShipmentsForIzd';

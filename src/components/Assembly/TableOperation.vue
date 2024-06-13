@@ -503,7 +503,7 @@
       :type_izd="'cb'"
       @unmount="unmount_marks"
     />
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :izd="state.izdForSchipment"
@@ -546,7 +546,7 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/js/';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import DescriptionModal from '@/UI/DescriptionModal';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';

@@ -162,7 +162,7 @@
       @unmount_sh_complit="unmount_sh_complit"
       @unmount_shpment="unmount_shpment"
     />
-    <AddWaybill
+    <ModalAddWaybill
       v-if="state.keyAddWaybill && state.selectedAss?.id"
       :key="state.keyAddWaybill"
       :type_open="'open'"
@@ -180,7 +180,7 @@ import ModalKomplect from './ModalKomplect';
 import ModalShipments from './ModalShipments';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import DescriptionModal from '@/UI/DescriptionModal';
-import AddWaybill from '@/components/Sclad/Complect/AddWaybill';
+import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
 import { reactive, computed, watch } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';

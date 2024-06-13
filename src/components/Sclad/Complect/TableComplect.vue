@@ -229,7 +229,7 @@
       </table>
     </div>
 
-    <AddWaybill
+    <ModalAddWaybill
       v-if="state.keyAddWaybill && state.selectedAss?.id"
       :key="state.keyAddWaybill"
       :type_open="state.type_open"
@@ -240,7 +240,7 @@
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :izd="state.izdForSchipment"
@@ -261,7 +261,7 @@
       :key="state.informModalKey"
       v-if="state.parametrs_cbed"
     />
-    <DeficitForObject
+    <ModalDeficitForObject
       :assemblyIdProps="state.selectedAss.id"
       :key="state.keyDefKomplectObject"
       v-if="state.selectedAss && state.keyDefKomplectObject"
@@ -286,12 +286,12 @@ import { statusWorkings } from '@/js/operation';
 import DescriptionModal from '@/UI/DescriptionModal';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import AddWaybill from '@/components/Sclad/Complect/AddWaybill';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
+import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
-import DeficitForObject from '@/components/Sclad/Complect/DeficitForObject';
+import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject';
 import { handleScroll } from '@/js/pagination';
 import {
   reactive,

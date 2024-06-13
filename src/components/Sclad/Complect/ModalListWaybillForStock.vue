@@ -27,6 +27,13 @@
   <Loader v-if="state.loader" />
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /complect_kit/0 Скомплектованные наборы
+ * [DiscoveryConditions]:
+ * Кликнул на иконку плюсик в графе  "Инфо об отгрузке"
+ */
+
 import { reactive, onMounted } from 'vue';
 import { useModal } from '@/extensions/useModal';
 import { useProvidersStore } from '@/stores/providers';

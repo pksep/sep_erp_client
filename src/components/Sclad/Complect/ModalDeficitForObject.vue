@@ -347,7 +347,7 @@
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
     />
-    <DeficitForObject
+    <ModalDeficitForObject
       :assemblyIdProps="state.selectAssemblyId"
       :key="state.keyDefKomplectObject"
       v-if="state.selectAssemblyId && state.keyDefKomplectObject && state.izdel"
@@ -356,12 +356,12 @@
         type: state.assembly.type_izd
       }"
     />
-    <DeepDeficitForObject
+    <ModalDeepDeficitForObject
       :assembly="copyObject(state.assembly)"
       v-if="state.keyDeepDeficitForObject"
       :key="state.keyDeepDeficitForObject"
     />
-    <OperationPathMetall
+    <ModalOperationPathMetaloworking
       @unmount="unmount_operation_path_metal"
       :metaloworkingId="state.metal_props.id"
       v-if="state.metal_props"
@@ -390,11 +390,11 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import { precentWorksAsOperation } from '@/js/operation';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
-import DeepDeficitForObject from '@/components/Sclad/Complect/DeepDeficitForObject';
-import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
+import ModalDeepDeficitForObject from '@/components/Sclad/Complect/ModalDeepDeficitForObject';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { reactive, onMounted, computed } from 'vue';
 import { useModal } from '@/extensions/useModal';
-import DeficitForObject from '@/components/Sclad/Complect/DeficitForObject';
+import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useMaterialStore } from '@/stores/material';

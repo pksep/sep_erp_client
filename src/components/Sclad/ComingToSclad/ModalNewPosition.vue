@@ -43,6 +43,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Приход на склад от поставщика и производства
+ * [DiscoveryConditions]:
+ * Кликнул на "создать приход" -> поставщик -> добавить новый
+ */
+
 import { returnTypePosition } from '@/js/methods';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 

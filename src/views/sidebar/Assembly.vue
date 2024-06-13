@@ -355,14 +355,14 @@
       v-if="state.keyOperationPathModal"
       :key="state.keyOperationPathModal"
     />
-    <OperationModal
+    <ModalWorkingsOperations
       :key="state.key_operation_m"
       v-if="state.key_operation_m && state.arr_for_operations_modal.length"
       :working_arr="state.arr_for_operations_modal"
       :is_type="'ass'"
     />
 
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :izd="state.izdForSchipment"
@@ -396,9 +396,9 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import { precentWorksAsOperation } from '@/js/operation';
 import { computed, onMounted, reactive, watch } from 'vue';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import { usePrintTable } from '@/extensions/usePrintTable';
-import OperationModal from '@/components/Sclad/WorkingsOperations';
+import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';

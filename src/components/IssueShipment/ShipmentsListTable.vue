@@ -295,6 +295,7 @@ const cleanSelectedShipments = async () => {
 };
 
 const openScladShipments = work => {
+  console.log(work, 'WORk');
   if (!work?.id) return false;
   state.select_worker_id = work.id;
   state.key_worker = random(1, 999);

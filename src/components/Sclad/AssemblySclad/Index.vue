@@ -205,7 +205,7 @@
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :izd="state.izdForSchipment"
@@ -222,7 +222,7 @@
       :key="state.productModalKey"
       v-if="state.parametrs_product"
     />
-    <WorkersForIzd
+    <ModalWorkersForIzd
       v-if="state.WorkersForIzdKey && state.WorkersForIzdIzd && state.hasAcess"
       :acess="state.hasAcess"
       :ass="state.WorkersForIzdArr"
@@ -253,7 +253,7 @@ import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { statusWorkings } from '@/js/operation';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import WorkersForIzd from '../WorkersForIzd';
+import ModalWorkersForIzd from '../ModalWorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -261,7 +261,7 @@ import { precentWorksAsOperation } from '@/js/operation';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import { moreMinusNum, returnDificit } from '@/js/methods';
 import DescriptionModal from '@/UI/DescriptionModal';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';

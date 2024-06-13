@@ -112,7 +112,7 @@
       </button>
     </div>
   </div>
-  <OperationPathMetaloworking
+  <ModalOperationPathMetaloworking
     :metaloworkingId="state.metalloworkingId"
     v-if="state.metalloworkingId"
     :key="state.operationMetalloworkingKey"
@@ -130,7 +130,7 @@ import { reactive, defineProps, computed } from 'vue';
 import DatePicterCustom from '@/UI/DatePicter';
 import { dateToTimestampFormat, dateToFormat, showMessage } from '@/js';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
-import OperationPathMetaloworking from '@/components/Metalloworking/OperationPathMetaloworking';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { useUsersStore } from '@/stores/users';
 import { WorkingType } from '../../../stores/production_task';
 

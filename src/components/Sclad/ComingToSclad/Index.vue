@@ -150,7 +150,7 @@
       :parametrs="state.parametrs"
       @unmount="unmount_waybill"
     />
-    <UpdateComingModal
+    <ModalUpComing
       :key="state.key_up_coming"
       v-if="state.key_up_coming"
       :order="state.order"
@@ -164,7 +164,7 @@
 import { random } from 'lodash';
 import ModalComing from './ModalComing';
 import { eSelectSpan } from '@/js/methods';
-import UpdateComingModal from './UpComingModal';
+import ModalUpComing from './ModalUpComing';
 import DatePicterRange from '@/UI/DatePicterRange';
 import DescriptionModal from '@/UI/DescriptionModal';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';

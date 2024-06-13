@@ -221,13 +221,13 @@
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <NormTimeOperation
+    <ModalNormTimeOperation
       v-if="state.showNormTimeOperation"
       :key="state.normTimeOperationKey"
       :izdelie="state.select_izd"
       :type="'prod'"
     />
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       :izd="state.izdForSchipment"
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
@@ -252,11 +252,11 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import DescriptionModal from '@/UI/DescriptionModal';
 import { returnShipmentsDate } from '@/js/operation';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import NormTimeOperation from '@/components/Sclad/NormTimeOperationModal';
+import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useDeficitStore } from '@/stores/deficit.ts';
