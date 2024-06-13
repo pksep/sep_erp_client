@@ -72,7 +72,7 @@
                 <td class="center">
                   <img
                     src="@/assets/img/link.jpg"
-                    @click="openComplect(sh)"
+                    @click.stop="openComplect(sh)"
                     class="link_img"
                     atl="Показать"
                   />

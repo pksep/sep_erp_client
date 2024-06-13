@@ -158,20 +158,43 @@ const state = reactive({
 // };
 
 const setProvider = (provider, e) => {
+  if (!provider) {
+    console.error('Provider is undefined or null');
+    return;
+  }
   state.tr = eSelectSpan(state.tr, e);
-  console.log(e);
+  console.log(provider, 'provider');
   state.provider = provider;
-  state.obj.name = provider.name;
-  state.obj.inn = provider.inn;
-  state.obj.cpp = provider.cpp;
-  state.obj.description = provider.description;
+  state.obj.name = provider.name || '';
+  state.obj.inn = provider.inn || '';
+  state.obj.cpp = provider.cpp || '';
+  state.obj.description = provider.description || '';
 
   if (provider.contacts) state.obj.contact = JSON.parse(provider.contacts);
+  else state.obj.contact = [];
 
   if (provider.rekvisit) state.obj.rekvisit = JSON.parse(provider.rekvisit);
+  else state.obj.rekvisit = [];
 
   if (provider.documents) state.obj.documents = provider.documents;
+  else state.obj.documents = [];
 };
+// const setProvider = (provider, e) => {
+
+//   state.tr = eSelectSpan(state.tr, e);
+//   console.log(provider, 'provider');
+//   state.provider = provider;
+//   state.obj.name = provider.name;
+//   state.obj.inn = provider.inn;
+//   state.obj.cpp = provider.cpp;
+//   state.obj.description = provider.description;
+
+//   if (provider.contacts) state.obj.contact = JSON.parse(provider.contacts);
+
+//   if (provider.rekvisit) state.obj.rekvisit = JSON.parse(provider.rekvisit);
+
+//   if (provider.documents) state.obj.documents = provider.documents;
+// };
 
 const returnProvider = () => {
   if (!state.provider) return 0;

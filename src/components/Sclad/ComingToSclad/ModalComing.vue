@@ -680,6 +680,7 @@ const unmount = e => {
 };
 
 const unmount_provider = async provider => {
+  console.log(provider, 'provider111');
   if (provider && provider.product) {
     state.provider = provider;
     const { product } = provider;
