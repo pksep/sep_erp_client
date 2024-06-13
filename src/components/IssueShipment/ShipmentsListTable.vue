@@ -116,13 +116,13 @@
         </tr>
       </table>
     </td>
-    <ShipmentsModal
+    <ModalShipments
       :key="state.key_modal_shipments"
       v-if="state.ship_id"
       :id_shipments="state.ship_id"
       @unmount_shpment="unmount_shpment"
     />
-    <WorkerModal
+    <ModalWorker
       :select_worker_id="state.select_worker_id"
       v-if="state.select_worker_id"
       :key="state.key_worker"
@@ -132,9 +132,9 @@
 <script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import ShipmentsModal from './ShipmentsModal';
+import ModalShipments from './ModalShipments';
 import { handleScroll } from '@/js/pagination';
-import WorkerModal from '@/components/Sclad/WorkerModal';
+import ModalWorker from '@/components/Sclad/ModalWorker';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { dateToFormat } from '@/js/';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';

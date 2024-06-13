@@ -256,7 +256,7 @@
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <CbedModalInfo
+    <ModalCbed
       :id="state.parametrs_cbed"
       :key="state.informModalKey"
       v-if="state.parametrs_cbed"
@@ -266,7 +266,7 @@
       :key="state.keyDefKomplectObject"
       v-if="state.selectedAss && state.keyDefKomplectObject"
     />
-    <ProductModalInfo
+    <ModalProduct
       :id="state.parametrs_product"
       :key="state.informModalKey"
       v-if="state.parametrs_product"
@@ -285,10 +285,10 @@ import { returnStatus } from '@/js/operation';
 import { statusWorkings } from '@/js/operation';
 import DescriptionModal from '@/UI/DescriptionModal';
 import OpensFile from '@/components/FileBase/OpenFile';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
 import AddWaybill from '@/components/Sclad/Complect/AddWaybill';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Assembly/OperationPathModal';
 import DeficitForObject from '@/components/Sclad/Complect/DeficitForObject';

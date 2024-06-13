@@ -36,7 +36,7 @@
     </tr>
   </table>
 
-  <DetalModal
+  <ModalDetal
     :key="state.detalModalKey"
     v-if="state.parametrs_detal"
     :id="state.parametrs_detal"
@@ -45,7 +45,7 @@
 <script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import DetalModal from '@/components/BaseDetal/DetalModal';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import { computed, reactive } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 

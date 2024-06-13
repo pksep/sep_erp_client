@@ -83,12 +83,12 @@
         </button>
       </div>
     </div>
-    <AddMovind v-if="state.showAddMoving" :key="state.keyAddMovind" />
+    <ModalAddMoving v-if="state.showAddMoving" :key="state.keyAddMovind" />
   </div>
 </template>
 <script setup>
 import { random } from 'lodash';
-import AddMovind from './AddMovingModal';
+import ModalAddMoving from './ModalAddMoving';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';

@@ -58,6 +58,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Сборка Склад => Сборки
+ * [DiscoveryConditions]:
+ * Кликнул на "иконку плюс в колонке Редактировать" => "сборки"
+ */
+
 import { showMessage } from '@/js/';
 import { reactive, onMounted } from 'vue';
 import { useModal } from '@/extensions/useModal';

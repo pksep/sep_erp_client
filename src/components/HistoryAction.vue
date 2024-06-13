@@ -43,6 +43,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Склад => заказано у поставщиков => создать заказ => поставщик
+ * [DiscoveryConditions]:
+ * Кликнул на "добавить заказ" => "поставщик"
+ */
+
 import { computed, onMounted, reactive } from 'vue';
 import { useActionsStore } from '@/stores/actions.ts';
 import { handleScroll } from '@/js/pagination';

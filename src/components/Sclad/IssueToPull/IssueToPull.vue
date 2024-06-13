@@ -21,7 +21,7 @@
       </div>
     </div>
     <Loader v-if="state.loader" />
-    <Shipment
+    <ModalShComlit
       v-if="state.showShipmentModal && state.selectShipments"
       :key="state.shipmentKey"
       :is_change_komplit="true"
@@ -34,7 +34,7 @@
 <script setup>
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock';
 import { computed, reactive, ref } from 'vue';
-import Shipment from '@/components/Sclad/IssueToPull/ShComlitModal';
+import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit';
 import { useAuthStore } from '@/stores/auth';
 import { showMessage } from '@/js';
 import { random } from 'lodash';

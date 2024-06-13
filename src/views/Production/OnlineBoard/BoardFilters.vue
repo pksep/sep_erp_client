@@ -60,8 +60,8 @@
       v-if="state.shipmentsModalKey"
       :modelsInclude="state.shipmentsInclude"
       :byCustomer="state.shipmentsCustomer"
-      @unmount_set="data => unmountShipments('buyer', data)"
-      @unmount_set_work="data => unmountShipments('sclad', data)"
+      @unmount_set="data => unmountShipments(ShipmentsType.buyer, data)"
+      @unmount_set_work="data => unmountShipments(ShipmentsType.sclad, data)"
     />
   </div>
 </template>
@@ -70,18 +70,25 @@
 import { reactive } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
 import SelectObject from '@/UI/SelectObject';
+import { IStateBoardFilter } from './interfaces/interface';
 import MiniNavigation from '@/UI/MiniNavigation';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import WorkingsOperations from '@/components/Sclad/WorkingsOperations';
 import ShipmentsListModal from '@/components/IssueShipment/ShipmentsListModal';
+import { WorkingType } from '../../../stores/production_task';
+
+enum ShipmentsType {
+  sclad = 'sclad',
+  buyer = 'buyer'
+}
 
 const emit = defineEmits(['unmount']);
-const state = reactive({
+const state = reactive<IStateBoardFilter>({
   operationModalKey: null,
   keyModalUser: null,
 
   filterObject: {
-    productionWorkType: 'metall', // 'ass',
+    productionWorkType: WorkingType.metall,
     typeOperationId: null,
     employeId: null,
     searchStr: '',
@@ -97,7 +104,7 @@ const state = reactive({
 
     shipmentsModalKey: null,
     shipmentsInclude: [],
-    shipmentsCustomer: ['sclad', 'buyer']
+    shipmentsCustomer: [ShipmentsType.sclad, ShipmentsType.buyer]
   }
 });
 
@@ -119,8 +126,8 @@ const unmountNavOrder = result => {
     orderId: null
   };
 
-  if (result === 2) state.shipmentsCustomer = ['buyer'];
-  else if (result === 3) state.shipmentsCustomer = ['sclad'];
+  if (result === 2) state.shipmentsCustomer = [ShipmentsType.buyer];
+  else if (result === 3) state.shipmentsCustomer = [ShipmentsType.sclad];
   else {
     return emit('unmount', state.filterObject);
   }
@@ -156,7 +163,7 @@ const unmountSearch = str => {
   emit('unmount', state.filterObject);
 };
 
-const unmountShipments = (type: 'sclad' | 'buyer', data) => {
+const unmountShipments = (type: ShipmentsType, data) => {
   state.filterObject.byOrder.orderId = data.id || null;
   state.filterObject.byOrder.customer = state.shipmentsCustomer[0] || null;
 

@@ -49,12 +49,12 @@
     </tr>
   </table>
 
-  <ProductModalInfo
+  <ModalProduct
     :id="state.parametrs_product"
     :key="state.productModalKey"
     v-if="state.parametrs_product"
   />
-  <PromptMiniModal
+  <ModalPromptMini
     v-if="state.keyPromptModal"
     :key="state.keyPromptModal"
     :text="'Изменить количество на: ' + state.update_kolvo + ' ?'"
@@ -64,8 +64,8 @@
 <script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import PromptMiniModal from '@/UI/PromptMiniModal';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalPromptMini from '@/UI/ModalPromptMini';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import useRevisionTable from '@/extensions/useRevisionTable';
 import { reactive, onMounted, computed } from 'vue';
 import { useProductStore } from '@/stores/product';

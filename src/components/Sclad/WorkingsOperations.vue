@@ -27,6 +27,13 @@
 </template>
 
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Сборка => Сборка по операциям
+ * [DiscoveryConditions]:
+ * Кликнул на "Сборка по операциям" => "список операций"
+ */
+
 import { reactive, onMounted, computed } from 'vue';
 import { useModal } from '@/extensions/useModal';
 import { useRouter } from 'vue-router';

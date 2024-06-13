@@ -59,7 +59,7 @@
     <button class="btn btn-del" @click="clear" v-if="state.setObject">X</button>
   </div>
 
-  <BaseProductAllModal
+  <ModalBaseProductAll
     v-if="state.showBaseProductKey"
     :key="state.showBaseProductKey"
     :enum="'three'"
@@ -71,7 +71,7 @@
 <script setup>
 import { random } from 'lodash';
 import { computed, reactive } from 'vue';
-import BaseProductAllModal from '@/components/BaseProduct/BaseProductAllModal';
+import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll';
 
 const props = defineProps({
   selectIsMany: {

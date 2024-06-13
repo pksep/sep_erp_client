@@ -117,14 +117,14 @@
       :parametrs="state.description"
     />
 
-    <UpdateMark
+    <ModalMark
       v-if="state.mark_key && state.mark_id && state.isUpdate"
       :key="state.mark_key"
       :update="true"
       :mark_id="state.mark_id"
       @unmount="unmount_marks_update"
     />
-    <CreateMark
+    <ModalMark
       v-if="state.mark_key && state.mark_data && !state.isUpdate"
       :key="state.mark_key"
       :parametrs="state.mark_data"
@@ -136,8 +136,7 @@
 <script setup>
 import { random } from 'lodash';
 import { returnKolvoCreate } from '@/js/operation';
-import UpdateMark from '@/components/Sclad/MarkModal';
-import CreateMark from '@/components/Sclad/MarkModal';
+import ModalMark from '@/components/Sclad/ModalMark';
 import DescriptionModal from '@/UI/DescriptionModal';
 import { worksHors, workingForMarks } from '@/js/operation';
 import { showMessage } from '@/js';

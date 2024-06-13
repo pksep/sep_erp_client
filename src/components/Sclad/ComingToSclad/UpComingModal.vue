@@ -125,6 +125,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Приход на склад от поставщика и производства
+ * [DiscoveryConditions]:
+ *  Кликнул  на "номер накладной"
+ */
+
 import { showMessage } from '@/js/';
 import { random, toNumber } from 'lodash';
 import { returnEzName } from '@/js/edizm';
