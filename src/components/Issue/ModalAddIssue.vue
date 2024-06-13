@@ -200,7 +200,7 @@
       :key="state.fileModalKey"
       :fileArrModal="state.fileArrModal"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.showFile"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -209,12 +209,19 @@
 </template>
 
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /issues Задачи
+ * [DiscoveryConditions]:
+ * Кликнул на "Дать задачу"
+ */
+
 import { random, isEmpty } from 'lodash';
 import { useModal } from '@/extensions/useModal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { dataFormat, photoPreloadUrl } from '@/js/';
 import DatePicterCustom from '@/UI/DatePicter';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 

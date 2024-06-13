@@ -73,7 +73,7 @@
         </div>
       </div>
     </div>
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.document"
       v-if="state.isShowFileModal"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -81,9 +81,16 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /library Библиотека
+ * [DiscoveryConditions]:
+ * Кликнул на " Добавить файл или ссылку "
+ */
+
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/useModal';
 import { useAuthStore } from '@/stores/auth.ts';

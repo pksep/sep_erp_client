@@ -244,7 +244,7 @@
       </div>
     </div>
 
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -299,7 +299,7 @@ import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import ModalComplectKit from './ModalComplectKit';
 import UncomplectKitModal from './UncomplectKitModal';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import DescriptionModal from '@/UI/DescriptionModal';
 import ModalUsersList from '@/components/Users/ModalListUser';

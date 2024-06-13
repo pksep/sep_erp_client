@@ -128,7 +128,7 @@
         </div>
       </div>
     </div>
-    <AddFile
+    <ModalAddFile
       :parametrs="state.docFiles"
       v-if="state.isChangeFolderFile"
       @unmount="unmount"
@@ -153,7 +153,7 @@
 
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import AddFile from '@/components/FileBase/AddFile';
+import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
 
 import { useModal } from '@/extensions/useModal';

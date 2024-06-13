@@ -15,7 +15,7 @@
         <td>{{ doc.name }}</td>
       </tr>
     </table>
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.showFile"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -26,7 +26,7 @@
 <script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { reactive } from 'vue';
 
 const emit = defineEmits(['unmount']);

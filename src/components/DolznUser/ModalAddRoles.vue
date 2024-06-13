@@ -33,6 +33,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /dolznuser
+ * [DiscoveryConditions]:
+ * Кликнул на 'Создать"
+ */
+
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/useModal';
 import { useAuthStore } from '@/stores/auth.ts';

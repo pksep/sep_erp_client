@@ -404,7 +404,7 @@
         </div>
       </div>
     </div>
-    <AddFile
+    <ModalAddFile
       :parametrs="state.docFiles"
       v-if="state.isChangeFolderFile"
       @unmount="unmount"
@@ -412,7 +412,7 @@
       :key="state.keyWhenModalGenerate"
     />
 
-    <ProviderList
+    <ModalProvider
       :key="state.key_provider_modal"
       v-if="state.key_provider_modal"
       :allProvider="state.allProvider"
@@ -494,7 +494,7 @@ import { random, toNumber } from 'lodash';
 import { returnEzName } from '@/js/edizm';
 import { moreMinusNum } from '@/js/methods';
 import { returnStatus } from '@/js/operation';
-import AddFile from '@/components/FileBase/AddFile';
+import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import { returnShipmentsDate } from '@/js/operation';
 import SelectTypeComing from '../SelectTypeComing.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -503,7 +503,7 @@ import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import { returnTypePosition, posToDeliveries } from '@/js/methods';
-import ProviderList from '@/components/BaseProvider/ProviderModal';
+import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct';
 import { useAssembleStore } from '@/stores/assemble.ts';

@@ -297,7 +297,7 @@
       @unmount="unmount_tech_process"
       :techProcessID="state.techProcesses?.id"
     />
-    <HistoryActions
+    <ModalHistoryAction
       v-if="state.action_modal_key"
       :key="state.action_modal_key"
       :name="`Артикул: ${state.obj.articl}, Наименование: ${state.obj.name}`"
@@ -311,7 +311,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import HistoryActions from '@/components/HistoryAction';
+import ModalHistoryAction from '@/components/ModalHistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';

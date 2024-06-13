@@ -133,7 +133,7 @@
         </button>
       </div>
     </div>
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -167,7 +167,7 @@ import { eSelectSpan } from '@/js/methods';
 import UpdateComingModal from './UpComingModal';
 import DatePicterRange from '@/UI/DatePicterRange';
 import DescriptionModal from '@/UI/DescriptionModal';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { handleScroll } from '@/js/pagination';
 
 import {

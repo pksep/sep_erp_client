@@ -344,12 +344,12 @@
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <OperationPathModal
+    <ModalOperationPath
       @unmount="unmount_operation_path"
       :assembleId="state.assemble_props.id"
       v-if="state.keyOperationPathModal"
@@ -392,7 +392,7 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import { moreMinusNum } from '@/js/methods';
 import { statusWorkings } from '@/js/operation';
 import DescriptionModal from '@/UI/DescriptionModal';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import { precentWorksAsOperation } from '@/js/operation';
 import { computed, onMounted, reactive, watch } from 'vue';
@@ -401,7 +401,7 @@ import { usePrintTable } from '@/extensions/usePrintTable';
 import OperationModal from '@/components/Sclad/WorkingsOperations';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import OperationPathModal from '@/components/Assembly/OperationPathModal';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useCbedStore } from '@/stores/cbed';

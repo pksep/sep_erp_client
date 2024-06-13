@@ -189,7 +189,7 @@
                 multiple
               />
             </div>
-            <AddFile
+            <ModalAddFile
               :parametrs="state.docFiles"
               :typeGetFile="'getfile'"
               v-if="state.isChangeFolderFile"
@@ -253,7 +253,7 @@
       @unmount_eq="unmount_eq"
       :listEquipment="state.eqList"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.showFile"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -261,10 +261,17 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /detal/add База деталей - Добавить деталь
+ * [DiscoveryConditions]:
+ * Кликнул на заголовок Технологический процесс -> Добавить операцию
+ */
+
 import { random, isEmpty } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import AddFile from '@/components/FileBase/AddFile';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalAddFile from '@/components/FileBase/ModalAddFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment';

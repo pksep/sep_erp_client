@@ -3,29 +3,17 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3>Создать контакт</h3>
-        <div class="block">
-          <p>
-            <span>Инициалы ФИО</span>
-            <input type="text" v-model="state.initial" />
-          </p>
-          <p>
-            <span>Описаниее, информация для связи: </span>
-            <textarea
-              maxlength="250"
-              cols="30"
-              rows="10"
-              v-model="state.description"
-            ></textarea>
-          </p>
-        </div>
-        <div class="container__out-btn-control" v-if="state.hasAcess">
-          <div class="btn-control out-btn-control">
+        <h3>Добавить поставщика</h3>
+        <h4>База поставщиков</h4>
+        <TableProvider @unmount="unmount_provider" />
+
+        <div class="container__out-btn-control">
+          <div class="btn-control out-btn-control" v-if="state.hasAcess">
             <button class="btn-status" @click="destroyModalF('unmount')">
               Отменить
             </button>
-            <button class="btn-status btn-black" @click="addContact">
-              Добавить контакт
+            <button class="btn-status btn-black" @click="addProvider">
+              Добавить
             </button>
           </div>
         </div>
@@ -33,48 +21,57 @@
     </div>
   </div>
 </template>
-
 <script setup>
-import { computed, onMounted, reactive } from 'vue';
+/**
+ * [TemplateDiscovery]:
+ * /filebase
+ * [DiscoveryConditions]:
+ * Кликнул на 'Присвоить к...' -> Присвоить к Поставщику
+ */
+
 import { useModal } from '@/extensions/useModal';
+import TableProvider from './TableProvider';
+import { computed, onMounted, reactive } from 'vue';
+import { useProvidersStore } from '@/stores/providers.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 
 const emits = defineEmits(['unmount']);
-const props = defineProps(['parametrs']);
 const authStore = useAuthStore();
+const providerStore = useProvidersStore();
+
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const state = reactive({
-  destroyModalLeft: 'left-block-modal',
-  destroyModalRight: 'content-modal-right-menu',
-  hiddens: 'opacity: 1;',
-  typeDocs: ['МД', 'КД', 'ЧЖ', 'СД'],
-  initial: '',
-  description: '',
+  provider: null,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseProvider', 'changeEverything')
   )
 });
 
-const addContact = () => {
-  if (state.initial.length < 1) return 0;
-  emits('unmount', {
-    initial: state.initial,
-    description: state.description
-  });
+const unmount_provider = prov => {
+  state.provider = prov;
+};
+const addProvider = () => {
+  emits('unmount', state.provider);
   destroyModalF();
 };
 
 onMounted(async () => {
-  if (props.parametrs) {
-    state.initial = props.parametrs.cont.initial;
-    state.description = props.parametrs.cont.description;
-  }
+  await providerStore.fetchGetProviders();
 });
 </script>
 
 <style scoped>
+.tr-select {
+  background-color: #d3d3d3;
+}
+.inn_td {
+  width: 30%;
+}
+table {
+  width: 100%;
+}
 p {
   display: flex;
   flex-direction: column;

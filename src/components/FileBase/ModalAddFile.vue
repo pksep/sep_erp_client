@@ -152,6 +152,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /filebase
+ * [DiscoveryConditions]:
+ * Кликнул на 'Перенесите сюда файлы или кликните для добавления с вашего компьютера'
+ */
+
 import { photoPreloadUrl } from '@/js/';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/useModal';

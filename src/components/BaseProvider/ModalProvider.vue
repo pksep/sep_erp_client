@@ -102,7 +102,7 @@
               </div>
             </div>
           </div>
-          <OpensFile
+          <ModalOpenFile
             :parametrs="state.itemFiles"
             v-if="state.itemFiles != null"
             @unmount="openFile"
@@ -114,10 +114,17 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /basetools
+ * [DiscoveryConditions]:
+ * Кликнул на 'наименование' -> на поставщики
+ */
+
 import random from 'lodash';
 import { useModal } from '@/extensions/useModal';
 import { eSelectSpan } from '../../js/methods';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 
 import { onMounted, reactive } from 'vue';
 

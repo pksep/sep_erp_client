@@ -177,7 +177,7 @@
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -203,7 +203,7 @@ import { dateDifference } from '@/js/';
 import { shipmentsNullOne } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import DescriptionModal from '@/UI/DescriptionModal';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { reactive, computed, watch } from 'vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';

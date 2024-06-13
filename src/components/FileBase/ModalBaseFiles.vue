@@ -45,7 +45,7 @@
             </div>
           </div>
         </div>
-        <OpensFile
+        <ModalOpenFile
           :parametrs="state.itemFiles"
           v-if="state.WhenModalGenerateFileOpenShow"
           @unmount="unmount"
@@ -64,7 +64,7 @@
  */
 
 import { random } from 'lodash';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import FileWindow from '@/components/FileBase/FileWindow';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/useModal';

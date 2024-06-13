@@ -107,14 +107,14 @@
         </div>
       </div>
     </div>
-    <AddFile
+    <ModalAddFile
       :parametrs="state.docFiles"
       v-if="state.isChangeFolderFile"
       @unmount="unmount"
       :typeGetFile="'getfile'"
       :key="state.keyWhenModalGenerate"
     />
-    <ProviderList
+    <ModalProvider
       :key="state.key_provider_modal"
       v-if="state.allProvider.length"
       :allProvider="state.allProvider"
@@ -136,9 +136,9 @@ import { showMessage } from '@/js/';
 import { random, toNumber } from 'lodash';
 import { returnEzName } from '@/js/edizm';
 import { returnTypePosition } from '@/js/methods';
-import AddFile from '@/components/FileBase/AddFile';
+import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import ProviderList from '@/components/BaseProvider/ProviderModal';
+import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/useModal';
 import { useProvidersStore } from '@/stores/providers';

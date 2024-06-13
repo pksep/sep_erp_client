@@ -3,13 +3,27 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <div v-if="props.parametrs.equipment == 'TYPE'">
-          <h3>{{ state.titleapp }} типа оборудования</h3>
+        <div v-if="props.parametrs.instrument == 'TYPE'">
+          <h3>{{ state.titleapp }} типа инструмента или оснастки</h3>
           <div class="block">
             <p class="p_modal_name">
               <span>Наименование: </span>
               <input type="text" v-model.trim="state.inputs" />
             </p>
+            <div class="block_radio">
+              <p class="p_radio">
+                <label for="r1"> Инструмент</label>
+                <input id="r1" type="radio" value="1" v-model="state.instans" />
+              </p>
+              <p class="p_radio">
+                <label for="r2"> Оснастка</label>
+                <input id="r2" type="radio" value="2" v-model="state.instans" />
+              </p>
+              <p class="p_radio">
+                <label for="r3"> Мерительный инструмент</label>
+                <input id="r3" type="radio" value="3" v-model="state.instans" />
+              </p>
+            </div>
           </div>
           <div class="btn-control out-btn-control" v-if="state.hasAcess">
             <button
@@ -33,10 +47,10 @@
           <span style="font-weight: bold">Тип: </span
           ><span>{{ props.parametrs.parent.name }}</span>
         </p>
-        <div v-if="props.parametrs.equipment == 'PODTYPE'">
-          <h3>{{ state.titleapp }} подтипа оборудования</h3>
+        <div v-if="props.parametrs.instrument == 'PODTYPE'">
+          <h3>{{ state.titleapp }} подтипа инструмента или оснастки</h3>
           <div class="block">
-            <p style="align-items: center">
+            <p class="p_modal_name">
               <span>Наименование: </span>
               <input type="text" v-model.trim="state.inputs" />
             </p>
@@ -63,56 +77,73 @@
     </div>
   </div>
 </template>
+
 <script setup>
-import { computed, onMounted, reactive } from 'vue';
-import { showMessage } from '../../js';
+/**
+ * [TemplateDiscovery]:
+ * /instrosn 7. База инструмента и оснастки (типы и подтипы)
+ * [DiscoveryConditions]:
+ * Кликнул на "Создать"
+ */
+
 import { useModal } from '@/extensions/useModal';
+import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 
 const emits = defineEmits(['unmount']);
-const props = defineProps(['parametrs']);
-const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
+const props = defineProps(['parametrs']);
+const authStore = useAuthStore();
 const state = reactive({
   titleapp: 'Добавление',
   inputs: '',
+  instans: 1,
   hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseEquipment', 'changeEverything')
+    authStore.hasRoleAccess('baseTools', 'changeEverything')
   )
 });
 
 const create = () => {
-  if (state.inputs.length < 3)
-    return showMessage('', 'Наименование должно быть более 3-х символов', 'w');
+  if (state.inputs.length < 3) return 0;
   emits('unmount', {
-    type: props.parametrs.equipment,
+    type: props.parametrs.instrument,
     action: 'create',
-    name: state.inputs
+    name: state.inputs,
+    instans: state.instans
   });
   destroyModalF();
 };
+
 const update = () => {
-  if (state.inputs.length < 3)
-    return showMessage('', 'Наименование должно быть более 3-х символов', 'w');
+  if (state.inputs.length < 3) return 0;
   emits('unmount', {
-    type: props.parametrs.equipment,
+    type: props.parametrs.instrument,
     action: 'edit',
-    name: state.inputs
+    name: state.inputs,
+    instans: state.instans
   });
   destroyModalF();
 };
 
 onMounted(() => {
   if (props.parametrs.type != 'create') state.titleapp = 'Редактирование';
-  if (props.parametrs.type == 'edit') state.inputs = props.parametrs.data.name;
+  if (props.parametrs.type == 'edit') {
+    state.inputs = props.parametrs.data.name;
+    state.instans = props.parametrs.data.instans;
+  }
 });
 </script>
-
 <style scoped>
+.out-btn-control {
+  width: 96%;
+}
+.block_radio {
+  height: 50px;
+}
 .right-menu-p > input {
-  width: 70%;
+  width: 50%;
 }
 .input_znach {
   display: flex;
@@ -133,24 +164,33 @@ onMounted(() => {
   padding: 5px;
   font-weight: bolder;
 }
+.p_radio label {
+  color: black;
+  font-size: 15px;
+}
+.p_radio {
+  width: fit-content;
+  float: left;
+}
 .block p * {
   margin-left: 10px;
 }
-.block p {
+
+.block .p_modal_name {
   display: flex;
   justify-content: space-between;
 }
-.block p input {
-  width: 76%;
+.block p input[type='radio'] {
+  width: fit-content;
+}
+.block p input[type='text'] {
+  width: 100%;
 }
 .select-small {
   width: 100%;
   height: 100%;
   margin: 0;
   border: none;
-}
-.out-btn-control {
-  margin-top: 10px;
 }
 .p-types {
   display: flex;

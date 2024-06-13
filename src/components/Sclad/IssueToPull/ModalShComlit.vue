@@ -197,14 +197,14 @@
         :parametrs="state.parametrs_komplect"
         :change_complect="props.change_complect"
       />
-      <AddFile
+      <ModalAddFile
         :parametrs="state.docFiles"
         v-if="state.isChangeFolderFile"
         @unmount="unmount"
         :typeGetFile="'getfile'"
         :key="state.keyWhenModalGenerate"
       />
-      <OpensFile
+      <ModalOpenFile
         :parametrs="state.docFiles"
         v-if="state.showModalFiles"
         :key="state.keyWhenModalGenerateFileOpen"
@@ -230,8 +230,8 @@
 
 import { random } from 'lodash';
 import { useModal } from '@/extensions/useModal';
-import AddFile from '@/components/FileBase/AddFile';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalAddFile from '@/components/FileBase/ModalAddFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import TableDocument from '@/components/FileBase/TableDocument';

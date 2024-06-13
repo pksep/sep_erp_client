@@ -39,6 +39,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /edizm
+ * [DiscoveryConditions]:
+ * Кликнул на 'Создать'
+ */
+
 import { useModal } from '@/extensions/useModal';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';

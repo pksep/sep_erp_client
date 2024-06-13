@@ -159,7 +159,7 @@
             :sh_complit_id="state.getOneShipments.sh_complit_id"
             :ship="state.getOneShipments"
           />
-          <OpensFile
+          <ModalOpenFile
             :parametrs="state.itemFiles"
             v-if="state.itemFiles"
             :key="state.keyWhenModalGenerateFileOpen"
@@ -186,7 +186,7 @@
             :selected_sh="state.selected_sh"
             @unmount="unmount_sh_complit_handle"
           />
-          <HistoryActions
+          <ModalHistoryAction
             v-if="state.action_modal_key && state.getOneShipments.number_order"
             :key="state.action_modal_key"
             :type="'shipment'"
@@ -213,9 +213,9 @@ import { showMessage } from '@/js/';
 import ShComplit from './ShComplit';
 import ComplectIzd from './ComplectIzd';
 import { eSelectSpan } from '@/js/methods';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import HistoryActions from '@/components/HistoryAction';
+import ModalHistoryAction from '@/components/ModalHistoryAction';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit';

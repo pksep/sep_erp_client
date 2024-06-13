@@ -94,16 +94,16 @@
           <div class="btn-control">
             <button class="btn-small" @click="openDock">Открыть</button>
           </div>
-          <OpensFile
+          <ModalOpenFile
             :parametrs="state.itemFiles"
             v-if="state.showFile"
             :key="state.keyWhenModalGenerateFileOpen"
           />
         </div>
         <h3 @click="providershow" style="cursor: pointer">
-          Поставищики {{ state.getOneNameInstrument.providers.length }}
+          Поставщики {{ state.getOneNameInstrument.providers.length }}
         </h3>
-        <ShowProvider
+        <ModalProvider
           :allProvider="state.getOneNameInstrument.providers"
           :key="state.keyProvidersModal"
           v-if="state.showProviders"
@@ -115,10 +115,10 @@
 </template>
 <script setup>
 import { isEmpty, random } from 'lodash';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
-import ShowProvider from '@/components/BaseProvider/ProviderModal';
+import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useInstrumentStore } from '@/stores/instrument.ts';

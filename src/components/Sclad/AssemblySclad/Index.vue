@@ -200,7 +200,7 @@
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -235,7 +235,7 @@
       :key="state.promtKeys"
       @unmount="unmount_promt"
     />
-    <OperationPathModal
+    <ModalOperationPath
       @unmount="unmount_operation_path"
       :assembleId="state.assemble_props.id"
       v-if="state.showOperationPathModal && state.hasAcess"
@@ -255,7 +255,7 @@ import { statusWorkings } from '@/js/operation';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import WorkersForIzd from '../WorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import { precentWorksAsOperation } from '@/js/operation';
 import ModalPromptMini from '@/UI/ModalPromptMini';
@@ -264,7 +264,7 @@ import DescriptionModal from '@/UI/DescriptionModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import OperationPathModal from '@/components/Assembly/OperationPathModal';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';

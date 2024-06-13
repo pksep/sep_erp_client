@@ -112,13 +112,13 @@
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="addbuyer">Сохранить</button>
     </div>
-    <AddContact
+    <ModalAddContact
       :key="state.keyModal"
       @unmount="unmount"
       v-if="state.isShow"
       :parametrs="state.contact"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -134,8 +134,8 @@
 <script setup>
 import { showMessage } from '@/js/';
 import { random, isEmpty } from 'lodash';
-import OpensFile from '@/components/FileBase/OpenFile';
-import AddContact from '@/components/BaseProvider/AddContact';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import ModalAddContact from '@/components/BaseProvider/ModalAddContact';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';

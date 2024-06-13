@@ -55,7 +55,7 @@
       :get_one="true"
       @unmount="unmountUserModal"
     />
-    <ShipmentsListModal
+    <ModalShipmentsList
       :key="state.shipmentsModalKey"
       v-if="state.shipmentsModalKey"
       :modelsInclude="state.shipmentsInclude"
@@ -74,7 +74,7 @@ import { IStateBoardFilter } from './interfaces/interface';
 import MiniNavigation from '@/UI/MiniNavigation';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import WorkingsOperations from '@/components/Sclad/WorkingsOperations';
-import ShipmentsListModal from '@/components/IssueShipment/ShipmentsListModal';
+import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
 import { WorkingType } from '../../../stores/production_task';
 
 enum ShipmentsType {

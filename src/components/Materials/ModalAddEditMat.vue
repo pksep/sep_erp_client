@@ -253,6 +253,13 @@
 </template>
 
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /materials/3 5. Расходные материалы (типы и подтипы)
+ * [DiscoveryConditions]:
+ * Кликнул на "Создать в Тип (Тип профиля заготовки) "
+ */
+
 import { reactive, computed, onMounted } from 'vue';
 import { showMessage } from '@/js';
 import { useModal } from '@/extensions/useModal';

@@ -14,7 +14,7 @@
         </select>
       </p>
     </div>
-    <h4>Сортировка по родителю по родителю:</h4>
+    <h4>Сортировка по родителю:</h4>
     <SelectObject @unmount="unmountSelectObject" />
 
     <div class="body_container">
@@ -540,7 +540,7 @@
     <div v-if="state.getMetaloworkings.length == 0" style="margin-top: 20px">
       Операций не найдено
     </div>
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -587,6 +587,12 @@
 </template>
 
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /complectmetall
+ * [DiscoveryConditions]:
+ *
+ */
 import random from 'lodash';
 import * as XLSX from 'xlsx';
 import print from 'print-js';
@@ -600,7 +606,7 @@ import {
 } from '@/js/operation';
 import SelectObject from '@/UI/SelectObject';
 import ModalMark from '@/components/Sclad/ModalMark';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/js/';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import DescriptionModal from '@/UI/DescriptionModal';

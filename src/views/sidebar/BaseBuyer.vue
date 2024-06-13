@@ -145,7 +145,7 @@
       </div>
     </div>
     <router-view />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -161,7 +161,7 @@
 <script setup>
 import random from 'lodash';
 import DescriptionModal from '@/UI/DescriptionModal';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableBuyer from '@/components/BaseBuyer/TableBuyer';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';

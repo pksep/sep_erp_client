@@ -217,6 +217,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /basebuyer База покупателей
+ * [DiscoveryConditions]:
+ * Кликнул на "покупателя в таблице" - на файл в документах
+ */
+
 import print from 'print-js';
 import { isArray } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/js/path';

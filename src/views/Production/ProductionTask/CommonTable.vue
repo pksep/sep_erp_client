@@ -117,7 +117,7 @@
     v-if="state.metalloworkingId"
     :key="state.operationMetalloworkingKey"
   />
-  <OperationPathModal
+  <ModalOperationPath
     :assembleId="state.assemblyId"
     v-if="state.operationAssemblyKey"
     :key="state.operationAssemblyKey"
@@ -129,7 +129,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { reactive, defineProps, computed } from 'vue';
 import DatePicterCustom from '@/UI/DatePicter';
 import { dateToTimestampFormat, dateToFormat, showMessage } from '@/js';
-import OperationPathModal from '@/components/Assembly/OperationPathModal';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import OperationPathMetaloworking from '@/components/Metalloworking/OperationPathMetaloworking';
 import { useUsersStore } from '@/stores/users';
 import { WorkingType } from '../../../stores/production_task';

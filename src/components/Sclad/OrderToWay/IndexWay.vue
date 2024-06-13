@@ -149,7 +149,7 @@
     <div v-else class="center">Ничего не найдено...</div>
     <Loader v-if="state.loader" />
 
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -161,7 +161,7 @@
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import { returnShipmentsDate } from '@/js/operation';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 import { reactive, onMounted, computed } from 'vue';
 import { useMaterialStore } from '@/stores/material';

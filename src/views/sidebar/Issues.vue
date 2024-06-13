@@ -38,7 +38,7 @@
         </table>
       </div>
     </div>
-    <AddIssue
+    <ModalAddIssue
       v-if="state.showAddIssue"
       :key="state.keyAddIssue"
       @unmount="unmount_issue"
@@ -51,7 +51,7 @@
 <script setup>
 import { random } from 'lodash';
 import IssueMy from '@/components/Issue/IssueMy';
-import AddIssue from '@/components/Issue/AddIssue';
+import ModalAddIssue from '@/components/Issue/ModalAddIssue';
 import IssueForMe from '@/components/Issue/IssueForMe';
 import DatePicterRange from '@/UI/DatePicterRange';
 import IssueController from '@/components/Issue/IssueController';

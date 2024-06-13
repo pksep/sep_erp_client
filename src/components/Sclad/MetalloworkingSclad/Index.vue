@@ -326,7 +326,7 @@
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -377,7 +377,7 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import { returnDificit } from '@/js/methods';
 import WorkersForIzd from '../WorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import DescriptionModal from '@/UI/DescriptionModal';

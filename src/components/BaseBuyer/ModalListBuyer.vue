@@ -3,16 +3,19 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3>Добавить поставщика</h3>
-        <h4>База поставщиков</h4>
-        <TableProvider @unmount="unmount_provider" />
-
+        <h3>Добавить покупателя</h3>
+        <h4>База Покупателей</h4>
+        <TableBuyer
+          @unmount="setBuyer"
+          :attention="true"
+          @unmount_attention="unmount_attention"
+        />
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control" v-if="state.hasAcess">
             <button class="btn-status" @click="destroyModalF('unmount')">
               Отменить
             </button>
-            <button class="btn-status btn-black" @click="addProvider">
+            <button class="btn-status btn-black" @click="addBuyer">
               Добавить
             </button>
           </div>
@@ -22,39 +25,41 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /addorder/false/false/0 Создать заказ
+ * [DiscoveryConditions]:
+ * Кликнул на ссылку "Покупатель селект"
+ */
+
+import TableBuyer from './TableBuyer';
 import { useModal } from '@/extensions/useModal';
-import TableProvider from './TableProvider';
-import { computed, onMounted, reactive } from 'vue';
-import { useProvidersStore } from '@/stores/providers.ts';
+import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 
 const emits = defineEmits(['unmount']);
-const authStore = useAuthStore();
-const providerStore = useProvidersStore();
+// const props = defineProps(['parametrs']);
 
+const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const state = reactive({
-  provider: null,
+  buyer: null,
   hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseProvider', 'changeEverything')
+    authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   )
 });
 
-const unmount_provider = prov => {
-  state.provider = prov;
+const setBuyer = buyer => {
+  state.buyer = buyer;
 };
-const addProvider = () => {
-  emits('unmount', state.provider);
+
+const addBuyer = () => {
+  emits('unmount', state.buyer);
   destroyModalF();
 };
-
-onMounted(async () => {
-  await providerStore.fetchGetProviders();
-});
 </script>
-
 <style scoped>
 .tr-select {
   background-color: #d3d3d3;
@@ -96,10 +101,6 @@ p textarea {
   width: 36%;
   float: left;
   height: 190px;
-}
-.scroll-table {
-  width: 98%;
-  height: 78vh;
 }
 .out-btn-control {
   margin-top: 10px;

@@ -498,7 +498,7 @@
       :key="state.keyOperationPathMetall"
     />
 
-    <OperationPathAssembly
+    <ModalOperationPath
       @unmount="unmount_operation_path"
       :assembleId="state.assembly_props.id"
       v-if="state.assembly_props"
@@ -534,7 +534,7 @@ import ModalWorker from '@/components/Sclad/ModalWorker';
 import { precentWorksAsOperation } from '@/js/operation';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
-import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
 import { reactive, onMounted, computed } from 'vue';

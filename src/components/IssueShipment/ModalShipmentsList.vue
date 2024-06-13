@@ -16,6 +16,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /create-production-task Создание производственного задания
+ * [DiscoveryConditions]:
+ * Кликнул на "любую вкладку в разделе Формируем список/деталей"
+ */
+
 import { useModal } from '@/extensions/useModal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import { reactive } from 'vue';

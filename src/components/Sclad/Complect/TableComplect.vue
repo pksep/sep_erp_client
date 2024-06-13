@@ -235,7 +235,7 @@
       :type_open="state.type_open"
       :assemblyId="state.selectedAss?.id"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -245,7 +245,7 @@
       :key="state.shipmentKey"
       :izd="state.izdForSchipment"
     />
-    <OperationPathModal
+    <ModalOperationPath
       @unmount="unmount_operation_path"
       :assembleId="state.ass_props.id"
       v-if="state.ass_props"
@@ -284,13 +284,13 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import { returnStatus } from '@/js/operation';
 import { statusWorkings } from '@/js/operation';
 import DescriptionModal from '@/UI/DescriptionModal';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import AddWaybill from '@/components/Sclad/Complect/AddWaybill';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import OperationPathModal from '@/components/Assembly/OperationPathModal';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import DeficitForObject from '@/components/Sclad/Complect/DeficitForObject';
 import { handleScroll } from '@/js/pagination';
 import {

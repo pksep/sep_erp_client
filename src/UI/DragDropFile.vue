@@ -19,7 +19,7 @@
       ref="fileRef"
     />
   </div>
-  <AddFile
+  <ModalAddFile
     :parametrs="state.docFiles"
     v-if="state.keyWhenModalGenerate"
     @unmount="unmount"
@@ -31,7 +31,7 @@
 
 <script setup>
 import { random } from 'lodash';
-import AddFile from '@/components/FileBase/AddFile';
+import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import { reactive, ref } from 'vue';
 
 const props = defineProps(['typeGetFile', 'is_one']);

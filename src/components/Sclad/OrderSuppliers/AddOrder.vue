@@ -294,14 +294,14 @@
 
       <MiniLoader v-if="state.loader" />
     </div>
-    <AddFile
+    <ModalAddFile
       :parametrs="state.docFiles"
       v-if="state.isChangeFolderFile"
       @unmount="unmount"
       :typeGetFile="'getfile'"
       :key="state.keyWhenModalGenerate"
     />
-    <ProviderList
+    <ModalProvider
       :key="state.key_provider_modal"
       v-if="state.allProvider.length"
       :allProvider="state.allProvider"
@@ -313,7 +313,7 @@
       v-if="state.show_position"
       @unmount="unmount_position"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.docFiles"
       v-if="state.showModalFiles"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -354,8 +354,8 @@ import { showMessage } from '@/js/';
 import { useModal } from '@/extensions/useModal';
 import { random, toNumber } from 'lodash';
 import SelectTypeObject from './SelectTypeObject';
-import AddFile from '@/components/FileBase/AddFile';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalAddFile from '@/components/FileBase/ModalAddFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import DatePicterCustom from '@/UI/DatePicter';
 import { returnEzName } from '@/js/edizm';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -363,7 +363,7 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 import { posToDeliveries, returnTypePosition } from '@/js/methods';
-import ProviderList from '@/components/BaseProvider/ProviderModal';
+import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import AddPosition from '@/components/Sclad/ComingToSclad/NewPosition';
