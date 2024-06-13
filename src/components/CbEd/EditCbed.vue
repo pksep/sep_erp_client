@@ -39,7 +39,7 @@
               :getOneMaterial="false"
               :allMaterial="state.listMaterials"
             />
-            <BaseDetalModal
+            <ModalBaseDetal
               v-if="state.showBFM"
               :key="state.generateKeyBFM"
               @responsDetal="responsDetal"
@@ -108,7 +108,7 @@
               операции)</span
             >
           </h3>
-          <TechProcess
+          <ModalTechProcess
             v-if="state.techProcessIsShow"
             :key="state.techProcessKey"
             :izd_type="'cbed'"
@@ -255,7 +255,7 @@
         :title="' '"
       />
     </div>
-    <BaseCbedModal
+    <ModalBaseCbed
       v-if="state.showCbed"
       :key="state.generateKeyCbed"
       @responsCbed="responsCbed"
@@ -270,7 +270,7 @@
       :object_id="state.getOneSelectCbEd.id"
       :name="`Артикул: ${state.obj.articl}, Наименование: ${state.obj.name}`"
     />
-    <BaseFileModal
+    <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
@@ -286,12 +286,12 @@ import { showMessage } from '@/js/';
 import TableSpetification from './TableSptification';
 import HistoryActions from '@/components/HistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
-import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
+import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
-import TechProcess from '@/components/BaseDetal/TechProcessModal';
-import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
+import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import { onMounted, reactive, watch, computed } from 'vue';
@@ -463,33 +463,9 @@ const saveCbed = async () => {
   if (state.listCbed.length)
     state.formData.append('listCbed', JSON.stringify(state.listCbed));
 
-  state.listPokDet = state.listPokDet.map(item => {
-    return {
-      kol: item.kol,
-      ez: item.ez,
-      art: item.art,
-      mat: {
-        id: item.mat.id,
-        name: item.mat.name
-      }
-    };
-  });
-
   if (state.listPokDet.length) {
     state.formData.append('listPokDet', JSON.stringify(state.listPokDet));
   }
-
-  state.materialList = state.materialList.map(item => {
-    return {
-      kol: item.kol,
-      ez: item.ez,
-      art: item.art,
-      mat: {
-        id: item.mat.id,
-        name: item.mat.name
-      }
-    };
-  });
 
   if (state.materialList.length) {
     state.formData.append('materialList', JSON.stringify(state.materialList));
@@ -610,18 +586,10 @@ const updateForEdit = async () => {
   state.obj.description = state.getOneSelectCbEd.description;
   state.obj.parametrs = state.getOneSelectCbEd.parametrs;
   state.obj.characteristic = state.getOneSelectCbEd.characteristic;
-  state.materialList = state.getOneSelectCbEd.materialList
-    ? JSON.parse(state.getOneSelectCbEd.materialList)
-    : [];
-  state.listPokDet = state.getOneSelectCbEd.listPokDet
-    ? JSON.parse(state.getOneSelectCbEd.listPokDet)
-    : [];
-  state.listDetal = state.getOneSelectCbEd.listDetal
-    ? JSON.parse(state.getOneSelectCbEd.listDetal)
-    : [];
-  state.listCbed = state.getOneSelectCbEd.listCbed
-    ? JSON.parse(state.getOneSelectCbEd.listCbed)
-    : [];
+  state.materialList = state.getOneSelectCbEd.materialList;
+  state.listPokDet = state.getOneSelectCbEd.listPokDet;
+  state.listDetal = state.getOneSelectCbEd.listDetal;
+  state.listCbed = state.getOneSelectCbEd.listCbed;
 
   if (route.params.copy == 'false') {
     state.documentsData = state.getOneSelectCbEd.documents;

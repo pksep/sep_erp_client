@@ -126,7 +126,7 @@
                 :key="material"
                 class="td-row"
               >
-                <td>{{ material.mat.name }}</td>
+                <td>{{ material.name }}</td>
               </tr>
             </table>
           </div>
@@ -201,13 +201,13 @@
       @unmount_instrument="unmount_instrument"
       :listInstrument="state.toolList"
     />
-    <BaseEquipment
+    <ModalBaseEquipment
       :key="state.eqKey"
       v-if="state.eqIsShow"
       @unmount_eq="unmount_eq"
       :listEquipment="state.equipmentList"
     />
-    <BaseFileModal
+    <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.obj.documents"
@@ -220,10 +220,10 @@ import AddContact from './AddContact';
 import { random, isEmpty } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
-import BaseEquipment from '@/components/Equipment/ModalBaseEquipment';
+import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 
@@ -295,10 +295,9 @@ const unmount = data => {
 
 const unmount_material = res => {
   if (res.materialList) {
-    state.obj.materials = [];
-    for (const e of res.materialList) {
-      state.obj.materials.push(e.mat.id);
-    }
+    state.obj.materials = res.materialList.map(
+      currentMaterial => currentMaterial.id
+    );
     state.materialList = res.materialList;
   }
 };

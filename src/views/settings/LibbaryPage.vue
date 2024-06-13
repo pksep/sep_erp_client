@@ -23,7 +23,7 @@
         <button class="btn-small" @click="remove">Удалить</button>
       </div>
     </div>
-    <AddEditModal
+    <ModalAddEdit
       :key="state.keyGenerateModal"
       v-if="state.showGenerateModal"
       :type="state.type_open"
@@ -37,7 +37,7 @@
 <script setup>
 import { random } from 'lodash';
 import { computed, onMounted, reactive } from 'vue';
-import AddEditModal from '@/components/Library/AddEditModal';
+import ModalAddEdit from '@/components/Library/ModalAddEdit';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useLibraryStore } from '@/stores/library.ts';
 

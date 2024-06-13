@@ -257,7 +257,7 @@
         </div>
       </div>
     </div>
-    <StartPraduction
+    <ModalStartProduction
       v-if="state.parametrs"
       :key="state.startProductionModalKey"
       :acess="state.hasAcess"
@@ -269,7 +269,7 @@
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <DetalModal
+    <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
@@ -280,7 +280,7 @@
       :key="state.shipmentKey"
       :acess="state.hasAcess"
     />
-    <TechProcess
+    <ModalTechProcess
       v-if="state.techProcessID"
       :key="state.techProcessKey"
       :izd_type="'detal'"
@@ -303,10 +303,10 @@ import { random } from 'lodash';
 import { dateToFormat, showMessage } from '@/js';
 import { lessPlusNum } from '@/js/methods';
 import DescriptionModal from '@/UI/DescriptionModal';
-import DetalModal from '@/components/BaseDetal/DetalModal';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import TechProcess from '@/components/BaseDetal/TechProcessModal';
-import StartPraduction from '@/components/Sclad/StartProductionModal';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
+import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import { onMounted, reactive, watch, computed } from 'vue';

@@ -122,7 +122,7 @@ const dateToFormat = date =>
  */
 const dateToTimestampFormat = date =>
   date.length === 10
-    ? date.split('.').reverse().join('-') + ' 00:00:00.000+03'
+    ? date.split('.').reverse().join('-') + ' 12:00:00.000+03'
     : new Date(date).toISOString().replace('T', ' ').replace('Z', '+03');
 
 /**

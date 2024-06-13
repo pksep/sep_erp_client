@@ -166,7 +166,7 @@ import { isEmpty, random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ListProvider from '@/components/BaseProvider/ListProvider';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
@@ -199,7 +199,7 @@ const state = reactive({
     id: null
   },
   components: {
-    BaseFileModal
+    ModalBaseFiles
   },
 
   loader: false,

@@ -95,7 +95,7 @@
     <div class="btn-control">
       <button class="btn-small">Сохранить в виде отчета EXEL</button>
     </div>
-    <DetalModal
+    <ModalDetal
       :key="state.detalModalKey"
       :id="state.parametrs_detal"
       v-if="state.parametrs_detal"
@@ -118,14 +118,14 @@ import { eSelectSpan } from '@/js/methods';
 import { reactive } from 'vue';
 import { defineAsyncComponent } from 'vue';
 
-const DetalModal = defineAsyncComponent(
-  () => import('@/components/BaseDetal/DetalModal')
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal')
 );
 const ModalCbed = defineAsyncComponent(
-  () => import('@/components/CbEd/CbedModal')
+  () => import('@/components/CbEd/ModalCbed')
 );
 const ModalProduct = defineAsyncComponent(
-  () => import('@/components/BaseProduct/ProductModal')
+  () => import('@/components/BaseProduct/ModalProduct')
 );
 
 const props = defineProps({
@@ -178,12 +178,12 @@ const kolvoForOne = izd => {
   try {
     let pars;
     let col;
-    if (props.type_izd == 'detal') pars = JSON.parse(izd.listDetal);
+    if (props.type_izd == 'detal') pars = izd.listDetal;
 
     if (!pars) return '-';
 
     for (const item of pars) {
-      if (item.det.id == props.izd.id) col = Number(item.kol);
+      if (item.id == props.izd.id) col = Number(item.quantity);
     }
 
     return `${col}x${izd.min_remaining}=${col * izd.min_remaining}`;

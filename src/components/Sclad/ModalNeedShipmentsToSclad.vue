@@ -75,12 +75,12 @@
           :izd="state.izd_for_shipments"
           :acess="props.acess"
         />
-        <CbedModalInfo
+        <ModalCbed
           v-if="state.modal_info_props_id && state.cbed_info_key"
           :id="state.modal_info_props_id"
           :key="state.cbed_info_key"
         />
-        <ProductModalInfo
+        <ModalProduct
           v-if="state.modal_info_props_id && state.product_info_key"
           :id="state.modal_info_props_id"
           :key="state.product_info_key"
@@ -90,11 +90,18 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Дефицит сборочных единиц
+ * [DiscoveryConditions]:
+ * Кликнул на ячейку в колонке "Потребность по заказам склада"
+ */
+
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/useModal';
 import { useScladStore } from '@/stores/sclad.ts';

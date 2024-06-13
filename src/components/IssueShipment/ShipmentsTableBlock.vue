@@ -22,6 +22,7 @@
       <div style="width: 100%">
         <ShipmentsTable
           :isShowPlus="props.isShowPlus"
+          :isShowKitRemnants="props.isShowKitRemnants"
           ref="shipmentsTableRef"
           :range="state.rangeToTable"
           :is_print="props.is_print"
@@ -49,6 +50,10 @@ import { reactive, onMounted, watch, ref } from 'vue';
 const emit = defineEmits(['unmount_select_shipment']);
 const props = defineProps({
   is_print: {
+    type: Boolean,
+    default: false
+  },
+  isShowKitRemnants: {
     type: Boolean,
     default: false
   },

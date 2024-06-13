@@ -60,6 +60,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /filebase База Файлов
+ * [DiscoveryConditions]:
+ * Кликнул на кнопку "присвоить к ..." -> "Присвоить к Технике или инвентарю"
+ */
+
 import { random } from 'lodash';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 

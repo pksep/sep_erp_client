@@ -475,12 +475,12 @@
       </div>
     </div>
 
-    <DetalModal
+    <ModalDetal
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
       :key="state.detalModalKey"
     />
-    <CbedModalInfo
+    <ModalCbed
       v-if="state.parametrs_cbed"
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
@@ -505,13 +505,13 @@
       :key="state.keyOperationPathAssembly"
     />
 
-    <ShipmentsOpen
+    <ModalShipments
       :key="state.key_modal_shipments"
       v-if="state.shipments_id"
       :id_shipments="state.shipments_id"
     />
 
-    <WorkerModal
+    <ModalWorker
       :select_worker_id="state.select_worker_id"
       v-if="state.select_worker_id"
       :key="state.key_worker"
@@ -529,11 +529,11 @@ import { lessPlusNum } from '@/js/methods';
 import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { returnShipmentsDate } from '@/js/operation';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
-import WorkerModal from '@/components/Sclad/WorkerModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalWorker from '@/components/Sclad/ModalWorker';
 import { precentWorksAsOperation } from '@/js/operation';
-import DetalModal from '@/components/BaseDetal/DetalModal';
-import ShipmentsOpen from '@/components/IssueShipment/ShipmentsModal';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';

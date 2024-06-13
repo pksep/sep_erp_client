@@ -47,7 +47,7 @@
                 :getOneMaterial="false"
                 :allMaterial="state.listMaterials"
               />
-              <BaseDetalModal
+              <ModalBaseDetal
                 v-if="state.showBFM"
                 :key="state.generateKeyBFM"
                 @responsDetal="responsDetal"
@@ -273,21 +273,21 @@
         />
       </div>
     </div>
-    <BaseCbedModal
+    <ModalBaseCbed
       v-if="state.showCbed"
       :key="state.generateKeyCbed"
       @responsCbed="responsCbed"
       :getListCbed="true"
       :listCbed="state.listCbed"
     />
-    <BaseFileModal
+    <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
       @unmount="unmount_filemodal"
       :search="state.obj.articl"
     />
-    <TechProcess
+    <ModalTechProcess
       v-if="state.techProcessKey"
       :key="state.techProcessKey"
       :type_open="state.type_open_techprocess"
@@ -314,11 +314,11 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import HistoryActions from '@/components/HistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
+import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import TableDocument from '@/components/FileBase/TableDocument';
-import TechProcess from '@/components/BaseDetal/TechProcessModal';
-import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
+import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { computed, onMounted, reactive, watch } from 'vue';
@@ -498,28 +498,10 @@ const saveProduct = async () => {
     state.formData.append('listDetal', JSON.stringify(state.listDetal));
   if (state.listCbed.length)
     state.formData.append('listCbed', JSON.stringify(state.listCbed));
-
-  const pokListsPrepend = [];
-  for (const item of state.listPokDet) {
-    item.mat = {
-      id: item.mat.id,
-      name: item.mat.name
-    };
-
-    pokListsPrepend.push(item);
-  }
-  state.formData.append('listPokDet', JSON.stringify(pokListsPrepend));
-
-  const matListsPrepend = [];
-  for (const item of state.materialList) {
-    item.mat = {
-      id: item.mat.id,
-      name: item.mat.name
-    };
-
-    matListsPrepend.push(item);
-  }
-  state.formData.append('materialList', JSON.stringify(matListsPrepend));
+  if (state.listPokDet.length)
+    state.formData.append('listPokDet', JSON.stringify(state.listPokDet));
+  if (state.materialList.length)
+    state.formData.append('materialList', JSON.stringify(state.materialList));
 
   const files = state.documentsData.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
@@ -641,18 +623,10 @@ const updateForEdit = async () => {
   state.obj.description = state.getOneSelectProduct.description;
   state.obj.parametrs = state.getOneSelectProduct.parametrs;
   state.obj.characteristic = state.getOneSelectProduct.characteristic;
-  state.materialList = state.getOneSelectProduct.materialList
-    ? JSON.parse(state.getOneSelectProduct.materialList)
-    : [];
-  state.listPokDet = state.getOneSelectProduct.listPokDet
-    ? JSON.parse(state.getOneSelectProduct.listPokDet)
-    : [];
-  state.listDetal = state.getOneSelectProduct.listDetal
-    ? JSON.parse(state.getOneSelectProduct.listDetal)
-    : [];
-  state.listCbed = state.getOneSelectProduct.listCbed
-    ? JSON.parse(state.getOneSelectProduct.listCbed)
-    : [];
+  state.materialList = state.getOneSelectProduct.materialList;
+  state.listPokDet = state.getOneSelectProduct.listPokDet;
+  state.listDetal = state.getOneSelectProduct.listDetal;
+  state.listCbed = state.getOneSelectProduct.listCbed;
   state.obj.fabricNumber = state.getOneSelectProduct.fabricNumber;
 
   if (route.params.copy == 'false') {
