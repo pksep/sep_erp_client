@@ -34,16 +34,16 @@
                 <th colspan="4">Расходные материалы (Тип РМ)</th>
               </tr>
               <tr v-for="material in state.materialList" :key="material.mat">
-                <td>{{ material.art }}</td>
-                <td>{{ material.mat.name }}</td>
+                <td>{{ material.articl }}</td>
+                <td>{{ material.name }}</td>
                 <td>
-                  <span v-if="material.ez == 1"> шт</span>
-                  <span v-if="material.ez == 2"> л </span>
-                  <span v-if="material.ez == 3"> кг</span>
-                  <span v-if="material.ez == 4"> м </span>
-                  <span v-if="material.ez == 5"> м.куб</span>
+                  <span v-if="material.units == 1"> шт</span>
+                  <span v-if="material.units == 2"> л </span>
+                  <span v-if="material.units == 3"> кг</span>
+                  <span v-if="material.units == 4"> м </span>
+                  <span v-if="material.units == 5"> м.куб</span>
                 </td>
-                <td>{{ material.kol }}</td>
+                <td>{{ material.quantity }}</td>
               </tr>
             </table>
             <ModalBaseMaterial
@@ -387,14 +387,7 @@ const saveDetal = async () => {
 
   // Пробегаемся по материалам и добавляем нужные поля
   const matListsPrepend = [];
-  for (const item of state.materialList) {
-    item.mat = {
-      id: item.mat.id,
-      name: item.mat.name
-    };
 
-    matListsPrepend.push(item);
-  }
   state.formData.append('materialList', JSON.stringify(matListsPrepend));
 
   const res = await detalStore.createNewDetal(state.formData);

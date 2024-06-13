@@ -145,7 +145,7 @@
 import { random, isEmpty } from 'lodash';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import { eSelectSpan, parseSpetification } from '@/js/methods';
+import { eSelectSpan } from '@/js/methods';
 import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
@@ -167,7 +167,7 @@ const state = reactive({
   selecteProduct: null,
   tr_cb: null,
   tr_product: null,
-  oneProductListCbed: '',
+  oneProductListCbed: [],
   techProcessIsShow: false,
   techProcessKey: random(1, 999),
   techProcessID: null,
@@ -215,11 +215,10 @@ const setCbed = async ({ cbed, e }) => {
 };
 
 const parseLocalSpetification = obj => {
-  const res = parseSpetification(obj);
-  state.materialList = res.materialList;
-  state.listPokDet = res.listPokDet;
-  state.listDetal = res.listDetal;
-  state.listCbed = res.listCbed;
+  state.materialList = obj.materialList;
+  state.listPokDet = obj.listPokDet;
+  state.listDetal = obj.listDetal;
+  state.listCbed = obj.listCbed;
 };
 
 const infoModalProduct = product => {
@@ -232,7 +231,7 @@ const setProduct = async ({ product, e }) => {
   if (state.selecteProduct?.id == product.id) {
     cbedStore.clearFilterCbedByProduct();
     e.classList.remove('td-row-all');
-    state.oneProductListCbed = '';
+    state.oneProductListCbed = [];
     state.selecteProduct = null;
     state.parametrs_product = null;
     return;
