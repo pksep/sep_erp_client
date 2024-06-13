@@ -460,25 +460,9 @@ const saveProduct = () => {
   if (state.listCbed?.length)
     state.formData.append('listCbed', JSON.stringify(state.listCbed));
 
-  for (let mat = 0; mat < state.listPokDet.length; mat++) {
-    state.listPokDet[mat].mat = {
-      id: state.listPokDet[mat].mat.id,
-      name: state.listPokDet[mat].mat.name
-    };
-    if (mat == state.listPokDet.length - 1)
-      state.formData.append('listPokDet', JSON.stringify(state.listPokDet));
-  }
+  state.formData.append('listPokDet', JSON.stringify(state.listPokDet));
 
-  const matListsPrepend = [];
-  for (const item of state.materialList) {
-    item.mat = {
-      id: item.mat.id,
-      name: item.mat.name
-    };
-
-    matListsPrepend.push(item);
-  }
-  state.formData.append('materialList', JSON.stringify(matListsPrepend));
+  state.formData.append('materialList', JSON.stringify(state.materialList));
 
   const files = state.documentsData.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));

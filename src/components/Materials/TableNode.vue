@@ -178,12 +178,12 @@ const kolvoForOne = izd => {
   try {
     let pars;
     let col;
-    if (props.type_izd == 'detal') pars = JSON.parse(izd.listDetal);
+    if (props.type_izd == 'detal') pars = izd.listDetal;
 
     if (!pars) return '-';
 
     for (const item of pars) {
-      if (item.det.id == props.izd.id) col = Number(item.kol);
+      if (item.id == props.izd.id) col = Number(item.quantity);
     }
 
     return `${col}x${izd.min_remaining}=${col * izd.min_remaining}`;

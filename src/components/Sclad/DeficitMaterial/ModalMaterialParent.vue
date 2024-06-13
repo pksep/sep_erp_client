@@ -55,7 +55,7 @@
                 </tr>
                 <tr v-for="mat of product.materialList" :key="mat">
                   <td class="center">
-                    {{ Math.round(mat.kol) + ' ' + returnEz(mat.ez) }}
+                    {{ Math.round(mat.quantity) + ' ' + returnEz(mat.units) }}
                   </td>
                 </tr>
               </tbody>
@@ -110,7 +110,7 @@
                 </tr>
                 <tr v-for="mat of cbed.materialList" :key="mat">
                   <td class="center">
-                    {{ Math.round(mat.kol) + ' ' + returnEz(mat.ez) }}
+                    {{ Math.round(mat.quantity) + ' ' + returnEz(mat.units) }}
                   </td>
                 </tr>
               </tbody>
@@ -165,7 +165,7 @@
                 </tr>
                 <tr v-for="mat of detal.materialList" :key="mat">
                   <td class="center">
-                    {{ Math.round(mat.kol) + ' ' + returnEz(mat.ez) }}
+                    {{ Math.round(mat.quantity) + ' ' + returnEz(mat.units) }}
                   </td>
                 </tr>
               </tbody>
@@ -212,13 +212,13 @@ const state = reactive({
   countTools: 0
 });
 
-const returnEz = ez => {
+const returnEz = units => {
   let str = '(шт)';
-  if (ez == 1) str = '(шт)';
-  if (ez == 2) str = '(л)';
-  if (ez == 3) str = '(кг)';
-  if (ez == 4) str = '(м)';
-  if (ez == 5) str = '(м.куб)';
+  if (units == 1) str = '(шт)';
+  if (units == 2) str = '(л)';
+  if (units == 3) str = '(кг)';
+  if (units == 4) str = '(м)';
+  if (units == 5) str = '(м.куб)';
 
   return str;
 };

@@ -415,33 +415,9 @@ const saveCbed = async () => {
   if (state.listCbed.length)
     state.formData.append('listCbed', JSON.stringify(state.listCbed));
 
-  state.listPokDet = state.listPokDet.map(item => {
-    return {
-      kol: item.kol,
-      ez: item.ez,
-      art: item.art,
-      mat: {
-        id: item.mat.id,
-        name: item.mat.name
-      }
-    };
-  });
-
   if (state.listPokDet.length) {
     state.formData.append('listPokDet', JSON.stringify(state.listPokDet));
   }
-
-  state.materialList = state.materialList.map(item => {
-    return {
-      kol: item.kol,
-      ez: item.ez,
-      art: item.art,
-      mat: {
-        id: item.mat.id,
-        name: item.mat.name
-      }
-    };
-  });
 
   if (state.materialList.length) {
     state.formData.append('materialList', JSON.stringify(state.materialList));
@@ -494,7 +470,6 @@ const responsCbed = res => {
 };
 
 const responsDetal = detal => {
-  console.log('detal: ', detal);
   state.listDetal = detal;
 };
 

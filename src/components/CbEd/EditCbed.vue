@@ -463,33 +463,9 @@ const saveCbed = async () => {
   if (state.listCbed.length)
     state.formData.append('listCbed', JSON.stringify(state.listCbed));
 
-  state.listPokDet = state.listPokDet.map(item => {
-    return {
-      kol: item.kol,
-      ez: item.ez,
-      art: item.art,
-      mat: {
-        id: item.mat.id,
-        name: item.mat.name
-      }
-    };
-  });
-
   if (state.listPokDet.length) {
     state.formData.append('listPokDet', JSON.stringify(state.listPokDet));
   }
-
-  state.materialList = state.materialList.map(item => {
-    return {
-      kol: item.kol,
-      ez: item.ez,
-      art: item.art,
-      mat: {
-        id: item.mat.id,
-        name: item.mat.name
-      }
-    };
-  });
 
   if (state.materialList.length) {
     state.formData.append('materialList', JSON.stringify(state.materialList));
@@ -610,18 +586,10 @@ const updateForEdit = async () => {
   state.obj.description = state.getOneSelectCbEd.description;
   state.obj.parametrs = state.getOneSelectCbEd.parametrs;
   state.obj.characteristic = state.getOneSelectCbEd.characteristic;
-  state.materialList = state.getOneSelectCbEd.materialList
-    ? JSON.parse(state.getOneSelectCbEd.materialList)
-    : [];
-  state.listPokDet = state.getOneSelectCbEd.listPokDet
-    ? JSON.parse(state.getOneSelectCbEd.listPokDet)
-    : [];
-  state.listDetal = state.getOneSelectCbEd.listDetal
-    ? JSON.parse(state.getOneSelectCbEd.listDetal)
-    : [];
-  state.listCbed = state.getOneSelectCbEd.listCbed
-    ? JSON.parse(state.getOneSelectCbEd.listCbed)
-    : [];
+  state.materialList = state.getOneSelectCbEd.materialList;
+  state.listPokDet = state.getOneSelectCbEd.listPokDet;
+  state.listDetal = state.getOneSelectCbEd.listDetal;
+  state.listCbed = state.getOneSelectCbEd.listCbed;
 
   if (route.params.copy == 'false') {
     state.documentsData = state.getOneSelectCbEd.documents;

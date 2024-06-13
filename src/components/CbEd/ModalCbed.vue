@@ -30,7 +30,7 @@
                 class="btn"
                 v-if="state.selectedCbEd"
                 @click="
-                  $router.push({
+                  router.push({
                     path: `/cbed/edit/false/${state.selectedCbEd.id}`
                   })
                 "
@@ -153,8 +153,10 @@ import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/useModal';
 import { useCbedStore } from '@/stores/cbed';
+import { useRouter } from 'vue-router';
 
 const cbedStore = useCbedStore();
+const router = useRouter();
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -218,7 +220,6 @@ const openDrafts = async () => {
 };
 
 onMounted(async () => {
-  console.log(props.id, 'ID');
   if (!props.id) return destroyModalF();
 
   state.loader = true;
@@ -229,18 +230,13 @@ onMounted(async () => {
   state.loader = false;
   if (isEmpty(state.selectedCbEd)) return destroyModalF();
 
-  try {
-    if (state.selectedCbEd.materialList)
-      state.materialList = JSON.parse(state.selectedCbEd.materialList);
-    if (state.selectedCbEd.listPokDet)
-      state.listPokDet = JSON.parse(state.selectedCbEd.listPokDet);
-    if (state.selectedCbEd.listDetal)
-      state.listDetal = JSON.parse(state.selectedCbEd.listDetal);
-    if (state.selectedCbEd.listCbed)
-      state.listCbed = JSON.parse(state.selectedCbEd.listCbed);
-  } catch (e) {
-    console.error(e);
-  }
+  if (state.selectedCbEd.materialList)
+    state.materialList = state.selectedCbEd.materialList;
+  if (state.selectedCbEd.listPokDet)
+    state.listPokDet = state.selectedCbEd.listPokDet;
+  if (state.selectedCbEd.listDetal)
+    state.listDetal = state.selectedCbEd.listDetal;
+  if (state.selectedCbEd.listCbed) state.listCbed = state.selectedCbEd.listCbed;
 });
 </script>
 <style scoped>

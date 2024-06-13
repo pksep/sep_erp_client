@@ -89,12 +89,12 @@ const props = defineProps({
     default: 0
   },
   listCbed: {
-    default: '',
-    type: String
+    type: Array,
+    default: () => []
   },
   listDetal: {
-    default: '',
-    type: String
+    type: Array,
+    default: () => []
   }
 });
 const state = reactive({
@@ -158,8 +158,8 @@ const updateData = async () => {
     isSortedByDate: state.isSortedByDate,
     isSortedByOwn: state.isSortedByOwn,
     isSortedByOperations: state.isSortedByOperations,
-    listCbed: props.listCbed,
-    listDetal: props.listDetal
+    listCbed: JSON.stringify(props.listCbed),
+    listDetal: JSON.stringify(props.listDetal)
   });
   state.loader = false;
 };
