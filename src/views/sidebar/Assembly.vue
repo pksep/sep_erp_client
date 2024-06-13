@@ -339,7 +339,7 @@
       </button>
       <button class="btn-small" v-else @click="printPage">Печать</button>
     </div>
-    <DescriptionModal
+    <ModalDescription
       v-if="state.descriptionKey"
       :key="state.descriptionKey"
       :parametrs="state.description"
@@ -391,7 +391,7 @@ import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { moreMinusNum } from '@/js/methods';
 import { statusWorkings } from '@/js/operation';
-import DescriptionModal from '@/UI/DescriptionModal';
+import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import { precentWorksAsOperation } from '@/js/operation';

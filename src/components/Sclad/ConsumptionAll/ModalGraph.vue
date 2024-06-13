@@ -21,6 +21,13 @@
 </template>
 
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /consumptionall Среднестатистическое потребление
+ * [DiscoveryConditions]:
+ * Кликнул на  "График потребления"
+ */
+
 import DatePicterRange from '@/UI/DatePicterRange';
 import { useModal } from '@/extensions/useModal';
 

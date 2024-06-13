@@ -172,7 +172,7 @@
         <td v-else id="description">{{ shipments.description }}</td>
       </tr>
     </table>
-    <DescriptionModal
+    <ModalDescription
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
       :parametrs="state.description"
@@ -202,7 +202,7 @@ import { showMessage } from '@/js/';
 import { dateDifference } from '@/js/';
 import { shipmentsNullOne } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
-import DescriptionModal from '@/UI/DescriptionModal';
+import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { reactive, computed, watch } from 'vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';

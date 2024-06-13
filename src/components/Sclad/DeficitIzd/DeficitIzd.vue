@@ -216,7 +216,7 @@
         </div>
       </div>
     </div>
-    <DescriptionModal
+    <ModalDescription
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
       :parametrs="state.description"
@@ -250,7 +250,7 @@
 <script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import DescriptionModal from '@/UI/DescriptionModal';
+import ModalDescription from '@/UI/ModalDescription';
 import { returnShipmentsDate } from '@/js/operation';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';

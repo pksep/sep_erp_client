@@ -321,7 +321,7 @@
         </button>
       </div>
     </div>
-    <DescriptionModal
+    <ModalDescription
       v-if="state.description"
       :key="state.descriptionKey"
       :parametrs="state.description"
@@ -387,7 +387,7 @@ import SelectObject from '@/UI/SelectObject';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import DescriptionModal from '@/UI/DescriptionModal';
+import ModalDescription from '@/UI/ModalDescription';
 import { statusWorkings, returnStatus } from '@/js/operation';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';

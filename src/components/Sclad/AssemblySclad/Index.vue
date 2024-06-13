@@ -195,7 +195,7 @@
         </button>
       </div>
     </div>
-    <DescriptionModal
+    <ModalDescription
       v-if="state.descriptionKey"
       :key="state.descriptionKey"
       :parametrs="state.description"
@@ -260,7 +260,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import { precentWorksAsOperation } from '@/js/operation';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import { moreMinusNum, returnDificit } from '@/js/methods';
-import DescriptionModal from '@/UI/DescriptionModal';
+import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';

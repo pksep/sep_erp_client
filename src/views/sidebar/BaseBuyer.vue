@@ -150,7 +150,7 @@
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <DescriptionModal
+    <ModalDescription
       v-if="state.descriptionKey"
       :key="state.descriptionKey"
       :parametrs="state.description"
@@ -160,7 +160,7 @@
 </template>
 <script setup>
 import random from 'lodash';
-import DescriptionModal from '@/UI/DescriptionModal';
+import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableBuyer from '@/components/BaseBuyer/TableBuyer';
 import { computed, onMounted, reactive } from 'vue';

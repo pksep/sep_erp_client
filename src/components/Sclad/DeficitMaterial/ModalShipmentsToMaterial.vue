@@ -3,7 +3,7 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3>Список заказов</h3>
+        <h3>Список заказов1</h3>
         <p v-if="props.izd">
           Для
           <strong>Материала:</strong>

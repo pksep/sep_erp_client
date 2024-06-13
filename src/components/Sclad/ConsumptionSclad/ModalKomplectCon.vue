@@ -47,6 +47,13 @@
 </template>
 
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /consumptionsclad Расход со склада
+ * [DiscoveryConditions]:
+ * Кликнул на иконку плюса  "Комплектация"
+ */
+
 import { useModal } from '@/extensions/useModal';
 import { reactive, onMounted } from 'vue';
 

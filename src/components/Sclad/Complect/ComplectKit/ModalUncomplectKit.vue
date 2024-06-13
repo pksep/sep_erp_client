@@ -69,6 +69,13 @@
   <Loader v-if="state.loader" />
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /complect_kit/0 Скомплектованные наборы
+ * [DiscoveryConditions]:
+ * Кликнул на "отметку выбора" - "кнопка Разкомплектовать"
+ */
+
 import { showMessage } from '@/js';
 import { useModal } from '@/extensions/useModal';
 import { computed, onMounted, reactive } from 'vue';

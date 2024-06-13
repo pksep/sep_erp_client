@@ -90,7 +90,7 @@
       </div>
     </div>
   </div>
-  <KomplectCon
+  <ModalKomplectCon
     v-if="state.komplectIs"
     :key="state.komplectKey"
     :sh="state.selectSh"
@@ -110,7 +110,7 @@
 </template>
 <script setup>
 import { random } from 'lodash';
-import KomplectCon from './KomplectCon';
+import ModalKomplectCon from './ModalKomplectCon';
 import { eSelectSpan } from '@/js/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate';

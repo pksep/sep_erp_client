@@ -251,7 +251,7 @@
       v-if="state.ass_props"
       :key="state.keyOperationPathModal"
     />
-    <DescriptionModal
+    <ModalDescription
       v-if="state.description"
       :key="state.descriptionKey"
       :parametrs="state.description"
@@ -283,7 +283,7 @@ import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { returnStatus } from '@/js/operation';
 import { statusWorkings } from '@/js/operation';
-import DescriptionModal from '@/UI/DescriptionModal';
+import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';

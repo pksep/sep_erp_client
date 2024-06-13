@@ -255,7 +255,7 @@
       :izd="state.izdForSchipment"
       :acess="state.hasAcess"
     />
-    <DescriptionModal
+    <ModalDescription
       v-if="state.description"
       :key="state.descriptionKey"
       :parametrs="state.description"
@@ -276,7 +276,7 @@
       :get_one="true"
       @unmount="unmount_user"
     />
-    <UncomplectKitModal
+    <ModalUncomplectKit
       v-if="state.keyModalUncomplect"
       :key="state.keyModalUncomplect"
       :arr="state.toProductionArr"
@@ -298,10 +298,10 @@ import { random } from 'lodash';
 import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import ModalComplectKit from './ModalComplectKit';
-import UncomplectKitModal from './UncomplectKitModal';
+import ModalUncomplectKit from './ModalUncomplectKit';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import DescriptionModal from '@/UI/DescriptionModal';
+import ModalDescription from '@/UI/ModalDescription';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';

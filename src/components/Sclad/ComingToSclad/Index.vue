@@ -138,7 +138,7 @@
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <DescriptionModal
+    <ModalDescription
       :key="state.key_description"
       v-if="state.description"
       @unmount="unmount_description"
@@ -166,7 +166,7 @@ import ModalComing from './ModalComing';
 import { eSelectSpan } from '@/js/methods';
 import ModalUpComing from './ModalUpComing';
 import DatePicterRange from '@/UI/DatePicterRange';
-import DescriptionModal from '@/UI/DescriptionModal';
+import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { handleScroll } from '@/js/pagination';
 

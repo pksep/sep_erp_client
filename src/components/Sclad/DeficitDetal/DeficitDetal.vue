@@ -264,7 +264,7 @@
       :parametrs="state.parametrs"
       @unmount="unmount_start_production"
     />
-    <DescriptionModal
+    <ModalDescription
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
       :parametrs="state.description"
@@ -302,7 +302,7 @@
 import { random } from 'lodash';
 import { dateToFormat, showMessage } from '@/js';
 import { lessPlusNum } from '@/js/methods';
-import DescriptionModal from '@/UI/DescriptionModal';
+import ModalDescription from '@/UI/ModalDescription';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
