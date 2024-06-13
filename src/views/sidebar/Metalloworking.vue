@@ -797,7 +797,6 @@ onMounted(async () => {
 <style scoped>
 .table_block {
   display: flex;
-  overflow: auto;
   height: 800px;
 }
 .table_block > div:first-child {
