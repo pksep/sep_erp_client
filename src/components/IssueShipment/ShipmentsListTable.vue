@@ -243,8 +243,8 @@ const toSetOrders = async (shipments, e) => {
   }
   state.span_ship = eSelectSpan(state.span_ship, e, 'checkbox_block_select');
   const res = await shipmentsStore.fetchAllIzdToShipments(shipments.id);
-  res.cbed_ids = res.cbeds.map(cbed => cbed?.id);
-  res.detal_ids = res.detals.map(detal => detal?.id);
+  res.cbed_ids = res.cbeds.map(cbed => cbed?.id).filter(Boolean);
+  res.detal_ids = res.detals.map(detal => detal?.id).filter(Boolean);
   res.product_id = res?.product?.id;
   emit('unmount_set', res);
   if (shipments.number_order) await keySearch(shipments.number_order, true);
@@ -267,9 +267,9 @@ const toSetWorks = (work, e) => {
     assembleStore.breackFIlterAssembl();
   }
   state.span_ship = eSelectSpan(state.span_ship, e, 'checkbox_block_select');
-  work.cbed_ids = work.items.map(item => item?.cbed_id);
-  work.detal_ids = work.items.map(item => item?.detal_id);
-  work.product_ids = work.items.map(item => item?.product_id);
+  work.cbed_ids = work.items.map(item => item?.cbed_id).filter(Boolean);
+  work.detal_ids = work.items.map(item => item?.detal_id).filter(Boolean);
+  work.product_ids = work.items.map(item => item?.product_id).filter(Boolean);
   emit('unmount_set_work', work);
 };
 
