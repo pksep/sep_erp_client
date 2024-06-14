@@ -13,15 +13,30 @@
             <div class="block_radio">
               <p class="p_radio">
                 <label for="r1"> Инструмент</label>
-                <input id="r1" type="radio" value="1" v-model="state.instans" />
+                <input
+                  id="r1"
+                  type="radio"
+                  value="1"
+                  v-model="state.instance_type"
+                />
               </p>
               <p class="p_radio">
                 <label for="r2"> Оснастка</label>
-                <input id="r2" type="radio" value="2" v-model="state.instans" />
+                <input
+                  id="r2"
+                  type="radio"
+                  value="2"
+                  v-model="state.instance_type"
+                />
               </p>
               <p class="p_radio">
                 <label for="r3"> Мерительный инструмент</label>
-                <input id="r3" type="radio" value="3" v-model="state.instans" />
+                <input
+                  id="r3"
+                  type="radio"
+                  value="3"
+                  v-model="state.instance_type"
+                />
               </p>
             </div>
           </div>
@@ -92,7 +107,7 @@ const authStore = useAuthStore();
 const state = reactive({
   titleapp: 'Добавление',
   inputs: '',
-  instans: 1,
+  instance_type: 1,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseTools', 'changeEverything')
   )
@@ -104,7 +119,7 @@ const create = () => {
     type: props.parametrs.instrument,
     action: 'create',
     name: state.inputs,
-    instans: state.instans
+    instance_type: state.instance_type
   });
   destroyModalF();
 };
@@ -115,7 +130,7 @@ const update = () => {
     type: props.parametrs.instrument,
     action: 'edit',
     name: state.inputs,
-    instans: state.instans
+    instance_type: state.instance_type
   });
   destroyModalF();
 };
@@ -124,7 +139,7 @@ onMounted(() => {
   if (props.parametrs.type != 'create') state.titleapp = 'Редактирование';
   if (props.parametrs.type == 'edit') {
     state.inputs = props.parametrs.data.name;
-    state.instans = props.parametrs.data.instans;
+    state.instance_type = props.parametrs.data.instance_type;
   }
 });
 </script>

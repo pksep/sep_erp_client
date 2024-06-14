@@ -25,9 +25,9 @@
       class="td-row"
       @click="e => setObject(instr, e.target.parentElement)"
     >
-      <td v-if="instr?.instrumentType?.instans == 1">Инструмент</td>
-      <td v-else-if="instr?.instrumentType?.instans == 2">Оснастка</td>
-      <td v-else-if="instr?.instrumentType?.instans == 3">
+      <td v-if="instr?.instrumentType?.instance_type == 1">Инструмент</td>
+      <td v-else-if="instr?.instrumentType?.instance_type == 2">Оснастка</td>
+      <td v-else-if="instr?.instrumentType?.instance_type == 3">
         Мерительный инструмент
       </td>
       <td v-else>-</td>

@@ -9,18 +9,21 @@
   </div>
   <div>
     <DynamicComponentTable
+      type="type_instrument"
       :title="'Тип (инструмента или оснастки)'"
       :items="state.allTypeInstrument"
       @search="serhType"
       @clickMat="clickTInstrument"
     />
     <DynamicComponentTable
+      type="subtype_instrument"
       :title="'Подтип'"
       :items="state.allSubtypeInstrument"
       @search="serhPType"
       @clickMat="clickPTInstrument"
     />
     <DynamicComponentTable
+      type="instrument"
       :title="' Наименование (Марка / типоразмер)'"
       :items="state.allInstruments"
       :attention="true"
@@ -33,7 +36,6 @@
   </div>
 </template>
 <script setup>
-import { random } from 'lodash';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument.ts';
@@ -44,18 +46,19 @@ const state = reactive({
   TInstrument: null,
   PTInstrument: null,
   PPTInstrument: null,
-  itemFiles: null,
-  showFile: false,
-  showProviders: false,
-  keyProvidersModal: random(1, 999),
-  keyWhenModalGenerateFileOpen: random(1, 999),
   span: null,
   loader: false,
 
   allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
   allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
   allInstruments: computed(() => instrumentStore.allInstruments),
-  getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument)
+  allTypeInstrumentCount: computed(
+    () => instrumentStore.allTypeInstrumentCount
+  ),
+  allSubtypeInstrumentCount: computed(
+    () => instrumentStore.allSubtypeInstrumentCount
+  ),
+  allInstrumentCount: computed(() => instrumentStore.allInstrumentCount)
 });
 
 const allRefs = ref(null);

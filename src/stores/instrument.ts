@@ -6,6 +6,11 @@ export const useInstrumentStore = defineStore('instrument', {
     _InstrumentType: [],
     _subtypeIntstrument: [],
     _instrument: [],
+
+    _subtypeInstrumentCount: 0,
+    _instrumentCount: 0,
+    _InstrumentTypeCount: 0,
+
     _nameInstrument: {},
     _tmpAttention: [],
     _instansTInstrument: [],
@@ -16,6 +21,9 @@ export const useInstrumentStore = defineStore('instrument', {
     _searchNameInst: []
   }),
   getters: {
+    allTypeInstrumentCount: state => state._InstrumentTypeCount,
+    allSubtypeInstrumentCount: state => state._subtypeInstrumentCount,
+    allInstrumentCount: state => state._instrumentCount,
     allTypeInstrument: state => state._InstrumentType,
     allSubtypeInstrument: state => state._subtypeIntstrument,
     allInstruments: state => state._instrument,
@@ -72,6 +80,42 @@ export const useInstrumentStore = defineStore('instrument', {
 
       if (!res.ok) return false;
       this.fetchAllInstrumentsType();
+    },
+    async fetchAllTypeInstrumentPagination(data) {
+      const res = await Req(`api/instrument/type/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) return false;
+    },
+    async fetchAllSubtypeInstrumentPagination(data) {
+      const res = await Req(`api/instrument/subtype/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) return false;
+    },
+    async fetchAllInstrumentPagination(data) {
+      const res = await Req(`api/instrument/instrument/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) return false;
     },
     async addNewPTInstrument(data) {
       const res = await Req(`api/instrument/pt`, {
@@ -212,6 +256,19 @@ export const useInstrumentStore = defineStore('instrument', {
     pushPTInstrumentList(data) {
       this._subtypeIntstrument = data;
     },
+    pushAllInstrumentPagination(data) {
+      this._instrument = this._instrument.concat(data.rows);
+      this._instrumentCount = data.rows.length ? data.count : 0;
+    },
+    pushAllTypeInstrumentPagination(data) {
+      this._InstrumentType = this._InstrumentType.concat(data.rows);
+      this._InstrumentTypeCount = data.rows.length ? data.count : 0;
+    },
+    pushAllSubtypeInstrumentPagination(data) {
+      this._subtypeIntstrument = this._subtypeIntstrument.concat(data.rows);
+      this._subtypeInstrumentCount = data.rows.length ? data.count : 0;
+    },
+
     hideNameInstrument(id) {
       this._instrument = this._instrument.filter(inst => inst.id != id);
       // Найти родителя и удалиться из него
@@ -279,12 +336,12 @@ export const useInstrumentStore = defineStore('instrument', {
       this._instrument = [];
       this._linkId = 0;
     },
-    getInstansTools(instans) {
+    getInstansTools(instance_type) {
       this._searchTypeInst = [];
       this._searchPTypeInst = [];
       this._searchNameInst = [];
 
-      if (instans == 0) {
+      if (instance_type == 0) {
         this._InstrumentType = this._instansTInstrument;
         this._subtypeIntstrument = this._instansPTInstrument;
         this._instrument = [];
@@ -301,17 +358,17 @@ export const useInstrumentStore = defineStore('instrument', {
       if (this._instansPTInstrument.length == 0)
         this._instansPTInstrument = this._subtypeIntstrument;
 
-      this._linkId = instans;
+      this._linkId = instance_type;
 
       this._InstrumentType = this._instansTInstrument.filter(
-        inst => inst.instans == instans
+        inst => inst.instance_type == instance_type
       );
       if (
         this._instansPTInstrument.length &&
         this._instansPTInstrument[0].instruments.length
       ) {
         this._subtypeIntstrument = this._instansPTInstrument.filter(
-          inst => inst.instruments[0].instans == instans
+          inst => inst.instruments[0].instance_type == instance_type
         );
       }
 

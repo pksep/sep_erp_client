@@ -82,12 +82,12 @@ const unmount = async res => {
       await instrumentStore.updateTInstrument({
         id: state.TInstrument.id,
         name: res.name,
-        instans: res.instans
+        instance_type: res.instance_type
       });
     if (res.action == 'create')
       await instrumentStore.addNewTInstrument({
         name: res.name,
-        instans: res.instans
+        instance_type: res.instance_type
       });
   }
   if (res.type == 'PODTYPE') {
@@ -134,7 +134,7 @@ const edit = (instrument, type = 'edit') => {
       type,
       data: {
         name: state.TInstrument.name,
-        instans: state.TInstrument.instans
+        instance_type: state.TInstrument.instance_type
       }
     };
   }
