@@ -116,13 +116,13 @@
         </tr>
       </table>
     </td>
-    <ShipmentsModal
+    <ModalShipments
       :key="state.key_modal_shipments"
       v-if="state.ship_id"
       :id_shipments="state.ship_id"
       @unmount_shpment="unmount_shpment"
     />
-    <WorkerModal
+    <ModalWorker
       :select_worker_id="state.select_worker_id"
       v-if="state.select_worker_id"
       :key="state.key_worker"
@@ -132,9 +132,9 @@
 <script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import ShipmentsModal from './ShipmentsModal';
+import ModalShipments from './ModalShipments';
 import { handleScroll } from '@/js/pagination';
-import WorkerModal from '@/components/Sclad/WorkerModal';
+import ModalWorker from '@/components/Sclad/ModalWorker';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { dateToFormat } from '@/js/';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
@@ -243,8 +243,8 @@ const toSetOrders = async (shipments, e) => {
   }
   state.span_ship = eSelectSpan(state.span_ship, e, 'checkbox_block_select');
   const res = await shipmentsStore.fetchAllIzdToShipments(shipments.id);
-  res.cbed_ids = res.cbeds.filter(cbed => cbed?.id);
-  res.detal_ids = res.detals.map(detal => detal?.id);
+  res.cbed_ids = res.cbeds.map(cbed => cbed?.id).filter(Boolean);
+  res.detal_ids = res.detals.map(detal => detal?.id).filter(Boolean);
   res.product_id = res?.product?.id;
   emit('unmount_set', res);
   if (shipments.number_order) await keySearch(shipments.number_order, true);
@@ -267,9 +267,9 @@ const toSetWorks = (work, e) => {
     assembleStore.breackFIlterAssembl();
   }
   state.span_ship = eSelectSpan(state.span_ship, e, 'checkbox_block_select');
-  work.cbed_ids = work.items.filter(item => item?.cbed_id);
-  work.detal_ids = work.items.filter(item => item?.detal_id);
-  work.product_ids = work.items.filter(item => item?.product_id);
+  work.cbed_ids = work.items.map(item => item?.cbed_id).filter(Boolean);
+  work.detal_ids = work.items.map(item => item?.detal_id).filter(Boolean);
+  work.product_ids = work.items.map(item => item?.product_id).filter(Boolean);
   emit('unmount_set_work', work);
 };
 

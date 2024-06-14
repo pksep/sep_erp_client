@@ -320,7 +320,7 @@
     <div class="btn-control">
       <button class="btn-small">Сохранить в виде отчета EXEL</button>
     </div>
-    <DetalModal
+    <ModalDetal
       :key="state.detalModalKey"
       :id="state.parametrs_detal"
       v-if="state.parametrs_detal"
@@ -340,7 +340,7 @@
 <script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import DetalModal from '@/components/BaseDetal/DetalModal';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import EquipmentModal from '@/components/Equipment/ModalInformation';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
 import { reactive } from 'vue';

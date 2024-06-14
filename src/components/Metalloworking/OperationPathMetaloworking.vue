@@ -228,14 +228,14 @@ onMounted(async () => {
       state.mass_detal = izd.characteristic[0].znach;
 
       if (izd.materialList) {
-        const mat = JSON.parse(izd.materialList);
+        const mat = izd.materialList;
         for (const m of mat) {
           state.komplect.push({
             type: 'РМ',
-            art: m.art,
-            name: m.mat.name,
-            kol: m.kol,
-            ez: m.ez
+            articl: m.articl,
+            name: m.name,
+            quantity: m.quanity,
+            units: m.units
           });
         }
       }

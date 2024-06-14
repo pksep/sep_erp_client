@@ -550,7 +550,7 @@
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <CreateMark
+    <ModalMark
       v-if="state.mark_data"
       :key="state.mark_key"
       :parametrs="state.mark_data"
@@ -562,7 +562,7 @@
       :key="state.shipmentKey"
       :izd="state.izdForSchipment"
     />
-    <ProductListModal
+    <ModalProductList
       v-if="state.selectDetal"
       :key="state.keyParentsModal"
       :cbeds="state.selectDetal.cbed"
@@ -570,7 +570,7 @@
       :typeInSpetifications="'det'"
       :childId="state.selectDetal.id"
     />
-    <DetalModal
+    <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
@@ -599,13 +599,13 @@ import {
   workingForMarks
 } from '@/js/operation';
 import SelectObject from '@/UI/SelectObject';
-import CreateMark from '@/components/Sclad/MarkModal';
+import ModalMark from '@/components/Sclad/ModalMark';
 import OpensFile from '@/components/FileBase/OpenFile';
 import { showMessage } from '@/js/';
-import DetalModal from '@/components/BaseDetal/DetalModal';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import DescriptionModal from '@/UI/DescriptionModal';
 import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import ProductListModal from '@/components/BaseProduct/ProductListModal';
+import ModalProductList from '@/components/BaseProduct/ModalProductList';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
 import { moreMinusNum } from '@/js/methods';

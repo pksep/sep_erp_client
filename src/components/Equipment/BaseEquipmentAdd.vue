@@ -155,7 +155,7 @@
       v-if="state.instrumentIsShow"
       @unmount_instrument="unmount_instrument"
     />
-    <BaseFileModal
+    <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.docFiles"
@@ -171,7 +171,7 @@ import AddFile from '@/components/FileBase/AddFile';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ListProvider from '@/components/BaseProvider/ListProvider';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';

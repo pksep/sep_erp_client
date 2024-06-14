@@ -200,7 +200,6 @@ const clickMat = (mat, type) => {
       materialStore.filterMaterialBySubtype(mat.subtypeMaterials);
     else materialStore.getAllSubtypeMaterial(1);
   }
-
   if (type == 'subtypeMaterial') materialStore.filterByNameMaterialById(mat);
 };
 

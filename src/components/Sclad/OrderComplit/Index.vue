@@ -91,13 +91,13 @@
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <KomplectModal
+    <ModalKomplect
       v-if="state.parametrs_komplect"
       :key="state.komplect_generate_key"
       :parametrs="state.parametrs_komplect"
       :shipments="state.select_shipments"
     />
-    <Shipment
+    <ModalShComlitUpdate
       v-if="state.selected_complit"
       :key="state.shipment_key"
       :complit="state.selected_complit"
@@ -113,8 +113,8 @@ import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
 import DescriptionModal from '@/UI/DescriptionModal';
-import KomplectModal from '@/components/IssueShipment/KomplectModal';
-import Shipment from '@/components/Sclad/IssueToPull/ShComlitUpdateModal';
+import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
+import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate';
 import { reactive, onMounted, computed } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 

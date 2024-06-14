@@ -14,41 +14,41 @@
       <tr
         v-for="(cb, inx) in props.listCbed"
         class="td-row"
-        :key="cb.cb"
-        @click="openCbed(cb.cb.id)"
+        :key="cb"
+        @click="openCbed(cb.id)"
       >
         <td>{{ inx + 1 }}</td>
-        <td>{{ cb.art }}</td>
-        <td>{{ cb.cb.name }}</td>
+        <td>{{ cb.articl }}</td>
+        <td>{{ cb.name }}</td>
         <td>
-          <span v-if="cb.ez == 1"> шт</span>
-          <span v-if="cb.ez == 2"> л </span>
-          <span v-if="cb.ez == 3"> кг</span>
-          <span v-if="cb.ez == 4"> м </span>
-          <span v-if="cb.ez == 5"> м.куб</span>
+          <span v-if="cb.units == 1"> шт</span>
+          <span v-if="cb.units == 2"> л </span>
+          <span v-if="cb.units == 3"> кг</span>
+          <span v-if="cb.units == 4"> м </span>
+          <span v-if="cb.units == 5"> м.куб</span>
         </td>
-        <td class="center">{{ cb.kol }}</td>
+        <td class="center">{{ cb.quantity }}</td>
       </tr>
       <tr>
         <th colspan="4">Детали (Тип Д)</th>
       </tr>
       <tr
         v-for="(detal, inx) in props.listDetal"
-        :key="detal.det"
-        @click="openDetal(detal.det.id)"
+        :key="detal"
+        @click="openDetal(detal.id)"
         class="td-row"
       >
         <td>{{ inx + 1 }}</td>
-        <td>{{ detal.art }}</td>
-        <td>{{ detal.det.name }}</td>
+        <td>{{ detal.articl }}</td>
+        <td>{{ detal.name }}</td>
         <td>
-          <span v-if="detal.ez == 1"> шт</span>
-          <span v-if="detal.ez == 2"> л </span>
-          <span v-if="detal.ez == 3"> кг</span>
-          <span v-if="detal.ez == 4"> м </span>
-          <span v-if="detal.ez == 5"> м.куб</span>
+          <span v-if="detal.units == 1"> шт</span>
+          <span v-if="detal.units == 2"> л </span>
+          <span v-if="detal.units == 3"> кг</span>
+          <span v-if="detal.units == 4"> м </span>
+          <span v-if="detal.units == 5"> м.куб</span>
         </td>
-        <td class="center">{{ detal.kol }}</td>
+        <td class="center">{{ detal.quantity }}</td>
       </tr>
       <tr>
         <th colspan="4">Стандартные или покупные детали (Тип ПД)</th>
@@ -56,20 +56,20 @@
       <tr
         v-for="(material, inx) in props.listPokDet"
         class="td-row"
-        @click="openMaterial(material.mat.id)"
-        :key="material.mat"
+        @click="openMaterial(material.id)"
+        :key="material"
       >
         <td>{{ inx + 1 }}</td>
-        <td>{{ material.art }}</td>
-        <td>{{ material.mat.name }}</td>
+        <td>{{ material.articl }}</td>
+        <td>{{ material.name }}</td>
         <td>
-          <span v-if="material.ez == 1"> шт</span>
-          <span v-if="material.ez == 2"> л </span>
-          <span v-if="material.ez == 3"> кг</span>
-          <span v-if="material.ez == 4"> м </span>
-          <span v-if="material.ez == 5"> м.куб</span>
+          <span v-if="material.units == 1"> шт</span>
+          <span v-if="material.units == 2"> л </span>
+          <span v-if="material.units == 3"> кг</span>
+          <span v-if="material.units == 4"> м </span>
+          <span v-if="material.units == 5"> м.куб</span>
         </td>
-        <td class="center">{{ material.kol }}</td>
+        <td class="center">{{ material.quantity }}</td>
       </tr>
       <tr>
         <th colspan="4">Расходные материалы (Тип РМ)</th>
@@ -77,26 +77,26 @@
       <tr
         v-for="(material, inx) in props.materialList"
         class="td-row"
-        @click="openMaterial(material.mat.id)"
-        :key="material.mat"
+        @click="openMaterial(material.id)"
+        :key="material"
       >
         <td>{{ inx + 1 }}</td>
-        <td>{{ material.art }}</td>
-        <td>{{ material.mat.name }}</td>
+        <td>{{ material.articl }}</td>
+        <td>{{ material.name }}</td>
         <td>
-          <span v-if="material.ez == 1"> шт</span>
-          <span v-if="material.ez == 2"> л </span>
-          <span v-if="material.ez == 3"> кг</span>
-          <span v-if="material.ez == 4"> м </span>
-          <span v-if="material.ez == 5"> м.куб</span>
+          <span v-if="material.units == 1"> шт</span>
+          <span v-if="material.units == 2"> л </span>
+          <span v-if="material.units == 3"> кг</span>
+          <span v-if="material.units == 4"> м </span>
+          <span v-if="material.units == 5"> м.куб</span>
         </td>
-        <td class="center">{{ material.kol }}</td>
+        <td class="center">{{ material.quantity }}</td>
       </tr>
     </table>
     <button
       style="width: 98%"
       v-if="props.izd"
-      @click="openComplectModal"
+      @click="openModalComplect"
       class="btn"
     >
       Полная спецификация
@@ -106,7 +106,7 @@
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
     />
-    <DetalModal
+    <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
@@ -116,7 +116,7 @@
       v-if="state.material_id"
       :id="state.material_id"
     />
-    <ComplectModal
+    <ModalComplect
       v-if="state.show_complect_modal && props.izd"
       :key="state.key_complect_modal"
       :parametrs="{ type: props.type_izd, obj: props.izd }"
@@ -125,7 +125,7 @@
 </template>
 <script setup>
 import { random } from 'lodash';
-import ComplectModal from '@/components/BaseProduct/ComplectModal';
+import ModalComplect from '@/components/BaseProduct/ModalComplect';
 import MaterialInformation from '@/components/Materials/MaterialInformation';
 import { reactive, defineAsyncComponent } from 'vue';
 
@@ -150,15 +150,15 @@ const state = reactive({
   key_complect_modal: random(1, 999)
 });
 
-const DetalModal = defineAsyncComponent(
-  () => import('@/components/BaseDetal/DetalModal')
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal')
 );
 
 const ModalCbed = defineAsyncComponent(
-  () => import('@/components/CbEd/CbedModal')
+  () => import('@/components/CbEd/ModalCbed')
 );
 
-const openComplectModal = () => {
+const openModalComplect = () => {
   state.show_complect_modal = true;
   state.key_complect_modal = random(1, 999);
 };

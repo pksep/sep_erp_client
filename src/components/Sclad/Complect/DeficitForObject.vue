@@ -337,12 +337,12 @@
       </div>
     </div>
 
-    <DetalModal
+    <ModalDetal
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
       :key="state.detalModalKey"
     />
-    <CbedModalInfo
+    <ModalCbed
       v-if="state.parametrs_cbed"
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
@@ -386,9 +386,9 @@ import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { returnShipmentsDate } from '@/js/operation';
 import { lessPlusNum, copyObject } from '@/js/methods';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
 import { precentWorksAsOperation } from '@/js/operation';
-import DetalModal from '@/components/BaseDetal/DetalModal';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import OperationPathAssembly from '@/components/Assembly/OperationPathModal';
 import DeepDeficitForObject from '@/components/Sclad/Complect/DeepDeficitForObject';
 import OperationPathMetall from '@/components/Metalloworking/OperationPathMetaloworking';
@@ -481,10 +481,10 @@ const pushingComplect = async () => {
   state.izdel.mats = [];
 
   if (state.izdel.listCbed) {
-    const cb = JSON.parse(state.izdel.listCbed);
+    const cb = state.izdel.listCbed;
 
     for (const iz of cb) {
-      const cbed = await cbedStore.getOneCbEdById(iz.cb.id);
+      const cbed = await cbedStore.getOneCbEdById(iz.id);
       if (!cbed) continue;
 
       const { KOLVO_COLLECTED } = await assembleStore.countValueKitByObj({
@@ -512,10 +512,10 @@ const pushingComplect = async () => {
 
       state.izdel.cbs.push({
         type: 'СБ',
-        art: iz.art,
-        name: iz.cb.name,
-        count_to_obj: iz.kol,
-        ez: iz.ez,
+        art: iz.articl,
+        name: iz.name,
+        count_to_obj: iz.quantity,
+        ez: iz.units,
         quantity: cbed.quantity,
         ...cbed,
         count_to_needs: needs_by_parent_scald_orders
@@ -524,9 +524,9 @@ const pushingComplect = async () => {
   }
 
   if (state.izdel.listDetal) {
-    const det = JSON.parse(state.izdel.listDetal);
+    const det = state.izdel.listDetal;
     for (const iz of det) {
-      const detal = await detalStore.getOneDetal(iz.det.id);
+      const detal = await detalStore.getOneDetal(iz.id);
       if (!detal) continue;
 
       detal.KOLVO_COLLECTED = state.assembly.KOLVO_COLLECTED;
@@ -553,10 +553,10 @@ const pushingComplect = async () => {
 
       state.izdel.dets.push({
         type: 'Д',
-        art: iz.art,
-        name: iz.det.name,
-        count_to_obj: iz.kol,
-        ez: iz.ez,
+        articl: iz.articl,
+        name: iz.name,
+        count_to_obj: iz.quantity,
+        units: iz.units,
         quantity: detal.quantity,
         ...detal,
         count_to_needs: needs_by_parent_scald_orders
@@ -564,10 +564,10 @@ const pushingComplect = async () => {
     }
   }
   if (state.izdel.listPokDet) {
-    const pd = JSON.parse(state.izdel.listPokDet);
+    const pd = state.izdel.listPokDet;
     for (const iz of pd) {
       const mat = await materialStore.fetchGetOneMaterial({
-        id: iz.mat.id,
+        id: iz.id,
         light: true
       });
       if (!mat) continue;
@@ -576,21 +576,21 @@ const pushingComplect = async () => {
 
       state.izdel.pds.push({
         type: 'ПД',
-        art: iz.art,
-        name: iz.mat.name,
-        count_to_obj: iz.kol,
-        ez: iz.ez,
+        articl: iz.articl,
+        name: iz.name,
+        count_to_obj: iz.quantity,
+        units: iz.units,
         deficit: mat.quantity - mat.shipments_kolvo,
         ...mat
       });
     }
   }
   if (state.izdel.materialList) {
-    const ml = JSON.parse(state.izdel.materialList);
+    const ml = state.izdel.materialList;
 
     for (const iz of ml) {
       const mat = await materialStore.fetchGetOneMaterial({
-        id: iz.mat.id,
+        id: iz.id,
         light: true
       });
       if (!mat) continue;
@@ -599,10 +599,10 @@ const pushingComplect = async () => {
 
       state.izdel.mats.push({
         type: 'РМ',
-        art: iz.art,
-        name: iz.mat.name,
-        count_to_obj: iz.kol,
-        ez: iz.ez,
+        articl: iz.articl,
+        name: iz.name,
+        count_to_obj: iz.quantity,
+        units: iz.units,
         deficit: mat.quantity - mat.shipments_kolvo,
         ...mat
       });

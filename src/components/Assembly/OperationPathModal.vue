@@ -74,6 +74,13 @@
 </template>
 
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /assembly Сборка
+ * [DiscoveryConditions]:
+ * Кликнул на ячейку в колонке Операции "Иконка крестика"
+ */
+
 import ComplectationCbed from './ComplectationTable';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
 import { useModal } from '@/extensions/useModal';

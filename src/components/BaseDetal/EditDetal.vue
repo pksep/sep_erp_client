@@ -33,17 +33,17 @@
               <tr>
                 <th colspan="4">Расходные материалы (Тип РМ)</th>
               </tr>
-              <tr v-for="material in state.materialList" :key="material.mat">
-                <td>{{ material.art }}</td>
-                <td>{{ material.mat.name }}</td>
+              <tr v-for="material in state.materialList" :key="material">
+                <td>{{ material.articl }}</td>
+                <td>{{ material.name }}</td>
                 <td>
-                  <span v-if="material.ez == 1"> шт</span>
-                  <span v-if="material.ez == 2"> л </span>
-                  <span v-if="material.ez == 3"> кг</span>
-                  <span v-if="material.ez == 4"> м </span>
-                  <span v-if="material.ez == 5"> м.куб</span>
+                  <span v-if="material.units == 1"> шт</span>
+                  <span v-if="material.units == 2"> л </span>
+                  <span v-if="material.units == 3"> кг</span>
+                  <span v-if="material.units == 4"> м </span>
+                  <span v-if="material.units == 5"> м.куб</span>
                 </td>
-                <td>{{ material.kol }}</td>
+                <td>{{ material.quantity }}</td>
               </tr>
             </table>
             <ModalBaseMaterial
@@ -131,7 +131,7 @@
               операции)</span
             >
           </h3>
-          <TechProcess
+          <ModalTechProcess
             v-if="state.techProcessIsShow"
             :key="state.techProcessKey"
             @unmount="unmount_tech_process"
@@ -204,7 +204,7 @@
       :object_id="state.getOneSelectDetal.id"
       :name="`Артикул: ${state.obj.articl}, Наименование: ${state.obj.name}`"
     />
-    <BaseFileModal
+    <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
@@ -217,14 +217,14 @@
 <script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import TechProcess from './TechProcessModal';
+import ModalTechProcess from './ModalTechProcess';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import HaracteristicZag from './HaracteristicZag';
 import HistoryActions from '@/components/HistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { useRoute, useRouter } from 'vue-router';
 import { computed, onMounted, reactive, watch } from 'vue';
@@ -429,13 +429,11 @@ const saveDetal = async () => {
 
   state.materialList = state.materialList.map(item => {
     return {
-      kol: item.kol,
-      ez: item.ez,
-      art: item.art,
-      mat: {
-        id: item.mat.id,
-        name: item.mat.name
-      }
+      quantity: item.quantity,
+      units: item.units,
+      articl: item.articl,
+      id: item.id,
+      name: item.name
     };
   });
   state.formData.append('materialList', JSON.stringify(state.materialList));
@@ -527,7 +525,7 @@ onMounted(async () => {
   }
 
   if (detal.materialList && detal.materialList.length)
-    state.materialList = JSON.parse(detal.materialList);
+    state.materialList = detal.materialList;
 
   state.id = detal.id;
 

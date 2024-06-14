@@ -59,6 +59,13 @@
   <Loader v-if="state.loader" />
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Действия пользователей => Выбрать сотрудника
+ * [DiscoveryConditions]:
+ * Кликнул на "иконку плюсик рядом с Сотрудник" => "Выбрать сотрудника"
+ */
+
 import { eSelectSpan } from '@/js/methods';
 import UserTableList from './UserTableList.vue';
 import { computed, onMounted, reactive } from 'vue';

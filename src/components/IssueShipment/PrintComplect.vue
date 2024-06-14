@@ -103,7 +103,7 @@
         <td class="center">{{ ko.kol }}</td>
       </tr>
     </table>
-    <ProductModalInfo
+    <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
@@ -119,7 +119,7 @@ import print from 'print-js';
 import { shipmentsNullOne } from '@/js/';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
 import { computed, onMounted, reactive } from 'vue';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { useModal } from '@/extensions/useModal';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
