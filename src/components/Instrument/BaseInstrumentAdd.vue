@@ -127,12 +127,12 @@
         Сохранить
       </button>
     </div>
-    <ListProvider
+    <ModalListProvider
       @unmount="pushProvider"
       :key="state.keyWhenModalListProvider"
       v-if="state.showProvider"
     />
-    <BaseFileModal
+    <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.arrFileGet"
@@ -146,8 +146,8 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
-import ListProvider from '@/components/BaseProvider/ListProvider';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { computed, onMounted, reactive } from 'vue';

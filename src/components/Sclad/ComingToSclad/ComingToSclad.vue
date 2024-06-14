@@ -133,12 +133,12 @@
         </button>
       </div>
     </div>
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <DescriptionModal
+    <ModalDescription
       :key="state.key_description"
       v-if="state.description"
       @unmount="unmount_description"
@@ -150,7 +150,7 @@
       :parametrs="state.parametrs"
       @unmount="unmount_waybill"
     />
-    <UpdateComingModal
+    <ModalUpComing
       :key="state.key_up_coming"
       v-if="state.key_up_coming"
       :order="state.order"
@@ -164,10 +164,10 @@
 import { random } from 'lodash';
 import ModalComing from './ModalComing';
 import { eSelectSpan } from '@/js/methods';
-import UpdateComingModal from './UpComingModal';
+import ModalUpComing from './ModalUpComing';
 import DatePicterRange from '@/UI/DatePicterRange';
-import DescriptionModal from '@/UI/DescriptionModal';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalDescription from '@/UI/ModalDescription';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { handleScroll } from '@/js/pagination';
 
 import {

@@ -486,39 +486,39 @@
     <div v-if="state.getAssembles.length == 0" style="margin-top: 20px">
       Операций не найдено
     </div>
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <DescriptionModal
+    <ModalDescription
       v-if="state.description"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <CreateMark
+    <ModalMark
       v-if="state.mark_data"
       :key="state.mark_key"
       :parametrs="state.mark_data"
       :type_izd="'cb'"
       @unmount="unmount_marks"
     />
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :izd="state.izdForSchipment"
     />
-    <ProductModalInfo
+    <ModalProduct
       :id="state.parametrs_obj"
       :key="state.modal_product_key"
       v-if="state.modal_product_key"
     />
-    <CbedModalInfo
+    <ModalCbed
       :id="state.parametrs_obj"
       :key="state.modal_cbed_key"
       v-if="state.modal_cbed_key"
     />
-    <OperationPathModal
+    <ModalOperationPath
       @unmount="unmount_operation_path"
       :assembleId="state.assemble_props.id"
       v-if="state.keyOperationPathModal"
@@ -541,15 +541,15 @@ import {
   returnKolvoCreate
 } from '@/js/operation';
 import SelectObject from '@/UI/SelectObject';
-import CreateMark from '@/components/Sclad/MarkModal';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalMark from '@/components/Sclad/ModalMark';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/js/';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
-import DescriptionModal from '@/UI/DescriptionModal';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalDescription from '@/UI/ModalDescription';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import OperationPathModal from '@/components/Assembly/OperationPathModal';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 
 import { usePrintTable } from '@/extensions/usePrintTable';
 import { onMounted, reactive, computed, watch, nextTick } from 'vue';

@@ -266,7 +266,7 @@
               class="btn-control"
               v-else-if="state.typeComing === 'Металлообработка'"
             >
-              <button class="btn-small" @click="openDetalModal">
+              <button class="btn-small" @click="openModalDetal">
                 Добавить Деталь из базы
               </button>
             </div>
@@ -404,7 +404,7 @@
         </div>
       </div>
     </div>
-    <AddFile
+    <ModalAddFile
       :parametrs="state.docFiles"
       v-if="state.isChangeFolderFile"
       @unmount="unmount"
@@ -412,7 +412,7 @@
       :key="state.keyWhenModalGenerate"
     />
 
-    <ProviderList
+    <ModalProvider
       :key="state.key_provider_modal"
       v-if="state.key_provider_modal"
       :allProvider="state.allProvider"
@@ -420,53 +420,53 @@
       @unmount="unmount_provider"
     />
 
-    <AddPosition
+    <ModalNewPosition
       :key="state.key_position"
       v-if="state.show_position"
       @unmount="unmount_position"
     />
-    <BaseDetalModal
+    <ModalBaseDetal
       :key="state.detalModalKey"
       v-if="state.detalModalIs"
       :getListDetal="state.scladArr"
       @responsDetal="unmount_product"
     />
-    <BaseCbedModal
+    <ModalBaseCbed
       :key="state.cbedModalKey"
       v-if="state.cbedModalIs"
       :getListCbed="state.scladArr"
       @responsCbed="unmount_product"
     />
-    <BaseProductModal
+    <ModalAllProduct
       :key="state.izdModalKey"
       v-if="state.izdModalIs"
       :getListCbed="state.scladArr"
       @unmount="prod => unmount_product([prod], 'prod')"
     />
 
-    <DetalModal
+    <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
     />
-    <CbedModalInfo
+    <ModalCbed
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
     />
-    <ProductModalInfo
+    <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
     />
 
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :izd="state.izdForSchipment"
     />
 
-    <KitsList
+    <ModalKitsList
       v-if="state.selectAssembly?.worker_id && state.kitsListKey"
       :assemblyId="state.selectAssembly?.worker_id"
       :key="state.kitsListKey"
@@ -482,30 +482,30 @@
 <script setup>
 /**
  * [TemplateDiscovery]:
- * Приход на склад
+ * Приход на склад от поставщика и производства
  * [DiscoveryConditions]:
  * Кликнул на "создать приход"
  */
 
-import KitsList from './KitsList';
+import ModalKitsList from './ModalKitsList';
 import { showMessage } from '@/js/';
-import AddPosition from './NewPosition';
+import ModalNewPosition from './ModalNewPosition';
 import { random, toNumber } from 'lodash';
 import { returnEzName } from '@/js/edizm';
 import { moreMinusNum } from '@/js/methods';
 import { returnStatus } from '@/js/operation';
-import AddFile from '@/components/FileBase/AddFile';
+import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import { returnShipmentsDate } from '@/js/operation';
 import SelectTypeComing from '../SelectTypeComing.vue';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
-import DetalModal from '@/components/BaseDetal/DetalModal';
-import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import { returnTypePosition, posToDeliveries } from '@/js/methods';
-import ProviderList from '@/components/BaseProvider/ProviderModal';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
-import BaseProductModal from '@/components/BaseProduct/AllProductModal';
+import ModalProvider from '@/components/BaseProvider/ModalProvider';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { useProvidersStore } from '@/stores/providers.ts';
 import { onMounted, reactive, computed, watch } from 'vue';
@@ -680,6 +680,7 @@ const unmount = e => {
 };
 
 const unmount_provider = async provider => {
+  console.log(provider, 'provider111');
   if (provider && provider.product) {
     state.provider = provider;
     const { product } = provider;
@@ -838,7 +839,7 @@ const keySearch = str => {
   );
 };
 
-const openDetalModal = () => {
+const openModalDetal = () => {
   state.scladArr = [];
   state.middleware_sclad = [];
   state.detalModalKey = random(1, 999);

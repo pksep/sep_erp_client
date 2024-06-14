@@ -172,23 +172,23 @@
         <td v-else id="description">{{ shipments.description }}</td>
       </tr>
     </table>
-    <DescriptionModal
+    <ModalDescription
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <KomplectModal
+    <ModalKomplect
       v-if="state.parametrs_komplect"
       :key="state.komplect_generate_key"
       :parametrs="state.parametrs_komplect"
       :shipments="state.selectShipments"
     />
-    <ShipmentsModal
+    <ModalShipments
       v-if="state.show_modal_shipments && state.selectShipments.id"
       :key="state.key_modal_shipments"
       :id_shipments="state.selectShipments.id"
@@ -202,11 +202,11 @@ import { showMessage } from '@/js/';
 import { dateDifference } from '@/js/';
 import { shipmentsNullOne } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
-import DescriptionModal from '@/UI/DescriptionModal';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalDescription from '@/UI/ModalDescription';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { reactive, computed, watch } from 'vue';
-import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
-import KomplectModal from '@/components/IssueShipment/KomplectModal';
+import ModalShipments from '@/components/IssueShipment/ModalShipments';
+import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import { dateToFormat } from '@/js/';
 import { useShipmentStore } from '@/stores/shipments';
 

@@ -103,7 +103,7 @@
     :get_one="true"
     @unmount="unmount_user"
   />
-  <AddFile
+  <ModalAddFile
     v-if="state.docFiles.length"
     :key="state.keyWhenModalGenerate"
     :parametrs="state.docFiles"
@@ -124,7 +124,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js';
 import { useModal } from '@/extensions/useModal';
-import AddFile from '@/components/FileBase/AddFile';
+import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';

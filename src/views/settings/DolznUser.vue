@@ -23,7 +23,7 @@
         <button class="btn-small" @click="delitRole">Удалить</button>
       </div>
     </div>
-    <AddRoles
+    <ModalAddRoles
       v-if="state.addPanel"
       :parametrs="state.parametrs"
       @unmount="unmountModalData"
@@ -35,7 +35,7 @@
 <script setup>
 import { isEmpty } from 'lodash';
 import { showMessage } from '@/js/';
-import AddRoles from '@/components/DolznUser/AddRoles';
+import ModalAddRoles from '@/components/DolznUser/ModalAddRoles';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useRolesStore } from '@/stores/roles.ts';

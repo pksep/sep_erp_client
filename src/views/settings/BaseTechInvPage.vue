@@ -44,7 +44,7 @@
         <button class="btn-small" @click="remove('PODTYPE')">Удалить</button>
       </div>
     </div>
-    <AddEditInventary
+    <ModalAddEdit
       :key="state.keyModalInventary"
       v-if="state.showModalInventary"
       :parametrs="state.parametrs"
@@ -55,7 +55,7 @@
 <script setup>
 import { random } from 'lodash';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
-import AddEditInventary from '@/components/Inventary/AddEditModal';
+import ModalAddEdit from '@/components/Inventary/ModalAddEdit';
 import { showMessage } from '@/js';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';

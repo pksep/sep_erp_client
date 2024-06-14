@@ -195,47 +195,47 @@
         </button>
       </div>
     </div>
-    <DescriptionModal
+    <ModalDescription
       v-if="state.descriptionKey"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :izd="state.izdForSchipment"
       :acess="state.hasAcess"
     />
 
-    <CbedModalInfo
+    <ModalCbed
       :id="state.open_cbed"
       :key="cbedModalKey"
       v-if="state.open_cbed"
     />
-    <ProductModalInfo
+    <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
     />
-    <WorkersForIzd
+    <ModalWorkersForIzd
       v-if="state.WorkersForIzdKey && state.WorkersForIzdIzd && state.hasAcess"
       :acess="state.hasAcess"
       :ass="state.WorkersForIzdArr"
       :key="state.WorkersForIzdKey"
       :izd="state.WorkersForIzdIzd"
     />
-    <PromptMiniModal
+    <ModalPromptMini
       v-if="state.promtKeys && state.hasAcess"
       :text="'Перенести ' + state.seleciton_tr.length + ' в архив?'"
       :key="state.promtKeys"
       @unmount="unmount_promt"
     />
-    <OperationPathModal
+    <ModalOperationPath
       @unmount="unmount_operation_path"
       :assembleId="state.assemble_props.id"
       v-if="state.showOperationPathModal && state.hasAcess"
@@ -253,18 +253,18 @@ import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { statusWorkings } from '@/js/operation';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import WorkersForIzd from '../WorkersForIzd';
+import ModalWorkersForIzd from '../ModalWorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
-import OpensFile from '@/components/FileBase/OpenFile';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import ModalCbed from '@/components/CbEd/ModalCbed';
 import { precentWorksAsOperation } from '@/js/operation';
-import PromptMiniModal from '@/UI/PromptMiniModal';
+import ModalPromptMini from '@/UI/ModalPromptMini';
 import { moreMinusNum, returnDificit } from '@/js/methods';
-import DescriptionModal from '@/UI/DescriptionModal';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalDescription from '@/UI/ModalDescription';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import OperationPathModal from '@/components/Assembly/OperationPathModal';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';

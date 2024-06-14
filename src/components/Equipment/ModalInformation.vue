@@ -60,7 +60,7 @@
               <div class="btn-control">
                 <button class="btn-small" @click="openDock">Открыть</button>
               </div>
-              <OpensFile
+              <ModalOpenFile
                 :parametrs="state.itemFiles"
                 v-if="state.showFile"
                 :key="state.keyWhenModalGenerateFileOpen"
@@ -73,7 +73,7 @@
             >
               Поставищики {{ state.equipment.providers.length }}
             </h3>
-            <ShowProvider
+            <ModalProvider
               :allProvider="state.equipment.providers"
               :key="state.keyProvidersModalEq"
               v-if="state.showProvidersEq"
@@ -85,10 +85,17 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /baseequipment База Оборудования
+ * [DiscoveryConditions]:
+ * Кликнул на ячейку в колонке Наименование(Марка / типоразмер) "Название оборудование"
+ */
+
 import { isEmpty, random } from 'lodash';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import ShowProvider from '@/components/BaseProvider/ProviderModal';
+import ModalProvider from '@/components/BaseProvider/ModalProvider';
 
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/useModal';

@@ -76,6 +76,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /filebase База Файлов
+ * [DiscoveryConditions]:
+ * Кликнул на "Присвоить к..." -> "Присвоить к оборудованию"
+ */
+
 import { random } from 'lodash';
 import ModalInformation from './ModalInformation';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';

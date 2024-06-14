@@ -244,23 +244,23 @@
       </div>
     </div>
 
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :izd="state.izdForSchipment"
       :acess="state.hasAcess"
     />
-    <DescriptionModal
+    <ModalDescription
       v-if="state.description"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <CbedModalInfo
+    <ModalCbed
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
@@ -276,13 +276,13 @@
       :get_one="true"
       @unmount="unmount_user"
     />
-    <UncomplectKitModal
+    <ModalUncomplectKit
       v-if="state.keyModalUncomplect"
       :key="state.keyModalUncomplect"
       :arr="state.toProductionArr"
       @unmount="unmount_uncomplect"
     />
-    <ListWaybillForStock
+    <ModalListWaybillForStock
       v-if="state.listWaybillKey && state.selectOneAssKit?.id"
       :key="state.listWaybillKey"
       :stock_id="state.selectOneAssKit.id"
@@ -298,14 +298,14 @@ import { random } from 'lodash';
 import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import ModalComplectKit from './ModalComplectKit';
-import UncomplectKitModal from './UncomplectKitModal';
-import OpensFile from '@/components/FileBase/OpenFile';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
-import DescriptionModal from '@/UI/DescriptionModal';
+import ModalUncomplectKit from './ModalUncomplectKit';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalDescription from '@/UI/ModalDescription';
 import ModalUsersList from '@/components/Users/ModalListUser';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import ListWaybillForStock from '@/components/Sclad/Complect/ListWaybillForStock';
+import ModalListWaybillForStock from '@/components/Sclad/Complect/ModalListWaybillForStock';
 import { handleScroll } from '@/js/pagination';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import {

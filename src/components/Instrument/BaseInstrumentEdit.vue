@@ -79,7 +79,7 @@
               <td>{{ prov.name }}</td>
             </tr>
           </table>
-          <ListProvider
+          <ModalListProvider
             @unmount="pushProvider"
             :key="state.keyWhenModalListProvider"
             v-if="state.showProvider"
@@ -126,7 +126,7 @@
         Сохранить
       </button>
     </div>
-    <BaseFileModal
+    <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.arrFileGet"
@@ -140,8 +140,8 @@ import { showMessage } from '@/js/';
 import { isEmpty, random } from 'lodash';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
-import ListProvider from '@/components/BaseProvider/ListProvider';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 

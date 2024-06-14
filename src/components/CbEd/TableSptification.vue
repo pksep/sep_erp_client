@@ -96,7 +96,7 @@
     <button
       style="width: 98%"
       v-if="props.izd"
-      @click="openComplectModal"
+      @click="openModalComplect"
       class="btn"
     >
       Полная спецификация
@@ -106,17 +106,17 @@
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
     />
-    <DetalModal
+    <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
     />
-    <MaterialInformation
+    <ModalMaterialInformation
       :key="state.material_key"
       v-if="state.material_id"
       :id="state.material_id"
     />
-    <ComplectModal
+    <ModalComplect
       v-if="state.show_complect_modal && props.izd"
       :key="state.key_complect_modal"
       :parametrs="{ type: props.type_izd, obj: props.izd }"
@@ -125,8 +125,8 @@
 </template>
 <script setup>
 import { random } from 'lodash';
-import ComplectModal from '@/components/BaseProduct/ComplectModal';
-import MaterialInformation from '@/components/Materials/MaterialInformation';
+import ModalComplect from '@/components/BaseProduct/ModalComplect';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
 import { reactive, defineAsyncComponent } from 'vue';
 
 const props = defineProps([
@@ -150,15 +150,15 @@ const state = reactive({
   key_complect_modal: random(1, 999)
 });
 
-const DetalModal = defineAsyncComponent(
-  () => import('@/components/BaseDetal/DetalModal')
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal')
 );
 
 const ModalCbed = defineAsyncComponent(
-  () => import('@/components/CbEd/CbedModal')
+  () => import('@/components/CbEd/ModalCbed')
 );
 
-const openComplectModal = () => {
+const openModalComplect = () => {
   state.show_complect_modal = true;
   state.key_complect_modal = random(1, 999);
 };

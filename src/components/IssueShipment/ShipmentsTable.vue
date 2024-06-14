@@ -140,23 +140,23 @@
         <td v-else>{{ shipments.description }}</td>
       </tr>
     </table>
-    <DescriptionModal
+    <ModalDescription
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <KomplectModal
+    <ModalKomplect
       v-if="state.parametrs_komplect"
       :key="state.komplect_generate_key"
       :parametrs="state.parametrs_komplect"
       :shipments="state.selectShipments"
     />
-    <ShipmentsModal
+    <ModalShipments
       :key="state.key_modal_shipments"
       v-if="state.show_modal_shipments && state.selectShipments.id"
       :id_shipments="state.selectShipments.id"
@@ -164,7 +164,7 @@
       @unmount_sh_complit="unmount_sh_complit"
       @unmount_shpment="unmount_shpment"
     />
-    <AddWaybill
+    <ModalAddWaybill
       v-if="state.keyAddWaybill && state.selectedAss?.id"
       :key="state.keyAddWaybill"
       :type_open="'open'"
@@ -178,11 +178,11 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { shipmentsNullOne } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
-import KomplectModal from '@/components/IssueShipment/KomplectModal';
-import ShipmentsModal from '@/components/IssueShipment/ShipmentsModal';
-import OpensFile from '@/components/FileBase/OpenFile';
-import DescriptionModal from '@/UI/DescriptionModal';
-import AddWaybill from '@/components/Sclad/Complect/AddWaybill';
+import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
+import ModalShipments from '@/components/IssueShipment/ModalShipments';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import ModalDescription from '@/UI/ModalDescription';
+import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
 import { reactive, computed, watch, onMounted } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';

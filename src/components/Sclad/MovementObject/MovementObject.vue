@@ -43,7 +43,7 @@
     </table>
     <h3 v-else>Истории движений не найдены</h3>
 
-    <UpdateComingModal
+    <ModalUpComing
       :key="state.key_up_coming"
       v-if="state.key_up_coming"
       :waybill_id="state.waybill_id"
@@ -57,7 +57,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/js';
 import SelectObject from '@/UI/SelectObject';
 import DatePicterRange from '@/UI/DatePicterRange';
-import UpdateComingModal from '@/components/Sclad/ComingToSclad/UpComingModal';
+import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
 import { reactive, computed } from 'vue';
 import { useMovementObjectStore } from '@/stores/movement_object.ts';
 

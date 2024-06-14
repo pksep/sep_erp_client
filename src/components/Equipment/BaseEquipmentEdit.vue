@@ -83,7 +83,7 @@
               <td>{{ prov.name }}</td>
             </tr>
           </table>
-          <ListProvider
+          <ModalListProvider
             @unmount="pushProvider"
             :key="state.keyWhenModalListProvider"
             v-if="state.showProvider"
@@ -139,7 +139,7 @@
             <button class="btn-small" @click="removeFile">Удалить</button>
           </div>
         </div>
-        <AddFile
+        <ModalAddFile
           :parametrs="state.docFiles"
           :typeGetFile="'getfile'"
           v-if="state.isChangeFolderFile"
@@ -162,7 +162,7 @@
         Сохранить
       </button>
     </div>
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.showFile"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -173,7 +173,7 @@
       v-if="state.instrumentIsShow"
       @unmount_instrument="unmount_instrument"
     />
-    <BaseFileModal
+    <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documents"
@@ -185,12 +185,12 @@
 <script setup>
 import { showMessage } from '@/js/';
 import { isEmpty, random } from 'lodash';
-import AddFile from '@/components/FileBase/AddFile';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalAddFile from '@/components/FileBase/ModalAddFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
-import ListProvider from '@/components/BaseProvider/ListProvider';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { useEquipmentStore } from '@/stores/equipment.ts';

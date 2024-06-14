@@ -5,6 +5,7 @@
       class="checkbox"
       @change="toChange"
       :checked="state.changes"
+      :key="state.key"
     />
     <div class="knobs"></div>
     <div class="layer"></div>
@@ -13,6 +14,7 @@
 
 <script setup>
 import { onMounted, reactive } from 'vue';
+import { random } from 'lodash';
 
 const props = defineProps({
   defaultValue: {
@@ -27,11 +29,13 @@ const props = defineProps({
 const emits = defineEmits(['unmount']);
 
 const state = reactive({
-  changes: false
+  changes: false,
+  key: 0
 });
 
 const toChange = () => {
   state.changes = !state.changes;
+  state.key = random(0, 10000);
   emits('unmount', {
     changes: state.changes,
     item: props.item

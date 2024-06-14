@@ -141,12 +141,12 @@
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="create">Сохранить</button>
     </div>
-    <ListProvider
+    <ModalListProvider
       @unmount="pushProvider"
       :key="state.keyWhenModalListProvider"
       v-if="state.showProvider"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -163,10 +163,10 @@
 <script setup>
 import { showMessage } from '@/js/';
 import { isEmpty, random } from 'lodash';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
-import ListProvider from '@/components/BaseProvider/ListProvider';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
@@ -199,7 +199,7 @@ const state = reactive({
     id: null
   },
   components: {
-    BaseFileModal
+    ModalBaseFiles
   },
 
   loader: false,

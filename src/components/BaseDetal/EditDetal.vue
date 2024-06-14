@@ -131,7 +131,7 @@
               операции)</span
             >
           </h3>
-          <TechProcess
+          <ModalTechProcess
             v-if="state.techProcessIsShow"
             :key="state.techProcessKey"
             @unmount="unmount_tech_process"
@@ -197,14 +197,14 @@
         </div>
       </div>
     </div>
-    <HistoryActions
+    <ModalHistoryAction
       v-if="state.action_modal_key"
       :key="state.action_modal_key"
       :type="'detal'"
       :object_id="state.getOneSelectDetal.id"
       :name="`Артикул: ${state.obj.articl}, Наименование: ${state.obj.name}`"
     />
-    <BaseFileModal
+    <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
@@ -217,14 +217,14 @@
 <script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import TechProcess from './TechProcessModal';
+import ModalTechProcess from './ModalTechProcess';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import HaracteristicZag from './HaracteristicZag';
-import HistoryActions from '@/components/HistoryAction';
+import ModalHistoryAction from '@/components/ModalHistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { useRoute, useRouter } from 'vue-router';
 import { computed, onMounted, reactive, watch } from 'vue';

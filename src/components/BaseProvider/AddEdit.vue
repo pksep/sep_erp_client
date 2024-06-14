@@ -175,7 +175,7 @@
         Сохранить
       </button>
     </div>
-    <AddContact
+    <ModalAddContact
       :key="state.keyModal"
       @unmount="unmount"
       :parametrs="state.contact"
@@ -190,7 +190,7 @@
       :matLightList="true"
       :allMaterial="state.materialList"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -201,13 +201,13 @@
       @unmount_instrument="unmount_instrument"
       :listInstrument="state.toolList"
     />
-    <BaseEquipment
+    <ModalBaseEquipment
       :key="state.eqKey"
       v-if="state.eqIsShow"
       @unmount_eq="unmount_eq"
       :listEquipment="state.equipmentList"
     />
-    <BaseFileModal
+    <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.obj.documents"
@@ -216,14 +216,14 @@
   </div>
 </template>
 <script setup>
-import AddContact from './AddContact';
+import ModalAddContact from './ModalAddContact';
 import { random, isEmpty } from 'lodash';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
-import BaseEquipment from '@/components/Equipment/ModalBaseEquipment';
+import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 

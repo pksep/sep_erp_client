@@ -42,13 +42,13 @@
         </div>
       </div>
     </div>
-    <Graph v-if="state.show_graph" :key="state.key_graph" />
+    <ModalGraph v-if="state.show_graph" :key="state.key_graph" />
   </div>
 </template>
 
 <script setup>
 import { reactive } from 'vue';
-import Graph from './Graph';
+import ModalGraph from './ModalGraph';
 import { random } from 'lodash';
 const state = reactive({
   show_graph: false,

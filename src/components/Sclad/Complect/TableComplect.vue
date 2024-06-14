@@ -229,44 +229,44 @@
       </table>
     </div>
 
-    <AddWaybill
+    <ModalAddWaybill
       v-if="state.keyAddWaybill && state.selectedAss?.id"
       :key="state.keyAddWaybill"
       :type_open="state.type_open"
       :assemblyId="state.selectedAss?.id"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :izd="state.izdForSchipment"
     />
-    <OperationPathModal
+    <ModalOperationPath
       @unmount="unmount_operation_path"
       :assembleId="state.ass_props.id"
       v-if="state.ass_props"
       :key="state.keyOperationPathModal"
     />
-    <DescriptionModal
+    <ModalDescription
       v-if="state.description"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <CbedModalInfo
+    <ModalCbed
       :id="state.parametrs_cbed"
       :key="state.informModalKey"
       v-if="state.parametrs_cbed"
     />
-    <DeficitForObject
+    <ModalDeficitForObject
       :assemblyIdProps="state.selectedAss.id"
       :key="state.keyDefKomplectObject"
       v-if="state.selectedAss && state.keyDefKomplectObject"
     />
-    <ProductModalInfo
+    <ModalProduct
       :id="state.parametrs_product"
       :key="state.informModalKey"
       v-if="state.parametrs_product"
@@ -283,15 +283,15 @@ import { moreMinusNum } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { returnStatus } from '@/js/operation';
 import { statusWorkings } from '@/js/operation';
-import DescriptionModal from '@/UI/DescriptionModal';
-import OpensFile from '@/components/FileBase/OpenFile';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
-import AddWaybill from '@/components/Sclad/Complect/AddWaybill';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalDescription from '@/UI/ModalDescription';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import OperationPathModal from '@/components/Assembly/OperationPathModal';
-import DeficitForObject from '@/components/Sclad/Complect/DeficitForObject';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
+import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject';
 import { handleScroll } from '@/js/pagination';
 import {
   reactive,

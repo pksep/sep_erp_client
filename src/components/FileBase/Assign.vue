@@ -36,24 +36,24 @@
       Присвоить к Пользователю
     </button>
   </div>
-  <BaseDetalModal
+  <ModalBaseDetal
     v-if="state.showBFM"
     :key="state.generateKeyBFM"
     :get_one="true"
     @responsDetal="responsDetal"
   />
-  <BaseCbedModal
+  <ModalBaseCbed
     v-if="state.showBFCbed"
     :key="state.generateKeyBFCbed"
     :get_one="true"
     @responsCbed="responsCbed"
   />
-  <BaseProductModal
+  <ModalAllProduct
     v-if="state.showBFProduct"
     :key="state.generateKeyBFProduct"
     @unmount="responsProduct"
   />
-  <BaseEquipment
+  <ModalBaseEquipment
     :key="state.generateKeyBFEquipment"
     v-if="state.showBFEquipment"
     @unmount_eq="responsEquipment"
@@ -71,17 +71,17 @@
     @unmount_material="responsMaterials"
     :getOneMaterial="true"
   />
-  <ListProvider
+  <ModalListProvider
     @unmount="responsProvider"
     :key="state.generateKeyBFProvider"
     v-if="state.showBFProvider"
   />
-  <ListBuyer
+  <ModalBaseBuyer
     @unmount="responsBuyer"
     :key="state.generateKeyBFBuyer"
     v-if="state.showBFBuyer"
   />
-  <BaseInventary
+  <ModalBaseInventary
     :key="state.generateKeyBFInventary"
     v-if="state.showBFInventary"
     @unmount="responsInventary"
@@ -98,16 +98,16 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { computed, onMounted, reactive } from 'vue';
-import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
+import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
-import ListBuyer from '@/components/BaseBuyer/BaseBuyerModal';
+import ModalBaseBuyer from '@/components/BaseBuyer/ModalBaseBuyer';
 import ModalUsersList from '@/components/Users/ModalListUser';
-import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
-import ListProvider from '@/components/BaseProvider/ListProvider';
-import BaseInventary from '@/components/Inventary/ModalBaseInventary';
-import BaseEquipment from '@/components/Equipment/ModalBaseEquipment';
+import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
+import ModalBaseInventary from '@/components/Inventary/ModalBaseInventary';
+import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
-import BaseProductModal from '@/components/BaseProduct/AllProductModal';
+import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMaterialStore } from '@/stores/material';
 import { useCbedStore } from '@/stores/cbed';

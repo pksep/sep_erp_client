@@ -65,20 +65,20 @@
         :file="state.itemFiles"
       />
     </div>
-    <AddFile
+    <ModalAddFile
       :parametrs="state.docFiles"
       v-if="state.isChangeFolderFile"
       @unmount="unmount"
       :return_files="state.push"
       :key="state.keyWhenModalGenerate"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.showModalOpenFile"
       @unmount="unmount"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <PromptMiniModal
+    <ModalPromptMini
       v-if="state.promtKeys"
       :text="'Открепить файл от всех объектов?'"
       :key="state.promtKeys"
@@ -91,9 +91,9 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { computed, reactive } from 'vue';
 import Assign from '@/components/FileBase/Assign';
-import PromptMiniModal from '@/UI/PromptMiniModal';
-import AddFile from '@/components/FileBase/AddFile';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalPromptMini from '@/UI/ModalPromptMini';
+import ModalAddFile from '@/components/FileBase/ModalAddFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import NodeTable from '@/components/FileBase/NodeTable';
 import FileWindow from '@/components/FileBase/FileWindow';
 import { useFilesStore } from '@/stores/files.ts';
