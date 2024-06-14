@@ -115,8 +115,8 @@ import { reactive, onMounted } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import { useModal } from '@/extensions/useModal';
-import useShipmentsForIzd from '@/extensions/useShipmentsForIzd';
+import { useModal } from '@/extensions/use-modal';
+import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { dateToFormat } from '@/js';
 
 const productStore = useProductStore();

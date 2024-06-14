@@ -54,7 +54,7 @@
  * Кликнул на иконку плюса  "Комплектация"
  */
 
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { reactive, onMounted } from 'vue';
 
 const emit = defineEmits(['unmount']);

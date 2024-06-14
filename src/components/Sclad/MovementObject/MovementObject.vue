@@ -59,7 +59,7 @@ import SelectObject from '@/UI/SelectObject';
 import DatePicterRange from '@/UI/DatePicterRange';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
 import { reactive, computed } from 'vue';
-import { useMovementObjectStore } from '@/stores/movement_object.ts';
+import { useMovementObjectStore } from '@/stores/movement-object.ts';
 
 const movementObjectStore = useMovementObjectStore();
 const state = reactive({

@@ -83,7 +83,7 @@
 
 import ComplectationCbed from './ComplectationTable';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { onMounted, reactive, ref } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 import { dateToFormat, showMessage } from '@/js';

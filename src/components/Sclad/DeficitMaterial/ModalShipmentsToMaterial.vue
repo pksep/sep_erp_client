@@ -56,7 +56,7 @@
 import { random } from 'lodash';
 import ModalWorker from '../ModalWorker';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { dateToFormat } from '@/js';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';

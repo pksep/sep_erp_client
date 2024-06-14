@@ -63,7 +63,7 @@ import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalPromptMini from '@/UI/ModalPromptMini';
-import useRevisionTable from '@/extensions/useRevisionTable';
+import useRevisionTable from '@/extensions/use-revision-table';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useDetalStore } from '@/stores/detal';

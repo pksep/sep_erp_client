@@ -115,7 +115,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import ModalEditTreatment from '@/components/Sclad/ModalEditTreatment';
 import { onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useWorkingStore } from '@/stores/working';
 
 const workingsStore = useWorkingStore();

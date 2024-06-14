@@ -397,7 +397,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import { precentWorksAsOperation } from '@/js/operation';
 import { computed, onMounted, reactive, watch } from 'vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import { usePrintTable } from '@/extensions/usePrintTable';
+import { usePrintTable } from '@/extensions/use-print-table';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';

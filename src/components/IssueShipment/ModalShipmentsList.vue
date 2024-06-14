@@ -23,7 +23,7 @@
  * Кликнул на "любую вкладку в разделе Формируем список/деталей"
  */
 
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import { reactive } from 'vue';
 

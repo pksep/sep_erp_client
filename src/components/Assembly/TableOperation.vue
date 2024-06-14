@@ -551,7 +551,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 
-import { usePrintTable } from '@/extensions/usePrintTable';
+import { usePrintTable } from '@/extensions/use-print-table';
 import { onMounted, reactive, computed, watch, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 import { dateToFormat } from '@/js';

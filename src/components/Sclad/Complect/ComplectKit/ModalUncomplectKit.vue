@@ -77,7 +77,7 @@
  */
 
 import { showMessage } from '@/js';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useAssembleStore } from '@/stores/assemble';

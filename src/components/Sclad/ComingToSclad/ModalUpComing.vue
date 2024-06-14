@@ -140,7 +140,7 @@ import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useProvidersStore } from '@/stores/providers';
 
 const providerStore = useProvidersStore();

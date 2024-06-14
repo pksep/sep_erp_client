@@ -617,7 +617,7 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import { moreMinusNum } from '@/js/methods';
 import { useRouter } from 'vue-router';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
-import { usePrintTable } from '@/extensions/usePrintTable';
+import { usePrintTable } from '@/extensions/use-print-table';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useDetalStore } from '@/stores/detal';

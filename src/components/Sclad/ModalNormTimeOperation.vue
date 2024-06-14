@@ -31,7 +31,7 @@
 
 import { OperationTime } from '@/js/operation';
 import { onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';

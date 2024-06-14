@@ -29,7 +29,7 @@
  * Кликнул на 'Присвоить к...' -> Присвоить к Поставщику
  */
 
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import TableProvider from './TableProvider';
 import { computed, onMounted, reactive } from 'vue';
 import { useProvidersStore } from '@/stores/providers.ts';

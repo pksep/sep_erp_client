@@ -54,7 +54,7 @@
  * Кликнул на ячейку в колонке Принадлежность "Иконка крестика"
  */
 
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 
 const emits = defineEmits(['unmount']);
 

@@ -420,7 +420,7 @@ import { computed, nextTick, onMounted, reactive } from 'vue';
 import { statusWorkings, returnStatus } from '@/js/operation';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
-import { usePrintTable } from '@/extensions/usePrintTable';
+import { usePrintTable } from '@/extensions/use-print-table';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { dateToFormat } from '@/js';

@@ -55,7 +55,7 @@ import { useActionsStore } from '@/stores/actions.ts';
 import { handleScroll } from '@/js/pagination';
 import { parseDate } from '@/js/';
 import { formatForTable } from './Actions/js/methods';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 
 const actionsStore = useActionsStore();
 

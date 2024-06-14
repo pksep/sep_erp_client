@@ -54,7 +54,7 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
 import { onMounted, reactive } from 'vue';
-import { useProductionTaskStore } from '../../../stores/production_task';
+import { useProductionTaskStore } from '../../../stores/production-task';
 
 const route = useRoute();
 const productionTaskStore = useProductionTaskStore();

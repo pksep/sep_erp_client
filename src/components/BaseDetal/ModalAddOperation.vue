@@ -275,7 +275,7 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useOperationStore } from '@/stores/operation';

@@ -220,7 +220,7 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
 import { differencesShipments } from '@/js/';
 import { computed, onMounted, reactive } from 'vue';

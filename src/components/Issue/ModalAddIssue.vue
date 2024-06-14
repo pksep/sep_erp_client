@@ -217,7 +217,7 @@
  */
 
 import { random, isEmpty } from 'lodash';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { dataFormat, photoPreloadUrl } from '@/js/';
 import DatePicterCustom from '@/UI/DatePicter';

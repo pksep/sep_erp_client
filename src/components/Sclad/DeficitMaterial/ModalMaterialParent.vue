@@ -184,7 +184,7 @@
 
  */
 
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 
 import { reactive, onMounted } from 'vue';
 import { useDeficitStore } from '@/stores/deficit.ts';

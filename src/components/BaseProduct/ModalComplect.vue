@@ -232,7 +232,7 @@ import TableZag from '@/components/Metalloworking/TableZag';
 import { checkedJsonList } from '@/components/IssueShipment/js/index';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
 import { onMounted, reactive, defineAsyncComponent, watch } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 

@@ -101,7 +101,7 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
 

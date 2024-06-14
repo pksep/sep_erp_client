@@ -33,12 +33,12 @@ import HeadFilter from './HeadFilter';
 import {
   useProductionTaskStore,
   WorkingType
-} from '../../../stores/production_task';
+} from '../../../stores/production-task';
 import TaskByUsersTable from './TaskByUsersTable.vue';
 import { useUsersStore } from '@/stores/users';
 import { IFilterObjectProdTask } from './interfaces/interface';
 import { ICreateProductionTaskData } from './CreateProductionTask.vue';
-import { IProductionTaskPositions } from '../../../stores/production_task';
+import { IProductionTaskPositions } from '../../../stores/production-task';
 
 const productionTaskStore = useProductionTaskStore();
 const usersStore = useUsersStore();

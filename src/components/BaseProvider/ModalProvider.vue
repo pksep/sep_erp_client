@@ -122,7 +122,7 @@
  */
 
 import random from 'lodash';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { eSelectSpan } from '../../js/methods';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 

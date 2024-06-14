@@ -351,7 +351,7 @@
 </template>
 <script setup>
 import { showMessage } from '@/js/';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { random, toNumber } from 'lodash';
 import SelectTypeObject from './SelectTypeObject';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';

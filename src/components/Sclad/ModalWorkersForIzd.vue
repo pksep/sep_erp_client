@@ -67,7 +67,7 @@
 
 import { showMessage } from '@/js/';
 import { reactive, onMounted } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useWorkingStore } from '@/stores/working';
 
 const workingsStore = useWorkingStore();

@@ -29,7 +29,7 @@
  */
 
 import DatePicterRange from '@/UI/DatePicterRange';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, hiddens, destroyModalRight, destroyModalF } =

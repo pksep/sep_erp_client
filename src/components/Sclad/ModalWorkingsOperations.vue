@@ -36,7 +36,7 @@
  */
 
 import { reactive, onMounted, computed } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useRouter } from 'vue-router';
 import { useOperationStore } from '@/stores/operation';
 

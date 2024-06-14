@@ -33,7 +33,7 @@
  */
 
 import TableBuyer from './TableBuyer';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 

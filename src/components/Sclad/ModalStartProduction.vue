@@ -95,7 +95,7 @@ import { showMessage } from '@/js/';
 import DatePicterCustom from '@/UI/DatePicter';
 import { reactive, onMounted } from 'vue';
 import { dateToFormat } from '@/js';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useDeficitStore } from '@/stores/deficit.ts';
 import { useWorkingStore } from '@/stores/working';
 

@@ -35,7 +35,7 @@
  */
 
 import { reactive, onMounted } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useProvidersStore } from '@/stores/providers';
 
 const providerStore = useProvidersStore();

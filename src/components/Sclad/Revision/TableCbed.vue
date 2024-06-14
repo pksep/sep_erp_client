@@ -64,7 +64,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import { reactive, onMounted, computed } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
-import useRevisionTable from '@/extensions/useRevisionTable';
+import useRevisionTable from '@/extensions/use-revision-table';
 
 const cbedStore = useCbedStore();
 const emit = defineEmits(['unmount']);

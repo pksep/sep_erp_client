@@ -41,7 +41,7 @@
  */
 
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth.ts';
 
 const authStore = useAuthStore();

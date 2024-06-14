@@ -103,7 +103,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useScladStore } from '@/stores/sclad.ts';
 
 const scladStore = useScladStore();

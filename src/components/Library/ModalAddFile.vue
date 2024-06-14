@@ -92,7 +92,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useLibraryStore } from '@/stores/library.ts';
 

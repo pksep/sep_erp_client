@@ -132,7 +132,7 @@ import { dateToTimestampFormat, dateToFormat, showMessage } from '@/js';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { useUsersStore } from '@/stores/users';
-import { WorkingType } from '../../../stores/production_task';
+import { WorkingType } from '../../../stores/production-task';
 
 const usersStore = useUsersStore();
 

@@ -24,9 +24,9 @@ import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, reactive } from 'vue';
 import BoardFilters from './BoardFilters';
 import OperationTable from './OperationTable';
-import { useProductionTaskStore } from '@/stores/production_task';
+import { useProductionTaskStore } from '@/stores/production-task';
 import { IFilterObject } from './interfaces/interface';
-import { WorkingType } from '../../../stores/production_task';
+import { WorkingType } from '../../../stores/production-task';
 
 const productionTaskStore = useProductionTaskStore();
 const state = reactive({

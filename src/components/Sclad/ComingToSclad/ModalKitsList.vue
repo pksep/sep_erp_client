@@ -73,7 +73,7 @@
 import { showMessage } from '@/js';
 import { moreMinusNum } from '@/js/methods';
 import { onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useAssembleStore } from '@/stores/assemble';
 const assembleStore = useAssembleStore();
 import { useUsersStore } from '@/stores/users';

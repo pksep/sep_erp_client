@@ -917,8 +917,8 @@ import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSc
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import ModalAddWaybill from './ModalAddWaybill';
 import { computed, onMounted, reactive, watch } from 'vue';
-import { useModal } from '@/extensions/useModal';
-import useShipmentsForIzd from '@/extensions/useShipmentsForIzd';
+import { useModal } from '@/extensions/use-modal';
+import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useBuyerStore } from '@/stores/buyer';
 import { useDetalStore } from '@/stores/detal';
