@@ -8,7 +8,7 @@
         v-if="props.attention"
         @attention="unmount_filter_attention"
         @date_first="unmount_filter_time"
-        @my_object="emit('sortToMyObject')"
+        @my_object="unmount_filter_own"
         :hide_filter_responsibil="props.hide_filter_responsibil"
       />
 
@@ -36,7 +36,7 @@
           :key="item"
           @click="
             e => {
-              emit('clickMat', item, props.type);
+              emit('clickItem', item, props.type);
               active(item.id);
             }
           "
@@ -56,10 +56,13 @@
 <script setup>
 import { onMounted, reactive, ref, watch } from 'vue';
 import { handleScroll } from '@/js/pagination';
-import { useMaterialStore } from '@/stores/material';
 
-const materialStore = useMaterialStore();
-const emit = defineEmits(['unmount_clear_items', 'clickMat', 'sortToMyObject']);
+const emit = defineEmits([
+  'unmount_clear_items',
+  'clickItem',
+  'sortToMyObject',
+  'paginationfunction'
+]);
 const props = defineProps({
   items: {
     type: Array,
@@ -81,6 +84,14 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  isTypeTable: {
+    type: Boolean,
+    default: false
+  },
+  isMainTable: {
+    type: Boolean,
+    default: false
+  },
   hide_filter_responsibil: {
     type: Boolean,
     default: false
@@ -89,19 +100,16 @@ const props = defineProps({
     type: Number,
     default: 0
   },
-  pagination_req: {
-    type: String,
-    required: true
-  },
+
   instans: {
     type: Number,
     default: 0
   },
-  subtypeMaterialId: {
+  subTypeId: {
     type: Number,
     default: null
   },
-  typeMaterialId: {
+  typeId: {
     type: Number,
     default: null
   }
@@ -113,10 +121,11 @@ const state = reactive({
   seatchString: '',
   isTableScrolling: false,
   filterByAttention: false,
+  filtereByOwn: false,
   filterByTime: false,
   activeTd: null,
-  typeMaterialIdFromProps: null,
-  subtypeMaterialIdFromProps: null
+  typeIdFromProps: null,
+  subtypeIdFromProps: null
 });
 const tableContainerRef = ref(null);
 
@@ -131,14 +140,10 @@ watch(
   }
 );
 watch(
-  () => props.typeMaterialId,
+  () => props.typeId,
   async (newValue, oldValue) => {
-    if (
-      newValue !== oldValue &&
-      props.type !== 'typeMaterial' &&
-      newValue !== null
-    ) {
-      state.typeMaterialIdFromProps = newValue;
+    if (newValue !== oldValue && !props.isTypeTable && newValue !== null) {
+      state.typeIdFromProps = newValue;
       state.activeTd = null;
       clearPaginationData();
       await updateData();
@@ -146,14 +151,10 @@ watch(
   }
 );
 watch(
-  () => props.subtypeMaterialId,
+  () => props.subTypeId,
   async (newValue, oldValue) => {
-    if (
-      newValue !== oldValue &&
-      props.type === 'material' &&
-      newValue !== null
-    ) {
-      state.subtypeMaterialIdFromProps = newValue;
+    if (newValue !== oldValue && props.isMainTable && newValue !== null) {
+      state.subtypeIdFromProps = newValue;
       state.activeTd = null;
       clearPaginationData();
       await updateData();
@@ -173,14 +174,19 @@ const unmount_filter_time = async () => {
   await updateData();
 };
 
+const unmount_filter_own = async () => {
+  state.filtereByOwn = !state.filtereByOwn;
+  emit('unmount_clear_items');
+  await updateData();
+};
 const active = id => {
   state.activeTd = id;
 };
 
 const clearFilters = async () => {
   state.loader = true;
-  state.subtypeMaterialIdFromProps = null;
-  state.typeMaterialIdFromProps = null;
+  state.subtypeIdFromProps = null;
+  state.typeIdFromProps = null;
   clearPaginationData();
   await updateData();
   state.loader = false;
@@ -191,6 +197,7 @@ const clearPaginationData = () => {
   state.page = 0;
   state.filterByTime = false;
   state.filterByAttention = false;
+  state.isFilteredByOwn = false;
   emit('unmount_clear_items');
 };
 
@@ -203,14 +210,15 @@ const keySearch = async key => {
 
 const updateData = async () => {
   state.loader = true;
-  await materialStore[props.pagination_req]({
+  await emit('paginationfunction', {
     page: state.page,
-    instans: props.instans,
+    instance_type: props.instans,
     searchString: state.seatchString,
-    subtypeMaterialId: state.subtypeMaterialIdFromProps,
-    typeMaterialId: state.typeMaterialIdFromProps,
-    filterByAttention: state.filterByAttention,
-    filterByTime: state.filterByTime
+    subTypeId: state.subtypeIdFromProps,
+    typeId: state.typeIdFromProps,
+    isFilteredByDate: state.filterByTime,
+    isFilteredByOwn: state.filtereByOwn,
+    isFilteredByAttention: state.filterByAttention
   });
   state.loader = false;
 };

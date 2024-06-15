@@ -7,38 +7,58 @@
     <span @click="e => instansTools(2, e.target)">Оснастка</span>
     <span @click="e => instansTools(3, e.target)">Мерительный инструмент</span>
   </div>
-  <div>
-    <DynamicComponentTable
-      type="type_instrument"
-      :title="'Тип (инструмента или оснастки)'"
+  <div class="main_content">
+    <TableInstrument
+      ref="typeInstrumentRef"
       :items="state.allTypeInstrument"
-      @search="serhType"
-      @clickMat="clickTInstrument"
+      :count="state.allTypeInstrumentCount"
+      :subTypeId="state.subTypeId"
+      :typeId="state.typeId"
+      :instans="state.instanceType"
+      :title="'Тип (инструмента или оснастки)'"
+      :isTypeTable="true"
+      :type="'typeInstrument'"
+      :store="instrumentStore"
+      @paginationfunction="instrumentStore.fetchAllTypeInstrumentPagination"
+      @unmount_clear_items="clearTypeInstrument"
+      @clickItem="clickItem"
     />
-    <DynamicComponentTable
-      type="subtype_instrument"
-      :title="'Подтип'"
+    <TableInstrument
+      ref="subtypeInstrumentRef"
       :items="state.allSubtypeInstrument"
-      @search="serhPType"
-      @clickMat="clickPTInstrument"
+      :count="state.allSubtypeInstrumentCount"
+      :subTypeId="state.subTypeId"
+      :typeId="state.typeId"
+      :instans="state.instanceType"
+      :title="'Подтип'"
+      :type="'subtypeInstrument'"
+      @paginationfunction="instrumentStore.fetchAllSubtypeInstrumentPagination"
+      @unmount_clear_items="clearSubtypeInstrument"
+      @clickItem="clickItem"
     />
-    <DynamicComponentTable
-      type="instrument"
-      :title="' Наименование (Марка / типоразмер)'"
+
+    <TableInstrument
+      ref="instrumentRef"
       :items="state.allInstruments"
-      :attention="true"
-      @unmount_attention="unmount_attention"
-      @search="serhName"
-      @clickMat="clickPPTInstrument"
+      :count="state.allInstrumentCount"
+      :subTypeId="state.subTypeId"
+      :typeId="state.typeId"
+      :instans="state.instanceType"
+      :isMainTable="true"
+      :title="'Наименование (Марка / типоразмер)'"
+      :type="'instrument'"
+      @paginationfunction="instrumentStore.fetchAllInstrumentPagination"
+      @unmount_clear_items="clearInstrument"
+      @clickItem="clickItem"
     />
 
     <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup>
-import DynamicComponentTable from '@/UI/DynamicComponentTable';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument.ts';
+import TableInstrument from '@/components/Instrument/TableuInstrument';
 
 const instrumentStore = useInstrumentStore();
 
@@ -48,7 +68,9 @@ const state = reactive({
   PPTInstrument: null,
   span: null,
   loader: false,
-
+  typeId: null,
+  subTypeId: null,
+  instanceType: 1,
   allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
   allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
   allInstruments: computed(() => instrumentStore.allInstruments),
@@ -60,26 +82,52 @@ const state = reactive({
   ),
   allInstrumentCount: computed(() => instrumentStore.allInstrumentCount)
 });
-
+const instrumentRef = ref(null);
+const subtypeInstrumentRef = ref(null);
+const typeInstrumentRef = ref(null);
 const allRefs = ref(null);
 
-const unmount_attention = () => {
-  instrumentStore.filterToAttentionTools();
+const clickItem = async (instrument, type) => {
+  state.loader = true;
+
+  if (type === 'typeInstrument') {
+    if (state.typeId === instrument.id) {
+      state.typeId = null;
+      state.subTypeId = null;
+      instrumentRef.value.clearFilters();
+      subtypeInstrumentRef.value.clearFilters();
+      state.loader = false;
+      return;
+    }
+    state.subTypeId = null;
+    state.typeId = instrument.id;
+  }
+
+  if (type === 'subtypeInstrument') {
+    if (state.subTypeId === instrument.id) {
+      state.subTypeId = null;
+      instrumentRef.value.clearFilters();
+      state.loader = false;
+      return;
+    }
+    state.subTypeId = instrument.id;
+  }
+
+  if (type === 'instrument') {
+    await instrumentStore.fetchOneNameInstrument(instrument.id);
+    state.loader = false;
+  }
+  state.loader = false;
 };
 
-const clickTInstrument = instrument => {
-  state.TInstrument = instrument;
-  instrumentStore.filterAllpInstrument(instrument);
+const clearTypeInstrument = () => {
+  instrumentStore.clearTypeInstrument();
 };
-
-const clickPTInstrument = async PTInstrument => {
-  state.PTInstrument = PTInstrument;
-  await instrumentStore.getAllPTInstances(PTInstrument.id);
+const clearSubtypeInstrument = () => {
+  instrumentStore.clearSubtypeInstrument();
 };
-
-const clickPPTInstrument = async PPTInstrument => {
-  state.PPTInstrument = PPTInstrument;
-  await instrumentStore.fetchOneNameInstrument(PPTInstrument.id);
+const clearInstrument = () => {
+  instrumentStore.clearInstrument();
 };
 
 const instansTools = (tools, span) => {
@@ -88,29 +136,8 @@ const instansTools = (tools, span) => {
   state.span.classList.remove('active');
   span.classList.add('active');
   state.span = span;
-  instrumentStore.getInstansTools(tools);
+  state.instanceType = tools;
 };
-
-const serhType = inst => {
-  instrumentStore.searchTypeInst(inst);
-};
-
-const serhPType = inst => {
-  instrumentStore.searchPTInst(inst);
-};
-
-const serhName = inst => {
-  instrumentStore.searchNameInst(inst);
-};
-
-onMounted(async () => {
-  state.loader = true;
-  instrumentStore.throwInstansInstruments();
-  await instrumentStore.fetchAllInstrumentsType();
-  await instrumentStore.fetchAllInstrumentsSubtype();
-  await instrumentStore.fetchAllInstruments();
-  state.loader = false;
-});
 </script>
 
 <style scoped>

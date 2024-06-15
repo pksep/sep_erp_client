@@ -1,4 +1,4 @@
-import Req from '@/js/req';
+import Req, { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
 
 export const useInstrumentStore = defineStore('instrument', {
@@ -82,7 +82,7 @@ export const useInstrumentStore = defineStore('instrument', {
       this.fetchAllInstrumentsType();
     },
     async fetchAllTypeInstrumentPagination(data) {
-      const res = await Req(`api/instrument/type/pagination`, {
+      const res = await Reqi(`api/instrument/type/pagination`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
@@ -91,10 +91,10 @@ export const useInstrumentStore = defineStore('instrument', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return false;
+      this.pushAllTypeInstrumentPagination(res);
     },
     async fetchAllSubtypeInstrumentPagination(data) {
-      const res = await Req(`api/instrument/subtype/pagination`, {
+      const res = await Reqi(`api/instrument/subtype/pagination`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
@@ -102,11 +102,10 @@ export const useInstrumentStore = defineStore('instrument', {
         },
         body: JSON.stringify(data)
       });
-
-      if (!res.ok) return false;
+      this.pushAllSubtypeInstrumentPagination(res);
     },
     async fetchAllInstrumentPagination(data) {
-      const res = await Req(`api/instrument/instrument/pagination`, {
+      const res = await Reqi(`api/instrument/instrument/pagination`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
@@ -115,7 +114,7 @@ export const useInstrumentStore = defineStore('instrument', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return false;
+      this.pushAllInstrumentPagination(res);
     },
     async addNewPTInstrument(data) {
       const res = await Req(`api/instrument/pt`, {
@@ -268,7 +267,18 @@ export const useInstrumentStore = defineStore('instrument', {
       this._subtypeIntstrument = this._subtypeIntstrument.concat(data.rows);
       this._subtypeInstrumentCount = data.rows.length ? data.count : 0;
     },
-
+    clearTypeInstrument() {
+      this._InstrumentType = [];
+      this._InstrumentTypeCount = 0;
+    },
+    clearSubtypeInstrument() {
+      this._subtypeIntstrument = [];
+      this._subtypeInstrumentCount = 0;
+    },
+    clearInstrument() {
+      this._instrument = [];
+      this._InstrumentTypeCount = 0;
+    },
     hideNameInstrument(id) {
       this._instrument = this._instrument.filter(inst => inst.id != id);
       // Найти родителя и удалиться из него
