@@ -143,6 +143,7 @@ watch(
   () => props.typeId,
   async (newValue, oldValue) => {
     if (newValue !== oldValue && !props.isTypeTable && newValue !== null) {
+      state.subtypeIdFromProps = null;
       state.typeIdFromProps = newValue;
       state.activeTd = null;
       clearPaginationData();

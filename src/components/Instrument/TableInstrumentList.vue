@@ -70,7 +70,7 @@ const state = reactive({
   loader: false,
   typeId: null,
   subTypeId: null,
-  instanceType: 1,
+  instanceType: 0,
   allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
   allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
   allInstruments: computed(() => instrumentStore.allInstruments),
