@@ -94,7 +94,7 @@
         </div>
       </div>
     </div>
-    <TreatmentEdit
+    <ModalEditTreatment
       v-if="state.treatment"
       :type_treatment="state.type_treatment"
       :treatment="state.treatment"
@@ -114,9 +114,9 @@
 
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import TreatmentEdit from '@/components/Sclad/EditTreatment';
+import ModalEditTreatment from '@/components/Sclad/ModalEditTreatment';
 import { onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useWorkingStore } from '@/stores/working';
 
 const workingsStore = useWorkingStore();
@@ -164,6 +164,7 @@ const delPos = async pos => {
 };
 
 const editWorksType = work => {
+  console.log(work, 'work');
   state.treatment = work;
   state.type_treatment = work.type;
   state.treatment_key = random(1, 999);

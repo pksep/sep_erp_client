@@ -60,7 +60,7 @@
               <div class="btn-control">
                 <button class="btn-small" @click="openDock">Открыть</button>
               </div>
-              <OpensFile
+              <ModalOpenFile
                 :parametrs="state.temFiles"
                 v-if="state.showFile"
                 :key="state.keyWhenModalGenerateFileOpen"
@@ -69,7 +69,7 @@
             <h3 @click="providershow" style="cursor: pointer">
               Поставищики {{ state.getOneNameInstrument.providers.length }}
             </h3>
-            <ShowProvider
+            <ModalProvider
               :allProvider="state.getOneNameInstrument.providers"
               :key="state.keyProvidersModal"
               v-if="state.showProviders"
@@ -82,12 +82,12 @@
 </template>
 <script setup>
 import { isEmpty, random } from 'lodash';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import ShowProvider from '@/components/BaseProvider/ProviderModal';
+import ModalProvider from '@/components/BaseProvider/ModalProvider';
 
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useInstrumentStore } from '@/stores/instrument.ts';
 
 const emits = defineEmits(['unmount']);

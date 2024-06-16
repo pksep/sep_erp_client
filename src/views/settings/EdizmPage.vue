@@ -29,7 +29,7 @@
         </tbody>
       </table>
 
-      <div v-if="false" class="btn-control">
+      <div v-if="true" class="btn-control">
         <button class="btn-add btn-small" @click="addEdizm('create')">
           Создать
         </button>
@@ -39,7 +39,7 @@
         <button class="btn-small" @click="delitEdizm">Удалить</button>
       </div>
     </div>
-    <AddEdizm
+    <ModalAddEdizm
       @unmount="unmount"
       :parametrs="state.parametrs"
       v-if="state.showIs"
@@ -51,7 +51,7 @@
 
 <script setup>
 import { random } from 'lodash';
-import AddEdizm from '@/components/Edizm/AddEdizm';
+import ModalAddEdizm from '@/components/Edizm/ModalAddEdizm';
 import { computed, onMounted, reactive } from 'vue';
 import { useEdizmStore } from '@/stores/edizm.ts';
 

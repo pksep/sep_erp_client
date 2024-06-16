@@ -180,7 +180,7 @@
         </button>
       </div>
     </div>
-    <AddOrder
+    <ModalAddOrder
       v-if="state.showAddOrder"
       :key="state.AddOrderKey"
       @unmount="unmount_order"
@@ -198,7 +198,7 @@
 </template>
 <script setup>
 import { random } from 'lodash';
-import AddOrder from './AddOrder';
+import ModalAddOrder from './ModalAddOrder';
 import ModalWorker from '../ModalWorker';
 import { eSelectSpan } from '@/js/methods';
 import DatePicterRange from '@/UI/DatePicterRange';

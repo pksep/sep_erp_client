@@ -127,7 +127,7 @@
         Сохранить
       </button>
     </div>
-    <ListProvider
+    <ModalListProvider
       @unmount="pushProvider"
       :key="state.keyWhenModalListProvider"
       v-if="state.showProvider"
@@ -147,7 +147,7 @@ import { showMessage } from '@/js/';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
-import ListProvider from '@/components/BaseProvider/ListProvider';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { computed, onMounted, reactive } from 'vue';

@@ -87,7 +87,7 @@ import { random } from 'lodash';
 import ModalInformation from './ModalInformation';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useEquipmentStore } from '@/stores/equipment.ts';
 import { useUsersStore } from '@/stores/users';

@@ -330,7 +330,7 @@
       v-if="state.eq_modal_id"
       :id="state.eq_modal_id"
     />
-    <ShowProvider
+    <ModalProvider
       :allProvider="state.provider"
       :key="state.keyProvidersModal"
       v-if="state.provider"
@@ -342,7 +342,7 @@ import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import EquipmentModal from '@/components/Equipment/ModalInformation';
-import ShowProvider from '@/components/BaseProvider/ProviderModal';
+import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { reactive } from 'vue';
 import { dateToFormat } from '@/js';
 

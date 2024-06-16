@@ -48,7 +48,7 @@
         <button class="btn-small" @click="removeSubtype">Удалить</button>
       </div>
     </div>
-    <AddEditMat
+    <ModalAddEditMat
       @unmount="unmount"
       :typeObject="state.typeObject"
       :typeMaterial="state.selectInstance"
@@ -62,7 +62,7 @@
 </template>
 <script setup>
 import { random } from 'lodash';
-import AddEditMat from '@/components/Materials/AddEditMat';
+import ModalAddEditMat from '@/components/Materials/ModalAddEditMat';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import { showMessage } from '@/js';
 import { computed, onMounted, reactive, ref } from 'vue';

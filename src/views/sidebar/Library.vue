@@ -95,14 +95,14 @@
       </div>
     </div>
     <Loader v-if="state.loader" />
-    <AddFileLink
+    <ModalAddFile
       :key="state.keyLinlFile"
       v-if="state.showLinkFile"
       :select_chapter="state.select_chapter"
       :type_open="state.type_open"
       :links="state.select_link"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -115,8 +115,8 @@ import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { computed, onMounted, reactive } from 'vue';
-import OpensFile from '@/components/FileBase/OpenFile';
-import AddFileLink from '@/components/Library/AddFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import ModalAddFile from '@/components/Library/ModalAddFile';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useLibraryStore } from '@/stores/library.ts';
 

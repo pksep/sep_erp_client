@@ -207,12 +207,12 @@
       </div>
     </div>
     <router-view />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <AddOrder
+    <ModalAddOrder
       :key="state.keyDelivModal"
       v-if="state.param_deliv"
       :only_view="true"
@@ -224,8 +224,8 @@
 
 <script setup>
 import random from 'lodash';
-import OpensFile from '@/components/FileBase/OpenFile';
-import AddOrder from '@/components/Sclad/OrderSuppliers/AddOrder';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import ModalAddOrder from '@/components/Sclad/OrderSuppliers/ModalAddOrder';
 import CustomTable from '@/components/BaseProvider/TableMaterila';
 import TableProvider from '@/components/BaseProvider/TableProvider';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';

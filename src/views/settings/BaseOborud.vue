@@ -35,7 +35,7 @@
         <button class="btn-small" @click="remove('PODTYPE')">Удалить</button>
       </div>
     </div>
-    <AddEditEquipment
+    <ModalAddEditEquipment
       @unmount="unmount"
       :parametrs="state.parametrs"
       v-if="state.showIs"
@@ -47,7 +47,7 @@
 <script setup>
 import { random } from 'lodash';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
-import AddEditEquipment from '@/components/Equipment/AddEditEquipment';
+import ModalAddEditEquipment from '@/components/Equipment/ModalAddEditEquipment';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useEquipmentStore } from '@/stores/equipment.ts';

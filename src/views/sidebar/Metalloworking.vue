@@ -367,29 +367,29 @@
       </button>
       <button class="btn-small" v-else @click="printPage">Печать</button>
     </div>
-    <DescriptionModal
+    <ModalDescription
       v-if="state.description"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <OperationPathModal
+    <ModalOperationPathMetaloworking
       @unmount="unmount_operation_path_metal"
       :metaloworkingId="state.metaloworking_props.id"
       v-if="state.keyOperationPathModal"
       :key="state.keyOperationPathModal"
     />
-    <OperationModal
+    <ModalWorkingsOperations
       :key="state.key_operation_m"
       v-if="state.key_operation_m && state.arr_for_operations_modal.length"
       :working_arr="state.arr_for_operations_modal"
       :is_type="'metall'"
     />
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :izd="state.izdForSchipment"
@@ -412,17 +412,17 @@ import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { moreMinusNum } from '@/js/methods';
 import SelectObject from '@/UI/SelectObject';
-import DescriptionModal from '@/UI/DescriptionModal';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalDescription from '@/UI/ModalDescription';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import TableZag from '@/components/Metalloworking/TableZag';
 import { computed, nextTick, onMounted, reactive } from 'vue';
 import { statusWorkings, returnStatus } from '@/js/operation';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import OperationModal from '@/components/Sclad/WorkingsOperations';
-import { usePrintTable } from '@/extensions/usePrintTable';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
+import { usePrintTable } from '@/extensions/use-print-table';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { dateToFormat } from '@/js';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';

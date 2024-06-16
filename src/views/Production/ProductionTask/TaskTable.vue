@@ -57,7 +57,7 @@
 import {
   WorkingType,
   StatusProductionTask
-} from '../../../stores/production_task';
+} from '../../../stores/production-task';
 import { defineEmits } from 'vue';
 
 const props = defineProps({
