@@ -365,7 +365,7 @@ const sortDetals = () => {
     // Пробегаемся по всем сборкам
     for (const item of state.izd_cbed_arr) {
       // Парсим список деталей у борок чтобы добавить к неайденым фото сборки
-      const pars = item.obj?.listDetal ? JSON.parse(item.obj.listDetal) : [];
+      const pars = item?.obj?.listDetal || [];
       for (const det of state.izd_detal_arr) {
         /**
          * pars = [{
@@ -376,12 +376,12 @@ const sortDetals = () => {
          * }]
          */
         for (const parsDetal of pars) {
-          if (parsDetal.det.id == det.obj.id) {
+          if (parsDetal.id == det.obj.id) {
             det.CB = {
               ava_path: item.ava_path,
               articl: item.obj.articl
             };
-            det.kol = Number(parsDetal.kol) * Number(item.kol);
+            det.kol = Number(parsDetal.quantity) * Number(item.kol);
           }
         }
 
@@ -393,11 +393,9 @@ const sortDetals = () => {
     if (!state.izd_cbed_arr.length) state.detals = state.izd_detal_arr;
 
     // Ищем детали для открытого Продукта/Сборки
-    const pars = props.parametrs.obj?.listDetal
-      ? JSON.parse(props.parametrs.obj.listDetal)
-      : [];
+    const pars = props?.parametrs?.obj?.listDetal || [];
     for (const item of state.detals) {
-      const find = pars.find(el => el.det.id == item.obj.id);
+      const find = pars.find(el => el.id == item.obj.id);
 
       if (find) {
         item.CB = {

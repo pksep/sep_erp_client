@@ -83,13 +83,13 @@ const parseIzd = cb => {
   let parsList = [];
 
   if (props.typeInSpetifications === 'cb' && cb.listCbed)
-    parsList = JSON.parse(cb.listCbed);
+    parsList = cb.listCbed;
   else if (props.typeInSpetifications === 'det' && cb.listDetal)
-    parsList = JSON.parse(cb.listDetal);
+    parsList = cb.listDetal;
   else return 0;
 
   for (const izd of parsList) {
-    if (izd[props.typeInSpetifications]?.id == props.childId) return izd.kol;
+    if (izd?.id == props.childId) return izd.kol;
   }
 };
 </script>

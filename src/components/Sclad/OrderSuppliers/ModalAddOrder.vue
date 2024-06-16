@@ -350,7 +350,7 @@
   </div>
 </template>
 <script setup>
-import { showMessage } from '@/js/';
+import { showMessage, dateToTimestampFormat } from '@/js/';
 import { useModal } from '@/extensions/use-modal';
 import { random, toNumber } from 'lodash';
 import SelectTypeObject from './SelectTypeObject';
@@ -572,7 +572,6 @@ const pushMaterial = () => {
   );
   state.selected_material = null;
 
-  console.log('new_position', new_position);
   if (!new_position) return false;
 
   state.position_lists.push(new_position);
@@ -682,7 +681,11 @@ const save = async () => {
     'delivery_position_list',
     JSON.stringify(state.position_lists)
   );
-  state.formData.append('date_shipments', state.date_shipments);
+
+  state.formData.append(
+    'date_shipments',
+    dateToTimestampFormat(state.date_shipments)
+  );
   state.formData.append('description', state.description);
 
   let res = null;

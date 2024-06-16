@@ -400,7 +400,6 @@ const saveOperation = () => {
     'eqList',
     state.eqList.length ? JSON.stringify(state.eqList) : null
   );
-
   if (props.operation && state.id) {
     state.formData.append('id', state.id);
     operationStore.updateOperation(state.formData);

@@ -76,15 +76,34 @@ const emits = defineEmits(['click', 'changeStatus']);
 const changeStatus = item => emits('changeStatus', item);
 </script>
 
-<style scoped>
+<style>
 .table-container {
-  width: 800px;
+  width: 100%;
 }
+
 .select {
   width: auto;
   height: auto;
   margin: 0px;
   padding: 2px;
   font-size: 16px;
+}
+
+thead.fixed_table {
+  z-index: 2;
+  background-color: #b6b6b6;
+}
+
+.fixed_table:after {
+  content: '';
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 32px;
+  background-color: #b6b6b6;
+  border-bottom: 1px solid rgb(211, 211, 211);
+  top: -1px;
+  left: 0;
+  z-index: -1;
 }
 </style>

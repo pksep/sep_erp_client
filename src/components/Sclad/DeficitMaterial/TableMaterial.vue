@@ -1,3 +1,4 @@
+<!-- компонент не работает. нужно определить функцию getRowspanCount из миксина -->
 <template>
   <div class="table_body">
     <table id="tablebody">

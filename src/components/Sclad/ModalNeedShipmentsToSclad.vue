@@ -138,11 +138,9 @@ const state = reactive({
 });
 
 const getCountForIzd = izd => {
-  const prefix = props.type == 'detal' ? 'det' : 'cb';
-
   for (const item of izd.childrens) {
-    if (item[prefix].id === props.id) {
-      return Number(item.kol);
+    if (item.id === props.id) {
+      return Number(item.quantity);
     }
   }
 };

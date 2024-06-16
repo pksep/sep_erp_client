@@ -18,7 +18,7 @@
         <th style="width: 50px">Основание</th>
         <th>Покупатель</th>
         <th>Ур. комплектации</th>
-        <th>Комплектация по остаткам</th>
+        <th v-if="props.isShowKitRemnants">Комплектация по остаткам</th>
         <th>Готовность к отгрузке в %</th>
         <th>Статус</th>
         <th>Дата План. отгрузки</th>
@@ -60,7 +60,12 @@
         <td>
           {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
         </td>
-        <td class="center" @click="openComplectation(shipments)" id="complect">
+        <td
+          class="center"
+          v-if="props.isShowKitRemnants"
+          @click="openComplectation(shipments)"
+          id="complect"
+        >
           <img
             src="@/assets/img/link.jpg"
             class="link_img"
@@ -140,6 +145,8 @@
         <td v-else>{{ shipments.description }}</td>
       </tr>
     </table>
+
+    <Loader v-if="state.loader" />
     <ModalDescription
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
@@ -197,6 +204,10 @@ const props = defineProps({
   range: {},
   shipment_sclad: {},
   is_print: {
+    type: Boolean,
+    default: false
+  },
+  isShowKitRemnants: {
     type: Boolean,
     default: false
   },

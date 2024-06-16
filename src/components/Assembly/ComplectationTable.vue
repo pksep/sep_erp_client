@@ -12,18 +12,18 @@
         <th>Дефицит всего, шт.</th>
       </tr>
       <tr v-for="komp of state.komplect" :key="komp">
-        <td>{{ komp.art }}</td>
+        <td>{{ komp.articl }}</td>
         <td>{{ komp.name }}</td>
         <td class="center">
-          <span v-if="komp.ez == 1"> шт</span>
-          <span v-if="komp.ez == 2"> л </span>
-          <span v-if="komp.ez == 3"> кг</span>
-          <span v-if="komp.ez == 4"> м </span>
-          <span v-if="komp.ez == 5"> м.куб</span>
+          <span v-if="komp.units == 1"> шт</span>
+          <span v-if="komp.units == 2"> л </span>
+          <span v-if="komp.units == 3"> кг</span>
+          <span v-if="komp.units == 4"> м </span>
+          <span v-if="komp.units == 5"> м.куб</span>
         </td>
-        <td class="center">{{ komp.kol }}</td>
+        <td class="center">{{ komp.quantity }}</td>
         <td class="center">
-          {{ Number(state.assemble_kolvo) * Number(komp.kol) }}
+          {{ Number(state.assemble_kolvo) * Number(komp.quantity) }}
         </td>
         <td class="center">{{ komp.kol_all }}</td>
         <td class="center">{{ komp.dificit }}</td>
@@ -57,16 +57,16 @@ onMounted(async () => {
 
   if (props.izdel.listCbed) {
     try {
-      const cb = JSON.parse(props.izdel.listCbed);
+      const cb = props.izdel.listCbed;
       for (const iz of cb) {
-        const cbed = await cbedStore.getOneCbEdById(iz.cb.id);
+        const cbed = await cbedStore.getOneCbEdById(iz.id);
         if (!cbed) continue;
         state.komplect.push({
           type: 'СБ',
-          art: iz.art,
-          name: iz.cb.name,
-          kol: iz.kol,
-          ez: iz.ez,
+          articl: iz.articl,
+          name: iz.name,
+          quantity: iz.quantity,
+          units: iz.units,
           kol_all: cbed.quantity,
           dificit: cbed.deficit
         });
@@ -77,17 +77,17 @@ onMounted(async () => {
   }
   if (props.izdel.listDetal) {
     try {
-      const det = JSON.parse(props.izdel.listDetal);
+      const det = props.izdel.listDetal;
       for (const iz of det) {
-        const detal = await detalStore.getOneDetal(iz.det.id);
+        const detal = await detalStore.getOneDetal(iz.id);
         if (!detal) continue;
 
         state.komplect.push({
           type: 'Д',
-          art: iz.art,
-          name: iz.det.name,
-          kol: iz.kol,
-          ez: iz.ez,
+          articl: iz.articl,
+          name: iz.name,
+          quantity: iz.quantity,
+          units: iz.units,
           kol_all: detal.quantity,
           dificit: detal.deficit
         });
@@ -98,19 +98,19 @@ onMounted(async () => {
   }
   if (props.izdel.listPokDet) {
     try {
-      const pd = JSON.parse(props.izdel.listPokDet);
+      const pd = props.izdel.listPokDet;
       for (const iz of pd) {
         const mat = await materialStore.fetchGetOneMaterial({
-          id: iz.mat.id,
+          id: iz.id,
           light: true
         });
         if (!mat) continue;
         state.komplect.push({
           type: 'ПД',
-          art: iz.art,
-          name: iz.mat.name,
-          kol: iz.kol,
-          ez: iz.ez,
+          articl: iz.articl,
+          name: iz.name,
+          quantity: iz.quantity,
+          units: iz.units,
           kol_all: mat.quantity,
           dificit: mat.quantity - mat.shipments_kolvo
         });
@@ -121,21 +121,21 @@ onMounted(async () => {
   }
   if (props.izdel.materialList) {
     try {
-      const ml = JSON.parse(props.izdel.materialList);
+      const ml = props.izdel.materialList;
 
       for (const iz of ml) {
         const mat = await materialStore.fetchGetOneMaterial({
-          id: iz.mat.id,
+          id: iz.id,
           light: true
         });
         if (!mat) continue;
 
         state.komplect.push({
           type: 'РМ',
-          art: iz.art,
-          name: iz.mat.name,
-          kol: iz.kol,
-          ez: iz.ez,
+          articl: iz.articl,
+          name: iz.name,
+          quantity: iz.quantity,
+          units: iz.units,
           kol_all: mat.quantity,
           dificit: mat.quantity - mat.shipments_kolvo
         });

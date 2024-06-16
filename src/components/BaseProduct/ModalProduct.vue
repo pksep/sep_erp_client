@@ -28,7 +28,7 @@
               style="width: 98%"
               v-if="state.selectedProduct"
               @click="
-                $router.push({
+                router.push({
                   path: `/product/edit/false/${state.selectedProduct.id}`
                 })
               "
@@ -145,8 +145,10 @@ import TableSpetification from '@/components/CbEd/TableSptification';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useProductStore } from '@/stores/product';
+import { useRouter } from 'vue-router';
 
 const productStore = useProductStore();
+const router = useRouter();
 
 const emits = defineEmits(['unmount']);
 const props = defineProps(['id']);
@@ -209,18 +211,14 @@ onMounted(async () => {
 
   if (isEmpty(state.selectedProduct)) return destroyModalF();
 
-  try {
-    if (state.selectedProduct.materialList)
-      state.materialList = JSON.parse(state.selectedProduct.materialList);
-    if (state.selectedProduct.listPokDet)
-      state.listPokDet = JSON.parse(state.selectedProduct.listPokDet);
-    if (state.selectedProduct.listDetal)
-      state.listDetal = JSON.parse(state.selectedProduct.listDetal);
-    if (state.selectedProduct.listCbed)
-      state.listCbed = JSON.parse(state.selectedProduct.listCbed);
-  } catch (e) {
-    console.error(e);
-  }
+  if (state.selectedProduct.materialList)
+    state.materialList = state.selectedProduct.materialList;
+  if (state.selectedProduct.listPokDet)
+    state.listPokDet = state.selectedProduct.listPokDet;
+  if (state.selectedProduct.listDetal)
+    state.listDetal = state.selectedProduct.listDetal;
+  if (state.selectedProduct.listCbed)
+    state.listCbed = state.selectedProduct.listCbed;
 });
 </script>
 
