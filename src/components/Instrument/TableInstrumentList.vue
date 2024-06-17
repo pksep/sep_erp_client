@@ -64,9 +64,6 @@ import PaginationTable from '@/UI/PaginationTable';
 const instrumentStore = useInstrumentStore();
 
 const state = reactive({
-  TInstrument: null,
-  PTInstrument: null,
-  PPTInstrument: null,
   span: null,
   loader: false,
   typeId: null,
@@ -108,6 +105,7 @@ const clickItem = async (instrument, type) => {
     if (state.subTypeId === instrument.id) {
       state.subTypeId = null;
       instrumentRef.value.clearFilters();
+
       state.loader = false;
       return;
     }
@@ -115,7 +113,7 @@ const clickItem = async (instrument, type) => {
   }
 
   if (type === 'instrument') {
-    await instrumentStore.fetchOneEquipment(instrument.id);
+    await instrumentStore.fetchOneNameInstrument(instrument.id);
     state.loader = false;
   }
   state.loader = false;

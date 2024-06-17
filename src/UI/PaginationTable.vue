@@ -32,12 +32,11 @@
         <tr
           v-else
           v-for="item in props.items"
-          :class="`td-row ${item?.ban ? 'del_background' : ''} ${state.activeTd === item.id ? 'td-row-all' : ''}`"
+          :class="`td-row ${item?.ban ? 'del_background' : ''} ${state.activeId === item.id ? 'td-row-all' : ''}`"
           :key="item"
           @click="
             e => {
-              emit('clickItem', item, props.type);
-              active(item.id);
+              clickItem(item);
             }
           "
         >
@@ -100,7 +99,6 @@ const props = defineProps({
     type: Number,
     default: 0
   },
-
   instans: {
     type: Number,
     default: 0
@@ -123,7 +121,7 @@ const state = reactive({
   filterByAttention: false,
   filtereByOwn: false,
   filterByTime: false,
-  activeTd: null,
+  activeId: null,
   typeIdFromProps: null,
   subtypeIdFromProps: null
 });
@@ -134,7 +132,7 @@ watch(
   async (newValue, oldValue) => {
     if (newValue !== oldValue) {
       clearPaginationData();
-      state.activeTd = null;
+      state.activeId = null;
       await updateData();
     }
   }
@@ -145,7 +143,7 @@ watch(
     if (newValue !== oldValue && !props.isTypeTable && newValue !== null) {
       state.subtypeIdFromProps = null;
       state.typeIdFromProps = newValue;
-      state.activeTd = null;
+      state.activeId = null;
       clearPaginationData();
       await updateData();
     }
@@ -156,12 +154,21 @@ watch(
   async (newValue, oldValue) => {
     if (newValue !== oldValue && props.isMainTable && newValue !== null) {
       state.subtypeIdFromProps = newValue;
-      state.activeTd = null;
+      state.activeId = null;
       clearPaginationData();
       await updateData();
     }
   }
 );
+
+const clickItem = item => {
+  emit('clickItem', item, props.type);
+  if (state.activeId === item.id) {
+    state.activeId = null;
+  } else {
+    active(item.id);
+  }
+};
 
 const unmount_filter_attention = async () => {
   state.filterByAttention = !state.filterByAttention;
@@ -181,7 +188,7 @@ const unmount_filter_own = async () => {
   await updateData();
 };
 const active = id => {
-  state.activeTd = id;
+  state.activeId = id;
 };
 
 const clearFilters = async () => {
@@ -204,7 +211,7 @@ const clearPaginationData = () => {
 
 const keySearch = async key => {
   clearPaginationData();
-  state.activeTd = null;
+  state.activeId = null;
   state.seatchString = String(key);
   await updateData();
 };

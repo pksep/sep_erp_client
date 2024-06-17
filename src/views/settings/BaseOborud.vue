@@ -72,8 +72,8 @@ const state = reactive({
   showIs: false,
   parametrs: null,
   keyModals: random(20, 999),
-  equipment: null,
-  equipmentPT: null,
+  equipmentType: null,
+  equipmentSubtype: null,
   loader: false,
   typeId: null,
   subTypeId: null,
@@ -96,7 +96,7 @@ const unmount = async res => {
   if (res.type == 'TYPE') {
     if (res.action == 'edit')
       await equipmentStore.updateEquipmentType({
-        id: state.equipment.id,
+        id: state.equipmentType.id,
         name: res.name
       });
     if (res.action == 'create')
@@ -105,15 +105,15 @@ const unmount = async res => {
 
   if (res.type == 'PODTYPE') {
     if (res.action == 'create') {
-      if (!state.equipment) return 0;
+      if (!state.equipmentType) return 0;
       await equipmentStore.createEquipmentPT({
         name: res.name,
-        parentId: state.equipment.id
+        parentId: state.equipmentType.id
       });
     }
     if (res.action == 'edit') {
       await equipmentStore.updateEquipmentPType({
-        id: state.equipmentPT.id,
+        id: state.equipmentSubtype.id,
         name: res.name
       });
     }
@@ -131,7 +131,7 @@ const clickItem = async (equipment, type) => {
       state.loader = false;
       return;
     }
-    state.equipment = equipment;
+    state.equipmentType = equipment;
     state.subTypeId = null;
     state.typeId = equipment.id;
   }
@@ -142,7 +142,7 @@ const clickItem = async (equipment, type) => {
       state.loader = false;
       return;
     }
-    state.equipmentPT = equipment;
+    state.equipmentSubtype = equipment;
     state.subTypeId = equipment.id;
   }
 
@@ -154,20 +154,11 @@ const clearEquipmentType = () => {
 const clearEquipmentSubtype = () => {
   equipmentStore.clearEquipmentSubtype();
 };
-// const clickEquipmentType = equipment => {
-//   state.equipment = equipment;
-//   if (equipment.equipmentsPT)
-//     equipmentStore.filterAllPTEquipment(state.equipment);
-// };
-
-// const clickEquipmentPType = subtype => {
-//   state.equipmentPT = subtype;
-// };
 
 const create = (equipment, type = 'create') => {
   if (equipment == 'PODTYPE') {
-    if (!state.equipment) return 0;
-    state.parametrs = { equipment, type, parent: state.equipment };
+    if (!state.equipmentType) return 0;
+    state.parametrs = { equipment, type, parent: state.equipmentType };
   }
 
   if (equipment == 'TYPE') state.parametrs = { equipment, type };
@@ -178,22 +169,22 @@ const create = (equipment, type = 'create') => {
 
 const edit = (equipment, type = 'edit') => {
   if (equipment == 'TYPE') {
-    if (!state.equipment) return 0;
+    if (!state.equipmentType) return 0;
     state.parametrs = {
       equipment,
       type,
-      data: { name: state.equipment.name }
+      data: { name: state.equipmentType.name }
     };
   }
 
   if (equipment == 'PODTYPE') {
-    if (!state.equipmentPT) return 0;
+    if (!state.equipmentSubtype) return 0;
 
     state.parametrs = {
       equipment,
       type,
-      parent: state.equipment,
-      data: { name: state.equipmentPT.name }
+      parent: state.equipmentType,
+      data: { name: state.equipmentSubtype.name }
     };
   }
 
@@ -202,10 +193,10 @@ const edit = (equipment, type = 'edit') => {
 };
 
 const remove = async type => {
-  if (type == 'TYPE' && state.equipment)
-    await equipmentStore.removeEquipmentType(state.equipment.id);
-  if (type == 'PODTYPE' && state.equipmentPT)
-    await equipmentStore.removeEquipmentPType(state.equipmentPT.id);
+  if (type == 'TYPE' && state.equipmentType)
+    await equipmentStore.removeEquipmentType(state.equipmentType.id);
+  if (type == 'PODTYPE' && state.equipmentSubtype)
+    await equipmentStore.removeEquipmentPType(state.equipmentSubtype.id);
 };
 
 onMounted(async () => {

@@ -78,8 +78,8 @@ const authStore = useAuthStore();
 const state = reactive({
   keyModalInventary: random(1, 999),
   showModalInventary: false,
-  inventaryT: null,
-  inventaryPT: null,
+  inventaryType: null,
+  inventarySubtype: null,
   parametrs: null,
   loader: false,
   typeId: null,
@@ -107,7 +107,7 @@ const unmount = res => {
   if (res.type == 'TYPE') {
     if (res.action == 'edit')
       inventaryStore.updateNewTInventary({
-        id: state.inventaryT.id,
+        id: state.inventaryType.id,
         name: res.name
       });
     if (res.action == 'create')
@@ -117,17 +117,17 @@ const unmount = res => {
   }
   if (res.type == 'PODTYPE') {
     if (res.action == 'create') {
-      if (!state.inventaryT)
+      if (!state.inventaryType)
         return showMessage('', 'Сначала выберите тип', 'w');
 
       inventaryStore.addNewPTInventary({
         name: res.name,
-        inventary_type_id: state.inventaryT.id
+        inventary_type_id: state.inventaryType.id
       });
     }
     if (res.action == 'edit')
       inventaryStore.updatePTInventary({
-        id: state.inventaryPT.id,
+        id: state.inventarySubtype.id,
         name: res.name
       });
   }
@@ -143,7 +143,7 @@ const clickItem = async (inventary, type) => {
       state.loader = false;
       return;
     }
-    state.inventaryT = inventary;
+    state.inventaryType = inventary;
     state.subTypeId = null;
     state.typeId = inventary.id;
   }
@@ -154,7 +154,7 @@ const clickItem = async (inventary, type) => {
       state.loader = false;
       return;
     }
-    state.inventaryPT = inventary;
+    state.inventarySubtype = inventary;
     state.subTypeId = inventary.id;
   }
 
@@ -163,8 +163,8 @@ const clickItem = async (inventary, type) => {
 
 const create = (inventary, type = 'create') => {
   if (inventary == 'PODTYPE') {
-    if (!state.inventaryT) return 0;
-    state.parametrs = { inventary, type, parent: state.inventaryT };
+    if (!state.inventaryType) return 0;
+    state.parametrs = { inventary, type, parent: state.inventaryType };
   }
   if (inventary == 'TYPE') state.parametrs = { inventary, type };
 
@@ -174,21 +174,21 @@ const create = (inventary, type = 'create') => {
 
 const edit = (inventary, type = 'edit') => {
   if (inventary == 'TYPE') {
-    if (!state.inventaryT) return 0;
+    if (!state.inventaryType) return 0;
     state.parametrs = {
       inventary,
       type,
-      data: { name: state.inventaryT.name }
+      data: { name: state.inventaryType.name }
     };
   }
 
   if (inventary == 'PODTYPE') {
-    if (!state.inventaryPT) return 0;
+    if (!state.inventarySubtype) return 0;
     state.parametrs = {
       inventary,
       type,
-      parent: state.inventaryT,
-      data: { name: state.inventaryPT.name }
+      parent: state.inventaryType,
+      data: { name: state.inventarySubtype.name }
     };
   }
   state.keyModalInventary = random(2, 999);
@@ -201,9 +201,9 @@ const clearInventarySubtype = () => {
   inventaryStore.clearInventarySubtype();
 };
 const remove = async type => {
-  if (type == 'TYPE' && state.inventaryT)
-    await inventaryStore.removeTInventary(state.inventaryT.id);
-  if (type == 'PODTYPE' && state.inventaryPT)
-    await inventaryStore.removePTInventary(state.inventaryPT.id);
+  if (type == 'TYPE' && state.inventaryType)
+    await inventaryStore.removeTInventary(state.inventaryType.id);
+  if (type == 'PODTYPE' && state.inventarySubtype)
+    await inventaryStore.removePTInventary(state.inventarySubtype.id);
 };
 </script>

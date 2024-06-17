@@ -76,8 +76,8 @@ const state = reactive({
   showIs: false,
   parametrs: null,
   keyModals: random(20, 999),
-  TInstrument: null,
-  PTInstrument: null,
+  instrumentType: null,
+  instrumentSubtype: null,
   loader: false,
   typeId: null,
   subTypeId: null,
@@ -106,7 +106,7 @@ const unmount = async res => {
   if (res.type == 'TYPE') {
     if (res.action == 'edit')
       await instrumentStore.updateTInstrument({
-        id: state.TInstrument.id,
+        id: state.instrumentType.id,
         name: res.name,
         instance_type: res.instance_type
       });
@@ -117,15 +117,15 @@ const unmount = async res => {
       });
   }
   if (res.type == 'PODTYPE') {
-    if (!state.TInstrument) return 0;
+    if (!state.instrumentType) return 0;
     if (res.action == 'create')
       await instrumentStore.addNewPTInstrument({
         name: res.name,
-        parentId: state.TInstrument.id
+        parentId: state.instrumentType.id
       });
     if (res.action == 'edit')
       await instrumentStore.updatePTInstryment({
-        id: state.PTInstrument.id,
+        id: state.instrumentSubtype.id,
         name: res.name
       });
   }
@@ -148,7 +148,7 @@ const clickItem = async (instrument, type) => {
       state.loader = false;
       return;
     }
-    state.TInstrument = instrument;
+    state.instrumentType = instrument;
     state.subTypeId = null;
     state.typeId = instrument.id;
   }
@@ -159,7 +159,7 @@ const clickItem = async (instrument, type) => {
       state.loader = false;
       return;
     }
-    state.PTInstrument = instrument;
+    state.instrumentSubtype = instrument;
     state.subTypeId = instrument.id;
   }
 
@@ -168,8 +168,8 @@ const clickItem = async (instrument, type) => {
 
 const create = (instrument, type = 'create') => {
   if (instrument == 'PODTYPE') {
-    if (!state.TInstrument) return 0;
-    state.parametrs = { instrument, type, parent: state.TInstrument };
+    if (!state.instrumentType) return 0;
+    state.parametrs = { instrument, type, parent: state.instrumentType };
   }
   if (instrument == 'TYPE') state.parametrs = { instrument, type };
 
@@ -178,26 +178,26 @@ const create = (instrument, type = 'create') => {
 };
 
 const edit = (instrument, type = 'edit') => {
-  if (!state.TInstrument) return 0;
+  if (!state.instrumentType) return 0;
 
   if (instrument == 'TYPE') {
     state.parametrs = {
       instrument,
       type,
       data: {
-        name: state.TInstrument.name,
-        instance_type: state.TInstrument.instance_type
+        name: state.instrumentType.name,
+        instance_type: state.instrumentType.instance_type
       }
     };
   }
 
   if (instrument == 'PODTYPE') {
-    if (!state.PTInstrument) return 0;
+    if (!state.instrumentSubtype) return 0;
     state.parametrs = {
       instrument,
       type,
-      parent: state.TInstrument,
-      data: { name: state.PTInstrument.name }
+      parent: state.instrumentType,
+      data: { name: state.instrumentSubtype.name }
     };
   }
 
@@ -206,9 +206,9 @@ const edit = (instrument, type = 'edit') => {
 };
 
 const remove = async type => {
-  if (type == 'TYPE' && state.TInstrument)
-    await instrumentStore.removeTInstrument(state.TInstrument.id);
-  if (type == 'PODTYPE' && state.PTInstrument)
-    await instrumentStore.removePTInstrument(state.PTInstrument.id);
+  if (type == 'TYPE' && state.instrumentType)
+    await instrumentStore.removeTInstrument(state.instrumentType.id);
+  if (type == 'PODTYPE' && state.instrumentSubtype)
+    await instrumentStore.removePTInstrument(state.instrumentSubtype.id);
 };
 </script>
