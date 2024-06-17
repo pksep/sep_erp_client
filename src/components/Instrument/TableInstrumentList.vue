@@ -38,6 +38,7 @@
     />
 
     <TableInstrument
+      :attention="true"
       ref="instrumentRef"
       :items="state.allInstruments"
       :count="state.allInstrumentCount"

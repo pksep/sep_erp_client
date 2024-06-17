@@ -187,6 +187,7 @@ onMounted(async () => {
 }
 
 .right_info_block {
+  margin-top: 40px;
   width: 450px;
 }
 
