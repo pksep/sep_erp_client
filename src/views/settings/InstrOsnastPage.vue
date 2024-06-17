@@ -2,11 +2,22 @@
   <div class="main-dive">
     <h3>7. База инструмента и оснастки (типы и подтипы)</h3>
     <div class="cont">
-      <DynamicComponentTable
-        :title="'Тип (инструмента или оснастки)'"
+      <PaginationTable
+        ref="typeInstrumentRef"
         :items="state.allTypeInstrument"
-        @clickMat="clickTInstrument"
+        :count="state.allTypeInstrumentCount"
+        :subTypeId="state.subTypeId"
+        :typeId="state.typeId"
+        :instans="state.instanceType"
+        :title="'Тип (инструмента или оснастки)'"
+        :isTypeTable="true"
+        :type="'typeInstrument'"
+        :store="instrumentStore"
+        @paginationfunction="instrumentStore.fetchAllTypeInstrumentPagination"
+        @unmount_clear_items="clearTypeInstrument"
+        @clickItem="clickItem"
       />
+
       <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-add btn-small" @click="create('TYPE')">
           Создать
@@ -18,11 +29,20 @@
       </div>
     </div>
     <div class="cont">
-      <DynamicComponentTable
-        :title="'Подтип'"
+      <PaginationTable
+        ref="subtypeInstrumentRef"
         :items="state.allSubtypeInstrument"
-        :type="'PT'"
-        @clickMat="clickPTInstrument"
+        :count="state.allSubtypeInstrumentCount"
+        :subTypeId="state.subTypeId"
+        :typeId="state.typeId"
+        :instans="state.instanceType"
+        :title="'Подтип'"
+        :type="'subtypeInstrument'"
+        @paginationfunction="
+          instrumentStore.fetchAllSubtypeInstrumentPagination
+        "
+        @unmount_clear_items="clearSubtypeInstrument"
+        @clickItem="clickItem"
       />
       <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-add btn-small" @click="create('PODTYPE')">
@@ -46,11 +66,11 @@
 
 <script setup>
 import { random } from 'lodash';
-import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import AddEditInstruent from '@/components/Instrument/AddEditInstrument';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useInstrumentStore } from '@/stores/instrument.ts';
+import PaginationTable from '@/UI/PaginationTable.vue';
 
 const instrumentStore = useInstrumentStore();
 const authStore = useAuthStore();
@@ -61,7 +81,8 @@ const state = reactive({
   TInstrument: null,
   PTInstrument: null,
   loader: false,
-
+  typeId: null,
+  subTypeId: null,
   allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
   allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
   hasAcess: computed(() =>
@@ -73,7 +94,8 @@ const state = reactive({
     )
   )
 });
-
+const subtypeInstrumentRef = ref(null);
+const typeInstrumentRef = ref(null);
 const unmount = async res => {
   if (!res) return 0;
 
@@ -104,14 +126,40 @@ const unmount = async res => {
       });
   }
 };
-
-const clickTInstrument = instrument => {
-  state.TInstrument = instrument;
-  if (instrument.pInstruments) instrumentStore.filterAllpInstrument(instrument);
+const clearSubtypeInstrument = () => {
+  instrumentStore.clearSubtypeInstrument();
+};
+const clearTypeInstrument = () => {
+  instrumentStore.clearTypeInstrument();
 };
 
-const clickPTInstrument = PTInstrument => {
-  state.PTInstrument = PTInstrument;
+const clickItem = async (instrument, type) => {
+  state.loader = true;
+
+  if (type === 'typeInstrument') {
+    if (state.typeId === instrument.id) {
+      state.typeId = null;
+      state.subTypeId = null;
+      subtypeInstrumentRef.value.clearFilters();
+      state.loader = false;
+      return;
+    }
+    state.TInstrument = instrument;
+    state.subTypeId = null;
+    state.typeId = instrument.id;
+  }
+
+  if (type === 'subtypeInstrument') {
+    if (state.subTypeId === instrument.id) {
+      state.subTypeId = null;
+      state.loader = false;
+      return;
+    }
+    state.PTInstrument = instrument;
+    state.subTypeId = instrument.id;
+  }
+
+  state.loader = false;
 };
 
 const create = (instrument, type = 'create') => {
@@ -159,10 +207,4 @@ const remove = async type => {
   if (type == 'PODTYPE' && state.PTInstrument)
     await instrumentStore.removePTInstrument(state.PTInstrument.id);
 };
-
-onMounted(async () => {
-  state.loader = true;
-  await instrumentStore.fetchAllInstrumentsType();
-  state.loader = false;
-});
 </script>
