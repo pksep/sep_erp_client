@@ -70,7 +70,7 @@
 
               <img
                 src="@/assets/img/link.jpg"
-                @click="selectUser()"
+                @click="selectUser"
                 class="link_img"
                 atl="Показать"
               />

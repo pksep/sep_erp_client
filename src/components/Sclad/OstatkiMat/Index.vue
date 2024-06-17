@@ -77,7 +77,7 @@
           </tr>
           <tr
             class="td-row"
-            v-for="typ of state.getTInventary"
+            v-for="typ of state.getTypeInventary"
             :key="typ"
             @click="clickInventary(typ, 'type')"
           >
@@ -114,7 +114,7 @@
           </tr>
           <tr
             class="td-row"
-            v-for="p_type of state.getPTInventary"
+            v-for="p_type of state.getSubtypeInventary"
             :key="p_type"
             @click="clickInventary(p_type, 'podT')"
           >
@@ -168,8 +168,8 @@ const state = reactive({
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
   allEquipmentSubtype: computed(() => equipmentStore.allEquipmentSubtype),
   allEquipment: computed(() => equipmentStore.allEquipment),
-  getTInventary: computed(() => inventaryStore.getTInventary),
-  getPTInventary: computed(() => inventaryStore.getPTInventary),
+  getTypeInventary: computed(() => inventaryStore.getTypeInventary),
+  getSubtypeInventary: computed(() => inventaryStore.getSubtypeInventary),
   getInventary: computed(() => inventaryStore.getInventary)
 });
 

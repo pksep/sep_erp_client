@@ -2,28 +2,7 @@
   <h3>База техники и инвентаря</h3>
   <div class="main_content">
     <div class="body_table">
-      <div>
-        <DynamicComponentTable
-          :title="'Тип'"
-          :items="state.getTInventary"
-          @search="searchT"
-          @clickMat="clickTInventary"
-        />
-        <DynamicComponentTable
-          :title="'Подтип'"
-          :items="state.getPTInventary"
-          @search="searchTP"
-          @clickMat="clickPTInventary"
-        />
-        <DynamicComponentTable
-          :title="' Наименование'"
-          :items="state.getInventary"
-          :attention="true"
-          @unmount_attention="unmount_attention"
-          @search="search"
-          @clickMat="clickInventary"
-        />
-      </div>
+      <TableInventaryList />
       <div
         class="btn-control btn-control-tools-w"
         style="margin-top: 10px"
@@ -110,22 +89,18 @@
 import { random, isEmpty } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useInventaryStore } from '@/stores/inventary.ts';
 import { useAuthStore } from '@/stores/auth.ts';
+import TableInventaryList from '@/components/Inventary/TableInventaryList.vue';
 
 const router = useRouter();
 const authStore = useAuthStore();
 const inventaryStore = useInventaryStore();
 
 const state = reactive({
-  inventaryT: null,
-  inventaryPT: null,
-  inventary: null,
-
   itemFiles: null,
   showFile: false,
   showProviders: false,
@@ -134,9 +109,6 @@ const state = reactive({
   span: null,
   loader: false,
 
-  getTInventary: computed(() => inventaryStore.getTInventary),
-  getPTInventary: computed(() => inventaryStore.getPTInventary),
-  getInventary: computed(() => inventaryStore.getInventary),
   getOneInventary: computed(() => inventaryStore.getOneInventary),
   hasRoleAcess: computed(() => authStore.hasRoleAccess),
 
@@ -145,49 +117,8 @@ const state = reactive({
   )
 });
 
-const unmount_attention = () => {
-  inventaryStore.filterToAttentionInventary();
-};
-
-const search = val => {
-  inventaryStore.searchInventary(val);
-};
-
-const searchT = val => {
-  inventaryStore.searchTInventary(val);
-};
-
-const searchTP = val => {
-  inventaryStore.searchPTInventary(val);
-};
-
-const clickTInventary = inventary => {
-  if (state.inventaryT?.id == inventary?.id) {
-    inventaryStore.resetFilterInventary();
-    return inventaryStore.resetFilterTInventary();
-  }
-  state.inventaryT = inventary;
-  inventaryStore.filterPTByTInvetary(inventary);
-  if (inventary.inventary)
-    inventaryStore.filterNameInventaryByPT(inventary.inventary);
-};
-
-const clickPTInventary = inventary => {
-  if (state?.inventaryPT?.id == inventary?.id)
-    return inventaryStore.resetFilterInventary();
-
-  state.inventaryPT = inventary;
-  if (inventary.inventary)
-    inventaryStore.filterNameInventaryByPT(inventary.inventary);
-};
-
-const clickInventary = async inventary => {
-  state.inventary = inventary;
-  await inventaryStore.fetchOneInventary(inventary.id);
-};
-
 const edit = () => {
-  // if (!state.getOneInventary) return 0;
+  if (!state.getOneInventary) return 0;
   router.push({ path: '/inventary/edit' });
 };
 
@@ -217,14 +148,6 @@ const providershow = () => {
     state.showProviders = true;
   }
 };
-
-onMounted(async () => {
-  state.loader = true;
-  await inventaryStore.fetchAllInventary();
-  await inventaryStore.fetchAllPInventary();
-  await inventaryStore.fetchAllNameInventary();
-  state.loader = false;
-});
 </script>
 
 <style scoped>

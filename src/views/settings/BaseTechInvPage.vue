@@ -5,7 +5,7 @@
       <div class="cont scroll-table scrolls-type-490">
         <DynamicComponentTable
           :title="'Тип'"
-          :items="state.getTInventary"
+          :items="state.getTypeInventary"
           @search="searchT"
           @clickMat="clickTInventary"
         />
@@ -28,7 +28,7 @@
       <div class="cont scroll-table scrolls-type-490">
         <DynamicComponentTable
           :title="'Подтип'"
-          :items="state.getPTInventary"
+          :items="state.getSubtypeInventary"
           :type="'PT'"
           @search="searchTP"
           @clickMat="clickPTInventary"
@@ -71,8 +71,8 @@ const state = reactive({
   parametrs: null,
   loader: false,
 
-  getTInventary: computed(() => inventaryStore.getTInventary),
-  getPTInventary: computed(() => inventaryStore.getPTInventary),
+  getTypeInventary: computed(() => inventaryStore.getTypeInventary),
+  getSubtypeInventary: computed(() => inventaryStore.getSubtypeInventary),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'settings',
