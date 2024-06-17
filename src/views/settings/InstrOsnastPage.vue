@@ -8,7 +8,6 @@
         :count="state.allTypeInstrumentCount"
         :subTypeId="state.subTypeId"
         :typeId="state.typeId"
-        :instans="state.instanceType"
         :title="'Тип (инструмента или оснастки)'"
         :isTypeTable="true"
         :type="'typeInstrument'"
@@ -35,7 +34,6 @@
         :count="state.allSubtypeInstrumentCount"
         :subTypeId="state.subTypeId"
         :typeId="state.typeId"
-        :instans="state.instanceType"
         :title="'Подтип'"
         :type="'subtypeInstrument'"
         @paginationfunction="
@@ -85,6 +83,12 @@ const state = reactive({
   subTypeId: null,
   allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
   allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
+  allTypeInstrumentCount: computed(
+    () => instrumentStore.allTypeInstrumentCount
+  ),
+  allSubtypeInstrumentCount: computed(
+    () => instrumentStore.allSubtypeInstrumentCount
+  ),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'settings',

@@ -2,10 +2,18 @@
   <div class="main-dive">
     <h3>8. База Оборудования (типы и подтипы)</h3>
     <div class="cont">
-      <DynamicComponentTable
-        :title="'Тип'"
+      <PaginationTable
+        ref="typeEquipmentRef"
         :items="state.allEquipmentType"
-        @clickMat="clickEquipmentType"
+        :count="state.allEquipmentTypeCount"
+        :subTypeId="state.subTypeId"
+        :typeId="state.typeId"
+        :title="'Тип'"
+        :isTypeTable="true"
+        :type="'typeEquipment'"
+        @paginationfunction="equipmentStore.fetchEquipmentTypePagination"
+        @unmount_clear_items="clearEquipmentType"
+        @clickItem="clickItem"
       />
 
       <div class="btn-control" v-if="state.hasAcess">
@@ -19,11 +27,17 @@
       </div>
     </div>
     <div class="cont">
-      <DynamicComponentTable
-        :title="'Подтип'"
+      <PaginationTable
+        ref="subtypeEquipmentRef"
         :items="state.allEquipmentSubtype"
-        :type="'PT'"
-        @clickMat="clickEquipmentPType"
+        :count="state.allEquipmentSubtypeCount"
+        :subTypeId="state.subTypeId"
+        :typeId="state.typeId"
+        :title="'Подтип'"
+        :type="'subtypeEquipment'"
+        @paginationfunction="equipmentStore.fetchEquipmentSubypePagination"
+        @unmount_clear_items="clearEquipmentSubtype"
+        @clickItem="clickItem"
       />
       <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-add btn-small" @click="create('PODTYPE')">
@@ -46,11 +60,11 @@
 </template>
 <script setup>
 import { random } from 'lodash';
-import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import AddEditEquipment from '@/components/Equipment/AddEditEquipment';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useEquipmentStore } from '@/stores/equipment.ts';
+import PaginationTable from '@/UI/PaginationTable';
 
 const equipmentStore = useEquipmentStore();
 const authStore = useAuthStore();
@@ -61,14 +75,20 @@ const state = reactive({
   equipment: null,
   equipmentPT: null,
   loader: false,
-
+  typeId: null,
+  subTypeId: null,
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
   allEquipmentSubtype: computed(() => equipmentStore.allEquipmentSubtype),
+  allEquipmentTypeCount: computed(() => equipmentStore.allEquipmentTypeCount),
+  allEquipmentSubtypeCount: computed(
+    () => equipmentStore.allEquipmentSubtypeCount
+  ),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'equipment', true)
   )
 });
-
+const subtypeEquipmentRef = ref(null);
+const typeEquipmentRef = ref(null);
 const unmount = async res => {
   if (!res) return 0;
   console.log('res', res);
@@ -100,15 +120,49 @@ const unmount = async res => {
   }
 };
 
-const clickEquipmentType = equipment => {
-  state.equipment = equipment;
-  if (equipment.equipmentsPT)
-    equipmentStore.filterAllPTEquipment(state.equipment);
-};
+const clickItem = async (equipment, type) => {
+  state.loader = true;
 
-const clickEquipmentPType = subtype => {
-  state.equipmentPT = subtype;
+  if (type === 'typeEquipment') {
+    if (state.typeId === equipment.id) {
+      state.typeId = null;
+      state.subTypeId = null;
+      subtypeEquipmentRef.value.clearFilters();
+      state.loader = false;
+      return;
+    }
+    state.equipment = equipment;
+    state.subTypeId = null;
+    state.typeId = equipment.id;
+  }
+
+  if (type === 'subtypeEquipment') {
+    if (state.subTypeId === equipment.id) {
+      state.subTypeId = null;
+      state.loader = false;
+      return;
+    }
+    state.equipmentPT = equipment;
+    state.subTypeId = equipment.id;
+  }
+
+  state.loader = false;
 };
+const clearEquipmentType = () => {
+  equipmentStore.clearEquipmentType();
+};
+const clearEquipmentSubtype = () => {
+  equipmentStore.clearEquipmentSubtype();
+};
+// const clickEquipmentType = equipment => {
+//   state.equipment = equipment;
+//   if (equipment.equipmentsPT)
+//     equipmentStore.filterAllPTEquipment(state.equipment);
+// };
+
+// const clickEquipmentPType = subtype => {
+//   state.equipmentPT = subtype;
+// };
 
 const create = (equipment, type = 'create') => {
   if (equipment == 'PODTYPE') {
