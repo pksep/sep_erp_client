@@ -77,7 +77,7 @@
       :parametrs="state.parametrs_komplect"
       :change_complect="state.change_complect"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.docFiles"
       v-if="state.showModalFiles"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -88,7 +88,7 @@
 <script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableDocument from '@/components/FileBase/TableDocument';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import { computed, onMounted, reactive } from 'vue';

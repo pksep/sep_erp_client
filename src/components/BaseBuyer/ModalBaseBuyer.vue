@@ -34,7 +34,7 @@
 import TableBuyer from './TableBuyer';
 import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 
 const emits = defineEmits(['unmount']);
 

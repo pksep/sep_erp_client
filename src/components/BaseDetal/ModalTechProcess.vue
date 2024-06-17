@@ -180,7 +180,7 @@
                 multiple
               />
             </div>
-            <AddFile
+            <ModalAddFile
               :parametrs="state.docFiles"
               :typeGetFile="'getfile'"
               v-if="state.isChangeFolderFile"
@@ -229,12 +229,12 @@
         </div>
       </div>
     </div>
-    <AddOperation
+    <ModalAddOperation
       v-if="state.operationPanelShow"
       :key="state.operationKey"
       :operation="state.operationSelect"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.showFile"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -254,12 +254,12 @@ import { photoPreloadUrl } from '@/js/';
 import { random, isEmpty } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import AddFile from '@/components/FileBase/AddFile';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalAddFile from '@/components/FileBase/ModalAddFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import AddOperation from '@/components/BaseDetal/AddOperation';
+import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation';
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useOperationStore } from '@/stores/operation';
 import { useTechProcess } from '@/stores/techprocess';

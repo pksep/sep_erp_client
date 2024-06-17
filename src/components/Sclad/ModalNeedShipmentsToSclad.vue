@@ -69,7 +69,7 @@
         <p><strong>Итого: </strong>{{ state.all_needs_count }}</p>
 
         <MiniLoader v-if="state.loader" />
-        <ShipmentsModal
+        <ModalShipmentsToIzed
           v-if="state.shipments_key"
           :key="state.shipments_key"
           :izd="state.izd_for_shipments"
@@ -100,10 +100,10 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useScladStore } from '@/stores/sclad.ts';
 
 const scladStore = useScladStore();
@@ -138,11 +138,9 @@ const state = reactive({
 });
 
 const getCountForIzd = izd => {
-  const prefix = props.type == 'detal' ? 'det' : 'cb';
-
   for (const item of izd.childrens) {
-    if (item[prefix].id === props.id) {
-      return Number(item.kol);
+    if (item.id === props.id) {
+      return Number(item.quantity);
     }
   }
 };

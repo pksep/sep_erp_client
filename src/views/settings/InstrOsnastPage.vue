@@ -52,7 +52,7 @@
         <button class="btn-small" @click="remove('PODTYPE')">Удалить</button>
       </div>
     </div>
-    <AddEditInstruent
+    <ModalAddEditInstrument
       @unmount="unmount"
       :parametrs="state.parametrs"
       v-if="state.showIs"
@@ -64,8 +64,8 @@
 
 <script setup>
 import { random } from 'lodash';
-import AddEditInstruent from '@/components/Instrument/AddEditInstrument';
 import { computed, reactive, ref } from 'vue';
+import ModalAddEditInstrument from '@/components/Instrument/ModalAddEditInstrument';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useInstrumentStore } from '@/stores/instrument.ts';
 import PaginationTable from '@/UI/PaginationTable.vue';

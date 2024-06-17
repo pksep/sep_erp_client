@@ -49,7 +49,7 @@
         <button class="btn-small" @click="remove('PODTYPE')">Удалить</button>
       </div>
     </div>
-    <AddEditEquipment
+    <ModalAddEditEquipment
       @unmount="unmount"
       :parametrs="state.parametrs"
       v-if="state.showIs"
@@ -60,8 +60,8 @@
 </template>
 <script setup>
 import { random } from 'lodash';
-import AddEditEquipment from '@/components/Equipment/AddEditEquipment';
 import { computed, onMounted, reactive, ref } from 'vue';
+import ModalAddEditEquipment from '@/components/Equipment/ModalAddEditEquipment';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useEquipmentStore } from '@/stores/equipment.ts';
 import PaginationTable from '@/UI/PaginationTable';

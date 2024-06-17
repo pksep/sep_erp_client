@@ -65,7 +65,7 @@
           <div class="btn-control">
             <button class="btn-small" @click="openDock">Открыть</button>
           </div>
-          <OpensFile
+          <ModalOpenFile
             :parametrs="state.itemFiles"
             v-if="state.showFile"
             :key="state.keyWhenModalGenerateFileOpen"
@@ -74,7 +74,7 @@
         <h3 @click="providershow" style="cursor: pointer">
           Поставищики {{ state.equipment.providers.length }}
         </h3>
-        <ShowProvider
+        <ModalProvider
           :allProvider="state.equipment.providers"
           :key="state.keyProvidersModal"
           v-if="state.showProviders"
@@ -86,10 +86,10 @@
 
 <script setup>
 import { isEmpty, random } from 'lodash';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import ShowProvider from '@/components/BaseProvider/ProviderModal';
 import { computed, reactive } from 'vue';
+import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { useRouter } from 'vue-router';
 import { useEquipmentStore } from '@/stores/equipment.ts';
 import { useAuthStore } from '@/stores/auth.ts';

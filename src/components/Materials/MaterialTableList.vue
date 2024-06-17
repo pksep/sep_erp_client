@@ -77,7 +77,7 @@
           }
         "
       />
-      <OpensFile
+      <ModalOpenFile
         :parametrs="itemFiles"
         v-if="itemFiles != null"
         :key="keyWhenModalGenerateFileOpen"
@@ -89,7 +89,7 @@
 <script setup>
 import random from 'lodash';
 import { ref, computed, onMounted } from 'vue';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import { useMaterialStore } from '@/stores/material';
 

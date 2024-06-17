@@ -175,7 +175,7 @@
         Сохранить
       </button>
     </div>
-    <AddContact
+    <ModalAddContact
       :key="state.keyModal"
       @unmount="unmount"
       :parametrs="state.contact"
@@ -190,7 +190,7 @@
       :matLightList="true"
       :allMaterial="state.materialList"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -216,9 +216,9 @@
   </div>
 </template>
 <script setup>
-import AddContact from './AddContact';
+import ModalAddContact from './ModalAddContact';
 import { random, isEmpty } from 'lodash';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';

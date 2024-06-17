@@ -31,7 +31,7 @@
 </template>
 <script setup>
 import { useNotificationsStore } from '@/stores/notifications';
-import { useSSEStore } from '@/stores/sseNotifications';
+import { useSSEStore } from '@/stores/sse-notifications';
 import { computed, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 

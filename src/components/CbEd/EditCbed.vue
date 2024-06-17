@@ -263,7 +263,7 @@
       :relativeCbedId="route.params?.id"
       :listCbed="state.listCbed"
     />
-    <HistoryActions
+    <ModalHistoryAction
       v-if="state.action_modal_key"
       :key="state.action_modal_key"
       :type="'cbed'"
@@ -284,7 +284,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import TableSpetification from './TableSptification';
-import HistoryActions from '@/components/HistoryAction';
+import ModalHistoryAction from '@/components/ModalHistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import MediaSlider from '@/components/FileBase/MediaSlider';

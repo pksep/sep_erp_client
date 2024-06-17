@@ -208,7 +208,7 @@
       v-if="state.parametrs_cbed"
       :is="ModalCbed"
     />
-    <MaterialInformation
+    <ModalMaterialInformation
       :key="state.material_key"
       v-if="state.material_id"
       :id="state.material_id"
@@ -230,9 +230,9 @@ import { isEmpty, random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import TableZag from '@/components/Metalloworking/TableZag';
 import { checkedJsonList } from '@/components/IssueShipment/js/index';
-import MaterialInformation from '@/components/Materials/MaterialInformation';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
 import { onMounted, reactive, defineAsyncComponent, watch } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 
