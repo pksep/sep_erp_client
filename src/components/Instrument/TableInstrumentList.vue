@@ -8,7 +8,7 @@
     <span @click="e => instansTools(3, e.target)">Мерительный инструмент</span>
   </div>
   <div class="main_content">
-    <TableInstrument
+    <PaginationTable
       ref="typeInstrumentRef"
       :items="state.allTypeInstrument"
       :count="state.allTypeInstrumentCount"
@@ -23,7 +23,7 @@
       @unmount_clear_items="clearTypeInstrument"
       @clickItem="clickItem"
     />
-    <TableInstrument
+    <PaginationTable
       ref="subtypeInstrumentRef"
       :items="state.allSubtypeInstrument"
       :count="state.allSubtypeInstrumentCount"
@@ -37,7 +37,7 @@
       @clickItem="clickItem"
     />
 
-    <TableInstrument
+    <PaginationTable
       :attention="true"
       ref="instrumentRef"
       :items="state.allInstruments"
@@ -59,7 +59,7 @@
 <script setup>
 import { computed, reactive, ref } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument.ts';
-import TableInstrument from '@/components/Instrument/TableuInstrument';
+import PaginationTable from '@/UI/PaginationTable';
 
 const instrumentStore = useInstrumentStore();
 

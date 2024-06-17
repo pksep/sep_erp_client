@@ -1,6 +1,6 @@
 <template>
   <div class="main_content">
-    <TableInstrument
+    <PaginationTable
       ref="typeEquipmentRef"
       :items="state.allEquipmentType"
       :count="state.allEquipmentTypeCount"
@@ -13,7 +13,7 @@
       @unmount_clear_items="clearEquipmentType"
       @clickItem="clickItem"
     />
-    <TableInstrument
+    <PaginationTable
       ref="subtypeEquipmentRef"
       :items="state.allEquipmentSubtype"
       :count="state.allEquipmentSubtypeCount"
@@ -26,7 +26,7 @@
       @clickItem="clickItem"
     />
 
-    <TableInstrument
+    <PaginationTable
       :attention="true"
       ref="equipmentRef"
       :items="state.allEquipment"
@@ -46,7 +46,7 @@
 </template>
 <script setup>
 import { computed, reactive, ref } from 'vue';
-import TableInstrument from '@/components/Instrument/TableuInstrument';
+import PaginationTable from '@/UI/PaginationTable';
 import { useEquipmentStore } from '@/stores/equipment';
 
 const equipmentStore = useEquipmentStore();

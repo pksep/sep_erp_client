@@ -1,6 +1,6 @@
 <template>
   <div class="main_content">
-    <TableInstrument
+    <PaginationTable
       ref="typeInventarRef"
       :items="state.getTypeInventary"
       :count="state.getTypeInventaryCount"
@@ -13,7 +13,7 @@
       @unmount_clear_items="clearInventaryType"
       @clickItem="clickItem"
     />
-    <TableInstrument
+    <PaginationTable
       ref="subtypeInventaryRef"
       :items="state.getSubtypeInventary"
       :count="state.getSubtypeInventaryCount"
@@ -26,7 +26,7 @@
       @clickItem="clickItem"
     />
 
-    <TableInstrument
+    <PaginationTable
       :attention="true"
       ref="inventaryRef"
       :items="state.getInventary"
@@ -46,7 +46,7 @@
 </template>
 <script setup>
 import { computed, reactive, ref } from 'vue';
-import TableInstrument from '@/components/Instrument/TableuInstrument';
+import PaginationTable from '@/UI/PaginationTable';
 import { useInventaryStore } from '@/stores/inventary';
 
 const inventaryStore = useInventaryStore();
