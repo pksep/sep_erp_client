@@ -2,30 +2,7 @@
   <h3>База Оборудования</h3>
   <div class="main_content">
     <div class="body_table">
-      <div>
-        <DynamicComponentTable
-          :title="'Тип'"
-          :items="state.allEquipmentType"
-          @search="serhType"
-          @clickMat="clickEquipmentType"
-        />
-        <DynamicComponentTable
-          :title="'Подтип'"
-          :items="state.allEquipmentPType"
-          @search="serhPType"
-          @clickMat="clickEquipmentPType"
-        />
-        <DynamicComponentTable
-          :title="' Наименование (Марка / типоразмер)'"
-          :items="state.allEquipment"
-          :attention="true"
-          @unmount_attention="unmount_attention"
-          @search="serhEq"
-          @sortToDate="sortToDate"
-          @sortToMyObject="sortToMyObject"
-          @clickMat="clickEquipment"
-        />
-      </div>
+      <TableEquipmentList />
       <div
         class="btn-control btn-control-eq-w"
         style="margin-top: 10px"
@@ -111,20 +88,18 @@
 import { isEmpty, random } from 'lodash';
 import OpensFile from '@/components/FileBase/OpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ShowProvider from '@/components/BaseProvider/ProviderModal';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useEquipmentStore } from '@/stores/equipment.ts';
 import { useAuthStore } from '@/stores/auth.ts';
+import TableEquipmentList from '@/components/Equipment/TableEquipmentList.vue';
 
 const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();
 const router = useRouter();
 const state = reactive({
   loader: false,
-  equipmentT: null,
-  equipmentPT: null,
   itemFiles: null,
   showFile: false,
   showProviders: false,
@@ -135,38 +110,9 @@ const state = reactive({
     authStore.hasRoleAccess('baseEquipment', 'changeEverything')
   ),
 
-  allEquipmentType: computed(() => equipmentStore.allEquipmentType),
-  allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
-  allEquipment: computed(() => equipmentStore.allEquipment),
   equipment: computed(() => equipmentStore.equipment),
   getAuth: computed(() => authStore.getAuth)
 });
-
-const unmount_attention = () => {
-  equipmentStore.filterToAttentionEq();
-};
-
-const sortToDate = () => {
-  equipmentStore.filterEquipmentToDate();
-};
-
-const sortToMyObject = () => {
-  equipmentStore.filterEquipmentToMyObject(state.getAuth.id);
-};
-
-const clickEquipmentType = equipment => {
-  state.equipmentT = equipment;
-  equipmentStore.filterAllPTEquipment(state.equipmentT);
-};
-
-const clickEquipmentPType = async equipmentPT => {
-  state.equipmentPT = equipmentPT;
-  await equipmentStore.getOneEquipmentPType(state.equipmentPT.id);
-};
-
-const clickEquipment = async eq => {
-  await equipmentStore.fetchOneEquipment(eq.id);
-};
 
 const edit = () => {
   if (isEmpty(state.equipment)) return 0;
@@ -199,26 +145,6 @@ const providershow = () => {
     state.showProviders = true;
   }
 };
-
-const serhType = eq => {
-  equipmentStore.searchTypeEq(eq);
-};
-
-const serhPType = eq => {
-  equipmentStore.searchPTypeEq(eq);
-};
-
-const serhEq = eq => {
-  equipmentStore.searchEq(eq);
-};
-
-onMounted(async () => {
-  state.loader = true;
-  await equipmentStore.fetchAllEquipmentType();
-  await equipmentStore.getAllEquipmentPType();
-  await equipmentStore.fetchAllEquipment(true);
-  state.loader = false;
-});
 </script>
 
 <style scoped>

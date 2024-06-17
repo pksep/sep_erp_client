@@ -40,7 +40,7 @@
             />
             <DynamicComponentTable
               :title="'Подтип'"
-              :items="state.allEquipmentPType"
+              :items="state.allEquipmentSubtype"
               :width="'width-260'"
               @search="searhPType"
               @clickMat="clickEquipmentPT"
@@ -219,7 +219,7 @@ const state = reactive({
   attention: false,
   dataMedia: [],
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
-  allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
+  allEquipmentSubtype: computed(() => equipmentStore.allEquipmentSubtype),
   getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseEquipment', 'changeEverything')

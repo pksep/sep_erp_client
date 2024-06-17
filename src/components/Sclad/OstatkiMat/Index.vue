@@ -98,7 +98,7 @@
           </tr>
           <tr
             class="td-row"
-            v-for="p_type of state.allEquipmentPType"
+            v-for="p_type of state.allEquipmentSubtype"
             :key="p_type"
             @click="clickEq(p_type, 'podT')"
           >
@@ -166,7 +166,7 @@ const state = reactive({
   allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
   allInstruments: computed(() => instrumentStore.allInstruments),
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
-  allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
+  allEquipmentSubtype: computed(() => equipmentStore.allEquipmentSubtype),
   allEquipment: computed(() => equipmentStore.allEquipment),
   getTInventary: computed(() => inventaryStore.getTInventary),
   getPTInventary: computed(() => inventaryStore.getPTInventary),

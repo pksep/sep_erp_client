@@ -115,7 +115,7 @@ const clickItem = async (instrument, type) => {
   }
 
   if (type === 'instrument') {
-    await instrumentStore.fetchOneNameInstrument(instrument.id);
+    await instrumentStore.fetchOneEquipment(instrument.id);
     state.loader = false;
   }
   state.loader = false;

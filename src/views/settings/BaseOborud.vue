@@ -21,7 +21,7 @@
     <div class="cont">
       <DynamicComponentTable
         :title="'Подтип'"
-        :items="state.allEquipmentPType"
+        :items="state.allEquipmentSubtype"
         :type="'PT'"
         @clickMat="clickEquipmentPType"
       />
@@ -63,7 +63,7 @@ const state = reactive({
   loader: false,
 
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
-  allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
+  allEquipmentSubtype: computed(() => equipmentStore.allEquipmentSubtype),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'equipment', true)
   )
