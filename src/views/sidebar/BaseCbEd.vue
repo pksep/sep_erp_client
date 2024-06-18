@@ -202,6 +202,7 @@ const showModalNode = () => {
 };
 
 const setCbed = async ({ cbed, e }) => {
+  if (state.selectedCbEd?.id === cbed.id) return;
   state.show_node_modal = false;
 
   const res = await cbedStore.getOneCbEdById(cbed.id);
