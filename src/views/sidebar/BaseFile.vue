@@ -156,10 +156,12 @@ const changeEnv = env => {
 };
 
 const getFilesToClick = file => {
-  filesStore.fetchFileById(file.id).then(res => {
-    state.itemFiles = { ...res, type_open_modal: 'edit' };
-    state.nodeTableKey = random(5, 999);
-  });
+  if (file.id !== state.itemFiles?.id) {
+    filesStore.fetchFileById(file.id).then(res => {
+      state.itemFiles = { ...res, type_open_modal: 'edit' };
+      state.nodeTableKey = random(5, 999);
+    });
+  }
 };
 
 const dbPushFile = file => {
