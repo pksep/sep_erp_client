@@ -69,7 +69,7 @@ export const useMaterialStore = defineStore('material', {
       });
       const result = await res.json();
 
-      await this.getTypeMaterialPagination(result);
+      await this.pushAllMaterialsTypePagination(result);
       return result;
     },
     async getOneTypeMaterial(_id) {
@@ -110,7 +110,7 @@ export const useMaterialStore = defineStore('material', {
       });
       const result = await res.json();
 
-      await this.addSubtypeMaterialsPagination(result);
+      await this.pushAllMaterialsSubtypePagination(result);
       return result;
     },
     async createMaterialType(materialTypes) {
@@ -279,6 +279,51 @@ export const useMaterialStore = defineStore('material', {
       this.pushAllMaterialsPagination(result);
       return result;
     },
+
+    async fetchGetAllMaterialsProviderPagination(data) {
+      const res = await Req(`api/material/pagination/materials-provider`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!res.ok) return false;
+      const result = await res.json();
+      this.pushAllMaterialsPagination(result);
+    },
+
+    async fetchGetAllMaterialsTypeProviderPagination(data) {
+      const res = await Req(`api/material/pagination/typematerials-provider`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!res.ok) return false;
+      const result = await res.json();
+      this.pushAllMaterialsTypePagination(result);
+    },
+    async fetchGetAllMaterialsSubtypeProviderPagination(data) {
+      const res = await Req(
+        `api/material/pagination/subtypematerials-provider`,
+        {
+          method: 'POST',
+          body: JSON.stringify(data),
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+      if (!res.ok) return false;
+      const result = await res.json();
+      this.pushAllMaterialsSubtypePagination(result);
+    },
+
     async fetchGetArchiveMaterials() {
       const res = await Req(`api/material/material/archive/`);
       if (!res.ok) return false;
@@ -288,12 +333,6 @@ export const useMaterialStore = defineStore('material', {
       return result;
     },
     async fetchMaterialsNoLight() {
-      // const res = await Req(`api/material/materials/subtypematerial`);
-      // if (!res.ok) return false;
-
-      // const result = await res.json();
-      // this.pushAllMaterials( result);
-      // return result;
       this.pushAllMaterials([]);
       return [];
     },
@@ -476,10 +515,9 @@ export const useMaterialStore = defineStore('material', {
     getTypeMaterial(materisls) {
       this._materialTypes = materisls;
     },
-    getTypeMaterialPagination(data) {
+    pushAllMaterialsTypePagination(data) {
       this._materialTypes = this._materialTypes.concat(data.rows);
-      this._materialTypesCount = data.count;
-      if (!data.rows.length) this._materialTypesCount = 0;
+      this._materialTypesCount = data.rows.length ? data.count : 0;
     },
 
     pushNewMaterialType(newMaterialType) {
@@ -491,10 +529,9 @@ export const useMaterialStore = defineStore('material', {
     filterMaterialBySubtype(subtypeMaterials) {
       this._subtypeMaterials = subtypeMaterials;
     },
-    addSubtypeMaterialsPagination(data) {
+    pushAllMaterialsSubtypePagination(data) {
       this._subtypeMaterials = this._subtypeMaterials.concat(data.rows);
-      this._subtypeMaterialsCount = data.count;
-      if (!data.rows.length) this._subtypeMaterialsCount = 0;
+      this._subtypeMaterialsCount = data.rows.length ? data.count : 0;
     },
     deleteMaterialType(id) {
       this._materialTypes = this._materialTypes.filter(typ => typ.id != id);
@@ -605,8 +642,7 @@ export const useMaterialStore = defineStore('material', {
     },
     pushAllMaterialsPagination(data) {
       this._materials = this._materials.concat(data.rows);
-      this._materialsCount = data.count;
-      if (!data.rows.length) this._materialsCount = 0;
+      this._materialsCount = data.rows.length ? data.count : 0;
     },
     searchTypeMutation(tm) {
       if (!this._searchTypeMaterial.length)
