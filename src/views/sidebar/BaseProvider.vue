@@ -263,7 +263,7 @@ const state = reactive({
 
   loader: false,
   detals_order: [],
-
+  getSetProvider: computed(() => providerStore.getSetProvider),
   allProvider: computed(() => providerStore.allProvider),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseProvider', 'changeEverything')
@@ -281,28 +281,29 @@ const openDeliveries = deliv => {
 
 const setProvider = provider => {
   if (!provider) return false;
+  if (state.getSetProvider?.id !== provider.id) {
+    providerStore.setProviderState(provider);
+    state.materials = provider.materials;
+    if (state.materials.length) {
+      state.table_key = random(1, 999);
+      state.id_product = provider.id;
+      state.is_empty = false;
+    } else {
+      state.is_empty = true;
+      state.table_key = random(1, 999);
+    }
 
-  providerStore.setProviderState(provider);
-  state.materials = provider.materials;
-  if (state.materials.length) {
-    state.table_key = random(1, 999);
-    state.id_product = provider.id;
-    state.is_empty = false;
-  } else {
-    state.is_empty = true;
-    state.table_key = random(1, 999);
+    state.provider = provider;
+    state.obj.name = provider.name;
+    state.obj.inn = provider.inn;
+    state.obj.cpp = provider.cpp;
+    state.obj.description = provider.description;
+    if (provider.contacts) state.obj.contact = JSON.parse(provider.contacts);
+
+    if (provider.rekvisit) state.obj.rekvisit = JSON.parse(provider.rekvisit);
+
+    if (provider.documents) state.obj.documents = provider.documents;
   }
-
-  state.provider = provider;
-  state.obj.name = provider.name;
-  state.obj.inn = provider.inn;
-  state.obj.cpp = provider.cpp;
-  state.obj.description = provider.description;
-  if (provider.contacts) state.obj.contact = JSON.parse(provider.contacts);
-
-  if (provider.rekvisit) state.obj.rekvisit = JSON.parse(provider.rekvisit);
-
-  if (provider.documents) state.obj.documents = provider.documents;
 };
 
 const clickDoc = files => {
