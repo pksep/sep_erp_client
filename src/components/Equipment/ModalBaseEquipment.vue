@@ -13,7 +13,7 @@
           />
           <DynamicComponentTable
             :title="'Подтип'"
-            :items="state.allEquipmentPType"
+            :items="state.allEquipmentSubtype"
             @search="serhPType"
             @clickMat="clickEquipmentPType"
           />
@@ -110,7 +110,7 @@ const state = reactive({
   equipmentList: [],
   equipmentListId: [],
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
-  allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
+  allEquipmentSubtype: computed(() => equipmentStore.allEquipmentSubtype),
   allEquipment: computed(() => equipmentStore.allEquipment),
   equipment: computed(() => equipmentStore.equipment),
   getUsers: computed(() => usersStore.getUsers),

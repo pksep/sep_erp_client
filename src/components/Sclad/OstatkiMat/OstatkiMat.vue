@@ -69,7 +69,7 @@
           </tr>
           <tr
             class="td-row"
-            v-for="typ of state.allTInstrument"
+            v-for="typ of state.allTypeInstrument"
             :key="typ"
             @click="clickTools(typ, 'type')"
           >
@@ -77,7 +77,7 @@
           </tr>
           <tr
             class="td-row"
-            v-for="typ of state.getTInventary"
+            v-for="typ of state.getTypeInventary"
             :key="typ"
             @click="clickInventary(typ, 'type')"
           >
@@ -98,7 +98,7 @@
           </tr>
           <tr
             class="td-row"
-            v-for="p_type of state.allEquipmentPType"
+            v-for="p_type of state.allEquipmentSubtype"
             :key="p_type"
             @click="clickEq(p_type, 'podT')"
           >
@@ -106,7 +106,7 @@
           </tr>
           <tr
             class="td-row"
-            v-for="p_type of state.allPTInstrument"
+            v-for="p_type of state.allSubtypeInstrument"
             :key="p_type"
             @click="clickTools(p_type, 'podT')"
           >
@@ -114,7 +114,7 @@
           </tr>
           <tr
             class="td-row"
-            v-for="p_type of state.getPTInventary"
+            v-for="p_type of state.getSubtypeInventary"
             :key="p_type"
             @click="clickInventary(p_type, 'podT')"
           >
@@ -162,14 +162,14 @@ const state = reactive({
   allTypeMaterials: computed(() => materialStore.allTypeMaterials),
   allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
   getAllMaterials: computed(() => materialStore.getAllMaterials),
-  allTInstrument: computed(() => instrumentStore.allTInstrument),
-  allPTInstrument: computed(() => instrumentStore.allPTInstrument),
-  allPPTInstrument: computed(() => instrumentStore.allPPTInstrument),
+  allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
+  allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
+  allInstruments: computed(() => instrumentStore.allInstruments),
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
-  allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
+  allEquipmentSubtype: computed(() => equipmentStore.allEquipmentSubtype),
   allEquipment: computed(() => equipmentStore.allEquipment),
-  getTInventary: computed(() => inventaryStore.getTInventary),
-  getPTInventary: computed(() => inventaryStore.getPTInventary),
+  getTypeInventary: computed(() => inventaryStore.getTypeInventary),
+  getSubtypeInventary: computed(() => inventaryStore.getSubtypeInventary),
   getInventary: computed(() => inventaryStore.getInventary)
 });
 
@@ -241,11 +241,11 @@ const getOnlyMaterialDeficit = async () => {
 const getOnlyInstrumentDeficit = async () => {
   clearAllState();
 
-  await instrumentStore.getAllNameInstrument();
   await instrumentStore.fetchAllInstruments();
-  await instrumentStore.getPTInstrumentList();
+  await instrumentStore.fetchAllInstrumentsType();
+  await instrumentStore.fetchAllInstrumentsSubtype();
 
-  state.selectItems = state.allPPTInstrument;
+  state.selectItems = state.allInstruments;
 };
 
 const getOnlyEquipmentDeficit = async () => {

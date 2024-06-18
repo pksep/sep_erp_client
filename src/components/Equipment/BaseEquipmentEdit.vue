@@ -39,7 +39,7 @@
             />
             <DynamicComponentTable
               :title="'Подтип'"
-              :items="state.allEquipmentPType"
+              :items="state.allEquipmentSubtype"
               :width="'width-260'"
               @clickMat="clickEquipmentPT"
             />
@@ -241,7 +241,7 @@ const state = reactive({
   fileModalKey: random(1, 999),
   dataMedia: [],
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
-  allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
+  allEquipmentSubtype: computed(() => equipmentStore.allEquipmentSubtype),
   equipment: computed(() => equipmentStore.equipment),
   getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>

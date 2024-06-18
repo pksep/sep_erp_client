@@ -5,8 +5,12 @@ import { defineStore } from 'pinia';
 export const useEquipmentStore = defineStore('equipment', {
   state: () => ({
     _equipmentType: [],
-    _equipmentPType: [],
+    _equipmentSubtype: [],
     _equipments: [],
+    _equipmentsCount: 0,
+    _equipmentSubtypeCount: 0,
+    _equipmentTypeCount: 0,
+
     _equipment: {},
 
     _tmpAttention: [],
@@ -20,11 +24,56 @@ export const useEquipmentStore = defineStore('equipment', {
   }),
   getters: {
     allEquipmentType: state => state._equipmentType,
-    allEquipmentPType: state => state._equipmentPType,
+    allEquipmentSubtype: state => state._equipmentSubtype,
     allEquipment: state => state._equipments,
+    allEquipmentTypeCount: state => state._equipmentTypeCount,
+    allEquipmentSubtypeCount: state => state._equipmentSubtypeCount,
+    allEquipmentCount: state => state._equipmentsCount,
     equipment: state => state._equipment
   },
   actions: {
+    async fetchEquipmentTypePagination(data) {
+      const res = await Req(`api/equipment/pagination/type`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) return false;
+      const result = await res.json();
+      this.pushAllEquipmentTypePagination(result);
+    },
+    async fetchEquipmentSubypePagination(data) {
+      const res = await Req(`api/equipment/pagination/subtype`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) return false;
+      const result = await res.json();
+      this.pushAllEquipmentSubtypePagination(result);
+    },
+    async fetchEquipmentPagination(data) {
+      const res = await Req(`api/equipment/pagination/equipment`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) return false;
+      const result = await res.json();
+      this.pushAllEquipmentPagination(result);
+    },
     async fetchAllEquipmentType() {
       const res = await Req(`api/equipment`);
       const result = await res.json();
@@ -188,6 +237,30 @@ export const useEquipmentStore = defineStore('equipment', {
       const result = await res.json();
       return result;
     },
+    clearEquipment() {
+      this._equipments = [];
+      this._equipmentsCount = 0;
+    },
+    clearEquipmentType() {
+      this._equipmentType = [];
+      this._equipmentTypeCount = 0;
+    },
+    clearEquipmentSubtype() {
+      this._equipmentSubtype = [];
+      this._equipmentSubtypeCount = 0;
+    },
+    pushAllEquipmentPagination(data) {
+      this._equipments = this._equipments.concat(data.rows);
+      this._equipmentsCount = data.rows.length ? data.count : 0;
+    },
+    pushAllEquipmentTypePagination(data) {
+      this._equipmentType = this._equipmentType.concat(data.rows);
+      this._equipmentTypeCount = data.rows.length ? data.count : 0;
+    },
+    pushAllEquipmentSubtypePagination(data) {
+      this._equipmentSubtype = this._equipmentSubtype.concat(data.rows);
+      this._equipmentSubtypeCount = data.rows.length ? data.count : 0;
+    },
     hideEquipment(id) {
       this._equipments = this._equipments.filter(eq => eq.id != id);
     },
@@ -207,23 +280,23 @@ export const useEquipmentStore = defineStore('equipment', {
       this._equipmentType = this._equipmentType.filter(eq => eq.id != id);
     },
     mutationCreateEquipmentPT(equipmentsPT) {
-      if (!this._equipmentPType) this._equipmentPType = [];
-      this._equipmentPType.push(equipmentsPT);
+      if (!this._equipmentSubtype) this._equipmentSubtype = [];
+      this._equipmentSubtype.push(equipmentsPT);
     },
     filterAllPTEquipment(equipmentT) {
-      if (!equipmentT.equipmentsPT) this._equipmentPType = [];
+      if (!equipmentT.equipmentsPT) this._equipmentSubtype = [];
       if (!equipmentT.equipments) this._equipments = [];
       this._equipments = equipmentT.equipments.filter(el => !el.ban);
-      this._equipmentPType = equipmentT.equipmentsPT;
+      this._equipmentSubtype = equipmentT.equipmentsPT;
     },
     filterAllEquipmentById(id) {
       this._equipmentType = this._equipmentType.filter(eq => eq.id == id.type);
-      this._equipmentPType = this._equipmentPType.filter(
+      this._equipmentSubtype = this._equipmentSubtype.filter(
         eq => eq.id == id.pType
       );
     },
     pushAllEquipmentsPT(data) {
-      this._equipmentPType = data;
+      this._equipmentSubtype = data;
     },
     pushAllEquipment(data) {
       this._equipments = data;
@@ -240,12 +313,12 @@ export const useEquipmentStore = defineStore('equipment', {
     },
     searchPTypeEq(eq) {
       if (!this._searchPTypeEq.length)
-        this._searchPTypeEq = this._equipmentPType;
+        this._searchPTypeEq = this._equipmentSubtype;
 
-      this._equipmentPType = this._searchPTypeEq;
+      this._equipmentSubtype = this._searchPTypeEq;
       if (!eq) return;
 
-      this._equipmentPType = this._equipmentPType.filter(
+      this._equipmentSubtype = this._equipmentSubtype.filter(
         t => t.name.slice(0, eq.length).toLowerCase() == eq.toLowerCase()
       );
     },
@@ -284,7 +357,7 @@ export const useEquipmentStore = defineStore('equipment', {
     clearCascheEquipment() {
       this._equipments = [];
       this._equipmentType = [];
-      this._equipmentPType = [];
+      this._equipmentSubtype = [];
     }
   }
 });

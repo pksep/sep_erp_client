@@ -236,6 +236,16 @@ function returnKolvoCreate(oper, brak = true) {
   return kol;
 }
 
+const computedClass = obj => {
+  return (
+    Object.entries(obj)
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      .filter(([key, value]) => value)
+      .map(([key]) => key)
+      .join(' ')
+  );
+};
+
 export {
   precentWorksAsOperation,
   eSelectSpan,
@@ -247,5 +257,6 @@ export {
   lessPlusNum,
   sortDateShipmentsWorkings,
   returnDificit,
-  sortDateShipments
+  sortDateShipments,
+  computedClass
 };
