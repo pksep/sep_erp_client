@@ -190,6 +190,7 @@ const unmount_tech_process = tp => {
 };
 
 const setProduct = async ({ product, e }) => {
+  if (state.selecteProduct?.id === product.id) return;
   state.loader = true;
 
   state.show_node_modal = false;

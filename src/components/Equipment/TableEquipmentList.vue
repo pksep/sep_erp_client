@@ -62,7 +62,8 @@ const state = reactive({
   allEquipmentSubtypeCount: computed(
     () => equipmentStore.allEquipmentSubtypeCount
   ),
-  allEquipmentCount: computed(() => equipmentStore.allEquipmentCount)
+  allEquipmentCount: computed(() => equipmentStore.allEquipmentCount),
+  equipment: computed(() => equipmentStore.equipment)
 });
 const equipmentRef = ref(null);
 const subtypeEquipmentRef = ref(null);
@@ -95,7 +96,8 @@ const clickItem = async (equipment, type) => {
   }
 
   if (type === 'equipment') {
-    await equipmentStore.fetchOneEquipment(equipment.id);
+    if (state.equipment?.id !== equipment.id)
+      await equipmentStore.fetchOneEquipment(equipment.id);
     state.loader = false;
   }
   state.loader = false;
