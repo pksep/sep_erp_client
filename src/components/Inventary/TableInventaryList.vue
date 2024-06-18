@@ -62,7 +62,8 @@ const state = reactive({
   getSubtypeInventaryCount: computed(
     () => inventaryStore.getSubtypeInventaryCount
   ),
-  getInventaryCount: computed(() => inventaryStore.getInventaryCount)
+  getInventaryCount: computed(() => inventaryStore.getInventaryCount),
+  getOneInventary: computed(() => inventaryStore.getOneInventary)
 });
 const inventaryRef = ref(null);
 const subtypeInventaryRef = ref(null);
@@ -95,7 +96,8 @@ const clickItem = async (inventary, type) => {
   }
 
   if (type === 'inventary') {
-    await inventaryStore.fetchOneInventary(inventary.id);
+    if (state.getOneInventary?.id !== inventary.id)
+      await inventaryStore.fetchOneInventary(inventary.id);
     state.loader = false;
   }
   state.loader = false;

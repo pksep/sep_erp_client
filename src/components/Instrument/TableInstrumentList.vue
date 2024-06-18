@@ -78,7 +78,8 @@ const state = reactive({
   allSubtypeInstrumentCount: computed(
     () => instrumentStore.allSubtypeInstrumentCount
   ),
-  allInstrumentCount: computed(() => instrumentStore.allInstrumentCount)
+  allInstrumentCount: computed(() => instrumentStore.allInstrumentCount),
+  getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument)
 });
 const instrumentRef = ref(null);
 const subtypeInstrumentRef = ref(null);
@@ -113,7 +114,8 @@ const clickItem = async (instrument, type) => {
   }
 
   if (type === 'instrument') {
-    await instrumentStore.fetchOneNameInstrument(instrument.id);
+    if (state.getOneNameInstrument?.id !== instrument.id)
+      await instrumentStore.fetchOneNameInstrument(instrument.id);
     state.loader = false;
   }
   state.loader = false;
