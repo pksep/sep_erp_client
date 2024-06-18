@@ -58,7 +58,7 @@
       v-if="state.showIs"
       :key="state.keyModals"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 

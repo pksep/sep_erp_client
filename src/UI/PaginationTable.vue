@@ -32,7 +32,7 @@
         <tr
           v-else
           v-for="item in props.items"
-          :class="`td-row ${item?.ban ? 'del_background' : ''} ${state.activeId === item.id ? 'td-row-all' : ''}`"
+          :class="getClassForItem(item, state.activeId)"
           :key="item"
           @click="
             e => {
@@ -55,6 +55,7 @@
 <script setup>
 import { onMounted, reactive, ref, watch } from 'vue';
 import { handleScroll } from '@/js/pagination';
+import { computedClass } from '@/js/methods';
 
 const emit = defineEmits([
   'unmount_clear_items',
@@ -116,7 +117,7 @@ const props = defineProps({
 const state = reactive({
   page: 0,
   loader: false,
-  seatchString: '',
+  searchString: '',
   isTableScrolling: false,
   filterByAttention: false,
   filtereByOwn: false,
@@ -171,18 +172,24 @@ const clickItem = item => {
 };
 
 const unmount_filter_attention = async () => {
+  state.searchString = '';
+  state.page = 0;
   state.filterByAttention = !state.filterByAttention;
   emit('unmount_clear_items');
   await updateData();
 };
 
 const unmount_filter_time = async () => {
+  state.searchString = '';
+  state.page = 0;
   state.filterByTime = !state.filterByTime;
   emit('unmount_clear_items');
   await updateData();
 };
 
 const unmount_filter_own = async () => {
+  state.searchString = '';
+  state.page = 0;
   state.filtereByOwn = !state.filtereByOwn;
   emit('unmount_clear_items');
   await updateData();
@@ -190,6 +197,13 @@ const unmount_filter_own = async () => {
 const active = id => {
   state.activeId = id;
 };
+
+const getClassForItem = (item, activeId) =>
+  computedClass({
+    'td-row': true,
+    del_background: item?.ban,
+    'td-row-all': activeId === item.id
+  });
 
 const clearFilters = async () => {
   state.loader = true;
@@ -201,7 +215,7 @@ const clearFilters = async () => {
 };
 
 const clearPaginationData = () => {
-  state.seatchString = '';
+  state.searchString = '';
   state.page = 0;
   state.filterByTime = false;
   state.filterByAttention = false;
@@ -212,22 +226,25 @@ const clearPaginationData = () => {
 const keySearch = async key => {
   clearPaginationData();
   state.activeId = null;
-  state.seatchString = String(key);
+  state.searchString = String(key);
   await updateData();
 };
 
 const updateData = async () => {
   state.loader = true;
-  await emit('paginationfunction', {
+  const data = {
     page: state.page,
-    instance_type: props.instans,
-    searchString: state.seatchString,
+    searchString: state.searchString,
     subTypeId: state.subtypeIdFromProps,
     typeId: state.typeIdFromProps,
     isFilteredByDate: state.filterByTime,
     isFilteredByOwn: state.filtereByOwn,
     isFilteredByAttention: state.filterByAttention
-  });
+  };
+  if (!props.instans) {
+    data.instance_type = props.instans;
+  }
+  await emit('paginationfunction', data);
   state.loader = false;
 };
 const changeTableScroll = parametr => {

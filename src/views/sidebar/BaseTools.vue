@@ -90,7 +90,7 @@
 import { isEmpty, random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { useRouter } from 'vue-router';
 import { useInstrumentStore } from '@/stores/instrument.ts';
@@ -101,9 +101,6 @@ const router = useRouter();
 const instrumentStore = useInstrumentStore();
 const authStore = useAuthStore();
 const state = reactive({
-  TInstrument: null,
-  PTInstrument: null,
-  PPTInstrument: null,
   itemFiles: null,
   showFile: false,
   showProviders: false,
@@ -112,9 +109,6 @@ const state = reactive({
   span: null,
   loader: false,
 
-  allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
-  allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
-  allInstruments: computed(() => instrumentStore.allInstruments),
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseTools', 'changeEverything')
@@ -156,15 +150,6 @@ const providershow = () => {
     state.showProviders = true;
   }
 };
-
-onMounted(async () => {
-  state.loader = true;
-  // instrumentStore.throwInstansInstruments();
-  // await instrumentStore.fetchAllInstrumentsType();
-  // await instrumentStore.fetchAllInstrumentsSubtype();
-  // await instrumentStore.fetchAllInstruments();
-  state.loader = false;
-});
 </script>
 
 <style scoped>

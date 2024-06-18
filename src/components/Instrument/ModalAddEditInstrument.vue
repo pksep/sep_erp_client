@@ -3,7 +3,7 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <div v-if="props.parametrs.instrument == 'TYPE'">
+        <div v-if="props.parametrs.instrument === 'TYPE'">
           <h3>{{ state.titleapp }} типа инструмента или оснастки</h3>
           <div class="block">
             <p class="p_modal_name">
@@ -70,6 +70,7 @@
               <input type="text" v-model.trim="state.inputs" />
             </p>
           </div>
+
           <div class="btn-control out-btn-control" v-if="state.hasAcess">
             <button
               class="btn-status btn-black"
@@ -151,9 +152,6 @@ onMounted(() => {
 });
 </script>
 <style scoped>
-.out-btn-control {
-  width: 96%;
-}
 .block_radio {
   height: 50px;
 }
