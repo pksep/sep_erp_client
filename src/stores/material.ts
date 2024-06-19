@@ -9,6 +9,13 @@ export const useMaterialStore = defineStore('material', {
     _subtypeMaterials: [], // под тип
     _instansSubtypeMaterial: [],
 
+    _materialTypesProvider: [], // тип
+    _subtypeMaterialsProvider: [], // под тип
+    _materialsProvider: [], // материалы
+    _materialsProviderCount: 0,
+    _subtypeMaterialsProviderCount: 0,
+    _materialProviderTypesCount: 0,
+
     _tmp_attention: [],
 
     _materials: [], // материалы
@@ -291,7 +298,11 @@ export const useMaterialStore = defineStore('material', {
       });
       if (!res.ok) return false;
       const result = await res.json();
-      this.pushAllMaterialsPagination(result);
+      if (data?.providerId) {
+        this.pushAllMaterialsProvidersPagination(result);
+      } else {
+        this.pushAllMaterialsPagination(result);
+      }
     },
 
     async fetchGetAllMaterialsTypeProviderPagination(data) {
@@ -305,7 +316,11 @@ export const useMaterialStore = defineStore('material', {
       });
       if (!res.ok) return false;
       const result = await res.json();
-      this.pushAllMaterialsTypePagination(result);
+      if (data?.providerId) {
+        this.pushAllMaterialsTypeProviderPagination(result);
+      } else {
+        this.pushAllMaterialsTypePagination(result);
+      }
     },
     async fetchGetAllMaterialsSubtypeProviderPagination(data) {
       const res = await Req(
@@ -321,7 +336,11 @@ export const useMaterialStore = defineStore('material', {
       );
       if (!res.ok) return false;
       const result = await res.json();
-      this.pushAllMaterialsSubtypePagination(result);
+      if (data?.providerId) {
+        this.pushAllMaterialsSubtypeProviderPagination(result);
+      } else {
+        this.pushAllMaterialsSubtypePagination(result);
+      }
     },
 
     async fetchGetArchiveMaterials() {
@@ -515,11 +534,36 @@ export const useMaterialStore = defineStore('material', {
     getTypeMaterial(materisls) {
       this._materialTypes = materisls;
     },
+
+    pushAllMaterialsSubtypeProviderPagination(data) {
+      this._subtypeMaterialsProvider = this._subtypeMaterialsProvider.concat(
+        data.rows
+      );
+      this._subtypeMaterialsProviderCount = data.rows.length ? data.count : 0;
+    },
+    pushAllMaterialsTypeProviderPagination(data) {
+      this._materialTypesProvider = this._materialTypesProvider.concat(
+        data.rows
+      );
+      this._materialProviderTypesCount = data.rows.length ? data.count : 0;
+    },
+    pushAllMaterialsProvidersPagination(data) {
+      this._materialsProvider = this._materialsProvider.concat(data.rows);
+      this._materialsProviderCount = data.rows.length ? data.count : 0;
+    },
+
+    pushAllMaterialsSubtypePagination(data) {
+      this._subtypeMaterials = this._subtypeMaterials.concat(data.rows);
+      this._subtypeMaterialsCount = data.rows.length ? data.count : 0;
+    },
     pushAllMaterialsTypePagination(data) {
       this._materialTypes = this._materialTypes.concat(data.rows);
       this._materialTypesCount = data.rows.length ? data.count : 0;
     },
-
+    pushAllMaterialsPagination(data) {
+      this._materials = this._materials.concat(data.rows);
+      this._materialsCount = data.rows.length ? data.count : 0;
+    },
     pushNewMaterialType(newMaterialType) {
       this._materialTypes = this._materialTypes.filter(
         mat => mat.id != newMaterialType.id
@@ -529,10 +573,7 @@ export const useMaterialStore = defineStore('material', {
     filterMaterialBySubtype(subtypeMaterials) {
       this._subtypeMaterials = subtypeMaterials;
     },
-    pushAllMaterialsSubtypePagination(data) {
-      this._subtypeMaterials = this._subtypeMaterials.concat(data.rows);
-      this._subtypeMaterialsCount = data.rows.length ? data.count : 0;
-    },
+
     deleteMaterialType(id) {
       this._materialTypes = this._materialTypes.filter(typ => typ.id != id);
     },
@@ -640,10 +681,7 @@ export const useMaterialStore = defineStore('material', {
     pushAllMaterials(data) {
       this._materials = data;
     },
-    pushAllMaterialsPagination(data) {
-      this._materials = this._materials.concat(data.rows);
-      this._materialsCount = data.rows.length ? data.count : 0;
-    },
+
     searchTypeMutation(tm) {
       if (!this._searchTypeMaterial.length)
         this._searchTypeMaterial = this._materialTypes;

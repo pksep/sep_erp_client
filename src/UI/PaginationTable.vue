@@ -15,7 +15,7 @@
       <table class="type-table">
         <tbody class="fixed_table_10">
           <tr>
-            <th :class="props.width ? props.width : 'width-350'">
+            <th :style="{ width: `${props.width}px` }">
               {{ props.title }}
             </th>
           </tr>
@@ -77,8 +77,8 @@ const props = defineProps({
     default: ''
   },
   width: {
-    type: String,
-    default: ''
+    type: Number,
+    default: 350
   },
   attention: {
     type: Boolean,
@@ -271,7 +271,7 @@ const callPagination = async event => {
 };
 onMounted(async () => {
   state.loader = true;
-  await updateData();
+  await clearFilters();
   state.loader = false;
 });
 defineExpose({
