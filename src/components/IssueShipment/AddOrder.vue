@@ -52,7 +52,7 @@
         <input
           type="number"
           min="1"
-          v-model="state.kol"
+          v-model="state.quantity"
           :disabled="state.is_custom_product"
         />
         <button
@@ -63,6 +63,7 @@
           Применить изменения
         </button>
       </p>
+
       <p class="p_flex">
         <span>Дата План. отгрузки:</span>
         <DatePicterCustom
@@ -125,7 +126,7 @@
               <td class="center">
                 <input
                   type="number"
-                  :value="obj.kol"
+                  :value="obj.quantity"
                   class="input_kol center"
                   min="1"
                   @change="
@@ -178,7 +179,7 @@
               <td @click="showInformIzdel(obj.obj.id, obj.type)">
                 {{ obj.obj.name }}
               </td>
-              <td class="center">{{ obj.kol }}</td>
+              <td class="center">{{ obj.quantity }}</td>
             </tr>
           </table>
         </div>
@@ -388,7 +389,7 @@ const state = reactive({
 
   date_order: dateToTimestampFormat(new Date()),
   date_shipments: dateToTimestampFormat(new Date()),
-  kol: 1,
+  quantity: 1,
   bron: false,
   base: '',
   buyer: 0,
@@ -422,7 +423,7 @@ const state = reactive({
 });
 
 watch(
-  () => state.kol,
+  () => state.quantity,
   () => {
     state.changeKol = true;
   }
@@ -467,7 +468,7 @@ const unmount_product = async product => {
   if (!product) return 0;
   state.list_cbed_detal = [];
   state.list_hidden_cbed_detal = [];
-  state.kol = 1;
+  state.quantity = 1;
 
   state.loader = true;
   state.select_product = await productStore.getAllProductById(product.id);
@@ -493,8 +494,8 @@ const changeKolStart = async () => {
 
   const arr = state.list_cbed_detal.concat(state.list_hidden_cbed_detal);
   for (const item of arr) {
-    const kol = Number(item.kol) * Number(state.kol);
-    item.kol = kol;
+    const quantity = Number(item.quantity) * Number(state.quantity);
+    item.quantity = quantity;
   }
 };
 
@@ -526,7 +527,7 @@ const selectBuyer = () => {
 const editVariable = async () => {
   state.date_order = state.getOneShipments.date_order;
   state.date_shipments = state.getOneShipments.date_shipments;
-  state.kol = state.getOneShipments.kol;
+  state.quantity = state.getOneShipments.quantity;
   state.bron = state.getOneShipments.bron;
   state.base = state.getOneShipments.base;
   state.buyer = state.getOneShipments.buyer?.id;
@@ -618,7 +619,7 @@ const changeDatePicterShipments = date => {
 };
 
 const selectProduct = () => {
-  state.kol = 1;
+  state.quantity = 1;
   state.showProduct = true;
   state.keyProductModal = random(1, 999);
 };
@@ -638,7 +639,6 @@ const checkDublecate = (arr, res) => {
  */
 const responseDetalCb = async (res, kolvo = 1) => {
   if (!res) return false;
-
   if (res && res.type == 'cbed') {
     state.loader = true;
     await parserListIzd(res.obj, kolvo, state);
@@ -649,7 +649,7 @@ const responseDetalCb = async (res, kolvo = 1) => {
           id: res.obj?.id,
           name: res.obj?.name,
           cb: res.obj,
-          kol: kolvo,
+          quantity: kolvo,
           ez: 1
         }
       ],
@@ -662,24 +662,24 @@ const responseDetalCb = async (res, kolvo = 1) => {
 
   const check_dublecate = checkDublecate(state.list_cbed_detal, res);
   if (check_dublecate != null) {
-    state.list_cbed_detal[check_dublecate].kol = Number(
-      state.list_cbed_detal[check_dublecate].kol
+    state.list_cbed_detal[check_dublecate].quantity = Number(
+      state.list_cbed_detal[check_dublecate].quantity
     );
-    state.list_cbed_detal[check_dublecate].kol += kolvo;
+    state.list_cbed_detal[check_dublecate].quantity += kolvo;
   }
   state.list_cbed_detal.push({
     ...res,
     obj: { id: res.obj.id, name: res.obj.name, articl: res.obj.articl },
-    kol: kolvo
+    quantity: kolvo
   });
 };
 
 // ТО DO: Изменение работает только для определенного элемента на детей оно не распростроняется!!!
 const editKolVo = (inx, val, arr) => {
-  if (!arr[inx].kol) return false;
+  if (!arr[inx].quantity) return false;
 
   const new_kol = Number(val);
-  arr[inx].kol = new_kol;
+  arr[inx].quantity = new_kol;
 };
 
 const updateKolvo = async () => {
@@ -692,7 +692,7 @@ const updateKolvo = async () => {
   for (const item of difference_array) {
     if (item.type != 'cbed') {
       state.list_cbed_detal.push(item);
-    } else await responseDetalCb(item, item.kol);
+    } else await responseDetalCb(item, item.quantity);
   }
 
   state.tr = null;
@@ -735,7 +735,7 @@ const saveOrder = async () => {
   const data = {
     date_order: state.date_order,
     date_shipments: state.date_shipments,
-    kol: state.kol,
+    quantity: state.quantity,
     bron: state.bron,
     base: state.base,
     buyer: state.buyer,
