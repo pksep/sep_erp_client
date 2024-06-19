@@ -494,8 +494,8 @@ const changeKolStart = async () => {
 
   const arr = state.list_cbed_detal.concat(state.list_hidden_cbed_detal);
   for (const item of arr) {
-    const quantity = Number(item.quantity) * Number(state.quantity);
-    item.quantity = quantity;
+    const quantity = Number(item.kol) * Number(state.quantity);
+    item.kol = quantity;
   }
 };
 
@@ -527,7 +527,7 @@ const selectBuyer = () => {
 const editVariable = async () => {
   state.date_order = state.getOneShipments.date_order;
   state.date_shipments = state.getOneShipments.date_shipments;
-  state.quantity = state.getOneShipments.quantity;
+  state.quantity = state.getOneShipments.kol;
   state.bron = state.getOneShipments.bron;
   state.base = state.getOneShipments.base;
   state.buyer = state.getOneShipments.buyer?.id;
