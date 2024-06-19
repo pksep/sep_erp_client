@@ -25,6 +25,7 @@ async function checkedJsonList(izd, state, firstCalled = false) {
 
   if (izd.listCbed) {
     const { cbedList } = await parseListsToForamt(izd.listCbed);
+
     // Если нет сборок в связях - берем их из списка сборок
     if (!izd.cbeds)
       izd.cbeds = cbedList.map(el => {
@@ -157,7 +158,6 @@ async function pushElement(
     let find = false;
     element.type = type;
     element.obj = { id: element.id, articl: element?.articl || element?.art };
-
     // Проходим по распарсеному списку
     for (const item of list_pars) {
       let id;
@@ -178,7 +178,7 @@ async function pushElement(
 
       if (element.id == id) {
         find = true;
-        quantity = Number(item.kol);
+        quantity = Number(item?.kol || item?.quantity);
         if (type == 'detal') element.zag = item?.zag;
       }
     }
