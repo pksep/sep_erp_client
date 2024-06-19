@@ -688,7 +688,6 @@ const updateKolvo = async () => {
   const difference_array = state.list_cbed_detal;
   state.list_cbed_detal = [];
   state.list_hidden_cbed_detal = [];
-  console.log(difference_array, 'hello');
   for (const item of difference_array) {
     if (item.type != 'cbed') {
       state.list_cbed_detal.push(item);
