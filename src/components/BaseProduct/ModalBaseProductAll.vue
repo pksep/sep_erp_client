@@ -385,7 +385,6 @@ const selectElement = type => {
     selectObj = state.selecteProduct;
     if (props.selectIsMany) state.selectedElements.products.push(selectObj);
   }
-
   if (!props.selectIsMany) {
     return emitElememt(selectObj, type);
   }
