@@ -98,7 +98,10 @@
     v-if="state.select_worker_id"
     :key="state.key_worker"
     :acess="props.acess"
+    @unmountUpdateTreatment="unmountUpdateTreatment"
+    @unmountDeleteTreatment="unmountDeleteTreatment"
   />
+  <Loader v-if="state.loader" />
 </template>
 <script setup>
 /**
@@ -150,11 +153,26 @@ const state = reactive({
 
   select_worker_id: null,
   key_worker: random(1, 999),
+  loader: true,
 
   izdels: null
 });
 const { sortedShipmentsAndWorkings, counAllKolvoIzd } =
   useShipmentsForIzd(state);
+
+const unmountUpdateTreatment = treatment => {
+  state.sclad_arr.forEach(item => {
+    if (item.id === treatment?.id) {
+      item.count_shipments = treatment.count_shipments;
+      counAllKolvoIzd(props.izd);
+    }
+  });
+};
+
+const unmountDeleteTreatment = treatmentId => {
+  state.sclad_arr = state.sclad_arr.filter(item => item.id !== treatmentId);
+  counAllKolvoIzd(props.izd);
+};
 
 const openShipments = id => {
   state.key_modal_shipments = random(1, 999);
@@ -173,9 +191,10 @@ const returnShipmentsKolvo = shipments => {
   }
 };
 
-onMounted(async () => {
+const computedShipments = async () => {
   const { type } = props.izd;
   state.izdels = props.izd?.izd;
+  state.loader = true;
 
   let WI = [];
   switch (type) {
@@ -216,11 +235,17 @@ onMounted(async () => {
       }
       break;
     default:
+      state.loader = false;
       return destroyModalF();
   }
 
   counAllKolvoIzd(props.izd);
   sortedShipmentsAndWorkings(props.izd, WI);
+  state.loader = false;
+};
+
+onMounted(async () => {
+  await computedShipments();
 });
 </script>
 

@@ -99,7 +99,7 @@ const save = async () => {
   const data = {
     count_shipments: state.count_shipments,
     description: state.description,
-    id: state.treatment.id
+    id: props.treatment.id
   };
 
   const res = await workingsStore.fetchUpdateWorkerItem(data);
@@ -107,7 +107,7 @@ const save = async () => {
     ? showMessage('', 'Успешно', 's')
     : showMessage('', 'Произошла ошибка при изменении', 'e');
 
-  emit('unmount_treatment', state.treatment.id);
+  emit('unmount_treatment', res);
   return destroyModalF();
 };
 onMounted(async () => {
