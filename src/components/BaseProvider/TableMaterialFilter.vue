@@ -3,43 +3,43 @@
     <PaginationTable
       :width="props.width"
       ref="typeMaterialRef"
-      :items="state.allTypeMaterials"
-      :count="state.getMaterialTypesCount"
+      :items="state.allTypeMaterialsProvider"
+      :count="state.getMaterialTypesProviderCount"
       :subTypeId="state.subTypeId"
       :typeId="state.typeId"
       :title="'Тип'"
       :isTypeTable="true"
-      :type="'material_type'"
+      :type="'material_type_provider'"
       @paginationfunction="unmount_pagination_fetch_material_type"
-      @unmount_clear_items="clearTypeMaterial"
+      @unmount_clear_items="clearTypeMaterialProvider"
       @clickItem="clickItem"
     />
     <PaginationTable
       :width="props.width"
       ref="subtypeMaterialRef"
-      :items="state.allSubTypeMaterial"
-      :count="state.getSubtypeMaterialsCount"
+      :items="state.allSubTypeMaterialProvider"
+      :count="state.getSubtypeMaterialsProviderCount"
       :subTypeId="state.subTypeId"
       :typeId="state.typeId"
       :title="'Подтип'"
-      :type="'subtype_material'"
+      :type="'subtype_material_provider'"
       @paginationfunction="unmount_pagination_fetch_material_subtype"
-      @unmount_clear_items="clearSubtypeMaterial"
+      @unmount_clear_items="clearSubtypeMaterialProvider"
       @clickItem="clickItem"
     />
 
     <PaginationTable
       ref="materialRef"
       :width="props.width"
-      :items="state.getAllMaterials"
-      :count="state.getMaterialCount"
+      :items="state.getAllMaterialsProvider"
+      :count="state.getMaterialProviderCount"
       :subTypeId="state.subTypeId"
       :typeId="state.typeId"
       :isMainTable="true"
       :title="'Наименование'"
-      :type="'material'"
+      :type="'material_provider'"
       @paginationfunction="unmount_pagination_fetch_material"
-      @unmount_clear_items="clearMaterial"
+      @unmount_clear_items="clearMaterialProvider"
       @clickItem="clickItem"
     />
 
@@ -69,14 +69,24 @@ const state = reactive({
   loader: false,
   typeId: null,
   subTypeId: null,
-  allTypeMaterials: computed(() => materialStore.allTypeMaterials),
-  allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
-  getAllMaterials: computed(() => materialStore.getAllMaterials),
-  getMaterialTypesCount: computed(() => materialStore.getMaterialTypesCount),
-  getSubtypeMaterialsCount: computed(
-    () => materialStore.getSubtypeMaterialsCount
+  allTypeMaterialsProvider: computed(
+    () => materialStore.allTypeMaterialsProvider
   ),
-  getMaterialCount: computed(() => materialStore.getMaterialCount)
+  allSubTypeMaterialProvider: computed(
+    () => materialStore.allSubTypeMaterialProvider
+  ),
+  getAllMaterialsProvider: computed(
+    () => materialStore.getAllMaterialsProvider
+  ),
+  getMaterialTypesProviderCount: computed(
+    () => materialStore.getMaterialTypesProviderCount
+  ),
+  getSubtypeMaterialsProviderCount: computed(
+    () => materialStore.getSubtypeMaterialsProviderCount
+  ),
+  getMaterialProviderCount: computed(
+    () => materialStore.getMaterialProviderCount
+  )
 });
 const materialRef = ref(null);
 const subtypeMaterialRef = ref(null);
@@ -115,7 +125,7 @@ const unmount_pagination_fetch_material_subtype = async data => {
 const clickItem = async (material, type) => {
   state.loader = true;
 
-  if (type === 'material_type') {
+  if (type === 'material_type_provider') {
     if (state.typeId === material.id) {
       state.typeId = null;
       state.subTypeId = null;
@@ -128,7 +138,7 @@ const clickItem = async (material, type) => {
     state.typeId = material.id;
   }
 
-  if (type === 'subtype_material') {
+  if (type === 'subtype_material_provider') {
     if (state.subTypeId === material.id) {
       state.subTypeId = null;
       materialRef.value.clearFilters();
@@ -138,7 +148,7 @@ const clickItem = async (material, type) => {
     state.subTypeId = material.id;
   }
 
-  if (type === 'material') {
+  if (type === 'material_provider') {
     if (state.getOneInventary?.id !== material.id)
       emit('unmount', material.providers);
     state.loader = false;
@@ -146,14 +156,14 @@ const clickItem = async (material, type) => {
   state.loader = false;
 };
 
-const clearTypeMaterial = () => {
-  materialStore.clearTypeMaterial();
+const clearTypeMaterialProvider = () => {
+  materialStore.clearTypeMaterialProvider();
 };
-const clearSubtypeMaterial = () => {
-  materialStore.clearSubtypeMaterial();
+const clearSubtypeMaterialProvider = () => {
+  materialStore.clearSubtypeMaterialProvider();
 };
-const clearMaterial = () => {
-  materialStore.clearMaterial();
+const clearMaterialProvider = () => {
+  materialStore.clearMaterialProvider();
 };
 </script>
 

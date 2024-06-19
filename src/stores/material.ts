@@ -35,6 +35,13 @@ export const useMaterialStore = defineStore('material', {
     _date_is: '<'
   }),
   getters: {
+    allTypeMaterialsProvider: state => state._materialTypesProvider,
+    allSubTypeMaterialProvider: state => state._subtypeMaterialsProvider,
+    getAllMaterialsProvider: state => state._materialsProvider,
+    getMaterialProviderCount: state => state._materialsProviderCount,
+    getMaterialTypesProviderCount: state => state._materialProviderTypesCount,
+    getSubtypeMaterialsProviderCount: state =>
+      state._subtypeMaterialsProviderCount,
     allTypeMaterials: state => state._materialTypes,
     allSubTypeMaterial: state => state._subtypeMaterials,
     getAllMaterials: state => state._materials,
@@ -409,6 +416,16 @@ export const useMaterialStore = defineStore('material', {
     clearTypeMaterial() {
       this._materialTypes = [];
     },
+    clearSubtypeMaterialProvider() {
+      this._subtypeMaterialsProvider = [];
+    },
+    clearMaterialProvider() {
+      this._materialsProvider = [];
+    },
+    clearTypeMaterialProvider() {
+      this._materialTypesProvider = [];
+    },
+
     sortMaterialbyParent(result) {
       this._materials = result;
       this._materialTypes = [];
