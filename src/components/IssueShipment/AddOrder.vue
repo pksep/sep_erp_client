@@ -63,6 +63,8 @@
           Применить изменения
         </button>
       </p>
+
+      {{ console.log(state.list_cbed_detal, 'list cbed') }}
       <p class="p_flex">
         <span>Дата План. отгрузки:</span>
         <DatePicterCustom
@@ -638,7 +640,7 @@ const checkDublecate = (arr, res) => {
  */
 const responseDetalCb = async (res, kolvo = 1) => {
   if (!res) return false;
-
+  console.log(res, kolvo);
   if (res && res.type == 'cbed') {
     state.loader = true;
     await parserListIzd(res.obj, kolvo, state);

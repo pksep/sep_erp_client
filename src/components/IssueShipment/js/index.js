@@ -178,7 +178,7 @@ async function pushElement(
 
       if (element.id == id) {
         find = true;
-        quantity = Number(item.quantity);
+        quantity = Number(item.kol);
         if (type == 'detal') element.zag = item?.zag;
       }
     }
@@ -194,7 +194,7 @@ async function pushElement(
     const cDubl = checkDublecate(arr, element);
 
     if (cDubl !== null) {
-      arr[cDubl].quantity += Number(quantity);
+      arr[cDubl].kol += Number(quantity);
       if (type == 'material') {
         if (element.LEN)
           arr[cDubl].obj.LEN = Number(arr[cDubl].obj.LEN) + Number(element.LEN);
@@ -210,8 +210,9 @@ async function pushElement(
 
   // Проверка и добавление элемента
   async function chechAndAddElement(arr, element, quantity, type) {
+    console.log(quantity, 'quantity', typeof quantity);
     const check_dublecate = checkDublecate(arr, element);
-    if (check_dublecate) arr[check_dublecate].quantity += Number(quantity);
+    if (check_dublecate) arr[check_dublecate].kol += Number(quantity);
     else {
       let ava_path;
       if (type == 'detal' || type == 'cbed') {
@@ -243,7 +244,7 @@ async function pushElement(
           arr.push({
             type,
             obj: { ...element },
-            quantity: Number(quantity),
+            kol: Number(quantity),
             ava_path
           });
         }
@@ -251,7 +252,7 @@ async function pushElement(
         arr.push({
           type,
           obj: { ...element },
-          quantity: Number(quantity),
+          kol: Number(quantity),
           ava_path
         });
       }
