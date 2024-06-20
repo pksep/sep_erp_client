@@ -4,6 +4,9 @@
     type="cbed"
     @paginationFetch="
       data => {
+        if (props.idsToIgnore.length) {
+          data.idsToIgnore = props.idsToIgnore;
+        }
         cbedStore.getAllCbedPagination(data);
       }
     "
@@ -67,6 +70,10 @@ const cbedStore = useCbedStore();
 
 const props = defineProps({
   listCbed: {
+    type: Array,
+    default: () => []
+  },
+  idsToIgnore: {
     type: Array,
     default: () => []
   }
