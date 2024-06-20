@@ -1,5 +1,9 @@
 <template>
-  <div :class="`scroll-table ${props.type}`" ref="scrollRef">
+  <div
+    :style="{ width: props.width }"
+    :class="`scroll-table ${props.type}`"
+    ref="scrollRef"
+  >
     <QuickFilter
       @attention="
         () => {
@@ -71,6 +75,10 @@ const props = defineProps({
   type: {
     type: String,
     default: ''
+  },
+  width: {
+    type: String,
+    default: '470px'
   },
   itemsLength: {
     type: Number,
@@ -226,7 +234,7 @@ onUnmounted(() => {
 <style scoped>
 .table-base-detal {
   float: left;
-  width: 470px;
+  width: 100%;
 }
 
 td {
@@ -235,7 +243,7 @@ td {
 
 .scroll-table {
   height: 700px;
-  width: 470px !important;
+  position: relative;
 }
 
 table {

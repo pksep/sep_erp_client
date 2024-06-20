@@ -154,8 +154,6 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
 
 const state = reactive({
-  selectedCbEd: null,
-  selecteProduct: null,
   tr_cb: null,
   tr_product: null,
 
@@ -176,10 +174,7 @@ const state = reactive({
   detalList: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
-  ),
-  allDetal: computed(() => detalStore.allDetal),
-  allCbed: computed(() => cbedStore.allCbed),
-  allProduct: computed(() => productStore.allProduct)
+  )
 });
 
 const setDetals = async ({ detal, e }) => {
@@ -231,7 +226,6 @@ const setCbed = async ({ cbed, e }) => {
   res.detals = result.detals;
   res.products = result.products;
   state.oneProductListDetal = result.listDetal;
-  state.selectedCbEd = res;
   cbedStore.setOneCbed(res);
 
   state.tr_cb = eSelectSpan(state.tr_cb, e);

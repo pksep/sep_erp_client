@@ -120,7 +120,7 @@ import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { computed, onBeforeMount, reactive } from 'vue';
+import { onBeforeMount, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -155,20 +155,16 @@ const props = defineProps({
 
 const state = reactive({
   selectedCbed: null,
-  selectedProduct: null,
   tr: null,
   tr_cb: null,
   tr_product: null,
   idsToIgnore: [],
   oneProductListCbed: [],
   parametrs_cbed: null,
-  parametrs_detal: null,
   parametrs_product: null,
   productModalKey: random(1, 999),
   selecteProductId: null,
-  cbedList: [],
-  allCbed: computed(() => cbedStore.allCbed),
-  allProduct: computed(() => productStore.allProduct)
+  cbedList: []
 });
 
 const setCbed = async ({ cbed, e }) => {
