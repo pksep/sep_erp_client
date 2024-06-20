@@ -1,6 +1,7 @@
 <template>
   <Loader v-if="state.loader" />
   <BasePaginationTable
+    :width="props.width"
     @paginationFetch="
       data => {
         productStore.getAllProductPagination(data);
@@ -62,6 +63,12 @@ import { useProductStore } from '@/stores/product';
 
 const productStore = useProductStore();
 
+const props = defineProps({
+  width: {
+    type: String,
+    default: '470px'
+  }
+});
 const emit = defineEmits(['unmount_set_product', 'unmount_db_set_product']);
 const state = reactive({
   loader: false,

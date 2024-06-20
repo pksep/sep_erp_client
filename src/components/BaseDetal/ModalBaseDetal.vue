@@ -6,117 +6,20 @@
         <div>
           <h3>База деталей</h3>
           <div class="main_table_control">
-            <div class="scroll-table">
-              <table class="table-base-detal">
-                <tr>
-                  <th colspan="3" scope="col">Изделие</th>
-                </tr>
-                <tr>
-                  <th>Заводской номер</th>
-                  <th>Артикул</th>
-                  <th>Наименование</th>
-                </tr>
-                <tr>
-                  <td class="tb-title" colspan="3" scope="col">
-                    Без назначенного изделия
-                  </td>
-                </tr>
-                <tr>
-                  <td colspan="3">
-                    <Search
-                      :placeholder="'Поиск по Артиклу'"
-                      @unmount="keySearchProduct"
-                    />
-                  </td>
-                </tr>
-                <tr
-                  v-for="product in state.allProduct"
-                  :key="product"
-                  class="td-row"
-                  @click="e => setProduct(product, e.target.parentElement)"
-                  @dblclick="infoModalProduct(product)"
-                >
-                  <td>{{ product.fabricNumber }}</td>
-                  <td>{{ product.articl }}</td>
-                  <td>{{ product.name }}</td>
-                </tr>
-                <tr v-for="item in 40" :key="item">
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                </tr>
-              </table>
-            </div>
-            <div class="scroll-table">
-              <table class="table-base-detal">
-                <tr>
-                  <th colspan="2" scope="col">Сборочная единица (Тип СБ)</th>
-                </tr>
-                <tr>
-                  <th>Артикул</th>
-                  <th>Наименование</th>
-                </tr>
-                <tr>
-                  <td class="tb-title" colspan="2" scope="col">
-                    Баз назначенного СБ
-                  </td>
-                </tr>
-                <tr>
-                  <td colspan="2">
-                    <Search
-                      :placeholder="'Поиск по Артиклу'"
-                      @unmount="keySearchCb"
-                    />
-                  </td>
-                </tr>
-                <tr
-                  v-for="cb in state.allCbed"
-                  :key="cb"
-                  class="td-row"
-                  @click="e => setCbed(cb, e.target.parentElement)"
-                  @dblclick="infoModalCbed(cb)"
-                >
-                  <td>{{ cb.articl }}</td>
-                  <td>{{ cb.name }}</td>
-                </tr>
-                <tr v-for="item in 42" :key="item">
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                </tr>
-              </table>
-            </div>
-            <div class="scroll-table">
-              <table class="table-base-detal">
-                <tr>
-                  <th colspan="2" scope="col">Деталь (Тип Д)</th>
-                </tr>
-                <tr>
-                  <th>Артикул</th>
-                  <th>Наименование</th>
-                </tr>
-                <tr>
-                  <td colspan="2">
-                    <Search @unmount="keySearch" />
-                  </td>
-                </tr>
-                <tr
-                  v-for="detal in state.allDetal"
-                  :key="detal"
-                  class="td-row"
-                  @click="e => setDetals(detal, e.target.parentElement)"
-                  @dblclick="infoDetal(detal)"
-                >
-                  <td>{{ detal.articl }}</td>
-                  <td>{{ detal.name }}</td>
-                </tr>
-                <tr v-for="item in 42" :key="item">
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                </tr>
-              </table>
-            </div>
+            <TableProduct
+              @unmount_set_product="setProduct"
+              @unmount_db_set_product="infoModalProduct"
+            />
+            <TableCbed
+              @unmount_set_cbed="setCbed"
+              @unmount_db_set_cbed="infoModalCbed"
+              :listCbed="state.oneProductListCbed"
+            />
+            <TableDetal
+              @unmount_set_detal="setDetals"
+              @unmount_db_set_detal="infoDetal"
+              :listDetal="state.oneProductListDetal"
+            />
           </div>
           <div class="btn-control">
             <p>
@@ -232,6 +135,9 @@ import { useAuthStore } from '@/stores/auth.ts';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import TableProduct from '../BaseProduct/TableProduct.vue';
+import TableCbed from '../CbEd/TableCbed.vue';
+import TableDetal from './TableDetal.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -248,10 +154,13 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
 
 const state = reactive({
-  selectedCbEd: null,
-  selecteProduct: null,
   tr_cb: null,
   tr_product: null,
+
+  selecteProductId: null,
+  oneProductListCbed: [],
+  oneProductListDetal: [],
+  selectedCbEdId: null,
 
   selectedDetal: null,
   tr: null,
@@ -265,13 +174,10 @@ const state = reactive({
   detalList: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
-  ),
-  allDetal: computed(() => detalStore.allDetal),
-  allCbed: computed(() => cbedStore.allCbed),
-  allProduct: computed(() => productStore.allProduct)
+  )
 });
 
-const setDetals = async (detal, e) => {
+const setDetals = async ({ detal, e }) => {
   const res = await detalStore.getOneDetal(detal.id);
   state.selectedDetal = res;
 
@@ -283,63 +189,52 @@ const infoDetal = detal => {
   state.parametrs_detal = detal.id;
 };
 
-const setCbed = async (cbed, e) => {
-  if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
-    detalStore.clearFilterDetalByProduct();
-    e.classList.remove('td-row-all');
-    state.selectedCbEd = null;
-    return;
-  }
-  state.selectedCbEd = cbed;
-
-  const res = await cbedStore.getOneCbEdById(cbed.id);
-  if (!res) return false;
-  state.selectedCbEd = res;
-  detalStore.getAllDetalByProduct(res);
-
-  state.tr_cb = eSelectSpan(state.tr_cb, e);
-};
-
-const infoModalCbed = cb => {
+const infoModalCbed = ({ cb }) => {
   if (!cb) return false;
   state.parametrs_cbed = cb.id;
   state.cbedModalKey = random(1, 999);
 };
 
-const setProduct = async (product, e) => {
-  if (state.selecteProduct && state.selecteProduct.id == product.id) {
+const setProduct = async ({ product, e }) => {
+  if (state.selecteProductId === product.id) {
     cbedStore.clearFilterCbedByProduct();
-    detalStore.clearFilterDetalByProduct();
     e.classList.remove('td-row-all');
-    state.selecteProduct = null;
-    return;
+    state.oneProductListCbed = [];
+    return (state.selecteProductId = null);
   }
-  state.selecteProduct = product;
 
   const res = await productStore.getAllProductById(product.id);
   if (!res) return false;
-  state.selecteProduct = res;
-  cbedStore.getAllCbEdByProduct(res);
-  detalStore.getAllDetalByProduct(res);
+  state.selecteProductId = res.id;
+  state.oneProductListCbed = res.listCbed;
   state.tr_product = eSelectSpan(state.tr_product, e);
+};
+
+const setCbed = async ({ cbed, e }) => {
+  if (state.selectedCbEdId === cbed.id) {
+    detalStore.clearFilterDetalByProduct();
+    e.classList.remove('td-row-all');
+    state.oneProductListDetal = [];
+    return (state.selectedCbEdId = null);
+  }
+  const res = await cbedStore.getOneCbEdById(cbed.id);
+  if (!res) return false;
+
+  const result = await cbedStore.getOneCbEdBelongs(res.id);
+  if (!result) return false;
+  state.selectedCbEdId = res.id;
+  res.detals = result.detals;
+  res.products = result.products;
+  state.oneProductListDetal = result.listDetal;
+  cbedStore.setOneCbed(res);
+
+  state.tr_cb = eSelectSpan(state.tr_cb, e);
 };
 
 const infoModalProduct = product => {
   if (!product) return false;
   state.parametrs_product = product.id;
   state.productModalKey = random(1, 999);
-};
-
-const keySearch = v => {
-  detalStore.filterDetalToArticle(String(v));
-};
-
-const keySearchCb = v => {
-  cbedStore.searchCbed(String(v));
-};
-
-const keySearchProduct = v => {
-  productStore.searchProduct(String(v));
 };
 
 const responsDetal = () => {
@@ -389,9 +284,6 @@ const delDet = id => {
 };
 
 onMounted(async () => {
-  productStore.getAllProduct({ light: true });
-  cbedStore.getAllCbed({ light: true });
-  detalStore.getAllDetals({ light: true });
   if (props.listDetal) state.detalList = props.listDetal;
 });
 </script>
