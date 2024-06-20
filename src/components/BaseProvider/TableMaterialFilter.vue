@@ -1,116 +1,196 @@
 <template>
-  <div
-    class="scroll-table"
-    style="width: 100%; display: flex; height: fit-content"
-  >
-    <table style="width: 33%; height: max-content">
-      <tr>
-        <th>Тип</th>
-      </tr>
-      <tr>
-        <td>
-          <Search :placeholder="`Поиск `" @unmount="searchByType" />
-        </td>
-      </tr>
-      <tr
-        v-for="t in state.getMaterialTProvider"
-        :key="t"
-        class="td-row"
-        @click="e => handleMaterialTypeProvider(t, e.target)"
-      >
-        <td>{{ t.materials[0].name }}</td>
-      </tr>
-    </table>
-    <table style="width: 33%; height: max-content">
-      <tr>
-        <th>Подтип</th>
-      </tr>
-      <tr>
-        <td>
-          <Search :placeholder="`Поиск `" @unmount="searchBySubtype" />
-        </td>
-      </tr>
-      <tr
-        v-for="t in state.getMaterialPTProvider"
-        :key="t"
-        class="td-row"
-        @click="e => handleMaterialSybtypeProvider(t, e.target)"
-      >
-        <td>{{ t.name }}</td>
-      </tr>
-    </table>
-    <table style="width: 33%; height: max-content">
-      <tr>
-        <th>Наименование</th>
-      </tr>
-      <tr>
-        <td>
-          <Search :placeholder="`Поиск `" @unmount="searchByName" />
-        </td>
-      </tr>
-      <tr
-        class="td-row"
-        v-for="t in state.getMaterialProvider"
-        :key="t"
-        @click="e => handleMaterialProvider(t, e.target)"
-      >
-        <td>{{ t.name }}</td>
-      </tr>
-    </table>
+  <div class="main_content">
+    <PaginationTable
+      :width="props.width"
+      ref="typeMaterialRef"
+      :items="state.allTypeMaterialsProvider"
+      :count="state.getMaterialTypesProviderCount"
+      :subTypeId="state.subTypeId"
+      :typeId="state.typeId"
+      :title="'Тип'"
+      :isTypeTable="true"
+      :type="'material_type_provider'"
+      @paginationfunction="unmount_pagination_fetch_material_type"
+      @unmount_clear_items="clearTypeMaterialProvider"
+      @clickItem="clickItem"
+    />
+    <PaginationTable
+      :width="props.width"
+      ref="subtypeMaterialRef"
+      :items="state.allSubTypeMaterialProvider"
+      :count="state.getSubtypeMaterialsProviderCount"
+      :subTypeId="state.subTypeId"
+      :typeId="state.typeId"
+      :title="'Подтип'"
+      :type="'subtype_material_provider'"
+      @paginationfunction="unmount_pagination_fetch_material_subtype"
+      @unmount_clear_items="clearSubtypeMaterialProvider"
+      @clickItem="clickItem"
+    />
+
+    <PaginationTable
+      ref="materialRef"
+      :width="props.width"
+      :items="state.getAllMaterialsProvider"
+      :count="state.getMaterialProviderCount"
+      :subTypeId="state.subTypeId"
+      :typeId="state.typeId"
+      :isMainTable="true"
+      :title="'Наименование'"
+      :type="'material_provider'"
+      @paginationfunction="unmount_pagination_fetch_material"
+      @unmount_clear_items="clearMaterialProvider"
+      @clickItem="clickItem"
+    />
+
+    <Loader v-if="state.loader" />
   </div>
-  <MiniLoader v-if="state.loader" />
 </template>
 <script setup>
-import { eSelectSpan } from '@/js/methods';
-import { computed, onMounted, reactive } from 'vue';
-import { useProvidersStore } from '@/stores/providers.ts';
+import { computed, reactive, ref, watch } from 'vue';
+import PaginationTable from '@/UI/PaginationTable';
+import { useMaterialStore } from '@/stores/material';
 
-const emits = defineEmits(['unmount_material']);
-const props = defineProps(['id_product', 'is_empty']);
+const materialStore = useMaterialStore();
 
-const providerStore = useProvidersStore();
+const props = defineProps({
+  providerId: {
+    type: Number,
+    default: null
+  },
+  width: {
+    type: Number,
+    default: 350
+  }
+});
+const emit = defineEmits(['unmount']);
+
 const state = reactive({
   loader: false,
-  span_gt: null,
-  span_gpt: null,
-  span_gppt: null,
-  getMaterialProvider: computed(() => providerStore.getMaterialProvider),
-  getMaterialTProvider: computed(() => providerStore.getMaterialTProvider),
-  getMaterialPTProvider: computed(() => providerStore.getMaterialPTProvider)
+  typeId: null,
+  subTypeId: null,
+  allTypeMaterialsProvider: computed(
+    () => materialStore.allTypeMaterialsProvider
+  ),
+  allSubTypeMaterialProvider: computed(
+    () => materialStore.allSubTypeMaterialProvider
+  ),
+  getAllMaterialsProvider: computed(
+    () => materialStore.getAllMaterialsProvider
+  ),
+  getMaterialTypesProviderCount: computed(
+    () => materialStore.getMaterialTypesProviderCount
+  ),
+  getSubtypeMaterialsProviderCount: computed(
+    () => materialStore.getSubtypeMaterialsProviderCount
+  ),
+  getMaterialProviderCount: computed(
+    () => materialStore.getMaterialProviderCount
+  )
 });
+const materialRef = ref(null);
+const subtypeMaterialRef = ref(null);
+const typeMaterialRef = ref(null);
 
-const searchByName = val => {
-  providerStore.searchProviderMaterial(val);
+watch(
+  () => props.providerId,
+  async () => {
+    await typeMaterialRef.value.clearFilters();
+    await materialRef.value.clearFilters();
+    await subtypeMaterialRef.value.clearFilters();
+  }
+);
+
+const unmount_pagination_fetch_material = async data => {
+  state.loader = true;
+  data.providerId = props.providerId;
+  await materialStore.fetchGetAllMaterialsProviderPagination(data);
+  state.loader = false;
 };
 
-const searchByType = val => {
-  providerStore.searchProviderTMaterial(val);
+const unmount_pagination_fetch_material_type = async data => {
+  state.loader = true;
+  data.providerId = props.providerId;
+  await materialStore.fetchGetAllMaterialsTypeProviderPagination(data);
+  state.loader = false;
 };
 
-const searchBySubtype = val => {
-  providerStore.searchProviderPTMaterial(val);
+const unmount_pagination_fetch_material_subtype = async data => {
+  state.loader = true;
+  data.providerId = props.providerId;
+  await materialStore.fetchGetAllMaterialsSubtypeProviderPagination(data);
+  state.loader = false;
 };
 
-const handleMaterialTypeProvider = (mat, span) => {
-  state.span_gt = eSelectSpan(state.span_gt, span);
-};
-
-const handleMaterialSybtypeProvider = (mat, span) => {
-  state.span_gpt = eSelectSpan(state.span_gpt, span);
-};
-
-const handleMaterialProvider = (mat, span) => {
-  state.span_gppt = eSelectSpan(state.span_gppt, span);
-  emits('unmount_material', mat);
-};
-
-onMounted(async () => {
+const clickItem = async (material, type) => {
   state.loader = true;
 
-  if (props.id_product)
-    await providerStore.fetchAllProviderMaterialById(props.id_product);
-  if (props.is_empty) providerStore.clearMaterialCurrentProducts();
+  if (type === 'material_type_provider') {
+    if (state.typeId === material.id) {
+      state.typeId = null;
+      state.subTypeId = null;
+      materialRef.value.clearFilters();
+      subtypeMaterialRef.value.clearFilters();
+      state.loader = false;
+      return;
+    }
+    state.subTypeId = null;
+    state.typeId = material.id;
+  }
 
+  if (type === 'subtype_material_provider') {
+    if (state.subTypeId === material.id) {
+      state.subTypeId = null;
+      materialRef.value.clearFilters();
+      state.loader = false;
+      return;
+    }
+    state.subTypeId = material.id;
+  }
+
+  if (type === 'material_provider') {
+    if (state.getOneInventary?.id !== material.id)
+      emit('unmount', material.providers);
+    state.loader = false;
+  }
   state.loader = false;
-});
+};
+
+const clearTypeMaterialProvider = () => {
+  materialStore.clearTypeMaterialProvider();
+};
+const clearSubtypeMaterialProvider = () => {
+  materialStore.clearSubtypeMaterialProvider();
+};
+const clearMaterialProvider = () => {
+  materialStore.clearMaterialProvider();
+};
 </script>
+
+<style scoped>
+.title_span {
+  font-weight: bold;
+  font-size: 13px;
+  color: #009fff;
+}
+
+.main_content {
+  width: 1600px;
+  display: flex;
+  flex-direction: row;
+}
+
+.body_table {
+  width: 1150px;
+  display: flex;
+  flex-direction: column;
+}
+
+.right_info_block {
+  width: 450px;
+}
+
+.btn-control-tools-w {
+  width: 1100px;
+}
+</style>

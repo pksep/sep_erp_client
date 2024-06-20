@@ -29,7 +29,7 @@
         <div>
           <h3>Фильтр по материалу</h3>
           <div>
-            <CustomTable :return="'true'" @unmount="unmount_table_material" />
+            <CustomTable :width="150" @unmount="unmount_table_material" />
           </div>
           <div class="btn-control">
             <button class="btn-small" @click="clearFilterByNode">
@@ -114,9 +114,9 @@
                 <div>
                   <h3>Поставляемый материал</h3>
                   <TableMaterialFilter
-                    :id_product="state.id_product"
-                    :key="state.table_key"
-                    :is_empty="state.is_empty"
+                    :providerId="state.provider.id"
+                    @unmount="unmount_table_material"
+                    :width="120"
                   />
                 </div>
               </div>
@@ -409,7 +409,7 @@ const getDetals = order => {
 
 textarea {
   height: 90px;
-  width: 99%;
+  width: 75%;
   border: 1px solid #d3d3d3;
   border-radius: 4px;
 }
