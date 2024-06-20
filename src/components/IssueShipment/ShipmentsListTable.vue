@@ -205,11 +205,11 @@ const mouseLeave = () => {
 };
 
 const fetchData = async () => {
-  await shipmentsStore.fetchAllShipmentsAssemblePagination({
+  await shipmentsStore.fetchAllShipmentsListPagination({
     searchString: state.serchDataShipment,
     light: true,
     modelsInclude: JSON.stringify(props.modelsInclude),
-    currentPage: state.currentPageShipments
+    page: state.currentPageShipments
   });
   await workingsStore.fetchAllWorkingsPagination({
     searchString: state.serchDataShipment,
