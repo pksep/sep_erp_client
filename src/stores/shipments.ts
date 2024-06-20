@@ -305,7 +305,8 @@ export const useShipmentStore = defineStore('shipments', {
       light = false,
       currentPage,
       searchString,
-      modelsInclude
+      modelsInclude,
+      attributes
     }) {
       const res = await Req(`api/shipments/assemble/pagination/${light}`, {
         method: 'post',
@@ -316,7 +317,8 @@ export const useShipmentStore = defineStore('shipments', {
         body: JSON.stringify({
           modelsInclude,
           page: currentPage,
-          searchString
+          searchString,
+          attributes
         })
       });
       if (!res.ok) return false;

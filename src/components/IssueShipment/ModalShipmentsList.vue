@@ -8,6 +8,9 @@
         v-if="!state.isCloseModal"
         :modelsInclude="props.modelsInclude"
         :byCustomer="props.byCustomer"
+        :showProductName="true"
+        :showBuyerName="true"
+        :width="'100%'"
         @unmount_set="data => unmount('unmount_set', data)"
         @update_data="data => unmount('update_data', data)"
         @unmount_set_work="data => unmount('unmount_set_work', data)"
@@ -39,6 +42,14 @@ const props = defineProps({
   byCustomer: {
     type: Array,
     default: () => ['sclad', 'buyer']
+  },
+  showProductName: {
+    type: Boolean,
+    default: false
+  },
+  showBuyerName: {
+    type: Boolean,
+    default: false
   }
 });
 
@@ -67,10 +78,10 @@ const closeModal = () => {
 .content-modal-right-menu {
   animation: width 1s 1 ease;
   height: 100vh;
-  width: 20%;
+  width: 40%;
 }
 .left-block-modal {
-  width: 80%;
+  width: 60%;
   height: 10000px;
   animation: width-right 1s 1 ease;
 }
@@ -85,7 +96,7 @@ const closeModal = () => {
     width: 1%;
   }
   to {
-    width: 20%;
+    width: 40%;
   }
 }
 @keyframes width-right {
@@ -93,7 +104,7 @@ const closeModal = () => {
     width: 0%;
   }
   to {
-    width: 80%;
+    width: 60%;
   }
 }
 @keyframes hidden-content {
@@ -112,7 +123,7 @@ const closeModal = () => {
 }
 @keyframes width-replace {
   from {
-    width: 80vw;
+    width: 60vw;
   }
   to {
     width: 00vw;
@@ -120,7 +131,7 @@ const closeModal = () => {
 }
 @keyframes width-right-replace {
   from {
-    width: 20vw;
+    width: 40vw;
   }
   to {
     width: 0vw;
