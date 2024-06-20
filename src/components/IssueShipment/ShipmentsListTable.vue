@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="main">
-      <div class="main_container" :style="`width: ${props.width}`">
+      <div class="main_container" :style="`width: ${props.width};`">
         <tr>
           <th
             colspan="3"
@@ -169,7 +169,7 @@ const props = defineProps({
   },
   width: {
     type: String,
-    default: '30px'
+    default: '300px'
   }
 });
 
