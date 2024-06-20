@@ -314,7 +314,8 @@ export const useShipmentStore = defineStore('shipments', {
           body: JSON.stringify({
             modelsInclude: data.modelsInclude,
             page: data.page,
-            searchString: data.searchString
+            searchString: data.searchString,
+            attributes: data.attributes
           })
         }
       );

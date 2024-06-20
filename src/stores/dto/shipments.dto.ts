@@ -3,4 +3,5 @@ export class ShipmentsListPagination {
   light: boolean;
   searchString?: string;
   modelsInclude: string = '[]';
+  attributes: string[];
 }
