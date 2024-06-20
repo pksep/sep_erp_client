@@ -308,8 +308,8 @@ const parseListsToForamt = (cbedListFromProp = [], detalListFromProp = []) => {
 async function parserListIzd(res, quantity = 1, state) {
   try {
     const { cbedList, detalList } = await parseListsToForamt(
-      res?.list_cbed,
-      res?.list_detals
+      res?.listCbed,
+      res?.listDetal
     );
     const cbeds = [];
     cbedList.forEach(async cbed => {
