@@ -198,6 +198,7 @@ const setProduct = async ({ product, e }) => {
 
   const res = await productStore.getAllProductById(product.id);
   if (!res) return false;
+  state.selecteProductId = res.id;
   state.oneProductListCbed = res.listCbed;
   state.tr_product = eSelectSpan(state.tr_product, e);
 };
