@@ -34,7 +34,11 @@
             </p>
             <p class="tooltip">
               <span>Количество заказанных:</span>
-              <input type="number" v-model="state.count_shipments" :min="0" />
+              <input
+                type="number"
+                v-model="state.count_shipments"
+                :min="props.treatment?.count_create"
+              />
               <span class="tooltiptext" style="top: 10px; right: 100px"
                 >Количество не может быть меньще количества изделий
                 задейственных в Технологических операциях</span
@@ -96,6 +100,14 @@ const state = reactive({
 });
 
 const save = async () => {
+  if (state.count_shipments <= props.treatment?.count_create) {
+    return showMessage(
+      '',
+      'Кол-во заказанных не может быть меньше кол-ва сделанных',
+      'w'
+    );
+  }
+
   const data = {
     count_shipments: state.count_shipments,
     description: state.description,
