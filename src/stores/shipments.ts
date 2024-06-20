@@ -303,18 +303,21 @@ export const useShipmentStore = defineStore('shipments', {
     },
 
     async fetchAllShipmentsListPagination(data: ShipmentsListPagination) {
-      const res = await Req(`api/shipments/assemble/pagination/${data.light}`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          modelsInclude: data.modelsInclude,
-          page: data.page,
-          searchString: data.searchString
-        })
-      });
+      const res = await Req(
+        `api/shipments/shipments-list/pagination/${data.light}`,
+        {
+          method: 'post',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            modelsInclude: data.modelsInclude,
+            page: data.page,
+            searchString: data.searchString
+          })
+        }
+      );
       if (!res.ok) return false;
 
       const result = await res.json();
