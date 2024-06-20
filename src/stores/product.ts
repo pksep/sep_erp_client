@@ -102,8 +102,15 @@ export const useProductStore = defineStore('product', {
       return result;
     },
 
-    async getAllProductById(id) {
-      const res = await Req(`api/product/one/${id}`);
+    async getAllProductById(data) {
+      const res = await Req(`api/product/one`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res.ok) return false;
       const result = await res.json();
       return result;

@@ -657,7 +657,10 @@ const showModalNode = () => {
 onMounted(async () => {
   if (!route.params?.id) return router.back();
 
-  const res = await productStore.getAllProductById(route.params.id);
+  const res = await productStore.getAllProductById({
+    id: route.params.id,
+    modelsInclude: JSON.stringify(['cbed', 'document', 'material', 'detal'])
+  });
   productStore.setOneProduct(res);
 
   state.loader = true;

@@ -471,7 +471,7 @@ const unmount_product = async product => {
   state.kol = 1;
 
   state.loader = true;
-  state.select_product = await productStore.getAllProductById(product.id);
+  state.select_product = product;
 
   await checkedJsonList(state.select_product, state, true);
   state.loader = false;

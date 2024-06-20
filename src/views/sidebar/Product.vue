@@ -195,7 +195,10 @@ const setProduct = async ({ product, e }) => {
 
   state.show_node_modal = false;
   if (!product) return false;
-  const res = await productStore.getAllProductById(product.id);
+  const res = await productStore.getAllProductById({
+    id: product.id,
+    modelsInclude: JSON.stringify(['cbed', 'document', 'material', 'detal'])
+  });
   if (!res) return false;
 
   state.selecteProduct = res;

@@ -316,7 +316,10 @@ const setProduct = async (product, e) => {
   }
   state.selecteProduct = product;
 
-  const res = await productStore.getAllProductById(product.id);
+  const res = await productStore.getAllProductById({
+    id: product.id,
+    modelsInclude: JSON.stringify(['detal', 'cbed'])
+  });
   if (!res) return false;
   state.selecteProduct = res;
   cbedStore.getAllCbEdByProduct(res);

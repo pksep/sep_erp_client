@@ -199,7 +199,10 @@ onMounted(async () => {
   if (!props.id) return destroyModalF();
 
   state.loader = true;
-  state.selectedProduct = await productStore.getAllProductById(props.id);
+  state.selectedProduct = await productStore.getAllProductById({
+    id: props.id,
+    modelsInclude: JSON.stringify(['techProcess'])
+  });
 
   const { techProcesses } = await productStore.getOneProductTechProcess(
     props.id

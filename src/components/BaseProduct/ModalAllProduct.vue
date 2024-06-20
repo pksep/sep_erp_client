@@ -96,10 +96,15 @@ const setProduct = (product, e) => {
   state.selecteProduct = product;
   if (state.tr) state.tr.classList.remove('td-row-all');
 
-  productStore.getAllProductById(product.id).then(res => {
-    if (!res) return false;
-    state.selecteProduct = res;
-  });
+  productStore
+    .getAllProductById({
+      id: product.id,
+      modelsInclude: JSON.stringify([])
+    })
+    .then(res => {
+      if (!res) return false;
+      state.selecteProduct = res;
+    });
 
   state.tr = e;
   state.tr.classList.add('td-row-all');
