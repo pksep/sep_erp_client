@@ -1,0 +1,763 @@
+<template>
+  <div class="right-menu-modal">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
+        <h3>Добавление операции технологического процесса</h3>
+        <div class="block">
+          <div class="title_p">
+            <span>Выберите операцию из списка: </span>
+            <select class="select-small" v-model="state.name">
+              <option
+                v-for="operation in state.getTypeOperations"
+                :key="operation"
+                :value="operation.id"
+              >
+                {{ operation.name }}
+              </option>
+            </select>
+            <div>Подготовительно время, н.м.:</div>
+            <input type="number" v-model="state.preTime" />
+            <div>Вспомогательное время, н.м.:</div>
+            <input type="number" v-model="state.helperTime" />
+            <div>Основное время, н.м.:</div>
+            <input type="number" v-model="state.mainTime" />
+            <div>Общее число время, м.:</div>
+            <span class="gen_time">{{
+              Number(state.preTime) +
+              Number(state.helperTime) +
+              Number(state.mainTime)
+            }}</span>
+            <div></div>
+          </div>
+        </div>
+
+        <div class="content_block">
+          <div class="left_block">
+            <div>
+              <h3>Выбор оборудования</h3>
+              <div style="height: 200px" class="scroll-table">
+                <table>
+                  <tr>
+                    <th>Выбранное оборудование</th>
+                  </tr>
+                  <tr v-for="(eq, inx) in state.eqList" :key="eq">
+                    <td>{{ inx + 1 }}. {{ eq.name }}</td>
+                  </tr>
+                  <tr>
+                    <td>...</td>
+                  </tr>
+                </table>
+              </div>
+              <div class="btn-control" v-if="state.hasAcess">
+                <button clas="btn-small" @click="state.eqList = []">
+                  Сбросить
+                </button>
+                <button class="btn-add btn-small" @click="addEquipment">
+                  Добавить
+                </button>
+              </div>
+            </div>
+            <div>
+              <h3>Выбор оснастки</h3>
+              <div style="height: 200px" class="scroll-table">
+                <table>
+                  <tr>
+                    <th>Выбранная оснастка</th>
+                  </tr>
+                  <tr v-for="(ins, inx) in state.instrumentOsnList" :key="ins">
+                    <td>{{ inx + 1 }}. {{ ins.name }}</td>
+                  </tr>
+                  <tr>
+                    <td>...</td>
+                  </tr>
+                </table>
+              </div>
+              <div class="btn-control" v-if="state.hasAcess">
+                <button clas="btn-small" @click="state.instrumentOsnList = []">
+                  Сбросить
+                </button>
+                <button class="btn-add btn-small" @click="addInstrument('osn')">
+                  Добавить
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="right_block">
+            <div>
+              <h3>Выбор инструмента</h3>
+              <div style="height: 200px" class="scroll-table">
+                <table>
+                  <tr>
+                    <th>Выбранный инструмент</th>
+                  </tr>
+                  <tr v-for="(ins, inx) in state.instrumentList" :key="ins">
+                    <td>{{ inx + 1 }}. {{ ins.name }}</td>
+                  </tr>
+                  <tr>
+                    <td>...</td>
+                  </tr>
+                </table>
+              </div>
+              <div class="btn-control" v-if="state.hasAcess">
+                <button clas="btn-small" @click="state.instrumentList = []">
+                  Сбросить
+                </button>
+                <button class="btn-add btn-small" @click="addInstrument('ins')">
+                  Добавить
+                </button>
+              </div>
+            </div>
+            <div>
+              <h3>Выбор мерительного интрумента</h3>
+              <div style="height: 200px" class="scroll-table">
+                <table>
+                  <tr>
+                    <th>Выбранный мерительный инструмент</th>
+                  </tr>
+                  <tr v-for="(ins, inx) in state.instrumentMerList" :key="ins">
+                    <td>{{ inx + 1 }}. {{ ins.name }}</td>
+                  </tr>
+                  <tr>
+                    <td>...</td>
+                  </tr>
+                </table>
+              </div>
+              <div class="btn-control" v-if="state.hasAcess">
+                <button clas="btn-small" @click="state.instrumentMerList = []">
+                  Сбросить
+                </button>
+                <button class="btn-add btn-small" @click="addInstrument('mer')">
+                  Добавить
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hooter">
+          <div>
+            <h3>Фото и видео</h3>
+            <MediaSlider
+              v-if="state.dataMedia"
+              :static="true"
+              :data="state.dataMedia"
+              :key="state.randomDataMedia"
+              :width="'width: 31%;'"
+              :width_main="'width: 100%;'"
+            />
+          </div>
+          <div>
+            <h3>Документы</h3>
+            <table>
+              <tr>
+                <th>Файл</th>
+              </tr>
+              <tr
+                v-for="doc in state.formData
+                  ? state.formData.getAll('document')
+                  : []"
+                :key="doc"
+                class="td-row"
+              >
+                <td>{{ doc.name }}</td>
+              </tr>
+              <tr
+                v-for="doc in state.documentsOperationList"
+                :key="doc"
+                class="td-row"
+                @click="setDocs(doc)"
+              >
+                <td>{{ doc.name }}</td>
+              </tr>
+            </table>
+            <div class="btn-control" style="width: 100%" v-if="state.hasAcess">
+              <button class="btn-small" @click="openDock">Открыть</button>
+              <button class="btn-small">Удалить</button>
+              <button class="btn-small">Добавить из базы</button>
+            </div>
+            <div class="pointer-files-to-add" style="width: 100%">
+              <label for="docsFileSelectedOperation"
+                >Перенесите сюда файлы или кликните для добавления с вашего
+                компьютера.</label
+              >
+              <input
+                id="docsFileSelectedOperation"
+                @change="e => addDock(e)"
+                type="file"
+                style="display: none"
+                required
+                multiple
+              />
+            </div>
+            <ModalAddFile
+              :parametrs="state.docFiles"
+              :typeGetFile="'getfile'"
+              v-if="state.isChangeFolderFile"
+              @unmount="file_unmount"
+              :key="state.keyWhenModalGenerate"
+            />
+          </div>
+          <div>
+            <h3>Примечание</h3>
+            <textarea
+              maxlength="250"
+              cols="30"
+              rows="10"
+              v-model="state.description"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="container__out-btn-control">
+          <div class="btn-control out-btn-control wh_60p">
+            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button class="btn-status" @click="destroyModalF">
+              Печать технологического процесса
+            </button>
+            <button
+              v-if="state.hasAcess"
+              class="btn-status btn-black"
+              style="height: 0px"
+              @click="saveOperation"
+            >
+              Сохранить
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <BaseTools
+      :key="state.instrumentKey"
+      v-if="state.instrumentIsShow"
+      @unmount_instrument="unmount_instrument"
+      :listInstrument="state.instrumentList"
+      :typeInstrument="1"
+    />
+    <BaseTools
+      :key="state.metInstrumentKey"
+      v-if="state.instrumentMerIsShow"
+      @unmount_instrument="unmount_instrument_mer"
+      :listInstrument="state.instrumentMerList"
+      :typeInstrument="3"
+    />
+    <BaseTools
+      :key="state.osnInstrumentKey"
+      v-if="state.instrumentOsnIsShow"
+      @unmount_instrument="unmount_instrument_osn"
+      :listInstrument="state.instrumentOsnList"
+      :typeInstrument="2"
+    />
+    <ModalBaseEquipment
+      :key="state.eqKey"
+      v-if="state.eqIsShow"
+      @unmount_eq="unmount_eq"
+      :listEquipment="state.eqList"
+    />
+    <ModalOpenFile
+      :parametrs="state.itemFiles"
+      v-if="state.showFile"
+      :key="state.keyWhenModalGenerateFileOpen"
+    />
+  </div>
+</template>
+<script setup>
+/**
+ * [TemplateDiscovery]:
+ * /detal/add База деталей - Добавить деталь
+ * [DiscoveryConditions]:
+ * Кликнул на заголовок Технологический процесс -> Добавить операцию
+ */
+
+import { random, isEmpty } from 'lodash';
+import { PATH_TO_FILE_CDN } from '@/js/path';
+import ModalAddFile from '@/components/FileBase/ModalAddFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import MediaSlider from '@/components/FileBase/MediaSlider';
+import BaseTools from '@/components/Instrument/ModalBaseTool';
+import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment';
+import { useModal } from '@/extensions/use-modal';
+import { computed, onMounted, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useOperationStore } from '@/stores/operation';
+
+const authStore = useAuthStore();
+const operationStore = useOperationStore();
+const emit = defineEmits(['unmount']);
+const props = defineProps({
+  operation: {}
+});
+
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
+
+const state = reactive({
+  docFiles: [],
+  keyWhenModalGenerate: random(10, 999),
+  isChangeFolderFile: false,
+  formData: null,
+  dataMedia: [],
+  randomDataMedia: random(10, 999),
+  instrumentKey: random(10, 999),
+  metInstrumentKey: random(10, 999),
+  osnInstrumentKey: random(10, 999),
+  instrumentIsShow: false,
+  instrumentMerIsShow: false,
+  instrumentOsnIsShow: false,
+  instrumentList: [],
+  instrumentMerList: [],
+  instrumentOsnList: [],
+  eqIsShow: false,
+  eqList: [],
+  eqKey: random(1, 999),
+  documentsOperationList: [],
+  itemFiles: null,
+  showFile: false,
+  keyWhenModalGenerateFileOpen: random(10, 999),
+
+  preTime: 0,
+  helperTime: 0,
+  mainTime: 0,
+  generalCountTime: 0,
+
+  name: 1,
+  description: '',
+  id: null,
+  hasAcess: computed(() =>
+    authStore.hasRoleAccess('baseDetal', 'changeEverything')
+  ),
+  getTypeOperations: computed(() => operationStore.getTypeOperations)
+});
+
+const file_unmount = e => {
+  if (!e) return 0;
+  state.formData = e.formData;
+  const all = state.formData.getAll('document');
+  if (all)
+    all?.forEach(f => {
+      state.dataMedia.push({ ...f, path: f.url });
+      state.randomDataMedia = random(10, 999);
+    });
+};
+
+const unmount_instrument = inst => {
+  state.instrumentList = [];
+  inst.instrumentList.forEach(e =>
+    state.instrumentList.push({ id: e.id, name: e.name })
+  );
+
+  state.instrumentIsShow = false;
+};
+
+const unmount_instrument_mer = inst => {
+  state.instrumentMerList = [];
+  inst.instrumentList.forEach(e =>
+    state.instrumentMerList.push({ id: e.id, name: e.name })
+  );
+  state.instrumentMerIsShow = false;
+};
+const unmount_instrument_osn = inst => {
+  state.instrumentOsnList = [];
+  inst.instrumentList.forEach(e =>
+    state.instrumentOsnList.push({ id: e.id, name: e.name })
+  );
+  state.instrumentOsnIsShow = false;
+};
+const unmount_eq = eq => {
+  state.eqList = [];
+  eq.equipmentList.forEach(e => state.eqList.push({ id: e.id, name: e.name }));
+  state.eqIsShow = false;
+};
+
+const saveOperation = () => {
+  if (!state.formData) state.formData = new FormData();
+
+  state.formData.append('name', state.name);
+  state.formData.append('preTime', state.preTime);
+  state.formData.append('helperTime', state.helperTime);
+  state.formData.append('mainTime', state.mainTime);
+  state.formData.append(
+    'generalCountTime',
+    Number(state.preTime) + Number(state.helperTime) + Number(state.mainTime)
+  );
+  state.formData.append('description', state.description);
+  state.formData.append(
+    'instrumentList',
+    state.instrumentList.length ? JSON.stringify(state.instrumentList) : null
+  );
+  state.formData.append(
+    'instrumentMerList',
+    state.instrumentMerList.length
+      ? JSON.stringify(state.instrumentMerList)
+      : null
+  );
+  state.formData.append(
+    'instrumentOsnList',
+    state.instrumentOsnList.length
+      ? JSON.stringify(state.instrumentOsnList)
+      : null
+  );
+  state.formData.append(
+    'eqList',
+    state.eqList.length ? JSON.stringify(state.eqList) : null
+  );
+  if (props.operation && state.id) {
+    state.formData.append('id', state.id);
+    operationStore.updateOperation(state.formData);
+    destroyModalF();
+    emit('unmount');
+  } else {
+    operationStore.createOperation(state.formData);
+    destroyModalF();
+    emit('unmount');
+  }
+};
+
+const addDock = val => {
+  if (!val?.target?.files) return null;
+  [...val.target.files].forEach(f => {
+    state.docFiles.push(f);
+  });
+  state.keyWhenModalGenerate = random(10, 999);
+  state.isChangeFolderFile = true;
+};
+
+const addInstrument = (t = 'ins') => {
+  if (t == 'mer') {
+    state.metInstrumentKey = random(1, 999);
+    state.instrumentMerIsShow = true;
+  }
+
+  if (t == 'ins') {
+    state.instrumentKey = random(10, 999);
+    state.instrumentIsShow = true;
+  }
+
+  if (t == 'osn') {
+    state.osnInstrumentKey = random(10, 999);
+    state.instrumentOsnIsShow = true;
+  }
+};
+
+const addEquipment = () => {
+  state.eqIsShow = true;
+  state.eqKey = random(10, 999);
+};
+
+const setDocs = dc => {
+  state.itemFiles = dc;
+};
+
+const openDock = () => {
+  if (isEmpty(state.itemFiles)) return 0;
+  state.showFile = true;
+  state.keyWhenModalGenerateFileOpen = random(10, 999);
+};
+
+onMounted(async () => {
+  operationStore.getAllTypeOperations();
+
+  if (props.operation) {
+    const op = props.operation;
+    state.id = op.id;
+    state.name = op.name;
+    state.preTime = op.preTime;
+    state.helperTime = op.helperTime;
+    state.mainTime = op.mainTime;
+    state.generalCountTime =
+      Number(state.preTime) + Number(state.helperTime) + Number(state.mainTime);
+    state.description = op.description;
+
+    if (op.instrumentList) state.instrumentList = JSON.parse(op.instrumentList);
+    if (op.instrumentMerList)
+      state.instrumentMerList = JSON.parse(op.instrumentMerList);
+
+    if (op.instrumentOsnList)
+      state.instrumentOsnList = JSON.parse(op.instrumentOsnList);
+    if (op.eqList) state.eqList = JSON.parse(op.eqList);
+
+    // получать полностью всю операцию для отрисовки документов
+    const res = await operationStore.fetchOneOperationById(op.id);
+    state.documentsOperationList = res.documents;
+
+    if (res.documents)
+      res.documents.forEach(d =>
+        state.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path })
+      );
+
+    state.randomDataMedia = random(10, 999);
+  }
+});
+</script>
+
+<style scoped>
+.gen_time {
+  font-weight: bold;
+  color: #1e1e1f;
+}
+.hooter {
+  display: flex;
+}
+.hooter > div {
+  width: 32%;
+  margin: 5px;
+}
+.left_block,
+.right_block {
+  width: 48%;
+  margin: 5px;
+}
+.content_block {
+  display: flex;
+  width: 100%;
+}
+.title_p input {
+  width: 60px;
+  height: fit-content;
+}
+.title_p div {
+  width: 146px;
+  height: fit-content;
+  margin-left: 6px;
+}
+.title_p span {
+  width: 250px;
+}
+.title_p {
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+select {
+  background: none;
+  font-weight: bold;
+  font-size: 16px;
+}
+.file_container,
+.desctiption_container {
+  display: flex;
+  justify-content: space-between;
+}
+.file_container div,
+.desctiption_container div {
+  margin: 5px;
+  width: 50%;
+}
+.desctiption_container textarea {
+  width: 90%;
+}
+table {
+  width: 100%;
+}
+.delete_span {
+  font-size: 11px;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: rgb(211, 102, 102);
+  border: none;
+  font-weight: bold;
+}
+.delete_span:hover {
+  color: rgb(184, 52, 52);
+}
+.body_table_instr {
+  width: 1150px;
+  display: flex;
+}
+.table_rek {
+  width: 420px;
+}
+.table-filter-bproveder th {
+  width: 158px;
+}
+.left-block-bprovider {
+  width: 528px;
+  float: left;
+}
+.left-block-bprovider .btn-control {
+  margin-top: 20px;
+}
+.right-block-bprovider {
+  margin-left: 20px;
+  width: 1030px;
+}
+.block {
+  display: flex;
+  flex-direction: column;
+}
+.flex-box-main {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+}
+.first-block-description p {
+  margin-left: 5px;
+  float: left;
+  width: 30%;
+}
+.first-block-description input {
+  width: 150px;
+}
+textarea {
+  height: 90px;
+  width: 350px;
+  border: 1px solid #d3d3d3;
+  border-radius: 4px;
+}
+.block-d-r {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 10px;
+}
+.block-d-r > div > div {
+  margin: 5px;
+  margin-top: 10px;
+  margin-left: 5px;
+}
+.block-d-r > div {
+  width: 50%;
+}
+.block-d-r th {
+  text-align: start;
+}
+.btn-black {
+  width: max-content;
+  height: 45px;
+}
+.endgroup {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+  align-items: flex-end;
+}
+.provider_table {
+  width: 520px;
+}
+
+.main-fb-modal-block p {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.main-fb-modal-block {
+  display: flex;
+  flex-wrap: wrap;
+  width: 64%;
+  justify-content: space-between;
+}
+.main-fb-modal-block > p * {
+  margin-left: 10px;
+}
+.fb-img-block {
+  width: 36%;
+  float: left;
+  height: 190px;
+}
+.scroll-table {
+  width: 98%;
+  height: 78vh;
+}
+.out-btn-control {
+  margin-top: 10px;
+}
+.span-type-files {
+  width: 100%;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  align-items: center;
+  font-size: 70px;
+  color: #606060;
+  background: #a4a4a4;
+}
+.imgShow-modal {
+  height: 100%;
+  width: 100%;
+}
+.imgShow-modal-div {
+  display: flex;
+  justify-content: center;
+  widows: 100%;
+  height: 100%;
+}
+.content-modal-right-menu-hidden {
+  animation: width-replace 1s 1 ease;
+}
+.content-modal-right-menu-hidden > div {
+  animation: hidden-content-replace 1s 1 ease;
+}
+.content-modal-right-menu {
+  animation: width 1s 1 ease;
+  height: 100vh;
+  width: 70%;
+}
+.left-block-modal {
+  width: 30%;
+  height: 10000px;
+  animation: width-right 1s 1 ease;
+}
+.left-block-modal-hidden {
+  animation: width-right-replace 1s 1 ease;
+}
+.content-modal-right-menu > div {
+  animation: hidden-content 1s 1 ease;
+}
+@keyframes width {
+  from {
+    width: 1%;
+  }
+  to {
+    width: 70%;
+  }
+}
+@keyframes width-right {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 30%;
+  }
+}
+@keyframes hidden-content {
+  from {
+    opacity: 0;
+  }
+  80% {
+    opacity: 0;
+  }
+  90% {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes width-replace {
+  from {
+    width: 30vw;
+  }
+  to {
+    width: 00vw;
+  }
+}
+@keyframes width-right-replace {
+  from {
+    width: 70vw;
+  }
+  to {
+    width: 0vw;
+  }
+}
+@keyframes hidden-content-replace {
+  from {
+    opacity: 1;
+  }
+  20% {
+    opacity: 0;
+  }
+  to {
+    opacity: 0;
+  }
+}
+</style>

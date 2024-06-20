@@ -195,7 +195,7 @@
       </button>
       <button class="btn-status btn-black" @click="saveData">Сохранить</button>
     </div>
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.keyWhenModalGenerateFileOpen"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -215,7 +215,7 @@ import { computed, onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import DatePicterCustom from '@/UI/DatePicter';
 import { photoPreloadUrl, showMessage } from '@/js/';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { isEmpty, random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/js/path';

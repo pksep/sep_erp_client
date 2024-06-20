@@ -65,14 +65,14 @@
         :file="state.itemFiles"
       />
     </div>
-    <AddFile
+    <ModalAddFile
       :parametrs="state.docFiles"
       v-if="state.isChangeFolderFile"
       @unmount="unmount"
       :return_files="state.push"
       :key="state.keyWhenModalGenerate"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.showModalOpenFile"
       @unmount="unmount"
@@ -92,8 +92,8 @@ import { showMessage } from '@/js/';
 import { computed, reactive } from 'vue';
 import Assign from '@/components/FileBase/Assign';
 import ModalPromptMini from '@/UI/ModalPromptMini';
-import AddFile from '@/components/FileBase/AddFile';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalAddFile from '@/components/FileBase/ModalAddFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import NodeTable from '@/components/FileBase/NodeTable';
 import FileWindow from '@/components/FileBase/FileWindow';
 import { useFilesStore } from '@/stores/files.ts';
@@ -156,10 +156,12 @@ const changeEnv = env => {
 };
 
 const getFilesToClick = file => {
-  filesStore.fetchFileById(file.id).then(res => {
-    state.itemFiles = { ...res, type_open_modal: 'edit' };
-    state.nodeTableKey = random(5, 999);
-  });
+  if (file.id !== state.itemFiles?.id) {
+    filesStore.fetchFileById(file.id).then(res => {
+      state.itemFiles = { ...res, type_open_modal: 'edit' };
+      state.nodeTableKey = random(5, 999);
+    });
+  }
 };
 
 const dbPushFile = file => {

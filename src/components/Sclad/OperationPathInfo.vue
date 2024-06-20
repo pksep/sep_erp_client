@@ -111,7 +111,7 @@
         </tr>
       </tbody>
     </table>
-    <DescriptionModal
+    <ModalDescription
       v-if="state.show_des"
       :key="state.descriptionKey"
       :parametrs="state.description"
@@ -137,7 +137,7 @@
 import { random } from 'lodash';
 import { returnKolvoCreate } from '@/js/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
-import DescriptionModal from '@/UI/DescriptionModal';
+import ModalDescription from '@/UI/ModalDescription';
 import { worksHors, workingForMarks } from '@/js/operation';
 import { showMessage } from '@/js';
 import { eSelectSpan } from '@/js/methods';

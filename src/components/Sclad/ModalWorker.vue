@@ -94,7 +94,7 @@
         </div>
       </div>
     </div>
-    <TreatmentEdit
+    <ModalEditTreatment
       v-if="state.treatment"
       :type_treatment="state.type_treatment"
       :treatment="state.treatment"
@@ -114,14 +114,19 @@
 
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import TreatmentEdit from '@/components/Sclad/EditTreatment';
+import ModalEditTreatment from '@/components/Sclad/ModalEditTreatment';
 import { onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useWorkingStore } from '@/stores/working';
 
 const workingsStore = useWorkingStore();
 
-const emit = defineEmits(['unmount_working']);
+const emit = defineEmits([
+  'unmount_working',
+  'unmountUpdateTreatment',
+  'unmountDeleteTreatment'
+]);
+
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
 const props = defineProps({
@@ -149,8 +154,13 @@ const state = reactive({
   loader: false
 });
 
-const unmount_treatment = () => {
+const unmount_treatment = treatment => {
   emit('unmount_working', props.select_worker_id);
+  if (treatment && state.treatment) {
+    state.treatment.count_shipments =
+      treatment.count_shipments || state.treatment.count_shipments;
+  }
+
   state.treatment = null;
   state.type_treatment = null;
 };
@@ -159,11 +169,13 @@ const delPos = async pos => {
   const res = await workingsStore.fetchWorkingItemDelete(pos.id);
   if (res) {
     state.komplect = state.komplect.filter(el => el.id !== pos.id);
-    return showMessage('', 'Металлообработка перенесана в архив', 's');
+    emit('unmountDeleteTreatment', pos.id);
+    return showMessage('', 'Закакз склада перенесен в архив', 's');
   } else showMessage('', 'Произошла ошибка', 'e');
 };
 
 const editWorksType = work => {
+  console.log(work, 'work');
   state.treatment = work;
   state.type_treatment = work.type;
   state.treatment_key = random(1, 999);

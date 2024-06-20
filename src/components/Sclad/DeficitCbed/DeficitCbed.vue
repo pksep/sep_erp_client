@@ -221,12 +221,12 @@
       :acess="state.hasAcess"
       @unmount="unmount_start_production"
     />
-    <DescriptionModal
+    <ModalDescription
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <NormTimeOperation
+    <ModalNormTimeOperation
       v-if="state.showNormTimeOperation"
       :key="state.normTimeOperationKey"
       :izdelie="state.select_izd"
@@ -237,7 +237,7 @@
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
     />
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       :izd="state.izdForSchipment"
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
@@ -257,11 +257,11 @@ import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import { returnShipmentsDate } from '../../../js/operation';
-import DescriptionModal from '@/UI/DescriptionModal';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
+import ModalDescription from '@/UI/ModalDescription';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import NormTimeOperation from '@/components/Sclad/NormTimeOperationModal';
+import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';

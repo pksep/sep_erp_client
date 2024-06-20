@@ -1,6 +1,7 @@
 import Req, { Reqi } from '@/js/req';
 import { differencesShipments, comparison, shipmentsNull } from '@/js/';
 import { defineStore } from 'pinia';
+import { ShipmentsListPagination } from './dto/shipments.dto';
 
 export const useShipmentStore = defineStore('shipments', {
   state: () => ({
@@ -301,24 +302,23 @@ export const useShipmentStore = defineStore('shipments', {
       return result;
     },
 
-    async fetchAllShipmentsAssemblePagination({
-      light = false,
-      currentPage,
-      searchString,
-      modelsInclude
-    }) {
-      const res = await Req(`api/shipments/assemble/pagination/${light}`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          modelsInclude,
-          page: currentPage,
-          searchString
-        })
-      });
+    async fetchAllShipmentsListPagination(data: ShipmentsListPagination) {
+      const res = await Req(
+        `api/shipments/shipments-list/pagination/${data.light}`,
+        {
+          method: 'post',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            modelsInclude: data.modelsInclude,
+            page: data.page,
+            searchString: data.searchString,
+            attributes: data.attributes
+          })
+        }
+      );
       if (!res.ok) return false;
 
       const result = await res.json();

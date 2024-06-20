@@ -29,7 +29,7 @@
         <div>
           <h3>Фильтр по материалу</h3>
           <div>
-            <CustomTable :return="'true'" @unmount="unmount_table_material" />
+            <CustomTable :width="150" @unmount="unmount_table_material" />
           </div>
           <div class="btn-control">
             <button class="btn-small" @click="clearFilterByNode">
@@ -114,9 +114,9 @@
                 <div>
                   <h3>Поставляемый материал</h3>
                   <TableMaterialFilter
-                    :id_product="state.id_product"
-                    :key="state.table_key"
-                    :is_empty="state.is_empty"
+                    :providerId="state.provider.id"
+                    @unmount="unmount_table_material"
+                    :width="120"
                   />
                 </div>
               </div>
@@ -207,12 +207,12 @@
       </div>
     </div>
     <router-view />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <AddOrder
+    <ModalAddOrder
       :key="state.keyDelivModal"
       v-if="state.param_deliv"
       :only_view="true"
@@ -224,8 +224,8 @@
 
 <script setup>
 import random from 'lodash';
-import OpensFile from '@/components/FileBase/OpenFile';
-import AddOrder from '@/components/Sclad/OrderSuppliers/AddOrder';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import ModalAddOrder from '@/components/Sclad/OrderSuppliers/ModalAddOrder';
 import CustomTable from '@/components/BaseProvider/TableMaterila';
 import TableProvider from '@/components/BaseProvider/TableProvider';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
@@ -263,7 +263,7 @@ const state = reactive({
 
   loader: false,
   detals_order: [],
-
+  getSetProvider: computed(() => providerStore.getSetProvider),
   allProvider: computed(() => providerStore.allProvider),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseProvider', 'changeEverything')
@@ -281,28 +281,29 @@ const openDeliveries = deliv => {
 
 const setProvider = provider => {
   if (!provider) return false;
+  if (state.getSetProvider?.id !== provider.id) {
+    providerStore.setProviderState(provider);
+    state.materials = provider.materials;
+    if (state.materials.length) {
+      state.table_key = random(1, 999);
+      state.id_product = provider.id;
+      state.is_empty = false;
+    } else {
+      state.is_empty = true;
+      state.table_key = random(1, 999);
+    }
 
-  providerStore.setProviderState(provider);
-  state.materials = provider.materials;
-  if (state.materials.length) {
-    state.table_key = random(1, 999);
-    state.id_product = provider.id;
-    state.is_empty = false;
-  } else {
-    state.is_empty = true;
-    state.table_key = random(1, 999);
+    state.provider = provider;
+    state.obj.name = provider.name;
+    state.obj.inn = provider.inn;
+    state.obj.cpp = provider.cpp;
+    state.obj.description = provider.description;
+    if (provider.contacts) state.obj.contact = JSON.parse(provider.contacts);
+
+    if (provider.rekvisit) state.obj.rekvisit = JSON.parse(provider.rekvisit);
+
+    if (provider.documents) state.obj.documents = provider.documents;
   }
-
-  state.provider = provider;
-  state.obj.name = provider.name;
-  state.obj.inn = provider.inn;
-  state.obj.cpp = provider.cpp;
-  state.obj.description = provider.description;
-  if (provider.contacts) state.obj.contact = JSON.parse(provider.contacts);
-
-  if (provider.rekvisit) state.obj.rekvisit = JSON.parse(provider.rekvisit);
-
-  if (provider.documents) state.obj.documents = provider.documents;
 };
 
 const clickDoc = files => {
@@ -408,7 +409,7 @@ const getDetals = order => {
 
 textarea {
   height: 90px;
-  width: 99%;
+  width: 75%;
   border: 1px solid #d3d3d3;
   border-radius: 4px;
 }

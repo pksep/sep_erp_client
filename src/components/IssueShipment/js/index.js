@@ -24,21 +24,22 @@ async function checkedJsonList(izd, state, firstCalled = false) {
   recursive = checkPath();
 
   if (izd.listCbed) {
-    const list_cbed = izd.listCbed;
+    const { cbedList } = await parseListsToForamt(izd.listCbed);
+
     // Если нет сборок в связях - берем их из списка сборок
     if (!izd.cbeds)
-      izd.cbeds = list_cbed.map(el => {
+      izd.cbeds = cbedList.map(el => {
         return {
           ...el
         };
       });
 
     // Добавляем каждую сборку в список
-    await pushElement(izd.cbeds, list_cbed, 'cbed', state, firstCalled);
+    await pushElement(izd.cbeds, cbedList, 'cbed', state, firstCalled);
 
     // Пробегаемся по писку сборок и получаем для
     // них полные данне, чтобы рекурсивно получить содержимое
-    for (const cb of list_cbed) {
+    for (const cb of cbedList) {
       const res = await store().cbedStore.getOneCbEdSpetification({
         id: cb.id,
         is_full: true
@@ -156,8 +157,7 @@ async function pushElement(
     let quantity = 1;
     let find = false;
     element.type = type;
-    element.obj = { id: element.id, articl: element.articl || element.art };
-
+    element.obj = { id: element.id, articl: element?.articl || element?.art };
     // Проходим по распарсеному списку
     for (const item of list_pars) {
       let id;
@@ -178,7 +178,7 @@ async function pushElement(
 
       if (element.id == id) {
         find = true;
-        quantity = Number(item.quantity);
+        quantity = Number(item?.kol || item?.quantity);
         if (type == 'detal') element.zag = item?.zag;
       }
     }
@@ -194,7 +194,7 @@ async function pushElement(
     const cDubl = checkDublecate(arr, element);
 
     if (cDubl !== null) {
-      arr[cDubl].quantity += Number(quantity);
+      arr[cDubl].kol += Number(quantity);
       if (type == 'material') {
         if (element.LEN)
           arr[cDubl].obj.LEN = Number(arr[cDubl].obj.LEN) + Number(element.LEN);
@@ -211,7 +211,7 @@ async function pushElement(
   // Проверка и добавление элемента
   async function chechAndAddElement(arr, element, quantity, type) {
     const check_dublecate = checkDublecate(arr, element);
-    if (check_dublecate) arr[check_dublecate].quantity += Number(quantity);
+    if (check_dublecate) arr[check_dublecate].kol += Number(quantity);
     else {
       let ava_path;
       if (type == 'detal' || type == 'cbed') {
@@ -243,7 +243,7 @@ async function pushElement(
           arr.push({
             type,
             obj: { ...element },
-            quantity: Number(quantity),
+            kol: Number(quantity),
             ava_path
           });
         }
@@ -251,7 +251,7 @@ async function pushElement(
         arr.push({
           type,
           obj: { ...element },
-          quantity: Number(quantity),
+          kol: Number(quantity),
           ava_path
         });
       }
@@ -268,6 +268,38 @@ function checkDublecate(arr, res) {
   }
   return null;
 }
+const parseListsToForamt = (cbedListFromProp = [], detalListFromProp = []) => {
+  let cbedList = [];
+  let detalList = [];
+
+  if (typeof cbedListFromProp === 'string') {
+    cbedList = JSON.parse(cbedListFromProp).map(currentObject => {
+      return {
+        id: currentObject.cb.id,
+        articl: currentObject.art,
+        quantity: currentObject.kol,
+        units: currentObject.ez,
+        name: currentObject.cb.name
+      };
+    });
+  } else {
+    cbedList = cbedListFromProp || [];
+  }
+  if (typeof detalListFromProp === 'string') {
+    detalList = JSON.parse(detalListFromProp).map(currentObject => {
+      return {
+        id: currentObject.det.id,
+        articl: currentObject.art,
+        quantity: currentObject.kol,
+        units: currentObject.ez,
+        name: currentObject.det.name
+      };
+    });
+  } else {
+    detalList = detalListFromProp || [];
+  }
+  return { cbedList, detalList };
+};
 
 /**
  * Сюда попадает изделие с сборками и деталями
@@ -275,19 +307,21 @@ function checkDublecate(arr, res) {
  */
 async function parserListIzd(res, quantity = 1, state) {
   try {
-    const cbeds = res?.listCbed || [];
-    const detals = res?.listDetal || [];
-
-    for (const inx in cbeds) {
+    const { cbedList, detalList } = await parseListsToForamt(
+      res?.listCbed,
+      res?.listDetal
+    );
+    const cbeds = [];
+    cbedList.forEach(async cbed => {
       const ress = await store().cbedStore.getOneCbEdSpetification({
-        id: cbeds[inx].id,
+        id: cbed.id,
         is_full: false
       });
-      if (ress) cbeds[inx] = ress;
-    }
+      if (ress) cbeds.push(ress);
+    });
 
     for (let i = 0; i < quantity; i++)
-      await checkedJsonList({ ...res, cbeds, detals }, state, false);
+      await checkedJsonList({ ...res, cbeds, detalList }, state, false);
   } catch (e) {
     console.error(e);
   }

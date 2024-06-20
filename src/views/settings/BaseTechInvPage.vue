@@ -3,11 +3,18 @@
     <h3>9. База непроизводственной техники и инвентаря (типы и подтипы)</h3>
     <div class="cont">
       <div class="cont scroll-table scrolls-type-490">
-        <DynamicComponentTable
+        <PaginationTable
+          ref="typeInventarRef"
+          :items="state.getTypeInventary"
+          :count="state.getTypeInventaryCount"
+          :subTypeId="state.subTypeId"
+          :typeId="state.typeId"
           :title="'Тип'"
-          :items="state.getTInventary"
-          @search="searchT"
-          @clickMat="clickTInventary"
+          :isTypeTable="true"
+          :type="'typeInventary'"
+          @paginationfunction="inventaryStore.fetchInventaryTypePagination"
+          @unmount_clear_items="clearInventaryType"
+          @clickItem="clickItem"
         />
       </div>
       <div class="btn-control">
@@ -26,12 +33,17 @@
     </div>
     <div class="cont">
       <div class="cont scroll-table scrolls-type-490">
-        <DynamicComponentTable
+        <PaginationTable
+          ref="subtypeInventaryRef"
+          :items="state.getSubtypeInventary"
+          :count="state.getSubtypeInventaryCount"
+          :subTypeId="state.subTypeId"
+          :typeId="state.typeId"
           :title="'Подтип'"
-          :items="state.getPTInventary"
-          :type="'PT'"
-          @search="searchTP"
-          @clickMat="clickPTInventary"
+          :type="'subtypeInventary'"
+          @paginationfunction="inventaryStore.fetchInventarySubypePagination"
+          @unmount_clear_items="clearInventarySubtype"
+          @clickItem="clickItem"
         />
       </div>
       <div class="btn-control" v-if="state.hasAcess">
@@ -54,25 +66,30 @@
 </template>
 <script setup>
 import { random } from 'lodash';
-import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ModalAddEdit from '@/components/Inventary/ModalAddEdit';
 import { showMessage } from '@/js';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useInventaryStore } from '@/stores/inventary';
+import PaginationTable from '@/UI/PaginationTable.vue';
 
 const inventaryStore = useInventaryStore();
 const authStore = useAuthStore();
 const state = reactive({
   keyModalInventary: random(1, 999),
   showModalInventary: false,
-  inventaryT: null,
-  inventaryPT: null,
+  inventaryType: null,
+  inventarySubtype: null,
   parametrs: null,
   loader: false,
-
-  getTInventary: computed(() => inventaryStore.getTInventary),
-  getPTInventary: computed(() => inventaryStore.getPTInventary),
+  typeId: null,
+  subTypeId: null,
+  getTypeInventaryCount: computed(() => inventaryStore.getTypeInventaryCount),
+  getSubtypeInventaryCount: computed(
+    () => inventaryStore.getSubtypeInventaryCount
+  ),
+  getTypeInventary: computed(() => inventaryStore.getTypeInventary),
+  getSubtypeInventary: computed(() => inventaryStore.getSubtypeInventary),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'settings',
@@ -82,14 +99,15 @@ const state = reactive({
     )
   )
 });
-
+const subtypeInventaryRef = ref(null);
+const typeInventarRef = ref(null);
 const unmount = res => {
   if (!res) return 0;
 
   if (res.type == 'TYPE') {
     if (res.action == 'edit')
       inventaryStore.updateNewTInventary({
-        id: state.inventaryT.id,
+        id: state.inventaryType.id,
         name: res.name
       });
     if (res.action == 'create')
@@ -99,45 +117,54 @@ const unmount = res => {
   }
   if (res.type == 'PODTYPE') {
     if (res.action == 'create') {
-      if (!state.inventaryT)
+      if (!state.inventaryType)
         return showMessage('', 'Сначала выберите тип', 'w');
 
       inventaryStore.addNewPTInventary({
         name: res.name,
-        inventary_type_id: state.inventaryT.id
+        inventary_type_id: state.inventaryType.id
       });
     }
     if (res.action == 'edit')
       inventaryStore.updatePTInventary({
-        id: state.inventaryPT.id,
+        id: state.inventarySubtype.id,
         name: res.name
       });
   }
 };
+const clickItem = async (inventary, type) => {
+  state.loader = true;
 
-const searchT = val => {
-  inventaryStore.searchTInventary(val);
-};
+  if (type === 'typeInventary') {
+    if (state.typeId === inventary.id) {
+      state.typeId = null;
+      state.subTypeId = null;
+      subtypeInventaryRef.value.clearFilters();
+      state.loader = false;
+      return;
+    }
+    state.inventaryType = inventary;
+    state.subTypeId = null;
+    state.typeId = inventary.id;
+  }
 
-const searchTP = val => {
-  inventaryStore.searchPTInventary(val);
-};
+  if (type === 'subtypeInventary') {
+    if (state.subTypeId === inventary.id) {
+      state.subTypeId = null;
+      state.loader = false;
+      return;
+    }
+    state.inventarySubtype = inventary;
+    state.subTypeId = inventary.id;
+  }
 
-const clickTInventary = inventary => {
-  if (state.inventaryT && state.inventaryT.id == inventary.id)
-    return inventaryStore.resetFilterTInventary();
-  state.inventaryT = inventary;
-  inventaryStore.filterPTByTInvetary(inventary);
-};
-
-const clickPTInventary = inventary => {
-  state.inventaryPT = inventary;
+  state.loader = false;
 };
 
 const create = (inventary, type = 'create') => {
   if (inventary == 'PODTYPE') {
-    if (!state.inventaryT) return 0;
-    state.parametrs = { inventary, type, parent: state.inventaryT };
+    if (!state.inventaryType) return 0;
+    state.parametrs = { inventary, type, parent: state.inventaryType };
   }
   if (inventary == 'TYPE') state.parametrs = { inventary, type };
 
@@ -147,38 +174,36 @@ const create = (inventary, type = 'create') => {
 
 const edit = (inventary, type = 'edit') => {
   if (inventary == 'TYPE') {
-    if (!state.inventaryT) return 0;
+    if (!state.inventaryType) return 0;
     state.parametrs = {
       inventary,
       type,
-      data: { name: state.inventaryT.name }
+      data: { name: state.inventaryType.name }
     };
   }
 
   if (inventary == 'PODTYPE') {
-    if (!state.inventaryPT) return 0;
+    if (!state.inventarySubtype) return 0;
     state.parametrs = {
       inventary,
       type,
-      parent: state.inventaryT,
-      data: { name: state.inventaryPT.name }
+      parent: state.inventaryType,
+      data: { name: state.inventarySubtype.name }
     };
   }
   state.keyModalInventary = random(2, 999);
   state.showModalInventary = true;
 };
-
-const remove = async type => {
-  if (type == 'TYPE' && state.inventaryT)
-    await inventaryStore.removeTInventary(state.inventaryT.id);
-  if (type == 'PODTYPE' && state.inventaryPT)
-    await inventaryStore.removePTInventary(state.inventaryPT.id);
+const clearInventaryType = () => {
+  inventaryStore.clearInventaryType();
 };
-
-onMounted(async () => {
-  state.loader = true;
-  await inventaryStore.fetchAllInventary();
-  await inventaryStore.fetchAllPInventary();
-  state.loader = false;
-});
+const clearInventarySubtype = () => {
+  inventaryStore.clearInventarySubtype();
+};
+const remove = async type => {
+  if (type == 'TYPE' && state.inventaryType)
+    await inventaryStore.removeTInventary(state.inventaryType.id);
+  if (type == 'PODTYPE' && state.inventarySubtype)
+    await inventaryStore.removePTInventary(state.inventarySubtype.id);
+};
 </script>

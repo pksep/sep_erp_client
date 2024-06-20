@@ -57,7 +57,7 @@ import { useAuthStore } from '@/stores/auth.ts';
 import {
   useProductionTaskStore,
   StatusProductionTask
-} from '../../stores/production_task';
+} from '../../stores/production-task';
 
 const authStore = useAuthStore();
 const productionTaskStore = useProductionTaskStore();

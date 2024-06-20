@@ -42,7 +42,7 @@
       />
     </div>
 
-    <WorkingsOperations
+    <ModalWorkingsOperations
       @unmount="unmountWorkingOperation"
       :onlySelected="true"
       :key="state.operationModalKey"
@@ -55,10 +55,12 @@
       :get_one="true"
       @unmount="unmountUserModal"
     />
-    <ShipmentsListModal
+    <ModalShipmentsList
       :key="state.shipmentsModalKey"
       v-if="state.shipmentsModalKey"
       :modelsInclude="state.shipmentsInclude"
+      :showProductName="true"
+      :showBuyerName="true"
       :byCustomer="state.shipmentsCustomer"
       @unmount_set="data => unmountShipments(ShipmentsType.buyer, data)"
       @unmount_set_work="data => unmountShipments(ShipmentsType.sclad, data)"
@@ -73,9 +75,9 @@ import SelectObject from '@/UI/SelectObject';
 import { IStateBoardFilter } from './interfaces/interface';
 import MiniNavigation from '@/UI/MiniNavigation';
 import ModalUsersList from '@/components/Users/ModalListUser';
-import WorkingsOperations from '@/components/Sclad/WorkingsOperations';
-import ShipmentsListModal from '@/components/IssueShipment/ShipmentsListModal';
-import { WorkingType } from '../../../stores/production_task';
+import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
+import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
+import { WorkingType } from '../../../stores/production-task';
 
 enum ShipmentsType {
   sclad = 'sclad',

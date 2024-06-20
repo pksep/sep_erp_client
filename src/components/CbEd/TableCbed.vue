@@ -1,9 +1,13 @@
 <template>
   <Loader v-if="state.loader" />
   <BasePaginationTable
+    :width="props.width"
     type="cbed"
     @paginationFetch="
       data => {
+        if (props.idsToIgnore.length) {
+          data.idsToIgnore = props.idsToIgnore;
+        }
         cbedStore.getAllCbedPagination(data);
       }
     "
@@ -69,6 +73,14 @@ const props = defineProps({
   listCbed: {
     type: Array,
     default: () => []
+  },
+  idsToIgnore: {
+    type: Array,
+    default: () => []
+  },
+  width: {
+    type: String,
+    default: '470px'
   }
 });
 const emit = defineEmits(['unmount_set_cbed', 'unmount_db_set_cbed']);

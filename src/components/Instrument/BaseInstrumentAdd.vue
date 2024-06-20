@@ -25,14 +25,14 @@
           <div>
             <DynamicComponentTable
               :title="'Тип (инструмента или оснастки)'"
-              :items="state.allTInstrument"
+              :items="state.allTypeInstrument"
               :width="'width-260'"
               @search="serhType"
               @clickMat="clickTInstrument"
             />
             <DynamicComponentTable
               :title="'Подтип'"
-              :items="state.allPTInstrument"
+              :items="state.allSubtypeInstrument"
               :width="'width-260'"
               @search="serhPType"
               @clickMat="clickPTInstrument"
@@ -66,6 +66,16 @@
             <p>
               <span>Мин. остаток на складе: </span>
               <input type="text" v-model.trim="state.obj.min_remaining" />
+            </p>
+            <p>
+              <span>Ответственный: </span> {{ state.responsible_user?.login }}
+
+              <img
+                src="@/assets/img/link.jpg"
+                @click="selectUser()"
+                class="link_img"
+                atl="Показать"
+              />
             </p>
           </div>
         </div>
@@ -127,7 +137,7 @@
         Сохранить
       </button>
     </div>
-    <ListProvider
+    <ModalListProvider
       @unmount="pushProvider"
       :key="state.keyWhenModalListProvider"
       v-if="state.showProvider"
@@ -138,16 +148,23 @@
       :fileArrModal="state.arrFileGet"
       @unmount="unmount_filemodal"
     />
+    <ModalUsersList
+      v-if="state.keyModalUser"
+      :key="state.keyModalUser"
+      :get_one="true"
+      @unmount="unmount_user"
+    />
     <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
+import ModalUsersList from '@/components/Users/ModalListUser';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
-import ListProvider from '@/components/BaseProvider/ListProvider';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { computed, onMounted, reactive } from 'vue';
@@ -180,6 +197,8 @@ const state = reactive({
     min_remaining: '',
     description: ''
   },
+  responsible_user: null,
+  keyModalUser: 0,
   fileModalKey: random(1, 999),
   showModalFile: false,
   arrFileGet: [],
@@ -188,8 +207,8 @@ const state = reactive({
   loader: false,
   attention: false,
 
-  allTInstrument: computed(() => instrumentStore.allTInstrument),
-  allPTInstrument: computed(() => instrumentStore.allPTInstrument),
+  allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
+  allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
   getLinkIdInstrument: computed(() => instrumentStore.getLinkIdInstrument),
 
   hasAcess: computed(() =>
@@ -202,6 +221,12 @@ const unmount_filemodal = res => {
   state.arrFileGet.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
   );
+};
+const unmount_user = async user => {
+  state.responsible_user = user;
+};
+const selectUser = () => {
+  state.keyModalUser = random(1, 999);
 };
 const addProvider = () => {
   state.showProvider = true;
@@ -238,6 +263,10 @@ const addInstrument = async () => {
   state.formData.append('parentId', state.PTInstrument.id);
   state.formData.append('providers', state.providersId);
   state.formData.append('attention', state.attention);
+  state.formData.append(
+    'responsible_user_id',
+    state.responsible_user?.id || null
+  );
 
   const file_arr = state.arrFileGet.map(file => file.id);
   state.formData.append('documents_base', JSON.stringify(file_arr));
@@ -281,11 +310,11 @@ const exit = () => {
 
 onMounted(async () => {
   state.loader = true;
-  await instrumentStore.fetchAllInstruments();
+  await instrumentStore.fetchAllInstrumentsType();
   instrumentStore.getInstansTools(state.getLinkIdInstrument || 0);
   if (!state.getLinkIdInstrument) {
-    await instrumentStore.fetchAllInstruments();
-    await instrumentStore.getPTInstrumentList();
+    await instrumentStore.fetchAllInstrumentsType();
+    await instrumentStore.fetchAllInstrumentsSubtype();
   }
   state.loader = false;
 });

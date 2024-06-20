@@ -113,7 +113,7 @@
 import { random } from 'lodash';
 import { reactive, computed, onMounted } from 'vue';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMaterialStore } from '@/stores/material';
 

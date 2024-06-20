@@ -71,7 +71,7 @@
     @unmount_material="responsMaterials"
     :getOneMaterial="true"
   />
-  <ListProvider
+  <ModalListProvider
     @unmount="responsProvider"
     :key="state.generateKeyBFProvider"
     v-if="state.showBFProvider"
@@ -103,7 +103,7 @@ import BaseTools from '@/components/Instrument/ModalBaseTool';
 import ModalBaseBuyer from '@/components/BaseBuyer/ModalBaseBuyer';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
-import ListProvider from '@/components/BaseProvider/ListProvider';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
 import ModalBaseInventary from '@/components/Inventary/ModalBaseInventary';
 import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';

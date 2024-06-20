@@ -159,6 +159,7 @@ const infoModalProduct = product => {
 };
 
 const setDetals = async ({ detal, e }) => {
+  if (state.selectedDetal?.id === detal.id) return;
   const res = await detalStore.getOneDetal(detal.id);
   state.selectedDetal = res;
   detalStore.addOneSelectDetal(res);
@@ -180,7 +181,6 @@ const setCbed = async ({ cbed, e }) => {
     state.oneProductListDetal = [];
     return (state.selectedCbEd = null);
   }
-
   const res = await cbedStore.getOneCbEdById(cbed.id);
   if (!res) return false;
 

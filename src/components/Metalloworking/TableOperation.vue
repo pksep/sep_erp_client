@@ -14,7 +14,7 @@
         </select>
       </p>
     </div>
-    <h4>Сортировка по родителю по родителю:</h4>
+    <h4>Сортировка по родителю:</h4>
     <SelectObject @unmount="unmountSelectObject" />
 
     <div class="body_container">
@@ -540,12 +540,12 @@
     <div v-if="state.getMetaloworkings.length == 0" style="margin-top: 20px">
       Операций не найдено
     </div>
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <DescriptionModal
+    <ModalDescription
       v-if="state.description"
       :key="state.descriptionKey"
       :parametrs="state.description"
@@ -557,7 +557,7 @@
       :type_izd="'det'"
       @unmount="unmount_marks"
     />
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :izd="state.izdForSchipment"
@@ -575,7 +575,7 @@
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
     />
-    <OperationPathModal
+    <ModalOperationPathMetaloworking
       @unmount="unmount_operation_path_metal"
       :metaloworkingId="state.metaloworking_props.id"
       v-if="state.keyOperationPathModal"
@@ -587,6 +587,12 @@
 </template>
 
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /complectmetall
+ * [DiscoveryConditions]:
+ *
+ */
 import random from 'lodash';
 import * as XLSX from 'xlsx';
 import print from 'print-js';
@@ -600,18 +606,18 @@ import {
 } from '@/js/operation';
 import SelectObject from '@/UI/SelectObject';
 import ModalMark from '@/components/Sclad/ModalMark';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/js/';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import DescriptionModal from '@/UI/DescriptionModal';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
+import ModalDescription from '@/UI/ModalDescription';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProductList from '@/components/BaseProduct/ModalProductList';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { moreMinusNum } from '@/js/methods';
 import { useRouter } from 'vue-router';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
-import { usePrintTable } from '@/extensions/usePrintTable';
+import { usePrintTable } from '@/extensions/use-print-table';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useDetalStore } from '@/stores/detal';

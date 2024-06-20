@@ -77,7 +77,7 @@
           }
         "
       />
-      <OpensFile
+      <ModalOpenFile
         :parametrs="itemFiles"
         v-if="itemFiles != null"
         :key="keyWhenModalGenerateFileOpen"
@@ -89,7 +89,7 @@
 <script setup>
 import random from 'lodash';
 import { ref, computed, onMounted } from 'vue';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import { useMaterialStore } from '@/stores/material';
 
@@ -190,31 +190,34 @@ const clickMat = async (mat, type) => {
   }
 
   if (type === 'material') {
-    material.value = mat;
-    const materialData = await materialStore.fetchGetOneMaterial({
-      id: mat.id,
-      light: true
-    });
-    const includes = await materialStore.getIncludeForMaterial({
-      id: materialData.id,
-      includes: ['documents', 'detals', 'cbeds', 'products', 'providers']
-    });
-    material.value = materialData;
+    if (material.value?.id !== mat.id) {
+      material.value = mat;
+      const materialData = await materialStore.fetchGetOneMaterial({
+        id: mat.id,
+        light: true
+      });
+      const includes = await materialStore.getIncludeForMaterial({
+        id: materialData.id,
+        includes: ['documents', 'detals', 'cbeds', 'products', 'providers']
+      });
+      material.value = materialData;
 
-    if (includes) {
-      material.value.documents = includes.documents;
-      material.value.detals = includes.detals;
-      material.value.cbeds = includes.cbeds;
-      material.value.products = includes.products;
-      material.value.providers = includes.providers;
-    }
+      if (includes) {
+        material.value.documents = includes.documents;
+        material.value.detals = includes.detals;
+        material.value.cbeds = includes.cbeds;
+        material.value.products = includes.products;
+        material.value.providers = includes.providers;
+      }
 
-    if (material.value.documents && material.value.documents.length > 0) {
-      itemFiles.value = material.value.documents;
-      keyWhenModalGenerateFileOpen.value = random(10, 999);
+      if (material.value.documents && material.value.documents.length > 0) {
+        itemFiles.value = material.value.documents;
+        keyWhenModalGenerateFileOpen.value = random(10, 999);
+      }
+      emit('set_material', material.value);
     }
   }
-  emit('set_material', material.value);
+
   loader.value = false;
 };
 

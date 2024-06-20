@@ -40,7 +40,7 @@
             />
             <DynamicComponentTable
               :title="'Подтип'"
-              :items="state.allEquipmentPType"
+              :items="state.allEquipmentSubtype"
               :width="'width-260'"
               @search="searhPType"
               @clickMat="clickEquipmentPT"
@@ -129,7 +129,7 @@
             Добавить из базы
           </button>
         </div>
-        <AddFile
+        <ModalAddFile
           :parametrs="state.docFiles"
           :typeGetFile="'getfile'"
           v-if="state.isChangeFolderFile"
@@ -144,7 +144,7 @@
         Сохранить
       </button>
     </div>
-    <ListProvider
+    <ModalListProvider
       @unmount="pushProvider"
       :key="state.keyWhenModalListProvider"
       v-if="state.showProvider"
@@ -167,10 +167,10 @@
 <script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import AddFile from '@/components/FileBase/AddFile';
+import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
-import ListProvider from '@/components/BaseProvider/ListProvider';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
@@ -219,7 +219,7 @@ const state = reactive({
   attention: false,
   dataMedia: [],
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
-  allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
+  allEquipmentSubtype: computed(() => equipmentStore.allEquipmentSubtype),
   getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseEquipment', 'changeEverything')

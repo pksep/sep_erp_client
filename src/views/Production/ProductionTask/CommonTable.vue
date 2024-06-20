@@ -25,7 +25,6 @@
           <th>Время изготовления 1шт</th>
           <th>Свое кол-во</th>
           <th>Время изготовления СВОЕГО КОЛ-ВО</th>
-          <th>Выбрать исполнителей</th>
           <th @click="selectAllItem" style="cursor: pointer">Выбрать</th>
         </tr>
       </thead>
@@ -66,7 +65,7 @@
           <!-- Свое кол-во -->
           <td class="center"></td>
           <!-- Время изготовления СВОЕГО КОЛ-ВО -->
-          <td class="center user-td">
+          <!-- <td class="center user-td">
             <multiselect
               mode="multiple"
               :key="item.id"
@@ -80,7 +79,7 @@
               :options="item.users"
               @change="result => changeMultiselect(item, result)"
             />
-          </td>
+          </td> -->
           <!-- Выбрать исполнителей -->
           <td class="center">
             <div
@@ -112,12 +111,12 @@
       </button>
     </div>
   </div>
-  <OperationPathMetaloworking
+  <ModalOperationPathMetaloworking
     :metaloworkingId="state.metalloworkingId"
     v-if="state.metalloworkingId"
     :key="state.operationMetalloworkingKey"
   />
-  <OperationPathModal
+  <ModalOperationPath
     :assembleId="state.assemblyId"
     v-if="state.operationAssemblyKey"
     :key="state.operationAssemblyKey"
@@ -129,10 +128,10 @@ import { v4 as uuidv4 } from 'uuid';
 import { reactive, defineProps, computed } from 'vue';
 import DatePicterCustom from '@/UI/DatePicter';
 import { dateToTimestampFormat, dateToFormat, showMessage } from '@/js';
-import OperationPathModal from '@/components/Assembly/OperationPathModal';
-import OperationPathMetaloworking from '@/components/Metalloworking/OperationPathMetaloworking';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { useUsersStore } from '@/stores/users';
-import { WorkingType } from '../../../stores/production_task';
+import { WorkingType } from '../../../stores/production-task';
 
 const usersStore = useUsersStore();
 
@@ -254,21 +253,21 @@ const showOnlySelected = () => (state.items = state.selectedEntityes);
 
 const showAllItems = () => (state.items = props.items);
 
-const changeMultiselect = ({ id: positionId }, selectUsers) => {
-  for (const watchUser of state.watchUsersPosition) {
-    const findPosition = watchUser.positions.find(id => id === positionId);
-    const findSelectUser = selectUsers.find(user => user.id === watchUser.id);
+// const changeMultiselect = ({ id: positionId }, selectUsers) => {
+//   for (const watchUser of state.watchUsersPosition) {
+//     const findPosition = watchUser.positions.find(id => id === positionId);
+//     const findSelectUser = selectUsers.find(user => user.id === watchUser.id);
 
-    if (findPosition) {
-      // Если мы не находим пользователя в выбранных - удаляем у него эту позицию.
-      if (!findSelectUser) {
-        watchUser.positions = watchUser.positions.filter(
-          id => id !== positionId
-        );
-      }
-    } else if (findSelectUser) watchUser.positions.push(positionId);
-  }
-};
+//     if (findPosition) {
+//       // Если мы не находим пользователя в выбранных - удаляем у него эту позицию.
+//       if (!findSelectUser) {
+//         watchUser.positions = watchUser.positions.filter(
+//           id => id !== positionId
+//         );
+//       }
+//     } else if (findSelectUser) watchUser.positions.push(positionId);
+//   }
+// };
 </script>
 
 <style>

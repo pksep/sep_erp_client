@@ -39,7 +39,7 @@
             />
             <DynamicComponentTable
               :title="'Подтип'"
-              :items="state.allEquipmentPType"
+              :items="state.allEquipmentSubtype"
               :width="'width-260'"
               @clickMat="clickEquipmentPT"
             />
@@ -83,7 +83,7 @@
               <td>{{ prov.name }}</td>
             </tr>
           </table>
-          <ListProvider
+          <ModalListProvider
             @unmount="pushProvider"
             :key="state.keyWhenModalListProvider"
             v-if="state.showProvider"
@@ -139,7 +139,7 @@
             <button class="btn-small" @click="removeFile">Удалить</button>
           </div>
         </div>
-        <AddFile
+        <ModalAddFile
           :parametrs="state.docFiles"
           :typeGetFile="'getfile'"
           v-if="state.isChangeFolderFile"
@@ -162,7 +162,7 @@
         Сохранить
       </button>
     </div>
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.showFile"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -185,11 +185,11 @@
 <script setup>
 import { showMessage } from '@/js/';
 import { isEmpty, random } from 'lodash';
-import AddFile from '@/components/FileBase/AddFile';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalAddFile from '@/components/FileBase/ModalAddFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
-import ListProvider from '@/components/BaseProvider/ListProvider';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
@@ -241,7 +241,7 @@ const state = reactive({
   fileModalKey: random(1, 999),
   dataMedia: [],
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
-  allEquipmentPType: computed(() => equipmentStore.allEquipmentPType),
+  allEquipmentSubtype: computed(() => equipmentStore.allEquipmentSubtype),
   equipment: computed(() => equipmentStore.equipment),
   getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>

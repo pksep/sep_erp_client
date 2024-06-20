@@ -110,7 +110,7 @@
       </div>
     </div>
     <Loader v-if="state.loader" />
-    <HistoryActions
+    <ModalHistoryAction
       v-if="state.action_modal_key"
       :key="state.action_modal_key"
       :type="'mark'"
@@ -130,10 +130,10 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js';
 import DatePicterCustom from '@/UI/DatePicter';
-import HistoryActions from '@/components/HistoryAction';
+import ModalHistoryAction from '@/components/ModalHistoryAction';
 import { afterAndBeforeOperation, returnKolvoCreate } from '@/js/operation';
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useOperationStore } from '@/stores/operation';
 import { useScladStore } from '@/stores/sclad.ts';
 import { useUsersStore } from '@/stores/users';

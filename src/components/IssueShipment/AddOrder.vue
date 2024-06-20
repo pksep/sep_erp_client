@@ -63,6 +63,7 @@
           Применить изменения
         </button>
       </p>
+
       <p class="p_flex">
         <span>Дата План. отгрузки:</span>
         <DatePicterCustom
@@ -283,7 +284,7 @@
       :key="state.productModalKey"
       v-if="state.parametrs_product"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -298,7 +299,7 @@
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
     />
-    <BaseBuyer
+    <ModalListBuyer
       :key="state.keyGenerateBuyer"
       v-if="state.showBuyer"
       @unmount="unmount_buyer"
@@ -309,7 +310,7 @@
       :fileArrModal="state.documentsData"
       @unmount="unmount_filemodal"
     />
-    <HistoryActions
+    <ModalHistoryAction
       v-if="state.action_modal_key && state.number_order"
       :key="state.action_modal_key"
       :type="'shipment'"
@@ -320,6 +321,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /addorder/false/false/0
+ * [DiscoveryConditions]:
+ *
+ */
+
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { pushElement } from './js/';
@@ -328,10 +336,10 @@ import { checkedJsonList } from './js/';
 import PrintComplect from './PrintComplect';
 import { sliceName, eSelectSpan } from '@/js/methods';
 import DatePicterCustom from '@/UI/DatePicter';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import HistoryActions from '@/components/HistoryAction';
-import BaseBuyer from '@/components/BaseBuyer/ListBuyer';
+import ModalHistoryAction from '@/components/ModalHistoryAction';
+import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct';
@@ -631,7 +639,6 @@ const checkDublecate = (arr, res) => {
  */
 const responseDetalCb = async (res, kolvo = 1) => {
   if (!res) return false;
-
   if (res && res.type == 'cbed') {
     state.loader = true;
     await parserListIzd(res.obj, kolvo, state);
@@ -681,7 +688,6 @@ const updateKolvo = async () => {
   const difference_array = state.list_cbed_detal;
   state.list_cbed_detal = [];
   state.list_hidden_cbed_detal = [];
-
   for (const item of difference_array) {
     if (item.type != 'cbed') {
       state.list_cbed_detal.push(item);

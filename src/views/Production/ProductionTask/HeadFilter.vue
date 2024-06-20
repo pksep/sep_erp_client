@@ -19,7 +19,7 @@
       </div>
     </div>
 
-    <ShipmentsListModal
+    <ModalShipmentsList
       :key="state.shipmentsModalKey"
       v-if="state.shipmentsModalKey"
       :byCustomer="['buyer']"
@@ -33,7 +33,7 @@ import { reactive } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
 import SelectObject from '@/UI/SelectObject';
 import MiniNavigation from '@/UI/MiniNavigation';
-import ShipmentsListModal from '@/components/IssueShipment/ShipmentsListModal';
+import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
 import { IProdTaskState } from './interfaces/interface';
 
 const emit = defineEmits(['unmount']);

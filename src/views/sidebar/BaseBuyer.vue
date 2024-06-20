@@ -145,12 +145,12 @@
       </div>
     </div>
     <router-view />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <DescriptionModal
+    <ModalDescription
       v-if="state.descriptionKey"
       :key="state.descriptionKey"
       :parametrs="state.description"
@@ -160,8 +160,8 @@
 </template>
 <script setup>
 import random from 'lodash';
-import DescriptionModal from '@/UI/DescriptionModal';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalDescription from '@/UI/ModalDescription';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableBuyer from '@/components/BaseBuyer/TableBuyer';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
@@ -194,6 +194,7 @@ const state = reactive({
   loader: false,
 
   allBuyer: computed(() => buyerStore.allBuyer),
+  getSetBuyer: computed(() => buyerStore.getSetBuyer),
   allProduct: computed(() => productStore.allProduct),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseBuyer', 'changeEverything')
@@ -201,26 +202,28 @@ const state = reactive({
 });
 
 const setBuyer = async buyer => {
-  state.loader = true;
-  const { documents, shipments } = await buyerStore.fetchIncludesBuyer({
-    includes: ['documents', 'shipments'],
-    id: buyer.id
-  });
-  buyer.documents = documents || [];
-  buyer.shipments = shipments || [];
-  state.loader = false;
+  if (state.getSetBuyer?.id !== buyer.id) {
+    state.loader = true;
+    const { documents, shipments } = await buyerStore.fetchIncludesBuyer({
+      includes: ['documents', 'shipments'],
+      id: buyer.id
+    });
+    buyer.documents = documents || [];
+    buyer.shipments = shipments || [];
+    state.loader = false;
 
-  buyerStore.setBuyerState(buyer);
-  state.buyer = buyer;
-  state.obj.name = buyer.name;
-  state.obj.inn = buyer.inn;
-  state.obj.cpp = buyer.cpp;
-  state.obj.description = buyer.description;
-  if (buyer.contacts) state.obj.contact = JSON.parse(buyer.contacts);
+    buyerStore.setBuyerState(buyer);
+    state.buyer = buyer;
+    state.obj.name = buyer.name;
+    state.obj.inn = buyer.inn;
+    state.obj.cpp = buyer.cpp;
+    state.obj.description = buyer.description;
+    if (buyer.contacts) state.obj.contact = JSON.parse(buyer.contacts);
 
-  if (buyer.rekvisit) state.obj.rekvisit = JSON.parse(buyer.rekvisit);
+    if (buyer.rekvisit) state.obj.rekvisit = JSON.parse(buyer.rekvisit);
 
-  if (buyer.documents) state.obj.documents = buyer.documents;
+    if (buyer.documents) state.obj.documents = buyer.documents;
+  }
 };
 
 const unmount_attention = () => {

@@ -404,7 +404,7 @@
         </div>
       </div>
     </div>
-    <AddFile
+    <ModalAddFile
       :parametrs="state.docFiles"
       v-if="state.isChangeFolderFile"
       @unmount="unmount"
@@ -412,7 +412,7 @@
       :key="state.keyWhenModalGenerate"
     />
 
-    <ProviderList
+    <ModalProvider
       :key="state.key_provider_modal"
       v-if="state.key_provider_modal"
       :allProvider="state.allProvider"
@@ -420,7 +420,7 @@
       @unmount="unmount_provider"
     />
 
-    <AddPosition
+    <ModalNewPosition
       :key="state.key_position"
       v-if="state.show_position"
       @unmount="unmount_position"
@@ -460,13 +460,13 @@
       v-if="state.parametrs_product"
     />
 
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :izd="state.izdForSchipment"
     />
 
-    <KitsList
+    <ModalKitsList
       v-if="state.selectAssembly?.worker_id && state.kitsListKey"
       :assemblyId="state.selectAssembly?.worker_id"
       :key="state.kitsListKey"
@@ -482,34 +482,34 @@
 <script setup>
 /**
  * [TemplateDiscovery]:
- * Приход на склад
+ * Приход на склад от поставщика и производства
  * [DiscoveryConditions]:
  * Кликнул на "создать приход"
  */
 
-import KitsList from './KitsList';
+import ModalKitsList from './ModalKitsList';
 import { showMessage } from '@/js/';
-import AddPosition from './NewPosition';
+import ModalNewPosition from './ModalNewPosition';
 import { random, toNumber } from 'lodash';
 import { returnEzName } from '@/js/edizm';
 import { moreMinusNum } from '@/js/methods';
 import { returnStatus } from '@/js/operation';
-import AddFile from '@/components/FileBase/AddFile';
+import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import { returnShipmentsDate } from '@/js/operation';
 import SelectTypeComing from '../SelectTypeComing.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import { returnTypePosition, posToDeliveries } from '@/js/methods';
-import ProviderList from '@/components/BaseProvider/ProviderModal';
+import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { useProvidersStore } from '@/stores/providers.ts';
 import { onMounted, reactive, computed, watch } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useMaterialStore } from '@/stores/material';
@@ -680,6 +680,7 @@ const unmount = e => {
 };
 
 const unmount_provider = async provider => {
+  console.log(provider, 'provider111');
   if (provider && provider.product) {
     state.provider = provider;
     const { product } = provider;

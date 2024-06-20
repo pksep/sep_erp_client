@@ -152,7 +152,7 @@
                 class="center min_width-100"
                 @click="openNeedsShipmentsToSclad(detal)"
               >
-                <a class="href">{{ detal.deficit_by_sclad }}</a>
+                <a class="href">{{ detal.deficit_by_sclad }} </a>
               </td>
               <!-- Потребность по заказам склада -->
               <td class="center">{{ detal.quantity }}</td>
@@ -264,7 +264,7 @@
       :parametrs="state.parametrs"
       @unmount="unmount_start_production"
     />
-    <DescriptionModal
+    <ModalDescription
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
       :parametrs="state.description"
@@ -274,7 +274,7 @@
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
     />
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       :izd="state.izdForSchipment"
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
@@ -288,7 +288,7 @@
       :techProcessID="state.techProcessID"
     />
     <ModalNeedShipmentsToSclad
-      :id="state.select_izd?.id"
+      :id="state.select_izd.id"
       :key="state.modal_need_ship_key"
       :type="'detal'"
       v-if="state.modal_need_ship_key && state.select_izd"
@@ -302,9 +302,9 @@
 import { random } from 'lodash';
 import { dateToFormat, showMessage } from '@/js';
 import { lessPlusNum } from '@/js/methods';
-import DescriptionModal from '@/UI/DescriptionModal';
+import ModalDescription from '@/UI/ModalDescription';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
