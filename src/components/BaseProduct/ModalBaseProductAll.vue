@@ -217,10 +217,8 @@ const isShowElementsTable = () => {
   return condition;
 };
 
-const setDetals = async (detal, e) => {
-  const res = await detalStore.getOneDetal(detal.id);
-  state.selectedDetal = res;
-  detalStore.addOneSelectDetal(res);
+const setDetals = async ({ detal, e }) => {
+  state.selectedDetal = detal;
 
   state.tr = eSelectSpan(state.tr, e);
 };
@@ -239,7 +237,10 @@ const setCbed = async ({ cbed, e }) => {
     state.oneProductListDetal = [];
     return (state.selectedCbEd = null);
   }
-  const res = await cbedStore.getOneCbEdById(cbed.id);
+  const res = await cbedStore.getOneCbEdById({
+    id: cbed.id,
+    modelsInclude: JSON.stringify(['detal', 'product'])
+  });
   if (!res) return false;
 
   const result = await cbedStore.getOneCbEdBelongs(res.id);
@@ -273,7 +274,7 @@ const setProduct = async ({ product, e }) => {
 
   const res = await productStore.getAllProductById({
     id: product.id,
-    modelsInclude: JSON.stringify(['cbed', 'detal'])
+    modelsInclude: JSON.stringify([])
   });
   if (!res) return false;
   state.selecteProduct = res;
@@ -294,17 +295,24 @@ const infoModalProduct = product => {
  * Возврашаем emit с объектом и типом
  * Если передан пропс с множественным выбором - складываем результат в массив
  */
-const selectElement = type => {
+const selectElement = async type => {
   let selectObj;
 
   if (type === 'detal') {
-    selectObj = state.selectedDetal;
+    selectObj = await detalStore.getOneDetal({
+      id: state.selectedDetal.id,
+      modelsInclude: JSON.stringify(['cbed', 'product'])
+    });
+    detalStore.addOneSelectDetal(selectObj);
     if (props.selectIsMany) state.selectedElements.detals.push(selectObj);
   } else if (type === 'cbed') {
     selectObj = state.selectedCbEd;
     if (props.selectIsMany) state.selectedElements.cbeds.push(selectObj);
   } else if (type === 'prod') {
-    selectObj = state.selecteProduct;
+    const selectObj = await productStore.getAllProductById({
+      id: state.selecteProduct.id,
+      modelsInclude: JSON.stringify(['cbed', 'detal'])
+    });
     if (props.selectIsMany) state.selectedElements.products.push(selectObj);
   }
   if (!props.selectIsMany) {

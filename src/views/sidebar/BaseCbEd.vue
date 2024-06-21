@@ -205,7 +205,10 @@ const setCbed = async ({ cbed, e }) => {
   if (state.selectedCbEd?.id === cbed.id) return;
   state.show_node_modal = false;
 
-  const res = await cbedStore.getOneCbEdById(cbed.id);
+  const res = await cbedStore.getOneCbEdById({
+    id: cbed.id,
+    modelsInclude: JSON.stringify(['document', 'detal', 'material', 'product'])
+  });
   if (!res) return false;
 
   state.selectedCbEd = res;

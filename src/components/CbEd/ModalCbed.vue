@@ -223,7 +223,10 @@ onMounted(async () => {
   if (!props.id) return destroyModalF();
 
   state.loader = true;
-  state.selectedCbEd = await cbedStore.getOneCbEdById(props.id);
+  state.selectedCbEd = await cbedStore.getOneCbEdById({
+    id: props.id,
+    modelsInclude: JSON.stringify(['document'])
+  });
   const { techProcesses } = await cbedStore.getOneCbedTechProcess(props.id);
   if (techProcesses) state.selectedCbEd.techProcesses = techProcesses;
 

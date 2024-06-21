@@ -170,7 +170,10 @@ const state = reactive({
 const setCbed = async ({ cbed, e }) => {
   state.selectedCbed = cbed;
 
-  const res = await cbedStore.getOneCbEdById(cbed.id);
+  const res = await cbedStore.getOneCbEdById({
+    id: cbed.id,
+    modelsInclude: JSON.stringify([])
+  });
   if (!res) return false;
   state.selectedCbed = res;
   cbedStore.setOneCbed(res);

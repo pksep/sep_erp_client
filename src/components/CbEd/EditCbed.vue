@@ -622,7 +622,10 @@ const showModalNode = () => {
 onMounted(async () => {
   if (!route.params?.id) return router.back();
 
-  const res = await cbedStore.getOneCbEdById(route.params.id);
+  const res = await cbedStore.getOneCbEdById({
+    id: route.params.id,
+    modelsInclude: JSON.stringify(['detal', 'product', 'document'])
+  });
   cbedStore.setOneCbed(res);
 
   state.loader = true;

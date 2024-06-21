@@ -484,7 +484,10 @@ const pushingComplect = async () => {
     const cb = state.izdel.listCbed;
 
     for (const iz of cb) {
-      const cbed = await cbedStore.getOneCbEdById(iz.id);
+      const cbed = await cbedStore.getOneCbEdById({
+        id: iz.id,
+        modelsInclude: JSON.stringify([])
+      });
       if (!cbed) continue;
 
       const { KOLVO_COLLECTED } = await assembleStore.countValueKitByObj({

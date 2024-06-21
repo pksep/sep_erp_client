@@ -59,7 +59,10 @@ onMounted(async () => {
     try {
       const cb = props.izdel.listCbed;
       for (const iz of cb) {
-        const cbed = await cbedStore.getOneCbEdById(iz.id);
+        const cbed = await cbedStore.getOneCbEdById({
+          id: iz.id,
+          modelsInclude: JSON.stringify([])
+        });
         if (!cbed) continue;
         state.komplect.push({
           type: 'СБ',

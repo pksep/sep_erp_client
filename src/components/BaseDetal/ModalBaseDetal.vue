@@ -223,7 +223,10 @@ const setCbed = async ({ cbed, e }) => {
     state.oneProductListDetal = [];
     return (state.selectedCbEdId = null);
   }
-  const res = await cbedStore.getOneCbEdById(cbed.id);
+  const res = await cbedStore.getOneCbEdById({
+    id: cbed.id,
+    modelsInclude: JSON.stringify(['detal', 'product'])
+  });
   if (!res) return false;
 
   const result = await cbedStore.getOneCbEdBelongs(res.id);
