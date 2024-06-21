@@ -1,6 +1,7 @@
 <template>
   <Loader v-if="state.loader" />
   <BasePaginationTable
+    :width="props.width"
     @paginationFetch="
       data => {
         detalStore.getAllDetalPagination(data);
@@ -62,6 +63,10 @@ import { useDetalStore } from '@/stores/detal';
 const detalStore = useDetalStore();
 
 const props = defineProps({
+  width: {
+    type: String,
+    default: '470px'
+  },
   listDetal: {
     type: Array,
     default: () => []

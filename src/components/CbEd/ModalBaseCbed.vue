@@ -6,85 +6,17 @@
         <div>
           <h3>База сборных единиц</h3>
           <div class="main_table_control">
-            <div class="scroll-table">
-              <table class="table-base-detal">
-                <tr>
-                  <th colspan="3" scope="col">Изделие</th>
-                </tr>
-                <tr>
-                  <th>Заводской номер</th>
-                  <th>Артикул</th>
-                  <th>Наименование</th>
-                </tr>
-                <tr>
-                  <td class="tb-title" colspan="3" scope="col">
-                    Без назначенного изделия
-                  </td>
-                </tr>
-                <tr>
-                  <td colspan="3">
-                    <Search
-                      :placeholder="'Поиск по Артиклу'"
-                      @unmount="keySearchProduct"
-                    />
-                  </td>
-                </tr>
-                <tr
-                  v-for="product in state.allProduct"
-                  :key="product"
-                  class="td-row"
-                  @click="e => setProduct(product, e.target.parentElement)"
-                  @dblclick="infoModalProduct(product)"
-                >
-                  <td>{{ product.fabricNumber }}</td>
-                  <td>{{ product.articl }}</td>
-                  <td>{{ product.name }}</td>
-                </tr>
-                <tr>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                </tr>
-              </table>
-            </div>
-            <div class="scroll-table">
-              <table class="table-base-detal">
-                <tr>
-                  <th colspan="3" scope="col">Сборочная единица (Тип СБ)</th>
-                </tr>
-                <tr>
-                  <th>Артикул</th>
-                  <th>Наименование</th>
-                  <th style="width: 40px">Кол-во СБ на Изделие</th>
-                </tr>
-                <tr>
-                  <td colspan="3">
-                    <Search
-                      :placeholder="'Поиск по Артиклу'"
-                      @unmount="keySearch"
-                    />
-                  </td>
-                </tr>
-                <tr
-                  v-for="cb in state.allCbed"
-                  :key="cb"
-                  class="td-row"
-                  @click="e => setCbed(cb, e.target.parentElement)"
-                  @dblclick="infoModalCbed(cb)"
-                >
-                  <td>{{ cb.articl }}</td>
-                  <td>{{ cb.name }}</td>
-                  <td class="center">
-                    {{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}
-                  </td>
-                </tr>
-                <tr>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                </tr>
-              </table>
-            </div>
+            <TableProduct
+              @unmount_set_product="setProduct"
+              @unmount_db_set_product="infoModalProduct"
+            />
+
+            <TableCbed
+              :idsToIgnore="state.idsToIgnore"
+              @unmount_set_cbed="setCbed"
+              @unmount_db_set_cbed="infoModalCbed"
+              :listCbed="state.oneProductListCbed"
+            />
           </div>
           <div class="btn-control">
             <p>
@@ -151,7 +83,7 @@
         </div>
 
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_60p" v-if="!get_one">
+          <div class="btn-control out-btn-control wh_60p" v-if="!props.get_one">
             <button
               class="btn-status btn-black"
               style="height: 0px"
@@ -164,11 +96,15 @@
         </div>
       </div>
     </div>
-    <ModalCbed :id="parametrs_cbed" :key="cbedModalKey" v-if="parametrs_cbed" />
+    <ModalCbed
+      :id="state.parametrs_cbed"
+      :key="state.cbedModalKey"
+      v-if="state.parametrs_cbed"
+    />
     <ModalProduct
-      :id="parametrs_product"
-      :key="productModalKey"
-      v-if="parametrs_product"
+      :id="state.parametrs_product"
+      :key="state.productModalKey"
+      v-if="state.parametrs_product"
     />
   </div>
 </template>
@@ -184,10 +120,12 @@ import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { computed, onMounted, reactive } from 'vue';
+import { onBeforeMount, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import TableProduct from '../BaseProduct/TableProduct.vue';
+import TableCbed from './TableCbed.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -217,22 +155,19 @@ const props = defineProps({
 
 const state = reactive({
   selectedCbed: null,
-  selectedProduct: null,
   tr: null,
   tr_cb: null,
   tr_product: null,
-
+  idsToIgnore: [],
+  oneProductListCbed: [],
   parametrs_cbed: null,
-  parametrs_detal: null,
   parametrs_product: null,
   productModalKey: random(1, 999),
-
-  cbedList: [],
-  allCbed: computed(() => cbedStore.allCbed),
-  allProduct: computed(() => productStore.allProduct)
+  selecteProductId: null,
+  cbedList: []
 });
 
-const setCbed = async (cbed, e) => {
+const setCbed = async ({ cbed, e }) => {
   state.selectedCbed = cbed;
 
   const res = await cbedStore.getOneCbEdById(cbed.id);
@@ -243,30 +178,29 @@ const setCbed = async (cbed, e) => {
   state.tr_cb = eSelectSpan(state.tr_cb, e);
 };
 
-const infoModalCbed = cb => {
+const infoModalCbed = ({ cb }) => {
   if (!cb) return false;
   state.parametrs_cbed = cb.id;
   state.cbedModalKey = random(1, 999);
 };
 
-const setProduct = async (product, e) => {
-  if (state.selectedProduct && state.selectedProduct.id == product.id) {
+const setProduct = async ({ product, e }) => {
+  if (state.selecteProductId === product.id) {
     cbedStore.clearFilterCbedByProduct();
     e.classList.remove('td-row-all');
-    state.selectedProduct = null;
+    state.oneProductListCbed = [];
     return;
   }
-
-  state.selectedProduct = product;
 
   const res = await productStore.getAllProductById({
     id: product.id,
     modelsInclude: JSON.stringify(['cbed'])
   });
-  if (!res) return false;
-  state.selectedProduct = res;
-  cbedStore.getAllCbEdByProduct(res);
 
+  state.selectedProduct = res;
+  if (!res) return false;
+  state.selecteProductId = res.id;
+  state.oneProductListCbed = res.listCbed;
   state.tr_product = eSelectSpan(state.tr_product, e);
 };
 
@@ -274,14 +208,6 @@ const infoModalProduct = product => {
   if (!product) return false;
   state.parametrs_product = product.id;
   state.productModalKey = random(1, 999);
-};
-
-const keySearch = v => {
-  cbedStore.searchCbed(String(v));
-};
-
-const keySearchProduct = v => {
-  productStore.searchProduct(String(v));
 };
 
 const responsCbed = () => {
@@ -330,12 +256,11 @@ const delCbed = id => {
   state.cbedList = state.cbedList.filter(cb => cb.id != id);
 };
 
-onMounted(async () => {
-  await productStore.getAllProduct({ light: true });
-  await cbedStore.getAllCbed({
-    light: true,
-    relativeId: props?.relativeCbedId || 0
-  });
+onBeforeMount(async () => {
+  state.idsToIgnore = [Number(props?.relativeCbedId)]
+    .concat(props.listCbed.map(currentCbed => currentCbed.id))
+    .filter(Boolean);
+
   if (props.listCbed) state.cbedList = props.listCbed;
 });
 </script>

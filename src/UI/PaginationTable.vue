@@ -1,7 +1,7 @@
 <template>
   <div>
     <div
-      ref="tableContainerRef"
+      @scroll="callPagination"
       :class="`cont scroll-table scrolls-type-490 ${props.type}`"
     >
       <QuickFilter
@@ -15,7 +15,7 @@
       <table class="type-table">
         <tbody class="fixed_table_10">
           <tr>
-            <th :class="width ? props.width : 'width-350'">
+            <th :style="{ width: `${props.width}px` }">
               {{ props.title }}
             </th>
           </tr>
@@ -53,7 +53,7 @@
   </div>
 </template>
 <script setup>
-import { onMounted, reactive, ref, watch } from 'vue';
+import { onMounted, reactive, watch } from 'vue';
 import { handleScroll } from '@/js/pagination';
 import { computedClass } from '@/js/methods';
 
@@ -77,8 +77,8 @@ const props = defineProps({
     default: ''
   },
   width: {
-    type: String,
-    default: ''
+    type: Number,
+    default: 350
   },
   attention: {
     type: Boolean,
@@ -126,7 +126,6 @@ const state = reactive({
   typeIdFromProps: null,
   subtypeIdFromProps: null
 });
-const tableContainerRef = ref(null);
 
 watch(
   () => props.instans,
@@ -271,9 +270,9 @@ const callPagination = async event => {
   state.loader = false;
 };
 onMounted(async () => {
-  emit('unmount_clear_items');
-  await updateData();
-  tableContainerRef.value.addEventListener('scroll', callPagination);
+  state.loader = true;
+  await clearFilters();
+  state.loader = false;
 });
 defineExpose({
   clearFilters
@@ -285,6 +284,10 @@ defineExpose({
   overflow-y: scroll;
   direction: none !important;
   width: max-content;
+}
+
+.width-150 {
+  width: 150px;
 }
 
 .cont {

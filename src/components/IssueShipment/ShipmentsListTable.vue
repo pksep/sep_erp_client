@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="main">
-      <div class="main_container">
+      <div class="main_container" :style="`width: ${props.width};`">
         <tr>
           <th
             colspan="3"
@@ -31,6 +31,8 @@
                 <th><unicon name="check" fill="royalblue" /></th>
                 <th>Заказ покупателя из задач на отгрузку</th>
                 <th>Дата отгрузки покупателю</th>
+                <th v-if="props.showProductName">Наименование Изделия</th>
+                <th v-if="props.showBuyerName">Наименование Покупателя</th>
               </tr>
               <tr>
                 <th colspan="3">
@@ -70,6 +72,8 @@
                 <td @click="openShipments(order.id)" class="td-row">
                   {{ dateToFormat(order.date_shipments) }}
                 </td>
+                <td v-if="props.showProductName">{{ order?.product?.name }}</td>
+                <td v-if="props.showBuyerName">{{ order?.buyer?.name }}</td>
               </tr>
               <tr v-if="state.metalloworing && state.metalloworing.length">
                 <td colspan="3" class="center">
@@ -154,6 +158,18 @@ const props = defineProps({
   byCustomer: {
     type: Array,
     default: () => ['sclad', 'buyer']
+  },
+  showProductName: {
+    type: Boolean,
+    default: false
+  },
+  showBuyerName: {
+    type: Boolean,
+    default: false
+  },
+  width: {
+    type: String,
+    default: '300px'
   }
 });
 
@@ -209,6 +225,10 @@ const fetchData = async () => {
     searchString: state.serchDataShipment,
     light: true,
     modelsInclude: JSON.stringify(props.modelsInclude),
+    attributes: [
+      props.showProductName && 'productName',
+      props.showBuyerName && 'buyerName'
+    ],
     page: state.currentPageShipments
   });
   await workingsStore.fetchAllWorkingsPagination({
@@ -295,7 +315,6 @@ const cleanSelectedShipments = async () => {
 };
 
 const openScladShipments = work => {
-  console.log(work, 'WORk');
   if (!work?.id) return false;
   state.select_worker_id = work.id;
   state.key_worker = random(1, 999);
@@ -361,9 +380,6 @@ defineExpose({
 .main {
   top: 85px;
   position: sticky;
-}
-.main_container {
-  width: 300px;
 }
 .float_btn {
   position: fixed;

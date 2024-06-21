@@ -158,6 +158,7 @@
                 atl="Показать"
               />
             </td>
+            <!-- Редактировать -->
             <td class="center" id="th15">
               <div
                 class="center_block checkbox_parent"

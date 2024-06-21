@@ -59,6 +59,8 @@
       :key="state.shipmentsModalKey"
       v-if="state.shipmentsModalKey"
       :modelsInclude="state.shipmentsInclude"
+      :showProductName="true"
+      :showBuyerName="true"
       :byCustomer="state.shipmentsCustomer"
       @unmount_set="data => unmountShipments(ShipmentsType.buyer, data)"
       @unmount_set_work="data => unmountShipments(ShipmentsType.sclad, data)"

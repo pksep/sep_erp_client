@@ -20,14 +20,24 @@
           </p>
         </div>
         <h3 v-if="state.type">
-          {{ state.type == 'metall' ? 'Металлообработки' : 'Сборки' }}
+          {{
+            state.type === WorkingType.metall ? 'Металлообработки' : 'Сборки'
+          }}
         </h3>
+        <p class="description">
+          * Чтобы изменить кол-во заказанных, введите число и нажмите Enter
+        </p>
+        <br />
+        <p class="description">
+          * Число заказанных не должно быть меньше сделанного по заказу
+        </p>
         <table>
           <tbody class="fixed_table_85">
             <tr>
               <th>№</th>
               <th>№ Заказа</th>
               <th>Дата Заказа</th>
+              <th>Кол-во сделанных по заказу</th>
               <th>Кол-во в задании</th>
               <th>Перенести в архив</th>
             </tr>
@@ -36,12 +46,13 @@
             <th class="center">{{ inx + 1 }}</th>
             <td class="center">{{ work?.working?.number_order }}</td>
             <td class="center">{{ work?.working?.date_order }}</td>
+            <td class="center">{{ work.count_create }}</td>
             <td class="center">
               <input
-                type="number"
-                min="1"
+                style="width: 40px"
+                :min="work.count_create"
                 v-model="work.count_shipments"
-                @change="e => changeKolShipments(e?.target?.value, inx)"
+                @keyup.enter="e => changeKolShipments(e?.target?.value, inx)"
               />
             </td>
             <td
@@ -64,11 +75,11 @@
  * [DiscoveryConditions]:
  * Кликнул на "иконку плюс в колонке Редактировать" => "сборки"
  */
-
 import { showMessage } from '@/js/';
 import { reactive, onMounted } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useWorkingStore } from '@/stores/working';
+import { WorkingType } from '../../stores/production-task';
 
 const workingsStore = useWorkingStore();
 
@@ -104,30 +115,37 @@ const delPos = async pos => {
 };
 
 const changeKolShipments = async (val, inx) => {
+  const newShipmentsCount = Number(val);
+  if (isNaN(newShipmentsCount))
+    return showMessage('', 'Должно быть числом', 'w');
+
+  if (newShipmentsCount < state.komplect[inx]?.count_create) {
+    state.komplect[inx].count_shipments = state.komplect[inx].count_create;
+    return showMessage(
+      '',
+      'Число не может быть меньше уже сделанных по заказу',
+      'w'
+    );
+  }
+
   state.loader = true;
+  const _id = state.komplect[inx].id;
 
-  setTimeout(async () => {
-    const _id = state.komplect[inx].id;
+  state.komplect[inx].count_shipments = newShipmentsCount;
 
-    if (val < state.komplect[inx]?.count_create)
-      return showMessage('', 'Число не может быть меньше уже созданных', 'e');
+  const data = {
+    count_shipments: newShipmentsCount,
+    description: state.komplect[inx].description,
+    id: _id
+  };
 
-    state.komplect[inx].shipments_kolvo = val;
+  const res = await workingsStore.fetchUpdateWorkerItem(data);
 
-    const data = {
-      count_shipments: Number(val),
-      description: state.komplect[inx].description,
-      id: _id
-    };
+  res
+    ? showMessage('', 'Успешно. Изменения приняты.', 's')
+    : showMessage('', 'Произошла ошибка при изменении', 'e');
 
-    const res = await workingsStore.fetchUpdateWorkerItem(data);
-
-    res
-      ? showMessage('', 'Успешно', 's')
-      : showMessage('', 'Произошла ошибка при изменении', 'e');
-
-    state.loader = false;
-  }, 2000);
+  state.loader = false;
 };
 
 onMounted(async () => {
@@ -173,5 +191,10 @@ input[type='number'] {
   display: flex;
   align-items: center;
   font-size: 13px;
+}
+.description {
+  padding: 0px;
+  margin: 0px;
+  font-size: 14px;
 }
 </style>
