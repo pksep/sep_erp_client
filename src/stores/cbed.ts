@@ -1,6 +1,7 @@
 import Req, { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
 import { GetAllCbedData } from './interfaces/cbed/interfaces';
+import { GetOneCbedDto } from './dto/cbed.dto';
 
 export const useCbedStore = defineStore('cbed', {
   state: () => ({
@@ -141,7 +142,7 @@ export const useCbedStore = defineStore('cbed', {
       const result = await res.json();
       return result;
     },
-    async getOneCbEdById(data) {
+    async getOneCbEdById(data: GetOneCbedDto) {
       const res = await Req(`api/cbed/one`, {
         headers: {
           Accept: 'application/json',
@@ -150,7 +151,7 @@ export const useCbedStore = defineStore('cbed', {
         method: 'post',
         body: JSON.stringify({
           id: data.id,
-          modelsInclude: JSON.stringify(data.modelsInclude)
+          modelsInclude: JSON.stringify(data?.modelsInclude || [])
         })
       });
       if (!res.ok) return false;

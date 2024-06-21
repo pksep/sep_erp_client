@@ -239,19 +239,12 @@ const setCbed = async ({ cbed, e }) => {
     return (state.selectedCbEd = null);
   }
   const res = await cbedStore.getOneCbEdById({
-    id: cbed.id,
-    modelsInclude: []
+    id: cbed.id
   });
   if (!res) return false;
 
-  // const result = await cbedStore.getOneCbEdBelongs(res.id);
-  // if (!result) return false;
-
-  // res.detals = result.detals;
-  // res.products = result.products;
   state.oneProductListDetal = res.listDetal;
   state.selectedCbEd = res;
-  // cbedStore.setOneCbed(res);
 
   state.tr_cb = eSelectSpan(state.tr_cb, e);
 };
@@ -274,8 +267,7 @@ const setProduct = async ({ product, e }) => {
   }
 
   const res = await productStore.getAllProductById({
-    id: product.id,
-    modelsInclude: []
+    id: product.id
   });
   if (!res) return false;
   state.selecteProduct = res;

@@ -171,8 +171,7 @@ const setCbed = async ({ cbed, e }) => {
   state.selectedCbed = cbed;
 
   const res = await cbedStore.getOneCbEdById({
-    id: cbed.id,
-    modelsInclude: []
+    id: cbed.id
   });
   if (!res) return false;
   state.selectedCbed = res;

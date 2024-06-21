@@ -248,8 +248,7 @@ const setProduct = async ({ product, e }) => {
   }
 
   const res = await productStore.getAllProductById({
-    id: product.id,
-    modelsInclude: []
+    id: product.id
   });
   if (!res) return false;
   state.selecteProduct = res;

@@ -179,8 +179,7 @@ const state = reactive({
 
 const setDetals = async (detal, e) => {
   const res = await detalStore.getOneDetal({
-    id: detal.id,
-    modelsInclude: []
+    id: detal.id
   });
   state.selectedDetal = res;
 

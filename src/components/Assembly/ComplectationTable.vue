@@ -60,8 +60,7 @@ onMounted(async () => {
       const cb = props.izdel.listCbed;
       for (const iz of cb) {
         const cbed = await cbedStore.getOneCbEdById({
-          id: iz.id,
-          modelsInclude: []
+          id: iz.id
         });
         if (!cbed) continue;
         state.komplect.push({
@@ -83,8 +82,7 @@ onMounted(async () => {
       const det = props.izdel.listDetal;
       for (const iz of det) {
         const detal = await detalStore.getOneDetal({
-          id: iz.id,
-          modelsInclude: []
+          id: iz.id
         });
         if (!detal) continue;
 
