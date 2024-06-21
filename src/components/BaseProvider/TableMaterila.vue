@@ -100,6 +100,13 @@ const unmount_pagination_fetch_material_subtype = async data => {
   state.loader = false;
 };
 
+const clearAllFilters = async () => {
+  state.typeId = null;
+  state.subTypeId = null;
+  materialRef.value.clearFilters();
+  subtypeMaterialRef.value.clearFilters();
+};
+
 const clickItem = async (material, type) => {
   state.loader = true;
 
@@ -143,6 +150,9 @@ const clearSubtypeMaterial = () => {
 const clearMaterial = () => {
   materialStore.clearMaterial();
 };
+defineExpose({
+  clearAllFilters
+});
 </script>
 
 <style scoped>
