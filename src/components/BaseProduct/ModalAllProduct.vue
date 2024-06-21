@@ -28,7 +28,7 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /addorder/false/1/0 Прикрепить к заказу
@@ -38,7 +38,7 @@
 
 import { random } from 'lodash';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-
+import { ModuleInclude } from '@/lib/enum';
 import { computed, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth.ts';
@@ -70,7 +70,7 @@ const setProduct = ({ product, e }) => {
   productStore
     .getAllProductById({
       id: product.id,
-      modelsInclude: ['cbed', 'detal']
+      modelsInclude: [ModuleInclude.detal, ModuleInclude.cbed]
     })
     .then(res => {
       if (!res) return false;

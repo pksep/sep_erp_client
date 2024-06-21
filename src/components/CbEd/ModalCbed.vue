@@ -136,7 +136,7 @@
   />
   <Loader v-if="state.loader" />
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /product/edit/false/17 Обновление Изделия
@@ -154,6 +154,7 @@ import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
 import { useRouter } from 'vue-router';
+import { ModuleInclude } from '@/lib/enum';
 
 const cbedStore = useCbedStore();
 const router = useRouter();
@@ -225,7 +226,7 @@ onMounted(async () => {
   state.loader = true;
   state.selectedCbEd = await cbedStore.getOneCbEdById({
     id: props.id,
-    modelsInclude: ['document']
+    modelsInclude: [ModuleInclude.document]
   });
   const { techProcesses } = await cbedStore.getOneCbedTechProcess(props.id);
   if (techProcesses) state.selectedCbEd.techProcesses = techProcesses;

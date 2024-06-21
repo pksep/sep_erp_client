@@ -143,7 +143,7 @@
     v-if="state.parametrs_product"
   />
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /addorder/false/1/0  Прикрепить к заказу
@@ -164,6 +164,7 @@ import { useProductStore } from '@/stores/product';
 import TableProduct from './TableProduct.vue';
 import TableCbed from '../CbEd/TableCbed.vue';
 import TableDetal from '../BaseDetal/TableDetal.vue';
+import { ModuleInclude } from '@/lib/enum';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -301,14 +302,14 @@ const selectElement = async type => {
   if (type === 'detal') {
     selectObj = await detalStore.getOneDetal({
       id: state.selectedDetal.id,
-      modelsInclude: ['cbed', 'product']
+      modelsInclude: [ModuleInclude.cbed, ModuleInclude.product]
     });
     detalStore.addOneSelectDetal(selectObj);
     if (props.selectIsMany) state.selectedElements.detals.push(selectObj);
   } else if (type === 'cbed') {
     const res = await cbedStore.getOneCbEdById({
       id: state.selectedCbEd.id,
-      modelsInclude: ['detal', 'product']
+      modelsInclude: [ModuleInclude.detal, ModuleInclude.product]
     });
     if (!res) return false;
     cbedStore.setOneCbed(res);
@@ -317,7 +318,7 @@ const selectElement = async type => {
   } else if (type === 'prod') {
     const selectObj = await productStore.getAllProductById({
       id: state.selecteProduct.id,
-      modelsInclude: ['cbed', 'detal']
+      modelsInclude: [ModuleInclude.detal, ModuleInclude.cbed]
     });
     if (props.selectIsMany) state.selectedElements.products.push(selectObj);
   }

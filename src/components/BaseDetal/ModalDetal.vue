@@ -139,7 +139,7 @@
   />
   <Loader v-if="state.loader" />
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /addorder/false/false/0 Создать заказ
@@ -156,7 +156,7 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-
+import { ModuleInclude } from '@/lib/enum';
 import { useRouter } from 'vue-router';
 import { useDetalStore } from '@/stores/detal';
 
@@ -237,7 +237,12 @@ const open3dGNodes = () => {
 const setDetal = async _id => {
   const getDetal = await detalStore.getOneDetal({
     id: _id,
-    modelsInclude: ['material', 'document', 'cbed', 'product']
+    modelsInclude: [
+      ModuleInclude.material,
+      ModuleInclude.document,
+      ModuleInclude.cbed,
+      ModuleInclude.product
+    ]
   });
   if (isEmpty(getDetal)) return destroyModalF();
   detalStore.addOneSelectDetal(getDetal);

@@ -280,7 +280,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import TableSpetification from './TableSptification';
@@ -300,6 +300,7 @@ import { useAuthStore } from '@/stores/auth.ts';
 import { useNavigationStore } from '@/stores/navigation';
 import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';
+import { ModuleInclude } from '@/lib/enum';
 
 const usersStore = useUsersStore();
 const cbedStore = useCbedStore();
@@ -624,7 +625,11 @@ onMounted(async () => {
 
   const res = await cbedStore.getOneCbEdById({
     id: route.params.id,
-    modelsInclude: ['detal', 'product', 'document']
+    modelsInclude: [
+      ModuleInclude.detal,
+      ModuleInclude.product,
+      ModuleInclude.document
+    ]
   });
   cbedStore.setOneCbed(res);
 

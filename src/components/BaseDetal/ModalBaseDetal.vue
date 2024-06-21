@@ -116,14 +116,14 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /product/edit/false/17 Обновление Изделия
  * [DiscoveryConditions]:
  * Кликнул на селект "Добавить" 3 пункт - деталь (тип Д)
  */
-
+import { ModuleInclude } from '@/lib/enum';
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -208,7 +208,7 @@ const setProduct = async ({ product, e }) => {
 
   const res = await productStore.getAllProductById({
     id: product.id,
-    modelsInclude: ['detal', 'cbed']
+    modelsInclude: [ModuleInclude.detal, ModuleInclude.cbed]
   });
   if (!res) return false;
   state.selecteProductId = res.id;
@@ -225,7 +225,7 @@ const setCbed = async ({ cbed, e }) => {
   }
   const res = await cbedStore.getOneCbEdById({
     id: cbed.id,
-    modelsInclude: ['detal', 'product']
+    modelsInclude: [ModuleInclude.detal, ModuleInclude.product]
   });
   if (!res) return false;
 

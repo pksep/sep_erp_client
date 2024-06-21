@@ -128,7 +128,7 @@
     :techProcessID="state.selectedProduct?.techProcesses?.id"
   />
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /assembly Сборка
@@ -146,6 +146,7 @@ import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useProductStore } from '@/stores/product';
 import { useRouter } from 'vue-router';
+import { ModuleInclude } from '@/lib/enum';
 
 const productStore = useProductStore();
 const router = useRouter();
@@ -201,7 +202,7 @@ onMounted(async () => {
   state.loader = true;
   state.selectedProduct = await productStore.getAllProductById({
     id: props.id,
-    modelsInclude: ['techProcess']
+    modelsInclude: [ModuleInclude.techProcess]
   });
 
   const { techProcesses } = await productStore.getOneProductTechProcess(

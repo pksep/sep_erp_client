@@ -214,7 +214,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import ModalTechProcess from './ModalTechProcess';
@@ -232,6 +232,7 @@ import { useAuthStore } from '@/stores/auth.ts';
 import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
+import { ModuleInclude } from '@/lib/enum';
 
 const usersStore = useUsersStore();
 const detalStore = useDetalStore();
@@ -497,7 +498,13 @@ onMounted(async () => {
 
   const res = await detalStore.getOneDetal({
     id: route.params.id,
-    modelsInclude: ['user', 'document', 'product', 'cbed', 'material']
+    modelsInclude: [
+      ModuleInclude.user,
+      ModuleInclude.document,
+      ModuleInclude.product,
+      ModuleInclude.cbed,
+      ModuleInclude.material
+    ]
   });
   detalStore.addOneSelectDetal(res);
 

@@ -586,7 +586,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /complectmetall
@@ -629,6 +629,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import { useUsersStore } from '@/stores/users';
 import { useWorkingStore } from '@/stores/working';
 import { dateToFormat } from '@/js';
+import { ModuleInclude } from '@/lib/enum';
 
 const workingsStore = useWorkingStore();
 const usersStore = useUsersStore();
@@ -943,7 +944,7 @@ const showParents = async ({ id }) => {
 
   state.selectDetal = await detalStore.getOneDetal({
     id: id,
-    modelsInclude: ['cbed', 'product']
+    modelsInclude: [ModuleInclude.cbed, ModuleInclude.product]
   });
   state.keyParentsModal = random(1, 999);
 };
