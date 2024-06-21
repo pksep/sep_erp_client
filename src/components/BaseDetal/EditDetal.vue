@@ -495,7 +495,16 @@ const showModalNode = () => {
 onMounted(async () => {
   if (!route.params?.id) return router.back();
 
-  const res = await detalStore.getOneDetal(route.params.id);
+  const res = await detalStore.getOneDetal({
+    id: route.params.id,
+    modelsInclude: JSON.stringify([
+      'user',
+      'document',
+      'product',
+      'cbed',
+      'material'
+    ])
+  });
   detalStore.addOneSelectDetal(res);
 
   state.loader = true;

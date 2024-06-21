@@ -160,7 +160,10 @@ const infoModalProduct = product => {
 
 const setDetals = async ({ detal, e }) => {
   if (state.selectedDetal?.id === detal.id) return;
-  const res = await detalStore.getOneDetal(detal.id);
+  const res = await detalStore.getOneDetal({
+    id: detal.id,
+    modelsInclude: JSON.stringify(['material', 'document'])
+  });
   state.selectedDetal = res;
   detalStore.addOneSelectDetal(res);
 

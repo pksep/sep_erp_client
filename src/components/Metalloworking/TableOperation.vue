@@ -941,7 +941,10 @@ const workingForMarksHandle = (operation, marks) => {
 const showParents = async ({ id }) => {
   if (!id) return showMessage('', 'Произошла ошибка', 'w');
 
-  state.selectDetal = await detalStore.getOneDetal(id);
+  state.selectDetal = await detalStore.getOneDetal({
+    id: id,
+    modelsInclude: JSON.stringify(['cbed', 'product'])
+  });
   state.keyParentsModal = random(1, 999);
 };
 

@@ -79,7 +79,10 @@ onMounted(async () => {
     try {
       const det = props.izdel.listDetal;
       for (const iz of det) {
-        const detal = await detalStore.getOneDetal(iz.id);
+        const detal = await detalStore.getOneDetal({
+          id: iz.id,
+          modelsInclude: JSON.stringify([])
+        });
         if (!detal) continue;
 
         state.komplect.push({

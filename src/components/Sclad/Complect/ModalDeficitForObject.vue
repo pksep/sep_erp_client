@@ -526,7 +526,10 @@ const pushingComplect = async () => {
   if (state.izdel.listDetal) {
     const det = state.izdel.listDetal;
     for (const iz of det) {
-      const detal = await detalStore.getOneDetal(iz.id);
+      const detal = await detalStore.getOneDetal({
+        id: iz.id,
+        modelsInclude: JSON.stringify([])
+      });
       if (!detal) continue;
 
       detal.KOLVO_COLLECTED = state.assembly.KOLVO_COLLECTED;

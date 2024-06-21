@@ -137,8 +137,15 @@ export const useDetalStore = defineStore('detal', {
       const result = await res.json();
       return result;
     },
-    async getOneDetal(id) {
-      const res = await Req(`api/detal/one/${id}`);
+    async getOneDetal(data) {
+      const res = await Req(`api/detal/one`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
       if (!res.ok) return false;
       const result = await res.json();
       this.addOneSelectDetal(result);

@@ -241,7 +241,10 @@ const infoModalProduct = product => {
 };
 
 const setDetals = async (detal, e) => {
-  const res = await detalStore.getOneDetal(detal.id);
+  const res = await detalStore.getOneDetal({
+    id: detal.id,
+    modelsInclude: JSON.stringify([])
+  });
   state.selectedDetal = res;
   detalStore.addOneSelectDetal(res);
 
