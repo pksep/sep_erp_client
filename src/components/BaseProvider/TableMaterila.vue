@@ -146,12 +146,6 @@ const clearMaterial = () => {
 </script>
 
 <style scoped>
-.title_span {
-  font-weight: bold;
-  font-size: 13px;
-  color: #009fff;
-}
-
 .main_content {
   width: 1600px;
   display: flex;
