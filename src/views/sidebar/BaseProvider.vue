@@ -29,7 +29,11 @@
         <div>
           <h3>Фильтр по материалу</h3>
           <div>
-            <CustomTable :width="150" @unmount="unmount_table_material" />
+            <CustomTable
+              ref="tableMaterialRef"
+              :width="150"
+              @unmount="unmount_table_material"
+            />
           </div>
           <div class="btn-control">
             <button class="btn-small" @click="clearFilterByNode">
@@ -229,13 +233,11 @@ import ModalAddOrder from '@/components/Sclad/OrderSuppliers/ModalAddOrder';
 import CustomTable from '@/components/BaseProvider/TableMaterila';
 import TableProvider from '@/components/BaseProvider/TableProvider';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
-import { computed, reactive } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useProvidersStore } from '@/stores/providers.ts';
 import { useAuthStore } from '@/stores/auth.ts';
-import { useMaterialStore } from '@/stores/material';
 
-const materialStore = useMaterialStore();
 const providerStore = useProvidersStore();
 const authStore = useAuthStore();
 const router = useRouter();
@@ -269,6 +271,7 @@ const state = reactive({
     authStore.hasRoleAccess('baseProvider', 'changeEverything')
   )
 });
+const tableMaterialRef = ref(null);
 
 const unmount_table_material = providers => {
   state.materialProviders = providers;
@@ -324,8 +327,7 @@ const editProvider = () => {
 };
 
 const clearFilterByNode = () => {
-  providerStore.clearFilterProviders();
-  materialStore.fetchAllProviderMaterial();
+  tableMaterialRef.value.clearAllFilters();
 };
 
 const getDetals = order => {
