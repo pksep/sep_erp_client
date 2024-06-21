@@ -99,7 +99,7 @@ const setProduct = (product, e) => {
   productStore
     .getAllProductById({
       id: product.id,
-      modelsInclude: JSON.stringify([])
+      modelsInclude: JSON.stringify(['cbed', 'detal'])
     })
     .then(res => {
       if (!res) return false;
