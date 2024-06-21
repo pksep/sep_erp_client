@@ -109,7 +109,10 @@ export const useProductStore = defineStore('product', {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify({
+          id: data.id,
+          modelsInclude: JSON.stringify(data.modelsInclude)
+        })
       });
       if (!res.ok) return false;
       const result = await res.json();

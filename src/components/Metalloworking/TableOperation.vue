@@ -943,7 +943,7 @@ const showParents = async ({ id }) => {
 
   state.selectDetal = await detalStore.getOneDetal({
     id: id,
-    modelsInclude: JSON.stringify(['cbed', 'product'])
+    modelsInclude: ['cbed', 'product']
   });
   state.keyParentsModal = random(1, 999);
 };

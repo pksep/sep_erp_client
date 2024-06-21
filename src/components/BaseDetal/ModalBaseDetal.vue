@@ -180,7 +180,7 @@ const state = reactive({
 const setDetals = async (detal, e) => {
   const res = await detalStore.getOneDetal({
     id: detal.id,
-    modelsInclude: JSON.stringify([])
+    modelsInclude: []
   });
   state.selectedDetal = res;
 
@@ -208,7 +208,7 @@ const setProduct = async ({ product, e }) => {
 
   const res = await productStore.getAllProductById({
     id: product.id,
-    modelsInclude: JSON.stringify(['detal', 'cbed'])
+    modelsInclude: ['detal', 'cbed']
   });
   if (!res) return false;
   state.selecteProductId = res.id;
@@ -225,7 +225,7 @@ const setCbed = async ({ cbed, e }) => {
   }
   const res = await cbedStore.getOneCbEdById({
     id: cbed.id,
-    modelsInclude: JSON.stringify(['detal', 'product'])
+    modelsInclude: ['detal', 'product']
   });
   if (!res) return false;
 

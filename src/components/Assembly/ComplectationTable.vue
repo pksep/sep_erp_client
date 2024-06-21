@@ -61,7 +61,7 @@ onMounted(async () => {
       for (const iz of cb) {
         const cbed = await cbedStore.getOneCbEdById({
           id: iz.id,
-          modelsInclude: JSON.stringify([])
+          modelsInclude: []
         });
         if (!cbed) continue;
         state.komplect.push({
@@ -84,7 +84,7 @@ onMounted(async () => {
       for (const iz of det) {
         const detal = await detalStore.getOneDetal({
           id: iz.id,
-          modelsInclude: JSON.stringify([])
+          modelsInclude: []
         });
         if (!detal) continue;
 

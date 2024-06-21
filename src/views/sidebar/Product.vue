@@ -197,7 +197,7 @@ const setProduct = async ({ product, e }) => {
   if (!product) return false;
   const res = await productStore.getAllProductById({
     id: product.id,
-    modelsInclude: JSON.stringify(['cbed', 'document', 'material', 'detal'])
+    modelsInclude: ['cbed', 'document', 'material', 'detal']
   });
   if (!res) return false;
 

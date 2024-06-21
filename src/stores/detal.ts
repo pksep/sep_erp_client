@@ -144,7 +144,10 @@ export const useDetalStore = defineStore('detal', {
           'Content-Type': 'application/json'
         },
         method: 'post',
-        body: JSON.stringify(data)
+        body: JSON.stringify({
+          id: data.id,
+          modelsInclude: JSON.stringify(data.modelsInclude)
+        })
       });
       if (!res.ok) return false;
       const result = await res.json();

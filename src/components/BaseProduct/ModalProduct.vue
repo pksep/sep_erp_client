@@ -201,7 +201,7 @@ onMounted(async () => {
   state.loader = true;
   state.selectedProduct = await productStore.getAllProductById({
     id: props.id,
-    modelsInclude: JSON.stringify(['techProcess'])
+    modelsInclude: ['techProcess']
   });
 
   const { techProcesses } = await productStore.getOneProductTechProcess(

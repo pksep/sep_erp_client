@@ -237,7 +237,7 @@ const open3dGNodes = () => {
 const setDetal = async _id => {
   const getDetal = await detalStore.getOneDetal({
     id: _id,
-    modelsInclude: JSON.stringify(['material', 'document', 'cbed', 'product'])
+    modelsInclude: ['material', 'document', 'cbed', 'product']
   });
   if (isEmpty(getDetal)) return destroyModalF();
   detalStore.addOneSelectDetal(getDetal);

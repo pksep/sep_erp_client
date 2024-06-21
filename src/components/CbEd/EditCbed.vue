@@ -624,7 +624,7 @@ onMounted(async () => {
 
   const res = await cbedStore.getOneCbEdById({
     id: route.params.id,
-    modelsInclude: JSON.stringify(['detal', 'product', 'document'])
+    modelsInclude: ['detal', 'product', 'document']
   });
   cbedStore.setOneCbed(res);
 

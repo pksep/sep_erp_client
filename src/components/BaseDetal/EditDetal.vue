@@ -497,13 +497,7 @@ onMounted(async () => {
 
   const res = await detalStore.getOneDetal({
     id: route.params.id,
-    modelsInclude: JSON.stringify([
-      'user',
-      'document',
-      'product',
-      'cbed',
-      'material'
-    ])
+    modelsInclude: ['user', 'document', 'product', 'cbed', 'material']
   });
   detalStore.addOneSelectDetal(res);
 

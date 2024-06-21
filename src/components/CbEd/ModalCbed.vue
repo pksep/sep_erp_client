@@ -225,7 +225,7 @@ onMounted(async () => {
   state.loader = true;
   state.selectedCbEd = await cbedStore.getOneCbEdById({
     id: props.id,
-    modelsInclude: JSON.stringify(['document'])
+    modelsInclude: ['document']
   });
   const { techProcesses } = await cbedStore.getOneCbedTechProcess(props.id);
   if (techProcesses) state.selectedCbEd.techProcesses = techProcesses;

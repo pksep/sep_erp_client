@@ -239,7 +239,7 @@ const setCbed = async ({ cbed, e }) => {
   }
   const res = await cbedStore.getOneCbEdById({
     id: cbed.id,
-    modelsInclude: JSON.stringify([])
+    modelsInclude: []
   });
   if (!res) return false;
 
@@ -274,7 +274,7 @@ const setProduct = async ({ product, e }) => {
 
   const res = await productStore.getAllProductById({
     id: product.id,
-    modelsInclude: JSON.stringify([])
+    modelsInclude: []
   });
   if (!res) return false;
   state.selecteProduct = res;
@@ -301,14 +301,14 @@ const selectElement = async type => {
   if (type === 'detal') {
     selectObj = await detalStore.getOneDetal({
       id: state.selectedDetal.id,
-      modelsInclude: JSON.stringify(['cbed', 'product'])
+      modelsInclude: ['cbed', 'product']
     });
     detalStore.addOneSelectDetal(selectObj);
     if (props.selectIsMany) state.selectedElements.detals.push(selectObj);
   } else if (type === 'cbed') {
     const res = await cbedStore.getOneCbEdById({
       id: state.selectedCbEd.id,
-      modelsInclude: JSON.stringify(['detal', 'product'])
+      modelsInclude: ['detal', 'product']
     });
     if (!res) return false;
     cbedStore.setOneCbed(res);
@@ -317,7 +317,7 @@ const selectElement = async type => {
   } else if (type === 'prod') {
     const selectObj = await productStore.getAllProductById({
       id: state.selecteProduct.id,
-      modelsInclude: JSON.stringify(['cbed', 'detal'])
+      modelsInclude: ['cbed', 'detal']
     });
     if (props.selectIsMany) state.selectedElements.products.push(selectObj);
   }

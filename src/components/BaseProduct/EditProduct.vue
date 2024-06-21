@@ -659,7 +659,7 @@ onMounted(async () => {
 
   const res = await productStore.getAllProductById({
     id: route.params.id,
-    modelsInclude: JSON.stringify(['cbed', 'document', 'material', 'detal'])
+    modelsInclude: ['cbed', 'document', 'material', 'detal']
   });
   productStore.setOneProduct(res);
 
