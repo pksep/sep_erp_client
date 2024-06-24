@@ -141,7 +141,7 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random, isEmpty } from 'lodash';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
@@ -154,6 +154,7 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
 import TableProduct from '@/components/BaseProduct/TableProduct';
 import { useProductStore } from '@/stores/product';
+import { ModuleInclude } from '@/lib/enum';
 
 const productStore = useProductStore();
 const authStore = useAuthStore();
@@ -195,7 +196,15 @@ const setProduct = async ({ product, e }) => {
 
   state.show_node_modal = false;
   if (!product) return false;
-  const res = await productStore.getAllProductById(product.id);
+  const res = await productStore.getAllProductById({
+    id: product.id,
+    modelsInclude: [
+      ModuleInclude.detal,
+      ModuleInclude.cbed,
+      ModuleInclude.document,
+      ModuleInclude.material
+    ]
+  });
   if (!res) return false;
 
   state.selecteProduct = res;

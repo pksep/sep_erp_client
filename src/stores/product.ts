@@ -1,5 +1,6 @@
 import Req, { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
+import { GetOneProductDto } from './dto/product.dto';
 
 export const useProductStore = defineStore('product', {
   state: () => ({
@@ -102,8 +103,18 @@ export const useProductStore = defineStore('product', {
       return result;
     },
 
-    async getAllProductById(id) {
-      const res = await Req(`api/product/one/${id}`);
+    async getAllProductById(data: GetOneProductDto) {
+      const res = await Req(`api/product/one`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          id: data.id,
+          modelsInclude: JSON.stringify(data?.modelsInclude || [])
+        })
+      });
       if (!res.ok) return false;
       const result = await res.json();
       return result;

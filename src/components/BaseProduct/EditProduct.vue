@@ -307,7 +307,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { PATH_TO_FILE_CDN } from '@/js/path';
@@ -327,6 +327,7 @@ import { useAuthStore } from '@/stores/auth.ts';
 import { useNavigationStore } from '@/stores/navigation';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
+import { ModuleInclude } from '@/lib/enum';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -657,7 +658,15 @@ const showModalNode = () => {
 onMounted(async () => {
   if (!route.params?.id) return router.back();
 
-  const res = await productStore.getAllProductById(route.params.id);
+  const res = await productStore.getAllProductById({
+    id: route.params.id,
+    modelsInclude: [
+      ModuleInclude.detal,
+      ModuleInclude.cbed,
+      ModuleInclude.document,
+      ModuleInclude.material
+    ]
+  });
   productStore.setOneProduct(res);
 
   state.loader = true;

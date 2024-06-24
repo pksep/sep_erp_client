@@ -3,6 +3,7 @@ import { sortState } from '@/js/index';
 import { checlMinusTd } from '@/workers';
 import { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
+import { GetOneDetalDto } from './dto/detal.dto';
 
 export const useDetalStore = defineStore('detal', {
   state: () => ({
@@ -137,8 +138,18 @@ export const useDetalStore = defineStore('detal', {
       const result = await res.json();
       return result;
     },
-    async getOneDetal(id) {
-      const res = await Req(`api/detal/one/${id}`);
+    async getOneDetal(data: GetOneDetalDto) {
+      const res = await Req(`api/detal/one`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify({
+          id: data.id,
+          modelsInclude: JSON.stringify(data?.modelsInclude || [])
+        })
+      });
       if (!res.ok) return false;
       const result = await res.json();
       this.addOneSelectDetal(result);

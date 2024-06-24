@@ -159,7 +159,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -173,6 +173,7 @@ import { useDetalStore } from '@/stores/detal';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { useScladStore } from '@/stores/sclad.ts';
+import { ModuleInclude } from '@/lib/enum';
 
 const cbedStore = useCbedStore();
 const productStore = useProductStore();
@@ -241,7 +242,9 @@ const infoModalProduct = product => {
 };
 
 const setDetals = async (detal, e) => {
-  const res = await detalStore.getOneDetal(detal.id);
+  const res = await detalStore.getOneDetal({
+    id: detal.id
+  });
   state.selectedDetal = res;
   detalStore.addOneSelectDetal(res);
 
@@ -262,7 +265,9 @@ const setCbed = async (cbed, e) => {
     return (state.selectedCbEd = null);
   }
 
-  const res = await cbedStore.getOneCbEdById(cbed.id);
+  const res = await cbedStore.getOneCbEdById({
+    id: cbed.id
+  });
   if (!res) return false;
 
   const result = await cbedStore.getOneCbEdBelongs(res.id);
@@ -287,7 +292,10 @@ const setProduct = async (product, e) => {
     return;
   }
 
-  const res = await productStore.getAllProductById(product.id);
+  const res = await productStore.getAllProductById({
+    id: product.id,
+    modelsInclude: [ModuleInclude.detal, ModuleInclude.cbed]
+  });
   if (!res) return false;
   state.selecteProduct = res;
   productStore.setOneProduct(res);

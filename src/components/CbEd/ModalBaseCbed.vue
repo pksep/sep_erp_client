@@ -108,14 +108,14 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /cbed/create Создать сборочную единицу
  * [DiscoveryConditions]:
  * Кликнул на селект "Добавить" - "Сборочную единицу (тип СБ)"
  */
-
+import { ModuleInclude } from '@/lib/enum';
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -170,7 +170,9 @@ const state = reactive({
 const setCbed = async ({ cbed, e }) => {
   state.selectedCbed = cbed;
 
-  const res = await cbedStore.getOneCbEdById(cbed.id);
+  const res = await cbedStore.getOneCbEdById({
+    id: cbed.id
+  });
   if (!res) return false;
   state.selectedCbed = res;
   cbedStore.setOneCbed(res);
@@ -192,7 +194,12 @@ const setProduct = async ({ product, e }) => {
     return;
   }
 
-  const res = await productStore.getAllProductById(product.id);
+  const res = await productStore.getAllProductById({
+    id: product.id,
+    modelsInclude: [ModuleInclude.cbed]
+  });
+
+  state.selectedProduct = res;
   if (!res) return false;
   state.selecteProductId = res.id;
   state.oneProductListCbed = res.listCbed;

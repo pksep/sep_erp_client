@@ -143,7 +143,7 @@
     v-if="state.parametrs_product"
   />
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /addorder/false/1/0  Прикрепить к заказу
@@ -164,6 +164,7 @@ import { useProductStore } from '@/stores/product';
 import TableProduct from './TableProduct.vue';
 import TableCbed from '../CbEd/TableCbed.vue';
 import TableDetal from '../BaseDetal/TableDetal.vue';
+import { ModuleInclude } from '@/lib/enum';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -218,10 +219,7 @@ const isShowElementsTable = () => {
 };
 
 const setDetals = async ({ detal, e }) => {
-  if (state.selectedDetal?.id === detal.id) return;
-  const res = await detalStore.getOneDetal(detal.id);
-  state.selectedDetal = res;
-  detalStore.addOneSelectDetal(res);
+  state.selectedDetal = detal;
 
   state.tr = eSelectSpan(state.tr, e);
 };
@@ -240,17 +238,13 @@ const setCbed = async ({ cbed, e }) => {
     state.oneProductListDetal = [];
     return (state.selectedCbEd = null);
   }
-  const res = await cbedStore.getOneCbEdById(cbed.id);
+  const res = await cbedStore.getOneCbEdById({
+    id: cbed.id
+  });
   if (!res) return false;
 
-  const result = await cbedStore.getOneCbEdBelongs(res.id);
-  if (!result) return false;
-
-  res.detals = result.detals;
-  res.products = result.products;
-  state.oneProductListDetal = result.listDetal;
+  state.oneProductListDetal = res.listDetal;
   state.selectedCbEd = res;
-  cbedStore.setOneCbed(res);
 
   state.tr_cb = eSelectSpan(state.tr_cb, e);
 };
@@ -272,7 +266,9 @@ const setProduct = async ({ product, e }) => {
     return;
   }
 
-  const res = await productStore.getAllProductById(product.id);
+  const res = await productStore.getAllProductById({
+    id: product.id
+  });
   if (!res) return false;
   state.selecteProduct = res;
   productStore.setOneProduct(res);
@@ -292,17 +288,30 @@ const infoModalProduct = product => {
  * Возврашаем emit с объектом и типом
  * Если передан пропс с множественным выбором - складываем результат в массив
  */
-const selectElement = type => {
+const selectElement = async type => {
   let selectObj;
 
   if (type === 'detal') {
-    selectObj = state.selectedDetal;
+    selectObj = await detalStore.getOneDetal({
+      id: state.selectedDetal.id,
+      modelsInclude: [ModuleInclude.cbed, ModuleInclude.product]
+    });
+    detalStore.addOneSelectDetal(selectObj);
     if (props.selectIsMany) state.selectedElements.detals.push(selectObj);
   } else if (type === 'cbed') {
-    selectObj = state.selectedCbEd;
+    const res = await cbedStore.getOneCbEdById({
+      id: state.selectedCbEd.id,
+      modelsInclude: [ModuleInclude.detal, ModuleInclude.product]
+    });
+    if (!res) return false;
+    cbedStore.setOneCbed(res);
+    selectObj = res;
     if (props.selectIsMany) state.selectedElements.cbeds.push(selectObj);
   } else if (type === 'prod') {
-    selectObj = state.selecteProduct;
+    const selectObj = await productStore.getAllProductById({
+      id: state.selecteProduct.id,
+      modelsInclude: [ModuleInclude.detal, ModuleInclude.cbed]
+    });
     if (props.selectIsMany) state.selectedElements.products.push(selectObj);
   }
   if (!props.selectIsMany) {
