@@ -131,6 +131,16 @@
       v-if="state.select_worker_id"
       :key="state.key_worker"
     />
+    <div
+      class="container__out-btn-control"
+      v-if="props.musiltiselect && state.multiSelectShipments.length"
+    >
+      <div class="btn-control out-btn-control wh_20p">
+        <button class="btn-status btn-black" @click="sendEmitMultiselect">
+          Применить выбранные
+        </button>
+      </div>
+    </div>
   </div>
 </template>
 <script setup>
@@ -141,15 +151,12 @@ import { handleScroll } from '@/js/pagination';
 import ModalWorker from '@/components/Sclad/ModalWorker';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { dateToFormat } from '@/js/';
-import { useMetalworkingStore } from '@/stores/metaloworking.ts';
-import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
 import { useWorkingStore } from '@/stores/working';
 
 const workingsStore = useWorkingStore();
 const shipmentsStore = useShipmentStore();
-const assembleStore = useAssembleStore();
-const metalWorkingStore = useMetalworkingStore();
+
 const props = defineProps({
   modelsInclude: {
     type: Array,
@@ -170,6 +177,10 @@ const props = defineProps({
   width: {
     type: String,
     default: '300px'
+  },
+  musiltiselect: {
+    type: Boolean,
+    default: false
   }
 });
 
@@ -177,7 +188,8 @@ const emit = defineEmits([
   'unmount_set',
   'unmount_set_work',
   'clear_sets',
-  'update_data'
+  'update_data',
+  'unmountMultiselect'
 ]);
 
 const state = reactive({
@@ -201,7 +213,9 @@ const state = reactive({
   getShipments: computed(() => shipmentsStore.getShipments),
   getWorkings: computed(() => workingsStore.getWorkings),
   getShipmentsCount: computed(() => shipmentsStore.getShipmentsCount),
-  getWorkingsCount: computed(() => workingsStore.getWorkingsCount)
+  getWorkingsCount: computed(() => workingsStore.getWorkingsCount),
+
+  multiSelectShipments: []
 });
 const scrollRef = ref(null);
 
@@ -219,6 +233,9 @@ const unmount_shpment = async () => {
 const mouseLeave = () => {
   state.miniData = false;
 };
+
+const sendEmitMultiselect = () =>
+  emit('unmountMultiselect', state.multiSelectShipments);
 
 const fetchData = async () => {
   await shipmentsStore.fetchAllShipmentsListPagination({
@@ -257,15 +274,29 @@ const openShipments = id => {
 };
 
 const toSetOrders = async (shipments, e) => {
-  if (state.span_ship) {
-    metalWorkingStore.breackFIlterMetal();
-    assembleStore.breackFIlterAssembl();
+  if (props.musiltiselect) {
+    e.classList.toggle('checkbox_block_select');
+    const findShipments = state.multiSelectShipments.find(
+      ship => ship.id === shipments.id
+    );
+    if (findShipments) {
+      state.multiSelectShipments = state.multiSelectShipments.filter(
+        ship => ship.id !== shipments.id
+      );
+    }
+  } else {
+    state.span_ship = eSelectSpan(state.span_ship, e, 'checkbox_block_select');
   }
-  state.span_ship = eSelectSpan(state.span_ship, e, 'checkbox_block_select');
+
   const res = await shipmentsStore.fetchAllIzdToShipments(shipments.id);
   res.cbed_ids = res.cbeds.map(cbed => cbed?.id).filter(Boolean);
   res.detal_ids = res.detals.map(detal => detal?.id).filter(Boolean);
-  res.product_id = res?.product?.id;
+  res.product_id = res?.productId;
+
+  if (props.musiltiselect) {
+    state.multiSelectShipments.push(res);
+    return;
+  }
   emit('unmount_set', res);
   if (shipments.number_order) await keySearch(shipments.number_order, true);
 };
@@ -282,10 +313,6 @@ const keySearch = async (str, filterByOrder = false) => {
 };
 
 const toSetWorks = (work, e) => {
-  if (state.span_ship) {
-    metalWorkingStore.breackFIlterMetal();
-    assembleStore.breackFIlterAssembl();
-  }
   state.span_ship = eSelectSpan(state.span_ship, e, 'checkbox_block_select');
   work.cbed_ids = work.items.map(item => item?.cbed_id).filter(Boolean);
   work.detal_ids = work.items.map(item => item?.detal_id).filter(Boolean);
@@ -300,8 +327,6 @@ const clearFilter = async () => {
     state.span_ship = null;
   }
 
-  metalWorkingStore.breackFIlterMetal();
-  assembleStore.breackFIlterAssembl();
   state.serchDataShipment = '';
   state.currentPageShipments = 1;
   await fetchData();
@@ -363,8 +388,6 @@ onMounted(async () => {
 onUnmounted(() => {
   state.serchDataShipment = '';
   state.currentPageShipments = 1;
-  metalWorkingStore.breackFIlterMetal();
-  assembleStore.breackFIlterAssembl();
   nextTick(() => {
     if (scrollRef.value) {
       scrollRef.value.removeEventListener('scroll', callPagination);

@@ -20,10 +20,13 @@
     </div>
 
     <ModalShipmentsList
+      :musiltiselect="true"
+      :showProductName="true"
+      :showBuyerName="true"
       :key="state.shipmentsModalKey"
       v-if="state.shipmentsModalKey"
-      :byCustomer="['buyer']"
-      @unmount_set="data => unmountShipments('buyer', data)"
+      :byCustomer="[OrderTypeEnum.buyer]"
+      @unmountMultiselect="data => unmountMultiselect(data)"
     />
   </div>
 </template>
@@ -34,7 +37,8 @@ import { v4 as uuidv4 } from 'uuid';
 import SelectObject from '@/UI/SelectObject';
 import MiniNavigation from '@/UI/MiniNavigation';
 import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
-import { IProdTaskState } from './interfaces/interface';
+import { IProdTaskState } from './interfacesstate.filterObject/interface';
+import { OrderTypeEnum } from './enums/enum';
 
 const emit = defineEmits(['unmount']);
 const state = reactive<IProdTaskState>({
@@ -45,22 +49,32 @@ const state = reactive<IProdTaskState>({
       detalIds: []
     },
     byOrder: {
-      customer: null,
-      orderId: null
+      customer: OrderTypeEnum.buyer,
+      orderId: []
     },
     onlyDeficit: false
   },
 
-  shipmentsModalKey: null,
-  shipmentsCustomer: ['sclad', 'buyer']
+  shipmentsModalKey: null
 });
 
 const randomUUID = () => uuidv4();
 
+const unmountMultiselect = data => {
+  if (!data || !data.length) {
+    state.filterObject.byOrder.orderId.length = 0;
+    return;
+  }
+
+  state.filterObject.byOrder.orderId = data.map(el => el.id);
+  console.log(state.filterObject);
+  emit('unmount', state.filterObject);
+};
+
 const unmountNavOrder = result => {
   state.filterObject.byOrder = {
-    customer: null,
-    orderId: null
+    customer: OrderTypeEnum.buyer,
+    orderId: []
   };
 
   state.filterObject.onlyDeficit = false;
@@ -78,13 +92,6 @@ const unmountSelectObjects = result => {
   state.filterObject.byParents.productIds = result.products.map(el => el.id);
   state.filterObject.byParents.cbedIds = result.cbeds.map(el => el.id);
   state.filterObject.byParents.detalIds = result.detals.map(el => el.id);
-
-  emit('unmount', state.filterObject);
-};
-
-const unmountShipments = (type: 'sclad' | 'buyer', data) => {
-  state.filterObject.byOrder.orderId = data.id || null;
-  state.filterObject.byOrder.customer = state.shipmentsCustomer[0] || null;
 
   emit('unmount', state.filterObject);
 };
