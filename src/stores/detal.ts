@@ -139,7 +139,7 @@ export const useDetalStore = defineStore('detal', {
       return result;
     },
     async getOneDetal(data: GetOneDetalDto) {
-      const res = await Req(`api/detal/one`, {
+      const result = await Reqi(`api/detal/one`, {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
@@ -147,12 +147,10 @@ export const useDetalStore = defineStore('detal', {
         method: 'post',
         body: JSON.stringify({
           id: data.id,
-          modelsInclude: JSON.stringify(data?.modelsInclude || [])
+          modelsInclude: JSON.stringify(data.modelsInclude || [])
         })
       });
-      if (!res.ok) return false;
-      const result = await res.json();
-      this.addOneSelectDetal(result);
+      if (result) this.addOneSelectDetal(result);
       return result;
     },
     /**
