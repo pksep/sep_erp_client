@@ -88,7 +88,9 @@
                         type="text"
                         :value="par.name"
                         class="inputs-small"
-                        @change="e => changeParametrs(e.target, 'name', inx)"
+                        @change="
+                          e => changeParametrs(e.target.value, 'name', inx)
+                        "
                       />
                     </td>
                     <td>
@@ -97,7 +99,9 @@
                         :value="par.ez"
                         style="width: 50px; text-align: center"
                         class="inputs-small small"
-                        @change="e => changeParametrs(e.target, 'ez', inx)"
+                        @change="
+                          e => changeParametrs(e.target.value, 'ez', inx)
+                        "
                       />
                     </td>
                     <td>
@@ -106,7 +110,9 @@
                         :value="par.znach"
                         style="width: 50px; text-align: center"
                         class="inputs-small"
-                        @change="e => changeParametrs(e.target, 'znach', inx)"
+                        @change="
+                          e => changeParametrs(e.target.value, 'znach', inx)
+                        "
                       />
                     </td>
                   </tr>
