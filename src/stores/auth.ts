@@ -18,7 +18,7 @@ export const useAuthStore = defineStore('auth', {
     getRoleAccesses: state => state._roleAccesses,
     hasRoleAccess:
       state =>
-      (relativeItem, acessType, childItem, isChild = false) => {
+      (relativeItem, acessType, childItem?, isChild = false) => {
         return isChild
           ? state._roleAccesses?.accesses[relativeItem]?.childrens[childItem][
               acessType

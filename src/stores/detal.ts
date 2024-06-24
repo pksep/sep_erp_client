@@ -10,7 +10,7 @@ export const useDetalStore = defineStore('detal', {
     _detal: [],
     _filterDetal: [],
     _middleware_detals: [],
-    _select_detal: {},
+    _select_detal: null,
     _detalCount: 0,
     _tmp_attention: [],
     _tmp_operation: [],

@@ -25,7 +25,7 @@
           <th>Время изготовления 1шт</th>
           <th>Свое кол-во</th>
           <th>Время изготовления СВОЕГО КОЛ-ВО</th>
-          <th @click="selectAllItem" style="cursor: pointer">Выбрать</th>
+          <th style="cursor: pointer">Выбрать</th>
         </tr>
       </thead>
       <tbody>
@@ -64,22 +64,7 @@
           </td>
           <!-- Свое кол-во -->
           <td class="center"></td>
-          <!-- Время изготовления СВОЕГО КОЛ-ВО -->
-          <!-- <td class="center user-td">
-            <multiselect
-              mode="multiple"
-              :key="item.id"
-              track-by="label"
-              locale="ru"
-              fallback-locale="ru"
-              placeholder="Выбрать исполнитлей"
-              v-model="item.selectedUsers"
-              :close-on-select="false"
-              :searchable="true"
-              :options="item.users"
-              @change="result => changeMultiselect(item, result)"
-            />
-          </td> -->
+
           <!-- Выбрать исполнителей -->
           <td class="center">
             <div
@@ -125,19 +110,19 @@
 
 <script setup lang="ts">
 import { v4 as uuidv4 } from 'uuid';
-import { reactive, defineProps, computed } from 'vue';
+import { reactive, defineProps, computed, PropType } from 'vue';
 import DatePicterCustom from '@/UI/DatePicter';
 import { dateToTimestampFormat, dateToFormat, showMessage } from '@/js';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { useUsersStore } from '@/stores/users';
-import { WorkingType } from '../../../stores/production-task';
+import { WorkingType } from '@/stores/production-task';
 
 const usersStore = useUsersStore();
 
 const props = defineProps({
   items: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   },
   typeWorking: {
@@ -252,22 +237,6 @@ const emitSelectedList = () => {
 const showOnlySelected = () => (state.items = state.selectedEntityes);
 
 const showAllItems = () => (state.items = props.items);
-
-// const changeMultiselect = ({ id: positionId }, selectUsers) => {
-//   for (const watchUser of state.watchUsersPosition) {
-//     const findPosition = watchUser.positions.find(id => id === positionId);
-//     const findSelectUser = selectUsers.find(user => user.id === watchUser.id);
-
-//     if (findPosition) {
-//       // Если мы не находим пользователя в выбранных - удаляем у него эту позицию.
-//       if (!findSelectUser) {
-//         watchUser.positions = watchUser.positions.filter(
-//           id => id !== positionId
-//         );
-//       }
-//     } else if (findSelectUser) watchUser.positions.push(positionId);
-//   }
-// };
 </script>
 
 <style>

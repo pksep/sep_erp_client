@@ -185,7 +185,7 @@
           v-if="state.documentsData.length"
           :title="''"
           :documents="state.documentsData"
-          :key="table_document_key"
+          :key="state.table_document_key"
         />
         <div class="btn-control" style="width: 100%">
           <button class="btn-small" @click="addFileModal">
@@ -249,9 +249,9 @@ const state = reactive({
     responsible: '',
     description: '',
     parametrs: {
-      preTime: { ez: 'ч', znach: '' },
-      helperTime: { ez: 'ч', znach: '' },
-      mainTime: { ez: 'ч', znach: '' }
+      preTime: { ez: 'ч', znach: 0 },
+      helperTime: { ez: 'ч', znach: 0 },
+      mainTime: { ez: 'ч', znach: 0 }
     },
     characteristic: [{ name: 'Масса детали', ez: 'кг', znach: 0 }],
     workpiece_characterization: {
@@ -380,15 +380,15 @@ const unmount_tech_process = tp => {
       state.obj.parametrs.mainTime.znach =
         Number(state.obj.parametrs.mainTime.znach) + Number(op.mainTime);
     });
-    state.obj.parametrs.preTime.znach = (
-      state.obj.parametrs.preTime.znach / 60
-    ).toFixed(2);
-    state.obj.parametrs.helperTime.znach = (
-      state.obj.parametrs.helperTime.znach / 60
-    ).toFixed(2);
-    state.obj.parametrs.mainTime.znach = (
-      state.obj.parametrs.mainTime.znach / 60
-    ).toFixed(2);
+    state.obj.parametrs.preTime.znach = parseFloat(
+      (state.obj.parametrs.preTime.znach / 60).toFixed(2)
+    );
+    state.obj.parametrs.helperTime.znach = parseFloat(
+      (state.obj.parametrs.helperTime.znach / 60).toFixed(2)
+    );
+    state.obj.parametrs.mainTime.znach = parseFloat(
+      (state.obj.parametrs.mainTime.znach / 60).toFixed(2)
+    );
   }
 };
 
@@ -497,7 +497,7 @@ onMounted(async () => {
   if (!route.params?.id) return router.back();
 
   const res = await detalStore.getOneDetal({
-    id: route.params.id,
+    id: Number(route.params.id),
     modelsInclude: [
       ModuleInclude.user,
       ModuleInclude.document,

@@ -2,10 +2,7 @@
   <div class="main_product_block">
     <div class="block_product">
       <h3>Изделия</h3>
-      <TableProduct
-        @unmount_set_product="setProduct"
-        @unmount_db_set_product="infoModalProduct"
-      />
+      <TableProduct @unmount_set_product="setProduct" />
 
       <div class="btn-control" v-if="state.hasAcess">
         <p>
@@ -47,12 +44,7 @@
           :data="state.selecteProduct.documents"
           :key="state.selecteProduct.documents"
         />
-        <button
-          style="width: 98%"
-          class="btn"
-          v-if="selectedCbEd"
-          @click="editProduct"
-        >
+        <button style="width: 98%" class="btn" @click="editProduct">
           Полная информация
         </button>
         <div>

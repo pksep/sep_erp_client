@@ -80,17 +80,15 @@
                   <tr
                     class="tr_haracteristic td-row"
                     v-for="(par, inx) in state.obj.parametrs"
-                    :key="par"
-                    @click="selectParametrs = { par, inx }"
+                    :key="par.name"
+                    @click="state.selectParametrs = { par, inx }"
                   >
                     <td>
                       <input
                         type="text"
                         :value="par.name"
                         class="inputs-small"
-                        @change="
-                          e => changeParametrs(e.target.value, 'name', inx)
-                        "
+                        @change="e => changeParametrs(e.target, 'name', inx)"
                       />
                     </td>
                     <td>
@@ -99,9 +97,7 @@
                         :value="par.ez"
                         style="width: 50px; text-align: center"
                         class="inputs-small small"
-                        @change="
-                          e => changeParametrs(e.target.value, 'ez', inx)
-                        "
+                        @change="e => changeParametrs(e.target, 'ez', inx)"
                       />
                     </td>
                     <td>
@@ -110,9 +106,7 @@
                         :value="par.znach"
                         style="width: 50px; text-align: center"
                         class="inputs-small"
-                        @change="
-                          e => changeParametrs(e.target.value, 'znach', inx)
-                        "
+                        @change="e => changeParametrs(e.target, 'znach', inx)"
                       />
                     </td>
                   </tr>
@@ -217,17 +211,15 @@
             <tr
               class="tr_haracteristic td-row"
               v-for="(har, inx) in state.obj.characteristic"
-              :key="har"
-              @click="selectHaracteristic = { har, inx }"
+              :key="har.name"
+              @click="state.selectHaracteristic = { har, inx }"
             >
               <td>
                 <input
                   type="text"
                   :value="har.name"
                   class="inputs-small"
-                  @change="
-                    e => changeHaracteristic(e.target.value, 'name', inx)
-                  "
+                  @change="e => changeHaracteristic(e.target, 'name', inx)"
                 />
               </td>
               <td>
@@ -236,7 +228,7 @@
                   :value="har.ez"
                   style="width: 50px; text-align: center"
                   class="inputs-small small"
-                  @change="e => changeHaracteristic(e.target.value, 'ez', inx)"
+                  @change="e => changeHaracteristic(e.target, 'ez', inx)"
                 />
               </td>
               <td>
@@ -245,9 +237,7 @@
                   :value="har.znach"
                   style="width: 50px; text-align: center"
                   class="inputs-small"
-                  @change="
-                    e => changeHaracteristic(e.target.value, 'znach', inx)
-                  "
+                  @change="e => changeHaracteristic(e.target, 'znach', inx)"
                 />
               </td>
             </tr>
@@ -435,8 +425,8 @@ const unmount_tech_process = tp => {
         Number(state.obj.parametrs[0].znach) +
         (Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime));
     });
-    state.obj.parametrs[0].znach = (state.obj.parametrs[0].znach / 60).toFixed(
-      2
+    state.obj.parametrs[0].znach = parseFloat(
+      (state.obj.parametrs[0].znach / 60).toFixed(2)
     );
   }
 };
@@ -531,22 +521,22 @@ const saveProduct = async () => {
 };
 
 const changeSelected = () => {
-  switch (state.select_model) {
-    case '2':
+  switch (Number(state.select_model)) {
+    case 2:
       state.showCbed = true;
       state.generateKeyCbed = random(1, 999);
       break;
-    case '3':
+    case 3:
       state.showBFM = true;
       state.generateKeyBFM = random(1, 999);
       break;
-    case '4':
+    case 4:
       state.instanMaterial = 2;
       state.listMaterials = state.listPokDet;
       state.modalMaterialKey = random(10, 999);
       state.modalMaterialIsShow = true;
       break;
-    case '5':
+    case 5:
       state.instanMaterial = 3;
       state.listMaterials = state.materialList;
       state.modalMaterialKey = random(10, 999);
@@ -562,11 +552,11 @@ const responsDetal = detal => {
 
 const addHaracteristic = () => {
   if (!state.obj.characteristic) state.obj.characteristic = [];
-  state.obj.characteristic.push({ name: '', ez: '', znach: '' });
+  state.obj.characteristic.push({ name: '', ez: '', znach: 0 });
 };
 
 const addParametrs = () => {
-  state.obj.parametrs.push({ name: '', ez: '', znach: '' });
+  state.obj.parametrs.push({ name: '', ez: '', znach: 0 });
 };
 
 const removeHaracteristic = () => {
@@ -659,7 +649,7 @@ onMounted(async () => {
   if (!route.params?.id) return router.back();
 
   const res = await productStore.getAllProductById({
-    id: route.params.id,
+    id: Number(route.params.id),
     modelsInclude: [
       ModuleInclude.detal,
       ModuleInclude.cbed,

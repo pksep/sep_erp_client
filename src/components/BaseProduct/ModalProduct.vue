@@ -152,7 +152,12 @@ const productStore = useProductStore();
 const router = useRouter();
 
 const emits = defineEmits(['unmount']);
-const props = defineProps(['id']);
+const props = defineProps({
+  id: {
+    type: Number,
+    required: true
+  }
+});
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -197,21 +202,21 @@ const showTechProcess = () => {
 };
 
 onMounted(async () => {
-  if (!props.id) return destroyModalF();
+  if (!props.id) {
+    return destroyModalF();
+  }
 
-  state.loader = true;
   state.selectedProduct = await productStore.getAllProductById({
     id: props.id,
-    modelsInclude: [ModuleInclude.techProcess]
+    modelsInclude: [ModuleInclude.document]
   });
-
+  console.log(state.selectedProduct, ' state.selectedProduct');
   const { techProcesses } = await productStore.getOneProductTechProcess(
     props.id
   );
   if (techProcesses) {
     state.selectedProduct.techProcesses = techProcesses;
   }
-  state.loader = false;
 
   if (isEmpty(state.selectedProduct)) return destroyModalF();
 
