@@ -141,7 +141,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random, isEmpty } from 'lodash';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
@@ -157,6 +157,7 @@ import TableCbed from '@/components/CbEd/TableCbed.vue';
 import TableProduct from '@/components/BaseProduct/TableProduct';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import { ModuleInclude } from '@/lib/enum';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -205,7 +206,15 @@ const setCbed = async ({ cbed, e }) => {
   if (state.selectedCbEd?.id === cbed.id) return;
   state.show_node_modal = false;
 
-  const res = await cbedStore.getOneCbEdById(cbed.id);
+  const res = await cbedStore.getOneCbEdById({
+    id: cbed.id,
+    modelsInclude: [
+      ModuleInclude.document,
+      ModuleInclude.detal,
+      ModuleInclude.material,
+      ModuleInclude.product
+    ]
+  });
   if (!res) return false;
 
   state.selectedCbEd = res;
@@ -238,7 +247,9 @@ const setProduct = async ({ product, e }) => {
     return;
   }
 
-  const res = await productStore.getAllProductById(product.id);
+  const res = await productStore.getAllProductById({
+    id: product.id
+  });
   if (!res) return false;
   state.selecteProduct = res;
   productStore.setOneProduct(res);

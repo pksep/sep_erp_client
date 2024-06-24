@@ -129,6 +129,10 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       return result;
     },
+    /**
+     * @fix не работает. возвращает 500 ошибку
+     * @date 21.06.2024
+     */
     async getProductionTaskPagination(data: IGetProductionTaskPafination) {
       const result = await Reqi(`api/production-task/get-list`, {
         method: 'POST',

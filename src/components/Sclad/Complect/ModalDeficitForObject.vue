@@ -484,7 +484,9 @@ const pushingComplect = async () => {
     const cb = state.izdel.listCbed;
 
     for (const iz of cb) {
-      const cbed = await cbedStore.getOneCbEdById(iz.id);
+      const cbed = await cbedStore.getOneCbEdById({
+        id: iz.id
+      });
       if (!cbed) continue;
 
       const { KOLVO_COLLECTED } = await assembleStore.countValueKitByObj({
@@ -526,7 +528,9 @@ const pushingComplect = async () => {
   if (state.izdel.listDetal) {
     const det = state.izdel.listDetal;
     for (const iz of det) {
-      const detal = await detalStore.getOneDetal(iz.id);
+      const detal = await detalStore.getOneDetal({
+        id: iz.id
+      });
       if (!detal) continue;
 
       detal.KOLVO_COLLECTED = state.assembly.KOLVO_COLLECTED;

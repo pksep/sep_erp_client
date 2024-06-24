@@ -59,7 +59,9 @@ onMounted(async () => {
     try {
       const cb = props.izdel.listCbed;
       for (const iz of cb) {
-        const cbed = await cbedStore.getOneCbEdById(iz.id);
+        const cbed = await cbedStore.getOneCbEdById({
+          id: iz.id
+        });
         if (!cbed) continue;
         state.komplect.push({
           type: 'СБ',
@@ -79,7 +81,9 @@ onMounted(async () => {
     try {
       const det = props.izdel.listDetal;
       for (const iz of det) {
-        const detal = await detalStore.getOneDetal(iz.id);
+        const detal = await detalStore.getOneDetal({
+          id: iz.id
+        });
         if (!detal) continue;
 
         state.komplect.push({
