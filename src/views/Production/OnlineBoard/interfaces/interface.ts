@@ -1,7 +1,5 @@
-import { WorkingType } from '@/stores/production-task';
-
 export interface IFilterObject {
-  productionWorkType: WorkingType;
+  productionWorkType: WorkerType;
   typeOperationId: number | null;
   searchStr: string;
   byParents: {
@@ -10,12 +8,10 @@ export interface IFilterObject {
     detalIds: number[];
   };
   byOrder: {
-    customer: 'buyer' | 'sclad' | null;
+    customer: string | null;
     orderId: number | null;
   };
   onlyDeficit: boolean;
-  employeId?: null;
-  shipmentsInclude?: [];
   shipmentsModalKey: string | null;
   shipmentsCustomer: string[];
 }

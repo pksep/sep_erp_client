@@ -77,7 +77,7 @@ import MiniNavigation from '@/UI/MiniNavigation';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
 import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
-import { WorkingType } from '@/stores/production-task';
+import { WorkingType } from '../../../stores/production-task';
 
 enum ShipmentsType {
   sclad = 'sclad',
@@ -147,9 +147,7 @@ const unmounEmployeOrOperation = result => {
 };
 
 const unmountByProductionType = result => {
-  state.filterObject.productionWorkType = [WorkingType.metall, WorkingType.ass][
-    --result
-  ];
+  state.filterObject.productionWorkType = ['metall', 'ass'][--result];
 
   emit('unmount', state.filterObject);
 };

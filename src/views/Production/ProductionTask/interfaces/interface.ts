@@ -5,7 +5,7 @@ export interface IFilterObjectProdTask {
     detalIds: number[];
   };
   byOrder: {
-    customer: 'buyer' | 'sclad' | null;
+    customer: string | null;
     orderId: number | null;
   };
   onlyDeficit: boolean;
@@ -15,6 +15,4 @@ export interface IFilterObjectProdTask {
 
 export interface IProdTaskState {
   filterObject: IFilterObjectProdTask;
-  shipmentsModalKey: string | null;
-  shipmentsCustomer: ['sclad', 'buyer'];
 }

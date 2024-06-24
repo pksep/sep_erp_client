@@ -54,12 +54,15 @@
 </template>
 
 <script setup lang="ts">
-import { WorkingType, StatusProductionTask } from '@/stores/production-task';
-import { PropType, defineEmits } from 'vue';
+import {
+  WorkingType,
+  StatusProductionTask
+} from '../../../stores/production-task';
+import { defineEmits } from 'vue';
 
 const props = defineProps({
   items: {
-    type: Array as PropType<any[]>,
+    type: Array,
     default: () => []
   },
   showStatus: {
