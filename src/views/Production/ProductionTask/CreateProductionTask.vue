@@ -7,15 +7,29 @@
       <CommonTable
         :items="state.getProductionTaskAss"
         :typeWorking="WorkingType.ass"
-        @unmountChangePosition="unmountChangePosition"
         @unmountSavePosition="unmountSavePosition"
       />
       <CommonTable
         :items="state.getProductionTaskMo"
         :typeWorking="WorkingType.metall"
-        @unmountChangePosition="unmountChangePosition"
         @unmountSavePosition="unmountSavePosition"
       />
+
+      <div class="operation-block">
+        <OperationTable
+          :work-type="WorkingType.ass"
+          :title="'Операции Сборки'"
+          :operations="state.uniqueOperationsAss"
+          :key="state.keyOperationsTable"
+        />
+        <OperationTable
+          :work-type="WorkingType.metall"
+          :title="'Операции Металлообркботки'"
+          :operations="state.uniqueOperationsMo"
+          :key="state.keyOperationsTable"
+        />
+      </div>
+
       <TaskByUsersTable
         :userPositions="state.userPositions"
         :key="state.userPositionTableKey"
@@ -29,13 +43,12 @@
 import CommonTable from './CommonTable.vue';
 import { reactive, computed } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
-import HeadFilter from './HeadFilter';
+import HeadFilter from './HeadFilter.vue';
 import { useProductionTaskStore, WorkingType } from '@/stores/production-task';
 import TaskByUsersTable from './TaskByUsersTable.vue';
 import { useUsersStore } from '@/stores/users';
 import { IFilterObjectProdTask } from './interfaces/interface';
-import { ICreateProductionTaskData } from './CreateProductionTask.vue';
-import { IProductionTaskPositions } from '@/stores/production-task';
+import OperationTable from './OperationTable.vue';
 
 const productionTaskStore = useProductionTaskStore();
 const usersStore = useUsersStore();
@@ -51,72 +64,65 @@ const state = reactive({
   involvedUsersMo: [],
   getUsers: computed(() => usersStore.getUsers),
   userPositions: [],
-  userPositionTableKey: null
+  userPositionTableKey: null,
+  uniqueOperationsMo: [],
+  uniqueOperationsAss: [],
+  keyOperationsTable: null
 });
-
-const unmountChangePosition = ({ items, typeWorking, userPositions }) => {
-  if (typeWorking === WorkingType.ass) {
-    state.involvedUsersAss = userPositions;
-  } else if (typeWorking === WorkingType.metall) {
-    state.involvedUsersMo = userPositions;
-  }
-
-  const merged = [];
-  state.involvedUsersAss.forEach(item => {
-    const dublicate = state.involvedUsersMo.find(item2 => item2.id === item.id);
-    const newItem = {
-      ...item,
-      positionLength: item.positions.length
-    };
-
-    if (dublicate) {
-      newItem.positionLength += dublicate.positions.length;
-      state.involvedUsersMo = state.involvedUsersMo.filter(
-        item2 => item2.id !== dublicate.id
-      );
-    }
-
-    merged.push(newItem);
-  });
-
-  state.involvedUsersMo.forEach(el =>
-    merged.push({ ...el, positionLength: el.positions.length })
-  );
-
-  productionTaskStore.setSelectedPlan(items);
-
-  state.userPositions = merged;
-  state.userPositionTableKey = uuidv4();
-};
 
 const unmountSavePosition = async ({
   items,
   dueDate,
   typeWorking: typeWork
 }) => {
-  state.loader = true;
-  const positions: IProductionTaskPositions[] = items.map(el => {
-    return {
-      id: el.id,
-      quantity: Number(el.myQuantity),
-      employes: el.selectedUsers.map(user => {
-        return {
-          id: user.id,
-          tabel: user.tabel,
-          login: user.login
+  state.uniqueOperationsAss = [];
+  state.uniqueOperationsMo = [];
+
+  const useArray =
+    typeWork === WorkingType.ass
+      ? state.uniqueOperationsAss
+      : state.uniqueOperationsMo;
+
+  useArray['uniqueEntityIds'] = [];
+
+  for (const item of items) {
+    const opers = item.entity?.techProcesses?.operations;
+    if (!opers) continue;
+    for (const operation of opers) {
+      const findOper = useArray.find(
+        el => el.tOperationId === operation.tOperationId
+      );
+
+      if (!findOper) {
+        useArray.push({
+          ...operation,
+          counts: 1,
+          uniqueEntityIds: []
+        });
+      } else {
+        findOper.counts += 1;
+      }
+
+      const findEntity = useArray['uniqueEntityIds'].find(entity => {
+        if (entity['id'] === item.entity.id) {
+          if (!item.type_izd) return entity;
+          else if (item.type_izd === entity.typeIzd) return entity;
+        }
+      });
+
+      if (!findEntity) {
+        const newItem = {
+          id: item.entity.id
         };
-      })
-    };
-  });
+        if (item.type_izd) newItem['typeIzd'] = item.type_izd;
+        useArray['uniqueEntityIds'].push(newItem);
+      }
+    }
+  }
 
-  const data: ICreateProductionTaskData = {
-    typeWork,
-    dueDate,
-    positions
-  };
+  state.keyOperationsTable = uuidv4();
 
-  await productionTaskStore.createProductionTask(data);
-  state.loader = false;
+  console.log(items, dueDate, typeWork);
 };
 
 const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
@@ -141,3 +147,11 @@ const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
   state.loader = false;
 };
 </script>
+
+<style scoped>
+.operation-block {
+  display: flex;
+  flex-direction: column;
+  width: 70%;
+}
+</style>

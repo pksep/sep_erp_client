@@ -6,6 +6,7 @@ import {
 } from '@/js/methods';
 import { returnKolvoCreate } from '@/js/operation';
 import { defineStore } from 'pinia';
+import { GetByTypeOperationDto } from './dto/metalloworking/get-by-typeoperation.dto';
 
 export const useMetalworkingStore = defineStore('metalworking', {
   state: () => ({
@@ -104,11 +105,16 @@ export const useMetalworkingStore = defineStore('metalworking', {
       this.deleteMetalloworking(id);
       return result;
     },
-    async fetchAllMetalloworkingTypeOperation(op_id) {
-      const res = await Req(`api/metaloworking/typeoperation/${op_id}`);
-      if (!res.ok) return false;
-      const result = await res.json();
-      this.allMetaloworkingOperation(result);
+    async fetchAllMetalloworkingTypeOperation(data: GetByTypeOperationDto) {
+      const result = await Reqi(`api/metaloworking/typeoperation`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (result) this.allMetaloworkingOperation(result);
       return result;
     },
     async fetchResultWorkMetall() {
