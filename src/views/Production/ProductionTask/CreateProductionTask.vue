@@ -30,15 +30,12 @@ import CommonTable from './CommonTable.vue';
 import { reactive, computed } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
 import HeadFilter from './HeadFilter';
-import {
-  useProductionTaskStore,
-  WorkingType
-} from '../../../stores/production-task';
+import { useProductionTaskStore, WorkingType } from '@/stores/production-task';
 import TaskByUsersTable from './TaskByUsersTable.vue';
 import { useUsersStore } from '@/stores/users';
 import { IFilterObjectProdTask } from './interfaces/interface';
 import { ICreateProductionTaskData } from './CreateProductionTask.vue';
-import { IProductionTaskPositions } from '../../../stores/production-task';
+import { IProductionTaskPositions } from '@/stores/production-task';
 
 const productionTaskStore = useProductionTaskStore();
 const usersStore = useUsersStore();

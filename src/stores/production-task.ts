@@ -5,6 +5,7 @@ export enum WorkingType {
   ass = 'ass',
   metall = 'metall'
 }
+
 interface IFiltersByParents {
   productIds: number[];
   cbedIds: number[];
